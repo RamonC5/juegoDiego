@@ -1,0 +1,12 @@
+{
+  "art": "res://game/assets/textures/characters/escaral/parts_v001.png",
+  "attacks": [
+    "strike",
+    "wave"
+  ],
+  "color": "CE9760",
+  "warning": [
+    "Escaral alza las patas. Sal de la marca del patio.",
+    "Escaral raspa el suelo. Salta por encima de la ráfaga."
+  ]
+}

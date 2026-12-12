@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "character_id": "calderon",
+  "display_name": "Calderón, corazón del volcán",
+  "role": "boss",
+  "world_ids": [
+    "world_08"
+  ],
+  "design_status": "user_selected",
+  "selection": "2026-12-12: Apruebo los seis jefes",
+  "visual_reference": {
+    "path": null,
+    "use": "Descripción validada de salamandra de basalto; ningún recurso externo."
+  },
+  "frame_size": [
+    680,
+    680
+  ],
+  "image_size": [
+    2040,
+    680
+  ],
+  "pivot_px": [
+    340,
+    564
+  ],
+  "display_scale": null,
+  "animations": [
+    {
+      "technique": "Dos poses de cuerpo y una cola con articulación local; no es una hoja temporal.",
+      "path": "game/assets/textures/characters/calderon/parts_v001.png",
+      "grid": [
+        3,
+        1
+      ],
+      "cells": [
+        "cuerpo_cerrado",
+        "corazon_expuesto",
+        "cola"
+      ],
+      "loop": false,
+      "fps": null
+    }
+  ],
+  "motion": {
+    "technique": "Recorte de atlas y giro articulado de la cola independiente del cuerpo.",
+    "rig": "game/features/bosses/campaign_boss.gd",
+    "tail_socket_body_px": [
+      630,
+      395
+    ],
+    "tail_pivot_px": [
+      75,
+      379
+    ],
+    "coverage": "Reposo, aviso de brasa y apertura para vulnerabilidad; sin ciclo de marcha en el atlas."
+  },
+  "generation": {
+    "tool": "image_gen",
+    "mode": "built_in",
+    "generated_on": "2026-12-12",
+    "prompts_path": "art/characters/calderon/prompts.md",
+    "references": []
+  },
+  "validation": {
+    "sha256": "110a9f53c821e5adc8b4d5e306f18ee839d412b12451ba8708306f5ba9a79d4c",
+    "technical": "Tres celdas PNG RGBA. Margen mínimo por celda: 29, 30, 37 px.",
+    "visual": "Silueta, pose, separación y continuidad revisadas en atlas estático.",
+    "pending": [
+      "Transiciones y legibilidad en Android y Windows físicos."
+    ]
+  },
+  "integration_status": "sprite_checked"
+}

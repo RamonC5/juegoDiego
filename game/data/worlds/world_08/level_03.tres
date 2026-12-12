@@ -1,0 +1,101 @@
+[gd_resource type="Resource" script_class="ForestLevelDefinition" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://game/features/levels/level_definition.gd" id="1_level"]
+[ext_resource type="Resource" path="res://game/features/levels/keys/definitions/obsidiana.tres" id="2_keys"]
+[ext_resource type="Script" path="res://game/features/levels/mechanisms/moving_platform_definition.gd" id="3_platform"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/music/bosque_esmeralda.ogg" id="4_music"]
+
+[sub_resource type="Resource" id="Platform01"]
+script = ExtResource("3_platform")
+platform_id = &"obsidiana_03_losa_01"
+display_name = "La lengua del este"
+start_position = Vector2(3176, 613)
+end_position = Vector2(3566, 613)
+width = 240.0
+travel_seconds = 3.04
+stop_seconds = 2.6
+
+[sub_resource type="Resource" id="Platform02"]
+script = ExtResource("3_platform")
+platform_id = &"obsidiana_03_losa_02"
+display_name = "La lengua del este · tramo final"
+start_position = Vector2(4198, 613)
+end_position = Vector2(4641, 613)
+width = 240.0
+travel_seconds = 3.1
+stop_seconds = 2.6
+
+[sub_resource type="Resource" id="Platform03"]
+script = ExtResource("3_platform")
+platform_id = &"obsidiana_03_losa_03"
+display_name = "Entre fumarolas"
+start_position = Vector2(14226, 613)
+end_position = Vector2(14616, 613)
+width = 240.0
+travel_seconds = 3.04
+stop_seconds = 2.6
+
+[sub_resource type="Resource" id="Platform04"]
+script = ExtResource("3_platform")
+platform_id = &"obsidiana_03_losa_04"
+display_name = "Entre fumarolas · tramo final"
+start_position = Vector2(15248, 613)
+end_position = Vector2(15691, 613)
+width = 240.0
+travel_seconds = 3.1
+stop_seconds = 2.6
+
+[sub_resource type="Resource" id="Platform05"]
+script = ExtResource("3_platform")
+platform_id = &"obsidiana_03_losa_05"
+display_name = "La gran curva del cráter"
+start_position = Vector2(25176, 613)
+end_position = Vector2(25566, 613)
+width = 240.0
+travel_seconds = 3.04
+stop_seconds = 2.6
+
+[sub_resource type="Resource" id="Platform06"]
+script = ExtResource("3_platform")
+platform_id = &"obsidiana_03_losa_06"
+display_name = "La gran curva del cráter · tramo final"
+start_position = Vector2(26198, 613)
+end_position = Vector2(26641, 613)
+width = 240.0
+travel_seconds = 3.1
+stop_seconds = 2.6
+
+[sub_resource type="Resource" id="Platform07"]
+script = ExtResource("3_platform")
+platform_id = &"obsidiana_03_losa_07"
+display_name = "La última lengua de lava"
+start_position = Vector2(34376, 613)
+end_position = Vector2(34824, 613)
+width = 240.0
+travel_seconds = 3.04
+stop_seconds = 2.6
+
+[resource]
+script = ExtResource("1_level")
+level_id = "world_08_level_03"
+world_id = "world_08"
+display_name = "Volcán de Obsidiana"
+subtitle = "El borde del cráter"
+level_number = 3
+music_stream = ExtResource("4_music")
+width = 38650.0
+goal = Vector2(38425, 600)
+checkpoint = Vector2(10805, 600)
+checkpoints = Array[Vector2]([Vector2(10805, 600), Vector2(21855, 600), Vector2(33555, 600)])
+ground_sections = Array[Rect2]([Rect2(0, 600, 2200, 520), Rect2(2200, 600, 820, 520), Rect2(3722, 600, 320, 520), Rect2(4797, 600, 603, 520), Rect2(5400, 600, 2800, 520), Rect2(8200, 600, 2450, 520), Rect2(10650, 600, 820, 520), Rect2(11640, 600, 260, 520), Rect2(12035, 600, 240, 520), Rect2(12425, 600, 230, 520), Rect2(12810, 600, 440, 520), Rect2(13250, 600, 820, 520), Rect2(14772, 600, 320, 520), Rect2(15847, 600, 503, 520), Rect2(16350, 600, 2850, 520), Rect2(19200, 600, 2500, 520), Rect2(21700, 600, 2500, 520), Rect2(24200, 600, 820, 520), Rect2(25722, 600, 320, 520), Rect2(26797, 600, 853, 520), Rect2(27650, 600, 820, 520), Rect2(28640, 600, 260, 520), Rect2(29035, 600, 240, 520), Rect2(29425, 600, 230, 520), Rect2(29810, 600, 690, 520), Rect2(30500, 600, 2900, 520), Rect2(33400, 600, 820, 520), Rect2(34980, 600, 1320, 520), Rect2(36300, 600, 2350, 520)])
+raised_platforms = Array[Rect2]([Rect2(6210, 490, 250, 45), Rect2(6400, 435, 260, 45), Rect2(6645, 342, 300, 50), Rect2(9010, 490, 250, 45), Rect2(9200, 435, 260, 45), Rect2(9445, 342, 300, 50), Rect2(17160, 490, 250, 45), Rect2(17350, 435, 260, 45), Rect2(17595, 342, 300, 50), Rect2(20010, 490, 250, 45), Rect2(20200, 435, 260, 45), Rect2(20445, 342, 300, 50), Rect2(22510, 490, 250, 45), Rect2(22700, 435, 260, 45), Rect2(22945, 342, 300, 50), Rect2(31310, 490, 250, 45), Rect2(31500, 435, 260, 45), Rect2(31745, 342, 300, 50)])
+enemy_spawns = Array[Vector4]([Vector4(2585, 600, 2505, 2685), Vector4(5785, 600, 5705, 5885), Vector4(8585, 600, 8505, 8685), Vector4(13635, 600, 13555, 13735), Vector4(16735, 600, 16655, 16835), Vector4(19585, 600, 19505, 19685), Vector4(24585, 600, 24505, 24685), Vector4(28035, 600, 27955, 28135), Vector4(30885, 600, 30805, 30985)])
+enemy_kinds = Array[String](["moflete", "moflete", "terron", "moflete", "moflete", "terron", "moflete", "moflete", "terron"])
+object_spawns = Array[Vector3]([Vector3(2445, 575, 1), Vector3(5645, 575, 3), Vector3(8445, 575, 1), Vector3(13495, 575, 1), Vector3(16595, 575, 3), Vector3(19445, 575, 1), Vector3(24445, 575, 1), Vector3(27895, 575, 3), Vector3(30745, 575, 1)])
+crystal_positions = Array[Vector2]([Vector2(6810, 294), Vector2(17760, 294), Vector2(23110, 294)])
+key_definition = ExtResource("2_keys")
+key_positions = Array[Vector2]([Vector2(9600, 294), Vector2(20600, 294), Vector2(31900, 294)])
+region_starts = Array[Vector2]([Vector2(0, 600), Vector2(2200, 600), Vector2(5400, 600), Vector2(8200, 600), Vector2(10650, 600), Vector2(13250, 600), Vector2(16350, 600), Vector2(19200, 600), Vector2(21700, 600), Vector2(24200, 600), Vector2(27650, 600), Vector2(30500, 600), Vector2(33400, 600), Vector2(36300, 600)])
+region_names = Array[String](["El pie del cráter", "La lengua del este", "El espolón de obsidiana", "La llave del espolón", "La pared del resguardo", "Entre fumarolas", "La repisa de la caldera", "La llave del arco", "El balcón templado", "La gran curva del cráter", "Los pilares del humo", "La llave de la cumbre", "La última lengua de lava", "La puerta de la cumbre"])
+moving_platforms = Array[ExtResource("3_platform")]([SubResource("Platform01"), SubResource("Platform02"), SubResource("Platform03"), SubResource("Platform04"), SubResource("Platform05"), SubResource("Platform06"), SubResource("Platform07")])
+route_hints = {2690: "Deja de empujar al subir a la losa. Espera su parada para saltar a tierra.", 3852: "El basalto firme es un descanso. Puedes esperar aquí la siguiente losa.", 8770: "Sube por las repisas para alcanzar la llave. Puedes bajar por el otro lado.", 11210: "Salta entre bloques de basalto. Ves el siguiente apoyo antes de despegar.", 13740: "Deja de empujar al subir a la losa. Espera su parada para saltar a tierra.", 14902: "El basalto firme es un descanso. Puedes esperar aquí la siguiente losa.", 19770: "Sube por las repisas para alcanzar la llave. Puedes bajar por el otro lado.", 24690: "Deja de empujar al subir a la losa. Espera su parada para saltar a tierra.", 25852: "El basalto firme es un descanso. Puedes esperar aquí la siguiente losa.", 28210: "Salta entre bloques de basalto. Ves el siguiente apoyo antes de despegar.", 31070: "Sube por las repisas para alcanzar la llave. Puedes bajar por el otro lado.", 33890: "Deja de empujar al subir a la losa. Espera su parada para saltar a tierra.", 36805: "Solo necesitas las tres llaves. Los cristales y cualquier desvío son opcionales."}

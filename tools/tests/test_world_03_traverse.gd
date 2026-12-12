@@ -1,0 +1,144 @@
+extends "res://tools/tests/test_coral_level_02.gd"
+## Recorre una aventura con botones reales y sin teletransporte. Se aísla el combate.
+## RUINAS_SUITE=1/2/3 permite ejecutar los recorridos por separado.
+
+const PATTERNS := [
+	["terrace", "crawl", "single", "key_steps", "patrol", "stones", "double", "steps_gap",
+	"key_lift", "terrace", "single_high", "stones", "patrol", "crawl_pair", "key_steps", "terrace"],
+	["practice_lift", "crawl_pair", "key_lift", "double_high", "patrol", "slab_gap", "steps_gap", "double",
+	"key_steps", "single_high", "split_gap", "stones", "patrol", "crawl_pair", "key_lift", "terrace"],
+	["single_high", "crawl_pair", "split_gap", "key_steps", "patrol", "double_high", "slab_gap", "crawl_pair",
+	"key_lift", "split_gap", "stones", "double_high", "patrol", "slab_gap", "key_lift", "terrace"],
+]
+
+
+func _run() -> void:
+	root.size = Vector2i(1280, 720)
+	root.content_scale_size = root.size
+	var level_number: int = clampi(int(OS.get_environment("RUINAS_SUITE")), 1, 3)
+	var data := load("res://game/data/worlds/world_03/level_%02d.tres" % level_number) as ForestLevelDefinition
+	var sequence: Array = PATTERNS[level_number - 1]
+	var storage := "user://ruinas-continuous-%d-%d" % [OS.get_process_id(), Time.get_ticks_usec()]
+	main = load("res://game/boot/campaign/world_03/level_%02d.tscn" % level_number).instantiate()
+	main.collection_progress = CollectionProgress.new(storage + ".collection")
+	root.add_child(main)
+	current_scene = main
+	main.progress = LevelProgress.new(storage + ".progress")
+	stage = main.stage
+	hero = main.player
+	hero.invulnerability = 100000
+	hero.health = 2
+	hero.collision_mask = 1
+	hero.foot_sensor.collision_mask = 0
+	for enemy in stage.enemies:
+		enemy.set_physics_process(false)
+		enemy.collision_layer = 0
+		enemy._contact.monitoring = false
+	await step(10)
+	var next_gate: int = 0
+	var next_lift: int = 0
+	for i in sequence.size():
+		var origin: float = data.region_starts[i].x
+		var shape: String = sequence[i]
+		var ok := true
+		if i in [4, 8, 12]:
+			ok = await _move_to(origin + 188) and stage.active_checkpoint_index == i / 4 - 1 and hero.health == 2
+		if ok:
+			match shape:
+				"crawl", "crawl_pair":
+					ok = await _crawl_through(origin, shape == "crawl_pair")
+				"single", "double", "single_high", "double_high":
+					ok = await _open_gate(stage.root_gates[next_gate], origin)
+					next_gate += 1
+				"key_steps":
+					ok = await _ascend(origin + 1190, 3, origin + 1710)
+					ok = ok and await _move_to(origin + 2310)
+					await step(50)
+				"key_lift", "practice_lift":
+					var rise: ForestMovingPlatform = stage.moving_platforms[next_lift]
+					var top: float = rise.definition.end_position.y - 32
+					ok = await _board_lift(rise) and await _rise(rise) and await jump_to(origin + 1520, top)
+					ok = ok and await _move_to(origin + 1760) and await _move_to(origin + 2480)
+					await step(65)
+					next_lift += 2
+				"steps_gap":
+					ok = await _move_to(origin + 1240) and await jump_to(origin + 1430, 644)
+					ok = ok and await jump_to(origin + 1655, 568) and await jump_to(origin + 1870, 506)
+					ok = ok and await jump_to(origin + 2155, 600)
+				"slab_gap", "split_gap":
+					ok = await _cross_ferry(stage.moving_platforms[next_lift])
+					next_lift += 1
+					if ok and shape == "split_gap":
+						ok = await _cross_ferry(stage.moving_platforms[next_lift])
+						next_lift += 1
+		if not check(ok, "3-%d %s: %s" % [level_number, shape, data.region_names[i]]):
+			_finish()
+			return
+	var won: bool = await _move_to(data.goal.x - 20)
+	check(won and stage.completed and stage.collected_keys.size() == 3, "Ruta continua, tres llaves y victoria")
+	check(LevelProgress.new(storage + ".progress").is_completed(data.level_id), "Resultado guardado")
+	print("RUINAS 3-%d: %.1f s simulados sin combate; no es duración observada de primera partida." % [level_number, stage.seconds])
+	DirAccess.remove_absolute(storage + ".progress")
+	DirAccess.remove_absolute(storage + ".collection")
+	_finish()
+
+
+func _crawl_through(origin: float, two: bool) -> bool:
+	for left in ([1010.0, 1810.0] if two else [1260.0]):
+		var width: float = (310.0 if left == 1010.0 else 460.0) if two else 390.0
+		if not await _move_to(origin + left - 50.0):
+			return false
+		hero.controls.set_virtual_action(&"crouch", true)
+		hero.controls.set_virtual_axis(1)
+		var reached := false
+		for attempt in 570:
+			if hero.position.x > origin + left + width + 60:
+				reached = true
+				break
+			if hero.dead:
+				break
+			await step(1)
+		hero.controls.clear_virtual()
+		await step(10)
+		if not reached:
+			return false
+	return true
+
+
+func _ascend(first: float, count: int, destination: float) -> bool:
+	if not await _move_to(first + 78):
+		return false
+	for i in count:
+		if not await jump_to((first + 200 * i + 105) if i < count - 1 else destination, 515 - 78 * i):
+			return false
+	return true
+
+
+func _open_gate(gate: ForestRootGate, origin: float) -> bool:
+	for n in gate.definition.stations.size():
+		var station: RootBridgeDefinition = gate.definition.stations[n]
+		if station.pine_position.y < 500.0:
+			var first := origin + (960 if n == 0 else 1860)
+			if not await _ascend(first, 2, station.pine_position.x):
+				return false
+		elif not await _move_to(station.pine_position.x):
+			return false
+		hero.controls.set_virtual_axis(1)
+		await step(2)
+		hero.controls.set_virtual_axis(0)
+		await step(5)
+		for action in 2:
+			hero.controls.set_virtual_action(&"grab_throw", true)
+			await step(1)
+			hero.controls.set_virtual_action(&"grab_throw", false)
+			await step(25)
+		await step(32)
+		if not stage.activated_mechanisms.has(station.mechanism_id):
+			return false
+		# From the high tiers, continue past the ledge to the sand before another climb.
+		if station.pine_position.y < 500.0:
+			var descend: float = origin + (1780 if n == 0 else 2715)
+			if not await _move_to(descend):
+				return false
+			await step(55)
+	return gate.is_open and await _move_to(gate.position.x + 100)

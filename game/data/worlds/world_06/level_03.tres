@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="ForestLevelDefinition" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://game/features/levels/level_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://game/features/levels/keys/definitions/raices.tres" id="2"]
+[ext_resource type="Script" path="res://game/features/levels/mechanisms/root_bridge_definition.gd" id="3"]
+[ext_resource type="Script" path="res://game/features/levels/mechanisms/moving_platform_definition.gd" id="4"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/music/bosque_esmeralda.ogg" id="5"]
+
+[sub_resource type="Resource" id="Bridge00"]
+script = ExtResource("3")
+mechanism_id = &"pantano_3_bridge_0"
+display_name = "Las raíces dobles"
+bridge_rect = Rect2(1640, 600, 430, 72)
+pine_position = Vector2(1330, 574)
+target_position = Vector2(1570, 530)
+recovery_bounds = Rect2(1060, 80, 1100, 1000)
+
+[sub_resource type="Resource" id="Drift05"]
+script = ExtResource("4")
+platform_id = &"pantano_3_drift_5"
+display_name = "El canal doble"
+start_position = Vector2(18271, 615)
+end_position = Vector2(18833, 615)
+width = 240.0
+travel_seconds = 3.15
+stop_seconds = 2.75
+
+[sub_resource type="Resource" id="Bridge09"]
+script = ExtResource("3")
+mechanism_id = &"pantano_3_bridge_9"
+display_name = "El puente de las dos orillas"
+bridge_rect = Rect2(32475, 600, 430, 72)
+pine_position = Vector2(32165, 574)
+target_position = Vector2(32405, 530)
+recovery_bounds = Rect2(31895, 80, 1100, 1000)
+
+[resource]
+script = ExtResource("1")
+level_id = "world_06_level_03"
+world_id = "world_06"
+display_name = "Pantano de Raíces"
+subtitle = "El corazón del pantano"
+level_number = 3
+music_stream = ExtResource("5")
+width = 41420.0
+spawn = Vector2(180, 600)
+goal = Vector2(41230, 600)
+checkpoint = Vector2(10235, 600)
+checkpoints = Array[Vector2]([Vector2(10235, 600), Vector2(20565, 600), Vector2(30925, 600)])
+ground_sections = Array[Rect2]([Rect2(0, 600, 1640, 520), Rect2(2070, 600, 1480, 520), Rect2(3550, 600, 1265, 520), Rect2(5555, 600, 1365, 520), Rect2(6920, 600, 3170, 520), Rect2(10090, 600, 1900, 520), Rect2(13350, 600, 440, 520), Rect2(13790, 600, 2980, 520), Rect2(16770, 600, 1345, 520), Rect2(18989, 600, 1431, 520), Rect2(20420, 600, 3120, 520), Rect2(23540, 600, 1900, 520), Rect2(26800, 600, 500, 520), Rect2(27300, 600, 1200, 520), Rect2(29240, 600, 1540, 520), Rect2(30780, 600, 1695, 520), Rect2(32905, 600, 1415, 520), Rect2(34320, 600, 3310, 520), Rect2(37630, 600, 1900, 520), Rect2(40890, 600, 530, 520)])
+raised_platforms = Array[Rect2]([Rect2(4879, 623, 156, 64), Rect2(5089, 560, 168, 70), Rect2(5319, 612, 165, 66), Rect2(8090, 508, 277, 56), Rect2(8404, 402, 295, 59), Rect2(8729, 315, 538, 72), Rect2(9295, 462, 240, 56), Rect2(8984, 209, 185, 55), Rect2(9196, 98, 180, 51), Rect2(14705, 510, 225, 58), Rect2(15010, 430, 293, 62), Rect2(15380, 370, 305, 66), Rect2(15845, 463, 267, 65), Rect2(21390, 508, 277, 56), Rect2(21704, 402, 295, 59), Rect2(22029, 315, 538, 72), Rect2(22595, 462, 240, 56), Rect2(22284, 209, 185, 55), Rect2(22496, 98, 180, 51), Rect2(28564, 623, 156, 64), Rect2(28774, 560, 168, 70), Rect2(29004, 612, 165, 66), Rect2(35390, 508, 277, 56), Rect2(35704, 402, 295, 59), Rect2(36029, 315, 538, 72), Rect2(36595, 462, 240, 56), Rect2(36284, 209, 185, 55), Rect2(36496, 98, 180, 51)])
+recovery_platforms = Array[Rect2]([Rect2(1640, 820, 430, 300), Rect2(1640, 744, 142, 76), Rect2(1928, 744, 142, 76), Rect2(1640, 672, 68, 72), Rect2(2002, 672, 68, 72), Rect2(32475, 820, 430, 300), Rect2(32475, 744, 142, 76), Rect2(32763, 744, 142, 76), Rect2(32475, 672, 68, 72), Rect2(32837, 672, 68, 72)])
+enemy_spawns = Array[Vector4]([Vector4(750, 600, 650, 850), Vector4(3170, 600, 3070, 3270), Vector4(4275, 600, 4175, 4375), Vector4(6440, 600, 6340, 6540), Vector4(7530, 600, 7430, 7630), Vector4(9635, 600, 9535, 9735), Vector4(10810, 600, 10710, 10910), Vector4(14525, 600, 14425, 14625), Vector4(16385, 600, 16285, 16485), Vector4(15530, 275, 15310, 15750), Vector4(17520, 600, 17420, 17620), Vector4(20040, 600, 19940, 20140), Vector4(21030, 600, 20930, 21130), Vector4(23085, 600, 22985, 23185), Vector4(24260, 600, 24160, 24360), Vector4(28025, 600, 27925, 28125), Vector4(30300, 600, 30200, 30400), Vector4(31530, 600, 31430, 31630), Vector4(33940, 600, 33840, 34040), Vector4(34930, 600, 34830, 35030), Vector4(37175, 600, 37075, 37275), Vector4(38350, 600, 38250, 38450)])
+enemy_kinds = Array[String](["terron", "terron", "moflete", "moflete", "terron", "terron", "moflete", "terron", "terron", "noctilo", "moflete", "moflete", "terron", "terron", "moflete", "terron", "terron", "moflete", "moflete", "terron", "terron", "moflete"])
+object_spawns = Array[Vector3]([Vector3(512, 574, 3), Vector3(4062, 574, 4), Vector3(7432, 574, 5), Vector3(10602, 574, 0), Vector3(14302, 574, 1), Vector3(17282, 574, 2), Vector3(20932, 574, 3), Vector3(24052, 574, 4), Vector3(27812, 574, 5), Vector3(31292, 574, 0), Vector3(34832, 574, 1)])
+key_definition = ExtResource("2")
+key_positions = Array[Vector2]([Vector2(8844, 266), Vector2(22144, 266), Vector2(36144, 266)])
+crystal_positions = Array[Vector2]([Vector2(9287, 50), Vector2(22587, 50), Vector2(36587, 50)])
+vine_crossings = Array[Vector2]([Vector2(10090, 0), Vector2(23540, 0), Vector2(37630, 0)])
+region_starts = Array[Vector2]([Vector2(0, 600), Vector2(3550, 600), Vector2(6920, 600), Vector2(10090, 600), Vector2(13790, 600), Vector2(16770, 600), Vector2(20420, 600), Vector2(23540, 600), Vector2(27300, 600), Vector2(30780, 600), Vector2(34320, 600), Vector2(37630, 600)])
+region_names = Array[String](["Las raíces dobles", "La curva del agua oscura", "La llave de los juncos", "El barranco de los mangles", "Las terrazas de hongos", "El canal doble", "La llave del islote", "La bóveda de lianas", "La plataforma de los líquenes", "El puente de las dos orillas", "La llave del corazón", "El último manglar"])
+bridges = Array[ExtResource("3")]([SubResource("Bridge00"), SubResource("Bridge09")])
+moving_platforms = Array[ExtResource("4")]([SubResource("Drift05")])
+route_hints = {330: "PANTANO DE RAÍCES · Recoge las tres llaves. Los cristales y desvíos no abren la puerta.", 340: "Lanza la piña a la diana para desplegar el puente. Si fallas, la piña vuelve. Bajo el puente hay raíces bajas de recuperación.", 3890: "Alterna saltos sobre raíces con descansos en las islas. Mira dónde vas a aterrizar antes de volver a saltar.", 7260: "Sube por las raíces escalonadas para coger la llave. Las repisas permiten bajar y regresar por el otro lado.", 10430: "Salta al primer nudo desde la orilla. Balancea con el arrastre; cuando la liana avance, salta hacia la siguiente. La cadena funciona en los dos sentidos.", 17110: "Deja de moverte al aterrizar en el tronco. Sus dos paradas permiten viajar en ambos sentidos.", 20760: "Sube por las raíces escalonadas para coger la llave. Las repisas permiten bajar y regresar por el otro lado.", 23880: "Salta al primer nudo desde la orilla. Balancea con el arrastre; cuando la liana avance, salta hacia la siguiente. La cadena funciona en los dos sentidos.", 27640: "Alterna saltos sobre raíces con descansos en las islas. Mira dónde vas a aterrizar antes de volver a saltar.", 31120: "Lanza la piña a la diana para desplegar el puente. Si fallas, la piña vuelve. Bajo el puente hay raíces bajas de recuperación.", 34660: "Sube por las raíces escalonadas para coger la llave. Las repisas permiten bajar y regresar por el otro lado.", 37970: "Salta al primer nudo desde la orilla. Balancea con el arrastre; cuando la liana avance, salta hacia la siguiente. La cadena funciona en los dos sentidos."}

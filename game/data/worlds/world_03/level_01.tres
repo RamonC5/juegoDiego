@@ -1,0 +1,111 @@
+[gd_resource type="Resource" script_class="ForestLevelDefinition" load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://game/features/levels/level_definition.gd" id="1_level"]
+[ext_resource type="Resource" path="res://game/features/levels/keys/definitions/arenisca.tres" id="2_keys"]
+[ext_resource type="Script" path="res://game/features/levels/mechanisms/root_bridge_definition.gd" id="3_target"]
+[ext_resource type="Script" path="res://game/features/levels/mechanisms/moving_platform_definition.gd" id="4_move"]
+[ext_resource type="Script" path="res://game/features/levels/mechanisms/root_gate_definition.gd" id="5_gate"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/music/bosque_esmeralda.ogg" id="6_music"]
+
+[sub_resource type="Resource" id="Diana020"]
+script = ExtResource("3_target")
+mechanism_id = &"ruinas_01_diana_02_0"
+display_name = "Diana solar"
+bridge_rect = Rect2(9135, 550, 76, 80)
+target_position = Vector2(7920, 532)
+pine_position = Vector2(7690, 574)
+recovery_bounds = Rect2(7510, 90, 660, 920)
+
+[sub_resource type="Resource" id="Porton02"]
+script = ExtResource("5_gate")
+gate_id = &"ruinas_01_porton_02"
+display_name = "Portón de la cantera"
+position = Vector2(9135, 600)
+stations = Array[ExtResource("3_target")]([SubResource("Diana020")])
+
+[sub_resource type="Resource" id="Diana060"]
+script = ExtResource("3_target")
+mechanism_id = &"ruinas_01_diana_06_0"
+display_name = "Diana solar"
+bridge_rect = Rect2(21735, 550, 76, 80)
+target_position = Vector2(20520, 532)
+pine_position = Vector2(20290, 574)
+recovery_bounds = Rect2(20110, 90, 660, 920)
+
+[sub_resource type="Resource" id="Diana061"]
+script = ExtResource("3_target")
+mechanism_id = &"ruinas_01_diana_06_1"
+display_name = "Diana solar"
+bridge_rect = Rect2(21735, 550, 76, 80)
+target_position = Vector2(21245, 369)
+pine_position = Vector2(21015, 411)
+recovery_bounds = Rect2(20835, 90, 660, 920)
+
+[sub_resource type="Resource" id="Porton06"]
+script = ExtResource("5_gate")
+gate_id = &"ruinas_01_porton_06"
+display_name = "Portón de la cantera"
+position = Vector2(21735, 600)
+stations = Array[ExtResource("3_target")]([SubResource("Diana060"), SubResource("Diana061")])
+
+[sub_resource type="Resource" id="Losa080"]
+script = ExtResource("4_move")
+platform_id = &"ruinas_01_08_0"
+display_name = "La llave del pórtico"
+start_position = Vector2(26488, 586)
+end_position = Vector2(26488, 284)
+width = 225.0
+travel_seconds = 2.8
+stop_seconds = 2.6
+
+[sub_resource type="Resource" id="Losa081"]
+script = ExtResource("4_move")
+platform_id = &"ruinas_01_08_1"
+display_name = "La llave del pórtico"
+start_position = Vector2(27433, 586)
+end_position = Vector2(27433, 284)
+width = 225.0
+travel_seconds = 2.8
+stop_seconds = 2.6
+
+[sub_resource type="Resource" id="Diana100"]
+script = ExtResource("3_target")
+mechanism_id = &"ruinas_01_diana_10_0"
+display_name = "Diana solar"
+bridge_rect = Rect2(34335, 550, 76, 80)
+target_position = Vector2(32950, 369)
+pine_position = Vector2(32720, 411)
+recovery_bounds = Rect2(32540, 90, 660, 920)
+
+[sub_resource type="Resource" id="Porton10"]
+script = ExtResource("5_gate")
+gate_id = &"ruinas_01_porton_10"
+display_name = "Portón de la cantera"
+position = Vector2(34335, 600)
+stations = Array[ExtResource("3_target")]([SubResource("Diana100")])
+
+[resource]
+script = ExtResource("1_level")
+level_id = "world_03_level_01"
+world_id = "world_03"
+display_name = "Ruinas del Sol"
+subtitle = "El patio de los relojes"
+level_number = 1
+music_stream = ExtResource("6_music")
+width = 50400.0
+goal = Vector2(50220, 600)
+ground_sections = Array[Rect2]([Rect2(0, 600, 3150, 520), Rect2(3150, 600, 3150, 520), Rect2(6300, 600, 3150, 520), Rect2(9450, 600, 3150, 520), Rect2(12600, 600, 3150, 520), Rect2(15750, 600, 3150, 520), Rect2(18900, 600, 3150, 520), Rect2(22050, 600, 1290, 520), Rect2(24160, 600, 1040, 520), Rect2(25200, 600, 3150, 520), Rect2(28350, 600, 3150, 520), Rect2(31500, 600, 3150, 520), Rect2(34650, 600, 3150, 520), Rect2(37800, 600, 3150, 520), Rect2(40950, 600, 3150, 520), Rect2(44100, 600, 3150, 520), Rect2(47250, 600, 3150, 520)])
+raised_platforms = Array[Rect2]([Rect2(1040, 515, 275, 52), Rect2(1240, 437, 275, 52), Rect2(1440, 359, 390, 52), Rect2(1980, 465, 390, 52), Rect2(10640, 515, 326, 52), Rect2(10840, 437, 326, 52), Rect2(11040, 359, 441, 52), Rect2(16790, 515, 275, 52), Rect2(16990, 437, 390, 52), Rect2(17730, 465, 390, 52), Rect2(20760, 515, 405, 52), Rect2(20960, 437, 520, 52), Rect2(23400, 644, 170, 64), Rect2(23610, 568, 185, 64), Rect2(23820, 506, 192, 64), Rect2(23990, 606, 170, 64), Rect2(29390, 515, 275, 52), Rect2(29590, 437, 275, 52), Rect2(29790, 359, 390, 52), Rect2(30330, 465, 390, 52), Rect2(32460, 515, 430, 52), Rect2(32660, 437, 545, 52), Rect2(35690, 515, 275, 52), Rect2(35890, 437, 390, 52), Rect2(36630, 465, 390, 52), Rect2(42370, 490, 260, 48), Rect2(45290, 515, 326, 52), Rect2(45490, 437, 326, 52), Rect2(45690, 359, 441, 52), Rect2(48290, 515, 275, 52), Rect2(48490, 437, 275, 52), Rect2(48690, 359, 390, 52), Rect2(49230, 465, 390, 52)])
+recovery_platforms = Array[Rect2]([Rect2(4410, 120, 390, 414), Rect2(26640, 252, 640, 348), Rect2(41960, 120, 310, 414), Rect2(42760, 120, 460, 414)])
+checkpoints = Array[Vector2]([Vector2(12760, 600), Vector2(25360, 600), Vector2(37960, 600)])
+key_definition = ExtResource("2_keys")
+key_positions = Array[Vector2]([Vector2(11150, 316), Vector2(26920, 206), Vector2(45800, 316)])
+crystal_positions = Array[Vector2]([Vector2(11296, 313), Vector2(27125, 205), Vector2(45946, 313)])
+object_spawns = Array[Vector3]([Vector3(3558, 574, 3), Vector3(6708, 574, 1), Vector3(9858, 574, 3), Vector3(16158, 574, 3), Vector3(19308, 574, 1), Vector3(22458, 574, 3), Vector3(28758, 574, 3), Vector3(35058, 574, 3), Vector3(41358, 574, 3), Vector3(44508, 574, 1), Vector3(47658, 574, 3)])
+enemy_spawns = Array[Vector4]([Vector4(2110, 465, 2040, 2300), Vector4(640, 600, 510, 785), Vector4(795, 600, 640, 920), Vector4(2480, 600, 2350, 2650), Vector4(3790, 600, 3660, 3935), Vector4(6940, 600, 6810, 7085), Vector4(13395, 600, 13240, 13520), Vector4(15080, 600, 14950, 15250), Vector4(17860, 465, 17790, 18050), Vector4(16545, 600, 16390, 16670), Vector4(18230, 600, 18100, 18400), Vector4(19540, 600, 19410, 19685), Vector4(25840, 600, 25710, 25985), Vector4(30460, 465, 30390, 30650), Vector4(29145, 600, 28990, 29270), Vector4(30830, 600, 30700, 31000), Vector4(32140, 600, 32010, 32285), Vector4(36760, 465, 36690, 36950), Vector4(35445, 600, 35290, 35570), Vector4(37130, 600, 37000, 37300), Vector4(38595, 600, 38440, 38720), Vector4(40280, 600, 40150, 40450), Vector4(44740, 600, 44610, 44885), Vector4(49360, 465, 49290, 49550), Vector4(48045, 600, 47890, 48170), Vector4(49730, 600, 49600, 49900)])
+enemy_kinds = Array[String](["terron", "goteron", "terron", "moflete", "goteron", "goteron", "terron", "moflete", "terron", "terron", "moflete", "goteron", "goteron", "terron", "terron", "moflete", "goteron", "terron", "terron", "moflete", "terron", "moflete", "goteron", "terron", "terron", "moflete"])
+region_starts = Array[Vector2]([Vector2(0, 600), Vector2(3150, 600), Vector2(6300, 600), Vector2(9450, 600), Vector2(12600, 600), Vector2(15750, 600), Vector2(18900, 600), Vector2(22050, 600), Vector2(25200, 600), Vector2(28350, 600), Vector2(31500, 600), Vector2(34650, 600), Vector2(37800, 600), Vector2(40950, 600), Vector2(44100, 600), Vector2(47250, 600)])
+region_names = Array[String](["El umbral de las columnas", "La arcada baja", "La primera cara del reloj", "La llave de la escalinata", "El patio del primer farol", "La hornacina inclinada", "La puerta de las dos sombras", "El canal seco", "La llave del pórtico", "La cornisa de las vasijas", "La escalera del arquero", "El paseo de los pilares", "La plaza del último farol", "Los dos arcos", "La llave de la torre", "La puerta orientada al sol"])
+root_gates = Array[ExtResource("5_gate")]([SubResource("Porton02"), SubResource("Porton06"), SubResource("Porton10")])
+moving_platforms = Array[ExtResource("4_move")]([SubResource("Losa080"), SubResource("Losa081")])
+route_hints = {4160: "Agáchate y mantén el movimiento para cruzar por debajo de la piedra.", 7060: "Lanza a la diana solar. Si fallas, el objeto vuelve a su sitio.", 19660: "Rompe las dos dianas con objetos lanzados para subir la reja.", 26240: "La losa sube al mirador. Puedes regresar por la losa del otro extremo.", 32260: "Lanza a la diana solar. Si fallas, el objeto vuelve a su sitio."}

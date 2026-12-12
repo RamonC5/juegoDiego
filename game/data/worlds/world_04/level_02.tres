@@ -1,0 +1,132 @@
+[gd_resource type="Resource" script_class="ForestLevelDefinition" load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://game/features/levels/level_definition.gd" id="1_level"]
+[ext_resource type="Resource" path="res://game/features/levels/keys/definitions/hielo.tres" id="2_keys"]
+[ext_resource type="Script" path="res://game/features/levels/mechanisms/moving_platform_definition.gd" id="3_move"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/music/bosque_esmeralda.ogg" id="4_music"]
+
+[sub_resource type="Resource" id="Platform01"]
+script = ExtResource("3_move")
+platform_id = &"hielo_02_platform_01"
+display_name = "La llave del glaciar · izquierda"
+start_position = Vector2(4665, 580)
+end_position = Vector2(4665, 403)
+width = 220.0
+travel_seconds = 3.4
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform02"]
+script = ExtResource("3_move")
+platform_id = &"hielo_02_platform_02"
+display_name = "La llave del glaciar · derecha"
+start_position = Vector2(5675, 580)
+end_position = Vector2(5675, 403)
+width = 220.0
+travel_seconds = 3.4
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform03"]
+script = ExtResource("3_move")
+platform_id = &"hielo_02_platform_03"
+display_name = "El puente sin nieve"
+start_position = Vector2(12048, 607)
+end_position = Vector2(12592, 607)
+width = 224.0
+travel_seconds = 3.0
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform04"]
+script = ExtResource("3_move")
+platform_id = &"hielo_02_platform_04"
+display_name = "La llave de las cornisas · izquierda"
+start_position = Vector2(14295, 580)
+end_position = Vector2(14295, 309)
+width = 220.0
+travel_seconds = 3.4
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform05"]
+script = ExtResource("3_move")
+platform_id = &"hielo_02_platform_05"
+display_name = "La llave de las cornisas · derecha"
+start_position = Vector2(15505, 580)
+end_position = Vector2(15505, 309)
+width = 220.0
+travel_seconds = 3.4
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform06"]
+script = ExtResource("3_move")
+platform_id = &"hielo_02_platform_06"
+display_name = "Las dos mesetas · oeste"
+start_position = Vector2(16934, 606)
+end_position = Vector2(17182, 521)
+width = 200.0
+travel_seconds = 3.1
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform07"]
+script = ExtResource("3_move")
+platform_id = &"hielo_02_platform_07"
+display_name = "Las dos mesetas · este"
+start_position = Vector2(17876, 606)
+end_position = Vector2(17628, 521)
+width = 200.0
+travel_seconds = 3.1
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform08"]
+script = ExtResource("3_move")
+platform_id = &"hielo_02_platform_08"
+display_name = "El valle de sombra"
+start_position = Vector2(19618, 607)
+end_position = Vector2(20162, 607)
+width = 224.0
+travel_seconds = 3.0
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform09"]
+script = ExtResource("3_move")
+platform_id = &"hielo_02_platform_09"
+display_name = "La llave de la grieta azul · izquierda"
+start_position = Vector2(24335, 580)
+end_position = Vector2(24335, 309)
+width = 220.0
+travel_seconds = 3.4
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform10"]
+script = ExtResource("3_move")
+platform_id = &"hielo_02_platform_10"
+display_name = "La llave de la grieta azul · derecha"
+start_position = Vector2(25655, 580)
+end_position = Vector2(25655, 309)
+width = 220.0
+travel_seconds = 3.4
+stop_seconds = 2.5
+
+[resource]
+script = ExtResource("1_level")
+level_id = "world_04_level_02"
+world_id = "world_04"
+display_name = "Cumbres de Hielo"
+subtitle = "Sobre el glaciar"
+level_number = 2
+music_stream = ExtResource("4_music")
+width = 28110.0
+goal = Vector2(27898, 600)
+checkpoint = Vector2(6410, 600)
+checkpoints = Array[Vector2]([Vector2(6410, 600), Vector2(13760, 600), Vector2(21370, 600)])
+ground_sections = Array[Rect2]([Rect2(0, 600, 1810, 500), Rect2(1810, 600, 2140, 500), Rect2(3950, 600, 2280, 500), Rect2(6230, 600, 730, 500), Rect2(7970, 600, 920, 500), Rect2(8890, 600, 2280, 500), Rect2(11170, 600, 730, 500), Rect2(12740, 600, 840, 500), Rect2(13580, 600, 2480, 500), Rect2(16060, 600, 730, 500), Rect2(18020, 600, 720, 500), Rect2(18740, 600, 730, 500), Rect2(20310, 600, 880, 500), Rect2(21190, 600, 2430, 500), Rect2(23620, 600, 2590, 500), Rect2(26210, 600, 1900, 500)])
+raised_platforms = Array[Rect2]([Rect2(744, 502, 277, 59), Rect2(1071, 446, 256, 58), Rect2(2400, 502, 230, 50), Rect2(2660, 414, 282, 64), Rect2(2974, 350, 261, 70), Rect2(3295, 472, 231, 66), Rect2(7050, 637, 190, 51), Rect2(7283, 577, 288, 51), Rect2(7648, 630, 200, 51), Rect2(9530, 516, 212, 43), Rect2(9828, 450, 242, 56), Rect2(10138, 389, 288, 66), Rect2(10545, 476, 252, 50), Rect2(13084, 451, 198, 45), Rect2(12912, 542, 150, 48), Rect2(17298, 502, 214, 92), Rect2(21830, 516, 212, 43), Rect2(22128, 450, 242, 56), Rect2(22438, 389, 288, 66), Rect2(22845, 476, 252, 50)])
+recovery_platforms = Array[Rect2]([Rect2(4820, 364, 700, 236), Rect2(14450, 270, 900, 330), Rect2(24490, 270, 1010, 330)])
+enemy_spawns = Array[Vector4]([Vector4(444, 600, 384, 526), Vector4(2254, 600, 2194, 2336), Vector4(4394, 600, 4334, 4476), Vector4(6745, 600, 6685, 6827), Vector4(9334, 600, 9274, 9416), Vector4(11614, 600, 11554, 11696), Vector4(14095, 600, 14035, 14177), Vector4(16504, 600, 16444, 16586), Vector4(19184, 600, 19124, 19266), Vector4(21705, 600, 21645, 21787), Vector4(23165, 600, 23095, 23237), Vector4(24064, 600, 24004, 24146)])
+enemy_kinds = Array[String](["terron", "terron", "terron", "terron", "terron", "terron", "terron", "terron", "terron", "terron", "moflete", "terron"])
+object_spawns = Array[Vector3]([Vector3(330, 575, 4), Vector3(2140, 575, 1), Vector3(4280, 575, 1), Vector3(9220, 575, 1), Vector3(11500, 575, 1), Vector3(16390, 575, 1), Vector3(19070, 575, 1), Vector3(23950, 575, 1)])
+crystal_positions = Array[Vector2]([Vector2(3150, 298), Vector2(13170, 402), Vector2(22530, 335)])
+key_definition = ExtResource("2_keys")
+key_positions = Array[Vector2]([Vector2(5170, 314), Vector2(14900, 220), Vector2(24995, 220)])
+region_starts = Array[Vector2]([Vector2(0, 600), Vector2(1810, 600), Vector2(3950, 600), Vector2(6230, 600), Vector2(8890, 600), Vector2(11170, 600), Vector2(13580, 600), Vector2(16060, 600), Vector2(18740, 600), Vector2(21190, 600), Vector2(23620, 600), Vector2(26210, 600)])
+region_names = Array[String](["Puesto de los alpinistas", "El paso de las dos lomas", "La llave del glaciar", "El lago de los peldaños", "Las agujas de cristal", "El puente sin nieve", "La llave de las cornisas", "Las dos mesetas", "El valle de sombra", "El zigzag de las cornisas", "La llave de la grieta azul", "El refugio del glaciar"])
+moving_platforms = Array[ExtResource("3_move")]([SubResource("Platform01"), SubResource("Platform02"), SubResource("Platform03"), SubResource("Platform04"), SubResource("Platform05"), SubResource("Platform06"), SubResource("Platform07"), SubResource("Platform08"), SubResource("Platform09"), SubResource("Platform10")])
+route_hints = {4335: "El ascensor permite subir y bajar por cualquiera de los lados. La llave está arriba.", 6630: "Baja a la primera repisa y usa el segundo salto si lo necesitas.", 11605: "Cuando el transporte se detenga en la orilla, salta a su cubierta.", 13965: "El ascensor permite subir y bajar por cualquiera de los lados. La llave está arriba.", 16460: "Sube a la repisa central antes de cambiar de transporte. Ambos regresan.", 19175: "Cuando el transporte se detenga en la orilla, salta a su cubierta.", 24005: "El ascensor permite subir y bajar por cualquiera de los lados. La llave está arriba.", 27210: "Solo necesitas las tres llaves de hielo. Puedes volver por las repisas y los transportes."}

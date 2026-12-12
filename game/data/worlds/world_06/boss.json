@@ -1,0 +1,12 @@
+{
+  "art": "res://game/assets/textures/characters/manglon/parts_v001.png",
+  "attacks": [
+    "strike",
+    "wave"
+  ],
+  "color": "BCA174",
+  "warning": [
+    "Manglón levanta la cola. Sal de la marca y vuelve a tierra seca.",
+    "Manglón baja el hocico. Aléjate del barro o salta la ola."
+  ]
+}

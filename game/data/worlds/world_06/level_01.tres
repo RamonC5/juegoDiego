@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="ForestLevelDefinition" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://game/features/levels/level_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://game/features/levels/keys/definitions/raices.tres" id="2"]
+[ext_resource type="Script" path="res://game/features/levels/mechanisms/root_bridge_definition.gd" id="3"]
+[ext_resource type="Script" path="res://game/features/levels/mechanisms/moving_platform_definition.gd" id="4"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/music/bosque_esmeralda.ogg" id="5"]
+
+[sub_resource type="Resource" id="Drift03"]
+script = ExtResource("4")
+platform_id = &"pantano_1_drift_3"
+display_name = "El arroyo de troncos"
+start_position = Vector2(10721, 615)
+end_position = Vector2(11207, 615)
+width = 240.0
+travel_seconds = 3.15
+stop_seconds = 2.75
+
+[sub_resource type="Resource" id="Bridge05"]
+script = ExtResource("3")
+mechanism_id = &"pantano_1_bridge_5"
+display_name = "El puente de corteza"
+bridge_rect = Rect2(17115, 600, 430, 72)
+pine_position = Vector2(16805, 574)
+target_position = Vector2(17045, 530)
+recovery_bounds = Rect2(16535, 80, 1100, 1000)
+
+[resource]
+script = ExtResource("1")
+level_id = "world_06_level_01"
+world_id = "world_06"
+display_name = "Pantano de Raíces"
+subtitle = "El primer manglar"
+level_number = 1
+music_stream = ExtResource("5")
+width = 37540.0
+spawn = Vector2(180, 600)
+goal = Vector2(37350, 600)
+checkpoint = Vector2(9365, 600)
+checkpoints = Array[Vector2]([Vector2(9365, 600), Vector2(18945, 600), Vector2(28995, 600)])
+ground_sections = Array[Rect2]([Rect2(0, 600, 2540, 520), Rect2(2540, 600, 3700, 520), Rect2(6240, 600, 2980, 520), Rect2(9220, 600, 1345, 520), Rect2(11363, 600, 1357, 520), Rect2(12720, 600, 2700, 520), Rect2(15420, 600, 1695, 520), Rect2(17545, 600, 1255, 520), Rect2(18800, 600, 3040, 520), Rect2(21840, 600, 1900, 520), Rect2(25100, 600, 350, 520), Rect2(25450, 600, 1200, 520), Rect2(27390, 600, 1460, 520), Rect2(28850, 600, 2790, 520), Rect2(31640, 600, 3220, 520), Rect2(34860, 600, 2680, 520)])
+raised_platforms = Array[Rect2]([Rect2(915, 510, 225, 58), Rect2(1220, 430, 293, 62), Rect2(1590, 370, 305, 66), Rect2(2055, 463, 267, 65), Rect2(3920, 520, 200, 58), Rect2(4190, 455, 205, 58), Rect2(4530, 392, 245, 60), Rect2(4930, 448, 250, 58), Rect2(7210, 508, 277, 56), Rect2(7524, 418, 295, 59), Rect2(7849, 355, 538, 72), Rect2(8415, 462, 240, 56), Rect2(13635, 510, 225, 58), Rect2(13940, 430, 293, 62), Rect2(14310, 370, 305, 66), Rect2(14775, 463, 267, 65), Rect2(19870, 508, 277, 56), Rect2(20184, 418, 295, 59), Rect2(20509, 355, 538, 72), Rect2(21075, 462, 240, 56), Rect2(26714, 623, 156, 64), Rect2(26924, 560, 168, 70), Rect2(27154, 612, 165, 66), Rect2(29765, 510, 225, 58), Rect2(30070, 430, 293, 62), Rect2(30440, 353, 305, 66), Rect2(30905, 463, 267, 65), Rect2(32810, 508, 277, 56), Rect2(33124, 418, 295, 59), Rect2(33449, 355, 538, 72), Rect2(34015, 462, 240, 56), Rect2(35775, 510, 225, 58), Rect2(36080, 430, 293, 62), Rect2(36450, 353, 305, 66), Rect2(36915, 463, 267, 65)])
+recovery_platforms = Array[Rect2]([Rect2(17115, 820, 430, 300), Rect2(17115, 744, 142, 76), Rect2(17403, 744, 142, 76), Rect2(17115, 672, 68, 72), Rect2(17477, 672, 68, 72)])
+enemy_spawns = Array[Vector4]([Vector4(735, 600, 635, 835), Vector4(2155, 600, 2055, 2255), Vector4(3260, 600, 3160, 3360), Vector4(6850, 600, 6750, 6950), Vector4(8765, 600, 8665, 8865), Vector4(9970, 600, 9870, 10070), Vector4(12340, 600, 12240, 12440), Vector4(13455, 600, 13355, 13555), Vector4(15035, 600, 14935, 15135), Vector4(16170, 600, 16070, 16270), Vector4(18420, 600, 18320, 18520), Vector4(19410, 600, 19310, 19510), Vector4(21385, 600, 21285, 21485), Vector4(22560, 600, 22460, 22660), Vector4(26175, 600, 26075, 26275), Vector4(28370, 600, 28270, 28470), Vector4(29585, 600, 29485, 29685), Vector4(31255, 600, 31155, 31355), Vector4(32250, 600, 32150, 32350), Vector4(34405, 600, 34305, 34505), Vector4(35595, 600, 35495, 35695)])
+enemy_kinds = Array[String](["terron", "terron", "moflete", "terron", "terron", "moflete", "moflete", "terron", "terron", "moflete", "moflete", "terron", "terron", "moflete", "terron", "terron", "moflete", "moflete", "terron", "terron", "moflete"])
+object_spawns = Array[Vector3]([Vector3(512, 574, 1), Vector3(6752, 574, 3), Vector3(9732, 574, 4), Vector3(13232, 574, 5), Vector3(15932, 574, 0), Vector3(19312, 574, 1), Vector3(22352, 574, 2), Vector3(25962, 574, 3), Vector3(29362, 574, 4), Vector3(32152, 574, 5)])
+key_definition = ExtResource("2")
+key_positions = Array[Vector2]([Vector2(7964, 306), Vector2(20624, 306), Vector2(33564, 306)])
+crystal_positions = Array[Vector2]([Vector2(8484, 414), Vector2(21144, 414), Vector2(34084, 414)])
+vine_crossings = Array[Vector2]([Vector2(2540, 0), Vector2(21840, 0)])
+region_starts = Array[Vector2]([Vector2(0, 600), Vector2(2540, 600), Vector2(6240, 600), Vector2(9220, 600), Vector2(12720, 600), Vector2(15420, 600), Vector2(18800, 600), Vector2(21840, 600), Vector2(25450, 600), Vector2(28850, 600), Vector2(31640, 600), Vector2(34860, 600)])
+region_names = Array[String](["La orilla seca", "Las raíces de ensayo", "La llave de la ribera", "El arroyo de troncos", "El vivero de musgo", "El puente de corteza", "La llave del vivero", "Las lianas gemelas", "Los bancos de limo", "El patio de los Terrones", "La llave de los mangles", "El portal de la ribera"])
+bridges = Array[ExtResource("3")]([SubResource("Bridge05")])
+moving_platforms = Array[ExtResource("4")]([SubResource("Drift03")])
+route_hints = {330: "PANTANO DE RAÍCES · Recoge las tres llaves. Los cristales y desvíos no abren la puerta.", 2880: "Ensaya sobre la orilla seca: salta al nudo, trepa a mano y vuelve a saltar. Si sueltas la liana aquí, caes sobre arena firme.", 6580: "Sube por las raíces escalonadas para coger la llave. Las repisas permiten bajar y regresar por el otro lado.", 9560: "Deja de moverte al aterrizar en el tronco. Sus dos paradas permiten viajar en ambos sentidos.", 15760: "Lanza la piña a la diana para desplegar el puente. Si fallas, la piña vuelve. Bajo el puente hay raíces bajas de recuperación.", 19140: "Sube por las raíces escalonadas para coger la llave. Las repisas permiten bajar y regresar por el otro lado.", 22180: "Salta al primer nudo desde la orilla. Balancea con el arrastre; cuando la liana avance, salta hacia la siguiente. La cadena funciona en los dos sentidos.", 25790: "Alterna saltos sobre raíces con descansos en las islas. Mira dónde vas a aterrizar antes de volver a saltar.", 31980: "Sube por las raíces escalonadas para coger la llave. Las repisas permiten bajar y regresar por el otro lado."}

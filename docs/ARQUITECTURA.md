@@ -8,6 +8,16 @@ Esta base configura un juego de plataformas lateral 2D para Android y Windows. M
 
 Se conserva la elección artística «opción A» del plan previo, sin redefinirla en esta entrega. El proyecto usa escenas y recursos 2D; la especificación visual detallada y los recursos se incorporarán cuando se trabaje el arte.
 
+## Campaña: mundos 3 a 8
+
+Los recursos editables de los seis mundos viven en `game/data/worlds`; los generadores y pruebas de cada mundo conservan sus IDs estables. `CampaignStage` reutiliza física, recuperación y colección, aplica paletas a terreno raster y dibuja lava en los vacíos de Volcán. `campaign_level.gd` usa los fondos existentes de la entrada, los seis temas originales del generador de audio y los mismos controles.
+
+El catálogo normal conserva el acceso histórico a Bosque y Costa. Ruinas y los mundos siguientes se abren al vencer al jefe inmediatamente anterior. El ajuste `super_diego/preview_routes` solo se activa en la compilación separada de pruebas; no se guarda en el progreso y permite abrir las rutas para pruebas. La escena de cierre exige la victoria real del último jefe. [Seguimiento](PLAN_CAMPAÑA.md).
+
+### Desvíos y guardianes de los seis mundos
+
+`CampaignSecret` carga datos por nivel, añade una ruta subterránea o elevada y registra los premios mediante el manifiesto común. La losa inferior permanece cerrada mientras Diego cruza de pie y solo abre al agacharse encima. Los seis guardianes usan ataques tipados con avisos sin daño, ventanas para lanzamientos y articulaciones raster sin dependencia física. La victoria de cada uno usa su propio ID y se puede rejugar. Los datos JSON, sprites, música y recursos binarios se comprueban dentro del paquete Android.
+
 ## Costa de Coral 2-1 · La ruta de la marea
 
 `coral_level_01.tscn` inyecta su recurso independiente en la composición compartida. `CoralStage` dibuja la costa y construye la gruta aprobada. Reutiliza el movimiento de plataformas para cinco balsas horizontales con parada en ambas orillas y los servicios existentes de colección y progreso. Goterón tiene patrulla terrestre sin persecución, con el mismo contrato de daño lateral, pisotón y arrojadizos. Los tres faroles conservan las vidas al activarse. [Ficha del nivel](niveles/world_02_level_01.json).
@@ -15,6 +25,12 @@ Se conserva la elección artística «opción A» del plan previo, sin redefinir
 ## Costa de Coral 2-2 · Los muelles de la marea
 
 `coral_level_02.tscn` comparte la composición de Costa e inyecta sus propios datos. El selector reutiliza el menú del Bosque con el catálogo de Costa. Tanto el selector como el botón de continuación tras 2-1 consultan la victoria por ID en el guardado existente. Los elevadores reutilizan el transporte físico y la recuperación espacial de las balsas. El secreto tiene entrada y salida físicas bajo una cubierta que se puede cruzar por arriba. [Ficha del nivel](niveles/world_02_level_02.json).
+
+## Costa de Coral 2-3 · El faro de las mareas
+
+`coral_level_03.tscn` reutiliza la composición del mundo e inyecta el recurso generado por `build_coral_level_03.py`. El selector y la victoria de 2-2 consultan el ID completado en el guardado existente. La cubierta ofrece ruta por encima de la cueva; debajo, un elevador y dos balsas se reinician con la lógica espacial del farol y una rampa física devuelve a la orilla. La colección usa el mismo servicio y esquema. Tras las tres aventuras, Corazán abre su arena propia y registra la victoria por ID. No abre un mundo todavía.
+
+La extracción para validar Android distingue recursos con el hash de la ruta completa, no por el nombre compartido entre mundos. Las pruebas leen los binarios exportados de Bosque, Nudor y Coral 2-1 a 2-3. [Ficha y alcance](niveles/world_02_level_03.json).
 
 ## Tercera aventura y Nudor · 0.15.0
 

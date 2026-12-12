@@ -147,7 +147,7 @@ func show_map() -> void:
 	_title.text = "Elige tu mundo"
 	_eyebrow.text = "LAS AVENTURAS DE DIEGO"
 	_subtitle.text = ""
-	_status.text = "Bosque Esmeralda y Costa de Coral disponibles."
+	_status.text = "Recorridos de prueba · Los jefes pendientes no están incluidos." if WorldCatalog.preview_routes() else "Completa un mundo para abrir el siguiente."
 	_layout()
 	world_map.world_buttons[0].grab_focus()
 	_log_map_ready.call_deferred()
@@ -231,9 +231,9 @@ func _layout() -> void:
 func _request_world(world_id: String) -> void:
 	if _loading:
 		return
-	var target: String = WorldCatalog.scene_for(world_id)
+	var target: String = WorldCatalog.scene_for(world_id, world_map.progress, WorldCatalog.preview_routes())
 	if target.is_empty():
-		_status.text = "Mundo bloqueado · Esta aventura estará disponible más adelante."
+		_status.text = WorldCatalog.unavailable_reason(world_id, world_map.progress)
 		return
 	_loading = true
 	_status.text = "Preparando aventura…"

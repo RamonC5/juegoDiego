@@ -1,0 +1,9 @@
+{
+  "art": "res://game/assets/textures/characters/alisol/parts_v001.png",
+  "attacks": ["dive", "wave"],
+  "color": "889DDA",
+  "warning": [
+    "Alisol se agacha: apártate de la picada.",
+    "Alisol abre las alas: ponte a resguardo junto a la roca."
+  ]
+}

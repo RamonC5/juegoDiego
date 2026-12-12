@@ -20,6 +20,7 @@ var firefly: ForestFirefly
 var leaves: int = 0
 var crystals: int = 0
 var total_leaves: int = 0
+var total_crystals: int = 0
 var defeated_enemies: int = 0
 var checkpoint_active: bool = false
 var active_checkpoint_index: int = -1
@@ -392,7 +393,9 @@ func _add_collectible(at: Vector2, crystal: bool = false) -> void:
 		else:
 			leaves += 1
 	collectibles.append(collectible)
-	if not crystal:
+	if crystal:
+		total_crystals += 1
+	else:
 		total_leaves += 1
 
 

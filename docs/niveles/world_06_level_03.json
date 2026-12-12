@@ -1,0 +1,355 @@
+{
+  "schema_version": 2,
+  "tipo": "nivel",
+  "id": "world_06_level_03",
+  "nombre": "Pantano 6-3 · El corazón del pantano",
+  "estado": "ampliacion",
+  "fuentes": [
+    {
+      "ruta": "AGENTS.md",
+      "revision": "2026-12-12",
+      "observacion": "Tres llaves, faroles no curativos y consultas de secretos antes de construir."
+    },
+    {
+      "ruta": "game/data/worlds/world_06/level_03.tres",
+      "revision": "2026-12-12",
+      "observacion": "Tramos jugables. La ficha de la variante secreta aprobada se carga por separado."
+    },
+    {
+      "ruta": "game/data/worlds/world_06/secret_03.json",
+      "revision": "2026-12-12",
+      "observacion": "Ubicación y actividad aprobadas; datos del ramal opcional."
+    }
+  ],
+  "mundo_id": "world_06",
+  "categoria": "aventura",
+  "orden": 3,
+  "desbloqueo_requiere": [
+    "world_06_level_02"
+  ],
+  "dinamicas_nuevas_obligatorias": [],
+  "segmentos": [
+    {
+      "id": "pantano_00",
+      "nombre": "Las raíces dobles",
+      "principal": true,
+      "minutos_estimados": [
+        1.55,
+        1.74
+      ],
+      "dinamicas": [
+        "puente_diana"
+      ],
+      "proposito": "Lanzar una piña a la diana, abrir el puente y habilitar retorno."
+    },
+    {
+      "id": "pantano_01",
+      "nombre": "La curva del agua oscura",
+      "principal": true,
+      "minutos_estimados": [
+        1.5,
+        1.74
+      ],
+      "dinamicas": [
+        "saltos_plataformas",
+        "doble_salto"
+      ],
+      "proposito": "Cruzar con tres saltos cortos y recuperables entre raíces."
+    },
+    {
+      "id": "pantano_02",
+      "nombre": "La llave de los juncos",
+      "principal": true,
+      "minutos_estimados": [
+        1.6,
+        1.84
+      ],
+      "dinamicas": [
+        "doble_salto"
+      ],
+      "proposito": "Escalonar tres repisas y recoger la llave de raíz; bajar por ambos lados."
+    },
+    {
+      "id": "pantano_03",
+      "nombre": "El barranco de los mangles",
+      "principal": true,
+      "minutos_estimados": [
+        1.8,
+        2.04
+      ],
+      "dinamicas": [
+        "lianas_oscilantes"
+      ],
+      "proposito": "Balancear y soltar entre lianas para cruzar; orillas visibles y accesibles al volver."
+    },
+    {
+      "id": "pantano_04",
+      "nombre": "Las terrazas de hongos",
+      "principal": true,
+      "minutos_estimados": [
+        1.45,
+        1.64
+      ],
+      "dinamicas": [
+        "patrulla_de_terron",
+        "doble_salto"
+      ],
+      "proposito": "Cruzar el tramo entre apoyos separados o evitar guardianes por la arena."
+    },
+    {
+      "id": "pantano_05",
+      "nombre": "El canal doble",
+      "principal": true,
+      "minutos_estimados": [
+        1.5,
+        1.69
+      ],
+      "dinamicas": [
+        "troncos_viajeros"
+      ],
+      "proposito": "Subir al tronco cuando se detiene y cruzar el cauce sin exigir carrera."
+    },
+    {
+      "id": "pantano_06",
+      "nombre": "La llave del islote",
+      "principal": true,
+      "minutos_estimados": [
+        1.6,
+        1.84
+      ],
+      "dinamicas": [
+        "doble_salto"
+      ],
+      "proposito": "Escalonar tres repisas y recoger la llave de raíz; bajar por ambos lados."
+    },
+    {
+      "id": "pantano_07",
+      "nombre": "La bóveda de lianas",
+      "principal": true,
+      "minutos_estimados": [
+        1.8,
+        2.04
+      ],
+      "dinamicas": [
+        "lianas_oscilantes"
+      ],
+      "proposito": "Balancear y soltar entre lianas para cruzar; orillas visibles y accesibles al volver."
+    },
+    {
+      "id": "pantano_08",
+      "nombre": "La plataforma de los líquenes",
+      "principal": true,
+      "minutos_estimados": [
+        1.5,
+        1.74
+      ],
+      "dinamicas": [
+        "saltos_plataformas",
+        "doble_salto"
+      ],
+      "proposito": "Cruzar con tres saltos cortos y recuperables entre raíces."
+    },
+    {
+      "id": "pantano_09",
+      "nombre": "El puente de las dos orillas",
+      "principal": true,
+      "minutos_estimados": [
+        1.55,
+        1.74
+      ],
+      "dinamicas": [
+        "puente_diana"
+      ],
+      "proposito": "Lanzar una piña a la diana, abrir el puente y habilitar retorno."
+    },
+    {
+      "id": "pantano_10",
+      "nombre": "La llave del corazón",
+      "principal": true,
+      "minutos_estimados": [
+        1.6,
+        1.84
+      ],
+      "dinamicas": [
+        "doble_salto"
+      ],
+      "proposito": "Escalonar tres repisas y recoger la llave de raíz; bajar por ambos lados."
+    },
+    {
+      "id": "pantano_11",
+      "nombre": "El último manglar",
+      "principal": true,
+      "minutos_estimados": [
+        1.8,
+        2.04
+      ],
+      "dinamicas": [
+        "lianas_oscilantes"
+      ],
+      "proposito": "Balancear y soltar entre lianas para cruzar; orillas visibles y accesibles al volver."
+    },
+    {
+      "id": "entre_raices_gemelas",
+      "nombre": "Entre raices gemelas",
+      "principal": false,
+      "minutos_estimados": [
+        1,
+        2
+      ],
+      "dinamicas": [
+        "lianas_oscilantes"
+      ],
+      "proposito": "Cambiar entre dos lianas e impulsarse hacia una repisa alta que guarda el cristal máximo."
+    }
+  ],
+  "llaves": [
+    {
+      "ranura": 1,
+      "segmento_id": "pantano_02",
+      "obtencion": "Subir las repisas de raíz y recogerla sin ocupar las manos."
+    },
+    {
+      "ranura": 2,
+      "segmento_id": "pantano_06",
+      "obtencion": "Subir las repisas de raíz y recogerla sin ocupar las manos."
+    },
+    {
+      "ranura": 3,
+      "segmento_id": "pantano_10",
+      "obtencion": "Subir las repisas de raíz y recogerla sin ocupar las manos."
+    }
+  ],
+  "salida": {
+    "condicion": "tres_llaves",
+    "descripcion": "Portón del manglar en (41230,600), sin requisito de cristales o secretos.",
+    "retorno_objetivos_pendientes": true
+  },
+  "puntos_control": [
+    {
+      "id": "farol_1",
+      "despues_de_segmento_id": "pantano_02",
+      "restaura_vidas": false,
+      "posicion": [
+        10235,
+        600
+      ]
+    },
+    {
+      "id": "farol_2",
+      "despues_de_segmento_id": "pantano_05",
+      "restaura_vidas": false,
+      "posicion": [
+        20565,
+        600
+      ]
+    },
+    {
+      "id": "farol_3",
+      "despues_de_segmento_id": "pantano_08",
+      "restaura_vidas": false,
+      "posicion": [
+        30925,
+        600
+      ]
+    }
+  ],
+  "intervalo_maximo_faroles_minutos": 6.2,
+  "duracion": {
+    "minimo_primera_partida_minutos": 15,
+    "objetivo_minutos": [
+      18,
+      22
+    ],
+    "estado": "estimada",
+    "muestras": []
+  },
+  "persistencia": {
+    "al_morir": "Mantener llaves y colección; reconstruir mecanismos resueltos anteriores al farol y rearmar los posteriores, sus herramientas y enemigos.",
+    "al_cerrar": "Conservar colección, equipo y resultados. Reiniciar posición, llaves y mecanismos; no guarda el intento.",
+    "al_rejugar": "Nuevo intento con las tres llaves y mecanismos. Mantener colección por ID sin duplicados y la ropa obtenida.",
+    "al_activar_punto_control": "Guardar reaparición y progreso anterior sin cambiar las vidas actuales ni su máximo; tres puntos por nivel."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Lianas, pilares visibles, raíz de aterrizaje y ayudas en pausa; faroles sobre tierra firme.",
+    "equivalencia_visual_sonora": "Objetivos y ayudas no dependen del audio; instrucciones en pausa, HUD con nombres accesibles e iconos con cantidades.",
+    "legibilidad_movil": "Selector adaptable al área segura, foco visible y botones mayores de 48 px. Sin nuevos rótulos flotantes en el escenario.",
+    "ajustes_control": "Mismos toques, doble salto, trepa manual, lanzamiento aéreo, teclado y mando. Movimiento reducido y volumen conservados."
+  },
+  "validacion": {
+    "funcional": [
+      "La prueba comprueba las llaves, faroles y salida reales; aísla combate y reposiciona entre retos."
+    ],
+    "jugando": [
+      "Pendiente primera partida de público objetivo y dispositivos físicos."
+    ],
+    "evidencias": [
+      "Godot 4.7.2: 47 comprobaciones de tres escenas, 0 fallos; tools/tests/test_world_06_routes.gd.",
+      "docs/worlds/world_06.md"
+    ]
+  },
+  "zonas_secretas": [
+    {
+      "id": "entre_raices_gemelas",
+      "segmento_id": "entre_raices_gemelas",
+      "opcional": true,
+      "ubicacion": "Junto al tercer farol, detrás de dos raíces grandes de mangle.",
+      "entrada": "Un tótem de raíz bifurcada marca un descenso visible por repisas.",
+      "actividad": "Cambiar entre dos lianas e impulsarse hacia una repisa alta que guarda el cristal máximo.",
+      "recompensa": "Un cristal máximo opcional.",
+      "salida": "Volver por una rampa ancha al camino.",
+      "totem": {
+        "ubicacion": "Junto al tercer farol, detrás de dos raíces grandes de mangle.",
+        "aspecto": "Madera arrastrada, musgo y raíces talladas.",
+        "pista": "Silueta sobre suelo firme y ayuda en pausa."
+      },
+      "validacion_usuario": {
+        "estado": "validada",
+        "fecha": "2026-12-12",
+        "decision": "«Apruebo los secretos de los seis mundos».",
+        "ubicacion_validada": "Junto al tercer farol, detrás de dos raíces grandes de mangle.",
+        "actividad_validada": "Cambiar entre dos lianas e impulsarse hacia una repisa alta que guarda el cristal máximo."
+      }
+    }
+  ],
+  "coleccionables": [
+    {
+      "id": "world_06_level_03_leaf_310_551",
+      "dificultad": "comun",
+      "segmento_id": "pantano_00",
+      "opcional": true,
+      "obtencion": "Hojas en el recorrido principal y las repisas.",
+      "recompensa": "Ropa por hojas acumuladas, sin gasto.",
+      "persistencia": "Colección local permanente por ID de nivel y coordenadas."
+    },
+    {
+      "id": "world_06_level_03_crystal_9287_50",
+      "dificultad": "maxima",
+      "segmento_id": "pantano_02",
+      "opcional": true,
+      "obtencion": "Desvío opcional a una repisa en (9287,50) sin bloquear la llave.",
+      "recompensa": "Colección de cristales permanente, sin condición para avanzar.",
+      "persistencia": "Colección local por ID, sin duplicados.",
+      "id_persistente": "world_06_level_03/crystal/9287/50"
+    },
+    {
+      "id": "world_06_level_03_crystal_22587_50",
+      "dificultad": "maxima",
+      "segmento_id": "pantano_06",
+      "opcional": true,
+      "obtencion": "Desvío opcional a una repisa en (22587,50) sin bloquear la llave.",
+      "recompensa": "Colección de cristales permanente, sin condición para avanzar.",
+      "persistencia": "Colección local por ID, sin duplicados.",
+      "id_persistente": "world_06_level_03/crystal/22587/50"
+    },
+    {
+      "id": "world_06_level_03_crystal_36587_50",
+      "dificultad": "maxima",
+      "segmento_id": "pantano_10",
+      "opcional": true,
+      "obtencion": "Desvío opcional a una repisa en (36587,50) sin bloquear la llave.",
+      "recompensa": "Colección de cristales permanente, sin condición para avanzar.",
+      "persistencia": "Colección local por ID, sin duplicados.",
+      "id_persistente": "world_06_level_03/crystal/36587/50"
+    }
+  ]
+}

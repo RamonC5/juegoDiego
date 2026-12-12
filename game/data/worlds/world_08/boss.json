@@ -1,0 +1,10 @@
+{
+  "art": "res://game/assets/textures/characters/calderon/parts_v001.png",
+  "attacks": ["strike", "wave"],
+  "final_phase": true,
+  "color": "ED854A",
+  "warning": [
+    "Calderón marca el suelo. Sal de la marca antes del pisotón.",
+    "Calderón alza la cola. Salta por encima de la brasa rodante."
+  ]
+}

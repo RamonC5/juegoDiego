@@ -16,12 +16,40 @@ const WORLDS: Array[Dictionary] = [
 ]
 
 
-static func scene_for(world_id: String) -> String:
-	# El bloqueo se valida aquí, además de presentarse en la interfaz.
-	for world in WORLDS:
-		if world.id == world_id:
+static func preview_routes() -> bool:
+	return bool(ProjectSettings.get_setting("super_diego/preview_routes", false))
+
+
+static func scene_for(world_id: String, progress: LevelProgress = null, preview: bool = false) -> String:
+	for i in WORLDS.size():
+		var world: Dictionary = WORLDS[i]
+		if world.id != world_id:
+			continue
+		if i < 2:
 			return world.scene
+		var selector := "res://game/boot/campaign/%s/menu.tscn" % world_id
+		if not ResourceLoader.exists(selector):
+			return ""
+		return selector if preview or (progress != null and progress.is_completed(WORLDS[i - 1].id + "_boss")) else ""
 	return ""
+
+
+static func next_world_after(world_id: String, progress: LevelProgress) -> String:
+	for i in range(WORLDS.size() - 1):
+		if WORLDS[i].id == world_id:
+			return scene_for(WORLDS[i + 1].id, progress)
+	return ""
+
+
+static func unavailable_reason(world_id: String, progress: LevelProgress) -> String:
+	for i in range(2, WORLDS.size()):
+		if WORLDS[i].id != world_id:
+			continue
+		if not ResourceLoader.exists("res://game/boot/campaign/%s/menu.tscn" % world_id):
+			return "Mundo bloqueado · Esta aventura estará disponible más adelante."
+		if not progress.is_completed(WORLDS[i - 1].id + "_boss"):
+			return "Mundo bloqueado · Vence al jefe de %s." % WORLDS[i - 1].name
+	return "Mundo bloqueado · Esta aventura estará disponible más adelante."
 
 
 static func name_for(world_id: String) -> String:

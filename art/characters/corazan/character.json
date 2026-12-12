@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "character_id": "corazan",
+  "display_name": "Corazán, guardián del faro",
+  "role": "boss",
+  "world_ids": [
+    "world_02"
+  ],
+  "design_status": "user_selected",
+  "selection": "2026-12-12: Sí, Corazán",
+  "visual_reference": {
+    "path": "game/assets/textures/characters/goteron/idle_v001.png",
+    "use": "Acabado raster 2D."
+  },
+  "frame_size": [
+    512,
+    512
+  ],
+  "image_size": [
+    1536,
+    1024
+  ],
+  "pivot_px": [
+    247,
+    430
+  ],
+  "display_scale": 0.385,
+  "animations": [
+    {
+      "technique": "Poses cerrada y abierta; pinza, muñeca, cuatro apoyos y campana articulados",
+      "path": "game/assets/textures/characters/corazan/parts_v001.png",
+      "grid": [
+        3,
+        2
+      ],
+      "actions": [
+        "idle",
+        "claw_warning",
+        "claw",
+        "bell_warning",
+        "wave",
+        "open",
+        "hurt",
+        "defeated"
+      ],
+      "transition_seconds": 0.125
+    }
+  ],
+  "generation": {
+    "tool": "image_gen",
+    "mode": "built_in",
+    "generated_on": "2026-12-12",
+    "prompts_path": "art/characters/corazan/prompts.md"
+  },
+  "validation": {
+    "sha256": "72a201d7bee0f2b289250275fe04d5dea0d8744b6ac95accd0fc863e370e4403",
+    "technical": "PNG RGBA. Las seis siluetas de alfa 128 o superior están separadas. Quedan píxeles de alfa débil en los márgenes; el shader atenúa los residuos sin modificar el PNG fuente. La física no depende del alfa.",
+    "pending": [
+      "Android y Windows físicos."
+    ]
+  },
+  "integration_status": "godot_checked",
+  "motion": {
+    "technique": "Sprite2D con recortes y pivotes, mezcla de poses, campana sincronizada con los dos golpes.",
+    "rig": "game/features/bosses/corazan_visual.gd",
+    "recipe": "Onda de reposo de 3,2 rad/s y apoyos con 1,35 rad de desfase; muñeca gira en contrafase de hombro. Movimiento reducido conserva los avisos."
+  }
+}

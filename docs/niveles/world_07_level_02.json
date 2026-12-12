@@ -1,0 +1,382 @@
+{
+  "schema_version": 2,
+  "tipo": "nivel",
+  "id": "world_07_level_02",
+  "nombre": "Islas del Cielo 7-2 · El puente de los alisios",
+  "estado": "ampliacion",
+  "fuentes": [
+    {
+      "ruta": "AGENTS.md",
+      "revision": "5b5b4b4",
+      "observacion": "Tres llaves, tres faroles sin recarga y validación previa del secreto."
+    },
+    {
+      "ruta": "tools/authoring/build_world_07.py",
+      "revision": "2026-12-12",
+      "observacion": "Ruta principal implementada con generador determinista."
+    },
+    {
+      "ruta": "game/data/worlds/world_07/secret_02.json",
+      "revision": "2026-12-12",
+      "observacion": "Datos del secreto validado; prueba de integración por separado."
+    }
+  ],
+  "mundo_id": "world_07",
+  "categoria": "aventura",
+  "orden": 2,
+  "desbloqueo_requiere": [
+    "world_07_level_01"
+  ],
+  "dinamicas_nuevas_obligatorias": [
+    "relevo_aerolitas"
+  ],
+  "segmentos": [
+    {
+      "id": "cielo_01",
+      "nombre": "La ensenada de aire",
+      "principal": true,
+      "minutos_estimados": [
+        1,
+        1.25
+      ],
+      "dinamicas": [
+        "salto_entre_repisas"
+      ],
+      "proposito": "Elegir una repisa visible y cruzar entre resguardos."
+    },
+    {
+      "id": "cielo_02",
+      "nombre": "La estación de ensayo",
+      "principal": true,
+      "minutos_estimados": [
+        1,
+        1.25
+      ],
+      "dinamicas": [
+        "ensayo_aerolita"
+      ],
+      "proposito": "Practicar un ascenso con una caída sobre suelo firme."
+    },
+    {
+      "id": "cielo_03",
+      "nombre": "Las dos barcas del viento",
+      "principal": true,
+      "minutos_estimados": [
+        1.25,
+        1.5
+      ],
+      "dinamicas": [
+        "relevo_aerolitas"
+      ],
+      "proposito": "Cruzar en dos cubiertas que hacen parada en un islote intermedio."
+    },
+    {
+      "id": "cielo_04",
+      "nombre": "Llave de la torre partida",
+      "principal": true,
+      "minutos_estimados": [
+        1.25,
+        1.5
+      ],
+      "dinamicas": [
+        "ascenso_balcon"
+      ],
+      "proposito": "Tomar la plataforma ascendente y saltar a un balcón visible. La llave se recoge al llegar al apoyo superior."
+    },
+    {
+      "id": "cielo_05",
+      "nombre": "La senda de estelas",
+      "principal": true,
+      "minutos_estimados": [
+        1.25,
+        1.5
+      ],
+      "dinamicas": [
+        "doble_salto_cielo"
+      ],
+      "proposito": "Encadenar saltos cortos a rocas anchas con descanso entre saltos."
+    },
+    {
+      "id": "cielo_06",
+      "nombre": "El vuelo del Nóctilo",
+      "principal": true,
+      "minutos_estimados": [
+        1,
+        1.25
+      ],
+      "dinamicas": [
+        "patrulla_cielo"
+      ],
+      "proposito": "Observar la patrulla y pasar por arriba, por abajo o con un pisotón."
+    },
+    {
+      "id": "cielo_07",
+      "nombre": "Los fondeaderos",
+      "principal": true,
+      "minutos_estimados": [
+        1.25,
+        1.5
+      ],
+      "dinamicas": [
+        "relevo_aerolitas"
+      ],
+      "proposito": "Cruzar en dos cubiertas que hacen parada en un islote intermedio."
+    },
+    {
+      "id": "cielo_08",
+      "nombre": "Llave del cabo alto",
+      "principal": true,
+      "minutos_estimados": [
+        1,
+        1.25
+      ],
+      "dinamicas": [
+        "ascenso_escalonado"
+      ],
+      "proposito": "Subir por terrazas y volver por las inferiores cuando haga falta. La llave se recoge al llegar al apoyo superior."
+    },
+    {
+      "id": "cielo_09",
+      "nombre": "El paso del alisio",
+      "principal": true,
+      "minutos_estimados": [
+        1,
+        1.25
+      ],
+      "dinamicas": [
+        "doble_salto_cielo"
+      ],
+      "proposito": "Encadenar saltos cortos a rocas anchas con descanso entre saltos."
+    },
+    {
+      "id": "cielo_10",
+      "nombre": "El embarcadero doble",
+      "principal": true,
+      "minutos_estimados": [
+        1.25,
+        1.5
+      ],
+      "dinamicas": [
+        "relevo_aerolitas"
+      ],
+      "proposito": "Cruzar en dos cubiertas que hacen parada en un islote intermedio."
+    },
+    {
+      "id": "cielo_11",
+      "nombre": "Dos balcones mirándose",
+      "principal": true,
+      "minutos_estimados": [
+        1.25,
+        1.5
+      ],
+      "dinamicas": [
+        "ascenso_diagonal"
+      ],
+      "proposito": "Subir con una cubierta diagonal, sin salto ciego desde abajo."
+    },
+    {
+      "id": "cielo_12",
+      "nombre": "Descanso del globo",
+      "principal": true,
+      "minutos_estimados": [
+        1,
+        1.25
+      ],
+      "dinamicas": [
+        "salto_entre_repisas"
+      ],
+      "proposito": "Cambiar de altura sin saltar al vacío."
+    },
+    {
+      "id": "cielo_13",
+      "nombre": "El islote de la campana",
+      "principal": true,
+      "minutos_estimados": [
+        1.25,
+        1.5
+      ],
+      "dinamicas": [
+        "relevo_aerolitas"
+      ],
+      "proposito": "Cruzar en dos cubiertas que hacen parada en un islote intermedio."
+    },
+    {
+      "id": "cielo_14",
+      "nombre": "Llave de la proa celeste",
+      "principal": true,
+      "minutos_estimados": [
+        1.25,
+        1.5
+      ],
+      "dinamicas": [
+        "ascenso_diagonal"
+      ],
+      "proposito": "Subir con una cubierta diagonal, sin salto ciego desde abajo. La llave se recoge al llegar al apoyo superior."
+    },
+    {
+      "id": "cielo_15",
+      "nombre": "Las últimas estelas",
+      "principal": true,
+      "minutos_estimados": [
+        1,
+        1.25
+      ],
+      "dinamicas": [
+        "doble_salto_cielo"
+      ],
+      "proposito": "Encadenar saltos cortos a rocas anchas con descanso entre saltos."
+    },
+    {
+      "id": "cielo_16",
+      "nombre": "Puerta de las veletas",
+      "principal": true,
+      "minutos_estimados": [
+        1,
+        1.25
+      ],
+      "dinamicas": [
+        "salto_entre_repisas"
+      ],
+      "proposito": "Elegir una repisa visible y cruzar entre resguardos."
+    },
+    {
+      "id": "camara_del_viento",
+      "nombre": "Camara del viento",
+      "principal": false,
+      "minutos_estimados": [
+        1,
+        2
+      ],
+      "dinamicas": [
+        "desvio_opcional"
+      ],
+      "proposito": "Viajar en una cubierta lateral y recoger un cristal intermedio."
+    }
+  ],
+  "llaves": [
+    {
+      "ranura": 1,
+      "segmento_id": "cielo_04",
+      "obtencion": "Subir al apoyo alto y pasar por la llave."
+    },
+    {
+      "ranura": 2,
+      "segmento_id": "cielo_08",
+      "obtencion": "Subir al apoyo alto y pasar por la llave."
+    },
+    {
+      "ranura": 3,
+      "segmento_id": "cielo_14",
+      "obtencion": "Subir al apoyo alto y pasar por la llave."
+    }
+  ],
+  "salida": {
+    "condicion": "tres_llaves",
+    "descripcion": "Puerta después de la última terraza. Descansos y plataformas de retorno si falta una llave.",
+    "retorno_objetivos_pendientes": true
+  },
+  "puntos_control": [
+    {
+      "id": "farol_1",
+      "despues_de_segmento_id": "cielo_04",
+      "restaura_vidas": false
+    },
+    {
+      "id": "farol_2",
+      "despues_de_segmento_id": "cielo_08",
+      "restaura_vidas": false
+    },
+    {
+      "id": "farol_3",
+      "despues_de_segmento_id": "cielo_12",
+      "restaura_vidas": false
+    }
+  ],
+  "intervalo_maximo_faroles_minutos": 6,
+  "duracion": {
+    "minimo_primera_partida_minutos": 15,
+    "objetivo_minutos": [
+      18,
+      22
+    ],
+    "estado": "estimada",
+    "muestras": []
+  },
+  "persistencia": {
+    "al_morir": "Mantiene llaves y colección, y rearma los ciclos después del farol activo.",
+    "al_cerrar": "Conserva colección, equipo y mejores resultados. El intento vuelve a empezar.",
+    "al_rejugar": "Reaparecen las llaves. No duplica cristales recogidos.",
+    "al_activar_punto_control": "Guarda la reaparición sin cambiar vidas actuales ni el máximo."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Apoyos visibles, plataformas anchas, pausas en ambos extremos y progreso de llaves numérico.",
+    "equivalencia_visual_sonora": "Las indicaciones no dependen del sonido y pueden leerse en pausa.",
+    "legibilidad_movil": "Puntos de apoyo visibles; contraste y tacto aún pendientes de observar en dispositivo físico.",
+    "ajustes_control": "Tacto, teclado y mando; sensibilidad y asignación del juego base."
+  },
+  "validacion": {
+    "funcional": [
+      "Verificar tres llaves, puerta, faroles y maniobras con la escena de campaña.",
+      "Comprobar entrada, actividad, recompensa y salida del secreto aprobado sin exigirlo para avanzar."
+    ],
+    "jugando": [
+      "Prueba automatizada de geometría con enemigos aislados; no es una muestra humana de primera partida."
+    ],
+    "evidencias": [
+      "tools/tests/test_world_07_routes.gd"
+    ]
+  },
+  "zonas_secretas": [
+    {
+      "id": "camara_del_viento",
+      "segmento_id": "camara_del_viento",
+      "opcional": true,
+      "ubicacion": "Cámara de viento bajo el embarcadero doble, poco después del segundo farol.",
+      "entrada": "Bajada al muelle lateral junto al tótem.",
+      "actividad": "Viajar en una cubierta lateral y recoger un cristal intermedio.",
+      "recompensa": "Cristal intermedio permanente.",
+      "salida": "Escalera corta de regreso al embarcadero.",
+      "totem": {
+        "ubicacion": "Junto al acceso, sobre suelo firme, en el tramo del anclaje x=28080.",
+        "aspecto": "Pluma tallada de piedra pálida con respaldo de cobre.",
+        "pista": "Silueta de pluma, resplandor suave y pista en pausa, sin texto flotante."
+      },
+      "validacion_usuario": {
+        "estado": "validada",
+        "fecha": "2026-12-12",
+        "decision": "Apruebo los secretos de los seis mundos",
+        "ubicacion_validada": "Cámara de viento bajo el embarcadero doble, poco después del segundo farol.",
+        "actividad_validada": "Viajar en una cubierta lateral y recoger un cristal intermedio."
+      }
+    }
+  ],
+  "coleccionables": [
+    {
+      "id": "cristal_cielo_2_1",
+      "dificultad": "intermedia",
+      "segmento_id": "cielo_06",
+      "opcional": true,
+      "obtencion": "Subir a la repisa elevada o tomar la ruta por rocas indicada en el tramo.",
+      "recompensa": "Suma un cristal a la colección permanente.",
+      "persistencia": "ID de nivel, tipo y coordenadas; no se duplica."
+    },
+    {
+      "id": "cristal_cielo_2_2",
+      "dificultad": "intermedia",
+      "segmento_id": "cielo_11",
+      "opcional": true,
+      "obtencion": "Subir a la repisa elevada o tomar la ruta por rocas indicada en el tramo.",
+      "recompensa": "Suma un cristal a la colección permanente.",
+      "persistencia": "ID de nivel, tipo y coordenadas; no se duplica."
+    },
+    {
+      "id": "cristal_cielo_2_3",
+      "dificultad": "intermedia",
+      "segmento_id": "cielo_15",
+      "opcional": true,
+      "obtencion": "Subir a la repisa elevada o tomar la ruta por rocas indicada en el tramo.",
+      "recompensa": "Suma un cristal a la colección permanente.",
+      "persistencia": "ID de nivel, tipo y coordenadas; no se duplica."
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "character_id": "escaral",
+  "display_name": "Escaral, guardián de la arenisca",
+  "role": "boss",
+  "world_ids": ["world_03"],
+  "design_status": "user_selected",
+  "selection": "2026-12-12: Apruebo los seis jefes",
+  "frame_size": [724, 724],
+  "image_size": [2172, 724],
+  "pivot_px": [362, 591],
+  "animations": [
+    {
+      "technique": "Dos poses raster y una pata separada para articulación",
+      "path": "game/assets/textures/characters/escaral/parts_v001.png",
+      "grid": [3, 1],
+      "actions": ["closed", "seal_open", "foreleg"]
+    }
+  ],
+  "generation": {
+    "tool": "image_gen",
+    "mode": "built_in",
+    "generated_on": "2026-12-12",
+    "prompts_path": "art/characters/escaral/prompts.md"
+  },
+  "validation": {
+    "rgba_with_transparency": true,
+    "visual_inspection": "Se distinguen el caparazón, el sello descubierto y la pata; las dos poses coinciden en la altura de apoyo."
+  }
+}

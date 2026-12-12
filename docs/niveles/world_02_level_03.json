@@ -1,0 +1,387 @@
+{
+  "schema_version": 2,
+  "tipo": "nivel",
+  "id": "world_02_level_03",
+  "nombre": "Costa de Coral 2-3 · El faro de las mareas",
+  "estado": "implementada",
+  "fuentes": [
+    {
+      "ruta": "AGENTS.md",
+      "revision": "814b007a",
+      "observacion": "Tres llaves, tres faroles, secreto opcional aprobado y colección máxima en la tercera aventura."
+    },
+    {
+      "ruta": "Conversación Super Diego 2-3",
+      "revision": "2026-12-12",
+      "observacion": "Ramón eligió «Sí, la cueva de marea»."
+    }
+  ],
+  "mundo_id": "world_02",
+  "categoria": "aventura",
+  "orden": 3,
+  "desbloqueo_requiere": [
+    "world_02_level_02"
+  ],
+  "dinamicas_nuevas_obligatorias": [
+    "relevo_de_balsas"
+  ],
+  "segmentos": [
+    {
+      "id": "faro_00",
+      "nombre": "La playa del faro",
+      "principal": true,
+      "minutos_estimados": [
+        1.125,
+        1.375
+      ],
+      "dinamicas": [
+        "patrulla_de_goteron"
+      ],
+      "proposito": "Atravesar arena o elegir repisas opcionales."
+    },
+    {
+      "id": "faro_01",
+      "nombre": "Ensayo de relevos",
+      "principal": true,
+      "minutos_estimados": [
+        1.125,
+        1.375
+      ],
+      "dinamicas": [
+        "relevo_de_balsas"
+      ],
+      "proposito": "Practicar relevos sobre arena antes del primer canal."
+    },
+    {
+      "id": "faro_02",
+      "nombre": "El primer canal doble",
+      "principal": true,
+      "minutos_estimados": [
+        1.125,
+        1.375
+      ],
+      "dinamicas": [
+        "relevo_de_balsas"
+      ],
+      "proposito": "Cruzar sobre dos balsas con un islote de descanso y retorno."
+    },
+    {
+      "id": "faro_03",
+      "nombre": "La llave de la escollera",
+      "principal": true,
+      "minutos_estimados": [
+        1.125,
+        1.375
+      ],
+      "dinamicas": [
+        "elevadores_de_muelle"
+      ],
+      "proposito": "Usar elevador, recoger una llave y bajar por el lado opuesto."
+    },
+    {
+      "id": "faro_04",
+      "nombre": "El paseo de las conchas",
+      "principal": true,
+      "minutos_estimados": [
+        1.125,
+        1.375
+      ],
+      "dinamicas": [
+        "patrulla_de_goteron"
+      ],
+      "proposito": "Atravesar arena o elegir repisas opcionales."
+    },
+    {
+      "id": "faro_05",
+      "nombre": "La garganta de espuma",
+      "principal": true,
+      "minutos_estimados": [
+        1.125,
+        1.375
+      ],
+      "dinamicas": [
+        "relevo_de_balsas"
+      ],
+      "proposito": "Cruzar sobre dos balsas con un islote de descanso y retorno."
+    },
+    {
+      "id": "faro_06",
+      "nombre": "El muelle elevado",
+      "principal": true,
+      "minutos_estimados": [
+        1.125,
+        1.375
+      ],
+      "dinamicas": [
+        "elevadores_de_muelle"
+      ],
+      "proposito": "Combinar elevación y doble salto; el cristal alto es opcional."
+    },
+    {
+      "id": "faro_07",
+      "nombre": "La llave de la linterna",
+      "principal": true,
+      "minutos_estimados": [
+        1.125,
+        1.375
+      ],
+      "dinamicas": [
+        "elevadores_de_muelle"
+      ],
+      "proposito": "Usar elevador, recoger una llave y bajar por el lado opuesto."
+    },
+    {
+      "id": "faro_08",
+      "nombre": "El camino de las pozas",
+      "principal": true,
+      "minutos_estimados": [
+        1.125,
+        1.375
+      ],
+      "dinamicas": [
+        "doble_salto"
+      ],
+      "proposito": "Saltar a la cubierta o tomar la cueva opcional."
+    },
+    {
+      "id": "faro_09",
+      "nombre": "Las dos orillas",
+      "principal": true,
+      "minutos_estimados": [
+        1.125,
+        1.375
+      ],
+      "dinamicas": [
+        "relevo_de_balsas"
+      ],
+      "proposito": "Cruzar sobre dos balsas con un islote de descanso y retorno."
+    },
+    {
+      "id": "faro_10",
+      "nombre": "La torre baja",
+      "principal": true,
+      "minutos_estimados": [
+        1.125,
+        1.375
+      ],
+      "dinamicas": [
+        "elevadores_de_muelle"
+      ],
+      "proposito": "Combinar elevación y doble salto; el cristal alto es opcional."
+    },
+    {
+      "id": "faro_11",
+      "nombre": "La playa del resguardo",
+      "principal": true,
+      "minutos_estimados": [
+        1.125,
+        1.375
+      ],
+      "dinamicas": [
+        "patrulla_de_goteron"
+      ],
+      "proposito": "Atravesar arena o elegir repisas opcionales."
+    },
+    {
+      "id": "faro_12",
+      "nombre": "La llave del arrecife",
+      "principal": true,
+      "minutos_estimados": [
+        1.125,
+        1.375
+      ],
+      "dinamicas": [
+        "elevadores_de_muelle"
+      ],
+      "proposito": "Usar elevador, recoger una llave y bajar por el lado opuesto."
+    },
+    {
+      "id": "faro_13",
+      "nombre": "La última marea",
+      "principal": true,
+      "minutos_estimados": [
+        1.125,
+        1.375
+      ],
+      "dinamicas": [
+        "relevo_de_balsas"
+      ],
+      "proposito": "Cruzar sobre dos balsas con un islote de descanso y retorno."
+    },
+    {
+      "id": "faro_14",
+      "nombre": "El ascenso del faro",
+      "principal": true,
+      "minutos_estimados": [
+        1.125,
+        1.375
+      ],
+      "dinamicas": [
+        "elevadores_de_muelle"
+      ],
+      "proposito": "Combinar elevación y doble salto; el cristal alto es opcional."
+    },
+    {
+      "id": "faro_15",
+      "nombre": "La puerta del faro",
+      "principal": true,
+      "minutos_estimados": [
+        1.125,
+        1.375
+      ],
+      "dinamicas": [
+        "patrulla_de_goteron"
+      ],
+      "proposito": "Atravesar arena o elegir repisas opcionales."
+    },
+    {
+      "id": "cueva_de_marea",
+      "nombre": "Cueva de marea",
+      "principal": false,
+      "minutos_estimados": [
+        1,
+        2
+      ],
+      "dinamicas": [
+        "elevadores_de_muelle",
+        "relevo_de_balsas"
+      ],
+      "proposito": "Bajar, cruzar plataformas y recoger un cristal máximo; regreso por la rampa."
+    }
+  ],
+  "llaves": [
+    {
+      "ranura": 1,
+      "segmento_id": "faro_03",
+      "obtencion": "Subir al elevador y saltar a la terraza de la llave."
+    },
+    {
+      "ranura": 2,
+      "segmento_id": "faro_07",
+      "obtencion": "Subir al elevador y saltar a la terraza de la llave."
+    },
+    {
+      "ranura": 3,
+      "segmento_id": "faro_12",
+      "obtencion": "Subir al elevador y saltar a la terraza de la llave."
+    }
+  ],
+  "salida": {
+    "condicion": "tres_llaves",
+    "descripcion": "Puerta al final de la playa. Los elevadores y las balsas permiten regresar.",
+    "retorno_objetivos_pendientes": true
+  },
+  "puntos_control": [
+    {
+      "id": "farol_faro_1",
+      "despues_de_segmento_id": "faro_03",
+      "restaura_vidas": false
+    },
+    {
+      "id": "farol_faro_2",
+      "despues_de_segmento_id": "faro_07",
+      "restaura_vidas": false
+    },
+    {
+      "id": "farol_faro_3",
+      "despues_de_segmento_id": "faro_11",
+      "restaura_vidas": false
+    }
+  ],
+  "intervalo_maximo_faroles_minutos": 5.5,
+  "duracion": {
+    "minimo_primera_partida_minutos": 15,
+    "objetivo_minutos": [
+      18,
+      22
+    ],
+    "estado": "estimada",
+    "muestras": []
+  },
+  "persistencia": {
+    "al_morir": "Mantiene llaves y colección. Recupera el farol activo y rearma ciclos posteriores.",
+    "al_cerrar": "Conserva colección, equipamiento y mejores resultados. El intento vuelve a empezar.",
+    "al_rejugar": "Las llaves reaparecen. Las hojas y cristales conservan las recogidas.",
+    "al_activar_punto_control": "Conserva las vidas actuales y su máximo."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Balsas contrastadas con cubierta, tótem de concha, llaves contadas y orillas visibles.",
+    "equivalencia_visual_sonora": "El movimiento y las paradas se ven; las pistas se pueden leer en pausa.",
+    "legibilidad_movil": "Selector adaptable con botones de 88 px y foco visible. Pendiente comprobar en dispositivo físico.",
+    "ajustes_control": "Táctil, teclado y mando con las opciones de salto, arrastre y reasignación existentes."
+  },
+  "validacion": {
+    "funcional": [
+      "Verificar en Godot la ruta principal, tres llaves, tres faroles sin curación y guardado v1.",
+      "Verificar descenso, balsas, cristal, rampa y ruta superior independiente."
+    ],
+    "jugando": [
+      "Pendiente la primera partida física con controles táctiles; no se atribuye duración medida."
+    ],
+    "evidencias": [
+      "tools/tests/test_coral_level_03.gd"
+    ]
+  },
+  "zonas_secretas": [
+    {
+      "id": "cueva_de_marea",
+      "segmento_id": "cueva_de_marea",
+      "opcional": true,
+      "ubicacion": "Cueva lateral señalada por un tótem de concha, junto al camino tras el segundo farol.",
+      "entrada": "Abertura al oeste de la cubierta, junto al tótem y el elevador.",
+      "actividad": "Bajar en elevador, cruzar dos plataformas de marea, recoger un cristal máximo y volver por una rampa.",
+      "recompensa": "Cristal máximo y hojas opcionales.",
+      "salida": "Rampa continua al este de vuelta al paseo.",
+      "totem": {
+        "ubicacion": "A la izquierda de la abertura.",
+        "aspecto": "Tótem de conchas apiladas sobre arenisca.",
+        "pista": "Silueta de conchas visible desde la ruta y pista en pausa."
+      },
+      "validacion_usuario": {
+        "estado": "validada",
+        "fecha": "2026-12-12",
+        "decision": "Sí, la cueva de marea",
+        "ubicacion_validada": "Cueva lateral señalada por un tótem de concha, junto al camino tras el segundo farol.",
+        "actividad_validada": "Bajar en elevador, cruzar dos plataformas de marea, recoger un cristal máximo y volver por una rampa."
+      }
+    }
+  ],
+  "coleccionables": [
+    {
+      "id": "cristal_faro_1",
+      "dificultad": "maxima",
+      "segmento_id": "faro_06",
+      "opcional": true,
+      "obtencion": "Alcanzar la repisa elevada.",
+      "recompensa": "Cuenta para la colección de cristales.",
+      "persistencia": "Permanente por ID de nivel, tipo y posición."
+    },
+    {
+      "id": "cristal_faro_2",
+      "dificultad": "maxima",
+      "segmento_id": "faro_10",
+      "opcional": true,
+      "obtencion": "Alcanzar la repisa elevada.",
+      "recompensa": "Cuenta para la colección de cristales.",
+      "persistencia": "Permanente por ID de nivel, tipo y posición."
+    },
+    {
+      "id": "cristal_faro_3",
+      "dificultad": "maxima",
+      "segmento_id": "faro_14",
+      "opcional": true,
+      "obtencion": "Alcanzar la repisa elevada.",
+      "recompensa": "Cuenta para la colección de cristales.",
+      "persistencia": "Permanente por ID de nivel, tipo y posición."
+    },
+    {
+      "id": "cristal_faro_4",
+      "dificultad": "maxima",
+      "segmento_id": "cueva_de_marea",
+      "opcional": true,
+      "obtencion": "Cruzar la cueva y subir a la repisa antes de la rampa.",
+      "recompensa": "Cuenta para la colección de cristales.",
+      "persistencia": "Permanente por ID de nivel, tipo y posición."
+    }
+  ]
+}

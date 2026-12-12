@@ -1,0 +1,91 @@
+[gd_resource type="Resource" script_class="ForestLevelDefinition" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://game/features/levels/level_definition.gd" id="1_level"]
+[ext_resource type="Resource" path="res://game/features/levels/keys/definitions/obsidiana.tres" id="2_keys"]
+[ext_resource type="Script" path="res://game/features/levels/mechanisms/moving_platform_definition.gd" id="3_platform"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/music/bosque_esmeralda.ogg" id="4_music"]
+
+[sub_resource type="Resource" id="Platform01"]
+script = ExtResource("3_platform")
+platform_id = &"obsidiana_02_losa_01"
+display_name = "El canal de la fragua"
+start_position = Vector2(5776, 613)
+end_position = Vector2(6132, 613)
+width = 240.0
+travel_seconds = 2.96
+stop_seconds = 2.6
+
+[sub_resource type="Resource" id="Platform02"]
+script = ExtResource("3_platform")
+platform_id = &"obsidiana_02_losa_02"
+display_name = "El canal de la fragua · tramo final"
+start_position = Vector2(6764, 613)
+end_position = Vector2(7172, 613)
+width = 240.0
+travel_seconds = 3.1
+stop_seconds = 2.6
+
+[sub_resource type="Resource" id="Platform03"]
+script = ExtResource("3_platform")
+platform_id = &"obsidiana_02_losa_03"
+display_name = "Las dos vigas"
+start_position = Vector2(13726, 613)
+end_position = Vector2(14082, 613)
+width = 240.0
+travel_seconds = 2.96
+stop_seconds = 2.6
+
+[sub_resource type="Resource" id="Platform04"]
+script = ExtResource("3_platform")
+platform_id = &"obsidiana_02_losa_04"
+display_name = "Las dos vigas · tramo final"
+start_position = Vector2(14714, 613)
+end_position = Vector2(15122, 613)
+width = 240.0
+travel_seconds = 3.1
+stop_seconds = 2.6
+
+[sub_resource type="Resource" id="Platform05"]
+script = ExtResource("3_platform")
+platform_id = &"obsidiana_02_losa_05"
+display_name = "El muelle negro"
+start_position = Vector2(22176, 613)
+end_position = Vector2(22624, 613)
+width = 240.0
+travel_seconds = 2.96
+stop_seconds = 2.6
+
+[sub_resource type="Resource" id="Platform06"]
+script = ExtResource("3_platform")
+platform_id = &"obsidiana_02_losa_06"
+display_name = "El corredor de la forja"
+start_position = Vector2(32876, 613)
+end_position = Vector2(33324, 613)
+width = 240.0
+travel_seconds = 2.96
+stop_seconds = 2.6
+
+[resource]
+script = ExtResource("1_level")
+level_id = "world_08_level_02"
+world_id = "world_08"
+display_name = "Volcán de Obsidiana"
+subtitle = "La forja dormida"
+level_number = 2
+music_stream = ExtResource("4_music")
+width = 36900.0
+goal = Vector2(36675, 600)
+checkpoint = Vector2(10555, 600)
+checkpoints = Array[Vector2]([Vector2(10555, 600), Vector2(21355, 600), Vector2(32055, 600)])
+ground_sections = Array[Rect2]([Rect2(0, 600, 2150, 520), Rect2(2150, 600, 820, 520), Rect2(3140, 600, 260, 520), Rect2(3535, 600, 240, 520), Rect2(3925, 600, 230, 520), Rect2(4310, 600, 490, 520), Rect2(4800, 600, 820, 520), Rect2(6288, 600, 320, 520), Rect2(7328, 600, 672, 520), Rect2(8000, 600, 2400, 520), Rect2(10400, 600, 2350, 520), Rect2(12750, 600, 820, 520), Rect2(14238, 600, 320, 520), Rect2(15278, 600, 722, 520), Rect2(16000, 600, 2500, 520), Rect2(18500, 600, 2700, 520), Rect2(21200, 600, 820, 520), Rect2(22780, 600, 1270, 520), Rect2(24050, 600, 2500, 520), Rect2(26550, 600, 820, 520), Rect2(27540, 600, 260, 520), Rect2(27935, 600, 240, 520), Rect2(28325, 600, 230, 520), Rect2(28710, 600, 740, 520), Rect2(29450, 600, 2450, 520), Rect2(31900, 600, 820, 520), Rect2(33480, 600, 1320, 520), Rect2(34800, 600, 2100, 520)])
+raised_platforms = Array[Rect2]([Rect2(810, 490, 250, 45), Rect2(975, 435, 260, 45), Rect2(1195, 387, 300, 50), Rect2(8810, 490, 250, 45), Rect2(8975, 435, 260, 45), Rect2(9195, 387, 300, 50), Rect2(16810, 490, 250, 45), Rect2(16975, 435, 260, 45), Rect2(17195, 387, 300, 50), Rect2(19310, 490, 250, 45), Rect2(19475, 435, 260, 45), Rect2(19695, 387, 300, 50), Rect2(24860, 490, 250, 45), Rect2(25025, 435, 260, 45), Rect2(25245, 387, 300, 50)])
+enemy_spawns = Array[Vector4]([Vector4(2535, 600, 2455, 2635), Vector4(5185, 600, 5105, 5285), Vector4(8385, 600, 8305, 8485), Vector4(13135, 600, 13055, 13235), Vector4(16385, 600, 16305, 16485), Vector4(18885, 600, 18805, 18985), Vector4(24435, 600, 24355, 24535), Vector4(26935, 600, 26855, 27035), Vector4(29835, 600, 29755, 29935), Vector4(31435, 600, 31315, 31535)])
+enemy_kinds = Array[String](["moflete", "moflete", "terron", "moflete", "moflete", "terron", "moflete", "moflete", "terron", "moflete"])
+object_spawns = Array[Vector3]([Vector3(2395, 575, 1), Vector3(5045, 575, 3), Vector3(8245, 575, 1), Vector3(12995, 575, 1), Vector3(16245, 575, 3), Vector3(18745, 575, 1), Vector3(24295, 575, 1), Vector3(26795, 575, 3), Vector3(29695, 575, 1)])
+crystal_positions = Array[Vector2]([Vector2(1360, 339), Vector2(17360, 339), Vector2(25410, 339)])
+key_definition = ExtResource("2_keys")
+key_positions = Array[Vector2]([Vector2(9350, 339), Vector2(19850, 339), Vector2(30910, 552)])
+region_starts = Array[Vector2]([Vector2(0, 600), Vector2(2150, 600), Vector2(4800, 600), Vector2(8000, 600), Vector2(10400, 600), Vector2(12750, 600), Vector2(16000, 600), Vector2(18500, 600), Vector2(21200, 600), Vector2(24050, 600), Vector2(26550, 600), Vector2(29450, 600), Vector2(31900, 600), Vector2(34800, 600)])
+region_names = Array[String](["El patio de la forja", "Los hornos apagados", "El canal de la fragua", "La llave de las tenazas", "La galería de mosaicos", "Las dos vigas", "El resalto del yunque", "La llave del hogar", "El muelle negro", "Las terrazas frescas", "El puente de tres bloques", "La llave de la fragua", "El corredor de la forja", "La puerta de la fragua"])
+moving_platforms = Array[ExtResource("3_platform")]([SubResource("Platform01"), SubResource("Platform02"), SubResource("Platform03"), SubResource("Platform04"), SubResource("Platform05"), SubResource("Platform06")])
+route_hints = {2710: "Salta entre bloques de basalto. Ves el siguiente apoyo antes de despegar.", 5290: "Deja de empujar al subir a la losa. Espera su parada para saltar a tierra.", 6418: "El basalto firme es un descanso. Puedes esperar aquí la siguiente losa.", 8570: "Sube por las repisas para alcanzar la llave. Puedes bajar por el otro lado.", 13240: "Deja de empujar al subir a la losa. Espera su parada para saltar a tierra.", 14368: "El basalto firme es un descanso. Puedes esperar aquí la siguiente losa.", 19070: "Sube por las repisas para alcanzar la llave. Puedes bajar por el otro lado.", 21690: "Deja de empujar al subir a la losa. Espera su parada para saltar a tierra.", 27110: "Salta entre bloques de basalto. Ves el siguiente apoyo antes de despegar.", 32390: "Deja de empujar al subir a la losa. Espera su parada para saltar a tierra.", 35305: "Solo necesitas las tres llaves. Los cristales y cualquier desvío son opcionales."}

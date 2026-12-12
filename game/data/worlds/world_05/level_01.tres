@@ -1,0 +1,146 @@
+[gd_resource type="Resource" script_class="ForestLevelDefinition" load_steps=20 format=3]
+
+[ext_resource type="Script" path="res://game/features/levels/level_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://game/features/levels/keys/definitions/cristal.tres" id="2"]
+[ext_resource type="Script" path="res://game/features/levels/mechanisms/root_bridge_definition.gd" id="3"]
+[ext_resource type="Script" path="res://game/features/levels/mechanisms/moving_platform_definition.gd" id="4"]
+[ext_resource type="Script" path="res://game/features/levels/mechanisms/root_gate_definition.gd" id="5"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/music/bosque_esmeralda.ogg" id="6"]
+
+[sub_resource type="Resource" id="Target01A"]
+script = ExtResource("3")
+mechanism_id = &"cuevas_01_target01a"
+display_name = "Diana baja"
+bridge_rect = Rect2(5100, 550, 55, 55)
+pine_position = Vector2(3850, 574)
+target_position = Vector2(4090, 530)
+recovery_bounds = Rect2(3600, -200, 900, 1450)
+
+[sub_resource type="Resource" id="Gate01"]
+script = ExtResource("5")
+gate_id = &"cuevas_01_porton_01"
+display_name = "Prueba del brillo"
+position = Vector2(5100, 600)
+stations = Array[ExtResource("3")]([SubResource("Target01A")])
+
+[sub_resource type="Resource" id="Target03A"]
+script = ExtResource("3")
+mechanism_id = &"cuevas_01_target03a"
+display_name = "Diana baja"
+bridge_rect = Rect2(11010, 550, 55, 55)
+pine_position = Vector2(9470, 574)
+target_position = Vector2(9710, 530)
+recovery_bounds = Rect2(9220, -200, 900, 1450)
+
+[sub_resource type="Resource" id="Gate03"]
+script = ExtResource("5")
+gate_id = &"cuevas_01_porton_03"
+display_name = "Llave del cuarzo"
+position = Vector2(11010, 600)
+stations = Array[ExtResource("3")]([SubResource("Target03A")])
+
+[sub_resource type="Resource" id="Bridge05"]
+script = ExtResource("3")
+mechanism_id = &"cuevas_01_bridge05"
+display_name = "Diana del puente de cristal"
+bridge_rect = Rect2(14890, 600, 520, 62)
+pine_position = Vector2(14590, 574)
+target_position = Vector2(14830, 530)
+recovery_bounds = Rect2(14340, -200, 900, 1450)
+
+[sub_resource type="Resource" id="Target07B"]
+script = ExtResource("3")
+mechanism_id = &"cuevas_01_target07b"
+display_name = "Diana de la terraza"
+bridge_rect = Rect2(22640, 550, 55, 55)
+pine_position = Vector2(21540, 319)
+target_position = Vector2(21780, 275)
+recovery_bounds = Rect2(21290, -455, 900, 1450)
+
+[sub_resource type="Resource" id="Gate07"]
+script = ExtResource("5")
+gate_id = &"cuevas_01_porton_07"
+display_name = "Puesto elevado"
+position = Vector2(22640, 600)
+stations = Array[ExtResource("3")]([SubResource("Target07B")])
+
+[sub_resource type="Resource" id="Target10B"]
+script = ExtResource("3")
+mechanism_id = &"cuevas_01_target10b"
+display_name = "Diana de la terraza"
+bridge_rect = Rect2(31460, 550, 55, 55)
+pine_position = Vector2(30070, 319)
+target_position = Vector2(30310, 275)
+recovery_bounds = Rect2(29820, -455, 900, 1450)
+
+[sub_resource type="Resource" id="Gate10"]
+script = ExtResource("5")
+gate_id = &"cuevas_01_porton_10"
+display_name = "Llave de la veta"
+position = Vector2(31460, 600)
+stations = Array[ExtResource("3")]([SubResource("Target10B")])
+
+[sub_resource type="Resource" id="Bridge13"]
+script = ExtResource("3")
+mechanism_id = &"cuevas_01_bridge13"
+display_name = "Diana del puente de cristal"
+bridge_rect = Rect2(37970, 600, 520, 62)
+pine_position = Vector2(37670, 574)
+target_position = Vector2(37910, 530)
+recovery_bounds = Rect2(37420, -200, 900, 1450)
+
+[sub_resource type="Resource" id="Target14A"]
+script = ExtResource("3")
+mechanism_id = &"cuevas_01_target14a"
+display_name = "Diana baja"
+bridge_rect = Rect2(43240, 550, 55, 55)
+pine_position = Vector2(40795, 574)
+target_position = Vector2(41035, 530)
+recovery_bounds = Rect2(40545, -200, 900, 1450)
+
+[sub_resource type="Resource" id="Target14B"]
+script = ExtResource("3")
+mechanism_id = &"cuevas_01_target14b"
+display_name = "Diana de la terraza"
+bridge_rect = Rect2(43240, 550, 55, 55)
+pine_position = Vector2(41730, 319)
+target_position = Vector2(41970, 275)
+recovery_bounds = Rect2(41480, -455, 900, 1450)
+
+[sub_resource type="Resource" id="Gate14"]
+script = ExtResource("5")
+gate_id = &"cuevas_01_porton_14"
+display_name = "Llave de la linterna"
+position = Vector2(43240, 600)
+stations = Array[ExtResource("3")]([SubResource("Target14A"), SubResource("Target14B")])
+
+[resource]
+script = ExtResource("1")
+level_id = "world_05_level_01"
+world_id = "world_05"
+level_number = 1
+display_name = "Cuevas de Cristal"
+subtitle = "La galería de las dianas"
+music_stream = ExtResource("6")
+width = 45670.0
+spawn = Vector2(180, 600)
+goal = Vector2(45450, 600)
+checkpoint = Vector2(11355, 600)
+checkpoints = Array[Vector2]([Vector2(11355, 600), Vector2(22985, 600), Vector2(34525, 600)])
+key_definition = ExtResource("2")
+key_positions = Array[Vector2]([Vector2(11118, 550), Vector2(31568, 550), Vector2(43348, 550)])
+ground_sections = Array[Rect2]([Rect2(0, 600, 2450, 520), Rect2(2450, 600, 2840, 520), Rect2(5290, 600, 2780, 520), Rect2(8070, 600, 3130, 520), Rect2(11200, 600, 2600, 520), Rect2(13800, 600, 1090, 520), Rect2(15410, 600, 1700, 520), Rect2(17110, 600, 2760, 520), Rect2(19870, 600, 2960, 520), Rect2(22830, 600, 2560, 520), Rect2(25390, 600, 1180, 520), Rect2(27250, 600, 1150, 520), Rect2(28400, 600, 3250, 520), Rect2(31650, 600, 2720, 520), Rect2(34370, 600, 2510, 520), Rect2(36880, 600, 1090, 520), Rect2(38490, 600, 1570, 520), Rect2(40060, 600, 3370, 520), Rect2(43430, 600, 2240, 520)])
+raised_platforms = Array[Rect2]([Rect2(6350, 515, 240, 56), Rect2(6610, 430, 240, 54), Rect2(6870, 345, 515, 54), Rect2(5715, 515, 220, 54), Rect2(18170, 515, 240, 56), Rect2(18430, 430, 240, 54), Rect2(18690, 345, 515, 54), Rect2(20930, 515, 240, 56), Rect2(21190, 430, 240, 54), Rect2(21450, 345, 515, 54), Rect2(23255, 515, 220, 54), Rect2(26658, 625, 165, 49), Rect2(26896, 556, 178, 52), Rect2(29460, 515, 240, 56), Rect2(29720, 430, 240, 54), Rect2(29980, 345, 515, 54), Rect2(32710, 515, 240, 56), Rect2(32970, 430, 240, 54), Rect2(33230, 345, 515, 54), Rect2(34795, 515, 220, 54), Rect2(41120, 515, 240, 56), Rect2(41380, 430, 240, 54), Rect2(41640, 345, 515, 54)])
+recovery_platforms = Array[Rect2]([Rect2(14890, 875, 520, 240), Rect2(14890, 783, 170, 35), Rect2(14890, 695, 80, 35), Rect2(15240, 783, 170, 35), Rect2(15330, 695, 80, 35), Rect2(26570, 875, 680, 240), Rect2(26570, 784, 160, 36), Rect2(26570, 694, 80, 37), Rect2(27090, 784, 160, 36), Rect2(27170, 694, 80, 36), Rect2(37970, 875, 520, 240), Rect2(37970, 783, 170, 35), Rect2(37970, 695, 80, 35), Rect2(38320, 783, 170, 35), Rect2(38410, 695, 80, 35)])
+enemy_spawns = Array[Vector4]([Vector4(5770, 600, 5680, 5890), Vector4(8550, 600, 8460, 8670), Vector4(14280, 600, 14190, 14400), Vector4(17590, 600, 17500, 17710), Vector4(20350, 600, 20260, 20470), Vector4(25870, 600, 25780, 25990), Vector4(28880, 600, 28790, 29000), Vector4(32130, 600, 32040, 32250), Vector4(37360, 600, 37270, 37480), Vector4(40540, 600, 40450, 40660)])
+enemy_kinds = Array[String](["goteron", "goteron", "goteron", "goteron", "goteron", "goteron", "goteron", "goteron", "goteron", "goteron"])
+object_spawns = Array[Vector3]([Vector3(390, 574, 1), Vector3(11590, 574, 1), Vector3(23220, 574, 1), Vector3(34760, 574, 1)])
+crystal_positions = Array[Vector2]([Vector2(5820, 468), Vector2(23360, 468), Vector2(34900, 468)])
+region_starts = Array[Vector2]([Vector2(0, 600), Vector2(2450, 600), Vector2(5290, 600), Vector2(8070, 600), Vector2(11200, 600), Vector2(13800, 600), Vector2(17110, 600), Vector2(19870, 600), Vector2(22830, 600), Vector2(25390, 600), Vector2(28400, 600), Vector2(31650, 600), Vector2(34370, 600), Vector2(36880, 600), Vector2(40060, 600), Vector2(43430, 600)])
+region_names = Array[String](["Primer eco", "Prueba del brillo", "Peldaños de mica", "Llave del cuarzo", "Orilla del primer farol", "La placa del puente", "Terrazas del reflejo", "Puesto elevado", "El segundo farol", "Charcas lilas", "Llave de la veta", "Un claro de amatista", "El tercer farol", "Regreso del reflejo", "Llave de la linterna", "Umbral de las galerías"])
+bridges = Array[ExtResource("3")]([SubResource("Bridge05"), SubResource("Bridge13")])
+root_gates = Array[ExtResource("5")]([SubResource("Gate01"), SubResource("Gate03"), SubResource("Gate07"), SubResource("Gate10"), SubResource("Gate14")])
+moving_platforms = Array[ExtResource("4")]([])
+secret_grove = Vector2(-1, -1)
+canopy_secret = Vector2(-1, -1)
+route_hints = {275: "LA GALERÍA DE LAS DIANAS · Reúne las tres llaves de cristal. Las hojas y los cristales de colección son opcionales.", 2750: "Levanta el objeto con un toque corto y vuelve a tocar para lanzar. La diana libera el paso; el objeto vuelve si fallas.", 8370: "Levanta el objeto con un toque corto y vuelve a tocar para lanzar. La diana libera el paso; el objeto vuelve si fallas.", 14100: "En esta orilla, lanza desde el puesto hacia el cristal. El puente abierto también sirve para volver.", 20170: "Sube por los escalones anchos. Desde la terraza, mira a la derecha y lanza a la diana a su altura.", 25690: "Mira las dos repisas desde la orilla. Tienes sitio para pararte entre saltos y puedes volver por ellas.", 28700: "Sube por los escalones anchos. Desde la terraza, mira a la derecha y lanza a la diana a su altura.", 37180: "En esta orilla, lanza desde el puesto hacia el cristal. El puente abierto también sirve para volver.", 40360: "El portón tiene dos marcas. Una diana está abajo y la otra se alcanza desde los escalones de la misma orilla.", 43730: "La salida se abre con las tres llaves. Los pasos resueltos permiten volver a las cámaras anteriores."}

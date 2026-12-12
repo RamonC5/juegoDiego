@@ -7,6 +7,7 @@ const SHELL_TOTEM: Texture2D = preload("res://game/assets/textures/environments/
 const HEART: Texture2D = preload("res://game/assets/ui/hud_heart.svg")
 const GROTTO_WIDTH: float = 1540.0
 const PIER_WIDTH: float = 1515.0
+const TIDE_CAVE_WIDTH: float = 1530.0
 
 var _bonus_taken: bool = false
 var _bonus_sprite: Sprite2D
@@ -41,6 +42,8 @@ func _moving_platform_hint(platform: ForestMovingPlatform) -> String:
 func _draw_shore(shore: Node2D) -> void:
 	var cave: Vector2 = DEFINITION.secret_grove
 	var secret_width: float = PIER_WIDTH if DEFINITION.level_number == 2 else GROTTO_WIDTH
+	if DEFINITION.level_number == 3:
+		secret_width = TIDE_CAVE_WIDTH
 	for i in range(1, DEFINITION.ground_sections.size()):
 		var left: float = DEFINITION.ground_sections[i - 1].end.x
 		var width: float = DEFINITION.ground_sections[i].position.x - left
@@ -55,6 +58,9 @@ func _draw_shore(shore: Node2D) -> void:
 		if DEFINITION.level_number == 2:
 			shore.draw_rect(Rect2(cave, Vector2(PIER_WIDTH, 370)), Color("386d71"))
 			shore.draw_rect(Rect2(cave + Vector2(0, 220), Vector2(PIER_WIDTH, 150)), Color("275961"))
+		elif DEFINITION.level_number == 3:
+			shore.draw_rect(Rect2(cave, Vector2(TIDE_CAVE_WIDTH, 355)), Color("285163"))
+			shore.draw_rect(Rect2(cave + Vector2(0, 237), Vector2(TIDE_CAVE_WIDTH, 118)), Color("386d71"))
 		else:
 			shore.draw_rect(Rect2(cave + Vector2(0, -65), Vector2(GROTTO_WIDTH, 400)), Color("23545b"))
 			shore.draw_rect(Rect2(cave + Vector2(212, 95), Vector2(1270, 240)), Color("1f444c"))
@@ -70,8 +76,70 @@ func _build_secret() -> void:
 	add_child(secret_totem)
 	if DEFINITION.level_number == 2:
 		_build_pier_secret(entrance)
+	elif DEFINITION.level_number == 3:
+		_build_tide_cave(entrance)
 	else:
 		_build_shell_grotto(entrance)
+
+
+func _build_tide_cave(entrance: Vector2) -> void:
+	# La cubierta mantiene la ruta principal; la abertura del lado oeste es opcional.
+	_add_platform(Rect2(entrance + Vector2(140, 0), Vector2(1390, 32)), false)
+	_add_platform(Rect2(entrance + Vector2(0, 332), Vector2(1055, 120)), true)
+	_add_platform(Rect2(entrance + Vector2(895, 239), Vector2(180, 34)), false)
+	_add_collectible(entrance + Vector2(982, 187), true)
+	for x in [295, 430, 620, 798]:
+		_add_collectible(entrance + Vector2(x, 289))
+
+	var ramp := StaticBody2D.new()
+	ramp.position = entrance
+	ramp.collision_layer = 1
+	ramp.collision_mask = 0
+	ramp.z_index = -1
+	var vertices := PackedVector2Array([Vector2(1030, 332), Vector2(TIDE_CAVE_WIDTH, 0),
+		Vector2(TIDE_CAVE_WIDTH, 435), Vector2(1030, 435)])
+	var shape := CollisionPolygon2D.new()
+	shape.polygon = vertices
+	ramp.add_child(shape)
+	var sand := Polygon2D.new()
+	sand.polygon = vertices
+	sand.color = Color("a47757")
+	ramp.add_child(sand)
+	var edge := Line2D.new()
+	edge.points = PackedVector2Array([vertices[0], vertices[1]])
+	edge.width = 8.0
+	edge.default_color = Color("e6c692")
+	ramp.add_child(edge)
+	add_child(ramp)
+
+
+
+func _build_moving_platforms() -> void:
+	super._build_moving_platforms()
+	if DEFINITION.level_number != 3 or DEFINITION.secret_grove.x < 0:
+		return
+	var entrance: Vector2 = DEFINITION.secret_grove
+	_add_tide_cave_platform(&"coral_03_cave_lift", entrance + Vector2(109, 13),
+		entrance + Vector2(109, 317), 178.0, false)
+	_add_tide_cave_platform(&"coral_03_cave_ferry_a", entrance + Vector2(229, 265),
+		entrance + Vector2(426, 265), 166.0, true)
+	_add_tide_cave_platform(&"coral_03_cave_ferry_b", entrance + Vector2(548, 257),
+		entrance + Vector2(805, 257), 166.0, true)
+
+
+func _add_tide_cave_platform(id: StringName, from: Vector2, to: Vector2, deck_width: float, ferry: bool) -> void:
+	var data := MovingPlatformDefinition.new()
+	data.platform_id = id
+	data.start_position = from
+	data.end_position = to
+	data.width = deck_width
+	data.travel_seconds = 2.8
+	data.stop_seconds = 2.8
+	var platform := ForestMovingPlatform.new()
+	platform.definition = data
+	platform.is_ferry = ferry
+	add_child(platform)
+	moving_platforms.append(platform)
 
 
 func _build_shell_grotto(entrance: Vector2) -> void:

@@ -1,0 +1,388 @@
+{
+  "schema_version": 2,
+  "tipo": "nivel",
+  "id": "world_03_level_03",
+  "nombre": "Ruinas del Sol 3-3 · El templo del último rayo",
+  "estado": "ampliacion",
+  "fuentes": [
+    {
+      "ruta": "docs/worlds/world_03.md",
+      "revision": "2026-12-12",
+      "observacion": "Ruta principal en recursos Godot; entrada y actividad aprobadas el 12-12-2026."
+    },
+    {
+      "ruta": "tools/authoring/build_world_03.py",
+      "revision": "2026-12-12",
+      "observacion": "Autoría reproducible; posiciones y salas."
+    }
+  ],
+  "mundo_id": "world_03",
+  "categoria": "aventura",
+  "orden": 3,
+  "desbloqueo_requiere": [
+    "world_03_level_02"
+  ],
+  "dinamicas_nuevas_obligatorias": [
+    "relevo_de_losas"
+  ],
+  "segmentos": [
+    {
+      "id": "sala_01",
+      "nombre": "La antesala de las marcas",
+      "principal": true,
+      "minutos_estimados": [
+        1.126,
+        1.376
+      ],
+      "dinamicas": [
+        "diana_solar"
+      ],
+      "proposito": "Subir una terraza y lanzar desde la misma altura de la diana."
+    },
+    {
+      "id": "sala_02",
+      "nombre": "El arco de entrada",
+      "principal": true,
+      "minutos_estimados": [
+        1.081,
+        1.321
+      ],
+      "dinamicas": [
+        "arco_bajo"
+      ],
+      "proposito": "Pasar dos arcos sólidos con una zona donde volver a ponerse de pie entre ellos."
+    },
+    {
+      "id": "sala_03",
+      "nombre": "El pozo del contrapeso",
+      "principal": true,
+      "minutos_estimados": [
+        1.279,
+        1.563
+      ],
+      "dinamicas": [
+        "relevo_de_losas"
+      ],
+      "proposito": "Usar dos losas con un islote intermedio de descanso."
+    },
+    {
+      "id": "sala_04",
+      "nombre": "La llave del portal",
+      "principal": true,
+      "minutos_estimados": [
+        1.171,
+        1.431
+      ],
+      "dinamicas": [
+        "terrazas"
+      ],
+      "proposito": "Subir tres terrazas, recoger la llave de arenisca y volver al suelo; cristal opcional."
+    },
+    {
+      "id": "sala_05",
+      "nombre": "La explanada interior",
+      "principal": true,
+      "minutos_estimados": [
+        0.81,
+        0.99
+      ],
+      "dinamicas": [
+        "patrullas"
+      ],
+      "proposito": "Reagruparse en el patio, observar las patrullas y elegir piso seguro."
+    },
+    {
+      "id": "sala_06",
+      "nombre": "La bóveda de los reflejos",
+      "principal": true,
+      "minutos_estimados": [
+        1.396,
+        1.706
+      ],
+      "dinamicas": [
+        "porton_solar_doble"
+      ],
+      "proposito": "Ascender a las dos estaciones, disparar a las dianas y volver al suelo antes del portón."
+    },
+    {
+      "id": "sala_07",
+      "nombre": "La plataforma del reloj",
+      "principal": true,
+      "minutos_estimados": [
+        1.126,
+        1.376
+      ],
+      "dinamicas": [
+        "losa_horizontal"
+      ],
+      "proposito": "Cruzar una losa móvil y esperar en la orilla segura si no está en su sitio."
+    },
+    {
+      "id": "sala_08",
+      "nombre": "El arco invertido",
+      "principal": true,
+      "minutos_estimados": [
+        1.081,
+        1.321
+      ],
+      "dinamicas": [
+        "arco_bajo"
+      ],
+      "proposito": "Pasar dos arcos sólidos con una zona donde volver a ponerse de pie entre ellos."
+    },
+    {
+      "id": "sala_09",
+      "nombre": "La llave de la nave",
+      "principal": true,
+      "minutos_estimados": [
+        1.261,
+        1.541
+      ],
+      "dinamicas": [
+        "losa_vertical"
+      ],
+      "proposito": "Viajar en losa al mirador, recoger la llave y bajar por el lado opuesto; cristal opcional."
+    },
+    {
+      "id": "sala_10",
+      "nombre": "La galería de las dos orillas",
+      "principal": true,
+      "minutos_estimados": [
+        1.279,
+        1.563
+      ],
+      "dinamicas": [
+        "relevo_de_losas"
+      ],
+      "proposito": "Usar dos losas con un islote intermedio de descanso."
+    },
+    {
+      "id": "sala_11",
+      "nombre": "El paseo de las estelas",
+      "principal": true,
+      "minutos_estimados": [
+        0.9,
+        1.101
+      ],
+      "dinamicas": [
+        "terrazas"
+      ],
+      "proposito": "Cruzar por escalones bajos y elegir sortear la patrulla desde arriba o desde el suelo."
+    },
+    {
+      "id": "sala_12",
+      "nombre": "La puerta del ocaso",
+      "principal": true,
+      "minutos_estimados": [
+        1.396,
+        1.706
+      ],
+      "dinamicas": [
+        "porton_solar_doble"
+      ],
+      "proposito": "Ascender a las dos estaciones, disparar a las dianas y volver al suelo antes del portón."
+    },
+    {
+      "id": "sala_13",
+      "nombre": "El farol de la rampa",
+      "principal": true,
+      "minutos_estimados": [
+        0.81,
+        0.99
+      ],
+      "dinamicas": [
+        "patrullas"
+      ],
+      "proposito": "Reagruparse en el patio, observar las patrullas y elegir piso seguro."
+    },
+    {
+      "id": "sala_14",
+      "nombre": "El patio del último rayo",
+      "principal": true,
+      "minutos_estimados": [
+        1.126,
+        1.376
+      ],
+      "dinamicas": [
+        "losa_horizontal"
+      ],
+      "proposito": "Cruzar una losa móvil y esperar en la orilla segura si no está en su sitio."
+    },
+    {
+      "id": "sala_15",
+      "nombre": "La llave del templo",
+      "principal": true,
+      "minutos_estimados": [
+        1.261,
+        1.541
+      ],
+      "dinamicas": [
+        "losa_vertical"
+      ],
+      "proposito": "Viajar en losa al mirador, recoger la llave y bajar por el lado opuesto; cristal opcional."
+    },
+    {
+      "id": "sala_16",
+      "nombre": "El gran círculo solar",
+      "principal": true,
+      "minutos_estimados": [
+        0.897,
+        1.098
+      ],
+      "dinamicas": [
+        "terrazas"
+      ],
+      "proposito": "Alternar escalones y camino bajo; los guardianes no bloquean la ruta de plataformas."
+    },
+    {
+      "id": "secreto_1",
+      "nombre": "Cámara de la rampa",
+      "principal": false,
+      "minutos_estimados": [
+        0.6,
+        1.8
+      ],
+      "dinamicas": [
+        "secreto_ruinas"
+      ],
+      "proposito": "Usar una losa móvil para alcanzar un cristal máximo. Subir por una rampa de retorno y reincorporarse al recorrido."
+    }
+  ],
+  "llaves": [
+    {
+      "ranura": 1,
+      "segmento_id": "sala_04",
+      "obtencion": "Subir tres terrazas, recoger la llave de arenisca y volver al suelo; cristal opcional."
+    },
+    {
+      "ranura": 2,
+      "segmento_id": "sala_09",
+      "obtencion": "Viajar en losa al mirador, recoger la llave y bajar por el lado opuesto; cristal opcional."
+    },
+    {
+      "ranura": 3,
+      "segmento_id": "sala_15",
+      "obtencion": "Viajar en losa al mirador, recoger la llave y bajar por el lado opuesto; cristal opcional."
+    }
+  ],
+  "salida": {
+    "condicion": "tres_llaves",
+    "descripcion": "Puerta solar al final, tres llaves numeradas.",
+    "retorno_objetivos_pendientes": true
+  },
+  "puntos_control": [
+    {
+      "id": "farol_ruinas_03_1",
+      "despues_de_segmento_id": "sala_04",
+      "restaura_vidas": false
+    },
+    {
+      "id": "farol_ruinas_03_2",
+      "despues_de_segmento_id": "sala_08",
+      "restaura_vidas": false
+    },
+    {
+      "id": "farol_ruinas_03_3",
+      "despues_de_segmento_id": "sala_12",
+      "restaura_vidas": false
+    }
+  ],
+  "intervalo_maximo_faroles_minutos": 5.913,
+  "duracion": {
+    "minimo_primera_partida_minutos": 15,
+    "objetivo_minutos": [
+      18,
+      22
+    ],
+    "estado": "estimada",
+    "muestras": []
+  },
+  "persistencia": {
+    "al_morir": "Conservar llaves y colección. Rearmar mecanismos espaciales tras el farol vigente.",
+    "al_cerrar": "Conservar resultados, colección y equipamiento; iniciar otro intento.",
+    "al_rejugar": "Reponer llaves y mecanismos de intento sin duplicar la colección.",
+    "al_activar_punto_control": "Guardar reaparición sin cambiar vidas actuales o máximas."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Aberturas y alturas físicas; las dianas rotas y el portón abierto cambian la silueta.",
+    "equivalencia_visual_sonora": "Los avisos no dependen de sonido; hay pistas en pausa.",
+    "legibilidad_movil": "Hereda HUD, texto y opciones existentes; revisión en dispositivo pendiente.",
+    "ajustes_control": "Mantiene doble salto, desplazamiento agachado, lanzamiento y controles reasignables."
+  },
+  "validacion": {
+    "funcional": [
+      "Carga Godot, tres llaves automáticas, tres contactos de farol sin curación y victoria guardada."
+    ],
+    "jugando": [
+      "Sin medición de primera partida. Las pruebas localizadas aíslan combate y no sustituyen al público objetivo.",
+      "Prueba geométrica continua con controles reales y el combate aislado; ninguna muestra de primera partida del público objetivo."
+    ],
+    "evidencias": [
+      "tools/tests/test_world_03_routes.gd",
+      "tools/tests/test_world_03_traverse.gd",
+      "game/data/worlds/world_03/secret_03.json"
+    ]
+  },
+  "zonas_secretas": [
+    {
+      "id": "secreto_1",
+      "segmento_id": "secreto_1",
+      "opcional": true,
+      "ubicacion": "Cámara bajo la rampa final, junto al tercer farol.",
+      "entrada": "Bajar a la cámara por la desviación señalada desde el farol.",
+      "actividad": "Usar una losa móvil para alcanzar un cristal máximo.",
+      "recompensa": "Cristal máximo de colección.",
+      "salida": "Subir por una rampa de retorno y reincorporarse al recorrido.",
+      "totem": {
+        "ubicacion": "Junto a la desviación, a la vista desde el recorrido principal.",
+        "aspecto": "Disco solar tallado en arenisca con silueta reconocible.",
+        "pista": "Forma solar y pista en pausa; sin texto flotante."
+      },
+      "validacion_usuario": {
+        "estado": "validada",
+        "fecha": "2026-12-12",
+        "decision": "Apruebo los secretos de los seis mundos",
+        "ubicacion_validada": "Cámara bajo la rampa final, junto al tercer farol.",
+        "actividad_validada": "Usar una losa móvil para alcanzar un cristal máximo."
+      }
+    }
+  ],
+  "coleccionables": [
+    {
+      "id": "cristal_1",
+      "dificultad": "maxima",
+      "segmento_id": "sala_04",
+      "opcional": true,
+      "obtencion": "Alcanzar desvío opcional sobre el acceso a la llave.",
+      "recompensa": "Cristal de arenisca permanente.",
+      "persistencia": "ID estable por nivel y coordenadas; no se pierde al morir ni al rejugar."
+    },
+    {
+      "id": "cristal_2",
+      "dificultad": "maxima",
+      "segmento_id": "sala_09",
+      "opcional": true,
+      "obtencion": "Alcanzar desvío opcional sobre el acceso a la llave.",
+      "recompensa": "Cristal de arenisca permanente.",
+      "persistencia": "ID estable por nivel y coordenadas; no se pierde al morir ni al rejugar."
+    },
+    {
+      "id": "cristal_3",
+      "dificultad": "maxima",
+      "segmento_id": "sala_15",
+      "opcional": true,
+      "obtencion": "Alcanzar desvío opcional sobre el acceso a la llave.",
+      "recompensa": "Cristal de arenisca permanente.",
+      "persistencia": "ID estable por nivel y coordenadas; no se pierde al morir ni al rejugar."
+    },
+    {
+      "id": "cristal_secreto_propuesto",
+      "dificultad": "maxima",
+      "segmento_id": "secreto_1",
+      "opcional": true,
+      "obtencion": "Usar una losa móvil para alcanzar un cristal máximo.",
+      "recompensa": "Cristal máximo de colección.",
+      "persistencia": "Propuesta: ID permanente independiente. Aún no disponible."
+    }
+  ]
+}

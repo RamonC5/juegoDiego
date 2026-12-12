@@ -1,0 +1,221 @@
+[gd_resource type="Resource" script_class="ForestLevelDefinition" load_steps=28 format=3]
+
+[ext_resource type="Script" path="res://game/features/levels/level_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://game/features/levels/keys/definitions/cristal.tres" id="2"]
+[ext_resource type="Script" path="res://game/features/levels/mechanisms/root_bridge_definition.gd" id="3"]
+[ext_resource type="Script" path="res://game/features/levels/mechanisms/moving_platform_definition.gd" id="4"]
+[ext_resource type="Script" path="res://game/features/levels/mechanisms/root_gate_definition.gd" id="5"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/music/bosque_esmeralda.ogg" id="6"]
+
+[sub_resource type="Resource" id="Lift01"]
+script = ExtResource("4")
+platform_id = &"cuevas_02_lift01"
+display_name = "Elevador de ensayo"
+start_position = Vector2(3940, 540)
+end_position = Vector2(4110, 280)
+width = 280.0
+travel_seconds = 2.85
+stop_seconds = 2.15
+
+[sub_resource type="Resource" id="Bridge02"]
+script = ExtResource("3")
+mechanism_id = &"cuevas_02_bridge02"
+display_name = "Diana del puente de cristal"
+bridge_rect = Rect2(7120, 600, 520, 62)
+pine_position = Vector2(6820, 574)
+target_position = Vector2(7060, 530)
+recovery_bounds = Rect2(6570, -200, 900, 1450)
+
+[sub_resource type="Resource" id="Lift03"]
+script = ExtResource("4")
+platform_id = &"cuevas_02_lift03"
+display_name = "Llave de la ménsula"
+start_position = Vector2(10470, 540)
+end_position = Vector2(10640, 280)
+width = 280.0
+travel_seconds = 2.85
+stop_seconds = 2.15
+
+[sub_resource type="Resource" id="Target03B"]
+script = ExtResource("3")
+mechanism_id = &"cuevas_02_target03b"
+display_name = "Diana de la terraza"
+bridge_rect = Rect2(12730, 550, 55, 55)
+pine_position = Vector2(10900, 219)
+target_position = Vector2(11140, 175)
+recovery_bounds = Rect2(10650, -555, 900, 1450)
+
+[sub_resource type="Resource" id="Gate03"]
+script = ExtResource("5")
+gate_id = &"cuevas_02_porton_03"
+display_name = "Llave de la ménsula"
+position = Vector2(12730, 600)
+stations = Array[ExtResource("3")]([SubResource("Target03B")])
+
+[sub_resource type="Resource" id="Target06A"]
+script = ExtResource("3")
+mechanism_id = &"cuevas_02_target06a"
+display_name = "Diana baja"
+bridge_rect = Rect2(22080, 550, 55, 55)
+pine_position = Vector2(19605, 574)
+target_position = Vector2(19845, 530)
+recovery_bounds = Rect2(19355, -200, 900, 1450)
+
+[sub_resource type="Resource" id="Target06B"]
+script = ExtResource("3")
+mechanism_id = &"cuevas_02_target06b"
+display_name = "Diana de la terraza"
+bridge_rect = Rect2(22080, 550, 55, 55)
+pine_position = Vector2(20540, 319)
+target_position = Vector2(20780, 275)
+recovery_bounds = Rect2(20290, -455, 900, 1450)
+
+[sub_resource type="Resource" id="Gate06"]
+script = ExtResource("5")
+gate_id = &"cuevas_02_porton_06"
+display_name = "La ventana púrpura"
+position = Vector2(22080, 600)
+stations = Array[ExtResource("3")]([SubResource("Target06A"), SubResource("Target06B")])
+
+[sub_resource type="Resource" id="Target07B"]
+script = ExtResource("3")
+mechanism_id = &"cuevas_02_target07b"
+display_name = "Diana de la terraza"
+bridge_rect = Rect2(25260, 550, 55, 55)
+pine_position = Vector2(23940, 319)
+target_position = Vector2(24180, 275)
+recovery_bounds = Rect2(23690, -455, 900, 1450)
+
+[sub_resource type="Resource" id="Gate07"]
+script = ExtResource("5")
+gate_id = &"cuevas_02_porton_07"
+display_name = "Terrazas alternas"
+position = Vector2(25260, 600)
+stations = Array[ExtResource("3")]([SubResource("Target07B")])
+
+[sub_resource type="Resource" id="Bridge09"]
+script = ExtResource("3")
+mechanism_id = &"cuevas_02_bridge09"
+display_name = "Diana del puente de cristal"
+bridge_rect = Rect2(29330, 600, 520, 62)
+pine_position = Vector2(29030, 574)
+target_position = Vector2(29270, 530)
+recovery_bounds = Rect2(28780, -200, 900, 1450)
+
+[sub_resource type="Resource" id="Lift10"]
+script = ExtResource("4")
+platform_id = &"cuevas_02_lift10"
+display_name = "Llave de la grúa"
+start_position = Vector2(32780, 540)
+end_position = Vector2(32950, 280)
+width = 280.0
+travel_seconds = 2.85
+stop_seconds = 2.15
+
+[sub_resource type="Resource" id="Target10B"]
+script = ExtResource("3")
+mechanism_id = &"cuevas_02_target10b"
+display_name = "Diana de la terraza"
+bridge_rect = Rect2(35140, 550, 55, 55)
+pine_position = Vector2(33210, 219)
+target_position = Vector2(33450, 175)
+recovery_bounds = Rect2(32960, -555, 900, 1450)
+
+[sub_resource type="Resource" id="Gate10"]
+script = ExtResource("5")
+gate_id = &"cuevas_02_porton_10"
+display_name = "Llave de la grúa"
+position = Vector2(35140, 600)
+stations = Array[ExtResource("3")]([SubResource("Target10B")])
+
+[sub_resource type="Resource" id="Lift11"]
+script = ExtResource("4")
+platform_id = &"cuevas_02_lift11"
+display_name = "Alturas del mineral"
+start_position = Vector2(36510, 540)
+end_position = Vector2(36680, 280)
+width = 280.0
+travel_seconds = 2.85
+stop_seconds = 2.15
+
+[sub_resource type="Resource" id="Target13A"]
+script = ExtResource("3")
+mechanism_id = &"cuevas_02_target13a"
+display_name = "Diana baja"
+bridge_rect = Rect2(44610, 550, 55, 55)
+pine_position = Vector2(42065, 574)
+target_position = Vector2(42305, 530)
+recovery_bounds = Rect2(41815, -200, 900, 1450)
+
+[sub_resource type="Resource" id="Target13B"]
+script = ExtResource("3")
+mechanism_id = &"cuevas_02_target13b"
+display_name = "Diana de la terraza"
+bridge_rect = Rect2(44610, 550, 55, 55)
+pine_position = Vector2(43000, 319)
+target_position = Vector2(43240, 275)
+recovery_bounds = Rect2(42750, -455, 900, 1450)
+
+[sub_resource type="Resource" id="Gate13"]
+script = ExtResource("5")
+gate_id = &"cuevas_02_porton_13"
+display_name = "Dos vetas enfrentadas"
+position = Vector2(44610, 600)
+stations = Array[ExtResource("3")]([SubResource("Target13A"), SubResource("Target13B")])
+
+[sub_resource type="Resource" id="Lift14"]
+script = ExtResource("4")
+platform_id = &"cuevas_02_lift14"
+display_name = "Llave del observatorio"
+start_position = Vector2(45980, 540)
+end_position = Vector2(46150, 280)
+width = 280.0
+travel_seconds = 2.85
+stop_seconds = 2.15
+
+[sub_resource type="Resource" id="Target14B"]
+script = ExtResource("3")
+mechanism_id = &"cuevas_02_target14b"
+display_name = "Diana de la terraza"
+bridge_rect = Rect2(48370, 550, 55, 55)
+pine_position = Vector2(46410, 219)
+target_position = Vector2(46650, 175)
+recovery_bounds = Rect2(46160, -555, 900, 1450)
+
+[sub_resource type="Resource" id="Gate14"]
+script = ExtResource("5")
+gate_id = &"cuevas_02_porton_14"
+display_name = "Llave del observatorio"
+position = Vector2(48370, 600)
+stations = Array[ExtResource("3")]([SubResource("Target14B")])
+
+[resource]
+script = ExtResource("1")
+level_id = "world_05_level_02"
+world_id = "world_05"
+level_number = 2
+display_name = "Cuevas de Cristal"
+subtitle = "Los ascensores violetas"
+music_stream = ExtResource("6")
+width = 50930.0
+spawn = Vector2(180, 600)
+goal = Vector2(50710, 600)
+checkpoint = Vector2(13075, 600)
+checkpoints = Array[Vector2]([Vector2(13075, 600), Vector2(25605, 600), Vector2(38695, 600)])
+key_definition = ExtResource("2")
+key_positions = Array[Vector2]([Vector2(12838, 550), Vector2(35248, 550), Vector2(48478, 550)])
+ground_sections = Array[Rect2]([Rect2(0, 600, 2760, 520), Rect2(2760, 600, 3270, 520), Rect2(6030, 600, 1090, 520), Rect2(7640, 600, 1650, 520), Rect2(9290, 600, 3630, 520), Rect2(12920, 600, 2850, 520), Rect2(15770, 600, 1180, 520), Rect2(17630, 600, 1240, 520), Rect2(18870, 600, 3400, 520), Rect2(22270, 600, 3180, 520), Rect2(25450, 600, 2790, 520), Rect2(28240, 600, 1090, 520), Rect2(29850, 600, 1750, 520), Rect2(31600, 600, 3730, 520), Rect2(35330, 600, 3210, 520), Rect2(38540, 600, 2790, 520), Rect2(41330, 600, 3470, 520), Rect2(44800, 600, 3760, 520), Rect2(48560, 600, 2370, 520)])
+raised_platforms = Array[Rect2]([Rect2(4280, 245, 625, 52), Rect2(10810, 245, 625, 52), Rect2(12170, 515, 155, 45), Rect2(12342, 424, 150, 45), Rect2(13980, 515, 240, 56), Rect2(14240, 430, 240, 54), Rect2(14500, 345, 515, 54), Rect2(17038, 625, 165, 49), Rect2(17276, 556, 178, 52), Rect2(19930, 515, 240, 56), Rect2(20190, 430, 240, 54), Rect2(20450, 345, 515, 54), Rect2(23330, 515, 240, 56), Rect2(23590, 430, 240, 54), Rect2(23850, 345, 515, 54), Rect2(27490, 515, 155, 45), Rect2(27662, 424, 150, 45), Rect2(33120, 245, 625, 52), Rect2(36850, 245, 625, 52), Rect2(37790, 515, 155, 45), Rect2(37962, 424, 150, 45), Rect2(42390, 515, 240, 56), Rect2(42650, 430, 240, 54), Rect2(42910, 345, 515, 54), Rect2(46320, 245, 625, 52), Rect2(49620, 515, 240, 56), Rect2(49880, 430, 240, 54), Rect2(50140, 345, 515, 54)])
+recovery_platforms = Array[Rect2]([Rect2(7120, 875, 520, 240), Rect2(7120, 783, 170, 35), Rect2(7120, 695, 80, 35), Rect2(7470, 783, 170, 35), Rect2(7560, 695, 80, 35), Rect2(16950, 875, 680, 240), Rect2(16950, 784, 160, 36), Rect2(16950, 694, 80, 37), Rect2(17470, 784, 160, 36), Rect2(17550, 694, 80, 36), Rect2(29330, 875, 520, 240), Rect2(29330, 783, 170, 35), Rect2(29330, 695, 80, 35), Rect2(29680, 783, 170, 35), Rect2(29770, 695, 80, 35)])
+enemy_spawns = Array[Vector4]([Vector4(6510, 600, 6420, 6630), Vector4(9770, 600, 9680, 9890), Vector4(16250, 600, 16160, 16370), Vector4(17870, 392, 17730, 18025), Vector4(19350, 600, 19260, 19470), Vector4(22750, 600, 22660, 22870), Vector4(28720, 600, 28630, 28840), Vector4(30340, 392, 30200, 30495), Vector4(32080, 600, 31990, 32200), Vector4(35810, 600, 35720, 35930), Vector4(41810, 600, 41720, 41930), Vector4(43430, 392, 43290, 43585), Vector4(45280, 600, 45190, 45400)])
+enemy_kinds = Array[String](["goteron", "goteron", "goteron", "noctilo", "goteron", "goteron", "goteron", "noctilo", "goteron", "goteron", "goteron", "noctilo", "goteron"])
+object_spawns = Array[Vector3]([Vector3(390, 574, 1), Vector3(13310, 574, 1), Vector3(25840, 574, 1), Vector3(38930, 574, 1)])
+crystal_positions = Array[Vector2]([Vector2(12415, 380), Vector2(27735, 380), Vector2(38035, 380)])
+region_starts = Array[Vector2]([Vector2(0, 600), Vector2(2760, 600), Vector2(6030, 600), Vector2(9290, 600), Vector2(12920, 600), Vector2(15770, 600), Vector2(18870, 600), Vector2(22270, 600), Vector2(25450, 600), Vector2(28240, 600), Vector2(31600, 600), Vector2(35330, 600), Vector2(38540, 600), Vector2(41330, 600), Vector2(44800, 600), Vector2(48560, 600)])
+region_names = Array[String](["La cámara inferior", "Elevador de ensayo", "Puente suspendido", "Llave de la ménsula", "El balcón del primer farol", "Cascada de fragmentos", "La ventana púrpura", "Terrazas alternas", "El segundo farol", "Pasarela de cuarzo", "Llave de la grúa", "Alturas del mineral", "El tercer farol", "Dos vetas enfrentadas", "Llave del observatorio", "Paso hacia la geoda"])
+bridges = Array[ExtResource("3")]([SubResource("Bridge02"), SubResource("Bridge09")])
+root_gates = Array[ExtResource("5")]([SubResource("Gate03"), SubResource("Gate06"), SubResource("Gate07"), SubResource("Gate10"), SubResource("Gate13"), SubResource("Gate14")])
+moving_platforms = Array[ExtResource("4")]([SubResource("Lift01"), SubResource("Lift03"), SubResource("Lift10"), SubResource("Lift11"), SubResource("Lift14")])
+secret_grove = Vector2(-1, -1)
+canopy_secret = Vector2(-1, -1)
+route_hints = {275: "LOS ASCENSORES VIOLETAS · Reúne las tres llaves de cristal. Las hojas y los cristales de colección son opcionales.", 3060: "Ensaya el elevador sobre suelo firme. Sube y deja de moverte; luego salta a la terraza.", 6330: "En esta orilla, lanza desde el puesto hacia el cristal. El puente abierto también sirve para volver.", 9590: "Sube en el elevador desde el suelo seguro. Una diana espera junto al puesto de la terraza.", 16070: "Mira las dos repisas desde la orilla. Tienes sitio para pararte entre saltos y puedes volver por ellas.", 19170: "El portón tiene dos marcas. Una diana está abajo y la otra se alcanza desde los escalones de la misma orilla.", 22570: "Sube por los escalones anchos. Desde la terraza, mira a la derecha y lanza a la diana a su altura.", 28540: "En esta orilla, lanza desde el puesto hacia el cristal. El puente abierto también sirve para volver.", 31900: "Sube en el elevador desde el suelo seguro. Una diana espera junto al puesto de la terraza.", 35630: "Ensaya el elevador sobre suelo firme. Sube y deja de moverte; luego salta a la terraza.", 41630: "El portón tiene dos marcas. Una diana está abajo y la otra se alcanza desde los escalones de la misma orilla.", 45100: "Sube en el elevador desde el suelo seguro. Una diana espera junto al puesto de la terraza.", 48860: "La salida se abre con las tres llaves. Los pasos resueltos permiten volver a las cámaras anteriores."}

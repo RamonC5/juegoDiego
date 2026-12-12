@@ -1,0 +1,18 @@
+character_id: alisol
+display_name: Alisol, el búho de nube
+world_id: world_07
+role: boss
+approval: "2026-12-12: Apruebo los seis jefes"
+confirmed:
+  concept: Búho de plumas de nube en una isla firme.
+  cues: Se agacha antes de picar; abre las alas antes de una ráfaga.
+  vulnerability: Broche visible cuando vuelve al posadero; solo objetos lanzados.
+visual_direction:
+  body: Gota ancha, máscara casi cuadrada, cejas largas y talones violetas.
+  palette: Marfil, azules de tormenta y broche solar de latón.
+  camera: Lateral en tres cuartos suaves, mira a la izquierda.
+  lighting: Arriba a la izquierda.
+deliverables:
+  - Cuerpo compacto con broche oculto.
+  - Mismo cuerpo con broche despejado.
+  - Un ala separada para articulación.

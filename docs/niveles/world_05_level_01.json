@@ -1,0 +1,369 @@
+{
+  "schema_version": 2,
+  "tipo": "nivel",
+  "id": "world_05_level_01",
+  "nombre": "La galería de las dianas",
+  "estado": "ampliacion",
+  "fuentes": [
+    {
+      "ruta": "docs/worlds/world_05.md",
+      "revision": "world_05_main_routes",
+      "observacion": "Ruta principal recorrida en Godot; ubicación y actividad del secreto aprobadas."
+    }
+  ],
+  "mundo_id": "world_05",
+  "categoria": "aventura",
+  "orden": 1,
+  "desbloqueo_requiere": [],
+  "dinamicas_nuevas_obligatorias": [],
+  "segmentos": [
+    {
+      "id": "tramo_01",
+      "nombre": "Primer eco",
+      "principal": true,
+      "minutos_estimados": [
+        0.694,
+        0.84
+      ],
+      "dinamicas": [
+        "exploracion"
+      ],
+      "proposito": "Moverse por terreno firme, observar el siguiente reto y recoger hojas si se desea."
+    },
+    {
+      "id": "tramo_02",
+      "nombre": "Prueba del brillo",
+      "principal": true,
+      "minutos_estimados": [
+        1.272,
+        1.539
+      ],
+      "dinamicas": [
+        "diana_cristal"
+      ],
+      "proposito": "Aprender el tiro desde suelo firme con piña renovable."
+    },
+    {
+      "id": "tramo_03",
+      "nombre": "Peldaños de mica",
+      "principal": true,
+      "minutos_estimados": [
+        1.041,
+        1.259
+      ],
+      "dinamicas": [
+        "doble_salto"
+      ],
+      "proposito": "Ganar altura en tres peldaños visibles o conservar el camino a nivel del suelo."
+    },
+    {
+      "id": "tramo_04",
+      "nombre": "Llave del cuarzo",
+      "principal": true,
+      "minutos_estimados": [
+        1.272,
+        1.539
+      ],
+      "dinamicas": [
+        "diana_cristal"
+      ],
+      "proposito": "Aprender el tiro desde suelo firme con piña renovable."
+    },
+    {
+      "id": "tramo_05",
+      "nombre": "Orilla del primer farol",
+      "principal": true,
+      "minutos_estimados": [
+        0.694,
+        0.84
+      ],
+      "dinamicas": [
+        "exploracion"
+      ],
+      "proposito": "Moverse por terreno firme, observar el siguiente reto y recoger hojas si se desea."
+    },
+    {
+      "id": "tramo_06",
+      "nombre": "La placa del puente",
+      "principal": true,
+      "minutos_estimados": [
+        1.446,
+        1.749
+      ],
+      "dinamicas": [
+        "puente_diana"
+      ],
+      "proposito": "Golpear la diana desde la orilla, cruzar y poder volver por el mismo puente."
+    },
+    {
+      "id": "tramo_07",
+      "nombre": "Terrazas del reflejo",
+      "principal": true,
+      "minutos_estimados": [
+        1.041,
+        1.259
+      ],
+      "dinamicas": [
+        "doble_salto"
+      ],
+      "proposito": "Ganar altura en tres peldaños visibles o conservar el camino a nivel del suelo."
+    },
+    {
+      "id": "tramo_08",
+      "nombre": "Puesto elevado",
+      "principal": true,
+      "minutos_estimados": [
+        1.504,
+        1.819
+      ],
+      "dinamicas": [
+        "doble_salto",
+        "diana_cristal"
+      ],
+      "proposito": "Subir los peldaños y lanzar desde la terraza ancha."
+    },
+    {
+      "id": "tramo_09",
+      "nombre": "El segundo farol",
+      "principal": true,
+      "minutos_estimados": [
+        0.694,
+        0.84
+      ],
+      "dinamicas": [
+        "exploracion"
+      ],
+      "proposito": "Moverse por terreno firme, observar el siguiente reto y recoger hojas si se desea."
+    },
+    {
+      "id": "tramo_10",
+      "nombre": "Charcas lilas",
+      "principal": true,
+      "minutos_estimados": [
+        1.272,
+        1.539
+      ],
+      "dinamicas": [
+        "doble_salto"
+      ],
+      "proposito": "Cruzar el hueco con dos apoyos visibles y repisas de retorno a las orillas."
+    },
+    {
+      "id": "tramo_11",
+      "nombre": "Llave de la veta",
+      "principal": true,
+      "minutos_estimados": [
+        1.504,
+        1.819
+      ],
+      "dinamicas": [
+        "doble_salto",
+        "diana_cristal"
+      ],
+      "proposito": "Subir los peldaños y lanzar desde la terraza ancha."
+    },
+    {
+      "id": "tramo_12",
+      "nombre": "Un claro de amatista",
+      "principal": true,
+      "minutos_estimados": [
+        1.041,
+        1.259
+      ],
+      "dinamicas": [
+        "doble_salto"
+      ],
+      "proposito": "Ganar altura en tres peldaños visibles o conservar el camino a nivel del suelo."
+    },
+    {
+      "id": "tramo_13",
+      "nombre": "El tercer farol",
+      "principal": true,
+      "minutos_estimados": [
+        0.694,
+        0.84
+      ],
+      "dinamicas": [
+        "exploracion"
+      ],
+      "proposito": "Moverse por terreno firme, observar el siguiente reto y recoger hojas si se desea."
+    },
+    {
+      "id": "tramo_14",
+      "nombre": "Regreso del reflejo",
+      "principal": true,
+      "minutos_estimados": [
+        1.446,
+        1.749
+      ],
+      "dinamicas": [
+        "puente_diana"
+      ],
+      "proposito": "Golpear la diana desde la orilla, cruzar y poder volver por el mismo puente."
+    },
+    {
+      "id": "tramo_15",
+      "nombre": "Llave de la linterna",
+      "principal": true,
+      "minutos_estimados": [
+        1.793,
+        2.169
+      ],
+      "dinamicas": [
+        "raices_dobles"
+      ],
+      "proposito": "Acertar a una diana baja y otra elevada antes de cruzar."
+    },
+    {
+      "id": "tramo_16",
+      "nombre": "Umbral de las galerías",
+      "principal": true,
+      "minutos_estimados": [
+        0.694,
+        0.84
+      ],
+      "dinamicas": [
+        "exploracion"
+      ],
+      "proposito": "Moverse por terreno firme, observar el siguiente reto y recoger hojas si se desea."
+    },
+    {
+      "id": "secreto_cristal",
+      "nombre": "Hueco de mica",
+      "principal": false,
+      "minutos_estimados": [
+        1.0,
+        2.0
+      ],
+      "dinamicas": [
+        "exploracion"
+      ],
+      "proposito": "Agacharse bajo un resalte de cristal y recoger hojas."
+    }
+  ],
+  "llaves": [
+    {
+      "ranura": 1,
+      "segmento_id": "tramo_04",
+      "obtencion": "Cruzar el portón al romper sus dianas y recoger la llave por contacto."
+    },
+    {
+      "ranura": 2,
+      "segmento_id": "tramo_11",
+      "obtencion": "Cruzar el portón al romper sus dianas y recoger la llave por contacto."
+    },
+    {
+      "ranura": 3,
+      "segmento_id": "tramo_15",
+      "obtencion": "Cruzar el portón al romper sus dianas y recoger la llave por contacto."
+    }
+  ],
+  "salida": {
+    "condicion": "tres_llaves",
+    "descripcion": "Puerta de cristal al final del último tramo.",
+    "retorno_objetivos_pendientes": true
+  },
+  "puntos_control": [
+    {
+      "id": "cuevas_01_farol_1",
+      "despues_de_segmento_id": "tramo_04",
+      "restaura_vidas": false
+    },
+    {
+      "id": "cuevas_01_farol_2",
+      "despues_de_segmento_id": "tramo_08",
+      "restaura_vidas": false
+    },
+    {
+      "id": "cuevas_01_farol_3",
+      "despues_de_segmento_id": "tramo_12",
+      "restaura_vidas": false
+    }
+  ],
+  "intervalo_maximo_faroles_minutos": 7.0,
+  "duracion": {
+    "minimo_primera_partida_minutos": 15,
+    "objetivo_minutos": [
+      18,
+      22
+    ],
+    "estado": "estimada",
+    "muestras": []
+  },
+  "persistencia": {
+    "al_morir": "Volver al farol sin borrar las llaves; restaura lo resuelto antes y rearma lo posterior.",
+    "al_cerrar": "Guardar la colección y la victoria; el intento activo no guarda posición.",
+    "al_rejugar": "Volver a disponer de las llaves del intento sin duplicar la colección.",
+    "al_activar_punto_control": "Guardar reaparición y progreso sin cambiar las vidas ni su máximo."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Rotura facetada, puente que cambia su forma y orillas con apoyo.",
+    "equivalencia_visual_sonora": "Abrir el mecanismo y dejar visible la ruta aunque no se oiga el impacto.",
+    "legibilidad_movil": "Asomos visibles desde zonas firmes; comprobar arte en móvil físico.",
+    "ajustes_control": "Conservar controles táctiles configurables, teclado y mando."
+  },
+  "validacion": {
+    "funcional": [
+      "Cargar y recorrer en Godot la ruta principal mediante saltos y lanzamientos reales."
+    ],
+    "jugando": [
+      "Pendiente duración de primera partida y revisión física de Android y Windows."
+    ],
+    "evidencias": [
+      "tools/tests/test_world_05_routes.gd"
+    ]
+  },
+  "zonas_secretas": [
+    {
+      "id": "secreto_cristal",
+      "segmento_id": "secreto_cristal",
+      "opcional": true,
+      "ubicacion": "Junto al primer farol, en la repisa de mica.",
+      "entrada": "Salirse del sendero en el borde de la repisa por una abertura baja.",
+      "actividad": "Agacharse bajo un resalte de cristal y recoger hojas.",
+      "recompensa": "Hojas de colección permanente.",
+      "salida": "Volver al sendero por peldaños anchos.",
+      "totem": {
+        "ubicacion": "Al comienzo de la entrada, visible desde el camino.",
+        "aspecto": "Farol mineral de mica al comienzo del entrante.",
+        "pista": "Forma distinta y posición junto al acceso, sin rótulo flotante."
+      },
+      "validacion_usuario": {
+        "estado": "validada",
+        "fecha": "2026-12-12",
+        "decision": "Apruebo los secretos de los seis mundos",
+        "ubicacion_validada": "Junto al primer farol, en la repisa de mica.",
+        "actividad_validada": "Agacharse bajo un resalte de cristal y recoger hojas."
+      }
+    }
+  ],
+  "coleccionables": [
+    {
+      "id": "cuevas_01_cristal_1",
+      "dificultad": "inicial",
+      "opcional": true,
+      "segmento_id": "tramo_03",
+      "obtencion": "Subir a las repisas opcionales del tramo.",
+      "recompensa": "Cristal de colección sin efecto en el acceso a la salida.",
+      "persistencia": "Guardar una sola vez por ID de nivel y coordenadas."
+    },
+    {
+      "id": "cuevas_01_cristal_2",
+      "dificultad": "inicial",
+      "opcional": true,
+      "segmento_id": "tramo_09",
+      "obtencion": "Subir a las repisas opcionales del tramo.",
+      "recompensa": "Cristal de colección sin efecto en el acceso a la salida.",
+      "persistencia": "Guardar una sola vez por ID de nivel y coordenadas."
+    },
+    {
+      "id": "cuevas_01_cristal_3",
+      "dificultad": "inicial",
+      "opcional": true,
+      "segmento_id": "tramo_13",
+      "obtencion": "Subir a las repisas opcionales del tramo.",
+      "recompensa": "Cristal de colección sin efecto en el acceso a la salida.",
+      "persistencia": "Guardar una sola vez por ID de nivel y coordenadas."
+    }
+  ]
+}

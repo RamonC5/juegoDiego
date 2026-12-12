@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "character_id": "ventisquin",
+  "display_name": "Ventisquín, vigía del observatorio",
+  "role": "boss",
+  "world_ids": ["world_04"],
+  "design_status": "user_selected",
+  "selection": "2026-12-12: Apruebo los seis jefes",
+  "frame_size": [724, 724],
+  "image_size": [2172, 724],
+  "animations": [
+    {
+      "technique": "Dos poses raster y aleta separada para articulación",
+      "path": "game/assets/textures/characters/ventisquin/parts_v001.png",
+      "grid": [3, 1],
+      "frame_order": ["cerrado", "medallon_visible", "aleta"]
+    }
+  ],
+  "generation": {
+    "tool": "image_gen",
+    "mode": "built_in",
+    "generated_on": "2026-12-12",
+    "prompts_path": "art/characters/ventisquin/prompts.md"
+  },
+  "validation": {
+    "sha256": "6d079dc7a004f59d9948a6e7d8152dd8160783d665628a6c576b46cdfc06f279",
+    "technical": "PNG RGBA. Tres siluetas revisadas visualmente; residuos fuera de la silueta por debajo de alfa 128."
+  }
+}

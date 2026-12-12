@@ -1,0 +1,116 @@
+class_name CorazanVisual
+extends Node2D
+## Piezas raster con pivotes independientes: ninguna de ellas decide el daño.
+
+const ART: Texture2D = preload("res://game/assets/textures/characters/corazan/parts_v001.png")
+const ART_SHADER := preload("res://game/features/bosses/corazan_alpha.gdshader")
+# Crops en el atlas fuente 1536 × 1024. Los dos cuerpos comparten raíz, escala y encuadre.
+const CROPS := [
+	Rect2(22, 42, 450, 426), Rect2(534, 42, 450, 426), Rect2(1060, 83, 442, 342),
+	Rect2(84, 558, 363, 427), Rect2(618, 588, 281, 344), Rect2(1058, 621, 432, 254),
+]
+var _alpha: ShaderMaterial
+var claw_texture: Texture2D
+var reduced_motion: bool = false
+var _closed: Sprite2D
+var _opening: Sprite2D
+var _shoulder: Node2D
+var _joint: Node2D
+var _bell: Sprite2D
+var _legs: Array[Node2D] = []
+var _phase: float
+var _pose: float
+var _open_mix: float
+
+
+func _ready() -> void:
+	_alpha = ShaderMaterial.new()
+	_alpha.shader = ART_SHADER
+	var closed_art := _crop(0)
+	var open_art := _crop(1)
+	claw_texture = _crop(2)
+	var leg_art := _crop(3)
+	var bell_art := _crop(4)
+	var arm_art := _crop(5)
+	for i in 4:
+		var root := Node2D.new()
+		root.position = Vector2(-24 + i * 27, -51 - (i % 2) * 7)
+		add_child(root)
+		var leg := _sprite(root, leg_art, Vector2(-23, 25), Vector2(70, 65))
+		leg.modulate = Color.WHITE if i % 2 == 0 else Color("baa3a4")
+		_legs.append(root)
+	_closed = _sprite(self, closed_art, Vector2(0, -117), Vector2(185, 164))
+	_opening = _sprite(self, open_art, Vector2(0, -117), Vector2(185, 164))
+	_bell = _sprite(self, bell_art, Vector2(49, -173), Vector2(54, 60))
+	_shoulder = Node2D.new()
+	_shoulder.position = Vector2(-32, -98)
+	add_child(_shoulder)
+	_sprite(_shoulder, arm_art, Vector2(-25, 2), Vector2(78, 40))
+	_joint = Node2D.new()
+	_joint.position = Vector2(-46, 1)
+	_shoulder.add_child(_joint)
+	_sprite(_joint, claw_texture, Vector2(-37, 1), Vector2(105, 75))
+	reset_pose()
+
+
+func _crop(index: int) -> Texture2D:
+	var region := AtlasTexture.new()
+	region.atlas = ART
+	region.region = CROPS[index]
+	region.filter_clip = true
+	return region
+
+func _sprite(parent: Node2D, art: Texture2D, at: Vector2, dimensions: Vector2) -> Sprite2D:
+	var sprite := Sprite2D.new()
+	sprite.texture = art
+	sprite.material = _alpha
+	sprite.position = at
+	if art != null:
+		var fit := dimensions / art.get_size()
+		sprite.scale = Vector2.ONE * minf(fit.x, fit.y)
+	parent.add_child(sprite)
+	return sprite
+
+
+func reset_pose() -> void:
+	_phase = 0.0
+	_open_mix = 0.0
+	_pose = 0.0
+	scale = Vector2.ONE
+	rotation = 0.0
+	if _closed != null:
+		_closed.modulate.a = 1.0
+		_opening.modulate.a = 0.0
+
+
+func advance_pose(delta: float, state: int, elapsed: float, warning: float, beats: int) -> void:
+	var showing_pearl: bool = state in [CorazanBoss.State.OPEN, CorazanBoss.State.HURT, CorazanBoss.State.DEFEATED]
+	_open_mix = move_toward(_open_mix, float(showing_pearl), delta * 8.0)
+	_closed.modulate.a = 1.0 - _open_mix
+	_opening.modulate.a = _open_mix
+	var active := state != CorazanBoss.State.DEFEATED
+	var flourish := float(active and not reduced_motion)
+	_phase += delta * 3.2 * flourish
+	var target := 0.0
+	if state == CorazanBoss.State.CLAW_WARNING:
+		target = 1.04 * smoothstep(0.0, warning * 0.76, elapsed)
+	elif state == CorazanBoss.State.CLAW:
+		target = -0.5
+	elif showing_pearl:
+		target = 0.31
+	_pose = move_toward(_pose, target, delta * 5.2)
+	_shoulder.rotation = _pose + sin(_phase) * 0.08 * flourish
+	_joint.rotation = -_pose * 0.36 + sin(_phase - 1.0) * 0.14 * flourish
+	for i in _legs.size():
+		_legs[i].rotation = sin(_phase + i * 1.35) * 0.11 * flourish
+	_bell.rotation = 0.0
+	if state == CorazanBoss.State.BELL_WARNING and beats > 0:
+		var since := elapsed - (0.24 if beats == 1 else 0.90)
+		# La campana hace dos movimientos visibles incluso sin sonido.
+		_bell.rotation = (0.19 if reduced_motion else 0.45) * sin(clampf(since / 0.42, 0.0, 1.0) * TAU)
+	if state == CorazanBoss.State.DEFEATED:
+		scale.y = move_toward(scale.y, 0.83, delta * 0.34)
+	elif state == CorazanBoss.State.HURT:
+		rotation = sin(clampf(elapsed / 0.9, 0.0, 1.0) * PI) * 0.045 * flourish
+	else:
+		rotation = move_toward(rotation, 0.0, delta * 0.12)

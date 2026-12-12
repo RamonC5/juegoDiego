@@ -1,0 +1,142 @@
+[gd_resource type="Resource" script_class="ForestLevelDefinition" load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://game/features/levels/level_definition.gd" id="1_level"]
+[ext_resource type="Resource" path="res://game/features/levels/keys/definitions/hielo.tres" id="2_keys"]
+[ext_resource type="Script" path="res://game/features/levels/mechanisms/moving_platform_definition.gd" id="3_move"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/music/bosque_esmeralda.ogg" id="4_music"]
+
+[sub_resource type="Resource" id="Platform01"]
+script = ExtResource("3_move")
+platform_id = &"hielo_03_platform_01"
+display_name = "La llave del primer torreón · izquierda"
+start_position = Vector2(5205, 580)
+end_position = Vector2(5205, 309)
+width = 220.0
+travel_seconds = 3.4
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform02"]
+script = ExtResource("3_move")
+platform_id = &"hielo_03_platform_02"
+display_name = "La llave del primer torreón · derecha"
+start_position = Vector2(6355, 580)
+end_position = Vector2(6355, 309)
+width = 220.0
+travel_seconds = 3.4
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform03"]
+script = ExtResource("3_move")
+platform_id = &"hielo_03_platform_03"
+display_name = "Las pasarelas del viento · oeste"
+start_position = Vector2(10124, 606)
+end_position = Vector2(10372, 521)
+width = 200.0
+travel_seconds = 3.1
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform04"]
+script = ExtResource("3_move")
+platform_id = &"hielo_03_platform_04"
+display_name = "Las pasarelas del viento · este"
+start_position = Vector2(11066, 606)
+end_position = Vector2(10818, 521)
+width = 200.0
+travel_seconds = 3.1
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform05"]
+script = ExtResource("3_move")
+platform_id = &"hielo_03_platform_05"
+display_name = "La llave del reloj solar · izquierda"
+start_position = Vector2(15115, 580)
+end_position = Vector2(15115, 309)
+width = 220.0
+travel_seconds = 3.4
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform06"]
+script = ExtResource("3_move")
+platform_id = &"hielo_03_platform_06"
+display_name = "La llave del reloj solar · derecha"
+start_position = Vector2(16435, 580)
+end_position = Vector2(16435, 309)
+width = 220.0
+travel_seconds = 3.4
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform07"]
+script = ExtResource("3_move")
+platform_id = &"hielo_03_platform_07"
+display_name = "El balcón del arroyo"
+start_position = Vector2(17868, 607)
+end_position = Vector2(18412, 607)
+width = 224.0
+travel_seconds = 3.0
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform08"]
+script = ExtResource("3_move")
+platform_id = &"hielo_03_platform_08"
+display_name = "Los ascensores gemelos · oeste"
+start_position = Vector2(20274, 606)
+end_position = Vector2(20522, 521)
+width = 200.0
+travel_seconds = 3.1
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform09"]
+script = ExtResource("3_move")
+platform_id = &"hielo_03_platform_09"
+display_name = "Los ascensores gemelos · este"
+start_position = Vector2(21216, 606)
+end_position = Vector2(20968, 521)
+width = 200.0
+travel_seconds = 3.1
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform10"]
+script = ExtResource("3_move")
+platform_id = &"hielo_03_platform_10"
+display_name = "La llave del telescopio · izquierda"
+start_position = Vector2(25555, 580)
+end_position = Vector2(25555, 216)
+width = 220.0
+travel_seconds = 3.4
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform11"]
+script = ExtResource("3_move")
+platform_id = &"hielo_03_platform_11"
+display_name = "La llave del telescopio · derecha"
+start_position = Vector2(26965, 580)
+end_position = Vector2(26965, 216)
+width = 220.0
+travel_seconds = 3.4
+stop_seconds = 2.5
+
+[resource]
+script = ExtResource("1_level")
+level_id = "world_04_level_03"
+world_id = "world_04"
+display_name = "Cumbres de Hielo"
+subtitle = "Hacia el observatorio"
+level_number = 3
+music_stream = ExtResource("4_music")
+width = 29520.0
+goal = Vector2(29308, 600)
+checkpoint = Vector2(7090, 600)
+checkpoints = Array[Vector2]([Vector2(7090, 600), Vector2(14580, 600), Vector2(22390, 600)])
+ground_sections = Array[Rect2]([Rect2(0, 600, 1970, 500), Rect2(1970, 600, 730, 500), Rect2(3710, 600, 780, 500), Rect2(4490, 600, 2420, 500), Rect2(6910, 600, 2340, 500), Rect2(9250, 600, 730, 500), Rect2(11210, 600, 730, 500), Rect2(11940, 600, 2460, 500), Rect2(14400, 600, 2590, 500), Rect2(16990, 600, 730, 500), Rect2(18560, 600, 840, 500), Rect2(19400, 600, 730, 500), Rect2(21360, 600, 850, 500), Rect2(22210, 600, 730, 500), Rect2(23950, 600, 890, 500), Rect2(24840, 600, 2680, 500), Rect2(27520, 600, 2000, 500)])
+raised_platforms = Array[Rect2]([Rect2(744, 502, 277, 59), Rect2(1071, 446, 256, 58), Rect2(2790, 637, 190, 51), Rect2(3023, 577, 288, 51), Rect2(3388, 630, 200, 51), Rect2(3994, 401, 198, 45), Rect2(3822, 492, 150, 48), Rect2(7500, 502, 230, 50), Rect2(7760, 414, 282, 64), Rect2(8074, 350, 261, 70), Rect2(8395, 472, 231, 66), Rect2(10488, 502, 214, 92), Rect2(12580, 516, 212, 43), Rect2(12878, 450, 242, 56), Rect2(13188, 389, 288, 66), Rect2(13595, 476, 252, 50), Rect2(20638, 502, 214, 92), Rect2(23030, 637, 190, 51), Rect2(23263, 577, 288, 51), Rect2(23628, 630, 200, 51), Rect2(24344, 401, 198, 45), Rect2(24172, 492, 150, 48), Rect2(25300, 487, 146, 34), Rect2(27090, 488, 150, 40)])
+recovery_platforms = Array[Rect2]([Rect2(5360, 270, 840, 330), Rect2(15270, 270, 1010, 330), Rect2(25710, 177, 1100, 423)])
+enemy_spawns = Array[Vector4]([Vector4(444, 600, 384, 526), Vector4(2414, 600, 2354, 2496), Vector4(4934, 600, 4874, 5016), Vector4(7425, 600, 7365, 7507), Vector4(8795, 600, 8725, 8867), Vector4(9694, 600, 9634, 9776), Vector4(12384, 600, 12324, 12466), Vector4(13945, 600, 13875, 14017), Vector4(14915, 600, 14855, 14997), Vector4(17434, 600, 17374, 17516), Vector4(19844, 600, 19784, 19926), Vector4(22725, 600, 22665, 22807), Vector4(25284, 600, 25224, 25366)])
+enemy_kinds = Array[String](["terron", "terron", "terron", "terron", "moflete", "terron", "terron", "moflete", "terron", "terron", "terron", "terron", "terron"])
+object_spawns = Array[Vector3]([Vector3(330, 575, 4), Vector3(2300, 575, 1), Vector3(4820, 575, 1), Vector3(9580, 575, 1), Vector3(12270, 575, 1), Vector3(17320, 575, 1), Vector3(19730, 575, 1), Vector3(25170, 575, 1)])
+crystal_positions = Array[Vector2]([Vector2(4080, 352), Vector2(13280, 335), Vector2(24430, 352)])
+key_definition = ExtResource("2_keys")
+key_positions = Array[Vector2]([Vector2(5780, 220), Vector2(15775, 220), Vector2(26260, 127)])
+region_starts = Array[Vector2]([Vector2(0, 600), Vector2(1970, 600), Vector2(4490, 600), Vector2(6910, 600), Vector2(9250, 600), Vector2(11940, 600), Vector2(14400, 600), Vector2(16990, 600), Vector2(19400, 600), Vector2(22210, 600), Vector2(24840, 600), Vector2(27520, 600)])
+region_names = Array[String](["La posta de los guías", "Los carámbanos inclinados", "La llave del primer torreón", "Las escaleras del alud", "Las pasarelas del viento", "El corredor de la nieve", "La llave del reloj solar", "El balcón del arroyo", "Los ascensores gemelos", "La arista del cielo", "La llave del telescopio", "La puerta del observatorio"])
+moving_platforms = Array[ExtResource("3_move")]([SubResource("Platform01"), SubResource("Platform02"), SubResource("Platform03"), SubResource("Platform04"), SubResource("Platform05"), SubResource("Platform06"), SubResource("Platform07"), SubResource("Platform08"), SubResource("Platform09"), SubResource("Platform10"), SubResource("Platform11")])
+route_hints = {2370: "Baja a la primera repisa y usa el segundo salto si lo necesitas.", 4875: "El ascensor permite subir y bajar por cualquiera de los lados. La llave está arriba.", 9650: "Sube a la repisa central antes de cambiar de transporte. Ambos regresan.", 14785: "El ascensor permite subir y bajar por cualquiera de los lados. La llave está arriba.", 17425: "Cuando el transporte se detenga en la orilla, salta a su cubierta.", 19800: "Sube a la repisa central antes de cambiar de transporte. Ambos regresan.", 22610: "Baja a la primera repisa y usa el segundo salto si lo necesitas.", 25225: "El ascensor permite subir y bajar por cualquiera de los lados. La llave está arriba.", 28620: "Solo necesitas las tres llaves de hielo. Puedes volver por las repisas y los transportes."}

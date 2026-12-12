@@ -10,16 +10,21 @@ var world_buttons: Array[Button] = []
 var _world_labels: Array[Label] = []
 var reduced_motion: bool = false
 var _clock: float = 0.0
+var progress: LevelProgress
+var _unlocked: Array[bool] = []
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if progress == null:
+		progress = LevelProgress.new()
 	for index in WorldCatalog.WORLDS.size():
 		var world: Dictionary = WorldCatalog.WORLDS[index]
-		var unlocked: bool = not WorldCatalog.scene_for(world.id).is_empty()
+		var unlocked: bool = not WorldCatalog.scene_for(world.id, progress, WorldCatalog.preview_routes()).is_empty()
+		_unlocked.append(unlocked)
 		var button := Button.new()
 		button.name = world.id
-		button.accessibility_name = "%s. %s" % [world.name, "Disponible, entrar" if unlocked else "Bloqueado, próximamente"]
+		button.accessibility_name = "%s. %s" % [world.name, "Disponible, entrar" if unlocked else WorldCatalog.unavailable_reason(world.id, progress)]
 		button.accessibility_description = world.detail
 		button.tooltip_text = button.accessibility_name
 		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -83,7 +88,7 @@ func _draw() -> void:
 		var world: Dictionary = WorldCatalog.WORLDS[index]
 		var cell: Vector2 = Vector2(world.cell)
 		var center := map_rect.position + (cell + Vector2(0.5, 0.31)) * cell_size
-		var unlocked: bool = not WorldCatalog.scene_for(world.id).is_empty()
+		var unlocked: bool = _unlocked[index]
 		if unlocked:
 			var pulse: float = 0.0 if reduced_motion else sin(_clock * 2.2) * 3.0
 			draw_circle(center, 24 + pulse, Color(1, 0.84, 0.43, 0.2))

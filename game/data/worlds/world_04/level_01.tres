@@ -1,0 +1,112 @@
+[gd_resource type="Resource" script_class="ForestLevelDefinition" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://game/features/levels/level_definition.gd" id="1_level"]
+[ext_resource type="Resource" path="res://game/features/levels/keys/definitions/hielo.tres" id="2_keys"]
+[ext_resource type="Script" path="res://game/features/levels/mechanisms/moving_platform_definition.gd" id="3_move"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/music/bosque_esmeralda.ogg" id="4_music"]
+
+[sub_resource type="Resource" id="Platform01"]
+script = ExtResource("3_move")
+platform_id = &"hielo_01_platform_01"
+display_name = "El montacargas de ensayo"
+start_position = Vector2(2600, 575)
+end_position = Vector2(2600, 350)
+width = 238.0
+travel_seconds = 2.45
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform02"]
+script = ExtResource("3_move")
+platform_id = &"hielo_01_platform_02"
+display_name = "La llave de la ventisca · izquierda"
+start_position = Vector2(4475, 580)
+end_position = Vector2(4475, 403)
+width = 220.0
+travel_seconds = 3.4
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform03"]
+script = ExtResource("3_move")
+platform_id = &"hielo_01_platform_03"
+display_name = "La llave de la ventisca · derecha"
+start_position = Vector2(5385, 580)
+end_position = Vector2(5385, 403)
+width = 220.0
+travel_seconds = 3.4
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform04"]
+script = ExtResource("3_move")
+platform_id = &"hielo_01_platform_04"
+display_name = "El primer barranco de hielo"
+start_position = Vector2(9038, 607)
+end_position = Vector2(9582, 607)
+width = 224.0
+travel_seconds = 3.0
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform05"]
+script = ExtResource("3_move")
+platform_id = &"hielo_01_platform_05"
+display_name = "La llave del carámbano · izquierda"
+start_position = Vector2(13435, 580)
+end_position = Vector2(13435, 403)
+width = 220.0
+travel_seconds = 3.4
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform06"]
+script = ExtResource("3_move")
+platform_id = &"hielo_01_platform_06"
+display_name = "La llave del carámbano · derecha"
+start_position = Vector2(14655, 580)
+end_position = Vector2(14655, 403)
+width = 220.0
+travel_seconds = 3.4
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform07"]
+script = ExtResource("3_move")
+platform_id = &"hielo_01_platform_07"
+display_name = "La llave del refugio · izquierda"
+start_position = Vector2(22605, 580)
+end_position = Vector2(22605, 309)
+width = 220.0
+travel_seconds = 3.4
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform08"]
+script = ExtResource("3_move")
+platform_id = &"hielo_01_platform_08"
+display_name = "La llave del refugio · derecha"
+start_position = Vector2(23715, 580)
+end_position = Vector2(23715, 309)
+width = 220.0
+travel_seconds = 3.4
+stop_seconds = 2.5
+
+[resource]
+script = ExtResource("1_level")
+level_id = "world_04_level_01"
+world_id = "world_04"
+display_name = "Cumbres de Hielo"
+subtitle = "La senda del deshielo"
+level_number = 1
+music_stream = ExtResource("4_music")
+width = 26050.0
+goal = Vector2(25838, 600)
+checkpoint = Vector2(6120, 600)
+checkpoints = Array[Vector2]([Vector2(6120, 600), Vector2(12900, 600), Vector2(19990, 600)])
+ground_sections = Array[Rect2]([Rect2(0, 600, 1820, 500), Rect2(1820, 600, 1940, 500), Rect2(3760, 600, 2180, 500), Rect2(5940, 600, 2220, 500), Rect2(8160, 600, 730, 500), Rect2(9730, 600, 800, 500), Rect2(10530, 600, 2190, 500), Rect2(12720, 600, 2490, 500), Rect2(15210, 600, 1990, 500), Rect2(17200, 600, 730, 500), Rect2(18940, 600, 870, 500), Rect2(19810, 600, 2080, 500), Rect2(21890, 600, 2380, 500), Rect2(24270, 600, 1780, 500)])
+raised_platforms = Array[Rect2]([Rect2(744, 502, 277, 59), Rect2(1071, 446, 256, 58), Rect2(2710, 320, 320, 55), Rect2(3070, 435, 230, 50), Rect2(6580, 516, 212, 43), Rect2(6878, 450, 242, 56), Rect2(7188, 389, 288, 66), Rect2(7595, 476, 252, 50), Rect2(11120, 502, 230, 50), Rect2(11380, 414, 282, 64), Rect2(11694, 350, 261, 70), Rect2(12015, 472, 231, 66), Rect2(15954, 502, 277, 59), Rect2(16281, 446, 256, 58), Rect2(18020, 637, 190, 51), Rect2(18253, 577, 288, 51), Rect2(18618, 630, 200, 51), Rect2(20450, 516, 212, 43), Rect2(20748, 450, 242, 56), Rect2(21058, 389, 288, 66), Rect2(21465, 476, 252, 50)])
+recovery_platforms = Array[Rect2]([Rect2(4630, 364, 600, 236), Rect2(13590, 364, 910, 236), Rect2(22760, 270, 800, 330)])
+enemy_spawns = Array[Vector4]([Vector4(444, 600, 384, 526), Vector4(4204, 600, 4144, 4286), Vector4(6455, 600, 6395, 6537), Vector4(8604, 600, 8544, 8686), Vector4(10974, 600, 10914, 11056), Vector4(13235, 600, 13175, 13317), Vector4(15654, 600, 15594, 15736), Vector4(17644, 600, 17584, 17726), Vector4(20325, 600, 20265, 20407), Vector4(22334, 600, 22274, 22416)])
+enemy_kinds = Array[String](["terron", "terron", "terron", "terron", "terron", "terron", "terron", "terron", "terron", "terron"])
+object_spawns = Array[Vector3]([Vector3(330, 575, 4), Vector3(2150, 575, 1), Vector3(4090, 575, 1), Vector3(8490, 575, 1), Vector3(10860, 575, 1), Vector3(15540, 575, 1), Vector3(17530, 575, 1), Vector3(22220, 575, 1)])
+crystal_positions = Array[Vector2]([Vector2(2890, 268), Vector2(11870, 298), Vector2(21150, 335)])
+key_definition = ExtResource("2_keys")
+key_positions = Array[Vector2]([Vector2(4930, 314), Vector2(14045, 314), Vector2(23160, 220)])
+region_starts = Array[Vector2]([Vector2(0, 600), Vector2(1820, 600), Vector2(3760, 600), Vector2(5940, 600), Vector2(8160, 600), Vector2(10530, 600), Vector2(12720, 600), Vector2(15210, 600), Vector2(17200, 600), Vector2(19810, 600), Vector2(21890, 600), Vector2(24270, 600)])
+region_names = Array[String](["El refugio de salida", "El montacargas de ensayo", "La llave de la ventisca", "Las placas del deshielo", "El primer barranco de hielo", "La cueva de los ecos", "La llave del carámbano", "El banco de nieve", "La garganta helada", "El mirador de azur", "La llave del refugio", "La puerta de escarcha"])
+moving_platforms = Array[ExtResource("3_move")]([SubResource("Platform01"), SubResource("Platform02"), SubResource("Platform03"), SubResource("Platform04"), SubResource("Platform05"), SubResource("Platform06"), SubResource("Platform07"), SubResource("Platform08")])
+route_hints = {2232: "Prueba el ascensor sobre suelo firme. Salta al bajar y suelta el movimiento para subir.", 4145: "El ascensor permite subir y bajar por cualquiera de los lados. La llave está arriba.", 8595: "Cuando el transporte se detenga en la orilla, salta a su cubierta.", 13105: "El ascensor permite subir y bajar por cualquiera de los lados. La llave está arriba.", 17600: "Baja a la primera repisa y usa el segundo salto si lo necesitas.", 22275: "El ascensor permite subir y bajar por cualquiera de los lados. La llave está arriba.", 25150: "Solo necesitas las tres llaves de hielo. Puedes volver por las repisas y los transportes."}

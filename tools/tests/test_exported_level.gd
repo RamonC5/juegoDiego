@@ -52,6 +52,40 @@ func _initialize() -> void:
 	var encounter := ResourceLoader.load("res://.godot-logs/apk-boss.res", "", ResourceLoader.CACHE_MODE_IGNORE) as ForestLevelDefinition
 	_check(encounter != null and encounter.level_id == "world_01_boss", "Encuentro de Nudor presente en el APK")
 	_check(ResourceLoader.exists("res://game/assets/textures/characters/nudor/poses_v001.png"), "Raster de Nudor referenciado por la composición")
+	_check_coral("01", preload("res://game/data/worlds/world_02/level_01.tres"))
+	_check_coral("02", preload("res://game/data/worlds/world_02/level_02.tres"))
+	_check_coral("03", preload("res://game/data/worlds/world_02/level_03.tres"))
+	var coral_boss := ResourceLoader.load("res://.godot-logs/apk-coral-boss.res", "", ResourceLoader.CACHE_MODE_IGNORE) as ForestLevelDefinition
+	_check(coral_boss != null and coral_boss.level_id == "world_02_boss", "Encuentro de Corazán presente en el APK")
+	_check(ResourceLoader.exists("res://game/assets/textures/characters/corazan/parts_v001.png"), "Atlas de Corazán presente")
+	for world in range(3, 9):
+		for level in range(1, 4):
+			var binary := "res://.godot-logs/apk-campaign-%02d-%02d.res" % [world, level]
+			var data := ResourceLoader.load(binary, "", ResourceLoader.CACHE_MODE_IGNORE) as ForestLevelDefinition
+			var id := "world_%02d_level_%02d" % [world, level]
+			_check(data != null and data.level_id == id and data.level_number == level,
+				"%s es el recurso correcto del paquete" % id)
+			if data != null:
+				var source := load("res://game/data/worlds/world_%02d/level_%02d.tres" % [world, level]) as ForestLevelDefinition
+				_check(data.key_positions == source.key_positions and data.checkpoints == source.checkpoints,
+					"%s conserva llaves y faroles" % id)
+	for world in range(3, 9):
+		var raw := ResourceLoader.load("res://.godot-logs/apk-campaign-%02d-boss.res" % world, "", ResourceLoader.CACHE_MODE_IGNORE) as ForestLevelDefinition
+		_check(raw != null and raw.level_id == "world_%02d_boss" % world, "Guardián %d exportado con ID propio" % world)
 	print("RESULTADO DATOS APK: %d comprobaciones, %d fallos" % [_checks, _failures])
 	quit(0 if _failures == 0 else 1)
 
+
+func _check_coral(number: String, source: ForestLevelDefinition) -> void:
+	var data := ResourceLoader.load("res://.godot-logs/apk-coral-level_%s.res" % number, "", ResourceLoader.CACHE_MODE_IGNORE) as ForestLevelDefinition
+	_check(data != null, "Costa de Coral 2-%d está presente en el APK" % int(number))
+	if data == null:
+		return
+	_check(data.level_id == source.level_id and data.level_number == source.level_number,
+		"Identidad propia del nivel de Costa de Coral")
+	_check(data.key_positions == source.key_positions and data.key_positions.size() == 3,
+		"Tres llaves de Costa de Coral")
+	_check(data.checkpoints == source.checkpoints and data.checkpoints.size() == 3,
+		"Tres faroles de Costa de Coral")
+	_check(data.moving_platforms.size() == source.moving_platforms.size() and not data.moving_platforms.is_empty(),
+		"Plataformas móviles de Costa de Coral")

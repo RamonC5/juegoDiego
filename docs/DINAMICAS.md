@@ -2,6 +2,10 @@
 
 Diseño para un niño de 10 años: ocho mundos, cada uno con tres aventuras y un jefe posterior. Los niveles superados siguen disponibles. Cada aventura requiere tres llaves de su ambiente, recogidas automáticamente y sin ocupar las manos; hojas, cristales y secretos permanecen opcionales.
 
+## Costa de Coral 2-3 · El faro de las mareas
+
+[Recorrido y secreto aprobado](niveles/world_02_level_03.json) · [Relevo de balsas](dinamicas/relevo_de_balsas.json) · [Plan de campaña](PLAN_CAMPAÑA.md). [Corazán](jefes/corazan.md) cierra el mundo tras las tres victorias.
+
 ## Costa de Coral 2-2
 
 Un elevador sobre arena permite ensayar antes de los muelles altos. Los muelles tienen un elevador a cada lado para que Diego pueda volver a por llaves pendientes. El tótem después del segundo farol señala tres repisas bajo la cubierta del muelle de las conchas. Allí hay hojas y un corazón extra por intento. Tres cristales de dificultad intermedia se encuentran en terrazas elevadas. [Ficha del nivel](niveles/world_02_level_02.json).

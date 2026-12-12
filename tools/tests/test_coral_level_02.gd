@@ -16,7 +16,7 @@ func _run() -> void:
 	root.add_child(menu)
 	current_scene = menu
 	await step(3)
-	check(menu.level_buttons.size() == 2 and not menu.level_buttons[0].disabled
+	check(menu.level_buttons.size() == 4 and not menu.level_buttons[0].disabled
 		and menu.level_buttons[1].disabled, "Perfil nuevo: 2-1 disponible y 2-2 bloqueada")
 	menu._request_level(LEVEL)
 	check(current_scene == menu and not menu._loading, "El selector rechaza un acceso bloqueado")
@@ -116,7 +116,8 @@ func _run() -> void:
 	check(CollectionProgress.new(_storage + ".collection").count("crystal", LEVEL) == 3,
 		"Los tres cristales opcionales se guardan sin duplicados")
 	await step(110)
-	check(not main._next_level_button.visible, "2-2 termina sin ofrecer una fase todavía inexistente")
+	check(main._next_level_button.is_visible_in_tree() and "2–3" in main._next_level_button.text,
+		"2-2 ofrece continuar al faro de 2-3")
 	print("COSTA 2-2: %.1f segundos simulados, con protección y un regreso extra." % stage.seconds)
 	main.queue_free()
 	paused = false

@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="ForestLevelDefinition" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://game/features/levels/level_definition.gd" id="1_level"]
+[ext_resource type="Resource" path="res://game/features/levels/keys/definitions/obsidiana.tres" id="2_keys"]
+[ext_resource type="Script" path="res://game/features/levels/mechanisms/moving_platform_definition.gd" id="3_platform"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/music/bosque_esmeralda.ogg" id="4_music"]
+
+[sub_resource type="Resource" id="Platform01"]
+script = ExtResource("3_platform")
+platform_id = &"obsidiana_01_losa_01"
+display_name = "Losa de ensayo, sobre suelo firme"
+start_position = Vector2(3150, 455)
+end_position = Vector2(3750, 455)
+width = 236.0
+travel_seconds = 3.2
+stop_seconds = 2.6
+
+[sub_resource type="Resource" id="Platform02"]
+script = ExtResource("3_platform")
+platform_id = &"obsidiana_01_losa_02"
+display_name = "La primera lengua de lava"
+start_position = Vector2(5776, 613)
+end_position = Vector2(6224, 613)
+width = 240.0
+travel_seconds = 2.88
+stop_seconds = 2.6
+
+[sub_resource type="Resource" id="Platform03"]
+script = ExtResource("3_platform")
+platform_id = &"obsidiana_01_losa_03"
+display_name = "Las dos orillas"
+start_position = Vector2(16076, 613)
+end_position = Vector2(16398, 613)
+width = 240.0
+travel_seconds = 2.88
+stop_seconds = 2.6
+
+[sub_resource type="Resource" id="Platform04"]
+script = ExtResource("3_platform")
+platform_id = &"obsidiana_01_losa_04"
+display_name = "Las dos orillas · tramo final"
+start_position = Vector2(17030, 613)
+end_position = Vector2(17403, 613)
+width = 240.0
+travel_seconds = 3.1
+stop_seconds = 2.6
+
+[sub_resource type="Resource" id="Platform05"]
+script = ExtResource("3_platform")
+platform_id = &"obsidiana_01_losa_05"
+display_name = "La vaguada roja"
+start_position = Vector2(24176, 613)
+end_position = Vector2(24624, 613)
+width = 240.0
+travel_seconds = 2.88
+stop_seconds = 2.6
+
+[resource]
+script = ExtResource("1_level")
+level_id = "world_08_level_01"
+world_id = "world_08"
+display_name = "Volcán de Obsidiana"
+subtitle = "La calzada de ceniza"
+level_number = 1
+music_stream = ExtResource("4_music")
+width = 35800.0
+goal = Vector2(35575, 600)
+checkpoint = Vector2(10255, 600)
+checkpoints = Array[Vector2]([Vector2(10255, 600), Vector2(20855, 600), Vector2(31355, 600)])
+ground_sections = Array[Rect2]([Rect2(0, 600, 2300, 520), Rect2(2300, 600, 2500, 520), Rect2(4800, 600, 820, 520), Rect2(6380, 600, 1220, 520), Rect2(7600, 600, 2500, 520), Rect2(10100, 600, 2400, 520), Rect2(12500, 600, 2600, 520), Rect2(15100, 600, 820, 520), Rect2(16554, 600, 320, 520), Rect2(17559, 600, 541, 520), Rect2(18100, 600, 2600, 520), Rect2(20700, 600, 2500, 520), Rect2(23200, 600, 820, 520), Rect2(24780, 600, 1320, 520), Rect2(26100, 600, 820, 520), Rect2(27090, 600, 260, 520), Rect2(27485, 600, 240, 520), Rect2(27875, 600, 230, 520), Rect2(28260, 600, 440, 520), Rect2(28700, 600, 2500, 520), Rect2(31200, 600, 2500, 520), Rect2(33700, 600, 2100, 520)])
+raised_platforms = Array[Rect2]([Rect2(3580, 517, 270, 44), Rect2(13310, 490, 250, 45), Rect2(13475, 435, 260, 45), Rect2(13695, 420, 300, 50), Rect2(18910, 490, 250, 45), Rect2(19075, 435, 260, 45), Rect2(19295, 420, 300, 50)])
+enemy_spawns = Array[Vector4]([Vector4(2685, 600, 2605, 2785), Vector4(5185, 600, 5105, 5285), Vector4(7985, 600, 7905, 8085), Vector4(9635, 600, 9515, 9735), Vector4(12885, 600, 12805, 12985), Vector4(15485, 600, 15405, 15585), Vector4(18485, 600, 18405, 18585), Vector4(23585, 600, 23505, 23685), Vector4(26485, 600, 26405, 26585), Vector4(29085, 600, 29005, 29185), Vector4(30735, 600, 30615, 30835)])
+enemy_kinds = Array[String](["moflete", "moflete", "terron", "moflete", "moflete", "terron", "moflete", "moflete", "terron", "moflete", "moflete"])
+object_spawns = Array[Vector3]([Vector3(2545, 575, 1), Vector3(5045, 575, 3), Vector3(7845, 575, 1), Vector3(12745, 575, 1), Vector3(15345, 575, 3), Vector3(18345, 575, 1), Vector3(23445, 575, 1), Vector3(26345, 575, 3), Vector3(28945, 575, 1)])
+crystal_positions = Array[Vector2]([Vector2(13860, 372), Vector2(1500, 552), Vector2(11600, 552)])
+key_definition = ExtResource("2_keys")
+key_positions = Array[Vector2]([Vector2(9060, 552), Vector2(19450, 372), Vector2(30160, 552)])
+region_starts = Array[Vector2]([Vector2(0, 600), Vector2(2300, 600), Vector2(4800, 600), Vector2(7600, 600), Vector2(10100, 600), Vector2(12500, 600), Vector2(15100, 600), Vector2(18100, 600), Vector2(20700, 600), Vector2(23200, 600), Vector2(26100, 600), Vector2(28700, 600), Vector2(31200, 600), Vector2(33700, 600)])
+region_names = Array[String](["El mirador de lava", "La losa de ensayo", "La primera lengua de lava", "La llave de la cantera", "La curva de basalto", "Los escalones negros", "Las dos orillas", "La llave de la cornisa", "El paso resguardado", "La vaguada roja", "Los bloques quebrados", "La llave de la calzada", "La salida del refugio", "La puerta de ceniza"])
+moving_platforms = Array[ExtResource("3_platform")]([SubResource("Platform01"), SubResource("Platform02"), SubResource("Platform03"), SubResource("Platform04"), SubResource("Platform05")])
+route_hints = {2840: "Ensaya sobre la ceniza antes de cruzar lava. Salta a la losa y viaja hasta la otra parada.", 5290: "Deja de empujar al subir a la losa. Espera su parada para saltar a tierra.", 15590: "Deja de empujar al subir a la losa. Espera su parada para saltar a tierra.", 16684: "El basalto firme es un descanso. Puedes esperar aquí la siguiente losa.", 18670: "Sube por las repisas para alcanzar la llave. Puedes bajar por el otro lado.", 23690: "Deja de empujar al subir a la losa. Espera su parada para saltar a tierra.", 26660: "Salta entre bloques de basalto. Ves el siguiente apoyo antes de despegar.", 34205: "Solo necesitas las tres llaves. Los cristales y cualquier desvío son opcionales."}

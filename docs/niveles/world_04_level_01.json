@@ -1,0 +1,322 @@
+{
+  "schema_version": 2,
+  "tipo": "nivel",
+  "id": "world_04_level_01",
+  "nombre": "Cumbres de Hielo 4-1 · La senda del deshielo",
+  "estado": "ampliacion",
+  "fuentes": [
+    {
+      "ruta": "AGENTS.md",
+      "revision": "5b5b4b4",
+      "observacion": "Tres llaves, tres faroles sin curación y secretos opcionales sujetos a aprobación."
+    },
+    {
+      "ruta": "docs/worlds/world_04.md",
+      "revision": "2026-12-12",
+      "observacion": "El usuario aprobó ubicación y actividad: «Apruebo los secretos de los seis mundos»."
+    }
+  ],
+  "mundo_id": "world_04",
+  "categoria": "aventura",
+  "orden": 1,
+  "desbloqueo_requiere": [
+    "world_03_boss"
+  ],
+  "dinamicas_nuevas_obligatorias": [],
+  "segmentos": [
+    {
+      "id": "hielo_00",
+      "nombre": "El refugio de salida",
+      "principal": true,
+      "minutos_estimados": [
+        1.5,
+        1.8
+      ],
+      "dinamicas": [
+        "saltos_plataformas"
+      ],
+      "proposito": "Cruzar un puesto de montaña por suelo o repisas anchas."
+    },
+    {
+      "id": "hielo_01",
+      "nombre": "El montacargas de ensayo",
+      "principal": true,
+      "minutos_estimados": [
+        1.5,
+        1.8
+      ],
+      "dinamicas": [
+        "elevadores_de_muelle"
+      ],
+      "proposito": "Ensayar sobre tierra antes de usar los elevadores del recorrido."
+    },
+    {
+      "id": "hielo_02",
+      "nombre": "La llave de la ventisca",
+      "principal": true,
+      "minutos_estimados": [
+        1.5,
+        1.8
+      ],
+      "dinamicas": [
+        "elevadores_de_muelle"
+      ],
+      "proposito": "Alcanzar una llave desde dos ascensores reversibles."
+    },
+    {
+      "id": "hielo_03",
+      "nombre": "Las placas del deshielo",
+      "principal": true,
+      "minutos_estimados": [
+        1.5,
+        1.8
+      ],
+      "dinamicas": [
+        "doble_salto"
+      ],
+      "proposito": "Alternar altura y suelo protegido sin saltos a ciegas."
+    },
+    {
+      "id": "hielo_04",
+      "nombre": "El primer barranco de hielo",
+      "principal": true,
+      "minutos_estimados": [
+        1.5,
+        1.8
+      ],
+      "dinamicas": [
+        "balsas_de_marea"
+      ],
+      "proposito": "Cruzar de orilla a orilla, con paradas en ambos extremos."
+    },
+    {
+      "id": "hielo_05",
+      "nombre": "La cueva de los ecos",
+      "principal": true,
+      "minutos_estimados": [
+        1.5,
+        1.8
+      ],
+      "dinamicas": [
+        "saltos_plataformas"
+      ],
+      "proposito": "Subir peldaños visibles y bajar por el otro lado."
+    },
+    {
+      "id": "hielo_06",
+      "nombre": "La llave del carámbano",
+      "principal": true,
+      "minutos_estimados": [
+        1.5,
+        1.8
+      ],
+      "dinamicas": [
+        "elevadores_de_muelle"
+      ],
+      "proposito": "Alcanzar una llave desde dos ascensores reversibles."
+    },
+    {
+      "id": "hielo_07",
+      "nombre": "El banco de nieve",
+      "principal": true,
+      "minutos_estimados": [
+        1.5,
+        1.8
+      ],
+      "dinamicas": [
+        "saltos_plataformas"
+      ],
+      "proposito": "Cruzar un puesto de montaña por suelo o repisas anchas."
+    },
+    {
+      "id": "hielo_08",
+      "nombre": "La garganta helada",
+      "principal": true,
+      "minutos_estimados": [
+        1.5,
+        1.8
+      ],
+      "dinamicas": [
+        "doble_salto"
+      ],
+      "proposito": "Encadenar tres aterrizajes amplios en un barranco."
+    },
+    {
+      "id": "hielo_09",
+      "nombre": "El mirador de azur",
+      "principal": true,
+      "minutos_estimados": [
+        1.5,
+        1.8
+      ],
+      "dinamicas": [
+        "doble_salto"
+      ],
+      "proposito": "Alternar altura y suelo protegido sin saltos a ciegas."
+    },
+    {
+      "id": "hielo_10",
+      "nombre": "La llave del refugio",
+      "principal": true,
+      "minutos_estimados": [
+        1.5,
+        1.8
+      ],
+      "dinamicas": [
+        "elevadores_de_muelle"
+      ],
+      "proposito": "Alcanzar una llave desde dos ascensores reversibles."
+    },
+    {
+      "id": "hielo_11",
+      "nombre": "La puerta de escarcha",
+      "principal": true,
+      "minutos_estimados": [
+        1.5,
+        1.8
+      ],
+      "dinamicas": [
+        "tres_llaves_puerta"
+      ],
+      "proposito": "Abrir la puerta y conservar el regreso para llaves omitidas."
+    },
+    {
+      "id": "secreto_hielo",
+      "nombre": "Desvío de hielo",
+      "principal": false,
+      "minutos_estimados": [
+        1,
+        2
+      ],
+      "dinamicas": [
+        "tunel_agachado"
+      ],
+      "proposito": "Agacharse para recorrer un túnel bajo y recoger hojas."
+    }
+  ],
+  "llaves": [
+    {
+      "ranura": 1,
+      "segmento_id": "hielo_02",
+      "obtencion": "Viajar en un ascensor, saltar a la cresta y tocar la llave."
+    },
+    {
+      "ranura": 2,
+      "segmento_id": "hielo_06",
+      "obtencion": "Viajar en un ascensor, saltar a la cresta y tocar la llave."
+    },
+    {
+      "ranura": 3,
+      "segmento_id": "hielo_10",
+      "obtencion": "Viajar en un ascensor, saltar a la cresta y tocar la llave."
+    }
+  ],
+  "salida": {
+    "condicion": "tres_llaves",
+    "descripcion": "Salida al final del refugio. Ascensores y transportes regresan para permitir recuperar llaves.",
+    "retorno_objetivos_pendientes": true
+  },
+  "puntos_control": [
+    {
+      "id": "farol_hielo_1",
+      "despues_de_segmento_id": "hielo_02",
+      "restaura_vidas": false
+    },
+    {
+      "id": "farol_hielo_2",
+      "despues_de_segmento_id": "hielo_05",
+      "restaura_vidas": false
+    },
+    {
+      "id": "farol_hielo_3",
+      "despues_de_segmento_id": "hielo_08",
+      "restaura_vidas": false
+    }
+  ],
+  "intervalo_maximo_faroles_minutos": 5.4,
+  "duracion": {
+    "minimo_primera_partida_minutos": 15,
+    "objetivo_minutos": [
+      18,
+      22
+    ],
+    "estado": "estimada",
+    "muestras": []
+  },
+  "persistencia": {
+    "al_morir": "Conservar llaves y colección; reponer ciclos posteriores al farol.",
+    "al_cerrar": "Conservar equipo, cristales, hojas y mejores marcas; abandonar la posición del intento.",
+    "al_rejugar": "Reaparecen las llaves, pero la colección no se duplica.",
+    "al_activar_punto_control": "Guardar reaparición y progreso anterior sin cambiar las vidas actuales ni su máximo; tres puntos por nivel."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Silueta amplia de repisas, dirección y paradas visibles de las plataformas.",
+    "equivalencia_visual_sonora": "Indicaciones en pausa y geometría visible sin sonido.",
+    "legibilidad_movil": "HUD y controles táctiles existentes; tamaño y contraste físicos pendientes.",
+    "ajustes_control": "Movimiento, sensibilidad, teclado y mando conservan los ajustes de Super Diego."
+  },
+  "validacion": {
+    "funcional": [
+      "Tres llaves, tres faroles y navegación automatizada con colisión y controles reales."
+    ],
+    "jugando": [
+      "Pendiente medir una primera partida en público objetivo; los tiempos son estimaciones, no medidas."
+    ],
+    "evidencias": [
+      "tools/tests/test_world_04.gd"
+    ]
+  },
+  "zonas_secretas": [
+    {
+      "id": "secreto_hielo",
+      "segmento_id": "secreto_hielo",
+      "opcional": true,
+      "ubicacion": "Cueva lateral tras el primer farol, al salir de la zona de ascensores.",
+      "entrada": "Hueco resguardado del viento bajo un dintel bajo.",
+      "actividad": "Agacharse para recorrer un túnel bajo y recoger hojas.",
+      "recompensa": "Hojas permanentes.",
+      "salida": "Volver al camino por peldaños anchos.",
+      "totem": {
+        "ubicacion": "A un lado del acceso, visible desde el camino.",
+        "aspecto": "Carámbano tallado con base de piedra nevada.",
+        "pista": "Silueta alargada, sin texto ni indicador flotante."
+      },
+      "validacion_usuario": {
+        "estado": "validada",
+        "fecha": "2026-12-12",
+        "decision": "Apruebo los secretos de los seis mundos",
+        "ubicacion_validada": "Cueva lateral tras el primer farol, al salir de la zona de ascensores.",
+        "actividad_validada": "Agacharse para recorrer un túnel bajo y recoger hojas."
+      }
+    }
+  ],
+  "coleccionables": [
+    {
+      "id": "cristal_hielo_01_1",
+      "dificultad": "inicial",
+      "segmento_id": "hielo_01",
+      "opcional": true,
+      "obtencion": "Llegar voluntariamente a la repisa alta del tramo.",
+      "recompensa": "Cristal de colección; no exige gastarlo ni condiciona la puerta.",
+      "persistencia": "Registro permanente por posición e ID del nivel."
+    },
+    {
+      "id": "cristal_hielo_01_2",
+      "dificultad": "inicial",
+      "segmento_id": "hielo_05",
+      "opcional": true,
+      "obtencion": "Llegar voluntariamente a la repisa alta del tramo.",
+      "recompensa": "Cristal de colección; no exige gastarlo ni condiciona la puerta.",
+      "persistencia": "Registro permanente por posición e ID del nivel."
+    },
+    {
+      "id": "cristal_hielo_01_3",
+      "dificultad": "inicial",
+      "segmento_id": "hielo_09",
+      "opcional": true,
+      "obtencion": "Llegar voluntariamente a la repisa alta del tramo.",
+      "recompensa": "Cristal de colección; no exige gastarlo ni condiciona la puerta.",
+      "persistencia": "Registro permanente por posición e ID del nivel."
+    }
+  ]
+}

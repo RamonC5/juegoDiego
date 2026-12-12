@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "character_id": "alisol",
+  "display_name": "Alisol, el búho de nube",
+  "role": "boss",
+  "world_ids": ["world_07"],
+  "design_status": "user_selected",
+  "selection": "2026-12-12: Apruebo los seis jefes. Concepto y combate; la ejecución visual no se sometió a una segunda votación.",
+  "visual_reference": {
+    "path": "art/characters/alisol/plate_v001.png",
+    "use": "Original generado para este encargo; las dos poses comparten raíz, materiales e iluminación."
+  },
+  "image_size": [1536, 512],
+  "frame_size": [512, 512],
+  "pivot_px": [256, 489],
+  "display_scale": null,
+  "animations": [
+    {
+      "path": "game/assets/textures/characters/alisol/parts_v001.png",
+      "grid": [3, 1],
+      "frames": [0, 1, 2],
+      "fps": null,
+      "loop": false,
+      "technique": "Dos poses estáticas y un ala reutilizable en un rig.",
+      "actions": ["idle", "vulnerable", "wing_part"]
+    }
+  ],
+  "generation": {
+    "tool": "image_gen",
+    "mode": "built_in",
+    "generated_on": "2026-12-12",
+    "prompts_path": "art/characters/alisol/prompts.md",
+    "references": []
+  },
+  "validation": {
+    "sha256": "2b58a88026c31c4a293951a7d72641b9d713449bb74766705af354b7f552ecfb",
+    "technical": "PNG RGBA, tres recortes no vacíos, cada celda con margen transparente mínimo de 18 píxeles.",
+    "pending": ["Transiciones y animación del rig en Godot.", "Legibilidad en Android y Windows físicos."]
+  },
+  "integration_status": "sprite_checked",
+  "motion": {
+    "technique": "Articulación propuesta de raíz y flexión de punta sobre el ala raster.",
+    "wing_root_px": [82, 198],
+    "brooch_px": [243, 258],
+    "notes": "Pivotes de autoría aproximados; amplitud, frecuencia y fase dependen del controlador compartido y no se declaran verificadas."
+  }
+}

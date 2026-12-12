@@ -1,0 +1,380 @@
+{
+  "schema_version": 2,
+  "tipo": "nivel",
+  "id": "world_03_level_01",
+  "nombre": "Ruinas del Sol 3-1 · El patio de los relojes",
+  "estado": "ampliacion",
+  "fuentes": [
+    {
+      "ruta": "docs/worlds/world_03.md",
+      "revision": "2026-12-12",
+      "observacion": "Ruta principal en recursos Godot; entrada y actividad aprobadas el 12-12-2026."
+    },
+    {
+      "ruta": "tools/authoring/build_world_03.py",
+      "revision": "2026-12-12",
+      "observacion": "Autoría reproducible; posiciones y salas."
+    }
+  ],
+  "mundo_id": "world_03",
+  "categoria": "aventura",
+  "orden": 1,
+  "desbloqueo_requiere": [
+    "world_02_boss"
+  ],
+  "dinamicas_nuevas_obligatorias": [
+    "arco_bajo",
+    "diana_solar"
+  ],
+  "segmentos": [
+    {
+      "id": "sala_01",
+      "nombre": "El umbral de las columnas",
+      "principal": true,
+      "minutos_estimados": [
+        1.0,
+        1.222
+      ],
+      "dinamicas": [
+        "terrazas"
+      ],
+      "proposito": "Alternar escalones y camino bajo; los guardianes no bloquean la ruta de plataformas."
+    },
+    {
+      "id": "sala_02",
+      "nombre": "La arcada baja",
+      "principal": true,
+      "minutos_estimados": [
+        1.1,
+        1.344
+      ],
+      "dinamicas": [
+        "arco_bajo"
+      ],
+      "proposito": "Practicar el avance agachado en una abertura visible."
+    },
+    {
+      "id": "sala_03",
+      "nombre": "La primera cara del reloj",
+      "principal": true,
+      "minutos_estimados": [
+        1.05,
+        1.283
+      ],
+      "dinamicas": [
+        "diana_solar"
+      ],
+      "proposito": "Lanzar en horizontal desde suelo firme; la herramienta vuelve si falla."
+    },
+    {
+      "id": "sala_04",
+      "nombre": "La llave de la escalinata",
+      "principal": true,
+      "minutos_estimados": [
+        1.3,
+        1.589
+      ],
+      "dinamicas": [
+        "terrazas"
+      ],
+      "proposito": "Subir tres terrazas, recoger la llave de arenisca y volver al suelo; cristal opcional."
+    },
+    {
+      "id": "sala_05",
+      "nombre": "El patio del primer farol",
+      "principal": true,
+      "minutos_estimados": [
+        0.9,
+        1.1
+      ],
+      "dinamicas": [
+        "patrullas"
+      ],
+      "proposito": "Reagruparse en el patio, observar las patrullas y elegir piso seguro."
+    },
+    {
+      "id": "sala_06",
+      "nombre": "La hornacina inclinada",
+      "principal": true,
+      "minutos_estimados": [
+        1.0,
+        1.222
+      ],
+      "dinamicas": [
+        "terrazas"
+      ],
+      "proposito": "Cruzar por escalones bajos y elegir sortear la patrulla desde arriba o desde el suelo."
+    },
+    {
+      "id": "sala_07",
+      "nombre": "La puerta de las dos sombras",
+      "principal": true,
+      "minutos_estimados": [
+        1.4,
+        1.711
+      ],
+      "dinamicas": [
+        "porton_solar_doble"
+      ],
+      "proposito": "Abrir el portón con dos impactos desde estaciones separadas de la misma orilla."
+    },
+    {
+      "id": "sala_08",
+      "nombre": "El canal seco",
+      "principal": true,
+      "minutos_estimados": [
+        1.2,
+        1.467
+      ],
+      "dinamicas": [
+        "salto_sobre_losas_fijas"
+      ],
+      "proposito": "Cruzar el canal seco sobre losas fijas, con cada llegada a la vista."
+    },
+    {
+      "id": "sala_09",
+      "nombre": "La llave del pórtico",
+      "principal": true,
+      "minutos_estimados": [
+        1.4,
+        1.711
+      ],
+      "dinamicas": [
+        "losa_vertical"
+      ],
+      "proposito": "Viajar en losa al mirador, recoger la llave y bajar por el lado opuesto; cristal opcional."
+    },
+    {
+      "id": "sala_10",
+      "nombre": "La cornisa de las vasijas",
+      "principal": true,
+      "minutos_estimados": [
+        1.0,
+        1.222
+      ],
+      "dinamicas": [
+        "terrazas"
+      ],
+      "proposito": "Alternar escalones y camino bajo; los guardianes no bloquean la ruta de plataformas."
+    },
+    {
+      "id": "sala_11",
+      "nombre": "La escalera del arquero",
+      "principal": true,
+      "minutos_estimados": [
+        1.25,
+        1.528
+      ],
+      "dinamicas": [
+        "diana_solar"
+      ],
+      "proposito": "Subir una terraza y lanzar desde la misma altura de la diana."
+    },
+    {
+      "id": "sala_12",
+      "nombre": "El paseo de los pilares",
+      "principal": true,
+      "minutos_estimados": [
+        1.0,
+        1.222
+      ],
+      "dinamicas": [
+        "terrazas"
+      ],
+      "proposito": "Cruzar por escalones bajos y elegir sortear la patrulla desde arriba o desde el suelo."
+    },
+    {
+      "id": "sala_13",
+      "nombre": "La plaza del último farol",
+      "principal": true,
+      "minutos_estimados": [
+        0.9,
+        1.1
+      ],
+      "dinamicas": [
+        "patrullas"
+      ],
+      "proposito": "Reagruparse en el patio, observar las patrullas y elegir piso seguro."
+    },
+    {
+      "id": "sala_14",
+      "nombre": "Los dos arcos",
+      "principal": true,
+      "minutos_estimados": [
+        1.2,
+        1.467
+      ],
+      "dinamicas": [
+        "arco_bajo"
+      ],
+      "proposito": "Pasar dos arcos sólidos con una zona donde volver a ponerse de pie entre ellos."
+    },
+    {
+      "id": "sala_15",
+      "nombre": "La llave de la torre",
+      "principal": true,
+      "minutos_estimados": [
+        1.3,
+        1.589
+      ],
+      "dinamicas": [
+        "terrazas"
+      ],
+      "proposito": "Subir tres terrazas, recoger la llave de arenisca y volver al suelo; cristal opcional."
+    },
+    {
+      "id": "sala_16",
+      "nombre": "La puerta orientada al sol",
+      "principal": true,
+      "minutos_estimados": [
+        1.0,
+        1.223
+      ],
+      "dinamicas": [
+        "terrazas"
+      ],
+      "proposito": "Alternar escalones y camino bajo; los guardianes no bloquean la ruta de plataformas."
+    },
+    {
+      "id": "secreto_1",
+      "nombre": "Pasadizo bajo la escalinata",
+      "principal": false,
+      "minutos_estimados": [
+        0.6,
+        1.8
+      ],
+      "dinamicas": [
+        "secreto_ruinas"
+      ],
+      "proposito": "Romper dos vasijas para recoger hojas. Subir por peldaños hasta regresar a la ruta principal."
+    }
+  ],
+  "llaves": [
+    {
+      "ranura": 1,
+      "segmento_id": "sala_04",
+      "obtencion": "Subir tres terrazas, recoger la llave de arenisca y volver al suelo; cristal opcional."
+    },
+    {
+      "ranura": 2,
+      "segmento_id": "sala_09",
+      "obtencion": "Viajar en losa al mirador, recoger la llave y bajar por el lado opuesto; cristal opcional."
+    },
+    {
+      "ranura": 3,
+      "segmento_id": "sala_15",
+      "obtencion": "Subir tres terrazas, recoger la llave de arenisca y volver al suelo; cristal opcional."
+    }
+  ],
+  "salida": {
+    "condicion": "tres_llaves",
+    "descripcion": "Puerta solar al final, tres llaves numeradas.",
+    "retorno_objetivos_pendientes": true
+  },
+  "puntos_control": [
+    {
+      "id": "farol_ruinas_01_1",
+      "despues_de_segmento_id": "sala_04",
+      "restaura_vidas": false
+    },
+    {
+      "id": "farol_ruinas_01_2",
+      "despues_de_segmento_id": "sala_08",
+      "restaura_vidas": false
+    },
+    {
+      "id": "farol_ruinas_01_3",
+      "despues_de_segmento_id": "sala_12",
+      "restaura_vidas": false
+    }
+  ],
+  "intervalo_maximo_faroles_minutos": 5.685,
+  "duracion": {
+    "minimo_primera_partida_minutos": 15,
+    "objetivo_minutos": [
+      18,
+      22
+    ],
+    "estado": "estimada",
+    "muestras": []
+  },
+  "persistencia": {
+    "al_morir": "Conservar llaves y colección. Rearmar mecanismos espaciales tras el farol vigente.",
+    "al_cerrar": "Conservar resultados, colección y equipamiento; iniciar otro intento.",
+    "al_rejugar": "Reponer llaves y mecanismos de intento sin duplicar la colección.",
+    "al_activar_punto_control": "Guardar reaparición sin cambiar vidas actuales o máximas."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Aberturas y alturas físicas; las dianas rotas y el portón abierto cambian la silueta.",
+    "equivalencia_visual_sonora": "Los avisos no dependen de sonido; hay pistas en pausa.",
+    "legibilidad_movil": "Hereda HUD, texto y opciones existentes; revisión en dispositivo pendiente.",
+    "ajustes_control": "Mantiene doble salto, desplazamiento agachado, lanzamiento y controles reasignables."
+  },
+  "validacion": {
+    "funcional": [
+      "Carga Godot, tres llaves automáticas, tres contactos de farol sin curación y victoria guardada."
+    ],
+    "jugando": [
+      "Sin medición de primera partida. Las pruebas localizadas aíslan combate y no sustituyen al público objetivo.",
+      "Prueba geométrica continua con controles reales y el combate aislado; ninguna muestra de primera partida del público objetivo."
+    ],
+    "evidencias": [
+      "tools/tests/test_world_03_routes.gd",
+      "tools/tests/test_world_03_traverse.gd",
+      "game/data/worlds/world_03/secret_01.json"
+    ]
+  },
+  "zonas_secretas": [
+    {
+      "id": "secreto_1",
+      "segmento_id": "secreto_1",
+      "opcional": true,
+      "ubicacion": "Detrás del primer farol, bajo la escalinata.",
+      "entrada": "Agacharse por la abertura señalada al pie de la escalinata.",
+      "actividad": "Romper dos vasijas para recoger hojas.",
+      "recompensa": "Hojas de colección permanentes.",
+      "salida": "Subir por peldaños hasta regresar a la ruta principal.",
+      "totem": {
+        "ubicacion": "Junto a la desviación, a la vista desde el recorrido principal.",
+        "aspecto": "Disco solar tallado en arenisca con silueta reconocible.",
+        "pista": "Forma solar y pista en pausa; sin texto flotante."
+      },
+      "validacion_usuario": {
+        "estado": "validada",
+        "fecha": "2026-12-12",
+        "decision": "Apruebo los secretos de los seis mundos",
+        "ubicacion_validada": "Detrás del primer farol, bajo la escalinata.",
+        "actividad_validada": "Romper dos vasijas para recoger hojas."
+      }
+    }
+  ],
+  "coleccionables": [
+    {
+      "id": "cristal_1",
+      "dificultad": "inicial",
+      "segmento_id": "sala_04",
+      "opcional": true,
+      "obtencion": "Alcanzar desvío opcional sobre el acceso a la llave.",
+      "recompensa": "Cristal de arenisca permanente.",
+      "persistencia": "ID estable por nivel y coordenadas; no se pierde al morir ni al rejugar."
+    },
+    {
+      "id": "cristal_2",
+      "dificultad": "inicial",
+      "segmento_id": "sala_09",
+      "opcional": true,
+      "obtencion": "Alcanzar desvío opcional sobre el acceso a la llave.",
+      "recompensa": "Cristal de arenisca permanente.",
+      "persistencia": "ID estable por nivel y coordenadas; no se pierde al morir ni al rejugar."
+    },
+    {
+      "id": "cristal_3",
+      "dificultad": "inicial",
+      "segmento_id": "sala_15",
+      "opcional": true,
+      "obtencion": "Alcanzar desvío opcional sobre el acceso a la llave.",
+      "recompensa": "Cristal de arenisca permanente.",
+      "persistencia": "ID estable por nivel y coordenadas; no se pierde al morir ni al rejugar."
+    }
+  ]
+}

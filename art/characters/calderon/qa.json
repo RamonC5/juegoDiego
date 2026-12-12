@@ -1,0 +1,51 @@
+{
+  "path": "game/assets/textures/characters/calderon/parts_v001.png",
+  "ok": true,
+  "errors": [],
+  "frames": [
+    {
+      "index": 0,
+      "alpha_bounds": [
+        29,
+        114,
+        647,
+        564
+      ],
+      "minimum_padding": 29
+    },
+    {
+      "index": 1,
+      "alpha_bounds": [
+        31,
+        112,
+        650,
+        564
+      ],
+      "minimum_padding": 30
+    },
+    {
+      "index": 2,
+      "alpha_bounds": [
+        68,
+        274,
+        643,
+        482
+      ],
+      "minimum_padding": 37
+    }
+  ],
+  "size": [
+    2040,
+    680
+  ],
+  "mode": "RGBA",
+  "grid": [
+    3,
+    1
+  ],
+  "frame_size": [
+    680,
+    680
+  ],
+  "active_frames": 3
+}

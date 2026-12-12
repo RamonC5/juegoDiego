@@ -1,0 +1,252 @@
+[gd_resource type="Resource" script_class="ForestLevelDefinition" load_steps=27 format=3]
+
+[ext_resource type="Script" path="res://game/features/levels/level_definition.gd" id="1_level"]
+[ext_resource type="Resource" path="res://game/features/levels/keys/definitions/coral.tres" id="2_keys"]
+[ext_resource type="Script" path="res://game/features/levels/mechanisms/moving_platform_definition.gd" id="3_platform"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/music/bosque_esmeralda.ogg" id="4_music"]
+
+[sub_resource type="Resource" id="Platform01"]
+script = ExtResource("3_platform")
+platform_id = &"coral_03_platform_01"
+display_name = "Ensayo de relevos"
+start_position = Vector2(4380, 462)
+end_position = Vector2(4920, 462)
+width = 240.0
+travel_seconds = 2.7
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform02"]
+script = ExtResource("3_platform")
+platform_id = &"coral_03_platform_02"
+display_name = "Ensayo de relevos"
+start_position = Vector2(5380, 462)
+end_position = Vector2(5920, 462)
+width = 240.0
+travel_seconds = 2.7
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform03"]
+script = ExtResource("3_platform")
+platform_id = &"coral_03_platform_03"
+display_name = "El primer canal doble"
+start_position = Vector2(8015, 615)
+end_position = Vector2(8435, 615)
+width = 240.0
+travel_seconds = 2.7
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform04"]
+script = ExtResource("3_platform")
+platform_id = &"coral_03_platform_04"
+display_name = "El primer canal doble"
+start_position = Vector2(9035, 615)
+end_position = Vector2(9465, 615)
+width = 240.0
+travel_seconds = 2.7
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform05"]
+script = ExtResource("3_platform")
+platform_id = &"coral_03_platform_05"
+display_name = "La llave de la escollera"
+start_position = Vector2(11676, 585)
+end_position = Vector2(11676, 265)
+width = 240.0
+travel_seconds = 3.2
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform06"]
+script = ExtResource("3_platform")
+platform_id = &"coral_03_platform_06"
+display_name = "La llave de la escollera"
+start_position = Vector2(12774, 585)
+end_position = Vector2(12774, 265)
+width = 240.0
+travel_seconds = 3.2
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform07"]
+script = ExtResource("3_platform")
+platform_id = &"coral_03_platform_07"
+display_name = "La garganta de espuma"
+start_position = Vector2(18515, 615)
+end_position = Vector2(18935, 615)
+width = 240.0
+travel_seconds = 2.7
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform08"]
+script = ExtResource("3_platform")
+platform_id = &"coral_03_platform_08"
+display_name = "La garganta de espuma"
+start_position = Vector2(19535, 615)
+end_position = Vector2(19965, 615)
+width = 240.0
+travel_seconds = 2.7
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform09"]
+script = ExtResource("3_platform")
+platform_id = &"coral_03_platform_09"
+display_name = "El muelle elevado"
+start_position = Vector2(22176, 585)
+end_position = Vector2(22176, 265)
+width = 240.0
+travel_seconds = 3.2
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform10"]
+script = ExtResource("3_platform")
+platform_id = &"coral_03_platform_10"
+display_name = "El muelle elevado"
+start_position = Vector2(23274, 585)
+end_position = Vector2(23274, 265)
+width = 240.0
+travel_seconds = 3.2
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform11"]
+script = ExtResource("3_platform")
+platform_id = &"coral_03_platform_11"
+display_name = "La llave de la linterna"
+start_position = Vector2(25676, 585)
+end_position = Vector2(25676, 265)
+width = 240.0
+travel_seconds = 3.2
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform12"]
+script = ExtResource("3_platform")
+platform_id = &"coral_03_platform_12"
+display_name = "La llave de la linterna"
+start_position = Vector2(26774, 585)
+end_position = Vector2(26774, 265)
+width = 240.0
+travel_seconds = 3.2
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform13"]
+script = ExtResource("3_platform")
+platform_id = &"coral_03_platform_13"
+display_name = "Las dos orillas"
+start_position = Vector2(32515, 615)
+end_position = Vector2(32935, 615)
+width = 240.0
+travel_seconds = 2.7
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform14"]
+script = ExtResource("3_platform")
+platform_id = &"coral_03_platform_14"
+display_name = "Las dos orillas"
+start_position = Vector2(33535, 615)
+end_position = Vector2(33965, 615)
+width = 240.0
+travel_seconds = 2.7
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform15"]
+script = ExtResource("3_platform")
+platform_id = &"coral_03_platform_15"
+display_name = "La torre baja"
+start_position = Vector2(36176, 585)
+end_position = Vector2(36176, 220)
+width = 240.0
+travel_seconds = 3.2
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform16"]
+script = ExtResource("3_platform")
+platform_id = &"coral_03_platform_16"
+display_name = "La torre baja"
+start_position = Vector2(37274, 585)
+end_position = Vector2(37274, 220)
+width = 240.0
+travel_seconds = 3.2
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform17"]
+script = ExtResource("3_platform")
+platform_id = &"coral_03_platform_17"
+display_name = "La llave del arrecife"
+start_position = Vector2(43176, 585)
+end_position = Vector2(43176, 220)
+width = 240.0
+travel_seconds = 3.2
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform18"]
+script = ExtResource("3_platform")
+platform_id = &"coral_03_platform_18"
+display_name = "La llave del arrecife"
+start_position = Vector2(44274, 585)
+end_position = Vector2(44274, 220)
+width = 240.0
+travel_seconds = 3.2
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform19"]
+script = ExtResource("3_platform")
+platform_id = &"coral_03_platform_19"
+display_name = "La última marea"
+start_position = Vector2(46515, 615)
+end_position = Vector2(46935, 615)
+width = 240.0
+travel_seconds = 2.7
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform20"]
+script = ExtResource("3_platform")
+platform_id = &"coral_03_platform_20"
+display_name = "La última marea"
+start_position = Vector2(47535, 615)
+end_position = Vector2(47965, 615)
+width = 240.0
+travel_seconds = 2.7
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform21"]
+script = ExtResource("3_platform")
+platform_id = &"coral_03_platform_21"
+display_name = "El ascenso del faro"
+start_position = Vector2(50176, 585)
+end_position = Vector2(50176, 220)
+width = 240.0
+travel_seconds = 3.2
+stop_seconds = 2.5
+
+[sub_resource type="Resource" id="Platform22"]
+script = ExtResource("3_platform")
+platform_id = &"coral_03_platform_22"
+display_name = "El ascenso del faro"
+start_position = Vector2(51274, 585)
+end_position = Vector2(51274, 220)
+width = 240.0
+travel_seconds = 3.2
+stop_seconds = 2.5
+
+[resource]
+script = ExtResource("1_level")
+level_id = "world_02_level_03"
+world_id = "world_02"
+display_name = "Costa de Coral"
+subtitle = "El faro de las mareas"
+level_number = 3
+music_stream = ExtResource("4_music")
+width = 56000.0
+secret_grove = Vector2(28960, 600)
+goal = Vector2(55790, 600)
+checkpoints = Array[Vector2]([Vector2(14140, 600), Vector2(28140, 600), Vector2(42140, 600)])
+ground_sections = Array[Rect2]([Rect2(0, 600, 3500, 520), Rect2(3500, 600, 3500, 520), Rect2(7000, 600, 880, 520), Rect2(8570, 600, 330, 520), Rect2(9600, 600, 900, 520), Rect2(10500, 600, 3500, 520), Rect2(14000, 600, 3500, 520), Rect2(17500, 600, 880, 520), Rect2(19070, 600, 330, 520), Rect2(20100, 600, 900, 520), Rect2(21000, 600, 3500, 520), Rect2(24500, 600, 3500, 520), Rect2(28000, 600, 960, 520), Rect2(30490, 600, 1010, 520), Rect2(31500, 600, 880, 520), Rect2(33070, 600, 330, 520), Rect2(34100, 600, 900, 520), Rect2(35000, 600, 3500, 520), Rect2(38500, 600, 3500, 520), Rect2(42000, 600, 3500, 520), Rect2(45500, 600, 880, 520), Rect2(47070, 600, 330, 520), Rect2(48100, 600, 900, 520), Rect2(49000, 600, 3500, 520), Rect2(52500, 600, 3500, 520)])
+raised_platforms = Array[Rect2]([Rect2(990, 510, 250, 57), Rect2(1330, 424, 290, 63), Rect2(1740, 349, 280, 60), Rect2(2220, 475, 280, 64), Rect2(4490, 510, 250, 57), Rect2(4830, 424, 290, 63), Rect2(5240, 349, 280, 60), Rect2(5720, 475, 280, 64), Rect2(14990, 510, 250, 57), Rect2(15330, 424, 290, 63), Rect2(15740, 349, 280, 60), Rect2(16220, 475, 280, 64), Rect2(22660, 130, 158, 45), Rect2(22880, 45, 172, 44), Rect2(36660, 85, 158, 45), Rect2(36880, 0, 172, 44), Rect2(39490, 510, 250, 57), Rect2(39830, 424, 290, 63), Rect2(40240, 349, 280, 60), Rect2(40720, 475, 280, 64), Rect2(50660, 85, 158, 45), Rect2(50880, 0, 172, 44), Rect2(53490, 510, 250, 57), Rect2(53830, 424, 290, 63), Rect2(54240, 349, 280, 60), Rect2(54720, 475, 280, 64)])
+recovery_platforms = Array[Rect2]([Rect2(11840, 230, 770, 370), Rect2(22340, 230, 770, 370), Rect2(25840, 230, 770, 370), Rect2(36340, 185, 770, 415), Rect2(43340, 185, 770, 415), Rect2(50340, 185, 770, 415)])
+enemy_spawns = Array[Vector4]([Vector4(670, 600, 535, 790), Vector4(6430, 600, 6300, 6590), Vector4(7670, 600, 7535, 7790), Vector4(11170, 600, 11035, 11290), Vector4(13430, 600, 13300, 13590), Vector4(14670, 600, 14535, 14790), Vector4(18170, 600, 18035, 18290), Vector4(20430, 600, 20300, 20590), Vector4(21670, 600, 21535, 21790), Vector4(25170, 600, 25035, 25290), Vector4(27430, 600, 27300, 27590), Vector4(28670, 600, 28535, 28790), Vector4(32170, 600, 32035, 32290), Vector4(34430, 600, 34300, 34590), Vector4(35670, 600, 35535, 35790), Vector4(39170, 600, 39035, 39290), Vector4(41430, 600, 41300, 41590), Vector4(42670, 600, 42535, 42790), Vector4(46170, 600, 46035, 46290), Vector4(48430, 600, 48300, 48590), Vector4(49670, 600, 49535, 49790), Vector4(53170, 600, 53035, 53290), Vector4(55430, 600, 55300, 55590)])
+enemy_kinds = Array[String](["goteron", "goteron", "goteron", "goteron", "goteron", "goteron", "goteron", "goteron", "goteron", "goteron", "goteron", "goteron", "goteron", "goteron", "goteron", "goteron", "goteron", "goteron", "goteron", "goteron", "goteron", "goteron", "goteron"])
+object_spawns = Array[Vector3]([Vector3(448, 574, 1), Vector3(3948, 574, 4), Vector3(7448, 574, 1), Vector3(10948, 574, 4), Vector3(14448, 574, 1), Vector3(17948, 574, 4), Vector3(21448, 574, 1), Vector3(24948, 574, 4), Vector3(28448, 574, 1), Vector3(31948, 574, 4), Vector3(35448, 574, 1), Vector3(38948, 574, 4), Vector3(42448, 574, 1), Vector3(45948, 574, 4), Vector3(49448, 574, 1), Vector3(52948, 574, 4)])
+crystal_positions = Array[Vector2]([Vector2(22960, -2), Vector2(36960, -47), Vector2(50960, -47)])
+key_definition = ExtResource("2_keys")
+key_positions = Array[Vector2]([Vector2(12210, 182), Vector2(26210, 182), Vector2(43710, 137)])
+region_starts = Array[Vector2]([Vector2(0, 600), Vector2(3500, 600), Vector2(7000, 600), Vector2(10500, 600), Vector2(14000, 600), Vector2(17500, 600), Vector2(21000, 600), Vector2(24500, 600), Vector2(28000, 600), Vector2(31500, 600), Vector2(35000, 600), Vector2(38500, 600), Vector2(42000, 600), Vector2(45500, 600), Vector2(49000, 600), Vector2(52500, 600)])
+region_names = Array[String](["La playa del faro", "Ensayo de relevos", "El primer canal doble", "La llave de la escollera", "El paseo de las conchas", "La garganta de espuma", "El muelle elevado", "La llave de la linterna", "El camino de las pozas", "Las dos orillas", "La torre baja", "La playa del resguardo", "La llave del arrecife", "La última marea", "El ascenso del faro", "La puerta del faro"])
+moving_platforms = Array[ExtResource("3_platform")]([SubResource("Platform01"), SubResource("Platform02"), SubResource("Platform03"), SubResource("Platform04"), SubResource("Platform05"), SubResource("Platform06"), SubResource("Platform07"), SubResource("Platform08"), SubResource("Platform09"), SubResource("Platform10"), SubResource("Platform11"), SubResource("Platform12"), SubResource("Platform13"), SubResource("Platform14"), SubResource("Platform15"), SubResource("Platform16"), SubResource("Platform17"), SubResource("Platform18"), SubResource("Platform19"), SubResource("Platform20"), SubResource("Platform21"), SubResource("Platform22")])
+route_hints = {3920: "Ensaya sobre la arena: viaja en una balsa, baja y espera a la siguiente.", 7630: "Baja en el islote para cambiar de balsa. Las dos paran en ambas orillas.", 11440: "Sube en el elevador para recoger la llave de la escollera.", 28700: "El tótem marca una cueva lateral. El camino del faro sigue por encima.", 53400: "Las tres llaves abren la salida. Los cristales son opcionales."}

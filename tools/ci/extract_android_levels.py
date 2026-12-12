@@ -1,0 +1,84 @@
+"""Extract and distinguish the actual compiled Godot level resources in a ZIP/APK."""
+import argparse
+import json
+import re
+from hashlib import md5
+from pathlib import Path, PurePosixPath
+from zipfile import ZipFile
+
+IMPORTED_ASSETS = (
+    "game/assets/textures/characters/nudor/poses_v001.png",
+    "game/assets/textures/characters/corazan/parts_v001.png",
+    "game/assets/audio/sfx/corazan_bell_v001.wav",
+)
+IMPORTED_ASSETS += tuple(f"game/assets/audio/music/campaign_{w:02}.ogg" for w in range(3, 9))
+GUARDIANS = ("escaral", "ventisquin", "amatista", "manglon", "alisol", "calderon")
+IMPORTED_ASSETS += tuple(f"game/assets/textures/characters/{name}/parts_v001.png" for name in GUARDIANS)
+
+LEVELS = {
+    "level_01": "world_01/level_01",
+    "level_02": "world_01/level_02",
+    "level_03": "world_01/level_03",
+    "boss": "world_01/boss",
+    "coral-level_01": "world_02/level_01",
+    "coral-level_02": "world_02/level_02",
+    "coral-level_03": "world_02/level_03",
+    "coral-boss": "world_02/boss",
+}
+
+LEVELS.update({
+    f"campaign-{world:02}-{number:02}": f"world_{world:02}/level_{number:02}"
+    for world in range(3, 9)
+    for number in range(1, 4)
+})
+
+LEVELS.update({f"campaign-{world:02}-boss": f"world_{world:02}/boss" for world in range(3, 9)})
+
+
+def extract_levels(archive: Path, output: Path) -> None:
+    with ZipFile(archive) as package:
+        entries = package.infolist()
+        names = {entry.filename for entry in entries}
+        for source in IMPORTED_ASSETS:
+            manifests = [name for name in (source + ".import", "assets/" + source + ".import") if name in names]
+            if len(manifests) != 1:
+                raise ValueError(f"{source}: expected one imported asset manifest")
+            prefix = "assets/" if manifests[0].startswith("assets/") else ""
+            metadata = package.read(manifests[0]).decode("utf-8")
+            paths = re.findall(r'^path(?:\.\w+)?="res://([^"]+)"$', metadata, re.MULTILINE)
+            if not paths or any(prefix + item not in names for item in paths):
+                raise ValueError(f"{source}: compiled asset was not found in the package")
+        for world, guardian in enumerate(GUARDIANS, 3):
+            directory = f"game/data/worlds/world_{world:02}"
+            for suffix in ("boss.json", "secret_01.json", "secret_02.json", "secret_03.json"):
+                source = f"{directory}/{suffix}"
+                candidates = [name for name in (source, "assets/" + source) if name in names]
+                if len(candidates) != 1:
+                    raise ValueError(f"{source}: gameplay configuration absent from package")
+                config = json.loads(package.read(candidates[0]))
+                if suffix == "boss.json":
+                    if guardian not in config.get("art", "") or len(config.get("attacks", [])) != 2:
+                        raise ValueError(f"{source}: incorrect guardian configuration")
+                elif not isinstance(config.get("x"), (int, float)) or not config.get("mode"):
+                    raise ValueError(f"{source}: incomplete secret configuration")
+        selected = {}
+        for label, relative_path in LEVELS.items():
+            path = f"res://game/data/worlds/{relative_path}.tres"
+            # Godot converts text resources to binary with the full res:// path hash.
+            digest = md5(path.encode("utf-8"), usedforsecurity=False).hexdigest()
+            filename = f"export-{digest}-{PurePosixPath(relative_path).name}.res"
+            matches = [entry for entry in entries if PurePosixPath(entry.filename).name == filename]
+            if len(matches) != 1:
+                raise ValueError(f"{path}: expected one {filename}, found {len(matches)}")
+            selected[label] = matches[0]
+        output.mkdir(parents=True, exist_ok=True)
+        for label, entry in selected.items():
+            (output / f"apk-{label}.res").write_bytes(package.read(entry))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("archive", type=Path)
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    extract_levels(args.archive, args.output)

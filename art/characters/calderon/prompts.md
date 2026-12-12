@@ -1,0 +1,9 @@
+# Calderón · procedencia de la hoja de sprites
+
+Herramienta integrada: `image_gen`, PNG transparente (`transparent_background: true`). Sin imágenes de referencia ni semilla comunicada. Prompt enviado:
+
+```text
+Use case: game sprite atlas, authentic transparent RGBA PNG. One single ultra-wide row of exactly THREE equal cells, no frame borders or labels. Calderón, friendly but formidable obsidian salamander final boss in an original family side-scrolling platformer. HD painted raster, carved chunky black-purple basalt and cool violet facet highlights, copper eyelids, amber eyes, warm crest, soft 2D modeling, clear crushed polygonal silhouette, readable at a 200 pixel game size. Strict lateral camera. Head faces LEFT, low huge bulldog-like head, sturdy short fore and hind legs with splayed reptile toes, broad squat torso. Atlas left third: closed basalt-armored body without a tail, hip attachment at its right; a plate covers the front belly. Center third: EXACT same head, feet, body scale and placement, same tail-less lateral angle; two hinged basalt breastplates visibly open to reveal a large faceted pumpkin-orange obsidian heart in the front half of the belly. Right third: ONLY one detached thick jointed horizontal basalt salamander tail, attachment end pointing left and narrow knobby tip right, same stone and amber-fissure coloration, no body, no eyes. Space around each cell; don't let subjects touch borders. Plant both body depictions on the same baseline, without drawing a baseline. Transparent original alpha, no environment, ground, fog, drop shadows, particles, sketch strokes, typography, logos or texture filling the empty spaces.
+```
+
+La salida original RGBA de 2172 × 724 px se acondicionó con ImageMagick para 2040 × 680 px, tres celdas cuadradas y supresión de residuos de alfa de 0–5/255. No se repintó la silueta. Celdas: izquierda cerrada, centro abierta, derecha cola.

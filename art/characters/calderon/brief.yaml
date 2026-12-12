@@ -1,0 +1,8 @@
+character_id: calderon
+display_name: "Calderón, corazón del volcán"
+role: boss
+world_ids: [world_08]
+approval: "2026-12-12: Apruebo los seis jefes"
+confirmed: "Salamandra de basalto; marca el suelo antes de pisar y levanta la cola antes de lanzar una brasa baja. Recibe objetos lanzados solo con el corazón de obsidiana expuesto."
+deliverable: "Atlas RGBA de 3 celdas: cuerpo cerrado, cuerpo con corazas abiertas y cola separada."
+art_direction: "Familia 2D lateral. Facetas negras y moradas, cejas de cobre, cresta cálida, pies anchos, cola cónica. Rasgos originales; no se presupone la especificación ausente de la opción A."

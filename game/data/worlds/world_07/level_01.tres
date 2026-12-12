@@ -1,0 +1,121 @@
+[gd_resource type="Resource" script_class="ForestLevelDefinition" load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://game/features/levels/level_definition.gd" id="1_level"]
+[ext_resource type="Resource" path="res://game/features/levels/keys/definitions/plumas.tres" id="2_keys"]
+[ext_resource type="Script" path="res://game/features/levels/mechanisms/moving_platform_definition.gd" id="3_move"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/music/bosque_esmeralda.ogg" id="4_music"]
+
+[sub_resource type="Resource" id="Platform01"]
+script = ExtResource("3_move")
+platform_id = &"cielo_01_plataforma_01"
+display_name = "Ensayo sobre suelo firme"
+start_position = Vector2(820, 462)
+end_position = Vector2(1300, 462)
+width = 220.0
+travel_seconds = 2.90
+stop_seconds = 2.65
+
+[sub_resource type="Resource" id="Platform02"]
+script = ExtResource("3_move")
+platform_id = &"cielo_01_plataforma_02"
+display_name = "Subida de barlovento"
+start_position = Vector2(14222, 585)
+end_position = Vector2(14226, 397)
+width = 237.0
+travel_seconds = 3.08
+stop_seconds = 2.65
+
+[sub_resource type="Resource" id="Platform03"]
+script = ExtResource("3_move")
+platform_id = &"cielo_01_plataforma_03"
+display_name = "Bajada de sotavento"
+start_position = Vector2(15468, 585)
+end_position = Vector2(15464, 397)
+width = 237.0
+travel_seconds = 3.28
+stop_seconds = 2.65
+
+[sub_resource type="Resource" id="Platform04"]
+script = ExtResource("3_move")
+platform_id = &"cielo_01_plataforma_04"
+display_name = "Subida de barlovento"
+start_position = Vector2(19892, 585)
+end_position = Vector2(19896, 325)
+width = 237.0
+travel_seconds = 3.08
+stop_seconds = 2.65
+
+[sub_resource type="Resource" id="Platform05"]
+script = ExtResource("3_move")
+platform_id = &"cielo_01_plataforma_05"
+display_name = "Bajada de sotavento"
+start_position = Vector2(21138, 585)
+end_position = Vector2(21134, 325)
+width = 237.0
+travel_seconds = 3.28
+stop_seconds = 2.65
+
+[sub_resource type="Resource" id="Platform06"]
+script = ExtResource("3_move")
+platform_id = &"cielo_01_plataforma_06"
+display_name = "Aerolita de poniente"
+start_position = Vector2(25216, 615)
+end_position = Vector2(25564, 615)
+width = 236.0
+travel_seconds = 2.45
+stop_seconds = 2.65
+
+[sub_resource type="Resource" id="Platform07"]
+script = ExtResource("3_move")
+platform_id = &"cielo_01_plataforma_07"
+display_name = "Aerolita de levante"
+start_position = Vector2(26196, 615)
+end_position = Vector2(26544, 615)
+width = 236.0
+travel_seconds = 2.70
+stop_seconds = 2.65
+
+[sub_resource type="Resource" id="Platform08"]
+script = ExtResource("3_move")
+platform_id = &"cielo_01_plataforma_08"
+display_name = "Subida de barlovento"
+start_position = Vector2(39312, 585)
+end_position = Vector2(39316, 375)
+width = 237.0
+travel_seconds = 3.08
+stop_seconds = 2.65
+
+[sub_resource type="Resource" id="Platform09"]
+script = ExtResource("3_move")
+platform_id = &"cielo_01_plataforma_09"
+display_name = "Bajada de sotavento"
+start_position = Vector2(40558, 585)
+end_position = Vector2(40554, 375)
+width = 237.0
+travel_seconds = 3.28
+stop_seconds = 2.65
+
+[resource]
+script = ExtResource("1_level")
+level_id = "world_07_level_01"
+world_id = "world_07"
+display_name = "Islas del Cielo"
+subtitle = "Las terrazas del amanecer"
+level_number = 1
+music_stream = ExtResource("4_music")
+width = 43650.0
+goal = Vector2(43460, 600)
+checkpoints = Array[Vector2]([Vector2(10940, 600), Vector2(21960, 600), Vector2(32730, 600)])
+ground_sections = Array[Rect2]([Rect2(0, 600, 2750, 370), Rect2(2750, 600, 2510, 370), Rect2(5260, 600, 2750, 370), Rect2(8010, 600, 880, 370), Rect2(10260, 600, 510, 370), Rect2(10770, 600, 2350, 370), Rect2(13120, 600, 2910, 370), Rect2(16030, 600, 880, 370), Rect2(18280, 600, 510, 370), Rect2(18790, 600, 3000, 370), Rect2(21790, 600, 2450, 370), Rect2(24240, 600, 820, 370), Rect2(25720, 600, 320, 270), Rect2(26700, 600, 670, 370), Rect2(27370, 600, 2500, 370), Rect2(29870, 600, 2690, 370), Rect2(32560, 600, 880, 370), Rect2(34810, 600, 610, 370), Rect2(35420, 600, 2790, 370), Rect2(38210, 600, 2890, 370), Rect2(41100, 600, 2550, 370)])
+raised_platforms = Array[Rect2]([Rect2(960, 525, 240, 40), Rect2(1290, 470, 318, 44), Rect2(1755, 525, 272, 42), Rect2(3710, 525, 240, 40), Rect2(4040, 460, 318, 44), Rect2(4505, 515, 272, 42), Rect2(6160, 531, 246, 40), Rect2(6480, 462, 256, 37), Rect2(6810, 392, 319, 40), Rect2(7210, 462, 273, 35), Rect2(7560, 531, 245, 40), Rect2(9050, 590, 235, 46), Rect2(9450, 570, 240, 46), Rect2(9850, 607, 255, 46), Rect2(11730, 525, 240, 40), Rect2(12060, 432, 318, 44), Rect2(12525, 487, 272, 42), Rect2(15090, 299, 167, 30), Rect2(17070, 576, 235, 46), Rect2(17470, 556, 240, 46), Rect2(17870, 600, 255, 46), Rect2(22750, 525, 240, 40), Rect2(23080, 480, 318, 44), Rect2(23545, 535, 272, 42), Rect2(28330, 525, 240, 40), Rect2(28660, 424, 318, 44), Rect2(29125, 479, 272, 42), Rect2(30770, 539, 246, 40), Rect2(31090, 478, 256, 37), Rect2(31420, 415, 319, 40), Rect2(31820, 478, 273, 35), Rect2(32170, 539, 245, 40), Rect2(33600, 568, 235, 46), Rect2(34000, 548, 240, 46), Rect2(34400, 596, 255, 46), Rect2(36320, 520, 246, 40), Rect2(36640, 440, 256, 37), Rect2(36970, 358, 319, 40), Rect2(37370, 440, 273, 35), Rect2(37720, 520, 245, 40), Rect2(42060, 525, 240, 40), Rect2(42390, 474, 318, 44), Rect2(42855, 529, 272, 42)])
+recovery_platforms = Array[Rect2]([Rect2(14390, 362, 910, 238), Rect2(20060, 290, 910, 310), Rect2(39480, 340, 910, 260)])
+enemy_spawns = Array[Vector4]([Vector4(3410, 600, 3320, 3510), Vector4(5920, 600, 5830, 6020), Vector4(8670, 600, 8580, 8770), Vector4(11430, 600, 11340, 11530), Vector4(13780, 600, 13690, 13880), Vector4(16690, 600, 16600, 16790), Vector4(19450, 600, 19360, 19550), Vector4(22450, 600, 22360, 22550), Vector4(23315, 420, 22810, 23870), Vector4(28030, 600, 27940, 28130), Vector4(30530, 600, 30440, 30630), Vector4(33220, 600, 33130, 33320), Vector4(34085, 420, 33580, 34640), Vector4(36080, 600, 35990, 36180), Vector4(38870, 600, 38780, 38970), Vector4(41760, 600, 41670, 41860), Vector4(42625, 420, 42120, 43180)])
+enemy_kinds = Array[String](["moflete", "moflete", "moflete", "moflete", "moflete", "moflete", "moflete", "moflete", "noctilo", "moflete", "moflete", "moflete", "noctilo", "moflete", "moflete", "moflete", "noctilo"])
+object_spawns = Array[Vector3]([Vector3(3230, 574, 2), Vector3(5740, 574, 2), Vector3(8490, 574, 2), Vector3(11250, 574, 2), Vector3(13600, 574, 2), Vector3(16510, 574, 2), Vector3(19270, 574, 2), Vector3(22270, 574, 2), Vector3(27850, 574, 2), Vector3(30350, 574, 2), Vector3(33040, 574, 2), Vector3(35900, 574, 2), Vector3(38690, 574, 2), Vector3(41580, 574, 2)])
+crystal_positions = Array[Vector2]([Vector2(4190, 418), Vector2(15172, 257), Vector2(28810, 382)])
+key_definition = ExtResource("2_keys")
+key_positions = Array[Vector2]([Vector2(6950, 345), Vector2(20490, 240), Vector2(37110, 311)])
+region_starts = Array[Vector2]([Vector2(0, 600), Vector2(2750, 600), Vector2(5260, 600), Vector2(8010, 600), Vector2(10770, 600), Vector2(13120, 600), Vector2(16030, 600), Vector2(18790, 600), Vector2(21790, 600), Vector2(24240, 600), Vector2(27370, 600), Vector2(29870, 600), Vector2(32560, 600), Vector2(35420, 600), Vector2(38210, 600), Vector2(41100, 600)])
+region_names = Array[String](["El prado suspendido", "La primera azotea", "Llave del nido", "El salto de la cometa", "Mirador de las plumas", "Ascensor del nido alto", "Las rocas levitantes", "Llave de la torre de cuerda", "Paseo de los arcos", "El puente de dos aerolitas", "El alero del alba", "Dos terrazas cortas", "La garganta del cielo", "Llave del templete", "Bajada hacia las velas", "Puerta entre nubes"])
+moving_platforms = Array[ExtResource("3_move")]([SubResource("Platform01"), SubResource("Platform02"), SubResource("Platform03"), SubResource("Platform04"), SubResource("Platform05"), SubResource("Platform06"), SubResource("Platform07"), SubResource("Platform08"), SubResource("Platform09")])
+route_hints = {450: "Prueba el salto y el segundo impulso sobre la isla ancha antes de cruzar.", 8720: "Mira la siguiente roca antes de saltar. Tienes suelo firme para descansar entre saltos.", 13845: "Sube cuando la cubierta esté abajo. Salta al balcón cuando la plataforma pare arriba.", 16740: "Mira la siguiente roca antes de saltar. Tienes suelo firme para descansar entre saltos.", 19515: "Sube cuando la cubierta esté abajo. Salta al balcón cuando la plataforma pare arriba.", 24860: "Viaja en la aerolita, baja en el islote y espera la siguiente cubierta.", 33270: "Mira la siguiente roca antes de saltar. Tienes suelo firme para descansar entre saltos.", 38935: "Sube cuando la cubierta esté abajo. Salta al balcón cuando la plataforma pare arriba.", 43030: "Las tres llaves de plumas abren la puerta. Las hojas y los cristales son opcionales."}

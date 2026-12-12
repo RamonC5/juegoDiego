@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="ForestLevelDefinition" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://game/features/levels/level_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://game/features/levels/keys/definitions/raices.tres" id="2"]
+[ext_resource type="Script" path="res://game/features/levels/mechanisms/root_bridge_definition.gd" id="3"]
+[ext_resource type="Script" path="res://game/features/levels/mechanisms/moving_platform_definition.gd" id="4"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/music/bosque_esmeralda.ogg" id="5"]
+
+[sub_resource type="Resource" id="Drift00"]
+script = ExtResource("4")
+platform_id = &"pantano_2_drift_0"
+display_name = "El muelle viejo"
+start_position = Vector2(1446, 615)
+end_position = Vector2(1970, 615)
+width = 240.0
+travel_seconds = 3.15
+stop_seconds = 2.75
+
+[sub_resource type="Resource" id="Bridge05"]
+script = ExtResource("3")
+mechanism_id = &"pantano_2_bridge_5"
+display_name = "El puente hundido"
+bridge_rect = Rect2(18095, 600, 430, 72)
+pine_position = Vector2(17785, 574)
+target_position = Vector2(18025, 530)
+recovery_bounds = Rect2(17515, 80, 1100, 1000)
+
+[sub_resource type="Resource" id="Drift09"]
+script = ExtResource("4")
+platform_id = &"pantano_2_drift_9"
+display_name = "La charca del desvío"
+start_position = Vector2(30991, 615)
+end_position = Vector2(31515, 615)
+width = 240.0
+travel_seconds = 3.15
+stop_seconds = 2.75
+
+[sub_resource type="Resource" id="Bridge11"]
+script = ExtResource("3")
+mechanism_id = &"pantano_2_bridge_11"
+display_name = "El portón del muelle"
+bridge_rect = Rect2(38025, 600, 430, 72)
+pine_position = Vector2(37715, 574)
+target_position = Vector2(37955, 530)
+recovery_bounds = Rect2(37445, 80, 1100, 1000)
+
+[resource]
+script = ExtResource("1")
+level_id = "world_06_level_02"
+world_id = "world_06"
+display_name = "Pantano de Raíces"
+subtitle = "El muelle sumergido"
+level_number = 2
+music_stream = ExtResource("5")
+width = 39850.0
+spawn = Vector2(180, 600)
+goal = Vector2(39660, 600)
+checkpoint = Vector2(9415, 600)
+checkpoints = Array[Vector2]([Vector2(9415, 600), Vector2(20065, 600), Vector2(29635, 600)])
+ground_sections = Array[Rect2]([Rect2(0, 600, 1290, 520), Rect2(2126, 600, 1404, 520), Rect2(3530, 600, 2640, 520), Rect2(6170, 600, 3100, 520), Rect2(9270, 600, 1900, 520), Rect2(12530, 600, 510, 520), Rect2(13040, 600, 1200, 520), Rect2(14980, 600, 1420, 520), Rect2(16400, 600, 1695, 520), Rect2(18525, 600, 1395, 520), Rect2(19920, 600, 3080, 520), Rect2(23000, 600, 2810, 520), Rect2(25810, 600, 1900, 520), Rect2(29070, 600, 420, 520), Rect2(29490, 600, 1345, 520), Rect2(31671, 600, 1399, 520), Rect2(33070, 600, 3260, 520), Rect2(36330, 600, 1695, 520), Rect2(38455, 600, 1395, 520)])
+raised_platforms = Array[Rect2]([Rect2(4445, 510, 225, 58), Rect2(4750, 430, 293, 62), Rect2(5120, 353, 305, 66), Rect2(5585, 463, 267, 65), Rect2(7240, 508, 277, 56), Rect2(7554, 410, 295, 59), Rect2(7879, 335, 538, 72), Rect2(8445, 462, 240, 56), Rect2(8175, 217, 236, 54), Rect2(14304, 623, 156, 64), Rect2(14514, 560, 168, 70), Rect2(14744, 612, 165, 66), Rect2(21090, 508, 277, 56), Rect2(21404, 410, 295, 59), Rect2(21729, 335, 538, 72), Rect2(22295, 462, 240, 56), Rect2(22025, 217, 236, 54), Rect2(23915, 510, 225, 58), Rect2(24220, 430, 293, 62), Rect2(24590, 353, 305, 66), Rect2(25055, 463, 267, 65), Rect2(34040, 508, 277, 56), Rect2(34354, 410, 295, 59), Rect2(34679, 335, 538, 72), Rect2(35245, 462, 240, 56), Rect2(34975, 217, 236, 54)])
+recovery_platforms = Array[Rect2]([Rect2(18095, 820, 430, 300), Rect2(18095, 744, 142, 76), Rect2(18383, 744, 142, 76), Rect2(18095, 672, 68, 72), Rect2(18457, 672, 68, 72), Rect2(38025, 820, 430, 300), Rect2(38025, 744, 142, 76), Rect2(38313, 744, 142, 76), Rect2(38025, 672, 68, 72), Rect2(38387, 672, 68, 72)])
+enemy_spawns = Array[Vector4]([Vector4(750, 600, 650, 850), Vector4(3150, 600, 3050, 3250), Vector4(4265, 600, 4165, 4365), Vector4(5785, 600, 5685, 5885), Vector4(5270, 258, 5050, 5490), Vector4(6780, 600, 6680, 6880), Vector4(8815, 600, 8715, 8915), Vector4(9990, 600, 9890, 10090), Vector4(13765, 600, 13665, 13865), Vector4(15920, 600, 15820, 16020), Vector4(17150, 600, 17050, 17250), Vector4(19540, 600, 19440, 19640), Vector4(20530, 600, 20430, 20630), Vector4(22545, 600, 22445, 22645), Vector4(23735, 600, 23635, 23835), Vector4(25425, 600, 25325, 25525), Vector4(24740, 258, 24520, 24960), Vector4(26530, 600, 26430, 26630), Vector4(30240, 600, 30140, 30340), Vector4(32690, 600, 32590, 32790), Vector4(33680, 600, 33580, 33780), Vector4(35875, 600, 35775, 35975), Vector4(37080, 600, 36980, 37180)])
+enemy_kinds = Array[String](["moflete", "moflete", "terron", "terron", "noctilo", "moflete", "moflete", "terron", "moflete", "moflete", "terron", "terron", "moflete", "moflete", "terron", "terron", "noctilo", "moflete", "terron", "terron", "moflete", "moflete", "terron"])
+object_spawns = Array[Vector3]([Vector3(512, 574, 2), Vector3(4042, 574, 3), Vector3(6682, 574, 4), Vector3(9782, 574, 5), Vector3(13552, 574, 0), Vector3(16912, 574, 1), Vector3(20432, 574, 2), Vector3(23512, 574, 3), Vector3(26322, 574, 4), Vector3(30002, 574, 5), Vector3(33582, 574, 0)])
+key_definition = ExtResource("2")
+key_positions = Array[Vector2]([Vector2(7994, 286), Vector2(21844, 286), Vector2(34794, 286)])
+crystal_positions = Array[Vector2]([Vector2(8283, 167), Vector2(22133, 167), Vector2(35083, 167)])
+vine_crossings = Array[Vector2]([Vector2(9270, 0), Vector2(25810, 0)])
+region_starts = Array[Vector2]([Vector2(0, 600), Vector2(3530, 600), Vector2(6170, 600), Vector2(9270, 600), Vector2(13040, 600), Vector2(16400, 600), Vector2(19920, 600), Vector2(23000, 600), Vector2(25810, 600), Vector2(29490, 600), Vector2(33070, 600), Vector2(36330, 600)])
+region_names = Array[String](["El muelle viejo", "Dosel de los pescadores", "La llave de los pilotes", "El cauce entre las raíces", "Los troncos viajeros", "El puente hundido", "La llave del embarcadero", "El remanso de los Nóctilos", "Dos orillas de manglar", "La charca del desvío", "La llave de la dársena", "El portón del muelle"])
+bridges = Array[ExtResource("3")]([SubResource("Bridge05"), SubResource("Bridge11")])
+moving_platforms = Array[ExtResource("4")]([SubResource("Drift00"), SubResource("Drift09")])
+route_hints = {330: "PANTANO DE RAÍCES · Recoge las tres llaves. Los cristales y desvíos no abren la puerta.", 340: "Deja de moverte al aterrizar en el tronco. Sus dos paradas permiten viajar en ambos sentidos.", 6510: "Sube por las raíces escalonadas para coger la llave. Las repisas permiten bajar y regresar por el otro lado.", 9610: "Salta al primer nudo desde la orilla. Balancea con el arrastre; cuando la liana avance, salta hacia la siguiente. La cadena funciona en los dos sentidos.", 13380: "Alterna saltos sobre raíces con descansos en las islas. Mira dónde vas a aterrizar antes de volver a saltar.", 16740: "Lanza la piña a la diana para desplegar el puente. Si fallas, la piña vuelve. Bajo el puente hay raíces bajas de recuperación.", 20260: "Sube por las raíces escalonadas para coger la llave. Las repisas permiten bajar y regresar por el otro lado.", 26150: "Salta al primer nudo desde la orilla. Balancea con el arrastre; cuando la liana avance, salta hacia la siguiente. La cadena funciona en los dos sentidos.", 29830: "Deja de moverte al aterrizar en el tronco. Sus dos paradas permiten viajar en ambos sentidos.", 33410: "Sube por las raíces escalonadas para coger la llave. Las repisas permiten bajar y regresar por el otro lado.", 36670: "Lanza la piña a la diana para desplegar el puente. Si fallas, la piña vuelve. Bajo el puente hay raíces bajas de recuperación."}

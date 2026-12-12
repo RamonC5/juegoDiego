@@ -1,0 +1,348 @@
+{
+  "schema_version": 2,
+  "tipo": "nivel",
+  "id": "world_08_level_02",
+  "nombre": "Volcán de Obsidiana 8-2 · La forja dormida",
+  "estado": "ampliacion",
+  "fuentes": [
+    {
+      "ruta": "AGENTS.md",
+      "revision": "5b5b4b4",
+      "observacion": "Tres llaves, tres faroles sin curación y secreto validado antes de su integración."
+    },
+    {
+      "ruta": "docs/worlds/world_08.md",
+      "revision": "2026-12-12",
+      "observacion": "La ruta principal y las actividades secretas validadas se mantienen separadas."
+    }
+  ],
+  "mundo_id": "world_08",
+  "categoria": "aventura",
+  "orden": 2,
+  "desbloqueo_requiere": [
+    "world_08_level_01"
+  ],
+  "dinamicas_nuevas_obligatorias": [],
+  "segmentos": [
+    {
+      "id": "obsidiana_01",
+      "nombre": "El patio de la forja",
+      "principal": true,
+      "minutos_estimados": [
+        1.32,
+        1.57
+      ],
+      "dinamicas": [
+        "salto_en_repisas"
+      ],
+      "proposito": "Usar repisas anchas a distintas alturas, con suelo firme debajo."
+    },
+    {
+      "id": "obsidiana_02",
+      "nombre": "Los hornos apagados",
+      "principal": true,
+      "minutos_estimados": [
+        1.32,
+        1.57
+      ],
+      "dinamicas": [
+        "doble_salto"
+      ],
+      "proposito": "Alternar saltos cortos y dobles saltos entre bloques de piedra más anchos que Diego."
+    },
+    {
+      "id": "obsidiana_03",
+      "nombre": "El canal de la fragua",
+      "principal": true,
+      "minutos_estimados": [
+        1.32,
+        1.57
+      ],
+      "dinamicas": [
+        "relevo_de_losas"
+      ],
+      "proposito": "Descansar en un islote firme entre dos losas independientes."
+    },
+    {
+      "id": "obsidiana_04",
+      "nombre": "La llave de las tenazas",
+      "principal": true,
+      "minutos_estimados": [
+        1.32,
+        1.57
+      ],
+      "dinamicas": [
+        "salto_en_repisas"
+      ],
+      "proposito": "Usar repisas anchas a distintas alturas, con suelo firme debajo. Recoger la llave del tramo."
+    },
+    {
+      "id": "obsidiana_05",
+      "nombre": "La galería de mosaicos",
+      "principal": true,
+      "minutos_estimados": [
+        1.32,
+        1.57
+      ],
+      "dinamicas": [
+        "patrulla_de_terron"
+      ],
+      "proposito": "Atravesar suelo estable, evitando o pisando los enemigos cuando aparezcan."
+    },
+    {
+      "id": "obsidiana_06",
+      "nombre": "Las dos vigas",
+      "principal": true,
+      "minutos_estimados": [
+        1.32,
+        1.57
+      ],
+      "dinamicas": [
+        "relevo_de_losas"
+      ],
+      "proposito": "Descansar en un islote firme entre dos losas independientes."
+    },
+    {
+      "id": "obsidiana_07",
+      "nombre": "El resalto del yunque",
+      "principal": true,
+      "minutos_estimados": [
+        1.32,
+        1.57
+      ],
+      "dinamicas": [
+        "salto_en_repisas"
+      ],
+      "proposito": "Usar repisas anchas a distintas alturas, con suelo firme debajo."
+    },
+    {
+      "id": "obsidiana_08",
+      "nombre": "La llave del hogar",
+      "principal": true,
+      "minutos_estimados": [
+        1.32,
+        1.57
+      ],
+      "dinamicas": [
+        "salto_en_repisas"
+      ],
+      "proposito": "Usar repisas anchas a distintas alturas, con suelo firme debajo. Recoger la llave del tramo."
+    },
+    {
+      "id": "obsidiana_09",
+      "nombre": "El muelle negro",
+      "principal": true,
+      "minutos_estimados": [
+        1.32,
+        1.57
+      ],
+      "dinamicas": [
+        "losa_de_basalto"
+      ],
+      "proposito": "Cruzar una lengua de lava en una losa con paradas en ambas orillas."
+    },
+    {
+      "id": "obsidiana_10",
+      "nombre": "Las terrazas frescas",
+      "principal": true,
+      "minutos_estimados": [
+        1.32,
+        1.57
+      ],
+      "dinamicas": [
+        "salto_en_repisas"
+      ],
+      "proposito": "Usar repisas anchas a distintas alturas, con suelo firme debajo."
+    },
+    {
+      "id": "obsidiana_11",
+      "nombre": "El puente de tres bloques",
+      "principal": true,
+      "minutos_estimados": [
+        1.32,
+        1.57
+      ],
+      "dinamicas": [
+        "doble_salto"
+      ],
+      "proposito": "Alternar saltos cortos y dobles saltos entre bloques de piedra más anchos que Diego."
+    },
+    {
+      "id": "obsidiana_12",
+      "nombre": "La llave de la fragua",
+      "principal": true,
+      "minutos_estimados": [
+        1.32,
+        1.57
+      ],
+      "dinamicas": [
+        "patrulla_de_terron"
+      ],
+      "proposito": "Atravesar suelo estable, evitando o pisando los enemigos cuando aparezcan. Recoger la llave del tramo."
+    },
+    {
+      "id": "obsidiana_13",
+      "nombre": "El corredor de la forja",
+      "principal": true,
+      "minutos_estimados": [
+        1.32,
+        1.57
+      ],
+      "dinamicas": [
+        "losa_de_basalto"
+      ],
+      "proposito": "Cruzar una lengua de lava en una losa con paradas en ambas orillas."
+    },
+    {
+      "id": "obsidiana_14",
+      "nombre": "La puerta de la fragua",
+      "principal": true,
+      "minutos_estimados": [
+        0.85,
+        1.15
+      ],
+      "dinamicas": [
+        "tres_llaves_puerta"
+      ],
+      "proposito": "Abrir la puerta con las tres llaves; queda un camino de regreso."
+    },
+    {
+      "id": "nicho_de_la_forja",
+      "nombre": "Nicho de la forja",
+      "principal": false,
+      "minutos_estimados": [
+        1.0,
+        2.0
+      ],
+      "dinamicas": [
+        "secreto_opcional"
+      ],
+      "proposito": "Viajar en un bloque de basalto lento para llegar al cristal intermedio."
+    }
+  ],
+  "llaves": [
+    {
+      "ranura": 1,
+      "segmento_id": "obsidiana_04",
+      "obtencion": "Alcanzar la repisa más alta y tocar la llave."
+    },
+    {
+      "ranura": 2,
+      "segmento_id": "obsidiana_08",
+      "obtencion": "Alcanzar la repisa más alta y tocar la llave."
+    },
+    {
+      "ranura": 3,
+      "segmento_id": "obsidiana_12",
+      "obtencion": "Recoger al atravesar la calzada firme."
+    }
+  ],
+  "salida": {
+    "condicion": "tres_llaves",
+    "descripcion": "Puerta visible sobre suelo firme.",
+    "retorno_objetivos_pendientes": true
+  },
+  "puntos_control": [
+    {
+      "id": "farol_8_2_1",
+      "despues_de_segmento_id": "obsidiana_04",
+      "restaura_vidas": false
+    },
+    {
+      "id": "farol_8_2_2",
+      "despues_de_segmento_id": "obsidiana_08",
+      "restaura_vidas": false
+    },
+    {
+      "id": "farol_8_2_3",
+      "despues_de_segmento_id": "obsidiana_12",
+      "restaura_vidas": false
+    }
+  ],
+  "intervalo_maximo_faroles_minutos": 6.3,
+  "duracion": {
+    "minimo_primera_partida_minutos": 15,
+    "objetivo_minutos": [
+      18,
+      22
+    ],
+    "estado": "estimada",
+    "muestras": []
+  },
+  "persistencia": {
+    "al_morir": "Mantiene llaves y colección; recupera el farol y rearma los ciclos posteriores.",
+    "al_cerrar": "Conserva colección, equipo y resultados; el intento vuelve al inicio.",
+    "al_rejugar": "Reaparecen las llaves; se mantienen las recogidas de la colección.",
+    "al_activar_punto_control": "Mantiene las vidas actuales y el máximo."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Bordes físicos, losas de silueta clara, islotes anchos y contadores de llaves.",
+    "equivalencia_visual_sonora": "Las paradas y los obstáculos son visibles; pistas escritas en pausa.",
+    "legibilidad_movil": "Destinos visibles antes de saltar. Queda por probar en un móvil físico.",
+    "ajustes_control": "Táctil, teclado y mando con ajustes existentes y salto asistido por configuración."
+  },
+  "validacion": {
+    "funcional": [
+      "Controles físicos, tres llaves y tres faroles sin curación; victoria por ID."
+    ],
+    "jugando": [
+      "Las comprobaciones de Godot aíslan el combate. Objetivo de primera partida sin observación física."
+    ],
+    "evidencias": [
+      "tools/tests/test_world_08.gd"
+    ]
+  },
+  "zonas_secretas": [
+    {
+      "id": "nicho_de_la_forja",
+      "segmento_id": "nicho_de_la_forja",
+      "opcional": true,
+      "ubicacion": "Tras el segundo farol, nicho lateral bajo la terraza alta de la forja.",
+      "entrada": "Acceso visible desde un borde firme junto al tótem.",
+      "actividad": "Viajar en un bloque de basalto lento para llegar al cristal intermedio.",
+      "recompensa": "Cristal de dificultad intermedia.",
+      "salida": "Subir por los escalones de piedra fría hasta la ruta principal.",
+      "totem": {
+        "ubicacion": "Sobre suelo firme, al pie del acceso lateral.",
+        "aspecto": "Obsidiana facetada con tallado y pedestal de basalto.",
+        "pista": "Bajo la terraza de la forja, sube al bloque lento y baja por los peldaños de piedra fría."
+      },
+      "validacion_usuario": {
+        "estado": "validada",
+        "fecha": "2026-12-12",
+        "decision": "Apruebo los secretos de los seis mundos",
+        "ubicacion_validada": "Tras el segundo farol, nicho lateral bajo la terraza alta de la forja.",
+        "actividad_validada": "Viajar en un bloque de basalto lento para llegar al cristal intermedio."
+      }
+    }
+  ],
+  "coleccionables": [
+    {
+      "id": "cristal_obsidiana_2_1",
+      "dificultad": "intermedia",
+      "segmento_id": "obsidiana_01",
+      "opcional": true,
+      "obtencion": "Tomar la repisa opcional o recoger en la terraza de suelo firme.",
+      "recompensa": "Registra el cristal en la colección permanente.",
+      "persistencia": "Se conserva por ID de nivel, tipo y posición."
+    },
+    {
+      "id": "cristal_obsidiana_2_2",
+      "dificultad": "intermedia",
+      "segmento_id": "obsidiana_07",
+      "opcional": true,
+      "obtencion": "Tomar la repisa opcional o recoger en la terraza de suelo firme.",
+      "recompensa": "Registra el cristal en la colección permanente.",
+      "persistencia": "Se conserva por ID de nivel, tipo y posición."
+    },
+    {
+      "id": "cristal_obsidiana_2_3",
+      "dificultad": "intermedia",
+      "segmento_id": "obsidiana_10",
+      "opcional": true,
+      "obtencion": "Tomar la repisa opcional o recoger en la terraza de suelo firme.",
+      "recompensa": "Registra el cristal en la colección permanente.",
+      "persistencia": "Se conserva por ID de nivel, tipo y posición."
+    }
+  ]
+}

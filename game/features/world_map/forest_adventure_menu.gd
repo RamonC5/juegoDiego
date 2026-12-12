@@ -61,10 +61,10 @@ func _ready() -> void:
 	entries.add_theme_constant_override("separation", 12)
 	scroll.add_child(entries)
 	for level in ForestAdventureCatalog.levels_for(world_id):
-		var available: bool = not ForestAdventureCatalog.scene_for(level.id, progress).is_empty()
+		var available: bool = not ForestAdventureCatalog.scene_for(level.id, progress, WorldCatalog.preview_routes()).is_empty()
 		var state: String = "Completado · Rejugar" if progress.is_completed(level.id) else "Disponible"
 		if not available:
-			state = "Bloqueado · Completa las tres aventuras" if level.id == "world_01_boss" else "Bloqueado · Completa %s" % _adventure_number(level.requires)
+			state = "Bloqueado · Completa las tres aventuras" if level.id.ends_with("_boss") else "Bloqueado · Completa %s" % _adventure_number(level.requires)
 		var button := Button.new()
 		button.text = "%s\n%s\n%s" % [level.name, level.detail, state]
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -119,7 +119,7 @@ func _adventure_number(id: String) -> String:
 func _request_level(id: String) -> void:
 	if _loading:
 		return
-	var target: String = ForestAdventureCatalog.scene_for(id, progress)
+	var target: String = ForestAdventureCatalog.scene_for(id, progress, WorldCatalog.preview_routes())
 	if target.is_empty():
 		status.text = "Nudor requiere las tres aventuras del bosque." if id == "world_01_boss" else "Completa la aventura anterior."
 		return

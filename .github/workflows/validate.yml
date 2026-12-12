@@ -179,7 +179,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for suite in test_collection_rewards test_reward_presentation test_forest_expansion test_gameplay_polish test_audio_respawn test_checkpoint_recovery test_real_recovery test_breakable_targets test_lianas_dianas test_bat_flights test_secret_grove test_forest_route test_forest_level_02 test_canopy_secret test_forest_level_03 test_nudor test_coral_level_01 test_coral_level_02; do
+          for suite in test_collection_rewards test_reward_presentation test_forest_expansion test_gameplay_polish test_audio_respawn test_checkpoint_recovery test_real_recovery test_breakable_targets test_lianas_dianas test_bat_flights test_secret_grove test_forest_route test_forest_level_02 test_canopy_secret test_forest_level_03 test_nudor test_coral_level_01 test_coral_level_02 test_coral_level_03 test_corazan test_campaign_routes test_campaign_secrets test_campaign_guardians; do
             timeout 180s "$GODOT_BIN" --headless --fixed-fps 60 --path . \
               --script "tools/tests/$suite.gd" 2>&1 | tee ".godot-logs/$suite.log"
             if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' ".godot-logs/$suite.log"; then
@@ -348,15 +348,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 - <<'PY'
-          from pathlib import Path
-          import zipfile
-          with zipfile.ZipFile('builds/android/super-diego.apk') as apk:
-              for resource in ('level_01', 'level_02', 'level_03', 'boss'):
-                  names = [name for name in apk.namelist() if name.endswith(f'-{resource}.res')]
-                  assert len(names) == 1, names
-                  Path(f'.godot-logs/apk-{resource}.res').write_bytes(apk.read(names[0]))
-          PY
+          python3 tools/ci/extract_android_levels.py builds/android/super-diego.apk .godot-logs
           "$GODOT_BIN" --headless --path . --script tools/tests/test_exported_level.gd \
             2>&1 | tee .godot-logs/exported-level-tests.log
           if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' .godot-logs/exported-level-tests.log; then

@@ -1,5 +1,9 @@
 # Super Diego · Juego Diego
 
+**Campaña de ocho mundos**: 24 aventuras, ocho guardianes, los 18 desvíos secretos aprobados de Ruinas a Volcán y el cierre tras Calderón. Las victorias abren los mundos en orden y las aventuras superadas conservan la opción de rejugar. [Plan y evidencia](docs/PLAN_CAMPAÑA.md).
+
+**Costa de Coral 2-3 · El faro de las mareas**: tercera aventura, con relevos de balsas, tres llaves, tres faroles y una cueva de marea opcional. Se desbloquea tras 2-2. Corazán cierra Costa al superar las tres aventuras. Los seis mundos siguientes no están disponibles todavía. [Ruta](docs/niveles/world_02_level_03.json) · [Plan de campaña](docs/PLAN_CAMPAÑA.md).
+
 **0.15.0 · Bosque 1-3 y Nudor**: tercera aventura con tres llaves, tres faroles sin curación y cristales máximos opcionales. Tras completarla, el claro de Nudor enseña manotazo y barrido; solo recibe daño de objetos lanzados al pecho abierto. Se puede repetir sin rehacer las aventuras. El secreto de 1-3 y la revisión gráfica/dispositivos siguen pendientes. [Recorrido](docs/BOSQUE_1_3.md) · [Combate](docs/jefes/nudor.md) · [Pruebas y límites](docs/pruebas/bosque-1-3-nudor.md).
 
 **0.14.0 · Vuelos entre lianas**: ocho murciélagos Nóctilo repiten rutas fijas en los tres barrancos del nivel 2; Diego observa, trepa y salta para esquivarlos. No persiguen y no es obligatorio derrotarlos. [Dinámica y pruebas](docs/pruebas/vuelos-0.14.0.md).

@@ -1,4 +1,4 @@
-; Super Diego: primer nivel Bosque Esmeralda.
+; Super Diego: campaña de ocho mundos.
 ; Modificar preferentemente desde el editor Godot 4.7.2 estándar.
 
 config_version=5
@@ -8,8 +8,8 @@ config_version=5
 config/name="Super Diego"
 config/icon="res://game/assets/branding/super_diego_icon.png"
 config/windows_native_icon="res://game/assets/branding/super_diego.ico"
-config/description="Super Diego: aventura de plataformas 2D HD para Android y Windows. Tres aventuras del Bosque Esmeralda y el combate contra Nudor."
-config/version="0.15.0"
+config/description="Super Diego: aventura de plataformas 2D HD para Android y Windows. Ocho mundos, 24 aventuras y ocho guardianes."
+config/version="0.17.0"
 run/main_scene="res://game/boot/entrance.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/use_custom_user_dir=true

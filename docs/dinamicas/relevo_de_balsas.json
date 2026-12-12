@@ -1,0 +1,71 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "id": "relevo_de_balsas",
+  "nombre": "Relevo de balsas",
+  "estado": "implementada",
+  "fuentes": [
+    {
+      "ruta": "AGENTS.md",
+      "revision": "814b007a",
+      "observacion": "Tres llaves, tres faroles, secreto opcional aprobado y colección máxima en la tercera aventura."
+    }
+  ],
+  "objetivo": "Encadenar dos balsas sin saltos ciegos, con un islote de descanso.",
+  "dependencias": [
+    {
+      "id": "balsas_de_marea",
+      "estado": "implementada",
+      "detalle": "Plataformas ya usadas en Costa 2-1 y 2-2."
+    }
+  ],
+  "controles": {
+    "tactil": "Toca para saltar y suelta el arrastre al subir.",
+    "teclado": "Espacio y A/D o flechas.",
+    "mando": "Botón de salto y dirección."
+  },
+  "aprendizaje": {
+    "presentacion": "Dos balsas visibles en la playa.",
+    "practica": "Ensayo sobre arena firme.",
+    "combinacion": "Relevos por islotes y elevadores en tramos posteriores."
+  },
+  "reglas": {
+    "activacion": "Subirse a la cubierta cuando se detiene.",
+    "exito": "Llegar al islote o a la otra orilla.",
+    "fallo": "Una caída al agua lleva al último farol.",
+    "recuperacion": "La balsa vuelve y la orilla ofrece una zona segura."
+  },
+  "feedback": [
+    "Paradas amplias en los extremos y cubiertas distinguibles del agua."
+  ],
+  "recompensa": "Acceso al siguiente tramo, sin gasto de coleccionables.",
+  "minutos_estimados": [
+    1,
+    2
+  ],
+  "dificultad": "Progresiva, con descansos en tierra.",
+  "persistencia": {
+    "al_morir": "Mantiene llaves y colección. Recupera el farol activo y rearma ciclos posteriores.",
+    "al_cerrar": "Conserva colección, equipamiento y mejores resultados. El intento vuelve a empezar.",
+    "al_rejugar": "Las llaves reaparecen. Las hojas y cristales conservan las recogidas.",
+    "al_activar_punto_control": "Conserva las vidas actuales y su máximo."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Balsas contrastadas con cubierta, tótem de concha, llaves contadas y orillas visibles.",
+    "equivalencia_visual_sonora": "El movimiento y las paradas se ven; las pistas se pueden leer en pausa.",
+    "legibilidad_movil": "Selector adaptable con botones de 88 px y foco visible. Pendiente comprobar en dispositivo físico.",
+    "ajustes_control": "Táctil, teclado y mando con las opciones de salto, arrastre y reasignación existentes."
+  },
+  "validacion": {
+    "funcional": [
+      "Verificar en Godot la ruta principal, tres llaves, tres faroles sin curación y guardado v1.",
+      "Verificar descenso, balsas, cristal, rampa y ruta superior independiente."
+    ],
+    "jugando": [
+      "Pendiente la primera partida física con controles táctiles; no se atribuye duración medida."
+    ],
+    "evidencias": [
+      "tools/tests/test_coral_level_03.gd"
+    ]
+  }
+}

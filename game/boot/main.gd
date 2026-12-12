@@ -144,7 +144,7 @@ func _update_health(value: int) -> void:
 
 func _update_counts(leaves: int, crystals: int) -> void:
 	_leaves_counter.set_count(leaves, stage.total_leaves)
-	_crystals_counter.set_count(crystals, 3)
+	_crystals_counter.set_count(crystals, stage.total_crystals)
 
 
 func _update_keys(collected: int, required: int) -> void:
@@ -274,7 +274,7 @@ func _build_ui() -> void:
 	_collection_menu.progress = collection_progress
 	_collection_menu.level_id = stage.DEFINITION.level_id
 	_collection_menu.total_leaves = stage.total_leaves
-	_collection_menu.total_crystals = stage.DEFINITION.crystal_positions.size()
+	_collection_menu.total_crystals = stage.total_crystals
 	_ui.add_child(_collection_menu)
 	_collection_menu.closed.connect(_close_wardrobe)
 	_collection_menu.play_requested.connect(_resume)
@@ -324,7 +324,7 @@ func _return_to_map() -> void:
 
 
 func _play_next_level() -> void:
-	var target: String = ForestAdventureCatalog.next_after(level_definition.level_id, progress)
+	var target: String = ForestAdventureCatalog.next_after(level_definition.level_id, progress, WorldCatalog.preview_routes())
 	if target.is_empty() or not stage.completed:
 		return
 	touch.release_all()
@@ -450,13 +450,19 @@ func _notification(what: int) -> void:
 func _on_level_completed(level_id: String, result: Dictionary) -> void:
 	_result = result
 	_result["saved"] = progress.record_completion(level_id, result) == OK
-	_next_level_button.visible = not ForestAdventureCatalog.next_after(level_id, progress).is_empty()
+	_next_level_button.visible = not ForestAdventureCatalog.next_after(level_id, progress, WorldCatalog.preview_routes()).is_empty()
 	if _next_level_button.visible:
-		if level_definition.world_id == "world_02":
-			_next_level_button.text = "Jugar Costa de Coral 2–%d" % (level_definition.level_number + 1)
-		else:
+		if level_id.ends_with("_boss"):
+			var next_number := int(level_definition.world_id.get_slice("_", 1)) + 1
+			_next_level_button.text = "Ver el final" if next_number == 9 else "Entrar en %s" % WorldCatalog.name_for("world_%02d" % next_number)
+		elif level_definition.world_id == "world_02":
+			_next_level_button.text = "Enfrentarse a Corazán" if level_definition.level_number == 3 else "Jugar Costa de Coral 2–%d" % (level_definition.level_number + 1)
+		elif level_definition.world_id == "world_01":
 			_next_level_button.text = "Enfrentarse a Nudor" if level_definition.level_number == 3 else "Jugar Bosque 1–%d" % (level_definition.level_number + 1)
-	_show_hint("¡Aventura completada! Puedes volver a jugar para encontrar los tres cristales.")
+		else:
+			var world_number := int(level_definition.world_id.get_slice("_", 1))
+			_next_level_button.text = "Enfrentarse al jefe" if level_definition.level_number == 3 else "Jugar %s %d–%d" % [level_definition.display_name, world_number, level_definition.level_number + 1]
+	_show_hint("¡Aventura completada! Puedes volver a jugar para encontrar los cristales opcionales.")
 	get_tree().create_timer(1.6, false).timeout.connect(func():
 		_open_menu(_completion_text(), false)
 	)
@@ -464,9 +470,9 @@ func _on_level_completed(level_id: String, result: Dictionary) -> void:
 
 func _completion_text() -> String:
 	var elapsed: int = int(_result.get("seconds", 0.0))
-	return "¡%s completado!\nLlaves %d / 3 · Hojas %d / %d · Cristales %d / 3\nTiempo %d:%02d · %s" % [
+	return "¡%s completado!\nLlaves %d / 3 · Hojas %d / %d · Cristales %d / %d\nTiempo %d:%02d · %s" % [
 		_level_label(),
-		int(_result.get("keys", 0)), int(_result.get("leaves", 0)), stage.total_leaves, int(_result.get("crystals", 0)),
+		int(_result.get("keys", 0)), int(_result.get("leaves", 0)), stage.total_leaves, int(_result.get("crystals", 0)), stage.total_crystals,
 		elapsed / 60, elapsed % 60,
 		"Resultado guardado. ¡Puedes rejugar!" if _result.get("saved", false) else "No se pudo guardar este resultado.",
 	]

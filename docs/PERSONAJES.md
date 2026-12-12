@@ -1,5 +1,9 @@
 # Personajes de Super Diego
 
+**Guardianes de campaña:** [Escaral](jefes/escaral.md), [Ventisquín](jefes/ventisquin.md), [Amatista](jefes/amatista.md), [Manglón](jefes/manglon.md), [Alisol](jefes/alisol.md) y [Calderón](jefes/calderon.md).
+
+**Corazán, guardián del faro**: jefe de Costa de Coral. [Combate](jefes/corazan.md) y [ficha del arte](../art/characters/corazan/character.json).
+
 Catálogo del **protagonista Diego y los siete enemigos normales** de Juego Diego. Fecha de actualización: **6 de noviembre de 2026**.
 
 El usuario valoró los seis conceptos anteriores y pidió diferenciar sus personalidades. Terrón, Moflete, Nóctilo y Goterón tienen integración jugable; los otros tres conservan su alcance de visor. Se añade **Nóctilo**, un enemigo volador tipo murciélago, con diseño propuesto. Diego se ha creado a partir de la fotografía del usuario y tiene una primera integración jugable con animaciones y controles.
