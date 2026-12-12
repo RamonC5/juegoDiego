@@ -159,7 +159,7 @@ func _run() -> void:
 			return
 	check(wins == 1 and arena.completed and progress.is_completed(ID), "Victoria única guardada sin repetir 2-3")
 	await step(112)
-		var ruins_available := not WorldCatalog.scene_for("world_03", progress).is_empty()
+	var ruins_available := not WorldCatalog.scene_for("world_03", progress).is_empty()
 	check(wins == 1 and main._next_level_button.visible == ruins_available,
 		"Victoria ofrece Ruinas solo si existe su selector")
 	_finish()
