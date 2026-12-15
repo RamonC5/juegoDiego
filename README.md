@@ -1,5 +1,9 @@
 # Super Diego · Juego Diego
 
+## Móvil y ritmo · 0.17.1
+
+Los gestos táctiles de movimiento, agacharse y coger/lanzar se distinguen mejor. Los 24 recorridos principales incluyen un recorte de una sección repetitiva; se mantienen las llaves, los faroles, los secretos y los ocho jefes. El objetivo es aproximadamente un minuto menos por aventura según el presupuesto de diseño, no un tiempo de primera partida medido. [Estudio y metodología](docs/ESTUDIO_MOVIL_Y_RITMO.md).
+
 **Campaña de ocho mundos**: 24 aventuras, ocho guardianes, los 18 desvíos secretos aprobados de Ruinas a Volcán y el cierre tras Calderón. Las victorias abren los mundos en orden y las aventuras superadas conservan la opción de rejugar. [Plan y evidencia](docs/PLAN_CAMPAÑA.md).
 
 **Costa de Coral 2-3 · El faro de las mareas**: tercera aventura, con relevos de balsas, tres llaves, tres faroles y una cueva de marea opcional. Se desbloquea tras 2-2. Corazán cierra Costa al superar las tres aventuras. Los seis mundos siguientes no están disponibles todavía. [Ruta](docs/niveles/world_02_level_03.json) · [Plan de campaña](docs/PLAN_CAMPAÑA.md).

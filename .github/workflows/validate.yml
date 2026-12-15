@@ -123,6 +123,7 @@ jobs:
           set -euo pipefail
           mkdir -p .godot-logs
           python3 -m unittest discover -s tools/ci -p 'test_android_readiness.py'
+          python3 tools/authoring/plan_route_pacing.py --check
           "$GODOT_BIN" --version
           "$GODOT_BIN" --headless --path . --editor --import --quit 2>&1 | tee .godot-logs/import.log
           "$GODOT_BIN" --headless --path . --script tools/tests/test_startup.gd 2>&1 | tee .godot-logs/startup.log
@@ -179,7 +180,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for suite in test_collection_rewards test_reward_presentation test_forest_expansion test_gameplay_polish test_audio_respawn test_checkpoint_recovery test_real_recovery test_breakable_targets test_lianas_dianas test_bat_flights test_secret_grove test_forest_route test_forest_level_02 test_canopy_secret test_forest_level_03 test_nudor test_coral_level_01 test_coral_level_02 test_coral_level_03 test_corazan test_campaign_routes test_campaign_secrets test_campaign_guardians; do
+          for suite in test_collection_rewards test_reward_presentation test_forest_expansion test_gameplay_polish test_audio_respawn test_checkpoint_recovery test_real_recovery test_breakable_targets test_lianas_dianas test_bat_flights test_secret_grove test_forest_route test_forest_level_02 test_canopy_secret test_forest_level_03 test_nudor test_coral_level_01 test_coral_level_02 test_coral_level_03 test_corazan test_campaign_routes test_route_pacing test_campaign_secrets test_campaign_guardians; do
             timeout 180s "$GODOT_BIN" --headless --fixed-fps 60 --path . \
               --script "tools/tests/$suite.gd" 2>&1 | tee ".godot-logs/$suite.log"
             if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' ".godot-logs/$suite.log"; then
@@ -349,6 +350,14 @@ jobs:
         run: |
           set -euo pipefail
           python3 tools/ci/extract_android_levels.py builds/android/super-diego.apk .godot-logs
+          python3 - <<'PY_APK'
+          from pathlib import Path
+          import zipfile
+          with zipfile.ZipFile("builds/android/super-diego.apk") as apk:
+              profiles = [name for name in apk.namelist() if name.endswith("/game/data/worlds/route_pacing.json")]
+              assert len(profiles) == 1, profiles
+              assert apk.read(profiles[0]) == Path("game/data/worlds/route_pacing.json").read_bytes()
+          PY_APK
           "$GODOT_BIN" --headless --path . --script tools/tests/test_exported_level.gd \
             2>&1 | tee .godot-logs/exported-level-tests.log
           if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' .godot-logs/exported-level-tests.log; then
@@ -437,7 +446,7 @@ jobs:
             printf '[Descargar el APK de Super Diego](%s)\n\n' "$APK_ARTIFACT_URL"
             printf 'Descomprime el ZIP y abre super-diego.apk en un móvil Android ARM64.\n\n'
             printf 'Si Android lo solicita, permite instalar aplicaciones desde el navegador o gestor de archivos utilizado.\n\n'
-            printf 'Versión de pruebas: Bosque Esmeralda 1-1, protagonista Diego y entrenamiento. El artefacto se conserva durante 30 días.\n'
+            printf 'Campaña completa: ocho mundos, 24 aventuras y ocho guardianes. El artefacto se conserva durante 30 días.\n'
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Conservar los registros si falla la compilación

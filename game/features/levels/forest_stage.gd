@@ -56,6 +56,20 @@ var _throw_hint_seconds: float = 0.0
 var _miss_hints_shown: Array[StringName] = []
 
 
+var route_pacing: RoutePacing
+var original_definition: ForestLevelDefinition
+
+
+func apply_route_pacing() -> void:
+	route_pacing = RoutePacing.for_level(DEFINITION.level_id)
+	if route_pacing.bands.is_empty():
+		return
+	original_definition = DEFINITION
+	DEFINITION = route_pacing.compact(original_definition)
+	if OS.has_feature("android"):
+		print("SUPER_DIEGO_PACE_READY level=%s goal=%d" % [DEFINITION.level_id, int(DEFINITION.goal.x)])
+
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	respawn_position = DEFINITION.spawn
@@ -377,11 +391,14 @@ func _build_scenery() -> void:
 		_prop(3, at + Vector2(0, 6), 180.0, -2)
 
 
-func _add_collectible(at: Vector2, crystal: bool = false) -> void:
+func _add_collectible(at: Vector2, crystal: bool = false, legacy: Vector2 = Vector2.INF) -> void:
 	var collectible := ForestCollectible.new()
 	collectible.position = at
 	collectible.crystal = crystal
-	collectible.persistent_id = "%s/%s/%d/%d" % [DEFINITION.level_id, "crystal" if crystal else "leaf", int(at.x), int(at.y)]
+	var old_at := at if legacy == Vector2.INF else legacy
+	if legacy == Vector2.INF and original_definition != null:
+		old_at.x = snappedf(route_pacing.original_x(at.x), 0.0001)
+	collectible.persistent_id = "%s/%s/%d/%d" % [DEFINITION.level_id, "crystal" if crystal else "leaf", int(old_at.x), int(old_at.y)]
 	collectible.request_collection = _request_collection
 	collectible.z_index = 1
 	collectible.collected.connect(_on_collected)
@@ -444,25 +461,33 @@ func _on_fragment_collected(_item: ForestCollectible) -> void:
 	hint_requested.emit("Fragmento de luz recogido. Reúne los tres para despertar a Luci; consulta tu colección en pausa.")
 
 
+func _route_collectible(legacy: Vector2, crystal: bool = false) -> void:
+	if original_definition == null:
+		_add_collectible(legacy, crystal, legacy)
+	elif not route_pacing.omits(legacy.x):
+		_add_collectible(route_pacing.point(legacy), crystal, legacy)
+
+
 func _build_collectibles() -> void:
-	for section in DEFINITION.ground_sections:
+	var source := DEFINITION if original_definition == null else original_definition
+	for section in source.ground_sections:
 		var x: float = section.position.x + 310.0
 		while x < section.end.x - 140.0:
 			# La meta detiene a Diego: la última hoja debe recogerse antes de su sensor.
-			_add_collectible(Vector2(minf(x, DEFINITION.goal.x - 130.0), 551))
-			if x >= DEFINITION.goal.x - 130.0:
+			_route_collectible(Vector2(minf(x, source.goal.x - 130.0), 551))
+			if x >= source.goal.x - 130.0:
 				break
 			x += 190.0
-	for section in DEFINITION.raised_platforms:
+	for section in source.raised_platforms:
 		for offset in [65.0, 130.0, 195.0]:
 			if offset < section.size.x - 20.0:
-				_add_collectible(section.position + Vector2(offset, -45))
-	for at in DEFINITION.crystal_positions:
-		_add_collectible(at, true)
-	for index in DEFINITION.ground_sections.size() - 1:
-		var edge: float = DEFINITION.ground_sections[index].end.x
+				_route_collectible(section.position + Vector2(offset, -45))
+	for at in source.crystal_positions:
+		_route_collectible(at, true)
+	for index in source.ground_sections.size() - 1:
+		var edge: float = source.ground_sections[index].end.x
 		for offset in [0.0, 60.0, 120.0]:
-			_add_collectible(Vector2(edge + offset, 490 if offset == 60 else 525))
+			_route_collectible(Vector2(edge + offset, 490 if offset == 60 else 525))
 
 
 func _build_keys() -> void:
@@ -707,6 +732,8 @@ func _physics_process(delta: float) -> void:
 	}
 	if not DEFINITION.route_hints.is_empty():
 		hints = DEFINITION.route_hints
+	elif original_definition != null:
+		hints = route_pacing.map_hints(hints)
 	for x in hints:
 		if player.position.x >= float(x) and not _hints_passed.has(x):
 			_hints_passed[x] = true

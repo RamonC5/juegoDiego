@@ -30,17 +30,23 @@ func _run() -> void:
 	await step(8)
 	var stage: ForestStage = main.stage
 	var hero: DiegoPlayer = main.player
-	check(stage.DEFINITION.width == 44600.0 and stage.DEFINITION.region_names.size() == 10, "10 tramos en el bosque condensado")
-	check(stage.checkpoint_positions() == [Vector2(12390, 600), Vector2(24390, 600), Vector2(36390, 600)], "exactamente tres puntos de guardado sobre suelo firme")
-	check(stage.enemies.size() == 45 and stage.DEFINITION.enemy_kinds.size() == 45 and stage.DEFINITION.enemy_kinds.has("terron") and stage.DEFINITION.enemy_kinds.has("moflete"), "45 enemigos de los dos tipos")
-	check(stage.root_gates.size() == 10 and stage.bridges.size() == 4 and stage.moving_platforms.size() == 5 and stage.vine_crossings.size() == 1, "retos combinados de marcas, puentes y troncos")
-	check(stage.level_keys.size() == 3 and stage.level_keys[0].position.x > 19800 and stage.level_keys[1].position.x > 31800 and stage.level_keys[2].position.x > 43800, "tres llaves repartidas por las tres rutas")
+	check(stage.DEFINITION.width < 44600.0 and stage.DEFINITION.region_names.size() == 10, "10 tramos en el bosque condensado")
+	check(stage.checkpoint_positions() == [stage.route_pacing.point(Vector2(12390, 600)), stage.route_pacing.point(Vector2(24390, 600)), stage.route_pacing.point(Vector2(36390, 600))], "exactamente tres puntos de guardado sobre suelo firme")
+	check(stage.enemies.size() < 45 and stage.enemies.size() == stage.DEFINITION.enemy_kinds.size() and stage.DEFINITION.enemy_kinds.has("terron") and stage.DEFINITION.enemy_kinds.has("moflete"), "menos patrullas repetidas, con enemigos de los dos tipos disponibles")
+	check(stage.root_gates.size() == 9 and stage.bridges.size() == 4 and stage.moving_platforms.size() == 5 and stage.vine_crossings.size() == 1, "retos combinados de marcas, puentes y troncos")
+	check(stage.level_keys.size() == 3 and stage.level_keys[0].position.x > stage.route_pacing.project(19800) and stage.level_keys[1].position.x > stage.route_pacing.project(31800) and stage.level_keys[2].position.x > stage.route_pacing.project(43800), "tres llaves repartidas por las tres rutas")
 	var platform_count: int = 0
 	for enemy in stage.enemies:
 		enemy.set_physics_process(false)
 		if enemy.platform_guard:
 			platform_count += 1
-	check(platform_count >= 17, "los guardianes de las repisas siguen reconociendo sus límites")
+	var expected_guards := 0
+	for spec in stage.DEFINITION.enemy_spawns:
+		for platform in stage.DEFINITION.raised_platforms:
+			if absf(spec.y - platform.position.y) < 2.0 and spec.x >= platform.position.x and spec.x <= platform.end.x:
+				expected_guards += 1
+				break
+	check(platform_count == expected_guards and platform_count >= 13, "los guardianes conservados reconocen los límites de sus repisas")
 	# Percepción y persecución de ambos tipos, sin interferencia de otras patrullas.
 	hero.set_physics_process(false)
 	for index in [0, 1]:
@@ -119,19 +125,20 @@ func _run() -> void:
 	hero.controls.clear_virtual()
 	check(hero.position.x < stage.root_gates[0].position.x - 20, "las raíces cerradas bloquean una carrera y salto completo")
 	hero.set_physics_process(false)
-	# Reglas de los diez pasos: una sola marca no abre; ambas sí y no se duplican.
+	# El ensayo conserva dos marcas; el portón repetido 03 se abre con una.
 	for index in stage.root_gates.size():
 		var gate: ForestRootGate = stage.root_gates[index]
 		var stations: Array[RootBridgeDefinition] = gate.definition.stations
-		check(stations.size() == 2 and stations[0].pine_position.x < gate.position.x and stations[1].pine_position.x < gate.position.x, "paso %d tiene dos estaciones en la orilla accesible" % index)
-		stage._on_mechanism_activated(stations[0].mechanism_id)
-		await step(1)
-		check(not gate.is_open and not gate._shape.disabled, "paso %d exige la segunda marca" % index)
-		stage._on_mechanism_activated(stations[0].mechanism_id)
-		check(gate.activated.size() == 1, "paso %d no duplica la primera marca" % index)
-		stage._on_mechanism_activated(stations[1].mechanism_id)
-		await step(1)
-		check(gate.is_open and gate._shape.disabled, "paso %d permite cruzar y regresar tras ambas marcas" % index)
+		var required := 1 if gate.definition.gate_id == &"raices_03" else 2
+		check(stations.size() == required and stations.all(func(s: RootBridgeDefinition): return s.pine_position.x < gate.position.x), "paso %d tiene sus puestos antes de las raíces" % index)
+		for count in stations.size():
+			var station := stations[count]
+			stage._on_mechanism_activated(station.mechanism_id)
+			await step(1)
+			check(gate.is_open == (count + 1 == required) and gate._shape.disabled == gate.is_open,
+				"paso %d se abre al completar sus marcas" % index)
+			stage._on_mechanism_activated(station.mechanism_id)
+			check(gate.activated.size() == count + 1, "paso %d no duplica marcas" % index)
 	# Activar el farol conserva progreso y salud; no es una fuente de curación.
 	hero.set_physics_process(true)
 	hero.respawn(stage.checkpoint_positions()[0])
@@ -145,7 +152,7 @@ func _run() -> void:
 	await step(4)
 	await step(3)
 	check(stage.collected_keys == [0] and stage.root_gates.slice(0, 2).all(func(g: ForestRootGate): return g.is_open and g._shape.disabled), "el reintento conserva la llave y los dos portones anteriores al primer punto")
-	check(stage.root_gates.slice(2).all(func(g: ForestRootGate): return not g.is_open and g.activated.is_empty() and not g._shape.disabled), "los ocho portones posteriores vuelven a exigir sus dos marcas")
+	check(stage.root_gates.slice(2).all(func(g: ForestRootGate): return not g.is_open and g.activated.is_empty() and not g._shape.disabled), "los portones posteriores vuelven a exigir sus marcas")
 	check(stage.activated_mechanisms.size() == 4 and stage.bridges[0].state == RootBridge.State.CLOSED, "las marcas anteriores se conservan sin abrir puentes que no se resolvieron")
 	check(stage.enemies.filter(func(e: ForestEnemy): return is_instance_valid(e) and e.active and e.spawn_index >= 17).all(func(e: ForestEnemy): return e.behaviour == ForestEnemy.Behaviour.PATROL), "reaparecer borra el estado de alerta de las patrullas posteriores")
 	stage._on_goal(hero)

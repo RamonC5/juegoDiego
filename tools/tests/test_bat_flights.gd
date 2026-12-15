@@ -18,7 +18,7 @@ func _run() -> void:
 			bats.append(enemy)
 		else:
 			enemy._contact.monitoring = false
-	check(bats.size() == 8 and stage.enemies.size() == 66, "Ocho murciélagos junto a las 58 patrullas anteriores")
+	check(bats.size() == 8 and stage.enemies.size() == stage.DEFINITION.enemy_spawns.size(), "Ocho murciélagos y patrullas registradas en el recorrido compacto")
 	check(stage.checkpoint_positions().size() == 3, "Conservar exactamente tres faroles")
 	check(preload("res://game/data/worlds/world_01/level_01.tres").enemy_kinds.count("noctilo") == 0, "El nivel 1 conserva su reparto")
 	var bat: ForestEnemy = bats[0]
@@ -113,7 +113,7 @@ func _run() -> void:
 	check(not is_instance_valid(stage.enemies[before_index]) or not stage.enemies[before_index].active, "La derrota anterior al farol permanece")
 	var restored: ForestEnemy = stage.enemies[after_index]
 	check(restored.active and restored.kind == "noctilo" and restored.flight_seconds == 0.0, "La derrota posterior reaparece con su ciclo inicial")
-	check(stage.defeated_enemies == 1 and stage.enemies.size() == 66, "La reaparición no duplica enemigos ni derrotas")
+	check(stage.defeated_enemies == 1 and stage.enemies.size() == stage.DEFINITION.enemy_spawns.size(), "La reaparición no duplica enemigos ni derrotas")
 	# Suelo seguro bajo el primer vuelo: caminar sin saltar no causa daño.
 	hero.respawn(Vector2(11050, 600))
 	hero.invulnerability = 0.0

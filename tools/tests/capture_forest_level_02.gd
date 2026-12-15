@@ -39,7 +39,7 @@ func _capture() -> void:
 		{"position": Vector2(20030, -60), "name": "secret_crowns"},
 		{"position": Vector2(22070, -30), "name": "secret_life"},
 		{"position": Vector2(22840, 345), "name": "secret_descent"}]:
-		main.player.respawn(frame.position)
+		main.player.respawn(main.stage.route_pacing.point(frame.position))
 		await _frames(10)
 		_save("preview_level02_" + frame.name)
 	main.stage.canopy_secret.vine.reset_cycle()

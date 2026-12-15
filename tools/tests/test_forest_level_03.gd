@@ -59,7 +59,7 @@ func _run() -> void:
 	check(stage.DEFINITION.subtitle == "Las raíces de Nudor" and stage.bridges[0].definition.display_name == "Las raíces antiguas", "Nombres acentuados conservados al cargar el recurso")
 	check(stage.checkpoint_positions().size() == 3 and stage.level_keys.size() == 3, "Tres llaves y exactamente tres faroles")
 	check(not is_instance_valid(stage.secret_grove) and not is_instance_valid(stage.canopy_secret), "Secreto pendiente, sin construir una ubicación no validada")
-	check(stage.spring_pads.size() == 4 and stage.enemies.size() == 65, "Contenido nuevo compuesto en el nivel real")
+	check(stage.spring_pads.size() == stage.DEFINITION.spring_positions.size() and not stage.spring_pads.is_empty() and stage.enemies.size() == stage.DEFINITION.enemy_spawns.size() and stage.enemies.size() < main.level_definition.enemy_spawns.size(), "Contenido nuevo compuesto en el nivel real")
 	check(stage.firefly != null, "El ayudante puede acompañar en la nueva aventura")
 	hero.invulnerability = 100000.0
 	hero.health = 2
@@ -71,8 +71,8 @@ func _run() -> void:
 		enemy._stomp.collision_layer = 0
 		enemy._contact.monitoring = false
 	var vine_index: int = 0
-	for index in stage.root_gates.size():
-		var gate: ForestRootGate = stage.root_gates[index]
+	for gate in stage.root_gates:
+		var index := int(str(gate.definition.gate_id).get_slice("_", 2))
 		if not check(await throw_station(gate.definition.stations[0]), "Tramo %d: ascenso y diana real" % index):
 			_finish()
 			return
@@ -82,7 +82,7 @@ func _run() -> void:
 				return
 			vine_index += 1
 		for bridge in stage.bridges:
-			if bridge.state == RootBridge.State.CLOSED and bridge.definition.pine_position.x > index * 4800 and bridge.definition.pine_position.x < gate.position.x:
+			if bridge.state == RootBridge.State.CLOSED and bridge.definition.pine_position.x > stage.route_pacing.project(index * 4800.0) and bridge.definition.pine_position.x < gate.position.x:
 				if not check(await throw_station(bridge.definition), "Tramo %d: desplegar puente" % index):
 					_finish()
 					return
@@ -91,9 +91,9 @@ func _run() -> void:
 			return
 		if index in [3, 8, 14]:
 			var origin_x: float = index * 4800
-			if not check(await walk_to(origin_x + 3950) and await jump_to(origin_x + 4025, 215)
-				and await walk_to(origin_x + 4080) and await jump_to(origin_x + 4240, 85)
-				and await walk_to(origin_x + 4290) and await jump_to(origin_x + 4445, -45), "Desvío máximo de cristal, con saltos reales"):
+			if not check(await walk_to(stage.route_pacing.project(origin_x + 3950)) and await jump_to(stage.route_pacing.project(origin_x + 4025), 215)
+				and await walk_to(stage.route_pacing.project(origin_x + 4080)) and await jump_to(stage.route_pacing.project(origin_x + 4240), 85)
+				and await walk_to(stage.route_pacing.project(origin_x + 4290)) and await jump_to(stage.route_pacing.project(origin_x + 4445), -45), "Desvío máximo de cristal, con saltos reales"):
 				_finish()
 				return
 		if not check(gate.is_open and await ground_to(gate.position.x + 110), "Tramo %d: cruce y retorno abierto" % index):

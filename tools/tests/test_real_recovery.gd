@@ -146,7 +146,7 @@ func run() -> void:
 		for index in stage.root_gates.size():
 			var candidate: ForestRootGate = stage.root_gates[index]
 			if index <= last_gate:
-				check(candidate.is_open and candidate._shape.disabled and candidate.activated.size() == 2, "punto %d: portón anterior %d restaurado" % [checkpoint, index])
+				check(candidate.is_open and candidate._shape.disabled and candidate.activated.size() == candidate.definition.stations.size(), "punto %d: portón anterior %d restaurado" % [checkpoint, index])
 			else:
 				check(not candidate.is_open and candidate.activated.is_empty(), "punto %d: portón posterior %d vuelve a cero" % [checkpoint, index])
 		hero.invulnerability = 1000

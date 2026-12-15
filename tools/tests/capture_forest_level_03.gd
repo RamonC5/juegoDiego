@@ -10,10 +10,10 @@ func _capture() -> void:
 	main.player.invulnerability = 10000
 	await _frames(20)
 	_save("preview_forest03_start")
-	main.player.respawn(Vector2(19000, 600))
+	main.player.respawn(main.stage.route_pacing.point(Vector2(19000, 600)))
 	await _frames(10)
 	_save("preview_forest03_key")
-	main.player.respawn(Vector2(42600, 85))
+	main.player.respawn(main.stage.route_pacing.point(Vector2(42600, 85)))
 	await _frames(3)
 	_save("preview_forest03_crystal")
 	main.queue_free()

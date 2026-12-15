@@ -105,6 +105,13 @@ def forest_art_ready(log: str, expected_enemies: int) -> bool:
 
 
 EXPECTED_ENEMIES = enemy_count_from_level(FOREST_LEVEL.read_text(encoding="utf-8"))
+PACE_PATH = FOREST_LEVEL.parent.parent / "route_pacing.json"
+FOREST_BANDS = json.loads(PACE_PATH.read_text(encoding="utf-8"))["world_01_level_01"]
+ENEMY_LINE = re.search(r"^enemy_spawns = (.+)$", FOREST_LEVEL.read_text(encoding="utf-8"), re.MULTILINE)[1]
+EXPECTED_COMPACT_ENEMIES = sum(
+    not any(a < float(x) < b and removed == b - a for a, b, removed in FOREST_BANDS)
+    for x in re.findall(r"Vector4\((-?[0-9.]+),", ENEMY_LINE)
+)
 
 
 def adb(*args: str, check: bool = True) -> subprocess.CompletedProcess:
@@ -290,7 +297,7 @@ def exercise(apk: Path, prefix: str, require_marker: bool) -> dict:
         while time.monotonic() < deadline:
             time.sleep(2)
             collected += logs()
-            if require_marker and not forest_art_ready(collected, EXPECTED_ENEMIES):
+            if require_marker and not forest_art_ready(collected, EXPECTED_COMPACT_ENEMIES):
                 continue
             screenshot(f"{prefix}_inicio.png")
             # El bosque raster ocupa bastante más que el splash o una pantalla negra.
@@ -301,8 +308,11 @@ def exercise(apk: Path, prefix: str, require_marker: bool) -> dict:
                 break
         if adb("shell", "pidof", PACKAGE, check=False).returncode != 0:
             raise RuntimeError(f"{prefix}: la aplicación no sigue ejecutándose.")
-        if require_marker and not forest_art_ready(collected, EXPECTED_ENEMIES):
-            raise RuntimeError(f"El APK no confirmó los {EXPECTED_ENEMIES} enemigos del nivel actual con sus texturas.")
+        if require_marker and not forest_art_ready(collected, EXPECTED_COMPACT_ENEMIES):
+            raise RuntimeError(f"El APK no confirmó los {EXPECTED_COMPACT_ENEMIES} enemigos del nivel actual con sus texturas.")
+        pace = re.search(r"SUPER_DIEGO_PACE_READY level=world_01_level_01 goal=(\d+)", collected)
+        if require_marker and not (pace and 0 < int(pace[1]) < 44400):
+            raise RuntimeError("El APK no abrió el Bosque 1-1 con la ruta corta.")
         if not ready:
             raise RuntimeError(f"{prefix}: no se obtuvo un fotograma del bosque tras la carga.")
         dismiss_fullscreen_hint()
@@ -331,8 +341,9 @@ def exercise(apk: Path, prefix: str, require_marker: bool) -> dict:
             "display_name_verified": "Super Diego" if require_marker else None,
             "identity_screenshot": f"{prefix}_identidad.png" if require_marker else None,
             "screen": [width, height],
-            "enemy_art_marker": forest_art_ready(collected, EXPECTED_ENEMIES),
+            "enemy_art_marker": forest_art_ready(collected, EXPECTED_COMPACT_ENEMIES if require_marker else EXPECTED_ENEMIES),
             "entrance_map_verified": require_marker,
+            "compact_route_goal_px": int(pace[1]) if pace else None,
             "platform_posture": posture,
             "screenshots": [f"{prefix}_{suffix}.png" for suffix in ("inicio", "enemigo", "pausa")],
         }

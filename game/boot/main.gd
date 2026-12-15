@@ -41,6 +41,8 @@ func _ready() -> void:
 	background_layer.add_child(backdrop)
 	stage = _create_stage()
 	stage.DEFINITION = level_definition
+	if level_definition.level_number <= 3:
+		stage.apply_route_pacing()
 	stage.collection_progress = collection_progress
 	stage.name = level_definition.display_name.replace(" ", "")
 	add_child(stage)

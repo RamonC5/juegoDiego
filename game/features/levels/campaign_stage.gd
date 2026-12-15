@@ -28,6 +28,8 @@ func _ready() -> void:
 		var info: Variant = JSON.parse_string(FileAccess.get_file_as_string(location))
 		if info is Dictionary and info.has("x"):
 			_secret_data.assign(info)
+			if original_definition != null:
+				_secret_data.x = route_pacing.project(float(info.x))
 	super._ready()
 
 

@@ -1,0 +1,130 @@
+extends SceneTree
+## Escenas que usa el selector: pasar los empalmes con física real y comprobar
+## faroles, llaves, IDs y salida. No es un cronometraje de primera partida.
+
+var checks := 0
+var failures := 0
+var scratch := "user://pacing-test-%s" % Time.get_ticks_usec()
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _check(condition: bool, message: String) -> void:
+	checks += 1
+	if not condition:
+		failures += 1
+		push_error(message)
+
+
+func _step(count: int) -> void:
+	for i in count:
+		await physics_frame
+		await process_frame
+
+
+func _walk_to(hero: DiegoPlayer, target: float) -> void:
+	var direction := signf(target - hero.position.x)
+	for i in 84:
+		hero.controls.set_virtual_axis(direction)
+		await _step(1)
+		if (hero.position.x - target) * direction >= 0.0:
+			break
+	hero.controls.set_virtual_axis(0)
+
+
+func _run() -> void:
+	root.size = Vector2i(1280, 720)
+	root.content_scale_size = root.size
+	var progress := LevelProgress.new(scratch + ".progress")
+	ProjectSettings.set_setting("super_diego/preview_routes", true)
+	for w in range(1, 9):
+		for n in range(1, 4):
+			var id := "world_%02d_level_%02d" % [w, n]
+			var route := ForestAdventureCatalog.scene_for(id, progress, true)
+			_check(not route.is_empty() and ResourceLoader.exists(route), id + ": destino real seleccionable")
+			if route.is_empty():
+				continue
+			var main: Node2D = (load(route) as PackedScene).instantiate()
+			var source: ForestLevelDefinition = main.level_definition
+			var save := CollectionProgress.new(scratch + ".collection")
+			var old_crystal := source.crystal_positions[0]
+			var saved_id := "%s/crystal/%d/%d" % [id, int(old_crystal.x), int(old_crystal.y)]
+			save.register_level(id,{saved_id: "crystal"})
+			if not save.has_item(saved_id):
+				_check(save.collect_item(id, saved_id, "crystal"), id + ": fixture de partida anterior")
+			main.collection_progress = save
+			root.add_child(main)
+			current_scene = main
+			main.progress = progress
+			var stage: ForestStage = main.stage
+			var hero: DiegoPlayer = main.player
+			var pacing: RoutePacing = stage.route_pacing
+			_check(pacing != null and stage.original_definition == source, id + ": entra a la versión corta")
+			if pacing == null or stage.original_definition == null:
+				main.queue_free()
+				await process_frame
+				continue
+			await _step(6)
+			var now := stage.DEFINITION
+			hero.collision_mask = 1
+			hero.foot_sensor.collision_mask = 0
+			for enemy in stage.enemies:
+				enemy.set_physics_process(false)
+				enemy.collision_layer = 0
+				enemy._contact.monitoring = false
+			_check(now.goal.x < source.goal.x and now.width < source.width and now.spawn == source.spawn,
+				id + ": inicio conservado y salida más cerca")
+			_check(stage.level_keys.size() == 3 and now.checkpoints.size() == 3 and not stage.exit_door.is_open,
+				id + ": llaves y faroles conservados, salida cerrada")
+			_check(now.crystal_positions.size() == source.crystal_positions.size() and now.fragment_ids == source.fragment_ids,
+				id + ": conserva cristales y fragmentos")
+			var old_reward_found := false
+			for c in stage.collectibles:
+				if c.persistent_id == saved_id:
+					old_reward_found = c.taken and c.position.is_equal_approx(pacing.point(old_crystal))
+			_check(old_reward_found and save.count("crystal",id) == 1, id + ": cristal guardado no reaparece")
+			for i in now.checkpoints.size():
+				_check(now.checkpoints[i].is_equal_approx(pacing.point(source.checkpoints[i])) and not pacing.omits(source.checkpoints[i].x),
+					id + ": farol conserva su posición relativa")
+			for i in now.key_positions.size():
+				_check(now.key_positions[i].is_equal_approx(pacing.point(source.key_positions[i])) and not pacing.omits(source.key_positions[i].x),
+					id + ": llave conserva su posición relativa")
+			if stage is CampaignStage:
+				var secret := (stage as CampaignStage).campaign_secret
+				var filename := "res://game/data/worlds/world_%02d/secret_%02d.json" % [w, n]
+				var spec: Variant = JSON.parse_string(FileAccess.get_file_as_string(filename))
+				_check(secret != null and is_equal_approx(secret.position.x, pacing.project(float(spec.x)))
+					and secret.data.mode == spec.mode and not pacing.omits(float(spec.x)), id + ": secreto y actividad conservados")
+			for band in pacing.bands:
+				if band.z < band.y - band.x:
+					continue
+				var seam := pacing.project(band.x)
+				hero.respawn(Vector2(seam - 112, 600))
+				hero.invulnerability = 10.0
+				await _walk_to(hero, seam + 45)
+				_check(hero.position.x > seam + 25 and hero.position.y < 606 and not hero.dead,
+					id + ": cruza físicamente la unión sin caer (%s → %s)" % [str(hero.position), seam])
+				hero.respawn(Vector2(seam + 112, 600))
+				hero.invulnerability = 10.0
+				await _walk_to(hero, seam - 45)
+				_check(hero.position.x < seam - 25 and hero.position.y < 606 and not hero.dead,
+					id + ": puede regresar por la unión (%s → %s)" % [str(hero.position), seam])
+			for key in stage.level_keys:
+				hero.respawn(key.position + Vector2(0, 40))
+				hero.invulnerability = 10.0
+				await _step(5)
+			_check(stage.collected_keys.size() == 3 and stage.exit_door.is_open, id + ": tres contactos abren la salida")
+			hero.respawn(now.goal)
+			await _step(12)
+			_check(stage.completed and progress.is_completed(id), id + ": entrar a la puerta completa el nivel")
+			main.queue_free()
+			await process_frame
+	DirAccess.remove_absolute(scratch + ".collection")
+	DirAccess.remove_absolute(scratch + ".collection.bak")
+	DirAccess.remove_absolute(scratch + ".progress")
+	DirAccess.remove_absolute(scratch + ".progress.bak")
+	await preload("res://tools/tests/audio_cleanup.gd").flush(self)
+	print("RITMO: %d comprobaciones, %d fallos" % [checks, failures])
+	quit(0 if failures == 0 else 1)

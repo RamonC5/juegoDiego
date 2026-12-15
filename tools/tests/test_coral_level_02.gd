@@ -93,8 +93,8 @@ func _run() -> void:
 					_finish()
 					return
 			next_platform += 2
-		if index in [3, 6, 11]:
-			if not check(await _cross_pools(x + 1250), "Cruce de las tres rocas del tramo %d" % index):
+		if index in [3, 6, 11] and not stage.route_pacing.omits(main.level_definition.region_starts[index].x + 1250):
+			if not check(await _cross_pools(stage.route_pacing.project(main.level_definition.region_starts[index].x + 1250)), "Cruce de las tres rocas del tramo %d" % index):
 				_finish()
 				return
 		if index in [4, 9, 14]:

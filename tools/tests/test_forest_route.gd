@@ -274,13 +274,13 @@ func _run() -> void:
 		if not check(await throw_station(stage.DEFINITION.bridges[index]), "prólogo: puente %d mediante entrada real" % index):
 			_finish()
 			return
-	for index in stage.root_gates.size():
-		var gate: ForestRootGate = stage.root_gates[index]
+	for gate in stage.root_gates:
+		var index := int(str(gate.definition.gate_id).get_slice("_", 1))
 		if not check(await throw_station(gate.definition.stations[0]), "tramo %d: ascenso y primera diana" % index):
 			_finish()
 			return
 		if index == 5:
-			if not check(await cross_vine_ravine(), "barranco: subir liana y rebotar por las dianas para alcanzar tierra firme"):
+			if not check(await cross_vine_ravine(0, false), "barranco: subir liana y rebotar por las dianas para alcanzar tierra firme"):
 				_finish()
 				return
 		for bridge in stage.bridges:
@@ -288,7 +288,7 @@ func _run() -> void:
 				if not check(await throw_station(bridge.definition), "tramo %d: puente intermedio" % index):
 					_finish()
 					return
-		if not check(await throw_station(gate.definition.stations[1]), "tramo %d: segunda diana" % index):
+		if gate.definition.stations.size() > 1 and not check(await throw_station(gate.definition.stations[1]), "tramo %d: segunda diana" % index):
 			_finish()
 			return
 		if not check(gate.is_open and await ground_to(gate.position.x + 105), "tramo %d: cruzar las raíces abiertas" % index):
