@@ -65,16 +65,25 @@ func _run() -> void:
 			if item is ForestMovingPlatform:
 				(item as ForestMovingPlatform).reset_cycle()
 				item.set_physics_process(false)
-		hero.respawn(Vector2(bounds.position.x - 20.0, 600.0))
-		hero.invulnerability = 10.0
-		for i in 200:
-			hero.controls.set_virtual_axis(1.0)
-			await _step(1)
-			if hero.position.x > bounds.end.x + 15.0:
-				break
-		hero.controls.set_virtual_axis(0.0)
-		_assert(hero.position.x > bounds.end.x and absf(hero.position.y - 600.0) < 3.0 and not hero.dead,
-			id + ": pasa por debajo sin salto ni espera")
+		# La suite de controles puede guardar la marcha sin carrera automática.
+		# Comprueba los dos perfiles; a 210 px/s se necesitan más de 200 pasos
+		# para recorrer las bancadas más anchas. No dependas de user:// de CI.
+		for running: bool in [false, true]:
+			hero.respawn(Vector2(bounds.position.x - 20.0, 600.0))
+			hero.invulnerability = 10.0
+			hero.controls.automatic_run = running
+			var speed := hero.tuning.run_speed if running else hero.tuning.walk_speed
+			var frame_limit := ceili((bounds.size.x + 45.0) / speed * Engine.physics_ticks_per_second) + 60
+			for i in frame_limit:
+				hero.controls.set_virtual_axis(1.0)
+				await _step(1)
+				if hero.position.x > bounds.end.x + 15.0:
+					break
+			hero.controls.set_virtual_axis(0.0)
+			var mode := "carrera" if running else "marcha"
+			_assert(hero.position.x > bounds.end.x and absf(hero.position.y - 600.0) < 3.0 and not hero.dead,
+				id + ": pasa por debajo sin salto ni espera en " + mode)
+
 		var candidate: Node2D
 		for item in supports:
 			if item is ForestVineTarget or item is ForestMovingPlatform:
@@ -86,6 +95,8 @@ func _run() -> void:
 		if candidate is ForestPlatform:
 			at.x += (candidate as ForestPlatform).dimensions.x * 0.5
 		hero.respawn(Vector2(at.x, 600.0))
+		hero.controls.automatic_run = true
+		hero.controls.full_jump = false
 		await _step(5)
 		hero.controls.request_tap_jump()
 		var used := false
