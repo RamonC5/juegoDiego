@@ -50,3 +50,14 @@ Queda por comprobar la sensación del arrastre, el multitoque del hardware y el 
 
 
 
+
+## Estudio de precisión en móvil · 15 de diciembre de 2026
+
+La zona de movimiento comparte marcha, trepa, postura y acción. Antes, un temblor podía superar la zona muerta del eje cuando aún era menor que el radio de un toque; el juego entonces perdía la orden de coger o lanzar. Además, el componente vertical acumulado desde el primer contacto podía cambiar de postura durante un arrastre lateral en diagonal. Al trepar tampoco había margen entre la entrada y la salida de la postura.
+
+- Conservar los dos lados amplios, el salto al apoyar, la opción de intercambiar las mitades y las instrucciones en Pausa. No añadir botones fijos ni cambiar la altura del salto, la velocidad de Diego, los guardados o los controles físicos.
+- Separar el compromiso inicial de marcha de la zona muerta analógica: primero respetar el radio del toque; una vez iniciado el arrastre, conservar su precisión. Si el dedo se alejó del radio, volver al origen no recupera la acción.
+- Usar el tramo reciente de un arrastre lateral para distinguir la deriva de un movimiento deliberado hacia arriba o abajo. Una trepa ya iniciada tolera pequeñas oscilaciones antes de dejar de trepar.
+- Mantener posiciones y distancias en el mismo lienzo lógico y escalar umbrales con el lado corto y el ajuste de sensibilidad. [Godot documenta las coordenadas del viewport](https://docs.godotengine.org/en/stable/classes/class_inputeventscreentouch.html#class-inputeventscreentouch-property-position); no se mezclan con desplazamientos físicos sin escalar. [Android separa los gestos del sistema](https://developer.android.com/develop/ui/views/touch-and-input/gestures/gesturenav) de los de la app; el juego conserva el tratamiento existente de zona segura, sin solicitar exclusiones de gestos del sistema.
+
+La regresión con eventos táctiles del viewport comprueba toque con deriva, marcha diagonal, agacharse deliberadamente sin detener el avance, tolerancia y salida de trepa, y ausencia de un lanzamiento al terminar otro gesto. Se conserva la cobertura de salto doble, multitoque, manos intercambiadas, cancelación, pausa, interfaz y 4:3. Son pruebas automatizadas; la comodidad, el contacto físico y la interacción con los bordes de Android requieren prueba en móvil real.

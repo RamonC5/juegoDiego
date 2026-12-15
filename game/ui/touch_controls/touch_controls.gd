@@ -6,6 +6,9 @@ extends Control
 const NO_POINTER: int = -2
 const TAP_SECONDS: float = 0.4
 const GUIDE_SECONDS: float = 10.0
+# A marcha iniciada, un deslizamiento vertical debe distinguirse de un arrastre diagonal.
+const VERTICAL_DOMINANCE: float = 1.15
+const CLIMB_RELEASE_RATIO: float = 0.65
 
 var input_source: PlayerInputSource
 var settings: ControlSettings
@@ -159,7 +162,8 @@ func _begin_pointer(index: int, point: Vector2) -> bool:
 			return false
 	var movement_side: bool = (point.x >= _play_area.get_center().x) != settings.left_handed
 	_pointers[index] = {"origin": point, "start": point, "point": point,
-		"max_distance": 0.0, "age": 0.0, "mode": &"pending" if movement_side else &"jump"}
+		"axis_reference": point, "max_distance": 0.0,
+		"age": 0.0, "mode": &"pending" if movement_side else &"jump"}
 	if not movement_side:
 		input_source.request_tap_jump()
 	queue_redraw()
@@ -176,7 +180,7 @@ func _move_pointer(index: int, point: Vector2) -> void:
 			pointer.mode = &"crouch"
 			pointer.origin.x = point.x
 			pointer.crouch_y = point.y
-		elif absf(offset.x) > _dead_zone and absf(offset.x) >= absf(offset.y):
+		elif absf(offset.x) > _tap_slop and absf(offset.x) >= absf(offset.y):
 			if _movement_pointer == NO_POINTER:
 				_movement_pointer = index
 				pointer.mode = &"move"
@@ -188,13 +192,22 @@ func _move_pointer(index: int, point: Vector2) -> void:
 				pointer.mode = &"climb"
 			else:
 				pointer.mode = &"ignored"
-	if pointer.mode in [&"move", &"climb"]:
-		var offset: Vector2 = point - pointer.origin
-		if offset.y >= _jump_threshold and offset.y > absf(offset.x) * 0.65:
-			pointer.mode = &"crouch"
-			pointer.crouch_y = point.y
-		else:
-			pointer.mode = &"climb" if -offset.y >= _jump_threshold else &"move"
+	if pointer.mode == &"climb":
+		var climb_delta: float = point.y - float(pointer.axis_reference.y)
+		if climb_delta >= -_jump_threshold * CLIMB_RELEASE_RATIO:
+			pointer.mode = &"move"
+			pointer.axis_reference = point
+	if pointer.mode == &"move":
+		var offset: Vector2 = point - pointer.axis_reference
+		if absf(offset.y) >= _jump_threshold and absf(offset.y) > absf(offset.x) * VERTICAL_DOMINANCE:
+			if offset.y > 0.0:
+				pointer.mode = &"crouch"
+				pointer.crouch_y = point.y
+			else:
+				pointer.mode = &"climb"
+		elif absf(offset.x) >= _jump_threshold * 0.8 and absf(offset.x) >= absf(offset.y):
+			# Seguir el trazo horizontal reciente evita acumular deriva vertical durante la marcha.
+			pointer.axis_reference = point
 	if pointer.mode == &"crouch" and point.y < float(pointer.crouch_y) - _jump_threshold:
 		# Deslizar arriba libera la postura con el mismo contacto, sin pedir un salto.
 		pointer.mode = &"move" if _movement_pointer in [NO_POINTER, index] else &"ignored"
@@ -202,6 +215,7 @@ func _move_pointer(index: int, point: Vector2) -> void:
 			_movement_pointer = index
 			pointer.origin.x = point.x
 		pointer.origin.y = point.y
+		pointer.axis_reference = point
 	# Agacharse no ocupa el eje hasta arrastrar horizontalmente: permite uno o dos dedos.
 	if pointer.mode == &"crouch" and _movement_pointer == NO_POINTER \
 			and absf(point.x - pointer.origin.x) > _dead_zone:

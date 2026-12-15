@@ -50,7 +50,7 @@ El APK es una compilación de pruebas firmada, con versión y commit en `build-i
 
 ## Jugar y abrir el proyecto
 
-- **Táctil:** arrastra horizontalmente en la mitad de movimiento; desliza hacia arriba en la otra mitad para saltar, hacia abajo y mantén para agacharte, y toca brevemente para coger o lanzar. Admite varios dedos a la vez.
+- **Táctil:** pulsa en la mitad izquierda para saltar y pulsa otra vez en el aire para el doble salto. En la derecha, arrastra a los lados para moverte, mantén abajo para agacharte, mantén arriba junto a una liana para trepar o toca brevemente para coger/lanzar. Admite varios dedos e intercambio de lados.
 - **Teclado:** A/D o flechas, Espacio, S/flecha abajo, E y Escape. También admite mando.
 - **Pausa:** sensibilidad, lados intercambiables, salto completo, carrera, guías y teclas reasignables. Foco visible y textos de energía y coleccionables.
 
