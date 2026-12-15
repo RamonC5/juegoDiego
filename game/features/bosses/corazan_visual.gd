@@ -21,6 +21,8 @@ var _legs: Array[Node2D] = []
 var _phase: float
 var _pose: float
 var _open_mix: float
+var _wrist: float
+var _weight: float
 
 
 func _ready() -> void:
@@ -76,11 +78,14 @@ func reset_pose() -> void:
 	_phase = 0.0
 	_open_mix = 0.0
 	_pose = 0.0
+	_wrist = 0.0
+	_weight = 0.0
 	scale = Vector2.ONE
 	rotation = 0.0
 	if _closed != null:
 		_closed.modulate.a = 1.0
 		_opening.modulate.a = 0.0
+		advance_pose(0.0, CorazanBoss.State.WAITING, 0.0, 1.0, 0)
 
 
 func advance_pose(delta: float, state: int, elapsed: float, warning: float, beats: int) -> void:
@@ -95,14 +100,28 @@ func advance_pose(delta: float, state: int, elapsed: float, warning: float, beat
 	if state == CorazanBoss.State.CLAW_WARNING:
 		target = 1.04 * smoothstep(0.0, warning * 0.76, elapsed)
 	elif state == CorazanBoss.State.CLAW:
-		target = -0.5
+		target = -0.5 - BossBodyMotion.strike(elapsed, 0.11, 0.40) * 0.28
+	elif state == CorazanBoss.State.BELL_WARNING:
+		target = smoothstep(0.0, warning * 0.83, elapsed) * -0.22
+	elif state == CorazanBoss.State.HURT:
+		target = 0.31 + BossBodyMotion.recoil(elapsed, 0.73) * 0.27
 	elif showing_pearl:
 		target = 0.31
-	_pose = move_toward(_pose, target, delta * 5.2)
-	_shoulder.rotation = _pose + sin(_phase) * 0.08 * flourish
-	_joint.rotation = -_pose * 0.36 + sin(_phase - 1.0) * 0.14 * flourish
+	_pose = BossBodyMotion.follow(_pose, target, 10.1, delta)
+	_wrist = BossBodyMotion.follow(_wrist, _pose, 5.8, delta)
+	_weight = BossBodyMotion.follow(_weight, _pose, 4.9, delta)
+	var lean := _weight * flourish
+	var shell_shift := Vector2(lean * 6.0, absf(lean) * 4.0 + sin(_phase) * 1.3 * flourish)
+	_closed.position = Vector2(0, -117) + shell_shift
+	_opening.position = _closed.position
+	_bell.position = Vector2(49, -173) + shell_shift
+	_shoulder.position = Vector2(-32, -98) + shell_shift
+	_shoulder.rotation = _pose + sin(_phase) * 0.055 * flourish
+	var settling := (_wrist - _pose) * 0.52
+	_joint.rotation = -_pose * 0.36 + (settling + sin(_phase - 0.92) * 0.093) * flourish
 	for i in _legs.size():
-		_legs[i].rotation = sin(_phase + i * 1.35) * 0.11 * flourish
+		var roll := lean * (float(i) - 1.5) * 0.065
+		_legs[i].rotation = roll + sin(_phase + i * 1.3) * 0.064 * flourish
 	_bell.rotation = 0.0
 	if state == CorazanBoss.State.BELL_WARNING and beats > 0:
 		var since := elapsed - (0.24 if beats == 1 else 0.90)

@@ -1,5 +1,9 @@
 # Super Diego · Juego Diego
 
+## Animación y alternativas · 0.18.0
+
+Los malvados y guardianes tienen movimientos más naturales sin cambiar colisiones ni el tiempo de reacción. Las 24 aventuras permiten elegir entre un paso firme y una variante de salto, rebote o transporte. [Estudio y guía de comprobación](docs/ESTUDIO_MALVADOS_Y_DINAMISMO.md).
+
 ## Móvil y ritmo · 0.17.1
 
 Los gestos táctiles de movimiento, agacharse y coger/lanzar se distinguen mejor. Los 24 recorridos principales incluyen un recorte de una sección repetitiva; se mantienen las llaves, los faroles, los secretos y los ocho jefes. El objetivo es aproximadamente un minuto menos por aventura según el presupuesto de diseño, no un tiempo de primera partida medido. [Estudio y metodología](docs/ESTUDIO_MOVIL_Y_RITMO.md).

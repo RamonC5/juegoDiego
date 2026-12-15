@@ -16,6 +16,16 @@ const RIGS := {
 	"alisol": [489.0, Vector2(0.16, 0.39), Vector2(47, -103), -1.0],
 	"calderon": [563.0, Vector2(0.11, 0.56), Vector2(78, -66), -1.0],
 }
+# Carga del apoyo, respiración en px, rapidez y eco del apéndice.
+# Las aves tienen un batido más amplio que la cola de los apoyados.
+const MOTION := {
+	"escaral": Vector4(0.070, 2.0, 4.7, 0.34),
+	"ventisquin": Vector4(0.095, 3.2, 5.2, 0.24),
+	"amatista": Vector4(0.054, 7.0, 6.6, 0.63),
+	"manglon": Vector4(0.072, 2.8, 3.6, 0.41),
+	"alisol": Vector4(0.052, 6.0, 5.7, 0.55),
+	"calderon": Vector4(0.088, 2.4, 4.0, 0.46),
+}
 const ALPHA := preload("res://game/features/bosses/corazan_alpha.gdshader")
 
 var config: Dictionary
@@ -36,6 +46,12 @@ var _open: Sprite2D
 var _limb: Sprite2D
 var _mix: float
 var _pose: float
+var _follow_through: float
+var _weight: float
+var _breath: float
+var _body_home: float
+var _body_scale: Vector2
+var _closed_x: float
 var _color := Color("78ced0")
 var _tracks: Array[float] = []
 var _art_id: String
@@ -61,9 +77,10 @@ func _ready() -> void:
 	_art_id = str(config.art).get_base_dir().get_file()
 	var rig: Array = RIGS[_art_id]
 	_closed = _piece(art, 0, Vector2.ZERO, Vector2(245, 220), mat)
-	var body_y: float = -(float(rig[0]) - float(art.get_height()) / 2.0) * _closed.scale.y - 3.0
-	_closed.position.y = body_y
-	_open = _piece(art, 1, Vector2(0, body_y), Vector2(245, 220), mat)
+	_body_home = -(float(rig[0]) - float(art.get_height()) / 2.0) * _closed.scale.y - 3.0
+	_body_scale = _closed.scale
+	_closed.position.y = _body_home
+	_open = _piece(art, 1, Vector2(0, _body_home), Vector2(245, 220), mat)
 	_limb_at = rig[2]
 	_swing = rig[3]
 	_limb = _piece(art, 2, _limb_at, Vector2(123, 108), mat)
@@ -96,6 +113,11 @@ func reset_encounter() -> void:
 	cycle = 0
 	_mix = 0.0
 	_pose = 0.0
+	_follow_through = 0.0
+	_weight = 0.0
+	_breath = 0.0
+	_closed_x = 0.0
+	_open.rotation = 0.0
 	_launches.clear()
 	attack = ""
 	_enter(State.WAITING)
@@ -212,33 +234,60 @@ func _behind_windbreak() -> bool:
 
 
 func _apply_pose(delta: float) -> void:
+	var profile: Vector4 = MOTION[_art_id]
 	var showing: bool = state in [State.OPEN, State.HURT, State.DEFEATED]
 	_mix = move_toward(_mix, float(showing), delta * 8.0)
 	_open.modulate.a = _mix
 	_closed.modulate.a = 1.0 - _mix
 	var prepare := 0.0
 	if state == State.WARNING:
-		prepare = 0.83 * smoothstep(0.0, warning_seconds() * 0.8, elapsed)
+		prepare = 0.9 * smoothstep(0.0, warning_seconds() * 0.78, elapsed)
 	elif state == State.ATTACK:
-		prepare = -0.5
+		prepare = -0.5 - 0.34 * BossBodyMotion.strike(elapsed, 0.12, 0.42)
+	elif state == State.HURT:
+		prepare = 0.2 + 0.36 * BossBodyMotion.recoil(elapsed, 0.7)
 	elif showing:
 		prepare = 0.20
-	_pose = move_toward(_pose, prepare, delta * 4.8)
-	_limb.rotation = _pose * _swing + (0.0 if reduced_motion or state == State.DEFEATED else sin(elapsed * 4.0) * 0.08)
-	_limb.modulate.a = 0.75 if showing else 1.0
+	_pose = BossBodyMotion.follow(_pose, prepare, profile.z * 2.4, delta)
+	_follow_through = BossBodyMotion.follow(_follow_through, _pose, profile.z, delta)
+	var secondary := float(not reduced_motion and state != State.DEFEATED)
+	_breath = fposmod(_breath + delta * (1.3 + profile.z * 0.16), TAU)
+	_weight = BossBodyMotion.follow(_weight, _pose, 7.0, delta)
+	var breathe := sin(_breath) * secondary
+	var compress: float = (_weight * profile.x + breathe * 0.015) * secondary
+	var lift: float = breathe * profile.y * 0.72
+	var lean: float = _weight * -_swing * 0.066 * secondary
+	# Ubica el apoyo real debajo de la forma al comprimir el pecho.
+	var shape := Vector2(1.0 + compress * 0.52, 1.0 - compress)
+	var rooted_y := _body_home * shape.y + lift
 	if state == State.ATTACK and attack == "charge":
-		_closed.position.x = traveling_x - global_position.x
+		_closed_x = traveling_x - global_position.x
 	elif state == State.ATTACK and attack == "dive" and not reduced_motion:
-		_closed.position.x = lerpf(0.0, focal_x - global_position.x, sin(clampf(elapsed / 0.55, 0.0, 1.0) * PI))
-	elif state == State.OPEN:
-		_closed.position.x = 0.0
+		var dive := sin(clampf(elapsed / 0.55, 0.0, 1.0) * PI)
+		_closed_x = (focal_x - global_position.x) * dive
+		rooted_y -= 14.0 * dive
 	else:
-		_closed.position.x = move_toward(_closed.position.x, 0.0, delta * 1900.0)
-	_limb.position.x = _closed.position.x + _limb_at.x
+		_closed_x = BossBodyMotion.follow(_closed_x, 0.0, 20.0, delta)
+	var shifted := _weight * _swing * 6.0 * secondary
+	_closed.position = Vector2(_closed_x + shifted, rooted_y)
+	# La abertura dibujada sigue en la zona que recibe el lanzamiento.
+	_open.position = Vector2(shifted, _body_home * shape.y + lift)
+	_closed.scale = _body_scale * shape
+	_open.scale = _body_scale * shape
+	_closed.rotation = lean
 	if state == State.DEFEATED:
-		_open.rotation = move_toward(_open.rotation, 0.14, delta * 0.42)
+		_open.rotation = BossBodyMotion.follow(_open.rotation, 0.14, 2.4, delta)
 	else:
-		_open.rotation = 0.0
+		_open.rotation = lean
+	var joint_offset := lerpf(_closed.position.x, _open.position.x, _mix)
+	if absf(_closed_x) > 65.0 and showing:
+		joint_offset = _closed.position.x if _mix < 0.5 else _open.position.x
+	_limb.position = Vector2(joint_offset + _limb_at.x, _limb_at.y + rooted_y - _body_home)
+	var trailing := (_follow_through - _pose) * profile.w + breathe * 0.075
+	_limb.rotation = (_pose + trailing * secondary) * _swing
+	_limb.modulate.a = lerpf(1.0, 0.83, _mix)
+	if absf(_closed_x) > 65.0 and showing:
+		_limb.modulate.a *= absf(2.0 * _mix - 1.0)
 
 
 func _draw() -> void:

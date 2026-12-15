@@ -7,6 +7,8 @@ var closed: EnemyVisual
 var opened: EnemyVisual
 var _opening: float = 0.0
 var _pose: float = 0.0
+var _wrists: float = 0.0
+var _load: float = 0.0
 var reduced_motion: bool = false
 
 
@@ -28,12 +30,15 @@ func _ready() -> void:
 func reset_pose() -> void:
 	_opening = 0.0
 	_pose = 0.0
+	_wrists = 0.0
+	_load = 0.0
 	rotation = 0.0
 	scale = Vector2.ONE
 	modulate = Color.WHITE
 	if is_instance_valid(opened):
 		opened.modulate.a = 0.0
 		closed.modulate.a = 1.0
+		advance_pose(0.0, NudorBoss.State.WAITING, 0.0, 1.0)
 
 
 func advance_pose(delta: float, state: int, elapsed: float, warning: float) -> void:
@@ -45,23 +50,31 @@ func advance_pose(delta: float, state: int, elapsed: float, warning: float) -> v
 	if state in [NudorBoss.State.SLAM_WARNING, NudorBoss.State.SWEEP_WARNING]:
 		target = smoothstep(0.0, warning, elapsed)
 	elif state in [NudorBoss.State.SLAM, NudorBoss.State.SWEEP]:
-		target = -0.55
-	_pose = move_toward(_pose, target, delta * 3.5)
+		target = -0.55 - 0.23 * BossBodyMotion.strike(elapsed, 0.13, 0.40)
+	elif state == NudorBoss.State.HURT:
+		target = 0.28 * BossBodyMotion.recoil(elapsed, 0.78)
+	_pose = BossBodyMotion.follow(_pose, target, 8.5, delta)
+	_wrists = BossBodyMotion.follow(_wrists, _pose, 5.2, delta)
+	_load = BossBodyMotion.follow(_load, _pose, 3.8, delta)
+	var accent := float(not reduced_motion)
+	var compress := _load * 0.052 * accent
 	for actor in [closed, opened]:
 		actor.reduced_motion = reduced_motion
 		actor.advance(delta, 0.0, true, target != 0.0)
 		var angles: PackedFloat32Array = actor.pose_angles.duplicate()
 		# Hombros y muñecas tienen amplitudes distintas; las raíces respiran.
 		angles[0] += _pose * 0.42
-		angles[1] -= _pose * 0.20
+		angles[1] -= lerpf(_pose, _wrists, accent) * 0.31
 		angles[2] -= _pose * 0.35
-		angles[3] += _pose * 0.17
+		angles[3] += lerpf(_pose, _wrists, accent) * 0.27
 		actor._motion_material.set_shader_parameter("angles", angles)
-		actor.position.y += 60.14
+		actor.position.x = _load * 7.0 * accent
+		actor.position.y += 60.14 + compress * 36.0
+		actor.scale = Vector2(0.62 * (1.0 + compress * 0.6), 0.62 * (1.0 - compress))
 	if state == NudorBoss.State.HURT:
-		rotation = sin(minf(elapsed, 1.0) * PI) * 0.045
+		rotation = BossBodyMotion.recoil(elapsed, 0.92) * 0.06 * accent
 	elif state == NudorBoss.State.DEFEATED:
 		scale.y = move_toward(scale.y, 0.68, delta * 0.4)
 		rotation = move_toward(rotation, -0.08, delta * 0.15)
 	else:
-		rotation = move_toward(rotation, 0.0, delta)
+		rotation = BossBodyMotion.follow(rotation, _load * 0.052 * accent, 5.0, delta)
