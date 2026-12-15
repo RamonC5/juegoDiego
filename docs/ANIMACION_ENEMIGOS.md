@@ -65,3 +65,14 @@ La alerta y el estado aéreo se mezclan progresivamente, la caída reduce la mar
 `test_enemy_motion.gd`: **198 comprobaciones correctas**, incluidos cierre de ciclo, apoyo plano, parada, reducción, espejo, pausa, derrota y sensores. Terrón y Moflete están en el bosque; los otros cinco siguen en el visor. Prueba física en Android/Windows pendiente.
 
 La captura Compatibility de esta revisión verifica 24 fotogramas (dos ciclos) y cambios reales en el raster, congelando el balanceo global: Terrón 290 píxeles de muestra, Moflete 402 y Nóctilo 2205 entre las poses comparadas. Se revisaron las capturas del reparto y del nivel con Mesa llvmpipe; la revisión no sustituye la prueba de dispositivo físico.
+
+## Naturalidad de patrullas y vuelo · diciembre de 2026
+
+**Diagnóstico.** El rig ya movía apoyos y puntas, pero la orientación cambiaba de un fotograma al siguiente, el aviso apenas alteraba la silueta y el golpe de ala tenía una onda simétrica.
+
+- Terrón carga más peso al apoyar sus raíces; Moflete tiene una transferencia más ligera y conserva el retraso de sus muñecas.
+- Los terrestres bajan levemente la silueta antes de perseguir. Goterón y los otros perfiles blandos del visor ondan con una segunda componente suave.
+- Nóctilo tiene un golpe de ala más rápido que su recuperación, con flexión retrasada y una oscilación del cuerpo fuera de fase.
+- Las patrullas y el vuelo preparan el cambio de sentido antes del espejo: se estrechan levemente y recuperan su ancho. No se modifica la dirección de la física ni la ventana de aviso.
+
+Se mantienen el PNG, las colisiones, la velocidad, el daño y las pausas; no se introducen nuevos enemigos. Los perfiles de Nudor no adoptan esta actuación. La galería y la presentación reutilizan las nuevas curvas (la presentación fija su orientación inicial). La lectura y la sensación en un móvil físico siguen pendientes.

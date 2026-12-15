@@ -86,6 +86,22 @@ func _run() -> void:
 	for frame in 60:
 		feet.advance(1.0 / 60.0, 0.0, true)
 	check(feet.phase == stopped_phase and is_zero_approx(feet._gait), "al parar se detiene la marcha y se amortigua la zancada")
+	feet.face_left(false)
+	feet.face_left(true, true)
+	feet.advance(1.0 / 60.0, 0.0, true)
+	check(not feet.flip_h and feet._mesh.scale.x > 0.0 and feet._mesh.scale.x < 1.0,
+		"el giro tiene anticipación sin invertir de golpe")
+	for frame in 6:
+		feet.advance(1.0 / 60.0, 0.0, true)
+	check(feet.flip_h and absf(feet._mesh.scale.x) >= 0.77, "el giro invierte la orientación sin colapsar el raster")
+	for frame in 15:
+		feet.advance(1.0 / 60.0, 0.0, true, true, true)
+	check(is_equal_approx(feet._mesh.scale.x, -1.0) and feet._notice_blend > 0.95
+		and feet._mesh.scale.y < 0.985, "al detectar a Diego carga peso y después recobra el ancho")
+	for frame in 20:
+		feet.advance(1.0 / 60.0, 0.0, true)
+	check(is_zero_approx(feet._notice_blend) and feet._mesh.scale.y > 0.985,
+		"soltar el aviso disipa la carga de forma gradual")
 	feet.queue_free()
 	await process_frame
 	var enemy := ForestEnemy.new()

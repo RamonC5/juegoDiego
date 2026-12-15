@@ -188,8 +188,8 @@ func _physics_process(delta: float) -> void:
 		_last_floor_y = position.y
 	if is_on_wall() and behaviour == Behaviour.PATROL:
 		_direction *= -1.0
-	_visual.face_left(velocity.x < 0.0 if absf(velocity.x) > 5.0 else _direction < 0.0)
-	_visual.advance(delta, get_real_velocity().x, is_on_floor(), behaviour == Behaviour.NOTICE or behaviour == Behaviour.CHASE)
+	_visual.face_left(velocity.x < 0.0 if absf(velocity.x) > 5.0 else _direction < 0.0, true)
+	_visual.advance(delta, get_real_velocity().x, is_on_floor(), behaviour == Behaviour.NOTICE or behaviour == Behaviour.CHASE, behaviour == Behaviour.NOTICE)
 	if is_instance_valid(player) and not player.dead and _contact.overlaps_body(player):
 		if player.global_position.y > global_position.y - _height + 16.0:
 			player.take_damage(global_position)
@@ -319,7 +319,7 @@ func _advance_flight(delta: float) -> void:
 	velocity = (position - previous) / delta if delta > 0.0 else Vector2.ZERO
 	if absf(velocity.x) > 2.0:
 		_direction = signf(velocity.x)
-	_visual.face_left(_direction < 0.0)
+	_visual.face_left(_direction < 0.0, true)
 	_visual.advance(delta, velocity.x, false)
 	if not is_instance_valid(player) or player.dead or player.celebrating or not _contact.overlaps_body(player):
 		return
