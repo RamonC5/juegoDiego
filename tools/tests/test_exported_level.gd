@@ -89,3 +89,7 @@ func _check_coral(number: String, source: ForestLevelDefinition) -> void:
 		"Tres faroles de Costa de Coral")
 	_check(data.moving_platforms.size() == source.moving_platforms.size() and not data.moving_platforms.is_empty(),
 		"Plataformas móviles de Costa de Coral")
+	_check(data.enemy_spawns == source.enemy_spawns and data.enemy_kinds == source.enemy_kinds,
+		"Patrullas y vuelos coinciden con la aventura de Costa de Coral")
+	_check(data.raised_platforms == source.raised_platforms and data.route_hints == source.route_hints,
+		"Las rutas altas y sus indicaciones sobreviven a la exportación")

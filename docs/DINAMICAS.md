@@ -2,6 +2,8 @@
 
 Diseño para un niño de 10 años: ocho mundos, cada uno con tres aventuras y un jefe posterior. Los niveles superados siguen disponibles. Cada aventura requiere tres llaves de su ambiente, recogidas automáticamente y sin ocupar las manos; hojas, cristales y secretos permanecen opcionales.
 
+[Rediseño de Costa de Coral: patrullas, vuelos y rutas altas](worlds/costa-de-coral-ritmo.md).
+
 ## Costa de Coral 2-3 · El faro de las mareas
 
 [Recorrido y secreto aprobado](niveles/world_02_level_03.json) · [Relevo de balsas](dinamicas/relevo_de_balsas.json) · [Plan de campaña](PLAN_CAMPAÑA.md). [Corazán](jefes/corazan.md) cierra el mundo tras las tres victorias.
