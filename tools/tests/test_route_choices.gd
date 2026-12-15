@@ -1,0 +1,115 @@
+extends SceneTree
+## Las alternativas se prueban en la escena del selector, no en un escenario falso.
+const PLANS := preload("res://game/features/levels/route_choices.gd")
+var checks := 0
+var failures := 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _assert(ok: bool, label: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		push_error(label)
+
+
+func _step(count: int) -> void:
+	for i in count:
+		await physics_frame
+		await process_frame
+
+
+func _run() -> void:
+	root.size = Vector2i(1280, 720)
+	root.content_scale_size = root.size
+	var scratch := "user://route-choice-%d" % Time.get_ticks_usec()
+	var progress := LevelProgress.new(scratch)
+	ProjectSettings.set_setting("super_diego/preview_routes", true)
+	for id: String in PLANS.CHOICES:
+		var path := ForestAdventureCatalog.scene_for(id, progress, true)
+		var main: Node2D = (load(path) as PackedScene).instantiate()
+		main.collection_progress = CollectionProgress.new(scratch + ".collection")
+		root.add_child(main)
+		current_scene = main
+		await _step(6)
+		var stage: ForestStage = main.stage
+		var hero: DiegoPlayer = main.player
+		hero.collision_mask = 1
+		hero.foot_sensor.collision_mask = 0
+		for enemy in stage.enemies:
+			enemy.set_physics_process(false)
+			enemy.collision_layer = 0
+			enemy._contact.monitoring = false
+		_assert(stage.has_meta("route_choice_bounds"), id + ": alternativa presente")
+		var bounds: Rect2 = stage.get_meta("route_choice_bounds")
+		_assert(stage.DEFINITION.key_positions.size() == 3 and stage.checkpoint_positions().size() == 3 and not stage.exit_door.is_open,
+			id + ": los requisitos de salida siguen intactos")
+		var bank_covers := false
+		for rect: Rect2 in stage.DEFINITION.ground_sections:
+			if rect.position.y == 600.0 and rect.position.x <= bounds.position.x - 25.0 and rect.end.x >= bounds.end.x + 25.0:
+				bank_covers = true
+		_assert(bank_covers, id + ": alternativa íntegra sobre una bancada segura")
+		var protected := stage.DEFINITION.key_positions + stage.DEFINITION.checkpoints
+		_assert(protected.all(func(at: Vector2): return at.x < bounds.position.x - 75.0 or at.x > bounds.end.x + 75.0),
+			id + ": deja libres las llaves y los faroles")
+		if stage is CampaignStage:
+			var secret := (stage as CampaignStage).campaign_secret
+			_assert(secret == null or bounds.end.x < secret.position.x - 100.0 or bounds.position.x > secret.position.x + CampaignSecret.WIDTH + 100.0,
+				id + ": no se superpone al secreto")
+		var supports := get_nodes_in_group("route_choice_support")
+		_assert(supports.size() >= 2, id + ": varios apoyos opcionales")
+		for item in supports:
+			if item is ForestMovingPlatform:
+				(item as ForestMovingPlatform).reset_cycle()
+				item.set_physics_process(false)
+		hero.respawn(Vector2(bounds.position.x - 20.0, 600.0))
+		hero.invulnerability = 10.0
+		for i in 200:
+			hero.controls.set_virtual_axis(1.0)
+			await _step(1)
+			if hero.position.x > bounds.end.x + 15.0:
+				break
+		hero.controls.set_virtual_axis(0.0)
+		_assert(hero.position.x > bounds.end.x and absf(hero.position.y - 600.0) < 3.0 and not hero.dead,
+			id + ": pasa por debajo sin salto ni espera")
+		var candidate: Node2D
+		for item in supports:
+			if item is ForestVineTarget or item is ForestMovingPlatform:
+				candidate = item
+				break
+		if candidate == null:
+			candidate = supports[0]
+		var at: Vector2 = candidate.position
+		if candidate is ForestPlatform:
+			at.x += (candidate as ForestPlatform).dimensions.x * 0.5
+		hero.respawn(Vector2(at.x, 600.0))
+		await _step(5)
+		hero.controls.request_tap_jump()
+		var used := false
+		for i in 115:
+			await _step(1)
+			if candidate is ForestVineTarget and not (candidate as ForestVineTarget).intact:
+				used = true
+				break
+			if hero.is_on_floor() and absf(hero.position.y - at.y) < 3.0:
+				used = true
+				break
+		_assert(used, id + ": Diego usa el apoyo o rebote con el salto normal")
+		if candidate is ForestMovingPlatform:
+			var ferry := candidate as ForestMovingPlatform
+			var start_x := hero.position.x
+			var start_y := hero.position.y
+			ferry.set_physics_process(true)
+			await _step(130)
+			_assert(hero.position.distance_to(Vector2(start_x, start_y)) > 25.0 and hero.is_on_floor(),
+				id + ": la plataforma lleva a Diego entre paradas")
+		main.queue_free()
+		await _step(2)
+	DirAccess.remove_absolute(scratch + ".collection")
+	DirAccess.remove_absolute(scratch + ".collection.bak")
+	await preload("res://tools/tests/audio_cleanup.gd").flush(self)
+	print("ELECCIONES: %d comprobaciones, %d fallos" % [checks, failures])
+	quit(0 if failures == 0 else 1)

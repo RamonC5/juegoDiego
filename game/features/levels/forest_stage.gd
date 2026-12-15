@@ -82,6 +82,7 @@ func _ready() -> void:
 	for x in [-40.0, DEFINITION.width + 40.0]:
 		_add_platform(Rect2(x - 40, -600, 80, 2000), true, false)
 	_build_scenery()
+	preload("res://game/features/levels/route_choices.gd").install(self)
 	_build_collectibles()
 	_build_keys()
 	_build_markers()

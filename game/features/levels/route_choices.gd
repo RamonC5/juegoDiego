@@ -1,0 +1,74 @@
+extends RefCounted
+## Desvíos a plena vista sobre la ruta. No abren puertas ni conceden premios.
+## Las coordenadas usan el nivel de autoría; la versión corta las traslada intactas.
+
+const CHOICES := {
+	"world_01_level_01": [18415.0, "rebote", [Rect2(212, 385, 218, 29)], [Vector2(101, 510)]],
+	"world_02_level_01": [11230.0, "balsa", [Rect2(490, 483, 230, 29)], [Vector2(126, 495), Vector2(394, 495)]],
+	"world_03_level_01": [5170.0, "escalones", [Rect2(15, 525, 175, 30), Rect2(205, 447, 185, 30), Rect2(420, 494, 190, 30)], []],
+	"world_04_level_01": [9860.0, "ascensor", [Rect2(245, 396, 222, 28)], [Vector2(132, 522), Vector2(132, 400)]],
+	"world_05_level_01": [2590.0, "cristal", [Rect2(5, 526, 190, 28), Rect2(402, 399, 213, 29)], [Vector2(294, 495)]],
+	"world_06_level_01": [5280.0, "tronco", [Rect2(12, 520, 184, 28), Rect2(548, 447, 220, 30)], [Vector2(295, 511), Vector2(466, 447)]],
+	"world_07_level_01": [21273.0, "cubiertas", [Rect2(6, 520, 145, 24), Rect2(227, 407, 148, 25)], [Vector2(161, 480), Vector2(248, 464)]],
+	"world_08_level_01": [8060.0, "losa", [Rect2(0, 526, 185, 32), Rect2(505, 490, 220, 32)], [Vector2(283, 491), Vector2(423, 435)]],
+	"world_01_level_02": [16690.0, "rebote", [Rect2(0, 508, 155, 28), Rect2(313, 335, 170, 28)], [Vector2(224, 479)]],
+	"world_01_level_03": [11580.0, "tronco", [Rect2(0, 515, 173, 28), Rect2(554, 410, 245, 28)], [Vector2(260, 488), Vector2(454, 412)]],
+	"world_02_level_02": [5665.0, "ascensor", [Rect2(40, 510, 204, 27), Rect2(423, 385, 205, 28)], [Vector2(331, 499), Vector2(331, 412)]],
+	"world_02_level_03": [12965.0, "balsa", [Rect2(425, 470, 160, 30), Rect2(627, 403, 162, 28)], [Vector2(88, 521), Vector2(328, 493)]],
+	"world_03_level_02": [13730.0, "escalones", [Rect2(7, 510, 177, 29), Rect2(225, 426, 225, 29), Rect2(512, 470, 184, 29)], []],
+	"world_03_level_03": [13120.0, "ascensor", [Rect2(10, 517, 172, 31), Rect2(429, 414, 275, 28)], [Vector2(283, 515), Vector2(386, 418)]],
+	"world_04_level_02": [8130.0, "escalones", [Rect2(4, 506, 146, 27), Rect2(173, 432, 143, 27), Rect2(374, 367, 191, 26)], []],
+	"world_04_level_03": [18720.0, "ascensor", [Rect2(14, 518, 148, 29), Rect2(332, 377, 173, 27)], [Vector2(249, 514), Vector2(249, 397)]],
+	"world_05_level_02": [7860.0, "cristal", [Rect2(16, 522, 174, 28), Rect2(397, 431, 155, 25), Rect2(585, 363, 205, 29)], [Vector2(295, 489)]],
+	"world_05_level_03": [14505.0, "ascensor", [Rect2(0, 525, 183, 28), Rect2(365, 415, 148, 24), Rect2(578, 353, 224, 27)], [Vector2(281, 518), Vector2(281, 434)]],
+	"world_06_level_02": [15300.0, "tronco", [Rect2(440, 476, 170, 27), Rect2(660, 426, 195, 28)], [Vector2(85, 522), Vector2(362, 488)]],
+	"world_06_level_03": [2440.0, "escalones", [Rect2(0, 521, 171, 27), Rect2(188, 447, 167, 28), Rect2(398, 378, 200, 28), Rect2(676, 457, 181, 27)], []],
+	"world_07_level_02": [5295.0, "cubiertas", [Rect2(4, 510, 145, 24), Rect2(322, 400, 183, 25)], [Vector2(176, 498), Vector2(278, 434)]],
+	"world_07_level_03": [11340.0, "cubiertas", [Rect2(5, 508, 163, 24), Rect2(381, 410, 157, 25), Rect2(598, 353, 192, 26)], [Vector2(221, 464), Vector2(335, 424)]],
+	"world_08_level_02": [11330.0, "losa", [Rect2(395, 454, 200, 32), Rect2(660, 387, 221, 29)], [Vector2(94, 510), Vector2(342, 452)]],
+	"world_08_level_03": [18065.0, "escalones", [Rect2(0, 522, 170, 32), Rect2(204, 435, 182, 29), Rect2(448, 365, 173, 30), Rect2(685, 441, 229, 30)], []],
+}
+
+
+static func install(stage: ForestStage) -> void:
+	var spec: Array = CHOICES.get(stage.DEFINITION.level_id, [])
+	if spec.is_empty() or stage.original_definition == null:
+		return
+	var anchor := Vector2(stage.route_pacing.project(float(spec[0])), 0.0)
+	var style: String = spec[1]
+	var bounds := Rect2(anchor.x, 190, 1, 410)
+	var ledges: Array = spec[2]
+	var mechanism: Array = spec[3]
+	for ledge: Rect2 in ledges:
+		var rect := Rect2(anchor + ledge.position, ledge.size)
+		stage._add_platform(rect, false)
+		var deck := stage.get_child(-1) as ForestPlatform
+		deck.add_to_group("route_choice_support")
+		bounds = bounds.merge(rect)
+	if style == "rebote" or style == "cristal":
+		var pad: ForestVineTarget = ForestSpringPad.new() if style == "rebote" else ForestVineTarget.new()
+		pad.position = anchor + (mechanism[0] as Vector2)
+		stage.add_child(pad)
+		pad.add_to_group("route_choice_support")
+		bounds = bounds.merge(Rect2(pad.position - Vector2(80, 0), Vector2(160, 20)))
+	elif mechanism.size() == 2:
+		var track := MovingPlatformDefinition.new()
+		track.start_position = anchor + (mechanism[0] as Vector2)
+		track.end_position = anchor + (mechanism[1] as Vector2)
+		track.width = 120.0 if style == "cubiertas" else 156.0
+		track.travel_seconds = 2.45
+		track.stop_seconds = 1.1
+		var rail := Line2D.new()
+		rail.points = PackedVector2Array([track.start_position + Vector2(0, 15), track.end_position + Vector2(0, 15)])
+		rail.width = 4.0
+		rail.default_color = Color("ac9b79")
+		rail.z_index = -3
+		stage.add_child(rail)
+		var deck := ForestMovingPlatform.new()
+		deck.definition = track
+		deck.is_ferry = style == "balsa"
+		stage.add_child(deck)
+		deck.add_to_group("route_choice_support")
+		for at in [track.start_position, track.end_position]:
+			bounds = bounds.merge(Rect2(at - Vector2(track.width / 2.0, 0), Vector2(track.width, 25)))
+	stage.set_meta("route_choice_bounds", bounds)
