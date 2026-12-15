@@ -14,6 +14,10 @@ PROFILE = ROOT / "game/data/worlds/route_pacing.json"
 NUM = r"-?\d+(?:\.\d+)?"
 VECTORS = re.compile(r"(Vector[234]|Rect2)\((" + NUM + r"(?:,\s*" + NUM + r")+?)\)")
 
+# Preserve the already tested join at Playa del Resguardo. The new encounter at
+# Paseo de las Conchas must not win the repeat score and disappear from the game.
+AUTHORED_JOINS = {"world_02_level_03": (38260, 41065)}
+
 
 def vectors(text):
     return [tuple(map(float, s.split(","))) for _, s in VECTORS.findall(text)]
@@ -147,6 +151,11 @@ def build():
                         minutes=sum(segments[index]["minutos_estimados"])/2
                         estimated=60*minutes*span
                         candidates.append((abs(estimated-60)-min(enclosed,5)*0.45,round(a),round(b),index,estimated))
+            if ident in AUTHORED_JOINS:
+                join = AUTHORED_JOINS[ident]
+                candidates = [candidate for candidate in candidates if candidate[1:3] == join]
+                if not candidates:
+                    raise ValueError(f"{ident}: el empalme de autoría {join} ya no es seguro")
             if candidates:
                 _,a,b,index,estimated=min(candidates)
                 selected=[[a,b,b-a]]
