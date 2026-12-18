@@ -1,13 +1,9 @@
-"""Generate two original Super Diego tracks (NumPy, SciPy, FFmpeg with libvorbis).
+"""Action arrangements for worlds 05 and 06. NumPy, SciPy and FFmpeg/libvorbis.
 
-05 · Ecos de amatista: D Dorian, 7/8 (3+2+2), a struck-glass lead and a lower
-     answering figure. It leaves space in both time and pitch for the geode.
-06 · El baile del manglar: E minor/blues, 4/4 with a loping subdivision,
-     rounded bass, woody drums and a wavering reed over rising bubbles.
-
-All parts are synthesized; no samples, runtime synthesis or third-party music.
-Time-domain tails and stereo reflections wrap across the end of each score.
-Run from any directory; --output-dir may be used for a clean comparison build.
+Rebote de geodas: C# minor electro-funk at 156 BPM. Glass slap, pitched drum
+breaks, organ stabs and pumping octave bass. Cascara de manglar: F blues bog
+boogie at 144 BPM. Swung upright bass, woody kit, clav and a playful reed call.
+Both are original 24-bar A/B/C scores; synthesis and Ogg muxing are deterministic.
 """
 import argparse
 from functools import lru_cache
@@ -31,230 +27,289 @@ def env(t, attack, hold, release):
     return np.clip(t / attack, 0, 1) * np.clip((hold + release - t) / release, 0, 1)
 
 
-def partial(t, frequency):
-    return np.sin(2 * np.pi * frequency * t)
-
-
 @lru_cache(maxsize=256)
 def tone(voice, midi, seconds):
     f = 440 * 2 ** ((midi - 69) / 12)
+    release = {"glass": .14, "electrobass": .035, "organ": .08, "spark": .16,
+               "upright": .095, "reed": .095, "clav": .06}[voice]
+    t = time(seconds + release)
+    p = 2 * np.pi * f * t
     if voice == "glass":
-        t = time(seconds + .37)
         y = (
-            partial(t, f) * np.exp(-2.2 * t)
-            + .105 * partial(t, f * 2.71) * np.exp(-7 * t)
-            + .05 * partial(t, f * 4.12) * np.exp(-14 * t)
+            np.sin(p) * np.exp(-5.3 * t)
+            + .45 * np.sin(2 * p) * np.exp(-15 * t)
+            + .24 * np.sin(2.78 * p) * np.exp(-39 * t)
+            + .14 * np.sin(4.05 * p) * np.exp(-53 * t)
+            + .15 * np.sin(p * .5) * np.exp(-8 * t)
         )
-        return y * env(t, .018, seconds, .37)
-    if voice == "stone":
-        t = time(seconds + .23)
-        y = partial(t, f) + .21 * partial(t, f * 2.01) * np.exp(-10 * t)
-        return y * env(t, .013, seconds, .23) * np.exp(-3.2 * t)
-    if voice == "veil":
-        t = time(seconds + .54)
-        y = .76 * partial(t, f) + .26 * partial(t, f * 1.004) + .11 * partial(t, f * 2)
-        return y * env(t, .33, seconds, .54)
-    if voice == "rootbass":
-        t = time(seconds + .16)
-        p = 2 * np.pi * f * (t + .0013 * (1 - np.exp(-t * 44)))
-        y = .72 * np.sin(p) + .51 * np.sin(2 * p) + .24 * np.sin(3 * p) * np.exp(-3 * t)
-        return y * env(t, .024, seconds, .16) * np.exp(-1.2 * t)
-    if voice == "reed":
-        t = time(seconds + .25)
-        p = 2 * np.pi * f * t + .098 * np.sin(2 * np.pi * 4.7 * t) * (1 - np.exp(-4 * t))
-        p += .75 * (np.exp(-33 * t) - 1)  # small breath-led scoop
-        y = .78 * np.sin(p) + .24 * np.sin(2 * p) + .23 * np.sin(3 * p) + .045 * np.sin(5 * p)
-        return y * env(t, .055, seconds, .25) * (.79 + .21 * np.sin(2 * np.pi * 2.2 * t))
-    if voice == "strum":
-        t = time(seconds + .18)
-        p = 2 * np.pi * f * t
-        y = np.sin(p) + .36 * np.sin(2 * p) * np.exp(-8 * t) + .18 * np.sin(4 * p) * np.exp(-17 * t)
-        return y * env(t, .011, seconds, .18) * np.exp(-4.3 * t)
-    raise ValueError(f"Unknown voice: {voice}")
+        attack = .003
+    elif voice == "electrobass":
+        p += 1.15 * np.sin(p * 2) * np.exp(-16 * t)
+        y = (.84 * np.sin(p) + .52 * np.sin(2 * p) + .19 * np.sin(3 * p)) * np.exp(-1.6 * t)
+        attack = .006
+    elif voice == "organ":
+        y = np.sin(p) + .43 * np.sin(2 * p) + .18 * np.sin(3 * p) + .14 * np.sin(5 * p)
+        y *= .70 + .30 * np.exp(-8 * t)
+        attack = .013
+    elif voice == "spark":
+        y = np.sin(p + 1.32 * np.sin(2.01 * p) * np.exp(-25 * t)) * np.exp(-10 * t)
+        attack = .004
+    elif voice == "upright":
+        p += .56 * (np.exp(-46 * t) - 1)
+        y = (.82 * np.sin(p) + .61 * np.sin(2 * p) + .28 * np.sin(3 * p)
+             + .24 * np.sin(4 * p) * np.exp(-7 * t) + .14 * np.sin(7 * p) * np.exp(-20 * t))
+        y *= np.exp(-3.1 * t)
+        attack = .009
+    elif voice == "reed":
+        p += 1.15 * (np.exp(-39 * t) - 1) + .16 * np.sin(37 * t) * (1 - np.exp(-7 * t))
+        y = (.86 * np.sin(p) + .31 * np.sin(2 * p) + .28 * np.sin(3 * p)
+             + .16 * np.sin(5 * p) + .075 * np.sin(7 * p))
+        attack = .016
+    else:  # clav
+        y = (np.sin(p) + .57 * np.sin(2 * p) + .32 * np.sin(4 * p)
+             + .25 * np.sin(5 * p) * np.exp(-21 * t)) * np.exp(-8.9 * t)
+        attack = .004
+    return y * env(t, attack, seconds, release)
+
+
+def kit(seed, wooden):
+    rng = np.random.default_rng(seed)
+    t = time(.22)
+
+    def noise(low, high):
+        return sosfilt(butter(2, [low, high], btype="bandpass", fs=RATE, output="sos"),
+                       rng.normal(0, 1, t.size))
+
+    kick_hz = 66 if wooden else 60
+    phase = 2 * np.pi * (kick_hz * t + 3.3 * (1 - np.exp(-34 * t)))
+    kick = (.95 * np.sin(phase) + .24 * np.sin(2 * phase) + .13 * noise(420, 2700))
+    kick *= np.exp(-17 * t) * env(t, .003, .13, .09)
+    if wooden:
+        snap = (.72 * noise(820, 4100) * np.exp(-31 * t)
+                + .47 * np.sin(2 * np.pi * 193 * t) * np.exp(-30 * t))
+        hat = noise(3500, 9400) * np.exp(-73 * t) * 1.27
+    else:
+        pulse = np.exp(-62 * t)
+        for delay in (.010, .022):
+            pulse += .61 * np.exp(-95 * np.maximum(0, t - delay)) * (t > delay)
+        snap = .69 * noise(920, 5900) * pulse + .39 * np.sin(2 * np.pi * 202 * t) * np.exp(-29 * t)
+        hat = noise(5500, 14100) * np.exp(-85 * t) * 1.36
+    clap_env = env(t, .004, .13, .09)
+    tom_hz = 176 if wooden else 218
+    p2 = 2 * np.pi * (tom_hz * t + 1.85 * (1 - np.exp(-59 * t)))
+    block = (.75 * np.sin(p2) + .25 * np.sin(2.34 * p2) + .16 * noise(950, 3400)) * np.exp(-40 * t)
+    bubble_phase = 2 * np.pi * (288 * t + 117 * (t - (1 - np.exp(-24 * t)) / 24))
+    bubble = np.sin(bubble_phase) * env(t, .015, .03, .15) * np.exp(-16 * t)
+    return kick, snap * clap_env, hat * clap_env, block * clap_env, bubble
 
 
 class Loop:
-    def __init__(self, bpm, quarters, bars):
+    def __init__(self, bpm):
         self.beat = 60.0 / bpm
-        self.quarters = quarters
-        self.mix = np.zeros((round(bars * quarters * self.beat * RATE), 2))
+        self.mix = np.zeros((round(24 * 4 * self.beat * RATE), 2))
 
-    def add(self, signal, quarter, level, pan=0.0, delay=0.0):
-        index = (round((quarter * self.beat + delay) * RATE)
+    def add(self, signal, bar, offset, level, pan=0.0, delay=0.0):
+        index = (round(((bar * 4 + offset) * self.beat + delay) * RATE)
                  + np.arange(signal.size)) % self.mix.shape[0]
         self.mix[index] += signal[:, None] * level * np.sqrt([(1 - pan) / 2, (1 + pan) / 2])
 
     def note(self, bar, offset, midi, length, voice, level, pan=0.0, echo=False):
-        quarter = bar * self.quarters + offset
         signal = tone(voice, midi, length * self.beat)
-        self.add(signal, quarter, level, pan)
+        self.add(signal, bar, offset, level, pan)
         if echo:
-            # Decay is intentionally subtle; persistent stereo high notes would mask the plates.
-            self.add(signal, quarter, level * .21, -.81, delay=.195)
-            self.add(signal, quarter, level * .14, .8, delay=.321)
-            self.add(signal, quarter, level * .057, -.4, delay=.465)
+            # One quiet reflection. The short lead stays sharply defined on a phone.
+            self.add(signal, bar, offset, level * .13, -.63 if pan > 0 else .60, delay=.097)
 
 
 def crystal():
-    bars = 24
-    score = Loop(108, 3.5, bars)  # 46 2/3 s
-    opening = (
-        ((0, 62, .66), (1.0, 57, .41), (1.5, 60, .51), (2.5, 65, .71)),
-        ((0, 64, .79), (1.5, 60, .53), (2.5, 62, .64)),
-        ((.5, 57, .54), (1.5, 62, .55), (2.0, 65, .47), (2.5, 67, .72)),
-        ((0, 65, .61), (1.5, 64, .63), (2.5, 57, .43), (3.0, 60, .36)),
+    score = Loop(156)
+    kick, clap, hat, rim, _ = kit(50613, False)
+    # Hook: rising C#–F#–A, then a short fall and a gap for the backbeat.
+    a = (
+        ((0, 73, .19), (.50, 78, .19), (.76, 81, .21), (1.50, 78, .21),
+         (2.24, 76, .28), (3.25, 73, .23), (3.54, 76, .18)),
+        ((0, 71, .25), (.75, 73, .21), (1.48, 69, .37), (2.55, 66, .22),
+         (3.25, 69, .18), (3.49, 71, .23)),
+        ((0, 73, .19), (.51, 78, .22), (.76, 85, .27), (1.51, 81, .26),
+         (2.24, 78, .31), (3.25, 76, .23), (3.55, 73, .21)),
+        ((0, 75, .19), (.49, 78, .21), (1.00, 83, .25), (1.75, 80, .2),
+         (2.48, 75, .24), (3.26, 72, .3)),
     )
-    descent = (
-        ((0, 67, .63), (1.0, 65, .44), (1.5, 64, .71), (2.5, 60, .65)),
-        ((.5, 62, .56), (1.5, 57, .62), (2.5, 60, .69)),
-        ((0, 65, .61), (1.5, 64, .57), (2.5, 62, .62), (3.0, 57, .35)),
-        ((0, 60, .85), (1.5, 57, .52), (2.5, 55, .66)),
+    b = (
+        ((.23, 81, .18), (.74, 81, .17), (1.22, 83, .19), (1.7, 85, .31),
+         (2.66, 83, .24), (3.45, 80, .27)),
+        ((.25, 78, .29), (1.25, 76, .31), (2.0, 73, .24), (2.75, 76, .22), (3.5, 78, .22)),
+        ((0, 76, .22), (.52, 80, .24), (1.27, 83, .21), (1.77, 80, .35),
+         (2.71, 76, .3), (3.47, 75, .24)),
+        ((0, 73, .23), (.73, 71, .21), (1.51, 69, .27), (2.0, 71, .22), (3, 73, .30)),
     )
-    # Dm9, Cadd9, G6, Cmaj7/G. Sustained pitches stay below the puzzle signal.
-    harmony = (
-        (38, (45, 50, 53, 60)), (36, (43, 48, 52, 62)),
-        (43, (47, 50, 55, 64)), (43, (47, 48, 52, 55)),
+    c = (
+        ((0, 85, .32), (.75, 83, .22), (1.5, 81, .28), (2.46, 78, .19), (2.76, 81, .25),
+         (3.51, 78, .27)),
+        a[1],
+        ((0, 73, .20), (.51, 78, .21), (.76, 81, .24), (1.5, 85, .31),
+         (2.5, 90, .26), (3.28, 85, .32)),
+        ((0, 83, .24), (.52, 80, .22), (1.40, 78, .29), (2.49, 75, .23),
+         (3.24, 72, .30), (3.68, 80, .22)),
     )
-    seed = np.random.default_rng(53029)
-    t = time(.34)
-    tap = sosfilt(butter(2, [200, 980], btype="bandpass", fs=RATE, output="sos"),
-                  seed.normal(0, 1, t.size))
-    tap = (tap * .31 + partial(t, 138) * .75 + partial(t, 252) * .12) * np.exp(-23 * t)
-    tap *= env(t, .008, .22, .12)
-    for bar in range(bars):
-        b = bar % 4
-        section = bar // 8
-        root, chord = harmony[b]
-        if section == 1:  # second chamber: new bass route, inverted chord voicings
-            root, chord = ((43, (43, 47, 55, 57)), (45, (48, 52, 55, 62)),
-                           (41, (45, 48, 52, 55)), (40, (43, 47, 50, 55)))[b]
-        if bar in (7, 23):
-            root, chord = 45, (45, 48, 52, 55)
-        score.note(bar, 0, root, 1.16, "stone", .31, -.12)
-        score.note(bar, 1.5, root + 12, .62, "stone", .14, .14)
-        if b != 3:
-            score.note(bar, 2.5, root + 7, .52, "stone", .16, -.09)
-        for i, pitch in enumerate(chord):
-            score.note(bar, .11 * i, pitch, 3.24, "veil", .053 if section != 1 else .043,
-                       (-.68, .59, .39, -.54)[i])
-        for offset, level, pan in ((0, .13, 0.0), (1.5, .15, -.4), (2.5, .095, .46)):
-            if section != 1 or offset != 2.5:
-                score.add(tap, bar * 3.5 + offset, level, pan)
-        phrase = (opening, descent, opening)[section]
-        for j, (offset, midi, length) in enumerate(phrase[b]):
-            if bar in (7, 15, 23) and offset > 2.5:
+    chords = (
+        ((37, (52, 56, 59, 63)), (45, (52, 56, 59, 61)),
+         (42, (52, 57, 61, 64)), (44, (51, 54, 59, 60))),
+        ((42, (52, 57, 61, 64)), (45, (54, 57, 59, 64)),
+         (40, (51, 56, 59, 64)), (47, (51, 54, 57, 61))),
+    )
+    for bar in range(24):
+        part = bar // 8
+        k = bar % 4
+        root, pitches = chords[part % 2][k]
+        for j, (off, interval, length) in enumerate(((0, 0, .34), (.75, 12, .17), (1.30, 0, .25),
+                                                     (2.00, 7, .23), (2.50, 0, .23), (3.24, 12, .19),
+                                                     (3.72, 0, .20))):
+            if k % 2 and off == 1.30:
+                interval = 10
+            if bar in (7, 15, 23) and off > 3.25:
                 continue
-            if (bar // 4) % 2:
-                if offset == 1.0:
-                    offset += .12
-                if b == 3 and j == 1:
-                    midi = 62 if section == 2 else 55
-            score.note(bar, offset, midi, length, "glass", .31 + (j % 2) * .026,
-                       (-.41, -.18, .28, .45)[j], echo=True)
-        if section == 1 or (section == 2 and b != 3):
-            # Answer from the far wall, mainly in the lead's rests.
-            score.note(bar, .75, chord[2], .47, "stone", .24, .47, echo=True)
-            score.note(bar, 2.12, chord[1], .45, "stone", .19, -.46, echo=True)
-    # The existing wrong-answer bell is pitched down to about 324 Hz. A narrow
-    # spectral pocket keeps it audible as well as the three brighter plate notes.
-    # Prime the filter with the loop's ending so its state also wraps at the seam.
-    pocket = butter(2, [312, 343], btype="bandstop", fs=RATE, output="sos")
-    wrapped = np.concatenate((score.mix[-RATE:], score.mix), axis=0)
-    return sosfilt(pocket, wrapped, axis=0)[RATE:]
+            score.note(bar, off, root + interval, length, "electrobass", .44 if j == 0 else .34)
+        for off in ((.48, 1.75, 2.73, 3.45) if part != 1 else (.3, 1.50, 2.31, 3.47)):
+            if bar in (7, 15, 23) and off > 3.42:
+                continue
+            for j, midi in enumerate(pitches):
+                score.note(bar, off + .009 * j, midi, .16 + .024 * (j % 2), "organ",
+                           .097, (-.72, .46, .71, -.44)[j])
+        for j, (off, midi, length) in enumerate((a, b, c)[part][k]):
+            # The second pass develops the hook instead of copying the phrase verbatim.
+            if bar % 8 >= 4 and k == 1 and j in (2, 4):
+                midi += 2
+            score.note(bar, off, midi, length, "glass", .49 - .053 * (j % 3),
+                       (.12, -.27, .32, -.10)[j % 4], echo=j % 3 == 0)
+            if part == 2 and j in (0, 4):
+                score.note(bar, off + .021, midi - 12, .19, "spark", .16, -.56)
+        if part == 1:
+            for j, off in enumerate((.52, 1.04, 2.35, 3.05)):
+                score.note(bar, off, pitches[j] + 12, .14, "spark", .18, (-.6, .6)[j % 2])
+        for off in ((0, .73, 1.50, 2, 2.76) if k % 2 == 0 else (0, 1.26, 2, 3.50)):
+            if not (bar in (7, 15, 23) and off > 2.75):
+                score.add(kick, bar, off, .59 if off in (0, 2) else .36)
+        for off in (1, 3):
+            score.add(clap, bar, off, .47, -.11)
+        for j in range(8):
+            score.add(hat, bar, j / 2 + .027, .15 if j % 2 == 1 else .08, .43 if j % 2 else -.37)
+        for j, off in enumerate((1.75, 2.5, 3.25, 3.50, 3.76) if k == 3 else (.48, 2.50)):
+            score.add(rim, bar, off, .19 if k == 3 else .13, .45 if j % 2 else -.48)
+
+    # Narrow pockets for the existing error/plate fundamentals (roughly 324, 421,
+    # 529, 670 Hz). This processes only the backing, not the interactive sound.
+    rounded = 1.35 * np.tanh(score.mix / 1.35)
+    dry = np.concatenate((rounded[-RATE:], rounded), axis=0)
+    for center, spread in ((324, 13), (421, 18), (529, 23), (670, 33)):
+        sos = butter(2, [center - spread, center + spread], btype="bandstop", fs=RATE, output="sos")
+        dry = sosfilt(sos, dry, axis=0)
+    return dry[RATE:]
 
 
 def swamp():
-    bars = 16
-    score = Loop(86, 4, bars)  # 44.65 s
-    # E-m7, A7sus, G6, B7; the flat fifth in the call is a passing note.
-    harmony = (
-        (40, (47, 50, 55)), (45, (48, 52, 55)), (43, (47, 50, 52)), (47, (51, 54, 57)),
+    score = Loop(144)
+    kick, snare, brush, log, bubble = kit(60091, True)
+    a = (
+        ((0, 65, .24), (.66, 68, .22), (1, 69, .27), (1.67, 72, .43),
+         (2.65, 75, .27), (3.33, 72, .24), (3.65, 69, .25)),
+        ((.66, 65, .37), (1.66, 63, .28), (2, 65, .63), (3.32, 60, .22)),
+        ((0, 70, .29), (.67, 72, .30), (1.33, 73, .18), (1.67, 74, .41),
+         (2.67, 77, .31), (3.32, 74, .23), (3.65, 72, .26)),
+        ((0, 74, .34), (.66, 72, .26), (1.31, 70, .22), (1.66, 68, .38),
+         (2.64, 65, .22), (3.32, 63, .52)),
     )
-    call = (
-        ((.7, 64, .3), (1.36, 67, .43), (2.0, 70, .31), (2.37, 71, .74), (3.67, 67, .35)),
-        ((.34, 64, .51), (1.68, 62, .35), (2.38, 64, 1.0)),
-        ((.67, 67, .54), (1.68, 71, .34), (2.04, 74, .59), (3.38, 71, .42)),
-        ((.67, 69, .35), (1.05, 66, .64), (2.37, 63, .45), (3.37, 59, .48)),
+    b = (
+        ((.67, 67, .23), (1, 70, .22), (1.65, 76, .31), (2.3, 74, .28), (3.33, 72, .30)),
+        ((0, 69, .25), (.65, 72, .23), (1.33, 75, .23), (1.65, 72, .27),
+         (2.63, 69, .33), (3.31, 77, .43)),
+        ((0, 74, .25), (.65, 77, .23), (1.3, 79, .29), (2, 82, .33),
+         (2.69, 79, .25), (3.33, 77, .30)),
+        ((.66, 76, .24), (1, 72, .24), (1.70, 70, .28), (2.63, 67, .34), (3.34, 64, .31)),
     )
-    answer = (
-        ((.36, 59, .39), (1.04, 62, .48), (1.68, 64, 1.0), (3.36, 62, .42)),
-        ((.7, 60, .59), (2.36, 64, .56), (3.36, 67, .36)),
-        ((0, 67, .63), (1.0, 71, .37), (1.64, 74, .73), (3.14, 76, .50)),
-        ((.33, 75, .39), (1.05, 71, .45), (2.66, 66, .47), (3.36, 63, .56)),
+    c = (
+        ((0, 77, .2), (.40, 75, .18), (.66, 72, .23), (1.34, 69, .32),
+         (2.0, 68, .27), (2.66, 65, .38), (3.7, 69, .22)),
+        a[1],
+        ((0, 77, .24), (.67, 80, .26), (1.32, 79, .22), (1.64, 77, .39),
+         (2.65, 74, .24), (3.34, 72, .26)),
+        ((0, 72, .23), (.67, 75, .23), (1.34, 74, .31), (2, 70, .29),
+         (2.67, 67, .23), (3.31, 64, .41)),
     )
-    seed = np.random.default_rng(60917)
-    t = time(.36)
-    drum = []
-    for pitch, snap in ((73, 4.1), (132, 2.6), (176, 2.1)):
-        phase = 2 * np.pi * (pitch * t + snap * (1 - np.exp(-23 * t)))
-        noise = sosfilt(butter(2, [390, 1750], btype="bandpass", fs=RATE, output="sos"),
-                        seed.normal(0, 1, t.size))
-        y = .73 * np.sin(phase) + .31 * np.sin(1.67 * phase) + .26 * noise
-        drum.append(y * env(t, .007, .235, .125) * np.exp(-t * 15))
-    t = time(.25)
-    bubbles = []
-    for pitch in (178, 221, 280, 338):
-        phase = 2 * np.pi * (pitch * t + 85 * (t - (1 - np.exp(-18 * t)) / 18))
-        bubbles.append((.83 * np.sin(phase) + .19 * np.sin(2.07 * phase))
-                       * env(t, .025, .09, .16) * np.exp(-t * 11))
-    for bar in range(bars):
-        b = bar % 4
-        root, chord = harmony[b]
-        if bar in (5, 13):
-            root, chord = 36, (43, 48, 52)
-        bassline = (
-            ((0, 0, .66), (.71, 0, .35), (1.68, 7, .53), (2.66, 12, .53), (3.41, 7, .44))
-            if b % 2 == 0 else
-            ((0, 0, .73), (1.35, 7, .39), (2.0, 0, .55), (2.71, 12, .46), (3.67, -1, .30))
-        )
-        for j, (offset, degrees, length) in enumerate(bassline):
-            # Raise C2/B1 entries into the audible range of a small phone speaker.
-            midi = root + degrees
-            score.note(bar, offset, midi if midi >= 38 else midi + 12,
-                       length, "rootbass", .35 if j == 0 else .25, pan=-.045)
-        for off, level in ((.66, .10), (1.66, .135), (2.34, .095), (3.65, .105)):
-            for j, pitch in enumerate(chord):
-                score.note(bar, off + .024 * j, pitch, .41, "strum", level, -.79 + j * .27)
-        for off, index, level, pan in ((0, 0, .31, .03), (.68, 1, .15, -.48),
-                                       (1.68, 2, .22, .42), (2.35, 0, .28, .04),
-                                       (3.0, 1, .23, -.43), (3.66, 2, .13, .47)):
-            if bar % 8 != 7 or off != 2.35:
-                score.add(drum[index], bar * 4 + off, level, pan)
-        for off in ((.39, 2.91, 3.41) if b % 2 else (1.19, 3.21)):
-            score.add(bubbles[int(seed.integers(len(bubbles)))], bar * 4 + off,
-                      .085, float(seed.uniform(-.67, .67)))
-        phrase = answer if 4 <= bar < 8 or 12 <= bar < 16 else call
-        for j, (off, pitch, length) in enumerate(phrase[b]):
-            if bar == 15 and j > 1:
-                continue  # brief break before the first bass slap comes back
-            score.note(bar, off, pitch, length, "reed", .28 if j % 2 == 0 else .24, .32)
-        if 8 <= bar < 12:
-            score.note(bar, 3.11, chord[-1] + 12, .37, "strum", .18, -.56)
-    dry = score.mix.copy()
-    # Diffuse, short reflections, much less washy than in the cavern.
-    score.mix += .048 * np.roll(dry[:, ::-1], round(.067 * RATE), axis=0)
-    score.mix += .028 * np.roll(dry, round(.113 * RATE), axis=0)
-    return score.mix
+    changes = (
+        ((41, (53, 57, 60, 63)), (41, (53, 57, 62, 63)),
+         (46, (53, 56, 60, 62)), (46, (53, 56, 58, 62))),
+        ((48, (55, 58, 62, 64)), (41, (53, 57, 60, 63)),
+         (43, (53, 58, 62, 65)), (48, (55, 58, 60, 64))),
+    )
+    for bar in range(24):
+        part = bar // 8
+        k = bar % 4
+        root, pitches = changes[part % 2][k]
+        if bar in (7, 15, 23):
+            root, pitches = 48, (55, 58, 62, 64)
+        walk = ((0, 0, .42), (.65, 7, .26), (1.32, 9, .24), (1.68, 10, .22),
+                (2.0, 12, .42), (2.64, 9, .25), (3.30, 7, .24), (3.65, 4, .23))
+        for j, (off, interval, length) in enumerate(walk):
+            if bar in (7, 15, 23) and j > 4:
+                continue
+            if k in (1, 3) and j in (3, 5):
+                interval = 5 if j == 3 else 3
+            score.note(bar, off, root + interval, length, "upright", .43 if j in (0, 4) else .33, -.05)
+        for j, off in enumerate((.67, 1.68, 2.65, 3.66)):
+            if bar in (7, 15, 23) and j > 1:
+                continue
+            for l, midi in enumerate(pitches):
+                score.note(bar, off + l * .014, midi, .23 if j < 3 else .17, "clav",
+                           .12 if j in (0, 2) else .093, (-.68, -.42, .30, .65)[l])
+        for j, (off, midi, length) in enumerate((a, b, c)[part][k]):
+            if bar % 8 >= 4 and k == 1 and j == 3:
+                midi += 2
+            if bar in (7, 15, 23) and j == 2:
+                midi = 64
+            score.note(bar, off, midi, length, "reed", .43 if j % 3 == 0 else .36, .16)
+            if (part != 0 and j % 3 == 1) or (part == 0 and j == 2):
+                score.note(bar, off + .042, midi - 12, length * .82, "clav", .22, -.56)
+        if part == 1 and k in (1, 3):
+            for j, off in enumerate((.33, 1.32, 2.32, 3.67)):
+                score.note(bar, off, pitches[j] + 12, .15, "clav", .21, -.56 + .23 * j)
+        for off in ((0, 1.65, 2.62) if k % 2 == 0 else (0, 2.02, 2.67, 3.67)):
+            if not (k == 3 and off > 2.7):
+                score.add(kick, bar, off, .53 if off < .1 else .34)
+        for off in (1.015, 3.016):
+            score.add(snare, bar, off, .44, -.09)
+        for j in range(4):
+            score.add(brush, bar, j + .033, .115, -.39)
+            score.add(brush, bar, j + .679, .168, .51)
+        for j, off in enumerate((0.69, 2.31, 3.64) if k in (0, 2) else (1.31, 2.69)):
+            score.add(log, bar, off, .18, .52 if j % 2 == 0 else -.54)
+        if k == 3:
+            for j, off in enumerate((2.32, 2.68, 3.34, 3.66)):
+                score.add(bubble if j % 2 else log, bar, off, .19 + .025 * j, -.52 + .31 * j)
+    return 1.35 * np.tanh(score.mix / 1.35)
 
 
 def render(name, title, mix, output_dir):
     raw = ["-f", "f32le", "-ar", str(RATE), "-ac", "2", "-i", "-"]
+    # Eight milliseconds of raised cosine prevents a click even when Vorbis
+    # decoders disagree on a few samples at the join. The beat remains intact.
+    ramp = .5 - .5 * np.cos(np.linspace(0, np.pi, round(.008 * RATE)))
+    mix[:ramp.size] *= ramp[:, None]
+    mix[-ramp.size:] *= ramp[::-1, None]
     analysis = subprocess.run(
         ["ffmpeg", "-hide_banner", *raw, "-af", "ebur128=peak=true", "-f", "null", "-"],
         input=mix.astype("<f4").tobytes(), stderr=subprocess.PIPE, check=True,
     ).stderr.decode()
     loudness = float(re.findall(r"^\s*I:\s*(-?[\d.]+) LUFS", analysis, re.MULTILINE)[-1])
     true_peak = float(re.findall(r"^\s*Peak:\s*(-?[\d.]+) dBFS", analysis, re.MULTILINE)[-1])
-    # Reserve headroom for Vorbis reconstruction and true-peak overshoots.
-    gain_db = min(TARGET_LUFS - loudness, -2.4 - true_peak)
+    gain_db = min(TARGET_LUFS - loudness, -2.0 - true_peak)
     mastered = (mix * 10 ** (gain_db / 20)).astype("<f4")
-    destination = output_dir / f"{name}.ogg"
     subprocess.run(
         ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", *raw,
          "-bitexact", "-c:a", "libvorbis", "-q:a", "4", "-metadata", f"TITLE={title}",
          "-metadata", "ARTIST=Super Diego", "-metadata", "ALBUM=Super Diego",
-         "-metadata", "COMMENT=Original synthesized score",
-         str(destination)],
+         "-metadata", "COMMENT=Original synthesized action score",
+         str(output_dir / f"{name}.ogg")],
         input=mastered.tobytes(), check=True,
     )
 
@@ -264,5 +319,5 @@ if __name__ == "__main__":
     parser.add_argument("--output-dir", type=Path, default=DESTINATION)
     args = parser.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    render("world_05", "Ecos de amatista", crystal(), args.output_dir)
-    render("world_06", "El baile del manglar", swamp(), args.output_dir)
+    render("world_05", "Rebote de geodas", crystal(), args.output_dir)
+    render("world_06", "Boogie del manglar", swamp(), args.output_dir)

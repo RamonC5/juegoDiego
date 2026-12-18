@@ -1,18 +1,24 @@
-# Banda sonora de los ocho mundos
+# Banda sonora de acción de los ocho mundos
 
-Cada mundo comparte un tema original entre sus tres aventuras y su arena de jefe. Cambian la melodía, la forma rítmica y la instrumentación, no solo el nombre del archivo. Los motivos están escritos como notas y ritmos en `tools/authoring/music_worlds_*.py` y se sintetizan sin grabaciones externas. La música, el volumen y la pausa siguen pasando por el bus **Music**, separado de campanas, avisos y efectos de juego.
+Cada mundo comparte un tema original entre sus tres aventuras y su arena de jefe. La versión de acción sustituye las ocho piezas ambientales: el motivo entra desde el comienzo y se apoya en una línea de bajo y percusión. Los cambios de sección mantienen el pulso, pero cambian las frases y el arreglo. Son composiciones propias de Super Diego, no versiones de música de otros juegos.
 
 | Mundo | Tema | Identidad musical |
 | --- | --- | --- |
-| Bosque Esmeralda | **Entre lianas** | Mallets de madera y flauta en un 3/4 balanceado. |
-| Costa de Coral | **Vaivén de coral** | Cuerdas a contratiempo y láminas metálicas; un tramo más suave de burbujas sugiere la inmersión. |
-| Ruinas del Sol | **Los relojes del mediodía** | Cuerda punteada, flauta de respuesta y percusión de piedra en 7/8. |
-| Cumbres de Hielo | **Aliento del glaciar** | Campanas frías y acordes respirados en 3/4, sin batería. |
-| Cuevas de Cristal | **Ecos de amatista** | Respuestas de vidrio y mallets en 7/8 sobre resonancias bajas, dejando espacio a las señales de la geoda. |
-| Pantano de Raíces | **El baile del manglar** | Lengüeta juguetona, bajo sincopado, tambor de raíces y burbujas. |
-| Islas del Cielo | **Corrientes de luz** | Flauta aireada, arpas y armonías amplias en 6/8. |
-| Volcán de Obsidiana | **El pulso de la forja** | Toms graves, trompa y acentos 3+2+2, con un motivo heroico. |
+| Bosque Esmeralda | **Salto entre copas** (160 BPM) | Maderas, bajo juguetón y una respuesta de metales de persecución. |
+| Costa de Coral | **A toda ola** (146 BPM) | Guitarra surf, láminas metálicas y contratiempos; conserva el ritmo en el pasaje submarino. |
+| Ruinas del Sol | **Carrera entre relojes** (160 BPM) | Marimba, golpes de piedra y acentos cruzados en 7/8. |
+| Cumbres de Hielo | **Derrape en el glaciar** (152 BPM) | Campanas cortas, batería y bajo de octavas para el patinaje. |
+| Cuevas de Cristal | **Rebote de geodas** (156 BPM) | Electro-funk: motivo de cristal, órgano a contratiempo y bajo de octavas, con espacio para las señales de la geoda. |
+| Pantano de Raíces | **Boogie del manglar** (144 BPM) | Bajo de blues, lengüeta y percusión de troncos con swing. |
+| Islas del Cielo | **Carrera entre las nubes** (156 BPM) | Fanfarria, arpegios y tambor de viaje. |
+| Volcán de Obsidiana | **A toda lava** (164 BPM) | Toms, bajo insistente y un motivo de persecución sincopado. |
 
-Las ocho pistas se guardan en Vorbis estéreo a 44,1 kHz; el bucle empieza en el segundo cero y abarca la pieza. Las anteriores se conservan como material histórico del repositorio y no se incluyen en las exportaciones nuevas. No se modifican efectos, dificultad, rutas, teclas ni guardados.
+Las ocho pistas se guardan en Vorbis estéreo a 44,1 kHz; el bucle empieza en el segundo cero y abarca la pieza. Los guiones `tools/authoring/music_worlds_*.py` sintetizan las composiciones sin usar grabaciones externas. El bus **Music** sigue separado de las campanas, avisos y efectos. No se modifican la dificultad, las rutas, los controles ni los guardados.
 
-`check_world_music.py` mide duración, sonoridad, pico y discontinuidad entre el final y el inicio tras decodificar el Ogg. `test_campaign_music.gd` abre las 32 escenas desde campaña y verifica qué tema suena, si repite, pausa, volumen y cierre. `test_exported_level.gd` coteja también la referencia a la pista en los 32 recursos binarios del APK. Las pruebas no sustituyen una escucha en un teléfono físico.
+`check_world_music.py` mide duración, sonoridad, pico, unión y pérdida al sumar a mono en el Ogg decodificado. `test_campaign_music.gd` abre las 32 escenas desde campaña y verifica qué tema suena, el ajuste de bucle, la pausa, el volumen y el cierre. `test_exported_level.gd` coteja también la referencia en los 32 recursos binarios del APK. Las pruebas no sustituyen una escucha en un teléfono físico.
+
+Para una muestra en orden de campaña de los ocho temas tal como están exportados:
+
+```sh
+python3 tools/authoring/preview_world_music.py /tmp/Super-Diego-Mundo-en-accion.mp3
+```

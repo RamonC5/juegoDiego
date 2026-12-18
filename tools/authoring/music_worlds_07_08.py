@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Original wrap-mixed 44.1 kHz stereo cues for Super Diego worlds 07/08.
+"""Original action-platformer music for worlds 07 and 08.
 
-    python tools/authoring/music_worlds_07_08.py  # NumPy, SciPy, FFmpeg + libvorbis
+    python tools/authoring/music_worlds_07_08.py  # NumPy, SciPy, FFmpeg/libvorbis
 
-Each score tick is an eighth note; every note, drum tail and reflection is
-written modulo the exact loop length. No samples or soundfonts are used.
+Twenty-four composed bars per track. Score positions are eighth notes, with
+fractional ticks for syncopations; notes and reflections mix across the seam.
+All sources are synthesized, with no samples or quotations.
 """
 
 import argparse
@@ -31,17 +32,16 @@ def smooth(x):
 
 
 class Score:
-    def __init__(self, meter, quarter_bpm, seed):
-        self.step = 30 / quarter_bpm
-        self.meter = meter
-        self.size = round(16 * meter * self.step * RATE)
+    def __init__(self, bpm, seed):
+        self.step = 30 / bpm
+        self.size = round(24 * 8 * self.step * RATE)
         self.audio = np.zeros((self.size, 2))
         self.rng = np.random.default_rng(seed)
 
     def write(self, bar, tick, sample, vol, pan, echo=0.0):
-        origin = round((bar * self.meter + tick) * self.step * RATE)
-        for delay, gain, position in [(0, 1, pan), (0.127, echo, -pan * .8),
-                                      (0.293, echo * .45, pan * .4)]:
+        origin = round((bar * 8 + tick) * self.step * RATE)
+        for delay, gain, position in [(0, 1, pan), (.085, echo, -pan * .82),
+                                      (.149, echo * .42, pan * .4)]:
             if gain == 0:
                 continue
             pan_angle = (position + 1) * np.pi / 4
@@ -52,200 +52,231 @@ class Score:
             if length < len(sample):
                 self.audio[:len(sample) - length] += sample[length:, None] * gains
 
-    def play(self, instrument, bar, tick, note, duration, vol, pan=0):
-        duration *= self.step
-        hz = 440 * 2 ** ((note - 69) / 12)
-        if instrument == 'flute':
-            tail = .115
-            t = np.arange(round((duration + tail) * RATE)) / RATE
-            # Vibrato grows after the attack; a filtered breath leads the tone.
-            p = phase(hz, t) + .27 * smooth(t / .23) * np.sin(phase(5.2, t))
-            breath = self.noise(t, 920, 4800)
-            y = (.79 * np.sin(p) + .18 * np.sin(2 * p + .28) + .06 * np.sin(3 * p))
-            y *= .89 + .11 * np.sin(phase(3.2, t) + .7)
-            y += breath * (.048 + .10 * np.exp(-t * 13))
-            y *= smooth(t / .042) * smooth((duration + tail - t) / tail)
-            echo = .25
-        elif instrument == 'harp':
-            tail = .25
-            t = np.arange(round((duration + tail) * RATE)) / RATE
-            p = phase(hz, t)
-            y = (np.sin(p) * np.exp(-t * 4.8)
-                 + .46 * np.sin(p * 2.003) * np.exp(-t * 10)
-                 + .15 * np.sin(p * 3.998) * np.exp(-t * 14))
-            y *= smooth(t / .004) * smooth((duration + tail - t) / tail)
-            echo = .21
-        elif instrument == 'wind':
-            tail = .58
-            t = np.arange(round((duration + tail) * RATE)) / RATE
-            p = phase(hz, t)
-            offset = self.rng.uniform(-np.pi, np.pi)
-            # Slow beating and a gentle timbre swell, not a detuned melody.
-            y = .37 * np.sin(p * 1.001 + offset) + .36 * np.sin(.999 * p - offset)
-            y += .10 * np.sin(2 * p + .22 * np.sin(phase(.74, t)))
-            y += .06 * np.sin(3 * p + offset)
-            y *= smooth(t / .43) * smooth((duration + tail - t) / tail)
-            echo = .16
-        elif instrument == 'bass':
-            tail = .10
-            t = np.arange(round((duration + tail) * RATE)) / RATE
-            p = phase(hz, t)
-            y = .77 * np.sin(p) + .23 * np.exp(-t * 2.4) * np.sin(2 * p)
-            y += .10 * np.exp(-t * 7) * np.sin(3 * p)
-            y *= smooth(t / .021) * smooth((duration + tail - t) / tail)
-            echo = 0
-        elif instrument == 'horn':
-            tail = .16
-            t = np.arange(round((duration + tail) * RATE)) / RATE
-            # Modal horn bloom, muted upper partials to give cues headroom.
-            p = phase(hz, t) - 1.1 * (1 - np.exp(-t * 23))
-            p += .095 * smooth(t / .22) * np.sin(phase(4.7, t))
-            y = .73 * np.sin(p) + .26 * np.sin(2 * p + .34)
-            y += (.11 + .16 * smooth(t / .1)) * np.sin(3 * p + .52)
-            y += .055 * np.sin(4 * p + .3)
-            y *= smooth(t / .051) * smooth((duration + tail - t) / tail)
-            echo = .17
-        else:
-            raise ValueError(instrument)
-        self.write(bar, tick, y, vol, pan, echo)
-
     def noise(self, t, low, high):
         white = self.rng.standard_normal(len(t))
         return sosfilt(butter(2, (low, high), btype='bandpass', fs=RATE, output='sos'), white)
 
-    def drum(self, instrument, bar, tick, vol, pan=0):
-        if instrument == 'brush':
-            t = np.arange(round(.16 * RATE)) / RATE
-            y = self.noise(t, 1400, 6100) * np.exp(-t * 24)
-            y *= smooth(t / .016)
-            echo = .14
-        elif instrument in ('low', 'mid', 'rim'):
-            hz, length, decay = {'low': (67, .42, 8.8), 'mid': (106, .30, 11),
-                                 'rim': (184, .15, 23)}[instrument]
-            t = np.arange(round(length * RATE)) / RATE
-            p = phase(hz, t) + phase(hz * .65 / 34, 1 - np.exp(-34 * t))
-            y = np.sin(p) * np.exp(-decay * t)
-            y += .35 * np.sin(p * 1.58 + .2) * np.exp(-t * (decay * 2.4))
-            y += .17 * self.noise(t, 650, 3100) * np.exp(-t * 38)
-            y *= smooth(t / .005)
-            echo = .10 if instrument != 'low' else .045
+    def play(self, instrument, bar, tick, note, duration, vol, pan=0):
+        duration *= self.step
+        hz = 440 * 2 ** ((note - 69) / 12)
+        tail, attack, echo = {
+            'fanfare': (.06, .012, .12), 'trumpet': (.065, .012, .11),
+            'reply': (.055, .006, .11), 'chime': (.125, .003, .13),
+            'pluck': (.075, .003, .10), 'chop': (.040, .006, .065),
+            'flight_bass': (.047, .008, 0), 'forge_bass': (.04, .005, 0),
+        }[instrument]
+        t = np.arange(round((duration + tail) * RATE)) / RATE
+        p = phase(hz, t)
+        if instrument == 'fanfare':
+            # Round trumpet-like melody with a quick tongued onset, muffling
+            # the very top partials to preserve the in-game collectible cues.
+            p -= .56 * (1 - np.exp(-t * 40))
+            p += .13 * smooth(t / .145) * np.sin(phase(5.9, t))
+            y = .78 * np.sin(p) + .43 * np.sin(2 * p + .34)
+            y += (.17 + .13 * np.exp(-t * 11)) * np.sin(3 * p + .51)
+            y += .094 * np.exp(-t * 7) * np.sin(5 * p + .92)
+            y *= .77 + .26 * np.exp(-t * 5)
+        elif instrument == 'trumpet':
+            p -= .9 * (1 - np.exp(-t * 36))
+            p += .112 * smooth(t / .18) * np.sin(phase(5.1, t))
+            y = .69 * np.sin(p) + .38 * np.sin(2 * p + .2) + .26 * np.sin(3 * p + .8)
+            y += .10 * np.sin(4 * p + 1.1) + .081 * np.exp(-t * 10) * np.sin(6 * p + .33)
+            y *= .91 + .14 * np.exp(-t * 10)
+        elif instrument == 'reply':
+            y = .81 * np.sin(p) + .21 * np.sin(2 * p + .38) + .11 * np.sin(3 * p + .77)
+            y *= .56 + .5 * np.exp(-t * 9)
+        elif instrument == 'chime':
+            y = .79 * np.sin(p) * np.exp(-t * 8) + .37 * np.sin(2.003 * p) * np.exp(-t * 13)
+            y += .13 * np.sin(3.005 * p) * np.exp(-t * 21)
+        elif instrument == 'pluck':
+            y = .82 * np.sin(p) * np.exp(-t * 11) + .31 * np.sin(2 * p + .38) * np.exp(-t * 15)
+            y += .15 * np.sin(3 * p + .75) * np.exp(-t * 18)
+        elif instrument == 'chop':
+            y = (.64 * np.sin(p) + .33 * np.sin(2 * p + .61) + .13 * np.sin(3 * p))
+            y *= np.exp(-t * 5.3)
         else:
-            raise ValueError(instrument)
-        y *= smooth((len(t) / RATE - t) / .025)
+            y = .63 * np.sin(p) + .39 * np.sin(2 * p + .42) + .21 * np.sin(3 * p + .63)
+            y += .15 * np.exp(-t * 8) * np.sin(4 * p + .43)
+            if instrument == 'forge_bass':
+                y += .13 * np.exp(-t * 13) * np.sin(5 * p + .77)
+            y *= .73 + .33 * np.exp(-t * 11)
+        y *= smooth(t / attack) * smooth((duration + tail - t) / tail)
+        self.write(bar, tick, y, vol, pan, echo)
+
+    def drum(self, instrument, bar, tick, vol, pan=0):
+        if instrument in ('ride', 'hat', 'snare', 'travel'):
+            length, low, high, decay = {
+                'ride': (.116, 3400, 8100, 25), 'hat': (.084, 3000, 7700, 49),
+                'snare': (.163, 780, 5490, 26), 'travel': (.135, 1050, 5210, 29),
+            }[instrument]
+            t = np.arange(round(length * RATE)) / RATE
+            y = self.noise(t, low, high) * np.exp(-t * decay)
+            if instrument == 'snare':
+                y += .43 * np.sin(phase(180, t) + .9 * (1 - np.exp(-t * 44))) * np.exp(-t * 48)
+            elif instrument == 'travel':
+                y += .54 * np.sin(phase(244, t) + .6 * (1 - np.exp(-t * 34))) * np.exp(-t * 37)
+            attack = .0032
+            echo = .08
+        else:
+            hz, length, decay = {'kick': (74, .19, 19), 'low': (103, .23, 16),
+                                 'mid': (149, .20, 19), 'rim': (222, .125, 31)}[instrument]
+            t = np.arange(round(length * RATE)) / RATE
+            p = phase(hz, t) + phase(hz * .95 / 44, 1 - np.exp(-44 * t))
+            y = np.sin(p) * np.exp(-decay * t)
+            y += .40 * np.sin(p * 1.61 + .2) * np.exp(-t * (decay * 2.25))
+            y += .21 * self.noise(t, 880, 4560) * np.exp(-t * 57)
+            attack = .004
+            echo = .07 if instrument != 'kick' else 0
+        y *= smooth(t / attack) * smooth((len(t) / RATE - t) / .025)
         self.write(bar, tick, y, vol, pan, echo)
 
 
-# Islas del Cielo | «Corrientes de luz» | 6/8 • D Lydian with a D-major shelter.
-# The opening D–F♯–A–B leap recurs in bars 5 and 13, with an E-pedal lift
-# in the middle; every fourth bar leaves a breath on the dotted-quarter beat.
+# 07 «Carrera entre las nubes» (156 BPM). The offbeat opening leaps a sixth,
+# then answers in a brisk triplet. B ascends through F# minor. C swaps the
+# calls between trumpets and mallets before the E turnaround sends it home.
+# Triplets are expressed as positions .00, .67 and 1.33 in one quarter note.
 SKY_TUNE = [
-    [(0,74,1), (1,78,.9), (2,81,.9), (3,83,2.1)],
-    [(0,85,1.8), (2,83,.8), (3,81,1.7), (5,78,.8)],
-    [(0,76,1), (1,78,.8), (2,81,.8), (3,86,2.1)],
-    [(0,85,1.7), (2,81,.9), (3,78,1.7)],
-    [(0,74,1), (1,78,.9), (2,81,.9), (3,83,2.1)],
-    [(0,85,1.75), (2,83,.8), (3,81,1.55), (5,76,.8)],
-    [(0,78,1), (1,79,.85), (2,83,.8), (3,86,1.75), (5,83,.8)],
-    [(0,81,1.8), (2,76,.85), (3,74,1.75)],
-    [(0,80,1.7), (2,83,.8), (3,88,2.0)],
-    [(0,86,1), (1,85,.9), (2,83,.85), (3,78,1.68), (5,76,.8)],
-    [(0,80,.92), (1,83,.86), (2,88,.87), (3,90,1.65), (5,88,.82)],
-    [(0,85,1.7), (2,83,.87), (3,81,1.72)],
-    [(0,74,1), (1,78,.9), (2,81,.9), (3,83,2.1)],
-    [(0,85,1.7), (2,83,.8), (3,81,1.78), (5,78,.8)],
-    [(0,76,1), (1,78,.8), (2,81,.8), (3,86,1.8), (5,85,.82)],
-    [(0,83,1.7), (2,81,.84), (3,76,1.5), (5,73,.8)],
+    [(0,69,1.22),(1.5,73,.47),(2,78,1.16),(3.5,76,.43),(4,73,1.2),(6,71,.52),(6.67,73,.49),(7.33,76,.48)],
+    [(0,78,1.26),(1.5,76,.45),(2.5,74,.56),(3.5,76,.48),(4,78,1.31),(6,74,.69),(7,71,.72)],
+    [(0,69,1.26),(1.5,73,.46),(2,78,1.22),(3.5,76,.43),(4,81,1.22),(6,78,.52),(6.67,76,.49),(7.33,73,.5)],
+    [(0,71,1.4),(2,76,.52),(2.67,78,.49),(3.33,80,.51),(4,83,1.22),(6,80,.72),(7,76,.74)],
+    [(0,81,.68),(1,81,.61),(2,80,.65),(3,78,.66),(4,76,1.25),(6,73,.67),(7,76,.71)],
+    [(0,78,1.3),(2,74,.6),(3,76,.64),(4,78,1.21),(6,83,.57),(7,81,.61)],
+    [(0,78,.72),(1.5,76,.43),(2,73,1.19),(4,74,.68),(5,76,.76),(6,78,1.39)],
+    [(0,76,1.21),(2,73,1.21),(4,71,.58),(5,73,.55),(6,76,.64),(7.5,78,.41)],
+    [(0,81,.66),(1,80,.61),(2,78,1.34),(4,73,.64),(5,76,.65),(6,78,.64),(7,80,.63)],
+    [(0,81,1.31),(2,85,.64),(3,83,.66),(4,81,1.26),(6,78,.73),(7,76,.67)],
+    [(0,78,1.33),(2,76,.62),(3,78,.64),(4,83,1.24),(6,81,.63),(7,78,.66)],
+    [(0,80,1.4),(2,78,.51),(2.67,80,.47),(3.33,83,.49),(4,85,1.46),(6.5,81,.62),(7.5,80,.4)],
+    [(0,78,1.31),(2,81,.68),(3,83,.61),(4,85,1.3),(6,88,.71),(7,85,.66)],
+    [(0,83,1.32),(2,81,.69),(3,78,.61),(4,81,1.4),(6,76,.65),(7,78,.6)],
+    [(0,76,.67),(1,78,.64),(2,81,1.39),(4,83,.7),(5,81,.65),(6,78,1.36)],
+    [(0,76,1.2),(2,83,1.33),(4,80,.56),(4.67,83,.5),(5.33,88,.52),(6,85,.72),(7,83,.68)],
+    [(0,81,.72),(1,73,.66),(2,76,1.33),(5,81,.68),(6,83,.68),(7,85,.65)],
+    [(0,86,1.34),(2,81,.7),(3,78,.61),(4,76,1.39),(6,78,.61),(7,81,.6)],
+    [(0,85,1.21),(2,83,.71),(3,81,.68),(4,76,1.2),(6,78,.53),(6.67,81,.49),(7.33,83,.51)],
+    [(0,88,1.4),(2,83,.66),(3,80,.65),(4,76,1.35),(6,80,.7),(7,83,.68)],
+    [(0,81,.75),(1.5,76,.43),(2,85,1.16),(3.5,83,.44),(4,81,1.25),(6,78,.6),(7,76,.67)],
+    [(0,78,.74),(1,81,.61),(2,86,1.32),(4,85,.65),(5,83,.63),(6,81,1.33)],
+    [(0,78,1.16),(2,81,.67),(3,78,.62),(4,76,1.13),(6,74,.51),(6.67,76,.49),(7.33,78,.5)],
+    [(0,80,1.3),(2,83,.63),(3,80,.65),(4,76,1.3),(6,71,.74),(7,68,.71)],
 ]
-SKY_HARMONY = [
-    (50, 62,66,69,76), (52, 64,68,71,76), (54, 61,66,69,76), (57, 61,64,69,71),
-    (50, 62,66,69,76), (52, 64,68,71,76), (55, 62,67,71,78), (57, 62,64,69,76),
-    (52, 64,68,71,76), (52, 64,66,71,74), (52, 64,68,71,78), (57, 61,64,69,76),
-    (50, 62,66,69,76), (52, 64,68,71,76), (54, 61,66,69,74), (57, 61,64,69,76),
-]
+A, D, Bm, E, Fsm, A_Cs = (45,57,61,64),(50,57,62,66),(47,59,62,66),(40,56,59,64),(42,57,61,66),(49,57,61,64)
+SKY_HARMONY = [A,D,Fsm,E, A,D,Bm,E, Fsm,A_Cs,D,E, Fsm,D,Bm,E, A,D,A,E, Fsm,D,Bm,E]
 
 
 def sky():
-    score = Score(meter=6, quarter_bpm=70, seed=70507)
+    score = Score(bpm=156, seed=71561)
     for bar, (root, *chord) in enumerate(SKY_HARMONY):
-        for index, note in enumerate(chord):
-            score.play('wind', bar, -.22, note, 6, .069, [-.62,.31,-.34,.66][index])
-        score.play('bass', bar, 0, root, 3.65, .118)
-        if bar not in (3, 7, 11, 15):
-            score.play('bass', bar, 4.04, root + 7, 1.72, .068)
-        pattern = (0,1,2,3,1) if bar % 2 == 0 else (1,2,3,2,0)
-        for index, (tick, tone) in enumerate(zip((.02,1.02,2.01,3.015,4.0), pattern)):
-            score.play('harp', bar, tick, chord[tone] + (12 if index == 3 else 0), .76,
-                       (.107,.068,.084,.093,.055)[index], (-.66,-.48,.29,.61,.41)[index])
-        if bar not in (3, 7, 11, 15):
-            score.drum('brush', bar, 3.04, .135, -.42)
-            score.drum('brush', bar, 5.02, .087, .38)
-        for tick, note, length in SKY_TUNE[bar]:
-            score.play('flute', bar, tick + (.015 if tick > 0 else 0), note, length,
-                       .177 if tick in (0, 3) else .142, -.15)
-        if bar in (3, 7, 11):
-            score.play('harp', bar, 5.12, chord[-1] + 12, 1.6, .081, .65)
+        for tick, note, duration in SKY_TUNE[bar]:
+            vol = .188 if tick in (0, 2, 4, 6) else .142
+            score.play('fanfare', bar, tick, note, duration, vol, -.10)
+            if bar in (0, 2, 8, 12, 16, 20, 23) and tick in (0, 2, 4):
+                score.play('reply', bar, tick, note - 12, duration * .88, .053, .28)
+        arp = (0,1,2,1) if bar < 8 else (2,1,0,2) if bar < 16 else (1,2,0,2)
+        for i, tick in enumerate((.58,2.58,4.58,6.58)):
+            score.play('chime', bar, tick, chord[arp[i]] + (12 if i != 3 else 0), .54,
+                       (.100,.086,.090,.079)[i], (-.57,.57,-.46,.49)[i])
+        for tick in (1.14, 3.13, 5.12, 7.12):
+            for i, note in enumerate(chord):
+                score.play('chop', bar, tick, note, .41, .049 if i == 1 else .043, (-.62,.28,.59)[i])
+        bass = [(0,root,1.30),(1.5,root+12,.37),(2,root+7,1.12),(3.5,root,.42),
+                (4,root,.73),(5,root+7,.73),(6,root+12,1.09),(7.5,root+7,.38)]
+        if bar % 4 == 3:
+            bass[-2:] = [(6,root+7,.92),(7,SKY_HARMONY[(bar+1) % 24][0] - 1,.68)]
+        for tick, note, duration in bass:
+            score.play('flight_bass', bar, tick, note, duration, .144 if tick in (0,2,4,6) else .106)
+        for tick in (0, 3.5, 4):
+            score.drum('kick', bar, tick, .164 if tick != 3.5 else .088)
+        for tick in (2, 6):
+            score.drum('travel', bar, tick, .202, -.18)
+        for j in range(8):
+            score.drum('ride' if j % 4 == 0 else 'hat', bar, j + (.09 if j % 2 else 0),
+                       .113 if j % 2 else .081, .41 if j % 2 else -.39)
+        if bar % 4 == 3:
+            score.drum('travel', bar, 7.46, .151, .37)
     return score.audio
 
 
-# Volcán de Obsidiana | «El pulso de la forja» | 7/8 • E Dorian.
-# Put the ground accents on 1, 4 and 6 (3+2+2); the horn is a clear upward
-# call, with answering phrases in the bass rather than a constant dark drone.
-VOLCANO_TUNE = [
-    [(0,64,1.8), (2,67,.86), (3,69,1.72), (5,71,1.68)],
-    [(0,74,2.72), (3,71,1.7), (5,69,1.74)],
-    [(1,66,.85), (2,69,.85), (3,71,1.62), (5,74,1.74)],
-    [(0,73,2.5), (3,69,1.6), (5,66,1.28)],
-    [(0,64,1.8), (2,67,.86), (3,69,1.72), (5,71,1.68)],
-    [(0,76,2.68), (3,74,1.65), (5,71,1.72)],
-    [(0,67,.92), (1,69,.88), (2,71,.87), (3,74,1.6), (5,78,1.65)],
-    [(0,76,2.66), (3,73,1.72), (5,69,1.65)],
-    [(0,69,2.6), (3,73,1.75), (5,76,1.73)],
-    [(0,78,2.73), (3,76,1.6), (5,73,1.72)],
-    [(0,74,2.5), (3,71,1.71), (5,74,1.77)],
-    [(0,76,4.7), (6,71,.81)],
-    [(0,64,1.8), (2,67,.83), (3,69,1.68), (5,71,1.71)],
-    [(0,74,2.64), (3,71,1.69), (5,69,1.73)],
-    [(0,66,.9), (1,69,.85), (2,71,.83), (3,74,1.71), (5,78,1.71)],
-    [(0,76,2.58), (3,73,1.72), (5,71,1.71)],
+# 08 «A toda lava» (164 BPM), C# Dorian/modal. The high offbeat G# is the
+# signature of the lead's first two beats. Bars 9–16 climb with clipped
+# four-sixteenth-note answers; C puts the hook an octave above the bass.
+FORGE_TUNE = [
+    [(0,73,.56),(1,73,.5),(1.5,76,.42),(2,80,1.25),(3.5,78,.45),(4,76,.68),(5,73,.7),(6,71,.67),(7,68,.7)],
+    [(0,69,.65),(1,73,.62),(2,76,1.25),(4,78,.68),(5,76,.67),(6,73,1.29),(7.5,76,.42)],
+    [(0,73,.54),(1,73,.46),(1.5,76,.43),(2,80,1.25),(3.5,81,.46),(4,83,.72),(5,81,.62),(6,80,.64),(7,76,.64)],
+    [(0,78,1.24),(2,76,.64),(3,78,.62),(4,80,1.23),(6,76,.66),(7,71,.7)],
+    [(0,73,.56),(1,73,.46),(1.5,76,.42),(2,80,1.24),(3.5,78,.45),(4,76,.69),(5,73,.63),(6,81,.69),(7,80,.64)],
+    [(0,78,.65),(1,81,.67),(2,85,1.26),(4,83,.66),(5,81,.62),(6,78,1.31)],
+    [(0,76,.72),(1,78,.68),(2,80,1.25),(4,83,.74),(5,81,.66),(6,80,1.28)],
+    [(0,75,.7),(1,76,.65),(2,78,.62),(3,80,.66),(4,83,1.23),(6,80,.64),(7,75,.67)],
+    [(0,76,1.22),(2,80,.49),(2.5,81,.43),(3,83,.45),(3.5,81,.43),(4,80,.83),(5.5,76,.45),(6,78,1.25)],
+    [(0,78,1.24),(2,81,.46),(2.5,83,.44),(3,85,.44),(3.5,83,.46),(4,81,.79),(5.5,76,.43),(6,78,1.2)],
+    [(0,80,1.24),(2,83,.45),(2.5,85,.45),(3,88,.42),(3.5,85,.44),(4,83,.78),(5.5,80,.44),(6,81,1.25)],
+    [(0,83,1.24),(2,87,.43),(2.5,88,.44),(3,90,.44),(3.5,88,.45),(4,87,.82),(5.5,83,.45),(6,80,1.25)],
+    [(0,85,.68),(1,85,.57),(2,83,.54),(2.5,81,.45),(3,80,.68),(4,78,.74),(5,80,.74),(6,81,1.19)],
+    [(0,83,.78),(1.5,78,.42),(2,81,1.20),(4,85,.67),(5,83,.64),(6,81,1.27)],
+    [(0,80,.72),(1.5,76,.43),(2,78,1.18),(4,81,.65),(5,80,.66),(6,78,.7),(7,76,.64)],
+    [(0,75,.65),(1,76,.65),(2,78,.65),(3,80,.65),(4,83,.68),(5,87,.64),(6,88,.63),(7,90,.67)],
+    [(0,85,.56),(1,85,.48),(1.5,88,.42),(2,92,1.23),(3.5,90,.45),(4,88,.67),(5,85,.68),(6,83,.67),(7,80,.69)],
+    [(0,81,.67),(1,85,.64),(2,88,1.25),(4,90,.67),(5,88,.63),(6,85,1.29),(7.5,88,.42)],
+    [(0,85,.57),(1,85,.49),(1.5,88,.42),(2,92,1.23),(3.5,93,.43),(4,95,.7),(5,93,.62),(6,92,.68),(7,88,.64)],
+    [(0,90,1.21),(2,88,.64),(3,90,.63),(4,92,1.23),(6,88,.65),(7,83,.67)],
+    [(0,85,1.21),(2,81,.68),(3,83,.65),(4,85,1.22),(6,88,.64),(7,85,.68)],
+    [(0,83,.64),(1,85,.65),(2,90,1.32),(4,88,.68),(5,85,.65),(6,83,.65),(7,81,.64)],
+    [(0,80,.64),(1,81,.63),(2,83,1.26),(4,81,.57),(4.5,80,.44),(5,78,.7),(6,76,.69),(7,73,.67)],
+    [(0,75,.67),(1,78,.62),(2,80,1.22),(4,83,.65),(5,80,.65),(6,78,.64),(7,71,.65)],
 ]
-VOLCANO_HARMONY = [
-    (40,52,55,59), (40,50,55,59), (38,54,57,62), (45,52,57,61),
-    (40,52,55,59), (40,55,59,64), (43,55,59,62), (45,52,57,61),
-    (45,52,57,61), (42,54,57,61), (43,55,59,62), (47,54,57,64),
-    (40,52,55,59), (40,50,55,59), (38,54,57,62), (47,54,57,61),
-]
+Csm, A, E, B, Fs, Cs_E = (49,61,64,68),(45,57,61,64),(40,56,59,64),(47,59,63,66),(42,58,61,66),(52,56,61,64)
+FORGE_HARMONY = [Csm,A,Csm,B,Csm,Fs,A,B, Cs_E,Fs,A,B, Csm,Fs,A,B, Csm,A,Csm,B, Csm,Fs,A,B]
 
 
 def volcano():
-    score = Score(meter=7, quarter_bpm=78, seed=80508)
-    for bar, (root, *chord) in enumerate(VOLCANO_HARMONY):
-        for index, note in enumerate(chord):
-            score.play('wind', bar, -.21, note, 6.7, .042, (-.64,.52,-.30)[index])
-        for tick, note, length, vol in [(0,root,1.67,.147), (2,root+12,.8,.087),
-                                       (3,root,1.55,.138), (5,root+7,.83,.102),
-                                       (6,root,.8,.094)]:
-            if bar != 11 or tick not in (5, 6):
-                score.play('bass', bar, tick, note, length, vol)
+    score = Score(bpm=164, seed=81642)
+    for bar, (root, *chord) in enumerate(FORGE_HARMONY):
+        for tick, note, duration in FORGE_TUNE[bar]:
+            vol = .184 if tick in (0, 2, 4, 6) else .147
+            # Highest melody phrase is double-colored but never brittle.
+            score.play('trumpet', bar, tick, note, duration, vol * (.80 if note >= 90 else 1), .13)
+            if (tick in (0, 2, 4) and bar in (0,2,3,7,9,11,15,16,18,19,23)) or note >= 90:
+                score.play('reply', bar, tick, note - 12, duration * .90,
+                           .061 if note < 90 else .044, -.30)
+        riff = [(0,root,.63),(1,root,.34),(1.5,root+7,.35),(2,root+12,.60),
+                (3,root,.34),(3.5,root+12,.38),(4,root,.58),(5,root+7,.37),
+                (5.5,root,.33),(6,root+12,.62),(7,root+7,.33),(7.5,root,.35)]
+        if bar % 4 == 3:
+            riff[-3:] = [(6,root+7,.54),(7,FORGE_HARMONY[(bar+1)%24][0] - 2,.37),
+                         (7.5,FORGE_HARMONY[(bar+1)%24][0] - 1,.34)]
+        for tick, note, duration in riff:
+            score.play('forge_bass', bar, tick, note, duration, .152 if tick in (0,2,4,6) else .106)
+        for tick in (1.5, 3.5, 5.5, 7.5):
+            for i, note in enumerate(chord):
+                score.play('chop', bar, tick, note, .34, (.055,.062,.047)[i], (-.60,-.20,.52)[i])
+        for tick, tone in zip((.5,2.5,4.5,6.5),(0,1,0,2) if bar < 8 else (0,2,1,2)):
+            score.play('pluck', bar, tick, chord[tone] + (12 if tone != 0 else 0), .42, .067,
+                       -.60 if tone != 2 else .58)
         for tick, instrument, vol, pan in [
-            (0,'low',.235,-.05), (2.53,'rim',.062,.45), (3,'mid',.205,-.33),
-            (4.52,'rim',.078,-.54), (5,'low',.194,.1), (6.53,'mid',.088,.54),
+            (0,'kick',.207,0), (1.5,'low',.171,-.23), (2,'snare',.230,.06),
+            (3.5,'mid',.160,.33), (4,'kick',.199,0), (5,'low',.159,-.24),
+            (6,'snare',.237,.06), (6.5,'mid',.139,.34), (7.5,'rim',.137,.45),
         ]:
-            if bar != 11 or tick < 4.5:
-                score.drum(instrument, bar, tick, vol, pan)
-        if bar in (3, 7, 15):
-            score.drum('mid', bar, 5.5, .091, -.47)
-            score.drum('rim', bar, 6.24, .083, .55)
-        for tick, note, length in VOLCANO_TUNE[bar]:
-            score.play('horn', bar, tick, note, length, .176 if tick in (0,3,5) else .124, .12)
-        if bar in (1, 4, 5, 8, 9, 12, 13):
-            for tick, note in [(1.48,chord[1]+12), (4.02,chord[2]+12), (6.47,chord[0]+12)]:
-                score.play('harp', bar, tick, note, .63, .064, -.60)
-        if bar in (5, 9, 11, 15):
-            score.play('horn', bar, 3, chord[1], 2.62, .088, -.35)
+            score.drum(instrument, bar, tick, vol, pan)
+        for tick in (0, .5, 1, 2, 2.5, 3, 4, 4.5, 5, 6, 6.5, 7):
+            score.drum('ride' if tick in (0,4) else 'hat', bar, tick,
+                       .115 if tick in (1,3,5,7) else .068, .43 if tick % 2 else -.41)
+        if bar % 4 == 3:
+            score.drum('low', bar, 7, .163, -.31)
+            score.drum('mid', bar, 7.75, .100, .27)
     return score.audio
 
 
 def render(score, target, title):
+    # Vorbis decoders may disagree on a few boundary samples; taper 7 ms
+    # over the already continuous seam so either edge stays quiet.
+    taper_size = round(.007 * RATE)
+    taper = smooth(np.arange(taper_size) / (taper_size - 1))[:, None]
+    score[:taper_size] *= taper
+    score[-taper_size:] *= taper[::-1]
     raw = score.astype('<f4').tobytes()
     ffmpeg = ['ffmpeg', '-nostdin', '-hide_banner', '-y']
     raw_input = ['-f', 'f32le', '-ar', str(RATE), '-ac', '2', '-i']
@@ -270,8 +301,8 @@ def main():
     parser.add_argument('--out', type=Path, default=DEFAULT_OUTPUT)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    render(sky(), args.out / 'world_07.ogg', 'Corrientes de luz')
-    render(volcano(), args.out / 'world_08.ogg', 'El pulso de la forja')
+    render(sky(), args.out / 'world_07.ogg', 'Carrera entre las nubes')
+    render(volcano(), args.out / 'world_08.ogg', 'A toda lava')
 
 
 if __name__ == '__main__':

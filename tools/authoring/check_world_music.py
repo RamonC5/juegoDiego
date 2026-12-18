@@ -2,6 +2,7 @@
 from array import array
 from hashlib import sha256
 import json
+from math import log10
 from pathlib import Path
 import re
 import subprocess
@@ -47,11 +48,21 @@ def verify():
             pcm.byteswap()
         seam = max(abs(pcm[0] - pcm[-2]), abs(pcm[1] - pcm[-1]))
         assert seam <= 0.055, (world, "abrupt loop boundary", seam)
+        # Many phones effectively collapse this mix to mono. Keep the hooks
+        # and bass audible rather than relying on out-of-phase stereo width.
+        stereo_power = sum(sample * sample for sample in pcm) / len(pcm)
+        mono = array("f", ((l + r) * 0.5 for l, r in zip(pcm[::2], pcm[1::2])))
+        mono_power = sum(sample * sample for sample in mono) / len(mono)
+        mono_loss = 10 * log10(max(mono_power, 1e-12) / stereo_power)
+        opening = mono[:22050]
+        opening_db = 10 * log10(max(sum(sample * sample for sample in opening) / len(opening), 1e-12))
+        assert mono_loss >= -3.0, (world, "stereo cancellation", mono_loss)
+        assert opening_db >= -28.0, (world, "quiet opening", opening_db)
         for level in ("level_01", "level_02", "level_03", "boss"):
             definition = (ROOT / f"game/data/worlds/{world}/{level}.tres").read_text()
             paths = re.findall(r'path="res://game/assets/audio/music/([^"]+)"', definition)
             assert paths == [path.name], (world, level, paths)
-        print(f"{world}: {seconds:.2f} s, {lufs:.1f} LUFS, {peak:.1f} dBTP, unión {seam:.4f} FS")
+        print(f"{world}: {seconds:.2f} s, {lufs:.1f} LUFS, {peak:.1f} dBTP, unión {seam:.4f} FS, mono {mono_loss:+.1f} dB")
 
     print("MÚSICA DE CAMPAÑA: ocho bucles originales y 32 destinos")
 

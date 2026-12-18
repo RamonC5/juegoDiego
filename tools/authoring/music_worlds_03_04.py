@@ -3,7 +3,7 @@
 From the repository root: python3 tools/authoring/music_worlds_03_04.py
 Requires NumPy, SciPy and FFmpeg with libvorbis. Phrases use MIDI intervals over
 a named mode, in quarter-note units. Delay/reverb is circular so their tails
-continue across the wrap; the gain is constant throughout each finished mix.
+continue across the wrap, with a tiny edge guard for decoder rounding.
 """
 from functools import lru_cache
 from math import pi, tau
@@ -40,70 +40,98 @@ def ramp(t, attack, release):
     return a * r
 
 
+def time(duration):
+    return np.arange(round(duration * RATE)) / RATE
+
+
 @lru_cache(maxsize=384)
-def pluck(pitch, tail, reed=False):
-    """Three struck string modes with independent losses and a soft attack."""
-    t = np.arange(round(tail * RATE)) / RATE
-    f = frequency(pitch)
-    x = f * t
-    trem = .0025 * sine(5.1 * t)
-    sound = sine(x + trem) * np.exp(-2.8 * t)
-    sound += .42 * sine(2.003 * x + .21) * np.exp(-5.3 * t)
-    sound += .21 * sine(3.008 * x + .34) * np.exp(-8.7 * t)
-    sound += .12 * sine((4.005 if reed else 5.013) * x) * np.exp(-19 * t)
-    sound += .07 * sine(8.041 * x) * np.exp(-45 * t)
-    return sound * ramp(t, .008 if reed else .005, .092)
+def marimba(pitch, duration):
+    t = time(duration)
+    x = frequency(pitch) * t
+    woody = sine(x) * np.exp(-3.1 * t)
+    woody += .54 * sine(3.993 * x + .24) * np.exp(-21 * t)
+    woody += .18 * sine(9.02 * x) * np.exp(-41 * t)
+    woody += .07 * sine(2.03 * x) * np.exp(-13 * t)
+    return woody * ramp(t, .003, .064)
 
 
-def flute(pitch, dur, rng):
-    t = np.arange(round((dur + .17) * RATE)) / RATE
-    f = frequency(pitch)
-    x = f * t + .017 * sine(4.5 * t) * (1 - np.exp(-t * 6))
-    breath = sosfilt(butter(2, (550, 2650), fs=RATE, btype="bandpass", output="sos"), rng.normal(size=t.size))
-    sound = sine(x) + .19 * sine(2 * x) + .075 * sine(3 * x + .19)
-    return (sound + .23 * breath) * ramp(t, .077, .165) * (1 - .13 * t)
+@lru_cache(maxsize=384)
+def horn(pitch, duration):
+    t = time(duration)
+    x = frequency(pitch) * (t - .00036 * (1 - np.exp(-t * 58)))
+    air = (1 - np.exp(-t * 50)) * np.exp(-t * 2.2)
+    brass = sine(x + .012 * sine(9.1 * t))
+    brass += .50 * sine(2 * x) + .28 * sine(3 * x + .41) + .13 * sine(4 * x + .27)
+    brass += .065 * sine(6 * x) * np.exp(-15 * t)
+    return brass * air * ramp(t, .013, .054)
 
 
-def percussion(kind, rng):
+@lru_cache(maxsize=384)
+def glass(pitch, duration):
+    t = time(duration)
+    x = frequency(pitch) * t
+    body = sine(x + .072 * sine(2.004 * x) * np.exp(-10 * t))
+    body += .30 * sine(2.01 * x) * np.exp(-8 * t)
+    body += .12 * sine(3.73 * x + .27) * np.exp(-35 * t)
+    body += .055 * sine(6.11 * x + .18) * np.exp(-65 * t)
+    return body * np.exp(-2.95 * t) * ramp(t, .005, .092)
+
+
+@lru_cache(maxsize=384)
+def strings(pitch, duration):
+    t = time(duration)
+    x = frequency(pitch) * t
+    tone = sine(x) + .53 * sine(x * 2.002) + .20 * sine(x * 3.005 + .14)
+    tone += .13 * sine(x * 4.002) * np.exp(-13 * t) + .08 * sine(x * 5.011)
+    return tone * np.exp(-5.4 * t) * ramp(t, .008, .076)
+
+
+@lru_cache(maxsize=384)
+def bass(pitch, duration):
+    t = time(duration)
+    x = frequency(pitch) * t + .055 * (1 - np.exp(-t * 73))
+    # Strong octave/third harmonic keeps the articulation on small speakers.
+    tone = sine(x) + .72 * sine(x * 2) + .26 * sine(x * 3 + .14)
+    tone += .18 * sine(x * 4) * np.exp(-9 * t)
+    return tone * np.exp(-3.0 * t) * ramp(t, .006, .045)
+
+
+@lru_cache(maxsize=384)
+def kit(kind, variant):
+    rng = np.random.default_rng(10837 + variant)
     if kind == "frame":
-        t = np.arange(round(.34 * RATE)) / RATE
-        x = 70 * t + 3.2 * (1 - np.exp(-t * 24))
-        body = sine(x) * np.exp(-15 * t) + .32 * sine(1.71 * x) * np.exp(-27 * t)
-        air = sosfilt(butter(2, (680, 2170), fs=RATE, btype="bandpass", output="sos"), rng.normal(size=t.size))
-        return (body + .27 * air * np.exp(-78 * t)) * ramp(t, .003, .035)
-    if kind == "stone":
-        t = np.arange(round(.22 * RATE)) / RATE
-        pick = rng.uniform(.95, 1.05)
-        body = (sine(t * 704 * pick) + .52 * sine(t * 1177 * pick) + .12 * sine(t * 2028 * pick))
-        grain = sosfilt(butter(2, (1400, 4600), fs=RATE, btype="bandpass", output="sos"), rng.normal(size=t.size))
-        return (body * np.exp(-38 * t) + .58 * grain * np.exp(-98 * t)) * ramp(t, .003, .025)
-    t = np.arange(round(.15 * RATE)) / RATE
-    grit = sosfilt(butter(2, (1630, 4550), fs=RATE, btype="bandpass", output="sos"), rng.normal(size=t.size))
-    return grit * (np.exp(-36 * t) + .35 * np.exp(-54 * np.abs(t - .021))) * ramp(t, .009, .02)
+        t = time(.31)
+        f = rng.uniform(61, 70)
+        x = f * t + 2.85 * (1 - np.exp(-t * 29))
+        air = band_noise(t, 660, 3000, rng)
+        wave = (sine(x) + .51 * sine(1.62 * x)) * np.exp(-16 * t) + .32 * air * np.exp(-80 * t)
+    elif kind == "stone":
+        t = time(.19)
+        x = 686 * rng.uniform(.87, 1.13) * t
+        air = band_noise(t, 1050, 4100, rng)
+        wave = (sine(x) + .49 * sine(1.78 * x) + .23 * sine(2.95 * x)) * np.exp(-53 * t)
+        wave += .58 * air * np.exp(-62 * t)
+    elif kind == "kick":
+        t = time(.25)
+        x = 58 * t + 4.37 * (1 - np.exp(-t * 24))
+        wave = (sine(x) + .53 * sine(x * 2.002)) * np.exp(-15 * t)
+        wave += .23 * band_noise(t, 560, 3400, rng) * np.exp(-95 * t)
+    elif kind == "snare":
+        t = time(.25)
+        x = 171 * t * rng.uniform(.95, 1.05) + .61 * (1 - np.exp(-t * 67))
+        wave = (sine(x) + .28 * sine(x * 1.68)) * np.exp(-24 * t)
+        wave += .76 * band_noise(t, 1450, 6950, rng) * np.exp(-16 * t)
+        wave += .46 * band_noise(t, 420, 2700, rng) * np.exp(-22 * t)
+    else:
+        t = time(.17)
+        wave = (band_noise(t, 3350, 8500, rng) + .24 * sine(t * 5422)) * np.exp(-45 * t)
+        wave += .31 * band_noise(t, 1250, 3600, rng) * np.exp(-44 * t)
+    return wave * ramp(t, .0028, .035)
 
 
-@lru_cache(maxsize=384)
-def glass(pitch, tail, halo=False):
-    """Excite harmonic and inharmonic glass modes, let the upper modes dissipate."""
-    t = np.arange(round(tail * RATE)) / RATE
-    f = frequency(pitch)
-    x = f * t
-    sound = sine(x + .026 * sine(1.99 * x)) * np.exp(-1.05 * t)
-    sound += .27 * sine(2.008 * x + .17) * np.exp(-3.7 * t)
-    sound += (.19 if halo else .26) * sine(2.706 * x + .24) * np.exp(-8.4 * t)
-    sound += .105 * sine(4.174 * x + .27) * np.exp(-25 * t)
-    return sound * ramp(t, .041 if halo else .013, .24)
-
-
-def breath_chord(pitches, dur, rng):
-    t = np.arange(round(dur * RATE)) / RATE
-    air = sosfilt(butter(2, (740, 3300), fs=RATE, btype="bandpass", output="sos"), rng.normal(size=t.size))
-    voice = .103 * air * (.83 + .17 * sine(.63 * t + .33))
-    for j, pitch in enumerate(pitches):
-        f = frequency(pitch)
-        x = f * t + .018 * sine(t * (.53 + .11 * j) + .11 * j)
-        voice += (sine(x) + .12 * sine(2.002 * x + .16)) * (.68 + .28 * sine(.42 * t + .22 * j)) / (j + 1.8)
-    return voice * ramp(t, min(dur * .29, .72), min(dur * .4, 1.05))
+def band_noise(t, low, high, rng):
+    flt = butter(2, (low, high), fs=RATE, btype="bandpass", output="sos")
+    return sosfilt(flt, rng.normal(size=t.size))
 
 
 class Loop:
@@ -135,143 +163,166 @@ class Loop:
         return self.dry
 
 
-# A Dorian, 7/8 (3+2+2). The least predictable beat is kept for the little
-# stone replies, not the downbeat. Four six-bar phrases; the middle trades
-# the plucked foreground for the flute instead of repeating the same ostinato.
-RUINS_CHORDS = (0, 0, 3, 0, 1, 4, 0, 2, 3, 6, 1, 4,
-                5, 0, 6, 3, 1, 4, 0, 2, 3, 1, 4, 0)
-RUINS_CALL = (
-    ((0, 4), (1.0, 7), (1.5, 9), (2.5, 8), (3.0, 5)),
-    ((.5, 4), (1.5, 2), (2.5, 0)),
-    ((0, 3), (.75, 4), (1.5, 5), (2.5, 7)),
-    ((.5, 9), (1.5, 7), (2.5, 8), (3.0, 6)),
-    ((0, 5), (1.0, 8), (1.5, 11), (2.5, 9)),
-    ((0, 6), (1.5, 8), (2.5, 4)),
-    ((0, 4), (1.0, 7), (1.5, 9), (2.5, 11)),
-    ((.5, 13), (1.5, 11), (2.5, 9)),
-    ((0, 10), (1.5, 7), (2.5, 5), (3.0, 6)),
-    ((.5, 3), (1.5, 4), (2.5, 6)),
-    ((0, 5), (1.0, 3), (1.5, 1), (2.5, 3)),
-    ((.5, 4), (1.5, 6), (2.5, 8)),
-    ((0, 9), (2.5, 11)),
-    ((1.5, 7),),
-    ((0, 10), (2.5, 6)),
-    ((1.5, 7), (2.5, 5)),
-    ((0, 5), (2.5, 3)),
-    ((1.5, 4), (2.5, 8)),
-    ((0, 4), (1.0, 7), (1.5, 9), (2.5, 8), (3.0, 5)),
-    ((.5, 6), (1.5, 4), (2.5, 2)),
-    ((0, 3), (.75, 4), (1.5, 5), (2.5, 7)),
-    ((.5, 8), (1.5, 10), (2.5, 11)),
-    ((0, 8), (1.5, 6), (2.5, 4)),
-    ((0, 7), (1.5, 2), (2.5, 0)),
+# 7/8 at 160 BPM in E Dorian. The lead accents 2+2+3 against a
+# 3+2+2 drum pattern, like Diego hopping to stay ahead of the temple traps.
+# A: wooden call answered by brass. B: stone rolls against long brass
+# calls. C: octave-up relay, then A' recalls the hook and shortens the coda.
+RUINS_A = (
+    ((0, 4), (.5, 6), (1, 7), (1.75, 4), (2.5, 9), (3, 7)),
+    ((0, 6), (.75, 5), (1.25, 4), (2, 1), (2.75, 2)),
+    ((0, 4), (.5, 6), (1, 7), (1.75, 4), (2.5, 10), (3, 9)),
+    ((0, 8), (.75, 6), (1.25, 5), (2, 4), (3, 1)),
+    ((0, 3), (.5, 4), (1.0, 5), (1.75, 8), (2.25, 10), (3, 8)),
+    ((0, 6), (.75, 5), (1.25, 3), (2, 1), (2.75, 3), (3.25, 6)),
+    ((0, 7), (.75, 2), (1.25, 5), (1.75, 4), (2.5, 2), (3, 1)),
+    ((0, 0), (1, 4), (1.5, 6), (2, 7), (2.75, 11)),
 )
-RUINS_ANSWER = {
-    1: ((0, 11, 1.7), (2.05, 9, 1.0)), 4: ((.4, 10, 1.7), (2.6, 8, .7)),
-    5: ((.6, 9, 1.2), (2.4, 8, 1.0)), 8: ((.15, 12, 1.05), (1.6, 10, 1.45)),
-    9: ((.6, 9, 1.6),), 11: ((.65, 6, 1.0), (1.9, 8, 1.65)),
-    12: ((.35, 9, 1.05), (1.6, 11, 1.7)), 13: ((.2, 13, 1.05), (1.5, 12, .65), (2.45, 11, .75)),
-    14: ((0, 10, 1.55), (1.67, 8, 1.4)), 15: ((.1, 7, 1.6), (2.5, 5, .85)),
-    16: ((.2, 8, 1.35), (1.72, 10, 1.6)), 17: ((.1, 11, 1.45), (1.5, 8, 1.4)),
-    19: ((.5, 9, 1.6), (2.5, 7, .95)), 21: ((0, 10, 1.3), (1.65, 8, 1.0)),
-    23: ((.35, 7, 1.55), (2.14, 4, 1.2)),
-}
+RUINS_B = (
+    ((0, 12, 1.2), (1.5, 10, .45), (2.25, 9, .8)),
+    ((0, 8, .7), (1, 10, .5), (1.75, 9, .42), (2.5, 7, .83)),
+    ((0, 11, 1.2), (1.5, 9, .45), (2.25, 8, .8)),
+    ((0, 7, .7), (1, 8, .5), (1.75, 5, .47), (2.5, 6, .84)),
+    ((0, 8, .52), (.75, 10, .4), (1.25, 12, .5), (2.25, 13, .8)),
+    ((0, 11, .8), (1, 9, .52), (2, 7, .48), (2.75, 8, .5)),
+    ((0, 10, .5), (1, 9, .62), (2, 7, .42), (2.75, 4, .5)),
+    ((0, 5, .6), (1, 4, .5), (2, 1, .47), (2.75, 2, .5)),
+)
+RUINS_C = (
+    ((0, 7), (.5, 4), (1.25, 9), (2.25, 10), (2.75, 11), (3.25, 9)),
+    ((0, 8), (.5, 7), (1.25, 4), (1.75, 6), (2.25, 8), (3, 10)),
+    ((0, 9), (.5, 5), (1.25, 11), (2.25, 12), (2.75, 13), (3.25, 11)),
+    ((0, 10), (.5, 9), (1.25, 5), (1.75, 7), (2.25, 9), (3, 10)),
+    ((0, 12), (.75, 11), (1.25, 10), (2.25, 8), (2.75, 10)),
+    ((0, 11), (.75, 10), (1.25, 9), (2.25, 7), (2.75, 8)),
+    ((0, 9), (.75, 8), (1.5, 6), (2.25, 7), (3.0, 6)),
+    ((0, 4), (.75, 5), (1.5, 1), (2.25, 4), (3, 6)),
+)
+RUINS_ROOT = (0, 1, 0, 5, 3, 1, 4, 0, 3, 3, 5, 5, 3, 0, 6, 4,
+              0, 1, 3, 3, 5, 0, 3, 4, 0, 1, 0, 5, 3, 1, 4, 0)
 
 
 def ruins():
-    mix = Loop(24, 3.5, 113)
-    rng = np.random.default_rng(132847)
-    for bar, root in enumerate(RUINS_CHORDS):
-        start = bar * 3.5
-        bridge = 12 <= bar < 18
-        chord = (root, root + 2, root + 4)
-        bass = root - 7 if root <= 3 else root - 14
-        for offset, degree, amp in ((0, bass, .16), (1.5, bass, .11), (2.5, bass + 4, .115)):
-            if not (bridge and offset == 1.5):
-                mix.put(start + offset, pluck(midi(57, DORIAN, degree), .76, True), amp, .03, .065)
-        for group, offset in enumerate((.5, 1.5, 2.5) if not bridge else (.5, 2.5)):
-            for idx, degree in enumerate(chord[1:]):
-                voiced = degree if degree < 8 else degree - 7
-                mix.put(start + offset, pluck(midi(57, DORIAN, voiced), .48, True),
-                        (.055 if group else .066) * (.82 if idx else 1), .43 + idx * .09, .31, .009 + idx * .014)
-        for i, (offset, degree) in enumerate(RUINS_CALL[bar]):
-            accent = 1 if offset in (0, 1.5, 2.5) else .83
-            mix.put(start + offset, pluck(midi(57, DORIAN, degree + 7), .68 if i < 3 else .60),
-                    .185 * accent * (.6 if bridge else 1), -.29 + (i % 3) * .045, .34)
-        for offset, degree, duration in RUINS_ANSWER.get(bar, ()):
-            mix.put(start + offset, flute(midi(57, DORIAN, degree), duration * mix.seconds_per_beat, rng),
-                    .12 if bridge else .081, .37, .44)
-        for offset, amp in ((0, .167), (1.5, .091), (2.5, .083)):
-            if offset == 0 or not bridge:
-                mix.put(start + offset, percussion("frame", rng), amp * (.83 if bridge else 1), -.08, .11)
-        for offset, amp in ((.5, .075), (1, .10), (2.02, .087), (2.99, .103)):
-            if not bridge or offset in (1, 2.99):
-                mix.put(start + offset, percussion("stone", rng), amp * (.7 if bridge else 1),
-                        -.47 if offset in (.5, 2.02) else .55, .4, rng.uniform(-.005, .008))
-        for offset in ((1.25, 3.23) if bar % 2 else (.76, 2.25, 3.23)):
-            mix.put(start + offset, percussion("sand", rng), .049, -.65, .21, shift=rng.uniform(-.007, .01))
-    return mix.space(((33, .28, True), (65, .23, False), (107, .24, True), (157, .20, False),
-                      (213, .16, True), (294, .115, True), (394, .08, False), (525, .05, True)), 4300)
+    mix = Loop(32, 3.5, 160)
+    bpm = mix.seconds_per_beat
+    for bar, root in enumerate(RUINS_ROOT):
+        s, part, phrase = bar * 3.5, bar // 8, bar % 8
+        notes = lambda degree: midi(52, DORIAN, degree)
+        bass_root = root - 7 if root <= 3 else root - 14
+        for offset, degree, amp in ((0, bass_root, .158), (.75, bass_root + 4, .09),
+                                    (1.5, bass_root + 7, .12), (2.25, bass_root + 4, .10),
+                                    (2.75, bass_root, .13), (3.25, bass_root + 1, .069)):
+            if offset != 3.25 or phrase in (3, 7):
+                mix.put(s + offset, bass(notes(degree), (.49 if not offset else .39) * bpm), amp, .01, .07)
+        if part == 1:
+            for i, (offset, degree, length) in enumerate(RUINS_B[phrase]):
+                mix.put(s + offset, horn(notes(degree), (length + .1) * bpm), .205, -.18, .27)
+                if i % 2 == 0:
+                    mix.put(s + offset + .015, marimba(notes(degree + 7), .23), .103, .34, .23)
+        else:
+            melody = (RUINS_C if part == 2 else RUINS_A)[phrase]
+            if part == 3 and phrase == 7:
+                melody = ((0, 0), (.5, 2), (1.0, 4), (1.75, 7), (2.5, 4), (3.0, 6))
+            for i, (offset, degree) in enumerate(melody):
+                amp = .26 if i % 2 == 0 else .19
+                mix.put(s + offset, marimba(notes(degree + 7), .26), amp, -.19 if i % 2 else -.10, .3)
+                if i in (0, 2, 4):
+                    mix.put(s + offset + .01, horn(notes(degree), .29),
+                            .135 if part == 2 else .111, .36, .35)
+        for offset in ((.5, 2, 3.0) if phrase % 2 == 0 else (.5, 1.75, 2.75)):
+            chord = [root + 2, root + 4]
+            for i, degree in enumerate(chord):
+                mix.put(s + offset + i * .013, strings(notes(degree), .23), .089 if i else .102,
+                        .39 if i else -.47, .24)
+        for i, (offset, amp) in enumerate(((0, .17), (.99, .067), (1.5, .125), (2.5, .117), (3.2, .066))):
+            if i != 4 or phrase in (3, 7):
+                mix.put(s + offset, kit("frame", (bar + i) % 8), amp, -.02, .13)
+        for i, (offset, amp) in enumerate(((.5, .089), (1.25, .043), (2, .115), (3, .083))):
+            mix.put(s + offset, kit("stone", (2 * bar + i) % 8), amp, -.54 if i % 2 else .57, .33)
+        if phrase == 7:
+            for i, offset in enumerate((2.25, 2.75, 3.25)):
+                mix.put(s + offset, kit("stone", 7-i), .072, -.49 + .45 * i, .28)
+    return mix.space(((32, .24, True), (68, .21, False), (116, .19, True), (175, .14, False),
+                      (241, .103, True), (328, .093, True), (451, .05, False)), 4180)
 
 
-# D Lydian, 3/4. The glass melody is a slow glide with a six-beat gap in the
-# middle, filled by breathing harmony and a few pointillist ice droplets.
-ICE_CHORDS = (
-    (38, (50, 57, 64, 66)), (38, (52, 59, 66, 68)), (35, (54, 57, 61, 64)), (35, (54, 61, 64, 69)),
-    (40, (57, 59, 66, 68)), (40, (52, 59, 62, 68)), (40, (52, 59, 64, 68)), (40, (54, 59, 64, 69)),
-    (38, (50, 57, 64, 66)), (38, (52, 57, 62, 68)), (42, (54, 61, 64, 69)), (42, (54, 62, 66, 68)),
-    (35, (54, 59, 64, 66)), (35, (50, 57, 62, 69)), (40, (52, 59, 61, 68)), (40, (54, 59, 64, 68)),
-    (38, (50, 57, 64, 66)), (38, (52, 57, 62, 68)), (33, (52, 61, 64, 71)), (33, (57, 62, 64, 66)),
+# 4/4 at 152 BPM in D Lydian: an elastic figure of five short glass notes
+# sits over a backbeat and octave bass. The B figure makes longer leaps
+# through the chord change; C moves to a double-time relay above the drums.
+ICE_A = (
+    ((0, 0), (.5, 4), (1, 5), (1.5, 8), (2.25, 9), (3, 7), (3.5, 4)),
+    ((0, 5), (.75, 2), (1.5, 6), (2.25, 5), (3, 3), (3.75, 4)),
+    ((0, 2), (.5, 5), (1, 7), (1.5, 9), (2.25, 10), (3, 8), (3.5, 6)),
+    ((0, 7), (.75, 4), (1.5, 3), (2.25, 4), (3, 0)),
+    ((0, 3), (.5, 6), (1, 7), (1.5, 9), (2.25, 10), (3, 11), (3.5, 9)),
+    ((0, 7), (.75, 4), (1.5, 5), (2.25, 2), (3, 1), (3.75, 2)),
+    ((0, 3), (.5, 4), (1, 5), (1.5, 6), (2.25, 8), (3, 7), (3.5, 5)),
+    ((0, 4), (.75, 7), (1.5, 8), (2.25, 9), (3, 7)),
 )
-ICE_TUNE = (
-    ((.33, 2), (1.7, 3), (2.45, 4)),
-    ((.9, 8),),
-    ((.18, 7), (1.72, 6)),
-    ((1.35, 4), (2.35, 2)),
-    ((.4, 5), (2.05, 9)),
-    ((.35, 8), (1.82, 5)),
-    ((.62, 3), (2.45, 4)),
-    ((1.0, 2),),
-    ((.33, 2), (1.7, 3), (2.45, 4)),
-    ((.9, 10),),
-    ((.12, 9), (1.85, 7)),
-    ((1.04, 6), (2.35, 3)),
-    (),
-    (),
-    ((1.12, 7), (2.75, 8)),
-    ((.68, 10), (2.04, 9)),
-    ((.33, 7), (1.85, 5)),
-    ((.28, 4), (1.7, 3)),
-    ((.34, 1), (1.86, 4)),
-    ((.24, 0), (1.63, -3)),
+ICE_B = (
+    ((0, 9), (.75, 6), (1.75, 5), (2.5, 7), (3.5, 8)),
+    ((0, 9), (1, 10), (1.75, 12), (2.5, 10), (3, 8)),
+    ((0, 6), (.75, 3), (1.75, 4), (2.5, 5), (3.5, 6)),
+    ((0, 7), (1, 8), (1.75, 10), (2.5, 9), (3, 7)),
+    ((0, 11), (.75, 9), (1.75, 7), (2.5, 8), (3.5, 9)),
+    ((0, 10), (1, 12), (1.75, 13), (2.5, 11), (3, 10)),
+    ((0, 8), (.75, 6), (1.75, 5), (2.5, 6), (3.5, 7)),
+    ((0, 8), (1, 7), (1.75, 5), (2.5, 4), (3, 3), (3.5, 2)),
 )
+ICE_C = (
+    ICE_A[0], ICE_A[1], ICE_A[2], ICE_A[3],
+    ((0, 3), (.5, 6), (1, 7), (1.5, 9), (2, 10), (2.5, 11), (3, 12), (3.5, 13)),
+    ((0, 11), (.5, 9), (1, 7), (1.5, 6), (2, 7), (2.5, 8), (3, 10), (3.5, 8)),
+    ((0, 9), (.5, 8), (1, 7), (1.5, 5), (2, 6), (2.5, 5), (3, 3), (3.5, 1)),
+    ((0, 2), (.5, 3), (1, 4), (1.5, 6), (2, 7), (2.5, 4), (3, 5), (3.5, 4)),
+)
+ICE_ROOT = (0, 1, 2, 0, 3, 2, 1, 4, 2, 5, 3, 0, 2, 5, 1, 4,
+            0, 1, 2, 0, 3, 2, 1, 4)
 
 
 def ice():
-    mix = Loop(20, 3, 81)
-    rng = np.random.default_rng(418609)
-    for bar, (bass, chord) in enumerate(ICE_CHORDS):
-        start = bar * 3
-        mix.put(start - .51, breath_chord(chord[:3], 3.80 * mix.seconds_per_beat, rng), .127, -.41, .5)
-        mix.put(start - .13, breath_chord(chord[1:], 3.61 * mix.seconds_per_beat, rng), .105, .52, .55)
-        if not bar % 2:
-            mix.put(start - .27, breath_chord((bass, bass + 12), 6.14 * mix.seconds_per_beat, rng),
-                    .115, -.04, .16)
-        for i, (offset, degree) in enumerate(ICE_TUNE[bar]):
-            pan = (.21, -.24, .33, .08)[(bar + i) % 4]
-            amp = (.21 + rng.uniform(-.017, .014)) * (.76 if i > 0 else 1)
-            mix.put(start + offset, glass(midi(62, LYDIAN, degree + 7), 2.30), amp, pan, .67)
-        if bar % 4 != 0:
-            pitch = chord[(bar + 1) % len(chord)] + 12
-            mix.put(start + (2.25 if bar % 2 == 0 else .44), glass(pitch, 2.28, True),
-                    .071 + .015 * (bar in (12, 13)), -.68 if bar % 2 == 0 else .67, .69)
-        if bar in (2, 7, 11, 12, 13, 17, 18):
-            high = chord[3] + 24
-            mix.put(start + (.73 if bar % 2 else 1.91), glass(high, 1.95, True),
-                    .021 if bar not in (12, 13) else .041, .72 if bar % 2 else -.73, .63)
-    return mix.space(((47, .24, True), (83, .20, False), (138, .20, True), (191, .17, False),
-                      (286, .17, True), (413, .15, False), (587, .13, True), (738, .08, True),
-                      (962, .046, False), (1161, .036, True)), 3550)
+    mix = Loop(24, 4, 152)
+    bpm = mix.seconds_per_beat
+    for bar, root in enumerate(ICE_ROOT):
+        s, part, phrase = bar * 4, bar // 8, bar % 8
+        notes = lambda degree: midi(50, LYDIAN, degree)
+        bass_root = root - 7 if root <= 3 else root - 14
+        seq = (ICE_A, ICE_B, ICE_C)[part][phrase]
+        for i, (offset, degree) in enumerate(seq):
+            if part == 1:
+                mix.put(s + offset, glass(notes(degree + 7), .53), .212 if not i % 2 else .174, -.19, .40)
+                mix.put(s + offset + .019, strings(notes(degree), .41), .18, .37, .44)
+                if i and i % 2 == 0:
+                    mix.put(s + offset + .24, glass(notes(degree + 10), .29), .085, .66, .53)
+            else:
+                mix.put(s + offset, glass(notes(degree + 7), .41), .26 if not i % 2 else .21, -.18, .38)
+                mix.put(s + offset + .013, strings(notes(degree), .34), .18, .26, .21)
+                if i in (2, 5):
+                    mix.put(s + offset + .023, glass(notes(degree + 11), .31), .073, .58, .49)
+        for i, (offset, degree, dur, amp) in enumerate(
+            ((0, bass_root, .55, .180), (.75, bass_root + 7, .30, .102),
+             (1.5, bass_root + 4, .46, .134), (2.25, bass_root + 7, .33, .119),
+             (2.75, bass_root, .52, .149), (3.5, bass_root + (7 if phrase % 2 == 0 else 4), .42, .121))
+        ):
+            mix.put(s + offset, bass(notes(degree), dur * bpm), amp, .015, .068)
+        for offset in ((.5, 1.75, 2.5, 3.75) if phrase % 2 else (.5, 1.5, 2.75, 3.5)):
+            for idx, degree in enumerate((root + 2, root + 4, root + 6)):
+                mix.put(s + offset + idx * .024, strings(notes(degree), .32),
+                        .077 if idx else .092, -.55 + idx * .47, .35)
+        for i, (offset, amp) in enumerate(((0, .184), (.75, .071), (2.0, .133), (2.75, .128), (3.5, .088))):
+            if i != 4 or phrase % 2:
+                mix.put(s + offset, kit("kick", (bar + i) % 8), amp, .005, .08)
+        for i, offset in enumerate((1, 3)):
+            mix.put(s + offset, kit("snare", (bar + i) % 8), .104 if i else .124, -.02, .17, .003)
+        for i in range(8):
+            accent = .099 if i % 2 else .054
+            mix.put(s + i * .5, kit("hat", (bar + i) % 8), accent,
+                    -.57 if i % 2 == 0 else .56, .28)
+        if phrase == 7:
+            for i, offset in enumerate((3.35, 3.58, 3.82)):
+                mix.put(s + offset, kit("snare", i + 2), .052 + .015 * i, -.39 + .32 * i, .17)
+    return mix.space(((34, .24, True), (65, .21, False), (101, .20, True), (154, .17, False),
+                      (217, .13, True), (307, .10, True), (411, .075, False),
+                      (556, .054, True)), 5080)
 
 
 def ffmpeg(*args, raw=None):
@@ -290,19 +341,25 @@ def measure(args, raw=None):
 def write_track(index, title, mix):
     raw_args = ("-f", "f32le", "-ar", str(RATE), "-ac", "2", "-i", "-")
     audio = mix.astype("<f4")
+    # Keep the cycle length fixed; a tiny raised-cosine edge guard minimizes
+    # clicks if a Vorbis decoder trims or shifts a few samples at the seam.
+    guard, fade = round(.0025 * RATE), round(.008 * RATE)
+    edge = np.concatenate((np.zeros(guard), .5 - .5 * np.cos(np.linspace(0, pi, fade))))
+    audio[:len(edge)] *= edge[:, None]
+    audio[-len(edge):] *= edge[::-1, None]
     loudness, peak = measure(raw_args, audio.tobytes())
     dest = MUSIC / f"world_{index:02}.ogg"
     # Allow for variation in the Vorbis codec, without changing dynamics.
-    gain = min(-19.1 - loudness, -2.35 - peak)
+    gain = min(-19.0 - loudness, -2.05 - peak)
     ffmpeg("-y", *raw_args, "-fflags", "+bitexact", "-c:a", "libvorbis", "-q:a", "4",
            "-metadata", f"TITLE={title}", "-metadata", "ALBUM=Super Diego",
            str(dest), raw=(audio * 10 ** (gain / 20)).astype("<f4").tobytes())
     final_lufs, final_peak = measure(("-i", str(dest)))
-    if not (-20.3 <= final_lufs <= -18 and final_peak <= -2):
+    if not (-20 <= final_lufs <= -18 and final_peak <= -1.5):
         raise RuntimeError(f"Outside the mix specification: {dest.name} ({final_lufs}, {final_peak})")
     print(f"{dest.name}: {len(mix) / RATE:.6f}s, {final_lufs:.1f} LUFS, {final_peak:.1f} dBTP")
 
 
 if __name__ == "__main__":
-    write_track(3, "Los relojes del mediodía", ruins())
-    write_track(4, "Aliento del glaciar", ice())
+    write_track(3, "Carrera entre relojes", ruins())
+    write_track(4, "Derrape en el glaciar", ice())
