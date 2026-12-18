@@ -56,6 +56,11 @@ func _run() -> void:
 					and await jump_to(origin_x + 958.0, secret.base_y - 100.0)
 					and secret._bridge.visible and secret._bridge.collision_layer == 1,
 					"%s salta y se apoya en el puente original desplegado por las placas" % id)
+				# El salto comprueba la altura del apoyo, no que se aterrice
+				# justo bajo el premio. Termina el cruce andando sobre el puente.
+				check(await _short_walk(secret.prize_position.x)
+					and absf(hero.position.y - (secret.base_y - 100.0)) < 4.0,
+					"%s alcanza el cristal caminando sobre el puente" % id)
 			else:
 				hero.respawn(secret.prize_position + Vector2(0, 34))
 			await step(31)

@@ -17,6 +17,11 @@ var flow_bands: Array[Vector4] = []
 var surface_current: float
 var deep_current: float
 ## Proyección de la orilla arenosa en primer plano. El centro conserva su cota.
+const BEACH_SURFACE := 618.0
+const BEACH_SURFACE_REACH := 185.0
+const BEACH_DRY_RUNOUT := 48.0
+const BEACH_WET_RUNOUT := 448.0
+var shore_banks: Vector2
 var shore_width: float
 var shore_lines := Vector2(618.0, 618.0)
 var vents: Array[Vector4] = [] # x local, y del respiradero, radio y desfase
@@ -46,6 +51,23 @@ func shoreline_y(world_x: float) -> float:
 	var at := minf(x, width - x)
 	var outer := shore_lines.x if x < width * 0.5 else shore_lines.y
 	return lerpf(outer, surface_y(), smoothstep(0.0, shore_width, at))
+
+
+func physical_shore_at(world_x: float) -> bool:
+	var x := world_x - global_position.x
+	if x < 0.0 or x > width:
+		return false
+	return (shore_banks.x > 0.0 and x <= BEACH_SURFACE_REACH) \
+		or (shore_banks.y > 0.0 and width - x <= BEACH_SURFACE_REACH)
+
+
+func play_surface_y(world_x: float) -> float:
+	if physical_shore_at(world_x):
+		return BEACH_SURFACE
+	var x := world_x - global_position.x
+	if (x <= width * 0.5 and shore_banks.x > 0.0) or (x > width * 0.5 and shore_banks.y > 0.0):
+		return surface_y()
+	return shoreline_y(world_x)
 
 
 func floor_y() -> float:
@@ -144,8 +166,10 @@ func _draw() -> void:
 	if sealed:
 		_draw_abyss(viewport)
 	if shore_width > 0.0:
-		_draw_beach_wash(0.0, 1.0, viewport)
-		_draw_beach_wash(width, -1.0, viewport)
+		if shore_banks.x == 0.0:
+			_draw_beach_wash(0.0, 1.0, viewport)
+		if shore_banks.y == 0.0:
+			_draw_beach_wash(width, -1.0, viewport)
 	_draw_vents(viewport)
 	_draw_outlets(viewport)
 	for ray in range(floori(viewport.x / 125.0), ceili(viewport.y / 125.0)):
@@ -231,7 +255,11 @@ func _draw_abyss(viewport: Vector2) -> void:
 func _coast_alpha(x: float) -> float:
 	if shore_width <= 0.0:
 		return 1.0
-	return smoothstep(0.0, shore_width * 1.55, minf(x, width - x))
+	var local := minf(x, width - x)
+	var natural := shore_banks.x > 0.0 if x <= width * 0.5 else shore_banks.y > 0.0
+	# Agua abierta a la vista en la playa; la luz submarina del fondo
+	# solo aparece progresivamente una vez pasada la zona de vadeo.
+	return smoothstep(81.0 if natural else 0.0, shore_width * 1.55, local)
 
 
 func _draw_fade_strip(a: float, b: float, y: float, h: float, shade: Color) -> void:

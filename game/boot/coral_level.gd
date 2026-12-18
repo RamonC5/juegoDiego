@@ -7,7 +7,37 @@ var _dive_guide: Label
 
 
 func _create_stage() -> ForestStage:
-	return CoralStage.new()
+	var result := CoralStage.new()
+	result.ready.connect(_dress_actual_shores.bind(result))
+	return result
+
+
+func _dress_actual_shores(active_stage: CoralStage) -> void:
+	const SHORE_ART = preload("res://game/features/levels/coral/coral_beach_art.gd")
+	const UNDERSEA = preload("res://game/features/levels/coral/coral_sediment.gdshader")
+	var submerged := PackedVector2Array()
+	submerged.resize(12)
+	var spans := mini(12, active_stage.ocean_paths.size())
+	for i in spans:
+		var water := active_stage.ocean_paths[i]
+		var at := water.position.x
+		submerged[i] = Vector2(at, at + water.width)
+	var light := ShaderMaterial.new()
+	light.shader = UNDERSEA
+	light.set_shader_parameter("span_count", spans)
+	light.set_shader_parameter("sea_spans", submerged)
+	for bank in active_stage.get_children():
+		if bank is ForestPlatform and bank.sand_texture != null and bank.visible:
+			bank.material = light
+		if not bank.is_in_group(&"coral_physical_beach"):
+			continue
+		for child in bank.get_children():
+			if child is Polygon2D or child is Line2D:
+				child.hide()
+		var art := SHORE_ART.new()
+		art.stage = active_stage
+		art.material = light
+		bank.add_child(art)
 
 
 func _create_backdrop() -> ForestBackdrop:

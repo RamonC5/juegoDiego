@@ -239,8 +239,8 @@ func _try_swim(delta: float) -> bool:
 	for channel in swim_waters:
 		if not channel.covers_x(global_position.x) or global_position.y > channel.floor_y() + 4.0:
 			continue
-		var top := channel.shoreline_y(global_position.x)
-		var shoreline := channel.shore_width > 0.0 and top > channel.surface_y() + 2.0
+		var top := channel.play_surface_y(global_position.x)
+		var shoreline := channel.physical_shore_at(global_position.x) or top > channel.surface_y() + 2.0
 		var depth := global_position.y - top
 		if shoreline and depth > 0.0:
 			_wade_depth = maxf(_wade_depth, smoothstep(0.0, 72.0, depth))
@@ -300,13 +300,15 @@ func _swim_step(delta: float) -> void:
 	if controls.consume(&"grab_throw") and controls.aquatic_items and _action.is_empty():
 		_swim_throw_aim = (direction.normalized() if direction.length() >= SWIM_HEADING_DEAD_ZONE else _swim_aim)
 		_interact()
-	var top := swim_water.shoreline_y(global_position.x)
+	var top := swim_water.play_surface_y(global_position.x)
 	var floor_y := swim_water.floor_y()
 	var drift := swim_water.current_at(global_position.y, global_position.x)
 	var x := global_position.x - swim_water.global_position.x
 	var approaching_bank := (direction.x < -0.25 and x < 82.0
 		or direction.x > 0.25 and swim_water.width - x < 82.0)
-	var shore := swim_water.shore_width > 0.0 and top > swim_water.surface_y() + 2.0
+	var shore := swim_water.physical_shore_at(global_position.x) or top > swim_water.surface_y() + 2.0
+	var returning_to_beach := (direction.x < -0.25 and swim_water.shore_banks.x > 0.0 and x < 385.0) \
+		or (direction.x > 0.25 and swim_water.shore_banks.y > 0.0 and swim_water.width - x < 385.0)
 	var exit_bank := not swim_water.sealed and approaching_bank and global_position.y <= top + 57.0
 	var target_y := 0.0
 	var heading := direction
@@ -324,6 +326,10 @@ func _swim_step(delta: float) -> void:
 		# El toque de salto y la ayuda de orilla sí permiten salir del agua.
 		var brake_at_surface := minf(0.0, (top + 12.0 - global_position.y) * 7.0)
 		target_y = maxf(direction.y * SWIM_RISE, brake_at_surface)
+	elif returning_to_beach and not shore:
+		# Acercarse de lado a playa permite recuperar el fondo sin saltar.
+		# Una orden vertical sigue teniendo prioridad sobre esta ayuda.
+		target_y = clampf((665.0 - global_position.y) * 2.4, -105.0, 135.0)
 	elif is_zero_approx(direction.x) and not swim_water.sealed:
 		# En aguas abiertas se flota al soltar. Una cámara cerrada permite
 		# quedarse quieto a media profundidad para preparar un lanzamiento.
@@ -367,11 +373,9 @@ func _update_swim_pose(heading: Vector2, delta: float) -> void:
 		# Espejar el arte antes de girar conserva la misma postura natural
 		# en ambos sentidos. Cerca de la vertical se conserva el último lado.
 		facing = signf(head.x)
-	_swim_effort = move_toward(_swim_effort, effort, delta * 3.2)
-	_swim_stroke = fposmod(_swim_stroke + delta * lerpf(3.2, 10.0, _swim_effort), TAU)
-	var extension := sin(_swim_stroke) * _swim_effort * 0.015
-	var pose := Transform2D(_swim_angle, Vector2(facing * (1.0 - extension * 0.21),
-		1.0 + extension), 0.0, Vector2.ZERO)
+	_swim_effort = move_toward(_swim_effort, effort, delta * (3.4 if effort > _swim_effort else 1.9))
+	_swim_stroke = fposmod(_swim_stroke + delta * lerpf(2.1, 7.3, _swim_effort), TAU)
+	var pose := Transform2D(_swim_angle, Vector2(facing, 1.0), 0.0, Vector2.ZERO)
 	pose.origin = SWIM_PIVOT - pose.basis_xform(SWIM_PIVOT)
 	# Facing contiene solo dibujo y mano; cuerpo, pisotón y sensor no giran.
 	facing_node.transform = pose

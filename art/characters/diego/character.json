@@ -489,5 +489,20 @@
     "generation": "art/entrance/prompts-0.11.0.md",
     "validation": "docs/pruebas/entrada-0.11.0.md",
     "physical_devices": "pending"
+  },
+  "swim_motion": {
+    "technique": "2D UV mesh with periodic palm targets, two-bone arm IK and a compact hip-led kick",
+    "sources": [
+      "game/assets/textures/characters/diego/idle_v001.png",
+      "game/assets/textures/characters/diego/jump_v001.png"
+    ],
+    "rig": "game/features/player/swim_rig.gd",
+    "chest_pivot_px": [0, -60],
+    "seconds_per_arm_cycle_range": [0.86, 2.99],
+    "arm_phase_offset_cycle": 0.5,
+    "actions": ["stroke", "glide", "scull", "carry_swim"],
+    "integration": "player in Costa de Coral adventures and Corazán arena",
+    "validation": "docs/BRAZADAS_DE_DIEGO.md",
+    "physical_devices": "pending"
   }
 }

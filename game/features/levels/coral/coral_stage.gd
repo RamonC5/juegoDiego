@@ -29,6 +29,7 @@ var ocean_paths: Array[CoralWater] = []
 ## Aberturas reales en el arrecife, en orden de x; sus luces están en la escena.
 var ocean_passages: Array[Dictionary] = []
 var _ocean_spans: Array[Vector2] = []
+var _physical_beaches: Array[Vector2] = [] # x de inicio, hacia el mar (+1 o −1)
 var _trenches: Array[Vector2] = []
 var _dive_hint_shown: bool
 var _ocean_hint_shown: bool
@@ -48,31 +49,106 @@ func _ready() -> void:
 		var secret_width: float = [GROTTO_WIDTH, PIER_WIDTH, TIDE_CAVE_WIDTH][number - 1]
 		_ocean_spans = OCEAN.spans(DEFINITION, route_pacing, CHANNELS[number], secret_width)
 		_trenches = OCEAN.trenches(number, route_pacing)
+		_physical_beaches = _select_physical_beaches()
 	super._ready()
 	_install_ocean_passages()
 
 
+func _select_physical_beaches() -> Array[Vector2]:
+	var result: Array[Vector2] = []
+	for span in _ocean_spans:
+		for direction: float in [1.0, -1.0]:
+			var edge := span.x if direction > 0.0 else span.y
+			var far := edge + direction * CoralWater.BEACH_WET_RUNOUT
+			var dry := edge - direction * CoralWater.BEACH_DRY_RUNOUT
+			var lo := minf(dry, far)
+			var hi := maxf(dry, far)
+			if _trenches.any(func(t: Vector2) -> bool: return t.x < hi and t.y > lo):
+				continue
+			# Solo recortar arena continua. Canales, plataformas y entradas
+			# secretas no se recolocan ni se convierten en costas artificiales.
+			var covered := lo
+			for bank: Rect2 in DEFINITION.ground_sections:
+				if absf(bank.position.y - 600.0) < 0.1 and bank.position.x <= covered + 0.01 and bank.end.x > covered:
+					covered = bank.end.x
+			if covered >= hi - 0.01:
+				result.append(Vector2(edge, direction))
+	return result
+
+
 func _add_ground_with_tunnel(rect: Rect2) -> void:
-	# El recurso ya separa las orillas de la gruta, como las de los canales.
-	# Solo las zanjas del faro recortan el sustrato antiguo. Los objetos
-	# y su posición de autoría nunca se proyectan al nuevo fondo.
-	var before := rect.position.x
+	var cuts: Array[Vector2] = []
+	if absf(rect.position.y - 600.0) < 0.1:
+		for beach in _physical_beaches:
+			var end := beach.x + beach.y * CoralWater.BEACH_WET_RUNOUT
+			var dry := beach.x - beach.y * CoralWater.BEACH_DRY_RUNOUT
+			var cut := Vector2(maxf(rect.position.x, minf(dry, end)),
+				minf(rect.end.x, maxf(dry, end)))
+			if cut.x < cut.y:
+				cuts.append(cut)
+	cuts.sort_custom(func(left: Vector2, right: Vector2) -> bool: return left.x < right.x)
+	var cursor := rect.position.x
+	for cut in cuts:
+		_add_ground_with_trench(rect, cursor, cut.x)
+		cursor = maxf(cursor, cut.y)
+	_add_ground_with_trench(rect, cursor, rect.end.x)
+
+
+func _add_ground_with_trench(rect: Rect2, left: float, right: float) -> void:
+	var before := left
 	for at in _trenches:
-		if at.y <= before or at.x >= rect.end.x:
+		if at.y <= before or at.x >= right:
 			continue
 		var edge := maxf(before, at.x)
 		if edge > before:
 			_add_platform(Rect2(before, rect.position.y, edge - before, rect.size.y), true)
-		var end := minf(rect.end.x, at.y)
+		var end := minf(right, at.y)
 		_add_platform(Rect2(edge, 930.0, end - edge, rect.size.y), true)
 		before = end
-	if before < rect.end.x:
-		_add_platform(Rect2(before, rect.position.y, rect.end.x - before, rect.size.y), true)
+	if before < right:
+		_add_platform(Rect2(before, rect.position.y, right - before, rect.size.y), true)
+
+
+func _add_physical_beach(at: Vector2) -> void:
+	var beach := StaticBody2D.new()
+	beach.name = "OceanBeach"
+	beach.position.x = at.x
+	beach.collision_layer = 1
+	beach.collision_mask = 0
+	beach.z_index = -1
+	# Terminar plano por ambos lados: dejar la arista del rectángulo viejo
+	# lejos del talud evita enganchar el borde delantero de la cápsula.
+	var edge := PackedVector2Array([Vector2(-CoralWater.BEACH_DRY_RUNOUT, 600), Vector2(0, 600), Vector2(24, 603), Vector2(54, 617),
+		Vector2(84, 639), Vector2(114, 665), Vector2(145, 692), Vector2(185, 727),
+		Vector2(205, 739), Vector2(240, 727), Vector2(295, 688), Vector2(355, 633), Vector2(400, 600), Vector2(CoralWater.BEACH_WET_RUNOUT, 600)])
+	for index in edge.size():
+		edge[index].x *= at.y
+	var polygon := edge.duplicate()
+	polygon.append(Vector2(CoralWater.BEACH_WET_RUNOUT * at.y, 1000.0))
+	polygon.append(Vector2(-CoralWater.BEACH_DRY_RUNOUT * at.y, 1000.0))
+	var collision := CollisionPolygon2D.new()
+	collision.polygon = polygon
+	beach.add_child(collision)
+	beach.set_meta("beach_top", edge)
+	beach.set_meta("seaward", at.y)
+	beach.add_to_group("coral_physical_beach")
+	var art := Polygon2D.new()
+	art.polygon = polygon
+	art.color = Color("ac8a67")
+	beach.add_child(art)
+	var rim := Line2D.new()
+	rim.points = edge
+	rim.width = 7.0
+	rim.default_color = Color("dec595")
+	beach.add_child(rim)
+	add_child(beach)
 
 
 func _build_scenery() -> void:
 	_build_dive_channels()
 	_build_ocean_paths()
+	for at in _physical_beaches:
+		_add_physical_beach(at)
 	var shore := Node2D.new()
 	shore.z_index = -9
 	shore.draw.connect(_draw_shore.bind(shore))
@@ -192,6 +268,8 @@ func _build_ocean_paths() -> void:
 	for index in _ocean_spans.size():
 		var span := _ocean_spans[index]
 		var water := OCEAN.water(span, DEFINITION.level_number, index)
+		water.shore_banks = Vector2(float(_physical_beaches.has(Vector2(span.x, 1))),
+			float(_physical_beaches.has(Vector2(span.y, -1))))
 		add_child(water)
 		ocean_paths.append(water)
 		dive_waters.append(water)

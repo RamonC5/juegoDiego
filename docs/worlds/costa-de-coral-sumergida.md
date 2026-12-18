@@ -53,3 +53,27 @@ no se movieron llaves, faroles, secretos ni premios. Las pruebas separan la
 travesía física, el movimiento a poca profundidad y el funcionamiento de
 cada corriente. No se mide la duración humana ni se da por probado un
 teléfono físico.
+
+## Costa 0.30.0 · arena a fondo, no una pared
+
+Las 44 orillas de los corredores principales tienen pendiente física que
+sustituye el tramo plano. Diego apoya los pies al bajar: arena seca, agua
+poco profunda, agua a las rodillas y, por último, nado. En la otra dirección
+recupera el apoyo y vuelve a caminar. La espuma del primer plano sigue una
+cota horizontal y tapa solo la parte sumergida junto a la arena. La pendiente
+se dibuja con el mismo contorno que su colisión, una textura HD de sedimento
+de Coral generada para este material y luz submarina que continúa sobre el
+fondo. No se retocan faroles, llaves, premios ni el acceso a secretos.
+
+El nado distingue extensión y agarre, tracción, empuje y recobro de los
+brazos. La cabeza tiene su apoyo propio y la patada parte de la cadera.
+Cuando Diego se relaja, el esfuerzo disminuye y aparece el planeo. Sigue
+conservando los controles 360°, el vestuario y la opción de llevar un objeto.
+La referencia de movimiento se explica en [Brazadas de Diego](../BRAZADAS_DE_DIEGO.md).
+
+La comprobación toca ambos lados de los primeros corredores de las tres
+aventuras con un solo dedo, midiendo apoyo a distintas profundidades antes
+del nado y el retorno a tierra. [El capturador](../../tools/tests/capture_natural_coral_shore.gd)
+dibuja la entrada, giro y retorno seguidos en la aventura 2-1. Graba a 30 fps
+con el renderizador Compatibility y un perfil aislado; es una captura del
+motor de escritorio, no una sesión con un teléfono físico.

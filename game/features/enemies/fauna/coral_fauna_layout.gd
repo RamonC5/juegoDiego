@@ -36,9 +36,16 @@ static func prepare(stage: ForestStage) -> void:
 		if kind == "tintapop" and (before.level_number < 3 or point.z < introduced):
 			continue
 		if kind in LAND_SPECIES:
-			point = _actual_ground(terrain, point)
+			# Las presas terrestres no patrullan sobre los primeros pasos
+			# de aprendizaje. Conservar su familia y el tramo de autoría.
+			if _near_ocean_beach(ocean, point.x, 25.0):
+				point = _rehouse_bank_enemy(before, ocean, terrain, points, point)
+			else:
+				point = _actual_ground(terrain, point)
 			if not is_finite(point.x):
 				continue
+			if _near_ocean_beach(ocean, point.z, 42.0) or _near_ocean_beach(ocean, point.w, 42.0):
+				point = _actual_ground(terrain, point, true)
 			if before.level_number == 1 or (before.level_number == 2 and point.z < introduced):
 				kind = "pinzamarea"
 			elif before.level_number == 2:
@@ -188,7 +195,7 @@ static func _find_site(stage: ForestStage, ocean: Array, terrain: Array[Rect2],
 			if x - half < left or x + half >= right or not _safe_x(stage.DEFINITION, x, half):
 				continue
 			var volume := _volume_at(ocean, x, half + 72.0)
-			if volume == null:
+			if volume == null or _near_ocean_beach(ocean, x, half + 72.0):
 				continue
 			var floor := _floor_below(terrain, volume, x, half)
 			var centerline := volume.surface_y()
@@ -212,6 +219,35 @@ static func _volume_at(ocean: Array, x: float, margin: float) -> CoralWater:
 		if volume.covers_x(x - margin) and volume.covers_x(x + margin) and volume.floor_y() - volume.surface_y() > 270.0:
 			return volume
 	return null
+
+
+static func _near_ocean_beach(ocean: Array, x: float, margin: float) -> bool:
+	for water: CoralWater in ocean:
+		var local := x - water.position.x
+		if water.shore_banks.x > 0.0 and local > -CoralWater.BEACH_DRY_RUNOUT - margin \
+				and local < CoralWater.BEACH_WET_RUNOUT + margin:
+			return true
+		if water.shore_banks.y > 0.0 and water.width - local > -CoralWater.BEACH_DRY_RUNOUT - margin \
+				and water.width - local < CoralWater.BEACH_WET_RUNOUT + margin:
+			return true
+	return false
+
+
+static func _rehouse_bank_enemy(level: ForestLevelDefinition, ocean: Array, terrain: Array[Rect2],
+		occupied: Array[Vector4], original: Vector4) -> Vector4:
+	for offset in range(0, 1801, 39):
+		for direction: float in [1.0, -1.0]:
+			var x := original.x + offset * direction
+			if _near_ocean_beach(ocean, x, 62.0) or not _safe_x(level, x, 42.0) \
+					or _quarter(level, x) != _quarter(level, original.x):
+				continue
+			var home := _actual_ground(terrain, Vector4(x, original.y, x - 100.0, x + 100.0))
+			if not is_finite(home.x) or absf(home.y - original.y) > 48.0:
+				continue
+			if occupied.any(func(other: Vector4) -> bool: return absf(x - other.x) < 121.0 and absf(home.y - other.y) < 70.0):
+				continue
+			return home
+	return Vector4(INF, INF, INF, INF)
 
 
 static func _floor_below(terrain: Array[Rect2], water: CoralWater, x: float, half: float) -> float:
@@ -246,7 +282,7 @@ static func _overlaps_support(terrain: Array[Rect2], bounds: Rect2) -> bool:
 	return false
 
 
-static func _actual_ground(terrain: Array[Rect2], at: Vector4) -> Vector4:
+static func _actual_ground(terrain: Array[Rect2], at: Vector4, constrain: bool = false) -> Vector4:
 	var next := Rect2()
 	var found := false
 	for support: Rect2 in terrain:
@@ -259,7 +295,7 @@ static func _actual_ground(terrain: Array[Rect2], at: Vector4) -> Vector4:
 			found = true
 	if not found:
 		return Vector4(INF, INF, INF, INF)
-	if is_equal_approx(next.position.y, at.y):
+	if is_equal_approx(next.position.y, at.y) and not constrain:
 		return at
 	return Vector4(at.x, next.position.y, maxf(at.z, next.position.x + 34.0),
 		minf(at.w, next.end.x - 34.0))

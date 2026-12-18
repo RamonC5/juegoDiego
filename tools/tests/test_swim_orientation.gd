@@ -99,6 +99,7 @@ func _verify_water(id: String, stage: CoralStage, hero: DiegoPlayer) -> void:
 			_check(is_equal_approx(hero.facing, direction.x) and face.dot(Vector2.DOWN) > 0.997,
 				label + ": izquierda/derecha se reflejan sin invertir el rostro")
 	await _verify_strokes(id, hero, at)
+	await _verify_glide(id, hero, at)
 	await _verify_edges(id, stage, hero, water, at)
 
 
@@ -117,6 +118,10 @@ func _verify_strokes(id: String, hero: DiegoPlayer, at: Vector2) -> void:
 	var opposite_kicks := 0
 	var left_first := false
 	var right_first := false
+	var catch_and_pull := false
+	var separate_recovery := false
+	var attached_shoulders := true
+	var widest_kick := 0.0
 	for _frame in 35:
 		await _step(1)
 		for side in 2:
@@ -127,6 +132,12 @@ func _verify_strokes(id: String, hero: DiegoPlayer, at: Vector2) -> void:
 			reach_low[side] = minf(reach_low[side], wrist.y)
 			reach_high[side] = maxf(reach_high[side], wrist.y)
 			ankle_swing[side] = ankle.x - ([rig.NEAR_ANKLE, rig.FAR_ANKLE][side].x - rig.BASE.x) * rig.SCALE
+			var bone_length: float = rig.elbow_positions[side].distance_to(rig.shoulder_positions[side])
+			attached_shoulders = attached_shoulders and bone_length > 11.0 and bone_length < 16.0
+		var palm: Vector2 = rig.palm_positions[0] - rig.shoulder_positions[0]
+		catch_and_pull = catch_and_pull or (palm.x > 7.0 and absf(palm.y) < 14.0)
+		separate_recovery = separate_recovery or (palm.x < -12.0 and absf(palm.y) < 14.0)
+		widest_kick = maxf(widest_kick, absf(rig.ankle_positions[0].x - rig.ankle_positions[1].x))
 		var stagger: float = rig.wrist_positions[0].y - rig.wrist_positions[1].y
 		left_first = left_first or stagger > 15.0
 		right_first = right_first or stagger < -15.0
@@ -136,11 +147,32 @@ func _verify_strokes(id: String, hero: DiegoPlayer, at: Vector2) -> void:
 		and reach_high.x - reach_low.x > 24.0 and reach_high.y - reach_low.y > 24.0,
 		id + ": los dos brazos alcanzan por delante y barren atrás")
 	_check(left_first and right_first, id + ": alterna alcance de brazos")
+	_check(catch_and_pull and separate_recovery and attached_shoulders,
+		id + ": tracción por debajo y recobro por fuera con el hombro unido")
+	_check(widest_kick < 23.0,
+		id + ": batido corto sin gran tijera (%.2f px)" % widest_kick)
 	_check(leg_travel.x > 4.0 and leg_travel.y > 4.0 and opposite_kicks >= 6,
 		id + ": las botas hacen patadas contrarias en el mismo ciclo")
 	_check(rig.wrist_positions[0].distance_to(rig.elbow_positions[0]) > 8.0
 		and rig.ankle_positions[0].distance_to(rig.knee_positions[0]) > 8.0,
 		id + ": las cadenas flexionan los codos y las rodillas por separado")
+
+
+func _verify_glide(id: String, hero: DiegoPlayer, at: Vector2) -> void:
+	await _start_at(hero, at)
+	hero.controls.set_virtual_swim_direction(Vector2.RIGHT)
+	await _step(20)
+	hero.controls.set_virtual_swim_direction(Vector2.RIGHT * 0.36)
+	await _step(23)
+	var rig = hero.swim_rig
+	_check(hero.controls.swimming and _heading(hero).dot(Vector2.RIGHT) > 0.995
+		and rig.palm_positions[0].y < rig.shoulder_positions[0].y - 16.0
+		and rig.palm_positions[1].y < rig.shoulder_positions[1].y - 16.0,
+		id + ": al reducir esfuerzo alarga el cuerpo y planea con ambos brazos por delante")
+	_check(absf(rig._head_pitch) > 0.36
+		and is_equal_approx(hero.facing_node.transform.x.length(), 1.0)
+		and is_equal_approx(hero.facing_node.transform.y.length(), 1.0),
+		id + ": la cabeza mira por su cuenta sin comprimir el sprite completo")
 
 
 func _verify_edges(id: String, stage: CoralStage, hero: DiegoPlayer, water: CoralWater, at: Vector2) -> void:

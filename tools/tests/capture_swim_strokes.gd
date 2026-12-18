@@ -3,7 +3,7 @@ extends SceneTree
 ## Ejecutar con renderizador Compatibility y servidor de pantalla.
 
 const AUDIO_CLEANUP := preload("res://tools/tests/audio_cleanup.gd")
-const OUTPUT := "res://art/characters/diego/swim_preview"
+var output := "res://art/characters/diego/swim_preview"
 var main: Node2D
 var hero: DiegoPlayer
 var failures: int
@@ -23,9 +23,12 @@ func _frames(count: int) -> void:
 	await RenderingServer.frame_post_draw
 
 
-func _save(name: String) -> void:
-	var at := "%s/%s.png" % [OUTPUT, name]
+func _save(name: String, clip := false) -> void:
+	var at := "%s/%s.png" % [output, name]
 	var frame := root.get_texture().get_image()
+	if clip and frame != null:
+		var region := Rect2i(Vector2i(frame.get_size() / 2) - Vector2i(190, 130), Vector2i(380, 260))
+		frame = frame.get_region(region)
 	if frame == null or frame.save_png(at) != OK:
 		failures += 1
 		push_error("No se pudo guardar " + at)
@@ -38,6 +41,8 @@ func _run() -> void:
 		push_error("La secuencia de nado requiere un renderizador")
 		quit(1)
 		return
+	if not OS.get_environment("SUPER_DIEGO_SWIM_PREVIEW_DIR").is_empty():
+		output = OS.get_environment("SUPER_DIEGO_SWIM_PREVIEW_DIR")
 	root.size = Vector2i(1280, 720)
 	root.content_scale_size = Vector2i(1280, 720)
 	var storage := "user://swim-capture-%d" % Time.get_ticks_usec()
@@ -54,7 +59,7 @@ func _run() -> void:
 	var stage := main.stage as CoralStage
 	var ocean: CoralWater = stage.dive_waters.filter(func(water: CoralWater) -> bool: return water.sealed).front()
 	var at := ocean.position + Vector2(385, 340)
-	DirAccess.make_dir_recursive_absolute(OUTPUT)
+	DirAccess.make_dir_recursive_absolute(output)
 	main.set_process(false)
 	main._camera.zoom = Vector2(2.4, 2.4)
 	hero.respawn(at)
@@ -65,9 +70,19 @@ func _run() -> void:
 		push_error("La secuencia debe mostrar nado horizontal y no flotación")
 		quit(1)
 		return
-	for index in 6:
-		_save("brazada_%d" % (index + 1))
-		await _frames(6)
+	if OS.get_environment("SUPER_DIEGO_SWIM_CYCLE") == "1":
+		# Dos ciclos desde el juego a 20 imágenes por segundo de animación.
+		for index in 35:
+			_save("ciclo_%03d" % index, true)
+			await _frames(3)
+		hero.controls.set_virtual_swim_direction(Vector2.ZERO)
+		for index in 16:
+			_save("planeo_%03d" % index, true)
+			await _frames(3)
+	else:
+		for index in 8:
+			_save("brazada_%d" % (index + 1))
+			await _frames(6)
 	hero.respawn(at)
 	await _frames(3)
 	hero.controls.set_virtual_swim_direction(Vector2(-0.75, 0.66))

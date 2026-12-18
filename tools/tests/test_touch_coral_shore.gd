@@ -71,42 +71,57 @@ func _verify_shore(id: String, mirrored: bool) -> void:
 		enemy.collision_layer = 0
 		enemy._contact.monitoring = false
 	var water: CoralWater = stage.ocean_paths[0]
-	var shore := water.position.x
 	var move_start := Vector2(335 if mirrored else 945, 350)
-	hero.respawn(Vector2(shore - 42.0, 600.0))
+	for direction: float in [1.0, -1.0]:
+		await _cross_real_shore(id, water, direction, move_start)
+
+
+func _cross_real_shore(id: String, water: CoralWater, direction: float, move_start: Vector2) -> void:
+	var shore := water.position.x + (water.width if direction < 0.0 else 0.0)
+	var label := id + (" costa izquierda" if direction > 0.0 else " costa derecha")
+	_check(water.physical_shore_at(shore + direction * 100.0)
+		and is_equal_approx(water.play_surface_y(shore + direction * 57.0), water.play_surface_y(shore + direction * 161.0)),
+		label + ": la línea física del mar es horizontal")
+	hero.respawn(Vector2(shore - 42.0 * direction, 600.0))
 	await _step(8)
 	_touch(MOVE_FINGER, move_start, true)
-	var in_wade := false
+	var ankle := false
+	var knees := false
 	var wet_x := 0.0
 	for tick in 160:
-		_drag(MOVE_FINGER, move_start + Vector2(62, 0))
+		_drag(MOVE_FINGER, move_start + Vector2(62.0 * direction, 0))
 		await _step(1)
-		in_wade = in_wade or (not hero.controls.swimming and hero._wade_depth > 0.12)
-		if hero.swim_water == water and hero.position.x > shore + 242:
+		var depth: float = hero.position.y - water.play_surface_y(hero.position.x)
+		if hero.is_on_floor() and not hero.controls.swimming:
+			ankle = ankle or (depth > 8.0 and depth < 24.0)
+			knees = knees or (depth > 32.0 and depth < 52.0)
+		if hero.swim_water == water and (hero.position.x - shore) * direction > 242.0:
 			wet_x = hero.position.x
 			break
-	if not _check(in_wade and wet_x > 0.0 and game.touch._pointers.has(MOVE_FINGER)
-			and hero.controls.swim_direction().x > 0.55 and hero.swim_rig.visible,
-			id + ": el mismo pulgar camina, vadea y activa brazadas"):
+	if not _check(ankle and knees and not is_zero_approx(wet_x) and game.touch._pointers.has(MOVE_FINGER)
+			and hero.controls.swim_direction().x * direction > 0.55 and hero.swim_rig.visible,
+			label + ": mismo pulgar camina, baja apoyado por tobillos y rodillas y activa brazadas"):
 		_touch(MOVE_FINGER, move_start, false)
 		return
-	var out_wade := false
+	var climbing := false
 	var reversal := false
 	for tick in 190:
-		_drag(MOVE_FINGER, move_start + Vector2(-85, 0))
+		_drag(MOVE_FINGER, move_start + Vector2(-85.0 * direction, 0))
 		await _step(1)
-		reversal = reversal or (hero.swim_water == water and hero.position.x < wet_x - 25.0)
-		out_wade = out_wade or (not hero.controls.swimming and hero._wade_depth > 0.10)
-		if hero.position.x < shore - 35.0:
+		reversal = reversal or (hero.swim_water == water and (wet_x - hero.position.x) * direction > 25.0)
+		climbing = climbing or (not hero.controls.swimming and hero.is_on_floor()
+			and hero.position.y > 626.0 and hero.position.y < 648.0)
+		if (hero.position.x - shore) * direction < -35.0:
 			break
-	_check(reversal and out_wade and hero.position.x < shore - 35.0 and not hero.controls.swimming
-		and hero.is_on_floor() and game.touch._pointers.has(MOVE_FINGER),
-		id + ": invierte y vuelve a la arena sin soltar ni pulsar salto")
-	_touch(MOVE_FINGER, move_start + Vector2(-85, 0), false)
+	_check(reversal and climbing and (hero.position.x - shore) * direction < -35.0 and not hero.controls.swimming
+		and hero.is_on_floor() and absf(hero.position.y - 600.0) < 1.0 and game.touch._pointers.has(MOVE_FINGER),
+		label + ": vuelve a subir la arena sin soltar ni pulsar salto")
+	_touch(MOVE_FINGER, move_start + Vector2(-85.0 * direction, 0), false)
 	await _step(3)
 	_check(is_zero_approx(hero.controls.horizontal()) and hero.held_object == null and hero._action.is_empty()
 		and not hero.controls._presses.has(&"grab_throw") and not hero.swim_rig.visible,
-		id + ": al soltar no queda dirección ni recoge/lanza por error")
+		label + ": al soltar no queda dirección ni recoge/lanza por error")
+
 
 func _check(ok: bool, label: String) -> bool:
 	checks += 1
