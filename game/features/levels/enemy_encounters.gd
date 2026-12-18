@@ -36,6 +36,15 @@ const SLOTS := {
 }
 
 
+static func is_authored_adventure(level: ForestLevelDefinition) -> bool:
+	# Los bancos de prueba pueden reutilizar un ID de campaña con otra geometría.
+	# La ruta lógica devuelve el mismo recurso cacheado aun después del remapeo del APK.
+	if not SLOTS.has(level.level_id):
+		return false
+	var path := "res://game/data/worlds/%s/level_%02d.tres" % [level.world_id, level.level_number]
+	return ResourceLoader.exists(path) and ResourceLoader.load(path) == level
+
+
 static func populate(level: ForestLevelDefinition, pacing: RoutePacing) -> ForestLevelDefinition:
 	var slots: Array = SLOTS.get(level.level_id, [])
 	if slots.is_empty():

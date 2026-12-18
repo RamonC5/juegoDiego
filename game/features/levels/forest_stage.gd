@@ -61,11 +61,13 @@ var original_definition: ForestLevelDefinition
 
 
 func apply_route_pacing() -> void:
+	var campaign_encounters := EnemyEncounters.is_authored_adventure(DEFINITION)
 	route_pacing = RoutePacing.for_level(DEFINITION.level_id)
 	if not route_pacing.bands.is_empty():
 		original_definition = DEFINITION
 		DEFINITION = route_pacing.compact(original_definition)
-	DEFINITION = EnemyEncounters.populate(DEFINITION, route_pacing)
+	if campaign_encounters:
+		DEFINITION = EnemyEncounters.populate(DEFINITION, route_pacing)
 	if OS.has_feature("android") and original_definition != null:
 		print("SUPER_DIEGO_PACE_READY level=%s goal=%d" % [DEFINITION.level_id, int(DEFINITION.goal.x)])
 
