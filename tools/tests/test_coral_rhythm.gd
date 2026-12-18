@@ -1,7 +1,7 @@
 extends "res://tools/tests/test_forest_route.gd"
 ## Encuentros de la Costa real: arena de entrada, balsa antigua y arrecife.
 
-const CORAL_FAUNA := ["brincamar", "erifaro", "pinzamarea", "rayaleta", "tintapop"]
+const CORAL_FAUNA := ["pinzamarea", "brincamar", "rayaleta", "erifaro", "tintapop"]
 
 
 func _run() -> void:
@@ -80,8 +80,10 @@ func _check_encounters(coral: CoralStage, id: String) -> void:
 			underwater_guard = underwater_guard or (supported and water != null and water.sealed)
 	var ids := native_species.keys()
 	ids.sort()
-	check(ids == CORAL_FAUNA and submerged_species.size() == 5,
-		id + ": las cinco especies locales están activas y aparecen también en el arrecife")
+	var expected := CORAL_FAUNA.slice(0, spec.level_number + 2)
+	expected.sort()
+	check(ids == expected and submerged_species.size() == expected.size(),
+		id + ": las especies previstas para esta aventura aparecen también en el arrecife")
 	check(dry_guard and underwater_guard, id + ": hay apoyo físico para patrullas tanto en la arena como bajo el mar")
 
 
@@ -147,11 +149,25 @@ func _dive_away_from_leap(leaper: BiomeEnemy) -> bool:
 
 
 func _swim_around_ray(coral: CoralStage) -> bool:
-	var ray := _find_native(coral, "rayaleta", true)
-	if not is_instance_valid(ray):
-		return false
+	# La progresión añade rayas en galerías que requieren otro giro. Probar
+	# una maniobra vertical con una raya real y sitio para nadar por arriba.
+	for enemy in coral.enemies:
+		if enemy.kind != "rayaleta":
+			continue
+		var ray := enemy as BiomeEnemy
+		var water := ray.get("water") as CoralWater
+		if water == null or not water.sealed or not await _swim_over_ray(ray, water):
+			continue
+		return true
+	return false
+
+
+func _swim_over_ray(ray: BiomeEnemy, water: CoralWater) -> bool:
 	_isolate(ray)
-	var water := ray.get("water") as CoralWater
+	ray.set_physics_process(true)
+	ray.collision_layer = 4
+	ray._contact.monitoring = true
+	ray.reset_awareness()
 	var origin := ray._home
 	hero.respawn(origin + Vector2(-107.0, 11.0))
 	hero.invulnerability = 0.0

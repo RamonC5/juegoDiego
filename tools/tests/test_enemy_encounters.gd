@@ -71,7 +71,8 @@ func _run() -> void:
 						var water := native.get("water") as Node2D
 						if water != null and water.sealed:
 							live_ocean_kinds[native.kind] = true
-				_check(stable and live_ocean_kinds.size() == 5, id + ": plazas recompuestas y cinco especies marinas visibles")
+				_check(stable and live_ocean_kinds.size() == number + 2,
+					id + ": plazas recompuestas y %d especies marinas de esta aventura visibles" % (number + 2))
 			var added_kinds := {}
 			for idx in range(base.enemy_spawns.size(), legacy.enemy_spawns.size()):
 				var historical_kind: String = legacy.enemy_kinds[idx]

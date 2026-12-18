@@ -59,7 +59,7 @@ func _run() -> void:
 	check(stage.DEFINITION.subtitle == "Las raíces de Nudor" and stage.bridges[0].definition.display_name == "Las raíces antiguas", "Nombres acentuados conservados al cargar el recurso")
 	check(stage.checkpoint_positions().size() == 3 and stage.level_keys.size() == 3, "Tres llaves y exactamente tres faroles")
 	check(not is_instance_valid(stage.secret_grove) and not is_instance_valid(stage.canopy_secret), "Secreto pendiente, sin construir una ubicación no validada")
-	check(stage.spring_pads.size() == stage.DEFINITION.spring_positions.size() and not stage.spring_pads.is_empty() and stage.enemies.size() == stage.DEFINITION.enemy_spawns.size() and stage.route_pacing.compact(main.level_definition).enemy_spawns.size() < main.level_definition.enemy_spawns.size() and stage.enemies.filter(func(e: ForestEnemy): return e.kind == "bananeco").size() == 2, "Contenido nuevo compuesto en el nivel real")
+	check(stage.spring_pads.size() == stage.DEFINITION.spring_positions.size() and not stage.spring_pads.is_empty() and stage.enemies.size() == stage.DEFINITION.enemy_spawns.size() and stage.route_pacing.compact(main.level_definition).enemy_spawns.size() < main.level_definition.enemy_spawns.size() and stage.enemies.filter(func(e: ForestEnemy): return e.kind == "bananeco").size() == 4, "Contenido nuevo compuesto en el nivel real")
 	check(stage.firefly != null, "El ayudante puede acompañar en la nueva aventura")
 	hero.invulnerability = 100000.0
 	hero.health = 2

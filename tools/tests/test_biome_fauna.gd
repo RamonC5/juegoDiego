@@ -5,6 +5,7 @@ extends SceneTree
 const LEGACY := ["terron", "moflete", "goteron", "noctilo", "vainete", "plumin", "remiendo", "pinzote", "chispero", "briznon"]
 const FAUNA_PATH := "res://game/features/enemies/fauna/biome_fauna.gd"
 const AUDIO_CLEANUP := preload("res://tools/tests/audio_cleanup.gd")
+const INTRO_MINIMUM := 0.20
 
 var _checks: int
 var _failures: int
@@ -35,6 +36,10 @@ func _run() -> void:
 	if not _check(_fauna != null, "Falta el catálogo ejecutable de fauna por bioma"):
 		_finish()
 		return
+	if not _check(_fauna.get_script_method_list().any(func(method: Dictionary): return str(method.name) == "active_roster"),
+			"Falta el reparto progresivo por aventura"):
+		_finish()
+		return
 	var scratch := "user://biome-fauna-%d" % Time.get_ticks_usec()
 	var progress := LevelProgress.new(scratch + ".json")
 	ProjectSettings.set_setting("super_diego/preview_routes", false)
@@ -44,6 +49,7 @@ func _run() -> void:
 		_check(roster.size() == 5, world_id + ": exactamente cinco especies en el catálogo")
 		var expected := _verify_roster(world_id, roster)
 		var seen := {}
+		var previous := {}
 		for level in range(1, 4):
 			var id := "%s_level_%02d" % [world_id, level]
 			var destination := ForestAdventureCatalog.scene_for(id, progress)
@@ -58,9 +64,13 @@ func _run() -> void:
 			if _check(is_instance_valid(stage) and stage.DEFINITION.level_id == id, id + ": composición real cargada"):
 				_scenes += 1
 				var baseline := _verify_route(stage, main.level_definition)
-				_verify_enemies(stage, baseline, expected, seen)
-				if level == 1:
-					await _verify_enemy_recreation(stage)
+				var allowed := _phase_roster(world, level, expected, id)
+				var newcomer := _verify_nesting(allowed, previous, id, level)
+				var counts := _verify_enemies(stage, baseline, expected, seen)
+				_verify_progression(stage, counts, allowed, previous, newcomer)
+				_verify_authored_sites(stage, baseline, allowed, newcomer)
+				previous = counts
+				await _verify_enemy_recreation(stage, newcomer)
 				await _verify_lanterns(stage)
 			main.queue_free()
 			await process_frame
@@ -138,7 +148,8 @@ func _verify_route(stage: ForestStage, authored: ForestLevelDefinition) -> Fores
 		_check(key.slot == idx and key.definition == compact.key_definition and key.position == compact.key_positions[idx]
 			and not key.taken, "%s: la llave %d mantiene su índice, posición y arte" % [id, idx + 1])
 	_check(spec.secret_grove == compact.secret_grove and spec.canopy_secret == compact.canopy_secret
-		and spec.fragment_ids == compact.fragment_ids and spec.fragment_positions == compact.fragment_positions,
+		and spec.fragment_ids == compact.fragment_ids and spec.fragment_positions == compact.fragment_positions
+		and spec.crystal_positions == compact.crystal_positions,
 		id + ": secretos y colección opcionales intactos")
 	if stage is CampaignStage:
 		var path := "res://game/data/worlds/%s/secret_%02d.json" % [spec.world_id, spec.level_number]
@@ -150,7 +161,7 @@ func _verify_route(stage: ForestStage, authored: ForestLevelDefinition) -> Fores
 	return EnemyEncounters.populate(compact, stage.route_pacing)
 
 
-func _verify_enemies(stage: ForestStage, baseline: ForestLevelDefinition, expected: Dictionary, seen: Dictionary) -> void:
+func _verify_enemies(stage: ForestStage, baseline: ForestLevelDefinition, expected: Dictionary, seen: Dictionary) -> Dictionary:
 	var spec := stage.DEFINITION
 	var id := spec.level_id
 	# Consultar los nodos ya compuestos: tipar Coral aquí precarga recursos
@@ -170,7 +181,7 @@ func _verify_enemies(stage: ForestStage, baseline: ForestLevelDefinition, expect
 		if not _check(expected.has(enemy.kind) and not LEGACY.has(enemy.kind), context + ": pertenece exclusivamente a este mundo"):
 			continue
 		seen[enemy.kind] = true
-		level_kinds[enemy.kind] = true
+		level_kinds[enemy.kind] = int(level_kinds.get(enemy.kind, 0)) + 1
 		_check(enemy.spawn_index == idx and enemy.has_visible_art(), context + ": índice estable y sprite visible")
 		var entry: Dictionary = expected[enemy.kind]
 		var sprite := enemy._visual.texture as AtlasTexture
@@ -185,16 +196,90 @@ func _verify_enemies(stage: ForestStage, baseline: ForestLevelDefinition, expect
 			var volume := enemy.get("water") as Node2D
 			_check(habitat == "water" and is_instance_valid(volume) and volume.sealed,
 				context + ": la variante de raya del arrecife es completamente submarina")
-		# En Coral, una baja por falta de sustrato puede desplazar índices
-		# posteriores. Reconocer las posiciones antiguas, no su índice nuevo.
-		var unchanged := baseline.enemy_spawns.has(point) if has_ocean else (
-			idx < baseline.enemy_spawns.size() and point == baseline.enemy_spawns[idx])
-		if unchanged:
+		# Reconocer la geometría anterior sin fiarnos de un índice desplazado;
+		# un cambio de hábitat se comprueba aunque el origen sea el mismo.
+		var old_index := baseline.enemy_spawns.find(point)
+		var same_habitat := old_index >= 0 and (baseline.enemy_kinds[old_index] in EnemyPursuitProfiles.FLYERS) == enemy.is_flyer()
+		if same_habitat:
 			continue
 		_new_sites += 1
 		_verify_new_site(stage, enemy, point, habitat, context)
-	_check(level_kinds.size() >= 3, id + ": variedad presente en esta aventura")
-	_verify_authored_sites(stage, baseline)
+	return level_kinds
+
+
+func _phase_roster(world: int, level: int, world_roster: Dictionary, label: String) -> Dictionary:
+	var by_id := {}
+	var active: Array[Dictionary] = _fauna.active_roster(world, level)
+	for entry in active:
+		var kind := str(entry.get("id", ""))
+		_check(world_roster.has(kind) and not by_id.has(kind), label + ": ficha activa de la especie correcta " + kind)
+		by_id[kind] = entry
+	_check(active.size() == level + 2 and by_id.size() == level + 2,
+		label + ": el catálogo activa exactamente %d especies" % (level + 2))
+	return by_id
+
+
+func _verify_nesting(allowed: Dictionary, previous: Dictionary, label: String, level: int) -> String:
+	if level == 1:
+		return ""
+	var late := allowed.keys().filter(func(kind: String): return not previous.has(kind))
+	_check(previous.size() == level + 1 and previous.keys().all(func(kind: String): return allowed.has(kind)) and late.size() == 1,
+		label + ": añade una sola especie y conserva todas las ya jugadas")
+	return str(late[0]) if late.size() == 1 else ""
+
+
+func _verify_progression(stage: ForestStage, counts: Dictionary, allowed: Dictionary, previous: Dictionary, newcomer: String) -> void:
+	var spec := stage.DEFINITION
+	var label := spec.level_id
+	_check(counts.size() == spec.level_number + 2 and counts.keys().all(func(kind: String): return allowed.has(kind))
+		and allowed.keys().all(func(kind: String): return counts.has(kind)),
+		label + ": la escena real contiene solo y todas las especies de su aventura")
+	if spec.level_number == 1 or newcomer.is_empty():
+		print("CURVA %s: %s" % [label, counts])
+		return
+	var introductions := 0
+	var earliest := INF
+	var center := INF
+	var limit := lerpf(spec.spawn.x, spec.goal.x, INTRO_MINIMUM)
+	for enemy in stage.enemies:
+		if not is_instance_valid(enemy) or enemy.kind != newcomer:
+			continue
+		var point := spec.enemy_spawns[enemy.spawn_index]
+		var design: Variant = enemy.get("design")
+		var reach := _influence_reach(design) if design is Dictionary else 0.0
+		# Restar el alcance de aviso y acercamiento desde el borde izquierdo:
+		# medir solo el centro permitiría detectarlo antes del 20%.
+		var starts := minf(point.x, minf(point.z, enemy.patrol.x)) - reach
+		earliest = minf(earliest, starts)
+		center = minf(center, point.x)
+		introductions += 1
+		_check(starts + 1.0 >= limit,
+			"%s: %s #%d no alcanza el primer 20%% (umbral %.0f, influencia %.0f)" % [label, newcomer, enemy.spawn_index, limit, starts])
+	_check(introductions > 0 and introductions == int(counts.get(newcomer, 0)), label + ": toda aparición nueva se verifica físicamente")
+	for kind: String in previous:
+		var older := int(counts.get(kind, 0))
+		_check(older > 0 and introductions > older,
+			"%s: %s es más frecuente que %s, que permanece (%d frente a %d)" % [label, newcomer, kind, introductions, older])
+	var has_old_before := false
+	var has_old_after := false
+	for enemy in stage.enemies:
+		if not is_instance_valid(enemy) or not previous.has(enemy.kind):
+			continue
+		var x := spec.enemy_spawns[enemy.spawn_index].x
+		has_old_before = has_old_before or x < center
+		has_old_after = has_old_after or x > center
+	_check(has_old_before and has_old_after, label + ": las especies conocidas reaparecen antes y después de la presentación")
+	var percentage := 100.0 * (earliest - spec.spawn.x) / maxf(1.0, spec.goal.x - spec.spawn.x)
+	print("CURVA %s: %s; %s desde %.1f%%" % [label, counts, newcomer, percentage])
+
+
+func _influence_reach(design: Dictionary) -> float:
+	# BiomeEnemy deja que estos cazadores detecten a Diego y se orienten
+	# 115 px antes que los demás. La medida es un límite prudente, sin
+	# suponer que un muro o una diferencia de cota bloqueen el aviso.
+	var approach := 115.0 if design.get("attack") in ["charge", "leap", "dive", "claw"] \
+		and design.get("movement") != "anchor" else 0.0
+	return float(design.get("reach", 0.0)) + approach
 
 
 func _verify_new_site(stage: ForestStage, enemy: ForestEnemy, point: Vector4, habitat: String, context: String) -> void:
@@ -244,7 +329,7 @@ func _verify_new_site(stage: ForestStage, enemy: ForestEnemy, point: Vector4, ha
 		_check(clear, context + ": el vuelo nuevo no nace ni patrulla enterrado")
 
 
-func _verify_authored_sites(stage: ForestStage, baseline: ForestLevelDefinition) -> void:
+func _verify_authored_sites(stage: ForestStage, baseline: ForestLevelDefinition, allowed: Dictionary, newcomer: String) -> void:
 	var spec := stage.DEFINITION
 	var world := int(spec.world_id.get_slice("_", 1))
 	var pair := (world - 1) / 2 * 2 + 1
@@ -252,20 +337,39 @@ func _verify_authored_sites(stage: ForestStage, baseline: ForestLevelDefinition)
 	if not _check(ResourceLoader.exists(path, "Script"), spec.level_id + ": ficha de ubicaciones de la pareja de mundos"):
 		return
 	var source: Script = load(path)
+	var expected_slots := baseline.enemy_spawns.size()
 	for slot: Dictionary in source.placements(world, spec.level_number):
 		var x := float(slot.x)
 		var half := float(slot.half)
 		var pace := stage.route_pacing
 		var expected := Vector4(pace.project(x), float(slot.y), pace.project(x - half), pace.project(x + half))
-		var matching := 0
-		# Las plazas acuáticas antiguas de Coral siguen en el mismo sitio,
-		# aunque los cambios de sustrato reordenen la lista de encuentros.
-		var from_index := 0 if _has_ocean(stage) else baseline.enemy_spawns.size()
-		for idx in range(from_index, spec.enemy_spawns.size()):
+		var matches := 0
+		var slot_index := -1
+		for idx in spec.enemy_spawns.size():
 			if spec.enemy_spawns[idx].is_equal_approx(expected) and spec.enemy_kinds[idx] == str(slot.id):
-				matching += 1
-		_check(not pace.omits(x) and not pace.omits(x - half) and not pace.omits(x + half) and matching == 1,
-			"%s: %s en %.0f se proyecta una sola vez, no cae en un empalme" % [spec.level_id, slot.id, x])
+				matches += 1
+				slot_index = idx
+		var kind := str(slot.id)
+		var blocked_intro := kind == newcomer and allowed.has(kind) and expected.z - _influence_reach(allowed[kind]) \
+			< lerpf(spec.spawn.x, spec.goal.x, INTRO_MINIMUM)
+		if not allowed.has(kind) or blocked_intro:
+			_check(matches == 0, "%s: %s en %.0f no puede saltarse la introducción" % [spec.level_id, kind, x])
+		else:
+			_check(not pace.omits(x) and not pace.omits(x - half) and not pace.omits(x + half) and matches == 1,
+				"%s: %s en %.0f se proyecta una sola vez, no cae en un empalme" % [spec.level_id, kind, x])
+			if bool(slot.get("replace_nearby_ground", false)):
+				var historical := 2 if spec.level_number == 1 else 3
+				var replaces := slot_index >= 0 and slot_index < baseline.enemy_spawns.size() - historical
+				if replaces:
+					var old_point := baseline.enemy_spawns[slot_index]
+					replaces = old_point.y > 548.0 and absf(old_point.x - expected.x) < 1800.0
+				_check(replaces and _has_floor(stage, Vector2(expected.x, expected.y)),
+					"%s: %s en %.0f usa su rama física y sustituye una patrulla cercana" % [spec.level_id, kind, x])
+			else:
+				expected_slots += 1
+	if not _has_ocean(stage):
+		_check(spec.enemy_spawns.size() == expected_slots,
+			spec.level_id + ": sin aumentar la población al convertir patrullas en vuelos o ramas")
 
 
 func _has_ocean(stage: ForestStage) -> bool:
@@ -303,17 +407,21 @@ func _has_floor(stage: ForestStage, local: Vector2) -> bool:
 	return not stage.get_world_2d().direct_space_state.intersect_ray(ray).is_empty()
 
 
-func _verify_enemy_recreation(stage: ForestStage) -> void:
-	if stage.enemies.is_empty() or not is_instance_valid(stage.enemies[0]):
+func _verify_enemy_recreation(stage: ForestStage, tested_kind: String) -> void:
+	var old: ForestEnemy
+	for enemy in stage.enemies:
+		if is_instance_valid(enemy) and (tested_kind.is_empty() or enemy.kind == tested_kind):
+			old = enemy
+			break
+	if not _check(is_instance_valid(old), stage.DEFINITION.level_id + ": muestra de la especie para reaparición"):
 		return
-	var old := stage.enemies[0]
 	var kind := old.kind
 	var spawn := old.spawn_index
 	var instance_id := old.get_instance_id()
 	old.defeat(false)
 	stage.respawn_player()
 	await physics_frame
-	var restored := stage.enemies[0]
+	var restored := stage.enemies[spawn]
 	_check(is_instance_valid(restored) and restored.get_instance_id() != instance_id
 		and restored.active and restored.kind == kind and restored.spawn_index == spawn
 		and restored.has_visible_art() and stage.defeated_enemies == 0,

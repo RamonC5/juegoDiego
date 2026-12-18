@@ -3,7 +3,7 @@ extends SceneTree
 ## Se aísla solo el encuentro al acercar al jugador, no se simula todo el nivel.
 
 const AUDIO_CLEANUP := preload("res://tools/tests/audio_cleanup.gd")
-const SPECIES := ["brincamar", "pinzamarea", "tintapop", "rayaleta", "erifaro"]
+const SPECIES := ["pinzamarea", "brincamar", "rayaleta", "erifaro", "tintapop"]
 
 var checks: int
 var failures: int
@@ -58,15 +58,26 @@ func _run() -> void:
 func _verify_world(id: String, stage: CoralStage, hero: DiegoPlayer) -> void:
 	var seen := {}
 	var ocean := {}
+	var quarters := [{}, {}, {}, {}]
+	var earliest := {}
+	var definition := stage.DEFINITION
+	var expected := SPECIES.slice(0, definition.level_number + 2)
+	var route_length := maxf(1.0, definition.goal.x - definition.spawn.x)
 	var shallow_fish := false
 	var rays := true
 	var candidates := {}
 	for enemy in stage.enemies:
-		if not _check(enemy is BiomeEnemy and enemy.kind in SPECIES and enemy.has_visible_art(),
+		if not _check(enemy is BiomeEnemy and enemy.kind in expected and enemy.has_visible_art(),
 				id + ": solo fauna exclusiva con arte visible"):
 			continue
-		seen[enemy.kind] = true
+		var spawn := definition.enemy_spawns[enemy.spawn_index]
+		var phase := (spawn.x - definition.spawn.x) / route_length
+		var slice: Dictionary = quarters[clampi(int(phase * 4.0), 0, 3)]
+		slice[enemy.kind] = true
+		seen[enemy.kind] = int(seen.get(enemy.kind, 0)) + 1
 		var native := enemy as BiomeEnemy
+		var front := (spawn.z - float(native.design.reach) - definition.spawn.x) / route_length
+		earliest[enemy.kind] = minf(float(earliest.get(enemy.kind, 1.0)), front)
 		var water := native.get("water") as CoralWater
 		if native.kind == "rayaleta":
 			rays = rays and is_instance_valid(water) and water.sealed and native.design.attack == "torpedo"
@@ -87,10 +98,25 @@ func _verify_world(id: String, stage: CoralStage, hero: DiegoPlayer) -> void:
 				id + ": " + native.kind + " tiene sustrato real bajo los pies")
 		if not candidates.has(native.kind):
 			candidates[native.kind] = native
-	_check(seen.size() == 5 and ocean.size() == 5, id + ": las cinco especies viven también en el área nueva")
+	var ids := seen.keys()
+	ids.sort()
+	var all_expected := expected.duplicate()
+	all_expected.sort()
+	_check(ids == all_expected and ocean.size() == expected.size(),
+		id + ": aparecen exactamente las especies previstas, también en el área sumergida")
+	var earlier := expected if definition.level_number == 1 else expected.slice(0, expected.size() - 1)
+	for index in quarters.size():
+		for kind: String in earlier:
+			_check(quarters[index].has(kind), "%s: %s sigue presente en el tramo %d" % [id, kind, index + 1])
+	if definition.level_number > 1:
+		var newcomer: String = expected.back()
+		_check(float(earliest.get(newcomer, -1.0)) >= 0.20, id + ": ni el alcance del aviso nuevo empieza antes del 20 %")
+		for kind: String in earlier:
+			_check(int(seen.get(newcomer, 0)) > int(seen.get(kind, 0)), id + ": " + newcomer + " supera en número a " + kind)
+	print("%s · %s" % [id, seen])
 	_check(shallow_fish, id + ": conserva el Brincamar del canal antiguo junto a una balsa")
 	_check(rays, id + ": ninguna raya heredada vuela en arena o aire")
-	for kind: String in SPECIES:
+	for kind: String in expected:
 		var enemy := candidates.get(kind) as BiomeEnemy
 		if _check(is_instance_valid(enemy), id + ": encuentro real nuevo con " + kind):
 			await _verify_attack(id, stage, hero, enemy)

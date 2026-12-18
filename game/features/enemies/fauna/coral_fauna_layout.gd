@@ -1,10 +1,11 @@
 extends RefCounted
-## Sitios de fauna solo para las aventuras con volúmenes marinos nuevos.
-## Los encuentros de balsa y los soportes del cangrejo/erizo no se reescriben.
+## Costa empieza con pinza, pez y raya; añade púas en 2-2 y tinta en 2-3.
+## La distribución usa x ya compactada y los colliders marinos reales.
 
 const KEY_BUFFER := 306.0
 const REST_BUFFER := 465.0
 const SECRET_RIGHT := 1690.0
+const LAND_SPECIES := ["pinzamarea", "erifaro"]
 
 
 static func prepare(stage: ForestStage) -> void:
@@ -20,47 +21,163 @@ static func prepare(stage: ForestStage) -> void:
 			terrain.append(Rect2(platform.position, platform.dimensions))
 	var types: Array[String] = []
 	var points: Array[Vector4] = []
-	var occupied: Array[Vector4] = []
-	for index in before.enemy_kinds.size():
-		var kind: String = before.enemy_kinds[index]
-		if kind != "rayaleta":
-			occupied.append(before.enemy_spawns[index])
+	var ray_homes: Array[Vector4] = []
+	var introduced := INF
+	if before.level_number > 1:
+		var newcomer := "erifaro" if before.level_number == 2 else "tintapop"
+		introduced = BiomeFauna.newcomer_gate(before, BiomeFauna.profile(newcomer))
+	var erizo_order := [0, 0, 0, 0]
 	for index in before.enemy_kinds.size():
 		var kind: String = before.enemy_kinds[index]
 		var point := before.enemy_spawns[index]
 		if kind == "rayaleta":
-			# Las antiguas repisas aéreas pasan a carriles marinos, no se deja
-			# una raya voladora junto a un farol seco ni dentro de una pared.
-			var moved := _find_site(stage, ocean, terrain, occupied, point.x, "rayaleta", 690.0)
-			if not is_finite(moved.x):
-				continue
-			point = moved
-			occupied.append(point)
-		elif kind in ["pinzamarea", "erifaro"]:
+			ray_homes.append(point)
+			continue
+		if kind == "tintapop" and (before.level_number < 3 or point.z < introduced):
+			continue
+		if kind in LAND_SPECIES:
 			point = _actual_ground(terrain, point)
 			if not is_finite(point.x):
 				continue
+			if before.level_number == 1 or (before.level_number == 2 and point.z < introduced):
+				kind = "pinzamarea"
+			elif before.level_number == 2:
+				var quarter := _quarter(before, point.x)
+				# Cuatro erizos por pinza tras el primer tramo, conservando una
+				# pinza como mínimo en los tramos con patrulla terrestre.
+				kind = "pinzamarea" if erizo_order[quarter] % 5 == 0 else "erifaro"
+				erizo_order[quarter] += 1
 		points.append(point)
 		types.append(kind)
 
-	# Tres sectores a distintas profundidades, separados de las llaves y refugios.
-	# Usar x del recorrido compactado evita desplazar una segunda vez los sitios.
-	for entry: Array in [
-		["brincamar", 0.21], ["tintapop", 0.34],
-		["brincamar", 0.57], ["tintapop", 0.73], ["brincamar", 0.86],
-	]:
-		var site := _find_site(stage, ocean, terrain, occupied, before.width * float(entry[1]), str(entry[0]), 2690.0)
-		if is_finite(site.x):
-			points.append(site)
-			types.append(str(entry[0]))
-			occupied.append(site)
+	# Recolocar antiguas repisas aéreas en el mar y conservar exactamente
+	# los peces de las balsas: nunca sustituirlos al distribuir especies.
+	for point: Vector4 in ray_homes:
+		var moved := _find_site(stage, ocean, terrain, points, point.x, "rayaleta", 690.0)
+		if is_finite(moved.x):
+			points.append(moved)
+			types.append("rayaleta")
+	for quarter in 4:
+		var left := _route_x(before, quarter / 4.0)
+		var right := _route_x(before, (quarter + 1) / 4.0)
+		for swimmer in ["brincamar", "rayaleta"]:
+			if _count_in(types, points, swimmer, left, right) > 0:
+				continue
+			var site := _find_site(stage, ocean, terrain, points, lerpf(left, right, 0.53),
+				swimmer, (right - left) * 0.60, left, right)
+			if is_finite(site.x):
+				points.append(site)
+				types.append(swimmer)
+
+	if before.level_number == 1:
+		_balance_first_adventure(stage, ocean, terrain, types, points)
+	elif before.level_number == 3:
+		_install_tintapop(stage, ocean, terrain, types, points, introduced)
 	after.enemy_kinds = types
 	after.enemy_spawns = points
 	stage.DEFINITION = after
 
 
+static func _balance_first_adventure(stage: ForestStage, ocean: Array, terrain: Array[Rect2],
+		types: Array[String], points: Array[Vector4]) -> void:
+	var level := stage.DEFINITION
+	for quarter in 4:
+		var left := _route_x(level, quarter / 4.0)
+		var right := _route_x(level, (quarter + 1) / 4.0)
+		for swimmer: String in ["brincamar", "rayaleta"]:
+			var anchor := lerpf(left, right, 0.41 if swimmer == "brincamar" else 0.73)
+			var visits: Array[int] = []
+			for index in points.size():
+				var point := points[index]
+				if types[index] == "pinzamarea" and point.x >= left and point.x < right \
+						and _volume_at(ocean, point.x, 100.0) != null:
+					visits.append(index)
+			visits.sort_custom(func(a: int, b: int) -> bool:
+				return absf(points[a].x - anchor) < absf(points[b].x - anchor))
+			for index in visits:
+				var occupied := points.duplicate()
+				occupied.remove_at(index)
+				var replacement := _find_site(stage, ocean, terrain, occupied, points[index].x,
+					swimmer, 470.0, left, right)
+				if not is_finite(replacement.x):
+					continue
+				# Mantener delante en la lista el Brincamar original de balsa;
+				# los peces nuevos son encuentros marinos añadidos al repertorio.
+				types.remove_at(index)
+				points.remove_at(index)
+				types.append(swimmer)
+				points.append(replacement)
+				break
+
+
+static func _install_tintapop(stage: ForestStage, ocean: Array, terrain: Array[Rect2],
+		types: Array[String], points: Array[Vector4], introduced: float) -> void:
+	var level := stage.DEFINITION
+	var counts := {}
+	for kind in types:
+		counts[kind] = int(counts.get(kind, 0)) + 1
+	# Alternar los tres sectores finales y sustituir un encuentro existente
+	# en lugar de superponer tinta a cada patrulla. No ceder el último de
+	# ningún tipo terrestre en su tramo.
+	var changed := true
+	while changed:
+		changed = false
+		for quarter in range(1, 4):
+			var left := _route_x(level, quarter / 4.0)
+			var right := _route_x(level, (quarter + 1) / 4.0)
+			var runner_up := 0
+			for earlier: String in ["pinzamarea", "erifaro", "brincamar", "rayaleta"]:
+				runner_up = maxi(runner_up, int(counts.get(earlier, 0)))
+			if int(counts.get("tintapop", 0)) >= runner_up + 2 \
+					and _count_in(types, points, "tintapop", left, right) >= 1:
+				continue
+			var candidates: Array[int] = []
+			for index in points.size():
+				var kind := types[index]
+				var point := points[index]
+				if kind in LAND_SPECIES and point.x >= left and point.x < right and point.z >= introduced \
+						and _count_in(types, points, kind, left, right) > 1:
+					candidates.append(index)
+			candidates.sort_custom(func(a: int, b: int) -> bool:
+				var count_a := int(counts.get(types[a], 0))
+				var count_b := int(counts.get(types[b], 0))
+				return points[a].x < points[b].x if count_a == count_b else count_a > count_b)
+			for index in candidates:
+				var point := points[index]
+				var occupied := points.duplicate()
+				occupied.remove_at(index)
+				var replacement := _find_site(stage, ocean, terrain, occupied, point.x, "tintapop",
+					640.0, maxf(left, introduced), right)
+				if not is_finite(replacement.x):
+					continue
+				counts[types[index]] -= 1
+				counts["tintapop"] = int(counts.get("tintapop", 0)) + 1
+				types[index] = "tintapop"
+				points[index] = replacement
+				changed = true
+				break
+
+
+static func _route_x(level: ForestLevelDefinition, fraction: float) -> float:
+	return lerpf(level.spawn.x, level.goal.x, fraction)
+
+
+static func _quarter(level: ForestLevelDefinition, x: float) -> int:
+	return clampi(int((x - level.spawn.x) * 4.0 / maxf(1.0, level.goal.x - level.spawn.x)), 0, 3)
+
+
+static func _count_in(types: Array[String], points: Array[Vector4], species: String,
+		left: float, right: float) -> int:
+	var count := 0
+	for index in points.size():
+		if types[index] == species and points[index].x >= left and points[index].x < right:
+			count += 1
+	return count
+
+
 static func _find_site(stage: ForestStage, ocean: Array, terrain: Array[Rect2],
-		occupied: Array[Vector4], preferred: float, kind: String, search: float) -> Vector4:
+		occupied: Array[Vector4], preferred: float, kind: String, search: float,
+		left: float = -INF, right: float = INF) -> Vector4:
 	var half := 83.0 if kind == "rayaleta" else (51.0 if kind == "brincamar" else 45.0)
 	var height := 49.0
 	var radius := 0.0
@@ -68,7 +185,7 @@ static func _find_site(stage: ForestStage, ocean: Array, terrain: Array[Rect2],
 		var signs := [1.0] if is_zero_approx(radius) else [-1.0, 1.0]
 		for direction: float in signs:
 			var x := preferred + direction * radius
-			if not _safe_x(stage.DEFINITION, x, half):
+			if x - half < left or x + half >= right or not _safe_x(stage.DEFINITION, x, half):
 				continue
 			var volume := _volume_at(ocean, x, half + 72.0)
 			if volume == null:
@@ -105,7 +222,8 @@ static func _floor_below(terrain: Array[Rect2], water: CoralWater, x: float, hal
 static func _safe_x(level: ForestLevelDefinition, x: float, half: float) -> bool:
 	if x - half < level.spawn.x + REST_BUFFER or x + half > level.goal.x - REST_BUFFER:
 		return false
-	if level.secret_grove.x > 0.0 and x + half >= level.secret_grove.x - 370.0 			and x - half <= level.secret_grove.x + SECRET_RIGHT:
+	if level.secret_grove.x > 0.0 and x + half >= level.secret_grove.x - 370.0 \
+			and x - half <= level.secret_grove.x + SECRET_RIGHT:
 		return false
 	for lantern in level.checkpoints:
 		if absf(x - lantern.x) <= REST_BUFFER + half:

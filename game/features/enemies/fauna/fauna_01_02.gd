@@ -106,10 +106,14 @@ const RAMAS := {
 	],
 	2: [
 		{"id": "bananeco", "x": 8040.0, "y": 430.0, "half": 64.0},
+		{"id": "bananeco", "x": 34498.0, "y": 430.0, "half": 62.0, "replace_nearby_ground": true},
+		{"id": "bananeco", "x": 51240.0, "y": 430.0, "half": 62.0, "replace_nearby_ground": true},
 	],
 	3: [
 		{"id": "bananeco", "x": 8040.0, "y": 430.0, "half": 66.0},
 		{"id": "bananeco", "x": 17640.0, "y": 430.0, "half": 59.0},
+		{"id": "bananeco", "x": 41640.0, "y": 430.0, "half": 62.0, "replace_nearby_ground": true},
+		{"id": "bananeco", "x": 56040.0, "y": 430.0, "half": 62.0, "replace_nearby_ground": true},
 	],
 }
 

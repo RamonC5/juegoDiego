@@ -1,5 +1,7 @@
 # Fauna de los ocho mundos
 
+[Desde la versión 0.27, los cinco se presentan poco a poco entre las tres aventuras.](PROGRESION_DE_MALVADOS.md)
+
 Cinco malvados normales exclusivos de cada mundo, con cinco formas de moverse y cinco ataques distintos por mundo. Los sprites son diseños originales. La fauna mantiene el pisotón y el arrojadizo; los jefes y el progreso de campaña siguen sus reglas anteriores.
 
 Todos los ataques tienen aviso, dirección fijada y recuperación. Los cazadores se acercan dentro de su territorio; los de emboscada esperan en su rama, el agua o su puesto. No infligen daño mientras avisan. Los faroles conservan su zona segura.
