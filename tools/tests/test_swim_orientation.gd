@@ -1,0 +1,163 @@
+extends SceneTree
+## Dirección analógica, pivote y transiciones del Diego real en los tres canales.
+## Las posiciones de inicio aíslan maniobras, no son una partida automatizada.
+
+const AUDIO_CLEANUP := preload("res://tools/tests/audio_cleanup.gd")
+const DIAGONAL := 0.70710678118
+const DIRECTIONS: Array[Vector2] = [
+	Vector2.RIGHT, Vector2(DIAGONAL, DIAGONAL), Vector2.DOWN, Vector2(-DIAGONAL, DIAGONAL),
+	Vector2.LEFT, Vector2(-DIAGONAL, -DIAGONAL), Vector2.UP, Vector2(DIAGONAL, -DIAGONAL),
+]
+var checks: int
+var failures: int
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _check(condition: bool, label: String) -> bool:
+	checks += 1
+	if not condition:
+		failures += 1
+		push_error(label)
+	return condition
+
+
+func _step(frames: int) -> void:
+	for frame in frames:
+		await physics_frame
+		await process_frame
+
+
+func _heading(hero: DiegoPlayer) -> Vector2:
+	return hero.facing_node.transform.basis_xform(Vector2.UP).normalized()
+
+
+func _start_at(hero: DiegoPlayer, at: Vector2) -> void:
+	hero.respawn(at)
+	await _step(3)
+
+
+func _run() -> void:
+	root.size = Vector2i(1280, 720)
+	root.content_scale_size = root.size
+	var scratch := "user://swim-heading-%d" % Time.get_ticks_usec()
+	var progress := LevelProgress.new(scratch)
+	for suffix in ["level_01", "level_02", "level_03", "boss"]:
+		progress.record_completion("world_01_" + suffix, {})
+	for level in range(1, 4):
+		var id := "world_02_level_%02d" % level
+		var path := ForestAdventureCatalog.scene_for(id, progress)
+		if _check(ResourceLoader.exists(path, "PackedScene"), id + ": abierta desde el catálogo real"):
+			var game := (load(path) as PackedScene).instantiate()
+			game.collection_progress = CollectionProgress.new(scratch + ".collection")
+			root.add_child(game)
+			current_scene = game
+			await _step(2)
+			await _verify_water(id, game.stage as CoralStage, game.player as DiegoPlayer)
+			game.queue_free()
+			await process_frame
+		progress.record_completion(id, {})
+	for suffix in ["", ".bak", ".tmp", ".collection", ".collection.bak"]:
+		if FileAccess.file_exists(scratch + suffix):
+			DirAccess.remove_absolute(scratch + suffix)
+	await AUDIO_CLEANUP.flush(self)
+	print("ORIENTACIÓN EN EL AGUA: %d comprobaciones, %d fallos" % [checks, failures])
+	quit(0 if failures == 0 else 1)
+
+
+func _verify_water(id: String, stage: CoralStage, hero: DiegoPlayer) -> void:
+	if not _check(not stage.dive_waters.is_empty(), id + ": canal físico para la prueba"):
+		return
+	var water := stage.dive_waters.back() as CoralWater
+	var at := water.position + Vector2(water.width * 0.5, 151.0)
+	var body := hero.body_collision.shape as CapsuleShape2D
+	var body_position := hero.body_collision.position
+	var foot_position := hero.foot_sensor.position
+	var pickup_position := hero.pickup_sensor.position
+	for direction: Vector2 in DIRECTIONS:
+		await _start_at(hero, at)
+		var origin := hero.position
+		hero.controls.set_virtual_swim_direction(direction)
+		await _step(20)
+		var label := "%s %s" % [id, direction]
+		_check(hero.swim_water == water and hero.controls.swimming, label + ": modo agua real activo")
+		_check(_heading(hero).dot(direction) > 0.997, label + ": cabeza en la dirección solicitada")
+		_check((hero.position - origin).dot(direction) > 19.0, label + ": el movimiento sigue la orden")
+		_check((hero.facing_node.transform * DiegoPlayer.SWIM_PIVOT).distance_to(DiegoPlayer.SWIM_PIVOT) < 0.002,
+			label + ": giro sin trasladar el pecho")
+		_check(hero.rotation == 0.0 and hero.body_collision.shape == body
+			and hero.body_collision.position == body_position and hero.foot_sensor.position == foot_position
+			and hero.pickup_sensor.position == pickup_position, label + ": cápsula y sensores sin girar")
+		if is_zero_approx(direction.y):
+			_check(absf(hero.position.y - origin.y) < 8.0, label + ": nadar de lado mantiene la profundidad")
+			var face := hero.facing_node.transform.basis_xform(Vector2.RIGHT).normalized()
+			_check(is_equal_approx(hero.facing, direction.x) and face.dot(Vector2.DOWN) > 0.997,
+				label + ": izquierda/derecha se reflejan sin invertir el rostro")
+	await _verify_edges(id, stage, hero, water, at)
+
+
+func _verify_edges(id: String, stage: CoralStage, hero: DiegoPlayer, water: CoralWater, at: Vector2) -> void:
+	await _start_at(hero, at)
+	hero.controls.set_virtual_swim_direction(Vector2(0.13, 1).normalized())
+	await _step(19)
+	var before := _heading(hero)
+	var across := Vector2(-0.13, 1).normalized()
+	hero.controls.set_virtual_swim_direction(across)
+	await _step(2)
+	_check(_heading(hero).dot(across) > 0.998 and before.dot(_heading(hero)) > 0.95,
+		id + ": atraviesa ±PI con un giro corto, sin dar una vuelta larga")
+
+	await _start_at(hero, Vector2(at.x, CoralWater.SURFACE + 32.0))
+	hero.controls.set_virtual_swim_direction(Vector2.RIGHT)
+	await _step(20)
+	before = _heading(hero)
+	hero.controls.set_virtual_swim_direction(Vector2.ZERO)
+	await _step(20)
+	_check(_heading(hero).dot(before) > 0.999 and absf(hero.position.y - CoralWater.SURFACE - 32.0) < 9.0,
+		id + ": en reposo a flote la corriente no provoca vaivenes de la pose")
+
+	await _start_at(hero, at + Vector2(0, 41))
+	hero.controls.set_virtual_swim_direction(Vector2.DOWN)
+	await _step(18)
+	var depth := hero.position.y
+	hero.controls.request_tap_jump()
+	await _step(15)
+	_check(hero.position.y < depth - 38.0 and _heading(hero).dot(Vector2.UP) > 0.998
+		and hero.controls.swim_direction().y > 0.9,
+		id + ": toque de ascenso inmediato aun manteniendo el pulgar hacia abajo")
+
+	await _start_at(hero, at)
+	var item := ThrowableObject.new()
+	stage.add_child(item)
+	hero.held_object = item
+	item.pick_up(hero.hand)
+	hero.controls.set_virtual_swim_direction(Vector2.LEFT)
+	await _step(20)
+	_check(_heading(hero).dot(Vector2.LEFT) > 0.998 and item.get_parent() == hero.hand
+		and item.global_position.distance_to(hero.hand.global_position) < 0.001,
+		id + ": la mano lleva el objeto con Diego al girar")
+	hero.respawn(stage.respawn_position)
+	_check(not hero.controls.swimming and not is_instance_valid(hero.swim_water)
+		and hero.facing_node.position.is_zero_approx() and is_zero_approx(hero.facing_node.rotation)
+		and hero.facing_node.scale.is_equal_approx(Vector2(-1, 1)) and hero.sprite.rotation == 0.0,
+		id + ": reaparece seco y erguido, sin perder el espejo")
+	item.queue_free()
+
+	await _start_at(hero, water.position + Vector2(30, 34))
+	# Como el mando o el pulgar al cambiar de medio, mantener X al pisar tierra.
+	hero.controls.set_virtual_axis(-1.0)
+	await _step(42)
+	_check(not hero.controls.swimming and hero.position.x < water.position.x
+		and hero.facing_node.transform.basis_xform(Vector2.UP).dot(Vector2.UP) > 0.99,
+		id + ": sale por la orilla física y recupera la postura terrestre")
+
+	await _start_at(hero, at)
+	hero.controls.set_virtual_swim_direction(Vector2.RIGHT)
+	await _step(20)
+	hero.health = 1
+	hero.take_damage(hero.position + Vector2.RIGHT * 20.0)
+	_check(hero.dead and not hero.controls.swimming and not is_instance_valid(hero.swim_water)
+		and hero.facing_node.position.is_zero_approx() and is_zero_approx(hero.facing_node.rotation)
+		and hero.sprite.animation == &"defeated", id + ": daño mortal limpia la pose y el modo de agua")

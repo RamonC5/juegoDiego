@@ -2,13 +2,26 @@ class_name PlayerInputSource
 extends Node
 ## Mezcla entradas físicas y táctiles sin modificar el estado global de Input.
 
+signal swimming_changed(in_water: bool)
+signal virtual_reset
+
 var enabled: bool = true
 var automatic_run: bool = true
 var full_jump: bool = false
+var swimming: bool = false:
+	set(value):
+		if swimming == value:
+			return
+		swimming = value
+		_virtual_swim = Vector2.ZERO
+		swimming_changed.emit(value)
 var _held: Dictionary = {}
+var _touch_held: Dictionary = {}
 var _presses: Dictionary = {}
 var _blocked_physical: Dictionary = {}
 var _virtual_axis: float = 0.0
+var _touch_axis: float = 0.0
+var _virtual_swim: Vector2 = Vector2.ZERO
 var _tap_jumps: int = 0
 var consumed_tap_jump: bool = false
 
@@ -24,14 +37,30 @@ func set_virtual_axis(value: float) -> void:
 	_virtual_axis = clampf(value, -1.0, 1.0) if enabled else 0.0
 
 
+func set_touch_axis(value: float) -> void:
+	_touch_axis = clampf(value, -1.0, 1.0) if enabled else 0.0
+
+
+func set_virtual_swim_direction(value: Vector2) -> void:
+	_virtual_swim = value.limit_length() if enabled and swimming else Vector2.ZERO
+
+
 func set_virtual_action(action: StringName, down: bool) -> void:
-	if down and not bool(_held.get(action, false)) and enabled:
+	_set_action(_held, action, down)
+
+
+func set_touch_action(action: StringName, down: bool) -> void:
+	_set_action(_touch_held, action, down)
+
+
+func _set_action(source: Dictionary, action: StringName, down: bool) -> void:
+	if down and not bool(source.get(action, false)) and enabled:
 		_presses[action] = true
-	_held[action] = down and enabled
+	source[action] = down and enabled
 
 
 func held(action: StringName) -> bool:
-	return enabled and (_physical_held(action) or bool(_held.get(action, false)))
+	return enabled and (_physical_held(action) or bool(_held.get(action, false)) or bool(_touch_held.get(action, false)))
 
 
 func consume(action: StringName) -> bool:
@@ -66,15 +95,33 @@ func horizontal() -> float:
 	axis -= Input.get_action_strength(&"move_left") if _physical_held(&"move_left") else 0.0
 	axis += float(bool(_held.get(&"move_right", false)))
 	axis -= float(bool(_held.get(&"move_left", false)))
-	axis += _virtual_axis
+	axis += _virtual_axis + (0.0 if swimming else _touch_axis)
 	return clampf(axis, -1.0, 1.0)
+
+
+func swim_direction() -> Vector2:
+	if not enabled or not swimming:
+		return Vector2.ZERO
+	# Cruceta, teclado, mando y el eje virtual de pruebas conservan sus acciones;
+	# el pulgar táctil aporta los dos ejes sin activar agacharse ni trepar.
+	var axis := Vector2(horizontal(), _strength(&"crouch") - _strength(&"climb_up"))
+	return (axis + _virtual_swim).limit_length()
+
+
+func _strength(action: StringName) -> float:
+	var physical := Input.get_action_strength(action) if _physical_held(action) else 0.0
+	return maxf(physical, float(bool(_held.get(action, false))))
 
 
 func clear_virtual() -> void:
 	discard_jumps()
 	_held.clear()
+	_touch_held.clear()
 	_presses.clear()
 	_virtual_axis = 0.0
+	_touch_axis = 0.0
+	_virtual_swim = Vector2.ZERO
+	virtual_reset.emit()
 
 
 func block_current_physical() -> void:

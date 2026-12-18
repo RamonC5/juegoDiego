@@ -20,9 +20,9 @@
     }
   ],
   "controles": {
-    "tactil": "Arrastrar abajo y de lado en la mitad de movimiento para sumergirse y nadar. Soltar para flotar; tocar la mitad de salto para dar una brazada ascendente.",
+    "tactil": "Arrastrar con el pulgar de movimiento en cualquier dirección, también en diagonal. Soltar para flotar; tocar la mitad de salto para dar un impulso ascendente.",
     "teclado": "A/D o flechas para dirección, S/abajo para descender, W/arriba o espacio para subir; acciones reasignables.",
-    "mando": "Dirección horizontal para nadar, abajo para sumergirse, arriba o botón de salto para ascender."
+    "mando": "Palanca o direcciones para nadar, también en diagonal. Botón de salto para un impulso ascendente."
   },
   "aprendizaje": {
     "presentacion": "La línea de espuma, las algas y la concha indican agua abierta y fondo visible. Un aviso en el HUD anuncia la llave.",
@@ -36,10 +36,14 @@
     "recuperacion": "Soltar la entrada de descenso hace flotar a Diego; junto a la orilla, nadar hacia la arena lo eleva hasta poder desembarcar."
   },
   "feedback": [
-    "Espuma en la superficie, burbujas que indican la dirección del flujo, algas flexibles y una concha abierta como referencia junto a la llave."
+    "Espuma en la superficie, burbujas que indican la dirección del flujo, algas flexibles y una concha abierta como referencia junto a la llave.",
+    "El cuerpo de Diego apunta hacia el nado: horizontal al avanzar, inclinado en diagonal o vertical para bucear o subir. El dibujo no dirige la colisión."
   ],
   "recompensa": "Una de las tres llaves existentes por aventura, sin mover coleccionables permanentes ni añadir un secreto.",
-  "minutos_estimados": [0.2, 0.8],
+  "minutos_estimados": [
+    0.2,
+    0.8
+  ],
   "dificultad": "Canales de fondo firme, corriente más débil que la brazada, sin espera ni salto de precisión obligatorios para volver a la arena.",
   "persistencia": {
     "al_morir": "El farol restaura el estado seco y conserva las llaves recogidas.",
@@ -51,7 +55,7 @@
     "senales_no_solo_color": "Espuma, concha abierta, flujo de burbujas y aviso textual en HUD y pausa.",
     "equivalencia_visual_sonora": "Nada depende de oír; ver la corriente y leer las indicaciones es suficiente.",
     "legibilidad_movil": "Indicación corta fuera del escenario. Se prueban toques en viewport, no en un teléfono físico.",
-    "ajustes_control": "Respeta sensibilidad, mitades intercambiables y reasignación. Los gestos en tierra no cambian."
+    "ajustes_control": "Respeta sensibilidad, mitades intercambiables y reasignación. Los gestos de tierra se conservan; se ajusta su respuesta."
   },
   "validacion": {
     "funcional": [

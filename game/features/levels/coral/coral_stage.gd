@@ -61,7 +61,7 @@ func start(hero: DiegoPlayer) -> void:
 func _on_swimming_changed(underwater: bool) -> void:
 	if underwater and not _dive_hint_shown:
 		_dive_hint_shown = true
-		hint_requested.emit("BUCEO · Arrastra abajo para sumergirte y a los lados para avanzar. Suelta para flotar; toca salto para subir y salir.")
+		hint_requested.emit("BUCEO · Nada en la dirección que elijas, también en diagonal. Suelta el movimiento para flotar; usa salto para subir de un impulso.")
 
 
 func _build_dive_channels() -> void:

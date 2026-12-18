@@ -225,7 +225,9 @@ func _dive_for_first_key(ferry: ForestMovingPlatform) -> bool:
 	hero.controls.clear_virtual()
 	if not stage.collected_keys.has(0) or deepest < 205.0 or hero.dead:
 		return false
+	# La brazada horizontal conserva la profundidad. Subir y avanzar a la vez.
 	hero.controls.set_virtual_axis(1.0)
+	hero.controls.set_virtual_action(&"climb_up", true)
 	var right := water.global_position.x + water.width
 	for frame in 400:
 		await step(1)

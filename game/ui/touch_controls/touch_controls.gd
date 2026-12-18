@@ -1,14 +1,19 @@
 class_name HeroTouchControls
 extends Control
-## Izquierda: saltar. Derecha: moverse, trepar hacia arriba, agacharse y coger/lanzar.
+## En tierra: saltar en un lado; moverse, trepar, agacharse y coger/lanzar en el otro.
+## En el agua: mismo reparto, con dirección libre y una brazada separada.
 ## Cada contacto conserva su función aunque cruce la mitad de la pantalla.
 
 const NO_POINTER: int = -2
 const TAP_SECONDS: float = 0.4
 const GUIDE_SECONDS: float = 10.0
 # A marcha iniciada, un deslizamiento vertical debe distinguirse de un arrastre diagonal.
-const VERTICAL_DOMINANCE: float = 1.15
+const VERTICAL_DOMINANCE: float = 1.34
 const CLIMB_RELEASE_RATIO: float = 0.65
+const WALK_RESPONSE: float = 0.82
+const SWIM_RESPONSE: float = 0.82
+const REVERSE_TRAVEL_RATIO: float = 0.34
+const REVERSE_ARMED_AXIS: float = 0.62
 
 var input_source: PlayerInputSource
 var settings: ControlSettings
@@ -21,6 +26,7 @@ var _dead_zone: float = 8.0
 var _jump_threshold: float = 25.0
 var _tap_slop: float = 18.0
 var _axis: float = 0.0
+var _swim_axis: Vector2 = Vector2.ZERO
 var _guide_time: float = GUIDE_SECONDS
 var _move_hint: Label
 var _action_hint: Label
@@ -37,6 +43,8 @@ func _ready() -> void:
 	_action_hint.accessibility_name = "Pulsa una vez para saltar y otra vez en el aire para hacer un doble salto"
 	resized.connect(refresh)
 	settings.changed.connect(refresh)
+	input_source.swimming_changed.connect(_change_medium)
+	input_source.virtual_reset.connect(_clear_contacts)
 	refresh()
 	# El primer ancho disponible puede ser cero: reajustar las etiquetas tras el layout.
 	refresh.call_deferred()
@@ -161,9 +169,12 @@ func _begin_pointer(index: int, point: Vector2) -> bool:
 		if is_instance_valid(control) and control.is_visible_in_tree() and control.get_global_rect().has_point(point):
 			return false
 	var movement_side: bool = (point.x >= _play_area.get_center().x) != settings.left_handed
+	var mode: StringName = &"jump"
+	if movement_side:
+		mode = &"swim_pending" if input_source.swimming else &"pending"
 	_pointers[index] = {"origin": point, "start": point, "point": point,
 		"axis_reference": point, "max_distance": 0.0,
-		"age": 0.0, "mode": &"pending" if movement_side else &"jump"}
+		"age": 0.0, "mode": mode, "may_tap": mode == &"pending"}
 	if not movement_side:
 		input_source.request_tap_jump()
 	queue_redraw()
@@ -172,24 +183,35 @@ func _begin_pointer(index: int, point: Vector2) -> bool:
 
 func _move_pointer(index: int, point: Vector2) -> void:
 	var pointer: Dictionary = _pointers[index]
+	var previous: Vector2 = pointer.point
 	pointer.point = point
 	pointer.max_distance = maxf(pointer.max_distance, point.distance_to(pointer.start))
+	if input_source.swimming:
+		_move_in_water(index, pointer)
+	else:
+		_move_on_land(index, pointer, previous)
+	_sync_virtual()
+	queue_redraw()
+
+
+func _move_on_land(index: int, pointer: Dictionary, previous: Vector2) -> void:
+	var point: Vector2 = pointer.point
 	if pointer.mode == &"pending":
 		var offset: Vector2 = point - pointer.start
-		if offset.y >= _jump_threshold and offset.y > absf(offset.x) * 0.65:
+		if offset.y >= _jump_threshold and offset.y > absf(offset.x) * VERTICAL_DOMINANCE:
 			pointer.mode = &"crouch"
 			pointer.origin.x = point.x
 			pointer.crouch_y = point.y
-		elif absf(offset.x) > _tap_slop and absf(offset.x) >= absf(offset.y):
-			if _movement_pointer == NO_POINTER:
-				_movement_pointer = index
-				pointer.mode = &"move"
-			else:
-				pointer.mode = &"ignored"
-		elif -offset.y >= _jump_threshold:
+		elif -offset.y >= _jump_threshold and -offset.y > absf(offset.x) * VERTICAL_DOMINANCE:
 			if _movement_pointer == NO_POINTER:
 				_movement_pointer = index
 				pointer.mode = &"climb"
+			else:
+				pointer.mode = &"ignored"
+		elif absf(offset.x) > _tap_slop and absf(offset.x) * VERTICAL_DOMINANCE >= absf(offset.y):
+			if _movement_pointer == NO_POINTER:
+				_movement_pointer = index
+				pointer.mode = &"move"
 			else:
 				pointer.mode = &"ignored"
 	if pointer.mode == &"climb":
@@ -199,13 +221,14 @@ func _move_pointer(index: int, point: Vector2) -> void:
 			pointer.axis_reference = point
 	if pointer.mode == &"move":
 		var offset: Vector2 = point - pointer.axis_reference
-		if absf(offset.y) >= _jump_threshold and absf(offset.y) > absf(offset.x) * VERTICAL_DOMINANCE:
+		var vertical_threshold := _jump_threshold * (1.22 if offset.y > 0 else 1.0)
+		if absf(offset.y) >= vertical_threshold and absf(offset.y) > absf(offset.x) * VERTICAL_DOMINANCE:
 			if offset.y > 0.0:
 				pointer.mode = &"crouch"
 				pointer.crouch_y = point.y
 			else:
 				pointer.mode = &"climb"
-		elif absf(offset.x) >= _jump_threshold * 0.8 and absf(offset.x) >= absf(offset.y):
+		elif absf(offset.x) >= _jump_threshold * 0.60 and absf(offset.x) * 1.12 >= absf(offset.y):
 			# Seguir el trazo horizontal reciente evita acumular deriva vertical durante la marcha.
 			pointer.axis_reference = point
 	if pointer.mode == &"crouch" and point.y < float(pointer.crouch_y) - _jump_threshold:
@@ -221,12 +244,117 @@ func _move_pointer(index: int, point: Vector2) -> void:
 			and absf(point.x - pointer.origin.x) > _dead_zone:
 		_movement_pointer = index
 	if _movement_pointer == index and pointer.mode in [&"move", &"climb", &"crouch"]:
-		var offset: float = point.x-pointer.origin.x
-		if absf(offset) > _travel:
-			# El origen sigue al dedo al exceder el recorrido: invertir exige poco arrastre.
-			pointer.origin.x = point.x-signf(offset)*_travel
-			offset = point.x-pointer.origin.x
-		_axis = signf(offset) * clampf((absf(offset)-_dead_zone)/(_travel-_dead_zone), 0, 1)
+		_update_land_axis(pointer, point - previous)
+
+
+func _update_land_axis(pointer: Dictionary, delta: Vector2) -> void:
+	var point: Vector2 = pointer.point
+	var offset: float = point.x - pointer.origin.x
+	var direction := float(pointer.get("axis_sign", 0.0))
+	var peak := float(pointer.get("axis_peak_x", point.x))
+	# Solo un retroceso horizontal decidido adelanta el neutro. Una corrección
+	# pequeña desacelera, y un gesto vertical no invierte la marcha.
+	if direction != 0.0:
+		if (point.x - peak) * direction > 0.0:
+			pointer.axis_peak_x = point.x
+		elif bool(pointer.get("reverse_armed", false)) and offset * direction >= -_dead_zone \
+				and (peak - point.x) * direction >= _travel * REVERSE_TRAVEL_RATIO \
+				and delta.x * direction < 0.0 and absf(delta.x) > absf(delta.y) * 1.15:
+			pointer.origin.x = peak - direction * _dead_zone
+			pointer.axis_reference = point
+			offset = point.x - pointer.origin.x
+	if absf(offset) > _travel:
+		pointer.origin.x = point.x - signf(offset) * _travel
+		offset = point.x - pointer.origin.x
+	_axis = signf(offset) * _travel_amount(absf(offset), WALK_RESPONSE)
+	var new_direction := signf(_axis)
+	if new_direction != 0.0 and new_direction != direction:
+		pointer.axis_sign = new_direction
+		pointer.axis_peak_x = point.x
+		pointer.reverse_armed = false
+	if absf(_axis) >= REVERSE_ARMED_AXIS:
+		pointer.reverse_armed = true
+
+
+func _travel_amount(distance: float, curve: float) -> float:
+	return pow(clampf((distance - _dead_zone) / (_travel - _dead_zone), 0.0, 1.0), curve)
+
+
+func _axis_offset(value: float, curve: float) -> float:
+	return 0.0 if is_zero_approx(value) else signf(value) * (_dead_zone + \
+		pow(absf(value), 1.0 / curve) * (_travel - _dead_zone))
+
+
+func _move_in_water(index: int, pointer: Dictionary) -> void:
+	var point: Vector2 = pointer.point
+	if pointer.mode == &"swim_bias" and point.y < float(pointer.origin.y) - _jump_threshold:
+		pointer.mode = &"ignored"
+	if pointer.mode == &"swim_pending" and point.distance_to(pointer.origin) > maxf(_dead_zone, _tap_slop * 0.56):
+		if _movement_pointer == NO_POINTER:
+			_movement_pointer = index
+			pointer.mode = &"swim"
+		else:
+			pointer.mode = &"ignored"
+	if _movement_pointer == index and pointer.mode == &"swim":
+		_update_swim_axis(pointer)
+
+
+func _update_swim_axis(pointer: Dictionary) -> void:
+	var offset: Vector2 = pointer.point - pointer.origin
+	if offset.length_squared() > _travel * _travel:
+		offset = offset.limit_length(_travel)
+		pointer.origin = Vector2(pointer.point) - offset
+	_swim_axis = offset.normalized() * _travel_amount(offset.length(), SWIM_RESPONSE)
+
+
+func _change_medium(in_water: bool) -> void:
+	# Mantener al propietario del gesto y el impulso horizontal. Si se bucea
+	# desde una balsa con abajo sostenido, convertir ese abajo en dirección real
+	# en el mismo paso físico, no esperar a otro movimiento del dedo.
+	var axis_before := _axis
+	var swim_before := _swim_axis
+	_axis = 0.0
+	_swim_axis = Vector2.ZERO
+	if in_water and _movement_pointer == NO_POINTER:
+		for index: int in _pointers:
+			if _pointers[index].mode == &"crouch":
+				_movement_pointer = index
+				break
+	for index: int in _pointers:
+		var pointer: Dictionary = _pointers[index]
+		if pointer.mode == &"jump":
+			continue
+		var point: Vector2 = pointer.point
+		var previous_mode: StringName = pointer.mode
+		pointer.may_tap = false
+		pointer.axis_reference = point
+		pointer.axis_sign = 0.0
+		pointer.axis_peak_x = point.x
+		pointer.reverse_armed = false
+		if in_water:
+			pointer.origin = point
+			if index == _movement_pointer:
+				var y := 0.0
+				if previous_mode == &"crouch":
+					y = clampf(point.y - float(pointer.start.y), _travel * 0.72, _travel)
+				elif previous_mode == &"climb":
+					y = -clampf(float(pointer.start.y) - point.y, _travel * 0.66, _travel)
+				pointer.mode = &"swim"
+				pointer.origin -= Vector2(_axis_offset(axis_before, SWIM_RESPONSE), y).limit_length(_travel)
+				_update_swim_axis(pointer)
+			elif previous_mode == &"crouch":
+				pointer.mode = &"swim_bias"
+			elif previous_mode == &"pending":
+				pointer.mode = &"swim_pending"
+		else:
+			pointer.origin = point
+			pointer.start = point
+			if index == _movement_pointer:
+				pointer.mode = &"move"
+				pointer.origin.x -= _axis_offset(swim_before.x, WALK_RESPONSE)
+				_update_land_axis(pointer, Vector2.ZERO)
+			elif previous_mode in [&"swim_pending", &"swim_bias"]:
+				pointer.mode = &"pending"
 	_sync_virtual()
 	queue_redraw()
 
@@ -235,41 +363,62 @@ func _end_pointer(index: int, point: Vector2, canceled: bool) -> void:
 	if not canceled:
 		_move_pointer(index, point)
 	var pointer: Dictionary = _pointers[index]
-	if not canceled and pointer.mode == &"pending" and pointer.max_distance <= _tap_slop and pointer.age <= TAP_SECONDS:
+	if not canceled and pointer.mode == &"pending" and bool(pointer.may_tap) \
+			and pointer.max_distance <= _tap_slop and pointer.age <= TAP_SECONDS:
 		# El toque se reconoce al soltar; no dispara una acción al iniciar un salto.
-		input_source.set_virtual_action(&"grab_throw", true)
-		input_source.set_virtual_action(&"grab_throw", false)
+		input_source.set_touch_action(&"grab_throw", true)
+		input_source.set_touch_action(&"grab_throw", false)
 	_pointers.erase(index)
 	if _movement_pointer == index:
 		_movement_pointer = NO_POINTER
 		_axis = 0
+		_swim_axis = Vector2.ZERO
 	_sync_virtual()
 	queue_redraw()
 
 
 func _sync_virtual() -> void:
-	input_source.set_virtual_axis(_axis)
-	input_source.set_virtual_action(&"run", absf(_axis) >= 0.95)
+	if input_source.swimming:
+		input_source.set_touch_axis(0.0)
+		input_source.set_touch_action(&"run", false)
+		input_source.set_touch_action(&"crouch", false)
+		input_source.set_touch_action(&"climb_up", false)
+		var swim := _swim_axis
+		if absf(swim.y) < 0.08:
+			for pointer in _pointers.values():
+				if pointer.mode == &"swim_bias":
+					swim.y = 0.70
+					break
+		input_source.set_virtual_swim_direction(swim)
+		return
+	input_source.set_touch_axis(_axis)
+	input_source.set_touch_action(&"run", absf(_axis) >= 0.95)
 	var crouching: bool = false
 	var climbing: bool = false
 	for pointer in _pointers.values():
 		crouching = crouching or pointer.mode == &"crouch"
 		climbing = climbing or pointer.mode == &"climb"
-	input_source.set_virtual_action(&"crouch", crouching)
-	input_source.set_virtual_action(&"climb_up", climbing)
+	input_source.set_touch_action(&"crouch", crouching)
+	input_source.set_touch_action(&"climb_up", climbing)
 
 
 func release_all() -> void:
+	if is_instance_valid(input_source):
+		input_source.clear_virtual()
+	else:
+		_clear_contacts()
+
+
+func _clear_contacts() -> void:
 	_pointers.clear()
 	_movement_pointer = NO_POINTER
 	_axis = 0
-	if is_instance_valid(input_source):
-		input_source.clear_virtual()
+	_swim_axis = Vector2.ZERO
 	queue_redraw()
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_PAUSED]:
 		release_all()
 
 
@@ -277,7 +426,14 @@ func _draw() -> void:
 	# Solo hay trazos mientras se toca; no existen objetivos fijos que acertar.
 	for pointer in _pointers.values():
 		var point: Vector2 = pointer.point
-		if pointer.mode in [&"move", &"climb"]:
+		if pointer.mode == &"swim":
+			var origin: Vector2 = pointer.origin
+			var tip := origin + (point - origin).limit_length(_travel)
+			draw_arc(origin, _travel, 0, TAU, 48, Color(0.08, 0.27, 0.33, 0.72), 5, true)
+			draw_arc(origin, _travel, 0, TAU, 48, Color(0.68, 0.94, 1.0, 0.76), 1.6, true)
+			draw_line(origin, tip, Color(0.75, 0.95, 1.0, 0.76), 2.5, true)
+			draw_circle(tip, 8, Color("ffdc90"))
+		elif pointer.mode in [&"move", &"climb"]:
 			var origin: Vector2 = pointer.origin
 			draw_line(origin-Vector2(_travel, 0), origin+Vector2(_travel, 0), Color("142e37"), 14, true)
 			draw_line(origin-Vector2(_travel, 0), origin+Vector2(_travel, 0), Color("d5e6df"), 2, true)

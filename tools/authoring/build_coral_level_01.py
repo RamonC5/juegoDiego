@@ -33,8 +33,8 @@ CHECKPOINTS = [(i * STEP + 140, SURFACE) for i in (4, 8, 12)]
 def build():
     ground, raised, enemies, objects, keys, crystals, ferries = [], [], [], [], [], [], []
     hints = {
-        260: "Goterón patrulla la arena. Puedes esquivarlo, saltarle encima o lanzarle un objeto.",
-        2 * STEP + 920: "La primera llave está bajo las burbujas. Entra al canal, arrastra abajo para bucear y toca salto para volver a la superficie.",
+        260: "Pinzamarea abre su pinza antes de atacar. Salta por encima o frena y espera a que la cierre.",
+        2 * STEP + 920: "La primera llave está bajo las burbujas. Entra al canal y nada hacia ella. Salto da un impulso para volver a la superficie.",
         4 * STEP + 750: "Cruza el charco de roca en roca. Puedes usar el segundo salto antes de caer.",
         CAVE_REGION * STEP + 500: "Un tótem de conchas marca una entrada baja. Agáchate para pasar; las rocas del otro lado te devuelven a la playa.",
         15 * STEP + 1450: "Las tres llaves de coral abren la salida. Puedes volver por los muelles si te falta alguna.",

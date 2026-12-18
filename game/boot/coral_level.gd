@@ -25,7 +25,7 @@ func _build_ui() -> void:
 	super._build_ui()
 	var guide := Label.new()
 	guide.text = level_definition.subtitle.to_upper() + "\n"
-	guide.text += "Buceo: arrastra abajo para sumergirte, a los lados para avanzar y toca salto para subir. Con teclado o mando, usa la dirección abajo, subir o saltar. No te falta el aire. La primera de las tres llaves está bajo el agua. "
+	guide.text += "Buceo: arrastra en la mitad de movimiento hacia donde quieras nadar, también en diagonal. Toca en la mitad de salto para subir de un impulso. Suelta el movimiento para flotar. Con teclado o mando, usa las direcciones o salto para subir. No hay límite de aire. La primera llave está bajo el agua. "
 	if level_definition.level_number == 1:
 		guide.text += "Aprende en el primer canal, sin corriente. Después puedes cruzar a nado o por las balsas."
 	elif level_definition.level_number == 2:
@@ -67,10 +67,19 @@ func _process(delta: float) -> void:
 				and player.position.x <= water.position.x + water.width + 95.0:
 			near_key = true
 			break
-	_dive_guide.visible = near_key and not stage.collected_keys.has(0) and not get_tree().paused
+	_dive_guide.visible = near_key and not stage.collected_keys.has(0) and not get_tree().paused \
+		and not player.dead and not player.celebrating
 	if _dive_guide.visible:
-		_dive_guide.text = "Llave bajo el agua · Arrastra abajo para bucear · Toca salto para subir" \
-			if touch.visible else "Llave bajo el agua · Abajo para bucear · Arriba o salto para subir"
+		var wet := is_instance_valid(player.swim_water)
+		var message: String
+		if touch.visible:
+			message = "Arrastra en cualquier dirección para nadar · Toca salto para subir" if wet \
+				else "Llave bajo el agua · Arrastra abajo para sumergirte"
+		else:
+			message = "Usa las direcciones para nadar · Salto para subir" if wet \
+				else "Llave bajo el agua · Pulsa abajo para sumergirte"
+		if _dive_guide.text != message:
+			_dive_guide.text = message
 		var width := minf(690.0, get_viewport_rect().size.x - 40.0)
 		_dive_guide.size = Vector2(width, 0.0)
 		_dive_guide.position = Vector2((get_viewport_rect().size.x - width) / 2.0, _top_panel.position.y + _top_panel.size.y + 8.0)

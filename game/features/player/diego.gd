@@ -64,10 +64,17 @@ var swim_waters: Array[CoralWater] = []
 var swim_water: CoralWater
 var _swim_ferry: ForestMovingPlatform
 var _swim_kick_seconds: float
-var _swim_look: float
+var _swim_angle: float
+var _swim_stroke: float
+var _swim_effort: float
 const SWIM_HORIZONTAL := 232.0
 const SWIM_DESCEND := 218.0
 const SWIM_RISE := 272.0
+const SWIM_TURN_SPEED := 14.0
+const SWIM_HEADING_DEAD_ZONE := 0.10
+# Punto del pecho de la pose aprobada de caída, en píxeles de escena.
+# Está por encima del origen de los pies; también ancla la mano que lleva objetos.
+const SWIM_PIVOT := Vector2(0, -60)
 const VINE_TOP_MARGIN: float = 48.0
 const VINE_HAND_OFFSET: Vector2 = Vector2(0, -118.56)
 const VINE_SPRITE_GRIP: Vector2 = Vector2(697, 149)
@@ -244,6 +251,7 @@ func _try_swim(delta: float) -> bool:
 		return false
 	if swim_water != water:
 		swim_water = water
+		controls.swimming = true
 		_swim_kick_seconds = 0.0
 		_buffer = 0.0
 		_coyote = 0.0
@@ -266,61 +274,104 @@ func _try_swim(delta: float) -> bool:
 
 
 func _swim_step(delta: float) -> void:
-	var axis := controls.horizontal()
-	var diving := controls.held(&"crouch")
+	var direction := controls.swim_direction()
 	_swim_kick_seconds = maxf(0.0, _swim_kick_seconds - delta)
 	if controls.consume(&"jump"):
 		_swim_kick_seconds = 0.65
 		# La brazada invierte la caída al tocar, sin esperar al frenado del agua.
 		velocity.y = minf(velocity.y, -132.0)
-	var up := controls.held(&"climb_up") or controls.held(&"jump") or _swim_kick_seconds > 0.0
-	# El último toque de salto puede recuperar la superficie sin tener que soltar
-	# el pulgar que arrastra; las órdenes de tierra no se acumulan para después.
+	var kick := controls.held(&"jump") or _swim_kick_seconds > 0.0
+	# El toque puede recuperar la superficie sin soltar el pulgar que dirige.
+	# Tampoco se guardan órdenes de tierra para ejecutarlas al salir del agua.
 	controls.discard_jumps()
 	controls.consume(&"grab_throw")
-	if not is_zero_approx(axis):
-		facing = signf(axis)
-	facing_node.scale.x = facing
+
 	var drift := swim_water.current_at(global_position.y)
-	var target_x := axis * SWIM_HORIZONTAL + drift
 	var x := global_position.x - swim_water.global_position.x
-	var approaching_bank := (axis < -0.25 and x < 82.0 or axis > 0.25 and swim_water.width - x < 82.0)
-	var slope_assist := approaching_bank and global_position.y <= CoralWater.SURFACE + 57.0
-	var target_y := clampf((CoralWater.SURFACE + 32.0 - global_position.y) * 4.4, -140.0, 95.0)
-	if up:
+	var approaching_bank := (direction.x < -0.25 and x < 82.0
+		or direction.x > 0.25 and swim_water.width - x < 82.0)
+	var exit_bank := approaching_bank and global_position.y <= CoralWater.SURFACE + 57.0
+	var target_y := 0.0
+	var heading := direction
+	if kick:
 		target_y = -SWIM_RISE
-	elif diving:
-		target_y = SWIM_DESCEND
-	elif slope_assist:
+		heading.y = -1.0
+	elif direction.y > 0.0:
+		target_y = direction.y * SWIM_DESCEND
+	elif exit_bank:
 		target_y = -225.0
-	velocity.x = move_toward(velocity.x, target_x, 940.0 * delta)
+		if direction.y < -SWIM_HEADING_DEAD_ZONE:
+			heading.y = minf(direction.y, -0.5)
+	elif direction.y < 0.0:
+		# Arriba llega a la línea del agua sin encadenar saltos involuntarios.
+		# El toque de salto y la ayuda de orilla sí permiten salir del agua.
+		var brake_at_surface := minf(0.0, (CoralWater.SURFACE + 12.0 - global_position.y) * 7.0)
+		target_y = maxf(direction.y * SWIM_RISE, brake_at_surface)
+	elif is_zero_approx(direction.x):
+		# Solo en neutro se flota: nadar de lado conserva la profundidad.
+		target_y = clampf((CoralWater.SURFACE + 32.0 - global_position.y) * 4.4, -140.0, 95.0)
+	velocity.x = move_toward(velocity.x, direction.x * SWIM_HORIZONTAL + drift, 940.0 * delta)
 	velocity.y = move_toward(velocity.y, target_y, 1160.0 * delta)
 	move_and_slide()
+
 	if not _action.is_empty():
 		_action_time += delta
 		if _action_time >= _action_duration():
 			_action = &""
 			_pending_object = null
-	var pose: StringName = &"carry_idle" if is_instance_valid(held_object) else (&"jump_up" if velocity.y < -50.0 else &"fall")
+	var pose: StringName = &"carry_idle" if is_instance_valid(held_object) else &"fall"
 	_play(pose if _action.is_empty() else _action)
-	_swim_look = move_toward(_swim_look, clampf(velocity.y * 0.0016, -0.28, 0.26), delta * 2.8)
-	sprite.rotation = _swim_look
+	_update_swim_pose(heading, delta)
 	sprite.speed_scale = 0.65
 
 
+func _update_swim_pose(heading: Vector2, delta: float) -> void:
+	var effort := minf(heading.length(), 1.0)
+	if effort >= SWIM_HEADING_DEAD_ZONE:
+		# El arte mira hacia arriba desde el pecho. rotate_toward evita dar la
+		# vuelta larga al cruzar el ángulo ±PI durante un giro bajo el agua.
+		_swim_angle = rotate_toward(_swim_angle, heading.angle() + PI * 0.5, SWIM_TURN_SPEED * delta)
+	elif velocity.y < -62.0:
+		# Flotabilidad fuerte: cabeza arriba. Corrientes o ruido horizontal a
+		# baja velocidad no cambian la mirada al soltar el pulgar.
+		_swim_angle = rotate_toward(_swim_angle, 0.0, SWIM_TURN_SPEED * delta)
+	var head := Vector2.UP.rotated(_swim_angle)
+	if absf(head.x) > 0.20:
+		# Espejar el arte antes de girar conserva la misma postura natural
+		# en ambos sentidos. Cerca de la vertical se conserva el último lado.
+		facing = signf(head.x)
+	_swim_effort = move_toward(_swim_effort, effort, delta * 3.2)
+	_swim_stroke = fposmod(_swim_stroke + delta * lerpf(3.2, 12.0, _swim_effort), TAU)
+	var extension := sin(_swim_stroke) * _swim_effort * 0.035
+	var pose := Transform2D(_swim_angle, Vector2(facing * (1.0 - extension * 0.21),
+		1.0 + extension), 0.0, Vector2.ZERO)
+	pose.origin = SWIM_PIVOT - pose.basis_xform(SWIM_PIVOT)
+	# Facing contiene solo dibujo y mano; cuerpo, pisotón y sensor no giran.
+	facing_node.transform = pose
+
+
 func _leave_water() -> void:
-	if not is_instance_valid(swim_water) and not is_instance_valid(_swim_ferry):
+	var was_swimming := controls.swimming
+	if not was_swimming and not is_instance_valid(swim_water) and not is_instance_valid(_swim_ferry):
 		return
 	if is_instance_valid(_swim_ferry):
 		remove_collision_exception_with(_swim_ferry)
 	_swim_ferry = null
 	swim_water = null
+	controls.swimming = false
 	_swim_kick_seconds = 0.0
-	_swim_look = 0.0
-	sprite.rotation = 0.0
+	_swim_angle = 0.0
+	_swim_stroke = 0.0
+	_swim_effort = 0.0
+	# Restablecer explícitamente ambos ejes: una matriz reflejada puede
+	# descomponerse como escala Y negativa más media vuelta.
+	facing_node.position = Vector2.ZERO
+	facing_node.rotation = 0.0
+	facing_node.scale = Vector2(facing, 1.0)
 	sprite.speed_scale = 1.0
 	jumps_used = 1
-	swimming_changed.emit(false)
+	if was_swimming:
+		swimming_changed.emit(false)
 
 
 func _start_jump(in_air: bool) -> void:
@@ -453,8 +504,9 @@ func release_vine_on_failure() -> void:
 	_vine_jump_lock = 0.0
 	_vine_attach_offset = Vector2.ZERO
 	_vine_momentum_seconds = 0.0
-	facing_node.rotation = 0.0
-	facing_node.position = Vector2.ZERO
+	if not controls.swimming:
+		facing_node.rotation = 0.0
+		facing_node.position = Vector2.ZERO
 	_air_jump_pose = 0.0
 	_buffer = 0.0
 	controls.discard_jumps()
@@ -634,6 +686,7 @@ func _die() -> void:
 func celebrate() -> void:
 	if dead or celebrating:
 		return
+	_leave_water()
 	celebrating = true
 	release_vine_on_failure()
 	_drop_object()

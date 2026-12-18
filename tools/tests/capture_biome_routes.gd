@@ -26,7 +26,7 @@ func _run() -> void:
 				quit(1)
 				return
 	await preload("res://tools/tests/audio_cleanup.gd").flush(self)
-	print("CAPTURAS DE BIOMAS: 24 recorridos y 3 vistas submarinas")
+	print("CAPTURAS DE BIOMAS: 24 recorridos, 3 vistas submarinas y 5 direcciones de nado")
 	quit()
 
 
@@ -68,9 +68,42 @@ func _capture(path: String, id: String, collection: CollectionProgress, world: i
 				await physics_frame
 			await RenderingServer.frame_post_draw
 			ok = _save_frame(id + "-bajo-el-agua")
+	if ok and id == "world_02_level_01":
+		ok = await _capture_swim_headings(stage as CoralStage, hero)
 	main.queue_free()
 	await process_frame
 	return ok
+
+
+func _capture_swim_headings(stage: CoralStage, hero: DiegoPlayer) -> bool:
+	var water: CoralWater = stage.dive_waters.filter(func(w: CoralWater) -> bool: return w.has_key)[0]
+	var origin := Vector2(water.position.x + water.width * 0.5, CoralWater.SURFACE + 176.0)
+	for enemy in stage.enemies:
+		enemy.set_physics_process(false)
+		enemy.collision_layer = 0
+	var shots := {
+		"derecha": Vector2.RIGHT, "izquierda": Vector2.LEFT,
+		"subiendo": Vector2.UP, "buceando": Vector2.DOWN,
+		"diagonal": Vector2(1, -1).normalized(),
+	}
+	for name: String in shots:
+		hero.respawn(origin)
+		hero.invulnerability = 10.0
+		hero.controls.clear_virtual()
+		var aim: Vector2 = shots[name]
+		hero.controls.set_virtual_axis(aim.x)
+		hero.controls.set_virtual_action(&"climb_up", aim.y < 0)
+		hero.controls.set_virtual_action(&"crouch", aim.y > 0)
+		for tick in 17:
+			await physics_frame
+		if hero.swim_water != water:
+			push_error("La captura no está en el canal: " + name)
+			return false
+		await RenderingServer.frame_post_draw
+		if not _save_frame("world_02-swim-" + name):
+			return false
+	hero.controls.clear_virtual()
+	return true
 
 
 func _save_frame(id: String) -> bool:
