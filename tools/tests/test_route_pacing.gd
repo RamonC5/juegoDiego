@@ -34,6 +34,38 @@ func _walk_to(hero: DiegoPlayer, target: float) -> void:
 	hero.controls.set_virtual_axis(0)
 
 
+func _beach_at_seam(stage: ForestStage, seam: float) -> CoralWater:
+	if stage is CoralStage:
+		for water: CoralWater in (stage as CoralStage).ocean_paths:
+			if water.physical_shore_at(seam):
+				return water
+	return null
+
+
+func _beach_floor(hero: DiegoPlayer, x: float) -> float:
+	var query := PhysicsRayQueryParameters2D.create(Vector2(x, 570), Vector2(x, 820), 1, [hero.get_rid()])
+	var hit := hero.get_world_2d().direct_space_state.intersect_ray(query)
+	return INF if hit.is_empty() else (hit.position as Vector2).y
+
+
+func _cross_beach_seam(hero: DiegoPlayer, water: CoralWater, seam: float, direction: float) -> bool:
+	var start_x := seam - direction * 112.0
+	var floor_y := _beach_floor(hero, start_x)
+	if is_inf(floor_y):
+		return false
+	hero.respawn(Vector2(start_x, floor_y - 1.0))
+	hero.invulnerability = 10.0
+	await _step(3)
+	# El talud puede cruzar la unión a distinta altura y el tramo hondo se
+	# cruza nadando. Debe haber suelo continuo y no se permiten saltos.
+	await _walk_to(hero, seam + direction * 45.0)
+	var end_floor := _beach_floor(hero, hero.position.x)
+	var on_sand := hero.is_on_floor() and absf(hero.position.y - end_floor) < 10.0
+	var in_sea := hero.swim_water == water and hero.position.y >= water.play_surface_y(hero.position.x) - 8.0
+	return (hero.position.x - seam) * direction > 25.0 and not is_inf(end_floor) \
+		and hero.position.y <= end_floor + 4.0 and not hero.dead and (on_sand or in_sea)
+
+
 func _run() -> void:
 	root.size = Vector2i(1280, 720)
 	root.content_scale_size = root.size
@@ -101,6 +133,13 @@ func _run() -> void:
 				if band.z < band.y - band.x:
 					continue
 				var seam := pacing.project(band.x)
+				var beach := _beach_at_seam(stage, seam)
+				if beach != null:
+					for direction: float in [1.0, -1.0]:
+						var crossed := await _cross_beach_seam(hero, beach, seam, direction)
+						_check(crossed, id + ": cruza la unión del talud sin saltar (%s → %s, dir %s)" %
+							[hero.position, seam, direction])
+					continue
 				hero.respawn(Vector2(seam - 112, 600))
 				hero.invulnerability = 10.0
 				await _walk_to(hero, seam + 45)
