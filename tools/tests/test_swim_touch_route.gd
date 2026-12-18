@@ -119,6 +119,17 @@ func _verify_channel(id: String, mirrored: bool) -> void:
 	if not _check(hero.position.x > entering.x + 12.0 and hero.position.y > entering.y + 23.0
 			and hero.swim_water == water and not key.get("taken"), id + ": abajo-derecha corrige ambos ejes a la vez"):
 		return
+	# Las nuevas lenguas de arena ocupan los 149 px junto a la orilla.
+	# Conservamos el dedo y abrimos espacio para que la inversión mida el
+	# gesto, no cuánto retrocede Diego contra una pendiente submarina sólida.
+	_drag(MOVE_FINGER, move_start + Vector2(70, 0))
+	for tick in 115:
+		if hero.position.x >= beach + 305.0:
+			break
+		await _step(1)
+	if not _check(hero.position.x >= beach + 305.0 and hero.swim_water == water
+			and game.touch._pointers.has(MOVE_FINGER), id + ": supera el bajío sin soltar el pulgar"):
+		return
 	var turning := hero.position
 	_drag(MOVE_FINGER, dive + Vector2(-45, 0))
 	await _step(34)
