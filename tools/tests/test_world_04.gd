@@ -16,11 +16,14 @@ const PATTERNS := [
 func _run() -> void:
 	root.size = Vector2i(1280, 720)
 	root.content_scale_size = root.size
-	for index in ICE.size():
+	var selection := int(OS.get_environment("HIELO_SUITE"))
+	var first := 0 if selection == 0 else clampi(selection - 1, 0, ICE.size() - 1)
+	var end := ICE.size() if selection == 0 else first + 1
+	for index in range(first, end):
 		if not await _ice_run(index):
 			_finish()
 			return
-		if index < ICE.size() - 1:
+		if index < end - 1:
 			main.queue_free()
 			paused = false
 			await step(5)
@@ -48,11 +51,16 @@ func _ice_run(index: int) -> bool:
 		enemy._contact.monitoring = false
 	await step(12)
 	check(def.level_id == "world_04_level_%02d" % (index + 1), "Identidad de Hielo 4-%d" % (index + 1))
-	check(stage.level_keys.size() == 3 and not stage.exit_door.is_open and stage.total_crystals == 3, "Tres llaves obligatorias y tres cristales opcionales")
-	check(stage.checkpoint_positions().size() == 3 and stage.secret_totem == null, "Tres faroles reales; secreto pendiente no construido")
+	check(stage.level_keys.size() == 3 and not stage.exit_door.is_open and def.crystal_positions.size() == 3 and stage.total_crystals >= 3, "Tres llaves obligatorias y tres cristales opcionales de ruta, más los del secreto")
+	check(stage.checkpoint_positions().size() == 3 and is_instance_valid(stage.campaign_secret), "Tres faroles reales y el secreto aprobado conserva su escena")
 	var platform_index := 0
 	for i in def.region_starts.size():
-		var x: float = def.region_starts[i].x
+		var raw_x: float = def.region_starts[i].x
+		# La versión corta omite el relevo repetido; sus elevadores tampoco
+		# están en el array de plataformas que conduce al siguiente reto.
+		if stage.route_pacing.omits(raw_x + 1000.0):
+			continue
+		var x: float = stage.route_pacing.project(raw_x + 1000.0) - 1000.0
 		if i in [3, 6, 9]:
 			var intended: int = [3, 6, 9].find(i)
 			if not check(await _move_to(x + 190) and await _wait_floor() and stage.active_checkpoint_index == intended and hero.health == 2,
@@ -88,7 +96,7 @@ func _ice_run(index: int) -> bool:
 					return false
 				platform_index += 2
 		check(stage.exit_door.is_open == (i >= 10), "La salida no adelanta el requisito de llaves")
-	if not check(await _move_to(def.goal.x - 20) and stage.completed, "Recorrido completo 4-%d" % (index + 1)):
+	if not check(await _move_to(stage.DEFINITION.goal.x - 20) and stage.completed, "Recorrido completo 4-%d" % (index + 1)):
 		return false
 	check(LevelProgress.new(path + ".json").is_completed(def.level_id), "Victoria persistente por ID")
 	return true

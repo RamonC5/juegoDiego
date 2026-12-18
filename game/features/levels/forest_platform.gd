@@ -6,6 +6,9 @@ const TERRAIN: Texture2D = preload("res://game/assets/textures/environments/bosq
 var dimensions: Vector2 = Vector2(240, 64)
 var is_ground: bool = false
 var sand_texture: Texture2D
+var biome_terrain: Texture2D
+var biome_cell: Rect2
+var biome_underlayer := Color("242023")
 
 
 func _ready() -> void:
@@ -25,6 +28,9 @@ func _ready() -> void:
 func _draw() -> void:
 	if sand_texture != null:
 		_draw_sand()
+		return
+	if biome_terrain != null and biome_cell.has_area():
+		_draw_biome_terrain()
 		return
 	var image_size: Vector2 = TERRAIN.get_size()
 	# El musgo empieza al 35 % de la hoja. El recorte es un recurso, sin editar el PNG.
@@ -55,3 +61,20 @@ func _draw_sand() -> void:
 		draw_texture_rect_region(sand_texture, Rect2(x, 0, width, height),
 			Rect2(0, 0, width / scale_factor, height / scale_factor))
 		x += width
+
+
+
+func _draw_biome_terrain() -> void:
+	# La cota visible del atlas es y=0, la misma que usa el cuerpo físico.
+	# Bajo la cenefa se rellena el talud en vez de deformar las rocas.
+	const CAP_HEIGHT := 94.0
+	var scale_factor := CAP_HEIGHT / biome_cell.size.y
+	var height := minf(dimensions.y, CAP_HEIGHT)
+	if dimensions.y > height:
+		draw_rect(Rect2(0, height, dimensions.x, dimensions.y - height), biome_underlayer)
+	var cursor := 0.0
+	while cursor < dimensions.x:
+		var width := minf(dimensions.x - cursor, biome_cell.size.x * scale_factor)
+		var clip := Rect2(biome_cell.position, Vector2(width, height) / scale_factor)
+		draw_texture_rect_region(biome_terrain, Rect2(cursor, 0, width, height), clip, Color.WHITE, false, true)
+		cursor += width

@@ -7,6 +7,7 @@ signal jumped
 signal bounced
 signal object_released
 signal state_changed(state: StringName)
+signal swimming_changed(underwater: bool)
 
 @export var tuning: PlayerTuning = preload("res://game/features/player/default_tuning.tres")
 @export var maximum_health: int = 3
@@ -57,6 +58,16 @@ var _vine_jump_lock: float = 0.0
 var _vine_attach_offset: Vector2 = Vector2.ZERO
 var _vine_momentum_seconds: float = 0.0
 var vine_climb_distance: float = 0.0
+## Solo Costa de Coral proporciona canales. El resto de escenas jamás entra
+## en esta rama de física y conserva sus acciones y fuerzas de tierra.
+var swim_waters: Array[CoralWater] = []
+var swim_water: CoralWater
+var _swim_ferry: ForestMovingPlatform
+var _swim_kick_seconds: float
+var _swim_look: float
+const SWIM_HORIZONTAL := 232.0
+const SWIM_DESCEND := 218.0
+const SWIM_RISE := 272.0
 const VINE_TOP_MARGIN: float = 48.0
 const VINE_HAND_OFFSET: Vector2 = Vector2(0, -118.56)
 const VINE_SPRITE_GRIP: Vector2 = Vector2(697, 149)
@@ -105,6 +116,8 @@ func _physics_process(delta: float) -> void:
 	_vine_momentum_seconds = maxf(0.0, _vine_momentum_seconds - delta)
 	if is_instance_valid(attached_vine):
 		_swing_on_vine(delta)
+		return
+	if (not swim_waters.is_empty() or is_instance_valid(swim_water)) and _try_swim(delta):
 		return
 
 	var was_grounded: bool = is_on_floor() and not _bounce_airborne
@@ -206,6 +219,108 @@ func _physics_process(delta: float) -> void:
 	_update_animation()
 	if global_position.y > fall_limit_y:
 		_die()
+
+
+func _try_swim(delta: float) -> bool:
+	var water: CoralWater
+	var deck: ForestMovingPlatform
+	for channel in swim_waters:
+		if not channel.covers_x(global_position.x) or global_position.y > CoralWater.FLOOR + 4.0:
+			continue
+		var is_deep := global_position.y >= CoralWater.SURFACE + 16.0
+		var already_wet := swim_water == channel and global_position.y >= CoralWater.SURFACE - 28.0
+		if not is_deep and not already_wet and controls.held(&"crouch") and is_on_floor():
+			for index in get_slide_collision_count():
+				var contact := get_slide_collision(index)
+				var platform := contact.get_collider() as ForestMovingPlatform
+				if platform != null and platform.is_ferry and contact.get_normal().y < -0.7:
+					deck = platform
+					break
+		if is_deep or already_wet or deck != null:
+			water = channel
+			break
+	if water == null:
+		_leave_water()
+		return false
+	if swim_water != water:
+		swim_water = water
+		_swim_kick_seconds = 0.0
+		_buffer = 0.0
+		_coyote = 0.0
+		_jump_cut_allowed = false
+		_air_jump_pose = 0.0
+		_set_crouching(false)
+		# La caída no atraviesa la llave antes de que Diego pueda orientarse.
+		velocity.y = clampf(velocity.y, -120.0, 100.0)
+		if deck != null:
+			_swim_ferry = deck
+			add_collision_exception_with(deck)
+		swimming_changed.emit(true)
+
+	if is_instance_valid(_swim_ferry) and global_position.y > _swim_ferry.global_position.y + 46.0:
+		remove_collision_exception_with(_swim_ferry)
+		_swim_ferry = null
+
+	_swim_step(delta)
+	return true
+
+
+func _swim_step(delta: float) -> void:
+	var axis := controls.horizontal()
+	var diving := controls.held(&"crouch")
+	_swim_kick_seconds = maxf(0.0, _swim_kick_seconds - delta)
+	if controls.consume(&"jump"):
+		_swim_kick_seconds = 0.65
+		# La brazada invierte la caída al tocar, sin esperar al frenado del agua.
+		velocity.y = minf(velocity.y, -132.0)
+	var up := controls.held(&"climb_up") or controls.held(&"jump") or _swim_kick_seconds > 0.0
+	# El último toque de salto puede recuperar la superficie sin tener que soltar
+	# el pulgar que arrastra; las órdenes de tierra no se acumulan para después.
+	controls.discard_jumps()
+	controls.consume(&"grab_throw")
+	if not is_zero_approx(axis):
+		facing = signf(axis)
+	facing_node.scale.x = facing
+	var drift := swim_water.current_at(global_position.y)
+	var target_x := axis * SWIM_HORIZONTAL + drift
+	var x := global_position.x - swim_water.global_position.x
+	var approaching_bank := (axis < -0.25 and x < 82.0 or axis > 0.25 and swim_water.width - x < 82.0)
+	var slope_assist := approaching_bank and global_position.y <= CoralWater.SURFACE + 57.0
+	var target_y := clampf((CoralWater.SURFACE + 32.0 - global_position.y) * 4.4, -140.0, 95.0)
+	if up:
+		target_y = -SWIM_RISE
+	elif diving:
+		target_y = SWIM_DESCEND
+	elif slope_assist:
+		target_y = -225.0
+	velocity.x = move_toward(velocity.x, target_x, 940.0 * delta)
+	velocity.y = move_toward(velocity.y, target_y, 1160.0 * delta)
+	move_and_slide()
+	if not _action.is_empty():
+		_action_time += delta
+		if _action_time >= _action_duration():
+			_action = &""
+			_pending_object = null
+	var pose: StringName = &"carry_idle" if is_instance_valid(held_object) else (&"jump_up" if velocity.y < -50.0 else &"fall")
+	_play(pose if _action.is_empty() else _action)
+	_swim_look = move_toward(_swim_look, clampf(velocity.y * 0.0016, -0.28, 0.26), delta * 2.8)
+	sprite.rotation = _swim_look
+	sprite.speed_scale = 0.65
+
+
+func _leave_water() -> void:
+	if not is_instance_valid(swim_water) and not is_instance_valid(_swim_ferry):
+		return
+	if is_instance_valid(_swim_ferry):
+		remove_collision_exception_with(_swim_ferry)
+	_swim_ferry = null
+	swim_water = null
+	_swim_kick_seconds = 0.0
+	_swim_look = 0.0
+	sprite.rotation = 0.0
+	sprite.speed_scale = 1.0
+	jumps_used = 1
+	swimming_changed.emit(false)
 
 
 func _start_jump(in_air: bool) -> void:
@@ -505,6 +620,7 @@ func _drop_object() -> void:
 func _die() -> void:
 	if dead:
 		return
+	_leave_water()
 	dead = true
 	release_vine_on_failure()
 	health = 0
@@ -544,6 +660,7 @@ func recover_energy() -> void:
 
 
 func respawn(at: Vector2) -> void:
+	_leave_water()
 	_drop_object()
 	_set_crouching(false)
 	release_vine_on_failure()

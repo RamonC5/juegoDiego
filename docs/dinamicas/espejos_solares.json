@@ -1,0 +1,75 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "estado": "implementada",
+  "fuentes": [
+    {
+      "ruta": "AGENTS.md",
+      "revision": "85d74da",
+      "observacion": "Tres llaves, tres faroles, ID estable y secretos ya aprobados."
+    },
+    {
+      "ruta": "Petición de Ramón, 18-12-2026",
+      "revision": "petición en chat",
+      "observacion": "Diferenciar lo que se juega en cada mundo, no solo el decorado."
+    }
+  ],
+  "dependencias": [
+    {
+      "id": "movimiento_diego",
+      "estado": "implementada",
+      "detalle": "Usa la carrera, el salto y la postura existentes; no cambia el mapa de entradas."
+    }
+  ],
+  "dificultad": "Sin precisión extrema ni cronómetro de pérdida; progresión en tres aventuras para el público objetivo de diez años.",
+  "validacion": {
+    "jugando": [
+      "Pendiente primera partida en un dispositivo real; las simulaciones no miden duración ni diversión."
+    ],
+    "evidencias": [
+      "tools/tests/test_biome_solhielo.gd"
+    ],
+    "funcional": [
+      "Verificar en las tres escenas reales la barrera, orden de espejos, agacharse, pausa, regreso y reintento con o sin activar el primer farol."
+    ]
+  },
+  "nombre": "Espejos solares de Ruinas del Sol",
+  "objetivo": "Leer la luz y alinearla por pasos con discos de piedra; abrir un paso obligatorio antes del primer farol.",
+  "controles": {
+    "tactil": "Arrastra para acercarte y mantén abajo en el disco iluminado hasta que se alinee.",
+    "teclado": "Muévete y mantén tu acción de agacharse sobre el reflector iluminado.",
+    "mando": "Usa dirección y mantén la acción asignada a agacharse."
+  },
+  "aprendizaje": {
+    "presentacion": "El rayo muestra un disco angular sobre suelo firme, sin texto ni necesidad de sonido.",
+    "practica": "En 3-1 basta un disco; se abre la puerta delante de Diego.",
+    "combinacion": "En 3-2 la luz se refleja en dos discos; en 3-3 empieza por el central, vuelve al más próximo a la fuente de luz y luego va al último."
+  },
+  "reglas": {
+    "activacion": "Mantenerse agachado en el disco activo durante 0,30 s; solo cuentan los pies apoyados.",
+    "exito": "El rayo alcanza la puerta y libera el collider. Se cruza en ambos sentidos.",
+    "fallo": "Otro disco no avanza ni borra lo resuelto. Si levantas el gesto o sales antes de terminar, solo se reinicia la pulsación.",
+    "recuperacion": "Morir antes del primer farol restablece los espejos del tramo; desde el primer farol se conserva la puerta abierta."
+  },
+  "feedback": [
+    "Los símbolos tienen siluetas diferentes (anilla, triángulo y rombo). El siguiente disco recibe un rayo y muestra un anillo de progreso.",
+    "La puerta de arenisca se recoge y la pista se actualiza."
+  ],
+  "recompensa": "Ruta principal despejada, sin nueva llave o moneda. No se toca ninguna zona secreta.",
+  "minutos_estimados": [
+    0.15,
+    0.65
+  ],
+  "persistencia": {
+    "al_morir": "Consigna la reaparición espacial: puerta abierta detrás del farol, reinicio delante. Las llaves y colección conservan sus reglas.",
+    "al_cerrar": "Se reinicia el intento, no el progreso permanente.",
+    "al_rejugar": "Cada puerta vuelve a estar cerrada al iniciar una aventura."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Formas distintas, rayo físico y dos anillos reconocibles en el disco activo.",
+    "equivalencia_visual_sonora": "El rayo y el desplazamiento del obturador comunican progreso sin audio.",
+    "legibilidad_movil": "Discos de 110 px lógicos, en un solo tramo terrestre con pistas breves; revisión física pendiente.",
+    "ajustes_control": "No añaden botones; heredan sensibilidad y mitades intercambiables."
+  },
+  "id": "espejos_solares"
+}

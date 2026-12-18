@@ -38,11 +38,18 @@ func _run() -> void:
 	var next_gate: int = 0
 	var next_lift: int = 0
 	for i in sequence.size():
-		var origin: float = data.region_starts[i].x
+		var raw_origin: float = data.region_starts[i].x
 		var shape: String = sequence[i]
+		# La banda corta puede comenzar en los primeros metros del tramo o
+		# eliminar una repetición. Usar el ancla de los obstáculos, no la unión.
+		if stage.route_pacing.omits(raw_origin + 1000.0):
+			continue
+		var origin: float = stage.route_pacing.project(raw_origin + 1000.0) - 1000.0
 		var ok := true
 		if i in [4, 8, 12]:
 			ok = await _move_to(origin + 188) and stage.active_checkpoint_index == i / 4 - 1 and hero.health == 2
+		if ok and i == 0 and level_number == 3:
+			ok = await _solve_sun_gate()
 		if ok:
 			match shape:
 				"crawl", "crawl_pair":
@@ -71,16 +78,35 @@ func _run() -> void:
 					if ok and shape == "split_gap":
 						ok = await _cross_ferry(stage.moving_platforms[next_lift])
 						next_lift += 1
+		if ok and i == 0 and level_number < 3:
+			ok = await _solve_sun_gate()
 		if not check(ok, "3-%d %s: %s" % [level_number, shape, data.region_names[i]]):
 			_finish()
 			return
-	var won: bool = await _move_to(data.goal.x - 20)
+	var won: bool = await _move_to(stage.DEFINITION.goal.x - 20)
 	check(won and stage.completed and stage.collected_keys.size() == 3, "Ruta continua, tres llaves y victoria")
 	check(LevelProgress.new(storage + ".progress").is_completed(data.level_id), "Resultado guardado")
 	print("RUINAS 3-%d: %.1f s simulados sin combate; no es duración observada de primera partida." % [level_number, stage.seconds])
 	DirAccess.remove_absolute(storage + ".progress")
 	DirAccess.remove_absolute(storage + ".collection")
 	_finish()
+
+
+func _solve_sun_gate() -> bool:
+	var sun := stage.get_node_or_null("SunRuinsStation") as SunRuinsStation
+	if sun == null:
+		return false
+	for index in sun.discs.size():
+		if not await _move_to(sun.discs[index]):
+			return false
+		hero.controls.set_virtual_action(&"crouch", true)
+		await step(30)
+		hero.controls.clear_virtual()
+		await step(4)
+		if sun.aligned != index + 1:
+			return false
+	return check(sun.is_open and await _move_to(sun.shutter_x + 75.0),
+		"Puerta principal abierta mediante el orden real de los espejos")
 
 
 func _crawl_through(origin: float, two: bool) -> bool:

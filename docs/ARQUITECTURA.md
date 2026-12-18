@@ -2,6 +2,18 @@
 
 ## Alcance y estado
 
+La campaña 0.21 conserva los ocho mundos y separa su jugabilidad a través de
+[dinámicas de bioma](MUNDOS_CON_MECANICAS_PROPIAS.md). `CampaignBiomes` compone
+las seis dinámicas posteriores a Coral cuando el nivel ya tiene terreno, llaves,
+faroles y secretos. Las arenas de jefe quedan fuera. Coral activa su modo de
+nado solo dentro de los volúmenes del mar; al salir vuelve a los controles secos.
+El atlas de suelo se recorta por mundo y no dirige la colisión.
+
+Los componentes que deben recuperar su estado escuchan la reaparición de la
+etapa. El progreso anterior se conserva; el estado temporal de agua, viento o
+calor no se añade al perfil ni sustituye los IDs de colección. Las secciones
+siguientes incluyen antecedentes de versiones anteriores.
+
 Esta base configura un juego de plataformas lateral 2D para Android y Windows. Mantiene los ocho mundos, la posibilidad de volver a niveles superados, la eliminación de enemigos al saltar sobre ellos y los combates contra jefes mediante objetos lanzables como requisitos del desarrollo posterior.
 
 `game/boot/entrance.tscn` inicia la presentación de aventuras y el mapa de ocho mundos. Bosque Esmeralda abre la selección `game/boot/forest_adventures.tscn`. Costa de Coral abre la selección `game/boot/coral_adventures.tscn`; los seis mundos restantes permanecen bloqueados. Véase [entrada y mundos](ENTRADA_Y_MUNDOS.md). El entrenamiento se conserva en `game/features/player/practice.tscn` con cuerpo 2D, entrada, 16 estados de animación, sensores, seis objetos arrojadizos, plataformas, dianas, cámara, HUD, pausa y opciones persistentes de control. Los niveles del bosque integran a Terrón y Moflete, tres puntos de control, coleccionables, meta y progreso local. No hay autoloads. Desde 0.6.0 Bosque Esmeralda incluye música instrumental en bucle, volumen persistente y pausa del audio; Nóctilo añade vuelo jugable en Bosque 1-2 desde 0.14.0; Goterón patrulla las dos fases de Costa de Coral y los otros tres enemigos conservan su alcance de visor. Desde 0.5.1 el nombre visible es Super Diego y el icono original del protagonista está en `game/assets/branding/`. El paquete Android `com.ramonc5.saltoheroes`, el directorio de datos `SaltoHeroes` y los identificadores internos se mantienen para conservar actualizaciones y guardados. [Identidad visual](IDENTIDAD_VISUAL.md).

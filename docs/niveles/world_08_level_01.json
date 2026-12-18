@@ -14,6 +14,11 @@
       "ruta": "docs/worlds/world_08.md",
       "revision": "2026-12-12",
       "observacion": "La ruta principal y las actividades secretas validadas se mantienen separadas."
+    },
+    {
+      "ruta": "game/features/levels/biomes/obsidian_volcano.gd",
+      "revision": "85d74da + revisión de biomas",
+      "observacion": "La revisión de biomas sustituye las plataformas de estos tramos sin recolocar llaves, faroles ni secretos."
     }
   ],
   "mundo_id": "world_08",
@@ -23,8 +28,7 @@
     "world_07_boss"
   ],
   "dinamicas_nuevas_obligatorias": [
-    "losa_de_basalto",
-    "relevo_de_losas"
+    "basalto_termico_obsidiana"
   ],
   "segmentos": [
     {
@@ -36,9 +40,9 @@
         1.57
       ],
       "dinamicas": [
-        "patrulla_de_terron"
+        "basalto_termico_obsidiana"
       ],
-      "proposito": "Atravesar suelo estable, evitando o pisando los enemigos cuando aparezcan."
+      "proposito": "Reconocer vapor y brasa en una placa de ensayo que no inflige daño."
     },
     {
       "id": "obsidiana_02",
@@ -114,9 +118,9 @@
         1.57
       ],
       "dinamicas": [
-        "relevo_de_losas"
+        "basalto_termico_obsidiana"
       ],
-      "proposito": "Descansar en un islote firme entre dos losas independientes."
+      "proposito": "Leer el ciclo de calor en las placas y saltar a un refugio de roca negra antes del siguiente tramo."
     },
     {
       "id": "obsidiana_08",
@@ -153,9 +157,9 @@
         1.57
       ],
       "dinamicas": [
-        "losa_de_basalto"
+        "basalto_termico_obsidiana"
       ],
-      "proposito": "Cruzar una lengua de lava en una losa con paradas en ambas orillas."
+      "proposito": "Leer el ciclo de calor en las placas y saltar a un refugio de roca negra antes del siguiente tramo."
     },
     {
       "id": "obsidiana_11",
@@ -292,7 +296,8 @@
       "Las comprobaciones de Godot aíslan el combate. Objetivo de primera partida sin observación física."
     ],
     "evidencias": [
-      "tools/tests/test_world_08.gd"
+      "tools/tests/test_world_08.gd",
+      "Godot 4.7.2: test_biome_wind_heat.gd verifica los tramos renovados en la escena real, sin interferencia enemiga."
     ]
   },
   "zonas_secretas": [

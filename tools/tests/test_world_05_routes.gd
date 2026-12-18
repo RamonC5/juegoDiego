@@ -38,6 +38,9 @@ func _test_route(number: int) -> bool:
 	main.progress = LevelProgress.new(save_path)
 	stage = main.stage
 	hero = main.player
+	var authored := definition
+	definition = stage.DEFINITION
+	var resonance := stage.get_node_or_null("CrystalResonance") as CrystalCaves
 	await step(8)
 	if not check(stage.level_keys.size() == 3 and stage.checkpoint_positions().size() == 3, "5-%d: tres llaves y tres faroles exactos" % number):
 		return false
@@ -71,8 +74,9 @@ func _test_route(number: int) -> bool:
 					if not check(await move_along(bridge.position.x - 55) and await move_along(bridge.definition.bridge_rect.end.x + 90),
 							"5-%d puente %d vuelve a ambas orillas" % [number, i]):
 						return false
-		var rock_start := x + 1180.0
-		if i in [9] and number == 1 or i in [5] and number in [2, 3]:
+		var old_rock_start: float = authored.region_starts[i].x + 1180.0
+		var rock_start: float = stage.route_pacing.project(old_rock_start)
+		if (i == 9 and number == 1 or i == 5 and number in [2, 3]) and not stage.route_pacing.omits(old_rock_start):
 			if not check(await move_along(rock_start - 65) and await jump_to(rock_start + 164, 625)
 					and await jump_to(rock_start + 400, 556) and await move_along(rock_start + 461)
 					and await jump_to(rock_start + 755, 600),
@@ -88,6 +92,12 @@ func _test_route(number: int) -> bool:
 				return false
 		for key in definition.key_positions:
 			if key.x > x and key.x < end:
+				if resonance != null and is_equal_approx(key.x, resonance.position.x):
+					for note in resonance.sequence:
+						if not await walk_floor(resonance.position.x + CrystalCaves.PAD_X[note]):
+							return check(false, "5-%d alcanza las placas de resonancia desde la ruta" % number)
+					if not check(resonance.open, "5-%d abre la geoda con el orden grabado" % number):
+						return false
 				if not check(await walk_floor(key.x + 16) and stage.collected_keys.size() == definition.key_positions.find(key) + 1,
 						"5-%d recoge llave %d sin equipamiento" % [number, definition.key_positions.find(key) + 1]):
 					return false

@@ -20,6 +20,23 @@ func _ready() -> void:
 		track.loop = true
 		level_definition.music_stream = track
 	super._ready()
+	var instructions := CampaignBiomes.tip(level_definition)
+	if not instructions.is_empty():
+		_show_hint(instructions)
+
+
+func _build_ui() -> void:
+	super._build_ui()
+	var instructions := CampaignBiomes.tip(level_definition)
+	if instructions.is_empty():
+		return
+	var guide := Label.new()
+	guide.text = str(stage.get_meta("biome_help", instructions))
+	guide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	guide.add_theme_font_size_override("font_size", 20)
+	var box: Node = _key_hint.get_parent()
+	box.add_child(guide)
+	box.move_child(guide, 0)
 
 
 func _create_stage() -> ForestStage:

@@ -30,6 +30,8 @@ var _hint_shown: bool
 var _totem: Sprite2D
 var _hatch: ForestPlatform
 var _hatch_open: bool
+var _overpass: StaticBody2D
+var _overpass_end_y: float
 
 
 func _ready() -> void:
@@ -128,7 +130,7 @@ func _build_puzzle() -> void:
 				_mover(Vector2(750, shelf_y + 126), Vector2(750, shelf_y + 15), 172.0, false)
 				_ledge(809, shelf_y, 228)
 				if not lower:
-					_ramp(Vector2(1011, shelf_y), Vector2(WIDTH, 600), 48.0)
+					_ramp(Vector2(1011, shelf_y), Vector2(WIDTH, 600), 48.0, true)
 			elif mode == "lift_steps":
 				_ledge(724, shelf_y - 37, 105)
 				_ledge(835, shelf_y - 72, 152)
@@ -180,15 +182,27 @@ func _build_grille() -> void:
 	add_child(_grille)
 
 
-func _ramp(from: Vector2, to: Vector2, thickness: float) -> void:
+func _ramp(from: Vector2, to: Vector2, thickness: float, overpass := false) -> void:
 	var slope := StaticBody2D.new()
 	slope.collision_layer = 1
 	slope.collision_mask = 0
 	var bottom := maxf(from.y, to.y) + thickness
 	var vertices := PackedVector2Array([from, to, Vector2(to.x, bottom), Vector2(from.x, bottom)])
-	var shape := CollisionPolygon2D.new()
-	shape.polygon = vertices
-	slope.add_child(shape)
+	if overpass:
+		# La rampa elevada conserva su superficie, pero Diego puede caminar
+		# por debajo. Un polígono macizo bloqueaba la ruta con un muro vertical.
+		var down := Vector2(0, 12.0)
+		var support := CollisionPolygon2D.new()
+		support.polygon = PackedVector2Array([from, to, to + down, from + down])
+		support.one_way_collision = true
+		support.one_way_collision_margin = 1.0
+		slope.add_child(support)
+		_overpass = slope
+		_overpass_end_y = to.y
+	else:
+		var shape := CollisionPolygon2D.new()
+		shape.polygon = vertices
+		slope.add_child(shape)
 	var fill := Polygon2D.new()
 	fill.polygon = vertices
 	fill.color = world_palette[0]
@@ -286,6 +300,12 @@ func _physics_process(_delta: float) -> void:
 	if not is_instance_valid(hero) or hero.dead or stage.completed:
 		return
 	var near: Vector2 = to_local(hero.global_position)
+	if _overpass != null:
+		# En la unión con tierra, el extremo bajo puede enganchar el
+		# cuerpo desde la derecha. Ceder los últimos 8 px al suelo firme.
+		var layer := int(near.y < _overpass_end_y - 8.0)
+		if _overpass.collision_layer != layer:
+			_overpass.collision_layer = layer
 	if not _hint_shown and absf(near.x) <= 165 and absf(near.y - 600.0) < 70.0:
 		_hint_shown = true
 		var explanation := str(data.get("description", "Un tótem señala un camino opcional."))

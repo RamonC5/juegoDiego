@@ -23,7 +23,7 @@
     "world_02_level_02"
   ],
   "dinamicas_nuevas_obligatorias": [
-    "relevo_de_balsas"
+    "buceo_de_coral"
   ],
   "segmentos": [
     {
@@ -61,13 +61,14 @@
         1.375
       ],
       "dinamicas": [
-        "relevo_de_balsas"
+        "relevo_de_balsas",
+        "buceo_de_coral"
       ],
-      "proposito": "Cruzar sobre dos balsas con un islote de descanso y retorno."
+      "proposito": "Cruzar la primera corriente, descansar en el islote y buscar la llave bajo el agua en la segunda."
     },
     {
       "id": "faro_03",
-      "nombre": "La llave de la escollera",
+      "nombre": "Las terrazas de la escollera",
       "principal": true,
       "minutos_estimados": [
         1.125,
@@ -76,7 +77,7 @@
       "dinamicas": [
         "elevadores_de_muelle"
       ],
-      "proposito": "Usar elevador, recoger una llave y bajar por el lado opuesto."
+      "proposito": "Usar el elevador y bajar por el lado opuesto; las llaves elevadas están en la linterna y el arrecife."
     },
     {
       "id": "faro_04",
@@ -100,9 +101,10 @@
         1.375
       ],
       "dinamicas": [
-        "relevo_de_balsas"
+        "relevo_de_balsas",
+        "buceo_de_coral"
       ],
-      "proposito": "Cruzar sobre dos balsas con un islote de descanso y retorno."
+      "proposito": "Cruzar el canal a nado o en balsa, con retorno entre orillas."
     },
     {
       "id": "faro_06",
@@ -152,9 +154,10 @@
         1.375
       ],
       "dinamicas": [
-        "relevo_de_balsas"
+        "relevo_de_balsas",
+        "buceo_de_coral"
       ],
-      "proposito": "Cruzar sobre dos balsas con un islote de descanso y retorno."
+      "proposito": "Cruzar el canal a nado o en balsa, con retorno entre orillas."
     },
     {
       "id": "faro_10",
@@ -204,9 +207,10 @@
         1.375
       ],
       "dinamicas": [
-        "relevo_de_balsas"
+        "relevo_de_balsas",
+        "buceo_de_coral"
       ],
-      "proposito": "Cruzar sobre dos balsas con un islote de descanso y retorno."
+      "proposito": "Cruzar el canal a nado o en balsa, con retorno entre orillas."
     },
     {
       "id": "faro_14",
@@ -252,8 +256,8 @@
   "llaves": [
     {
       "ranura": 1,
-      "segmento_id": "faro_03",
-      "obtencion": "Subir al elevador y saltar a la terraza de la llave."
+      "segmento_id": "faro_02",
+      "obtencion": "Tras el islote del primer canal doble, bucear en la corriente oeste hasta la llave (x=9250; y=920)."
     },
     {
       "ranura": 2,
@@ -313,13 +317,15 @@
   "validacion": {
     "funcional": [
       "Verificar en Godot la ruta principal, tres llaves, tres faroles sin curación y guardado v1.",
-      "Verificar descenso, balsas, cristal, rampa y ruta superior independiente."
+      "Verificar descenso, balsas, cristal, rampa y ruta superior independiente.",
+      "Primera llave bajo la superficie, movimiento con toque real, pausa y vuelta al farol sin borrar la llave."
     ],
     "jugando": [
-      "Pendiente la primera partida física con controles táctiles; no se atribuye duración medida."
+      "La ruta completa se comprueba con el combate aislado, no mide la primera partida ni acredita uso en un teléfono físico."
     ],
     "evidencias": [
-      "tools/tests/test_coral_level_03.gd"
+      "tools/tests/test_coral_level_03.gd",
+      "tools/tests/test_coral_swim.gd"
     ]
   },
   "zonas_secretas": [

@@ -21,7 +21,7 @@
   "orden": 1,
   "desbloqueo_requiere": [],
   "dinamicas_nuevas_obligatorias": [
-    "balsas_de_marea"
+    "buceo_de_coral"
   ],
   "segmentos": [
     {
@@ -59,13 +59,14 @@
         1.375
       ],
       "dinamicas": [
-        "balsas_de_marea"
+        "balsas_de_marea",
+        "buceo_de_coral"
       ],
-      "proposito": "Embarcar durante la parada, viajar y saltar al muelle opuesto; admite volver."
+      "proposito": "Entrar desde la orilla o la balsa, bucear en agua calma hasta la primera llave y volver a tierra."
     },
     {
       "id": "costa_03",
-      "nombre": "La llave de la orilla",
+      "nombre": "Las terrazas de la orilla",
       "principal": true,
       "minutos_estimados": [
         1.125,
@@ -74,7 +75,7 @@
       "dinamicas": [
         "doble_salto"
       ],
-      "proposito": "Subir tres peldaños, recoger la llave y bajar por la ladera al camino principal."
+      "proposito": "Subir tres peldaños y bajar por la ladera al camino principal; no hay llave en la terraza."
     },
     {
       "id": "costa_04",
@@ -111,9 +112,10 @@
         1.375
       ],
       "dinamicas": [
-        "balsas_de_marea"
+        "balsas_de_marea",
+        "buceo_de_coral"
       ],
-      "proposito": "Embarcar durante la parada, viajar y saltar al muelle opuesto; admite volver."
+      "proposito": "Cruzar el canal a nado o en balsa, con retorno entre orillas."
     },
     {
       "id": "costa_07",
@@ -150,9 +152,10 @@
         1.375
       ],
       "dinamicas": [
-        "balsas_de_marea"
+        "balsas_de_marea",
+        "buceo_de_coral"
       ],
-      "proposito": "Embarcar durante la parada, viajar y saltar al muelle opuesto; admite volver."
+      "proposito": "Cruzar el canal a nado o en balsa, con retorno entre orillas."
     },
     {
       "id": "costa_10",
@@ -189,9 +192,10 @@
         1.375
       ],
       "dinamicas": [
-        "balsas_de_marea"
+        "balsas_de_marea",
+        "buceo_de_coral"
       ],
-      "proposito": "Embarcar durante la parada, viajar y saltar al muelle opuesto; admite volver."
+      "proposito": "Cruzar el canal a nado o en balsa, con retorno entre orillas."
     },
     {
       "id": "costa_13",
@@ -215,9 +219,10 @@
         1.375
       ],
       "dinamicas": [
-        "balsas_de_marea"
+        "balsas_de_marea",
+        "buceo_de_coral"
       ],
-      "proposito": "Embarcar durante la parada, viajar y saltar al muelle opuesto; admite volver."
+      "proposito": "Cruzar el canal a nado o en balsa, con retorno entre orillas."
     },
     {
       "id": "costa_15",
@@ -250,8 +255,8 @@
   "llaves": [
     {
       "ranura": 1,
-      "segmento_id": "costa_03",
-      "obtencion": "Al final de los tres peldaños de arena."
+      "segmento_id": "costa_02",
+      "obtencion": "En el primer canal, sumergirse hasta la concha del fondo (x=10445; y=893)."
     },
     {
       "ranura": 2,
@@ -363,13 +368,15 @@
   "validacion": {
     "funcional": [
       "Ruta completa con entradas físicas, cinco balsas, dos cruces de rocas, tres llaves y tres faroles sin recarga.",
-      "Patrulla, daño lateral y pisotón de Goterón; acceso, premio único y regreso desde la gruta."
+      "Patrulla, daño lateral y pisotón de Goterón; acceso, premio único y regreso desde la gruta.",
+      "Primera llave bajo la superficie, movimiento con toque real, pausa y vuelta al farol sin borrar la llave."
     ],
     "jugando": [
-      "Ruta automatizada sin combate durante la navegación. En esa ruta se completó en 266 s. La duración de una primera partida con el público objetivo está pendiente."
+      "La ruta completa se comprueba con el combate aislado, no mide la primera partida ni acredita uso en un teléfono físico."
     ],
     "evidencias": [
-      "tools/tests/test_coral_level_01.gd"
+      "tools/tests/test_coral_level_01.gd",
+      "tools/tests/test_coral_swim.gd"
     ]
   }
 }

@@ -20,6 +20,7 @@ func _run() -> void:
 		main.progress = LevelProgress.new(path)
 		stage = main.stage
 		hero = main.player
+		data = stage.DEFINITION
 		hero.health = 2
 		hero.invulnerability = 100000.0
 		hero.collision_mask = 1
@@ -33,7 +34,8 @@ func _run() -> void:
 			"Tres llaves de raíces y salida cerrada")
 		check(stage.checkpoint_positions().size() == 3 and data.crystal_positions.size() == 3,
 			"Tres faroles y cristales opcionales por aventura")
-		check(data.secret_grove.x < 0 and data.canopy_secret.x < 0, "No se construyó un secreto todavía no validado")
+		check(stage.campaign_secret != null and data.secret_grove.x < 0 and data.canopy_secret.x < 0,
+			"Se conserva el secreto de campaña existente en lugar de añadir una gruta del bosque")
 		if number == 1 and not check(await _manual_practice(stage.vine_crossings[0]),
 				"Agarrar, trepar manualmente y aterrizar en el claro seguro"):
 			_finish()

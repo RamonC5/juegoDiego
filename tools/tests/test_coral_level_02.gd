@@ -85,7 +85,7 @@ func _run() -> void:
 			if not check(await _cross_high_dock(left, right, 1.0, index), "Muelle alto del tramo %d" % index):
 				_finish()
 				return
-			check(stage.collected_keys.size() == keys_before + int(index != 10), "Recogida de llaves en los muelles")
+			check(stage.collected_keys.size() == keys_before + int(index in [7, 13]), "Recogida de llaves en los dos muelles premiados")
 			check(stage.exit_door.is_open == (index == 13), "La salida exige las tres llaves")
 			if index == 10:
 				if not check(await _cross_high_dock(right, left, -1.0) and await _cross_high_dock(left, right, 1.0),
@@ -98,7 +98,10 @@ func _run() -> void:
 				_finish()
 				return
 		if index in [4, 9, 14]:
-			if not check(await _cross_ferry(stage.moving_platforms[next_platform]), "Cruce en balsa del tramo %d" % index):
+			var ferry: ForestMovingPlatform = stage.moving_platforms[next_platform]
+			var crossed: bool = await _dive_for_first_key(ferry) if index == 4 else await _cross_ferry(ferry)
+			var label := "Llave sumergida con corriente, sin atajo por el muelle" if index == 4 else "Cruce en balsa del tramo %d" % index
+			if not check(crossed, label):
 				_finish()
 				return
 			next_platform += 1
@@ -222,7 +225,13 @@ func _check_pier_secret() -> bool:
 	if not stage._secret_life_taken() or hero.maximum_health != 4 or stage.active_checkpoint_index != 1:
 		return false
 	var canal: ForestMovingPlatform = stage.moving_platforms[6]
-	hero.respawn(canal.definition.start_position + Vector2(100, 355))
+	# El canal abierto ahora permite nadar: una caída normal no es una derrota.
+	hero.respawn(canal.definition.start_position + Vector2(100, 315))
+	await step(70)
+	if hero.dead or not is_instance_valid(hero.swim_water):
+		return false
+	# Aislar el reintento físico fuera del volumen, como una caída fuera del mapa.
+	hero.respawn(canal.definition.start_position + Vector2(100, 580))
 	await step(70)
 	if not hero.dead:
 		return false

@@ -1,6 +1,6 @@
 class_name CampaignStage
 extends ForestStage
-## La lógica del bosque recibe recorridos independientes; aquí solo va su presentación común.
+## Composición de terreno, secretos y dinámica principal de los seis biomas.
 
 const TILE := preload("res://game/features/levels/campaign_platform.gdshader")
 const PALETTES := {
@@ -11,6 +11,14 @@ const PALETTES := {
 	"world_07": [Color("455a93"), Color("fff3dc")],
 	"world_08": [Color("251d32"), Color("dba58c")],
 }
+const BIOME_TERRAIN_PATH := "res://game/assets/textures/environments/campaign/biome_terrain_v001.webp"
+const BIOME_UNDERLAYER: Array[Color] = [
+	Color("a36122"), Color("3495cb"), Color("4c3252"),
+	Color("3f2c13"), Color("cec4ad"), Color("1d1715"),
+]
+var _biome_terrain: Texture2D
+var _biome_cell: Rect2
+var _biome_underlayer := Color("242023")
 var _tile_material: ShaderMaterial
 var _world_palette: Array
 var _secret_data: Dictionary = {}
@@ -19,6 +27,15 @@ var campaign_secret: CampaignSecret
 
 func _ready() -> void:
 	_world_palette = PALETTES.get(DEFINITION.world_id, [Color("4c382e"), Color("ddd5aa")])
+	var biome_index := int(DEFINITION.world_id.get_slice("_", 1)) - 3
+	if biome_index >= 0 and biome_index < BIOME_UNDERLAYER.size() and ResourceLoader.exists(BIOME_TERRAIN_PATH):
+		_biome_terrain = load(BIOME_TERRAIN_PATH) as Texture2D
+		if _biome_terrain != null:
+			var size: Vector2 = _biome_terrain.get_size() / Vector2(2, 3)
+			var column: int = biome_index % 2
+			var row: int = biome_index / 2
+			_biome_cell = Rect2(Vector2(column, row) * size + Vector2(1, 0), size - Vector2(2, 1))
+			_biome_underlayer = BIOME_UNDERLAYER[biome_index]
 	_tile_material = ShaderMaterial.new()
 	_tile_material.shader = TILE
 	_tile_material.set_shader_parameter("shadow_tint", _world_palette[0])
@@ -31,6 +48,7 @@ func _ready() -> void:
 			if original_definition != null:
 				_secret_data.x = route_pacing.project(float(info.x))
 	super._ready()
+	CampaignBiomes.install(self)
 
 
 
@@ -79,7 +97,12 @@ func _add_platform(rect: Rect2, ground: bool, visible_art: bool = true) -> void:
 	tile.is_ground = ground
 	tile.visible = visible_art
 	tile.z_index = -1
-	tile.material = _tile_material
+	if _biome_terrain == null:
+		tile.material = _tile_material
+	else:
+		tile.biome_terrain = _biome_terrain
+		tile.biome_cell = _biome_cell
+		tile.biome_underlayer = _biome_underlayer
 	add_child(tile)
 
 

@@ -1,0 +1,75 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "estado": "implementada",
+  "minutos_estimados": [
+    0.15,
+    0.65
+  ],
+  "dificultad": "Se enseña antes de combinar. Sin penalización por probar una alternativa razonable.",
+  "dependencias": [
+    {
+      "id": "controles_existentes",
+      "estado": "implementada",
+      "detalle": "Movimiento, salto, freno, pausa y reaparición existentes."
+    }
+  ],
+  "validacion": {
+    "funcional": [
+      "Verificar activación, éxito, reintento y pausa en las tres escenas."
+    ],
+    "jugando": [
+      "Observar lectura y comodidad en móvil real; medir tiempos de primera partida."
+    ],
+    "evidencias": [
+      "Godot 4.7.2 headless: test_biomes_crystal_swamp.gd, 80/80; entradas físicas en seis escenas."
+    ]
+  },
+  "id": "geoda_resonancia",
+  "nombre": "Geoda de resonancia",
+  "fuentes": [
+    {
+      "ruta": "encargo: Super Diego / identidad jugable de cada mundo",
+      "revision": "2026-12-18",
+      "observacion": "Diferenciar las mecánicas de los mundos, respetando los avances de campaña."
+    },
+    {
+      "ruta": "game/data/worlds/world_05/",
+      "revision": "85d74da",
+      "observacion": "Se conserva la segunda llave en su posición y se sustituye la diana adyacente."
+    }
+  ],
+  "objetivo": "Liberar del cuarzo la segunda llave obligatoria reproduciendo las figuras en orden.",
+  "controles": {
+    "tactil": "Arrastra hacia una placa y suelta el arrastre un instante.",
+    "teclado": "Muévete hasta una placa y suelta izquierda/derecha.",
+    "mando": "Acércate y vuelve a neutro un instante."
+  },
+  "aprendizaje": {
+    "presentacion": "Geoda física sobre la llave, dos placas junto a ella y orden grabado por encima.",
+    "practica": "En 5-1 dos formas distintas en su orden natural, sin reloj ni fallo dañino.",
+    "combinacion": "En 5-2 tres formas reordenadas, en 5-3 cuatro notas con regreso a la primera."
+  },
+  "reglas": {
+    "activacion": "Mantener los pies sobre una placa a baja velocidad durante 0,32 s; correr por encima no la activa.",
+    "exito": "Completar la secuencia abre el cascarón físico y deja accesible la llave original.",
+    "fallo": "La señal vuelve a empezar; sin daño. Si ya acertaste la primera nota de nuevo, cuenta como nuevo inicio.",
+    "recuperacion": "No hay espera obligatoria ni objetos que puedan agotarse. Las placas siguen accesibles desde ambos lados."
+  },
+  "feedback": [
+    "Grabado con triángulo, rombo y hexágono; la hilera se ilumina por pasos.",
+    "Nota breve a distinto tono, sin necesidad de oírla."
+  ],
+  "recompensa": "Acceso físico a la llave 2 del intento, sin cambiar el arsenal ni la colección.",
+  "persistencia": {
+    "al_morir": "Conservar tomada o abierta antes del farol. Rearmar notas y cascarón posteriores al farol.",
+    "al_cerrar": "Se reinicia el mecanismo, no la colección permanente.",
+    "al_rejugar": "Resolver de nuevo sin efectos persistentes."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Tres figuras diferenciables y orden de lectura de izquierda a derecha.",
+    "equivalencia_visual_sonora": "Forma y progreso iluminado redundan con tonos.",
+    "legibilidad_movil": "Placas amplias y sin toques precisos; señal al acercarse.",
+    "ajustes_control": "No reasigna ni combina acciones; permite tocar, mando o teclado."
+  }
+}

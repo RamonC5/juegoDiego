@@ -10,7 +10,7 @@ CAVE_LEFT = 960
 CAVE_RIGHT = 2490
 REGIONS = (
     ("La playa del faro", "terrace"), ("Ensayo de relevos", "practice"),
-    ("El primer canal doble", "relay"), ("La llave de la escollera", "key"),
+    ("El primer canal doble", "relay"), ("Las terrazas de la escollera", "key"),
     ("El paseo de las conchas", "terrace"), ("La garganta de espuma", "relay"),
     ("El muelle elevado", "ridge"), ("La llave de la linterna", "key"),
     ("El camino de las pozas", "terrace"), ("Las dos orillas", "relay"),
@@ -60,6 +60,9 @@ def build():
         objects.append((x + 448, 574, 4 if index % 2 else 1))
     checkpoints = [(index * STEP + 140, SURFACE) for index in (4, 8, 12)]
     goal = (len(REGIONS) * STEP - 210, SURFACE)
+    # La llave de ranura 0 se recoge buceando, no en la terraza original.
+    keys[0] = (9250, 920)
+
     header = f"""[gd_resource type="Resource" script_class="ForestLevelDefinition" load_steps={5 + len(platforms)} format=3]
 
 [ext_resource type="Script" path="res://game/features/levels/level_definition.gd" id="1_level"]
@@ -84,8 +87,8 @@ stop_seconds = 2.5
 """
     hints = {
         STEP + 420: "Ensaya sobre la arena: viaja en una balsa, baja y espera a la siguiente.",
-        2 * STEP + 630: "Baja en el islote para cambiar de balsa. Las dos paran en ambas orillas.",
-        3 * STEP + 940: "Sube en el elevador para recoger la llave de la escollera.",
+        2 * STEP + 630: "Las dos corrientes son distintas. Usa el islote para descansar y bucea en el segundo canal: la llave está abajo.",
+        3 * STEP + 940: "La escollera te deja cruzar sobre las olas. Si no llevas la primera llave, búscala bajo el segundo canal.",
         CAVE_REGION * STEP + 700: "El tótem marca una cueva lateral. El camino del faro sigue por encima.",
         15 * STEP + 900: "Las tres llaves abren la salida. Los cristales son opcionales.",
     }

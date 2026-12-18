@@ -1,0 +1,75 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "estado": "implementada",
+  "minutos_estimados": [
+    0.15,
+    0.65
+  ],
+  "dificultad": "Se enseña antes de combinar. Sin penalización por probar una alternativa razonable.",
+  "dependencias": [
+    {
+      "id": "controles_existentes",
+      "estado": "implementada",
+      "detalle": "Movimiento, salto, freno, pausa y reaparición existentes."
+    }
+  ],
+  "validacion": {
+    "funcional": [
+      "Verificar activación, éxito, reintento y pausa en las tres escenas."
+    ],
+    "jugando": [
+      "Observar lectura y comodidad en móvil real; medir tiempos de primera partida."
+    ],
+    "evidencias": [
+      "Godot 4.7.2 headless: test_biomes_crystal_swamp.gd, 80/80; entradas físicas en seis escenas."
+    ]
+  },
+  "id": "balsa_manglar_cargada",
+  "nombre": "Balsa bajo carga en el manglar",
+  "fuentes": [
+    {
+      "ruta": "encargo: Super Diego / identidad jugable de cada mundo",
+      "revision": "2026-12-18",
+      "observacion": "Diferenciar las mecánicas de los mundos, respetando los avances de campaña."
+    },
+    {
+      "ruta": "game/data/worlds/world_06/",
+      "revision": "85d74da",
+      "observacion": "Conserva las cuatro balsas de la ruta principal en sus sitios, sin cambiar las lianas del secreto."
+    }
+  ],
+  "objetivo": "Cruzar los lodazales sobre una balsa que espera sin carga, se libera con peso y baja más en los extremos.",
+  "controles": {
+    "tactil": "Salta desde tierra firme, centra a Diego y suelta el desplazamiento.",
+    "teclado": "Salta a la balsa y frena en el centro; salta al atracar.",
+    "mando": "Salta y vuelve a neutro sobre la balsa hasta llegar al muelle."
+  },
+  "aprendizaje": {
+    "presentacion": "Amarres, agua turbia, señal central y terreno firme visible.",
+    "practica": "En 6-1 una travesía de ida y vuelta que permite corregir el peso en marcha.",
+    "combinacion": "En 6-2 dos travesías; en 6-3 mayor hundimiento sin perder opciones de salto."
+  },
+  "reglas": {
+    "activacion": "Carga real en el cuerpo de la balsa. Tras 0,35–0,53 s de apoyo sale del amarre.",
+    "exito": "Cruzar a suelo firme. El centro conserva más flotación y velocidad; la orilla permite desembarcar.",
+    "fallo": "No se hunde del todo. Si caes, se aplica el farol normal.",
+    "recuperacion": "Se llama desde tierra firme en la orilla contraria. La balsa no requiere reiniciar toda la aventura."
+  },
+  "feedback": [
+    "La cubierta baja al cargar y vuelve a flotar al saltar a tierra.",
+    "Círculo claro en el centro, ondulaciones en agua y juncos de orilla."
+  ],
+  "recompensa": "Traslado a la siguiente sección de ruta principal, sin añadir moneda ni bloqueo a la puerta.",
+  "persistencia": {
+    "al_morir": "Conservar balsas anteriores al farol; rearmar las posteriores.",
+    "al_cerrar": "Los amarres inician en reposo cuando se vuelve a abrir la aventura.",
+    "al_rejugar": "Comenzar cada travesía sin carga."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Marca circular y descenso físico visible; no depende del contraste verde del agua.",
+    "equivalencia_visual_sonora": "Toda retroalimentación esencial está en pantalla.",
+    "legibilidad_movil": "Centro ancho y salida sin salto ciego; la balsa se queda al llegar.",
+    "ajustes_control": "No añade gestos, botones ni controles de equilibrio separados."
+  }
+}

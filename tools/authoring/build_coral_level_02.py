@@ -14,7 +14,7 @@ PIER_WIDTH = 1515
 REGIONS = (
     ("La playa del astillero", "beach"),
     ("El elevador de ensayo", "practice"),
-    ("La llave del astillero", "key"),
+    ("El mirador del astillero", "key"),
     ("Las rocas de espuma", "rocks"),
     ("El canal del astillero", "ferry"),
     ("Los bancos de arena", "terraces"),
@@ -89,13 +89,16 @@ def build():
         STEP + 850: "Prueba el elevador sobre suelo firme. Cuando baje, salta a la cubierta y deja de moverte.",
         2 * STEP + 850: "El elevador te deja cerca del muelle alto. Salta al muelle al llegar arriba.",
         3 * STEP + 940: "En las pozas, salta de roca en roca. Puedes usar el segundo salto antes de caer.",
-        4 * STEP + 990: "Las balsas paran a ambos lados. Podrás cruzar de vuelta si te falta una llave.",
+        4 * STEP + 990: "La primera llave está en el fondo. Si la corriente te empuja atrás, bucea: cerca de la arena cambia de dirección.",
         PIER_REGION * STEP + 640: "El tótem de conchas señala un camino bajo el muelle. Baja por las repisas o salta a la cubierta para seguir por arriba.",
         10 * STEP + 650: "Hay un elevador a cada lado del muelle. Puedes usar cualquiera al volver.",
-        15 * STEP + 1050: "Las tres llaves de los muelles abren la puerta. Los cristales son opcionales.",
+        15 * STEP + 1050: "Las tres llaves, también la del fondo, abren la puerta. Los cristales son opcionales.",
     }
     checkpoints = [(index * STEP + 140, SURFACE) for index in (4, 8, 12)]
     goal = (len(REGIONS) * STEP - 210, SURFACE)
+
+    # La llave de ranura 0 se recoge buceando, no en la terraza original.
+    keys[0] = (15790, 913)
 
     header = f'''[gd_resource type="Resource" script_class="ForestLevelDefinition" load_steps={5 + len(platforms)} format=3]
 

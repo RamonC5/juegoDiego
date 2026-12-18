@@ -52,7 +52,10 @@ func _run() -> void:
 				_finish()
 				return
 		if region in [2, 6, 9, 12, 14]:
-			if not check(await _cross_ferry(stage.moving_platforms[ferry_index]), "Balsa %d de muelle a muelle" % (ferry_index + 1)):
+			var ferry: ForestMovingPlatform = stage.moving_platforms[ferry_index]
+			var crossed: bool = await _dive_for_first_key(ferry) if region == 2 else await _cross_ferry(ferry)
+			var label := "Primera llave mediante buceo real en el canal" if region == 2 else "Balsa %d de muelle a muelle" % (ferry_index + 1)
+			if not check(crossed, label):
 				_finish()
 				return
 			ferry_index += 1
@@ -60,8 +63,8 @@ func _run() -> void:
 			if not check(await _cross_rocks(x), "Cruce de charcos por rocas"):
 				_finish()
 				return
-		if region in [3, 7, 13]:
-			if not check(await _collect_key(x), "Ascenso y recogida física de la llave %d" % ([3, 7, 13].find(region) + 1)):
+		if region in [7, 13]:
+			if not check(await _collect_key(x), "Ascenso y recogida física de la llave %d" % ([7, 13].find(region) + 2)):
 				_finish()
 				return
 		if region == 8:
@@ -142,9 +145,8 @@ func _move_to(x: float, limit: int = 1800) -> bool:
 	return false
 
 
-func _cross_ferry(ferry: ForestMovingPlatform) -> bool:
+func _board_ferry(ferry: ForestMovingPlatform) -> bool:
 	var left: float = ferry.definition.start_position.x - 156
-	var right: float = ferry.definition.end_position.x + 156
 	if not await _move_to(left - 29):
 		return false
 	for frame in 850:
@@ -159,12 +161,51 @@ func _cross_ferry(ferry: ForestMovingPlatform) -> bool:
 		if ferry.carries(hero):
 			break
 	hero.controls.clear_virtual()
-	if not ferry.carries(hero):
+	return ferry.carries(hero)
+
+
+func _cross_ferry(ferry: ForestMovingPlatform) -> bool:
+	if not await _board_ferry(ferry):
 		return false
+	var right: float = ferry.definition.end_position.x + 156.0
 	for frame in 800:
 		if ferry.position.x > ferry.definition.end_position.x - 8:
 			return await jump_to(right + 45, 600)
 		await step(1)
+	return false
+
+
+func _dive_for_first_key(ferry: ForestMovingPlatform) -> bool:
+	var coral := stage as CoralStage
+	var water: CoralWater
+	for channel in coral.dive_waters:
+		if channel.has_key:
+			water = channel
+			break
+	if water == null or stage.collected_keys.has(0) or not await _board_ferry(ferry):
+		return false
+	var key_x: float = stage.level_keys[0].position.x
+	var deepest := 0.0
+	hero.controls.set_virtual_action(&"crouch", true)
+	for frame in 340:
+		var distance := key_x - hero.position.x
+		hero.controls.set_virtual_axis(clampf(distance / 61.0, -1.0, 1.0))
+		await step(1)
+		if hero.swim_water == water:
+			deepest = maxf(deepest, hero.position.y - CoralWater.SURFACE)
+		if stage.collected_keys.has(0):
+			break
+	hero.controls.clear_virtual()
+	if not stage.collected_keys.has(0) or deepest < 205.0 or hero.dead:
+		return false
+	hero.controls.set_virtual_axis(1.0)
+	var right := water.global_position.x + water.width
+	for frame in 400:
+		await step(1)
+		if hero.position.x > right + 26.0 and absf(hero.position.y - 600.0) < 4.0 and not is_instance_valid(hero.swim_water):
+			hero.controls.clear_virtual()
+			return true
+	hero.controls.clear_virtual()
 	return false
 
 

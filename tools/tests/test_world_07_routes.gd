@@ -25,20 +25,20 @@ func run_route(number: int) -> bool:
 	var scene: PackedScene = load("res://game/boot/campaign/world_07/level_%02d.tscn" % number)
 	var expected := "world_07_level_%02d" % number
 	main = scene.instantiate()
-	var definition: ForestLevelDefinition = main.level_definition
 	main.collection_progress = CollectionProgress.new(path + ".collection")
 	root.add_child(main)
 	current_scene = main
 	main.progress = LevelProgress.new(path)
 	stage = main.stage
 	hero = main.player
+	var definition := stage.DEFINITION
 	await step(10)
 	check(definition.level_id == expected and stage.level_keys.size() == 3 and not stage.exit_door.is_open,
 		"7-%d carga y las tres llaves son obligatorias" % number)
 	check(stage.checkpoint_positions().size() == 3 and definition.crystal_positions.size() == 3,
 		"7-%d: tres faroles y cristales independientes de la puerta" % number)
 	hero.health = 2
-	hero.invulnerability = 100000.0
+	hero.invulnerability = 0.0
 	hero.collision_mask = 1
 	hero.foot_sensor.collision_mask = 0
 
@@ -49,14 +49,22 @@ func run_route(number: int) -> bool:
 
 	var mover: int = 0
 	var keys_seen: int = 0
+	var winds_seen: int = 0
 	for index in definition.region_starts.size():
 		var x: float = definition.region_starts[index].x
+		var authored: float = main.level_definition.region_starts[index].x
+		# La versión compacta elimina un reto repetido, junto con sus aerolitas.
+		if stage.route_pacing.omits(authored + 1040.0):
+			continue
 		var kind: String = ROUTES[number - 1][index]
 		if index in [4, 8, 12]:
 			if not check(await _move_to(x + 195) and stage.active_checkpoint_index == index / 4 - 1
 				and hero.health == 2, "7-%d: farol %d alcanzado sin curación" % [number, index / 4]):
 				return false
 		if kind == "practice":
+			if not check(await _ride_wind(stage.moving_platforms[mover]), "7-%d: corriente de ensayo" % number):
+				return false
+			winds_seen += 1
 			mover += 1
 		elif kind == "hops":
 			if not check(await _hop_banks(x), "7-%d: cruzar las rocas visibles, tramo %d" % [number, index + 1]):
@@ -71,21 +79,31 @@ func run_route(number: int) -> bool:
 			if not check(await _rise_stairs(x, top), "7-%d: ascenso por terrazas, tramo %d" % [number, index + 1]):
 				return false
 		elif kind.begins_with("lift") or kind.begins_with("diagonal") or kind.begins_with("double"):
-			if not check(await _rise_balcony(stage.moving_platforms[mover], x), "7-%d: ascensor y balcón, tramo %d" % [number, index + 1]):
+			if not check(await _ride_wind(stage.moving_platforms[mover])
+					and await _move_to(x + 1705) and await _move_to(x + 2560),
+					"7-%d: corriente y balcón, tramo %d" % [number, index + 1]):
 				return false
+			winds_seen += 1
 			mover += 2
 		if kind.ends_with("_key"):
 			keys_seen += 1
-			if not check(stage.collected_keys.size() == keys_seen and stage.exit_door.is_open == (keys_seen == 3),
+			if not check(stage.collected_keys.has(keys_seen - 1) and stage.collected_keys.size() == keys_seen
+					and stage.exit_door.is_open == (keys_seen == 3),
 				"7-%d: llave %d y estado de salida" % [number, keys_seen]):
 				return false
 	check(mover == definition.moving_platforms.size(), "7-%d: todos los grupos de plataformas contados" % number)
-	if not check(await _move_to(definition.goal.x - 20) and stage.completed and LevelProgress.new(path).is_completed(expected),
+	check(winds_seen == [4, 4, 7][number - 1], "7-%d: todas las corrientes de la ruta recorridas" % number)
+	var secret := (stage as CampaignStage).campaign_secret
+	if not check(await _move_to(definition.goal.x - 20) and stage.completed and LevelProgress.new(path).is_completed(expected)
+			and not secret.solved and hero.health == 2,
 		"7-%d: se abre la puerta y se guarda la victoria" % number):
 		return false
+	print("CIELO 7-%d: %.1f segundos simulados, sin combate ni reposiciones." % [number, stage.seconds])
 	main.queue_free()
 	paused = false
 	await step(5)
+	for file in [path, path + ".bak", path + ".collection", path + ".collection.bak"]:
+		DirAccess.remove_absolute(file)
 	return true
 
 
@@ -108,10 +126,27 @@ func _rise_stairs(x: float, top: float) -> bool:
 		and await _move_to(x + 1720) and await _move_to(x + 2550)
 
 
-func _rise_balcony(lift: ForestMovingPlatform, x: float) -> bool:
-	var top := lift.definition.end_position.y - 35.0
-	return await _board_lift(lift) and await _rise(lift) and await jump_to(x + 1330, top) \
-		and await _move_to(x + 1705) and await _move_to(x + 2560)
+func _ride_wind(former_lift: ForestMovingPlatform) -> bool:
+	if not former_lift.has_meta(&"sky_wind"):
+		return false
+	var wind := former_lift.get_meta(&"sky_wind") as SkyIslands
+	if wind == null or not await _move_to(wind.reaches.position.x - 78.0):
+		return false
+	var released := false
+	var lifted := false
+	for tick in 235:
+		if hero.dead:
+			break
+		hero.controls.set_virtual_axis(0 if released else 1)
+		await step(1)
+		lifted = lifted or (wind.engaged and hero.position.y < 555.0 and hero.velocity.y < -100.0)
+		if hero.position.x > wind.landing.position.x + 82.0 and hero.position.y <= wind.landing.position.y + 4.0:
+			released = true
+		if released and hero.is_on_floor():
+			hero.controls.clear_virtual()
+			return lifted and absf(hero.position.y - wind.landing.position.y) <= 4.0
+	hero.controls.clear_virtual()
+	return false
 
 
 func _find_ledge(x: float) -> Rect2:

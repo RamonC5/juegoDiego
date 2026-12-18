@@ -19,6 +19,11 @@
       "ruta": "game/data/worlds/world_07/secret_02.json",
       "revision": "2026-12-12",
       "observacion": "Datos del secreto validado; prueba de integración por separado."
+    },
+    {
+      "ruta": "game/features/levels/biomes/sky_islands.gd",
+      "revision": "85d74da + revisión de biomas",
+      "observacion": "La revisión de biomas sustituye las plataformas de estos tramos sin recolocar llaves, faroles ni secretos."
     }
   ],
   "mundo_id": "world_07",
@@ -28,7 +33,7 @@
     "world_07_level_01"
   ],
   "dinamicas_nuevas_obligatorias": [
-    "relevo_aerolitas"
+    "corrientes_islas_cielo"
   ],
   "segmentos": [
     {
@@ -53,9 +58,9 @@
         1.25
       ],
       "dinamicas": [
-        "ensayo_aerolita"
+        "corrientes_islas_cielo"
       ],
-      "proposito": "Practicar un ascenso con una caída sobre suelo firme."
+      "proposito": "Ensayar la corriente sobre tierra firme antes de subir a una cornisa del recorrido."
     },
     {
       "id": "cielo_03",
@@ -79,9 +84,9 @@
         1.5
       ],
       "dinamicas": [
-        "ascenso_balcon"
+        "corrientes_islas_cielo"
       ],
-      "proposito": "Tomar la plataforma ascendente y saltar a un balcón visible. La llave se recoge al llegar al apoyo superior."
+      "proposito": "Entrar en las cintas de aire y dirigir a Diego a la cornisa al ganar altura."
     },
     {
       "id": "cielo_05",
@@ -170,9 +175,9 @@
         1.5
       ],
       "dinamicas": [
-        "ascenso_diagonal"
+        "corrientes_islas_cielo"
       ],
-      "proposito": "Subir con una cubierta diagonal, sin salto ciego desde abajo."
+      "proposito": "Entrar en las cintas de aire y dirigir a Diego a la cornisa al ganar altura."
     },
     {
       "id": "cielo_12",
@@ -209,9 +214,9 @@
         1.5
       ],
       "dinamicas": [
-        "ascenso_diagonal"
+        "corrientes_islas_cielo"
       ],
-      "proposito": "Subir con una cubierta diagonal, sin salto ciego desde abajo. La llave se recoge al llegar al apoyo superior."
+      "proposito": "Entrar en las cintas de aire y dirigir a Diego a la cornisa al ganar altura."
     },
     {
       "id": "cielo_15",
@@ -257,7 +262,7 @@
     {
       "ranura": 1,
       "segmento_id": "cielo_04",
-      "obtencion": "Subir al apoyo alto y pasar por la llave."
+      "obtencion": "Subir por la columna de viento y dirigir a Diego a la cornisa que conserva la llave."
     },
     {
       "ranura": 2,
@@ -267,7 +272,7 @@
     {
       "ranura": 3,
       "segmento_id": "cielo_14",
-      "obtencion": "Subir al apoyo alto y pasar por la llave."
+      "obtencion": "Subir por la columna de viento y dirigir a Diego a la cornisa que conserva la llave."
     }
   ],
   "salida": {
@@ -323,7 +328,8 @@
       "Prueba automatizada de geometría con enemigos aislados; no es una muestra humana de primera partida."
     ],
     "evidencias": [
-      "tools/tests/test_world_07_routes.gd"
+      "tools/tests/test_world_07_routes.gd",
+      "Godot 4.7.2: test_biome_wind_heat.gd verifica los tramos renovados en la escena real, sin interferencia enemiga."
     ]
   },
   "zonas_secretas": [

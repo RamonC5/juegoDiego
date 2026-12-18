@@ -1,0 +1,14 @@
+# Generación raster de sustratos de campaña
+
+Herramienta integrada ImageGen, una sola plancha. La imagen de entrada es
+`game/assets/textures/environments/bosque_esmeralda/forest_terrain_v001.png`
+como referencia de acabado y encuadre, no como material para recolorear.
+
+## Prompt exacto
+
+Use case: stylized-concept
+Asset type: ONE production sprite sheet for horizontal terrain skin strips in the 2D platform game Super Diego.
+Composition: EXACT 2 columns × 3 rows, in reading order. Six wide, straight front-facing strip textures. Every strip fills about 90% of its cell width, with a narrow solid magenta (#ff00ff) gutter around each for unambiguous automated cropping. Give every strip the same straight machine-flat horizontal top, side-cut CROSS-SECTION of the material, full face from the walkable top edge right underneath it to a rectangular bottom. NOT floating rocks or individual platforms. No sky/background/scenery of any kind: only saturated flat magenta outside the strips; never use magenta inside any strip. No words, labels, numbers, graphic frames or symbols. Top playable edges must be clearly defined (material at top edge). The left/right edges should look seamless when the strip is repeated.
+Subjects: row 1 left = ochre sandstone masonry ancient sunlit ruins, flat thick tan cap over understated carved stones; row 1 right = snowy icy mountains, straight white snow-crust lip over blue translucent ice faces, readable sky blue; row 2 left = subterranean amethyst geode, flat blue-violet stone lip over distinct faceted purple crystals embedded in dark rock (purple never hot pink, no glow spill); row 2 right = deep green root swamp, a straight brown wet-wood/root walking surface and visible interlaced mangrove roots underneath, olive chlorophyll in fissures; row 3 left = ivory chalk floating islands, a straight pale limestone cap with a very thin airy mint-grass carpet NOT tufts, cream chalk faces; row 3 right = black obsidian volcano, flat dark basalt lip and slabs below with narrow glowing amber ember fissures (no lava above the cap).
+Style: original realistic-painterly videogame terrain texture, clear semireal textures, restrained macro detail and clear pastel/dark palettes, polished at miniature 2D mobile scale; no perspective foreshortening, no isometric look or diagonal top plane, no objects, characters, scenery, lighting on the background, separate assets or tiled photos. Consistent light from upper left.
+Input image: the game's forest terrain raster is only a style and cut-section example, not the content to copy. Our 6 materials should match its dense flat front-facing ground cut section style but WITHOUT deep repeated roots across all surfaces. Show an obvious repeated flat tile cap shape across all six cut sections. Each strip has a horizontal walkable top edge and one solid strip of material all across the width rather than isolated stones.

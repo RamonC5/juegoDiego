@@ -54,6 +54,8 @@ func _run() -> void:
 			await step(31)
 			check(reward.taken and main.collection_progress.has_item(reward.persistent_id),
 				"%s guarda su premio por ID" % id)
+			if not secret.lower and secret.mode == "double_lift":
+				await _check_elevated_return(id)
 			secret.reset_attempt()
 			check(reward.taken and not secret.solved, "%s reintento no duplica el premio" % id)
 			main.queue_free()
@@ -73,6 +75,30 @@ func _short_walk(x: float) -> bool:
 		hero.controls.set_virtual_axis(signf(x - hero.position.x))
 		await step(1)
 	return false
+
+
+func _check_elevated_return(id: String) -> void:
+	# Desde la repisa del premio, sigue el retorno original hasta la tierra.
+	# Contabiliza contacto con la pendiente: saltársela cayendo no vale.
+	var far_side := secret.position.x + CampaignSecret.WIDTH + 105.0
+	var near_side := secret.position.x + 940.0
+	var touched_slope := false
+	hero.controls.set_virtual_axis(1.0)
+	for tick in 220:
+		await step(1)
+		for i in hero.get_slide_collision_count():
+			var normal := hero.get_slide_collision(i).get_normal()
+			if normal.x > 0.5 and normal.y < -0.5 and hero.position.y < 545.0:
+				touched_slope = true
+		if hero.position.x >= far_side and hero.is_on_floor():
+			break
+	hero.controls.clear_virtual()
+	check(touched_slope and hero.position.x >= far_side and absf(hero.position.y - 600.0) < 4.0,
+		"%s baja desde la repisa usando la superficie de la rampa" % id)
+	check(await _short_walk(near_side) and absf(hero.position.y - 600.0) < 4.0,
+		"%s pasa por debajo de la rampa hacia la izquierda" % id)
+	check(await _short_walk(far_side) and absf(hero.position.y - 600.0) < 4.0,
+		"%s pasa por debajo de la rampa hacia la derecha" % id)
 
 
 func _satisfy_mechanic() -> bool:

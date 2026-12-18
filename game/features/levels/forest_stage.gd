@@ -6,6 +6,7 @@ signal hint_requested(text: String)
 signal counts_changed(leaves: int, crystals: int)
 signal keys_changed(collected: int, required: int)
 signal checkpoint_reached
+signal biome_respawned(at: Vector2)
 signal level_completed(level_id: String, result: Dictionary)
 
 var DEFINITION: ForestLevelDefinition = preload("res://game/data/worlds/world_01/level_01.tres")
@@ -729,6 +730,7 @@ func respawn_player() -> void:
 	_update_activity()
 	player.invulnerability = 1.5
 	player.controls.block_current_physical()
+	biome_respawned.emit(respawn_position)
 	hint_requested.emit("¡Otra oportunidad! Conservas lo resuelto antes del farol. El tramo siguiente está listo para repetir. Mantienes las llaves, hojas y cristales.")
 
 

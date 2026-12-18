@@ -45,8 +45,13 @@ func _run() -> void:
 				_finish()
 				return
 		if index in [2, 5, 9, 13]:
-			if not check(await _cross_ferry(stage.moving_platforms[platform_index])
-					and await _cross_ferry(stage.moving_platforms[platform_index + 1]), "Relevo de balsas %d" % index):
+			var west: ForestMovingPlatform = stage.moving_platforms[platform_index]
+			var east: ForestMovingPlatform = stage.moving_platforms[platform_index + 1]
+			var crossed := await _cross_ferry(west)
+			if crossed:
+				crossed = await _dive_for_first_key(east) if index == 2 else await _cross_ferry(east)
+			var label := "Islote, cambio de corriente y llave mediante buceo" if index == 2 else "Relevo de balsas %d" % index
+			if not check(crossed, label):
 				_finish()
 				return
 			platform_index += 2

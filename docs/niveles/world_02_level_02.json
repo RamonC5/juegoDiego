@@ -23,7 +23,8 @@
     "world_02_level_01"
   ],
   "dinamicas_nuevas_obligatorias": [
-    "elevadores_de_muelle"
+    "elevadores_de_muelle",
+    "buceo_de_coral"
   ],
   "segmentos": [
     {
@@ -54,7 +55,7 @@
     },
     {
       "id": "muelle_02",
-      "nombre": "La llave del astillero",
+      "nombre": "El mirador del astillero",
       "principal": true,
       "minutos_estimados": [
         1.4,
@@ -63,7 +64,7 @@
       "dinamicas": [
         "elevadores_de_muelle"
       ],
-      "proposito": "Subir al primer muelle alto, recoger la llave y bajar por la otra orilla."
+      "proposito": "Subir al mirador con el elevador y bajar por la otra orilla; las llaves elevadas están en los dos muelles posteriores."
     },
     {
       "id": "muelle_03",
@@ -87,9 +88,10 @@
         1.25
       ],
       "dinamicas": [
-        "balsas_de_marea"
+        "balsas_de_marea",
+        "buceo_de_coral"
       ],
-      "proposito": "Volver a usar una balsa tras activar el primer farol."
+      "proposito": "Descender al fondo del canal del astillero y leer el cambio de corriente para alcanzar la primera llave."
     },
     {
       "id": "muelle_05",
@@ -152,9 +154,10 @@
         1.3
       ],
       "dinamicas": [
-        "balsas_de_marea"
+        "balsas_de_marea",
+        "buceo_de_coral"
       ],
-      "proposito": "Cruzar una orilla de vuelta accesible por la misma balsa."
+      "proposito": "Cruzar el canal a nado o en balsa, con retorno entre orillas."
     },
     {
       "id": "muelle_10",
@@ -217,9 +220,10 @@
         1.35
       ],
       "dinamicas": [
-        "balsas_de_marea"
+        "balsas_de_marea",
+        "buceo_de_coral"
       ],
-      "proposito": "Cruzar el canal final en balsa y desembarcar en arena."
+      "proposito": "Cruzar el canal a nado o en balsa, con retorno entre orillas."
     },
     {
       "id": "muelle_15",
@@ -251,8 +255,8 @@
   "llaves": [
     {
       "ranura": 1,
-      "segmento_id": "muelle_02",
-      "obtencion": "Viajar en el elevador y saltar desde la cubierta hasta el muelle alto."
+      "segmento_id": "muelle_04",
+      "obtencion": "Tras el primer farol, bucear contra la corriente superficial hasta la concha (x=15790; y=913); cerca del fondo la corriente se invierte."
     },
     {
       "ranura": 2,
@@ -312,14 +316,16 @@
   "validacion": {
     "funcional": [
       "Navegación física desde el inicio a la puerta, incluyendo elevadores en ambos sentidos, faroles sin curación y desvío bajo el muelle.",
-      "Bloqueo y desbloqueo con guardado v1, continuación tras 2-1 y persistencia de la victoria."
+      "Bloqueo y desbloqueo con guardado v1, continuación tras 2-1 y persistencia de la victoria.",
+      "Primera llave bajo la superficie, movimiento con toque real, pausa y vuelta al farol sin borrar la llave."
     ],
     "jugando": [
-      "La ruta automatizada tardó 304,8 segundos simulados con el combate aislado, los tres cristales y un cruce de ida y vuelta adicional. La primera partida con el público objetivo queda pendiente."
+      "La ruta completa se comprueba con el combate aislado, no mide la primera partida ni acredita uso en un teléfono físico."
     ],
     "evidencias": [
       "tools/tests/test_coral_level_02.gd",
-      "tools/tests/test_coral_level_01.gd"
+      "tools/tests/test_coral_level_01.gd",
+      "tools/tests/test_coral_swim.gd"
     ]
   },
   "zonas_secretas": [

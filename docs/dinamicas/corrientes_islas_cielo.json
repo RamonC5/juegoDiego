@@ -1,0 +1,76 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "id": "corrientes_islas_cielo",
+  "nombre": "Ascenso en las corrientes de Islas del Cielo",
+  "estado": "implementada",
+  "fuentes": [
+    {
+      "ruta": "game/features/levels/biomes/sky_islands.gd",
+      "revision": "85d74da + revisión de biomas",
+      "observacion": "Componente integrado en las tres escenas reales de su mundo."
+    },
+    {
+      "ruta": "tools/tests/test_biome_wind_heat.gd",
+      "revision": "85d74da + revisión de biomas",
+      "observacion": "Evidencia automatizada de obstáculos aislados en las escenas reales."
+    }
+  ],
+  "objetivo": "Subir al aire sobre suelo firme y dirigir a Diego hacia la cornisa: no hay cabina que esperar ni apoyo en la columna.",
+  "dependencias": [
+    {
+      "id": "movimiento_y_salto",
+      "estado": "implementada",
+      "detalle": "Movimiento horizontal y doble salto de Diego sin nuevas entradas."
+    }
+  ],
+  "controles": {
+    "tactil": "Deslizar horizontalmente en la zona de movimiento; la zona habitual de salto permanece activa.",
+    "teclado": "Usar las acciones habituales Mover izquierda/derecha y Saltar.",
+    "mando": "Dirección horizontal y acción Saltar, con la asignación del juego."
+  },
+  "aprendizaje": {
+    "presentacion": "Una boca anillada sobre tierra firme empuja cintas claras hacia arriba.",
+    "practica": "El primer ascenso leve de 7-1 y 7-2 tiene vuelta al suelo. Mantener el avance hacia la cornisa basta.",
+    "combinacion": "Tras la práctica aparecen columnas más altas, corrientes inclinadas y llaves en los balcones de la ruta."
+  },
+  "reglas": {
+    "activacion": "La corriente actúa sobre la velocidad mientras Diego está dentro de la banda; las inclinadas acompañan suavemente hacia el balcón.",
+    "exito": "Superar la altura del borde y dirigir a Diego al balcón, apoyándose allí para seguir.",
+    "fallo": "Salirse de la corriente antes de superar el borde permite caer al suelo firme de la entrada para repetir.",
+    "recuperacion": "Bajar por la otra cara o volver al suelo de entrada; el viento no se gasta ni se desactiva."
+  },
+  "feedback": [
+    "Cintas largas, granos alargados y anillos en la boca.",
+    "La corriente gana intensidad cuando eleva a Diego; su vuelo conserva dirección y salto."
+  ],
+  "recompensa": "Avanzar a las siguientes llaves del intento sin consumir hojas ni modificar recompensas.",
+  "minutos_estimados": [
+    0.1,
+    0.35
+  ],
+  "dificultad": "Entrada continua y altura de salida con margen; no se exige maniobra a gran velocidad.",
+  "persistencia": {
+    "al_cerrar": "El intento se reinicia; colección, equipo y logros siguen en sus guardados independientes.",
+    "al_rejugar": "Volver a recoger las tres llaves; se conserva el equipo, no el estado puntual de estos obstáculos.",
+    "al_morir": "Al volver al farol las corrientes siguen disponibles; no hay estado de desbloqueo propio."
+  },
+  "accesibilidad": {
+    "equivalencia_visual_sonora": "La dirección o la temperatura se pueden leer sin sonido.",
+    "ajustes_control": "Usa las mismas acciones y permite invertir mitades, ajustar sensibilidad y usar los perfiles de salto.",
+    "senales_no_solo_color": "Las líneas alargadas señalan dirección por forma y trayectoria.",
+    "legibilidad_movil": "Columna ancha, ribete en los bordes y sin letras sobre el escenario."
+  },
+  "validacion": {
+    "funcional": [
+      "Cruzar las corrientes rectas e inclinadas en 7-1, 7-2 y 7-3.",
+      "Recoger llaves en cornisas reales y congelar el efecto al pausar."
+    ],
+    "jugando": [
+      "Comprobar el primer descubrimiento y ambas velocidades con público objetivo en teléfono real."
+    ],
+    "evidencias": [
+      "Godot 4.7.2: entradas por movimiento real, apoyo en el balcón y recogida de llaves; incluyendo el código de pausa sobre escenas de 7-1/2/3."
+    ]
+  }
+}

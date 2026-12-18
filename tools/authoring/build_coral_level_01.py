@@ -11,7 +11,7 @@ REGIONS = (
     ("La playa tranquila", "playa"),
     ("Las primeras rocas", "rocas"),
     ("El muelle de la espuma", "ferry"),
-    ("La llave de la orilla", "llave"),
+    ("Las terrazas de la orilla", "llave"),
     ("Los charcos de coral", "charcos"),
     ("Las terrazas de arena", "rocas"),
     ("El canal turquesa", "ferry"),
@@ -34,7 +34,7 @@ def build():
     ground, raised, enemies, objects, keys, crystals, ferries = [], [], [], [], [], [], []
     hints = {
         260: "Goterón patrulla la arena. Puedes esquivarlo, saltarle encima o lanzarle un objeto.",
-        2 * STEP + 920: "Espera a que la balsa se acerque al borde. Salta encima y suelta el arrastre mientras cruza.",
+        2 * STEP + 920: "La primera llave está bajo las burbujas. Entra al canal, arrastra abajo para bucear y toca salto para volver a la superficie.",
         4 * STEP + 750: "Cruza el charco de roca en roca. Puedes usar el segundo salto antes de caer.",
         CAVE_REGION * STEP + 500: "Un tótem de conchas marca una entrada baja. Agáchate para pasar; las rocas del otro lado te devuelven a la playa.",
         15 * STEP + 1450: "Las tres llaves de coral abren la salida. Puedes volver por los muelles si te falta alguna.",
@@ -73,6 +73,9 @@ def build():
             crystals.append((x + 2690, 409))
         if i > 0:
             enemies.append((x + 3430, SURFACE, x + 3260, x + 3660))
+
+    # La llave de ranura 0 se recoge buceando, no en la terraza original.
+    keys[0] = (10445, 893)
 
     header = '''[gd_resource type="Resource" script_class="ForestLevelDefinition" load_steps=%d format=3]
 

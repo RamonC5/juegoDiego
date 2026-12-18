@@ -8,6 +8,22 @@ const HEART: Texture2D = preload("res://game/assets/ui/hud_heart.svg")
 const GROTTO_WIDTH: float = 1540.0
 const PIER_WIDTH: float = 1515.0
 const TIDE_CAVE_WIDTH: float = 1530.0
+# Bordes de playa de autoría y corriente en superficie/fondo. Ninguna entrada
+# pertenece a la gruta, al muelle secreto o a la Cueva de marea.
+const CHANNELS := {
+	1: [[9970.0, 10920.0, 0.0, 0.0], [26930.0, 27880.0, 34.0, 17.0],
+		[39530.0, 40480.0, 23.0, 7.0], [52130.0, 53080.0, -25.0, -10.0],
+		[60530.0, 61590.0, 38.0, 20.0]],
+	2: [[15330.0, 16250.0, -67.0, 24.0], [32830.0, 33750.0, 43.0, 11.0],
+		[50330.0, 51360.0, -48.0, 10.0]],
+	3: [[7880.0, 8570.0, 65.0, 35.0], [8900.0, 9600.0, -65.0, -24.0],
+		[18380.0, 19070.0, 58.0, 30.0], [19400.0, 20100.0, -50.0, -22.0],
+		[32380.0, 33070.0, 52.0, 21.0], [33400.0, 34100.0, -51.0, -30.0],
+		[46380.0, 47070.0, 53.0, 27.0], [47400.0, 48100.0, -62.0, -19.0]],
+}
+
+var dive_waters: Array[CoralWater] = []
+var _dive_hint_shown: bool
 
 var _bonus_taken: bool = false
 var _bonus_sprite: Sprite2D
@@ -24,6 +40,7 @@ func _add_ground_with_tunnel(rect: Rect2) -> void:
 
 
 func _build_scenery() -> void:
+	_build_dive_channels()
 	var shore := Node2D.new()
 	shore.z_index = -9
 	shore.draw.connect(_draw_shore.bind(shore))
@@ -31,6 +48,50 @@ func _build_scenery() -> void:
 	for at in checkpoint_positions():
 		var lantern: Sprite2D = _prop(3, at + Vector2(0, 6), 180.0, -2)
 		lantern.modulate = Color("ffd9ab")
+
+
+func start(hero: DiegoPlayer) -> void:
+	super.start(hero)
+	hero.swim_waters.assign(dive_waters)
+	for water in dive_waters:
+		water.watcher = hero
+	hero.swimming_changed.connect(_on_swimming_changed)
+
+
+func _on_swimming_changed(underwater: bool) -> void:
+	if underwater and not _dive_hint_shown:
+		_dive_hint_shown = true
+		hint_requested.emit("BUCEO · Arrastra abajo para sumergirte y a los lados para avanzar. Suelta para flotar; toca salto para subir y salir.")
+
+
+func _build_dive_channels() -> void:
+	for channel: Array in CHANNELS.get(DEFINITION.level_number, []):
+		var left: float = channel[0]
+		var right: float = channel[1]
+		if route_pacing != null:
+			left = route_pacing.project(left)
+			right = route_pacing.project(right)
+		# Solo se construye agua entre dos orillas físicas, no sobre terreno ni
+		# dentro de la cueva aprobada. Los canales eliminados no dejan colisión.
+		var has_bank_left: bool = false
+		var has_bank_right: bool = false
+		for bank: Rect2 in DEFINITION.ground_sections:
+			has_bank_left = has_bank_left or is_equal_approx(bank.end.x, left)
+			has_bank_right = has_bank_right or is_equal_approx(bank.position.x, right)
+		if right - left < 200.0 or not has_bank_left or not has_bank_right:
+			continue
+		var water := CoralWater.new()
+		water.position = Vector2(left, CoralWater.SURFACE)
+		water.width = right - left
+		water.surface_current = channel[2]
+		water.deep_current = channel[3]
+		water.has_key = DEFINITION.key_positions[0].x > left and DEFINITION.key_positions[0].x < right
+		if water.has_key:
+			set_meta("biome_view", Vector2(left - 66.0, 600.0))
+			set_meta("biome_water_view", Vector2(DEFINITION.key_positions[0].x - 150.0, CoralWater.SURFACE + 224.0))
+		add_child(water)
+		dive_waters.append(water)
+		_add_platform(Rect2(left - 2.0, CoralWater.FLOOR, right - left + 4.0, 100.0), true)
 
 
 func _moving_platform_hint(platform: ForestMovingPlatform) -> String:
@@ -47,7 +108,7 @@ func _draw_shore(shore: Node2D) -> void:
 	for i in range(1, DEFINITION.ground_sections.size()):
 		var left: float = DEFINITION.ground_sections[i - 1].end.x
 		var width: float = DEFINITION.ground_sections[i].position.x - left
-		if width <= 0.0:
+		if width <= 0.0 or dive_waters.any(func(water: CoralWater): return is_equal_approx(water.position.x, left)):
 			continue
 		if cave.x > 0.0 and left >= cave.x and left < cave.x + secret_width:
 			continue

@@ -1,0 +1,72 @@
+extends SceneTree
+## Contrato de integración: se abre el destino del selector, no un banco aislado.
+
+var count := 0
+var failures := 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _check(condition: bool, message: String) -> void:
+	count += 1
+	if not condition:
+		failures += 1
+		push_error(message)
+
+
+func _run() -> void:
+	root.size = Vector2i(1280, 720)
+	root.content_scale_size = root.size
+	var scratch := "user://identity-biomes-%d" % Time.get_ticks_usec()
+	var progress := LevelProgress.new(scratch)
+	ProjectSettings.set_setting("super_diego/preview_routes", true)
+	var terrain_cells := {}
+	for world in range(1, 9):
+		var world_id := "world_%02d" % world
+		for number in range(1, 4):
+			var id := "%s_level_%02d" % [world_id, number]
+			var path := ForestAdventureCatalog.scene_for(id, progress, true)
+			_check(not path.is_empty() and ResourceLoader.exists(path), id + ": destino real seleccionable")
+			if path.is_empty():
+				continue
+			var main: Node2D = (load(path) as PackedScene).instantiate()
+			main.collection_progress = CollectionProgress.new(scratch + ".collection")
+			var source: ForestLevelDefinition = main.level_definition
+			var compact := RoutePacing.for_level(id).compact(source)
+			root.add_child(main)
+			current_scene = main
+			for i in 4:
+				await physics_frame
+			var stage: ForestStage = main.stage
+			var hero: DiegoPlayer = main.player
+			_check(stage.level_keys.size() == 3 and stage.checkpoint_positions().size() == 3
+				and not stage.exit_door.is_open, id + ": tres llaves, tres faroles, puerta cerrada de inicio")
+			_check(stage.DEFINITION.goal.is_equal_approx(compact.goal) and is_equal_approx(stage.DEFINITION.width, compact.width),
+				id + ": no se añadieron pasillos al recorrido corto")
+			_check(not hero.dead and hero.is_on_floor(), id + ": entrada sobre apoyo seguro")
+			if world == 1:
+				_check(not stage.has_meta("campaign_biome") and not stage.vine_crossings.is_empty(),
+					id + ": bosque conserva su recorrido de lianas")
+			elif world == 2:
+				_check(stage.has_meta("biome_view") and stage.has_meta("biome_water_view"),
+					id + ": zona jugable de playa e inmersión")
+			else:
+				_check(stage.get_meta("campaign_biome", "") == world_id and stage.has_meta("biome_view"),
+					id + ": se instaló el mecanismo específico del mundo")
+				var tile: ForestPlatform
+				for node in stage.get_children():
+					if node is ForestPlatform and node.visible and node.is_ground:
+						tile = node
+						break
+				_check(is_instance_valid(tile) and tile.biome_terrain != null and tile.biome_cell.has_area(),
+					id + ": terreno original sobre la misma colisión")
+				if tile != null:
+					terrain_cells[tile.biome_cell] = true
+			main.queue_free()
+			await process_frame
+	_check(terrain_cells.size() == 6, "Ruinas a Volcán usan seis materiales de suelo distintos")
+	await preload("res://tools/tests/audio_cleanup.gd").flush(self)
+	print("IDENTIDAD DE LOS BIOMAS: %d comprobaciones, %d fallos" % [count, failures])
+	quit(0 if failures == 0 else 1)

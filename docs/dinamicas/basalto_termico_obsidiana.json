@@ -1,0 +1,76 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "id": "basalto_termico_obsidiana",
+  "nombre": "Cruce de placas calientes en Volcán de Obsidiana",
+  "estado": "implementada",
+  "fuentes": [
+    {
+      "ruta": "game/features/levels/biomes/obsidian_volcano.gd",
+      "revision": "85d74da + revisión de biomas",
+      "observacion": "Componente integrado en las tres escenas reales de su mundo."
+    },
+    {
+      "ruta": "tools/tests/test_biome_wind_heat.gd",
+      "revision": "85d74da + revisión de biomas",
+      "observacion": "Evidencia automatizada de obstáculos aislados en las escenas reales."
+    }
+  ],
+  "objetivo": "Encadenar saltos y leer el ciclo del basalto en los cruces principales de lava.",
+  "dependencias": [
+    {
+      "id": "movimiento_y_salto",
+      "estado": "implementada",
+      "detalle": "Movimiento horizontal y doble salto de Diego sin nuevas entradas."
+    }
+  ],
+  "controles": {
+    "tactil": "Deslizar horizontalmente en la zona de movimiento; la zona habitual de salto permanece activa.",
+    "teclado": "Usar las acciones habituales Mover izquierda/derecha y Saltar.",
+    "mando": "Dirección horizontal y acción Saltar, con la asignación del juego."
+  },
+  "aprendizaje": {
+    "presentacion": "Una placa sobre tierra firme en 8-1 enseña calor y vapor sin dañar.",
+    "practica": "Empezar saltando desde orilla a isla negra, que siempre es segura.",
+    "combinacion": "En 8-2 las placas tienen ritmos desfasados; 8-3 combina calor con peldaños de alturas variadas."
+  },
+  "reglas": {
+    "activacion": "El ciclo avanza al acercarse. Frío, vapor sin daño de 1,25 s y calor tienen formas diferentes.",
+    "exito": "Aterrizar solo en placas frías o refugios, o pasar sobre el calor sin tocarlo.",
+    "fallo": "El contacto con basalto encendido resta un corazón según la invulnerabilidad normal. Caer al abismo aplica la regla existente.",
+    "recuperacion": "El retroceso busca la piedra fría más cercana. El jugador puede esperar indefinidamente sobre una de las tres piedras negras."
+  },
+  "feedback": [
+    "Frío: bordes quietos. Aviso: líneas de vapor que se desprenden. Calor: lenguas de brasa triangulares.",
+    "Tres refugios fijos por cruce y orillas en ambos extremos."
+  ],
+  "recompensa": "Avanzar a las siguientes llaves del intento sin consumir hojas ni modificar recompensas.",
+  "minutos_estimados": [
+    0.15,
+    0.5
+  ],
+  "dificultad": "Ventana fría de 4,1 a 4,6 s; se avanza a saltos cortos y hay recuperación en cada refugio.",
+  "persistencia": {
+    "al_cerrar": "El intento se reinicia; colección, equipo y logros siguen en sus guardados independientes.",
+    "al_rejugar": "Volver a recoger las tres llaves; se conserva el equipo, no el estado puntual de estos obstáculos.",
+    "al_morir": "Se reproducen en frío los cruces posteriores al farol; los anteriores no cambian de fase al reaparecer."
+  },
+  "accesibilidad": {
+    "equivalencia_visual_sonora": "La dirección o la temperatura se pueden leer sin sonido.",
+    "ajustes_control": "Usa las mismas acciones y permite invertir mitades, ajustar sensibilidad y usar los perfiles de salto.",
+    "senales_no_solo_color": "El vapor es distinto de las llamas por postura, altura y silueta, no solo por el color.",
+    "legibilidad_movil": "Superficies anchas y bordes de apoyo claros; no depende de parpadeos, audio o texto."
+  },
+  "validacion": {
+    "funcional": [
+      "Cruzar con saltos reales sin daño por los tres niveles.",
+      "Verificar pausa, aviso inocuo, daño activo y rearme después del farol."
+    ],
+    "jugando": [
+      "Probar ritmo y visibilidad del vapor en Windows y teléfono real."
+    ],
+    "evidencias": [
+      "Godot 4.7.2: cruces con salto en 8-1/2/3 y comprobaciones de daño, pausa y reaparición."
+    ]
+  }
+}

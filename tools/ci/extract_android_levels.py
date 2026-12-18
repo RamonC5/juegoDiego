@@ -10,12 +10,19 @@ IMPORTED_ASSETS = (
     "game/assets/textures/characters/nudor/poses_v001.png",
     "game/assets/textures/characters/corazan/parts_v001.png",
     "game/assets/audio/sfx/corazan_bell_v001.wav",
+    "game/assets/textures/environments/campaign/biome_terrain_v001.webp",
 )
 IMPORTED_ASSETS += tuple(f"game/assets/audio/music/campaign_{w:02}.ogg" for w in range(3, 9))
 GUARDIANS = ("escaral", "ventisquin", "amatista", "manglon", "alisol", "calderon")
 IMPORTED_ASSETS += tuple(f"game/assets/textures/characters/{name}/parts_v001.png" for name in GUARDIANS)
 NORMAL_ENEMIES = ("terron", "moflete", "goteron", "noctilo", "vainete", "plumin", "remiendo", "pinzote", "chispero", "briznon")
 IMPORTED_ASSETS += tuple(f"game/assets/textures/characters/{name}/idle_v001.png" for name in NORMAL_ENEMIES)
+
+# Cargados por ruta en ejecución, no solo por dependencia directa de una escena.
+BIOME_SCRIPTS = tuple(
+    f"game/features/levels/biomes/{name}.gd"
+    for name in ("sun_ruins", "ice_peaks", "crystal_caves", "root_swamp", "sky_islands", "obsidian_volcano")
+) + ("game/features/levels/coral/coral_water.gd",)
 
 LEVELS = {
     "level_01": "world_01/level_01",
@@ -50,6 +57,17 @@ def extract_levels(archive: Path, output: Path) -> None:
             paths = re.findall(r'^path(?:\.\w+)?="res://([^"]+)"$', metadata, re.MULTILINE)
             if not paths or any(prefix + item not in names for item in paths):
                 raise ValueError(f"{source}: compiled asset was not found in the package")
+        for source in BIOME_SCRIPTS:
+            if source in names or "assets/" + source in names:
+                continue
+            manifests = [name for name in (source + ".remap", "assets/" + source + ".remap") if name in names]
+            if len(manifests) != 1:
+                raise ValueError(f"{source}: dynamic biome script absent from package")
+            prefix = "assets/" if manifests[0].startswith("assets/") else ""
+            metadata = package.read(manifests[0]).decode("utf-8")
+            target = re.search(r'^path="res://([^"]+)"$', metadata, re.MULTILINE)
+            if not target or prefix + target[1] not in names:
+                raise ValueError(f"{source}: compiled script remap is broken")
         for world, guardian in enumerate(GUARDIANS, 3):
             directory = f"game/data/worlds/world_{world:02}"
             for suffix in ("boss.json", "secret_01.json", "secret_02.json", "secret_03.json"):
