@@ -38,7 +38,7 @@ ROUTES = (
 HINTS = {
     "practice": "Ensaya sobre la orilla seca: salta al nudo, trepa a mano y vuelve a saltar. Si sueltas la liana aquí, caes sobre arena firme.",
     "vine": "Salta al primer nudo desde la orilla. Balancea con el arrastre; cuando la liana avance, salta hacia la siguiente. La cadena funciona en los dos sentidos.",
-    "bridge": "Lanza la piña a la diana para desplegar el puente. Si fallas, la piña vuelve. Bajo el puente hay raíces bajas de recuperación.",
+    "bridge": "Detente sobre el flotador para bajar la pasarela con tu peso. Bajo el puente hay raíces bajas de recuperación.",
     "islets": "Alterna saltos sobre raíces con descansos en las islas. Mira dónde vas a aterrizar antes de volver a saltar.",
     "ferry": "Deja de moverte al aterrizar en el tronco. Sus dos paradas permiten viajar en ambos sentidos.",
     "key": "Sube por las raíces escalonadas para coger la llave. Las repisas permiten bajar y regresar por el otro lado.",

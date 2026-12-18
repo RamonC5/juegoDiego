@@ -1,0 +1,51 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "id": "pedales_heliostato",
+  "estado": "implementada",
+  "nombre": "Pedales de heliostato de Ruinas del Sol",
+  "objetivo": "Usar el impulso de aterrizaje para orientar espejos y alzar las nueve compuertas de arenisca que antes usaban dianas del Bosque.",
+  "fuentes": [
+    {"ruta": "AGENTS.md", "revision": "645cf08", "observacion": "Conservar tres llaves, tres faroles, ID estable y secretos aprobados."},
+    {"ruta": "Petición de Ramón, 18-12-2026", "revision": "petición en chat", "observacion": "Reemplazar las dianas de Ruinas y sus imitaciones fuera del Bosque."}
+  ],
+  "dependencias": [
+    {"id": "movimiento_diego", "estado": "implementada", "detalle": "Salto existente sobre la superficie de arena o piedra."}
+  ],
+  "dificultad": "Hay unos 90 píxeles lógicos para el aterrizaje y no se exige precisión de fase ni munición.",
+  "controles": {
+    "tactil": "Llega hasta el pedal de bronce, toca salto y cae sobre él.",
+    "teclado": "Acércate y pulsa salto sobre el pedal; no hay una acción de interacción nueva.",
+    "mando": "Usa el salto asignado y cae sobre el pedal."
+  },
+  "aprendizaje": {
+    "presentacion": "Un pedal de bronce unido por una varilla al espejo; el primer paso usa un pedal sobre arena firme.",
+    "practica": "Más adelante se llega a un pedal sobre una repisa mediante saltos normales.",
+    "combinacion": "Dos espejos mantienen su orientación sin temporizador; la compuerta indica cuántos faltan."
+  },
+  "reglas": {
+    "activacion": "Aterrizar sobre un pedal después de pasar al menos 27 píxeles por encima de su apoyo. Permanecer de pie, agacharse o lanzar no lo acciona.",
+    "exito": "El espejo conserva su orientación y alinea un rayo con la compuerta. Al alinear todos, la piedra sube y abre físicamente el paso.",
+    "fallo": "Si el salto cae fuera, se puede repetir enseguida sin perder vida ni orientación previa.",
+    "recuperacion": "Por farol se conserva lo resuelto detrás y se reinician los pedales y portones siguientes. Mantiene sus identificadores originales."
+  },
+  "feedback": ["Se hunde el pedal, gira el espejo, el rayo señala la compuerta y se alza la piedra."],
+  "recompensa": "Abrir el recorrido existente; las posiciones e identificadores de llaves, faroles, tesoros y secretos siguen en su sitio.",
+  "minutos_estimados": [0.1, 0.6],
+  "persistencia": {
+    "al_morir": "Reposición espacial por farol; no se modifica el guardado permanente.",
+    "al_cerrar": "Se reinicia el intento, no el progreso permanente.",
+    "al_rejugar": "La compuerta y sus pedales vuelven a su estado inicial."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Pedal rectangular con ranuras, espejo inclinado y subida física del portón.",
+    "equivalencia_visual_sonora": "Sin requerir sonido; el rayo y la piedra anuncian el efecto.",
+    "legibilidad_movil": "Pedal de unos 90 píxeles lógicos con señal breve contextual. Prueba física pendiente.",
+    "ajustes_control": "Hereda sensibilidad, controles existentes y mitades intercambiables."
+  },
+  "validacion": {
+    "jugando": ["Las pruebas automáticas no miden una primera partida en teléfono."],
+    "evidencias": ["tools/tests/test_world_03_routes.gd", "tools/tests/test_world_03_traverse.gd"],
+    "funcional": ["Comprobar el aterrizaje y la apertura física desde las tres escenas reales, además del avance por el recorrido completo."]
+  }
+}

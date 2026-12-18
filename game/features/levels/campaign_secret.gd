@@ -4,6 +4,10 @@ extends Node2D
 
 const WIDTH: float = 1380.0
 const FLOOR: float = 932.0
+const ECHO_ORDER := [1, 0]
+const ECHO_X := [540.0, 674.0]
+const ECHO_HALF := 31.0
+const ECHO_TONE := preload("res://game/assets/audio/sfx/corazan_bell_v001.wav")
 const TOTEM_ART: Texture2D = preload("res://game/assets/textures/environments/bosque_esmeralda/mechanisms/secret_totem_v001.png")
 
 var stage: ForestStage
@@ -32,6 +36,10 @@ var _hatch: ForestPlatform
 var _hatch_open: bool
 var _overpass: StaticBody2D
 var _overpass_end_y: float
+var echo_progress := 0
+var _echo_contact := -1
+var _echo_failed := 0.0
+var _echo_sound: AudioStreamPlayer2D
 
 
 func _ready() -> void:
@@ -113,6 +121,17 @@ func _build_puzzle() -> void:
 			_bridge.hide()
 			_bridge.collision_layer = 0
 			_prize(Vector2(958, base_y - 157), true)
+		"crystal_echo":
+			# Misma pasarela, cristal y retorno que la antigua Geoda hendida.
+			_bridge = _make_ledge(807, base_y - 100, 256)
+			_bridge.hide()
+			_bridge.collision_layer = 0
+			_prize(Vector2(958, base_y - 157), true)
+			_echo_sound = AudioStreamPlayer2D.new()
+			_echo_sound.position = Vector2(607, base_y)
+			_echo_sound.stream = ECHO_TONE
+			_echo_sound.volume_db = -14.0
+			add_child(_echo_sound)
 		"relay":
 			if stage.DEFINITION.world_id == "world_08":
 				_mover(Vector2(250, base_y - 76), Vector2(795, base_y - 86), 188.0)
@@ -223,7 +242,7 @@ func _mover(from: Vector2, to: Vector2, width: float, ferry: bool = true) -> voi
 	move_definition.width = width
 	move_definition.travel_seconds = 3.1
 	move_definition.stop_seconds = 3.0
-	var deck := ForestMovingPlatform.new()
+	var deck := stage._new_transport(true)
 	deck.definition = move_definition
 	deck.is_ferry = ferry
 	stage.add_child(deck) # Definition coordinates are in stage space.
@@ -278,6 +297,8 @@ func _update_solved() -> void:
 			solved = targets.all(func(target: CampaignSecretTarget) -> bool: return target.hit)
 		"plates":
 			solved = placed.size() == plates.size()
+		"crystal_echo":
+			solved = echo_progress == ECHO_ORDER.size()
 		"vine", "vine_pair":
 			solved = used.size() == vines.size()
 		_:
@@ -296,7 +317,7 @@ func _update_solved() -> void:
 				reward._on_body_entered(hero)
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if not is_instance_valid(hero) or hero.dead or stage.completed:
 		return
 	var near: Vector2 = to_local(hero.global_position)
@@ -322,6 +343,10 @@ func _physics_process(_delta: float) -> void:
 			_hatch.show()
 			_hatch.set_deferred("collision_layer", 1)
 	if near.x < -5.0 or near.x > WIDTH or (lower and near.y <= 645):
+		_echo_contact = -1
+		return
+	if mode == "crystal_echo":
+		_step_echo(near, delta)
 		return
 	if mode == "crawl" and near.x > 448.0:
 		_update_solved()
@@ -348,8 +373,39 @@ func _physics_process(_delta: float) -> void:
 		_update_solved()
 
 
+func _step_echo(near: Vector2, delta: float) -> void:
+	if solved:
+		return
+	if _echo_failed > 0.0:
+		_echo_failed = maxf(0.0, _echo_failed - delta)
+		queue_redraw()
+	var note := -1
+	if hero.is_on_floor() and absf(near.y - base_y) < 9.0:
+		for i in ECHO_X.size():
+			if absf(near.x - float(ECHO_X[i])) < ECHO_HALF:
+				note = i
+				break
+	if note == _echo_contact:
+		return
+	_echo_contact = note
+	if note < 0:
+		return
+	var correct: bool = note == int(ECHO_ORDER[echo_progress])
+	echo_progress = echo_progress + 1 if correct else int(note == int(ECHO_ORDER[0]))
+	_echo_failed = 0.0 if correct else 0.38
+	_echo_sound.pitch_scale = (0.82 if note == 0 else 1.24) if correct else 0.61
+	_echo_sound.play()
+	_update_solved()
+	if solved:
+		stage.hint_requested.emit("Los dos ecos han desplegado la pasarela de la geoda.")
+	queue_redraw()
+
+
 func reset_attempt() -> void:
 	solved = false
+	echo_progress = 0
+	_echo_contact = -1
+	_echo_failed = 0.0
 	if _hatch != null:
 		_hatch_open = false
 		_hatch.show()
@@ -384,3 +440,40 @@ func _draw() -> void:
 		var marker := Rect2(plates[i] - Vector2(35, 10), Vector2(70, 10))
 		draw_rect(marker, Color("9bd7a9") if i in placed else world_palette[1])
 		draw_rect(marker, Color("202e42"), false, 2.0)
+
+	if mode == "crystal_echo":
+		_draw_echo_plates()
+
+
+func _draw_echo_plates() -> void:
+	# La veta grabada se apoya en el suelo; símbolos, altura y borde además de color/sonido.
+	var ink := Color("f5cda9") if _echo_failed > 0.0 else Color("c2addf")
+	var panel := PackedVector2Array([Vector2(412, base_y), Vector2(396, base_y - 61),
+		Vector2(410, base_y - 94), Vector2(505, base_y - 94), Vector2(518, base_y - 71),
+		Vector2(510, base_y)])
+	draw_colored_polygon(panel, Color("44345e"))
+	draw_polyline(panel, Color("886ca7"), 4.0, true)
+	for i in ECHO_ORDER.size():
+		var note := int(ECHO_ORDER[i])
+		var lit := i < echo_progress
+		_draw_echo_glyph(Vector2(432.0 + 46.0 * i, base_y - 66), note, Color("d7fcf5") if lit else ink, lit)
+	for i in ECHO_X.size():
+		var x := float(ECHO_X[i])
+		var lit := solved or i == int(ECHO_ORDER[echo_progress])
+		var tint := Color("9af2e4") if i == 0 else Color("efcfff")
+		if not lit:
+			tint = tint.darkened(0.34)
+		draw_rect(Rect2(x - ECHO_HALF, base_y - 9, ECHO_HALF * 2.0, 12.0), Color("4c386c"))
+		draw_line(Vector2(x - ECHO_HALF, base_y - 9), Vector2(x + ECHO_HALF, base_y - 9), tint, 4.0, true)
+		_draw_echo_glyph(Vector2(x, base_y - 29), i, tint, lit)
+
+
+func _draw_echo_glyph(at: Vector2, symbol: int, tint: Color, lit: bool) -> void:
+	var shape := PackedVector2Array()
+	var sides := 3 if symbol == 0 else 4
+	for corner in sides:
+		var angle := float(corner) * TAU / sides - PI / 2.0
+		shape.append(at + Vector2.from_angle(angle) * 13.0)
+	draw_colored_polygon(shape, tint.darkened(0.39 if lit else 0.72))
+	shape.append(shape[0])
+	draw_polyline(shape, tint, 3.0, true)

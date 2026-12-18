@@ -51,7 +51,7 @@ static func install(target: ForestStage) -> void:
 
 static func _replace_root_gate(target: ForestStage, key_x: float) -> void:
 	# La geoda sustituye el portón y su diana en este reto, no añade un peaje encima.
-	# Están pareados por índice para que el resto se siga recuperando por farol.
+	# Retira la estación del portón sustituido, no hay munición de dianas en estas cuevas.
 	for index in target.root_gates.size():
 		var gate := target.root_gates[index]
 		if not (key_x - 164.0 < gate.position.x and gate.position.x < key_x - 62.0):
@@ -62,11 +62,8 @@ static func _replace_root_gate(target: ForestStage, key_x: float) -> void:
 		for index_target in range(target.throw_targets.size() - 1, -1, -1):
 			if ids.has(target.throw_targets[index_target].definition.mechanism_id):
 				var old_target := target.throw_targets.pop_at(index_target) as ForestThrowTarget
-				var old_ammo := target.pine_stations.pop_at(index_target) as ThrowableObject
 				target.remove_child(old_target)
-				target.remove_child(old_ammo)
 				old_target.queue_free()
-				old_ammo.queue_free()
 		target.root_gates.remove_at(index)
 		target.remove_child(gate)
 		gate.queue_free()

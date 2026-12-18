@@ -50,7 +50,7 @@ stop_seconds = 2.6
 [sub_resource type="Resource" id="Diana030"]
 script = ExtResource("3_target")
 mechanism_id = &"ruinas_02_diana_03_0"
-display_name = "Diana solar"
+display_name = "Pedal del heliostato"
 bridge_rect = Rect2(12285, 550, 76, 80)
 target_position = Vector2(10900, 369)
 pine_position = Vector2(10670, 411)
@@ -59,7 +59,7 @@ recovery_bounds = Rect2(10490, 90, 660, 920)
 [sub_resource type="Resource" id="Diana031"]
 script = ExtResource("3_target")
 mechanism_id = &"ruinas_02_diana_03_1"
-display_name = "Diana solar"
+display_name = "Pedal del heliostato"
 bridge_rect = Rect2(12285, 550, 76, 80)
 target_position = Vector2(11795, 369)
 pine_position = Vector2(11565, 411)
@@ -85,7 +85,7 @@ stop_seconds = 2.6
 [sub_resource type="Resource" id="Diana070"]
 script = ExtResource("3_target")
 mechanism_id = &"ruinas_02_diana_07_0"
-display_name = "Diana solar"
+display_name = "Pedal del heliostato"
 bridge_rect = Rect2(24885, 550, 76, 80)
 target_position = Vector2(23670, 532)
 pine_position = Vector2(23440, 574)
@@ -94,7 +94,7 @@ recovery_bounds = Rect2(23260, 90, 660, 920)
 [sub_resource type="Resource" id="Diana071"]
 script = ExtResource("3_target")
 mechanism_id = &"ruinas_02_diana_07_1"
-display_name = "Diana solar"
+display_name = "Pedal del heliostato"
 bridge_rect = Rect2(24885, 550, 76, 80)
 target_position = Vector2(24395, 369)
 pine_position = Vector2(24165, 411)
@@ -110,7 +110,7 @@ stations = Array[ExtResource("3_target")]([SubResource("Diana070"), SubResource(
 [sub_resource type="Resource" id="Diana090"]
 script = ExtResource("3_target")
 mechanism_id = &"ruinas_02_diana_09_0"
-display_name = "Diana solar"
+display_name = "Pedal del heliostato"
 bridge_rect = Rect2(31185, 550, 76, 80)
 target_position = Vector2(29800, 369)
 pine_position = Vector2(29570, 411)
@@ -184,7 +184,7 @@ object_spawns = Array[Vector3]([Vector3(3558, 574, 3), Vector3(6708, 574, 1), Ve
 enemy_spawns = Array[Vector4]([Vector4(3790, 600, 3660, 3935), Vector4(6940, 600, 6810, 7085), Vector4(13395, 600, 13240, 13520), Vector4(15080, 600, 14950, 15250), Vector4(17300, 355, 17070, 17590), Vector4(19540, 600, 19410, 19685), Vector4(20450, 355, 20220, 20740), Vector4(25840, 600, 25710, 25985), Vector4(32140, 600, 32010, 32285), Vector4(33050, 355, 32820, 33340), Vector4(36760, 465, 36690, 36950), Vector4(35445, 600, 35290, 35570), Vector4(37130, 600, 37000, 37300), Vector4(38595, 600, 38440, 38720), Vector4(40280, 600, 40150, 40450), Vector4(44740, 600, 44610, 44885), Vector4(49360, 465, 49290, 49550), Vector4(48045, 600, 47890, 48170), Vector4(49730, 600, 49600, 49900)])
 enemy_kinds = Array[String](["goteron", "goteron", "terron", "moflete", "noctilo", "goteron", "noctilo", "goteron", "goteron", "noctilo", "terron", "terron", "moflete", "terron", "moflete", "goteron", "terron", "terron", "moflete"])
 region_starts = Array[Vector2]([Vector2(0, 600), Vector2(3150, 600), Vector2(6300, 600), Vector2(9450, 600), Vector2(12600, 600), Vector2(15750, 600), Vector2(18900, 600), Vector2(22050, 600), Vector2(25200, 600), Vector2(28350, 600), Vector2(31500, 600), Vector2(34650, 600), Vector2(37800, 600), Vector2(40950, 600), Vector2(44100, 600), Vector2(47250, 600)])
-region_names = Array[String](["El patio de las losas", "El arco de las estelas", "La llave del mirador", "La puerta de cantera", "El primer refugio", "El hueco de la cantera", "Las cubiertas desiguales", "La galería de las dianas", "La llave de la bóveda", "La cornisa del mediodía", "El giro del canal", "El patio de las estatuas", "El refugio de la linterna", "La arcada quebrada", "La llave del balcón", "La salida del mediodía"])
+region_names = Array[String](["El patio de las losas", "El arco de las estelas", "La llave del mirador", "La puerta de cantera", "El primer refugio", "El hueco de la cantera", "Las cubiertas desiguales", "La galería de los heliostatos", "La llave de la bóveda", "La cornisa del mediodía", "El giro del canal", "El patio de las estatuas", "El refugio de la linterna", "La arcada quebrada", "La llave del balcón", "La salida del mediodía"])
 root_gates = Array[ExtResource("5_gate")]([SubResource("Porton03"), SubResource("Porton07"), SubResource("Porton09")])
 moving_platforms = Array[ExtResource("4_move")]([SubResource("Losa000"), SubResource("Losa001"), SubResource("Losa020"), SubResource("Losa021"), SubResource("Losa050"), SubResource("Losa100"), SubResource("Losa101"), SubResource("Losa140"), SubResource("Losa141")])
-route_hints = {1040: "La losa sube al mirador. Puedes regresar por la losa del otro extremo.", 7340: "La losa sube al mirador. Puedes regresar por la losa del otro extremo.", 10210: "Rompe las dos dianas con objetos lanzados para subir la reja.", 22810: "Rompe las dos dianas con objetos lanzados para subir la reja.", 29110: "Lanza a la diana solar. Si fallas, el objeto vuelve a su sitio.", 45140: "La losa sube al mirador. Puedes regresar por la losa del otro extremo."}
+route_hints = {1040: "La losa sube al mirador. Puedes regresar por la losa del otro extremo.", 7340: "La losa sube al mirador. Puedes regresar por la losa del otro extremo.", 10210: "Aterriza sobre los dos pedales de bronce para alzar la compuerta.", 22810: "Aterriza sobre los dos pedales de bronce para alzar la compuerta.", 29110: "Salta y aterriza sobre el pedal de bronce. El espejo abrirá el paso.", 45140: "La losa sube al mirador. Puedes regresar por la losa del otro extremo."}

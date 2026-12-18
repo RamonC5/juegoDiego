@@ -77,7 +77,7 @@
       "dinamicas": [
         "porton_solar_doble"
       ],
-      "proposito": "Ascender a las dos estaciones, disparar a las dianas y volver al suelo antes del portón."
+      "proposito": "Ascender a los dos pedales, aterrizar sobre cada uno y volver al suelo antes del portón."
     },
     {
       "id": "sala_05",
@@ -120,7 +120,7 @@
     },
     {
       "id": "sala_08",
-      "nombre": "La galería de las dianas",
+      "nombre": "La galería de los heliostatos",
       "principal": true,
       "minutos_estimados": [
         1.291,
@@ -153,9 +153,9 @@
         1.409
       ],
       "dinamicas": [
-        "diana_solar"
+        "pedales_heliostato"
       ],
-      "proposito": "Subir una terraza y lanzar desde la misma altura de la diana."
+      "proposito": "Subir una terraza y aterrizar sobre el pedal del heliostato."
     },
     {
       "id": "sala_11",
@@ -305,7 +305,7 @@
     "al_activar_punto_control": "Guardar reaparición sin cambiar vidas actuales o máximas."
   },
   "accesibilidad": {
-    "senales_no_solo_color": "Aberturas y alturas físicas; las dianas rotas y el portón abierto cambian la silueta.",
+    "senales_no_solo_color": "Aberturas y alturas físicas; los espejos girados y el portón abierto cambian la silueta.",
     "equivalencia_visual_sonora": "Los avisos no dependen de sonido; hay pistas en pausa.",
     "legibilidad_movil": "Hereda HUD, texto y opciones existentes; revisión en dispositivo pendiente.",
     "ajustes_control": "Mantiene doble salto, desplazamiento agachado, lanzamiento y controles reasignables."

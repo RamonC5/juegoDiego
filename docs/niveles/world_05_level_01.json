@@ -2,7 +2,7 @@
   "schema_version": 2,
   "tipo": "nivel",
   "id": "world_05_level_01",
-  "nombre": "La galería de las dianas",
+  "nombre": "La galería de los ecos",
   "estado": "ampliacion",
   "fuentes": [
     {
@@ -39,9 +39,9 @@
         1.539
       ],
       "dinamicas": [
-        "diana_cristal"
+        "losas_de_eco"
       ],
-      "proposito": "Aprender el tiro desde suelo firme con piña renovable."
+      "proposito": "Aprender la secuencia de pisadas desde suelo firme."
     },
     {
       "id": "tramo_03",
@@ -65,9 +65,9 @@
         1.539
       ],
       "dinamicas": [
-        "diana_cristal"
+        "losas_de_eco"
       ],
-      "proposito": "Aprender el tiro desde suelo firme con piña renovable."
+      "proposito": "Aprender la secuencia de pisadas desde suelo firme."
     },
     {
       "id": "tramo_05",
@@ -91,9 +91,9 @@
         1.749
       ],
       "dinamicas": [
-        "puente_diana"
+        "pasarela_de_resonancia"
       ],
-      "proposito": "Golpear la diana desde la orilla, cruzar y poder volver por el mismo puente."
+      "proposito": "Pisar las losas de la orilla en el orden grabado, cruzar y volver por el mismo puente."
     },
     {
       "id": "tramo_07",
@@ -118,9 +118,9 @@
       ],
       "dinamicas": [
         "doble_salto",
-        "diana_cristal"
+        "losas_de_eco"
       ],
-      "proposito": "Subir los peldaños y lanzar desde la terraza ancha."
+      "proposito": "Subir los peldaños y tocar las notas de la terraza ancha."
     },
     {
       "id": "tramo_09",
@@ -158,9 +158,9 @@
       ],
       "dinamicas": [
         "doble_salto",
-        "diana_cristal"
+        "losas_de_eco"
       ],
-      "proposito": "Subir los peldaños y lanzar desde la terraza ancha."
+      "proposito": "Subir los peldaños y tocar las notas de la terraza ancha."
     },
     {
       "id": "tramo_12",
@@ -197,9 +197,9 @@
         1.749
       ],
       "dinamicas": [
-        "puente_diana"
+        "pasarela_de_resonancia"
       ],
-      "proposito": "Golpear la diana desde la orilla, cruzar y poder volver por el mismo puente."
+      "proposito": "Pisar las losas de la orilla en el orden grabado, cruzar y volver por el mismo puente."
     },
     {
       "id": "tramo_15",
@@ -210,9 +210,9 @@
         2.169
       ],
       "dinamicas": [
-        "raices_dobles"
+        "dos_ecos"
       ],
-      "proposito": "Acertar a una diana baja y otra elevada antes de cruzar."
+      "proposito": "Completar las notas del estrato bajo y las notas de la terraza antes de cruzar."
     },
     {
       "id": "tramo_16",
@@ -245,17 +245,17 @@
     {
       "ranura": 1,
       "segmento_id": "tramo_04",
-      "obtencion": "Cruzar el portón al romper sus dianas y recoger la llave por contacto."
+      "obtencion": "Cruzar el portón al completar sus ecos y recoger la llave por contacto."
     },
     {
       "ranura": 2,
       "segmento_id": "tramo_11",
-      "obtencion": "Cruzar el portón al romper sus dianas y recoger la llave por contacto."
+      "obtencion": "Cruzar el portón al completar sus ecos y recoger la llave por contacto."
     },
     {
       "ranura": 3,
       "segmento_id": "tramo_15",
-      "obtencion": "Cruzar el portón al romper sus dianas y recoger la llave por contacto."
+      "obtencion": "Cruzar el portón al completar sus ecos y recoger la llave por contacto."
     }
   ],
   "salida": {
@@ -304,7 +304,7 @@
   },
   "validacion": {
     "funcional": [
-      "Cargar y recorrer en Godot la ruta principal mediante saltos y lanzamientos reales."
+      "Cargar y recorrer en Godot la ruta principal mediante saltos y pisadas reales."
     ],
     "jugando": [
       "Pendiente duración de primera partida y revisión física de Android y Windows."

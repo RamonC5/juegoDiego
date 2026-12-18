@@ -10,7 +10,7 @@
 [sub_resource type="Resource" id="Diana000"]
 script = ExtResource("3_target")
 mechanism_id = &"ruinas_03_diana_00_0"
-display_name = "Diana solar"
+display_name = "Pedal del heliostato"
 bridge_rect = Rect2(2835, 550, 76, 80)
 target_position = Vector2(1450, 369)
 pine_position = Vector2(1220, 411)
@@ -46,7 +46,7 @@ stop_seconds = 2.6
 [sub_resource type="Resource" id="Diana050"]
 script = ExtResource("3_target")
 mechanism_id = &"ruinas_03_diana_05_0"
-display_name = "Diana solar"
+display_name = "Pedal del heliostato"
 bridge_rect = Rect2(18585, 550, 76, 80)
 target_position = Vector2(17200, 369)
 pine_position = Vector2(16970, 411)
@@ -55,7 +55,7 @@ recovery_bounds = Rect2(16790, 90, 660, 920)
 [sub_resource type="Resource" id="Diana051"]
 script = ExtResource("3_target")
 mechanism_id = &"ruinas_03_diana_05_1"
-display_name = "Diana solar"
+display_name = "Pedal del heliostato"
 bridge_rect = Rect2(18585, 550, 76, 80)
 target_position = Vector2(18095, 369)
 pine_position = Vector2(17865, 411)
@@ -121,7 +121,7 @@ stop_seconds = 2.6
 [sub_resource type="Resource" id="Diana110"]
 script = ExtResource("3_target")
 mechanism_id = &"ruinas_03_diana_11_0"
-display_name = "Diana solar"
+display_name = "Pedal del heliostato"
 bridge_rect = Rect2(37485, 550, 76, 80)
 target_position = Vector2(36100, 369)
 pine_position = Vector2(35870, 411)
@@ -130,7 +130,7 @@ recovery_bounds = Rect2(35690, 90, 660, 920)
 [sub_resource type="Resource" id="Diana111"]
 script = ExtResource("3_target")
 mechanism_id = &"ruinas_03_diana_11_1"
-display_name = "Diana solar"
+display_name = "Pedal del heliostato"
 bridge_rect = Rect2(37485, 550, 76, 80)
 target_position = Vector2(36995, 369)
 pine_position = Vector2(36765, 411)
@@ -197,4 +197,4 @@ region_starts = Array[Vector2]([Vector2(0, 600), Vector2(3150, 600), Vector2(630
 region_names = Array[String](["La antesala de las marcas", "El arco de entrada", "El pozo del contrapeso", "La llave del portal", "La explanada interior", "La bóveda de los reflejos", "La plataforma del reloj", "El arco invertido", "La llave de la nave", "La galería de las dos orillas", "El paseo de las estelas", "La puerta del ocaso", "El farol de la rampa", "El patio del último rayo", "La llave del templo", "El gran círculo solar"])
 root_gates = Array[ExtResource("5_gate")]([SubResource("Porton00"), SubResource("Porton05"), SubResource("Porton11")])
 moving_platforms = Array[ExtResource("4_move")]([SubResource("Losa020"), SubResource("Losa021"), SubResource("Losa060"), SubResource("Losa080"), SubResource("Losa081"), SubResource("Losa090"), SubResource("Losa091"), SubResource("Losa130"), SubResource("Losa140"), SubResource("Losa141")])
-route_hints = {760: "Lanza a la diana solar. Si fallas, el objeto vuelve a su sitio.", 16510: "Rompe las dos dianas con objetos lanzados para subir la reja.", 26240: "La losa sube al mirador. Puedes regresar por la losa del otro extremo.", 35410: "Rompe las dos dianas con objetos lanzados para subir la reja.", 45140: "La losa sube al mirador. Puedes regresar por la losa del otro extremo."}
+route_hints = {760: "Salta y aterriza sobre el pedal de bronce. El espejo abrirá el paso.", 16510: "Aterriza sobre los dos pedales de bronce para alzar la compuerta.", 26240: "La losa sube al mirador. Puedes regresar por la losa del otro extremo.", 35410: "Aterriza sobre los dos pedales de bronce para alzar la compuerta.", 45140: "La losa sube al mirador. Puedes regresar por la losa del otro extremo."}

@@ -10,7 +10,7 @@ from build_forest_level import array, vec
 ROOT = Path(__file__).resolve().parents[2]
 DEST = ROOT / "game/data/worlds/world_05"
 LEVELS = (
-    ("La galería de las dianas", (
+    ("La galería de los ecos", (
         ("Primer eco", 2450, "walk"), ("Prueba del brillo", 2840, "solo"),
         ("Peldaños de mica", 2780, "stairs"), ("Llave del cuarzo", 3130, "solo"),
         ("Orilla del primer farol", 2600, "walk"), ("La placa del puente", 3310, "bridge"),
@@ -34,7 +34,7 @@ LEVELS = (
         ("Vestíbulo de amatista", 2830, "stairs"), ("Las orillas de la geoda", 3430, "bridge"),
         ("Terraplén del primer eco", 3690, "double"), ("Llave del estrato bajo", 3740, "liftgate"),
         ("El primer farol de geoda", 2820, "walk"), ("Canal entre columnas", 3300, "gap"),
-        ("Diana sobre la veta", 3700, "bridgehigh"), ("El anfiteatro violeta", 3650, "double"),
+        ("Resonancia sobre la veta", 3700, "bridgehigh"), ("El anfiteatro violeta", 3650, "double"),
         ("El segundo farol de geoda", 2840, "lift"), ("Un arco en sombra", 3420, "high"),
         ("Llave del estrato medio", 3780, "bridgehigh"), ("El ascenso interior", 3630, "liftgate"),
         ("El tercer farol de geoda", 2980, "walk"), ("Puente del corazón", 3700, "bridgehigh"),
@@ -43,13 +43,13 @@ LEVELS = (
 )
 
 HINTS = {
-    "solo": "Levanta el objeto con un toque corto y vuelve a tocar para lanzar. La diana libera el paso; el objeto vuelve si fallas.",
-    "bridge": "En esta orilla, lanza desde el puesto hacia el cristal. El puente abierto también sirve para volver.",
-    "bridgehigh": "Abre primero el puente de cristal. Tras cruzarlo, sube por las terrazas y rompe la diana elevada.",
-    "high": "Sube por los escalones anchos. Desde la terraza, mira a la derecha y lanza a la diana a su altura.",
-    "double": "El portón tiene dos marcas. Una diana está abajo y la otra se alcanza desde los escalones de la misma orilla.",
+    "solo": "La piedra grabada muestra qué losas pisar y en qué orden. Si te equivocas puedes volver a probar.",
+    "bridge": "Haz sonar las losas de esta orilla en el orden grabado. Los cristales formarán un puente de ida y vuelta.",
+    "bridgehigh": "Haz sonar las losas del puente. Tras cruzar, sube por las terrazas y toca las notas de arriba.",
+    "high": "Sube por los escalones anchos. En la terraza, pisa las losas en el orden grabado.",
+    "double": "El portón necesita dos ecos. Hay losas abajo y otras en la terraza de esta misma orilla.",
     "lift": "Ensaya el elevador sobre suelo firme. Sube y deja de moverte; luego salta a la terraza.",
-    "liftgate": "Sube en el elevador desde el suelo seguro. Una diana espera junto al puesto de la terraza.",
+    "liftgate": "Sube a la terraza desde suelo seguro. Allí están las losas que hacen resonar el portón.",
     "doublelift": "Enciende las dos marcas, una junto al suelo y otra tras subir al elevador. Puedes bajar y volver a subir.",
     "gap": "Mira las dos repisas desde la orilla. Tienes sitio para pararte entre saltos y puedes volver por ellas.",
 }
@@ -110,7 +110,7 @@ def make_level(number, plan):
             # Wide, symmetric return shelves let a missed jump reach either shore.
             recovery.extend([(left, 875, right - left, 240), (left, 783, 170, 35),
                              (left, 695, 80, 35), (right - 170, 783, 170, 35), (right - 80, 695, 80, 35)])
-            bridges.append(station(f"Bridge{i:02}", "Diana del puente de cristal", left - 300, 600,
+            bridges.append(station(f"Bridge{i:02}", "Losas del puente de cristal", left - 300, 600,
                                    (left, 600, right - left, 62)))
         elif shape == "gap":
             left, right = x + 1180, x + 1860
@@ -130,10 +130,10 @@ def make_level(number, plan):
         stations = []
         end = x + width - 190
         if shape in ("solo", "double", "doublelift"):
-            stations.append(station(f"Target{i:02}A", "Diana baja", x + (1400 if shape == "solo" else 735), 600,
+            stations.append(station(f"Target{i:02}A", "Losas del estrato bajo", x + (1400 if shape == "solo" else 735), 600,
                                     (end, 550, 55, 55)))
         if shape in ("high", "double", "liftgate", "doublelift", "bridgehigh"):
-            stations.append(station(f"Target{i:02}B", "Diana de la terraza", *crest, (end, 550, 55, 55)))
+            stations.append(station(f"Target{i:02}B", "Losas de la terraza", *crest, (end, 550, 55, 55)))
         if stations:
             gates.append(resource(f"Gate{i:02}", "5", gate_id=f'&"{prefix}_porton_{i:02}"',
                                   display_name=quote(name), position=vec("Vector2", (end, 600)),
@@ -204,7 +204,7 @@ APPROVED_SECRETS = (
      "Farol mineral de mica al comienzo del entrante."),
     ("Geoda hendida", "Después del segundo farol, en una galería lateral alta.",
      "Subir por peldaños de piedra a la entrada de la galería.",
-     "Lanzar a una diana para desplegar un puente de retorno y cruzar hasta un cristal intermedio.",
+     "Pisar las dos placas de cristal en el orden grabado para desplegar el mismo puente de retorno y cruzar hasta el cristal intermedio.",
      "Un cristal intermedio opcional.", "Descender por un tramo bajo al sendero principal.",
      "Geoda partida sobre el inicio de la subida."),
     ("Refugio de amatista", "Después del tercer farol, bajo la última terraza de la geoda.",
@@ -216,14 +216,14 @@ APPROVED_SECRETS = (
 DESIGN_ACTIONS = {
     "walk": (["exploracion"], "Moverse por terreno firme, observar el siguiente reto y recoger hojas si se desea."),
     "stairs": (["doble_salto"], "Ganar altura en tres peldaños visibles o conservar el camino a nivel del suelo."),
-    "solo": (["diana_cristal"], "Aprender el tiro desde suelo firme con piña renovable."),
-    "bridge": (["puente_diana"], "Golpear la diana desde la orilla, cruzar y poder volver por el mismo puente."),
-    "bridgehigh": (["puente_diana", "diana_cristal"], "Cruzar un puente desplegado, subir tres peldaños y abrir el portón con un segundo tiro."),
-    "high": (["doble_salto", "diana_cristal"], "Subir los peldaños y lanzar desde la terraza ancha."),
-    "double": (["raices_dobles"], "Acertar a una diana baja y otra elevada antes de cruzar."),
+    "solo": (["losas_de_eco"], "Aprender la secuencia de pisadas desde suelo firme."),
+    "bridge": (["pasarela_de_resonancia"], "Pisar las losas de la orilla en el orden grabado, cruzar y volver por el mismo puente."),
+    "bridgehigh": (["pasarela_de_resonancia", "losas_de_eco"], "Cruzar el puente de resonancia, subir tres peldaños y activar las losas elevadas."),
+    "high": (["doble_salto", "losas_de_eco"], "Subir los peldaños y tocar las notas de la terraza ancha."),
+    "double": (["dos_ecos"], "Completar las notas del estrato bajo y las notas de la terraza antes de cruzar."),
     "lift": (["troncos_viajeros"], "Probar el ascenso en plataforma móvil desde terreno seguro."),
-    "liftgate": (["troncos_viajeros", "diana_cristal"], "Tomar la plataforma, saltar a la terraza y abrir el paso."),
-    "doublelift": (["raices_dobles", "troncos_viajeros"], "Activar una marca baja, subir y acertar a la segunda desde la plataforma de tiro."),
+    "liftgate": (["troncos_viajeros", "losas_de_eco"], "Tomar la plataforma, saltar a la terraza y abrir el paso."),
+    "doublelift": (["dos_ecos", "troncos_viajeros"], "Activar una marca baja, subir y acertar a la segunda desde la plataforma de tiro."),
     "gap": (["doble_salto"], "Cruzar el hueco con dos apoyos visibles y repisas de retorno a las orillas."),
 }
 
@@ -256,7 +256,7 @@ def make_design(number, plan):
         "dinamicas_nuevas_obligatorias": [],
         "segmentos": segments,
         "llaves": [{"ranura": i + 1, "segmento_id": f"tramo_{room+1:02}",
-                    "obtencion": "Cruzar el portón al romper sus dianas y recoger la llave por contacto."}
+                    "obtencion": "Cruzar el portón al completar sus ecos y recoger la llave por contacto."}
                    for i, room in enumerate(key_rooms)],
         "salida": {"condicion": "tres_llaves", "descripcion": "Puerta de cristal al final del último tramo.",
                    "retorno_objetivos_pendientes": True},
@@ -277,7 +277,7 @@ def make_design(number, plan):
             "ajustes_control": "Conservar controles táctiles configurables, teclado y mando.",
         },
         "validacion": {
-            "funcional": ["Cargar y recorrer en Godot la ruta principal mediante saltos y lanzamientos reales."],
+            "funcional": ["Cargar y recorrer en Godot la ruta principal mediante saltos y pisadas reales."],
             "jugando": ["Pendiente duración de primera partida y revisión física de Android y Windows."],
             "evidencias": ["tools/tests/test_world_05_routes.gd"],
         },
@@ -286,8 +286,12 @@ def make_design(number, plan):
             "entrada": entrance, "actividad": action, "recompensa": prize, "salida": exit_route,
             "totem": {"ubicacion": "Al comienzo de la entrada, visible desde el camino.", "aspecto": totem,
                       "pista": "Forma distinta y posición junto al acceso, sin rótulo flotante."},
-            "validacion_usuario": {"estado": "validada", "fecha": "2026-12-12", "decision": "Apruebo los secretos de los seis mundos",
-                                   "ubicacion_validada": location, "actividad_validada": action},
+            "validacion_usuario": {
+                "estado": "validada", "fecha": "2026-12-18" if number == 2 else "2026-12-12",
+                "decision": "Sí, pon las placas de cristal" if number == 2 else "Apruebo los secretos de los seis mundos",
+                **({"mensaje": "Sentinel_c8ff134fd580819181b9b467b6d117da"} if number == 2 else {}),
+                "ubicacion_validada": location, "actividad_validada": action,
+            },
         }],
         "coleccionables": [{"id": f"{prefix}_cristal_{i}", "dificultad": difficulty, "opcional": True,
                             "segmento_id": f"tramo_{room+1:02}", "obtencion": "Subir a las repisas opcionales del tramo.",

@@ -149,16 +149,12 @@ func _open_gate(gate: ForestRootGate, origin: float) -> bool:
 				return false
 		elif not await _move_to(station.pine_position.x):
 			return false
-		hero.controls.set_virtual_axis(1)
-		await step(2)
-		hero.controls.set_virtual_axis(0)
-		await step(5)
-		for action in 2:
-			hero.controls.set_virtual_action(&"grab_throw", true)
-			await step(1)
-			hero.controls.set_virtual_action(&"grab_throw", false)
-			await step(25)
-		await step(32)
+		await step(6)
+		# Desde la terraza, aterrizar al subir puede alinear el espejo
+		# directamente. Si se llegó caminando, basta un salto en el sitio.
+		if not stage.activated_mechanisms.has(station.mechanism_id):
+			hero.controls.request_tap_jump()
+			await step(72)
 		if not stage.activated_mechanisms.has(station.mechanism_id):
 			return false
 		# From the high tiers, continue past the ledge to the sand before another climb.

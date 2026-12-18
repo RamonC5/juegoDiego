@@ -11,12 +11,12 @@ const HANDLERS := {
 	"world_08": "res://game/features/levels/biomes/obsidian_volcano.gd",
 }
 const TIPS := {
-	"world_03": "Ruinas del Sol · Agáchate un instante sobre el disco iluminado. Sigue la luz para abrir la puerta de piedra.",
-	"world_04": "Cumbres de Hielo · El hielo conserva el impulso. Frena con tiempo; la nieve devuelve el agarre.",
-	"world_05": "Cuevas de Cristal · Lee las figuras de la geoda de izquierda a derecha. Suelta el movimiento un instante sobre cada placa.",
-	"world_06": "Pantano de Raíces · Salta al círculo central de la balsa. Si está lejos, espera junto al amarre en tierra firme.",
-	"world_07": "Islas del Cielo · Entra en las columnas de aire y dirige a Diego hacia la repisa.",
-	"world_08": "Volcán de Obsidiana · Espera a que se enfríe la roca. Usa los refugios entre pulsos de calor.",
+	"world_03": "Ruinas del Sol · Agáchate sobre el disco iluminado al entrar. Más adelante, aterriza sobre los pedales de los espejos. En las losas móviles, agáchate para frenar.",
+	"world_04": "Cumbres de Hielo · El hielo conserva el impulso. Frena con tiempo; la nieve devuelve el agarre. Tu peso pone en marcha los trineos de contrapeso.",
+	"world_05": "Cuevas de Cristal · Lee las figuras de la geoda de izquierda a derecha. Suelta el movimiento un instante sobre cada placa. En una geoda móvil, quédate en el centro para cargarla.",
+	"world_06": "Pantano de Raíces · Salta al círculo central de la balsa. Si está lejos, espera junto al amarre. Detente sobre el flotador del torno para bajar la pasarela.",
+	"world_07": "Islas del Cielo · Entra en las columnas de aire y dirige a Diego hacia la repisa. En una aerolita con vela, adelanta el peso para ganar altura antes de saltar.",
+	"world_08": "Volcán de Obsidiana · Espera a que se enfríe la roca. Usa los refugios entre pulsos de calor. En las plataformas con válvulas, agáchate en el centro para aprovechar el vapor.",
 }
 
 

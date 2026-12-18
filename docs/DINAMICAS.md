@@ -187,3 +187,5 @@ Por petición del 18-10-2026, Diego puede lanzar durante el salto conservando di
 ## Bosque 1-3 y cierre con Nudor · 0.15.0
 
 [Recorrido y estado](BOSQUE_1_3.md) · [Ficha v2](niveles/world_01_level_03.json) · [Combate de Nudor](jefes/nudor.md) · [Pruebas](pruebas/bosque-1-3-nudor.md). El recorrido y el combate están integrados; el secreto no se construye hasta validar ubicación y actividad. La ficha permanece en ampliación.
+
+- [Pasos y plataformas propios de cada mundo](worlds/pasos-propios.md).

@@ -50,14 +50,28 @@ func _run() -> void:
 				check(not secret.solved and not reward.request_collection.call(reward),
 					"%s premio bloqueado antes del reto" % id)
 			check(await _satisfy_mechanic(), "%s activa su mecánica de desvío" % id)
-			hero.respawn(secret.prize_position + Vector2(0, 34))
+			if secret.mode == "crystal_echo":
+				var origin_x := secret.position.x
+				check(await _short_walk(origin_x + 744.0)
+					and await jump_to(origin_x + 958.0, secret.base_y - 100.0)
+					and secret._bridge.visible and secret._bridge.collision_layer == 1,
+					"%s salta y se apoya en el puente original desplegado por las placas" % id)
+			else:
+				hero.respawn(secret.prize_position + Vector2(0, 34))
 			await step(31)
 			check(reward.taken and main.collection_progress.has_item(reward.persistent_id),
 				"%s guarda su premio por ID" % id)
 			if not secret.lower and secret.mode == "double_lift":
 				await _check_elevated_return(id)
+			elif secret.mode == "crystal_echo":
+				check(await _short_walk(secret.position.x + CampaignSecret.WIDTH + 33.0)
+					and absf(hero.position.y - 600.0) < 4.0 and not hero.dead,
+					"%s alcanza el sendero por las repisas de retorno sin recolocarse" % id)
 			secret.reset_attempt()
 			check(reward.taken and not secret.solved, "%s reintento no duplica el premio" % id)
+			if secret.mode == "crystal_echo":
+				check(secret.echo_progress == 0 and not secret._bridge.visible and secret._bridge.collision_layer == 0,
+					"%s rearma las placas y retira el apoyo, sin cambiar el premio guardado" % id)
 			main.queue_free()
 			await step(3)
 	DirAccess.remove_absolute(scratch + ".collection")
@@ -115,6 +129,25 @@ func _satisfy_mechanic() -> bool:
 				stone.release(1.0, Vector2.ZERO)
 				figure.receive_thrown_hit(stone)
 				await step(2)
+		"crystal_echo":
+			var origin_x := secret.position.x
+			hero.respawn(secret.position + Vector2(467.0, secret.base_y))
+			await step(5)
+			check(secret.objects.is_empty() and secret.targets.is_empty()
+				and not secret._bridge.visible and secret._bridge.collision_layer == 0,
+				"5-2 Geoda hendida sin diana ni munición; mismo puente oculto")
+			var left := origin_x + float(CampaignSecret.ECHO_X[0])
+			var right := origin_x + float(CampaignSecret.ECHO_X[1])
+			check(await _short_walk(left) and secret.echo_progress == 0 and not secret.solved,
+				"5-2 una pisada fuera de orden no abre el puente")
+			check(await _short_walk(right) and secret.echo_progress == 1 and not secret.solved,
+				"5-2 el rombo inicia el eco; no abre por sí solo")
+			paused = true
+			await step(16)
+			check(secret.echo_progress == 1 and not secret.solved, "5-2 la pausa conserva el primer eco")
+			paused = false
+			if not await _short_walk(left):
+				return false
 		"plates":
 			for i in secret.plates.size():
 				var plate: Vector2 = secret.plates[i]

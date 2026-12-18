@@ -47,8 +47,8 @@ static func install(stage: ForestStage) -> void:
 		var deck := stage.get_child(-1) as ForestPlatform
 		deck.add_to_group("route_choice_support")
 		bounds = bounds.merge(rect)
-	if style == "rebote" or style == "cristal":
-		var pad: ForestVineTarget = ForestSpringPad.new() if style == "rebote" else ForestVineTarget.new()
+	if style == "rebote":
+		var pad := ForestSpringPad.new()
 		pad.position = anchor + (mechanism[0] as Vector2)
 		stage.add_child(pad)
 		pad.add_to_group("route_choice_support")
@@ -66,7 +66,7 @@ static func install(stage: ForestStage) -> void:
 		rail.default_color = Color("ac9b79")
 		rail.z_index = -3
 		stage.add_child(rail)
-		var deck := ForestMovingPlatform.new()
+		var deck := stage._new_transport()
 		deck.definition = track
 		deck.is_ferry = style == "balsa"
 		stage.add_child(deck)

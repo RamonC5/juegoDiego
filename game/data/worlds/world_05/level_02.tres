@@ -20,7 +20,7 @@ stop_seconds = 2.15
 [sub_resource type="Resource" id="Bridge02"]
 script = ExtResource("3")
 mechanism_id = &"cuevas_02_bridge02"
-display_name = "Diana del puente de cristal"
+display_name = "Losas del puente de cristal"
 bridge_rect = Rect2(7120, 600, 520, 62)
 pine_position = Vector2(6820, 574)
 target_position = Vector2(7060, 530)
@@ -39,7 +39,7 @@ stop_seconds = 2.15
 [sub_resource type="Resource" id="Target03B"]
 script = ExtResource("3")
 mechanism_id = &"cuevas_02_target03b"
-display_name = "Diana de la terraza"
+display_name = "Losas de la terraza"
 bridge_rect = Rect2(12730, 550, 55, 55)
 pine_position = Vector2(10900, 219)
 target_position = Vector2(11140, 175)
@@ -55,7 +55,7 @@ stations = Array[ExtResource("3")]([SubResource("Target03B")])
 [sub_resource type="Resource" id="Target06A"]
 script = ExtResource("3")
 mechanism_id = &"cuevas_02_target06a"
-display_name = "Diana baja"
+display_name = "Losas del estrato bajo"
 bridge_rect = Rect2(22080, 550, 55, 55)
 pine_position = Vector2(19605, 574)
 target_position = Vector2(19845, 530)
@@ -64,7 +64,7 @@ recovery_bounds = Rect2(19355, -200, 900, 1450)
 [sub_resource type="Resource" id="Target06B"]
 script = ExtResource("3")
 mechanism_id = &"cuevas_02_target06b"
-display_name = "Diana de la terraza"
+display_name = "Losas de la terraza"
 bridge_rect = Rect2(22080, 550, 55, 55)
 pine_position = Vector2(20540, 319)
 target_position = Vector2(20780, 275)
@@ -80,7 +80,7 @@ stations = Array[ExtResource("3")]([SubResource("Target06A"), SubResource("Targe
 [sub_resource type="Resource" id="Target07B"]
 script = ExtResource("3")
 mechanism_id = &"cuevas_02_target07b"
-display_name = "Diana de la terraza"
+display_name = "Losas de la terraza"
 bridge_rect = Rect2(25260, 550, 55, 55)
 pine_position = Vector2(23940, 319)
 target_position = Vector2(24180, 275)
@@ -96,7 +96,7 @@ stations = Array[ExtResource("3")]([SubResource("Target07B")])
 [sub_resource type="Resource" id="Bridge09"]
 script = ExtResource("3")
 mechanism_id = &"cuevas_02_bridge09"
-display_name = "Diana del puente de cristal"
+display_name = "Losas del puente de cristal"
 bridge_rect = Rect2(29330, 600, 520, 62)
 pine_position = Vector2(29030, 574)
 target_position = Vector2(29270, 530)
@@ -115,7 +115,7 @@ stop_seconds = 2.15
 [sub_resource type="Resource" id="Target10B"]
 script = ExtResource("3")
 mechanism_id = &"cuevas_02_target10b"
-display_name = "Diana de la terraza"
+display_name = "Losas de la terraza"
 bridge_rect = Rect2(35140, 550, 55, 55)
 pine_position = Vector2(33210, 219)
 target_position = Vector2(33450, 175)
@@ -141,7 +141,7 @@ stop_seconds = 2.15
 [sub_resource type="Resource" id="Target13A"]
 script = ExtResource("3")
 mechanism_id = &"cuevas_02_target13a"
-display_name = "Diana baja"
+display_name = "Losas del estrato bajo"
 bridge_rect = Rect2(44610, 550, 55, 55)
 pine_position = Vector2(42065, 574)
 target_position = Vector2(42305, 530)
@@ -150,7 +150,7 @@ recovery_bounds = Rect2(41815, -200, 900, 1450)
 [sub_resource type="Resource" id="Target13B"]
 script = ExtResource("3")
 mechanism_id = &"cuevas_02_target13b"
-display_name = "Diana de la terraza"
+display_name = "Losas de la terraza"
 bridge_rect = Rect2(44610, 550, 55, 55)
 pine_position = Vector2(43000, 319)
 target_position = Vector2(43240, 275)
@@ -176,7 +176,7 @@ stop_seconds = 2.15
 [sub_resource type="Resource" id="Target14B"]
 script = ExtResource("3")
 mechanism_id = &"cuevas_02_target14b"
-display_name = "Diana de la terraza"
+display_name = "Losas de la terraza"
 bridge_rect = Rect2(48370, 550, 55, 55)
 pine_position = Vector2(46410, 219)
 target_position = Vector2(46650, 175)
@@ -218,4 +218,4 @@ root_gates = Array[ExtResource("5")]([SubResource("Gate03"), SubResource("Gate06
 moving_platforms = Array[ExtResource("4")]([SubResource("Lift01"), SubResource("Lift03"), SubResource("Lift10"), SubResource("Lift11"), SubResource("Lift14")])
 secret_grove = Vector2(-1, -1)
 canopy_secret = Vector2(-1, -1)
-route_hints = {275: "LOS ASCENSORES VIOLETAS · Reúne las tres llaves de cristal. Las hojas y los cristales de colección son opcionales.", 3060: "Ensaya el elevador sobre suelo firme. Sube y deja de moverte; luego salta a la terraza.", 6330: "En esta orilla, lanza desde el puesto hacia el cristal. El puente abierto también sirve para volver.", 9590: "Sube en el elevador desde el suelo seguro. Una diana espera junto al puesto de la terraza.", 16070: "Mira las dos repisas desde la orilla. Tienes sitio para pararte entre saltos y puedes volver por ellas.", 19170: "El portón tiene dos marcas. Una diana está abajo y la otra se alcanza desde los escalones de la misma orilla.", 22570: "Sube por los escalones anchos. Desde la terraza, mira a la derecha y lanza a la diana a su altura.", 28540: "En esta orilla, lanza desde el puesto hacia el cristal. El puente abierto también sirve para volver.", 31900: "Sube en el elevador desde el suelo seguro. Una diana espera junto al puesto de la terraza.", 35630: "Ensaya el elevador sobre suelo firme. Sube y deja de moverte; luego salta a la terraza.", 41630: "El portón tiene dos marcas. Una diana está abajo y la otra se alcanza desde los escalones de la misma orilla.", 45100: "Sube en el elevador desde el suelo seguro. Una diana espera junto al puesto de la terraza.", 48860: "La salida se abre con las tres llaves. Los pasos resueltos permiten volver a las cámaras anteriores."}
+route_hints = {275: "LOS ASCENSORES VIOLETAS · Reúne las tres llaves de cristal. Las hojas y los cristales de colección son opcionales.", 3060: "Ensaya el elevador sobre suelo firme. Sube y deja de moverte; luego salta a la terraza.", 6330: "Haz sonar las losas de esta orilla en el orden grabado. Los cristales formarán un puente de ida y vuelta.", 9590: "Sube a la terraza desde suelo seguro. Allí están las losas que hacen resonar el portón.", 16070: "Mira las dos repisas desde la orilla. Tienes sitio para pararte entre saltos y puedes volver por ellas.", 19170: "El portón necesita dos ecos. Hay losas abajo y otras en la terraza de esta misma orilla.", 22570: "Sube por los escalones anchos. En la terraza, pisa las losas en el orden grabado.", 28540: "Haz sonar las losas de esta orilla en el orden grabado. Los cristales formarán un puente de ida y vuelta.", 31900: "Sube a la terraza desde suelo seguro. Allí están las losas que hacen resonar el portón.", 35630: "Ensaya el elevador sobre suelo firme. Sube y deja de moverte; luego salta a la terraza.", 41630: "El portón necesita dos ecos. Hay losas abajo y otras en la terraza de esta misma orilla.", 45100: "Sube a la terraza desde suelo seguro. Allí están las losas que hacen resonar el portón.", 48860: "La salida se abre con las tres llaves. Los pasos resueltos permiten volver a las cámaras anteriores."}

@@ -71,6 +71,7 @@ static func install(level: ForestStage) -> void:
 			_replace_ride_hint(level, left - 360.0, left + 150.0)
 			break
 
+	load("res://game/features/levels/biomes/highland_transport.gd").ensure_practice(level, "world_08")
 
 static func _disable_deck(level: ForestStage, mover: ForestMovingPlatform) -> void:
 	mover.hide()

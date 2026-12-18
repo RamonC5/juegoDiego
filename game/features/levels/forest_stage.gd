@@ -35,6 +35,7 @@ var exit_door: KeyExitDoor
 var bridges: Array[RootBridge] = []
 var throw_targets: Array[ForestThrowTarget] = []
 var pine_stations: Array[ThrowableObject] = []
+var _mechanism_ammo: Dictionary = {}
 var object_stations: Array[ThrowableObject] = []
 var activated_mechanisms: Array[StringName] = []
 ## Copia consolidada del tramo anterior: no depende de que el collider siga abierto.
@@ -217,48 +218,82 @@ func _set_enemy_support(enemy: ForestEnemy, spec: Vector4) -> void:
 			return
 
 
+func _native_node(script_name: String) -> Node:
+	if script_name.is_empty():
+		return null
+	var script: GDScript = load("res://game/features/levels/biomes/" + script_name + ".gd")
+	return script.new() if script != null and script.can_instantiate() else null
+
+
+func _new_transport(visual_only: bool = false) -> ForestMovingPlatform:
+	var world := DEFINITION.world_id
+	if DEFINITION.level_number not in [1, 2, 3]:
+		return ForestMovingPlatform.new()
+	var name := ""
+	if world in ["world_02", "world_03", "world_05", "world_06"]:
+		name = "working_transport"
+	elif world in ["world_04", "world_07", "world_08"]:
+		name = "highland_transport"
+	if not name.is_empty():
+		var transport := _native_node(name) as ForestMovingPlatform
+		if transport != null:
+			transport.set("stage", self)
+			if visual_only and transport.get("visual_only") != null:
+				transport.set("visual_only", true)
+			return transport
+	return ForestMovingPlatform.new()
+
+
 func _build_root_gates() -> void:
 	for definition in DEFINITION.root_gates:
-		var gate := ForestRootGate.new()
+		var script_name: String = {"world_03": "sun_gate", "world_05": "crystal_gate"}.get(DEFINITION.world_id, "")
+		var gate := _native_node(script_name) as ForestRootGate
+		if gate == null:
+			gate = ForestRootGate.new()
 		gate.definition = definition
 		add_child(gate)
 		root_gates.append(gate)
-		for index in definition.stations.size():
-			var station: RootBridgeDefinition = definition.stations[index]
-			var target := ForestThrowTarget.new()
-			target.definition = station
-			target.show_connection = false
-			target.activated.connect(_on_mechanism_activated)
-			add_child(target)
-			throw_targets.append(target)
-			var pine := ThrowableObject.new()
-			pine.definition = ThrowableCatalog.DEFINITIONS[2]
-			pine.position = station.pine_position
-			pine.respawn_delay = 4.0
-			pine.recovery_bounds = station.recovery_bounds
-			add_child(pine)
-			pine_stations.append(pine)
+		for station in definition.stations:
+			_build_mechanism_station(station, false)
 
 
 func _build_bridges() -> void:
 	for definition in DEFINITION.bridges:
-		var bridge := RootBridge.new()
+		var script_name: String = {"world_05": "crystal_bridge", "world_06": "swamp_bridge"}.get(DEFINITION.world_id, "")
+		var bridge := _native_node(script_name) as RootBridge
+		if bridge == null:
+			bridge = RootBridge.new()
 		bridge.definition = definition
 		bridge.opened.connect(_on_bridge_opened)
 		add_child(bridge)
 		bridges.append(bridge)
-		var target := ForestThrowTarget.new()
-		target.definition = definition
-		target.activated.connect(_on_mechanism_activated)
-		add_child(target)
-		throw_targets.append(target)
-		var pine := ThrowableObject.new()
-		pine.definition = ThrowableCatalog.DEFINITIONS[2]
-		pine.position = definition.pine_position
-		pine.respawn_delay = 4.0
-		pine.recovery_bounds = definition.recovery_bounds
-		add_child(pine)
-		pine_stations.append(pine)
+		_build_mechanism_station(definition, true)
+
+
+func _build_mechanism_station(definition: RootBridgeDefinition, show_connection: bool) -> void:
+	var script_name: String = {"world_03": "sun_gate_station", "world_05": "crystal_gate_station",
+		"world_06": "swamp_bridge_station"}.get(DEFINITION.world_id, "")
+	var target := _native_node(script_name) as ForestThrowTarget
+	if target == null:
+		target = ForestThrowTarget.new()
+	else:
+		target.set("stage", self)
+	target.definition = definition
+	target.show_connection = show_connection
+	target.activated.connect(_on_mechanism_activated)
+	add_child(target)
+	throw_targets.append(target)
+	if not script_name.is_empty():
+		# Los puzles del resto de mundos conservan el ID, no la diana ni la piña.
+		return
+	var pine := ThrowableObject.new()
+	pine.definition = ThrowableCatalog.DEFINITIONS[2]
+	pine.position = definition.pine_position
+	pine.respawn_delay = 4.0
+	pine.recovery_bounds = definition.recovery_bounds
+	add_child(pine)
+	pine_stations.append(pine)
+	_mechanism_ammo[definition.mechanism_id] = pine
 
 
 func _build_moving_platforms() -> void:
@@ -269,7 +304,7 @@ func _build_moving_platforms() -> void:
 		route.default_color = Color("d1c39b")
 		route.z_index = -3
 		add_child(route)
-		var platform := ForestMovingPlatform.new()
+		var platform := _new_transport()
 		platform.definition = definition
 		platform.is_ferry = ferry_decks
 		add_child(platform)
@@ -345,7 +380,11 @@ func _on_mechanism_activated(mechanism_id: StringName) -> void:
 			_remember_checkpoint_activation(mechanism_id, bridge.definition.bridge_rect.end.x)
 			_throw_hint_target = null
 			_throw_hint_seconds = 0.0
-			hint_requested.emit("¡Diana activada! Las raíces están abriendo el paso.")
+			var line: String = {
+				"world_05": "La resonancia ha formado un puente de cristal.",
+				"world_06": "El contrapeso ha soltado la pasarela de raíces.",
+			}.get(DEFINITION.world_id, "¡Diana activada! Las raíces están abriendo el paso.")
+			hint_requested.emit(line)
 			return
 
 	for gate in root_gates:
@@ -356,18 +395,26 @@ func _on_mechanism_activated(mechanism_id: StringName) -> void:
 				_remember_checkpoint_activation(mechanism_id, gate.definition.position.x + 38.0)
 				_throw_hint_target = null
 				_throw_hint_seconds = 0.0
-				hint_requested.emit("¡Paso abierto! Puedes cruzar y volver cuando quieras." if gate.is_open else "¡Primera diana activada! Busca la otra marca de este tramo.")
+				var pending: String = {
+					"world_03": "Un espejo ya está alineado. Pisa también el otro pedal.",
+					"world_05": "Un resonador ya suena. Completa el otro para abrir el paso.",
+				}.get(DEFINITION.world_id, "¡Primera diana activada! Busca la otra marca de este tramo.")
+				hint_requested.emit("¡Paso abierto! Puedes cruzar y volver cuando quieras." if gate.is_open else pending)
 				return
 
 
 func _on_bridge_opened(mechanism_id: StringName) -> void:
 	if mechanism_id == &"puente_diana_ensayo":
 		hint_requested.emit("¡Puente abierto! Cruza la pasarela. La siguiente diana funciona igual.")
-	else:
+	elif DEFINITION.world_id == "world_01":
 		hint_requested.emit("¡Puente abierto! Cruza la pasarela y continúa explorando el bosque.")
+	else:
+		hint_requested.emit("¡Paso firme! Ya puedes cruzar la pasarela.")
 
 
 func _on_object_released() -> void:
+	if _mechanism_ammo.is_empty():
+		return
 	for target in throw_targets:
 		if target.active and not _miss_hints_shown.has(target.definition.mechanism_id) \
 			and absf(player.position.x - target.position.x) < 430.0:
@@ -723,9 +770,10 @@ func respawn_player() -> void:
 	if is_instance_valid(secret_grove) and not _is_before_respawn(secret_grove.position.x + ForestSecretGrove.CAVE_RIGHT):
 		secret_grove.lift.reset_cycle()
 	# La reaparición suelta primero cualquier objeto. Cada puesto conserva su instancia.
-	for index in pine_stations.size():
-		if reset_mechanisms.has(throw_targets[index].definition.mechanism_id):
-			pine_stations[index].reset_to_spawn()
+	for id in reset_mechanisms:
+		var ammo: ThrowableObject = _mechanism_ammo.get(id)
+		if is_instance_valid(ammo):
+			ammo.reset_to_spawn()
 	for index in object_stations.size():
 		if not _is_before_respawn(DEFINITION.object_spawns[index].x):
 			object_stations[index].reset_to_spawn()
@@ -794,6 +842,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _moving_platform_hint(platform: ForestMovingPlatform) -> String:
+	if platform.has_method("transport_hint"):
+		return str(platform.call("transport_hint"))
 	if platform.is_ferry:
 		return "Suelta el arrastre mientras cruzas el canal. Salta al alcanzar el otro muelle."
 	return "¡El tronco te lleva! Suelta el arrastre para viajar. Salta cuando llegues a la repisa." if platform.definition.tutorial else "Deja que el tronco suba. Salta desde su borde hacia la repisa de la copa."

@@ -330,6 +330,8 @@ func _add_passage(rocks: Array[Rect2], point: Vector2, deep := false, trench := 
 
 
 func _moving_platform_hint(platform: ForestMovingPlatform) -> String:
+	if platform.has_method("transport_hint"):
+		return str(platform.call("transport_hint"))
 	if not is_equal_approx(platform.definition.start_position.y, platform.definition.end_position.y):
 		return "Suelta el arrastre para viajar en el elevador. Salta cuando llegues al muelle."
 	return super._moving_platform_hint(platform)
@@ -431,7 +433,7 @@ func _add_tide_cave_platform(id: StringName, from: Vector2, to: Vector2, deck_wi
 	data.width = deck_width
 	data.travel_seconds = 2.8
 	data.stop_seconds = 2.8
-	var platform := ForestMovingPlatform.new()
+	var platform := _new_transport(true)
 	platform.definition = data
 	platform.is_ferry = ferry
 	add_child(platform)

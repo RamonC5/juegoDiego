@@ -1,5 +1,5 @@
 extends "res://tools/tests/test_forest_route.gd"
-## Recorre tres rutas en orden: entradas reales, dianas, plataformas y salida.
+## Recorre tres rutas en orden: entradas reales, secuencias de pisadas, plataformas y salida.
 ## Sus enemigos no causan contacto para aislar recorrido. No mide duración humana.
 
 var save_path: String
@@ -32,17 +32,39 @@ func _test_route(number: int) -> bool:
 		return false
 	if not check(ResourceLoader.exists(scene), "5-%d escena real de campaña" % number):
 		return false
-	main = load(scene).instantiate()
-	main.collection_progress = CollectionProgress.new(save_path + ".collection")
-	root.add_child(main)
+	var selector: ForestAdventureMenu = load("res://game/boot/campaign/world_05/menu.tscn").instantiate()
+	selector.progress = LevelProgress.new(save_path)
+	for world in range(1, 5):
+		selector.progress.record_completion("world_%02d_boss" % world, {})
+	root.add_child(selector)
+	current_scene = selector
+	await step(5)
+	if not check(not selector.level_buttons[number - 1].disabled, "5-%d habilitada en el selector" % number):
+		return false
+	if number == 1 and not check("La galería de los ecos" in selector.level_buttons[0].text,
+			"5-1 el selector nombra la nueva dinámica"):
+		return false
+	selector.level_buttons[number - 1].pressed.emit()
+	await step(10)
+	main = current_scene
+	if not check(main != null and main.scene_file_path == scene, "5-%d abre la escena desde el selector" % number):
+		return false
 	main.progress = LevelProgress.new(save_path)
 	stage = main.stage
+	var collection := CollectionProgress.new(save_path + ".collection")
+	collection.register_level(id, stage.collection_progress._manifests.get(id, {}))
+	stage.collection_progress = collection
 	hero = main.player
 	var authored := definition
 	definition = stage.DEFINITION
 	var resonance := stage.get_node_or_null("CrystalResonance") as CrystalCaves
 	await step(8)
 	if not check(stage.level_keys.size() == 3 and stage.checkpoint_positions().size() == 3, "5-%d: tres llaves y tres faroles exactos" % number):
+		return false
+	var native_targets := stage.throw_targets.all(func(item: ForestThrowTarget) -> bool:
+		return item.get_script().resource_path.ends_with("/crystal_gate_station.gd") and item.collision_layer == 0)
+	if not check(native_targets and not stage.throw_targets.is_empty() and stage.pine_stations.is_empty(),
+			"5-%d: los pasos tienen losas, sin dianas ni munición de bosque" % number):
 		return false
 	check(not stage.exit_door.is_open and definition.key_definition.theme_id == &"cristal", "5-%d: puerta cerrada y temática" % number)
 	hero.invulnerability = 100000.0
@@ -65,7 +87,7 @@ func _test_route(number: int) -> bool:
 					return false
 		for bridge in stage.bridges:
 			if bridge.position.x > x and bridge.position.x < end:
-				if not check(await shoot(bridge.definition) and float(hero.position.x) < bridge.position.x, "5-%d abre puente %d con lanzamiento real" % [number, i]):
+				if not check(await play_station(bridge.definition) and float(hero.position.x) < bridge.position.x, "5-%d abre puente %d pisando las losas" % [number, i]):
 					return false
 				await step(40)
 				if not check(bridge.state == RootBridge.State.OPEN and await move_along(bridge.definition.bridge_rect.end.x + 90), "5-%d cruza puente %d" % [number, i]):
@@ -86,7 +108,7 @@ func _test_route(number: int) -> bool:
 			if gate.position.x < x or gate.position.x >= end:
 				continue
 			for station in gate.definition.stations:
-				if not check(await shoot(station), "5-%d tramo %d diana %s" % [number, i, station.mechanism_id]):
+				if not check(await play_station(station), "5-%d tramo %d resonancia %s" % [number, i, station.mechanism_id]):
 					return false
 			if not check(gate.is_open and await finish_gate(gate.position.x + 110.0), "5-%d cruza el portón %d" % [number, i]):
 				return false
@@ -183,17 +205,20 @@ func get_on_station(station: RootBridgeDefinition) -> bool:
 	return await move_along(station.pine_position.x)
 
 
-func shoot(station: RootBridgeDefinition) -> bool:
+func play_station(station: RootBridgeDefinition) -> bool:
+	var target: ForestThrowTarget
+	for item: ForestThrowTarget in stage.throw_targets:
+		if item.definition.mechanism_id == station.mechanism_id:
+			target = item
+			break
+	if not is_instance_valid(target) or target.collision_layer != 0:
+		return false
 	if not await get_on_station(station):
 		return false
-	hero.controls.set_virtual_axis(1)
-	await step(2)
-	hero.controls.clear_virtual()
-	await step(4)
-	for pulse in 2:
-		hero.controls.set_virtual_action(&"grab_throw", true)
-		await step(1)
-		hero.controls.set_virtual_action(&"grab_throw", false)
-		await step(24)
-	await step(46)
+	var notes: Array = target.get("sequence")
+	if notes.size() < 2:
+		return false
+	for i in range(int(target.get("progress")), notes.size()):
+		if not await move_along(station.pine_position.x + 76.0 * int(notes[i])):
+			return false
 	return stage.activated_mechanisms.has(station.mechanism_id)

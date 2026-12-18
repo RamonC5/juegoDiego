@@ -10,7 +10,7 @@
 [sub_resource type="Resource" id="Diana020"]
 script = ExtResource("3_target")
 mechanism_id = &"ruinas_01_diana_02_0"
-display_name = "Diana solar"
+display_name = "Pedal del heliostato"
 bridge_rect = Rect2(9135, 550, 76, 80)
 target_position = Vector2(7920, 532)
 pine_position = Vector2(7690, 574)
@@ -26,7 +26,7 @@ stations = Array[ExtResource("3_target")]([SubResource("Diana020")])
 [sub_resource type="Resource" id="Diana060"]
 script = ExtResource("3_target")
 mechanism_id = &"ruinas_01_diana_06_0"
-display_name = "Diana solar"
+display_name = "Pedal del heliostato"
 bridge_rect = Rect2(21735, 550, 76, 80)
 target_position = Vector2(20520, 532)
 pine_position = Vector2(20290, 574)
@@ -35,7 +35,7 @@ recovery_bounds = Rect2(20110, 90, 660, 920)
 [sub_resource type="Resource" id="Diana061"]
 script = ExtResource("3_target")
 mechanism_id = &"ruinas_01_diana_06_1"
-display_name = "Diana solar"
+display_name = "Pedal del heliostato"
 bridge_rect = Rect2(21735, 550, 76, 80)
 target_position = Vector2(21245, 369)
 pine_position = Vector2(21015, 411)
@@ -71,7 +71,7 @@ stop_seconds = 2.6
 [sub_resource type="Resource" id="Diana100"]
 script = ExtResource("3_target")
 mechanism_id = &"ruinas_01_diana_10_0"
-display_name = "Diana solar"
+display_name = "Pedal del heliostato"
 bridge_rect = Rect2(34335, 550, 76, 80)
 target_position = Vector2(32950, 369)
 pine_position = Vector2(32720, 411)
@@ -108,4 +108,4 @@ region_starts = Array[Vector2]([Vector2(0, 600), Vector2(3150, 600), Vector2(630
 region_names = Array[String](["El umbral de las columnas", "La arcada baja", "La primera cara del reloj", "La llave de la escalinata", "El patio del primer farol", "La hornacina inclinada", "La puerta de las dos sombras", "El canal seco", "La llave del pórtico", "La cornisa de las vasijas", "La escalera del arquero", "El paseo de los pilares", "La plaza del último farol", "Los dos arcos", "La llave de la torre", "La puerta orientada al sol"])
 root_gates = Array[ExtResource("5_gate")]([SubResource("Porton02"), SubResource("Porton06"), SubResource("Porton10")])
 moving_platforms = Array[ExtResource("4_move")]([SubResource("Losa080"), SubResource("Losa081")])
-route_hints = {4160: "Agáchate y mantén el movimiento para cruzar por debajo de la piedra.", 7060: "Lanza a la diana solar. Si fallas, el objeto vuelve a su sitio.", 19660: "Rompe las dos dianas con objetos lanzados para subir la reja.", 26240: "La losa sube al mirador. Puedes regresar por la losa del otro extremo.", 32260: "Lanza a la diana solar. Si fallas, el objeto vuelve a su sitio."}
+route_hints = {4160: "Agáchate y mantén el movimiento para cruzar por debajo de la piedra.", 7060: "Salta y aterriza sobre el pedal de bronce. El espejo abrirá el paso.", 19660: "Aterriza sobre los dos pedales de bronce para alzar la compuerta.", 26240: "La losa sube al mirador. Puedes regresar por la losa del otro extremo.", 32260: "Salta y aterriza sobre el pedal de bronce. El espejo abrirá el paso."}

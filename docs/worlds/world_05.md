@@ -4,11 +4,11 @@ Tres aventuras de recorrido principal. Las llaves de amatista activan la puerta 
 
 | Aventura | Recorrido | Escalada de dificultad |
 | --- | --- | --- |
-| 5-1 · La galería de las dianas | Se practica con una piña que vuelve a su puesto desde suelo firme y sin enemigos cerca. Una diana libera el primer camino; el puente se presenta después. Las llaves aparecen tras un portón de una diana, otro con tiro desde la terraza y, por último, uno de dos dianas. | Tres cristales iniciales sobre repisas anchas. El puente abierto vuelve a permitir el paso en los dos sentidos. |
-| 5-2 · Los ascensores violetas | Se prueba un elevador antes de exigirlo. Dos puentes, un cruce por repisas y los tiros desde altura alternan con plataformas móviles. Las tres llaves se obtienen tras llegar a la diana elevada y abrir el portón con un lanzamiento. | Tres cristales intermedios sobre grupos de dos repisas, separados del recorrido imprescindible. Los vuelos tienen una ruta visible y no invaden los faroles. |
-| 5-3 · El corazón de la geoda | Alterna el tiro desde suelo y terraza, dos salidas posibles en los huecos con repisas de retorno, puentes que se abren al acertar y elevadores. El último portón combina tiro bajo y ascenso antes del tiro superior. | Tres cristales máximos sobre grupos de tres repisas anchas, con caída recuperable al camino. Un último camino firme conecta con la salida. |
+| 5-1 · La galería de los ecos | Primera secuencia: triángulo, rombo. Se practica en suelo firme y después en terrazas y ante pasarelas. | Tres cristales iniciales sobre repisas anchas. El puente abierto se cruza en ambos sentidos. |
+| 5-2 · Los ascensores violetas | El orden cambia a rombo, triángulo; hay que leer la veta grabada y cambiar de dirección. Dos ecos a distinta altura abren algunos portones. | El relieve señala la primera losa sin depender del oído ni del color. La geoda de la segunda llave conserva sus tres notas. |
+| 5-3 · El corazón de la geoda | Triángulo, rombo, triángulo: la losa repetida exige salir y volver. Los pasos enlazan terreno bajo, terrazas y ascensores. | El orden se conserva al pausar y los errores se pueden repetir sin perder vidas ni buscar munición. |
 
-Los 16 tramos por aventura tienen geometría y objetivos definidos en `tools/authoring/build_world_05.py`. Se reutilizan las físicas, el guardado y la rotura en facetas ya implementados: no se presenta la diana como una mecánica nueva del motor. Cada puesto dispone siempre de otra piña; el tiro fuerte, la muerte o la caída de una piña no pueden dejar un portal sin munición. Las dianas de un portón se encuentran en su lado de entrada y no se requieren de nuevo al regresar después de resolver el paso. Se puede combinar el doble salto con los pasos ya aprendidos, pero no se pierde el control esperando a una plataforma.
+Los 16 tramos por aventura conservan su geometría de autoría. En la ruta principal las losas activan portones y pasarelas facetados; no admiten impactos de arrojadizos. Las estaciones reutilizan las posiciones transitables de los antiguos puestos y sus ID de recuperación. No cambia la geoda de la segunda llave, que conserva su propia partitura y exige parar sobre cada nota. Las zonas secretas mantienen ubicación, premios y retorno. Solo cambia la activación del puente de Geoda hendida, que Ramón aprobó sustituir por dos placas el 18 de diciembre: «Sí, pon las placas de cristal».
 
 La propuesta de autoría conserva el objetivo de **18–22 min de primera partida** por aventura. No hay medición humana, física de dispositivos ni de la dificultad con el público objetivo. El ritmo debe comprobarse jugando antes de declarar alcanzado el objetivo.
 
@@ -19,7 +19,7 @@ Ramón aprobó estas ubicaciones y actividades el 12 de diciembre de 2026: «Apr
 | Aventura | Ubicación y tótem | Actividad y retorno |
 | --- | --- | --- |
 | 5-1 · Hueco de mica | Junto al primer farol, en la repisa de mica. Tótem de mica como farol mineral al comienzo del entrante. | Agacharse bajo un resalte de cristal, recoger hojas y volver por peldaños anchos. |
-| 5-2 · Geoda hendida | Después del segundo farol, en una galería lateral alta. Tótem de geoda partida sobre el inicio de la subida. | Lanzar a una diana para desplegar un puente de retorno, cruzar hasta un cristal intermedio y bajar por un tramo bajo al camino. |
+| 5-2 · Geoda hendida | Después del segundo farol, en una galería lateral alta. Tótem de geoda partida sobre el inicio de la subida. | Pisar el rombo y el triángulo en el orden grabado para desplegar el mismo puente, cruzar hasta el cristal intermedio y bajar al camino por el mismo retorno. |
 | 5-3 · Refugio de amatista | Después del tercer farol, bajo la última terraza de la geoda. Un tótem facetado marca el bolsillo lateral bajo. | Subir en una plataforma, saltar entre dos repisas visibles hasta un cristal máximo y volver por una rampa. |
 
 [Amatista, guardiana de la geoda](../jefes/amatista.md), es el encuentro posterior a las tres aventuras. No exige ningún secreto.
@@ -32,4 +32,4 @@ python3 .agents/skills/crear-dinamicas-salto-heroes/scripts/validar_dinamicas.py
 godot --headless --fixed-fps 60 --path . --script tools/tests/test_world_05_routes.gd
 ```
 
-La prueba utiliza los controles de movimiento y salto, recoge piñas y las lanza contra las dianas, comprueba los puentes en ambos sentidos, los faroles sin curación y la persistencia de cada victoria. Aísla el contacto de enemigos para no confundir un fallo geométrico con combate o dificultad; no equivale a certificar Android o Windows físicos.
+La prueba abre las tres aventuras desde el selector y toca las losas con movimiento y saltos; comprueba el cruce en ambos sentidos, los faroles sin curación y la persistencia de cada victoria. Aísla el contacto de enemigos para no confundir un fallo geométrico con combate o dificultad; no equivale a certificar Android o Windows físicos.

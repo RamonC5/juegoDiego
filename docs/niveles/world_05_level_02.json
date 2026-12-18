@@ -54,9 +54,9 @@
         1.484
       ],
       "dinamicas": [
-        "puente_diana"
+        "pasarela_de_resonancia"
       ],
-      "proposito": "Golpear la diana desde la orilla, cruzar y poder volver por el mismo puente."
+      "proposito": "Pisar las losas de la orilla en el orden grabado, cruzar y volver por el mismo puente."
     },
     {
       "id": "tramo_04",
@@ -68,7 +68,7 @@
       ],
       "dinamicas": [
         "troncos_viajeros",
-        "diana_cristal"
+        "losas_de_eco"
       ],
       "proposito": "Tomar la plataforma, saltar a la terraza y abrir el paso."
     },
@@ -107,9 +107,9 @@
         1.84
       ],
       "dinamicas": [
-        "raices_dobles"
+        "dos_ecos"
       ],
-      "proposito": "Acertar a una diana baja y otra elevada antes de cruzar."
+      "proposito": "Completar las notas del estrato bajo y las notas de la terraza antes de cruzar."
     },
     {
       "id": "tramo_08",
@@ -121,9 +121,9 @@
       ],
       "dinamicas": [
         "doble_salto",
-        "diana_cristal"
+        "losas_de_eco"
       ],
-      "proposito": "Subir los peldaños y lanzar desde la terraza ancha."
+      "proposito": "Subir los peldaños y tocar las notas de la terraza ancha."
     },
     {
       "id": "tramo_09",
@@ -147,9 +147,9 @@
         1.484
       ],
       "dinamicas": [
-        "puente_diana"
+        "pasarela_de_resonancia"
       ],
-      "proposito": "Golpear la diana desde la orilla, cruzar y poder volver por el mismo puente."
+      "proposito": "Pisar las losas de la orilla en el orden grabado, cruzar y volver por el mismo puente."
     },
     {
       "id": "tramo_11",
@@ -161,7 +161,7 @@
       ],
       "dinamicas": [
         "troncos_viajeros",
-        "diana_cristal"
+        "losas_de_eco"
       ],
       "proposito": "Tomar la plataforma, saltar a la terraza y abrir el paso."
     },
@@ -200,9 +200,9 @@
         1.84
       ],
       "dinamicas": [
-        "raices_dobles"
+        "dos_ecos"
       ],
-      "proposito": "Acertar a una diana baja y otra elevada antes de cruzar."
+      "proposito": "Completar las notas del estrato bajo y las notas de la terraza antes de cruzar."
     },
     {
       "id": "tramo_15",
@@ -214,7 +214,7 @@
       ],
       "dinamicas": [
         "troncos_viajeros",
-        "diana_cristal"
+        "losas_de_eco"
       ],
       "proposito": "Tomar la plataforma, saltar a la terraza y abrir el paso."
     },
@@ -242,24 +242,24 @@
       "dinamicas": [
         "exploracion"
       ],
-      "proposito": "Lanzar a una diana para desplegar un puente de retorno y cruzar hasta un cristal intermedio."
+      "proposito": "Pisar las dos placas de cristal en el orden grabado para desplegar el mismo puente de retorno y cruzar hasta el cristal intermedio."
     }
   ],
   "llaves": [
     {
       "ranura": 1,
       "segmento_id": "tramo_04",
-      "obtencion": "Cruzar el portón al romper sus dianas y recoger la llave por contacto."
+      "obtencion": "Cruzar el portón al completar sus ecos y recoger la llave por contacto."
     },
     {
       "ranura": 2,
       "segmento_id": "tramo_11",
-      "obtencion": "Cruzar el portón al romper sus dianas y recoger la llave por contacto."
+      "obtencion": "Cruzar el portón al completar sus ecos y recoger la llave por contacto."
     },
     {
       "ranura": 3,
       "segmento_id": "tramo_15",
-      "obtencion": "Cruzar el portón al romper sus dianas y recoger la llave por contacto."
+      "obtencion": "Cruzar el portón al completar sus ecos y recoger la llave por contacto."
     }
   ],
   "salida": {
@@ -308,7 +308,7 @@
   },
   "validacion": {
     "funcional": [
-      "Cargar y recorrer en Godot la ruta principal mediante saltos y lanzamientos reales."
+      "Cargar y recorrer en Godot la ruta principal mediante saltos y pisadas reales."
     ],
     "jugando": [
       "Pendiente duración de primera partida y revisión física de Android y Windows."
@@ -324,7 +324,7 @@
       "opcional": true,
       "ubicacion": "Después del segundo farol, en una galería lateral alta.",
       "entrada": "Subir por peldaños de piedra a la entrada de la galería.",
-      "actividad": "Lanzar a una diana para desplegar un puente de retorno y cruzar hasta un cristal intermedio.",
+      "actividad": "Pisar las dos placas de cristal en el orden grabado para desplegar el mismo puente de retorno y cruzar hasta el cristal intermedio.",
       "recompensa": "Un cristal intermedio opcional.",
       "salida": "Descender por un tramo bajo al sendero principal.",
       "totem": {
@@ -334,10 +334,11 @@
       },
       "validacion_usuario": {
         "estado": "validada",
-        "fecha": "2026-12-12",
-        "decision": "Apruebo los secretos de los seis mundos",
+        "fecha": "2026-12-18",
+        "decision": "Sí, pon las placas de cristal",
+        "mensaje": "Sentinel_c8ff134fd580819181b9b467b6d117da",
         "ubicacion_validada": "Después del segundo farol, en una galería lateral alta.",
-        "actividad_validada": "Lanzar a una diana para desplegar un puente de retorno y cruzar hasta un cristal intermedio."
+        "actividad_validada": "Pisar las dos placas de cristal en el orden grabado para desplegar el mismo puente de retorno y cruzar hasta el cristal intermedio."
       }
     }
   ],

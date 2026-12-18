@@ -21,7 +21,7 @@ ROUTES = [
         ("El patio de las losas", "practice_lift"), ("El arco de las estelas", "crawl_pair"),
         ("La llave del mirador", "key_lift"), ("La puerta de cantera", "double_high"),
         ("El primer refugio", "patrol"), ("El hueco de la cantera", "slab_gap"),
-        ("Las cubiertas desiguales", "steps_gap"), ("La galería de las dianas", "double"),
+        ("Las cubiertas desiguales", "steps_gap"), ("La galería de los heliostatos", "double"),
         ("La llave de la bóveda", "key_steps"), ("La cornisa del mediodía", "single_high"),
         ("El giro del canal", "split_gap"), ("El patio de las estatuas", "stones"),
         ("El refugio de la linterna", "patrol"), ("La arcada quebrada", "crawl_pair"),
@@ -122,7 +122,7 @@ def build(number):
             for n, (px, py) in enumerate(stations):
                 ref = f"Diana{i:02}{n}"
                 ids.append(block(ref, "3_target", mechanism_id=f'&"ruinas_{number:02}_diana_{i:02}_{n}"',
-                                 display_name=quote("Diana solar"), bridge_rect=vec("Rect2", (gate_x, 550, 76, 80)),
+                                 display_name=quote("Pedal del heliostato"), bridge_rect=vec("Rect2", (gate_x, 550, 76, 80)),
                                  target_position=vec("Vector2", (px + 230, py - 68)),
                                  pine_position=vec("Vector2", (px, py - 26)),
                                  recovery_bounds=vec("Rect2", (px - 180, 90, 660, 920))))
@@ -131,8 +131,8 @@ def build(number):
                                display_name=quote("Portón de la cantera"), position=vec("Vector2", (gate_x, 600)),
                                stations='Array[ExtResource("3_target")]([' +
                                ", ".join(f'SubResource("{r}")' for r in ids) + "])"))
-            hints[x + 760] = ("Rompe las dos dianas con objetos lanzados para subir la reja."
-                              if len(ids) == 2 else "Lanza a la diana solar. Si fallas, el objeto vuelve a su sitio.")
+            hints[x + 760] = ("Aterriza sobre los dos pedales de bronce para alzar la compuerta."
+                              if len(ids) == 2 else "Salta y aterriza sobre el pedal de bronce. El espejo abrirá el paso.")
         elif shape == "key_steps":
             top_x, top_y = staircase(x + 1190, n=3, size=326)
             keys.append((top_x + 110, top_y - 43))

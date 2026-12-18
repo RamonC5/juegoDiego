@@ -64,10 +64,10 @@ func _run() -> void:
 			var bridge: RootBridge = stage.bridges[0]
 			hero.respawn(Vector2(bridge.definition.pine_position.x - 100, 600))
 			await step(8)
-			if not check(await throw_station(bridge.definition), "Lanzar piña al mecanismo abre el puente"):
+			if not check(await _move_to(bridge.definition.pine_position.x), "Camina hasta el flotador sin lanzar"):
 				_finish()
 				return
-			await step(65)
+			await step(100)
 			check(bridge.state == RootBridge.State.OPEN and await _move_to(bridge.definition.bridge_rect.end.x + 75),
 				"El puente abierto soporta un cruce real")
 		hero.respawn(data.goal + Vector2(-195, 0))

@@ -24,7 +24,7 @@
   ],
   "dinamicas_nuevas_obligatorias": [
     "arco_bajo",
-    "diana_solar"
+    "pedales_heliostato"
   ],
   "segmentos": [
     {
@@ -62,9 +62,9 @@
         1.283
       ],
       "dinamicas": [
-        "diana_solar"
+        "pedales_heliostato"
       ],
-      "proposito": "Lanzar en horizontal desde suelo firme; la herramienta vuelve si falla."
+      "proposito": "Aterrizar sobre el pedal situado en suelo firme; se puede reintentar sin herramientas."
     },
     {
       "id": "sala_04",
@@ -166,9 +166,9 @@
         1.528
       ],
       "dinamicas": [
-        "diana_solar"
+        "pedales_heliostato"
       ],
-      "proposito": "Subir una terraza y lanzar desde la misma altura de la diana."
+      "proposito": "Subir una terraza y aterrizar sobre el pedal del heliostato."
     },
     {
       "id": "sala_12",
@@ -305,7 +305,7 @@
     "al_activar_punto_control": "Guardar reaparición sin cambiar vidas actuales o máximas."
   },
   "accesibilidad": {
-    "senales_no_solo_color": "Aberturas y alturas físicas; las dianas rotas y el portón abierto cambian la silueta.",
+    "senales_no_solo_color": "Aberturas y alturas físicas; los espejos girados y el portón abierto cambian la silueta.",
     "equivalencia_visual_sonora": "Los avisos no dependen de sonido; hay pistas en pausa.",
     "legibilidad_movil": "Hereda HUD, texto y opciones existentes; revisión en dispositivo pendiente.",
     "ajustes_control": "Mantiene doble salto, desplazamiento agachado, lanzamiento y controles reasignables."
