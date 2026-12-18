@@ -167,7 +167,7 @@ func _ready() -> void:
 	_status = _label("Las hojas desbloquean equipo sin gastarse.", 17)
 	_status.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_panel.add_child(_status)
-	progress.changed.connect(refresh)
+	progress.changed.connect(_on_progress_changed)
 	progress.save_failed.connect(func(_error: Error):
 		_status.text = "No se ha podido guardar. Tu equipo anterior se conserva."
 	)
@@ -258,6 +258,12 @@ func _equip(id: String) -> void:
 		refresh()
 		_status.text = "¡%s equipado! Lo verás al seguir jugando." % CollectionRewards.outfit(id).name
 
+
+func _on_progress_changed() -> void:
+	# La recogida actualiza el HUD mientras se juega. El vestuario pausado
+	# se pone al día en open(); no repinta todas las tarjetas fuera de vista.
+	if is_visible_in_tree():
+		refresh()
 
 func refresh() -> void:
 	if not is_instance_valid(_summary):

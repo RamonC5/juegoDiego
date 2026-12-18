@@ -118,6 +118,37 @@ func _run() -> void:
 	failing.register_level("test", {"leaf": "leaf"})
 	check(not failing.collect_item("test", "leaf", "leaf") and failing.count("leaf") == 0, "fallo de disco no concede progreso sin guardar")
 
+	# El mismo servicio permanece en memoria durante la aventura. Que haya
+	# escrito un guardado válido no garantiza que siga válido en el disco.
+	var live_path: String = storage + "-live"
+	cleanup(live_path)
+	var live := CollectionProgress.new(live_path)
+	live.register_level("test", {"uno": "leaf", "dos": "leaf", "tres": "crystal", "cuatro": "leaf"})
+	check(live.collect_item("test", "uno", "leaf") and live.collect_item("test", "dos", "leaf"),
+		"dos recogidas seguidas mantienen copia antes de promover el guardado nuevo")
+	check(CollectionProgress.new(live_path + ".bak").count("leaf") == 1, "la copia es el guardado anterior completo")
+	file = FileAccess.open(live_path, FileAccess.WRITE)
+	file.store_string('{"schema_version":1,"collected":{"roto":{"level":"test","kind":"inválido"}}}')
+	file.close()
+	check(live.collect_item("test", "tres", "crystal"), "guarda aunque el archivo anterior cambie durante la partida")
+	check(CollectionProgress.new(live_path + ".bak").count("leaf") == 1, "no copia un archivo corrompido aunque el perfil esté abierto")
+	check(CollectionProgress.new(live_path).count("crystal") == 1 and CollectionProgress.new(live_path).count("leaf") == 2,
+		"reabrir conserva las dos hojas y el cristal tras recuperar el guardado")
+	DirAccess.remove_absolute(live_path + ".tmp")
+	DirAccess.make_dir_absolute(live_path + ".tmp")
+	check(not live.collect_item("test", "cuatro", "leaf") and not live.has_item("cuatro") and live.count("crystal") == 1,
+		"fallo en el archivo temporal conserva el último estado válido mientras sigue abierta la partida")
+	check(CollectionProgress.new(live_path).count("crystal") == 1 and CollectionProgress.new(live_path).count("leaf") == 2,
+		"el archivo principal permanece íntegro pese a la escritura temporal fallida")
+	DirAccess.remove_absolute(live_path + ".tmp")
+	live.collected["invalido"] = {"level": "test", "kind": "otro"}
+	var saved_invalid_payload := live.equip("original")
+	live.collected.erase("invalido")
+	check(saved_invalid_payload and live.equip("original")
+		and CollectionProgress.new(live_path + ".bak").count("crystal") == 1,
+		"no se da por válido un archivo generado desde un diccionario manipulado por una herramienta")
+	cleanup(live_path)
+
 	var game_path: String = storage + "-game"
 	cleanup(game_path)
 	var main = preload("res://game/boot/main.tscn").instantiate()
@@ -137,6 +168,8 @@ func _run() -> void:
 	check(ids.size() == stage.collectibles.size(), "todas las hojas y cristales tienen IDs únicos")
 	check(stage.total_leaves > 300, "150 hojas permiten obtener todos los trajes dejando más de la mitad pendientes")
 	var leaf: ForestCollectible = stage.collectibles[0]
+	var hidden_summary: String = main._collection_menu._summary.text
+	var hidden_preview: Material = main._collection_menu._preview.material
 	hero.respawn(leaf.position + Vector2(0, 45))
 	await step(6)
 	check(leaf.taken and main.collection_progress.has_item(leaf.persistent_id), "contacto físico guarda la hoja inmediatamente")
@@ -149,10 +182,16 @@ func _run() -> void:
 		if not item.crystal:
 			item._on_body_entered(hero)
 	check(main._reward_toast.visible, "el primer desbloqueo muestra confirmación con acceso a la colección")
+	check(not main._collection_menu.visible and main._collection_menu._summary.text == hidden_summary
+		and main._collection_menu._preview.material == hidden_preview, "recoger no redibuja las fichas del vestuario oculto")
+	check(main._leaves_counter.value_label.text == "%d / %d" % [stage.leaves, stage.total_leaves] and main._wardrobe_button.text.begins_with("2/"),
+		"el HUD y el acceso al vestuario sí se actualizan durante el juego")
 	main._open_wardrobe()
 	await step()
 	check(paused and main._collection_menu.visible and not hero.controls.enabled, "vestuario pausa el juego y libera controles")
 	check(main._collection_menu._actions["forest_explorer"].disabled, "el menú conserva bloqueadas las prendas pendientes")
+	check(main._collection_menu._summary.text != hidden_summary and not main._collection_menu._actions["autumn_scarf"].disabled,
+		"al abrir el vestuario se muestran las hojas y prendas recién obtenidas")
 	main._collection_menu._equip("autumn_scarf")
 	check(main.collection_progress.equipped == "autumn_scarf" and int(hero.sprite.material.get_shader_parameter("outfit")) == 1, "equipar desde menú aplica el material real de Diego")
 	check(hero.sprite.material != main._collection_menu._preview.material, "previsualización y jugador no comparten material mutable")
