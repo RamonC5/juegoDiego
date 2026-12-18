@@ -34,8 +34,9 @@ func _ready() -> void:
 	_boss_health(boss.health, boss.maximum_health)
 	var instructions := Label.new()
 	instructions.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	instructions.text = "%s\n%s\n%s\nLanza un objeto cuando se abra el punto débil. Perder reinicia solo el combate." % [
+	instructions.text = "%s\n%s\n%s\nFíjate en cada aviso: puede encadenar ataques. Lanza al punto débil cuando se abra; si sigue expuesto, prueba otro objeto. Perder reinicia solo el combate." % [
 		level_definition.subtitle, boss.config.warning[0], boss.config.warning[1]]
+	instructions.text += "\n\n" + _boss_arsenal_help()
 	var box: Node = _key_hint.get_parent()
 	box.add_child(instructions)
 	box.move_child(instructions, 0)

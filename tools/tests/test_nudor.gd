@@ -13,9 +13,9 @@ func pulse(action: StringName, after: int = 30) -> void:
 	await step(after)
 
 
-func wait_state(target: NudorBoss.State, maximum: int = 900) -> bool:
+func wait_state(target: NudorBoss.State, maximum: int = 1100, after_cycle: int = -1) -> bool:
 	for frame in maximum:
-		if boss.state == target:
+		if boss.state == target and boss.cycles > after_cycle:
 			return true
 		await step(1)
 	return false
@@ -79,7 +79,9 @@ func _run() -> void:
 	hero.position.x = 650
 	await step(35)
 	check(is_equal_approx(target_x, boss.slam_x), "El aviso fija el golpe y permite apartarse")
-	check(await wait_state(NudorBoss.State.OPEN), "El manotazo abre la bellota")
+	check(await wait_state(NudorBoss.State.SWEEP_WARNING) and boss.cycles == 0,
+		"El manotazo encadena un barrido anunciado antes de la primera apertura")
+	check(await wait_state(NudorBoss.State.OPEN), "La cadena abre la bellota")
 	var object: ThrowableObject = arena.pine_stations[0]
 	var health: int = boss.health
 	boss.receive_thrown_hit(object)
@@ -104,17 +106,28 @@ func _run() -> void:
 	object.global_position.y = boss.global_position.y - 190
 	boss.receive_thrown_hit(object)
 	boss.receive_thrown_hit(object)
-	check(boss.health == health - 1, "Un lanzamiento válido da un solo impacto por apertura")
-	check(await wait_state(NudorBoss.State.OPEN), "Segundo ataque: barrido seguido de apertura")
+	check(boss.health == health - 1 and boss.state == NudorBoss.State.OPEN,
+		"Un mismo lanzamiento cuenta una sola vez; la bellota sigue expuesta")
+	var second: ThrowableObject = arena.pine_stations[1]
+	second.pick_up(hero.hand)
+	second.release(1, Vector2.ZERO)
+	second.set_physics_process(false)
+	second.global_position = boss.global_position + Vector2(-99, -190)
+	boss.receive_thrown_hit(second)
+	check(boss.health == health - 2 and boss.state == NudorBoss.State.HURT,
+		"Un segundo lanzamiento distinto acorta el combate")
+	check(await wait_state(NudorBoss.State.OPEN, 1100, 0), "Completa otra cadena y abre de nuevo")
 	boss.receive_thrown_hit(object)
-	check(boss.health == health - 1, "El mismo lanzamiento no se reutiliza en otra ventana")
+	check(boss.health == health - 2, "El mismo lanzamiento no se reutiliza en otra ventana")
+	second.set_physics_process(true)
+	second.reset_to_spawn()
 	object.set_physics_process(true)
 	object.reset_to_spawn()
 	# Caer sobre el cuerpo no quita resistencia al jefe ni ofrece un pisotón.
 	hero.respawn(boss.global_position + Vector2(0, -420))
 	hero.invulnerability = 10000
 	await step(75)
-	check(boss.health == health - 1, "Contacto físico desde arriba no daña a Nudor")
+	check(boss.health == health - 2, "Contacto físico desde arriba no daña a Nudor")
 	hero.respawn(Vector2(400, 600))
 	hero.invulnerability = 10000
 	# Todos los estados de ataque se limpian al reintentar; no se conserva una fase.
@@ -124,7 +137,7 @@ func _run() -> void:
 		main._resume()
 		await step(2)
 		hero.invulnerability = 10000
-		check(not hero.dead and boss.health == 5 and boss.state == NudorBoss.State.INTRO and not boss._attack_art.visible, "Muerte/reintento limpia salud, aviso y ataque %d" % state_to_reset)
+		check(not hero.dead and boss.health == boss.maximum_health and boss.state == NudorBoss.State.INTRO and not boss._attack_art.visible, "Muerte/reintento limpia salud, aviso y ataque %d" % state_to_reset)
 	# Sin invulnerabilidad, la presentación y las aperturas no causan daño.
 	hero.respawn(Vector2(600, 600))
 	hero.invulnerability = 0
@@ -173,8 +186,9 @@ func _run() -> void:
 		pine.global_position = Vector2(-500, 900)
 	await step(10)
 	check(arena.pine_stations[0].state == ThrowableObject.State.FREE and arena.pine_stations[1].state == ThrowableObject.State.FREE, "Ambas piñas perdidas vuelven al claro")
-	# Cinco lanzamientos reales: recoger, esperar, saltar y soltar desde la mano.
-	for hit in 5:
+	# Ganar solo con piñas básicas: saltar y soltar desde la mano.
+	var maximum: int = boss.maximum_health
+	for hit in maximum:
 		hero.respawn(Vector2(760, 600))
 		hero.invulnerability = 10000
 		arena.pine_stations[1].reset_to_spawn()
@@ -192,7 +206,7 @@ func _run() -> void:
 		hero.controls.request_tap_jump()
 		await step(4)
 		await pulse(&"grab_throw", 60)
-		if not check(boss.health == 4 - hit, "Lanzamiento aéreo físico impacta bellota %d" % (hit + 1)):
+		if not check(boss.health == maximum - hit - 1, "Lanzamiento aéreo físico impacta bellota %d" % (hit + 1)):
 			print("OBJETO ", arena.pine_stations[1].position, " estado ", arena.pine_stations[1].state, " HERO ", hero.position)
 			_finish()
 			return

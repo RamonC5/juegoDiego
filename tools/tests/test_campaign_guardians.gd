@@ -6,7 +6,7 @@ var wins: int
 
 
 func wait_state(wanted: CampaignBoss.State) -> bool:
-	for frame in 880:
+	for frame in 1150:
 		if boss.state == wanted:
 			return true
 		await step(1)
@@ -65,8 +65,23 @@ func _run() -> void:
 		main._resume()
 		await step(4)
 		check(not hero.dead and boss.health == boss.maximum_health and boss.state == CampaignBoss.State.INTRO, "%s reintenta solo el combate" % boss_id)
+		# La primera amenaza no concede un tiro: hay un segundo aviso no dañino.
 		var first: String = boss.config.attacks[0]
 		var second: String = boss.config.attacks[1]
+		hero.invulnerability = 9999
+		check(await wait_state(CampaignBoss.State.WARNING) and boss.attack == first, "%s primer aviso de la cadena" % id)
+		check(await wait_state(CampaignBoss.State.ATTACK), "%s primera amenaza ejecutada" % id)
+		check(await wait_state(CampaignBoss.State.WARNING) and boss.attack == second and boss.cycle == 0,
+			"%s segundo aviso precede la primera apertura" % id)
+		var visited_phases: Array[int] = []
+		boss.warning_started.connect(func(_hint: String):
+			if not visited_phases.has(boss.combat_phase()):
+				visited_phases.append(boss.combat_phase()))
+		var final_attacks: Array[String] = []
+		boss.warning_started.connect(func(_hint: String):
+			if boss.combat_phase() == 3 and not final_attacks.has(boss.attack):
+				final_attacks.append(boss.attack))
+		visited_phases.append(1)
 		for hit in boss.maximum_health:
 			hero.respawn(Vector2(768, 600))
 			hero.invulnerability = 9999
@@ -75,17 +90,24 @@ func _run() -> void:
 			hero.controls.set_virtual_axis(1)
 			await step(1)
 			hero.controls.set_virtual_axis(0)
-			await pulse(&"grab_throw", 16)
+			await pulse(&"grab_throw", 26)
 			if not check(is_instance_valid(hero.held_object), "%s recoge objeto real" % id):
 				_finish()
 				return
-			if not check(await wait_state(CampaignBoss.State.OPEN) and boss.attack == (first if hit % 2 == 0 else second), "%s alterna y abre su defensa" % id):
+			if not check(await wait_state(CampaignBoss.State.OPEN), "%s abre su defensa tras la cadena" % id):
 				_finish()
 				return
 			await pulse(&"grab_throw", 64)
 			if not check(boss.health == boss.maximum_health - hit - 1, "%s impacto físico %d" % [id, hit + 1]):
+				var projectile: ThrowableObject = arena.pine_stations[1]
+				print("HP=", boss.health, " state=", boss.state, " elapsed=", boss.elapsed,
+					" facing=", hero.facing, " projectile=", projectile.global_position, " state=", projectile.state)
 				_finish()
 				return
+		check(visited_phases == ([1, 2, 3] if w == 8 else [1, 2]), "%s cambia de fase según salud" % id)
+		if w == 8:
+			check("pillars" in final_attacks and "strike" in final_attacks and "wave" in final_attacks,
+				"Calderón combina los tres ataques anunciados en la última fase")
 		check(wins == 1 and progress.is_completed(boss_id) and arena.completed, "%s victoria única y persistente" % boss_id)
 		var following: String = ForestAdventureCatalog.next_after(boss_id, progress)
 		check(following.contains("/world_%02d/menu.tscn" % (w + 1)) if w < 8 else following.ends_with("campaign_ending.tscn"),

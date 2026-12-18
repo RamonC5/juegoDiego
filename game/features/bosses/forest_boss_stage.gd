@@ -16,14 +16,7 @@ func _ready() -> void:
 	for x in [90.0, 310.0, 790.0, 1200.0]:
 		_prop(1, Vector2(x, 610), 120, -4)
 	_prop(0, Vector2(1180, 600), 570, -5)
-	for at in [Vector2(310, 574), Vector2(760, 574)]:
-		var pine := ThrowableObject.new()
-		pine.definition = ThrowableCatalog.DEFINITIONS[2]
-		pine.position = at
-		pine.respawn_delay = 3.0
-		pine.recovery_bounds = Rect2(70, -200, 1130, 1050)
-		add_child(pine)
-		pine_stations.append(pine)
+	_build_boss_supplies(Vector2(310, 574), Vector2(760, 574), 3.0, Rect2(70, -200, 1130, 1050))
 	boss = NudorBoss.new()
 	boss.position = Vector2(1010, 600)
 	boss.arena_left = 90.0
@@ -57,11 +50,10 @@ func respawn_player() -> void:
 	player.respawn(respawn_position)
 	player.controls.block_current_physical()
 	player.invulnerability = 1.5
-	for pine in pine_stations:
-		pine.reset_to_spawn()
+	_reset_boss_supplies()
 	boss.reset_encounter()
 	boss.begin_encounter()
-	hint_requested.emit("Nudor vuelve a empezar con cinco impactos. Conservas la colección y tu equipo; las dos piñas se reponen.")
+	hint_requested.emit("Nudor vuelve a empezar. Conservas las hojas y el equipo. Los objetos vuelven a su sitio.")
 
 
 func _on_boss_defeated() -> void:

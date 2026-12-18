@@ -107,6 +107,37 @@ func _ready() -> void:
 		object_stations.append(object)
 
 
+## Llamado solo desde arenas. Los dos puestos históricos mantienen su posición.
+func _build_boss_supplies(left: Vector2, right: Vector2, delay: float, bounds: Rect2) -> void:
+	var basic: ThrowableDefinition = ThrowableCatalog.DEFINITIONS[2]
+	for at in [left, right]:
+		pine_stations.append(_add_boss_ammo(basic, at, delay, bounds))
+	# Dos opciones seguidas de tiro cerca del punto débil, incluso sin hojas.
+	object_stations.append(_add_boss_ammo(basic, Vector2(854, right.y), delay, bounds))
+	# Sobre suelo abierto, fuera de las rocas y separados para poder elegir al recoger.
+	var reward_x: Array[float] = [113.0, 452.0, 537.0]
+	for number in range(1, BossArsenal.THRESHOLDS.size() + 1):
+		if not BossArsenal.unlocked(collection_progress, DEFINITION.world_id, number):
+			continue
+		var reward := BossArsenal.definition_for(DEFINITION.world_id, number)
+		object_stations.append(_add_boss_ammo(reward, Vector2(reward_x[number - 1], right.y), delay, bounds))
+
+
+func _add_boss_ammo(definition: ThrowableDefinition, at: Vector2, delay: float, bounds: Rect2) -> ThrowableObject:
+	var object := ThrowableObject.new()
+	object.definition = definition
+	object.position = at
+	object.respawn_delay = delay
+	object.recovery_bounds = bounds
+	add_child(object)
+	return object
+
+
+func _reset_boss_supplies() -> void:
+	for object in pine_stations + object_stations:
+		object.reset_to_spawn()
+
+
 func start(hero: DiegoPlayer) -> void:
 	player = hero
 	player.fall_limit_y = 980.0

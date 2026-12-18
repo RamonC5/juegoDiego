@@ -15,6 +15,46 @@ Las hojas ahora desbloquean prendas permanentes sin gastarse. Los cristales form
 
 Las hojas se acumulan entre partidas y no se gastan. Ningún traje exige recogerlo todo, encontrar cristales ni entrar en secretos. Luci conserva su desbloqueo opcional con tres fragmentos. El bosque ofrece más de 300 hojas; las 150 de la última prenda permiten omitir más de la mitad. Estos hitos reducen la exigencia para un niño de 10 años; los tiempos hasta cada recompensa requieren observación jugando. La duración y el recorrido principal del bosque permanecen en su presupuesto anterior de 9,2–10,94 minutos estimados. Los objetos arrojadizos siguen resolviendo dianas y combates; la ropa no consume sus herramientas ni altera velocidad, colisión, saltos o agarres.
 
+## Arsenal de jefes por hojas de etapa
+
+El arsenal se obtiene con hojas **de cada aventura**, no con el contador
+general: 12 hojas en la primera, 24 en la segunda y 36 en la tercera de cada
+mundo. Las hojas únicas ya recogidas cuentan, aunque sean de una partida
+anterior. No se gastan: los trajes, la colección y Luci no cambian. Las hojas
+sobrantes de una etapa no sustituyen las que faltan en otra.
+
+| Mundo | Etapa 1 · 12 | Etapa 2 · 24 | Etapa 3 · 36 |
+| --- | --- | --- | --- |
+| Bosque Esmeralda | Piña del bosque | Barril de raíces | Vaina resorte |
+| Costa de Coral | Vasija de barro | Bloque de hielo | Canto de río |
+| Ruinas del Sol | Vasija de barro | Barril de raíces | Vaina resorte |
+| Cumbres de Hielo | Piña del bosque | Bloque de hielo | Canto de río |
+| Cuevas de Cristal | Vasija de barro | Bloque de hielo | Vaina resorte |
+| Pantano de Raíces | Piña del bosque | Barril de raíces | Canto de río |
+| Islas del Cielo | Vasija de barro | Barril de raíces | Vaina resorte |
+| Volcán de Obsidiana | Vasija de barro | Bloque de hielo | Vaina resorte |
+
+La pantalla de fin de etapa indica el objeto con su imagen y las hojas que
+faltan. Los objetos desbloqueados aparecen en puestos de la arena del jefe de
+ese mundo y se recogen y lanzan con el gesto habitual. Se reutilizan las
+trayectorias existentes: un barril rueda, el hielo se desliza y una vaina
+permite un arco alto, por ejemplo. No hacen falta hojas para entrar ni para
+vencer: todas las arenas conservan las piñas básicas renovables y añaden un
+tercer puesto básico cercano para encadenar dos tiros. Las recompensas de
+piña añaden otra fuente del proyectil rápido, no un multiplicador de daño.
+
+Un fallo de tiro o un objeto roto no agota el arsenal. Los proyectiles
+regresan a sus puestos; todos los puestos se restauran al reintentar sin
+volver a las aventuras. No hay un inventario consumible ni un nuevo campo en
+el esquema 1 del guardado: `BossArsenal` consulta las hojas por ID de aventura
+e inyecta sus definiciones de `ThrowableCatalog`. Se mantienen los requisitos
+existentes de progreso, llaves y faroles.
+
+Pruebas: `tools/tests/test_boss_arsenal.gd` comprueba las metas con hojas de
+escenas reales, el resultado de fin de etapa, el guardado recargado, la
+munición base sin hojas y la recogida, lanzamiento y reposición en las ocho
+arenas. No sustituye una partida física en Android o Windows.
+
 ## Cómo se usa
 
 El icono de camiseta del HUD muestra cuántas equipaciones tienes (por ejemplo, 2/7); su detalle indica la prenda equipada y la próxima meta. Se puede abrir también **Pausa → Colección**. El vestuario pausa la partida, presenta a Diego con la prenda seleccionada, permite probar visualmente incluso las pendientes y ofrece **Equipar** al desbloquearlas. Los botones distinguen bloqueado, disponible y equipado mediante texto y estado, además de color. Volver permanece en la cabecera y regresa a pausa. Seguir jugando cierra directamente el vestuario y limpia los gestos; en derrota permite volver al farol y al completar el nivel queda desactivado. Escape/Start y Atrás de Android vuelven primero a pausa. El catálogo se desplaza de forma independiente, sin empujar la salida fuera de pantalla.

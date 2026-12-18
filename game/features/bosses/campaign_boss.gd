@@ -40,7 +40,8 @@ var focal_x: float
 var traveling_x: float
 var reduced_motion: bool
 var _already_hit: bool
-var _launches: Dictionary = {}
+var rhythm := BossRhythm.new()
+var _open_recoil: float
 var _closed: Sprite2D
 var _open: Sprite2D
 var _limb: Sprite2D
@@ -64,7 +65,6 @@ func _ready() -> void:
 	collision_layer = 64
 	collision_mask = 0
 	_color = Color.html(str(config.get("color", "78ced0")))
-	maximum_health = 5 if bool(config.get("final_phase", false)) else 4
 	var collider := CollisionShape2D.new()
 	var shape := RectangleShape2D.new()
 	shape.size = Vector2(158, 177)
@@ -75,6 +75,7 @@ func _ready() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = ALPHA
 	_art_id = str(config.art).get_base_dir().get_file()
+	maximum_health = int(BossRhythm.HEALTH[_art_id])
 	var rig: Array = RIGS[_art_id]
 	_closed = _piece(art, 0, Vector2.ZERO, Vector2(245, 220), mat)
 	_body_home = -(float(rig[0]) - float(art.get_height()) / 2.0) * _closed.scale.y - 3.0
@@ -118,7 +119,8 @@ func reset_encounter() -> void:
 	_breath = 0.0
 	_closed_x = 0.0
 	_open.rotation = 0.0
-	_launches.clear()
+	rhythm.reset()
+	_open_recoil = 0.0
 	attack = ""
 	_enter(State.WAITING)
 	_apply_pose(0.0)
@@ -130,26 +132,58 @@ func begin_encounter() -> void:
 		_enter(State.INTRO)
 
 
+func combat_phase() -> int:
+	return BossRhythm.phase_for(_art_id, health, maximum_health)
+
+
 func warning_seconds() -> float:
-	return 1.65 if bool(config.get("final_phase", false)) and health <= 2 else 1.9
+	var base := 1.86 if combat_phase() == 1 else 1.65
+	# El aviso de las columnas reserva margen para elegir y alcanzar un hueco.
+	if attack == "pillars":
+		base += 0.18
+	return maxf(1.40, base - 0.09 * rhythm.warning_index())
+
+
+func opening_hit_limit() -> int:
+	return 1 if combat_phase() == 3 else 2
+
+
+func _opening_time() -> float:
+	return 3.7 if opening_hit_limit() == 1 else 4.8
 
 
 func _next_attack() -> void:
-	var patterns: Array = config.attacks
-	var index: int = cycle % patterns.size()
-	attack = str(patterns[index])
+	_warn(rhythm.start(_art_id, config.attacks, cycle, combat_phase()))
+
+
+func _warn(pattern: String) -> void:
+	attack = pattern
 	focal_x = clampf(hero.global_position.x, 170.0, 1100.0)
 	traveling_x = global_position.x - 70.0
-	_tracks.assign([330.0, 638.0, 873.0] if cycle % 2 == 0 else [225.0, 514.0, 821.0])
+	_tracks.assign([330.0, 638.0, 873.0] if (cycle + rhythm.warning_index()) % 2 == 0
+		else [225.0, 514.0, 821.0])
 	_already_hit = false
-	var warnings: Array = config.warning
-	warning_started.emit(str(warnings[index]))
+	var index: int = config.attacks.find(attack)
 	_enter(State.WARNING)
+	var message := str(config.warning[index]) if index >= 0 else (
+		"Las grietas se iluminan: quédate en un hueco hasta que baje el calor.")
+	warning_started.emit(message)
+
+
+func _finish_attack() -> void:
+	var pattern := rhythm.following()
+	if pattern.is_empty():
+		_enter(State.OPEN)
+	else:
+		_warn(pattern)
 
 
 func _enter(next: State) -> void:
 	state = next
 	elapsed = 0.0
+	if state == State.OPEN:
+		rhythm.begin_opening()
+		_open_recoil = 0.0
 	# Durante el viaje el cuerpo solo es decorativo; no deja un escudo invisible.
 	set_deferred("collision_layer", 0 if state == State.ATTACK and attack in ["charge", "dive"] else 64)
 	queue_redraw()
@@ -161,15 +195,18 @@ func receive_thrown_hit(object: ThrowableObject) -> void:
 	var point := to_local(object.global_position)
 	if absf(point.x) > 110.0 or point.y < -171.0 or point.y > -48.0:
 		return
-	var id := "%d:%d" % [object.get_instance_id(), object.launch_serial]
-	if _launches.has(id):
+	if not rhythm.accept_throw(object, opening_hit_limit()):
 		return
-	_launches[id] = true
-	health -= 1
+	var before := combat_phase()
+	health = maxi(0, health - 1)
 	health_changed.emit(health, maximum_health)
-	_enter(State.DEFEATED if health == 0 else State.HURT)
-	if state == State.DEFEATED:
+	if health == 0:
+		_enter(State.DEFEATED)
 		defeated.emit()
+	elif rhythm.opening_full(opening_hit_limit()) or combat_phase() != before:
+		_enter(State.HURT)
+	else:
+		_open_recoil = 0.32
 
 
 func attack_boxes() -> Array[Rect2]:
@@ -204,13 +241,14 @@ func _physics_process(delta: float) -> void:
 				_enter(State.ATTACK)
 		State.ATTACK:
 			if attack in ["charge", "wave"]:
-				traveling_x = move_toward(traveling_x, 154.0, delta * (490.0 if attack == "charge" else 360.0))
+				var speed := (490.0 if attack == "charge" else 360.0) + 35.0 * (combat_phase() - 1)
+				traveling_x = move_toward(traveling_x, 154.0, delta * speed)
 				if traveling_x <= 154.0:
-					_enter(State.OPEN)
+					_finish_attack()
 			elif elapsed >= 0.55:
-				_enter(State.OPEN)
+				_finish_attack()
 		State.OPEN, State.HURT:
-			if elapsed >= (4.4 if state == State.OPEN else 0.9):
+			if elapsed >= (_opening_time() if state == State.OPEN else 0.9):
 				cycle += 1
 				_next_attack()
 	if state == State.ATTACK and not _already_hit and not _behind_windbreak():
@@ -220,6 +258,7 @@ func _physics_process(delta: float) -> void:
 				_already_hit = true
 				hero.take_damage(area.get_center())
 				break
+	_open_recoil = maxf(0.0, _open_recoil - delta)
 	_apply_pose(delta)
 	queue_redraw()
 
@@ -247,7 +286,7 @@ func _apply_pose(delta: float) -> void:
 	elif state == State.HURT:
 		prepare = 0.2 + 0.36 * BossBodyMotion.recoil(elapsed, 0.7)
 	elif showing:
-		prepare = 0.20
+		prepare = 0.20 + 0.36 * BossBodyMotion.recoil(0.32 - _open_recoil, 0.32) if _open_recoil > 0 else 0.20
 	_pose = BossBodyMotion.follow(_pose, prepare, profile.z * 2.4, delta)
 	_follow_through = BossBodyMotion.follow(_follow_through, _pose, profile.z, delta)
 	var secondary := float(not reduced_motion and state != State.DEFEATED)

@@ -14,7 +14,8 @@ func _build_ui() -> void:
 	var guide_box: Node = _key_hint.get_parent()
 	guide_box.get_child(0).queue_free()
 	var help := Label.new()
-	help.text = "CORAZÁN · GUARDIÁN DEL FARO\nSal de la sombra al levantar la pinza. Cuando suene dos veces la campana, salta la ola o sube a una roca. Lanza a la perla cuando abra el caparazón. Los dos objetos vuelven a su sitio. Perder no obliga a repetir 2-3."
+	help.text = "CORAZÁN · GUARDIÁN DEL FARO\nSal de la sombra al levantar la pinza. Cuando anuncie la ola, salta o sube a una roca. A veces encadena otro ataque antes de abrir el caparazón. Lanza a la perla cuando se vea; si sigue expuesta, prueba otro objeto. Perder no obliga a repetir 2-3."
+	help.text += "\n\n" + _boss_arsenal_help()
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	guide_box.add_child(help)
 	guide_box.move_child(help, 0)

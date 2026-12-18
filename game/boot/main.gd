@@ -25,6 +25,8 @@ var _top_panel: PanelContainer
 var _key_counter: Label
 var _look_ahead: float = 125.0
 var _next_level_button: Button
+var _arsenal_result: HBoxContainer
+var _arsenal_result_text: Label
 
 
 func _ready() -> void:
@@ -268,6 +270,7 @@ func _build_ui() -> void:
 	var menu_column: Container = _menu_title.get_parent()
 	menu_column.add_child(version)
 	menu_column.move_child(version, 1)
+	_build_arsenal_result(menu_column)
 	var buttons: Container = _resume_button.get_parent()
 	var collection_button := _button("Colección", _open_wardrobe)
 	buttons.add_child(collection_button)
@@ -310,6 +313,64 @@ func _build_ui() -> void:
 		button.reparent(actions)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	buttons.queue_free()
+
+
+func _build_arsenal_result(menu_column: Container) -> void:
+	var definition := BossArsenal.definition_for(level_definition.world_id, level_definition.level_number)
+	if definition == null:
+		return
+	_arsenal_result = HBoxContainer.new()
+	_arsenal_result.add_theme_constant_override("separation", 12)
+	_arsenal_result.hide()
+	menu_column.add_child(_arsenal_result)
+	menu_column.move_child(_arsenal_result, 2)
+	var image := TextureRect.new()
+	image.texture = definition.make_sprite_texture()
+	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	image.custom_minimum_size = Vector2(48, 44)
+	_arsenal_result.add_child(image)
+	_arsenal_result_text = Label.new()
+	_arsenal_result_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_arsenal_result_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_arsenal_result_text.add_theme_font_size_override("font_size", 19)
+	_arsenal_result_text.add_theme_color_override("font_color", Color("ffe0a6"))
+	_arsenal_result.add_child(_arsenal_result_text)
+
+
+func _refresh_arsenal_result() -> void:
+	if not is_instance_valid(_arsenal_result):
+		return
+	_arsenal_result.visible = stage.completed
+	if not stage.completed:
+		return
+	var world_id := level_definition.world_id
+	var number := level_definition.level_number
+	var definition := BossArsenal.definition_for(world_id, number)
+	var collected := BossArsenal.leaf_count(collection_progress, world_id, number)
+	var goal := BossArsenal.THRESHOLDS[number - 1]
+	var status := "Disponible contra el jefe"
+	if collected < goal:
+		var remaining := goal - collected
+		status = "Falta 1 hoja de esta etapa" if remaining == 1 else "Faltan %d hojas de esta etapa" % remaining
+	_arsenal_result_text.text = "%s · %d/%d hojas\n%s" % [definition.display_name, mini(collected, goal), goal, status]
+
+
+func _boss_arsenal_help() -> String:
+	var info := PackedStringArray([
+		"MUNICIÓN DE LA ARENA",
+		"Las piñas básicas se reponen siempre. Las hojas añaden estos puestos sin gastarse:",
+	])
+	var world_id := level_definition.world_id
+	for number in range(1, BossArsenal.THRESHOLDS.size() + 1):
+		var definition := BossArsenal.definition_for(world_id, number)
+		if definition == null:
+			continue
+		var goal := BossArsenal.THRESHOLDS[number - 1]
+		var count := BossArsenal.leaf_count(collection_progress, world_id, number)
+		var status := "disponible" if count >= goal else "bloqueado"
+		info.append("%s · etapa %d · %d/%d hojas · %s" % [definition.display_name, number, mini(count, goal), goal, status])
+	return "\n".join(info)
 
 
 func _return_to_map() -> void:
@@ -384,6 +445,7 @@ func _open_menu(title: String, allow_resume: bool = true) -> void:
 	if is_instance_valid(stage) and stage.completed:
 		title = _completion_text()
 		allow_resume = false
+	_refresh_arsenal_result()
 	super._open_menu(title, allow_resume)
 	_resume_button.text = "Volver al farol" if player.dead else "Continuar"
 

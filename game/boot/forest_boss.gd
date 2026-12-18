@@ -12,6 +12,8 @@ func _create_stage() -> ForestStage:
 func _ready() -> void:
 	super._ready()
 	var arena: ForestBossStage = stage as ForestBossStage
+	_reward_toast.hide()
+	_toast_seconds = 0.0
 	_keys_card.hide()
 	_leaves_counter.hide()
 	_crystals_counter.hide()
@@ -38,10 +40,11 @@ func _ready() -> void:
 		_boss_bar.value = value
 		_boss_bar.accessibility_description = "%d impactos restantes de %d. Solo recibe objetos lanzados cuando abre el pecho." % [value, maximum]
 	)
-	_show_hint("NUDOR · Al levantar el brazo, aléjate de las raíces que marcan el manotazo. Salta sobre el barrido. Cuando abra el pecho, lanza una piña a la bellota; saltarle encima no le hace daño. Puedes lanzar en el aire. Las dos piñas se reponen.")
+	_show_hint("NUDOR · Al levantar el brazo, aléjate de la marca del manotazo. Salta sobre el barrido y fíjate en el siguiente aviso. Cuando abra el pecho, lanza una piña a la bellota; saltarle encima no le hace daño. Puedes lanzar en el aire. Las piñas se reponen.")
 	# El consejo completo también se lee en el área desplazable de pausa.
 	var instructions := Label.new()
-	instructions.text = "CÓMO VENCER A NUDOR\nAléjate de las raíces cuando levante el brazo. Salta por encima del barrido. Cuando abra el pecho, salta y lanza una piña a la bellota. Saltarle encima no le hace daño. Las dos piñas vuelven a su puesto si las pierdes. Necesitas cinco impactos; morir reinicia el combate sin repetir las aventuras."
+	instructions.text = "CÓMO VENCER A NUDOR\nAléjate de las raíces cuando levante el brazo. Salta sobre el barrido y atiende al siguiente aviso: puede venir otro ataque. Cuando abra el pecho, salta y lanza a la bellota. Si sigue abierta, prueba otro objeto. Saltarle encima no le hace daño. La derrota reinicia solo el combate."
+	instructions.text += "\n\n" + _boss_arsenal_help()
 	instructions.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var instructions_box: Node = _key_hint.get_parent()
 	instructions_box.add_child(instructions)

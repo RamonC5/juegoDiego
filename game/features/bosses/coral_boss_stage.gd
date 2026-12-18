@@ -14,14 +14,7 @@ func _ready() -> void:
 		_add_platform(Rect2(x - 40, -600, 80, 2000), true, false)
 	for rock in [Rect2(267, 530, 140, 70), Rect2(581, 530, 140, 70)]:
 		_add_platform(rock, false)
-	for at in [Vector2(191, 573), Vector2(768, 573)]:
-		var object := ThrowableObject.new()
-		object.definition = ThrowableCatalog.DEFINITIONS[2]
-		object.position = at
-		object.respawn_delay = 2.8
-		object.recovery_bounds = Rect2(55, -200, 1165, 1050)
-		add_child(object)
-		pine_stations.append(object)
+	_build_boss_supplies(Vector2(191, 573), Vector2(768, 573), 2.8, Rect2(55, -200, 1165, 1050))
 	boss = CorazanBoss.new()
 	boss.position = Vector2(986, 600)
 	add_child(boss)
@@ -53,11 +46,10 @@ func respawn_player() -> void:
 	player.respawn(respawn_position)
 	player.controls.block_current_physical()
 	player.invulnerability = 1.5
-	for object in pine_stations:
-		object.reset_to_spawn()
+	_reset_boss_supplies()
 	boss.reset_encounter()
 	boss.begin_encounter()
-	hint_requested.emit("Puedes repetir el combate. Los dos objetos vuelven a su sitio.")
+	hint_requested.emit("Puedes repetir el combate. Todos los objetos vuelven a su sitio.")
 
 
 func _on_boss_defeated() -> void:

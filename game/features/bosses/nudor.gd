@@ -8,10 +8,10 @@ signal defeated
 
 enum State { WAITING, INTRO, SLAM_WARNING, SLAM, SWEEP_WARNING, SWEEP, OPEN, HURT, DEFEATED }
 
-@export var maximum_health: int = 5
+@export var maximum_health: int = BossRhythm.HEALTH["nudor"]
 @export var warning_seconds: float = 1.6
-@export var opening_seconds: float = 3.5
-var health: int = 5
+@export var opening_seconds: float = 4.7
+var health: int
 var state: State = State.WAITING
 var hero: DiegoPlayer
 var arena_left: float = 100.0
@@ -21,10 +21,9 @@ var cycles: int = 0
 var slam_x: float = 0.0
 var sweep_x: float = 0.0
 var visual: NudorVisual
-var _attack_slam: bool = true
-var _hit_in_opening: bool = false
-var _victory_emitted: bool = false
-var _accepted_launches: Dictionary = {}
+var rhythm := BossRhythm.new()
+var _attack_hit: bool
+var _open_recoil: float
 var _attack_art: Sprite2D
 
 
@@ -57,10 +56,9 @@ func _ready() -> void:
 func reset_encounter() -> void:
 	health = maximum_health
 	cycles = 0
-	_hit_in_opening = false
-	_victory_emitted = false
-	_accepted_launches.clear()
-	_attack_slam = true
+	rhythm.reset()
+	_attack_hit = false
+	_open_recoil = 0.0
 	_attack_art.hide()
 	visual.reset_pose()
 	_enter(State.WAITING)
@@ -80,45 +78,69 @@ func _enter(next: State) -> void:
 		slam_x = clampf(hero.global_position.x, arena_left + 105, arena_right - 170) if is_instance_valid(hero) else arena_left + 300
 	if next == State.SWEEP:
 		sweep_x = global_position.x - 100.0
+	if next in [State.SLAM_WARNING, State.SWEEP_WARNING]:
+		_attack_hit = false
 	if next == State.OPEN:
-		_hit_in_opening = false
+		rhythm.begin_opening()
+		_open_recoil = 0.0
 	state_changed.emit(next)
 
 
+func combat_phase() -> int:
+	return BossRhythm.phase_for("nudor", health, maximum_health)
+
+
+func opening_hit_limit() -> int:
+	return 2
+
+
+func _warning_time() -> float:
+	return maxf(1.40, warning_seconds - 0.12 * rhythm.warning_index())
+
+
 func _begin_attack() -> void:
-	# Primero enseña ambos por separado; después alterna con los mismos avisos.
-	_attack_slam = cycles % 2 == 0
-	_enter(State.SLAM_WARNING if _attack_slam else State.SWEEP_WARNING)
+	_warn(rhythm.start("nudor", ["slam", "sweep"], cycles, combat_phase()))
+
+
+func _warn(pattern: String) -> void:
+	_enter(State.SLAM_WARNING if pattern == "slam" else State.SWEEP_WARNING)
+
+
+func _finish_attack() -> void:
+	var pattern := rhythm.following()
+	if pattern.is_empty():
+		_enter(State.OPEN)
+	else:
+		_warn(pattern)
 
 
 func receive_thrown_hit(object: ThrowableObject) -> void:
-	if state != State.OPEN or _hit_in_opening or not is_instance_valid(object) or not object.can_cause_thrown_damage():
+	if state != State.OPEN or not is_instance_valid(object) or not object.can_cause_thrown_damage():
 		return
 	# Solo la bellota abierta recibe daño. El resto de la corteza consume el tiro.
 	var relative: Vector2 = object.global_position - global_position
 	if absf(relative.x) > 112.0 or relative.y < -245.0 or relative.y > -130.0:
 		return
-	var launch_id: String = "%d:%d" % [object.get_instance_id(), object.launch_serial]
-	if _accepted_launches.has(launch_id):
+	if not rhythm.accept_throw(object, opening_hit_limit()):
 		return
-	_accepted_launches[launch_id] = true
-	_hit_in_opening = true
+	var before := combat_phase()
 	health = maxi(0, health - 1)
 	health_changed.emit(health, maximum_health)
 	if health == 0:
 		_enter(State.DEFEATED)
-		if not _victory_emitted:
-			_victory_emitted = true
-			defeated.emit()
-	else:
+		defeated.emit()
+	elif rhythm.opening_full(opening_hit_limit()) or combat_phase() != before:
 		_enter(State.HURT)
+	else:
+		_open_recoil = 0.32
 
 
 func attack_bounds() -> Rect2:
 	if state == State.SLAM or state == State.SLAM_WARNING:
 		return Rect2(slam_x - 85.0, global_position.y - 120.0, 170.0, 120.0)
-	if state == State.SWEEP:
-		return Rect2(sweep_x - 80.0, global_position.y - 55.0, 160.0, 55.0)
+	if state in [State.SWEEP_WARNING, State.SWEEP]:
+		var x := sweep_x if state == State.SWEEP else global_position.x - 100.0
+		return Rect2(x - 80.0, global_position.y - 55.0, 160.0, 55.0)
 	return Rect2()
 
 
@@ -131,15 +153,15 @@ func _physics_process(delta: float) -> void:
 			if state_seconds >= 1.8:
 				_begin_attack()
 		State.SLAM_WARNING, State.SWEEP_WARNING:
-			if state_seconds >= warning_seconds:
+			if state_seconds >= _warning_time():
 				_enter(State.SLAM if state == State.SLAM_WARNING else State.SWEEP)
 		State.SLAM:
 			if state_seconds >= 0.48:
-				_enter(State.OPEN)
+				_finish_attack()
 		State.SWEEP:
-			sweep_x = move_toward(sweep_x, arena_left + 80.0, delta * 440.0)
+			sweep_x = move_toward(sweep_x, arena_left + 80.0, delta * (480.0 if combat_phase() == 2 else 440.0))
 			if sweep_x <= arena_left + 80.0:
-				_enter(State.OPEN)
+				_finish_attack()
 		State.OPEN:
 			if state_seconds >= opening_seconds:
 				cycles += 1
@@ -148,20 +170,21 @@ func _physics_process(delta: float) -> void:
 			if state_seconds >= 1.0:
 				cycles += 1
 				_begin_attack()
-	visual.advance_pose(delta, state, state_seconds, warning_seconds)
-	var bounds: Rect2 = attack_bounds()
+	_open_recoil = maxf(0.0, _open_recoil - delta)
+	var showing_hit := state == State.OPEN and _open_recoil > 0.0
+	visual.advance_pose(delta, State.HURT if showing_hit else state,
+		0.32 - _open_recoil if showing_hit else state_seconds, _warning_time())
+	var bounds := attack_bounds()
+	var warning := state in [State.SLAM_WARNING, State.SWEEP_WARNING]
 	_attack_art.visible = bounds.has_area()
 	if bounds.has_area():
-		var art_height: float = 18.0 if state == State.SLAM_WARNING else bounds.size.y
+		var art_height: float = 18.0 if warning else bounds.size.y
 		_attack_art.global_position = Vector2(bounds.get_center().x, global_position.y - art_height / 2.0)
 		_attack_art.scale = Vector2(bounds.size.x / _attack_art.texture.get_width(), art_height / _attack_art.texture.get_height())
-		_attack_art.modulate.a = 0.42 if state == State.SLAM_WARNING else 1.0
-	# Aviso, entrada, recuperación y victoria nunca causan daño.
-	if state in [State.SLAM, State.SWEEP]:
+		_attack_art.modulate.a = 0.58 if warning else 1.0
+	# Solo un ataque activo puede dañar. La amenaza se retira antes del aviso siguiente.
+	if state in [State.SLAM, State.SWEEP] and not _attack_hit:
 		var body := Rect2(hero.global_position - Vector2(20, 82), Vector2(40, 82))
 		if bounds.intersects(body):
+			_attack_hit = true
 			hero.take_damage(Vector2(bounds.get_center().x, global_position.y))
-	if state not in [State.WAITING, State.INTRO, State.DEFEATED]:
-		var trunk := Rect2(global_position + Vector2(-88, -260), Vector2(176, 260))
-		if trunk.has_point(hero.global_position - Vector2(0, 35)):
-			hero.take_damage(global_position)

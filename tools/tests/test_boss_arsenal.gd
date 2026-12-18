@@ -1,0 +1,189 @@
+extends "res://tools/tests/test_forest_route.gd"
+## Escenas reales, hojas persistentes y recogida con la misma acción que en la partida.
+
+var scratch := "user://boss-arsenal-%d-%d" % [OS.get_process_id(), Time.get_ticks_usec()]
+
+
+func _run() -> void:
+	root.size = Vector2i(1280, 720)
+	root.content_scale_size = root.size
+	var progress := LevelProgress.new(scratch + ".progress")
+	var collection := CollectionProgress.new(scratch + ".collection")
+	for world in range(1, 9):
+		var id := "world_%02d" % world
+		var routes := ForestAdventureCatalog.levels_for(id)
+		for stage_index in range(3):
+			main = (load(routes[stage_index].scene) as PackedScene).instantiate()
+			main.collection_progress = collection
+			root.add_child(main)
+			main.progress = progress
+			hero = main.player
+			stage = main.stage
+			await step(2)
+			var number := stage_index + 1
+			var target := BossArsenal.THRESHOLDS[stage_index]
+			var route_id: String = routes[stage_index].id
+			var collected := BossArsenal.leaf_count(collection, id, number)
+			var available := _main_route_leaves()
+			check(collected < target and available.size() >= target - collected, route_id + ": hojas únicas suficientes solo sobre el suelo principal")
+			if available.size() < target - collected or target <= collected:
+				quit(1)
+				return
+			for i in range(target - collected - 1):
+				available[i]._on_body_entered(hero)
+			check(not BossArsenal.unlocked(collection, id, number), route_id + ": bloqueado a una hoja")
+			if world == 1 and number == 1:
+				stage.completed = true
+				main._open_menu("Resultado de prueba", false)
+				await step(2)
+				check(main._arsenal_result.visible and "Falta 1 hoja" in main._arsenal_result_text.text, "Resultado muestra nombre, progreso y hoja que falta")
+				stage.completed = false
+				main._resume()
+			var last: ForestCollectible = available[target - collected - 1]
+			var permanent_id := last.persistent_id
+			last._on_body_entered(hero)
+			check(BossArsenal.unlocked(collection, id, number) and not collection.collect_item(route_id, permanent_id, "leaf"),
+				route_id + ": la última hoja desbloquea y no se puede contar otra vez")
+			# La propia lógica de salida prepara el resultado de fin de etapa.
+			stage.collected_keys.assign([0, 1, 2])
+			stage._on_goal(hero)
+			if world == 1 and number == 1:
+				await step(110)
+				check(main._arsenal_result.visible and "12/12" in main._arsenal_result_text.text
+					and "Disponible" in main._arsenal_result_text.text, "Resultado de victoria muestra objeto desbloqueado")
+				for view in [Vector2i(960, 540), Vector2i(1024, 768)]:
+					root.content_scale_size = Vector2i.ZERO
+					root.size = view
+					await step(4)
+					var bounds := Rect2(Vector2.ZERO, view)
+					check(bounds.encloses(main._arsenal_result.get_global_rect())
+						and bounds.encloses(main._next_level_button.get_global_rect()), "Resultado y avance caben en %s" % view)
+				root.size = Vector2i(1280, 720)
+				root.content_scale_size = root.size
+			main.queue_free()
+			paused = false
+			await step(2)
+		var boss_id := id + "_boss"
+		var boss_path := ForestAdventureCatalog.scene_for(boss_id, progress)
+		if not check(not boss_path.is_empty(), boss_id + ": se abre al terminar sus tres aventuras"):
+			quit(1)
+			return
+		var saved_collection := CollectionProgress.new(collection.path)
+		var opened_without_leaves: Node2D = (load(boss_path) as PackedScene).instantiate()
+		opened_without_leaves.collection_progress = CollectionProgress.new(scratch + ".empty")
+		root.add_child(opened_without_leaves)
+		await step(2)
+		var base_stage: ForestStage = opened_without_leaves.stage
+		check(base_stage.pine_stations.size() == 2 and base_stage.object_stations.size() == 1,
+			id + ": hay tres fuentes básicas, sin recompensas obligatorias")
+		opened_without_leaves.queue_free()
+		await step(2)
+		main = (load(boss_path) as PackedScene).instantiate()
+		main.collection_progress = saved_collection
+		root.add_child(main)
+		main.progress = progress
+		stage = main.stage
+		hero = main.player
+		await step(4)
+		check(stage.object_stations.size() == 4, id + ": los tres premios siguen disponibles al reabrir el guardado")
+		if stage.object_stations.size() != 4:
+			quit(1)
+			return
+		var ids := {}
+		for index in range(1, 4):
+			var item := stage.object_stations[index]
+			ids[item.definition.object_id] = true
+			check(item.definition == BossArsenal.definition_for(id, index),
+				id + ": hay un objeto físico de la etapa %d" % index)
+			hero.respawn(Vector2(item.position.x, 600.0))
+			hero.invulnerability = 10.0
+			await step(5)
+			await _pulse_throw(26)
+			check(hero.held_object == item, id + ": Diego puede recoger %s con la acción habitual" % item.definition.display_name)
+			if hero.held_object == item:
+				check(await _hit_with_reward(stage.boss, item),
+					id + ": el premio de etapa %d impacta físicamente en la apertura del jefe" % index)
+			stage.respawn_player()
+			await step(4)
+		check(ids.size() == 3, id + ": las etapas aportan tres tipos distintos")
+		for item in stage.pine_stations + stage.object_stations:
+			item.position.x = -400.0
+		var all_recovered := false
+		for attempt in range(32):
+			await step(6)
+			all_recovered = true
+			for item in stage.pine_stations + stage.object_stations:
+				all_recovered = all_recovered and item.state == ThrowableObject.State.FREE and item.position.x >= 90.0
+			if all_recovered:
+				break
+		check(all_recovered, id + ": la munición perdida se repone")
+		hero.respawn(Vector2(stage.object_stations[3].position.x, 600.0))
+		hero.invulnerability = 10.0
+		await step(5)
+		await _pulse_throw(26)
+		check(hero.held_object == stage.object_stations[3], id + ": premio en mano antes de reintentar")
+		hero._die()
+		stage.respawn_player()
+		check(hero.held_object == null and stage.object_stations[3].state == ThrowableObject.State.FREE
+			and stage.object_stations[3].position.x == 537.0, id + ": se restaura también el premio sostenido al morir")
+		check(saved_collection.count("leaf", BossArsenal.stage_id(id, 3)) == 36,
+			id + ": usar el premio y reintentar no gasta hojas")
+		progress.record_completion(boss_id, {})
+		main.queue_free()
+		await step(2)
+	for kind in [".progress", ".collection", ".empty"]:
+		for suffix in ["", ".bak", ".tmp"]:
+			DirAccess.remove_absolute(scratch + kind + suffix)
+	await preload("res://tools/tests/audio_cleanup.gd").flush(self)
+	print("ARSENAL DE JEFES: %d comprobaciones, %d fallos" % [checks, failures])
+	quit(0 if failures == 0 else 1)
+
+
+func _hit_with_reward(boss: Node2D, item: ThrowableObject) -> bool:
+	hero.invulnerability = 99.0 # Se aísla la trayectoria sin saltarse la secuencia del jefe.
+	var range_x: float = 210.0 if boss is NudorBoss else 174.0
+	if not await walk_to(boss.global_position.x - range_x, 210):
+		return false
+	var opening: int
+	if boss is NudorBoss:
+		opening = NudorBoss.State.OPEN
+	elif boss is CorazanBoss:
+		opening = CorazanBoss.State.OPEN
+	else:
+		opening = CampaignBoss.State.OPEN
+	for frame in 850:
+		if boss.state == opening:
+			break
+		await step(1)
+	if boss.state != opening or hero.held_object != item:
+		return false
+	var previous: int = boss.health
+	var shot: int = item.launch_serial
+	if boss is NudorBoss:
+		hero.controls.request_tap_jump()
+		await step(4)
+	await _pulse_throw(58)
+	return item.launch_serial == shot + 1 and boss.health == previous - 1
+
+
+func _pulse_throw(after: int) -> void:
+	hero.controls.set_virtual_action(&"grab_throw", true)
+	await step(1)
+	hero.controls.set_virtual_action(&"grab_throw", false)
+	await step(after)
+
+## Solo la línea de hojas del suelo principal: posición de autoría y contacto
+## físico con la superficie. Excluye cámaras secretas, plataformas y cristales.
+func _main_route_leaves() -> Array[ForestCollectible]:
+	var available: Array[ForestCollectible] = []
+	var seen := {}
+	var space := stage.get_world_2d().direct_space_state
+	for item in stage.collectibles:
+		if item.crystal or item.taken or not is_equal_approx(item.position.y, 551.0) or seen.has(item.persistent_id):
+			continue
+		var ray := PhysicsRayQueryParameters2D.create(item.global_position, item.global_position + Vector2(0, 52), 1)
+		var ground := space.intersect_ray(ray)
+		if not ground.is_empty() and is_equal_approx(float(ground.position.y) - stage.global_position.y, 600.0):
+			seen[item.persistent_id] = true
+			available.append(item)
+	return available

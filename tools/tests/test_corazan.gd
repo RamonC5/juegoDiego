@@ -8,9 +8,9 @@ var arena: CoralBossStage
 var wins: int = 0
 
 
-func wait_state(wanted: CorazanBoss.State, limit: int = 950) -> bool:
+func wait_state(wanted: CorazanBoss.State, limit: int = 1150, after_cycle: int = -1) -> bool:
 	for frame in limit:
-		if boss.state == wanted:
+		if boss.state == wanted and boss.cycle > after_cycle:
 			return true
 		await step(1)
 	return false
@@ -83,8 +83,8 @@ func _run() -> void:
 	hero.position.x = 728
 	await step(38)
 	check(is_equal_approx(target, boss.claw_x) and hero.health == hp, "La sombra no persigue ni daña")
-	check(await wait_state(CorazanBoss.State.OPEN) and hero.health == hp, "Apartarse evita la pinza y abre la perla")
-	check(await wait_state(CorazanBoss.State.BELL_WARNING), "Enseña después la ola")
+	check(await wait_state(CorazanBoss.State.BELL_WARNING) and boss.cycle == 0 and hero.health == hp,
+		"Apartarse evita la pinza; la ola se anuncia antes de abrir la perla")
 	await step(67)
 	check(boss.bell_beats == 2 and hero.health == hp, "Dos avisos de campana sin daño")
 	check(await wait_state(CorazanBoss.State.WAVE), "La ola recorre la arena")
@@ -94,12 +94,14 @@ func _run() -> void:
 	check(hero.health == hp, "Una roca permite esquivar la ola")
 
 	hero.respawn(Vector2(606, 600))
-	hero.invulnerability = 0
+	hero.invulnerability = 9999
 	check(await wait_state(CorazanBoss.State.CLAW_WARNING), "Segundo ciclo de pinza")
+	hero.invulnerability = 0
 	check(await wait_state(CorazanBoss.State.OPEN) and hero.health == hp - 1, "La pinza quita un corazón si Diego no sale")
 	hero.respawn(Vector2(530, 600))
+	hero.invulnerability = 9999
+	check(await wait_state(CorazanBoss.State.WAVE), "Siguiente ciclo de ola")
 	hero.invulnerability = 0
-	check(await wait_state(CorazanBoss.State.WAVE), "Segundo ciclo de ola")
 	await step(95)
 	check(hero.health == hp - 1, "La ola alcanza a Diego en suelo")
 
@@ -115,10 +117,22 @@ func _run() -> void:
 	rock.global_position = boss.global_position + Vector2(-85, -110)
 	boss.receive_thrown_hit(rock)
 	boss.receive_thrown_hit(rock)
-	check(boss.health == 3, "Solo un impacto por apertura")
-	check(await wait_state(CorazanBoss.State.OPEN), "Siguiente apertura para comprobar duplicados")
+	check(boss.health == boss.maximum_health - 1 and boss.state == CorazanBoss.State.OPEN,
+		"El mismo tiro solo cuenta una vez y la perla sigue expuesta")
+	var second: ThrowableObject = arena.pine_stations[1]
+	second.pick_up(hero.hand)
+	second.release(1, Vector2.ZERO)
+	second.set_physics_process(false)
+	second.global_position = rock.global_position
+	boss.receive_thrown_hit(second)
+	check(boss.health == boss.maximum_health - 2 and boss.state == CorazanBoss.State.HURT,
+		"Dos tiros distintos en la misma apertura cuentan")
+	var previous_cycle: int = boss.cycle
+	check(await wait_state(CorazanBoss.State.OPEN, 1150, previous_cycle), "Siguiente apertura para comprobar duplicados")
 	boss.receive_thrown_hit(rock)
-	check(boss.health == 3, "El mismo lanzamiento no se vuelve a contar")
+	check(boss.health == boss.maximum_health - 2, "El mismo lanzamiento no se vuelve a contar")
+	second.set_physics_process(true)
+	second.reset_to_spawn()
 	rock.set_physics_process(true)
 	rock.reset_to_spawn()
 	for state in [CorazanBoss.State.CLAW_WARNING, CorazanBoss.State.CLAW, CorazanBoss.State.BELL_WARNING, CorazanBoss.State.WAVE, CorazanBoss.State.OPEN]:
@@ -129,14 +143,41 @@ func _run() -> void:
 		main._resume()
 		await step(3)
 		hero.invulnerability = 9999
-		check(not hero.dead and boss.health == 4 and boss.state == CorazanBoss.State.INTRO and boss.attack_bounds().size == Vector2.ZERO,
+		check(not hero.dead and boss.health == boss.maximum_health and boss.state == CorazanBoss.State.INTRO and boss.attack_bounds().size == Vector2.ZERO,
 			"Reintentar limpia por completo la fase %d" % state)
 	for obj in arena.pine_stations:
 		obj.global_position = Vector2(-500, 930)
 	await step(10)
 	check(arena.pine_stations[0].global_position.x > 0 and arena.pine_stations[1].global_position.x > 0, "Los objetos perdidos regresan")
 
-	for hit in 4:
+	# Llevar la munición de la izquierda hasta el puesto de tiro derecho.
+	# Hay tiempo de recoger el segundo objeto tras el primer impacto.
+	arena.respawn_player()
+	hero.invulnerability = 9999
+	await step(5)
+	if not check(await walk_to(194.0, 100), "Acceso al primer puesto sin teletransportar el objeto"):
+		_finish()
+		return
+	await pulse(&"grab_throw", 26)
+	if not check(hero.held_object == arena.pine_stations[0], "Recoge la primera piña del doble tiro"):
+		_finish()
+		return
+	if not check(await walk_to(768.0, 190) and await wait_state(CorazanBoss.State.OPEN),
+		"Lleva el primer objeto al puesto derecho antes de lanzar"):
+		_finish()
+		return
+	var double_cycle: int = boss.cycle
+	await pulse(&"grab_throw", 35)
+	check(boss.health == boss.maximum_health - 1 and boss.state == CorazanBoss.State.OPEN,
+		"El primer tiro físico no cierra la apertura larga")
+	await pulse(&"grab_throw", 26)
+	check(hero.held_object == arena.pine_stations[1], "Recoge otro objeto antes de que se cierre")
+	await pulse(&"grab_throw", 52)
+	check(boss.health == boss.maximum_health - 2 and boss.cycle == double_cycle,
+		"Dos tiros físicos desde dos puestos alcanzan la perla en la misma apertura")
+	arena.respawn_player()
+
+	for hit in boss.maximum_health:
 		hero.respawn(Vector2(768, 600))
 		hero.invulnerability = 9999
 		arena.pine_stations[1].reset_to_spawn()
@@ -144,7 +185,7 @@ func _run() -> void:
 		hero.controls.set_virtual_axis(1)
 		await step(1)
 		hero.controls.set_virtual_axis(0)
-		await pulse(&"grab_throw")
+		await pulse(&"grab_throw", 26)
 		if not check(is_instance_valid(hero.held_object), "Recogida real %d" % (hit + 1)):
 			_finish()
 			return
@@ -153,7 +194,7 @@ func _run() -> void:
 			return
 		await step(2)
 		await pulse(&"grab_throw", 62)
-		if not check(boss.health == 3 - hit, "Lanzamiento físico %d" % (hit + 1)):
+		if not check(boss.health == boss.maximum_health - hit - 1, "Lanzamiento físico %d" % (hit + 1)):
 			print("Objeto ", arena.pine_stations[1].global_position, " Diego ", hero.global_position)
 			_finish()
 			return
