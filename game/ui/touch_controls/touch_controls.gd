@@ -174,7 +174,8 @@ func _begin_pointer(index: int, point: Vector2) -> bool:
 		mode = &"swim_pending" if input_source.swimming else &"pending"
 	_pointers[index] = {"origin": point, "start": point, "point": point,
 		"axis_reference": point, "max_distance": 0.0,
-		"age": 0.0, "mode": mode, "may_tap": mode == &"pending"}
+		"age": 0.0, "mode": mode, "may_tap": mode == &"pending"
+			or (mode == &"swim_pending" and input_source.aquatic_items)}
 	if not movement_side:
 		input_source.request_tap_jump()
 	queue_redraw()
@@ -363,7 +364,9 @@ func _end_pointer(index: int, point: Vector2, canceled: bool) -> void:
 	if not canceled:
 		_move_pointer(index, point)
 	var pointer: Dictionary = _pointers[index]
-	if not canceled and pointer.mode == &"pending" and bool(pointer.may_tap) \
+	var is_action_tap: bool = pointer.mode == &"pending" or (pointer.mode == &"swim_pending"
+		and input_source.swimming and input_source.aquatic_items)
+	if not canceled and is_action_tap and bool(pointer.may_tap) \
 			and pointer.max_distance <= _tap_slop and pointer.age <= TAP_SECONDS:
 		# El toque se reconoce al soltar; no dispara una acción al iniciar un salto.
 		input_source.set_touch_action(&"grab_throw", true)

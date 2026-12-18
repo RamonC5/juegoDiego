@@ -76,8 +76,10 @@ func _capture(path: String, id: String, collection: CollectionProgress, world: i
 
 
 func _capture_swim_headings(stage: CoralStage, hero: DiegoPlayer) -> bool:
-	var water: CoralWater = stage.dive_waters.filter(func(w: CoralWater) -> bool: return w.has_key)[0]
-	var origin := Vector2(water.position.x + water.width * 0.5, CoralWater.SURFACE + 176.0)
+	var water: CoralWater = stage.ocean_paths.front() if not stage.ocean_paths.is_empty() \
+		else stage.dive_waters.filter(func(w: CoralWater) -> bool: return w.has_key)[0]
+	var origin := Vector2(water.position.x + (340.0 if water.sealed else water.width * 0.5),
+		water.surface_y() + (270.0 if water.sealed else 176.0))
 	for enemy in stage.enemies:
 		enemy.set_physics_process(false)
 		enemy.collision_layer = 0

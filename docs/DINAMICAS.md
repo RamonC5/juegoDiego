@@ -8,6 +8,8 @@ Diseño para un niño de 10 años: ocho mundos, cada uno con tres aventuras y un
 
 [Combates finales y arrojadizos por hojas](jefes/COMBATES_Y_ARSENAL.md).
 
+[Costa de Coral bajo el mar: arrecifes, corrientes y zanjas del faro](worlds/costa-de-coral-sumergida.md).
+
 [Rediseño de Costa de Coral: patrullas, vuelos y rutas altas](worlds/costa-de-coral-ritmo.md).
 
 ## Costa de Coral 2-3 · El faro de las mareas

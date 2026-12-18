@@ -18,6 +18,8 @@ const ART_SHADER: Shader = preload("res://game/features/player/sprite_alpha.gdsh
 @export var respawn_delay: float = 0.0
 ## Vacío para niveles sin recuperación; el entrenamiento asigna su área explícita.
 @export var recovery_bounds: Rect2 = Rect2()
+## Estación sumergida: el objeto libre queda flotando cerca de su anclaje.
+@export var aquatic: bool = false
 
 var state: State = State.FREE
 ## Identidad de cada lanzamiento: un objeto reutilizado puede volver a causar daño.
@@ -28,6 +30,7 @@ var _flight_time: float = 0.0
 var _bounce_count: int = 0
 var _return_time: float = -1.0
 var _grounded: bool = false
+var _thrown_wet: bool = false
 var _visual: Sprite2D
 var _base_scale: float = 1.0
 var _squash: float = 0.0
@@ -82,6 +85,17 @@ func pick_up(anchor: Node2D) -> void:
 
 
 func release(direction: float, inherited_velocity: Vector2, launch: bool = true) -> void:
+	var impulse := Vector2(signf(direction) * definition.launch_speed, -definition.launch_lift) + inherited_velocity * 0.25
+	_release_with(impulse if launch else Vector2(signf(direction) * 60.0, -30.0), launch, false)
+
+
+func release_swimming(aim: Vector2, inherited_velocity: Vector2) -> void:
+	var heading := aim.normalized() if not aim.is_zero_approx() else Vector2.RIGHT
+	var impulse := heading * clampf(definition.launch_speed * 0.82, 330.0, 790.0) + inherited_velocity.limit_length(210.0) * 0.16
+	_release_with(impulse, true, true)
+
+
+func _release_with(impulse: Vector2, launch: bool, wet: bool) -> void:
 	if state != State.HELD:
 		return
 	var origin: Vector2 = global_position
@@ -93,10 +107,8 @@ func release(direction: float, inherited_velocity: Vector2, launch: bool = true)
 	state = State.THROWN if launch else State.FREE
 	collision_layer = 8
 	collision_mask = 1 | 4 | 64
-	velocity = Vector2(signf(direction) * definition.launch_speed, -definition.launch_lift) \
-		+ inherited_velocity * 0.25
-	if not launch:
-		velocity = Vector2(signf(direction) * 60.0, -30.0)
+	velocity = impulse
+	_thrown_wet = wet
 	_flight_time = 0.0
 	_bounce_count = 0
 	_grounded = false
@@ -120,9 +132,17 @@ func _physics_process(delta: float) -> void:
 		_flight_time += delta
 		if not can_cause_thrown_damage():
 			_settle()
-	if state == State.FREE or _grounded:
-		velocity.x = move_toward(velocity.x, 0.0, definition.ground_drag * delta)
-	velocity.y = minf(velocity.y + definition.gravity * delta, 900.0)
+	if state == State.FREE and aquatic:
+		var tether := ((_spawn_position - global_position) * 2.8).limit_length(74.0)
+		velocity = velocity.move_toward(tether, 380.0 * delta)
+	elif state == State.THROWN and _thrown_wet:
+		# La onda del lanzamiento se conserva, con resistencia leve y poca caída.
+		velocity = velocity.move_toward(Vector2.ZERO, 114.0 * delta)
+		velocity.y += minf(definition.gravity, 560.0) * 0.095 * delta
+	else:
+		if state == State.FREE or _grounded:
+			velocity.x = move_toward(velocity.x, 0.0, definition.ground_drag * delta)
+		velocity.y = minf(velocity.y + definition.gravity * delta, 900.0)
 	var motion: Vector2 = velocity * delta
 	_grounded = false
 	# Barrido físico y remanente: los objetos rápidos no saltan paredes finas.
@@ -220,6 +240,7 @@ func reset_to_spawn() -> void:
 	_bounce_count = 0
 	_return_time = -1.0
 	_grounded = false
+	_thrown_wet = false
 	_squash = 0.0
 	_visual.rotation = 0.0
 	_visual.scale = Vector2.ONE * _base_scale

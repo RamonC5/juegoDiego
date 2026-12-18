@@ -20,6 +20,18 @@ Esta base configura un juego de plataformas lateral 2D para Android y Windows. M
 
 Se conserva la elección artística «opción A» del plan previo, sin redefinirla en esta entrega. El proyecto usa escenas y recursos 2D; la especificación visual detallada y los recursos se incorporarán cuando se trabaje el arte.
 
+## Costa de Coral sumergida · 0.26
+
+`CoralStage` compone los corredores continuos, arrecifes y zanjas sobre la ruta
+compactada. Mantiene los canales de balsa anteriores y excluye las islas de
+faroles y los desvíos aprobados. `CoralWater` aporta su propia superficie, fondo y
+corriente local al controlador de nado; las cámaras selladas no permiten salir
+por arriba. No modifica la orientación del cuerpo físico de Diego.
+`CoralBossStage` usa una cámara sellada y fija el encuadre para que las franjas
+de ataque de Corazán y las posiciones seguras se vean al mismo tiempo.
+El modo subacuático de los arrojadizos conserva su barrido y la serialización
+de impactos. [Diseño y verificación](worlds/costa-de-coral-sumergida.md).
+
 ## Fauna exclusiva de 0.24
 
 `BiomeFauna` da identidad local a las plazas seguras de las aventuras reales y añade

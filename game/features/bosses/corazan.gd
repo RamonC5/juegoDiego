@@ -1,6 +1,6 @@
 class_name CorazanBoss
 extends StaticBody2D
-## Ataques avisados, sin daño de contacto. Solo los lanzamientos abren paso.
+## Ataques en carriles de profundidad, fijados al avisar. Solo la perla abierta recibe lanzamientos.
 
 signal health_changed(remaining: int, maximum: int)
 signal state_changed(next: State)
@@ -8,19 +8,33 @@ signal defeated
 
 enum State { WAITING, INTRO, CLAW_WARNING, CLAW, BELL_WARNING, WAVE, OPEN, HURT, DEFEATED }
 
+const LANE_LEFT := 58.0
+const LANE_RIGHT := 1222.0
+const CHARGE_END_X := 183.0
+const CHARGE_HALF_HEIGHT := 52.0
+const WAVE_HALF_HEIGHT := 38.0
+const BODY_CENTER_OFFSET := Vector2(0.0, -117.0)
+const HERO_CENTER_OFFSET := Vector2(0.0, -60.0)
+const HERO_HALF_SIZE := Vector2(20.0, 23.0)
+const CHARGE_RETURN := 0.68
+
 @export var maximum_health: int = BossRhythm.HEALTH["corazan"]
 @export var warning_seconds: float = 1.65
 @export var opening_seconds: float = 4.8
+var minimum_lane_y: float = 313.0
+var maximum_lane_y: float = 534.0
 var health: int
 var state: State = State.WAITING
 var elapsed: float = 0.0
 var hero: DiegoPlayer
 var cycle: int
-var claw_x: float
+var lane_y: float
 var wave_x: float
 var bell_beats: int
 var visual: CorazanVisual
 var rhythm := BossRhythm.new()
+var _dock: Vector2
+var _alarm_start: Vector2
 var _wave_from_right: bool
 var _open_recoil: float
 var _attack_hit: bool
@@ -29,6 +43,7 @@ var _bell_audio: AudioStreamPlayer
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
+	_dock = global_position
 	collision_layer = 64
 	collision_mask = 0
 	var collider := CollisionShape2D.new()
@@ -51,6 +66,8 @@ func reset_encounter() -> void:
 	cycle = 0
 	health = maximum_health
 	bell_beats = 0
+	lane_y = _dock.y + BODY_CENTER_OFFSET.y
+	global_position = _dock
 	_attack_hit = false
 	rhythm.reset()
 	_wave_from_right = true
@@ -69,15 +86,16 @@ func begin_encounter() -> void:
 func _enter(next: State) -> void:
 	state = next
 	elapsed = 0.0
-	if state == State.CLAW_WARNING:
-		# La sombra no persigue una vez marcado el sitio; quedan orillas seguras.
-		claw_x = clampf(hero.global_position.x, 170.0, 1150.0) if is_instance_valid(hero) else 510.0
 	if state in [State.CLAW_WARNING, State.BELL_WARNING]:
+		# La banda se fija en la profundidad del pecho al anunciarla, no lo sigue.
+		var target := (hero.global_position + HERO_CENTER_OFFSET).y if is_instance_valid(hero) else lane_y
+		lane_y = clampf(target, minimum_lane_y, maximum_lane_y)
+		_alarm_start = global_position
 		_attack_hit = false
 	if state == State.BELL_WARNING:
 		bell_beats = 0
 		_wave_from_right = combat_phase() == 1 or (cycle + int(rhythm.warning_index() == 2)) % 2 == 0
-		wave_x = global_position.x - 70.0 if _wave_from_right else 145.0
+		wave_x = LANE_RIGHT if _wave_from_right else LANE_LEFT
 	if state == State.OPEN:
 		rhythm.begin_opening()
 		_open_recoil = 0.0
@@ -93,8 +111,16 @@ func opening_hit_limit() -> int:
 	return 2
 
 
+func pearl_position() -> Vector2:
+	return global_position + BODY_CENTER_OFFSET
+
+
 func _warning_time() -> float:
 	return maxf(1.43, warning_seconds - 0.10 * rhythm.warning_index())
+
+
+func _charge_time() -> float:
+	return 0.92 if combat_phase() == 2 else 1.12
 
 
 func _next_attack() -> void:
@@ -133,11 +159,20 @@ func receive_thrown_hit(object: ThrowableObject) -> void:
 		_open_recoil = 0.32
 
 
+func warning_bounds() -> Rect2:
+	if state == State.CLAW_WARNING:
+		return Rect2(CHARGE_END_X - 123.0, lane_y - CHARGE_HALF_HEIGHT,
+			_dock.x + 89.0 - (CHARGE_END_X - 123.0), 2.0 * CHARGE_HALF_HEIGHT)
+	if state == State.BELL_WARNING:
+		return Rect2(LANE_LEFT, lane_y - WAVE_HALF_HEIGHT, LANE_RIGHT - LANE_LEFT, 2.0 * WAVE_HALF_HEIGHT)
+	return Rect2()
+
+
 func attack_bounds() -> Rect2:
-	if state in [State.CLAW_WARNING, State.CLAW]:
-		return Rect2(claw_x - 74.0, global_position.y - 108.0, 148.0, 108.0)
+	if state == State.CLAW and elapsed < _charge_time():
+		return Rect2(global_position.x - 123.0, lane_y - CHARGE_HALF_HEIGHT, 212.0, 2.0 * CHARGE_HALF_HEIGHT)
 	if state == State.WAVE:
-		return Rect2(wave_x - 62.0, global_position.y - 39.0, 124.0, 39.0)
+		return Rect2(wave_x - 32.0, lane_y - WAVE_HALF_HEIGHT, 64.0, 2.0 * WAVE_HALF_HEIGHT)
 	return Rect2()
 
 
@@ -150,11 +185,21 @@ func _physics_process(delta: float) -> void:
 			if elapsed >= 1.85:
 				_next_attack()
 		State.CLAW_WARNING:
+			var lane_start := Vector2(_dock.x, lane_y - BODY_CENTER_OFFSET.y)
+			global_position = _alarm_start.lerp(lane_start, smoothstep(0.0, _warning_time() * 0.83, elapsed))
 			if elapsed >= _warning_time():
 				_enter(State.CLAW)
 		State.CLAW:
-			if elapsed >= 0.42:
-				_finish_attack()
+			var active := _charge_time()
+			var lane_start := Vector2(_dock.x, lane_y - BODY_CENTER_OFFSET.y)
+			var lane_end := Vector2(CHARGE_END_X, lane_start.y)
+			if elapsed < active:
+				global_position = lane_start.lerp(lane_end, smoothstep(0.0, active, elapsed))
+			else:
+				# Regreso del cangrejo sin daño; la franja desaparece antes de subir o bajar.
+				global_position = lane_end.lerp(_dock, smoothstep(active, active + CHARGE_RETURN, elapsed))
+				if elapsed >= active + CHARGE_RETURN:
+					_finish_attack()
 		State.BELL_WARNING:
 			var count: int = 0 if elapsed < 0.24 else (1 if elapsed < 0.90 else 2)
 			if count > bell_beats:
@@ -163,19 +208,19 @@ func _physics_process(delta: float) -> void:
 			if elapsed >= _warning_time() + 0.42:
 				_enter(State.WAVE)
 		State.WAVE:
-			var end := 145.0 if _wave_from_right else 1190.0
-			wave_x = move_toward(wave_x, end, delta * (425.0 if combat_phase() == 2 else 375.0))
+			var end := LANE_LEFT if _wave_from_right else LANE_RIGHT
+			wave_x = move_toward(wave_x, end, delta * (478.0 if combat_phase() == 2 else 422.0))
 			if is_equal_approx(wave_x, end):
 				_finish_attack()
 		State.OPEN, State.HURT:
 			if elapsed >= (opening_seconds if state == State.OPEN else 0.9):
 				cycle += 1
 				_next_attack()
-	if state in [State.CLAW, State.WAVE] and not _attack_hit:
-		var body := Rect2(hero.global_position - Vector2(20, 82), Vector2(40, 82))
-		if attack_bounds().intersects(body):
-			_attack_hit = true
-			hero.take_damage(Vector2(attack_bounds().get_center().x, global_position.y))
+	var threat := attack_bounds()
+	if threat.has_area() and not _attack_hit and is_instance_valid(hero.swim_water):
+		var center := hero.global_position + HERO_CENTER_OFFSET
+		if threat.intersects(Rect2(center - HERO_HALF_SIZE, HERO_HALF_SIZE * 2.0)):
+			_attack_hit = hero.take_damage(threat.get_center())
 	_open_recoil = maxf(0.0, _open_recoil - delta)
 	var showing_hit := state == State.OPEN and _open_recoil > 0.0
 	visual.advance_pose(delta, State.HURT if showing_hit else state,
@@ -184,25 +229,45 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
-	# Sombra con forma y borde: el aviso no depende del color ni de destellos.
-	if state in [State.CLAW_WARNING, State.CLAW]:
-		var local_x := claw_x - global_position.x
-		var shadow := PackedVector2Array([Vector2(local_x - 74, -1), Vector2(local_x - 62, -17),
-			Vector2(local_x + 62, -17), Vector2(local_x + 74, -1)])
-		draw_colored_polygon(shadow, Color("182e43cc"))
-		draw_line(shadow[1], shadow[2], Color("ffe6bb"), 4.0, true)
-		if state == State.CLAW and visual != null and visual.claw_texture != null:
-			draw_texture_rect(visual.claw_texture, Rect2(local_x - 69, -108, 138, 108), false)
-	elif state == State.BELL_WARNING:
-		var at := Vector2(wave_x - global_position.x, -4.0)
-		var heading := -1.0 if _wave_from_right else 1.0
-		var arrow := PackedVector2Array([at + Vector2(heading * 27.0, -26.0),
-			at + Vector2(heading * 63.0, -14.0), at + Vector2(heading * 27.0, -2.0)])
-		draw_polyline(arrow, Color("dcfff4"), 5.0, true)
-	elif state == State.WAVE:
-		var x := wave_x - global_position.x
-		var f := 1.0 if _wave_from_right else -1.0
-		var crest := PackedVector2Array([Vector2(x - 62 * f, 0), Vector2(x - 47 * f, -24),
-			Vector2(x - 28 * f, -38), Vector2(x + 2 * f, -39), Vector2(x + 34 * f, -16), Vector2(x + 62 * f, 0)])
-		draw_colored_polygon(crest, Color("4cc1c6"))
-		draw_polyline(crest, Color("dcfff4"), 5.0, true)
+	var guide := warning_bounds()
+	if guide.has_area():
+		_draw_warning_lane(guide, -1.0 if state == State.CLAW_WARNING or _wave_from_right else 1.0)
+	var active := attack_bounds()
+	if active.has_area():
+		var at := to_local(active.get_center())
+		if state == State.WAVE:
+			_draw_pressure(at, -1.0 if _wave_from_right else 1.0)
+		elif state == State.CLAW and (visual == null or not visual.reduced_motion):
+			_draw_swim_trail(at)
+
+
+func _draw_warning_lane(bounds: Rect2, heading: float) -> void:
+	# Forma y dirección visibles incluso sin sonido, destellos o cambio de color.
+	var local := Rect2(to_local(bounds.position), bounds.size)
+	draw_rect(local, Color("f5bc5538"))
+	var edge := Color("ffe6bb")
+	for x in range(int(local.position.x) + 10, int(local.end.x) - 13, 30):
+		draw_line(Vector2(x, local.position.y), Vector2(x + 15, local.position.y), edge, 2.5, true)
+		draw_line(Vector2(x, local.end.y), Vector2(x + 15, local.end.y), edge, 2.5, true)
+	for x in range(int(local.position.x) + 58, int(local.end.x) - 40, 124):
+		var center := Vector2(x, local.get_center().y)
+		var arrow := PackedVector2Array([center + Vector2(-heading * 10.0, -12.0),
+			center + Vector2(heading * 7.0, 0.0), center + Vector2(-heading * 10.0, 12.0)])
+		draw_polyline(arrow, edge, 3.5, true)
+
+
+func _draw_pressure(at: Vector2, heading: float) -> void:
+	var front := PackedVector2Array([at + Vector2(-heading * 27.0, -37.0),
+		at + Vector2(heading * 7.0, -25.0), at + Vector2(heading * 28.0, -10.0),
+		at + Vector2(heading * 28.0, 10.0), at + Vector2(heading * 7.0, 25.0),
+		at + Vector2(-heading * 27.0, 37.0)])
+	draw_colored_polygon(front, Color("4cc1c6b8"))
+	draw_polyline(front, Color("dcfff4"), 5.0, true)
+	draw_arc(at - Vector2(45.0 * heading, 0), 16.0, -PI * 0.85, PI * 0.85, 15, Color("dcfff4ad"), 3.0, true)
+
+
+func _draw_swim_trail(at: Vector2) -> void:
+	for i in 5:
+		var x := 92.0 + i * 19.0
+		var point := at + Vector2(x, sin(elapsed * 4.2 + i * 1.9) * 31.0)
+		draw_arc(point, 5.0 + i, -PI, PI * 0.65, 16, Color(0.80, 0.94, 1.0, 0.52 - i * 0.07), 2.0, true)

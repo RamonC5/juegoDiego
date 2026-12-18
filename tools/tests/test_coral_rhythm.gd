@@ -1,8 +1,6 @@
 extends "res://tools/tests/test_forest_route.gd"
-## Pruebas de los encuentros publicados en Costa de Coral, en las escenas reales.
+## Encuentros de la Costa real: arena de entrada, balsa antigua y arrecife.
 
-const ADDED := [6, 7, 8]
-const ADDED_FLYERS := [0, 2, 3]
 const CORAL_FAUNA := ["brincamar", "erifaro", "pinzamarea", "rayaleta", "tintapop"]
 
 
@@ -10,164 +8,125 @@ func _run() -> void:
 	root.size = Vector2i(1280, 720)
 	root.content_scale_size = root.size
 	var scratch := "user://coral-rhythm-%s" % Time.get_ticks_usec()
+	var progress := LevelProgress.new(scratch + ".json")
+	ProjectSettings.set_setting("super_diego/preview_routes", false)
 	for level in range(1, 4):
-		main = load("res://game/boot/coral_level_%02d.tscn" % level).instantiate()
-		main.collection_progress = CollectionProgress.new(scratch)
+		var id := "world_02_level_%02d" % level
+		var path := ForestAdventureCatalog.scene_for(id, progress)
+		if not check(ResourceLoader.exists(path, "PackedScene"), id + ": carga desde el selector normal"):
+			continue
+		main = (load(path) as PackedScene).instantiate()
+		main.collection_progress = CollectionProgress.new(scratch + ".collection")
 		root.add_child(main)
+		current_scene = main
 		stage = main.stage
 		hero = main.player
 		hero.controls.automatic_run = true
 		hero.controls.full_jump = true
-		var pace: RoutePacing = stage.route_pacing
 		await step(4)
-		var total := stage.enemies.size()
-		var added := int(ADDED[level - 1])
-		var compact_total := pace.compact(stage.original_definition).enemy_spawns.size()
-		check(total == stage.DEFINITION.enemy_spawns.size() and compact_total > added,
-			"2-%d: todos los enemigos de la ruta corta están cargados" % level)
-		var species := {}
-		for enemy in stage.enemies:
-			if enemy is BiomeEnemy:
-				species[enemy.kind] = true
-		var ids := species.keys()
-		ids.sort()
-		check(ids == CORAL_FAUNA and stage.enemies.all(func(enemy: ForestEnemy): return enemy is BiomeEnemy),
-			"2-%d: las cinco especies locales están activas; no hay intrusos" % level)
-		var flyers: Array[BiomeEnemy] = []
-		for enemy: BiomeEnemy in stage.enemies.slice(compact_total - added, compact_total):
-			var spec := stage.DEFINITION.enemy_spawns[enemy.spawn_index]
-			var safe := spec.z < spec.w and spec.x >= spec.z and spec.x <= spec.w
-			for lantern in stage.checkpoint_positions():
-				safe = safe and absf(lantern.x - spec.x) >= 650.0
-			safe = safe and (spec.w < stage.DEFINITION.secret_grove.x - 280.0
-				or spec.z > stage.DEFINITION.secret_grove.x + 1850.0)
-			check(safe and enemy.has_visible_art(), "2-%d: enemigo visible fuera de faroles y secretos" % level)
-			if enemy.design.habitat == "air":
-				flyers.append(enemy)
-			else:
-				check(await _check_support(enemy, spec), "2-%d: patrulla con apoyo físico" % level)
-		check(flyers.size() == ADDED_FLYERS[level - 1]
-			and flyers.all(func(enemy: BiomeEnemy): return enemy.kind == "rayaleta" and enemy.design.attack == "dive"),
-			"2-%d: los encuentros aéreos de las repisas conservan el vuelo, ahora de Rayaleta" % level)
+		var coral := stage as CoralStage
+		_check_encounters(coral, id)
 		if level == 1:
-			hero.respawn(pace.point(Vector2(2305, 470)))
-			hero.invulnerability = 0.0
-			await step(4)
-			var health := hero.health
-			var first := await jump_to(pace.project(2540), 413)
-			var second := first and await jump_to(pace.project(2800), 490)
-			check(second and hero.health == health, "2-1: dos saltos por arriba evitan las patrullas de arena")
-		elif not flyers.is_empty():
-			var flyer := flyers[0]
-			var start_x: float = flyer.patrol.x - 60.0
-			hero.respawn(Vector2(start_x, 600))
-			hero.invulnerability = 0.0
-			await step(5)
-			var health := hero.health
-			var flight_clock := flyer.flight_seconds
-			var passed_under := false
-			hero.controls.set_virtual_axis(1)
-			for i in 115:
-				await step(1)
-				if absf(hero.position.x - flyer.position.x) < 30 and hero.is_on_floor():
-					passed_under = true
-				if hero.position.x > flyer.patrol.y + 10:
-					break
-			hero.controls.clear_virtual()
-			check(passed_under and hero.position.x > flyer.patrol.y + 10 and hero.health == health
-					and (flyer.flight_seconds > flight_clock or flyer.action != BiomeEnemy.Action.ROAM),
-				"2-%d: Diego puede pasar por debajo de Rayaleta sin saltar ni recibir daño" % level)
-			if level == 3:
-				check(await _ledge_bounce(flyer, pace),
-					"2-3: salto desde una repisa, pisotón a Rayaleta activa y rebote sin daño")
-		await _check_channel_encounters(level)
+			await _check_dry_intro(stage.route_pacing)
+			var leaper := _find_native(coral, "brincamar", false)
+			if check(is_instance_valid(leaper), id + ": el canal abierto conserva Brincamar junto a su balsa"):
+				check(await _dive_away_from_leap(leaper),
+					id + ": tras el aviso se esquiva sumergiéndose mientras el pez salta fuera del agua")
+		else:
+			check(await _swim_around_ray(coral),
+				id + ": con una Rayaleta activa, Diego cambia de cota, cruza su carril y no recibe daño")
 		check(stage.level_keys.size() == 3 and stage.checkpoint_positions().size() == 3
-			and not stage.exit_door.is_open, "2-%d: tres llaves, tres faroles y salida sin cambios" % level)
+			and not stage.exit_door.is_open, id + ": tres llaves, tres faroles y salida cerrada")
 		main.queue_free()
 		main = null
 		await process_frame
-	DirAccess.remove_absolute(scratch)
-	DirAccess.remove_absolute(scratch + ".bak")
+		progress.record_completion(id, {})
+	for suffix in [".json", ".json.bak", ".collection", ".collection.bak"]:
+		if FileAccess.file_exists(scratch + suffix):
+			DirAccess.remove_absolute(scratch + suffix)
 	await preload("res://tools/tests/audio_cleanup.gd").flush(self)
 	print("RITMO DE CORAL: %d comprobaciones, %d fallos" % [checks, failures])
 	quit(0 if failures == 0 else 1)
 
 
-func _check_support(enemy: ForestEnemy, spec: Vector4) -> bool:
-	# Observación desde suelo seguro: el enemigo entra en rango de simulación
-	# sin que Diego se interponga en su ruta.
-	hero.respawn(Vector2(spec.x - 1080.0, spec.y - 100.0))
-	hero.set_physics_process(false)
-	await step(8)
-	hero.set_physics_process(true)
-	return enemy.is_on_floor() and absf(enemy.position.y - spec.y) < 2.0
-
-
-func _ledge_bounce(flyer: BiomeEnemy, pace: RoutePacing) -> bool:
-	var ledge := pace.point(Vector2(1940, 349))
-	var edge := pace.project(2040.0)
-	hero.respawn(ledge)
-	await step(5)
-	var health := hero.health
-	# Desde la repisa, deja que acabe el picado ya anunciado en la arena.
-	# Despega al ver la apertura al otro lado del borde, no en un fotograma
-	# fijo: perseguir a la raya durante el picado llevaría de vuelta a la repisa.
-	var opening := false
-	for tick in 190:
-		if flyer.action == BiomeEnemy.Action.RECOVER and flyer.position.x > edge + 45.0:
-			opening = true
-			break
-		await step(1)
-	if not opening or not hero.is_on_floor() or hero.health != health:
-		return false
-	hero.controls.request_tap_jump()
-	for tick in 130:
-		var target := flyer.position.x + flyer.velocity.x * 0.11
-		if flyer.action == BiomeEnemy.Action.ROAM:
-			target = flyer.flight_position(flyer.flight_seconds + 0.12).x
-		# La huella debe pasar el borde; de otro modo aterriza sobre la repisa.
-		var dx := maxf(edge + 26.0, target) - hero.position.x
-		hero.controls.set_virtual_axis(signf(dx) if absf(dx) > 7.0 else 0.0)
-		await step(1)
-		if not flyer.active or hero.health != health:
-			break
-	hero.controls.clear_virtual()
-	return not flyer.active and hero.velocity.y < 0.0 and hero.health == health
-
-
-func _check_channel_encounters(level: int) -> void:
-	var coral := stage as CoralStage
-	var deepest := 0.0
-	var channel_enemies := 0
-	var leaper: BiomeEnemy
-	var near_surface: CoralWater
-	for enemy: BiomeEnemy in stage.enemies:
-		if enemy.design.habitat != "water":
+func _check_encounters(coral: CoralStage, id: String) -> void:
+	var spec := stage.DEFINITION
+	check(stage.enemies.size() == spec.enemy_spawns.size() and stage.enemies.size() == spec.enemy_kinds.size(),
+		id + ": todos los orígenes están cargados con su especie")
+	var native_species := {}
+	var submerged_species := {}
+	var dry_guard := false
+	var underwater_guard := false
+	var first_ocean_x := INF if coral.ocean_paths.is_empty() else coral.ocean_paths[0].position.x
+	for enemy in stage.enemies:
+		var native := enemy as BiomeEnemy
+		if not check(is_instance_valid(native) and native.has_visible_art(), id + ": malvado nativo y visible"):
 			continue
-		channel_enemies += 1
-		var point := stage.DEFINITION.enemy_spawns[enemy.spawn_index]
-		deepest = maxf(deepest, point.y)
-		var contained := false
-		for water in coral.dive_waters:
-			if water.covers_x(point.z) and water.covers_x(point.w):
-				contained = true
-				if enemy.kind == "brincamar":
-					leaper = enemy
-					near_surface = water
-				break
-		check(contained and point.y > CoralWater.SURFACE and point.y < CoralWater.FLOOR
-			and enemy.has_visible_art() and absf(stage.level_keys[0].position.x - point.x) >= 240.0,
-			"2-%d: %s ocupa un canal real sin tapar la primera llave" % [level, enemy.kind])
-	check(channel_enemies >= 2 and deepest >= CoralWater.SURFACE + 140.0,
-		"2-%d: hay fauna distinta junto a la superficie y a mayor profundidad" % level)
-	if level == 1 and near_surface != null:
-		check(await _dive_away_from_leap(leaper, near_surface),
-			"2-1: tras el aviso de Brincamar, Diego esquiva sumergiéndose mientras el pez salta por encima del agua")
+		native_species[native.kind] = true
+		var water := native.get("water") as CoralWater
+		var spawn := spec.enemy_spawns[native.spawn_index]
+		if is_instance_valid(water) and water.sealed:
+			submerged_species[native.kind] = true
+			var center_y := spawn.y - float(native.design.height) * 0.5
+			check(water.covers_x(spawn.x) and center_y > water.surface_y() and center_y < water.floor_y(),
+				id + ": el cuerpo de " + native.kind + " está en los límites reales de la lámina de agua")
+		if native.kind == "rayaleta":
+			check(water != null and water.sealed and native.design.attack == "torpedo",
+				id + ": la raya de las repisas ahora nada, no vuela")
+		if not native.is_flyer():
+			var supported := _ground_at(Vector2(spawn.x, spawn.y))
+			check(supported, id + ": la patrulla de pinza o púas tiene apoyo físico")
+			dry_guard = dry_guard or (supported and water == null and spawn.x < first_ocean_x)
+			underwater_guard = underwater_guard or (supported and water != null and water.sealed)
+	var ids := native_species.keys()
+	ids.sort()
+	check(ids == CORAL_FAUNA and submerged_species.size() == 5,
+		id + ": las cinco especies locales están activas y aparecen también en el arrecife")
+	check(dry_guard and underwater_guard, id + ": hay apoyo físico para patrullas tanto en la arena como bajo el mar")
 
 
-func _dive_away_from_leap(leaper: BiomeEnemy, water: CoralWater) -> bool:
-	var origin := stage.DEFINITION.enemy_spawns[leaper.spawn_index]
-	hero.respawn(Vector2(origin.x - 100.0, CoralWater.SURFACE + 26.0))
+func _ground_at(at: Vector2) -> bool:
+	var physics := stage.get_world_2d().direct_space_state
+	var ray := PhysicsRayQueryParameters2D.create(at + Vector2(0, -6.0), at + Vector2(0, 12.0), 1)
+	return not physics.intersect_ray(ray).is_empty()
+
+
+func _check_dry_intro(pace: RoutePacing) -> void:
+	hero.respawn(pace.point(Vector2(2305, 470)))
+	hero.invulnerability = 0.0
+	await step(4)
+	var health := hero.health
+	var first := await jump_to(pace.project(2540), 413)
+	var second := first and await jump_to(pace.project(2800), 490)
+	check(second and hero.health == health and not is_instance_valid(hero.swim_water),
+		"2-1: dos saltos por las repisas secas evitan las patrullas de arena")
+
+
+func _find_native(coral: CoralStage, kind: String, sealed: bool) -> BiomeEnemy:
+	for enemy in coral.enemies:
+		if enemy.kind != kind:
+			continue
+		var water := enemy.get("water") as CoralWater
+		if water != null and water.sealed == sealed:
+			return enemy as BiomeEnemy
+	return null
+
+
+func _isolate(native: BiomeEnemy) -> void:
+	# Aislar el encuentro, no la física de Diego, la corriente ni las rocas.
+	for enemy in stage.enemies:
+		if enemy != native:
+			enemy.set_physics_process(false)
+			enemy._contact.monitoring = false
+			enemy.collision_layer = 0
+
+
+func _dive_away_from_leap(leaper: BiomeEnemy) -> bool:
+	_isolate(leaper)
+	var water := leaper.get("water") as CoralWater
+	var surf := water.surface_y()
+	hero.respawn(Vector2(leaper._home.x - 100.0, surf + 26.0))
+	hero.invulnerability = 0.0
 	var health := hero.health
 	for tick in 220:
 		await step(1)
@@ -177,11 +136,45 @@ func _dive_away_from_leap(leaper: BiomeEnemy, water: CoralWater) -> bool:
 		return false
 	var struck := leaper.strike_count
 	var surfaced := false
-	hero.controls.set_virtual_action(&"crouch", true)
+	hero.controls.set_virtual_swim_direction(Vector2.DOWN)
 	for tick in 150:
 		await step(1)
-		surfaced = surfaced or (leaper.action == BiomeEnemy.Action.STRIKE and leaper.position.y < CoralWater.SURFACE)
-		if surfaced and hero.position.y > CoralWater.SURFACE + 110.0:
+		surfaced = surfaced or (leaper.action == BiomeEnemy.Action.STRIKE and leaper.position.y < surf)
+		if surfaced and hero.position.y > surf + 110.0:
 			break
 	hero.controls.clear_virtual()
 	return surfaced and leaper.strike_count == struck + 1 and hero.swim_water == water and hero.health == health
+
+
+func _swim_around_ray(coral: CoralStage) -> bool:
+	var ray := _find_native(coral, "rayaleta", true)
+	if not is_instance_valid(ray):
+		return false
+	_isolate(ray)
+	var water := ray.get("water") as CoralWater
+	var origin := ray._home
+	hero.respawn(origin + Vector2(-107.0, 11.0))
+	hero.invulnerability = 0.0
+	var health := hero.health
+	for tick in 135:
+		await step(1)
+		if ray.action == BiomeEnemy.Action.TELL:
+			break
+	if ray.action != BiomeEnemy.Action.TELL or hero.swim_water != water or hero.health != health:
+		return false
+	var from := hero.position
+	var old_strikes := ray.strike_count
+	hero.controls.set_virtual_swim_direction(Vector2.UP)
+	await step(51)
+	var climbed := from.y - hero.position.y > 105.0
+	var crossing := false
+	for tick in 105:
+		# Mantener la nueva cota contra flotabilidad y corriente al cruzar el carril.
+		var y := (from.y - 132.0 - hero.position.y) / 55.0
+		hero.controls.set_virtual_swim_direction(Vector2(1.0, clampf(y, -0.5, 0.5)).limit_length())
+		await step(1)
+		if hero.position.x > origin.x + 55.0:
+			crossing = true
+			break
+	hero.controls.clear_virtual()
+	return climbed and crossing and hero.swim_water == water and ray.strike_count > old_strikes and hero.health == health

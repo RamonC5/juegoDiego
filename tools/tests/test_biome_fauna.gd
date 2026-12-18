@@ -153,8 +153,12 @@ func _verify_route(stage: ForestStage, authored: ForestLevelDefinition) -> Fores
 func _verify_enemies(stage: ForestStage, baseline: ForestLevelDefinition, expected: Dictionary, seen: Dictionary) -> void:
 	var spec := stage.DEFINITION
 	var id := spec.level_id
-	_check(stage.enemies.size() == spec.enemy_spawns.size() and spec.enemy_spawns.size() == spec.enemy_kinds.size()
-		and spec.enemy_spawns.size() >= baseline.enemy_spawns.size(), id + ": sin huecos ni eliminación de encuentros")
+	# Consultar los nodos ya compuestos: tipar Coral aquí precarga recursos
+	# cruzados del jugador y la definición antes de la escena en Godot 4.7.2.
+	var has_ocean := _has_ocean(stage)
+	_check(stage.enemies.size() == spec.enemy_spawns.size() and spec.enemy_spawns.size() == spec.enemy_kinds.size(),
+		id + ": cada plaza tiene una instancia, origen y especie")
+	_check(spec.enemy_spawns.size() >= baseline.enemy_spawns.size(), id + ": sin reducir el número de encuentros")
 	var level_kinds := {}
 	for idx in mini(stage.enemies.size(), spec.enemy_spawns.size()):
 		var enemy := stage.enemies[idx]
@@ -174,9 +178,18 @@ func _verify_enemies(stage: ForestStage, baseline: ForestLevelDefinition, expect
 		var art_path := art.resource_path as String if art is Texture2D else str(art)
 		_check(sprite != null and sprite.atlas != null and sprite.atlas.resource_path == art_path,
 			context + ": renderiza su raster, no otro de respaldo")
-		var habitat := str(entry.habitat)
-		_check(enemy.is_flyer() == (habitat != "ground"), context + ": el movimiento jugable coincide con el hábitat")
-		if idx < baseline.enemy_spawns.size() and point == baseline.enemy_spawns[idx]:
+		var active_design: Variant = enemy.get("design")
+		var habitat := str(active_design.get("habitat", entry.habitat)) if active_design is Dictionary else str(entry.habitat)
+		_check(enemy.is_flyer() == (habitat != "ground"), context + ": el movimiento jugable coincide con el hábitat activo")
+		if has_ocean and enemy.kind == "rayaleta":
+			var volume := enemy.get("water") as Node2D
+			_check(habitat == "water" and is_instance_valid(volume) and volume.sealed,
+				context + ": la variante de raya del arrecife es completamente submarina")
+		# En Coral, una baja por falta de sustrato puede desplazar índices
+		# posteriores. Reconocer las posiciones antiguas, no su índice nuevo.
+		var unchanged := baseline.enemy_spawns.has(point) if has_ocean else (
+			idx < baseline.enemy_spawns.size() and point == baseline.enemy_spawns[idx])
+		if unchanged:
 			continue
 		_new_sites += 1
 		_verify_new_site(stage, enemy, point, habitat, context)
@@ -199,10 +212,10 @@ func _verify_new_site(stage: ForestStage, enemy: ForestEnemy, point: Vector4, ha
 		var margin := enemy.ground_edge_margin()
 		var design: Dictionary = _fauna.profile(enemy.kind)
 		var body_depth := float(design.height) - 4.0
-		if stage is CoralStage:
-			for channel in (stage as CoralStage).dive_waters:
+		if stage.DEFINITION.world_id == "world_02":
+			for channel: Node2D in stage.get("dive_waters"):
 				if channel.covers_x(point.z - margin) and channel.covers_x(point.w + margin) \
-					and point.y - body_depth > CoralWater.SURFACE and point.y + 32.0 < CoralWater.FLOOR:
+					and point.y - body_depth > channel.surface_y() and point.y + 32.0 < channel.floor_y():
 					valid_water = true
 					break
 		elif stage.DEFINITION.world_id == "world_06":
@@ -245,11 +258,18 @@ func _verify_authored_sites(stage: ForestStage, baseline: ForestLevelDefinition)
 		var pace := stage.route_pacing
 		var expected := Vector4(pace.project(x), float(slot.y), pace.project(x - half), pace.project(x + half))
 		var matching := 0
-		for idx in range(baseline.enemy_spawns.size(), spec.enemy_spawns.size()):
+		# Las plazas acuáticas antiguas de Coral siguen en el mismo sitio,
+		# aunque los cambios de sustrato reordenen la lista de encuentros.
+		var from_index := 0 if _has_ocean(stage) else baseline.enemy_spawns.size()
+		for idx in range(from_index, spec.enemy_spawns.size()):
 			if spec.enemy_spawns[idx].is_equal_approx(expected) and spec.enemy_kinds[idx] == str(slot.id):
 				matching += 1
 		_check(not pace.omits(x) and not pace.omits(x - half) and not pace.omits(x + half) and matching == 1,
 			"%s: %s en %.0f se proyecta una sola vez, no cae en un empalme" % [spec.level_id, slot.id, x])
+
+
+func _has_ocean(stage: ForestStage) -> bool:
+	return stage.DEFINITION.world_id == "world_02" and not stage.get("ocean_paths").is_empty()
 
 
 func _inside_secret(stage: ForestStage, point: Vector4) -> bool:
@@ -260,8 +280,10 @@ func _inside_secret(stage: ForestStage, point: Vector4) -> bool:
 			return inside_x and (point.y > 660.0 if secret.lower else point.y < 437.0)
 	if stage.DEFINITION.secret_grove.x >= 0.0:
 		var entrance := stage.DEFINITION.secret_grove
-		if stage is CoralStage:
-			if point.y > entrance.y + 35.0 and point.w > entrance.x and point.z < entrance.x + CoralStage.GROTTO_WIDTH:
+		if stage.DEFINITION.world_id == "world_02":
+			var geometry: Dictionary = stage.get_script().get_script_constant_map()
+			var width: float = [geometry.GROTTO_WIDTH, geometry.PIER_WIDTH, geometry.TIDE_CAVE_WIDTH][stage.DEFINITION.level_number - 1]
+			if point.y > entrance.y + 35.0 and point.w > entrance.x and point.z < entrance.x + width:
 				return true
 		elif point.y > entrance.y + 35.0 and point.w > entrance.x + ForestSecretGrove.CAVE_LEFT \
 				and point.z < entrance.x + ForestSecretGrove.CAVE_RIGHT:

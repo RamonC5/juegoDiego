@@ -1,0 +1,7 @@
+# Fondo sumergido de Costa de Coral
+
+[Textura de exportación](../../../game/assets/textures/environments/costa_de_coral/abismo_v001.webp) · raster original RGB, 1536 × 768. No es una plataforma ni tiene colisión. Se deriva de una imagen generada por ImageGen, con codificación WebP y repetición espejada al desplazarse. No reemplaza el fondo de las playas ni la Cueva de Marea.
+
+## Encargo de generación
+
+> Original background asset for the Spanish 2D platformer Super Diego, Costa de Coral. A 2:1 wide panoramic underwater scene for a side-view playable coral reef, used as a quiet distant wall behind the gameplay, not cover art. At the top, soft broad turquoise shafts and blue haze without a visible waterline; middle is exceptionally open and calm dark teal with sparse silhouettes of distant coral arches; only the lowest fifth has soft layered canyon/sea-fan silhouettes and desaturated purple corals. Gentle illustrative raster rendering with soft material shading, warm old adventure-platformer look, original imagery with no characters, no fish, no marks, no letters, no UI, no playable platforms, no bright glows or white specks or foreground; background must stay low contrast so a 90 pixel player and small gold keys remain instantly readable. Muted indigo teal color, near identical even haze at far left and right edges for horizontal tiling. Full bleed, opaque, no frame. Neutral horizon-free side-on composition.

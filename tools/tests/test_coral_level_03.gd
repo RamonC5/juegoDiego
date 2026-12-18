@@ -32,40 +32,14 @@ func _run() -> void:
 		enemy._contact.monitoring = false
 	await step(10)
 
-	var platform_index: int = 2 # Las dos primeras balsas se ensayan sobre suelo firme.
-	for index in stage.DEFINITION.region_starts.size():
-		var x: float = stage.DEFINITION.region_starts[index].x
-		if index in [4, 8, 12]:
-			if not check(await _move_to(x + 185) and stage.active_checkpoint_index == index / 4 - 1
-					and hero.health == 2, "Farol %d sin curación" % (index / 4)):
-				_finish()
-				return
-		if index == 8:
-			if not check(await _move_to(x + 900) and await jump_to(x + 1140, 600), "La ruta pasa por encima de la cueva"):
-				_finish()
-				return
-		if index in [2, 5, 9, 13]:
-			var west: ForestMovingPlatform = stage.moving_platforms[platform_index]
-			var east: ForestMovingPlatform = stage.moving_platforms[platform_index + 1]
-			var crossed := await _cross_ferry(west)
-			if crossed:
-				crossed = await _dive_for_first_key(east) if index == 2 else await _cross_ferry(east)
-			var label := "Islote, cambio de corriente y llave mediante buceo" if index == 2 else "Relevo de balsas %d" % index
-			if not check(crossed, label):
-				_finish()
-				return
-			platform_index += 2
-		if index in [3, 6, 7, 10, 12, 14]:
-			var up: ForestMovingPlatform = stage.moving_platforms[platform_index]
-			var ridge_y: float = up.definition.end_position.y - 35
-			if not check(await _board_lift(up) and await _rise(up) and await jump_to(x + 1420, ridge_y)
-					and await _move_to(x + 1710) and await _move_to(x + 2560), "Elevador, terraza y descenso %d" % index):
-				_finish()
-				return
-			platform_index += 2
-			check(stage.exit_door.is_open == (index >= 12), "La salida abre solo con las tres llaves")
-
-	check(await _move_to(stage.DEFINITION.goal.x - 20) and stage.completed, "Recorrido principal completo")
+	await _verify_banks_and_lanterns()
+	var cave: float = stage.DEFINITION.secret_grove.x
+	hero.respawn(Vector2(cave - 75.0, 600.0))
+	await step(7)
+	check(await _move_to(cave - 24.0) and await jump_to(cave + 195.0, 600.0)
+		and await _move_to(cave + 1480.0) and await jump_to(cave + 1600.0, 600.0),
+		"La ruta seca pasa por encima de la Cueva de Marea")
+	await _verify_ocean_keys_and_goal()
 	check(LevelProgress.new(save).is_completed(DRAFT_ID), "Victoria de 2-3 persistida por ID")
 	main.queue_free()
 	await step(4)

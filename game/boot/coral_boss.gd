@@ -14,7 +14,7 @@ func _build_ui() -> void:
 	var guide_box: Node = _key_hint.get_parent()
 	guide_box.get_child(0).queue_free()
 	var help := Label.new()
-	help.text = "CORAZÁN · GUARDIÁN DEL FARO\nSal de la sombra al levantar la pinza. Cuando anuncie la ola, salta o sube a una roca. A veces encadena otro ataque antes de abrir el caparazón. Lanza a la perla cuando se vea; si sigue expuesta, prueba otro objeto. Perder no obliga a repetir 2-3."
+	help.text = "CORAZÁN · CÁMARA SUMERGIDA\nArrastra en la mitad de movimiento para nadar y apuntar. Un toque corto en esa mitad recoge o lanza. La mitad de salto da una brazada hacia arriba. Cuando veas una franja con flechas, nada por encima o por debajo antes de que llegue la pinza o la onda. Lanza a la perla cuando se abra el caparazón. Los objetos se reponen y no hay límite de aire."
 	help.text += "\n\n" + _boss_arsenal_help()
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	guide_box.add_child(help)
@@ -44,15 +44,27 @@ func _ready() -> void:
 	_boss_bar.accessibility_name = "Resistencia de Corazán"
 	_ui.add_child(_boss_bar)
 	boss.health_changed.connect(_boss_health)
+	boss.state_changed.connect(_corazan_state)
 	_boss_health(boss.health, boss.maximum_health)
+	_show_hint("Cámara sumergida · Arrastra para nadar. Toque corto en esa mitad: recoger o lanzar. Nada fuera de las franjas.")
 	_layout_hud()
 
 
 func _boss_health(remaining: int, maximum: int) -> void:
-	_boss_label.text = "Corazán · %d / %d" % [remaining, maximum]
+	_boss_label.text = "Corazán · %d / %d · Fase %d / 2" % [remaining, maximum, (stage as CoralBossStage).boss.combat_phase()]
 	_boss_bar.max_value = maximum
 	_boss_bar.value = remaining
 	_boss_bar.accessibility_description = "%d impactos restantes de %d. Lanza a la perla visible." % [remaining, maximum]
+
+
+func _corazan_state(state: CorazanBoss.State) -> void:
+	match state:
+		CorazanBoss.State.CLAW_WARNING:
+			_show_hint("Embiste con la pinza · Nada por encima o por debajo de la franja.")
+		CorazanBoss.State.BELL_WARNING:
+			_show_hint("Onda de presión · Sal de la franja antes de que te cruce.")
+		CorazanBoss.State.OPEN:
+			_show_hint("Perla expuesta · Apunta nadando y lanza. Si sigue abierta, prueba otro objeto.")
 
 
 func _process(delta: float) -> void:

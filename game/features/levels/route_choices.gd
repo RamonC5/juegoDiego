@@ -35,6 +35,8 @@ static func install(stage: ForestStage) -> void:
 	if spec.is_empty() or stage.original_definition == null:
 		return
 	var anchor := Vector2(stage.route_pacing.project(float(spec[0])), 0.0)
+	if stage.DEFINITION.world_id == "world_02" and _install_swim_fork(stage, anchor.x):
+		return
 	var style: String = spec[1]
 	var bounds := Rect2(anchor.x, 190, 1, 410)
 	var ledges: Array = spec[2]
@@ -72,3 +74,48 @@ static func install(stage: ForestStage) -> void:
 		for at in [track.start_position, track.end_position]:
 			bounds = bounds.merge(Rect2(at - Vector2(track.width / 2.0, 0), Vector2(track.width, 25)))
 	stage.set_meta("route_choice_bounds", bounds)
+
+## Dos recorridos cortos de nado alrededor de una repisa de coral. No se toca
+## la ruta principal ni se presenta el elevador como transporte submarino.
+static func _install_swim_fork(stage: ForestStage, authored_x: float) -> bool:
+	var volumes: Variant = stage.get("ocean_paths")
+	if not volumes is Array or volumes.is_empty():
+		return false
+	const WIDTH := 640.0
+	for delta in range(0, 1541, 110):
+		for direction: float in ([1.0] if delta == 0 else [1.0, -1.0]):
+			var x := authored_x + delta * direction
+			var bank_safe := false
+			for bank in stage.DEFINITION.ground_sections:
+				if is_equal_approx(bank.position.y, 600.0) and bank.position.x <= x - 25.0 and bank.end.x >= x + WIDTH + 25.0:
+					bank_safe = true
+					break
+			if not bank_safe:
+				continue
+			var protected := stage.DEFINITION.key_positions + stage.DEFINITION.checkpoints
+			if protected.any(func(at: Vector2) -> bool: return at.x >= x - 190.0 and at.x <= x + WIDTH + 190.0):
+				continue
+			var aquatic := Rect2(x - 70.0, 156.0, WIDTH + 140.0, 438.0)
+			var original_plats := stage.DEFINITION.raised_platforms + stage.DEFINITION.recovery_platforms
+			if original_plats.any(func(at: Rect2) -> bool: return at.intersects(aquatic)):
+				continue
+			var trenches: Variant = stage.get("_trenches")
+			if trenches is Array and trenches.any(func(at: Vector2) -> bool:
+					return at.y > x - 100.0 and at.x < x + WIDTH + 100.0):
+				continue
+			for water: CoralWater in volumes:
+				if not water.covers_x(x - 75.0) or not water.covers_x(x + WIDTH + 85.0):
+					continue
+				var rocks: Array[Rect2] = [Rect2(x + 135.0, 377.0, 210.0, 73.0), Rect2(x + 345.0, 397.0, 161.0, 57.0)]
+				for rock in rocks:
+					stage._add_platform(rock, true, false)
+					stage.get_child(-1).add_to_group("route_choice_support")
+				var reef := load("res://game/features/levels/coral/coral_reef.gd").new() as Node2D
+				reef.rocks = rocks
+				reef.passage = Vector2(x + WIDTH * 0.5, 335.0)
+				reef.adventure = stage.DEFINITION.level_number
+				stage.add_child(reef)
+				stage.set_meta("route_choice_bounds", Rect2(x, 190, WIDTH, 410))
+				stage.set_meta("route_choice_swim_lanes", Vector2(328.0, 581.0))
+				return true
+	return false

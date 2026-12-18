@@ -1,26 +1,22 @@
 extends "res://tools/tests/test_forest_route.gd"
+## Selector público, encuentro sumergido real, daño de carril y seis impactos físicos.
 
 const SCENE := preload("res://game/boot/coral_boss.tscn")
 const MENU := preload("res://game/boot/coral_adventures.tscn")
 const ID := "world_02_boss"
+const MOVE_POINT := Vector2(947, 364)
+const ACTION_POINT := Vector2(1096, 452)
 var boss: CorazanBoss
 var arena: CoralBossStage
 var wins: int = 0
 
 
-func wait_state(wanted: CorazanBoss.State, limit: int = 1150, after_cycle: int = -1) -> bool:
+func wait_state(wanted: CorazanBoss.State, limit: int = 1150) -> bool:
 	for frame in limit:
-		if boss.state == wanted and boss.cycle > after_cycle:
+		if boss.state == wanted:
 			return true
 		await step(1)
 	return false
-
-
-func pulse(action: StringName, frames: int = 15) -> void:
-	hero.controls.set_virtual_action(action, true)
-	await step(1)
-	hero.controls.set_virtual_action(action, false)
-	await step(frames)
 
 
 func _run() -> void:
@@ -58,11 +54,18 @@ func _run() -> void:
 	hero = main.player
 	boss = arena.boss
 	boss.defeated.connect(func(): wins += 1)
+	main.settings.left_handed = false
+	main.settings.gesture_scale = 1.0
+	main.settings.show_touch = true
+	main.touch.refresh()
 	await step(8)
+	check(hero.swim_water == arena.pool and hero.controls.swimming and arena.pool.sealed
+		and arena.pool.floor_y() == arena.DEFINITION.ground_sections[0].position.y, "Diego empieza nadando, con fondo físico en cámara cerrada")
 	check(boss.visual.claw_texture != null and boss.visual._closed.texture != null and boss.visual._opening.texture != null, "Atlas raster de ambas poses cargado")
 	check(arena.checkpoint_positions().is_empty() and arena.level_keys.is_empty(), "Reintento propio sin farol adicional")
-	check(arena.pine_stations.size() == 2 and not main._keys_card.visible, "Dos objetos renovables y HUD de jefe")
-	check(not boss.has_method("receive_stomp"), "No recibe daño por pisotón")
+	check(arena.pine_stations.size() == 2 and arena.object_stations.size() == 1 and not main._keys_card.visible,
+		"Tres puestos básicos renovables sin hojas y HUD de jefe")
+	check(not boss.has_method("receive_stomp") and boss.maximum_health == 6, "Seis impactos y sin daño por pisotón")
 	root.size = Vector2i(960, 540)
 	root.content_scale_size = root.size
 	await step(5)
@@ -75,132 +78,183 @@ func _run() -> void:
 	check(is_equal_approx(t, boss.elapsed), "Pausa congela avisos y ataque")
 	paused = false
 
-	hero.respawn(Vector2(493, 600))
-	hero.invulnerability = 0
+	hero.respawn(Vector2(640, 495))
+	if not check(await wait_state(CorazanBoss.State.CLAW_WARNING), "Primera amenaza: embestida de pinza"):
+		_finish()
+		return
 	var hp: int = hero.health
-	check(await wait_state(CorazanBoss.State.CLAW_WARNING), "Enseña primero el golpe de pinza")
-	var target: float = boss.claw_x
-	hero.position.x = 728
-	await step(38)
-	check(is_equal_approx(target, boss.claw_x) and hero.health == hp, "La sombra no persigue ni daña")
+	var marked := boss.warning_bounds()
+	var at := hero.position
+	_touch(7, MOVE_POINT, true)
+	_drag(7, MOVE_POINT + Vector2(0, -70))
+	await step(43)
+	_touch(7, MOVE_POINT + Vector2(0, -70), false)
+	check(hero.position.y < at.y - 100 and boss.warning_bounds() == marked and hero.health == hp
+		and hero.swim_water == arena.pool,
+		"Nada hacia arriba con el pulgar; el carril no cambia ni hiere al avisar")
+	check(await wait_state(CorazanBoss.State.CLAW) and boss.attack_bounds().has_area(),
+		"La pinza sí cruza por la franja marcada")
 	check(await wait_state(CorazanBoss.State.BELL_WARNING) and boss.cycle == 0 and hero.health == hp,
-		"Apartarse evita la pinza; la ola se anuncia antes de abrir la perla")
-	await step(67)
-	check(boss.bell_beats == 2 and hero.health == hp, "Dos avisos de campana sin daño")
-	check(await wait_state(CorazanBoss.State.WAVE), "La ola recorre la arena")
-	hero.respawn(Vector2(639, 530))
-	hero.invulnerability = 0
-	await step(115)
-	check(hero.health == hp, "Una roca permite esquivar la ola")
+		"Esquivar por arriba precede al segundo aviso, sin daño ni apertura prematura")
+	var wave_marked := boss.warning_bounds()
+	var dive_start := hero.position
+	_touch(7, MOVE_POINT, true)
+	_drag(7, MOVE_POINT + Vector2(0, 72))
+	await step(48)
+	_touch(7, MOVE_POINT + Vector2(0, 72), false)
+	check(hero.position.y > dive_start.y + 105 and boss.warning_bounds() == wave_marked and hero.health == hp,
+		"Nada por debajo del carril de campana sin que se mueva")
+	check(await wait_state(CorazanBoss.State.WAVE) and boss.bell_beats == 2, "Dos avisos visibles antes del frente de presión")
+	check(await wait_state(CorazanBoss.State.OPEN) and hero.health == hp,
+		"Se puede esquivar por debajo y aparece la perla sumergida")
 
-	hero.respawn(Vector2(606, 600))
-	hero.invulnerability = 9999
-	check(await wait_state(CorazanBoss.State.CLAW_WARNING), "Segundo ciclo de pinza")
-	hero.invulnerability = 0
-	check(await wait_state(CorazanBoss.State.OPEN) and hero.health == hp - 1, "La pinza quita un corazón si Diego no sale")
-	hero.respawn(Vector2(530, 600))
-	hero.invulnerability = 9999
-	check(await wait_state(CorazanBoss.State.WAVE), "Siguiente ciclo de ola")
-	hero.invulnerability = 0
-	await step(95)
-	check(hero.health == hp - 1, "La ola alcanza a Diego en suelo")
+	arena.respawn_player()
+	hero.respawn(Vector2(645, 496))
+	check(await wait_state(CorazanBoss.State.CLAW_WARNING), "La embestida sigue disponible al reintentar")
+	check(await wait_state(CorazanBoss.State.BELL_WARNING) and hero.health == hp - 1, "No salir del carril de pinza cuesta un corazón")
+	hero.respawn(Vector2(645, boss.lane_y + 60.0))
+	check(await wait_state(CorazanBoss.State.OPEN) and hero.health == hp - 1, "No abandonar el carril de onda cuesta un corazón")
 
-	hero.invulnerability = 9999
-	var rock: ThrowableObject = arena.pine_stations[0]
-	check(await wait_state(CorazanBoss.State.OPEN), "La ola también abre la perla")
-	boss.receive_thrown_hit(rock)
-	rock.pick_up(hero.hand)
-	boss.receive_thrown_hit(rock)
-	check(boss.health == boss.maximum_health, "Los objetos libres o sostenidos no dañan")
-	rock.release(1, Vector2.ZERO)
-	rock.set_physics_process(false)
-	rock.global_position = boss.global_position + Vector2(-85, -110)
-	boss.receive_thrown_hit(rock)
-	boss.receive_thrown_hit(rock)
-	check(boss.health == boss.maximum_health - 1 and boss.state == CorazanBoss.State.OPEN,
-		"El mismo tiro solo cuenta una vez y la perla sigue expuesta")
-	var second: ThrowableObject = arena.pine_stations[1]
-	second.pick_up(hero.hand)
-	second.release(1, Vector2.ZERO)
-	second.set_physics_process(false)
-	second.global_position = rock.global_position
-	boss.receive_thrown_hit(second)
-	check(boss.health == boss.maximum_health - 2 and boss.state == CorazanBoss.State.HURT,
-		"Dos tiros distintos en la misma apertura cuentan")
-	var previous_cycle: int = boss.cycle
-	check(await wait_state(CorazanBoss.State.OPEN, 1150, previous_cycle), "Siguiente apertura para comprobar duplicados")
-	boss.receive_thrown_hit(rock)
-	check(boss.health == boss.maximum_health - 2, "El mismo lanzamiento no se vuelve a contar")
-	second.set_physics_process(true)
-	second.reset_to_spawn()
-	rock.set_physics_process(true)
-	rock.reset_to_spawn()
 	for state in [CorazanBoss.State.CLAW_WARNING, CorazanBoss.State.CLAW, CorazanBoss.State.BELL_WARNING, CorazanBoss.State.WAVE, CorazanBoss.State.OPEN]:
+		hero.invulnerability = 99
 		if not check(await wait_state(state), "Alcanza fase %d para comprobar reintento" % state):
 			_finish()
 			return
 		hero._die()
 		main._resume()
 		await step(3)
-		hero.invulnerability = 9999
-		check(not hero.dead and boss.health == boss.maximum_health and boss.state == CorazanBoss.State.INTRO and boss.attack_bounds().size == Vector2.ZERO,
-			"Reintentar limpia por completo la fase %d" % state)
-	for obj in arena.pine_stations:
-		obj.global_position = Vector2(-500, 930)
-	await step(10)
-	check(arena.pine_stations[0].global_position.x > 0 and arena.pine_stations[1].global_position.x > 0, "Los objetos perdidos regresan")
+		check(not hero.dead and hero.swim_water == arena.pool and boss.health == boss.maximum_health
+			and boss.state == CorazanBoss.State.INTRO and not boss.attack_bounds().has_area(),
+			"Reintentar limpia la amenaza %d y vuelve a la cámara sumergida" % state)
 
-	# Llevar la munición de la izquierda hasta el puesto de tiro derecho.
-	# Hay tiempo de recoger el segundo objeto tras el primer impacto.
-	arena.respawn_player()
-	hero.invulnerability = 9999
-	await step(5)
-	if not check(await walk_to(194.0, 100), "Acceso al primer puesto sin teletransportar el objeto"):
-		_finish()
-		return
-	await pulse(&"grab_throw", 26)
-	if not check(hero.held_object == arena.pine_stations[0], "Recoge la primera piña del doble tiro"):
-		_finish()
-		return
-	if not check(await walk_to(768.0, 190) and await wait_state(CorazanBoss.State.OPEN),
-		"Lleva el primer objeto al puesto derecho antes de lanzar"):
-		_finish()
-		return
-	var double_cycle: int = boss.cycle
-	await pulse(&"grab_throw", 35)
-	check(boss.health == boss.maximum_health - 1 and boss.state == CorazanBoss.State.OPEN,
-		"El primer tiro físico no cierra la apertura larga")
-	await pulse(&"grab_throw", 26)
-	check(hero.held_object == arena.pine_stations[1], "Recoge otro objeto antes de que se cierre")
-	await pulse(&"grab_throw", 52)
-	check(boss.health == boss.maximum_health - 2 and boss.cycle == double_cycle,
-		"Dos tiros físicos desde dos puestos alcanzan la perla en la misma apertura")
-	arena.respawn_player()
+	for item in arena.pine_stations + arena.object_stations:
+		item.position.x = -400.0
+	await step(8)
+	check(arena.pine_stations[0].position.x > 0 and arena.pine_stations[1].position.x > 0
+		and arena.object_stations[0].position.x > 0, "Los tres objetos perdidos regresan a sus puestos sumergidos")
 
-	for hit in boss.maximum_health:
-		hero.respawn(Vector2(768, 600))
-		hero.invulnerability = 9999
-		arena.pine_stations[1].reset_to_spawn()
-		await step(15)
-		hero.controls.set_virtual_axis(1)
+
+	# El mismo proyectil que funciona en la perla no atraviesa el caparazón.
+	arena.respawn_player()
+	var rejected := arena.pine_stations[1]
+	var armor_contacts: Array[Node] = []
+	rejected.hit_target.connect(func(target: Node): armor_contacts.append(target), CONNECT_ONE_SHOT)
+	hero.respawn(_station_feet(rejected))
+	await step(8)
+	await _tap_action(26)
+	await _aim_right()
+	await _tap_action(45)
+	check(armor_contacts.has(boss) and boss.health == boss.maximum_health,
+		"Un tiro sumergido real golpea el caparazón cerrado sin quitar resistencia")
+
+	# Dejar preparado un primer tiro y usar los eventos táctiles de producción.
+	arena.respawn_player()
+	hero.respawn(_station_feet(arena.object_stations[0]))
+	hero.invulnerability = 99
+	await step(8)
+	await _tap_action(26)
+	if not check(hero.held_object == arena.object_stations[0], "Un toque corto de movimiento recoge una piña bajo el agua"):
+		_finish()
+		return
+	if not check(await wait_state(CorazanBoss.State.OPEN), "La cadena deja abierta la perla"):
+		_finish()
+		return
+	var first_cycle: int = boss.cycle
+	await _aim_right()
+	await _tap_action(22)
+	for i in 12:
+		if boss.health < boss.maximum_health:
+			break
 		await step(1)
-		hero.controls.set_virtual_axis(0)
-		await pulse(&"grab_throw", 26)
-		if not check(is_instance_valid(hero.held_object), "Recogida real %d" % (hit + 1)):
+	if not check(boss.health == boss.maximum_health - 1 and boss.state == CorazanBoss.State.OPEN,
+		"El tiro táctil real a la perla no cierra la apertura larga"):
+		_finish()
+		return
+	if not check(await _swim_to(_station_feet(arena.pine_stations[1])), "Nada al segundo puesto durante la abertura"):
+		_finish()
+		return
+	await _tap_action(26)
+	check(hero.held_object == arena.pine_stations[1], "Recoge una segunda piña sin salir del agua")
+	if hero.held_object != arena.pine_stations[1]:
+		print("Recogida secundaria: ", hero.held_object, " primero ", arena.object_stations[0].position, " siguiente ", arena.pine_stations[1].position)
+	await _aim_right()
+	await _tap_action(45)
+	check(boss.health == boss.maximum_health - 2 and boss.cycle == first_cycle,
+		"Dos lanzamientos táctiles distintos impactan en la misma abertura física")
+
+	# Verificar todos los impactos y el cambio de fase con el arsenal base.
+	for hit in range(2, boss.maximum_health):
+		arena.pine_stations[1].reset_to_spawn()
+		hero.respawn(_station_feet(arena.pine_stations[1]))
+		hero.invulnerability = 99
+		await step(8)
+		await _tap_action(26)
+		if not check(hero.held_object == arena.pine_stations[1], "Recogida sumergida para impacto %d" % (hit + 1)):
 			_finish()
 			return
-		if not check(await wait_state(CorazanBoss.State.OPEN), "Apertura real %d" % (hit + 1)):
+		if not check(await wait_state(CorazanBoss.State.OPEN), "Abre el punto débil tras la cadena %d" % (hit + 1)):
 			_finish()
 			return
-		await step(2)
-		await pulse(&"grab_throw", 62)
-		if not check(boss.health == boss.maximum_health - hit - 1, "Lanzamiento físico %d" % (hit + 1)):
-			print("Objeto ", arena.pine_stations[1].global_position, " Diego ", hero.global_position)
+		await _aim_right()
+		await _tap_action(45)
+		if not check(boss.health == boss.maximum_health - hit - 1, "Impacto físico sumergido %d" % (hit + 1)):
+			print("Objeto ", arena.pine_stations[1].global_position, " Diego ", hero.global_position, " Perla ", boss.pearl_position())
 			_finish()
 			return
+		if hit == 2:
+			check(boss.combat_phase() == 2 and boss.state != CorazanBoss.State.OPEN, "Al llegar a media resistencia cambia a la segunda fase")
 	check(wins == 1 and arena.completed and progress.is_completed(ID), "Victoria única guardada sin repetir 2-3")
 	await step(112)
 	var ruins_available := not WorldCatalog.scene_for("world_03", progress).is_empty()
 	check(wins == 1 and main._next_level_button.visible == ruins_available,
 		"Victoria ofrece Ruinas solo si existe su selector")
+	for suffix in ["", ".bak", ".tmp", ".collection", ".collection.bak", ".collection.tmp"]:
+		if FileAccess.file_exists(path + suffix):
+			DirAccess.remove_absolute(path + suffix)
 	_finish()
+
+
+func _station_feet(item: ThrowableObject) -> Vector2:
+	return item.position + Vector2(0, 58.0)
+
+
+func _aim_right() -> void:
+	_touch(7, MOVE_POINT, true)
+	_drag(7, MOVE_POINT + Vector2(62, 0))
+	await step(8)
+	_touch(7, MOVE_POINT + Vector2(62, 0), false)
+	await step(4)
+
+
+func _swim_to(target: Vector2) -> bool:
+	for i in 180:
+		var delta := target - hero.global_position
+		if delta.length() < 12.0:
+			hero.controls.set_virtual_swim_direction(Vector2.ZERO)
+			await step(4)
+			return hero.swim_water == arena.pool
+		hero.controls.set_virtual_swim_direction((delta / 40.0).limit_length())
+		await step(1)
+	hero.controls.set_virtual_swim_direction(Vector2.ZERO)
+	return false
+
+
+func _tap_action(frames: int) -> void:
+	_touch(11, ACTION_POINT, true)
+	_touch(11, ACTION_POINT, false)
+	await step(frames)
+
+
+func _touch(index: int, point: Vector2, down: bool) -> void:
+	var event := InputEventScreenTouch.new()
+	event.index = index
+	event.position = point
+	event.pressed = down
+	root.push_input(event, true)
+
+
+func _drag(index: int, point: Vector2) -> void:
+	var event := InputEventScreenDrag.new()
+	event.index = index
+	event.position = point
+	root.push_input(event, true)

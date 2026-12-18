@@ -25,13 +25,11 @@ func _build_ui() -> void:
 	super._build_ui()
 	var guide := Label.new()
 	guide.text = level_definition.subtitle.to_upper() + "\n"
-	guide.text += "Buceo: arrastra en la mitad de movimiento hacia donde quieras nadar, también en diagonal. Toca en la mitad de salto para subir de un impulso. Suelta el movimiento para flotar. Con teclado o mando, usa las direcciones o salto para subir. No hay límite de aire. La primera llave está bajo el agua. "
-	if level_definition.level_number == 1:
-		guide.text += "Aprende en el primer canal, sin corriente. Después puedes cruzar a nado o por las balsas."
-	elif level_definition.level_number == 2:
-		guide.text += "La corriente del canal cambia cerca del fondo. Para subir los muelles secos, usa los elevadores."
-	else:
-		guide.text += "El islote separa dos corrientes opuestas. La primera llave está en el segundo tramo de agua."
+	guide.text += "Buceo: arrastra hacia donde quieras nadar, también en diagonal. Toca en la otra mitad para una brazada ascendente. En los arrecifes, un toque corto en la mitad de movimiento recoge o lanza. Puedes nadar y apuntar antes de lanzar. Teclado y mando conservan sus acciones. No hay límite de aire.\n"
+	match level_definition.level_number:
+		1: guide.text += "Sigue las conchas del arrecife: alterna por encima de los pilares y por debajo de las rocas. La primera llave sigue bajo la balsa."
+		2: guide.text += "Si la corriente te frena, cambia de altura: las dos capas pueden empujar en sentidos opuestos. Las conchas marcan los huecos."
+		3: guide.text += "En el faro, sigue las conchas ámbar hasta el fondo de las zanjas y vuelve a subir tras la roca. La Cueva de Marea sigue siendo opcional."
 	guide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var guide_box: Node = _key_hint.get_parent()
 	guide_box.add_child(guide)

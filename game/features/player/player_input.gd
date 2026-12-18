@@ -15,6 +15,7 @@ var swimming: bool = false:
 		swimming = value
 		_virtual_swim = Vector2.ZERO
 		swimming_changed.emit(value)
+var aquatic_items: bool = false
 var _held: Dictionary = {}
 var _touch_held: Dictionary = {}
 var _presses: Dictionary = {}

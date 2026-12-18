@@ -1,5 +1,6 @@
 extends "res://tools/tests/test_forest_route.gd"
-## Controles reales para todo el recorrido. Se aísla el combate durante la navegación.
+## Gestos, canales, faroles y desenlace conservados. La ruta oceánica completa
+## se comprueba por separado en test_coral_ocean_route.gd.
 
 
 func _run() -> void:
@@ -43,41 +44,17 @@ func _run() -> void:
 			enemy.collision_layer = 0
 			enemy._contact.monitoring = false
 	await step(10)
-	var ferry_index: int = 0
-	for region in range(16):
-		var x: float = stage.DEFINITION.region_starts[region].x
-		if region in [4, 8, 12]:
-			if not check(await _move_to(x + 180) and stage.active_checkpoint_index == region / 4 - 1 and hero.health == 2,
-					"Farol %d por contacto físico sin curación" % (region / 4)):
-				_finish()
-				return
-		if region in [2, 6, 9, 12, 14]:
-			var ferry: ForestMovingPlatform = stage.moving_platforms[ferry_index]
-			var crossed: bool = await _dive_for_first_key(ferry) if region == 2 else await _cross_ferry(ferry)
-			var label := "Primera llave mediante buceo real en el canal" if region == 2 else "Balsa %d de muelle a muelle" % (ferry_index + 1)
-			if not check(crossed, label):
-				_finish()
-				return
-			ferry_index += 1
-		if region in [4, 10]:
-			if not check(await _cross_rocks(x), "Cruce de charcos por rocas"):
-				_finish()
-				return
-		if region in [7, 13]:
-			if not check(await _collect_key(x), "Ascenso y recogida física de la llave %d" % ([7, 13].find(region) + 2)):
-				_finish()
-				return
-		if region == 8:
-			if not check(await _cross_roof(), "La ruta principal pasa por encima de la gruta"):
-				_finish()
-				return
-	check(not stage._secret_life_taken() and hero.health == 2, "La gruta es opcional")
-	check(await _move_to(stage.DEFINITION.goal.x - 20) and stage.completed, "Las tres llaves permiten completar el nivel")
+	await _verify_banks_and_lanterns()
+	var cave: float = stage.DEFINITION.secret_grove.x
+	hero.respawn(Vector2(cave - 355.0, 600.0))
+	await step(7)
+	check(await _cross_roof() and not stage._secret_life_taken(), "La gruta conserva su cubierta opcional y ruta seca")
+	await _verify_ocean_keys_and_goal()
 	check(LevelProgress.new(storage).is_completed("world_02_level_01"), "La victoria se guarda por ID")
 	await step(110)
 	check(main._next_level_button.is_visible_in_tree() and "2–2" in main._next_level_button.text,
 		"El menú de victoria de 2-1 ofrece continuar a 2-2")
-	print("COSTA 2-1: %.1f segundos de ruta automática sin combate." % stage.seconds)
+	print("COSTA 2-1: regresión de canales, faroles, gruta y salida.")
 	main._next_level_button.pressed.emit()
 	await step(8)
 	main = current_scene as Node2D
@@ -96,6 +73,54 @@ func _run() -> void:
 	_finish()
 
 
+func _verify_banks_and_lanterns() -> void:
+	# Las balsas y faroles siguen siendo pruebas locales de los apoyos antiguos;
+	# en la nueva ruta se nada entre estas islas en vez de caminar por encima.
+	for water: CoralWater in (stage as CoralStage).dive_waters:
+		if water.sealed:
+			continue
+		var ferry: ForestMovingPlatform
+		for platform in stage.moving_platforms:
+			if platform.is_ferry and water.covers_x(platform.definition.start_position.x) \
+					and water.covers_x(platform.definition.end_position.x):
+				ferry = platform
+				break
+		if not check(ferry != null, "Canal conservado con balsa real"):
+			continue
+		hero.respawn(Vector2(water.position.x - 29.0, 600.0))
+		hero.health = 2
+		hero.invulnerability = 100000.0
+		await step(7)
+		var crossed := await _dive_for_first_key(ferry) if water.has_key else await _cross_ferry(ferry)
+		check(crossed and hero.health == 2, "Primera llave por buceo real" if water.has_key else "Balsa física de orilla a orilla")
+	for index in stage.checkpoint_positions().size():
+		var at: Vector2 = stage.checkpoint_positions()[index]
+		hero.respawn(at - Vector2(115.0, 0.0))
+		hero.health = 2
+		await step(7)
+		check(await _move_to(at.x + 28.0) and stage.active_checkpoint_index == index
+			and hero.health == 2 and not is_instance_valid(hero.swim_water), "Farol %d seco y sin curación" % (index + 1))
+
+
+func _verify_ocean_keys_and_goal() -> void:
+	for index in [1, 2]:
+		var at: Vector2 = stage.level_keys[index].position
+		hero.respawn(at + Vector2(-125.0, 42.0))
+		await step(8)
+		hero.controls.set_virtual_axis(1)
+		for tick in 68:
+			await step(1)
+			if stage.collected_keys.has(index):
+				break
+		hero.controls.clear_virtual()
+		check(stage.collected_keys.has(index) and is_instance_valid(hero.swim_water)
+			and stage.exit_door.is_open == (index == 2), "Llave %d física bajo el mar y requisito de salida" % (index + 1))
+	var goal: Vector2 = stage.DEFINITION.goal
+	hero.respawn(goal - Vector2(220.0, 0.0))
+	await step(7)
+	check(await _move_to(goal.x - 20.0) and stage.completed, "Las tres llaves permiten cruzar la puerta y completar el nivel")
+
+
 func _check_pinza_marea() -> void:
 	# Consulta el estado de la instancia ya creada. Este arnés también es
 	# base de otras rutas; no debe precargar el script de fauna antes del jugador.
@@ -107,7 +132,13 @@ func _check_pinza_marea() -> void:
 	if not check(enemy != null and enemy.has_visible_art() and enemy.design.attack == "claw",
 			"Pinzamarea es un cangrejo nativo jugable con pinza anunciada"):
 		return
-	var actions: Dictionary = enemy.get_script().get_script_constant_map()["Action"]
+	var script: Script = enemy.get_script()
+	var actions: Dictionary = {}
+	while script != null and actions.is_empty():
+		actions = script.get_script_constant_map().get("Action", {})
+		script = script.get_base_script()
+	if not check(not actions.is_empty(), "Pinzamarea conserva el ciclo de aviso, ataque y recuperación"):
+		return
 	for contender in stage.enemies:
 		if contender != enemy:
 			contender.set_physics_process(false)
@@ -173,7 +204,8 @@ func _move_to(x: float, limit: int = 1800) -> bool:
 
 
 func _board_ferry(ferry: ForestMovingPlatform) -> bool:
-	var left: float = ferry.definition.start_position.x - 156
+	var water: CoralWater = (stage as CoralStage).water_at(ferry.definition.start_position.x) if stage is CoralStage else null
+	var left: float = water.position.x if water != null and not water.sealed else ferry.definition.start_position.x - 156
 	if not await _move_to(left - 29):
 		return false
 	for frame in 850:
@@ -194,7 +226,8 @@ func _board_ferry(ferry: ForestMovingPlatform) -> bool:
 func _cross_ferry(ferry: ForestMovingPlatform) -> bool:
 	if not await _board_ferry(ferry):
 		return false
-	var right: float = ferry.definition.end_position.x + 156.0
+	var water: CoralWater = (stage as CoralStage).water_at(ferry.definition.start_position.x) if stage is CoralStage else null
+	var right: float = water.position.x + water.width if water != null and not water.sealed else ferry.definition.end_position.x + 156.0
 	for frame in 800:
 		if ferry.position.x > ferry.definition.end_position.x - 8:
 			return await jump_to(right + 45, 600)

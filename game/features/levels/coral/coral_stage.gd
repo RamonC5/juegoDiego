@@ -5,6 +5,8 @@ extends ForestStage
 const SAND: Texture2D = preload("res://game/assets/textures/environments/costa_de_coral/sandbank_v001.webp")
 const SHELL_TOTEM: Texture2D = preload("res://game/assets/textures/environments/costa_de_coral/shell_totem_v001.webp")
 const HEART: Texture2D = preload("res://game/assets/ui/hud_heart.svg")
+const OCEAN := preload("res://game/features/levels/coral/coral_ocean_layout.gd")
+const REEF := preload("res://game/features/levels/coral/coral_reef.gd")
 const GROTTO_WIDTH: float = 1540.0
 const PIER_WIDTH: float = 1515.0
 const TIDE_CAVE_WIDTH: float = 1530.0
@@ -23,7 +25,13 @@ const CHANNELS := {
 }
 
 var dive_waters: Array[CoralWater] = []
+var ocean_paths: Array[CoralWater] = []
+## Aberturas reales en el arrecife, en orden de x; sus luces están en la escena.
+var ocean_passages: Array[Dictionary] = []
+var _ocean_spans: Array[Vector2] = []
+var _trenches: Array[Vector2] = []
 var _dive_hint_shown: bool
+var _ocean_hint_shown: bool
 
 var _bonus_taken: bool = false
 var _bonus_sprite: Sprite2D
@@ -34,13 +42,37 @@ func _init() -> void:
 	ferry_decks = true
 
 
+func _ready() -> void:
+	var number := DEFINITION.level_number
+	if DEFINITION.world_id == "world_02" and number in [1, 2, 3]:
+		var secret_width: float = [GROTTO_WIDTH, PIER_WIDTH, TIDE_CAVE_WIDTH][number - 1]
+		_ocean_spans = OCEAN.spans(DEFINITION, route_pacing, CHANNELS[number], secret_width)
+		_trenches = OCEAN.trenches(number, route_pacing)
+	super._ready()
+	_install_ocean_passages()
+
+
 func _add_ground_with_tunnel(rect: Rect2) -> void:
 	# El recurso ya separa las orillas de la gruta, como las de los canales.
-	_add_platform(rect, true)
+	# Solo las zanjas del faro recortan el sustrato antiguo. Los objetos
+	# y su posición de autoría nunca se proyectan al nuevo fondo.
+	var before := rect.position.x
+	for at in _trenches:
+		if at.y <= before or at.x >= rect.end.x:
+			continue
+		var edge := maxf(before, at.x)
+		if edge > before:
+			_add_platform(Rect2(before, rect.position.y, edge - before, rect.size.y), true)
+		var end := minf(rect.end.x, at.y)
+		_add_platform(Rect2(edge, 930.0, end - edge, rect.size.y), true)
+		before = end
+	if before < rect.end.x:
+		_add_platform(Rect2(before, rect.position.y, rect.end.x - before, rect.size.y), true)
 
 
 func _build_scenery() -> void:
 	_build_dive_channels()
+	_build_ocean_paths()
 	var shore := Node2D.new()
 	shore.z_index = -9
 	shore.draw.connect(_draw_shore.bind(shore))
@@ -55,10 +87,24 @@ func start(hero: DiegoPlayer) -> void:
 	hero.swim_waters.assign(dive_waters)
 	for water in dive_waters:
 		water.watcher = hero
+	for object in object_stations:
+		var water := water_at(object.position.x)
+		if water != null and water.sealed and object.position.y > water.surface_y() and object.position.y < water.floor_y():
+			object.aquatic = true
+			object.respawn_delay = 4.0
 	hero.swimming_changed.connect(_on_swimming_changed)
 
 
 func _on_swimming_changed(underwater: bool) -> void:
+	if underwater and is_instance_valid(player.swim_water) and player.swim_water.sealed:
+		if not _ocean_hint_shown:
+			_ocean_hint_shown = true
+			hint_requested.emit([
+				"ARRECIFE · Sigue las conchas luminosas y nada por encima o por debajo de las rocas.",
+				"CORRIENTES · Cambia de profundidad si el agua te frena. Las conchas señalan las aberturas.",
+				"FARO SUMERGIDO · Sigue las balizas al fondo de las zanjas y vuelve a subir tras la roca.",
+			][DEFINITION.level_number - 1])
+		return
 	if underwater and not _dive_hint_shown:
 		_dive_hint_shown = true
 		hint_requested.emit("BUCEO · Nada en la dirección que elijas, también en diagonal. Suelta el movimiento para flotar; usa salto para subir de un impulso.")
@@ -94,6 +140,122 @@ func _build_dive_channels() -> void:
 		_add_platform(Rect2(left - 2.0, CoralWater.FLOOR, right - left + 4.0, 100.0), true)
 
 
+func _build_ocean_paths() -> void:
+	for index in _ocean_spans.size():
+		var span := _ocean_spans[index]
+		var water := OCEAN.water(span, DEFINITION.level_number, index)
+		add_child(water)
+		ocean_paths.append(water)
+		dive_waters.append(water)
+		# Cubre también los huecos antiguos del sustrato. Dentro de las
+		# zanjas, el fondo físico local es 930, antes de este límite visual.
+		_add_platform(Rect2(span.x, water.floor_y(), water.width, 100.0), true)
+	if not ocean_paths.is_empty():
+		var first := ocean_paths[0]
+		set_meta("biome_view", Vector2(first.position.x + 940.0, 400.0))
+		set_meta("biome_water_view", Vector2(first.position.x + 940.0, 400.0))
+
+
+func water_at(x: float) -> CoralWater:
+	for water in dive_waters:
+		if water.covers_x(x):
+			return water
+	return null
+
+
+func submerged_route_share() -> float:
+	var distance := 0.0
+	for water in ocean_paths:
+		distance += water.width
+	return distance / maxf(1.0, DEFINITION.goal.x - DEFINITION.spawn.x)
+
+
+func _install_ocean_passages() -> void:
+	var number := DEFINITION.level_number
+	var sequence := 0
+	for water in ocean_paths:
+		var stride := 1720.0 if number == 1 else 1790.0 if number == 2 else 1960.0
+		var at := water.position.x + 920.0
+		while at < water.position.x + water.width - 780.0:
+			if _try_reef_near(water, at, sequence):
+				sequence += 1
+			at += stride
+	for trench in _trenches:
+		var center := (trench.x + trench.y) * 0.5
+		var water := water_at(center)
+		if water == null or not water.sealed:
+			continue
+		for offset: float in [0.0, -36.0, 36.0, -73.0, 73.0, -110.0, 110.0]:
+			var x := center + offset
+			var roof := Rect2(x - 36.0, water.surface_y() - 24.0, 72.0, 680.0 - water.surface_y() + 24.0)
+			if _free_reef_space(roof):
+				_add_passage([roof], Vector2(x, 830.0), true, trench)
+				water.flow_bands.append(Vector4(trench.x - water.position.x + 16.0,
+					trench.x - water.position.x + 220.0, 4.0, 34.0))
+				water.flow_bands.append(Vector4(trench.y - water.position.x - 212.0,
+					trench.y - water.position.x - 15.0, 9.0, -37.0))
+				break
+	ocean_passages.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.point.x < b.point.x)
+
+
+func _try_reef_near(water: CoralWater, at: float, sequence: int) -> bool:
+	var number := DEFINITION.level_number
+	for offset: float in [0.0, -54.0, 54.0, -108.0, 108.0, -162.0, 162.0, -216.0, 216.0]:
+		var x := at + offset
+		if _trenches.any(func(at_trench: Vector2) -> bool: return x > at_trench.x - 145.0 and x < at_trench.y + 145.0):
+			continue
+		var up := sequence % 2 == 0
+		var roof := (0.0 if up else 310.0) if number == 1 else (86.0 if up else 308.0)
+		var bed := (356.0 if up else 600.0) if number == 1 else (318.0 if up else 565.0)
+		# En el faro las zanjas son el descenso largo; los huecos anteriores
+		# tienen una silueta más abierta para que la entrada no sea agotadora.
+		if number == 3:
+			roof = 35.0 if up else 274.0
+			bed = 316.0 if up else 600.0
+		var rocks: Array[Rect2] = []
+		if number != 1 or not up:
+			rocks.append(Rect2(x - 39.0, water.surface_y() - 24.0, 78.0, roof - water.surface_y() + 24.0))
+		if number != 1 or up:
+			rocks.append(Rect2(x - 39.0, bed, 78.0, 606.0 - bed))
+		if rocks.all(_free_reef_space):
+			_add_passage(rocks, Vector2(x, (maxf(roof, water.surface_y() + 96.0) + bed) * 0.5 + 51.0))
+			return true
+	return false
+
+
+func _free_reef_space(rock: Rect2) -> bool:
+	var clearance := rock.grow(28.0)
+	if has_meta(&"route_choice_swim_lanes"):
+		var fork: Rect2 = get_meta(&"route_choice_bounds", Rect2())
+		if fork.has_area() and rock.position.x < fork.end.x + 90.0 and rock.end.x > fork.position.x - 90.0:
+			return false
+	for item in collectibles:
+		if clearance.has_point(item.position):
+			return false
+	for object in object_stations:
+		if clearance.has_point(object.position):
+			return false
+	for at in DEFINITION.key_positions:
+		if absf(at.x - rock.get_center().x) < 280.0:
+			return false
+	for platform in DEFINITION.raised_platforms + DEFINITION.recovery_platforms:
+		if rock.position.x - 155.0 < platform.end.x and rock.end.x + 155.0 > platform.position.x:
+			return false
+	return true
+
+
+func _add_passage(rocks: Array[Rect2], point: Vector2, deep := false, trench := Vector2.ZERO) -> void:
+	for rock in rocks:
+		_add_platform(rock, true, false)
+	var reef := REEF.new()
+	reef.rocks = rocks
+	reef.passage = point - Vector2(0, 53.0)
+	reef.adventure = DEFINITION.level_number
+	reef.deep_passage = deep
+	add_child(reef)
+	ocean_passages.append({"point": point, "deep": deep, "trench": trench})
+
+
 func _moving_platform_hint(platform: ForestMovingPlatform) -> String:
 	if not is_equal_approx(platform.definition.start_position.y, platform.definition.end_position.y):
 		return "Suelta el arrastre para viajar en el elevador. Salta cuando llegues al muelle."
@@ -108,7 +270,7 @@ func _draw_shore(shore: Node2D) -> void:
 	for i in range(1, DEFINITION.ground_sections.size()):
 		var left: float = DEFINITION.ground_sections[i - 1].end.x
 		var width: float = DEFINITION.ground_sections[i].position.x - left
-		if width <= 0.0 or dive_waters.any(func(water: CoralWater): return is_equal_approx(water.position.x, left)):
+		if width <= 0.0 or dive_waters.any(func(water: CoralWater): return water.covers_x(left + width * 0.5)):
 			continue
 		if cave.x > 0.0 and left >= cave.x and left < cave.x + secret_width:
 			continue

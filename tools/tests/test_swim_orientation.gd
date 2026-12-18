@@ -70,7 +70,7 @@ func _run() -> void:
 func _verify_water(id: String, stage: CoralStage, hero: DiegoPlayer) -> void:
 	if not _check(not stage.dive_waters.is_empty(), id + ": canal físico para la prueba"):
 		return
-	var water := stage.dive_waters.back() as CoralWater
+	var water := stage.dive_waters.filter(func(w: CoralWater) -> bool: return not w.sealed).back() as CoralWater
 	var at := water.position + Vector2(water.width * 0.5, 151.0)
 	var body := hero.body_collision.shape as CapsuleShape2D
 	var body_position := hero.body_collision.position

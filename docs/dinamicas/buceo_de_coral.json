@@ -11,7 +11,7 @@
       "observacion": "Revisión autorizada de la ruta principal de Costa de Coral para diferenciarla del Bosque Esmeralda."
     }
   ],
-  "objetivo": "Buscar la primera llave bajo el agua de cada aventura, leer la corriente y volver a la playa.",
+  "objetivo": "Atravesar a nado la mayor parte de cada aventura, leer y cambiar de profundidad, recoger las tres llaves existentes y regresar a las playas de descanso.",
   "dependencias": [
     {
       "id": "balsas_de_marea",
@@ -20,31 +20,31 @@
     }
   ],
   "controles": {
-    "tactil": "Arrastrar con el pulgar de movimiento en cualquier dirección, también en diagonal. Soltar para flotar; tocar la mitad de salto para dar un impulso ascendente.",
+    "tactil": "Arrastrar con el pulgar de movimiento en cualquier dirección, también en diagonal. Soltar para quedar a la deriva en los corredores o flotar en los canales abiertos; tocar la mitad de salto da un impulso ascendente.",
     "teclado": "A/D o flechas para dirección, S/abajo para descender, W/arriba o espacio para subir; acciones reasignables.",
     "mando": "Palanca o direcciones para nadar, también en diagonal. Botón de salto para un impulso ascendente."
   },
   "aprendizaje": {
-    "presentacion": "La línea de espuma, las algas y la concha indican agua abierta y fondo visible. Un aviso en el HUD anuncia la llave.",
+    "presentacion": "Espuma y concha abierta señalan los canales. En mar abierto principal, las conchas luminosas marcan los huecos reales de los arrecifes.",
     "practica": "2-1: canal sin corriente y retorno sencillo. Prueba a descender desde la balsa o entra desde la orilla.",
-    "combinacion": "2-2: corriente que cambia de sentido entre superficie y fondo. 2-3: dos corrientes opuestas separadas por un islote; la llave está en el segundo tramo."
+    "combinacion": "2-2: dos capas de corriente opuesta y huecos alternos. 2-3: zanjas profundas bajo roca junto al faro y retorno iluminado a menor profundidad."
   },
   "reglas": {
-    "activacion": "Entrar físicamente en un canal de mar abierto. Las cámaras de los tres secretos están fuera de estos volúmenes.",
-    "exito": "Recoger por contacto la llave de la ranura 1 y volver a la superficie. La salida requiere únicamente las tres llaves.",
+    "activacion": "Entrar en un canal abierto o en un corredor oceánico sellado. Los tres secretos aprobados y los faroles permanecen secos.",
+    "exito": "Cruzar las aberturas del arrecife, recoger por contacto tres llaves en sus posiciones conocidas y llegar a la playa final.",
     "fallo": "Flotar sobre la llave no la recoge; sumergirse y volver a intentarlo. El agua no quita vidas ni tiene cronómetro de aire.",
-    "recuperacion": "Soltar la entrada de descenso hace flotar a Diego; junto a la orilla, nadar hacia la arena lo eleva hasta poder desembarcar."
+    "recuperacion": "En los canales abiertos Diego flota al soltar; en los corredores sellados conserva la profundidad con entrada neutra salvo si hay corriente. La zona de salida acompaña la subida a las playas."
   },
   "feedback": [
     "Espuma en la superficie, burbujas que indican la dirección del flujo, algas flexibles y una concha abierta como referencia junto a la llave.",
     "El cuerpo de Diego apunta hacia el nado: horizontal al avanzar, inclinado en diagonal o vertical para bucear o subir. El dibujo no dirige la colisión."
   ],
-  "recompensa": "Una de las tres llaves existentes por aventura, sin mover coleccionables permanentes ni añadir un secreto.",
+  "recompensa": "Las tres llaves existentes por aventura, sin remapear coleccionables permanentes ni añadir un secreto.",
   "minutos_estimados": [
     0.2,
     0.8
   ],
-  "dificultad": "Canales de fondo firme, corriente más débil que la brazada, sin espera ni salto de precisión obligatorios para volver a la arena.",
+  "dificultad": "Corredores con aperturas amplias, corrientes más débiles que la brazada, ventanas escalonadas de profundidad y descansos en tierra. Sin aire limitado.",
   "persistencia": {
     "al_morir": "El farol restaura el estado seco y conserva las llaves recogidas.",
     "al_cerrar": "Se conserva colección y resultados; el intento no se guarda.",
@@ -59,6 +59,7 @@
   },
   "validacion": {
     "funcional": [
+      "Más del 55% del trazado obligatorio de cada aventura queda dentro de volúmenes sellados nuevos, sin contar los canales abiertos.",
       "Las tres rutas reales permiten entrar al canal, bucear por la llave y volver a la arena.",
       "Los gestos táctiles, incluidas las manos intercambiadas, activan descenso y ascenso; la pausa congela la posición y reintentar conserva la llave."
     ],
@@ -66,6 +67,7 @@
       "Falta observar una partida del público objetivo en móvil y medir duración y accesibilidad física."
     ],
     "evidencias": [
+      "tools/tests/test_coral_ocean_route.gd",
       "tools/tests/test_coral_swim.gd",
       "tools/tests/test_coral_level_01.gd",
       "tools/tests/test_coral_level_02.gd",

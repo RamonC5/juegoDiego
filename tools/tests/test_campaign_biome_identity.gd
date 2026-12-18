@@ -50,8 +50,18 @@ func _run() -> void:
 				_check(not stage.has_meta("campaign_biome") and not stage.vine_crossings.is_empty(),
 					id + ": bosque conserva su recorrido de lianas")
 			elif world == 2:
-				_check(stage.has_meta("biome_view") and stage.has_meta("biome_water_view"),
-					id + ": zona jugable de playa e inmersión")
+				var coral := stage as CoralStage
+				var view: Vector2 = stage.get_meta("biome_water_view", Vector2.INF)
+				var ocean := coral.water_at(view.x)
+				_check(stage.has_meta("biome_view") and is_instance_valid(ocean) and ocean.sealed
+					and view.y > ocean.surface_y() and view.y < ocean.floor_y(),
+					id + ": la vista pertenece al arrecife jugable y no a un canal de ensayo")
+				_check(coral.submerged_route_share() > 0.5 and not coral.ocean_passages.is_empty(),
+					id + ": el recorrido principal es mayoritariamente submarino y tiene pasos físicos")
+				var protected := coral.water_at(compact.spawn.x) == null and coral.water_at(compact.goal.x) == null
+				for farol in stage.checkpoint_positions():
+					protected = protected and coral.water_at(farol.x + 55.0) == null
+				_check(protected, id + ": playas de entrada/salida y reaparición de los faroles siguen secas")
 			else:
 				_check(stage.get_meta("campaign_biome", "") == world_id and stage.has_meta("biome_view"),
 					id + ": se instaló el mecanismo específico del mundo")

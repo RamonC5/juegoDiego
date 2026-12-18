@@ -61,6 +61,12 @@ func _run() -> void:
 				id + ": no se superpone al secreto")
 		var supports := get_nodes_in_group("route_choice_support")
 		_assert(supports.size() >= 2, id + ": varios apoyos opcionales")
+		if stage.has_meta("route_choice_swim_lanes"):
+			var lanes: Vector2 = stage.get_meta("route_choice_swim_lanes")
+			await _cross_swim_fork(id, hero, bounds, lanes)
+			main.queue_free()
+			await _step(2)
+			continue
 		for item in supports:
 			if item is ForestMovingPlatform:
 				(item as ForestMovingPlatform).reset_cycle()
@@ -124,3 +130,23 @@ func _run() -> void:
 	await preload("res://tools/tests/audio_cleanup.gd").flush(self)
 	print("ELECCIONES: %d comprobaciones, %d fallos" % [checks, failures])
 	quit(0 if failures == 0 else 1)
+
+func _cross_swim_fork(id: String, hero: DiegoPlayer, bounds: Rect2, lanes: Vector2) -> void:
+	for y: float in [lanes.x, lanes.y]:
+		hero.respawn(Vector2(bounds.position.x - 25, y))
+		hero.invulnerability = 10.0
+		await _step(4)
+		var water := hero.swim_water
+		_assert(is_instance_valid(water) and water.sealed, id + ": el desvío parte dentro del arrecife")
+		var wet_ticks := 0
+		for i in 310:
+			var correction := clampf((y - hero.position.y) / 42.0, -0.46, 0.46)
+			hero.controls.set_virtual_swim_direction(Vector2(1.0, correction).limit_length())
+			await _step(1)
+			if hero.swim_water == water:
+				wet_ticks += 1
+			if hero.position.x > bounds.end.x + 17.0:
+				break
+		hero.controls.clear_virtual()
+		_assert(hero.position.x > bounds.end.x and absf(hero.position.y - y) < 23.0 and wet_ticks > 70 and not hero.dead,
+			"%s: carril %s cruza nadando de punta a punta (%.0f, %.0f)" % [id, "alto" if y < 400.0 else "bajo", hero.position.x, hero.position.y])

@@ -67,6 +67,8 @@ var _swim_kick_seconds: float
 var _swim_angle: float
 var _swim_stroke: float
 var _swim_effort: float
+var _swim_aim := Vector2.RIGHT
+var _swim_throw_aim := Vector2.RIGHT
 const SWIM_HORIZONTAL := 232.0
 const SWIM_DESCEND := 218.0
 const SWIM_RISE := 272.0
@@ -232,10 +234,11 @@ func _try_swim(delta: float) -> bool:
 	var water: CoralWater
 	var deck: ForestMovingPlatform
 	for channel in swim_waters:
-		if not channel.covers_x(global_position.x) or global_position.y > CoralWater.FLOOR + 4.0:
+		if not channel.covers_x(global_position.x) or global_position.y > channel.floor_y() + 4.0:
 			continue
-		var is_deep := global_position.y >= CoralWater.SURFACE + 16.0
-		var already_wet := swim_water == channel and global_position.y >= CoralWater.SURFACE - 28.0
+		var top := channel.surface_y()
+		var is_deep := global_position.y >= top + (4.0 if channel.sealed else 16.0)
+		var already_wet := swim_water == channel and global_position.y >= top - 28.0
 		if not is_deep and not already_wet and controls.held(&"crouch") and is_on_floor():
 			for index in get_slide_collision_count():
 				var contact := get_slide_collision(index)
@@ -251,7 +254,9 @@ func _try_swim(delta: float) -> bool:
 		return false
 	if swim_water != water:
 		swim_water = water
+		controls.aquatic_items = water.allow_items
 		controls.swimming = true
+		_swim_aim = Vector2(facing, 0)
 		_swim_kick_seconds = 0.0
 		_buffer = 0.0
 		_coyote = 0.0
@@ -284,13 +289,16 @@ func _swim_step(delta: float) -> void:
 	# El toque puede recuperar la superficie sin soltar el pulgar que dirige.
 	# Tampoco se guardan órdenes de tierra para ejecutarlas al salir del agua.
 	controls.discard_jumps()
-	controls.consume(&"grab_throw")
-
-	var drift := swim_water.current_at(global_position.y)
+	if controls.consume(&"grab_throw") and controls.aquatic_items and _action.is_empty():
+		_swim_throw_aim = (direction.normalized() if direction.length() >= SWIM_HEADING_DEAD_ZONE else _swim_aim)
+		_interact()
+	var top := swim_water.surface_y()
+	var floor_y := swim_water.floor_y()
+	var drift := swim_water.current_at(global_position.y, global_position.x)
 	var x := global_position.x - swim_water.global_position.x
 	var approaching_bank := (direction.x < -0.25 and x < 82.0
 		or direction.x > 0.25 and swim_water.width - x < 82.0)
-	var exit_bank := approaching_bank and global_position.y <= CoralWater.SURFACE + 57.0
+	var exit_bank := not swim_water.sealed and approaching_bank and global_position.y <= top + 57.0
 	var target_y := 0.0
 	var heading := direction
 	if kick:
@@ -305,14 +313,23 @@ func _swim_step(delta: float) -> void:
 	elif direction.y < 0.0:
 		# Arriba llega a la línea del agua sin encadenar saltos involuntarios.
 		# El toque de salto y la ayuda de orilla sí permiten salir del agua.
-		var brake_at_surface := minf(0.0, (CoralWater.SURFACE + 12.0 - global_position.y) * 7.0)
+		var brake_at_surface := minf(0.0, (top + 12.0 - global_position.y) * 7.0)
 		target_y = maxf(direction.y * SWIM_RISE, brake_at_surface)
-	elif is_zero_approx(direction.x):
-		# Solo en neutro se flota: nadar de lado conserva la profundidad.
-		target_y = clampf((CoralWater.SURFACE + 32.0 - global_position.y) * 4.4, -140.0, 95.0)
+	elif is_zero_approx(direction.x) and not swim_water.sealed:
+		# En aguas abiertas se flota al soltar. Una cámara cerrada permite
+		# quedarse quieto a media profundidad para preparar un lanzamiento.
+		target_y = clampf((top + 32.0 - global_position.y) * 4.4, -140.0, 95.0)
+	target_y += swim_water.vertical_current_at(global_position.x)
 	velocity.x = move_toward(velocity.x, direction.x * SWIM_HORIZONTAL + drift, 940.0 * delta)
 	velocity.y = move_toward(velocity.y, target_y, 1160.0 * delta)
+	if swim_water.sealed:
+		velocity.y = clampf(velocity.y, minf(0, top + 96.0 - global_position.y) / delta,
+			maxf(0, floor_y - 4.0 - global_position.y) / delta)
 	move_and_slide()
+	if direction.length() >= SWIM_HEADING_DEAD_ZONE:
+		_swim_aim = direction.normalized()
+	if _action == &"throw":
+		heading = _swim_throw_aim
 
 	if not _action.is_empty():
 		_action_time += delta
@@ -322,7 +339,7 @@ func _swim_step(delta: float) -> void:
 	var pose: StringName = &"carry_idle" if is_instance_valid(held_object) else &"fall"
 	_play(pose if _action.is_empty() else _action)
 	_update_swim_pose(heading, delta)
-	sprite.speed_scale = 0.65
+	sprite.speed_scale = 0.65 if _action.is_empty() else 1.0
 
 
 func _update_swim_pose(heading: Vector2, delta: float) -> void:
@@ -358,6 +375,7 @@ func _leave_water() -> void:
 		remove_collision_exception_with(_swim_ferry)
 	_swim_ferry = null
 	swim_water = null
+	controls.aquatic_items = false
 	controls.swimming = false
 	_swim_kick_seconds = 0.0
 	_swim_angle = 0.0
@@ -593,7 +611,10 @@ func _animation_marker() -> void:
 			held_object.pick_up(hand)
 		_release_done = true
 	elif _action == &"throw" and is_instance_valid(held_object):
-		held_object.release(facing, velocity)
+		if controls.swimming and controls.aquatic_items:
+			held_object.release_swimming(_swim_throw_aim, velocity)
+		else:
+			held_object.release(facing, velocity)
 		held_object = null
 		_release_done = true
 		object_released.emit()

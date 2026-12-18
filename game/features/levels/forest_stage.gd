@@ -160,6 +160,8 @@ func start(hero: DiegoPlayer) -> void:
 	if is_instance_valid(canopy_secret):
 		canopy_secret.attach_player(hero)
 	player.object_released.connect(_on_object_released)
+	if DEFINITION.world_id == "world_02" and DEFINITION.level_number <= 3:
+		load("res://game/features/enemies/fauna/coral_fauna_layout.gd").prepare(self)
 	for crossing in vine_crossings:
 		crossing.attach_player(hero)
 	for index in DEFINITION.enemy_spawns.size():
@@ -181,7 +183,9 @@ func _spawn_enemy(index: int) -> ForestEnemy:
 	if design.is_empty():
 		enemy = ForestEnemy.new()
 	else:
-		var native := BiomeEnemy.new()
+		var is_coral := DEFINITION.world_id == "world_02" and DEFINITION.level_number <= 3
+		var native: BiomeEnemy = load("res://game/features/enemies/fauna/coral_enemy.gd").new() \
+			if is_coral else BiomeEnemy.new()
 		native.design = design
 		enemy = native
 	enemy.spawn_index = index

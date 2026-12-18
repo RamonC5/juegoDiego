@@ -43,6 +43,8 @@ func _run() -> void:
 			await physics_frame
 			var stage: ForestStage = main.stage
 			var spec := stage.DEFINITION
+			# Acceder al corredor ya cargado evita precargar la clase de Costa.
+			var in_ocean: bool = world == 2 and not stage.get("ocean_paths").is_empty()
 			var legacy := EnemyEncounters.populate(base, stage.route_pacing)
 			var added := legacy.enemy_kinds.size() - base.enemy_kinds.size()
 			total_added += added
@@ -56,26 +58,44 @@ func _run() -> void:
 				and legacy.enemy_kinds.slice(0, base.enemy_kinds.size()) == base.enemy_kinds,
 				id + ": los recursos históricos conservan posiciones, tipos e índices")
 			_check(stage.enemies.size() == spec.enemy_spawns.size(), id + ": todos los malvados cargados")
+			if in_ocean:
+				# Las antiguas repisas aéreas se reubican en el arrecife. Comprueba
+				# las nuevas instancias sin exigirles ocupar un origen antiguo.
+				var live_ocean_kinds := {}
+				var stable := true
+				for idx in stage.enemies.size():
+					var native := stage.enemies[idx]
+					stable = stable and is_instance_valid(native) and native.is_in_group("biome_fauna") \
+						and native.spawn_index == idx and native.has_visible_art()
+					if native != null:
+						var water := native.get("water") as Node2D
+						if water != null and water.sealed:
+							live_ocean_kinds[native.kind] = true
+				_check(stable and live_ocean_kinds.size() == 5, id + ": plazas recompuestas y cinco especies marinas visibles")
 			var added_kinds := {}
 			for idx in range(base.enemy_spawns.size(), legacy.enemy_spawns.size()):
 				var historical_kind: String = legacy.enemy_kinds[idx]
 				var at: Vector4 = legacy.enemy_spawns[idx]
 				added_kinds[historical_kind] = true
 				kinds_seen[historical_kind] = true
-				var current: Variant = stage.enemies[idx] if idx < stage.enemies.size() else null
-				_check(is_instance_valid(current) and current.spawn_index == idx and current.has_visible_art()
-					and spec.enemy_spawns[idx] == at and at.z < at.x and at.x < at.w,
-					"%s: plaza conservada con patrulla local visible en x=%.0f" % [id, at.x])
+				var valid_origin := at.z < at.x and at.x < at.w
+				if in_ocean:
+					_check(valid_origin, "%s: la plaza histórica conserva sus límites en x=%.0f" % [id, at.x])
+				else:
+					var current: Variant = stage.enemies[idx] if idx < stage.enemies.size() else null
+					_check(is_instance_valid(current) and current.spawn_index == idx and current.has_visible_art()
+						and spec.enemy_spawns[idx] == at and valid_origin,
+						"%s: plaza conservada con patrulla local visible en x=%.0f" % [id, at.x])
 				var footprint := Rect2(at.z - 55, 574, at.w - at.z + 110, 26)
 				var grounded := false
-				for bank in spec.ground_sections:
+				for bank in legacy.ground_sections:
 					if absf(bank.position.y - 600.0) < 1 and bank.position.x < footprint.position.x and bank.end.x > footprint.end.x:
 						grounded = true
 						break
-				var safe := grounded and at.x - spec.spawn.x > 750.0 and spec.goal.x - at.x > 750.0
-				for pos in spec.checkpoints:
+				var safe := grounded and at.x - legacy.spawn.x > 750.0 and legacy.goal.x - at.x > 750.0
+				for pos in legacy.checkpoints:
 					safe = safe and absf(pos.x - at.x) >= 800.0
-				for pos in spec.key_positions:
+				for pos in legacy.key_positions:
 					safe = safe and absf(pos.x - at.x) >= 400.0
 				_check(safe, id + ": arena seca y lejos de faroles/llaves " + historical_kind)
 			_check(added_kinds.size() == added, id + ": el compositor histórico no repite tipos entre sus plazas adicionales")

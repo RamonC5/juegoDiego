@@ -64,64 +64,22 @@ func _run() -> void:
 		enemy._contact.monitoring = false
 	await step(10)
 
-	var next_platform: int = 0
-	for index in stage.DEFINITION.region_starts.size():
-		var x: float = stage.DEFINITION.region_starts[index].x
-		if index in [4, 8, 12]:
-			if not check(await _move_to(x + 190) and stage.active_checkpoint_index == index / 4 - 1
-					and hero.health == 2 and hero.maximum_health == 3, "Farol %d sin curación" % (index / 4)):
-				_finish()
-				return
-		if index == 1:
-			if not check(await _check_practice_lift(stage.moving_platforms[next_platform], x),
-					"Elevador de ensayo y cristal opcional en la terraza"):
-				_finish()
-				return
-			next_platform += 1
-		if index in [2, 7, 10, 13]:
-			var left: ForestMovingPlatform = stage.moving_platforms[next_platform]
-			var right: ForestMovingPlatform = stage.moving_platforms[next_platform + 1]
-			var keys_before: int = stage.collected_keys.size()
-			if not check(await _cross_high_dock(left, right, 1.0, index), "Muelle alto del tramo %d" % index):
-				_finish()
-				return
-			check(stage.collected_keys.size() == keys_before + int(index in [7, 13]), "Recogida de llaves en los dos muelles premiados")
-			check(stage.exit_door.is_open == (index == 13), "La salida exige las tres llaves")
-			if index == 10:
-				if not check(await _cross_high_dock(right, left, -1.0) and await _cross_high_dock(left, right, 1.0),
-						"Los elevadores permiten retroceder y retomar la ruta"):
-					_finish()
-					return
-			next_platform += 2
-		if index in [3, 6, 11] and not stage.route_pacing.omits(main.level_definition.region_starts[index].x + 1250):
-			if not check(await _cross_pools(stage.route_pacing.project(main.level_definition.region_starts[index].x + 1250)), "Cruce de las tres rocas del tramo %d" % index):
-				_finish()
-				return
-		if index in [4, 9, 14]:
-			var ferry: ForestMovingPlatform = stage.moving_platforms[next_platform]
-			var crossed: bool = await _dive_for_first_key(ferry) if index == 4 else await _cross_ferry(ferry)
-			var label := "Llave sumergida con corriente, sin atajo por el muelle" if index == 4 else "Cruce en balsa del tramo %d" % index
-			if not check(crossed, label):
-				_finish()
-				return
-			next_platform += 1
-		if index == 8:
-			var pier: float = stage.DEFINITION.secret_grove.x
-			if not check(await _move_to(pier - 25) and await jump_to(pier + 205, 600)
-					and await _move_to(pier + 1342) and await jump_to(pier + 1555, 600),
-					"Ruta principal sobre la cubierta, sin bajar al secreto"):
-				_finish()
-				return
-			check(not stage._secret_life_taken() and hero.health == 2, "El secreto es opcional")
-
-	check(await _move_to(stage.DEFINITION.goal.x - 20) and stage.completed, "La puerta registra el final del recorrido")
+	await _verify_banks_and_lanterns()
+	var pier: float = stage.DEFINITION.secret_grove.x
+	hero.respawn(Vector2(pier - 70.0, 600.0))
+	await step(8)
+	check(await _move_to(pier - 25.0) and await jump_to(pier + 205.0, 600.0)
+		and await _move_to(pier + 1342.0) and await jump_to(pier + 1555.0, 600.0)
+		and not stage._secret_life_taken(), "Ruta seca sobre el muelle; el secreto sigue siendo opcional")
+	await _verify_sunken_crystals()
+	await _verify_ocean_keys_and_goal()
 	check(LevelProgress.new(_storage).is_completed(LEVEL), "La victoria de 2-2 se guarda por ID")
 	check(CollectionProgress.new(_storage + ".collection").count("crystal", LEVEL) == 3,
-		"Los tres cristales opcionales se guardan sin duplicados")
+		"Los tres cristales opcionales conservan su persistencia y no se duplican")
 	await step(110)
 	check(main._next_level_button.is_visible_in_tree() and "2–3" in main._next_level_button.text,
 		"2-2 ofrece continuar al faro de 2-3")
-	print("COSTA 2-2: %.1f segundos simulados, con protección y un regreso extra." % stage.seconds)
+	print("COSTA 2-2: regresión de canales, faroles, colección y muelle secreto.")
 	main.queue_free()
 	paused = false
 	await step(3)
@@ -132,6 +90,28 @@ func _run() -> void:
 	stage = main.stage
 	check(await _check_pier_secret(), "Tótem, tres repisas, hojas, corazón único y regreso por las rocas")
 	_finish()
+
+
+func _verify_sunken_crystals() -> void:
+	for at: Vector2 in stage.DEFINITION.crystal_positions:
+		var water := (stage as CoralStage).water_at(at.x)
+		if not check(water != null and water.sealed, "Cristal original accesible dentro del arrecife"):
+			continue
+		var before: int = stage.crystals
+		var feet := maxf(at.y + 43.0, water.surface_y() + 100.0)
+		# La repisa unilateral puede frenar al nadar pegado a su borde.
+		# Acércate por debajo y sube con la brazada al estar bajo el brillo.
+		hero.respawn(Vector2(at.x - 112.0, feet + 91.0))
+		await step(6)
+		for frame in 160:
+			var dx: float = at.x - hero.position.x
+			var rise: float = 0.0 if absf(dx) > 24.0 else -1.0
+			hero.controls.set_virtual_swim_direction(Vector2(clampf(dx / 45.0, -1.0, 1.0), rise).limit_length())
+			await step(1)
+			if stage.crystals > before:
+				break
+		hero.controls.clear_virtual()
+		check(stage.crystals == before + 1 and not hero.dead, "Cristal opcional recogido por contacto sin recolocarlo")
 
 
 func _board_lift(lift: ForestMovingPlatform) -> bool:

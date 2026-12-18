@@ -95,7 +95,7 @@ func _run() -> void:
 			ids[item.definition.object_id] = true
 			check(item.definition == BossArsenal.definition_for(id, index),
 				id + ": hay un objeto físico de la etapa %d" % index)
-			hero.respawn(Vector2(item.position.x, 600.0))
+			hero.respawn(_ammo_feet(item))
 			hero.invulnerability = 10.0
 			await step(5)
 			await _pulse_throw(26)
@@ -117,7 +117,7 @@ func _run() -> void:
 			if all_recovered:
 				break
 		check(all_recovered, id + ": la munición perdida se repone")
-		hero.respawn(Vector2(stage.object_stations[3].position.x, 600.0))
+		hero.respawn(_ammo_feet(stage.object_stations[3]))
 		hero.invulnerability = 10.0
 		await step(5)
 		await _pulse_throw(26)
@@ -141,16 +141,12 @@ func _run() -> void:
 
 func _hit_with_reward(boss: Node2D, item: ThrowableObject) -> bool:
 	hero.invulnerability = 99.0 # Se aísla la trayectoria sin saltarse la secuencia del jefe.
+	if boss is CorazanBoss:
+		return await _hit_submerged_reward(boss, item)
 	var range_x: float = 210.0 if boss is NudorBoss else 174.0
 	if not await walk_to(boss.global_position.x - range_x, 210):
 		return false
-	var opening: int
-	if boss is NudorBoss:
-		opening = NudorBoss.State.OPEN
-	elif boss is CorazanBoss:
-		opening = CorazanBoss.State.OPEN
-	else:
-		opening = CampaignBoss.State.OPEN
+	var opening: int = NudorBoss.State.OPEN if boss is NudorBoss else CampaignBoss.State.OPEN
 	for frame in 850:
 		if boss.state == opening:
 			break
@@ -164,6 +160,36 @@ func _hit_with_reward(boss: Node2D, item: ThrowableObject) -> bool:
 		await step(4)
 	await _pulse_throw(58)
 	return item.launch_serial == shot + 1 and boss.health == previous - 1
+
+
+func _ammo_feet(item: ThrowableObject) -> Vector2:
+	return item.position + Vector2(0, 58.0) if stage is CoralBossStage else Vector2(item.position.x, 600)
+
+
+func _hit_submerged_reward(boss: CorazanBoss, item: ThrowableObject) -> bool:
+	var target := Vector2(CoralBossStage.BOSS_DOCK.x - 175.0, CoralBossStage.SHOT_LANE_Y + 58.0)
+	for frame in 280:
+		var difference := target - hero.global_position
+		if difference.length() <= 10.0:
+			break
+		hero.controls.set_virtual_swim_direction((difference / 40.0).limit_length())
+		await step(1)
+	hero.controls.set_virtual_swim_direction(Vector2.ZERO)
+	if hero.global_position.distance_to(target) > 14.0:
+		return false
+	for frame in 1040:
+		if boss.state == CorazanBoss.State.OPEN:
+			break
+		await step(1)
+	if boss.state != CorazanBoss.State.OPEN or hero.held_object != item:
+		return false
+	var health := boss.health
+	var shot := item.launch_serial
+	hero.controls.set_virtual_swim_direction(Vector2.RIGHT)
+	await step(6)
+	hero.controls.set_virtual_swim_direction(Vector2.ZERO)
+	await _pulse_throw(64)
+	return item.launch_serial == shot + 1 and boss.health == health - 1
 
 
 func _pulse_throw(after: int) -> void:
