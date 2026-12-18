@@ -418,8 +418,14 @@ func _clear_contacts() -> void:
 
 
 func _notification(what: int) -> void:
-	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_PAUSED]:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		release_all()
+	elif what == NOTIFICATION_PAUSED:
+		# Una pausa del árbol solo cancela los contactos gestionados por este HUD.
+		# El menú pausa también a Diego por separado; otras entradas no son del HUD.
+		_clear_contacts()
+		if is_instance_valid(input_source):
+			input_source.clear_touch()
 
 
 func _draw() -> void:

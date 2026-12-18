@@ -41,6 +41,7 @@ func _run() -> void:
 	paused = true
 	await step(8)
 	check(hero.vine_climb_distance == climb_before_pause and secret.vine.elapsed == cycle_before_pause, "Pausa detiene trepa y balanceo")
+	check(hero.controls.held(&"climb_up"), "Pausar el árbol no borra el ascenso de una entrada ajena al HUD")
 	paused = false
 	await step(220)
 	hero.controls.clear_virtual()

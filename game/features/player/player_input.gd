@@ -18,6 +18,7 @@ var swimming: bool = false:
 var _held: Dictionary = {}
 var _touch_held: Dictionary = {}
 var _presses: Dictionary = {}
+var _touch_presses: Dictionary = {}
 var _blocked_physical: Dictionary = {}
 var _virtual_axis: float = 0.0
 var _touch_axis: float = 0.0
@@ -46,16 +47,16 @@ func set_virtual_swim_direction(value: Vector2) -> void:
 
 
 func set_virtual_action(action: StringName, down: bool) -> void:
-	_set_action(_held, action, down)
+	_set_action(_held, _presses, action, down)
 
 
 func set_touch_action(action: StringName, down: bool) -> void:
-	_set_action(_touch_held, action, down)
+	_set_action(_touch_held, _touch_presses, action, down)
 
 
-func _set_action(source: Dictionary, action: StringName, down: bool) -> void:
+func _set_action(source: Dictionary, presses: Dictionary, action: StringName, down: bool) -> void:
 	if down and not bool(source.get(action, false)) and enabled:
-		_presses[action] = true
+		presses[action] = true
 	source[action] = down and enabled
 
 
@@ -69,8 +70,9 @@ func consume(action: StringName) -> bool:
 		if consumed_tap_jump:
 			_tap_jumps -= 1
 			return true
-	var virtual_press: bool = bool(_presses.get(action, false))
+	var virtual_press: bool = bool(_presses.get(action, false)) or bool(_touch_presses.get(action, false))
 	_presses.erase(action)
+	_touch_presses.erase(action)
 	var physical_press: bool = _physical_held(action) and Input.is_action_just_pressed(action)
 	return enabled and (virtual_press or physical_press)
 
@@ -85,6 +87,7 @@ func request_tap_jump() -> void:
 func discard_jumps() -> void:
 	_tap_jumps = 0
 	_presses.erase(&"jump")
+	_touch_presses.erase(&"jump")
 	consumed_tap_jump = false
 
 
@@ -114,14 +117,20 @@ func _strength(action: StringName) -> float:
 
 
 func clear_virtual() -> void:
-	discard_jumps()
 	_held.clear()
-	_touch_held.clear()
 	_presses.clear()
 	_virtual_axis = 0.0
+	clear_touch()
+	virtual_reset.emit()
+
+
+func clear_touch() -> void:
+	_tap_jumps = 0
+	consumed_tap_jump = false
+	_touch_held.clear()
+	_touch_presses.clear()
 	_touch_axis = 0.0
 	_virtual_swim = Vector2.ZERO
-	virtual_reset.emit()
 
 
 func block_current_physical() -> void:
