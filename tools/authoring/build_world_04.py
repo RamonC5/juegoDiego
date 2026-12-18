@@ -156,7 +156,7 @@ def route(level: int, title: str, regions: tuple) -> dict:
 
 def write_level(level: int, title: str, regions: tuple) -> None:
     data = route(level, title, regions)
-    music = "bosque_esmeralda.ogg"
+    music = "world_04.ogg"
     s = f"""[gd_resource type="Resource" script_class="ForestLevelDefinition" load_steps={5 + len(data["moves"])} format=3]
 
 [ext_resource type="Script" path="res://game/features/levels/level_definition.gd" id="1_level"]

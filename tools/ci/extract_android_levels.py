@@ -12,7 +12,7 @@ IMPORTED_ASSETS = (
     "game/assets/audio/sfx/corazan_bell_v001.wav",
     "game/assets/textures/environments/campaign/biome_terrain_v001.webp",
 )
-IMPORTED_ASSETS += tuple(f"game/assets/audio/music/campaign_{w:02}.ogg" for w in range(3, 9))
+IMPORTED_ASSETS += tuple(f"game/assets/audio/music/world_{w:02}.ogg" for w in range(1, 9))
 GUARDIANS = ("escaral", "ventisquin", "amatista", "manglon", "alisol", "calderon")
 IMPORTED_ASSETS += tuple(f"game/assets/textures/characters/{name}/parts_v001.png" for name in GUARDIANS)
 NORMAL_ENEMIES = ("terron", "moflete", "goteron", "noctilo", "vainete", "plumin", "remiendo", "pinzote", "chispero", "briznon")

@@ -4,7 +4,7 @@
 [ext_resource type="Resource" path="res://game/features/levels/keys/definitions/raices.tres" id="2"]
 [ext_resource type="Script" path="res://game/features/levels/mechanisms/root_bridge_definition.gd" id="3"]
 [ext_resource type="Script" path="res://game/features/levels/mechanisms/moving_platform_definition.gd" id="4"]
-[ext_resource type="AudioStream" path="res://game/assets/audio/music/bosque_esmeralda.ogg" id="5"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/music/world_06.ogg" id="5"]
 
 [sub_resource type="Resource" id="Bridge00"]
 script = ExtResource("3")

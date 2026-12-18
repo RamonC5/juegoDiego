@@ -72,6 +72,22 @@ func _initialize() -> void:
 	for world in range(3, 9):
 		var raw := ResourceLoader.load("res://.godot-logs/apk-campaign-%02d-boss.res" % world, "", ResourceLoader.CACHE_MODE_IGNORE) as ForestLevelDefinition
 		_check(raw != null and raw.level_id == "world_%02d_boss" % world, "Guardián %d exportado con ID propio" % world)
+	for world in range(1, 9):
+		for level in range(1, 5):
+			var suffix := "level_%02d" % level if level < 4 else "boss"
+			var extracted: String
+			if world == 1:
+				extracted = suffix
+			elif world == 2:
+				extracted = "coral-" + suffix
+			else:
+				extracted = "campaign-%02d-%02d" % [world, level] if level < 4 else "campaign-%02d-boss" % world
+			var binary := "res://.godot-logs/apk-%s.res" % extracted
+			var definition := ResourceLoader.load(binary, "", ResourceLoader.CACHE_MODE_IGNORE) as ForestLevelDefinition
+			var stream := definition.music_stream as AudioStreamOggVorbis if definition != null else null
+			var expected := "res://game/assets/audio/music/world_%02d.ogg" % world
+			_check(stream != null and stream.resource_path == expected and stream.loop,
+				"%02d/%s exporta el tema de su mundo en bucle" % [world, suffix])
 	print("RESULTADO DATOS APK: %d comprobaciones, %d fallos" % [_checks, _failures])
 	quit(0 if _failures == 0 else 1)
 

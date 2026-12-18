@@ -184,7 +184,7 @@ def build(level_number, title, course):
 [ext_resource type="Script" path="res://game/features/levels/level_definition.gd" id="1_level"]
 [ext_resource type="Resource" path="res://game/features/levels/keys/definitions/plumas.tres" id="2_keys"]
 [ext_resource type="Script" path="res://game/features/levels/mechanisms/moving_platform_definition.gd" id="3_move"]
-[ext_resource type="AudioStream" path="res://game/assets/audio/music/bosque_esmeralda.ogg" id="4_music"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/music/world_07.ogg" id="4_music"]
 """
     refs = []
     for no, (label, start, end, width, travel, wait) in enumerate(moves, 1):

@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://game/features/levels/mechanisms/root_bridge_definition.gd" id="3_bridge"]
 [ext_resource type="Script" path="res://game/features/levels/mechanisms/moving_platform_definition.gd" id="4_moving"]
 [ext_resource type="Script" path="res://game/features/levels/mechanisms/root_gate_definition.gd" id="5_gate"]
-[ext_resource type="AudioStream" path="res://game/assets/audio/music/bosque_esmeralda.ogg" id="6_music"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/music/world_01.ogg" id="6_music"]
 
 [sub_resource type="Resource" id="Copas00A"]
 script = ExtResource("3_bridge")

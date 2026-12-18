@@ -153,7 +153,7 @@ def build():
         ('Script', 'game/features/levels/mechanisms/root_bridge_definition.gd', '3_bridge'),
         ('Script', 'game/features/levels/mechanisms/moving_platform_definition.gd', '4_moving'),
         ('Script', 'game/features/levels/mechanisms/root_gate_definition.gd', '5_gate'),
-        ('AudioStream', 'game/assets/audio/music/bosque_esmeralda.ogg', '6_music'),
+        ('AudioStream', 'game/assets/audio/music/world_01.ogg', '6_music'),
     ]:
         header += f'[ext_resource type="{type}" path="res://{path}" id="{id}"]\n'
     DEST.write_text(header + '\n' + ''.join(subs) + '[resource]\n' + ''.join(f'{key} = {value}\n' for key, value in fields.items()))

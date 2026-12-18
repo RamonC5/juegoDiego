@@ -44,8 +44,9 @@ func _run() -> void:
 	freeze_enemies(stage)
 	check(main._music.playing and main._music.stream == stage.DEFINITION.music_stream, "el bosque arranca con su pista asignada")
 	var track := main._music.stream as AudioStreamOggVorbis
-	check(track != null and track.loop and track.get_length() > 70.0, "pista instrumental completa en bucle")
-	check(track != null and is_equal_approx(track.bpm, 128.0) and track.beat_count == 192, "la importación usa el tema nuevo de 128 BPM y 48 compases")
+	check(track != null and track.loop and track.get_length() > 32.0, "pista instrumental completa en bucle")
+	check(track != null and track.resource_path.ends_with("/world_01.ogg")
+		and is_zero_approx(track.loop_offset), "Entre lianas es el bucle completo del Bosque")
 	check(main._music.bus == &"Music" and AudioServer.get_bus_index(&"Music") >= 0, "bus musical independiente")
 	check(main._music.process_mode == Node.PROCESS_MODE_PAUSABLE, "audio sujeto a pausa, derrota y pérdida de foco")
 	var old_volume: float = main.settings.music_volume

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://game/features/levels/level_definition.gd" id="1"]
 [ext_resource type="Resource" path="res://game/features/levels/keys/definitions/ramas.tres" id="2"]
-[ext_resource type="AudioStream" path="res://game/assets/audio/music/bosque_esmeralda.ogg" id="3"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/music/world_01.ogg" id="3"]
 
 [resource]
 script = ExtResource("1")

@@ -189,7 +189,7 @@ def make_level(number, plan):
         ("Script", "game/features/levels/mechanisms/root_bridge_definition.gd"),
         ("Script", "game/features/levels/mechanisms/moving_platform_definition.gd"),
         ("Script", "game/features/levels/mechanisms/root_gate_definition.gd"),
-        ("AudioStream", "game/assets/audio/music/bosque_esmeralda.ogg"),
+        ("AudioStream", "game/assets/audio/music/world_05.ogg"),
     )
     header = f'[gd_resource type="Resource" script_class="ForestLevelDefinition" load_steps={7 + len(subresources)} format=3]\n\n'
     header += "".join(f'[ext_resource type="{kind}" path="res://{path}" id="{i}"]\n'

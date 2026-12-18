@@ -68,7 +68,7 @@ def build():
 [ext_resource type="Script" path="res://game/features/levels/level_definition.gd" id="1_level"]
 [ext_resource type="Resource" path="res://game/features/levels/keys/definitions/coral.tres" id="2_keys"]
 [ext_resource type="Script" path="res://game/features/levels/mechanisms/moving_platform_definition.gd" id="3_platform"]
-[ext_resource type="AudioStream" path="res://game/assets/audio/music/bosque_esmeralda.ogg" id="4_music"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/music/world_02.ogg" id="4_music"]
 """
     refs = []
     for index, (name, start, end, width, travel) in enumerate(platforms, 1):

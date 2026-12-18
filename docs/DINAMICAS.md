@@ -2,6 +2,8 @@
 
 Diseño para un niño de 10 años: ocho mundos, cada uno con tres aventuras y un jefe posterior. Los niveles superados siguen disponibles. Cada aventura requiere tres llaves de su ambiente, recogidas automáticamente y sin ocupar las manos; hojas, cristales y secretos permanecen opcionales.
 
+[Banda sonora de los ocho mundos](BANDA_SONORA.md).
+
 [Identidad jugable de los ocho mundos](MUNDOS_CON_MECANICAS_PROPIAS.md).
 
 [Combates finales y arrojadizos por hojas](jefes/COMBATES_Y_ARSENAL.md).
