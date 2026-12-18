@@ -39,8 +39,12 @@ func _run() -> void:
 			enemy.collision_layer = 0
 			enemy._contact.monitoring = false
 		var water: CoralWater = stage.ocean_paths[0]
-		for direction: float in [1.0, -1.0]:
-			await _shore_cross(stage, hero, water, direction, id)
+		# La configuración persistida de otras pruebas no debe decidir qué
+		# modo se comprueba: la vuelta tiene que funcionar a ambas velocidades.
+		for automatic: bool in [true, false]:
+			hero.controls.automatic_run = automatic
+			for direction: float in [1.0, -1.0]:
+				await _shore_cross(hero, water, direction, id, automatic)
 		var vents := 0
 		var sluices := 0
 		var nets := 0
@@ -95,9 +99,10 @@ func _run() -> void:
 	quit(0 if failures == 0 else 1)
 
 
-func _shore_cross(_stage: Node2D, hero: Node2D, water: CoralWater, toward: float, id: String) -> void:
+func _shore_cross(hero: Node2D, water: CoralWater, toward: float, id: String, automatic: bool) -> void:
 	var shore := water.position.x + (water.width if toward < 0.0 else 0.0)
-	var label := "%s %s" % [id, "oeste" if toward > 0.0 else "este"]
+	var label := "%s %s (%s)" % [id, "oeste" if toward > 0.0 else "este",
+		"correr" if automatic else "andar"]
 	hero.respawn(Vector2(shore - 42.0 * toward, 600.0))
 	await _step(5)
 	var dry: bool = not hero.controls.swimming
@@ -121,8 +126,9 @@ func _shore_cross(_stage: Node2D, hero: Node2D, water: CoralWater, toward: float
 		if (hero.position.x - shore) * toward < -35.0:
 			break
 	_check(wade_out and not hero.controls.swimming and hero.is_on_floor()
+		and (hero.position.x - shore) * toward < -35.0
 		and absf(hero.position.y - 600.0) < 4.0 and stride < 12.0,
-		label + ": vuelve a tierra por poca profundidad, sin salto ni teletransporte")
+		label + ": vuelve a tierra por poca profundidad, sin salto ni teletransporte · %s" % hero.position)
 	hero.controls.clear_virtual()
 
 

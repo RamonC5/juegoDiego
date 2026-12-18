@@ -72,8 +72,11 @@ func _verify_shore(id: String, mirrored: bool) -> void:
 		enemy._contact.monitoring = false
 	var water: CoralWater = stage.ocean_paths[0]
 	var move_start := Vector2(335 if mirrored else 945, 350)
-	for direction: float in [1.0, -1.0]:
-		await _cross_real_shore(id, water, direction, move_start)
+	for automatic: bool in [true, false]:
+		hero.controls.automatic_run = automatic
+		var mode := " (correr)" if automatic else " (andar)"
+		for direction: float in [1.0, -1.0]:
+			await _cross_real_shore(id + mode, water, direction, move_start)
 
 
 func _cross_real_shore(id: String, water: CoralWater, direction: float, move_start: Vector2) -> void:

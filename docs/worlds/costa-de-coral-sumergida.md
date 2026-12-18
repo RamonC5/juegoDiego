@@ -61,9 +61,11 @@ sustituye el tramo plano. Diego apoya los pies al bajar: arena seca, agua
 poco profunda, agua a las rodillas y, por último, nado. En la otra dirección
 recupera el apoyo y vuelve a caminar. La espuma del primer plano sigue una
 cota horizontal y tapa solo la parte sumergida junto a la arena. La pendiente
-se dibuja con el mismo contorno que su colisión, una textura HD de sedimento
-de Coral generada para este material y luz submarina que continúa sobre el
-fondo. No se retocan faroles, llaves, premios ni el acceso a secretos.
+se dibuja con el mismo contorno redondeado que usa la colisión, una textura
+HD de sedimento de Coral y luz submarina que continúa sobre el fondo. Solo
+colisiona la superficie de arena: las divisiones internas de un polígono
+relleno podían atrapar a Diego en una unión al subir andando. No se retocan
+faroles, llaves, premios ni el acceso a secretos.
 
 El nado distingue extensión y agarre, tracción, empuje y recobro de los
 brazos. La cabeza tiene su apoyo propio y la patada parte de la cadera.
@@ -72,8 +74,8 @@ conservando los controles 360°, el vestuario y la opción de llevar un objeto.
 La referencia de movimiento se explica en [Brazadas de Diego](../BRAZADAS_DE_DIEGO.md).
 
 La comprobación toca ambos lados de los primeros corredores de las tres
-aventuras con un solo dedo, midiendo apoyo a distintas profundidades antes
-del nado y el retorno a tierra. [El capturador](../../tools/tests/capture_natural_coral_shore.gd)
+aventuras con un solo dedo, tanto andando como corriendo. Comprueba el
+apoyo a distintas profundidades antes del nado y el retorno a tierra. [El capturador](../../tools/tests/capture_natural_coral_shore.gd)
 dibuja la entrada, giro y retorno seguidos en la aventura 2-1. Graba a 30 fps
 con el renderizador Compatibility y un perfil aislado; es una captura del
 motor de escritorio, no una sesión con un teléfono físico.

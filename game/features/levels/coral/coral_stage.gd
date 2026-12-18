@@ -121,13 +121,23 @@ func _add_physical_beach(at: Vector2) -> void:
 	var edge := PackedVector2Array([Vector2(-CoralWater.BEACH_DRY_RUNOUT, 600), Vector2(0, 600), Vector2(24, 603), Vector2(54, 617),
 		Vector2(84, 639), Vector2(114, 665), Vector2(145, 692), Vector2(185, 727),
 		Vector2(205, 739), Vector2(240, 727), Vector2(295, 688), Vector2(355, 633), Vector2(400, 600), Vector2(CoralWater.BEACH_WET_RUNOUT, 600)])
+	edge = _smooth_beach_profile(edge)
 	for index in edge.size():
 		edge[index].x *= at.y
 	var polygon := edge.duplicate()
 	polygon.append(Vector2(CoralWater.BEACH_WET_RUNOUT * at.y, 1000.0))
 	polygon.append(Vector2(-CoralWater.BEACH_DRY_RUNOUT * at.y, 1000.0))
-	var collision := CollisionPolygon2D.new()
-	collision.polygon = polygon
+	# Solo colisiona la superficie de arena. Al rellenar el polígono,
+	# Godot lo divide en piezas convexas y una arista interior puede
+	# detener la cápsula al volver andando a la playa.
+	var segments := PackedVector2Array()
+	for i in range(edge.size() - 1):
+		segments.append(edge[i])
+		segments.append(edge[i + 1])
+	var surface := ConcavePolygonShape2D.new()
+	surface.segments = segments
+	var collision := CollisionShape2D.new()
+	collision.shape = surface
 	beach.add_child(collision)
 	beach.set_meta("beach_top", edge)
 	beach.set_meta("seaward", at.y)
@@ -142,6 +152,32 @@ func _add_physical_beach(at: Vector2) -> void:
 	rim.default_color = Color("dec595")
 	beach.add_child(rim)
 	add_child(beach)
+
+
+## Redondea las uniones sin mover los puntos de autoría ni invertir pendientes.
+## La cápsula ve un cambio gradual de normal al cruzar el perfil a pie.
+static func _smooth_beach_profile(points: PackedVector2Array) -> PackedVector2Array:
+	var tangents := PackedFloat32Array()
+	tangents.resize(points.size())
+	for i in range(1, points.size() - 1):
+		var last := points[i] - points[i - 1]
+		var next := points[i + 1] - points[i]
+		var a := last.y / last.x
+		var b := next.y / next.x
+		if a * b > 0.0:
+			tangents[i] = 2.0 * a * b / (a + b)
+	var profile := PackedVector2Array([points[0]])
+	for i in range(points.size() - 1):
+		var a := points[i]
+		var b := points[i + 1]
+		var span := b.x - a.x
+		var steps := ceili(span / 7.0)
+		for j in range(1, steps + 1):
+			var t := float(j) / steps
+			var y := cubic_interpolate(a.y, b.y, b.y - 2.0 * tangents[i] * span,
+				a.y + 2.0 * tangents[i + 1] * span, t)
+			profile.append(Vector2(lerpf(a.x, b.x, t), y))
+	return profile
 
 
 func _build_scenery() -> void:
