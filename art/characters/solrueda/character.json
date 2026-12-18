@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "character_id": "solrueda",
+  "display_name": "Solrueda",
+  "role": "enemy",
+  "world_ids": [
+    "world_03"
+  ],
+  "design_status": "proposed",
+  "design_version": 1,
+  "visual_reference": {
+    "path": "game/assets/textures/characters/solrueda/idle_v001.png",
+    "option_a_reference": null
+  },
+  "frame_size": [
+    254,
+    256
+  ],
+  "pivot_px": [
+    127.0,
+    256
+  ],
+  "display_scale": 0.24609,
+  "animations": [
+    {
+      "name": "idle_base",
+      "path": "game/assets/textures/characters/solrueda/idle_v001.png",
+      "grid": [
+        1,
+        1
+      ],
+      "frames": 1,
+      "fps": null,
+      "loop": false
+    }
+  ],
+  "motion": {
+    "technique": "raster_mesh",
+    "profile_path": "game/features/enemies/fauna/fauna_03_04.gd",
+    "articulations": [
+      "corona del disco",
+      "aguja de cobre"
+    ],
+    "movement": "skate",
+    "attack": "charge",
+    "habitat": "ground"
+  },
+  "generation": {
+    "tool": "ImageGen integrado",
+    "transparent_background": true,
+    "prompts": "art/characters/fauna_ruinas_hielo/prompts.md",
+    "references": []
+  },
+  "validation": {
+    "alpha_and_padding": "passed",
+    "physical_android": "pending",
+    "frame_poses": "Solo raster de base; malla animada por Godot"
+  },
+  "integration_status": "sprite_checked"
+}

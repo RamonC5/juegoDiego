@@ -69,6 +69,7 @@ func apply_route_pacing() -> void:
 		DEFINITION = route_pacing.compact(original_definition)
 	if campaign_encounters:
 		DEFINITION = EnemyEncounters.populate(DEFINITION, route_pacing)
+		DEFINITION = BiomeFauna.populate(DEFINITION, route_pacing)
 	if OS.has_feature("android") and original_definition != null:
 		print("SUPER_DIEGO_PACE_READY level=%s goal=%d" % [DEFINITION.level_id, int(DEFINITION.goal.x)])
 
@@ -174,7 +175,15 @@ func start(hero: DiegoPlayer) -> void:
 
 func _spawn_enemy(index: int) -> ForestEnemy:
 	var spec: Vector4 = DEFINITION.enemy_spawns[index]
-	var enemy := ForestEnemy.new()
+	var kind: String = DEFINITION.enemy_kinds[index]
+	var design := BiomeFauna.profile(kind)
+	var enemy: ForestEnemy
+	if design.is_empty():
+		enemy = ForestEnemy.new()
+	else:
+		var native := BiomeEnemy.new()
+		native.design = design
+		enemy = native
 	enemy.spawn_index = index
 	enemy.position = Vector2(spec.x, spec.y)
 	enemy.patrol = Vector2(spec.z, spec.w)

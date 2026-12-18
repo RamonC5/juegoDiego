@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "character_id": "venton",
+  "display_name": "Ventón",
+  "role": "enemy",
+  "world_ids": [
+    "world_04"
+  ],
+  "design_status": "proposed",
+  "design_version": 1,
+  "visual_reference": {
+    "path": "game/assets/textures/characters/venton/idle_v001.png",
+    "option_a_reference": null
+  },
+  "frame_size": [
+    256,
+    212
+  ],
+  "pivot_px": [
+    128.0,
+    212
+  ],
+  "display_scale": 0.33019,
+  "animations": [
+    {
+      "name": "idle_base",
+      "path": "game/assets/textures/characters/venton/idle_v001.png",
+      "grid": [
+        1,
+        1
+      ],
+      "frames": 1,
+      "fps": null,
+      "loop": false
+    }
+  ],
+  "motion": {
+    "technique": "raster_mesh",
+    "profile_path": "game/features/enemies/fauna/fauna_03_04.gd",
+    "articulations": [
+      "hombro cercano",
+      "puño cercano",
+      "hombro lejano",
+      "puño lejano",
+      "pie trasero",
+      "pie delantero"
+    ],
+    "movement": "creep",
+    "attack": "slam",
+    "habitat": "ground"
+  },
+  "generation": {
+    "tool": "ImageGen integrado",
+    "transparent_background": true,
+    "prompts": "art/characters/fauna_ruinas_hielo/prompts.md",
+    "references": []
+  },
+  "validation": {
+    "alpha_and_padding": "passed",
+    "physical_android": "pending",
+    "frame_poses": "Solo raster de base; malla animada por Godot"
+  },
+  "integration_status": "sprite_checked"
+}

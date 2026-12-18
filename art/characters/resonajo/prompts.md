@@ -1,0 +1,5 @@
+# Imagen fuente de resonajo
+
+Herramienta image_gen integrada; transparencia solicitada; sin imágenes de referencia.
+
+> Original polished raster 2D game enemy sprite for Super Diego, a colorful mobile side-scrolling platformer for a 10-year-old. ONE character isolated on transparent alpha, centered with generous 10% margin and all limbs visible. Side-ish three-quarter gameplay view facing right, soft modeling and top-left lighting, gorgeous hand-painted contemporary platformer look, original distinct silhouette easy to read at 52 pixels, tonally separated limbs and face, crisp edges, no scratchy outlines. No ground, text, label, watermark, UI, shadow outside body or any secondary objects. Do not copy any existing game character. Character: RESONAJO, a tiny grasshopper sculpted from rose quartz with massive folded jump hind legs of rusty copper crystal, tiny middle hooked feet, one bold cream forward-facing oval face like a gemstone, compact mint ridged abdomen. Upright stance crouched 3/4 side view ready to hop, angular legs readable as separate parts. Flat small smooth crown, no long thin outlines.

@@ -1,0 +1,5 @@
+# Imagen fuente de cascarisco
+
+Herramienta image_gen integrada; transparencia solicitada; sin imágenes de referencia.
+
+> Original polished raster 2D game enemy sprite for Super Diego, a colorful mobile side-scrolling platformer for a 10-year-old. ONE character isolated on transparent alpha, centered with generous 10% margin and all limbs visible. Side-ish three-quarter gameplay view facing right, soft modeling and top-left lighting, gorgeous hand-painted contemporary platformer look, original distinct silhouette easy to read at 52 pixels, tonally separated limbs and face, crisp edges, no scratchy outlines. No ground, text, label, watermark, UI, shadow outside body or any secondary objects. Do not copy any existing game character. Character: CASCARISCO, squat deep watermelon-red crawfish with two thick asymmetrical foreclaws, armored stepped apricot plating and distinct low dark green seaweed-like eyebrows, chest bulky with smaller underneath side legs and round tail tucked. Depict blunt irregular claws rather than sharp tools. Broad front-heavy silhouette, yellow-white eyes and clearly rounded visible top.

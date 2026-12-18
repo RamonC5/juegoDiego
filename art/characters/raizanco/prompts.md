@@ -1,0 +1,5 @@
+# Imagen fuente de raizanco
+
+Herramienta image_gen integrada; transparencia solicitada; sin imágenes de referencia.
+
+> Original polished raster 2D game enemy sprite for Super Diego, a colorful mobile side-scrolling platformer for a 10-year-old. ONE character isolated on transparent alpha, centered with generous 10% margin and all limbs visible. Side-ish three-quarter gameplay view facing right, soft modeling and top-left lighting, gorgeous hand-painted contemporary platformer look, original distinct silhouette easy to read at 52 pixels, tonally separated limbs and face, crisp edges, no scratchy outlines. No ground, text, label, watermark, UI, shadow outside body or any secondary objects. Do not copy any existing game character. Character: RAIZANCO, a tall four-legged mangrove root spirit, tall odd trapezoid oxidized-copper wooden stump body leaning right, low ivory eyes deep in slender grooves, anatomically articulated angular branch limbs and small lime leaf crown, no weapons. Tall thin stilt-like silhouette with visibly gapped bent limbs and capped top. Warm saturated orange wood against dark teal moss patches.

@@ -1,0 +1,5 @@
+# Imagen fuente de esquirlin
+
+Herramienta image_gen integrada; transparencia solicitada; sin imágenes de referencia.
+
+> Original polished raster 2D game enemy sprite for Super Diego, a colorful mobile side-scrolling platformer for a 10-year-old. ONE character isolated on transparent alpha, centered with generous 10% margin and all limbs visible. Side-ish three-quarter gameplay view facing right, soft modeling and top-left lighting, gorgeous hand-painted contemporary platformer look, original distinct silhouette easy to read at 52 pixels, tonally separated limbs and face, crisp edges, no scratchy outlines. No ground, text, label, watermark, UI, shadow outside body or any secondary objects. Do not copy any existing game character. Character: ESQUIRLÍN, a dark midnight-indigo quartz mantis, narrowed forward cyan triangular eyes, two distinct chunky asymmetrical crescent ivory forelegs ending in blunt tips, slim cobalt body on three low-tucked feet, flat lavender cap. Think characterful fencing gesture, no actual blade weapon, clean L-shaped silhouette with raised frontal claw, no extensions detached from character.

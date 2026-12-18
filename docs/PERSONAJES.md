@@ -4,7 +4,11 @@
 
 **Corazán, guardián del faro**: jefe de Costa de Coral. [Combate](jefes/corazan.md) y [ficha del arte](../art/characters/corazan/character.json).
 
-Catálogo del **protagonista Diego y los diez enemigos normales** de Juego Diego.
+Catálogo del **protagonista Diego y los malvados** de Juego Diego.
+
+**Campaña 0.24.0:** [40 malvados exclusivos, cinco por mundo](FAUNA_DE_LOS_OCHO_MUNDOS.md).
+Los diez antiguos se conservan como material histórico, en el visor y en sus pistas de prueba;
+las aventuras publicadas usan solo la fauna exclusiva de su mundo.
 
 **Campaña 0.20.0:** los siete diseños anteriores pasan a ser jugables y se incorporan
 [Pinzote](../art/characters/pinzote/ficha.md),

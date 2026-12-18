@@ -73,7 +73,7 @@ func _ready() -> void:
 	_roaming_patrol = patrol
 	_motion = EnemyPursuitProfiles.motion(kind)
 	_airborne = is_flyer()
-	var anatomy: Vector4 = EnemyPursuitProfiles.body(kind)
+	var anatomy := _body_spec()
 	_half_width = anatomy.x
 	_height = anatomy.y
 	_stomp_height = anatomy.w
@@ -89,7 +89,7 @@ func _ready() -> void:
 	body.position.y = -anatomy.z / 2.0 - (4.0 if _airborne else 0.0)
 	add_child(body)
 	_visual = EnemyVisual.new()
-	_visual.configure(kind, SPRITES[kind])
+	_visual.configure(kind, _sprite_texture(), _visual_spec())
 	var atlas := _visual.texture as AtlasTexture
 	_scale = (_height + 8.0) / atlas.region.size.y
 	_visual.scale = Vector2.ONE * _scale
@@ -120,12 +120,24 @@ func _ready() -> void:
 		position = flight_position(0.0)
 
 
+func _body_spec() -> Vector4:
+	return EnemyPursuitProfiles.body(kind)
+
+
+func _sprite_texture() -> Texture2D:
+	return SPRITES[kind]
+
+
+func _visual_spec() -> Dictionary:
+	return {}
+
+
 func is_flyer() -> bool:
 	return kind in EnemyPursuitProfiles.FLYERS
 
 
 func ground_edge_margin() -> float:
-	return EnemyPursuitProfiles.body(kind).x + 8.0
+	return _body_spec().x + 8.0
 
 
 func has_visible_art() -> bool:

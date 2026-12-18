@@ -1,5 +1,6 @@
 extends SceneTree
-## Verifica el reparto aplicado por las 24 escenas públicas, no un mapa de prueba.
+## Protege la geometría de los encuentros publicados y el compositor histórico.
+## La exclusividad de la fauna que usa esas plazas se cubre en test_biome_fauna.
 ## No cronometra partidas completas ni presupone que una combinación sea fácil en móvil.
 
 var checks: int
@@ -42,7 +43,8 @@ func _run() -> void:
 			await physics_frame
 			var stage: ForestStage = main.stage
 			var spec := stage.DEFINITION
-			var added := spec.enemy_kinds.size() - base.enemy_kinds.size()
+			var legacy := EnemyEncounters.populate(base, stage.route_pacing)
+			var added := legacy.enemy_kinds.size() - base.enemy_kinds.size()
 			total_added += added
 			_check(added == (2 if number == 1 else 3), id + ": dos o tres malvados nuevos, sin reescribir los anteriores")
 			_check(source == stage.original_definition and base.width == spec.width and spec.goal == base.goal,
@@ -50,18 +52,20 @@ func _run() -> void:
 			_check(spec.key_positions == base.key_positions and spec.checkpoints == base.checkpoints
 				and spec.secret_grove == base.secret_grove and spec.canopy_secret == base.canopy_secret,
 				id + ": llaves, faroles y secretos intactos")
-			_check(spec.enemy_spawns.slice(0, base.enemy_spawns.size()) == base.enemy_spawns
-				and spec.enemy_kinds.slice(0, base.enemy_kinds.size()) == base.enemy_kinds,
-				id + ": conserva posiciones e índices de las patrullas anteriores")
+			_check(legacy.enemy_spawns.slice(0, base.enemy_spawns.size()) == base.enemy_spawns
+				and legacy.enemy_kinds.slice(0, base.enemy_kinds.size()) == base.enemy_kinds,
+				id + ": los recursos históricos conservan posiciones, tipos e índices")
 			_check(stage.enemies.size() == spec.enemy_spawns.size(), id + ": todos los malvados cargados")
 			var added_kinds := {}
-			for idx in range(base.enemy_spawns.size(), stage.enemies.size()):
-				var enemy: ForestEnemy = stage.enemies[idx]
-				var at: Vector4 = spec.enemy_spawns[idx]
-				added_kinds[enemy.kind] = true
-				kinds_seen[enemy.kind] = true
-				_check(enemy.spawn_index == idx and enemy.has_visible_art() and at.z < at.x and at.x < at.w,
-					id + ": patrulla con índice y sprite reales " + enemy.kind)
+			for idx in range(base.enemy_spawns.size(), legacy.enemy_spawns.size()):
+				var historical_kind: String = legacy.enemy_kinds[idx]
+				var at: Vector4 = legacy.enemy_spawns[idx]
+				added_kinds[historical_kind] = true
+				kinds_seen[historical_kind] = true
+				var current: Variant = stage.enemies[idx] if idx < stage.enemies.size() else null
+				_check(is_instance_valid(current) and current.spawn_index == idx and current.has_visible_art()
+					and spec.enemy_spawns[idx] == at and at.z < at.x and at.x < at.w,
+					"%s: plaza conservada con patrulla local visible en x=%.0f" % [id, at.x])
 				var footprint := Rect2(at.z - 55, 574, at.w - at.z + 110, 26)
 				var grounded := false
 				for bank in spec.ground_sections:
@@ -73,11 +77,11 @@ func _run() -> void:
 					safe = safe and absf(pos.x - at.x) >= 800.0
 				for pos in spec.key_positions:
 					safe = safe and absf(pos.x - at.x) >= 400.0
-				_check(safe, id + ": arena seca y lejos de faroles/llaves " + enemy.kind)
-			_check(added_kinds.size() == added, id + ": no repite los nuevos tipos en la misma aventura")
+				_check(safe, id + ": arena seca y lejos de faroles/llaves " + historical_kind)
+			_check(added_kinds.size() == added, id + ": el compositor histórico no repite tipos entre sus plazas adicionales")
 			main.queue_free()
 			await process_frame
-	_check(kinds_seen.size() == 6 and total_added == 64, "Seis tipos añadidos al nivel jugable y 64 encuentros")
+	_check(kinds_seen.size() == 6 and total_added == 64, "El compositor previo conserva seis tipos y 64 plazas adicionales")
 	await preload("res://tools/tests/audio_cleanup.gd").flush(self)
 	print("REPARTO: %d comprobaciones, %d fallos, %d malvados añadidos" % [checks, failures, total_added])
 	quit(0 if failures == 0 else 1)

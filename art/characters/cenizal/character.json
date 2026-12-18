@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "character_id": "cenizal",
+  "display_name": "Cenizal",
+  "world_ids": [
+    "world_08"
+  ],
+  "design_status": "proposed",
+  "role": "enemy",
+  "integration_status": "godot_checked",
+  "visual_reference": "art/characters/cenizal/concept_v001.png",
+  "frame_size": [
+    232,
+    194
+  ],
+  "pivot_px": [
+    116.0,
+    194
+  ],
+  "display_scale": 0.252577,
+  "animations": {
+    "idle": {
+      "path": "game/assets/textures/characters/cenizal/idle_v001.png",
+      "grid": [
+        1,
+        1
+      ],
+      "frames": 1,
+      "fps": 0,
+      "loop": false
+    }
+  },
+  "generation": {
+    "tool": "ImageGen integrado",
+    "prompt": "art/characters/cenizal/prompts.md",
+    "references": []
+  },
+  "sprite": {
+    "path": "game/assets/textures/characters/cenizal/idle_v001.png",
+    "width": 232,
+    "height": 194,
+    "alpha": true
+  },
+  "validation": {
+    "alpha_min": 0,
+    "alpha_max": 255,
+    "source_opaque_main_component": 606604,
+    "source_size": [
+      1254,
+      1254
+    ],
+    "opaque_bbox": [
+      92,
+      160,
+      1164,
+      1048
+    ],
+    "pending": [
+      "lectura del ciclo renderizado en dispositivo físico",
+      "sesión de juego real"
+    ],
+    "verified": [
+      "validate_sprite: RGBA y margen de 4 px",
+      "silueta estática comparada sobre fondos de bioma",
+      "Godot 4.8 headless: selector normal, seis escenas, 576 comprobaciones sin fallos",
+      "Godot 4.8 headless: banco aislado para aviso, ataque, pausa y recuperación, 53 comprobaciones sin fallos"
+    ]
+  },
+  "motion": {
+    "technique": "malla 2D sobre raster",
+    "resource": "game/assets/textures/characters/cenizal/idle_v001.png",
+    "profile": "game/features/enemies/fauna/fauna_07_08.gd",
+    "actions": [
+      "reposo",
+      "patrulla",
+      "aviso",
+      "ataque",
+      "recuperación",
+      "derrota"
+    ]
+  },
+  "profile": {
+    "habitat": "air",
+    "movement": "hover",
+    "attack": "shards"
+  }
+}

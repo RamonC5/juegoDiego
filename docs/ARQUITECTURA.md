@@ -20,6 +20,17 @@ Esta base configura un juego de plataformas lateral 2D para Android y Windows. M
 
 Se conserva la elección artística «opción A» del plan previo, sin redefinirla en esta entrega. El proyecto usa escenas y recursos 2D; la especificación visual detallada y los recursos se incorporarán cuando se trabaje el arte.
 
+## Fauna exclusiva de 0.24
+
+`BiomeFauna` da identidad local a las plazas seguras de las aventuras reales y añade
+puntos concretos de copa, vuelo o agua cuando el diseño los requiere. La proyección
+por ritmo se aplica una sola vez. Las definiciones de nivel, los IDs guardados, el
+entrenamiento, las escenas de laboratorio y las ocho arenas no se reescriben.
+`BiomeEnemy` conserva el pisotón y el arrojadizo de `ForestEnemy` y separa patrulla,
+aviso, ataque y recuperación. Los ataques respetan el terreno y la zona neutra
+de cada farol; la pausa congela su reloj y reaparecer los reinicia.
+[Reparto, contrajuego y arte](FAUNA_DE_LOS_OCHO_MUNDOS.md).
+
 ## Campaña: mundos 3 a 8
 
 Los recursos editables de los seis mundos viven en `game/data/worlds`; los generadores y pruebas de cada mundo conservan sus IDs estables. `CampaignStage` reutiliza física, recuperación y colección, aplica paletas a terreno raster y dibuja lava en los vacíos de Volcán. `campaign_level.gd` usa los fondos existentes de la entrada, los seis temas originales del generador de audio y los mismos controles.

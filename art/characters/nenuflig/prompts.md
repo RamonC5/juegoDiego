@@ -1,0 +1,5 @@
+# Imagen fuente de nenuflig
+
+Herramienta image_gen integrada; transparencia solicitada; sin imágenes de referencia.
+
+> Original polished raster 2D game enemy sprite for Super Diego, a colorful mobile side-scrolling platformer for a 10-year-old. ONE character isolated on transparent alpha, centered with generous 10% margin and all limbs visible. Side-ish three-quarter gameplay view facing right, soft modeling and top-left lighting, gorgeous hand-painted contemporary platformer look, original distinct silhouette easy to read at 52 pixels, tonally separated limbs and face, crisp edges, no scratchy outlines. No ground, text, label, watermark, UI, shadow outside body or any secondary objects. Do not copy any existing game character. Character: NENÚFLIG, a small airborne mangrove leaf bug with a melon-yellow curled lily pad shielding its upper back, TWO distinct chunky chestnut wing petals spread, a low green triangular head and oversize curious black almond eyes with thin off-white rim, two tucked curved feet. Broad crescent top with thin body below, high color contrast; face points right. No airborne leaf or effects outside body.

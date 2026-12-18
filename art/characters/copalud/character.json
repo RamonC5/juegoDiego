@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "character_id": "copalud",
+  "display_name": "Copalud",
+  "role": "enemy",
+  "world_ids": [
+    "world_04"
+  ],
+  "design_status": "proposed",
+  "design_version": 1,
+  "visual_reference": {
+    "path": "game/assets/textures/characters/copalud/idle_v001.png",
+    "option_a_reference": null
+  },
+  "frame_size": [
+    255,
+    256
+  ],
+  "pivot_px": [
+    127.5,
+    256
+  ],
+  "display_scale": 0.25,
+  "animations": [
+    {
+      "name": "idle_base",
+      "path": "game/assets/textures/characters/copalud/idle_v001.png",
+      "grid": [
+        1,
+        1
+      ],
+      "frames": 1,
+      "fps": null,
+      "loop": false
+    }
+  ],
+  "motion": {
+    "technique": "raster_mesh",
+    "profile_path": "game/features/enemies/fauna/fauna_03_04.gd",
+    "articulations": [
+      "base de la cola",
+      "punta de la cola",
+      "brazo cercano",
+      "mano cercana",
+      "brazo lejano",
+      "mano lejana",
+      "pata visible",
+      "pata lejana"
+    ],
+    "movement": "hop",
+    "attack": "volley",
+    "habitat": "ground"
+  },
+  "generation": {
+    "tool": "ImageGen integrado",
+    "transparent_background": true,
+    "prompts": "art/characters/fauna_ruinas_hielo/prompts.md",
+    "references": []
+  },
+  "validation": {
+    "alpha_and_padding": "passed",
+    "physical_android": "pending",
+    "frame_poses": "Solo raster de base; malla animada por Godot"
+  },
+  "integration_status": "sprite_checked"
+}

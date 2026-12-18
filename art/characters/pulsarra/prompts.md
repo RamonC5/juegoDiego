@@ -1,0 +1,5 @@
+# Imagen fuente de pulsarra
+
+Herramienta image_gen integrada; transparencia solicitada; sin imágenes de referencia.
+
+> Original polished raster 2D game enemy sprite for Super Diego, a colorful mobile side-scrolling platformer for a 10-year-old. ONE character isolated on transparent alpha, centered with generous 10% margin and all limbs visible. Side-ish three-quarter gameplay view facing right, soft modeling and top-left lighting, gorgeous hand-painted contemporary platformer look, original distinct silhouette easy to read at 52 pixels, tonally separated limbs and face, crisp edges, no scratchy outlines. No ground, text, label, watermark, UI, shadow outside body or any secondary objects. Do not copy any existing game character. Character: PULSARRA, a floating half-egg resonating crystal jelly with a heavy ice-blue asymmetric hanging bell, three eggshell-pink short flaps resembling bell clappers beneath, and two large darker purple resonator arcs at its cheeks, not wings. Small bright horizontal visor forward where its two eyes glow amber. Broad inverted bowl silhouette and clear flat crown, no particle or floating external ring.

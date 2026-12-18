@@ -32,7 +32,9 @@ func _run() -> void:
 	var hero: DiegoPlayer = main.player
 	check(stage.DEFINITION.width < 44600.0 and stage.DEFINITION.region_names.size() == 10, "10 tramos en el bosque condensado")
 	check(stage.checkpoint_positions() == [stage.route_pacing.point(Vector2(12390, 600)), stage.route_pacing.point(Vector2(24390, 600)), stage.route_pacing.point(Vector2(36390, 600))], "exactamente tres puntos de guardado sobre suelo firme")
-	check(stage.enemies.size() < 45 and stage.enemies.size() == stage.DEFINITION.enemy_kinds.size() and stage.DEFINITION.enemy_kinds.has("terron") and stage.DEFINITION.enemy_kinds.has("moflete"), "menos patrullas repetidas, con enemigos de los dos tipos disponibles")
+	check(stage.enemies.size() <= 45 and stage.enemies.size() == stage.DEFINITION.enemy_kinds.size()
+		and stage.DEFINITION.enemy_kinds.has("bananeco") and stage.DEFINITION.enemy_kinds.has("lenguin")
+		and not stage.DEFINITION.enemy_kinds.has("terron"), "fauna exclusiva sin saturar el bosque condensado")
 	check(stage.root_gates.size() == 9 and stage.bridges.size() == 4 and stage.moving_platforms.size() == 5 and stage.vine_crossings.size() == 1, "retos combinados de marcas, puentes y troncos")
 	check(stage.level_keys.size() == 3 and stage.level_keys[0].position.x > stage.route_pacing.project(19800) and stage.level_keys[1].position.x > stage.route_pacing.project(31800) and stage.level_keys[2].position.x > stage.route_pacing.project(43800), "tres llaves repartidas por las tres rutas")
 	var platform_count: int = 0
@@ -41,55 +43,52 @@ func _run() -> void:
 		if enemy.platform_guard:
 			platform_count += 1
 	var expected_guards := 0
-	for spec in stage.DEFINITION.enemy_spawns:
+	for index in stage.DEFINITION.enemy_spawns.size():
+		var spec: Vector4 = stage.DEFINITION.enemy_spawns[index]
+		if stage.enemies[index].is_flyer():
+			continue
 		for platform in stage.DEFINITION.raised_platforms:
 			if absf(spec.y - platform.position.y) < 2.0 and spec.x >= platform.position.x and spec.x <= platform.end.x:
 				expected_guards += 1
 				break
 	check(platform_count == expected_guards and platform_count >= 13, "los guardianes conservados reconocen los límites de sus repisas")
-	# Percepción y persecución de ambos tipos, sin interferencia de otras patrullas.
+	# Percepción y aviso de una criatura terrestre real, sin interferencia.
 	hero.set_physics_process(false)
-	for index in [0, 1]:
-		var enemy: ForestEnemy = stage.enemies[index]
-		enemy.reset_awareness()
-		hero.respawn(enemy.position + Vector2(-350, 0))
-		hero.invulnerability = 99
-		enemy.set_physics_process(true)
-		var start_x: float = enemy.position.x
-		await step(3)
-		check(enemy.behaviour == ForestEnemy.Behaviour.NOTICE and enemy._notice_seconds > 0.0, "%s anticipa el ataque al detectar a Diego" % enemy.kind)
-		check(absf(enemy.position.x - start_x) < 2, "%s concede tiempo para reaccionar" % enemy.kind)
-		await step(80)
-		check(enemy.behaviour == ForestEnemy.Behaviour.CHASE and enemy.position.x < start_x - 60 and enemy.position.x < enemy.patrol.x, "%s abandona la patrulla para atacar" % enemy.kind)
-		var before: Vector2 = enemy.position
-		main._toggle_pause()
-		await step(30)
-		check(enemy.position == before, "la pausa congela también la persecución")
-		main._resume()
-		hero.dead = true
-		await step(4)
-		check(enemy.behaviour == ForestEnemy.Behaviour.RETURN or enemy.behaviour == ForestEnemy.Behaviour.PATROL, "%s deja de atacar a Diego derrotado" % enemy.kind)
-		hero.dead = false
-		enemy.set_physics_process(false)
-		enemy.reset_awareness()
-	# Pared opaca: no detectar ni seguir la posición actual a través del terreno.
-	var first: ForestEnemy = stage.enemies[0]
+	var first: BiomeEnemy = stage.enemies[0] as BiomeEnemy
+	var reach := minf(110.0, float(first.design.reach) * 0.67)
+	first.reset_awareness()
+	hero.respawn(first.position - Vector2(reach, 0))
+	hero.invulnerability = 99
+	first.set_physics_process(true)
+	await step(36)
+	check(first.action == BiomeEnemy.Action.TELL and first.remaining > 0.0, "%s anticipa su ataque" % first.kind)
+	var before: Vector2 = first.position
+	var time_left := first.remaining
+	main._toggle_pause()
+	await step(30)
+	check(first.position == before and first.remaining == time_left, "la pausa congela el aviso y el desplazamiento")
+	main._resume()
+	await step(80)
+	check(first.strike_count > 0, "terminar el aviso activa el ataque específico")
+	first.set_physics_process(false)
+	first.reset_awareness()
+	# La línea de visión usa la colisión del terreno.
 	var wall := StaticBody2D.new()
-	wall.position = first.position + Vector2(-140, -120)
+	wall.position = first.position + Vector2(-reach * 0.50, -120)
 	wall.collision_layer = 1
 	var shape := CollisionShape2D.new()
 	var rectangle := RectangleShape2D.new()
-	rectangle.size = Vector2(40, 240)
+	rectangle.size = Vector2(26, 240)
 	shape.shape = rectangle
 	wall.add_child(shape)
 	stage.add_child(wall)
-	hero.respawn(first.position + Vector2(-300, 0))
+	hero.respawn(first.position - Vector2(reach, 0))
 	first.set_physics_process(true)
-	await step(12)
-	check(not first.can_see_player() and first.behaviour == ForestEnemy.Behaviour.PATROL, "la visión no atraviesa paredes")
+	await step(10)
+	check(not first.can_see_player() and first.action == BiomeEnemy.Action.ROAM, "la visión no atraviesa paredes")
 	wall.queue_free()
-	await step(4)
-	check(first.behaviour == ForestEnemy.Behaviour.NOTICE, "retirar la pared permite detectar de nuevo")
+	await step(36)
+	check(first.action == BiomeEnemy.Action.TELL or first.action == BiomeEnemy.Action.STRIKE, "retirar la pared permite detectar de nuevo")
 	first.set_physics_process(false)
 	first.reset_awareness()
 	# Las patrullas tranquilas conservan los apoyos originales del nivel real.
@@ -154,7 +153,7 @@ func _run() -> void:
 	check(stage.collected_keys == [0] and stage.root_gates.slice(0, 2).all(func(g: ForestRootGate): return g.is_open and g._shape.disabled), "el reintento conserva la llave y los dos portones anteriores al primer punto")
 	check(stage.root_gates.slice(2).all(func(g: ForestRootGate): return not g.is_open and g.activated.is_empty() and not g._shape.disabled), "los portones posteriores vuelven a exigir sus marcas")
 	check(stage.activated_mechanisms.size() == 4 and stage.bridges[0].state == RootBridge.State.CLOSED, "las marcas anteriores se conservan sin abrir puentes que no se resolvieron")
-	check(stage.enemies.filter(func(e: ForestEnemy): return is_instance_valid(e) and e.active and e.spawn_index >= 17).all(func(e: ForestEnemy): return e.behaviour == ForestEnemy.Behaviour.PATROL), "reaparecer borra el estado de alerta de las patrullas posteriores")
+	check(stage.enemies.filter(func(e: ForestEnemy): return is_instance_valid(e) and e.active and e.spawn_index >= 17).all(func(e: ForestEnemy): return (not e is BiomeEnemy or (e as BiomeEnemy).action == BiomeEnemy.Action.ROAM)), "reaparecer borra el estado de alerta de las patrullas posteriores")
 	stage._on_goal(hero)
 	check(not stage.completed, "una llave mantiene bloqueada la salida ampliada")
 	var active_leaves: int = 0

@@ -12,6 +12,10 @@ var pose_angles := PackedFloat32Array()
 var pose_offsets := PackedVector2Array()
 var phase: float = 0.0
 var reduced_motion: bool = false
+# Solo fauna de biomas: los perfiles anteriores siguen sin recibir poses de ataque.
+var action_tag := ""
+var action_tell := 0.0
+var action_strike := 0.0
 var _mesh: MeshInstance2D
 var _motion_material: ShaderMaterial
 var _gait: float = 0.0
@@ -28,8 +32,8 @@ var _drive: float = 0.0
 var _stride := Vector4(60.0, 0.60, 0.047, 0.05)
 
 
-func configure(id: String, source: Texture2D) -> void:
-	profile = EnemyMotionProfiles.get_profile(id)
+func configure(id: String, source: Texture2D, custom: Dictionary = {}) -> void:
+	profile = EnemyMotionProfiles.get_profile(id) if custom.is_empty() else custom
 	_natural = profile.natural
 	_stride = profile.gait
 	_weight = 1.35 if id == "terron" else (0.8 if id == "moflete" else 1.0)
@@ -210,7 +214,12 @@ func _apply_pose() -> void:
 			wave = lerpf(sin(_breath_phase + lag), wave, _gait) if _natural else wave
 			activity = 0.12 + limb_drive * 0.67 + _alert_blend * 0.08
 			travel = 0.006
-		pose_angles[index] = wave * amplitude * activity
+		if action_tell > 0.001 or action_strike > 0.001:
+			var cue := _action_joint(item)
+			local_movement += Vector2(cue.x, cue.y)
+			pose_angles[index] = wave * amplitude * activity + cue.z * strength
+		else:
+			pose_angles[index] = wave * amplitude * activity
 		pose_offsets[index] = (Vector2(wave, cos(cycle) * 0.28) * travel * activity + local_movement) * strength
 	_motion_material.set_shader_parameter("angles", pose_angles)
 	_motion_material.set_shader_parameter("translations", pose_offsets)
@@ -232,3 +241,31 @@ func _apply_pose() -> void:
 		rotation = direction * (0.023 * limb_drive + 0.030 * _drive - 0.028 * _notice_blend
 			- 0.024 * _turn + 0.014 * sin(phase) * limb_drive) * strength
 		_mesh.scale.y = 1.0 + (0.006 * drift - 0.023 * contact * _weight - 0.034 * _notice_blend) * strength
+
+
+func _action_joint(item: Dictionary) -> Vector3:
+	var label := str(item.name).to_lower()
+	var mode := str(item.mode)
+	var wind := action_tell
+	var swing := action_strike
+	match action_tag:
+		"banana", "nut":
+			if "plátano" in label or "avellana" in label:
+				return Vector3(-0.027 * wind + 0.043 * swing, -0.035 * wind + 0.012 * swing,
+					-0.31 * wind + 0.27 * swing)
+		"tongue":
+			if "mandíbula" in label or "boca" in label or mode == "head":
+				return Vector3(0.028 * swing, 0.020 * wind + 0.017 * swing, 0.17 * wind + 0.13 * swing)
+		"claw":
+			if "pinza" in label or mode == "hand":
+				return Vector3(0.031 * swing, -0.021 * wind, -0.24 * wind + 0.29 * swing)
+		"breach", "dive", "torpedo", "drop":
+			if mode in ["wing", "tip", "tail", "soft"]:
+				return Vector3(-0.025 * wind, 0.038 * wind - 0.025 * swing, 0.24 * wind - 0.27 * swing)
+		"spikes", "ink":
+			if mode in ["soft", "tail", "limb"]:
+				return Vector3(0.032 * swing, 0.020 * wind - 0.045 * swing, 0.15 * swing)
+		"charge", "slam", "beam":
+			if mode == "head" or "cuerno" in label:
+				return Vector3(0.030 * swing, 0.030 * wind, 0.15 * wind - 0.12 * swing)
+	return Vector3.ZERO

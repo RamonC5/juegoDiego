@@ -31,7 +31,7 @@ func _run() -> void:
 	check(stage.level_keys.size() == 3 and stage.checkpoint_positions().size() == 3,
 		"Exactamente tres llaves y tres faroles")
 	check(stage.moving_platforms.size() == 5, "Cinco balsas físicas")
-	check(await _check_goteron(), "Goterón avisa, persigue, causa daño lateral y admite pisotón")
+	await _check_pinza_marea()
 	hero.respawn(stage.DEFINITION.spawn)
 	hero.invulnerability = 100000.0
 	hero.health = 2
@@ -96,34 +96,61 @@ func _run() -> void:
 	_finish()
 
 
-func _check_goteron() -> bool:
-	var enemy: ForestEnemy = stage.enemies[0]
+func _check_pinza_marea() -> void:
+	# Consulta el estado de la instancia ya creada. Este arnés también es
+	# base de otras rutas; no debe precargar el script de fauna antes del jugador.
+	var enemy: Variant = null
+	for contender in stage.enemies:
+		if contender.kind == "pinzamarea" and contender.is_in_group("biome_fauna"):
+			enemy = contender
+			break
+	if not check(enemy != null and enemy.has_visible_art() and enemy.design.attack == "claw",
+			"Pinzamarea es un cangrejo nativo jugable con pinza anunciada"):
+		return
+	var actions: Dictionary = enemy.get_script().get_script_constant_map()["Action"]
+	for contender in stage.enemies:
+		if contender != enemy:
+			contender.set_physics_process(false)
+			contender.collision_layer = 0
+			contender._contact.monitoring = false
 	var start: float = enemy.position.x
 	await step(35)
-	if enemy.kind != "goteron" or not enemy.has_visible_art() or absf(enemy.position.x - start) < 10 or enemy.can_see_player():
-		return false
-	hero.respawn(enemy.position - Vector2(220, 0))
-	hero.invulnerability = 0.0
-	await step(5)
-	if not enemy.can_see_player() or enemy.behaviour != ForestEnemy.Behaviour.NOTICE:
-		return false
-	start = enemy.position.x
-	await step(64)
-	if enemy.behaviour != ForestEnemy.Behaviour.CHASE or enemy.position.x > start - 34.0:
-		return false
+	check(absf(enemy.position.x - start) > 10.0 and not enemy.can_see_player(),
+		"Pinzamarea patrulla de lado y no detecta a Diego desde la salida")
+	hero.respawn(enemy.position - Vector2(float(enemy.design.reach) * 0.65, 0.0))
 	var health: int = hero.health
-	hero.controls.set_virtual_axis(1.0)
-	for frame in 200:
+	for frame in 90:
 		await step(1)
-		if hero.health < health:
+		if enemy.action == actions.TELL:
 			break
-	hero.controls.clear_virtual()
-	if hero.health != health - 1:
-		return false
-	enemy.set_physics_process(false)
+	if not check(enemy.action == actions.TELL and enemy.can_see_player() and enemy.strike_count == 0,
+			"Al detectar a Diego, primero anuncia hacia el lado correcto"):
+		return
+	var aim: Vector2 = enemy.aimed_at
+	var harmless_warning := true
+	var warning_frames := 0
+	while enemy.action == actions.TELL and warning_frames <= 90:
+		harmless_warning = harmless_warning and hero.health == health and enemy.aimed_at == aim
+		warning_frames += 1
+		await step(1)
+	check(harmless_warning and warning_frames >= floori(float(enemy.design.windup) * 60.0) - 1
+		and aim.x < enemy.position.x and enemy.action == actions.STRIKE,
+		"La pinza avisa durante toda su ventana sin daño ni reorientación")
+	for frame in 65:
+		await step(1)
+		if enemy.action == actions.RECOVER:
+			break
+	if not check(enemy.action == actions.RECOVER and enemy.strike_count == 1 and hero.health == health - 1,
+			"Solo la pinza activa quita un corazón y deja una apertura"):
+		return
 	hero.respawn(enemy.position - Vector2(0, 180))
-	await step(50)
-	return not enemy.active
+	health = hero.health
+	for frame in 60:
+		await step(1)
+		if not enemy.active:
+			break
+	check(not enemy.active and hero.velocity.y < 0 and hero.health == health,
+		"Pisotón real durante la recuperación: rebote y ningún daño a Diego")
 
 
 func _move_to(x: float, limit: int = 1800) -> bool:

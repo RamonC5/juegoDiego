@@ -111,7 +111,7 @@ ENEMY_LINE = re.search(r"^enemy_spawns = (.+)$", FOREST_LEVEL.read_text(encoding
 EXPECTED_COMPACT_ENEMIES = sum(
     not any(a < float(x) < b and removed == b - a for a, b, removed in FOREST_BANDS)
     for x in re.findall(r"Vector4\((-?[0-9.]+),", ENEMY_LINE)
-) + 2  # Bosque 1-1 suma Vainete y Remiendo en EnemyEncounters.
+) + 4  # Los dos encuentros del bosque y los dos monos de copa de 1-1.
 
 
 def adb(*args: str, check: bool = True) -> subprocess.CompletedProcess:

@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "character_id": "arcilon",
+  "display_name": "Arcilón",
+  "role": "enemy",
+  "world_ids": [
+    "world_03"
+  ],
+  "design_status": "proposed",
+  "design_version": 1,
+  "visual_reference": {
+    "path": "game/assets/textures/characters/arcilon/idle_v001.png",
+    "option_a_reference": null
+  },
+  "frame_size": [
+    256,
+    230
+  ],
+  "pivot_px": [
+    128.0,
+    230
+  ],
+  "display_scale": 0.27826,
+  "animations": [
+    {
+      "name": "idle_base",
+      "path": "game/assets/textures/characters/arcilon/idle_v001.png",
+      "grid": [
+        1,
+        1
+      ],
+      "frames": 1,
+      "fps": null,
+      "loop": false
+    }
+  ],
+  "motion": {
+    "technique": "raster_mesh",
+    "profile_path": "game/features/enemies/fauna/fauna_03_04.gd",
+    "articulations": [
+      "pie de barro cercano",
+      "pie de barro lejano",
+      "pico de la vasija"
+    ],
+    "movement": "sidestep",
+    "attack": "puff",
+    "habitat": "ground"
+  },
+  "generation": {
+    "tool": "ImageGen integrado",
+    "transparent_background": true,
+    "prompts": "art/characters/fauna_ruinas_hielo/prompts.md",
+    "references": []
+  },
+  "validation": {
+    "alpha_and_padding": "passed",
+    "physical_android": "pending",
+    "frame_poses": "Solo raster de base; malla animada por Godot"
+  },
+  "integration_status": "sprite_checked"
+}

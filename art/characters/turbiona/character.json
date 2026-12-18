@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "character_id": "turbiona",
+  "role": "enemy",
+  "world_ids": [
+    "world_06"
+  ],
+  "design_status": "proposed",
+  "visual_reference": "game/assets/textures/characters/turbiona/idle_v001.png",
+  "frame_size": [
+    392,
+    165
+  ],
+  "pivot_px": [
+    196,
+    157
+  ],
+  "display_scale": {
+    "nominal_height_px": 45,
+    "basis": "altura de ficha del enemigo"
+  },
+  "animations": {
+    "idle": {
+      "path": "game/assets/textures/characters/turbiona/idle_v001.png",
+      "columns": 1,
+      "rows": 1,
+      "frames": 1,
+      "fps": 0,
+      "loop": false
+    }
+  },
+  "generation": {
+    "tool": "image_gen integrada",
+    "prompt": "art/characters/turbiona/prompts.md",
+    "reference_images": []
+  },
+  "motion": {
+    "method": "malla raster 2D",
+    "profile": "game/features/enemies/fauna/fauna_05_06.gd",
+    "actions": [
+      "reposo",
+      "patrulla",
+      "aviso",
+      "ataque",
+      "recuperación",
+      "derrota"
+    ]
+  },
+  "validation": {
+    "rgba": "alfa recortada con margen técnico",
+    "mobile_reference": "inspección de silueta estática a 64px en fondos claros y oscuros",
+    "pending": [
+      "partida en teléfono físico",
+      "partida en Windows físico"
+    ]
+  },
+  "integration_status": "sprite_checked"
+}

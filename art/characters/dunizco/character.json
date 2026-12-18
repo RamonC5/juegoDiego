@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "character_id": "dunizco",
+  "display_name": "Dunizco",
+  "role": "enemy",
+  "world_ids": [
+    "world_03"
+  ],
+  "design_status": "proposed",
+  "design_version": 1,
+  "visual_reference": {
+    "path": "game/assets/textures/characters/dunizco/idle_v001.png",
+    "option_a_reference": null
+  },
+  "frame_size": [
+    256,
+    150
+  ],
+  "pivot_px": [
+    128.0,
+    150
+  ],
+  "display_scale": 0.30667,
+  "animations": [
+    {
+      "name": "idle_base",
+      "path": "game/assets/textures/characters/dunizco/idle_v001.png",
+      "grid": [
+        1,
+        1
+      ],
+      "frames": 1,
+      "fps": null,
+      "loop": false
+    }
+  ],
+  "motion": {
+    "technique": "raster_mesh",
+    "profile_path": "game/features/enemies/fauna/fauna_03_04.gd",
+    "articulations": [
+      "pata trasera cercana",
+      "pata trasera lejana",
+      "pata delantera cercana",
+      "pata delantera lejana",
+      "cola de arenisca",
+      "cabeza de zorro"
+    ],
+    "movement": "creep",
+    "attack": "leap",
+    "habitat": "ground"
+  },
+  "generation": {
+    "tool": "ImageGen integrado",
+    "transparent_background": true,
+    "prompts": "art/characters/fauna_ruinas_hielo/prompts.md",
+    "references": []
+  },
+  "validation": {
+    "alpha_and_padding": "passed",
+    "physical_android": "pending",
+    "frame_poses": "Solo raster de base; malla animada por Godot"
+  },
+  "integration_status": "sprite_checked"
+}

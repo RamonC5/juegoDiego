@@ -1,0 +1,5 @@
+# Imagen fuente de prismaleta
+
+Herramienta image_gen integrada; transparencia solicitada; sin imágenes de referencia.
+
+> Original polished raster 2D game enemy sprite for Super Diego, a colorful mobile side-scrolling platformer for a 10-year-old. ONE character isolated on transparent alpha, centered with generous 10% margin and all limbs visible. Side-ish three-quarter gameplay view facing right, soft modeling and top-left lighting, gorgeous hand-painted contemporary platformer look, original distinct silhouette easy to read at 52 pixels, tonally separated limbs and face, crisp edges, no scratchy outlines. No ground, text, label, watermark, UI, shadow outside body or any secondary objects. Do not copy any existing game character. Character: PRISMALETA, a kite-like crystal cave moth. Two giant asymmetric amber glass fan wings tilted open but not cropped, angular teardrop wing profiles with cobalt seams, body a narrow navy spindle with two triangular pearl eyes at its front. Small antenna paddle at its head, no feet needed on floating moth. Have wings spread sideways in a readable silhouette; clear central pale top target.

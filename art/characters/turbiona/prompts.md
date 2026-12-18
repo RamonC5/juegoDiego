@@ -1,0 +1,5 @@
+# Imagen fuente de turbiona
+
+Herramienta image_gen integrada; transparencia solicitada; sin imágenes de referencia.
+
+> Original polished raster 2D game enemy sprite for Super Diego, a colorful mobile side-scrolling platformer for a 10-year-old. ONE character isolated on transparent alpha, centered with generous 10% margin and all limbs visible. Side-ish three-quarter gameplay view facing right, soft modeling and top-left lighting, gorgeous hand-painted contemporary platformer look, original distinct silhouette easy to read at 52 pixels, tonally separated limbs and face, crisp edges, no scratchy outlines. No ground, text, label, watermark, UI, shadow outside body or any secondary objects. Do not copy any existing game character. Character: TURBIONA, a long squat cobalt-blue mudskipper fish with sturdy curved feet-like fins supporting it on land, chubby clay cheeks, one big gold eye placed high on snout facing right, paddle tail wide and low, dark mauve dorsal stripe. Wide serpentine silhouette with jade flat head crease safe to stomp. No separate objects or water.

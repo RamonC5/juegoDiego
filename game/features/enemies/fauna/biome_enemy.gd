@@ -1,0 +1,564 @@
+class_name BiomeEnemy
+extends ForestEnemy
+## Fauna local: al ver a Diego anuncia, fija una trayectoria y deja una apertura.
+## Los lanzamientos son efectos de este enemigo y se limpian con el farol.
+enum Action { ROAM, TELL, STRIKE, RECOVER }
+const BODY_STRIKES := ["charge", "dive", "leap", "breach", "torpedo", "drop"]
+const RANGED := ["banana", "nut", "volley", "shards", "gust", "puff"]
+const HORIZONTAL := ["tongue", "beam", "claw"]
+const PULSE := ["ink", "spikes", "stomp", "slam"]
+const TERRAIN_MASK := 1
+const WARNING := Color(1.0, 0.88, 0.50)
+const ATTACK_DURATIONS := {
+	"banana": 0.22, "tongue": 0.28, "nut": 0.24, "dive": 0.62, "charge": 0.58,
+	"breach": 0.94, "claw": 0.29, "ink": 0.52, "torpedo": 0.7, "spikes": 0.42,
+	"leap": 0.68, "beam": 0.32, "volley": 0.48, "stomp": 0.45, "shards": 0.30,
+	"gust": 0.38, "drop": 0.63, "slam": 0.29, "puff": 0.27,
+}
+
+var design: Dictionary = {}
+var action: Action = Action.ROAM
+var clock := 0.0
+var remaining := 0.0
+var duration := 0.0
+var aimed_at := Vector2.ZERO
+var takeoff := Vector2.ZERO
+var strike_count := 0
+var _struck := false
+var _emitted := false
+var _turn := -1.0
+var _rest := 0.0
+var _attacks: Array[Dictionary] = []
+var _trace := PackedVector2Array()
+var _visual_home := Vector2.ZERO
+
+
+func _ready() -> void:
+	add_to_group("biome_fauna")
+	super._ready()
+	_rest = 0.30 + float(spawn_index % 5) * 0.17
+
+
+func _body_spec() -> Vector4:
+	var h := float(design.get("height", 55.0))
+	return Vector4(float(design.get("half_width", 22.0)), h, h - 8.0, h - 7.0)
+
+
+func _sprite_texture() -> Texture2D:
+	return design.texture
+
+
+func _visual_spec() -> Dictionary:
+	var habitat: String = design.habitat
+	var air := habitat != "ground"
+	var joints: Array = []
+	var assets: Array = design.get("joints", [])
+	for i in mini(assets.size(), 8):
+		var pivot: Variant = assets[i]
+		if pivot is Dictionary:
+			joints.append(pivot)
+		elif pivot is Vector2:
+			var mode := "wing" if habitat == "air" else ("soft" if habitat == "water" else "foot")
+			joints.append(EnemyMotionProfiles.joint("miembro %d" % i, pivot,
+				Vector4(pivot.x, pivot.y + 0.10, 0.18, 0.20), 0.18, float(i) * PI, mode))
+	if joints.is_empty():
+		var mode := "wing" if habitat == "air" else ("tail" if habitat == "water" else "foot")
+		joints = [
+			EnemyMotionProfiles.joint("apoyo delantero", Vector2(0.68, 0.70), Vector4(0.74, 0.82, 0.19, 0.20), 0.13, 0.0, mode),
+			EnemyMotionProfiles.joint("apoyo trasero", Vector2(0.32, 0.68), Vector4(0.25, 0.82, 0.19, 0.20), 0.12, PI, mode),
+		]
+	return {"joints": joints, "region": Rect2(0, 0, 1, 1), "frequency": 1.7 if habitat == "perch" else 2.45,
+		"flying": air, "gait": Vector4(52.0, 0.64, 0.066, 0.064), "natural": true}
+
+
+func is_flyer() -> bool:
+	return design.get("habitat", "ground") != "ground"
+
+
+func flight_position(seconds: float) -> Vector2:
+	var half := clampf((patrol.y - patrol.x) * 0.5, 0.0, 140.0)
+	var t := seconds * 1.10 + float(spawn_index % 8) * 0.43
+	match str(design.movement):
+		"orbit": return _home + Vector2(sin(t) * half, cos(t) * 20.0)
+		"hover": return _home + Vector2(sin(t * 0.64) * half * 0.41, sin(t * 2.0) * 17.0)
+		"swing": return _home + Vector2(sin(t * 1.65) * half, (1.0 - cos(t * 1.65)) * 14.0)
+		"glide": return _home + Vector2(sin(t * 0.75) * half, cos(t * 0.75) * 10.0)
+		"swim": return _home + Vector2(sin(t * 1.15) * half * 0.68, sin(t * 1.45) * 12.0)
+		"bob": return _home + Vector2(sin(t * 0.56) * half * 0.55, sin(t * 1.9) * 23.0)
+	return _home
+
+
+func can_see_player() -> bool:
+	return _eligible()
+
+
+func reset_awareness() -> void:
+	super.reset_awareness()
+	action = Action.ROAM
+	remaining = 0
+	_rest = 0.45
+	clock = 0
+	_attacks.clear()
+	_trace.clear()
+	_visual.position = _visual_home
+	_visual.scale = Vector2.ONE * _scale
+	queue_redraw()
+
+
+func defeat(by_throw: bool) -> void:
+	_attacks.clear()
+	_trace.clear()
+	action = Action.ROAM
+	queue_redraw()
+	super.defeat(by_throw)
+
+
+func _eligible() -> bool:
+	if not is_instance_valid(player) or player.dead or player.celebrating or _inside_sanctuary(player.global_position):
+		return false
+	var attack: String = design.attack
+	var difference: Vector2 = _player_center() - _source()
+	var vertical := 295.0 if attack in ["banana", "drop", "breach", "dive", "beam"] else (130.0 if is_flyer() else 92.0)
+	var reach := float(design.reach)
+	if attack == "breach":
+		# Se busca a Diego alrededor de la plataforma, no en la siguiente playa.
+		if absf(difference.x) >= minf(190.0, reach) or difference.y >= 24.0 or difference.y <= -vertical:
+			return false
+		# La balsa unilateral permite salir del agua; una pared maciza no.
+		var opening := _source() + Vector2(0, -minf(float(design.get("surface_offset", 55.0)), 60.0))
+		return _clear(_source(), opening, true)
+	if absf(difference.x) > reach or absf(difference.y) > vertical:
+		return false
+	if attack in ["tongue", "claw"] and absf(_player_center().y - _horizontal_origin().y) > 52.0:
+		return false
+	return _clear(_source(), _player_center())
+
+
+func _local_turn_available() -> bool:
+	for node in get_tree().get_nodes_in_group("biome_fauna"):
+		var other := node as BiomeEnemy
+		if other != null and other != self and other.active and other.action in [Action.TELL, Action.STRIKE] \
+				and absf(other.global_position.x - global_position.x) < 280.0:
+			return false
+	return true
+
+
+func _physics_process(delta: float) -> void:
+	if not active or not is_instance_valid(player):
+		return
+	if absf(player.global_position.x - global_position.x) > SIMULATION_RANGE:
+		if action != Action.ROAM or not _attacks.is_empty():
+			reset_awareness()
+		return
+	clock += delta
+	_rest = maxf(0, _rest - delta)
+	remaining = maxf(0, remaining - delta)
+	match action:
+		Action.ROAM:
+			_roam(delta)
+			if _rest <= 0.0 and _eligible() and _local_turn_available():
+				_begin_tell()
+		Action.TELL:
+			_hold(delta)
+			# Salir del alcance o usar una pared como cobertura cancela la intención
+			# si todavía no arrancó, pero el aviso nunca gira para seguir al jugador.
+			if player.dead or player.celebrating or _inside_sanctuary(player.global_position):
+				_recover()
+			elif remaining <= 0.0:
+				_begin_strike()
+		Action.STRIKE:
+			_run_strike(delta)
+			if remaining <= 0.0:
+				_recover()
+		Action.RECOVER:
+			_reposition(delta)
+			if remaining <= 0.0:
+				action = Action.ROAM
+				_rest = 0.24 + 0.10 * float(spawn_index % 4)
+	_advance_projectiles(delta)
+	_animate(delta)
+	if not _safe_from_passive_hit():
+		_check_contact()
+	queue_redraw()
+
+
+func _safe_from_passive_hit() -> bool:
+	# La silueta queda pisable durante el descanso; el daño no duplica el ataque.
+	var attack: String = design.attack
+	return action != Action.STRIKE or attack in BODY_STRIKES
+
+
+func _begin_tell() -> void:
+	action = Action.TELL
+	duration = maxf(0.58, float(design.windup))
+	remaining = duration
+	aimed_at = _player_center()
+	takeoff = global_position
+	_turn = -1.0 if aimed_at.x < global_position.x else 1.0
+	_direction = _turn
+	_trace.clear()
+
+
+func _begin_strike() -> void:
+	action = Action.STRIKE
+	duration = float(ATTACK_DURATIONS.get(design.attack, 0.4))
+	remaining = duration
+	takeoff = global_position
+	_struck = false
+	_emitted = false
+	strike_count += 1
+
+
+func _recover() -> void:
+	action = Action.RECOVER
+	remaining = maxf(1.28, float(design.recovery))
+	_trace.clear()
+
+
+func _source() -> Vector2:
+	return global_position - Vector2(0, _height * 0.53)
+
+
+func _player_center() -> Vector2:
+	return player.global_position - Vector2(0, 23.0 if player.crouching else 44.0)
+
+
+func _horizontal_origin() -> Vector2:
+	if design.attack == "tongue":
+		# Lengua baja: saltarla. El rayo alto sí permite pasar agachado.
+		return global_position - Vector2(0, 33)
+	if design.attack == "beam":
+		return global_position - Vector2(0, 61)
+	return global_position - Vector2(0, 43)
+
+
+func _attack_ray(origin: Vector2) -> Vector2:
+	if design.attack == "beam" and is_flyer():
+		var aim := aimed_at - origin
+		if aim.length_squared() > 0.1:
+			return aim.normalized()
+	return Vector2(_turn, 0.0)
+
+
+func _clip(from: Vector2, to: Vector2, pass_ferry_upward: bool = false) -> Vector2:
+	if from.distance_squared_to(to) < 0.01:
+		return to
+	var query := PhysicsRayQueryParameters2D.create(from, to, TERRAIN_MASK)
+	query.exclude = [get_rid()]
+	var space := get_world_2d().direct_space_state
+	var obstacle := space.intersect_ray(query)
+	if pass_ferry_upward and to.y < from.y:
+		# La consulta de rayos no aplica las reglas unilaterales del cuerpo.
+		# Solo se ignora al subir desde debajo de una balsa con apoyo unilateral.
+		for attempt in 4:
+			var ferry := obstacle.get("collider") as ForestMovingPlatform
+			if ferry == null or not ferry.is_ferry or from.y < ferry.global_position.y:
+				break
+			var excluded := query.exclude
+			excluded.append(ferry.get_rid())
+			query.exclude = excluded
+			obstacle = space.intersect_ray(query)
+	return to if obstacle.is_empty() else Vector2(obstacle.position)
+
+
+func _clear(from: Vector2, to: Vector2, pass_ferry_upward: bool = false) -> bool:
+	return _clip(from, to, pass_ferry_upward).distance_squared_to(to) < 1.0
+
+
+func _hit_point(from: Vector2, to: Vector2, radius: float, source: Vector2) -> bool:
+	if not is_instance_valid(player) or player.dead or player.celebrating or _inside_sanctuary(player.global_position):
+		return false
+	var center := _player_center()
+	var near := Geometry2D.get_closest_point_to_segment(center, from, to) if not from.is_equal_approx(to) else from
+	return center.distance_to(near) < radius and _clear(source, center) and player.take_damage(source)
+
+
+func _advance_ground_movement(delta: float, target_speed: float) -> void:
+	var direction := signf(target_speed)
+	if not _can_step(direction, absf(target_speed) * delta):
+		target_speed = 0.0
+	velocity.x = move_toward(velocity.x, target_speed, delta * (1100.0 if action == Action.STRIKE else 520.0))
+	if not _can_step(signf(velocity.x), absf(velocity.x) * delta):
+		velocity.x = 0.0
+	velocity.y = minf(velocity.y + 1640.0 * delta, 900.0)
+	move_and_slide()
+
+
+func _hold(delta: float) -> void:
+	if not is_flyer():
+		_advance_ground_movement(delta, 0.0)
+	else:
+		velocity = Vector2.ZERO
+
+
+func _follow_between_attacks() -> bool:
+	# Los cazadores se acercan dentro de su territorio. Emboscadas y centinelas
+	# (mono, pez saltador, erizo...) esperan en su propio medio.
+	if (design.attack not in ["charge", "leap", "dive", "claw"] or design.movement == "anchor"
+			or player.dead or player.celebrating or _inside_sanctuary(player.global_position)):
+		return false
+	var difference := _player_center() - _source()
+	return (absf(difference.x) > float(design.reach)
+		and absf(difference.x) <= float(design.reach) + 115.0 and absf(difference.y) < 80.0
+		and _clear(_source(), _player_center()))
+
+
+func _roam(delta: float) -> void:
+	var move: String = design.movement
+	var speed := float(design.speed)
+	if is_flyer():
+		flight_seconds += delta
+		var at := flight_position(flight_seconds)
+		if _follow_between_attacks():
+			at.x = clampf(at.x + signf(player.position.x - position.x) * 30.0, patrol.x, patrol.y)
+		_travel_air(at, speed, delta)
+		return
+	if position.x <= patrol.x + 8.0 and _direction < 0:
+		_direction = 1.0
+	elif position.x >= patrol.y - 8.0 and _direction > 0:
+		_direction = -1.0
+	elif not _can_step(_direction, 10.0) and _can_step(-_direction, 10.0):
+		_direction *= -1.0
+	if _follow_between_attacks():
+		var look := signf(player.position.x - position.x)
+		if _can_step(look, 16.0) and position.x + look * 16.0 > patrol.x and position.x + look * 16.0 < patrol.y:
+			_direction = look
+	match move:
+		"sidestep": speed *= 0.32 + 0.68 * pow(absf(sin(clock * 5.2)), 3.0)
+		"creep": speed *= 0.46 + 0.54 * absf(sin(clock * 2.8))
+		"anchor": speed = 0.0
+		"burrow": speed *= smoothstep(0.05, 0.5, sin(clock * 2.6))
+		"skate": speed *= 0.70 + 0.45 * sin(clock * 2.1)
+		"hop":
+			if is_on_floor() and fposmod(clock, 1.0) < delta * 1.2:
+				velocity.y = -230.0
+	_advance_ground_movement(delta, _direction * speed)
+
+
+func _travel_air(goal: Vector2, speed: float, delta: float) -> void:
+	var movement := position.move_toward(goal, speed * delta) - position
+	velocity = movement / maxf(delta, 0.001)
+	if _can_approach_sanctuary(global_position + movement):
+		move_and_collide(movement)
+	if absf(velocity.x) > 4.0 and action == Action.ROAM:
+		_direction = signf(velocity.x)
+
+
+func _reposition(delta: float) -> void:
+	if is_flyer():
+		_travel_air(_home, maxf(125.0, float(design.speed)), delta)
+	else:
+		var offset := _home.x - position.x
+		var speed := minf(90.0, absf(offset) * 2.2)
+		_advance_ground_movement(delta, signf(offset) * speed)
+
+
+func _run_strike(delta: float) -> void:
+	var attack: String = design.attack
+	var u := clampf(1.0 - remaining / duration, 0, 1)
+	if attack in BODY_STRIKES:
+		_body_strike(attack, u, delta)
+	else:
+		_hold(delta)
+		if attack in RANGED:
+			if not _emitted:
+				_emitted = true
+				_throw(attack)
+		elif attack in HORIZONTAL:
+			var start := _horizontal_origin()
+			var reach := float(design.reach) * (smoothstep(0.0, 0.28, u) * (1.0 - smoothstep(0.67, 1.0, u)) if attack == "tongue" else 1.0)
+			var end := _clip(start, start + _attack_ray(start) * reach)
+			_trace = PackedVector2Array([to_local(start), to_local(end)])
+			if not _struck and u > 0.10:
+				_struck = _hit_point(start, end, 24.0 if attack == "claw" else 20.0, start)
+		elif attack in PULSE:
+			_pulse(attack, u)
+
+
+func _body_strike(attack: String, u: float, delta: float) -> void:
+	var before := _source()
+	var max_run := minf(float(design.reach), 220.0)
+	if not is_flyer():
+		if attack == "leap" and u < 0.10 and is_on_floor():
+			velocity.y = -390.0
+		_advance_ground_movement(delta, _turn * minf(max_run / duration, 340.0))
+	else:
+		var start := position + takeoff - global_position
+		var goal := start
+		match attack:
+			"breach":
+				var shift := clampf(aimed_at.x - takeoff.x, -125.0, 125.0)
+				var rise := clampf(takeoff.y - aimed_at.y + 36.0, 105.0, 230.0)
+				goal += Vector2(shift * u, -sin(PI * u) * rise)
+			"drop": goal += Vector2(0.0, minf(max_run, 174.0) * u)
+			"dive": goal += Vector2(_turn * max_run * u, minf(max_run * 0.55, 102.0) * sin(PI * u * 0.5))
+			"torpedo": goal += Vector2(_turn * max_run * u, -sin(PI * u) * float(design.get("torpedo_rise", -28.0)))
+			_: goal += Vector2(_turn * max_run * u, -sin(PI * u) * 65.0)
+		_travel_air(goal, 670.0, delta)
+	if not _struck:
+		_struck = _hit_point(before, _source(), maxf(25.0, _half_width + 13.0), _source())
+
+
+func _pulse(attack: String, u: float) -> void:
+	var origin := _source() if attack in ["ink", "spikes"] else global_position - Vector2(0, 28)
+	var outer := float(design.reach)
+	var radius := outer * smoothstep(0.0, 0.70, u)
+	var ground_wave := attack in ["stomp", "slam"]
+	var extent := _clip(origin, origin + Vector2(_turn * radius, 0))
+	var extent2 := _clip(origin, origin - Vector2(_turn * radius, 0))
+	_trace = PackedVector2Array([to_local(extent2), to_local(origin), to_local(extent)])
+	if not _struck and u > 0.17:
+		if ground_wave:
+			_struck = _hit_point(extent2, extent, 25.0 if attack == "slam" else 19.0, origin)
+		else:
+			_struck = _hit_point(origin, origin, radius, origin)
+
+
+func _throw(attack: String) -> void:
+	var origin := _source() + Vector2(_turn * 15.0, -4.0)
+	var aim := aimed_at - origin
+	match attack:
+		"banana":
+			var trip := clampf(0.67 + absf(aim.x) / 650.0, 0.68, 1.16)
+			_add_projectile(origin, Vector2(clampf(aim.x / trip, -265.0, 265.0), aim.y / trip - 290.0 * trip),
+				580.0, 1.55, 10.0)
+		"nut":
+			_add_projectile(origin, Vector2(_turn * 195.0, -80.0), 550.0, 1.6, 12.0)
+		"gust":
+			_add_projectile(origin, Vector2(_turn * 200.0, 0.0), 0.0, 1.02, 16.0)
+		"volley":
+			var vector := Vector2(_turn, clampf(aim.y / (absf(aim.x) + 35.0), -0.5, 0.5)).normalized()
+			for angle in [-0.15, 0.15]:
+				_add_projectile(origin, vector.rotated(angle) * 243.0, 100.0, 0.92, 9.0)
+		"shards":
+			for slope in [-0.39, 0.0, 0.39]:
+				_add_projectile(origin, Vector2(_turn * 225.0, slope * 225.0), 0.0, 0.80, 8.0)
+		"puff":
+			_add_projectile(origin, Vector2(_turn * 172.0, -210.0), 460.0, 1.07, 15.0)
+
+
+func _add_projectile(origin: Vector2, launch: Vector2, gravity: float, lifetime: float, radius: float) -> void:
+	_attacks.append({"point": origin, "velocity": launch, "gravity": gravity, "ttl": lifetime, "radius": radius, "blocked": false})
+
+
+func _advance_projectiles(delta: float) -> void:
+	for i in range(_attacks.size() - 1, -1, -1):
+		var shot: Dictionary = _attacks[i]
+		var start: Vector2 = shot.point
+		shot.velocity.y += float(shot.gravity) * delta
+		var target := start + Vector2(shot.velocity) * delta
+		var end := _clip(start, target)
+		shot.ttl -= delta
+		if not end.is_equal_approx(target) and design.attack == "nut" and shot.velocity.y > 0.0:
+			var roll := end - Vector2(0, 10)
+			if _clear(start, roll) and _clear(roll, roll + Vector2(signf(shot.velocity.x) * 17.0, 0.0)):
+				shot.point = roll
+				shot.velocity.y = 0
+				shot.blocked = false
+				continue
+		if shot.ttl <= 0.0 or not end.is_equal_approx(target) \
+				or _hit_point(start, end, float(shot.radius) + 14.0, start):
+			_attacks.remove_at(i)
+		else:
+			shot.point = end
+
+
+func _animate(delta: float) -> void:
+	var face := _direction
+	if action in [Action.TELL, Action.STRIKE]:
+		face = _turn
+	var hint := action == Action.TELL
+	var strike := action == Action.STRIKE
+	var windup_pose := smoothstep(0.0, duration, duration - remaining) if hint else 0.0
+	var strike_pose := 1.0 - smoothstep(0.0, duration, duration - remaining) if strike else 0.0
+	_visual.action_tag = design.attack
+	_visual.action_tell = move_toward(_visual.action_tell, windup_pose, delta * 8.0)
+	_visual.action_strike = move_toward(_visual.action_strike, strike_pose, delta * 15.0)
+	_visual.face_left((face < 0.0) != bool(design.get("faces_left", false)), true)
+	_visual.advance(delta, velocity.x, not is_flyer() and is_on_floor(), hint or strike, hint)
+	var pitch := 0.0
+	if hint:
+		pitch = -0.10 * face * smoothstep(0, duration, duration - remaining)
+	elif strike and str(design.attack) in BODY_STRIKES:
+		pitch = clampf(velocity.y / 1150.0, -0.29, 0.29) * face
+	_visual.rotation = lerpf(_visual.rotation, pitch, 1.0 - exp(-delta * 12.0))
+	var squeeze := 0.88 if hint and design.attack in ["leap", "spikes", "breach", "slam"] else 1.0
+	_visual.scale.y = lerpf(_visual.scale.y, _scale * squeeze, 1.0 - exp(-delta * 12.0))
+
+
+func _draw() -> void:
+	if design.is_empty() or not active:
+		return
+	var color: Color = design.color
+	var attack: String = design.attack
+	if action == Action.TELL:
+		var progress := 1.0 - remaining / maxf(duration, 0.001)
+		var glyph := Vector2(0, -_height - 20)
+		# La silueta y geometría (no el color por sí solo) anuncian la acción.
+		draw_circle(glyph, 13, Color(0.10, 0.10, 0.12, 0.9))
+		draw_arc(glyph, 13, -PI / 2.0, -PI / 2.0 + TAU * progress, 16, WARNING, 3.0, true)
+		draw_line(glyph - Vector2(0, 6), glyph + Vector2(0, 1), WARNING, 3.0, true)
+		draw_circle(glyph + Vector2(0, 6), 1.7, WARNING)
+		_draw_warning(attack, progress)
+	elif action == Action.STRIKE and _trace.size() >= 2:
+		if attack in HORIZONTAL:
+			draw_line(_trace[0], _trace[1], Color(0.10, 0.08, 0.10, 0.88), 18 if attack == "tongue" else 13, true)
+			draw_line(_trace[0], _trace[1], color.lightened(0.2), 11 if attack == "tongue" else 7, true)
+			draw_circle(_trace[1], 6 if attack == "tongue" else 4, color.lightened(0.35))
+		if attack in PULSE:
+			var radius := _trace[1].distance_to(_trace[2])
+			if attack in ["stomp", "slam"]:
+				draw_line(_trace[0], _trace[2], color.lightened(0.35), 8, true)
+			else:
+				draw_arc(_trace[1], radius, 0, TAU, 28, color.lightened(0.26), 5, true)
+	for shot: Dictionary in _attacks:
+		var point := to_local(Vector2(shot.point))
+		var radius := float(shot.radius)
+		match attack:
+			"banana":
+				var tail := Vector2(-signf(shot.velocity.x) * 4.0, -2.0)
+				draw_arc(point + tail, radius, 0.15, PI - 0.12, 14, Color(0.20, 0.13, 0.035), 10, true)
+				draw_arc(point + tail, radius, 0.15, PI - 0.12, 14, Color(1.0, 0.81, 0.20), 6, true)
+			"shards":
+				draw_colored_polygon(PackedVector2Array([point + Vector2(0, -radius), point + Vector2(radius, 0),
+					point + Vector2(0, radius), point - Vector2(radius, 0)]), color.lightened(0.28))
+			"gust":
+				for n in 3:
+					draw_arc(point, radius + n * 3, -PI * 0.5, PI * 0.5, 12, color.lightened(0.35), 2.0, true)
+			_:
+				draw_circle(point, radius + 2.0, Color(0.10, 0.07, 0.10, 0.92))
+				draw_circle(point, radius, color.lightened(0.20))
+				draw_circle(point - Vector2(3, 3), radius * 0.32, color.lightened(0.63))
+
+
+func _draw_warning(attack: String, progress: float) -> void:
+	var ghost := Color(WARNING, 0.5 + 0.38 * progress)
+	var reach := float(design.reach)
+	if attack == "breach":
+		var y := float(design.get("surface_offset", 55.0)) + global_position.y - _home_global.y
+		var x := clampf((aimed_at.x - takeoff.x) * 0.38, -40, 40)
+		for n in 2:
+			draw_arc(Vector2(x, -y), 14.0 + n * 11.0 + progress * 10.0, PI, TAU, 18, ghost, 2.5, true)
+		for n in 3:
+			var rise := fposmod(progress + float(n) * 0.27, 1.0)
+			draw_arc(Vector2(x + (n - 1) * 12.0, -y + 27.0 * (1.0 - rise)), 3.0 + rise * 2.0,
+				0.0, TAU, 10, ghost, 1.4, true)
+	elif attack in HORIZONTAL or attack in ["charge", "drop", "dive", "torpedo"]:
+		var origin := to_local(_horizontal_origin()) if attack in HORIZONTAL else Vector2(0, -_height * 0.55)
+		var aim := _attack_ray(to_global(origin)) * reach
+		if attack == "drop": aim = Vector2(0, reach)
+		if attack == "dive": aim = Vector2(_turn * reach, reach * 0.5)
+		var end := origin + aim
+		draw_dashed_line(origin, end, ghost, 3, 11, true, true)
+	elif attack in PULSE:
+		draw_arc(Vector2(0, -20), reach, PI if attack in ["slam", "stomp"] else 0.0,
+			TAU, 25, ghost, 2.5, true)
+	elif attack == "shards":
+		for slope in [-0.39, 0.0, 0.39]:
+			var origin := Vector2(0, -_height * 0.55)
+			draw_dashed_line(origin, origin + Vector2(_turn, slope) * reach, ghost, 2, 12, true, true)
+	elif attack in RANGED:
+		var target := to_local(aimed_at)
+		draw_arc(target, 20.0 - progress * 7.0, 0, TAU, 19, ghost, 2.5, true)
+	else:
+		draw_arc(Vector2(0, -20), 29.0, PI, TAU, 17, ghost, 2.5, true)

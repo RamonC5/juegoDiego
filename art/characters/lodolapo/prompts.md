@@ -1,0 +1,5 @@
+# Imagen fuente de lodolapo
+
+Herramienta image_gen integrada; transparencia solicitada; sin imágenes de referencia.
+
+> Original polished raster 2D game enemy sprite for Super Diego, a colorful mobile side-scrolling platformer for a 10-year-old. ONE character isolated on transparent alpha, centered with generous 10% margin and all limbs visible. Side-ish three-quarter gameplay view facing right, soft modeling and top-left lighting, gorgeous hand-painted contemporary platformer look, original distinct silhouette easy to read at 52 pixels, tonally separated limbs and face, crisp edges, no scratchy outlines. No ground, text, label, watermark, UI, shadow outside body or any secondary objects. Do not copy any existing game character. Character: LODO​LAPO, a low broad terracotta mud bullfrog with a bulbous round apricot throat, squashed cold-plum eyelids, moss flecks on shoulders, short thick ochre hind feet, and brown webbed front pads. Bellied on ground, sly humorous expression; prominent flat safe-if-stompable mossy head. Width noticeably larger than height. No splash marks outside sprite.
