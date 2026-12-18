@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "project": "Super Diego",
+  "character_id": "chispero",
+  "role": "enemy",
+  "request_scope": "sprites",
+  "world_ids": [],
+  "design_status": "proposed",
+  "confirmed_user_requirements": [
+    "Más enemigos distintos",
+    "Movimiento de extremidades natural",
+    "Legibilidad en una aventura de plataformas 2D"
+  ],
+  "proposed_design_choices": [
+    "Salamandra terrestre de paso bajo y decidido. Tolera animación en cuatro fases de apoyo; la cola empieza en la cadera y su punta responde con retraso."
+  ],
+  "identity": {
+    "display_name": "Chispero",
+    "concept": "Salamandra terrestre de paso bajo y decidido. Tolera animación en cuatro fases de apoyo; la cola empieza en la cadera y su punta responde con retraso.",
+    "silhouette": "Cuerpo largo y bajo, cuatro pies bajos en dos planos, cola en espiral con espacio libre encima y detrás.",
+    "proportions": "cuerpo bajo y silueta con espacios libres",
+    "palette": [
+      "cobre encendido",
+      "burdeos",
+      "ámbar",
+      "crema"
+    ],
+    "materials": [
+      "Piel de arcilla vulcánica con moteado mate",
+      "Reflejos cálidos suaves sin partículas"
+    ],
+    "clothing_and_accessories": []
+  },
+  "visual_direction": {
+    "medium": "raster_2d_hd",
+    "view": "side",
+    "facing": "right",
+    "finish": "sombreado cálido y textura con bordes limpios",
+    "option_a_reference": null,
+    "canonical_reference_paths": [
+      "game/assets/textures/characters/moflete/idle_v001.png"
+    ],
+    "lighting": "superior izquierda"
+  },
+  "proposed_technical_defaults": {
+    "frame_size": [
+      1000,
+      452
+    ],
+    "pivot_px": [
+      500,
+      452
+    ],
+    "padding_px": 7,
+    "format": "PNG_RGBA",
+    "transparent_background": true
+  },
+  "motion_requirements": {
+    "anatomy_and_visible_limbs": [
+      "Cuatro pies con apoyo alterno",
+      "Cola articulada desde la cadera, con flexión progresiva",
+      "Cuello bajo y adelantado"
+    ],
+    "technique": "raster_mesh",
+    "independent_arm_and_hand_motion": false,
+    "harmonic_wing_motion": false,
+    "wing_tip_phase_lag": false
+  },
+  "animations_requested": [
+    {
+      "name": "idle",
+      "frames": 1,
+      "description": "Pose base para malla articulada; no es una hoja de animación"
+    }
+  ],
+  "gameplay_readability": {
+    "non_color_cues": [
+      "Cuerpo largo y bajo, cuatro pies bajos en dos planos, cola en espiral con espacio libre encima y detrás.",
+      "Ojo ámbar oblicuo y sonrisa sesgada sin dientes."
+    ]
+  }
+}

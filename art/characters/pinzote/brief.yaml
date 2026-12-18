@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "project": "Super Diego",
+  "character_id": "pinzote",
+  "role": "enemy",
+  "request_scope": "sprites",
+  "world_ids": [],
+  "design_status": "proposed",
+  "confirmed_user_requirements": [
+    "Más enemigos distintos",
+    "Movimiento de extremidades natural",
+    "Legibilidad en una aventura de plataformas 2D"
+  ],
+  "proposed_design_choices": [
+    "Cangrejo de bajamar que se desplaza de lado. La mano de la pinza puede cerrar con un toque después que el brazo; los apoyos alternan por grupos."
+  ],
+  "identity": {
+    "display_name": "Pinzote",
+    "concept": "Cangrejo de bajamar que se desplaza de lado. La mano de la pinza puede cerrar con un toque después que el brazo; los apoyos alternan por grupos.",
+    "silhouette": "Caparazón ovalado bajo, dos pinzas desiguales extendidas a los lados, patas en abanico.",
+    "proportions": "cuerpo bajo y silueta con espacios libres",
+    "palette": [
+      "verde azulado",
+      "albaricoque",
+      "arena"
+    ],
+    "materials": [
+      "Caparazón de esmalte marino con pátina",
+      "Pinzas y patas color albaricoque con motas"
+    ],
+    "clothing_and_accessories": []
+  },
+  "visual_direction": {
+    "medium": "raster_2d_hd",
+    "view": "side",
+    "facing": "right",
+    "finish": "sombreado cálido y textura con bordes limpios",
+    "option_a_reference": null,
+    "canonical_reference_paths": [
+      "game/assets/textures/characters/goteron/idle_v001.png"
+    ],
+    "lighting": "superior izquierda"
+  },
+  "proposed_technical_defaults": {
+    "frame_size": [
+      1000,
+      410
+    ],
+    "pivot_px": [
+      500,
+      410
+    ],
+    "padding_px": 7,
+    "format": "PNG_RGBA",
+    "transparent_background": true
+  },
+  "motion_requirements": {
+    "anatomy_and_visible_limbs": [
+      "Brazos y pinzas cercana y lejana",
+      "Apoyos laterales separados y anticipación visual con las pinzas"
+    ],
+    "technique": "raster_mesh",
+    "independent_arm_and_hand_motion": true,
+    "harmonic_wing_motion": false,
+    "wing_tip_phase_lag": false
+  },
+  "animations_requested": [
+    {
+      "name": "idle",
+      "frames": 1,
+      "description": "Pose base para malla articulada; no es una hoja de animación"
+    }
+  ],
+  "gameplay_readability": {
+    "non_color_cues": [
+      "Caparazón ovalado bajo, dos pinzas desiguales extendidas a los lados, patas en abanico.",
+      "Dos ojos a distinta altura y sonrisa breve, orientados hacia delante."
+    ]
+  }
+}

@@ -1,5 +1,5 @@
 extends Node2D
-## Visor de autoría de los siete diseños. No introduce nuevos enemigos en el bosque.
+## Visor de los enemigos que ya pueden aparecer en las aventuras.
 
 var visuals: Array[EnemyVisual] = []
 var playing: bool = true
@@ -13,21 +13,23 @@ func _ready() -> void:
 	title.position = Vector2(36, 18)
 	title.add_theme_font_size_override("font_size", 30)
 	add_child(title)
-	for index in EnemyMotionProfiles.IDS.size():
-		var id: String = EnemyMotionProfiles.IDS[index]
+	var ids := EnemyMotionProfiles.IDS + EnemyMotionProfiles.NEW_IDS
+	var names := EnemyMotionProfiles.NAMES + EnemyMotionProfiles.NEW_NAMES
+	for index in ids.size():
+		var id: String = ids[index]
 		var visual := EnemyVisual.new()
 		visual.configure(id, load("res://game/assets/textures/characters/%s/idle_v001.png" % id))
 		var column: int = index % 4
 		var row: int = index / 4
 		var holder := Node2D.new()
-		holder.position = Vector2(165 + column * 312, 320 + row * 280)
+		holder.position = Vector2(165 + column * 312, 237 + row * 180)
 		add_child(holder)
 		var atlas := visual.texture as AtlasTexture
-		visual.scale = Vector2.ONE * minf(240.0 / atlas.region.size.x, 205.0 / atlas.region.size.y)
+		visual.scale = Vector2.ONE * minf(237.0 / atlas.region.size.x, 145.0 / atlas.region.size.y)
 		holder.add_child(visual)
 		visuals.append(visual)
 		var name_label := Label.new()
-		name_label.text = EnemyMotionProfiles.NAMES[index]
+		name_label.text = names[index]
 		name_label.position = Vector2(-130, 12)
 		name_label.size.x = 260
 		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -51,7 +53,7 @@ func _ready() -> void:
 	)
 	controls.add_child(reduce)
 	_status = Label.new()
-	_status.text = "Visor de animaciones · 3 diseños aún sin IA de nivel"
+	_status.text = "Visor de animaciones · reparto de campaña"
 	controls.add_child(_status)
 	pause_button.grab_focus()
 

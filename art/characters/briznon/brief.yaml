@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "project": "Super Diego",
+  "character_id": "briznon",
+  "role": "enemy",
+  "request_scope": "sprites",
+  "world_ids": [],
+  "design_status": "proposed",
+  "confirmed_user_requirements": [
+    "Más enemigos distintos",
+    "Movimiento de extremidades natural",
+    "Legibilidad en una aventura de plataformas 2D"
+  ],
+  "proposed_design_choices": [
+    "Escarabajo volador. Sus dos alas flexibles tienen un aleteo común, con un leve desfase de las puntas; los élitros acompañan sin reproducir el mismo recorrido."
+  ],
+  "identity": {
+    "display_name": "Briznón",
+    "concept": "Escarabajo volador. Sus dos alas flexibles tienen un aleteo común, con un leve desfase de las puntas; los élitros acompañan sin reproducir el mismo recorrido.",
+    "silhouette": "Escarabajo flotante compacto, dos alas pálidas bien separadas, élitros de esmalte y antenas redondeadas.",
+    "proportions": "cuerpo bajo y silueta con espacios libres",
+    "palette": [
+      "azul petróleo",
+      "verde celadón",
+      "latón",
+      "azul marino"
+    ],
+    "materials": [
+      "Élitros de esmalte verdiazul",
+      "Membranas de celadón con nervios finos",
+      "Abdomen azul oscuro"
+    ],
+    "clothing_and_accessories": []
+  },
+  "visual_direction": {
+    "medium": "raster_2d_hd",
+    "view": "side",
+    "facing": "right",
+    "finish": "sombreado cálido y textura con bordes limpios",
+    "option_a_reference": null,
+    "canonical_reference_paths": [
+      "game/assets/textures/characters/noctilo/idle_v001.png"
+    ],
+    "lighting": "superior izquierda"
+  },
+  "proposed_technical_defaults": {
+    "frame_size": [
+      1000,
+      652
+    ],
+    "pivot_px": [
+      500,
+      652
+    ],
+    "padding_px": 9,
+    "format": "PNG_RGBA",
+    "transparent_background": true
+  },
+  "motion_requirements": {
+    "anatomy_and_visible_limbs": [
+      "Ala cercana y lejana con pivotes independientes",
+      "Flexión retrasada en las puntas",
+      "Élitros y antenas con respuesta secundaria"
+    ],
+    "technique": "raster_mesh",
+    "independent_arm_and_hand_motion": false,
+    "harmonic_wing_motion": true,
+    "wing_tip_phase_lag": true
+  },
+  "animations_requested": [
+    {
+      "name": "idle",
+      "frames": 1,
+      "description": "Pose base para malla articulada; no es una hoja de animación"
+    }
+  ],
+  "gameplay_readability": {
+    "non_color_cues": [
+      "Escarabajo flotante compacto, dos alas pálidas bien separadas, élitros de esmalte y antenas redondeadas.",
+      "Ojo oscuro inclinado y dos antenas cortas orientadas hacia la derecha."
+    ]
+  }
+}

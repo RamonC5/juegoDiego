@@ -23,11 +23,15 @@ var _wanted_left: bool = false
 var _turn: float = 0.0
 var _natural: bool = false
 var _weight: float = 1.0
+var _settled_speed: float = 0.0
+var _drive: float = 0.0
+var _stride := Vector4(60.0, 0.60, 0.047, 0.05)
 
 
 func configure(id: String, source: Texture2D) -> void:
 	profile = EnemyMotionProfiles.get_profile(id)
-	_natural = id in EnemyMotionProfiles.IDS
+	_natural = profile.natural
+	_stride = profile.gait
 	_weight = 1.35 if id == "terron" else (0.8 if id == "moflete" else 1.0)
 	var region: Rect2 = profile.region
 	var source_size: Vector2 = source.get_size()
@@ -66,7 +70,7 @@ func configure(id: String, source: Texture2D) -> void:
 	# Los perfiles usan UV locales del recorte, no del atlas completo.
 	_motion_material.set_shader_parameter("region_origin", region.position)
 	_motion_material.set_shader_parameter("region_extent", region.size)
-	_apply_pose(false, false)
+	_apply_pose()
 
 
 static func _build_mesh(rect: Rect2, source_size: Vector2) -> ArrayMesh:
@@ -94,19 +98,25 @@ static func _build_mesh(rect: Rect2, source_size: Vector2) -> ArrayMesh:
 
 
 func advance(delta: float, horizontal_speed: float, grounded: bool, alert: bool = false, noticing: bool = false) -> void:
-	var moving: float = clampf(absf(horizontal_speed) / 110.0, 0.0, 1.0) if grounded else 0.0
-	_gait = move_toward(_gait, moving, delta * 3.5)
+	var speed := absf(horizontal_speed)
+	var previous_speed := _settled_speed
+	_settled_speed = lerpf(_settled_speed, speed, 1.0 - exp(-delta * 9.0))
+	_drive = lerpf(_drive, clampf((speed - previous_speed) / 78.0, -0.75, 0.75), 1.0 - exp(-delta * 9.0))
+	var moving := clampf(speed / 105.0, 0.0, 1.0) if grounded and not profile.flying else 0.0
+	_gait = move_toward(_gait, moving, delta * (5.0 if moving > _gait else 4.0))
 	_air_blend = move_toward(_air_blend, 0.0 if grounded else 1.0, delta * 6.0)
 	_alert_blend = move_toward(_alert_blend, 1.0 if alert else 0.0, delta * 4.0)
-	_notice_blend = move_toward(_notice_blend, 1.0 if noticing else 0.0, delta * (9.0 if noticing else 5.0))
+	_notice_blend = move_toward(_notice_blend, 1.0 if noticing else 0.0, delta * (8.0 if noticing else 5.0))
 	_update_turn(delta)
 	_breath_phase = fposmod(_breath_phase + delta * TAU * 0.38, TAU)
-	# La marcha sigue la distancia real, no un metrónomo que corre al estar quieto.
-	var frequency: float = absf(horizontal_speed) / float(profile.stride) if grounded else 0.0
+	# El reloj de las patas lo mueve la distancia recorrida, no el estado de patrulla.
+	# La zancada efectiva se acorta a baja velocidad, sin saltar de fase.
+	var length_px := _stride.x * lerpf(0.65, 1.0, _gait)
+	var frequency := minf(4.6, speed / length_px) if grounded else 0.0
 	if profile.flying:
-		frequency = float(profile.frequency)
+		frequency = float(profile.frequency) * (1.0 + 0.14 * _alert_blend - 0.07 * _notice_blend)
 	phase = fposmod(phase + delta * TAU * frequency, TAU)
-	_apply_pose(not grounded, alert)
+	_apply_pose()
 
 
 func face_left(left: bool, ease_turn: bool = false) -> void:
@@ -128,63 +138,97 @@ func _update_turn(delta: float) -> void:
 	_mesh.scale.x = (-1.0 if flip_h else 1.0) * (1.0 - smoothstep(0.0, 1.0, _turn) * squeeze)
 
 
-func _support_offset(cycle: float, root: bool) -> Vector2:
-	var t: float = fposmod(cycle, TAU) / TAU
-	var reach: float = 0.026 if root else 0.033
-	var lift: float = 0.022 if root else 0.045
-	if t < 0.5:
-		var u: float = t * 2.0
-		# El apoyo vuelve hacia delante en arco; elevación sin esquinas en los extremos.
-		return Vector2(lerpf(-reach, reach, smoothstep(0.0, 1.0, u)), -pow(sin(PI * u), 2.0) * lift)
-	# Durante el apoyo el pie se mantiene plano y retrocede respecto al cuerpo.
-	return Vector2(lerpf(reach, -reach, (t - 0.5) * 2.0), 0.0)
+## Posición del extremo y giro de despegue, con una fase plana de apoyo.
+## Las tangentes horizontales coinciden al soltar/tocar el suelo.
+func _support_pose(cycle: float, item: Dictionary) -> Vector3:
+	var t := fposmod(cycle, TAU) / TAU
+	var stance := _stride.y
+	var swing := 1.0 - stance
+	var reach := _stride.z * (0.83 if item.mode == "root" else 1.0)
+	var lift := _stride.w * (0.67 if item.mode == "root" else 1.0)
+	var lowered: float = float(item.rest_lift)
+	if t < swing:
+		var u := t / swing
+		var m := -2.0 * reach * swing / stance
+		var tangent := (2.0 * u * u * u - 3.0 * u * u + u) * m
+		var raised := pow(sin(PI * u), 2.0)
+		return Vector3(lerpf(-reach, reach, smoothstep(0.0, 1.0, u)) + tangent,
+			lerpf(lowered, -lift, raised), sin(TAU * u) * raised)
+	var travel := (t - swing) / stance
+	return Vector3(lerpf(reach, -reach, travel), lowered, 0.0)
 
 
-func _apply_pose(_airborne: bool, _alert: bool) -> void:
-	var strength: float = 0.45 if reduced_motion else 1.0
+func _apply_pose() -> void:
+	var strength := 0.45 if reduced_motion else 1.0
+	var airborne_scale := 1.0 - _air_blend * 0.68
+	var limb_drive := _gait * airborne_scale
+	var drift := cos(_breath_phase)
 	for index in profile.joints.size():
 		var item: Dictionary = profile.joints[index]
-		var cycle: float = phase + float(item.phase)
-		var wave: float = sin(cycle)
+		var lag: float = float(item.phase)
+		var cycle := phase + lag
+		var wave := sin(cycle)
 		var amplitude: float = float(item.amplitude) * strength
-		var activity: float = _gait
-		var travel: float = 0.006
+		var activity := 0.08 + limb_drive * 0.78
+		var travel := 0.006
+		var local_movement := Vector2.ZERO
 		if item.mode == "foot" or item.mode == "root":
-			var support: Vector2 = _support_offset(cycle, item.mode == "root")
-			pose_offsets[index] = support * activity * strength + Vector2(0, -0.012 * _air_blend * strength)
-			# El pie de apoyo no gira como una hélice; solo flexiona durante el vuelo.
-			pose_angles[index] = maxf(0.0, sin(cycle)) * amplitude * activity * 0.45
+			var foot := _support_pose(cycle, item)
+			pose_offsets[index] = (Vector2(foot.x, foot.y) * limb_drive + Vector2(0, -0.018 * _air_blend)) * strength
+			pose_angles[index] = foot.z * amplitude * limb_drive * 0.68
 			continue
 		if item.mode == "wing" or item.mode == "tip":
-			activity = 1.0 if profile.flying else 0.30 + _gait * 0.70
-			if _natural and profile.flying:
-				# Golpe breve, recuperación más larga y punta flexible con retraso.
-				wave = sin(cycle + 0.32 * sin(cycle))
-			travel = 0.012 if item.mode == "tip" else 0.008
+			if profile.flying:
+				activity = 0.91 + 0.09 * _alert_blend
+				# La punta reutiliza la misma onda del ala con su propio desfase.
+				# La batida empuja pronto y luego recupera más despacio.
+				wave = sin(cycle + 0.33 * sin(cycle)) + 0.09 * sin(2.0 * cycle - 0.15)
+				travel = 0.019 if item.mode == "tip" else 0.011
+			else:
+				# El ave terrestre gesticula con el ala plegada en vez de batirla.
+				activity = 0.12 + limb_drive * 0.51
+				wave = lerpf(sin(_breath_phase + lag), wave, _gait)
+				travel = 0.008
 		elif item.mode == "soft":
-			activity = 0.45 + _gait * 0.40
-			if _natural:
-				wave = 0.83 * wave + 0.17 * sin(cycle * 2.0 - 0.35)
-			travel = 0.010
+			activity = 0.31 + limb_drive * 0.58
+			wave = lerpf(sin(_breath_phase + lag), 0.82 * wave + 0.18 * sin(2.0 * cycle - 0.35), _gait)
+			travel = 0.033
+		elif item.mode == "head":
+			activity = 0.19 + limb_drive * 0.60
+			wave = lerpf(sin(_breath_phase + lag), sin(cycle * 2.0 - lag), _gait)
+			# La cabeza anticipa la salida y rebota menos que el tronco.
+			local_movement.x = 0.017 * _notice_blend + 0.014 * _drive
+			local_movement.y = -0.008 * _notice_blend
+			travel = 0.009
+		elif item.mode == "tail" or item.mode == "tuck":
+			activity = 0.21 + maxf(limb_drive * 0.73, 0.36 if profile.flying else 0.0)
+			wave = lerpf(sin(_breath_phase + lag), wave, maxf(_gait, 0.94 if profile.flying else 0.0))
+			local_movement.y = 0.009 * _drive if item.mode == "tail" else -0.015 * _alert_blend
+			travel = 0.018
 		elif item.mode == "hand":
-			# Las muñecas acompañan al brazo; no se trasladan como miembros sueltos.
-			travel = 0.003
-			activity = 0.12 + _gait * 0.70 + _alert_blend * 0.08
-		else:
-			activity = 0.08 + _gait * 0.82
-		activity *= 1.0 - _air_blend * 0.55 if not profile.flying else 1.0
+			# Una mano continúa brevemente el brazo en vez de girar solidaria con él.
+			wave = lerpf(sin(_breath_phase + lag), wave, _gait) if _natural else wave
+			activity = 0.12 + limb_drive * 0.67 + _alert_blend * 0.08
+			travel = 0.006
 		pose_angles[index] = wave * amplitude * activity
-		pose_offsets[index] = Vector2(wave * travel, cos(cycle) * travel * 0.20) * activity * strength
+		pose_offsets[index] = (Vector2(wave, cos(cycle) * 0.28) * travel * activity + local_movement) * strength
 	_motion_material.set_shader_parameter("angles", pose_angles)
 	_motion_material.set_shader_parameter("translations", pose_offsets)
-	# Dos transferencias de peso por ciclo, respiración secundaria con raíz estable.
-	position.y = -sin(phase) * 1.5 * strength if profile.flying else -pow(sin(phase), 2.0) * _gait * 1.3 * strength
 	var direction: float = signf(_mesh.scale.x)
-	rotation = direction * (_gait * 0.025 + _alert_blend * 0.012) * strength
-	_mesh.scale.y = 1.0 + sin(_breath_phase) * 0.006 * strength
-	if _natural:
-		var step_weight := pow(cos(phase), 4.0) * _gait if not profile.flying else 0.0
-		rotation = direction * (0.035 * _gait - 0.030 * _notice_blend - 0.028 * _turn) * strength
-		_mesh.scale.y -= (0.023 * step_weight * _weight + 0.030 * _notice_blend) * strength
-		if profile.flying:
-			position.y = (-2.5 * sin(phase - 0.63) + 0.55 * sin(phase * 2.0)) * strength
+	if not _natural:
+		# Nudor tiene actuación propia que compone las poses de sus hombros.
+		position.y = -pow(sin(phase), 2.0) * _gait * 1.3 * strength
+		rotation = direction * (_gait * 0.025 + _alert_blend * 0.012) * strength
+		_mesh.scale.y = 1.0 + sin(_breath_phase) * 0.006 * strength
+		return
+	if profile.flying:
+		position.y = (-2.1 * sin(phase - 0.63) + 0.46 * sin(phase * 2.0)) * strength
+		rotation = direction * (0.039 * _drive + 0.025 * _alert_blend - 0.032 * _turn) * strength
+		_mesh.scale.y = 1.0 + (0.008 * drift - 0.025 * _notice_blend) * strength
+	else:
+		var contact := pow(cos(phase - 0.54), 6.0) * _gait
+		# Compresión al cargar el apoyo, liberación suave al sacar el pie.
+		position.y = -pow(sin(phase - 0.54), 2.0) * limb_drive * 0.85 * strength
+		rotation = direction * (0.023 * limb_drive + 0.030 * _drive - 0.028 * _notice_blend
+			- 0.024 * _turn + 0.014 * sin(phase) * limb_drive) * strength
+		_mesh.scale.y = 1.0 + (0.006 * drift - 0.023 * contact * _weight - 0.034 * _notice_blend) * strength

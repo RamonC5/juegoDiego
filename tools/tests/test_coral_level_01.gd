@@ -31,7 +31,7 @@ func _run() -> void:
 	check(stage.level_keys.size() == 3 and stage.checkpoint_positions().size() == 3,
 		"Exactamente tres llaves y tres faroles")
 	check(stage.moving_platforms.size() == 5, "Cinco balsas físicas")
-	check(await _check_goteron(), "Goterón patrulla, causa daño lateral y admite pisotón")
+	check(await _check_goteron(), "Goterón avisa, persigue, causa daño lateral y admite pisotón")
 	hero.respawn(stage.DEFINITION.spawn)
 	hero.invulnerability = 100000.0
 	hero.health = 2
@@ -99,6 +99,15 @@ func _check_goteron() -> bool:
 	await step(35)
 	if enemy.kind != "goteron" or not enemy.has_visible_art() or absf(enemy.position.x - start) < 10 or enemy.can_see_player():
 		return false
+	hero.respawn(enemy.position - Vector2(220, 0))
+	hero.invulnerability = 0.0
+	await step(5)
+	if not enemy.can_see_player() or enemy.behaviour != ForestEnemy.Behaviour.NOTICE:
+		return false
+	start = enemy.position.x
+	await step(64)
+	if enemy.behaviour != ForestEnemy.Behaviour.CHASE or enemy.position.x > start - 34.0:
+		return false
 	var health: int = hero.health
 	hero.controls.set_virtual_axis(1.0)
 	for frame in 200:
@@ -106,7 +115,7 @@ func _check_goteron() -> bool:
 		if hero.health < health:
 			break
 	hero.controls.clear_virtual()
-	if hero.health == health:
+	if hero.health != health - 1:
 		return false
 	enemy.set_physics_process(false)
 	hero.respawn(enemy.position - Vector2(0, 180))

@@ -9,6 +9,12 @@ const SPRITES: Dictionary = {
 	"moflete": preload("res://game/assets/textures/characters/moflete/idle_v001.png"),
 	"goteron": preload("res://game/assets/textures/characters/goteron/idle_v001.png"),
 	"noctilo": preload("res://game/assets/textures/characters/noctilo/idle_v001.png"),
+	"vainete": preload("res://game/assets/textures/characters/vainete/idle_v001.png"),
+	"plumin": preload("res://game/assets/textures/characters/plumin/idle_v001.png"),
+	"remiendo": preload("res://game/assets/textures/characters/remiendo/idle_v001.png"),
+	"pinzote": preload("res://game/assets/textures/characters/pinzote/idle_v001.png"),
+	"chispero": preload("res://game/assets/textures/characters/chispero/idle_v001.png"),
+	"briznon": preload("res://game/assets/textures/characters/briznon/idle_v001.png"),
 }
 
 var spawn_index: int = -1
@@ -28,11 +34,24 @@ var behaviour: Behaviour = Behaviour.PATROL
 var platform_guard: bool = false
 var movement_bounds: Vector2 = Vector2(-1000000, 1000000)
 var _home: Vector2
+var _home_global: Vector2
 var _notice_seconds: float = 0.0
 var _lost_seconds: float = 0.0
 var _last_seen_x: float = 0.0
 var _half_width: float = 52.0
 var pursuit_bounds: Vector2 = Vector2(-1000000, 1000000)
+## Zonas neutras de inicio/faroles, en coordenadas mundiales del nivel.
+var sanctuaries: Array[Vector2] = []
+const SANCTUARY_RADIUS: float = 112.0
+const SANCTUARY_HEIGHT: float = 118.0
+const SIMULATION_RANGE: float = 2200.0
+const CHASE_LEASH: float = 570.0
+const FLIGHT_EXCURSION: float = 108.0
+const FLIGHT_MAX_RISE: float = 34.0
+const FLIGHT_MAX_DIVE: float = 22.0
+var _motion: Vector4
+var _airborne: bool
+var _stomp_height: float
 var _has_pursued: bool = false
 var _return_x: float = 0.0
 var _roaming_patrol: Vector2
@@ -41,35 +60,33 @@ var _last_seen_y: float = 0.0
 var _drop_direction: float = 0.0
 var _support_span: Vector2
 var _support_rid: RID
-## Vuelo periódico independiente del jugador; no comparte la IA de persecución.
+## El reloj de vuelo mantiene la vuelta suave a la trayectoria de patrulla.
 var flight_seconds: float = 0.0
 const FLIGHT_BOB: float = 12.0
 
 
 func _ready() -> void:
 	_home = position
+	_home_global = global_position
 	_return_x = _home.x
 	_last_floor_y = _home.y
 	_roaming_patrol = patrol
-	_half_width = 24.0 if kind == "moflete" else 52.0
+	_motion = EnemyPursuitProfiles.motion(kind)
+	_airborne = is_flyer()
+	var anatomy: Vector4 = EnemyPursuitProfiles.body(kind)
+	_half_width = anatomy.x
+	_height = anatomy.y
+	_stomp_height = anatomy.w
 	collision_layer = 4
 	collision_mask = 1
-	_height = 76.0 if kind == "moflete" else 52.0
-	if kind == "noctilo":
-		_height = 74.0
-		_half_width = 27.0
-	if kind == "goteron":
-		_height = 43.0
-		_half_width = 48.0
+	if _airborne:
+		motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	var body := CollisionShape2D.new()
 	var rectangle := RectangleShape2D.new()
-	rectangle.size = Vector2(_half_width * 2.0, _height)
+	# Las alas y partes flexibles no amplían la zona de daño.
+	rectangle.size = Vector2(_half_width * 2.0, anatomy.z)
 	body.shape = rectangle
-	body.position.y = -_height / 2.0
-	if kind == "noctilo":
-		# Las membranas no son una pared: solo el cuerpo causa contacto.
-		rectangle.size = Vector2(54, 40)
-		body.position.y = -24.0
+	body.position.y = -anatomy.z / 2.0 - (4.0 if _airborne else 0.0)
 	add_child(body)
 	_visual = EnemyVisual.new()
 	_visual.configure(kind, SPRITES[kind])
@@ -79,19 +96,14 @@ func _ready() -> void:
 	_visual.phase = fposmod(position.x * 0.017, TAU)
 	add_child(_visual)
 	_stomp = StompTarget.new()
-	_stomp.position.y = -_height
+	_stomp.position.y = -_stomp_height
 	_stomp.collision_layer = 64
 	_stomp.collision_mask = 0
-	_stomp.half_width = _half_width + (6.0 if kind == "moflete" else 2.0)
+	_stomp.half_width = _half_width + (7.0 if _airborne else (6.0 if kind == "moflete" else 2.0))
 	_stomp.top_tolerance = 16.0
-	if kind == "noctilo":
-		_stomp.position.y = -52.0
-		_stomp.half_width = 34.0
 	var sensor_shape := CollisionShape2D.new()
 	var top := RectangleShape2D.new()
-	top.size = Vector2(_stomp.half_width * 2.0 + (-2.0 if kind == "moflete" else 2.0), 18)
-	if kind == "noctilo":
-		top.size = Vector2(68, 18)
+	top.size = Vector2(_stomp.half_width * 2.0 + (0.0 if _airborne else (-2.0 if kind == "moflete" else 2.0)), 18)
 	sensor_shape.shape = top
 	_stomp.add_child(sensor_shape)
 	add_child(_stomp)
@@ -104,8 +116,16 @@ func _ready() -> void:
 	contact_shape.position = body.position
 	_contact.add_child(contact_shape)
 	add_child(_contact)
-	if kind == "noctilo":
+	if _airborne:
 		position = flight_position(0.0)
+
+
+func is_flyer() -> bool:
+	return kind in EnemyPursuitProfiles.FLYERS
+
+
+func ground_edge_margin() -> float:
+	return EnemyPursuitProfiles.body(kind).x + 8.0
 
 
 func has_visible_art() -> bool:
@@ -118,42 +138,56 @@ func has_visible_art() -> bool:
 func _physics_process(delta: float) -> void:
 	if not active:
 		return
-	# Solo la zona cercana necesita simulación de enemigos, también al volver atrás.
-	if is_instance_valid(player) and absf(player.position.x - position.x) > 2200.0:
-		if behaviour != Behaviour.PATROL:
-			reset_awareness()
+	# Los enemigos lejanos suspenden rayos, sensores de control y animación.
+	if is_instance_valid(player) and absf(player.global_position.x - global_position.x) > SIMULATION_RANGE:
+		if behaviour == Behaviour.NOTICE or behaviour == Behaviour.CHASE:
+			behaviour = Behaviour.RETURN
 		return
-	if kind == "noctilo":
+	_update_awareness(delta)
+	if _airborne:
 		_advance_flight(delta)
-		return
-	var sees_player: bool = can_see_player()
-	if not is_instance_valid(player) or player.dead or player.celebrating:
+	else:
+		_advance_ground(delta)
+	_check_contact()
+
+
+func _update_awareness(delta: float) -> void:
+	if not is_instance_valid(player) or player.dead or player.celebrating or _inside_sanctuary(player.global_position):
 		if behaviour != Behaviour.PATROL:
 			behaviour = Behaviour.RETURN
-	elif sees_player:
-		_last_seen_x = player.position.x
-		_last_seen_y = player.position.y
+		return
+	if can_see_player():
+		_last_seen_x = player.global_position.x
+		_last_seen_y = player.global_position.y
 		_lost_seconds = 0.0
 		if behaviour == Behaviour.PATROL or behaviour == Behaviour.RETURN:
 			behaviour = Behaviour.NOTICE
-			_notice_seconds = 0.42
+			_notice_seconds = _motion.w
+	elif behaviour == Behaviour.NOTICE:
+		# Ocultarse al ver el aviso cancela el arranque.
+		behaviour = Behaviour.RETURN
 	elif behaviour == Behaviour.CHASE:
 		_lost_seconds += delta
-		var search_seconds: float = 3.5 if _last_seen_y > position.y + 32.0 else 1.3
-		if _lost_seconds > search_seconds or absf(position.x - _home.x) > 950.0:
+		# Si Diego bajó de una repisa, llegar al borde requiere algo más de tiempo.
+		var search_seconds: float = 3.5 if not _airborne and _last_seen_y > global_position.y + 32.0 else 1.15
+		if _lost_seconds > search_seconds:
 			behaviour = Behaviour.RETURN
-	var speed: float = 58.0 if kind == "moflete" or kind == "goteron" else 43.0
+	if behaviour == Behaviour.NOTICE:
+		_notice_seconds = maxf(0.0, _notice_seconds - delta)
+		if _notice_seconds <= 0.0:
+			behaviour = Behaviour.CHASE
+
+
+func _advance_ground(delta: float) -> void:
+	var speed: float = _motion.x
 	match behaviour:
 		Behaviour.NOTICE:
-			_notice_seconds = maxf(0.0, _notice_seconds - delta)
-			_direction = signf(_last_seen_x - position.x)
+			_direction = signf(_last_seen_x - global_position.x)
 			speed = 0.0
-			if _notice_seconds <= 0.0:
-				behaviour = Behaviour.CHASE
 		Behaviour.CHASE:
 			_has_pursued = true
 			_direction = _chase_direction()
-			speed = 142.0 if kind == "moflete" else 112.0
+			speed = _motion.y
 		Behaviour.RETURN:
 			_direction = signf(_return_x - position.x)
 			if absf(position.x - _return_x) < 12.0:
@@ -177,7 +211,7 @@ func _physics_process(delta: float) -> void:
 	velocity.y = minf(velocity.y + 1700.0 * delta, 900.0)
 	move_and_slide()
 	_update_support()
-	var bounds: Vector2 = pursuit_bounds if _has_pursued else movement_bounds
+	var bounds: Vector2 = _ground_bounds()
 	position.x = clampf(position.x, bounds.x, bounds.y)
 	if is_on_floor() and position.y > _last_floor_y + 32.0:
 		# Tras bajar, regresar y patrullar desde el nuevo suelo, sin intentar subir ni teletransportarse.
@@ -188,35 +222,70 @@ func _physics_process(delta: float) -> void:
 		_last_floor_y = position.y
 	if is_on_wall() and behaviour == Behaviour.PATROL:
 		_direction *= -1.0
-	_visual.face_left(velocity.x < 0.0 if absf(velocity.x) > 5.0 else _direction < 0.0, true)
-	_visual.advance(delta, get_real_velocity().x, is_on_floor(), behaviour == Behaviour.NOTICE or behaviour == Behaviour.CHASE, behaviour == Behaviour.NOTICE)
-	if is_instance_valid(player) and not player.dead and _contact.overlaps_body(player):
-		if player.global_position.y > global_position.y - _height + 16.0:
-			player.take_damage(global_position)
+	_update_visual(delta, get_real_velocity().x, is_on_floor())
+
+
+func _update_visual(delta: float, horizontal_speed: float, grounded: bool) -> void:
+	_visual.face_left(horizontal_speed < 0.0 if absf(horizontal_speed) > 5.0 else _direction < 0.0, true)
+	_visual.advance(delta, horizontal_speed, grounded, behaviour in [Behaviour.NOTICE, Behaviour.CHASE], behaviour == Behaviour.NOTICE)
+
+
+func _check_contact() -> void:
+	if not is_instance_valid(player) or player.dead or player.celebrating or _inside_sanctuary(player.global_position):
+		return
+	# El sensor de pies tiene precedencia en las caídas limpias.
+	if _contact.overlaps_body(player) and player.global_position.y > global_position.y - _stomp_height + _stomp.top_tolerance:
+		player.take_damage(global_position)
 
 
 func can_see_player() -> bool:
-	if kind == "noctilo" or kind == "goteron":
-		return false
 	if not is_instance_valid(player) or player.dead or player.celebrating:
 		return false
-	var difference: Vector2 = player.global_position - global_position
-	var distance: float = 540.0 if kind == "moflete" else 460.0
-	if absf(difference.x) > distance or difference.y < -160.0 or difference.y > 440.0:
+	var target: Vector2 = player.global_position
+	if _inside_sanctuary(target):
 		return false
-	if absf(player.position.x - _home.x) > 950.0:
+	var difference: Vector2 = target - global_position
+	if absf(difference.x) > _motion.z or difference.y < (-185.0 if _airborne else -160.0) or difference.y > (230.0 if _airborne else 440.0):
 		return false
-	var query := PhysicsRayQueryParameters2D.create(global_position - Vector2(0, _height * 0.6), player.global_position - Vector2(0, 52), 1)
+	if absf(target.x - _home_global.x) > CHASE_LEASH:
+		return false
+	var chest_height: float = 30.0 if player.crouching else 52.0
+	var from: Vector2 = global_position - Vector2(0, _stomp_height * 0.65)
+	var to: Vector2 = target - Vector2(0, chest_height)
+	var query := PhysicsRayQueryParameters2D.create(from, to, 1)
 	query.exclude = [get_rid()]
 	return get_world_2d().direct_space_state.intersect_ray(query).is_empty()
+
+
+func _inside_sanctuary(at: Vector2) -> bool:
+	for safe: Vector2 in sanctuaries:
+		if absf(at.x - safe.x) <= SANCTUARY_RADIUS and absf(at.y - safe.y) <= SANCTUARY_HEIGHT:
+			return true
+	return false
+
+
+func _can_approach_sanctuary(at: Vector2) -> bool:
+	for safe: Vector2 in sanctuaries:
+		if absf(at.y - safe.y) > SANCTUARY_HEIGHT:
+			continue
+		var distance: float = absf(at.x - safe.x)
+		if distance < SANCTUARY_RADIUS + _half_width and distance < absf(global_position.x - safe.x):
+			return false
+	return true
+
+
+func _ground_bounds() -> Vector2:
+	if not _has_pursued:
+		return movement_bounds
+	return Vector2(maxf(pursuit_bounds.x, _home.x - CHASE_LEASH), minf(pursuit_bounds.y, _home.x + CHASE_LEASH))
 
 
 func _can_step(direction: float, advance: float) -> bool:
 	if is_zero_approx(direction):
 		return true
 	var next_x: float = position.x + direction * advance
-	var bounds: Vector2 = pursuit_bounds if _has_pursued else movement_bounds
-	if next_x < bounds.x or next_x > bounds.y:
+	var bounds: Vector2 = _ground_bounds()
+	if next_x < bounds.x or next_x > bounds.y or not _can_approach_sanctuary(global_position + Vector2(direction * advance, 0.0)):
 		return false
 	if not is_on_floor():
 		return true
@@ -236,12 +305,15 @@ func _has_lower_landing(direction: float, advance: float) -> bool:
 	# El centro debe superar todo el borde antes de caer. El apoyo actual no cuenta
 	# como aterrizaje; así se admiten terrazas estrechas sin confundirlas con un vacío.
 	var landing_x: float = _support_span.y + _half_width + advance + 2.0 if direction > 0.0 else _support_span.x - _half_width - advance - 2.0
-	if landing_x < pursuit_bounds.x or landing_x > pursuit_bounds.y:
+	var landing_local: float = position.x + landing_x - global_position.x
+	var bounds := _ground_bounds()
+	if landing_local < bounds.x or landing_local > bounds.y:
 		return false
 	var from := Vector2(landing_x, global_position.y - 12.0)
-	var query := PhysicsRayQueryParameters2D.create(from, from + Vector2(0, 720), 1)
+	var query := PhysicsRayQueryParameters2D.create(from, from + Vector2(0, 440), 1)
 	query.exclude = [get_rid(), _support_rid]
-	return not get_world_2d().direct_space_state.intersect_ray(query).is_empty()
+	var hit: Dictionary = get_world_2d().direct_space_state.intersect_ray(query)
+	return not hit.is_empty() and _can_approach_sanctuary(hit.position)
 
 
 func _update_support() -> void:
@@ -281,7 +353,7 @@ func _chase_direction() -> float:
 			if not _has_lower_landing(_drop_direction, 3.0) and _has_lower_landing(-_drop_direction, 3.0):
 				_drop_direction *= -1.0
 		return _drop_direction
-	return signf(_last_seen_x - position.x)
+	return signf(_last_seen_x - global_position.x)
 
 
 func reset_awareness() -> void:
@@ -297,10 +369,10 @@ func reset_awareness() -> void:
 	_drop_direction = 0.0
 	_notice_seconds = 0.0
 	_lost_seconds = 0.0
-	if kind == "noctilo":
+	if _airborne:
 		flight_seconds = 0.0
 		position = flight_position(0.0)
-		reset_physics_interpolation()
+	reset_physics_interpolation()
 
 
 func flight_position(seconds: float) -> Vector2:
@@ -315,17 +387,36 @@ func flight_position(seconds: float) -> Vector2:
 func _advance_flight(delta: float) -> void:
 	var previous: Vector2 = position
 	flight_seconds += delta
-	position = flight_position(flight_seconds)
+	var route_point := flight_position(flight_seconds)
+	var target: Vector2 = route_point
+	var speed: float = _motion.x
+	match behaviour:
+		Behaviour.PATROL:
+			# Seguir el reloj de autoría con cuerpo real; nunca atravesar un obstáculo.
+			var route_speed: float = absf(patrol.y - patrol.x) * PI / 12.0 + 14.0
+			speed = maxf(_motion.x, route_speed)
+		Behaviour.NOTICE:
+			_direction = signf(_last_seen_x - global_position.x)
+			target = position
+		Behaviour.CHASE:
+			var local_target := position + Vector2(_last_seen_x, _last_seen_y - 32.0) - global_position
+			var lower: float = maxf(pursuit_bounds.x, minf(patrol.x, patrol.y) - FLIGHT_EXCURSION)
+			var upper: float = minf(pursuit_bounds.y, maxf(patrol.x, patrol.y) + FLIGHT_EXCURSION)
+			target.x = clampf(local_target.x, lower, upper)
+			target.y = clampf(local_target.y, _home.y - FLIGHT_MAX_RISE, _home.y + FLIGHT_MAX_DIVE)
+			speed = _motion.y
+		Behaviour.RETURN:
+			speed = _motion.y * 0.88
+	var next: Vector2 = position.move_toward(target, speed * delta)
+	if _can_approach_sanctuary(global_position + (next - position)):
+		if not next.is_equal_approx(position):
+			move_and_collide(next - position)
+	if behaviour == Behaviour.RETURN and position.distance_to(route_point) < 2.0:
+		behaviour = Behaviour.PATROL
 	velocity = (position - previous) / delta if delta > 0.0 else Vector2.ZERO
 	if absf(velocity.x) > 2.0:
 		_direction = signf(velocity.x)
-	_visual.face_left(_direction < 0.0, true)
-	_visual.advance(delta, velocity.x, false)
-	if not is_instance_valid(player) or player.dead or player.celebrating or not _contact.overlaps_body(player):
-		return
-	# Dejar resolver el pisotón al sensor de pies antes del daño lateral.
-	if player.global_position.y > global_position.y - 52.0 + _stomp.top_tolerance:
-		player.take_damage(global_position)
+	_update_visual(delta, velocity.x, false)
 
 
 func receive_thrown_hit(object: ThrowableObject) -> void:

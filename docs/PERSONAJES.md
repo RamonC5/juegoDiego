@@ -4,7 +4,14 @@
 
 **Corazán, guardián del faro**: jefe de Costa de Coral. [Combate](jefes/corazan.md) y [ficha del arte](../art/characters/corazan/character.json).
 
-Catálogo del **protagonista Diego y los siete enemigos normales** de Juego Diego. Fecha de actualización: **6 de noviembre de 2026**.
+Catálogo del **protagonista Diego y los diez enemigos normales** de Juego Diego.
+
+**Campaña 0.20.0:** los siete diseños anteriores pasan a ser jugables y se incorporan
+[Pinzote](../art/characters/pinzote/ficha.md),
+[Chispero](../art/characters/chispero/ficha.md) y
+[Briznón](../art/characters/briznon/ficha.md).
+[Persecución, movimiento y reparto en las 24 aventuras](MALVADOS_CAMPANA.md).
+Las notas siguientes conservan el estado histórico de las versiones anteriores.
 
 El usuario valoró los seis conceptos anteriores y pidió diferenciar sus personalidades. Terrón, Moflete, Nóctilo y Goterón tienen integración jugable; los otros tres conservan su alcance de visor. Se añade **Nóctilo**, un enemigo volador tipo murciélago, con diseño propuesto. Diego se ha creado a partir de la fotografía del usuario y tiene una primera integración jugable con animaciones y controles.
 

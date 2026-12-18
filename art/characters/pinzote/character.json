@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "character_id": "pinzote",
+  "display_name": "Pinzote",
+  "role": "enemy",
+  "world_ids": [],
+  "design_status": "proposed",
+  "design_version": 1,
+  "visual_reference": {
+    "path": "art/characters/pinzote/concept_v001.png",
+    "finish_reference": "game/assets/textures/characters/goteron/idle_v001.png",
+    "option_a_reference": null
+  },
+  "frame_size": [
+    1000,
+    410
+  ],
+  "pivot_px": [
+    500,
+    410
+  ],
+  "display_scale": null,
+  "animations": [
+    {
+      "name": "idle_base",
+      "path": "game/assets/textures/characters/pinzote/idle_v001.png",
+      "grid": [
+        1,
+        1
+      ],
+      "frames": 1,
+      "fps": null,
+      "loop": false
+    }
+  ],
+  "motion": {
+    "technique": "raster_mesh",
+    "status": "art_ready_for_rig",
+    "planned_articulations": [
+      "Brazos y pinzas cercana y lejana",
+      "Apoyos laterales separados y anticipación visual con las pinzas"
+    ],
+    "uv_region": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "joint_hints_uv": {
+      "shell": [
+        0.435,
+        0.342
+      ],
+      "rearPincerArm": [
+        0.197,
+        0.559
+      ],
+      "rearPincerHand": [
+        0.115,
+        0.554
+      ],
+      "rearPincerClaw": [
+        0.066,
+        0.578
+      ],
+      "frontPincerArm": [
+        0.662,
+        0.609
+      ],
+      "frontPincerHand": [
+        0.754,
+        0.533
+      ],
+      "frontPincerClaw": [
+        0.857,
+        0.455
+      ],
+      "legBackFar": [
+        0.177,
+        0.757
+      ],
+      "legBackNear": [
+        0.187,
+        0.689
+      ],
+      "legMidNear": [
+        0.353,
+        0.649
+      ],
+      "legMidFar": [
+        0.505,
+        0.774
+      ],
+      "legFrontNear": [
+        0.58,
+        0.709
+      ],
+      "legFrontFar": [
+        0.688,
+        0.726
+      ],
+      "footB": [
+        0.123,
+        0.867
+      ],
+      "footM": [
+        0.285,
+        0.845
+      ],
+      "footF": [
+        0.645,
+        0.864
+      ]
+    }
+  },
+  "generation": {
+    "tool": "image_gen",
+    "prompt": "art/characters/pinzote/prompts.md",
+    "references": [
+      "game/assets/textures/characters/goteron/idle_v001.png"
+    ],
+    "transparent_background": true
+  },
+  "validation": {
+    "report": "art/characters/pinzote/sprite_check.json",
+    "visual_preview": "static_62px_on_light_and_dark",
+    "minimum_transparent_padding": 7,
+    "pending": [
+      "ciclo completo en Godot",
+      "prueba en móvil físico"
+    ]
+  },
+  "integration_status": "sprite_checked"
+}

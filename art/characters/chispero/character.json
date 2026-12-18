@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "character_id": "chispero",
+  "display_name": "Chispero",
+  "role": "enemy",
+  "world_ids": [],
+  "design_status": "proposed",
+  "design_version": 1,
+  "visual_reference": {
+    "path": "art/characters/chispero/concept_v001.png",
+    "finish_reference": "game/assets/textures/characters/moflete/idle_v001.png",
+    "option_a_reference": null
+  },
+  "frame_size": [
+    1000,
+    452
+  ],
+  "pivot_px": [
+    500,
+    452
+  ],
+  "display_scale": null,
+  "animations": [
+    {
+      "name": "idle_base",
+      "path": "game/assets/textures/characters/chispero/idle_v001.png",
+      "grid": [
+        1,
+        1
+      ],
+      "frames": 1,
+      "fps": null,
+      "loop": false
+    }
+  ],
+  "motion": {
+    "technique": "raster_mesh",
+    "status": "art_ready_for_rig",
+    "planned_articulations": [
+      "Cuatro pies con apoyo alterno",
+      "Cola articulada desde la cadera, con flexión progresiva",
+      "Cuello bajo y adelantado"
+    ],
+    "uv_region": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "joint_hints_uv": {
+      "hips": [
+        0.311,
+        0.633
+      ],
+      "tailBase": [
+        0.257,
+        0.63
+      ],
+      "tailMiddle": [
+        0.113,
+        0.556
+      ],
+      "tailTip": [
+        0.172,
+        0.166
+      ],
+      "tailEnd": [
+        0.262,
+        0.125
+      ],
+      "rearNear": [
+        0.31,
+        0.638
+      ],
+      "rearNearFoot": [
+        0.256,
+        0.918
+      ],
+      "rearFar": [
+        0.373,
+        0.799
+      ],
+      "rearFarFoot": [
+        0.416,
+        0.859
+      ],
+      "foreNear": [
+        0.624,
+        0.614
+      ],
+      "foreNearFoot": [
+        0.635,
+        0.915
+      ],
+      "foreFar": [
+        0.741,
+        0.748
+      ],
+      "foreFarFoot": [
+        0.799,
+        0.907
+      ],
+      "neck": [
+        0.666,
+        0.484
+      ],
+      "head": [
+        0.803,
+        0.366
+      ]
+    }
+  },
+  "generation": {
+    "tool": "image_gen",
+    "prompt": "art/characters/chispero/prompts.md",
+    "references": [
+      "game/assets/textures/characters/moflete/idle_v001.png"
+    ],
+    "transparent_background": true
+  },
+  "validation": {
+    "report": "art/characters/chispero/sprite_check.json",
+    "visual_preview": "static_62px_on_light_and_dark",
+    "minimum_transparent_padding": 7,
+    "pending": [
+      "ciclo completo en Godot",
+      "prueba en móvil físico"
+    ]
+  },
+  "integration_status": "sprite_checked"
+}

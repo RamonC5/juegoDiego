@@ -14,6 +14,8 @@ IMPORTED_ASSETS = (
 IMPORTED_ASSETS += tuple(f"game/assets/audio/music/campaign_{w:02}.ogg" for w in range(3, 9))
 GUARDIANS = ("escaral", "ventisquin", "amatista", "manglon", "alisol", "calderon")
 IMPORTED_ASSETS += tuple(f"game/assets/textures/characters/{name}/parts_v001.png" for name in GUARDIANS)
+NORMAL_ENEMIES = ("terron", "moflete", "goteron", "noctilo", "vainete", "plumin", "remiendo", "pinzote", "chispero", "briznon")
+IMPORTED_ASSETS += tuple(f"game/assets/textures/characters/{name}/idle_v001.png" for name in NORMAL_ENEMIES)
 
 LEVELS = {
     "level_01": "world_01/level_01",

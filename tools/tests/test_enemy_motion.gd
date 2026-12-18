@@ -17,8 +17,13 @@ func check(ok: bool, message: String) -> void:
 
 
 func _run() -> void:
-	for id in EnemyMotionProfiles.IDS:
-		var source: Texture2D = load("res://game/assets/textures/characters/%s/idle_v001.png" % id)
+	for id in EnemyMotionProfiles.IDS + EnemyMotionProfiles.NEW_IDS:
+		var path := "res://game/assets/textures/characters/%s/idle_v001.png" % id
+		var has_raster := ResourceLoader.exists(path)
+		check(has_raster, "%s tiene raster propio disponible en Godot" % id)
+		if not has_raster:
+			continue
+		var source: Texture2D = load(path)
 		var visual := EnemyVisual.new()
 		visual.configure(id, source)
 		root.add_child(visual)
@@ -26,7 +31,8 @@ func _run() -> void:
 		var first: PackedFloat32Array = visual.pose_angles.duplicate()
 		visual.advance(0.12, 70.0, not visual.profile.flying)
 		check(first != visual.pose_angles, "%s mueve articulaciones, no solo el sprite completo" % id)
-		check(visual.pose_offsets[0].length() > 0.001, "%s añade movimiento localizado al miembro" % id)
+		check(Array(visual.pose_offsets).any(func(offset: Vector2): return offset.length() > 0.001),
+			"%s añade movimiento localizado a los miembros" % id)
 		check(visual._motion_material.get_shader_parameter("region_origin") == visual.profile.region.position, "%s usa UV locales del recorte" % id)
 		for angle in visual.pose_angles:
 			check(is_finite(angle) and absf(angle) <= 0.3, "%s amplitud controlada" % id)
@@ -48,10 +54,16 @@ func _run() -> void:
 			check(end_offset[index].distance_to(visual.pose_offsets[index]) < 0.001, "%s traslación cierra el bucle" % id)
 		visual.phase = 0.7
 		visual.advance(0.0, 70.0, true)
-		var normal: PackedFloat32Array = visual.pose_angles.duplicate()
+		var normal: PackedVector2Array = visual.pose_offsets.duplicate()
 		visual.reduced_motion = true
 		visual.advance(0.0, 70.0, true)
-		check(absf(visual.pose_angles[0]) < absf(normal[0]), "%s reduce el movimiento secundario" % id)
+		var before_length := 0.0
+		var after_length := 0.0
+		for index in visual.profile.joints.size():
+			before_length += normal[index].length()
+			after_length += visual.pose_offsets[index].length()
+		check(before_length > 0.0 and after_length < before_length * 0.48,
+			"%s reduce el movimiento secundario de todos los miembros" % id)
 		check(visual.pose_offsets[0].length() < 0.08, "%s limita el desplazamiento de extremidad" % id)
 		var other := EnemyVisual.new()
 		other.configure(id, source)
@@ -66,11 +78,11 @@ func _run() -> void:
 	var joints: Array[Dictionary] = feet.profile.joints
 	check(joints[4].mode == "foot" and joints[5].mode == "foot", "ambos pies tienen movimiento de apoyo y elevación")
 	feet._gait = 1.0
-	feet.phase = PI * 0.75
+	feet.phase = PI * 0.60
 	feet.advance(0.0, 140.0, true)
 	check(feet.pose_offsets[5].y < -0.02 and feet.pose_offsets[4].y >= 0.0, "el pie delantero se eleva y el trasero apoya")
 	var forward: Vector2 = feet.pose_offsets[5]
-	feet.phase = PI * 1.75
+	feet.phase = PI * 1.60
 	feet.advance(0.0, 140.0, true)
 	check(feet.pose_offsets[4].y < -0.02 and feet.pose_offsets[5].y >= 0.0, "el pie trasero se eleva en la fase contraria")
 	check(forward.x > 0.0 and feet.pose_offsets[5].x < 0.0, "los pies alternan también su desplazamiento horizontal")
@@ -102,6 +114,26 @@ func _run() -> void:
 		feet.advance(1.0 / 60.0, 0.0, true)
 	check(is_zero_approx(feet._notice_blend) and feet._mesh.scale.y > 0.985,
 		"soltar el aviso disipa la carga de forma gradual")
+	# El ritmo de apoyo se mantiene más de medio ciclo. En el empalme
+	# la pata entra en apoyo ya viajando hacia atrás, sin inversión brusca.
+	var front: Dictionary = joints[5]
+	var contact: float = TAU * (1.0 - (feet.profile.gait as Vector4).y)
+	var before_contact: Vector3 = feet._support_pose(contact - 0.01, front)
+	var at_contact: Vector3 = feet._support_pose(contact, front)
+	var after_contact: Vector3 = feet._support_pose(contact + 0.01, front)
+	check(before_contact.x > at_contact.x and at_contact.x > after_contact.x
+		and absf((before_contact.x - at_contact.x) - (at_contact.x - after_contact.x)) < 0.00005,
+		"la tangente de la pata coincide al tocar el suelo")
+	check(absf(at_contact.y) < 0.00001 and absf(after_contact.y) < 0.00001,
+		"tras tocar el suelo no rebota el pie apoyado")
+	check(absf(feet.pose_angles[0] - feet.pose_angles[1]) > 0.0001, "hombro y muñeca tienen poses locales independientes")
+	for frame in 18:
+		feet.advance(1.0 / 60.0, 130.0, true, true)
+	var moving_phase := feet.phase
+	for frame in 20:
+		feet.advance(1.0 / 60.0, 90.0, false, true)
+	check(feet.phase == moving_phase and feet.pose_offsets[5].y < -0.01
+		and absf(feet.pose_offsets[5].x) < 0.01, "la caída repliega los apoyos y deja de contar zancadas")
 	feet.queue_free()
 	await process_frame
 	var enemy := ForestEnemy.new()

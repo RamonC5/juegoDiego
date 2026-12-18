@@ -1,5 +1,5 @@
 extends "res://tools/tests/test_forest_route.gd"
-## Vuelo independiente, contacto/pisotón reales y recuperación espacial del nivel 2.
+## Vuelo fuera de alcance, persecución acotada, pisotón real y recuperación.
 
 func _run() -> void:
 	main = load("res://game/boot/forest_level_02.tscn").instantiate()
@@ -23,20 +23,20 @@ func _run() -> void:
 	check(preload("res://game/data/worlds/world_01/level_01.tres").enemy_kinds.count("noctilo") == 0, "El nivel 1 conserva su reparto")
 	var bat: ForestEnemy = bats[0]
 	check(bat.has_visible_art() and bat._visual.profile.flying, "Raster existente y perfil de alas en el nivel real")
-	# Mismo reloj y trayectoria con el jugador a cada lado, encima y debajo.
+	# Fuera de alcance, el reloj de autoría conserva la misma trayectoria.
 	hero.set_physics_process(false)
 	var maximum_speed: float = 0.0
 	for tick in 900:
 		var dt: float = 1.0 / 60.0
 		var sample: float = float(tick + 1) * dt
 		var previous: Vector2 = bat.position
-		hero.position = bat._home + Vector2(350 if tick % 2 == 0 else -350, -180 if tick % 3 == 0 else 200)
+		hero.position = bat._home + Vector2(500 if tick % 2 == 0 else -500, -250 if tick % 3 == 0 else 275)
 		bat._physics_process(dt)
 		maximum_speed = maxf(maximum_speed, previous.distance_to(bat.position) / dt)
 		if tick % 90 == 0:
-			check(bat.position.distance_to(bat.flight_position(sample)) < 0.01 and bat.behaviour == ForestEnemy.Behaviour.PATROL and not bat.can_see_player(), "El vuelo conserva ruta y altura aunque Diego cambie de posición")
+			check(bat.position.distance_to(bat.flight_position(sample)) < 0.01 and bat.behaviour == ForestEnemy.Behaviour.PATROL and not bat.can_see_player(), "Fuera de alcance el vuelo conserva ruta y altura")
 	check(maximum_speed < 135.0, "Giros suaves y velocidad legible sin saltos de posición")
-	check(bat.position.y < bat._home.y + 13.0, "No cae por gravedad ni sigue a Diego hacia el suelo")
+	check(bat.position.y < bat._home.y + 13.0, "El vuelo de patrulla no cae por gravedad")
 	bat.set_physics_process(true)
 	var frozen: Vector2 = bat.position
 	var wing_phase: float = bat._visual.phase

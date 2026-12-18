@@ -21,10 +21,11 @@ func _run() -> void:
 		await step(4)
 		var total := stage.enemies.size()
 		var added := int(ADDED[level - 1])
-		check(total == stage.DEFINITION.enemy_spawns.size() and total > added,
+		var compact_total := pace.compact(stage.original_definition).enemy_spawns.size()
+		check(total == stage.DEFINITION.enemy_spawns.size() and compact_total > added,
 			"2-%d: todos los enemigos de la ruta corta están cargados" % level)
 		var flyers: Array[ForestEnemy] = []
-		for enemy in stage.enemies.slice(total - added):
+		for enemy in stage.enemies.slice(compact_total - added, compact_total):
 			var spec := stage.DEFINITION.enemy_spawns[enemy.spawn_index]
 			var safe := spec.z < spec.w and spec.x >= spec.z and spec.x <= spec.w
 			for lantern in stage.checkpoint_positions():

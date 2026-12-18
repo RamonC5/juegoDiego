@@ -1,0 +1,83 @@
+extends SceneTree
+## Verifica el reparto aplicado por las 24 escenas públicas, no un mapa de prueba.
+## No cronometra partidas completas ni presupone que una combinación sea fácil en móvil.
+
+var checks: int
+var failures: int
+var kinds_seen: Dictionary
+var total_added: int
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _check(ok: bool, message: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		push_error(message)
+
+
+func _run() -> void:
+	root.size = Vector2i(1280, 720)
+	root.content_scale_size = root.size
+	var scratch := "user://enemy-roster-%d" % Time.get_ticks_usec()
+	var progress := LevelProgress.new(scratch)
+	ProjectSettings.set_setting("super_diego/preview_routes", true)
+	for world in range(1, 9):
+		var world_id := "world_%02d" % world
+		for number in range(1, 4):
+			var id := "%s_level_%02d" % [world_id, number]
+			var route := ForestAdventureCatalog.scene_for(id, progress, true)
+			_check(not route.is_empty() and ResourceLoader.exists(route), id + ": entra desde el selector")
+			if route.is_empty():
+				continue
+			var main: Node2D = (load(route) as PackedScene).instantiate()
+			main.collection_progress = CollectionProgress.new(scratch + ".collection")
+			var source: ForestLevelDefinition = main.level_definition
+			var base := RoutePacing.for_level(id).compact(source)
+			root.add_child(main)
+			current_scene = main
+			await physics_frame
+			var stage: ForestStage = main.stage
+			var spec := stage.DEFINITION
+			var added := spec.enemy_kinds.size() - base.enemy_kinds.size()
+			total_added += added
+			_check(added == (2 if number == 1 else 3), id + ": dos o tres malvados nuevos, sin reescribir los anteriores")
+			_check(source == stage.original_definition and base.width == spec.width and spec.goal == base.goal,
+				id + ": mantiene el recorrido corto")
+			_check(spec.key_positions == base.key_positions and spec.checkpoints == base.checkpoints
+				and spec.secret_grove == base.secret_grove and spec.canopy_secret == base.canopy_secret,
+				id + ": llaves, faroles y secretos intactos")
+			_check(spec.enemy_spawns.slice(0, base.enemy_spawns.size()) == base.enemy_spawns
+				and spec.enemy_kinds.slice(0, base.enemy_kinds.size()) == base.enemy_kinds,
+				id + ": conserva posiciones e índices de las patrullas anteriores")
+			_check(stage.enemies.size() == spec.enemy_spawns.size(), id + ": todos los malvados cargados")
+			var added_kinds := {}
+			for idx in range(base.enemy_spawns.size(), stage.enemies.size()):
+				var enemy: ForestEnemy = stage.enemies[idx]
+				var at: Vector4 = spec.enemy_spawns[idx]
+				added_kinds[enemy.kind] = true
+				kinds_seen[enemy.kind] = true
+				_check(enemy.spawn_index == idx and enemy.has_visible_art() and at.z < at.x and at.x < at.w,
+					id + ": patrulla con índice y sprite reales " + enemy.kind)
+				var footprint := Rect2(at.z - 55, 574, at.w - at.z + 110, 26)
+				var grounded := false
+				for bank in spec.ground_sections:
+					if absf(bank.position.y - 600.0) < 1 and bank.position.x < footprint.position.x and bank.end.x > footprint.end.x:
+						grounded = true
+						break
+				var safe := grounded and at.x - spec.spawn.x > 750.0 and spec.goal.x - at.x > 750.0
+				for pos in spec.checkpoints:
+					safe = safe and absf(pos.x - at.x) >= 800.0
+				for pos in spec.key_positions:
+					safe = safe and absf(pos.x - at.x) >= 400.0
+				_check(safe, id + ": arena seca y lejos de faroles/llaves " + enemy.kind)
+			_check(added_kinds.size() == added, id + ": no repite los nuevos tipos en la misma aventura")
+			main.queue_free()
+			await process_frame
+	_check(kinds_seen.size() == 6 and total_added == 64, "Seis tipos añadidos al nivel jugable y 64 encuentros")
+	await preload("res://tools/tests/audio_cleanup.gd").flush(self)
+	print("REPARTO: %d comprobaciones, %d fallos, %d malvados añadidos" % [checks, failures, total_added])
+	quit(0 if failures == 0 else 1)

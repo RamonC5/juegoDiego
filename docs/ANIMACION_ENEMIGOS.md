@@ -76,3 +76,14 @@ La captura Compatibility de esta revisión verifica 24 fotogramas (dos ciclos) y
 - Las patrullas y el vuelo preparan el cambio de sentido antes del espejo: se estrechan levemente y recuperan su ancho. No se modifica la dirección de la física ni la ventana de aviso.
 
 Se mantienen el PNG, las colisiones, la velocidad, el daño y las pausas; no se introducen nuevos enemigos. Los perfiles de Nudor no adoptan esta actuación. La galería y la presentación reutilizan las nuevas curvas (la presentación fija su orientación inicial). La lectura y la sensación en un móvil físico siguen pendientes.
+
+## Apoyo, inercia y alas de los diez perfiles
+
+La revisión de extremidades se apoya en el raster que realmente se ve. Por ejemplo, las regiones de Terrón llegan ahora hasta la base visible de sus raíces. Los recortes de Vainete, Plumín y Remiendo eliminan el margen grande de la lámina de autoría para que el cuerpo tenga escala jugable. La malla sigue siendo de 40 × 40, con material por instancia.
+
+- **Apoyo y despegue.** Durante la mayor parte del ciclo, la pata de apoyo retrocede casi plana respecto al tronco mientras la contraria vuelve en arco. La curva empalma la velocidad horizontal al tocar y al soltar. Se conservan las asimetrías de la pose: por ejemplo, la pata adelantada de Plumín baja durante el apoyo. La fase sigue la distancia a pie, la zancada se acorta al empezar, y las patas se recogen al perder suelo.
+- **Seguimiento.** El tronco cede al cargar los apoyos y reacciona al frenar. La cabeza anticipa el arranque; las manos, colas, bigotes y plumas complementan el movimiento con sus propios desfases. Goterón transmite una onda entre cuello, lomo y cola sin inventar patas.
+- **Anatomía de las incorporaciones.** Pinzote alterna sus apoyos y flexiona las pinzas por separado. Chispero alterna cuatro patas y arrastra el impulso hasta la punta de la cola. Briznón mueve sus dos alas desde los anclajes del raster, retrasa las puntas y deja que élitros, patas recogidas y antenas acompañen. Nóctilo conserva un batido más amplio que Briznón; Plumín nunca vuela.
+- **Lectura y límites.** Se conserva la anticipación al girar y se reduce la amplitud en el modo de movimiento reducido. La malla no cambia la colisión, el alcance físico del daño ni el punto de pisotón. Nudor conserva el controlador propio de sus poses.
+
+Las zonas reales, ejes, fases y amplitudes están en `enemy_motion_profiles.gd`; `test_enemy_motion.gd` comprueba rasters, curvas de apoyo, repliegue en el aire, muñecas y pasos alternos, pausa, reflejo y separación de instancias. La captura de Compatibility mide cambios en los píxeles dejando fijos el desplazamiento, la rotación y la escala global del cuerpo. La calibración en pantalla de un móvil físico sigue pendiente.

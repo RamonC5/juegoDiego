@@ -62,11 +62,11 @@ var original_definition: ForestLevelDefinition
 
 func apply_route_pacing() -> void:
 	route_pacing = RoutePacing.for_level(DEFINITION.level_id)
-	if route_pacing.bands.is_empty():
-		return
-	original_definition = DEFINITION
-	DEFINITION = route_pacing.compact(original_definition)
-	if OS.has_feature("android"):
+	if not route_pacing.bands.is_empty():
+		original_definition = DEFINITION
+		DEFINITION = route_pacing.compact(original_definition)
+	DEFINITION = EnemyEncounters.populate(DEFINITION, route_pacing)
+	if OS.has_feature("android") and original_definition != null:
 		print("SUPER_DIEGO_PACE_READY level=%s goal=%d" % [DEFINITION.level_id, int(DEFINITION.goal.x)])
 
 
@@ -177,7 +177,10 @@ func _spawn_enemy(index: int) -> ForestEnemy:
 	enemy.patrol = Vector2(spec.z, spec.w)
 	enemy.kind = DEFINITION.enemy_kinds[index]
 	enemy.player = player
-	if enemy.kind != "noctilo":
+	enemy.pursuit_bounds = Vector2(60.0, DEFINITION.width - 60.0)
+	enemy.sanctuaries = checkpoint_positions().duplicate()
+	enemy.sanctuaries.push_front(DEFINITION.spawn)
+	if not enemy.is_flyer():
 		_set_enemy_support(enemy, spec)
 	enemy.defeated.connect(_on_enemy_defeated)
 	add_child(enemy)
@@ -185,8 +188,7 @@ func _spawn_enemy(index: int) -> ForestEnemy:
 
 
 func _set_enemy_support(enemy: ForestEnemy, spec: Vector4) -> void:
-	enemy.pursuit_bounds = Vector2(60.0, DEFINITION.width - 60.0)
-	var margin: float = 32.0 if enemy.kind == "moflete" else 60.0
+	var margin := enemy.ground_edge_margin()
 	for rect in DEFINITION.raised_platforms:
 		if absf(spec.y - rect.position.y) < 2.0 and spec.x >= rect.position.x and spec.x <= rect.end.x:
 			enemy.platform_guard = true

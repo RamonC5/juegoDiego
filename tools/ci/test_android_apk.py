@@ -111,7 +111,7 @@ ENEMY_LINE = re.search(r"^enemy_spawns = (.+)$", FOREST_LEVEL.read_text(encoding
 EXPECTED_COMPACT_ENEMIES = sum(
     not any(a < float(x) < b and removed == b - a for a, b, removed in FOREST_BANDS)
     for x in re.findall(r"Vector4\((-?[0-9.]+),", ENEMY_LINE)
-)
+) + 2  # Bosque 1-1 suma Vainete y Remiendo en EnemyEncounters.
 
 
 def adb(*args: str, check: bool = True) -> subprocess.CompletedProcess:
@@ -259,7 +259,7 @@ def enter_forest_from_map(prefix: str) -> str:
     adb("shell", "input", "tap", str(int(width * float(match[3]))), str(int(height * float(match[4]))))
     time.sleep(.7)
     collected += logs()
-    if forest_art_ready(collected, EXPECTED_ENEMIES):
+    if READY_PATTERN.search(collected):
         raise RuntimeError("Un mundo bloqueado abrió el bosque.")
     screenshot(f"{prefix}_mundo_bloqueado.png")
     adb("shell", "input", "tap", str(int(width * float(match[1]))), str(int(height * float(match[2]))))

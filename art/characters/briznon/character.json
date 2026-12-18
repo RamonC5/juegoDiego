@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "character_id": "briznon",
+  "display_name": "Briznón",
+  "role": "enemy",
+  "world_ids": [],
+  "design_status": "proposed",
+  "design_version": 1,
+  "visual_reference": {
+    "path": "art/characters/briznon/concept_v001.png",
+    "finish_reference": "game/assets/textures/characters/noctilo/idle_v001.png",
+    "option_a_reference": null
+  },
+  "frame_size": [
+    1000,
+    652
+  ],
+  "pivot_px": [
+    500,
+    652
+  ],
+  "display_scale": null,
+  "animations": [
+    {
+      "name": "idle_base",
+      "path": "game/assets/textures/characters/briznon/idle_v001.png",
+      "grid": [
+        1,
+        1
+      ],
+      "frames": 1,
+      "fps": null,
+      "loop": false
+    }
+  ],
+  "motion": {
+    "technique": "raster_mesh",
+    "status": "art_ready_for_rig",
+    "planned_articulations": [
+      "Ala cercana y lejana con pivotes independientes",
+      "Flexión retrasada en las puntas",
+      "Élitros y antenas con respuesta secundaria"
+    ],
+    "uv_region": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "joint_hints_uv": {
+      "nearWingRoot": [
+        0.493,
+        0.596
+      ],
+      "nearWingZone": [
+        0.274,
+        0.383
+      ],
+      "nearWingTipPivot": [
+        0.174,
+        0.233
+      ],
+      "nearWingTipZone": [
+        0.115,
+        0.174
+      ],
+      "farWingRoot": [
+        0.413,
+        0.69
+      ],
+      "farWingZone": [
+        0.234,
+        0.694
+      ],
+      "farWingTipPivot": [
+        0.18,
+        0.665
+      ],
+      "farWingTipZone": [
+        0.104,
+        0.68
+      ],
+      "nearElytronRoot": [
+        0.601,
+        0.59
+      ],
+      "nearElytronZone": [
+        0.481,
+        0.396
+      ],
+      "farElytronRoot": [
+        0.691,
+        0.497
+      ],
+      "farElytronZone": [
+        0.646,
+        0.346
+      ],
+      "antennaRoot": [
+        0.786,
+        0.534
+      ],
+      "antennaTips": [
+        0.877,
+        0.416
+      ],
+      "body": [
+        0.564,
+        0.812
+      ]
+    }
+  },
+  "generation": {
+    "tool": "image_gen",
+    "prompt": "art/characters/briznon/prompts.md",
+    "references": [
+      "game/assets/textures/characters/noctilo/idle_v001.png"
+    ],
+    "transparent_background": true
+  },
+  "validation": {
+    "report": "art/characters/briznon/sprite_check.json",
+    "visual_preview": "static_62px_on_light_and_dark",
+    "minimum_transparent_padding": 9,
+    "pending": [
+      "ciclo completo en Godot",
+      "prueba en móvil físico"
+    ]
+  },
+  "integration_status": "sprite_checked"
+}
