@@ -83,6 +83,9 @@ func _verify_water(id: String, stage: CoralStage, hero: DiegoPlayer) -> void:
 		await _step(20)
 		var label := "%s %s" % [id, direction]
 		_check(hero.swim_water == water and hero.controls.swimming, label + ": modo agua real activo")
+		_check(hero.swim_rig.is_visible_in_tree() and not hero.sprite.visible
+			and hero.swim_rig.material == hero.sprite.material,
+			label + ": articulaciones visibles con el material real de Diego")
 		_check(_heading(hero).dot(direction) > 0.997, label + ": cabeza en la dirección solicitada")
 		_check((hero.position - origin).dot(direction) > 19.0, label + ": el movimiento sigue la orden")
 		_check((hero.facing_node.transform * DiegoPlayer.SWIM_PIVOT).distance_to(DiegoPlayer.SWIM_PIVOT) < 0.002,
@@ -95,7 +98,49 @@ func _verify_water(id: String, stage: CoralStage, hero: DiegoPlayer) -> void:
 			var face := hero.facing_node.transform.basis_xform(Vector2.RIGHT).normalized()
 			_check(is_equal_approx(hero.facing, direction.x) and face.dot(Vector2.DOWN) > 0.997,
 				label + ": izquierda/derecha se reflejan sin invertir el rostro")
+	await _verify_strokes(id, hero, at)
 	await _verify_edges(id, stage, hero, water, at)
+
+
+func _verify_strokes(id: String, hero: DiegoPlayer, at: Vector2) -> void:
+	await _start_at(hero, at)
+	hero.controls.set_virtual_swim_direction(Vector2.RIGHT)
+	await _step(17)
+	var rig = hero.swim_rig
+	var wrist_origin: PackedVector2Array = rig.wrist_positions.duplicate()
+	var ankle_origin: PackedVector2Array = rig.ankle_positions.duplicate()
+	var reach_low := Vector2(INF, INF)
+	var reach_high := Vector2(-INF, -INF)
+	var arm_travel := Vector2.ZERO
+	var leg_travel := Vector2.ZERO
+	var ankle_swing := Vector2.ZERO
+	var opposite_kicks := 0
+	var left_first := false
+	var right_first := false
+	for _frame in 35:
+		await _step(1)
+		for side in 2:
+			var wrist: Vector2 = rig.wrist_positions[side]
+			var ankle: Vector2 = rig.ankle_positions[side]
+			arm_travel[side] = maxf(arm_travel[side], wrist.distance_to(wrist_origin[side]))
+			leg_travel[side] = maxf(leg_travel[side], ankle.distance_to(ankle_origin[side]))
+			reach_low[side] = minf(reach_low[side], wrist.y)
+			reach_high[side] = maxf(reach_high[side], wrist.y)
+			ankle_swing[side] = ankle.x - ([rig.NEAR_ANKLE, rig.FAR_ANKLE][side].x - rig.BASE.x) * rig.SCALE
+		var stagger: float = rig.wrist_positions[0].y - rig.wrist_positions[1].y
+		left_first = left_first or stagger > 15.0
+		right_first = right_first or stagger < -15.0
+		if ankle_swing.x * ankle_swing.y < -2.0:
+			opposite_kicks += 1
+	_check(arm_travel.x > 17.0 and arm_travel.y > 17.0
+		and reach_high.x - reach_low.x > 24.0 and reach_high.y - reach_low.y > 24.0,
+		id + ": los dos brazos alcanzan por delante y barren atrás")
+	_check(left_first and right_first, id + ": alterna alcance de brazos")
+	_check(leg_travel.x > 4.0 and leg_travel.y > 4.0 and opposite_kicks >= 6,
+		id + ": las botas hacen patadas contrarias en el mismo ciclo")
+	_check(rig.wrist_positions[0].distance_to(rig.elbow_positions[0]) > 8.0
+		and rig.ankle_positions[0].distance_to(rig.knee_positions[0]) > 8.0,
+		id + ": las cadenas flexionan los codos y las rodillas por separado")
 
 
 func _verify_edges(id: String, stage: CoralStage, hero: DiegoPlayer, water: CoralWater, at: Vector2) -> void:
@@ -136,12 +181,22 @@ func _verify_edges(id: String, stage: CoralStage, hero: DiegoPlayer, water: Cora
 	hero.controls.set_virtual_swim_direction(Vector2.LEFT)
 	await _step(20)
 	_check(_heading(hero).dot(Vector2.LEFT) > 0.998 and item.get_parent() == hero.hand
-		and item.global_position.distance_to(hero.hand.global_position) < 0.001,
-		id + ": la mano lleva el objeto con Diego al girar")
+		and item.global_position.distance_to(hero.hand.global_position) < 0.001
+		and hero.hand.position.distance_to(hero.swim_rig.grip_position) < 0.001,
+		id + ": la mano articulada lleva el objeto con Diego al girar")
+	var fixed_hand: Vector2 = hero.swim_rig.grip_position
+	var free_hand: Vector2 = hero.swim_rig.wrist_positions[1]
+	var kick: Vector2 = hero.swim_rig.ankle_positions[0]
+	await _step(6)
+	_check(hero.swim_rig.grip_position.distance_to(fixed_hand) < 0.2
+		and hero.swim_rig.wrist_positions[1].distance_to(free_hand) > 2.0
+		and hero.swim_rig.ankle_positions[0].distance_to(kick) > 0.6,
+		id + ": al sujetar, el otro brazo y las piernas siguen nadando")
 	hero.respawn(stage.respawn_position)
 	_check(not hero.controls.swimming and not is_instance_valid(hero.swim_water)
 		and hero.facing_node.position.is_zero_approx() and is_zero_approx(hero.facing_node.rotation)
-		and hero.facing_node.scale.is_equal_approx(Vector2(-1, 1)) and hero.sprite.rotation == 0.0,
+		and hero.facing_node.scale.is_equal_approx(Vector2(-1, 1)) and hero.sprite.rotation == 0.0
+		and hero.sprite.visible and not hero.swim_rig.visible and hero.hand.position == Vector2(29, -65),
 		id + ": reaparece seco y erguido, sin perder el espejo")
 	item.queue_free()
 

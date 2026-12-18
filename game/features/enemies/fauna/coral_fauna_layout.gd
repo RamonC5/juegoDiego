@@ -191,8 +191,11 @@ static func _find_site(stage: ForestStage, ocean: Array, terrain: Array[Rect2],
 			if volume == null:
 				continue
 			var floor := _floor_below(terrain, volume, x, half)
-			var ceiling := volume.surface_y()
-			var preferred_y := lerpf(ceiling, floor, 0.51 if kind == "rayaleta" else (0.78 if kind == "brincamar" else 0.84))
+			var centerline := volume.surface_y()
+			# La cota real se acerca al fondo junto a una playa. La patrulla,
+			# su aviso y la reacción de Diego deben caber por debajo de ella.
+			var ceiling := maxf(volume.shoreline_y(x - half - 72.0), volume.shoreline_y(x + half + 72.0))
+			var preferred_y := lerpf(centerline, floor, 0.51 if kind == "rayaleta" else (0.78 if kind == "brincamar" else 0.84))
 			for offset: float in [0.0, -72.0, 69.0, -130.0, 117.0]:
 				var y := preferred_y + offset
 				if y < ceiling + 151.0 or y > floor - 48.0:

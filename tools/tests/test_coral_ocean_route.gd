@@ -10,6 +10,7 @@ var hero: Node2D
 var checks := 0
 var failures := 0
 var wet_farthest := 0.0
+var first_swim := INF
 
 
 func _initialize() -> void:
@@ -87,7 +88,7 @@ func _check_sea(number: int, id: String) -> void:
 	var sea_complete := true
 	for water: CoralWater in stage.ocean_paths:
 		var result := await _swim_span(water, true)
-		sea_complete = _check(result.x > water.width - 18.0, "%s: nado físico %.0f–%.0f" %
+		sea_complete = _check(result.x > water.width - 300.0, "%s: nado físico %.0f–%.0f" %
 			[id, water.position.x, water.position.x + water.width]) and sea_complete
 		covered += result.x
 		max_depth = maxf(max_depth, result.y)
@@ -131,7 +132,7 @@ func _full_reef_route(id: String, path: String) -> void:
 			return
 		if water.sealed:
 			var result := await _swim_span(water, false)
-			if not _check(result.x > water.width - 18.0, "%s: supera corredor submarino %.0f" % [id, left]):
+			if not _check(result.x > water.width - 300.0, "%s: supera corredor submarino %.0f" % [id, left]):
 				return
 			covered += result.x
 		elif not _check(await _cross_open_pool(water), "%s: sale del canal abierto %.0f" % [id, left]):
@@ -209,6 +210,7 @@ func _swim_span(water: CoralWater, reposition: bool) -> Vector2:
 	var left := water.position.x
 	var right := left + water.width
 	wet_farthest = left
+	first_swim = INF
 	if reposition:
 		hero.respawn(Vector2(left - 40.0, 600.0))
 		await _step(7)
@@ -249,18 +251,19 @@ func _swim_span(water: CoralWater, reposition: bool) -> Vector2:
 		var at: Vector2 = stage.level_keys[key_index].position
 		if water.covers_x(at.x):
 			route.append({"at": at + Vector2(0, 43), "at_key": key_index})
-	route.append({"at": Vector2(right - 115.0, 451.0), "at_key": -1})
+	route.append({"at": Vector2(right - maxf(115.0, water.shore_width * 0.55), 451.0), "at_key": -1})
 	route.append({"at": Vector2(right + 55.0, 570.0), "at_key": -1})
 	route.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.at.x < b.at.x)
-	if not await _steer_to(water, Vector2(left + 95.0, 495.0), -1):
+	if not await _steer_to(water, Vector2(left + maxf(95.0, water.shore_width * 0.5), 502.0), -1):
 		return Vector2.ZERO
 	for item in route:
 		if not await _steer_to(water, item.at, item.at_key):
 			print("NO PASO: ", item, " comienzo ", left, " en ", hero.position)
-			break
+			hero.controls.clear_virtual()
+			return Vector2.ZERO
 		depth = maxf(depth, hero.position.y)
 	hero.controls.clear_virtual()
-	return Vector2(clampf(wet_farthest - left, 0.0, water.width), depth)
+	return Vector2(clampf(wet_farthest - first_swim, 0.0, water.width), depth)
 
 
 func _steer_to(water: CoralWater, target: Vector2, key_index: int) -> bool:
@@ -273,10 +276,11 @@ func _steer_to(water: CoralWater, target: Vector2, key_index: int) -> bool:
 		if absf(diff.x) < 12.0 and (absf(diff.y) < 28.0 or (not water.covers_x(target.x) and not is_instance_valid(hero.swim_water))):
 			return true
 		if hero.swim_water == water:
+			first_swim = minf(first_swim, hero.position.x)
 			wet_farthest = maxf(wet_farthest, hero.position.x)
 			hero.controls.set_virtual_axis(0)
 			var drift := water.current_at(hero.position.y, hero.position.x)
-			var vertical := water.vertical_current_at(hero.position.x)
+			var vertical := water.vertical_current_at(hero.position.x, hero.position.y)
 			var vector := Vector2(clampf(diff.x / 65.0 - drift / 232.0, -1.0, 1.0),
 				clampf(diff.y / 78.0 - vertical / 185.0, -1.0, 1.0))
 			hero.controls.set_virtual_swim_direction(vector.limit_length())

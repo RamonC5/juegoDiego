@@ -100,9 +100,9 @@ func _on_swimming_changed(underwater: bool) -> void:
 		if not _ocean_hint_shown:
 			_ocean_hint_shown = true
 			hint_requested.emit([
-				"ARRECIFE · Sigue las conchas luminosas y nada por encima o por debajo de las rocas.",
-				"CORRIENTES · Cambia de profundidad si el agua te frena. Las conchas señalan las aberturas.",
-				"FARO SUMERGIDO · Sigue las balizas al fondo de las zanjas y vuelve a subir tras la roca.",
+				"ARRECIFE · Pasa por debajo del ancla o sube con las burbujas que salen de las rocas.",
+				"CORRIENTES · Cambia de profundidad si el agua te frena. Tras las redes hay agua más tranquila.",
+				"FARO SUMERGIDO · Las tuberías sueltan chorros por pulsos. Puedes esperar o pasar por otra cota.",
 			][DEFINITION.level_number - 1])
 		return
 	if underwater and not _dive_hint_shown:
@@ -121,9 +121,15 @@ func _build_dive_channels() -> void:
 		# dentro de la cueva aprobada. Los canales eliminados no dejan colisión.
 		var has_bank_left: bool = false
 		var has_bank_right: bool = false
+		var left_bank_y := 600.0
+		var right_bank_y := 600.0
 		for bank: Rect2 in DEFINITION.ground_sections:
-			has_bank_left = has_bank_left or is_equal_approx(bank.end.x, left)
-			has_bank_right = has_bank_right or is_equal_approx(bank.position.x, right)
+			if is_equal_approx(bank.end.x, left):
+				has_bank_left = true
+				left_bank_y = bank.position.y
+			if is_equal_approx(bank.position.x, right):
+				has_bank_right = true
+				right_bank_y = bank.position.y
 		if right - left < 200.0 or not has_bank_left or not has_bank_right:
 			continue
 		var water := CoralWater.new()
@@ -138,6 +144,48 @@ func _build_dive_channels() -> void:
 		add_child(water)
 		dive_waters.append(water)
 		_add_platform(Rect2(left - 2.0, CoralWater.FLOOR, right - left + 4.0, 100.0), true)
+		if water.width > 550.0:
+			_build_shore_ramp(Vector2(left, left_bank_y), 1.0)
+			_build_shore_ramp(Vector2(right, right_bank_y), -1.0)
+
+
+func _build_shore_ramp(at: Vector2, direction: float) -> void:
+	var shore := StaticBody2D.new()
+	shore.name = "SandShelf"
+	shore.position = at
+	shore.z_index = -1
+	shore.collision_mask = 0
+	# El tramo más suave queda a la altura de la espuma; después la cota baja
+	# lo suficiente para bucear. El mismo contorno sirve de arena y colisión.
+	var edge := PackedVector2Array([Vector2(-2, 0), Vector2(31, 8),
+		Vector2(67, 25), Vector2(109, 57), Vector2(149, 94)])
+	# La arena y el cuerpo sólido comparten el mismo contorno; no hay pared invisible.
+	var vertices := edge.duplicate()
+	vertices.append(Vector2(149, CoralWater.FLOOR - at.y + 3.0))
+	vertices.append(Vector2(-2, CoralWater.FLOOR - at.y + 3.0))
+	for index in vertices.size():
+		vertices[index].x *= direction
+	for index in edge.size():
+		edge[index].x *= direction
+	var camera_surface := Polygon2D.new()
+	camera_surface.polygon = vertices
+	camera_surface.color = Color("98785f")
+	shore.add_child(camera_surface)
+	var collision := CollisionPolygon2D.new()
+	collision.polygon = vertices
+	shore.add_child(collision)
+	var light := Line2D.new()
+	light.points = edge
+	light.width = 7.0
+	light.default_color = Color("dec595")
+	shore.add_child(light)
+	var submerged_edge := Line2D.new()
+	for i in range(1, edge.size()):
+		submerged_edge.add_point(edge[i] + Vector2(0, 12.0))
+	submerged_edge.width = 4.0
+	submerged_edge.default_color = Color("bca98a")
+	shore.add_child(submerged_edge)
+	add_child(shore)
 
 
 func _build_ocean_paths() -> void:
@@ -218,7 +266,29 @@ func _try_reef_near(water: CoralWater, at: float, sequence: int) -> bool:
 		if number != 1 or up:
 			rocks.append(Rect2(x - 39.0, bed, 78.0, 606.0 - bed))
 		if rocks.all(_free_reef_space):
-			_add_passage(rocks, Vector2(x, (maxf(roof, water.surface_y() + 96.0) + bed) * 0.5 + 51.0))
+			var point := Vector2(x, (maxf(roof, water.surface_y() + 96.0) + bed) * 0.5 + 51.0)
+			# Solo algunos pasos pertenecen al puerto. Los demás son terreno,
+			# para que el ancla señale un pecio y no se vuelva un adorno repetido.
+			var habitat := &"reef"
+			if number == 1 and sequence % 6 == 1:
+				habitat = &"anchor"
+			elif number == 2 and sequence % 4 == 1:
+				habitat = &"nets"
+			elif number == 3 and sequence % 4 == 1:
+				habitat = &"sluice"
+			var has_vent := up and sequence % 4 == 0
+			_add_passage(rocks, point, false, Vector2.ZERO, habitat, has_vent)
+			if has_vent:
+				water.vents.append(Vector4(x - water.position.x, bed, 104.0, sequence * 0.41))
+			if habitat == &"nets":
+				# Las redes frenan parte del agua a sotavento. La corriente se
+				# recupera al alejarse o cambiar de cota; Diego puede descansar ahí.
+				water.wake_shelters.append(Vector4(x - water.position.x, point.y - 44.0, 213.0, 105.0))
+			if habitat == &"sluice":
+				# La rejilla evacua por la abertura lateral que se ve por
+				# debajo de la estructura. Nadar fuera de esa cota evita el chorro.
+				water.outlets.append(Vector4(x - 49.0 - water.position.x, rocks[0].end.y - 28.0,
+					-1.0, sequence * 0.58))
 			return true
 	return false
 
@@ -244,7 +314,8 @@ func _free_reef_space(rock: Rect2) -> bool:
 	return true
 
 
-func _add_passage(rocks: Array[Rect2], point: Vector2, deep := false, trench := Vector2.ZERO) -> void:
+func _add_passage(rocks: Array[Rect2], point: Vector2, deep := false, trench := Vector2.ZERO,
+		habitat: StringName = &"reef", has_vent := false) -> void:
 	for rock in rocks:
 		_add_platform(rock, true, false)
 	var reef := REEF.new()
@@ -252,8 +323,10 @@ func _add_passage(rocks: Array[Rect2], point: Vector2, deep := false, trench := 
 	reef.passage = point - Vector2(0, 53.0)
 	reef.adventure = DEFINITION.level_number
 	reef.deep_passage = deep
+	reef.habitat = habitat
+	reef.has_vent = has_vent
 	add_child(reef)
-	ocean_passages.append({"point": point, "deep": deep, "trench": trench})
+	ocean_passages.append({"point": point, "deep": deep, "trench": trench, "habitat": habitat})
 
 
 func _moving_platform_hint(platform: ForestMovingPlatform) -> String:

@@ -23,3 +23,33 @@ En los corredores cerrados se puede detener a Diego a media altura. El impulso v
 ## Comprobación
 
 `tools/tests/test_coral_ocean_route.gd` carga las aventuras reales por el selector y lleva a Diego por cada corredor de punta a punta con entradas de juego. Por defecto aísla el combate y resitúa al personaje en la arena entre corredores. Con `SUPER_DIEGO_TEST_CORAL_OCEAN_FULL=1 SUPER_DIEGO_TEST_CORAL_OCEAN=1` recorre 2-1 desde la aparición hasta la victoria persistida, sin resituar a Diego, tras tocar las tres llaves y los tres faroles. Las pruebas de los canales originales cubren aparte la balsa, el buceo táctil y la llave correspondiente. Esto no mide una primera partida ni sustituye una prueba en móvil físico.
+
+## Orillas, brazadas y estructuras del puerto · 0.28.0
+
+- **Arena, vadeo, nado.** En las playas principales el paisaje diurno se funde
+  con el fondo submarino, con espuma baja sobre la arena en vez de un corte
+  vertical de agua. Diego camina dentro de la parte somera, se frena con la profundidad y
+  empieza a nadar al entrar más; al volver, recupera el apoyo antes de pisar
+  arena seca. En los canales de balsa, lenguas de arena con la misma silueta y
+  colisión descienden físicamente por cada lado. No se toca la cota del centro
+  del mar, la cámara cerrada de Corazán ni los descansos secos de los faroles.
+- **2-1: pecio y respiraderos.** El casco muestra de dónde sale el cabo
+  del ancla. Se rodea el ancla por abajo. En algunos pasos, el agua sale de
+  un orificio en el arrecife, primero con burbujas cortas. El pulso ascendente
+  puede ayudar a ganar altura; fuera de su columna se puede seguir nadando.
+- **2-2: redes lastradas.** Los travesaños sostienen las redes y sus pesos.
+  Tras ellas, en el lado protegido del flujo, la corriente es más floja; al
+  alejarse vuelve a empujar. Se puede combinar el refugio con el cambio de
+  capa y la abertura rodeando la red.
+- **2-3: desagües del faro.** Una boca lateral visible en la estructura
+  de la esclusa anuncia el pulso con burbujas. El chorro ocupa una franja
+  concreta: Diego puede esperar la pausa o nadar a otra profundidad. Ni
+  los respiraderos ni las esclusas quitan vidas ni requieren un botón nuevo.
+- **Nado articulado.** [Brazadas alternas, patadas y agarre](../BRAZADAS_DE_DIEGO.md),
+  con los mismos 360°, colisión, controles y equipo.
+
+Las alternativas visibles solo se recolocan si sus carriles quedan demasiado cerca de la nueva orilla;
+no se movieron llaves, faroles, secretos ni premios. Las pruebas separan la
+travesía física, el movimiento a poca profundidad y el funcionamiento de
+cada corriente. No se mide la duración humana ni se da por probado un
+teléfono físico.

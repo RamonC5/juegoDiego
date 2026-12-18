@@ -16,6 +16,12 @@ var allow_items: bool = false
 var flow_bands: Array[Vector4] = []
 var surface_current: float
 var deep_current: float
+## Proyección de la orilla arenosa en primer plano. El centro conserva su cota.
+var shore_width: float
+var shore_lines := Vector2(618.0, 618.0)
+var vents: Array[Vector4] = [] # x local, y del respiradero, radio y desfase
+var outlets: Array[Vector4] = [] # x local, y de la boca, dirección (-1/1), desfase
+var wake_shelters: Array[Vector4] = [] # x centro, y de la abertura, alcance, semialtura
 var has_key: bool
 var watcher: Node2D
 var _time: float
@@ -33,6 +39,15 @@ func surface_y() -> float:
 	return global_position.y
 
 
+func shoreline_y(world_x: float) -> float:
+	if shore_width <= 0.0:
+		return surface_y()
+	var x := world_x - global_position.x
+	var at := minf(x, width - x)
+	var outer := shore_lines.x if x < width * 0.5 else shore_lines.y
+	return lerpf(outer, surface_y(), smoothstep(0.0, shore_width, at))
+
+
 func floor_y() -> float:
 	return surface_y() + depth
 
@@ -40,11 +55,41 @@ func floor_y() -> float:
 func current_at(world_y: float, world_x: float = INF) -> float:
 	var layer := clampf((world_y - surface_y() - minf(68.0, depth * 0.21)) / minf(160.0, depth * 0.48), 0.0, 1.0)
 	var base := lerpf(surface_current, deep_current, layer)
-	return clampf(base + _band_flow(world_x).x, -112.0, 112.0)
+	var jet := 0.0
+	for outlet in outlets:
+		var downstream := (world_x - global_position.x - outlet.x) * outlet.z
+		var distance_y := absf(world_y - outlet.y)
+		if downstream > 0.0 and downstream < 245.0 and distance_y < 60.0:
+			jet += outlet.z * 49.0 * _vent_strength(outlet) * (1.0 - smoothstep(25.0, 245.0, downstream)) \
+				* (1.0 - smoothstep(24.0, 60.0, distance_y))
+	var flow := base + _band_flow(world_x).x + jet
+	if is_finite(world_x):
+		for shelter in wake_shelters:
+			var local := world_x - global_position.x - shelter.x
+			var distance_y := absf(world_y - shelter.y)
+			var lee := local * signf(flow)
+			if lee > 0.0 and lee < shelter.z and distance_y < shelter.w:
+				var spread := smoothstep(0.0, 68.0, lee) * (1.0 - smoothstep(shelter.z * 0.56, shelter.z, lee))
+				var layer_mask := 1.0 - smoothstep(shelter.w * 0.56, shelter.w, distance_y)
+				flow *= 1.0 - (0.74 * spread * layer_mask)
+	return clampf(flow, -112.0, 112.0)
 
 
-func vertical_current_at(world_x: float) -> float:
-	return clampf(_band_flow(world_x).y, -76.0, 76.0)
+func vertical_current_at(world_x: float, world_y: float = INF) -> float:
+	var lift := _band_flow(world_x).y
+	# El chorro sale de una abertura visible, no de toda la columna de mar.
+	for vent in vents:
+		if world_y < vent.y - 235.0 or world_y > vent.y + 4.0:
+			continue
+		var distance := absf(world_x - global_position.x - vent.x)
+		if distance < vent.z:
+			lift -= 57.0 * (1.0 - smoothstep(0.0, vent.z, distance)) * _vent_strength(vent)
+	return clampf(lift, -86.0, 76.0)
+
+
+func _vent_strength(vent: Vector4) -> float:
+	var phase := fposmod(_time + vent.w, 3.8)
+	return smoothstep(0.7, 1.15, phase) * (1.0 - smoothstep(2.45, 3.15, phase))
 
 
 func _band_flow(world_x: float) -> Vector2:
@@ -80,20 +125,42 @@ func _draw() -> void:
 	var bottom := Color("153e60")
 	for layer in WATER_LAYERS:
 		var ratio := float(layer) / WATER_LAYERS
-		draw_rect(Rect2(0, ratio * depth, width, depth / WATER_LAYERS + 1.0), top.lerp(bottom, ratio))
+		var slice := depth / WATER_LAYERS
+		var y := ratio * depth
+		var shade := top.lerp(bottom, ratio)
+		if shore_width <= 0.0:
+			draw_rect(Rect2(0, y, width, slice), shade)
+			continue
+		# La línea de superficie no se inclina con el cálculo del vadeo.
+		# Se funde el fondo submarino con la costa y la espuma se queda
+		# sobre la arena. Así no se ve una pared vertical de agua.
+		var stops := [0.0, shore_width * 0.25, shore_width * 0.68, shore_width * 1.55,
+			width - shore_width * 1.55, width - shore_width * 0.68, width - shore_width * 0.25, width]
+		for index in range(stops.size() - 1):
+			var a := maxf(viewport.x, stops[index])
+			var b := minf(viewport.y, stops[index + 1])
+			if b - a > 0.06:
+				_draw_fade_strip(a, b, y, slice, shade)
 	if sealed:
 		_draw_abyss(viewport)
+	if shore_width > 0.0:
+		_draw_beach_wash(0.0, 1.0, viewport)
+		_draw_beach_wash(width, -1.0, viewport)
+	_draw_vents(viewport)
+	_draw_outlets(viewport)
 	for ray in range(floori(viewport.x / 125.0), ceili(viewport.y / 125.0)):
 		var x := 76.0 + ray * 125.0 + sin(_time * 0.7 + ray) * 13.0
+		if x < 0.0 or x + 98.0 > width:
+			continue
 		draw_colored_polygon(PackedVector2Array([Vector2(x, 0), Vector2(x + 25, 0),
 			Vector2(minf(x + 98, width), minf(depth * 0.55, 310.0)), Vector2(minf(x + 78, width), minf(depth * 0.55, 310.0))]),
-			Color(0.61, 0.98, 0.93, 0.09))
+			Color(0.61, 0.98, 0.93, 0.09 * _coast_alpha(x + 25.0)))
 	# Los hilos de espuma y las burbujas hacen visible la dirección del flujo.
 	for layer in 3:
 		var y := 52.0 + layer * maxf(78.0, (depth - 125.0) / 3.0)
 		for index in range(floori(viewport.x / 120.0) - 1, ceili(viewport.y / 120.0) + 1):
 			var x := index * 120.0 + fposmod(layer * 41.0 + _time * current_at(surface_y() + y, global_position.x + index * 120.0) * 0.56, 120.0)
-			if x < 12.0 or x > width - 58.0:
+			if x < 12.0 or x > width - 58.0 or surface_y() + y < shoreline_y(global_position.x + x) + 10.0:
 				continue
 			var a := Vector2(x, y + sin(_time * 0.9 + index) * 9.0)
 			var direction := signf(current_at(surface_y() + y, global_position.x + x))
@@ -127,17 +194,92 @@ func _draw_abyss(viewport: Vector2) -> void:
 	var camera_offset := 0.0
 	if is_instance_valid(watcher):
 		camera_offset = clampf((watcher.global_position.x - global_position.x) * 0.23, 0.0, width * 0.23)
-	var size := ABYSS.get_size()
 	for index in range(floori((viewport.x + camera_offset) / tile), ceili((viewport.y + camera_offset) / tile)):
 		var origin := index * tile - camera_offset
-		var left := maxf(0.0, origin)
-		var right := minf(width, origin + tile)
-		if right <= left:
+		var left := maxf(viewport.x, origin)
+		var right := minf(viewport.y, origin + tile)
+		if right - left <= 0.06:
 			continue
 		var mirrored := posmod(index, 2) == 1
-		var fraction := (right - left) / tile
-		var u := (origin + tile - right) / tile if mirrored else (left - origin) / tile
-		draw_set_transform(Vector2(right if mirrored else left, 0), 0.0, Vector2(-1.0 if mirrored else 1.0, 1.0))
-		draw_texture_rect_region(ABYSS, Rect2(0, 0, right - left, depth),
-			Rect2(u * size.x, 0, fraction * size.x, size.y), Color(0.88, 0.91, 1.0, 0.84))
-	draw_set_transform(Vector2.ZERO)
+		var ul := (left - origin) / tile
+		var ur := (right - origin) / tile
+		if mirrored:
+			ul = 1.0 - ul
+			ur = 1.0 - ur
+		# UV normalizadas: el fondo se desvanece en los mismos extremos
+		# que el color del mar, sin cortar el atlas en una columna visible.
+		var stops: Array[float] = [left]
+		for at in [shore_width * 0.25, shore_width * 0.68, shore_width * 1.55,
+				width - shore_width * 1.55, width - shore_width * 0.68, width - shore_width * 0.25]:
+			if at > left and at < right:
+				stops.append(at)
+		stops.append(right)
+		for piece in range(stops.size() - 1):
+			var a := stops[piece]
+			var b := stops[piece + 1]
+			if b - a <= 0.06:
+				continue
+			var ua := lerpf(ul, ur, (a - left) / (right - left))
+			var ub := lerpf(ul, ur, (b - left) / (right - left))
+			var c := Color(0.88, 0.91, 1.0, 0.84 * _coast_alpha(a))
+			var d := Color(0.88, 0.91, 1.0, 0.84 * _coast_alpha(b))
+			draw_polygon(PackedVector2Array([Vector2(a, 0), Vector2(b, 0), Vector2(b, depth), Vector2(a, depth)]),
+				PackedColorArray([c, d, d, c]), PackedVector2Array([Vector2(ua, 0), Vector2(ub, 0),
+					Vector2(ub, 1), Vector2(ua, 1)]), ABYSS)
+
+
+func _coast_alpha(x: float) -> float:
+	if shore_width <= 0.0:
+		return 1.0
+	return smoothstep(0.0, shore_width * 1.55, minf(x, width - x))
+
+
+func _draw_fade_strip(a: float, b: float, y: float, h: float, shade: Color) -> void:
+	var l := Color(shade, _coast_alpha(a))
+	var r := Color(shade, _coast_alpha(b))
+	draw_polygon(PackedVector2Array([Vector2(a, y), Vector2(b, y), Vector2(b, y + h), Vector2(a, y + h)]),
+		PackedColorArray([l, r, r, l]))
+
+
+func _draw_beach_wash(bank: float, direction: float, viewport: Vector2) -> void:
+	if bank < viewport.x - 330.0 or bank > viewport.y + 330.0:
+		return
+	var edge_y := (shore_lines.x if direction > 0.0 else shore_lines.y) - surface_y() - 41.0
+	# Ondas cortas sobre la parte somera, no una diagonal que sube al cielo.
+	for strand in 4:
+		var edge := PackedVector2Array()
+		for i in 12:
+			var x := 36.0 + strand * 33.0 + i * 14.0
+			var y := edge_y - strand * 9.0 - sin(float(i) / 11.0 * PI) * (4.0 + strand)
+			y += sin(_time * 2.4 - x * 0.055 + strand) * 2.8
+			edge.append(Vector2(bank + x * direction, y))
+		draw_polyline(edge, Color(0.72, 0.97, 0.89, 0.72 - strand * 0.12), 2.5, true)
+
+
+func _draw_vents(viewport: Vector2) -> void:
+	for vent in vents:
+		if vent.x + vent.z < viewport.x or vent.x - vent.z > viewport.y:
+			continue
+		var base := Vector2(vent.x, vent.y - surface_y())
+		var strength := _vent_strength(vent)
+		for bubble in 13:
+			var phase := fposmod(_time * lerpf(0.52, 0.93, strength) + float(bubble) * 0.123, 1.0)
+			var spread := sin(bubble * 17.13) * vent.z * (0.25 + phase * 0.55)
+			var at := base + Vector2(spread + sin(phase * TAU + bubble) * 9.0,
+				-phase * lerpf(47.0, 225.0, strength))
+			draw_arc(at, 2.5 + float(bubble % 5), -1.4, PI * 1.65, 12,
+				Color(0.73, 1.0, 0.95, (1.0 - phase) * 0.75), 1.7, true)
+
+
+func _draw_outlets(viewport: Vector2) -> void:
+	for outlet in outlets:
+		if outlet.x + 245.0 < viewport.x or outlet.x - 245.0 > viewport.y:
+			continue
+		var strength := _vent_strength(outlet)
+		var base := Vector2(outlet.x, outlet.y - surface_y())
+		for bubble in 10:
+			var phase := fposmod(_time * lerpf(0.7, 1.15, strength) + float(bubble) * 0.163, 1.0)
+			var at := base + Vector2(outlet.z * (8.0 + phase * lerpf(35.0, 221.0, strength)),
+				sin(bubble * 13.41) * (9.0 + phase * 31.0) - phase * 8.0)
+			draw_arc(at, 3.0 + float(bubble % 4), -2.0, PI * 1.35, 10,
+				Color(0.73, 1.0, 0.95, (1.0 - phase) * 0.8), 1.6, true)

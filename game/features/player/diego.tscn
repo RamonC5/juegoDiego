@@ -1,9 +1,11 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://game/features/player/diego.gd" id="1"]
 [ext_resource type="Script" path="res://game/features/player/player_input.gd" id="2"]
 [ext_resource type="SpriteFrames" path="res://game/features/player/diego_frames.tres" id="3"]
 [ext_resource type="Shader" path="res://game/features/player/sprite_alpha.gdshader" id="4"]
+
+[ext_resource type="Script" path="res://game/features/player/swim_rig.gd" id="5"]
 
 [sub_resource type="CapsuleShape2D" id="BodyShape"]
 radius = 19.0
@@ -40,6 +42,11 @@ animation = &"idle"
 centered = false
 offset = Vector2(-512, -900)
 texture_filter = 2
+
+[node name="SwimRig" type="Node2D" parent="Facing"]
+visible = false
+texture_filter = 2
+script = ExtResource("5")
 
 [node name="Hand" type="Marker2D" parent="Facing"]
 position = Vector2(29, -65)
