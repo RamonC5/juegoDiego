@@ -1,0 +1,155 @@
+extends CampaignBoss
+## Los retos de Ruinas y Cumbres usan el suelo de su mundo, no botones nuevos:
+## una caída orienta el espejo; la nieve devuelve la tracción para el siguiente salto.
+
+const SOLAR_PLATES: Array[Vector2] = [Vector2(465, 600), Vector2(702, 600)]
+const SOLAR_REFLECTOR := Vector2(608, 398)
+const ICE_REGION := Rect2(371, 583, 354, 28)
+const STONE := preload("res://game/features/levels/biomes/mechanism_material.gd")
+const LIGHT := Color("ffe6a4")
+const FROST := Color("bde6f3")
+
+var reflection_active := false
+var reflection_plate := -1
+var _reflected_this_chain := false
+var _was_grounded := false
+
+
+func prepare_arena(_arena: CampaignBossStage) -> void:
+	# La superficie se calcula antes del movimiento y no depende del dibujo.
+	process_physics_priority = -7
+
+
+func reset_encounter() -> void:
+	reflection_active = false
+	reflection_plate = -1
+	_reflected_this_chain = false
+	_was_grounded = false
+	super.reset_encounter()
+
+
+func _next_attack() -> void:
+	_reflected_this_chain = false
+	super._next_attack()
+
+
+func _warn(pattern: String) -> void:
+	reflection_active = false
+	reflection_plate = -1
+	super._warn(pattern)
+
+
+func _opening_time() -> float:
+	return super._opening_time() + (0.90 if _reflected_this_chain else 0.0)
+
+
+func _physics_process(delta: float) -> void:
+	if not is_instance_valid(hero):
+		return
+	if _art_id == "ventisquin":
+		hero.ice_rink_active = not hero.dead and not hero.celebrating and hero.is_on_floor() and ICE_REGION.has_point(hero.position)
+	else:
+		var grounded := hero.is_on_floor()
+		if not _was_grounded and grounded and not hero.dead:
+			_redirect_from_landing()
+		_was_grounded = grounded
+	super._physics_process(delta)
+
+
+func _redirect_from_landing() -> void:
+	# Primero se ve la marca, el aterrizaje la mueve una sola vez y después
+	# siempre queda tiempo de reacción. Fuera de aviso el pedal sigue quieto.
+	if state != State.WARNING or attack != "strike" or reflection_active or elapsed > 0.85:
+		return
+	for i in SOLAR_PLATES.size():
+		var at := SOLAR_PLATES[i]
+		if absf(hero.position.x - at.x) <= 35.0 and absf(hero.position.y - at.y) < 5.0:
+			reflection_plate = i
+			reflection_active = true
+			_reflected_this_chain = true
+			focal_x = 825.0 if i == 0 else 192.0
+			warning_started.emit("Espejo girado · El haz se aparta y el escudo tardará más en cerrarse.")
+			break
+
+
+func attack_boxes() -> Array[Rect2]:
+	if _art_id == "escaral" and attack == "strike" and state in [State.WARNING, State.ATTACK]:
+		return [Rect2(focal_x - 74.0, 378.0, 148.0, 222.0)]
+	return super.attack_boxes()
+
+
+func _draw() -> void:
+	if _art_id == "escaral":
+		_draw_solar()
+		if attack == "strike":
+			return
+	else:
+		_draw_ice()
+	super._draw()
+
+
+func _draw_solar() -> void:
+	for i in SOLAR_PLATES.size():
+		var plate := to_local(SOLAR_PLATES[i])
+		var box := Rect2(plate - Vector2(36, 12), Vector2(72, 12))
+		STONE.slab(self, box, STONE.BRONZE, Color("d7ac63"))
+		draw_line(box.position, Vector2(box.end.x, box.position.y), LIGHT, 2.4, true)
+		draw_arc(plate - Vector2(0, 8), 13, PI, TAU, 15, LIGHT, 2.2, true)
+		if reflection_plate == i:
+			draw_line(plate - Vector2(10, 7), plate + Vector2(10, -7), Color.WHITE, 2.4, true)
+	var mirror := to_local(SOLAR_REFLECTOR)
+	var foot := to_local(Vector2(SOLAR_REFLECTOR.x, 530.0))
+	var stand := Rect2(mirror + Vector2(-14, 8), Vector2(28, foot.y - mirror.y - 8))
+	STONE.slab(self, stand, STONE.BRONZE, Color("a98451"))
+	STONE.slab(self, Rect2(foot - Vector2(24, 10), Vector2(48, 10)), STONE.BRONZE, Color("c29a5b"))
+	draw_line(stand.position + Vector2(4, 0), Vector2(stand.position.x + 4, stand.end.y), Color("dcc084"), 2.0, true)
+	_draw_mirror(mirror, reflection_active)
+	if attack != "strike" or state not in [State.WARNING, State.ATTACK]:
+		return
+	var end := to_local(Vector2(focal_x, 593))
+	var beam := Color("ffcd77") if reflection_active else Color("f6dc91")
+	var bounds: Rect2 = attack_boxes()[0]
+	var mark := Rect2(to_local(bounds.position), bounds.size)
+	draw_line(mark.position, Vector2(mark.position.x, mark.end.y), Color(beam, 0.48), 2.7, true)
+	draw_line(Vector2(mark.end.x, mark.position.y), mark.end, Color(beam, 0.48), 2.7, true)
+	if state == State.WARNING:
+		draw_line(Vector2(mark.position.x, mark.end.y - 8), mark.end - Vector2(0, 8), LIGHT, 3.0, true)
+		for i in range(10):
+			var a := float(i) / 10.0
+			draw_line(mirror.lerp(end, a), mirror.lerp(end, a + 0.052), Color(beam, 0.83), 2.7, true)
+		draw_arc(end - Vector2(0, 6), 13, PI, TAU, 14, beam, 3.2, true)
+	else:
+		draw_rect(mark, Color(beam, 0.20))
+		draw_line(Vector2(end.x, mark.position.y), end, Color(beam, 0.70), 8.0, true)
+		draw_line(mirror, end, Color(beam, 0.12), 34.0, true)
+		draw_line(mirror, end, Color(beam, 0.78), 5.0, true)
+
+
+func _draw_mirror(at: Vector2, turned: bool) -> void:
+	var tilt := 14.0 if turned else -14.0
+	var disc := PackedVector2Array([at + Vector2(-32, tilt - 9), at + Vector2(25, -tilt - 9),
+		at + Vector2(32, -tilt + 8), at + Vector2(-24, tilt + 8)])
+	STONE.facet(self, disc, Rect2(at - Vector2(34, 24), Vector2(68, 48)),
+		STONE.BRONZE, Color("e7c780"), Color("976842"))
+	draw_polyline(PackedVector2Array([disc[0], disc[1], disc[2], disc[3], disc[0]]), Color("ffebaa"), 2.8, true)
+	draw_circle(at, 5, Color("4d3827"), true, -1.0, true)
+	draw_circle(at, 2.3, LIGHT, true, -1.0, true)
+
+
+func _draw_ice() -> void:
+	if _art_id != "ventisquin":
+		return
+	var left := to_local(Vector2(ICE_REGION.position.x, 600.0))
+	var right := to_local(Vector2(ICE_REGION.end.x, 600.0))
+	draw_line(left + Vector2(0, -2.0), right + Vector2(0, -2.0), Color("97dbea"), 7.0, true)
+	draw_line(left + Vector2(0, -4.0), right + Vector2(0, -4.0), Color("e8fbff"), 1.8, true)
+	for edge in [left, right]:
+		var sign_x := -1.0 if edge.x == left.x else 1.0
+		draw_colored_polygon(PackedVector2Array([edge, edge + Vector2(sign_x * 20.0, -9.0),
+			edge + Vector2(sign_x * 43.0, -13.0), edge + Vector2(sign_x * 88.0, -7.0),
+			edge + Vector2(sign_x * 117.0, 0.0)]), FROST)
+	if state == State.WARNING and attack == "charge":
+		for i in 8:
+			var at := to_local(Vector2(192 + i * 95, 562))
+			draw_polyline(PackedVector2Array([at + Vector2(14, -8), at, at + Vector2(14, 8)]),
+				Color("edfaff"), 2.7, true)

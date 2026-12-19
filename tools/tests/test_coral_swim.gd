@@ -14,6 +14,7 @@ func _run() -> void:
 		current_scene = main
 		stage = main.stage
 		hero = main.player
+		main.settings.classic_touch = true
 		main.settings.left_handed = number == 2
 		main.touch.refresh()
 		main.touch.visible = true

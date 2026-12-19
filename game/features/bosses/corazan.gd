@@ -31,6 +31,7 @@ var cycle: int
 var lane_y: float
 var wave_x: float
 var bell_beats: int
+var breakwaters: Array[Rect2] = []
 var visual: CorazanVisual
 var rhythm := BossRhythm.new()
 var _dock: Vector2
@@ -90,6 +91,9 @@ func _enter(next: State) -> void:
 		# La banda se fija en la profundidad del pecho al anunciarla, no lo sigue.
 		var target := (hero.global_position + HERO_CENTER_OFFSET).y if is_instance_valid(hero) else lane_y
 		lane_y = clampf(target, minimum_lane_y, maximum_lane_y)
+		if state == State.BELL_WARNING and combat_phase() == 2:
+			# Dos bandas reconocibles (no teletransporte ni puntería tardía).
+			lane_y = minimum_lane_y + 19.0 if target < (minimum_lane_y + maximum_lane_y) * 0.5 else maximum_lane_y - 19.0
 		_alarm_start = global_position
 		_attack_hit = false
 	if state == State.BELL_WARNING:
@@ -219,7 +223,8 @@ func _physics_process(delta: float) -> void:
 	var threat := attack_bounds()
 	if threat.has_area() and not _attack_hit and is_instance_valid(hero.swim_water):
 		var center := hero.global_position + HERO_CENTER_OFFSET
-		if threat.intersects(Rect2(center - HERO_HALF_SIZE, HERO_HALF_SIZE * 2.0)):
+		var covered := state == State.WAVE and is_in_breakwater_lee(center)
+		if not covered and threat.intersects(Rect2(center - HERO_HALF_SIZE, HERO_HALF_SIZE * 2.0)):
 			_attack_hit = hero.take_damage(threat.get_center())
 	_open_recoil = maxf(0.0, _open_recoil - delta)
 	var showing_hit := state == State.OPEN and _open_recoil > 0.0
@@ -228,10 +233,26 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
+func is_in_breakwater_lee(center: Vector2) -> bool:
+	# La repisa frena el frente por el lado que queda detrás de ella. La
+	# pinza nunca usa este atajo: se esquiva cambiando de capa de agua.
+	if center.y < lane_y - WAVE_HALF_HEIGHT or center.y > lane_y + WAVE_HALF_HEIGHT:
+		return false
+	for rock in breakwaters:
+		if lane_y + WAVE_HALF_HEIGHT < rock.position.y + 12.0 or center.y < rock.position.y - 7.0 or center.y > rock.end.y - 7.0:
+			continue
+		var distance := rock.position.x - center.x if _wave_from_right else center.x - rock.end.x
+		if distance >= 20.0 and distance <= 105.0:
+			return true
+	return false
+
+
 func _draw() -> void:
 	var guide := warning_bounds()
 	if guide.has_area():
 		_draw_warning_lane(guide, -1.0 if state == State.CLAW_WARNING or _wave_from_right else 1.0)
+		if state == State.BELL_WARNING:
+			_draw_shelter_marks()
 	var active := attack_bounds()
 	if active.has_area():
 		var at := to_local(active.get_center())
@@ -239,6 +260,19 @@ func _draw() -> void:
 			_draw_pressure(at, -1.0 if _wave_from_right else 1.0)
 		elif state == State.CLAW and (visual == null or not visual.reduced_motion):
 			_draw_swim_trail(at)
+
+
+func _draw_shelter_marks() -> void:
+	for rock in breakwaters:
+		if lane_y + WAVE_HALF_HEIGHT < rock.position.y + 12.0:
+			continue
+		var lo := rock.position.x - 101.0 if _wave_from_right else rock.end.x + 24.0
+		var l := to_local(Vector2(lo, maxf(lane_y, rock.position.y)))
+		var r := l + Vector2(77.0, 0.0)
+		# Forma de agua remansada, nunca depende del color o de la campana.
+		draw_polyline(PackedVector2Array([l - Vector2(0, 13), l, r, r - Vector2(0, 13)]), Color("e4f6df"), 3, true)
+		for i in 3:
+			draw_arc(l + Vector2(16.0 + 21.0 * i, -11.0), 6.0, PI * 0.15, PI * 0.90, 8, Color("c0e0ca"), 1.8, true)
 
 
 func _draw_warning_lane(bounds: Rect2, heading: float) -> void:

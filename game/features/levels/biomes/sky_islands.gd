@@ -15,6 +15,8 @@ var leaning := false
 var taught := false
 var engaged := false
 var elapsed := 0.0
+var rise_speed := RISE_SPEED
+var acceleration := 3700.0
 
 
 static func install(level: ForestStage) -> void:
@@ -113,8 +115,8 @@ func _physics_process(delta: float) -> void:
 	var target_y := landing.position.y - EXIT_CLEARANCE
 	# Amortiguar al llegar a la altura de salida. El término de gravedad del
 	# fotograma evita que la línea de flotación quede debajo de la cornisa.
-	var target_speed := clampf((target_y - at.y) * 7.0, -RISE_SPEED, 95.0) - hero.tuning.gravity * delta
-	hero.velocity.y = move_toward(hero.velocity.y, target_speed, 3700.0 * delta)
+	var target_speed := clampf((target_y - at.y) * 7.0, -rise_speed, 95.0) - hero.tuning.gravity * delta
+	hero.velocity.y = move_toward(hero.velocity.y, target_speed, acceleration * delta)
 	if leaning and at.y > landing.position.y - 35.0 and hero.controls.horizontal() >= -0.1:
 		hero.velocity.x = move_toward(hero.velocity.x, maxf(hero.velocity.x, 114.0), 2450.0 * delta)
 

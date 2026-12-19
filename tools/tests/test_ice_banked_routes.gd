@@ -61,6 +61,7 @@ func _try_route(run: IcePeaksRuns, number: int, auto_run: bool, attempt: StringN
 	_launch_speed = 0.0
 	hero.respawn(Vector2(RUN_UP[index], 600.0))
 	main.settings.left_handed = left_handed
+	main.settings.classic_touch = true
 	main.settings.show_touch = true
 	main.settings.gesture_scale = 1.0
 	main.touch.refresh()

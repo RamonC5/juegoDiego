@@ -6,8 +6,15 @@ from unittest.mock import patch
 
 from test_android_apk import (EXPECTED_ENEMIES, FOREST_LEVEL,
                               enemy_count_from_level, forest_art_ready, platform_stand_ready,
-                              exercise_platform_posture)
+                              exercise_platform_posture, visible_pad)
 from test_android_apk import verify_installed_identity
+
+
+VISIBLE_PAD_LOG = (
+    "SUPER_DIEGO_PAD left=0.03900,0.82800 right=0.15500,0.82800 "
+    "down=0.09700,0.93000 jump=0.95100,0.90600 action=0.87200,0.88000"
+)
+PAD = visible_pad(VISIBLE_PAD_LOG, 1280, 720)
 
 
 class ForestReadinessTests(unittest.TestCase):
@@ -49,10 +56,38 @@ class ForestReadinessTests(unittest.TestCase):
                 patch('test_android_apk.time.sleep'), \
                 patch('test_android_apk.logs', side_effect=records), \
                 patch('test_android_apk.screenshot'):
-            result = exercise_platform_posture(1280, 720, 'test')
+            result = exercise_platform_posture(PAD, 'test')
         self.assertTrue(result['stood_under_platform'])
         self.assertFalse(result['teleported'])
         self.assertEqual(adb_mock.call_count, 3)
+
+    def test_visible_controls_resolve_real_canvas_coordinates(self):
+        self.assertEqual(PAD["right"], (198, 596))
+        self.assertEqual(PAD["jump"], (1217, 652))
+        twice = visible_pad(VISIBLE_PAD_LOG, 2560, 1440)
+        self.assertEqual(twice["right"], (397, 1192))
+        with self.assertRaisesRegex(RuntimeError, "no mostró la cruceta"):
+            visible_pad("", 1280, 720)
+        with self.assertRaisesRegex(RuntimeError, "fuera de la zona segura"):
+            visible_pad(VISIBLE_PAD_LOG.replace("0.95100", "0.99500"), 1280, 720)
+
+    def test_reaches_real_platform_after_a_physical_jump_over_the_root(self):
+        records = [
+            "SALTO_POSTURE state=crouch x=542.99 y=599.99\n"
+            "SALTO_POSTURE state=stand x=542.99 y=599.99",
+            "SALTO_POSTURE state=crouch x=761.86 y=599.93\n"
+            "SALTO_POSTURE state=stand x=761.86 y=599.93",
+        ]
+        with patch("test_android_apk.adb") as adb_mock, \
+                patch("test_android_apk.time.sleep"), \
+                patch("test_android_apk.logs", side_effect=records), \
+                patch("test_android_apk.screenshot"):
+            result = exercise_platform_posture(PAD, "test")
+        self.assertFalse(result["teleported"])
+        self.assertTrue(result["stood_under_platform"])
+        self.assertEqual(adb_mock.call_count, 4)
+        cmd = adb_mock.call_args_list[2].args
+        self.assertEqual(cmd, ("shell", "input swipe 1217 652 1217 652 120; input swipe 198 596 198 596 760"))
 
     def test_identity_reopens_settings_after_observed_return_to_launcher(self):
         home = ET.fromstring('<hierarchy><node package="com.google.android.apps.nexuslauncher" text="" /></hierarchy>')
@@ -78,7 +113,7 @@ class ForestReadinessTests(unittest.TestCase):
                 patch('test_android_apk.time.sleep'), \
                 patch('test_android_apk.logs', side_effect=records), \
                 patch('test_android_apk.screenshot'):
-            result = exercise_platform_posture(1280, 720, 'test')
+            result = exercise_platform_posture(PAD, 'test')
         self.assertTrue(result['stood_under_platform'])
         self.assertFalse(result['teleported'])
         self.assertEqual(adb_mock.call_count, 12)
@@ -88,7 +123,7 @@ class ForestReadinessTests(unittest.TestCase):
         with patch('test_android_apk.adb'), patch('test_android_apk.time.sleep'), \
                 patch('test_android_apk.logs', return_value=record):
             with self.assertRaisesRegex(RuntimeError, 'se quedó agachado'):
-                exercise_platform_posture(1280, 720, 'test')
+                exercise_platform_posture(PAD, 'test')
 
     def test_travel_timeout_still_fails_and_records_evidence(self):
         record = ("SALTO_POSTURE state=crouch x=300.00 y=600.00\n"
@@ -97,7 +132,7 @@ class ForestReadinessTests(unittest.TestCase):
                 patch('test_android_apk.logs', return_value=record), \
                 patch('test_android_apk.screenshot') as capture:
             with self.assertRaisesRegex(RuntimeError, 'Posiciones observadas'):
-                exercise_platform_posture(1280, 720, 'test')
+                exercise_platform_posture(PAD, 'test')
         capture.assert_called_once_with('test_recorrido_plataforma_incompleto.png')
 
     def test_stand_under_platform_requires_same_position_on_floor(self):

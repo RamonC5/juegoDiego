@@ -22,6 +22,33 @@ READY_PATTERN = re.compile(
     r"SALTO_FOREST_READY level=world_01_level_01 enemies=(\d+) art=(\d+)(?=\s|$)"
 )
 POSTURE_PATTERN = re.compile(r"SALTO_POSTURE state=(crouch|stand) x=(-?\d+\.\d+) y=(-?\d+\.\d+)")
+PAD_PATTERN = re.compile(
+    r"SUPER_DIEGO_PAD left=(\d+\.\d+),(\d+\.\d+) right=(\d+\.\d+),(\d+\.\d+) "
+    r"down=(\d+\.\d+),(\d+\.\d+) jump=(\d+\.\d+),(\d+\.\d+) action=(\d+\.\d+),(\d+\.\d+)"
+)
+
+
+def visible_pad(log: str, width: int, height: int) -> dict[str, tuple[int, int]]:
+    matches = PAD_PATTERN.findall(log)
+    if not matches:
+        raise RuntimeError("El APK no mostró la cruceta y los botones táctiles por defecto.")
+    at = [float(value) for value in matches[-1]]
+    if any(not 0.02 < x < 0.98 for x in at):
+        raise RuntimeError(f"El mando quedó fuera de la zona segura: {at}.")
+    if not (at[0] < at[2] < 0.5 < at[8] < at[6] and all(y > 0.60 for y in at[1::2])):
+        raise RuntimeError(f"Distribución inesperada de los mandos en Android: {at}.")
+    return {name: (round(width * at[2 * i]), round(height * at[2 * i + 1]))
+            for i, name in enumerate(("left", "right", "down", "jump", "action"))}
+
+
+def hold_button(pad: dict[str, tuple[int, int]], key: str, millis: int) -> None:
+    x, y = map(str, pad[key])
+    adb("shell", "input", "swipe", x, y, x, y, str(millis))
+
+
+def tap_button(pad: dict[str, tuple[int, int]], key: str) -> None:
+    adb("shell", "input", "tap", *map(str, pad[key]))
+
 
 
 def platform_stand_ready(log: str) -> bool:
@@ -36,19 +63,24 @@ def platform_stand_ready(log: str) -> bool:
     return False
 
 
-def exercise_platform_posture(width: int, height: int, prefix: str) -> dict:
-    # Llegar andando: saltar antes podría dejar al jugador encima de la repisa.
-    adb("shell", "input", "swipe", str(int(width * .65)), str(int(height * .72)),
-        str(int(width * .80)), str(int(height * .72)), "2100")
-    time.sleep(.7)
-    # QEMU puede entregar menos avance por gesto que el tiempo de pared sugiere.
-    # El log de posición decide si llegamos; conservar la comprobación estricta
-    # de incorporarse sin desplazarse dentro de la plataforma real.
+def jump_then_move(pad: dict[str, tuple[int, int]], hold_ms: int, move_ms: int) -> None:
+    # Comandos sucesivos en una sola sesión adb: no hay pausa de host entre
+    # levantar el pulgar de Salto y apoyar el de dirección.
+    jx, jy = pad["jump"]
+    dx, dy = pad["right"]
+    adb("shell", f"input swipe {jx} {jy} {jx} {jy} {hold_ms}; "
+        f"input swipe {dx} {dy} {dx} {dy} {move_ms}")
+
+
+def exercise_platform_posture(pad: dict[str, tuple[int, int]], prefix: str) -> dict:
+    # Antes de saltar, llegar por el suelo hasta quedar bajo la repisa.
+    hold_button(pad, "right", 1800)
+    time.sleep(.65)
     positions = []
     retried_at_rest = False
+    hurdle_attempts = 0
     for attempt in range(10):
-        adb("shell", "input", "swipe", str(int(width * .65)), str(int(height * .50)),
-            str(int(width * .65)), str(int(height * .70)), "1200")
+        hold_button(pad, "down", 900)
         time.sleep(.7)
         record = logs()
         if platform_stand_ready(record):
@@ -57,33 +89,32 @@ def exercise_platform_posture(width: int, height: int, prefix: str) -> dict:
         poses = POSTURE_PATTERN.findall(record)
         crouches = [pose for pose in poses if pose[0] == "crouch"]
         if not crouches:
-            # Bajo carga, QEMU puede entregar toda una pulsación corta entre dos
-            # pasos físicos. Reintentar el gesto real, sin aceptar ausencia de
-            # marcador ni relajar la posición exigida bajo la plataforma.
             if attempt < 2:
                 continue
-            screenshot(f"{prefix}_gesto_agacharse_no_recibido.png")
-            raise RuntimeError("El APK no registró el gesto táctil de agacharse.")
+            screenshot(f"{prefix}_boton_agacharse_no_recibido.png")
+            raise RuntimeError("El APK no registró el botón de agacharse.")
         x = float(crouches[-1][1])
         positions.append(x)
+        # La primera raíz de 1-1 queda antes de la repisa, a x=562.
+        # Desde su borde se supera con un salto real, no con un vicio de test.
+        if 510 <= x <= 552 and hurdle_attempts < 3:
+            jump_then_move(pad, 120 + hurdle_attempts * 70, 760)
+            hurdle_attempts += 1
+            time.sleep(.65)
+            continue
         if 670 <= x <= 876:
-            # Actions 172: se incorporó de x=703 a x=717 mientras terminaba de
-            # frenar. Repetir una vez sin otro arrastre horizontal; seguir
-            # exigiendo el mismo punto de apoyo, nunca aceptar esa deriva.
             if not retried_at_rest:
                 retried_at_rest = True
                 time.sleep(.7)
                 continue
             raise RuntimeError("El protagonista se quedó agachado bajo la plataforma real.")
-        direction = 1 if x < 740 else -1
-        start, end = (.65, .85) if direction > 0 else (.85, .65)
-        duration = min(2200, max(450, int(abs(740 - x) / 330 * 1000) + 450))
-        adb("shell", "input", "swipe", str(int(width * start)), str(int(height * .72)),
-            str(int(width * end)), str(int(height * .72)), str(duration))
+        duration = min(2200, max(240, int(abs(750 - x) / 310 * 1000) + 145))
+        hold_button(pad, "right" if x < 750 else "left", duration)
         time.sleep(.7)
     screenshot(f"{prefix}_recorrido_plataforma_incompleto.png")
-    raise RuntimeError("El recorrido táctil no alcanzó el interior de la primera plataforma. "
+    raise RuntimeError("La cruceta táctil no alcanzó el interior de la primera plataforma. "
                        f"Posiciones observadas: {positions}")
+
 
 
 def enemy_count_from_level(source: str) -> int:
@@ -320,14 +351,24 @@ def exercise(apk: Path, prefix: str, require_marker: bool) -> dict:
         width, height = screenshot(f"{prefix}_inicio.png")
         if width <= height:
             raise RuntimeError("El juego no está en orientación horizontal.")
-        posture = exercise_platform_posture(width, height, prefix) if require_marker else None
-        # Movimiento táctil real, sin teletransporte ni escena alternativa de pruebas.
-        adb("shell", "input", "tap", str(int(width * .20)), str(int(height * .50)))
-        time.sleep(.15)
-        adb("shell", "input", "tap", str(int(width * .20)), str(int(height * .50)))
-        screenshot(f"{prefix}_doble_salto.png")
-        adb("shell", "input", "swipe", str(int(width * .65)), str(int(height * .72)),
-            str(int(width * .80)), str(int(height * .72)), "2200")
+        pad = visible_pad(collected + logs(), width, height) if require_marker else None
+        posture = exercise_platform_posture(pad, prefix) if pad else None
+        # Controles reales del despliegue. El APK histórico no tiene cruceta.
+        if pad:
+            jump_events = logs().count("SUPER_DIEGO_JUMP ")
+            hold_button(pad, "jump", 120)
+            tap_button(pad, "jump")
+            screenshot(f"{prefix}_doble_salto.png")
+            if logs().count("SUPER_DIEGO_JUMP ") <= jump_events:
+                raise RuntimeError("El botón Salto no produjo un salto real de Diego.")
+            hold_button(pad, "right", 2200)
+        else:
+            adb("shell", "input", "tap", str(int(width * .20)), str(int(height * .50)))
+            time.sleep(.15)
+            adb("shell", "input", "tap", str(int(width * .20)), str(int(height * .50)))
+            screenshot(f"{prefix}_doble_salto.png")
+            adb("shell", "input", "swipe", str(int(width * .65)), str(int(height * .72)),
+                str(int(width * .80)), str(int(height * .72)), "2200")
         time.sleep(1)
         screenshot(f"{prefix}_enemigo.png")
         adb("shell", "input", "tap", str(int(width * .94)), str(int(height * .067)))
@@ -345,6 +386,7 @@ def exercise(apk: Path, prefix: str, require_marker: bool) -> dict:
             "entrance_map_verified": require_marker,
             "compact_route_goal_px": int(pace[1]) if pace else None,
             "platform_posture": posture,
+            "visible_touch_pad": bool(pad),
             "screenshots": [f"{prefix}_{suffix}.png" for suffix in ("inicio", "enemigo", "pausa")],
         }
     finally:

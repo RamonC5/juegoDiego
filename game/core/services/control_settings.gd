@@ -10,6 +10,9 @@ var automatic_run: bool = true
 var full_jump: bool = false
 var show_touch: bool = true
 var left_handed: bool = false
+## Los botones son el valor inicial incluso al actualizar un perfil antiguo.
+## Los gestos anteriores siguen disponibles como opción, sin migrar otras preferencias.
+var classic_touch: bool = false
 var gesture_scale: float = 1.0
 var show_gesture_hints: bool = true
 var music_volume: float = 0.6
@@ -26,6 +29,7 @@ func _ready() -> void:
 		full_jump = bool(config.get_value("controls", "full_jump", false))
 		show_touch = bool(config.get_value("controls", "show_touch", true))
 		left_handed = bool(config.get_value("controls", "left_handed", false))
+		classic_touch = bool(config.get_value("controls", "classic_touch", false))
 		# Migrar el ajuste de tamaño anterior sin borrar las teclas ni preferencias.
 		gesture_scale = clampf(float(config.get_value("controls", "gesture_scale",
 			config.get_value("controls", "button_scale", 1.0))), 0.8, 1.4)
@@ -40,7 +44,7 @@ func _ready() -> void:
 
 func save() -> void:
 	var config := ConfigFile.new()
-	for property in ["automatic_run", "full_jump", "show_touch", "left_handed", "gesture_scale", "show_gesture_hints"]:
+	for property in ["automatic_run", "full_jump", "show_touch", "left_handed", "gesture_scale", "show_gesture_hints", "classic_touch"]:
 		config.set_value("controls", property, get(property))
 	config.set_value("audio", "music_volume", music_volume)
 	config.set_value("accessibility", "menu_reduced_motion", menu_reduced_motion)

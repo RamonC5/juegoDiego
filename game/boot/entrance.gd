@@ -1,6 +1,8 @@
 extends Control
 ## Entrada -> mapa -> aventura. El nivel no se carga hasta una selección válida.
 
+const STORY := preload("res://game/features/story/campaign_story.gd")
+
 var initial_page: StringName = &"intro"
 var page: StringName = &"intro"
 var settings: ControlSettings
@@ -10,6 +12,8 @@ var play_button: Button
 var back_button: Button
 var motion_button: Button
 var _replay_button: Button
+var _story_button: Button
+var _map_final_button: Button
 var _title: Label
 var _hero_title: SuperheroTitle
 var _eyebrow: Label
@@ -60,6 +64,10 @@ func _ready() -> void:
 	motion_button.name = "ReducedMotion"
 	_replay_button = _button("Repetir aventuras", _restart_intro)
 	_replay_button.accessibility_name = "Repetir la animación de aventuras"
+	_story_button = _button("Historia de Tuti", _replay_opening)
+	_story_button.accessibility_name = "Rejugar el inicio de la búsqueda de la abuela Tuti"
+	_map_final_button = _button("Rescatar a Tuti", _open_mission_final)
+	_map_final_button.accessibility_name = "Abrir el desenlace sin repetir la victoria sobre Calderón"
 	get_viewport().size_changed.connect(_layout)
 	_apply_motion()
 	if initial_page == &"map":
@@ -124,9 +132,11 @@ func show_intro() -> void:
 	play_button.show()
 	back_button.hide()
 	_replay_button.visible = not settings.menu_reduced_motion
+	_story_button.show()
+	_map_final_button.hide()
 	_hero_title.restart()
-	_subtitle.text = "Saltos, secretos y un montón\nde aventuras por descubrir."
-	_eyebrow.text = "OCHO MUNDOS · UNA GRAN AVENTURA"
+	_subtitle.text = "Sigue los faroles.\nRescata a la abuela Tuti."
+	_eyebrow.text = "OCHO MUNDOS · EL RESCATE DE TUTI"
 	_status.text = ""
 	_layout()
 	play_button.grab_focus()
@@ -144,10 +154,13 @@ func show_map() -> void:
 	play_button.hide()
 	back_button.show()
 	_replay_button.hide()
+	_story_button.hide()
+	_map_final_button.visible = world_map.progress.is_completed("world_08_boss")
+	_map_final_button.text = "Repetir desenlace" if world_map.progress.is_completed(STORY.RESCUE_ID) else "Rescatar a Tuti"
 	_title.text = "Elige tu mundo"
 	_eyebrow.text = "LAS AVENTURAS DE DIEGO"
 	_subtitle.text = ""
-	_status.text = "Recorridos de prueba · Los jefes pendientes no están incluidos." if WorldCatalog.preview_routes() else "Completa un mundo para abrir el siguiente."
+	_status.text = "Recorridos de prueba · Los jefes pendientes no están incluidos." if WorldCatalog.preview_routes() else STORY.objective_for_map(world_map.progress)
 	_layout()
 	world_map.world_buttons[0].grab_focus()
 	_log_map_ready.call_deferred()
@@ -173,6 +186,28 @@ func _toggle_motion() -> void:
 func _restart_intro() -> void:
 	intro.restart()
 	_hero_title.restart()
+
+
+func _replay_opening() -> void:
+	if _loading:
+		return
+	_loading = true
+	var adventure: Node2D = load("res://game/boot/main.tscn").instantiate()
+	adventure.set_meta(&"replay_tuti_opening", true)
+	get_tree().root.add_child(adventure)
+	get_tree().current_scene = adventure
+	queue_free()
+
+
+func _open_mission_final() -> void:
+	if _loading or not world_map.progress.is_completed("world_08_boss"):
+		return
+	_loading = true
+	var ending: Control = load("res://game/boot/campaign_ending.tscn").instantiate()
+	ending.set("progress", world_map.progress)
+	get_tree().root.add_child(ending)
+	get_tree().current_scene = ending
+	queue_free()
 
 
 func _apply_motion() -> void:
@@ -207,7 +242,11 @@ func _layout() -> void:
 		_eyebrow.size = Vector2(area.size.x - 435, 28)
 		_eyebrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		world_map.position = area.position + Vector2(0, 76)
-		world_map.size = Vector2(area.size.x, area.size.y - 120)
+		world_map.size = Vector2(area.size.x, area.size.y - (132 if _map_final_button.visible else 120))
+		if _map_final_button.visible:
+			_map_final_button.position = Vector2(area.end.x - 200, area.end.y - 54)
+			_map_final_button.size = Vector2(200, 54)
+			_status.size.x -= 219.0
 	else:
 		_title.add_theme_font_size_override("font_size", 88)
 		_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -223,7 +262,9 @@ func _layout() -> void:
 		play_button.position = _subtitle.position + Vector2(0, 88)
 		play_button.size = Vector2(330, 72)
 		_replay_button.position = play_button.position + Vector2(0, 87)
-		_replay_button.size = Vector2(330, 52)
+		_replay_button.size = Vector2(180, 52)
+		_story_button.position = _replay_button.position + Vector2(192, 0)
+		_story_button.size = Vector2(172, 52)
 		intro.position = _safe.position
 		intro.size = _safe.size
 

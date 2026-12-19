@@ -1,8 +1,7 @@
 class_name HeroTouchControls
 extends Control
-## En tierra: saltar en un lado; moverse, trepar, agacharse y coger/lanzar en el otro.
-## En el agua: mismo reparto, con dirección libre y una brazada separada.
-## Cada contacto conserva su función aunque cruce la mitad de la pantalla.
+## Mando visible con dos pulgares. El modo Gestos conserva el esquema anterior.
+## Cada contacto conserva su función aunque se arrastre fuera de su botón.
 
 const NO_POINTER: int = -2
 const TAP_SECONDS: float = 0.4
@@ -31,12 +30,21 @@ var _guide_time: float = GUIDE_SECONDS
 var _move_hint: Label
 var _action_hint: Label
 var _debug_contacts: int = 0
+var _button_rects: Dictionary = {}
+var _pad_center := Vector2.ZERO
+var _pad_unit := 64.0
+var _trace_layout := ""
+var _pad_direct := Vector2.ZERO
+var _pad_style: StyleBoxFlat
+var _pad_active_style: StyleBoxFlat
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_pad_style = _key_style(Color("12232fbc"), Color("e1e4d590"))
+	_pad_active_style = _key_style(Color("72501eef"), Color("ffdb83"))
 	_move_hint = _hint_label("←  ●  →")
 	_action_hint = _hint_label("Salta · Salta otra vez")
 	_move_hint.accessibility_name = "Arrastra para moverte, mantén arriba para trepar por una liana, desliza abajo y a los lados para avanzar agachado o toca para coger o lanzar, también en el aire"
@@ -72,6 +80,7 @@ func refresh() -> void:
 		return
 	release_all()
 	visible = settings.show_touch or DisplayServer.is_touchscreen_available()
+	input_source.direct_touch_scheme = not settings.classic_touch
 	# La zona segura física se convierte al lienzo lógico, también en tablet 4:3.
 	var window_size: Vector2i = DisplayServer.window_get_size()
 	var safe: Rect2i = DisplayServer.get_display_safe_area()
@@ -88,6 +97,7 @@ func refresh() -> void:
 	_dead_zone = _travel * 0.12
 	_jump_threshold = clampf(shortest * 0.035, 20.0, 36.0) * settings.gesture_scale
 	_tap_slop = _jump_threshold * 0.7
+	_layout_direct()
 	if is_instance_valid(_move_hint):
 		var width: float = _play_area.size.x / 2.0 - 24.0
 		var left := Vector2(_play_area.position.x+12, _play_area.end.y-90)
@@ -168,6 +178,8 @@ func _begin_pointer(index: int, point: Vector2) -> bool:
 	for control in excluded_controls:
 		if is_instance_valid(control) and control.is_visible_in_tree() and control.get_global_rect().has_point(point):
 			return false
+	if not settings.classic_touch:
+		return _begin_direct(index, point)
 	var movement_side: bool = (point.x >= _play_area.get_center().x) != settings.left_handed
 	var mode: StringName = &"jump"
 	if movement_side:
@@ -185,6 +197,11 @@ func _begin_pointer(index: int, point: Vector2) -> bool:
 
 func _move_pointer(index: int, point: Vector2) -> void:
 	var pointer: Dictionary = _pointers[index]
+	if not settings.classic_touch:
+		pointer.point = point
+		_sync_direct()
+		queue_redraw()
+		return
 	var previous: Vector2 = pointer.point
 	pointer.point = point
 	pointer.max_distance = maxf(pointer.max_distance, point.distance_to(pointer.start))
@@ -310,6 +327,12 @@ func _update_swim_axis(pointer: Dictionary) -> void:
 
 
 func _change_medium(in_water: bool) -> void:
+	if not settings.classic_touch:
+		# El pulgar de dirección sigue siendo el mismo. Un salto mantenido
+		# no se transforma en un nuevo toque o en una orden guardada.
+		_sync_direct()
+		queue_redraw()
+		return
 	# Mantener al propietario del gesto y el impulso horizontal. Si se bucea
 	# desde una balsa con abajo sostenido, convertir ese abajo en dirección real
 	# en el mismo paso físico, no esperar a otro movimiento del dedo.
@@ -362,6 +385,13 @@ func _change_medium(in_water: bool) -> void:
 
 
 func _end_pointer(index: int, point: Vector2, canceled: bool) -> void:
+	if not settings.classic_touch:
+		_pointers.erase(index)
+		if _movement_pointer == index:
+			_movement_pointer = NO_POINTER
+		_sync_direct()
+		queue_redraw()
+		return
 	if not canceled:
 		_move_pointer(index, point)
 	var pointer: Dictionary = _pointers[index]
@@ -423,6 +453,7 @@ func _clear_contacts() -> void:
 	_movement_pointer = NO_POINTER
 	_axis = 0
 	_swim_axis = Vector2.ZERO
+	_pad_direct = Vector2.ZERO
 	queue_redraw()
 
 
@@ -438,6 +469,11 @@ func _notification(what: int) -> void:
 
 
 func _draw() -> void:
+	if not is_instance_valid(settings) or not is_instance_valid(input_source):
+		return
+	if not settings.classic_touch:
+		_draw_direct()
+		return
 	# Solo hay trazos mientras se toca; no existen objetivos fijos que acertar.
 	for pointer in _pointers.values():
 		var point: Vector2 = pointer.point
@@ -471,3 +507,148 @@ func _draw() -> void:
 
 
 
+
+func _layout_direct() -> void:
+	_button_rects.clear()
+	if _play_area.size.x < 260.0 or _play_area.size.y < 180.0:
+		return
+	var short_side := minf(_play_area.size.y, _play_area.size.x)
+	_pad_unit = clampf(short_side * 0.104 * settings.gesture_scale, 46.0,
+		minf(97.0, _play_area.size.x * 0.138))
+	var side := 1.0 if settings.left_handed else -1.0
+	var left := _play_area.position.x
+	var right := _play_area.end.x
+	var bottom := _play_area.end.y
+	var pad_side := right if settings.left_handed else left
+	var button_side := left if settings.left_handed else right
+	_pad_center = Vector2(pad_side - side * (_pad_unit * 1.5 + 13.0), bottom - _pad_unit * 1.5 - 12.0)
+	var directions := {
+		&"left": Vector2.LEFT, &"right": Vector2.RIGHT, &"up": Vector2.UP, &"down": Vector2.DOWN,
+	}
+	for key: StringName in directions:
+		var offset: Vector2 = directions[key]
+		_button_rects[key] = _centered_rect(_pad_center + offset * _pad_unit, _pad_unit - 5.0)
+	_button_rects[&"pad"] = _centered_rect(_pad_center, _pad_unit * 3.0)
+	var jump_size := _pad_unit * 1.31
+	var action_size := maxf(_pad_unit * 1.02, 48.0)
+	var jump_x := button_side + side * (13.0 + jump_size * 0.5)
+	var action_x := jump_x + side * (jump_size * 0.5 + action_size * 0.5 + 14.0)
+	_button_rects[&"jump"] = _centered_rect(Vector2(jump_x, bottom - jump_size * 0.5 - 17.0), jump_size)
+	_button_rects[&"action"] = _centered_rect(Vector2(action_x, bottom - action_size * 0.5 - 46.0), action_size)
+	if OS.has_feature("android") and OS.is_debug_build() and not settings.classic_touch:
+		var fields := PackedStringArray()
+		for key: StringName in [&"left", &"right", &"down", &"jump", &"action"]:
+			var at := control_rect(key).get_center() / size
+			fields.append("%s=%.5f,%.5f" % [key, at.x, at.y])
+		var line := "SUPER_DIEGO_PAD " + " ".join(fields)
+		if _trace_layout != line:
+			_trace_layout = line
+			print(line)
+
+
+func _centered_rect(center: Vector2, width: float) -> Rect2:
+	var square := Vector2.ONE * width
+	return Rect2(center - square * 0.5, square)
+
+
+## Coordenadas del lienzo lógico, también usadas para probar el APK sin trucos.
+func control_rect(key: StringName) -> Rect2:
+	return _button_rects.get(key, Rect2())
+
+
+func _key_style(fill: Color, outline: Color) -> StyleBoxFlat:
+	var visual := StyleBoxFlat.new()
+	visual.bg_color = fill
+	visual.border_color = outline
+	visual.set_border_width_all(2)
+	visual.set_corner_radius_all(14)
+	return visual
+
+
+func _begin_direct(index: int, point: Vector2) -> bool:
+	var mode: StringName
+	if control_rect(&"jump").has_point(point):
+		mode = &"jump"
+	elif control_rect(&"action").has_point(point):
+		mode = &"action"
+	elif control_rect(&"pad").has_point(point):
+		mode = &"pad"
+	else:
+		return false
+	# Un botón no se vuelve a disparar si recibe otra huella sin soltarse.
+	for pointer: Dictionary in _pointers.values():
+		if pointer.mode == mode:
+			return false
+	_pointers[index] = {"mode": mode, "point": point, "age": 0.0}
+	if mode == &"pad":
+		_movement_pointer = index
+	elif mode == &"jump":
+		input_source.request_tap_jump(false)
+	elif mode == &"action":
+		if not input_source.swimming or input_source.aquatic_items:
+			input_source.set_touch_action(&"grab_throw", true)
+			input_source.set_touch_action(&"grab_throw", false)
+	_sync_direct()
+	queue_redraw()
+	return true
+
+
+func _sync_direct() -> void:
+	var pressed_jump := false
+	for pointer: Dictionary in _pointers.values():
+		pressed_jump = pressed_jump or pointer.mode == &"jump"
+	input_source.touch_jump_held = pressed_jump
+	input_source.touch_variable_jump_held = pressed_jump and not input_source.swimming
+	_pad_direct = Vector2.ZERO
+	if _pointers.has(_movement_pointer):
+		var point: Vector2 = _pointers[_movement_pointer].point
+		_pad_direct = (point - _pad_center) / _pad_unit
+	var in_water := input_source.swimming
+	var axis := signf(_pad_direct.x) if absf(_pad_direct.x) >= 0.44 else 0.0
+	input_source.set_touch_axis(0.0 if in_water else axis)
+	input_source.set_touch_action(&"run", false)
+	input_source.set_touch_action(&"crouch", not in_water and _pad_direct.y >= 0.59)
+	input_source.set_touch_action(&"climb_up", not in_water and _pad_direct.y <= -0.59)
+	var aim := _pad_direct.limit_length()
+	# Mantiene diagonales continuas y un centro físicamente neutro.
+	var amount := smoothstep(0.10, 0.91, aim.length())
+	input_source.set_virtual_swim_direction(aim.normalized() * amount if in_water else Vector2.ZERO)
+
+
+func _draw_direct() -> void:
+	if _button_rects.is_empty():
+		return
+	var in_water := input_source.swimming
+	if in_water:
+		var radius := _pad_unit * 1.12
+		draw_circle(_pad_center, radius, Color("12232fbc"), true, -1.0, true)
+		draw_arc(_pad_center, radius, 0, TAU, 48, Color("c2e6e9a1"), 2, true)
+		for direction: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+			var end := _pad_center + radius * direction
+			draw_line(end - direction * 11.0, end - direction * 5.0, Color("c2e6e9ce"), 2.0, true)
+		var tip := _pad_center + _pad_direct.limit_length() * radius * 0.67
+		draw_circle(tip, radius * 0.255, Color("fff1c8b3"), true, -1.0, true)
+	else:
+		_draw_key(&"left", "←", _pad_direct.x <= -0.44, 0.48)
+		_draw_key(&"right", "→", _pad_direct.x >= 0.44, 0.48)
+		_draw_key(&"up", "↑", _pad_direct.y <= -0.59, 0.48)
+		_draw_key(&"down", "↓", _pad_direct.y >= 0.59, 0.48)
+	var jump_held := input_source.touch_jump_held
+	var action_held := false
+	for pointer: Dictionary in _pointers.values():
+		action_held = action_held or pointer.mode == &"action"
+	_draw_key(&"jump", "BRAZADA" if in_water else "SALTO", jump_held, 0.205)
+	_draw_key(&"action", "ACCIÓN", action_held, 0.23)
+
+
+func _draw_key(key: StringName, label: String, pressed: bool, relative_type: float) -> void:
+	var rect := control_rect(key)
+	if not rect.has_area():
+		return
+	draw_style_box(_pad_active_style if pressed else _pad_style, rect)
+	var font := ThemeDB.fallback_font
+	var font_size := maxi(13, roundi(rect.size.x * relative_type))
+	var text_size := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
+	var baseline := rect.get_center() + Vector2(-text_size.x * 0.5,
+		(font.get_ascent(font_size) - font.get_descent(font_size)) * 0.5)
+	draw_string(font, baseline, label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color("fff4df"))

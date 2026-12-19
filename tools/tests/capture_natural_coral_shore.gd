@@ -60,6 +60,8 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(destination)
 	game._reward_toast.hide()
 	# Oculta solamente el dibujo de la guía táctil en la captura.
+	game.settings.classic_touch = true
+	game.touch.refresh()
 	game.touch.modulate.a = 0.0
 	hero.respawn(Vector2(shore - 285, 600))
 	var contact := Vector2(945, 350)

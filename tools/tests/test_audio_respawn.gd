@@ -136,6 +136,10 @@ func _run() -> void:
 
 
 func _has_letters(node: Node) -> bool:
+	# La voz de Tuti se presenta en el HUD, no en carteles del terreno.
+	# Mantener la comprobación para cualquier rótulo unido al mundo físico.
+	if node is CanvasLayer:
+		return false
 	if node is Label and node.visible:
 		var pattern := RegEx.new()
 		pattern.compile("[A-Za-zÁÉÍÓÚáéíóúÑñ]")

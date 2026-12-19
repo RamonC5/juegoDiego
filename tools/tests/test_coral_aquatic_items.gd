@@ -60,6 +60,7 @@ func _run() -> void:
 	var setting := ControlSettings.new()
 	sea.add_child(setting)
 	setting.left_handed = false
+	setting.classic_touch = false
 	var pad := HeroTouchControls.new()
 	pad.settings = setting
 	pad.input_source = hero.controls
@@ -89,11 +90,11 @@ func _run() -> void:
 		and absf(hero.position.y - 455.0) < 3.0, "la cámara admite suspenderse y queda sumergida al soltar")
 	_check(projectile.position.distance_to(station) < 0.1 and projectile.can_be_picked_up(),
 		"el objeto se mantiene accesible en su puesto sumergido")
-	var action := Vector2(941, 385)
+	var action := pad.control_rect(&"action").get_center()
 	_tap(1, action)
 	await _step(30)
 	_check(hero.held_object == projectile and projectile.state == ThrowableObject.State.HELD,
-		"un toque de movimiento coge el verdadero objeto bajo el agua")
+		"el botón Acción coge el verdadero objeto bajo el agua")
 	hero.controls.set_virtual_axis(1)
 	await _step(17)
 	hero.controls.set_virtual_axis(0)

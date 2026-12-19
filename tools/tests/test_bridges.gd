@@ -45,6 +45,7 @@ func _new_level() -> void:
 	for enemy in main.stage.enemies:
 		enemy.set_physics_process(false)
 	main.progress = LevelProgress.new(STORAGE)
+	main.settings.classic_touch = true
 	main.settings.show_touch = true
 	main._apply_settings()
 	main.touch.refresh()

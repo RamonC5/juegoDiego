@@ -363,6 +363,8 @@ func _test_interface() -> void:
 	var main: Node2D = MAIN.instantiate()
 	root.add_child(main)
 	await _step(5)
+	var original_classic: bool = main.settings.classic_touch
+	main.settings.classic_touch = true
 	main.settings.show_touch = true
 	main.settings.left_handed = false
 	main.settings.gesture_scale = 1.0
@@ -621,6 +623,7 @@ func _test_interface() -> void:
 		if event is InputEventJoypadButton or event is InputEventJoypadMotion:
 			crouch_joy_events += 1
 	_check(crouch_joy_events == 2, "reasignar agacharse conserva cruceta y palanca del mando")
+	main.settings.classic_touch = original_classic
 	main.settings.reset_keys()
 	main.queue_free()
 	await _step(2)
@@ -637,13 +640,14 @@ func _test_settings_migration() -> void:
 	legacy.save(ControlSettings.PATH)
 	var settings := ControlSettings.new()
 	root.add_child(settings)
-	_check(is_equal_approx(settings.gesture_scale, 1.3) and settings.left_handed and settings.full_jump, "los ajustes de la versión con botones migran sin perder preferencias")
+	_check(is_equal_approx(settings.gesture_scale, 1.3) and settings.left_handed and settings.full_jump and not settings.classic_touch, "los ajustes de la versión con botones migran sin perder preferencias")
 	settings.gesture_scale = 1.1
 	settings.show_gesture_hints = false
+	settings.classic_touch = true
 	settings.save()
 	var saved := ConfigFile.new()
 	saved.load(ControlSettings.PATH)
-	_check(is_equal_approx(float(saved.get_value("controls", "gesture_scale")), 1.1) and not saved.get_value("controls", "show_gesture_hints"), "recorrido y guía de gestos se guardan de forma persistente")
+	_check(is_equal_approx(float(saved.get_value("controls", "gesture_scale")), 1.1) and not saved.get_value("controls", "show_gesture_hints") and saved.get_value("controls", "classic_touch"), "recorrido, modo clásico y guía se guardan de forma persistente")
 	settings.queue_free()
 	if existed:
 		var file := FileAccess.open(ControlSettings.PATH, FileAccess.WRITE)

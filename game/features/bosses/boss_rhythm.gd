@@ -42,7 +42,8 @@ func start(id: String, patterns: Array, cycle: int, phase: int) -> String:
 	_chain.assign([first, second])
 	match id:
 		"nudor":
-			# La primera cadena empieza con un golpe fijo y acaba con una raíz baja.
+			# Enseña el salto primero. La última raíz siempre se atasca y abre la bellota.
+			_chain.assign(["sweep", "slam"])
 			if phase == 2 and cycle % 2 == 0:
 				_chain.assign(["slam", "sweep", "slam"])
 		"corazan":

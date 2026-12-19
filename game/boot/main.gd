@@ -1,6 +1,9 @@
 extends "res://game/boot/practice.gd"
 ## Composición de aventuras del bosque; cada escena inyecta su recurso de nivel.
 
+const OBJECTIVES := preload("res://game/features/story/campaign_objectives.gd")
+const STORY := preload("res://game/features/story/campaign_story.gd")
+
 @export var level_definition: ForestLevelDefinition = preload("res://game/data/worlds/world_01/level_01.tres")
 
 var stage: ForestStage
@@ -23,7 +26,9 @@ var _tip_seconds: float = 9.0
 var _result: Dictionary = {}
 var _top_panel: PanelContainer
 var _key_counter: Label
-var _look_ahead: float = 125.0
+var _look_ahead: float = 0.0
+var _objective: Label
+var _pause_objective: Label
 var _next_level_button: Button
 var _arsenal_result: HBoxContainer
 var _arsenal_result_text: Label
@@ -85,22 +90,19 @@ func _ready() -> void:
 	_layout_hud()
 	_update_counts(stage.leaves, stage.crystals)
 	_update_keys(0, KeyExitDoor.REQUIRED_KEYS)
-	_show_hint("%s · %s. Reúne tres llaves para abrir la salida. Pulsa a la izquierda para saltar y otra vez en el aire para el doble salto. Arrastra a la derecha para moverte. Puedes intercambiar los lados en pausa." % [_level_label(), level_definition.subtitle])
+	_show_hint("%s · %s. Encuentra las tres llaves para seguir el rastro de Tuti. Dirección para moverte, Salto para despegar y Acción para recoger o lanzar. Puedes invertir los lados en pausa." % [_level_label(), level_definition.subtitle])
+	STORY.install(self)
 
 
 func _process(delta: float) -> void:
 	if not is_instance_valid(player):
 		return
 	var half_width: float = get_viewport_rect().size.x / 2.0
-	var desired_look_ahead: float = 125.0
-	for bridge in stage.bridges:
-		if player.position.x >= bridge.definition.pine_position.x - 100.0 \
-			and player.position.x <= bridge.definition.bridge_rect.end.x + 100.0:
-			desired_look_ahead = 300.0
 	if not get_tree().paused:
-		_look_ahead = move_toward(_look_ahead, desired_look_ahead, delta * 300.0)
-	_camera.position.x = clampf(player.position.x + _look_ahead, half_width,
-		maxf(half_width, stage.DEFINITION.width - half_width))
+		var desired_look_ahead := _horizontal_framing(half_width)
+		_look_ahead = move_toward(_look_ahead, desired_look_ahead, delta * 760.0)
+		_camera.position.x = clampf(player.position.x + _look_ahead, half_width,
+			maxf(half_width, stage.DEFINITION.width - half_width))
 	# Un desplazamiento vertical de Diego mueve la cámara la misma distancia.
 	# Sin límite de velocidad: una caída a 900 px/s no puede dejar la cámara atrás.
 	if not get_tree().paused:
@@ -121,6 +123,23 @@ func _process(delta: float) -> void:
 		if is_instance_valid(_last_held_object):
 			_show_hint("%s en las manos · Toque corto o %s para lanzar." % [
 				_last_held_object.definition.display_name, settings.key_label(&"grab_throw")])
+
+
+func _horizontal_framing(half_width: float) -> float:
+	# La cámara mira a la próxima decisión, también al retroceder.
+	# No cambia de lado por un leve roce del control o al caer en vertical.
+	var intent := player.controls.swim_direction().x if player.controls.swimming else player.controls.horizontal()
+	var basis := intent if absf(intent) > 0.32 else clampf(player.velocity.x / 330.0, -1.0, 1.0)
+	var ahead := signf(basis) * smoothstep(0.13, 1.0, absf(basis)) * minf(170.0, half_width * 0.30)
+	if player.controls.swimming:
+		ahead *= 0.72
+	# Mantener visible el mecanismo y su punto de acción en los puentes.
+	if basis >= -0.13:
+		for bridge in stage.bridges:
+			if player.position.x >= bridge.definition.pine_position.x - 100.0 \
+				and player.position.x <= bridge.definition.bridge_rect.end.x + 100.0:
+				return minf(285.0, half_width * 0.48)
+	return ahead
 
 
 func _create_backdrop() -> ForestBackdrop:
@@ -156,6 +175,24 @@ func _update_keys(collected: int, required: int) -> void:
 	for index in required:
 		slots.append("Llave %d %s" % [index + 1, "recogida" if stage.collected_keys.has(index) else "pendiente"])
 	_keys_card.set_count(collected, required, "; ".join(slots))
+	_update_objective(required > 0 and collected >= required)
+
+
+func _update_objective(ready_for_exit: bool) -> void:
+	if not is_instance_valid(_objective):
+		return
+	var headline := OBJECTIVES.headline(stage.DEFINITION.level_id, ready_for_exit)
+	_objective.text = headline
+	_objective.visible = not headline.is_empty()
+	_objective.accessibility_name = "Rescatar a la abuela Tuti. " + headline
+	if is_instance_valid(_pause_objective):
+		var gate: String
+		if stage.DEFINITION.level_id.ends_with("_boss"):
+			gate = "Lee el aviso, esquiva y lanza un objeto al punto débil. Puedes reintentar aquí."
+		else:
+			gate = "Ya tienes las tres llaves: puedes abrir el paso." if ready_for_exit \
+				else "Las tres llaves abren el paso. La colección es opcional."
+		_pause_objective.text = "Rescata a la abuela Tuti\n%s\n%s" % [headline, gate]
 
 
 func _build_ui() -> void:
@@ -196,14 +233,28 @@ func _build_ui() -> void:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", 10)
 	column.add_child(row)
+	var title_column := VBoxContainer.new()
+	title_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_column.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	title_column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	title_column.add_theme_constant_override("separation", 1)
+	row.add_child(title_column)
+	var chapter := OBJECTIVES.headline(stage.DEFINITION.level_id)
+	if not chapter.is_empty():
+		_objective = Label.new()
+		_objective.text = chapter
+		_objective.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_objective.add_theme_font_size_override("font_size", 19)
+		_objective.add_theme_color_override("font_color", Color("fff3cf"))
+		_objective.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		title_column.add_child(_objective)
 	_hud_title = Label.new()
 	_hud_title.text = "%d–%d" % [int(level_definition.world_id.get_slice("_", 1)), level_definition.level_number]
 	_hud_title.accessibility_name = "%s · %s" % [_level_label(), level_definition.subtitle]
-	_hud_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_hud_title.add_theme_font_size_override("font_size", 23)
-	_hud_title.add_theme_color_override("font_color", Color("fff2c9"))
+	_hud_title.add_theme_font_size_override("font_size", 17 if is_instance_valid(_objective) else 23)
+	_hud_title.add_theme_color_override("font_color", Color("d7e5cd"))
 	_hud_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(_hud_title)
+	title_column.add_child(_hud_title)
 	_health_counter = HudCounter.new()
 	_health_counter.configure(preload("res://game/assets/ui/hud_heart.svg"), "Energía")
 	row.add_child(_health_counter)
@@ -271,6 +322,14 @@ func _build_ui() -> void:
 	var menu_column: Container = _menu_title.get_parent()
 	menu_column.add_child(version)
 	menu_column.move_child(version, 1)
+	if is_instance_valid(_objective):
+		_pause_objective = Label.new()
+		_pause_objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_pause_objective.add_theme_font_size_override("font_size", 19)
+		_pause_objective.add_theme_color_override("font_color", Color("fff3cf"))
+		var objective_box := _key_hint.get_parent()
+		objective_box.add_child(_pause_objective)
+		objective_box.move_child(_pause_objective, 0)
 	_build_arsenal_result(menu_column)
 	var buttons: Container = _resume_button.get_parent()
 	var collection_button := _button("Colección", _open_wardrobe)
@@ -445,6 +504,10 @@ func _open_menu(title: String, allow_resume: bool = true) -> void:
 		_collection_menu.hide()
 	if is_instance_valid(stage) and stage.completed:
 		title = _completion_text()
+		if stage.DEFINITION.level_id.ends_with("_boss") and _result.get("saved", false):
+			var chapter := STORY.milestone_for(stage.DEFINITION.world_id)
+			if not chapter.is_empty():
+				title = str(chapter.line) + "\n" + title
 		allow_resume = false
 	_refresh_arsenal_result()
 	super._open_menu(title, allow_resume)
@@ -515,11 +578,13 @@ func _notification(what: int) -> void:
 func _on_level_completed(level_id: String, result: Dictionary) -> void:
 	_result = result
 	_result["saved"] = progress.record_completion(level_id, result) == OK
+	if level_id.ends_with("_boss") and _result.get("saved", false):
+		STORY.guardian_victory(self)
 	_next_level_button.visible = not ForestAdventureCatalog.next_after(level_id, progress, WorldCatalog.preview_routes()).is_empty()
 	if _next_level_button.visible:
 		if level_id.ends_with("_boss"):
-			var next_number := int(level_definition.world_id.get_slice("_", 1)) + 1
-			_next_level_button.text = "Ver el final" if next_number == 9 else "Entrar en %s" % WorldCatalog.name_for("world_%02d" % next_number)
+			var chapter := STORY.milestone_for(stage.DEFINITION.world_id)
+			_next_level_button.text = str(chapter.get("next", "Continuar el rescate"))
 		elif level_definition.world_id == "world_02":
 			_next_level_button.text = "Enfrentarse a Corazán" if level_definition.level_number == 3 else "Jugar Costa de Coral 2–%d" % (level_definition.level_number + 1)
 		elif level_definition.world_id == "world_01":
@@ -527,7 +592,11 @@ func _on_level_completed(level_id: String, result: Dictionary) -> void:
 		else:
 			var world_number := int(level_definition.world_id.get_slice("_", 1))
 			_next_level_button.text = "Enfrentarse al jefe" if level_definition.level_number == 3 else "Jugar %s %d–%d" % [level_definition.display_name, world_number, level_definition.level_number + 1]
-	_show_hint("¡Aventura completada! Puedes volver a jugar para encontrar los cristales opcionales.")
+	var headline := OBJECTIVES.headline(level_id, true)
+	if not headline.is_empty():
+		_show_hint("%s. Puedes rejugar para encontrar los premios opcionales." % headline)
+	else:
+		_show_hint("¡Aventura completada! Puedes volver a jugar para encontrar los cristales opcionales.")
 	get_tree().create_timer(1.6, false).timeout.connect(func():
 		_open_menu(_completion_text(), false)
 	)

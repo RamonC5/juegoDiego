@@ -6,6 +6,7 @@ const SURFACE_Y := 205.0
 const FLOOR_Y := 638.0
 const SHOT_LANE_Y := 454.0
 const BOSS_DOCK := Vector2(1000, 575)
+const BREAKWATERS: Array[Rect2] = [Rect2(471, 529, 64, 109), Rect2(1106, 529, 57, 109)]
 
 var boss: CorazanBoss
 var pool: CoralWater
@@ -33,13 +34,22 @@ func _ready() -> void:
 	boss.position = BOSS_DOCK
 	boss.minimum_lane_y = SURFACE_Y + 108.0
 	boss.maximum_lane_y = FLOOR_Y - 104.0
+	boss.breakwaters.assign(BREAKWATERS)
 	add_child(boss)
 	boss.defeated.connect(_on_boss_defeated)
 	_build_collection_rewards()
 
 
 func _build_submerged_scenery() -> void:
-	# La cueva conserva el suelo de arena de Coral y deja libres todas las alturas.
+	# La línea de disparos está arriba. Las dos rocas frenan solo las
+	# ondas profundas: el paso principal y los puestos de objetos siguen libres.
+	var reef := REEF.new()
+	reef.rocks.assign(BREAKWATERS)
+	reef.adventure = 2
+	reef.passage = Vector2(594, 405)
+	add_child(reef)
+	for rock in BREAKWATERS:
+		_add_platform(rock, true, false)
 	for at in [Vector2(103, 625), Vector2(326, 630), Vector2(558, 638), Vector2(1182, 635)]:
 		var shell := Sprite2D.new()
 		shell.texture = SHELL_TOTEM

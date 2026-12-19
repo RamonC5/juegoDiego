@@ -116,6 +116,7 @@ func _ready() -> void:
 	_build_secret()
 	_install_route_dynamics()
 	if _authored_campaign:
+		load("res://game/features/levels/biomes/campaign_rhythm.gd").install(self)
 		_build_campaign_collectibles()
 	_build_collection_rewards()
 	for spec in DEFINITION.object_spawns:
@@ -179,6 +180,8 @@ func start(hero: DiegoPlayer) -> void:
 	player.object_released.connect(_on_object_released)
 	if DEFINITION.world_id == "world_02" and DEFINITION.level_number <= 3:
 		load("res://game/features/enemies/fauna/coral_fauna_layout.gd").prepare(self)
+	if _authored_campaign:
+		load("res://game/features/enemies/fauna/journey_encounters.gd").prepare(self)
 	for crossing in vine_crossings:
 		crossing.attach_player(hero)
 	for index in DEFINITION.enemy_spawns.size():

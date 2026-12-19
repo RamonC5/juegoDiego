@@ -40,10 +40,11 @@ func _ready() -> void:
 		_boss_bar.value = value
 		_boss_bar.accessibility_description = "%d impactos restantes de %d. Solo recibe objetos lanzados cuando abre el pecho." % [value, maximum]
 	)
-	_show_hint("NUDOR · Al levantar el brazo, aléjate de la marca del manotazo. Salta sobre el barrido y fíjate en el siguiente aviso. Cuando abra el pecho, lanza una piña a la bellota; saltarle encima no le hace daño. Puedes lanzar en el aire. Las piñas se reponen.")
+	arena.boss.state_changed.connect(_nudor_state)
+	_show_hint("NUDOR · Salta el barrido bajo, apártate de la grieta y lanza a la bellota cuando la raíz se atasque.")
 	# El consejo completo también se lee en el área desplazable de pausa.
 	var instructions := Label.new()
-	instructions.text = "CÓMO VENCER A NUDOR\nAléjate de las raíces cuando levante el brazo. Salta sobre el barrido y atiende al siguiente aviso: puede venir otro ataque. Cuando abra el pecho, salta y lanza a la bellota. Si sigue abierta, prueba otro objeto. Saltarle encima no le hace daño. La derrota reinicia solo el combate."
+	instructions.text = "CÓMO VENCER A NUDOR\nSalta por encima del barrido bajo. Cuando el suelo se agriete, sal del ancho marcado: la raíz ya no te sigue. Cuando se atasque y abra el pecho, salta y lanza a la bellota. Si sigue abierta, prueba otro objeto. Saltarle encima no le hace daño. La derrota reinicia solo el combate."
 	instructions.text += "\n\n" + _boss_arsenal_help()
 	instructions.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var instructions_box: Node = _key_hint.get_parent()
@@ -78,3 +79,13 @@ func _open_menu(title: String, allow_resume: bool = true) -> void:
 
 func _completion_text() -> String:
 	return "¡Nudor derrotado!\n¡Bosque Esmeralda completado!\n%s" % ("Resultado guardado. Puedes rejugar desde el mapa." if _result.get("saved", false) else "No se pudo guardar el resultado. Vuelve a intentarlo.")
+
+
+func _nudor_state(next: NudorBoss.State) -> void:
+	match next:
+		NudorBoss.State.SWEEP_WARNING:
+			_show_hint("Barrido bajo · Salta cuando la mano pase sobre el suelo.")
+		NudorBoss.State.SLAM_WARNING:
+			_show_hint("Raíz bajo la tierra · Sal del ancho entre las marcas.")
+		NudorBoss.State.OPEN:
+			_show_hint("Raíz atascada · Salta y lanza una piña a la bellota.")

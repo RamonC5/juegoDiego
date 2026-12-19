@@ -63,6 +63,9 @@ var vine_climb_distance: float = 0.0
 ## en esta rama de física y conserva sus acciones y fuerzas de tierra.
 var swim_waters: Array[CoralWater] = []
 var _wade_depth: float
+var _direct_motion := false
+var _stride_seconds := 0.0
+var _stride_sign := 0.0
 var ice_rink_active := false
 const ICE_MIN_SPEED := 128.0
 var swim_water: CoralWater
@@ -153,6 +156,7 @@ func _physics_process(delta: float) -> void:
 		_buffer = 0.0
 		controls.discard_jumps()
 	var axis: float = controls.horizontal()
+	_update_stride(axis, was_grounded, delta)
 	var action_was_running: bool = not _action.is_empty()
 	# Lanzar en vuelo conserva dirección, aceleración y el segundo salto.
 	var airborne_throw: bool = _action == &"throw" and not was_grounded
@@ -161,6 +165,10 @@ func _physics_process(delta: float) -> void:
 			facing = signf(axis)
 		facing_node.scale.x = facing
 		var speed: float = tuning.run_speed if controls.automatic_run or controls.held(&"run") else tuning.walk_speed
+		if _direct_motion and controls.automatic_run and not controls.held(&"run") and not ice_rink_active:
+			# La carrera larga conserva el alcance de las fases existentes. Cerca
+			# de un borde se puede andar unos pasos sin un botón adicional.
+			speed = lerpf(tuning.walk_speed, tuning.run_speed, smoothstep(0.06, 0.32, _stride_seconds))
 		if is_instance_valid(held_object):
 			speed *= 0.82
 		if crouching:
@@ -168,6 +176,11 @@ func _physics_process(delta: float) -> void:
 		var acceleration: float = tuning.acceleration if was_grounded else tuning.air_acceleration
 		if is_zero_approx(axis):
 			acceleration = tuning.braking if was_grounded else tuning.air_acceleration
+		if _direct_motion and not ice_rink_active:
+			if was_grounded and (is_zero_approx(axis) or axis * velocity.x < 0.0):
+				acceleration = tuning.braking * 1.28
+			elif not was_grounded:
+				acceleration = tuning.air_acceleration * (0.50 if is_zero_approx(axis) else 1.25)
 		# Conservar el impulso de la cuerda durante el salto sin quitar control aéreo.
 		var target_speed: float = axis * speed * lerpf(1.0, 0.64, _wade_depth)
 		if _vine_momentum_seconds > 0.0 and not was_grounded:
@@ -313,6 +326,7 @@ func _try_swim(delta: float) -> bool:
 
 func _swim_step(delta: float) -> void:
 	var direction := controls.swim_direction()
+	_reset_stride()
 	_swim_kick_seconds = maxf(0.0, _swim_kick_seconds - delta)
 	if controls.consume(&"jump"):
 		_swim_kick_seconds = 0.65
@@ -483,6 +497,8 @@ func _start_jump(in_air: bool) -> void:
 		_play(&"double_jump" if in_air else &"jump_up")
 		sprite.set_frame_and_progress(0, 0.0)
 		sprite.play()
+	if OS.has_feature("android") and OS.is_debug_build():
+		print("SUPER_DIEGO_JUMP in_air=%s" % in_air)
 	jumped.emit()
 
 
@@ -606,6 +622,35 @@ func release_vine_on_failure() -> void:
 	_air_jump_pose = 0.0
 	_buffer = 0.0
 	controls.discard_jumps()
+
+
+func _update_stride(axis: float, grounded: bool, delta: float) -> void:
+	if controls.using_direct_direction():
+		_direct_motion = true
+	elif not is_zero_approx(axis):
+		# El perfil de gestos clásico y los ejes virtuales conservan la física de 0.35.
+		_reset_stride()
+		return
+	elif grounded and absf(velocity.x) < 1.0:
+		_reset_stride()
+		return
+	if not _direct_motion:
+		return
+	if grounded:
+		if absf(axis) < 0.1 or is_on_wall():
+			_stride_seconds = 0.0
+			_stride_sign = 0.0
+		else:
+			if signf(axis) != _stride_sign:
+				_stride_seconds = 0.0
+			_stride_sign = signf(axis)
+			_stride_seconds = minf(_stride_seconds + delta, 0.32)
+
+
+func _reset_stride() -> void:
+	_direct_motion = false
+	_stride_seconds = 0.0
+	_stride_sign = 0.0
 
 
 func _apply_gravity(delta: float) -> void:
@@ -816,6 +861,7 @@ func recover_energy() -> void:
 
 
 func respawn(at: Vector2) -> void:
+	_reset_stride()
 	ice_rink_active = false
 	_leave_water()
 	_drop_object()
@@ -844,6 +890,7 @@ func respawn(at: Vector2) -> void:
 
 
 func suspend_controls() -> void:
+	_reset_stride()
 	controls.enabled = false
 	controls.clear_virtual()
 	_buffer = 0.0

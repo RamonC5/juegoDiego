@@ -179,6 +179,7 @@ func _ice(number: int) -> void:
 func _rink_touch(number: int, run: IcePeaksRuns) -> void:
 	main.settings.left_handed = number == 2
 	main.settings.gesture_scale = 1.0
+	main.settings.classic_touch = true
 	main.settings.show_touch = true
 	main.touch.refresh()
 	var bay := run.snow_bays[0]

@@ -1,0 +1,147 @@
+extends Node2D
+## La lámpara tutorial nunca es un punto de guardado y no bloquea el paso.
+## Se enciende al acercarse con el control normal, incluso si Diego salta.
+
+signal opening_finished
+
+const ACTOR := preload("res://game/features/story/tuti_actor.gd")
+const BANNER := preload("res://game/features/story/story_banner.gd")
+const MARKER := preload("res://game/features/levels/mechanisms/biome_marker_art.gd")
+const CALDERON := preload("res://game/assets/textures/characters/calderon/parts_v001.png")
+
+var stage: ForestStage
+var hero: DiegoPlayer
+var settings: ControlSettings
+var controls: HeroTouchControls
+var opening: bool
+var line: String
+var lit := false
+var finished := false
+var _lamp: Sprite2D
+var _tuti: Node2D
+var _calderon: Sprite2D
+var _banner: CanvasLayer
+var _lamp_x: float
+var _ground: float
+var _elapsed := -1.0
+var _notice := false
+
+
+func _ready() -> void:
+	z_index = 2
+	var origin := stage.DEFINITION.spawn
+	_lamp_x = origin.x + 167.0
+	_ground = origin.y
+	_banner = BANNER.new()
+	_banner.controls = controls
+	add_child(_banner)
+	if opening:
+		_install_opening()
+		return
+	# El Bosque ya jugado conserva un inicio rápido. Cada mundo nuevo deja
+	# su propia señal en el camino, sin cuarto coleccionable ni colisión.
+	_add_waymark(false)
+
+
+func _install_opening() -> void:
+	_add_waymark(true)
+	_tuti = ACTOR.new()
+	_tuti.position = Vector2(_lamp_x + 84.0, _ground)
+	add_child(_tuti)
+	_tuti.show_pose(0, false)
+	_banner.display("Abuela Tuti", "Acércate al farol, Diego. Su luz enseña el camino a casa.", -1.0)
+	_banner.enable_skip("Omitir historia", skip_opening)
+	_calderon = Sprite2D.new()
+	_calderon.texture = CALDERON
+	_calderon.region_enabled = true
+	_calderon.region_filter_clip_enabled = true
+	_calderon.region_rect = Rect2(0, 0, 680, 680)
+	_calderon.offset = Vector2(0.0, -180.0)
+	_calderon.scale = Vector2.ONE * 0.35
+	_calderon.position = Vector2(_lamp_x + 720.0, _ground)
+	_calderon.modulate = Color("cbb9aa")
+	_calderon.hide()
+	_calderon.z_index = -1
+	add_child(_calderon)
+
+
+func _add_waymark(prologue: bool) -> void:
+	_lamp = Sprite2D.new()
+	_lamp.texture = MARKER.texture_for(stage.DEFINITION.world_id, false)
+	_lamp.position = Vector2(_lamp_x, _ground)
+	_lamp.scale = Vector2.ONE * (112.0 / _lamp.texture.get_height())
+	_lamp.offset.y = -_lamp.texture.get_height() / 2.0
+	_lamp.modulate = Color("8c8577") if prologue else Color("b0a49d")
+	_lamp.z_index = -2
+	add_child(_lamp)
+
+
+func _physics_process(delta: float) -> void:
+	if not is_instance_valid(hero) or hero.dead or stage.completed:
+		return
+	if opening:
+		_play_opening(delta)
+	elif not _notice and hero.position.x >= _lamp_x - 64.0:
+		_notice = true
+		_lamp.modulate = Color("ffe6ba")
+		_banner.display("Señal de Tuti", line, 4.8)
+		set_physics_process(false)
+
+
+func _play_opening(delta: float) -> void:
+	if finished:
+		return
+	if not lit and hero.position.x < _lamp_x - 32.0:
+		return
+	if not lit:
+		lit = true
+		_elapsed = 0.0
+		_lamp.modulate = Color(1.18, 1.05, 0.80)
+		_tuti.show_pose(3, false)
+		_banner.display("Abuela Tuti", "¡Muy bien! Aunque se apague uno, sigue siempre la próxima luz.", -1.0)
+		queue_redraw()
+	_elapsed += delta
+	if _elapsed >= 0.72:
+		_calderon.show()
+		if not settings.menu_reduced_motion:
+			var arrive := smoothstep(0.72, 1.24, _elapsed)
+			var leave := smoothstep(1.28, 2.5, _elapsed)
+			_calderon.position.x = _lamp_x + lerpf(720.0, 186.0, arrive) + leave * 510.0
+			_calderon.flip_h = _elapsed >= 1.30
+			if _elapsed >= 1.29:
+				_tuti.walk_to(_lamp_x + 800.0, 535.0, delta)
+		else:
+			_calderon.position.x = _lamp_x + 204.0
+	if _elapsed >= 1.24 and not _notice:
+		_notice = true
+		_banner.display("¡Calderón se lleva a Tuti!", "Quiere apagar los faroles. Sigue las señales de Tuti y tráela de vuelta.", 6.0)
+	if _elapsed >= 2.5:
+		_finish()
+
+
+func skip_opening() -> void:
+	if finished:
+		return
+	lit = true
+	_lamp.modulate = Color(1.18, 1.05, 0.80)
+	_banner.display("Rescata a la abuela Tuti", "Calderón se la llevó. Sigue los faroles que dejó encendidos.", 4.6)
+	_finish()
+
+
+func _finish() -> void:
+	if finished:
+		return
+	finished = true
+	_banner.dismiss_skip()
+	_tuti.hide()
+	_calderon.hide()
+	stage.set_meta(&"tuti_opening_seen", true)
+	opening_finished.emit()
+	set_physics_process(false)
+	queue_redraw()
+
+
+func _draw() -> void:
+	if lit:
+		draw_circle(Vector2(_lamp_x, _ground - 76.0), 26.0, Color(1.0, 0.74, 0.28, 0.14), true, -1.0, true)
+		draw_circle(Vector2(_lamp_x, _ground - 76.0), 42.0, Color(1.0, 0.70, 0.20, 0.08), true, -1.0, true)

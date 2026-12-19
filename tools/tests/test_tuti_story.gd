@@ -1,0 +1,228 @@
+extends SceneTree
+## Historia integrada, con escenas reales, colisión y movimiento del jugador.
+## No utiliza la cuenta/partida del teléfono: los resultados van a un perfil temporal.
+
+const STORY := preload("res://game/features/story/campaign_story.gd")
+const ENDING := preload("res://game/boot/campaign_ending.tscn")
+const CLEAN := preload("res://tools/tests/audio_cleanup.gd")
+var checks := 0
+var failures := 0
+var scratch := "user://tuti-test-%d.json" % OS.get_process_id()
+var captured := ""
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _check(ok: bool, words: String) -> void:
+	checks += 1
+	failures += int(not ok)
+	print("%s %s" % ["OK" if ok else "FALLO", words])
+
+
+func _step(count: int) -> void:
+	for i in count:
+		await physics_frame
+		await process_frame
+
+
+func _run() -> void:
+	root.size = Vector2i(1280,720)
+	root.content_scale_size = Vector2i(1280,720)
+	captured = OS.get_environment("SUPER_DIEGO_TUTI_CAPTURE")
+	await _opening()
+	await _guardians()
+	await _ending()
+	if FileAccess.file_exists(scratch):
+		DirAccess.remove_absolute(scratch)
+	await CLEAN.flush(self)
+	print("RESCATE DE TUTI: %d comprobaciones, %d fallos" % [checks, failures])
+	quit(0 if failures == 0 else 1)
+
+
+func _opening() -> void:
+	var game: Node2D = load("res://game/boot/main.tscn").instantiate()
+	game.set_meta(&"replay_tuti_opening", true)
+	root.add_child(game)
+	await _step(6)
+	var stage: ForestStage = game.stage
+	var trail: Node = stage.get_node_or_null("TutiStoryTrail")
+	var hero: DiegoPlayer = game.player
+	_check(trail != null and trail.opening and not trail.lit, "El farol de Tuti está apagado al comenzar")
+	_check(stage.checkpoint_positions().size() == 2 and stage.level_keys.size() == 3, "Farol narrativo no cuenta como tercer guardado")
+	if trail != null:
+		_check(trail._banner.panel.size.y < 130.0, "El subtítulo no tapa la zona de juego")
+		await _capture("01-prologo")
+		hero.controls.set_virtual_axis(1.0)
+		var count := 0
+		while not trail.lit and count < 120:
+			await _step(1)
+			count += 1
+		hero.controls.clear_virtual()
+		_check(trail.lit and hero.position.x > stage.DEFINITION.spawn.x + 98.0, "Caminar con el mismo control enciende la luz")
+		await _step(79)
+		_check(trail._calderon.visible and "Calderón" in trail._banner.title_label.text,
+			"Calderón aparece de verdad y la misión se enuncia en la escena")
+		await _capture("02-calderon")
+		await _step(100)
+		_check(trail.finished and STORY.introduction_seen and stage.active_checkpoint_index < 0 and not stage.completed,
+			"El prólogo termina sin tocar progreso, victoria ni guardado")
+	await CLEAN.flush(self)
+	game.queue_free()
+	await _step(4)
+
+	var old: Node2D = load("res://game/boot/main.tscn").instantiate()
+	root.add_child(old)
+	await _step(3)
+	var existing: Node = old.stage.get_node_or_null("TutiStoryTrail")
+	if existing != null:
+		existing.free()
+	STORY.introduction_seen = false
+	old.progress = LevelProgress.new(scratch)
+	old.progress.record_completion("world_01_level_01", {"keys": 3, "seconds": 51.0})
+	STORY.install(old)
+	var archived: Node = old.stage.get_node_or_null("TutiStoryTrail")
+	_check(archived != null and not archived.opening, "La partida antigua entra directamente en Bosque")
+	await CLEAN.flush(self)
+	old.queue_free()
+	await _step(4)
+
+	var replay: Node2D = load("res://game/boot/main.tscn").instantiate()
+	replay.set_meta(&"replay_tuti_opening", true)
+	root.add_child(replay)
+	await _step(4)
+	var skip: Node = replay.stage.get_node_or_null("TutiStoryTrail")
+	_check(skip != null and skip._banner.skip_button.visible, "Prólogo rejugable y omisible de inmediato")
+	if skip != null:
+		skip._banner.skip_button.pressed.emit()
+		_check(skip.finished and not skip._banner.skip_button.visible and replay.player.controls.enabled,
+			"Omitir conserva el control y la misión")
+	await CLEAN.flush(self)
+	replay.queue_free()
+	await _step(4)
+
+
+func _guardians() -> void:
+	var profile := LevelProgress.new(scratch)
+	for w in range(1,9):
+		var id := "world_%02d" % w
+		var route: String = ForestAdventureCatalog.levels_for(id).back().scene
+		var game: Node2D = load(route).instantiate()
+		root.add_child(game)
+		game.progress = profile
+		var stage: ForestStage = game.stage
+		await _step(3)
+		_check(stage.get_node_or_null("TutiStoryPayoff") == null, id + ": el mundo sigue cerrado antes del jefe")
+		STORY.guardian_victory(game)
+		_check(stage.get_node_or_null("TutiStoryPayoff") == null, id + ": no se activa con un intento")
+		# Las suites de combate ganan con objetos físicos; esta provoca solo
+		# la señal terminal para probar la integración de presentación.
+		stage.boss.defeated.emit()
+		await _step(3)
+		var payoff: Node = stage.get_node_or_null("TutiStoryPayoff")
+		_check(payoff != null and payoff.world_number == w and profile.is_completed(id + "_boss"),
+			id + ": victoria auténtica para el nivel activa su escena de camino")
+		if payoff != null:
+			var first := payoff.get_instance_id()
+			STORY.guardian_victory(game)
+			_check(stage.get_node("TutiStoryPayoff").get_instance_id() == first,
+				id + ": no crea una segunda escena ni repite la victoria")
+		await CLEAN.flush(self)
+		game.queue_free()
+		await _step(4)
+		paused = false
+
+
+func _ending() -> void:
+	var profile := LevelProgress.new(scratch)
+	var without_boss := LevelProgress.new()
+	without_boss.levels.clear()
+	var gated: Control = ENDING.instantiate()
+	gated.progress = without_boss
+	root.add_child(gated)
+	await _step(6)
+	_check(not is_instance_valid(gated) and current_scene.scene_file_path.ends_with("entrance.tscn"),
+		"El final directo regresa al mapa si Calderón no se ha vencido")
+	current_scene.queue_free()
+	await _step(3)
+	_check(STORY.objective_for_map(profile) == "Rescata a Tuti · Final disponible" and not profile.is_completed(STORY.RESCUE_ID),
+		"Un perfil antiguo con los ocho jefes tiene final disponible, no rescate inventado")
+	var entrance: Control = load("res://game/boot/entrance.tscn").instantiate()
+	entrance.initial_page = &"map"
+	root.add_child(entrance)
+	current_scene = entrance
+	entrance.world_map.progress = profile
+	entrance.show_map()
+	_check(entrance._map_final_button.visible and entrance._map_final_button.text == "Rescatar a Tuti",
+		"El mapa permite entrar al final sin repetir Calderón")
+	entrance._map_final_button.pressed.emit()
+	await _step(5)
+	var ending: Control = current_scene
+	_check(ending.scene_file_path.ends_with("campaign_ending.tscn") and ending.phase == 0
+		and ending.gate.collision_layer == 1, "Tuti espera dentro de un portón que realmente impide el paso")
+	var previous_boss: Dictionary = profile.levels["world_08_boss"].duplicate(true)
+	var mobile: bool = ending.touch.has_method("control_rect")
+	var finger := Vector2.ZERO
+	if mobile:
+		ending._settings.set("classic_touch", false)
+		ending._settings.show_touch = true
+		ending.touch.refresh()
+		finger = ending.touch.call("control_rect", &"right").get_center()
+		_touch(finger, true)
+	else:
+		ending.hero.controls.set_virtual_axis(1.0)
+	var ticks := 0
+	while ending.phase < 3 and ticks < 600:
+		await _step(1)
+		ticks += 1
+		if ticks == 150:
+			await _capture("03-puente")
+	if mobile:
+		_touch(finger, false)
+	_check(ending.phase == 3 and ending.crossing_ticks > 20 and ending.gate.collision_layer == 0,
+		"Tuti abre el portón y Diego pisa el puente de vuelta")
+	_check(ending.tuti.position.x >= 1232.0 and ending.hero.position.x >= 1322.0,
+		"Tuti acompaña el cruce físicamente hasta tierra firme")
+	await _step(12)
+	await _capture("04-reencuentro")
+	await _step(128)
+	_check(ending.phase == 4 and ending.get_viewport().gui_get_focus_owner() == ending.return_button,
+		"Reencuentro jugado antes de los créditos y salida visible")
+	var reloaded := LevelProgress.new(scratch)
+	_check(reloaded.is_completed(STORY.RESCUE_ID) and int(reloaded.levels[STORY.RESCUE_ID].completions) == 1
+		and reloaded.levels["world_08_boss"] == previous_boss,
+		"El rescate persiste una vez y conserva la victoria anterior intacta")
+	ending.return_button.pressed.emit()
+	await _step(5)
+	_check(current_scene.scene_file_path.ends_with("entrance.tscn"), "Desde créditos se vuelve al mapa")
+	current_scene.queue_free()
+	await _step(3)
+
+	var replay: Control = ENDING.instantiate()
+	replay.progress = reloaded
+	root.add_child(replay)
+	await _step(4)
+	_check(replay.skip_button.visible, "También se puede omitir el desenlace rejugado")
+	replay.skip_button.pressed.emit()
+	await _step(5)
+	_check(replay.phase == 4 and int(LevelProgress.new(scratch).levels[STORY.RESCUE_ID].completions) == 1,
+		"Omitir conduce a los créditos; no duplica el rescate")
+	replay.queue_free()
+	await _step(4)
+
+
+func _capture(name: String) -> void:
+	if captured.is_empty() or DisplayServer.get_name() == "headless":
+		return
+	await RenderingServer.frame_post_draw
+	var image := root.get_texture().get_image()
+	image.save_png(captured.path_join(name + ".png"))
+
+
+func _touch(at: Vector2, down: bool) -> void:
+	var event := InputEventScreenTouch.new()
+	event.index = 3
+	event.position = at
+	event.pressed = down
+	root.push_input(event, true)

@@ -119,9 +119,13 @@ func _run() -> void:
 	ending.set("progress", LevelProgress.new(scratch + ".json"))
 	root.add_child(ending)
 	await process_frame
-	check(ending.get_child_count() == 3 and ending.get_viewport().gui_get_focus_owner() is Button,
-		"Final real y botón Volver al mapa enfocado")
-	ending.get_viewport().gui_get_focus_owner().pressed.emit()
+	check(is_instance_valid(ending.skip_button) and ending.skip_button.visible,
+		"Final real y botón para omitir el puente")
+	ending.skip_button.pressed.emit()
+	await process_frame
+	check(ending.get_viewport().gui_get_focus_owner() == ending.return_button,
+		"Creditos con botón Volver al mapa enfocado")
+	ending.return_button.pressed.emit()
 	await process_frame
 	check(str(current_scene.scene_file_path).ends_with("entrance.tscn"), "Desde el final vuelve al mapa para rejugar")
 	current_scene.queue_free()

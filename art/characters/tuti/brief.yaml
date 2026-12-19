@@ -1,0 +1,13 @@
+schema_version: 1
+character_id: tuti
+display_name: Abuela Tuti
+role: story_actor
+scope: "Prólogo jugable, señales de ruta, puente de regreso y reencuentro."
+confirmed:
+  - "Tuti cuida los faroles; Calderón la retiene para cerrar los caminos."
+  - "Tuti ayuda sin ser un combatiente ni un punto de guardado."
+visual_design_proposed:
+  - "Mujer mayor ficticia de pelo plateado, pañuelo color teja, chaleco acolchado y botas de caminante."
+  - "Luces y texturas 2D pintadas para que conviva con el raster de Diego."
+  - "La identidad gráfica no representa a una persona real."
+animations: [idle, walk, reunion]

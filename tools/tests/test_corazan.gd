@@ -56,6 +56,7 @@ func _run() -> void:
 	boss.defeated.connect(func(): wins += 1)
 	main.settings.left_handed = false
 	main.settings.gesture_scale = 1.0
+	main.settings.classic_touch = true
 	main.settings.show_touch = true
 	main.touch.refresh()
 	await step(8)

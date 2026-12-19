@@ -14,7 +14,7 @@ func _build_ui() -> void:
 	var guide_box: Node = _key_hint.get_parent()
 	guide_box.get_child(0).queue_free()
 	var help := Label.new()
-	help.text = "CORAZÁN · CÁMARA SUMERGIDA\nArrastra en la mitad de movimiento para nadar y apuntar. Un toque corto en esa mitad recoge o lanza. La mitad de salto da una brazada hacia arriba. Cuando veas una franja con flechas, nada por encima o por debajo antes de que llegue la pinza o la onda. Lanza a la perla cuando se abra el caparazón. Los objetos se reponen y no hay límite de aire."
+	help.text = "CORAZÁN · CÁMARA SUMERGIDA\nUsa la dirección para nadar y apuntar, Salto para la brazada y la acción de recoger o lanzar. Nada por encima o por debajo de la pinza. Si la campana anuncia una onda profunda y ves el remanso marcado tras una roca, también puedes refugiarte allí. Lanza a la perla cuando se abra el caparazón. Los objetos se reponen y no hay límite de aire."
 	help.text += "\n\n" + _boss_arsenal_help()
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	guide_box.add_child(help)
@@ -46,7 +46,7 @@ func _ready() -> void:
 	boss.health_changed.connect(_boss_health)
 	boss.state_changed.connect(_corazan_state)
 	_boss_health(boss.health, boss.maximum_health)
-	_show_hint("Cámara sumergida · Arrastra para nadar. Toque corto en esa mitad: recoger o lanzar. Nada fuera de las franjas.")
+	_show_hint("Cámara sumergida · Nada fuera de las franjas; las rocas ofrecen abrigo de las ondas profundas.")
 	_layout_hud()
 
 
@@ -62,7 +62,7 @@ func _corazan_state(state: CorazanBoss.State) -> void:
 		CorazanBoss.State.CLAW_WARNING:
 			_show_hint("Embiste con la pinza · Nada por encima o por debajo de la franja.")
 		CorazanBoss.State.BELL_WARNING:
-			_show_hint("Onda de presión · Sal de la franja antes de que te cruce.")
+			_show_hint("Onda de presión · Cambia de altura o busca el remanso detrás de la roca.")
 		CorazanBoss.State.OPEN:
 			_show_hint("Perla expuesta · Apunta nadando y lanza. Si sigue abierta, prueba otro objeto.")
 

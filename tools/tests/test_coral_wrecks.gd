@@ -58,6 +58,7 @@ func _verify_scene(scratch: String, number: int, id: String) -> void:
 	var collection := CollectionProgress.new(scratch + ".collection")
 	collection.register_level(id, stage.collection_progress._manifests.get(id, {}))
 	stage.collection_progress = collection
+	game.settings.classic_touch = true
 	game.settings.show_touch = true
 	game.settings.gesture_scale = 1.0
 	game.settings.left_handed = false

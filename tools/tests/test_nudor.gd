@@ -74,14 +74,14 @@ func _run() -> void:
 	hero.invulnerability = 10000
 	hero.respawn(Vector2(400, 600))
 	hero.invulnerability = 10000
-	check(await wait_state(NudorBoss.State.SLAM_WARNING), "Primera acción: manotazo anunciado")
+	check(await wait_state(NudorBoss.State.SWEEP_WARNING) and boss.cycles == 0, "Primera acción: barrido bajo anunciado")
+	check(await wait_state(NudorBoss.State.SLAM_WARNING) and boss.cycles == 0, "La raíz es el siguiente aviso, no un daño simultáneo")
 	var target_x: float = boss.slam_x
 	hero.position.x = 650
 	await step(35)
-	check(is_equal_approx(target_x, boss.slam_x), "El aviso fija el golpe y permite apartarse")
-	check(await wait_state(NudorBoss.State.SWEEP_WARNING) and boss.cycles == 0,
-		"El manotazo encadena un barrido anunciado antes de la primera apertura")
-	check(await wait_state(NudorBoss.State.OPEN), "La cadena abre la bellota")
+	check(is_equal_approx(target_x, boss.slam_x), "La grieta fija la raíz y permite apartarse")
+	check(await wait_state(NudorBoss.State.OPEN) and boss.root_jammed and not boss.attack_bounds().has_area(),
+		"La raíz atascada abre la bellota sin infligir daño")
 	var object: ThrowableObject = arena.pine_stations[0]
 	var health: int = boss.health
 	boss.receive_thrown_hit(object)

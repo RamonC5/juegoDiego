@@ -28,6 +28,7 @@ func _run() -> void:
 			current_scene = main
 			stage = main.stage
 			hero = main.player
+			main.settings.classic_touch = true
 			main.settings.show_touch = true
 			main.settings.left_handed = false
 			main.settings.full_jump = true

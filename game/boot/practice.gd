@@ -222,13 +222,14 @@ func _build_menu() -> void:
 	box.add_theme_constant_override("separation", 13)
 	scroll.add_child(box)
 	var instructions := Label.new()
-	instructions.text = "GESTOS SIN BOTONES\nPulsa una vez en cualquier punto libre de la mitad izquierda para saltar y otra vez durante el vuelo para el doble salto. Cada toque da un salto completo, sin mantener.\nEn la mitad derecha, arrastra ← → para moverte. Un arrastre corto camina; uno largo corre. Suelta para frenar. Desliza ↓ y mantén para agacharte; arrastra a los lados para avanzar despacio con el mismo dedo. Suelta o desliza arriba para ponerte de pie. Las plataformas atravesables no lo impiden; si el techo es sólido, sigue arrastrando hasta salir. Un toque corto coge o lanza, también mientras saltas. Puedes mover, saltar y lanzar a la vez, e intercambiar los lados en los ajustes.\nEn una liana, arrastra arriba y mantén en la zona de movimiento para trepar. Al soltar, conservas la altura y sigues balanceándote. Pulsa en la zona de salto para soltarte; puedes hacer un salto aéreo antes de agarrar otra.\nTeclado inicial: A / D, Espacio (dos pulsaciones para doble salto), S / ↓, W / ↑ para trepar y E para coger o lanzar. Mando: A salta, arriba trepa, abajo agacha, X actúa, Start pausa."
+	instructions.text = "MANDOS TÁCTILES\nUsa ← → para moverte. Arriba trepa por la liana; abajo te agacha. Puedes deslizar el pulgar entre direcciones sin levantarlo. Toca SALTO para un salto bajo; mantenlo para saltar más alto. Suelta y vuelve a tocar para el doble salto. ACCIÓN coge o lanza. En el agua, la cruceta se convierte en dirección libre y SALTO pasa a BRAZADA.\nPuedes espejar el mando o recuperar los gestos en estos ajustes.\nMando: cruceta o palanca, botón inferior para saltar, lateral izquierdo para acción y Start para pausa. Teclado: A/D, Espacio, S/↓, W/↑ y E."
 	instructions.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(instructions)
-	for spec in [["Correr también con arrastres cortos / teclado", "automatic_run"],
-		["Salto completo en teclado y mando", "full_jump"],
-		["Activar gestos táctiles y de ratón en Windows", "show_touch"],
-		["Intercambiar las zonas izquierda y derecha", "left_handed"]]:
+	for spec in [["Carrera automática al mantener dirección", "automatic_run"],
+		["Salto alto con un solo toque o pulsación", "full_jump"],
+		["Mostrar controles táctiles y de ratón en Windows", "show_touch"],
+		["Intercambiar manos", "left_handed"],
+		["Usar los gestos clásicos en lugar de botones", "classic_touch"]]:
 		var checkbox := CheckBox.new()
 		checkbox.text = spec[0]
 		checkbox.button_pressed = settings.get(spec[1])
@@ -255,7 +256,7 @@ func _build_menu() -> void:
 		settings.save()
 	)
 	var size_label := Label.new()
-	size_label.text = "Recorrido de los gestos (menor = menos arrastre)"
+	size_label.text = "Tamaño del mando / recorrido en modo gestos"
 	box.add_child(size_label)
 	var slider := HSlider.new()
 	slider.min_value = 0.8

@@ -24,6 +24,11 @@ var duration := 0.0
 var aimed_at := Vector2.ZERO
 var takeoff := Vector2.ZERO
 var strike_count := 0
+var encounter_role: StringName
+var encounter_feature: StringName
+var _locked_lateral_origin := Vector2.ZERO
+var _locked_lateral_tip := Vector2.ZERO
+var _locked_banana_arc := PackedVector2Array()
 var _struck := false
 var _emitted := false
 var _turn := -1.0
@@ -35,8 +40,17 @@ var _visual_home := Vector2.ZERO
 
 func _ready() -> void:
 	add_to_group("biome_fauna")
+	var plan: Dictionary = get_parent().get_meta(&"journey_encounters", {})
+	var encounter: Dictionary = plan.get(spawn_index, {})
+	encounter_role = encounter.get("role", &"")
+	encounter_feature = encounter.get("feature", &"")
 	super._ready()
-	_rest = 0.30 + float(spawn_index % 5) * 0.17
+	_rest = _initial_rest()
+
+
+func _initial_rest() -> float:
+	var normal := 0.30 + float(spawn_index % 5) * 0.17
+	return maxf(normal, 0.74) if encounter_role == &"practica" else normal
 
 
 func _body_spec() -> Vector4:
@@ -96,10 +110,11 @@ func reset_awareness() -> void:
 	super.reset_awareness()
 	action = Action.ROAM
 	remaining = 0
-	_rest = 0.45
+	_rest = maxf(0.45, _initial_rest()) if encounter_role != &"" else 0.45
 	clock = 0
 	_attacks.clear()
 	_trace.clear()
+	_locked_banana_arc.clear()
 	_visual.position = _visual_home
 	_visual.scale = Vector2.ONE * _scale
 	queue_redraw()
@@ -135,11 +150,25 @@ func _eligible() -> bool:
 
 
 func _local_turn_available() -> bool:
-	for node in get_tree().get_nodes_in_group("biome_fauna"):
+	var stage := get_parent()
+	# Las escenas reales ya tienen un índice de cuerpos; no recrear el
+	# resultado del grupo para cada contacto. Los bancos aislados usan grupo.
+	var neighbors: Array = stage.get("enemies") if stage is ForestStage else get_tree().get_nodes_in_group("biome_fauna")
+	for node in neighbors:
 		var other := node as BiomeEnemy
-		if other != null and other != self and other.active and other.action in [Action.TELL, Action.STRIKE] \
-				and absf(other.global_position.x - global_position.x) < 280.0:
+		if not is_instance_valid(other) or other == self or not other.active:
+			continue
+		var distance := absf(other.global_position.x - global_position.x)
+		var queue_gap := 410.0 if encounter_role != &"" or other.encounter_role != &"" else 280.0
+		if distance >= queue_gap or absf(other.global_position.y - global_position.y) >= 320.0:
+			continue
+		if other.action in [Action.TELL, Action.STRIKE]:
 			return false
+		# Una banana sigue en el aire cuando el mono ya está recogiendo
+		# el brazo. No iniciar otra orden sobre el mismo aterrizaje.
+		for shot in other._attacks:
+			if float(shot.ttl) > 0.18 and absf(Vector2(shot.point).x - player.global_position.x) < 225.0:
+				return false
 	return true
 
 
@@ -160,8 +189,8 @@ func _physics_process(delta: float) -> void:
 				_begin_tell()
 		Action.TELL:
 			_hold(delta)
-			# Salir del alcance o usar una pared como cobertura cancela la intención
-			# si todavía no arrancó, pero el aviso nunca gira para seguir al jugador.
+			# El aviso nunca gira para seguir al jugador. Solo un estado que
+			# termine el encuentro (farol, muerte o victoria) lo cancela.
 			if player.dead or player.celebrating or _inside_sanctuary(player.global_position):
 				_recover()
 			elif remaining <= 0.0:
@@ -175,6 +204,8 @@ func _physics_process(delta: float) -> void:
 			if remaining <= 0.0:
 				action = Action.ROAM
 				_rest = 0.24 + 0.10 * float(spawn_index % 4)
+				if encounter_role != &"":
+					_rest += 0.36
 	_advance_projectiles(delta)
 	_animate(delta)
 	if not _safe_from_passive_hit():
@@ -191,11 +222,22 @@ func _safe_from_passive_hit() -> bool:
 func _begin_tell() -> void:
 	action = Action.TELL
 	duration = maxf(0.58, float(design.windup))
+	# Aprender con menos prisa, luego reconocer el mismo gesto en cruce.
+	if encounter_role == &"practica":
+		duration = maxf(0.90, duration + 0.16)
+	elif encounter_role == &"cruce":
+		duration = maxf(0.82, duration + 0.07)
 	remaining = duration
 	aimed_at = _player_center()
 	takeoff = global_position
 	_turn = -1.0 if aimed_at.x < global_position.x else 1.0
 	_direction = _turn
+	if str(design.attack) in HORIZONTAL:
+		_locked_lateral_origin = _horizontal_origin()
+		_locked_lateral_tip = _clip(_locked_lateral_origin,
+			_locked_lateral_origin + _attack_ray(_locked_lateral_origin) * float(design.reach))
+	if design.attack == "banana":
+		_guide_banana_arc(_source() + Vector2(_turn * 15.0, -4.0))
 	_trace.clear()
 
 
@@ -212,6 +254,8 @@ func _begin_strike() -> void:
 func _recover() -> void:
 	action = Action.RECOVER
 	remaining = maxf(1.28, float(design.recovery))
+	if encounter_role != &"":
+		remaining += 0.31
 	_trace.clear()
 
 
@@ -365,9 +409,9 @@ func _run_strike(delta: float) -> void:
 				_emitted = true
 				_throw(attack)
 		elif attack in HORIZONTAL:
-			var start := _horizontal_origin()
-			var reach := float(design.reach) * (smoothstep(0.0, 0.28, u) * (1.0 - smoothstep(0.67, 1.0, u)) if attack == "tongue" else 1.0)
-			var end := _clip(start, start + _attack_ray(start) * reach)
+			var start := _locked_lateral_origin
+			var fraction := smoothstep(0.0, 0.28, u) * (1.0 - smoothstep(0.67, 1.0, u)) if attack == "tongue" else 1.0
+			var end := _clip(start, start.lerp(_locked_lateral_tip, fraction))
 			_trace = PackedVector2Array([to_local(start), to_local(end)])
 			if not _struck and u > 0.10:
 				_struck = _hit_point(start, end, 24.0 if attack == "claw" else 20.0, start)
@@ -419,9 +463,8 @@ func _throw(attack: String) -> void:
 	var aim := aimed_at - origin
 	match attack:
 		"banana":
-			var trip := clampf(0.67 + absf(aim.x) / 650.0, 0.68, 1.16)
-			_add_projectile(origin, Vector2(clampf(aim.x / trip, -265.0, 265.0), aim.y / trip - 290.0 * trip),
-				580.0, 1.55, 10.0)
+			var toss := _banana_arc(origin)
+			_add_projectile(origin, Vector2(toss.x, toss.y), 580.0, 1.55, 10.0)
 		"nut":
 			_add_projectile(origin, Vector2(_turn * 195.0, -80.0), 550.0, 1.6, 12.0)
 		"gust":
@@ -435,6 +478,27 @@ func _throw(attack: String) -> void:
 				_add_projectile(origin, Vector2(_turn * 225.0, slope * 225.0), 0.0, 0.80, 8.0)
 		"puff":
 			_add_projectile(origin, Vector2(_turn * 172.0, -210.0), 460.0, 1.07, 15.0)
+
+
+func _banana_arc(origin: Vector2) -> Vector3:
+	var aim := aimed_at - origin
+	var trip := clampf(0.67 + absf(aim.x) / 650.0, 0.68, 1.16)
+	return Vector3(clampf(aim.x / trip, -265.0, 265.0), aim.y / trip - 290.0 * trip, trip)
+
+
+func _guide_banana_arc(origin: Vector2) -> void:
+	# La trayectoria que se ve al levantar el brazo procede de la
+	# misma velocidad/peso del plátano y se corta en la primera rama.
+	_locked_banana_arc.clear()
+	var toss := _banana_arc(origin)
+	var previous := origin
+	for i in range(1, 8):
+		var time := toss.z * float(i) / 8.0
+		var at := origin + Vector2(toss.x * time, toss.y * time + 290.0 * time * time)
+		if not _clear(previous, at):
+			break
+		_locked_banana_arc.append(at)
+		previous = at
 
 
 func _add_projectile(origin: Vector2, launch: Vector2, gravity: float, lifetime: float, radius: float) -> void:
@@ -483,6 +547,12 @@ func _animate(delta: float) -> void:
 		pitch = clampf(velocity.y / 1150.0, -0.29, 0.29) * face
 	_visual.rotation = lerpf(_visual.rotation, pitch, 1.0 - exp(-delta * 12.0))
 	var squeeze := 0.88 if hint and design.attack in ["leap", "spikes", "breach", "slam"] else 1.0
+	if hint and design.attack == "tongue":
+		# La papada se prepara antes del ataque, sin alterar la colisión
+		# ni sustituir la animación articulada de mandíbula y patas.
+		squeeze = 1.0 + 0.14 * windup_pose
+	if action == Action.RECOVER:
+		squeeze = lerpf(1.0, 0.91, clampf(remaining * 0.75, 0.0, 1.0))
 	_visual.scale.y = lerpf(_visual.scale.y, _scale * squeeze, 1.0 - exp(-delta * 12.0))
 
 
@@ -497,10 +567,11 @@ func _draw() -> void:
 		# La silueta y geometría (no el color por sí solo) anuncian la acción.
 		# La forma y el tiempo del aviso no cambian. Sombra suave detrás
 		# del núcleo y un contorno cálido en lugar de un disco negro plano.
-		_painted_orb(glyph, 12.0, Color("4a312a"), 0.90)
-		draw_arc(glyph, 13, -PI / 2.0, -PI / 2.0 + TAU * progress, 20, Color("ffc982"), 3.0, true)
-		draw_line(glyph - Vector2(0, 6), glyph + Vector2(0, 1), Color("fff3d4"), 2.8, true)
-		draw_circle(glyph + Vector2(0, 6), 1.7, Color("fff3d4"), true)
+		if attack not in ["banana", "tongue", "breach"] and encounter_role == &"":
+			_painted_orb(glyph, 12.0, Color("4a312a"), 0.90)
+			draw_arc(glyph, 13, -PI / 2.0, -PI / 2.0 + TAU * progress, 20, Color("ffc982"), 3.0, true)
+			draw_line(glyph - Vector2(0, 6), glyph + Vector2(0, 1), Color("fff3d4"), 2.8, true)
+			draw_circle(glyph + Vector2(0, 6), 1.7, Color("fff3d4"), true)
 		_draw_warning(attack, progress)
 	elif action == Action.STRIKE and _trace.size() >= 2:
 		if attack in HORIZONTAL:
@@ -557,20 +628,24 @@ func _draw_warning(attack: String, progress: float) -> void:
 	var ghost := Color(WARNING, 0.5 + 0.38 * progress)
 	var reach := float(design.reach)
 	if attack == "breach":
-		var y := float(design.get("surface_offset", 55.0)) + global_position.y - _home_global.y
-		var x := clampf((aimed_at.x - takeoff.x) * 0.38, -40, 40)
-		for n in 2:
-			draw_arc(Vector2(x, -y), 14.0 + n * 11.0 + progress * 10.0, PI, TAU, 18, ghost, 2.5, true)
-		for n in 3:
-			var rise := fposmod(progress + float(n) * 0.27, 1.0)
-			draw_arc(Vector2(x + (n - 1) * 12.0, -y + 27.0 * (1.0 - rise)), 3.0 + rise * 2.0,
-				0.0, TAU, 10, ghost, 1.4, true)
-	elif attack in HORIZONTAL or attack in ["charge", "drop", "dive", "torpedo"]:
-		var origin := to_local(_horizontal_origin()) if attack in HORIZONTAL else Vector2(0, -_height * 0.55)
-		var aim := _attack_ray(to_global(origin)) * reach
-		if attack == "drop": aim = Vector2(0, reach)
-		if attack == "dive": aim = Vector2(_turn * reach, reach * 0.5)
+		_draw_surface_bubbles(progress, ghost)
+	elif attack == "banana":
+		_draw_banana_warning(progress, ghost)
+	elif attack in HORIZONTAL:
+		var from := to_local(_locked_lateral_origin)
+		var to := to_local(_locked_lateral_tip)
+		draw_dashed_line(from, to, Color("352618cf"), 7.0, 12.0, true, true)
+		draw_dashed_line(from, to, ghost, 3.0, 12.0, true, true)
+		if attack == "tongue":
+			var throat := from + Vector2(-10 * _turn, 5)
+			draw_arc(throat, 11.0 + progress * 7.0, 0, TAU, 22, Color(design.color, 0.80), 2.0, true)
+	elif attack in ["charge", "drop", "dive", "torpedo"]:
+		var origin := Vector2(0, -_height * 0.55)
+		var aim := _attack_ray(to_global(origin)) * minf(reach, 220.0)
+		if attack == "drop": aim = Vector2(0, minf(reach, 174.0))
+		if attack == "dive": aim = Vector2(_turn * minf(reach, 220.0), minf(reach * 0.55, 102.0))
 		var end := origin + aim
+		draw_dashed_line(origin, end, Color("352618cf"), 6, 11, true, true)
 		draw_dashed_line(origin, end, ghost, 3, 11, true, true)
 	elif attack in PULSE:
 		draw_arc(Vector2(0, -20), reach, PI if attack in ["slam", "stomp"] else 0.0,
@@ -584,3 +659,29 @@ func _draw_warning(attack: String, progress: float) -> void:
 		draw_arc(target, 20.0 - progress * 7.0, 0, TAU, 19, ghost, 2.5, true)
 	else:
 		draw_arc(Vector2(0, -20), 29.0, PI, TAU, 17, ghost, 2.5, true)
+
+
+
+func _draw_banana_warning(progress: float, ghost: Color) -> void:
+	var origin := _source() + Vector2(_turn * 15.0, -4.0)
+	for at in _locked_banana_arc:
+		_painted_orb(to_local(at), 3.3 + progress * 0.9, ghost, 0.85)
+	var hand := to_local(origin) + Vector2(_turn * 3.0, -12.0 * progress)
+	draw_arc(hand, 9.0, 0.2, PI - 0.12, 14, Color("443221"), 7.1, true)
+	draw_arc(hand, 9.0, 0.2, PI - 0.12, 14, Color("ffc65c"), 4.7, true)
+
+
+func _draw_surface_bubbles(progress: float, ghost: Color) -> void:
+	var y := float(design.get("surface_offset", 55.0)) + global_position.y - _home_global.y
+	var x := clampf((aimed_at.x - takeoff.x) * 0.38, -40, 40)
+	for n in 3:
+		var ripple := 13.0 + n * 10.0 + progress * 9.0
+		var center := Vector2(x, -y)
+		draw_arc(center, ripple, PI, TAU, 22, Color("173a47da"), 5.2, true)
+		draw_arc(center, ripple, PI, TAU, 22, ghost, 2.0, true)
+	for n in 5:
+		var rise := fposmod(progress + float(n) * 0.20, 1.0)
+		var bubble := Vector2(x + sin(n * 2.4 + rise * TAU) * (7.0 + n), -y + 38.0 * (1.0 - rise))
+		var radius := 3.5 + rise * 4.0
+		draw_arc(bubble, radius, 0, TAU, 13, Color("173a47d0"), 4.0, true)
+		draw_arc(bubble, radius, 0, TAU, 13, Color("d7fff1"), 1.8, true)

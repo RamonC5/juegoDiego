@@ -26,13 +26,14 @@ func _save(name: String) -> void:
 func _capture() -> void:
 	root.size = Vector2i(1280, 720)
 	_main = load("res://game/boot/main.tscn").instantiate()
-	main.collection_progress = CollectionProgress.new("user://collection-capture_player-%d-%d.json" % [OS.get_process_id(), Time.get_ticks_usec()])
+	_main.collection_progress = CollectionProgress.new("user://collection-capture_player-%d-%d.json" % [OS.get_process_id(), Time.get_ticks_usec()])
 	root.add_child(_main)
 	await _frames(12)
 	_main.settings.left_handed = false
 	_main.settings.gesture_scale = 1.0
 	_main.settings.automatic_run = true
 	_main.settings.full_jump = false
+	_main.settings.classic_touch = true
 	_main.settings.show_touch = true
 	_main.settings.show_gesture_hints = true
 	_main._apply_settings()

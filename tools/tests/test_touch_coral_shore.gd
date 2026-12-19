@@ -61,6 +61,7 @@ func _verify_shore(id: String, mirrored: bool) -> void:
 	var stage = game.stage
 	game.settings.left_handed = mirrored
 	game.settings.gesture_scale = 1.0
+	game.settings.classic_touch = true
 	game.settings.show_touch = true
 	game.touch.refresh()
 	# Aquí se evalúa el control sin daño ni persecución; las balsas y llaves quedan intactas.

@@ -1,5 +1,7 @@
 # Dinámicas y progresión de Super Diego
 
+Campaña vigente: [Rescatar a la abuela Tuti · 0.36](worlds/rescate-de-tuti-036.md).
+
 ## Identidad jugable de los ocho mundos · 0.35
 
 [Diseño, progresión y evidencias](worlds/dinamicas-ocho-mundos-035.md). Cada mundo distingue una acción, no solo el decorado. No se añaden fases, botones ni secretos.

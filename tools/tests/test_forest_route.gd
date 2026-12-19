@@ -44,6 +44,16 @@ func walk_to(x: float, max_frames: int = 2200) -> bool:
 		hero.controls.set_virtual_axis(direction)
 		if hero.is_on_floor():
 			hero.controls.set_virtual_action(&"jump", false)
+			# La nueva raíz baja del prólogo se cruza con la misma pulsación
+			# que emplea un jugador; no se desactiva el sólido ni se recoloca.
+			for node in stage.get_meta(&"main_rhythm_sites", []):
+				var sill := node as ForestPlatform
+				if sill == null or not sill.is_ground:
+					continue
+				var edge := sill.position.x if direction > 0 else sill.position.x + sill.dimensions.x
+				var ahead := (edge - hero.position.x) * direction
+				if ahead > 0.0 and ahead < 62.0 and hero.position.y - sill.position.y > 14.0:
+					hero.controls.set_virtual_action(&"jump", true)
 			for section in stage.DEFINITION.ground_sections:
 				var distance: float = (section.end.x - hero.position.x) if direction > 0 else (hero.position.x - section.position.x)
 				if distance > 0 and distance < 58 and absf(hero.position.y - section.position.y) < 3:

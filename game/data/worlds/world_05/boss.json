@@ -1,9 +1,12 @@
 {
   "art": "res://game/assets/textures/characters/amatista/parts_v001.png",
-  "attacks": ["dive", "pillars"],
+  "attacks": [
+    "dive",
+    "pillars"
+  ],
   "color": "a971ed",
   "warning": [
     "Amatista pliega las alas: sal de la zona marcada antes del picado.",
-    "Los cristales marcan dónde vibrarán: colócate en el hueco seguro."
+    "El eco enciende cada cristal antes de pulsar. Busca el hueco entre los pulsos."
   ]
 }

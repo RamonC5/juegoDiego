@@ -1,0 +1,107 @@
+extends RefCounted
+## Señales de forma y posición legibles incluso sin color o sonido.
+
+const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
+const CUE := Color("fff3cd")
+const SHADOW := Color("211c36")
+
+
+static func warnings(boss: CampaignBoss, areas: Array[Rect2], charge: float) -> void:
+	for area in areas:
+		var p := boss.to_local(area.position)
+		var shape := Rect2(p, area.size)
+		if boss.attack == "wave":
+			var step := 81 if area.size.y > 25.0 else 55
+			for i in range(19, int(area.size.x), step):
+				var start := p + Vector2(i, area.size.y * (0.50 if area.size.y < 25.0 else 0.82))
+				boss.draw_polyline(PackedVector2Array([start + Vector2(9, -6), start, start + Vector2(9, 6)]), SHADOW, 5.2, true)
+				boss.draw_polyline(PackedVector2Array([start + Vector2(9, -6), start, start + Vector2(9, 6)]), CUE, 2.3, true)
+			continue
+		var stripe := Rect2(shape.position + Vector2(0, shape.size.y - 17.0), Vector2(shape.size.x, 17.0))
+		boss.draw_rect(stripe, SHADOW)
+		boss.draw_rect(stripe, CUE, false, 2.4)
+		var fill := stripe.grow(-4.0)
+		fill.size.x *= charge
+		if fill.size.x > 0.0:
+			boss.draw_rect(fill, CUE)
+		# La figura repetida indica qué columna va primero incluso sin audio.
+		for dx in [-22.0, 0.0, 22.0]:
+			var center := Vector2(shape.get_center().x + dx, stripe.position.y - 13.0)
+			boss.draw_polyline(PackedVector2Array([center + Vector2(-6, 6), center + Vector2(0, -7), center + Vector2(6, 6)]),
+				CUE, 2.5, true)
+
+
+static func active(boss: CampaignBoss, areas: Array[Rect2]) -> void:
+	for area in areas:
+		var p := boss.to_local(area.position)
+		if boss.attack == "wave":
+			_wave(boss, Rect2(p, area.size))
+		elif boss.attack == "pillars" and boss.config.art.contains("/amatista/"):
+			_echo(boss, Rect2(p, area.size))
+		elif boss.attack == "pillars" and boss.config.art.contains("/calderon/"):
+			_steam(boss, Rect2(p, area.size))
+		else:
+			var a := p + Vector2(0, area.size.y)
+			var b := p + area.size
+			var crest := p + Vector2(area.size.x * 0.5, 0)
+			boss.draw_polyline(PackedVector2Array([a, a.lerp(crest, 0.62), crest, b.lerp(crest, 0.58), b]),
+				CUE, 4.0, true)
+			boss.draw_colored_polygon(PackedVector2Array([a, a.lerp(crest, 0.62), crest, b.lerp(crest, 0.58), b]),
+				Color(boss._color, 0.56))
+
+
+static func _echo(boss: CampaignBoss, r: Rect2) -> void:
+	var root := Vector2(r.get_center().x, r.end.y)
+	for i in 3:
+		var x := float(i - 1) * 26.0
+		var top := root + Vector2(x - 6, -r.size.y + i * 18.0)
+		var polygon := PackedVector2Array([root + Vector2(x - 17, -4), top + Vector2(-7, 33), top,
+			top + Vector2(17, 25), root + Vector2(x + 22, -5)])
+		ART.facet(boss, polygon, r, ART.AMETHYST, Color("f1d3fd"), Color("ab65c5"))
+		boss.draw_polyline(polygon, CUE, 1.8, true)
+
+
+static func _steam(boss: CampaignBoss, r: Rect2) -> void:
+	var time := boss.elapsed if not boss.reduced_motion else 0.12
+	for i in 6:
+		var p := float(i) / 5.0
+		var x := r.get_center().x + sin(float(i) * 3.6 + time * 8.0) * (18.0 + p * 12.0)
+		var y := lerpf(r.end.y - 11.0, r.position.y + 17.0, p)
+		var shade := Color(0.99, 0.87, 0.77, 0.58 - p * 0.24)
+		boss.draw_circle(Vector2(x, y), 16.0 + p * 15.0, shade, true, -1, true)
+		boss.draw_arc(Vector2(x, y), 15.0 + p * 15.0, 3.2, 5.9, 14, Color("fff2e4"), 1.6, true)
+
+
+static func _wave(boss: CampaignBoss, r: Rect2) -> void:
+	var age: float = boss.elapsed if not boss.reduced_motion else 0.2
+	var id: String = boss.config.art.get_base_dir().get_file()
+	match id:
+		"calderon":
+			if r.size.y < 25.0:
+				for i in 6:
+					var p := float(i) / 5.0
+					var at := r.position + Vector2(10 + p * 87.0, 9 + sin(p * 8.0 + age * 10) * 3.0)
+					boss.draw_circle(at, 8.0 + p * 4.0, Color("fff0dccf"), true, -1.0, true)
+					boss.draw_arc(at, 11.0, 2.0, 4.7, 12, Color("d38563"), 1.8, true)
+			else:
+				var at := Vector2(r.get_center().x, r.end.y - 22.0)
+				boss.draw_circle(at + Vector2(6, 1), 23.0, Color("673344"), true, -1.0, true)
+				boss.draw_circle(at, 21.0, Color("ef8654"), true, -1.0, true)
+				boss.draw_arc(at, 17.0, age * 9.0, age * 9.0 + 4.3, 19, Color("fbe49e"), 3.0, true)
+		"alisol":
+			for j in 3:
+				var path := PackedVector2Array()
+				for i in 11:
+					var p := float(i) / 10.0
+					path.append(r.position + Vector2(5.0 + p * 102.0,
+						7 + j * 12 + sin(p * 7 + age * 8 + j) * 5))
+				boss.draw_polyline(path, Color("c2d7f0"), 5, true)
+				boss.draw_polyline(path, Color("f7fbff"), 2, true)
+		_:
+			var foot := Vector2(r.position.x, r.end.y)
+			var w := r.size.x
+			var h := r.size.y
+			var band := PackedVector2Array([foot, foot + Vector2(w * 0.23, -h * 0.84),
+				foot + Vector2(w * 0.48, -h), foot + Vector2(w * 0.82, -h * 0.44), foot + Vector2(w, 0)])
+			ART.facet(boss, band, r, ART.MANGROVE, Color("deb08b"), Color("805244"))
+			boss.draw_polyline(band, Color("ffdab4"), 2.8, true)

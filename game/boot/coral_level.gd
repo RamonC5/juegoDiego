@@ -102,7 +102,7 @@ func _build_ui() -> void:
 	super._build_ui()
 	var guide := Label.new()
 	guide.text = level_definition.subtitle.to_upper() + "\n"
-	guide.text += "Buceo: arrastra hacia donde quieras nadar, también en diagonal. Toca en la otra mitad para una brazada ascendente. En los arrecifes, un toque corto en la mitad de movimiento recoge o lanza. Puedes nadar y apuntar antes de lanzar. Teclado y mando conservan sus acciones. No hay límite de aire.\n"
+	guide.text += "Buceo: usa el control de dirección para nadar, también en diagonal. Brazada te impulsa. Acción recoge o lanza; apunta nadando antes de usarla. En modo clásico se mantienen los gestos de las dos mitades. No hay límite de aire.\n"
 	match level_definition.level_number:
 		1: guide.text += "Sigue las conchas del arrecife. Mira cómo se mueven las burbujas del pecio y busca agua tranquila tras sus costillas. La primera llave sigue bajo la balsa."
 		2: guide.text += "Si la corriente te frena, cambia de altura. En el pecio, da una brazada a favor del flujo para subir por la escotilla a las conchas. También puedes pasar por debajo."
@@ -161,8 +161,12 @@ func _process(delta: float) -> void:
 		var wet := is_instance_valid(player.swim_water)
 		var message: String
 		if touch.visible:
-			message = "Arrastra en cualquier dirección para nadar · Toca salto para subir" if wet \
-				else "Llave bajo el agua · Arrastra abajo para sumergirte"
+			if settings.classic_touch:
+				message = "Arrastra en cualquier dirección para nadar · Toca salto para subir" if wet \
+					else "Llave bajo el agua · Arrastra abajo para sumergirte"
+			else:
+				message = "Control de dirección para nadar · Brazada para subir" if wet \
+					else "Llave bajo el agua · Dirige a Diego hacia abajo"
 		else:
 			message = "Usa las direcciones para nadar · Salto para subir" if wet \
 				else "Llave bajo el agua · Pulsa abajo para sumergirte"

@@ -38,17 +38,22 @@ func _run() -> void:
 		for enemy in stage.enemies:
 			enemy.set_physics_process(false)
 			enemy.collision_layer = 0
+		level.settings.classic_touch = false
 		level.touch.visible = true
 		level.player.respawn(Vector2(water.position.x - 100, 599))
 		await _step(6)
-		_check(guide.is_visible_in_tree() and "Arrastra abajo" in guide.text, "antes de entrar indica la inmersión")
+		_check(guide.is_visible_in_tree() and "hacia abajo" in guide.text, "antes de entrar indica la inmersión")
 		_check(guide.mouse_filter == Control.MOUSE_FILTER_IGNORE and guide.position.x >= 14
 			and guide.position.x + guide.size.x < level.get_viewport_rect().size.x - 14,
 			"el aviso de %d px queda en el área visible y no captura toques" % logical_size.x)
 		level.player.respawn(Vector2(water.position.x + 185, CoralWater.SURFACE + 70))
 		await _step(8)
-		_check(guide.is_visible_in_tree() and "cualquier dirección" in guide.text and "salto" in guide.text,
+		_check(guide.is_visible_in_tree() and "dirección" in guide.text and "Brazada" in guide.text,
 			"bajo el agua explica dirección libre e impulso")
+		level.settings.classic_touch = true
+		await _step(3)
+		_check("cualquier dirección" in guide.text and "Toca salto" in guide.text,
+			"el modo de gestos clásico conserva su indicación")
 		level.touch.visible = false
 		await _step(3)
 		_check("direcciones" in guide.text and not "Arrastra" in guide.text, "teclado/mando recibe indicación sin gesto táctil")

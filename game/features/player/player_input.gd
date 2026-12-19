@@ -24,10 +24,12 @@ var _blocked_physical: Dictionary = {}
 var _virtual_axis: float = 0.0
 var _touch_axis: float = 0.0
 var _virtual_swim: Vector2 = Vector2.ZERO
-var _tap_jumps: int = 0
+var _tap_jumps: Array[bool] = []
 var consumed_tap_jump: bool = false
 # El contacto sostenido se informa aparte: no añade otro salto a la cola táctil.
 var touch_jump_held := false
+var touch_variable_jump_held := false
+var direct_touch_scheme := false
 
 
 func _process(_delta: float) -> void:
@@ -68,14 +70,15 @@ func jump_hold() -> bool:
 
 
 func held(action: StringName) -> bool:
-	return enabled and (_physical_held(action) or bool(_held.get(action, false)) or bool(_touch_held.get(action, false)))
+	return enabled and (_physical_held(action) or bool(_held.get(action, false)) \
+		or bool(_touch_held.get(action, false)) or (action == &"jump" and touch_variable_jump_held))
 
 
 func consume(action: StringName) -> bool:
 	if action == &"jump":
-		consumed_tap_jump = enabled and _tap_jumps > 0
-		if consumed_tap_jump:
-			_tap_jumps -= 1
+		consumed_tap_jump = false
+		if enabled and not _tap_jumps.is_empty():
+			consumed_tap_jump = _tap_jumps.pop_front()
 			return true
 	var virtual_press: bool = bool(_presses.get(action, false)) or bool(_touch_presses.get(action, false))
 	_presses.erase(action)
@@ -84,15 +87,18 @@ func consume(action: StringName) -> bool:
 	return enabled and (virtual_press or physical_press)
 
 
-## Una pulsación táctil es un salto completo; no exige mantener ni esperar al doble toque.
-## Dos contactos sucesivos entre pasos físicos conservan sus dos órdenes.
-func request_tap_jump() -> void:
-	if enabled:
-		_tap_jumps = mini(_tap_jumps + 1, 2)
+## Una orden por toque nuevo; el modo anterior pide expresamente la altura completa.
+func request_tap_jump(full_height: bool = true) -> void:
+	if enabled and _tap_jumps.size() < 2:
+		_tap_jumps.append(full_height)
 
+
+func using_direct_direction() -> bool:
+	return enabled and (_physical_held(&"move_left") or _physical_held(&"move_right")
+		or (direct_touch_scheme and not is_zero_approx(_touch_axis)))
 
 func discard_jumps() -> void:
-	_tap_jumps = 0
+	_tap_jumps.clear()
 	_presses.erase(&"jump")
 	_touch_presses.erase(&"jump")
 	consumed_tap_jump = false
@@ -133,7 +139,8 @@ func clear_virtual() -> void:
 
 func clear_touch() -> void:
 	touch_jump_held = false
-	_tap_jumps = 0
+	touch_variable_jump_held = false
+	_tap_jumps.clear()
 	consumed_tap_jump = false
 	_touch_held.clear()
 	_touch_presses.clear()

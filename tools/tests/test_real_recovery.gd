@@ -53,6 +53,7 @@ func run() -> void:
 		enemy.collision_layer = 0
 		enemy._contact.monitoring = false
 		enemy._stomp.collision_layer = 0
+	main.settings.classic_touch = true
 	main.settings.show_touch = true
 	main.settings.left_handed = false
 	main._apply_settings()
@@ -96,12 +97,13 @@ func run() -> void:
 	hero.controls.clear_virtual()
 	await step(3)
 	check(hero.crouching and not hero.can_stand(), "una pared sólida sigue bloqueando la cápsula aunque también haya una repisa unilateral")
-	hero.controls.set_virtual_axis(-1)
+	# La nueva raíz de 1-1 queda a la izquierda; el paso continúa a la derecha.
+	hero.controls.set_virtual_axis(1)
 	for frame in 100:
 		await step()
 		if not hero.crouching:
 			break
-	check(not hero.crouching and hero.position.x < 642 and hero.is_on_floor(), "un techo sólido permite salir agachado y levantarse al quedar libre")
+	check(not hero.crouching and hero.position.x > 838 and hero.is_on_floor(), "un techo sólido permite salir agachado y levantarse al quedar libre")
 	roof.queue_free()
 	hero.respawn(Vector2(740, 600))
 	await step(4)

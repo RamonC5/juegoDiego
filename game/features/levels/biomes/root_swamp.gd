@@ -16,6 +16,8 @@ var depth: float = 0.0
 var rocking: float = 0.0
 var travel: float = 0.0
 var heading: float = 0.0
+var load_delay_scale := 1.0
+var crossing_speed_scale := 1.0
 var _hold: float = 0.0
 var _signalled_departure: bool = false
 var _unload_latch: bool = false
@@ -83,7 +85,7 @@ func _physics_process(delta: float) -> void:
 		var called: bool = not loaded and hero.is_on_floor() and absf(hero.position.x - distant_shore.x) < 225.0 and absf(hero.position.y - 600.0) < 18.0
 		if (loaded and not _unload_latch) or called:
 			_hold += delta
-			var loosen: float = 0.35 + 0.09 * float(stage.DEFINITION.level_number - 1)
+			var loosen: float = (0.35 + 0.09 * float(stage.DEFINITION.level_number - 1)) * load_delay_scale
 			if _hold >= (loosen if loaded else BANK_WAIT):
 				heading = 1.0 if travel < 0.5 else -1.0
 				_hold = 0.0
@@ -94,7 +96,7 @@ func _physics_process(delta: float) -> void:
 			_hold = 0.0
 	if heading != 0.0:
 		var speed: float = lerpf(1.0, 0.70, absf(lean)) if loaded else 1.0
-		travel = clampf(travel + heading * delta * speed / raft.definition.travel_seconds, 0.0, 1.0)
+		travel = clampf(travel + heading * delta * speed * crossing_speed_scale / raft.definition.travel_seconds, 0.0, 1.0)
 		if travel == 0.0 or travel == 1.0:
 			heading = 0.0
 			_unload_latch = loaded

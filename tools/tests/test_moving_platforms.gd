@@ -40,6 +40,7 @@ func _new_level() -> void:
 		enemy.collision_layer = 0
 		enemy._stomp.collision_layer = 0
 		enemy._contact.monitoring = false
+	main.settings.classic_touch = true
 	main.settings.show_touch = true
 	main._apply_settings()
 	main.touch.refresh()
