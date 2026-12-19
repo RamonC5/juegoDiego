@@ -180,7 +180,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for suite in test_prologue_marker test_prologue_selector test_tuti_prologue; do
+          for suite in test_prologue_marker test_prologue_selector test_prologue_tuti_walk test_prologue_capture test_tuti_prologue; do
             export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/prologo-tests.XXXXXX")"
             timeout 140s "$GODOT_BIN" --headless --path . --fixed-fps 60 \
               --script "tools/tests/$suite.gd" 2>&1 | tee ".godot-logs/$suite.log"
@@ -438,10 +438,15 @@ jobs:
               assert apk.read(profiles[0]) == Path("game/data/worlds/route_pacing.json").read_bytes()
               names = set(apk.namelist())
               import re
-              atlas = "assets/game/assets/textures/characters/tuti/poses_v002.png.import"
-              assert atlas in names, "Falta la importación raster de Tuti"
-              targets = re.findall(r'(?m)^path(?:\.[\w.]+)?="res://([^"]+)"', apk.read(atlas).decode())
-              assert targets and all(f"assets/{target}" in names for target in targets), targets
+              assets = ["game/assets/textures/characters/tuti/poses_v002.png"]
+              voices = sorted(Path("game/assets/audio/story").glob("*.ogg"))
+              assert len(voices) == 8, voices
+              assets.extend(voice.as_posix() for voice in voices)
+              for source in assets:
+                  metadata = f"assets/{source}.import"
+                  assert metadata in names, f"Falta la importación de {source}"
+                  targets = re.findall(r'(?m)^path(?:\.[\w.]+)?="res://([^"]+)"', apk.read(metadata).decode())
+                  assert targets and all(f"assets/{target}" in names for target in targets), targets
           PY_APK
           "$GODOT_BIN" --headless --path . --script tools/tests/test_exported_level.gd \
             2>&1 | tee .godot-logs/exported-level-tests.log
@@ -459,6 +464,9 @@ jobs:
           "$build_tools/aapt" dump badging builds/android/super-diego.apk \
             > .godot-logs/apk-package.log
           grep -q "package: name='com.ramonc5.saltoheroes'" .godot-logs/apk-package.log
+          version="$(sed -n 's/^config\/version="\([^"]*\)"/\1/p' project.godot)"
+          test -n "$version"
+          grep -Fq "versionName='$version'" .godot-logs/apk-package.log
           grep -q "application-label:'Super Diego'" .godot-logs/apk-package.log
           grep -q "native-code: 'arm64-v8a'" .godot-logs/apk-package.log
           (cd builds/android && sha256sum super-diego.apk > super-diego.apk.sha256)

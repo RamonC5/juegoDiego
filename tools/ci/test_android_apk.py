@@ -317,6 +317,7 @@ def verify_installed_identity(prefix: str) -> None:
 
 PROLOGUE_TILE = re.compile(r"SUPER_DIEGO_PROLOGUE_TILE center=([0-9.]+),([0-9.]+)")
 PROLOGUE_READY = re.compile(r"SUPER_DIEGO_PROLOGUE_READY back=([0-9.]+),([0-9.]+)")
+PROLOGUE_VOICE = re.compile(r"SUPER_DIEGO_PROLOGUE_VOICE seconds=([0-9.]+)")
 PROLOGUE_LAMP = re.compile(r"SUPER_DIEGO_PROLOGUE_LAMP n=1(?=\s|$)")
 MAP_READY = re.compile(r"SUPER_DIEGO_MAP_READY worlds=8 unlocked=world_01,world_02 "
                        r"forest=([0-9.]+),([0-9.]+) locked=([0-9.]+),([0-9.]+)")
@@ -344,9 +345,13 @@ def play_prologue_from_map(prefix: str, width: int, height: int) -> str:
     tile, record = await_screen(PROLOGUE_TILE, "el Mundo 0 en el mapa")
     old_ready = len(PROLOGUE_READY.findall(record))
     old_lamps = len(PROLOGUE_LAMP.findall(record))
+    old_voices = len(PROLOGUE_VOICE.findall(record))
     old_maps = len(MAP_READY.findall(record))
     tap_coordinates(tile, width, height)
     back, _ = await_screen(PROLOGUE_READY, "el prólogo jugable", old_ready)
+    voice, _ = await_screen(PROLOGUE_VOICE, "la voz de Diego", old_voices)
+    if not 1.0 <= float(voice.group(1)) <= 10.0:
+        raise RuntimeError("La voz introductoria no tiene una duración válida en Android.")
     screenshot(f"{prefix}_mundo_00.png")
     classic = ClassicGestures(width, height)
     for _ in range(12):

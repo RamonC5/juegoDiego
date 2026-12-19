@@ -2,11 +2,12 @@ extends Node2D
 ## Mundo 0: prólogo jugable propio, sin estadísticas, combate ni guardados de campaña.
 ## Tuti abre el camino; el niño controla a Diego de principio a fin.
 const PLAYER := preload("res://game/features/player/diego.tscn")
-const TUTI := preload("res://game/features/story/tuti_actor.gd")
+const TUTI := preload("res://game/features/story/prologue_tuti_walk.gd")
+const CAPTURE := preload("res://game/features/story/prologue_capture.gd")
+const DIALOGUE := preload("res://game/features/story/prologue_dialogue.gd")
 const STORY := preload("res://game/features/story/campaign_story.gd")
 const UI := preload("res://game/features/story/story_banner.gd")
 const ROUTE := preload("res://game/features/story/prologue_route.gd")
-const CALDERON := preload("res://game/assets/textures/characters/calderon/parts_v001.png")
 const MUSIC := preload("res://game/assets/audio/music/world_01.ogg")
 const ENTRANCE := "res://game/boot/entrance.tscn"
 const BOSQUE := "res://game/boot/main.tscn"
@@ -35,12 +36,14 @@ var _counter: Label
 var _card: CenterContainer
 var _music: LevelMusic
 var _chime: AudioStreamPlayer
-var _calderon: Sprite2D
-var _light := 0.0
-var _guide_line := 0
-var _timer := 0.0
+var _capture: CAPTURE
+var _dialogue: DIALOGUE
+var _hero_contact: Sprite2D
+var _tuti_contact: Sprite2D
+var _tuti_distance := 0.0
+var _tuti_facing_right := false
+var _bridge_dialogue := false
 var _returning := false
-var _cut_view := false
 
 
 func _ready() -> void:
@@ -65,12 +68,22 @@ func _ready() -> void:
 	_place_actor(tuti, ROUTE.START_X + 180.0)
 	tuti.z_index = 3
 	add_child(tuti)
-	tuti.show_pose(0, false)
+	tuti.update_walk(0.0, false, false)
 	_camera = Camera2D.new()
 	add_child(_camera)
 	_camera.make_current()
-	_build_calderon()
+	_hero_contact = _route.make_contact("ApoyoDiego", 24.0)
+	_tuti_contact = _route.make_contact("ApoyoTuti", 21.0)
 	_build_ui()
+	_dialogue = DIALOGUE.new()
+	_dialogue.name = "VocesDelPrologo"
+	_dialogue.spoken.connect(_show_subtitle)
+	add_child(_dialogue)
+	_capture = CAPTURE.new()
+	_capture.name = "SecuestroEnElClaro"
+	add_child(_capture)
+	_capture.cue.connect(_dialogue.capture_cue)
+	_capture.finished.connect(_show_result)
 	_music = LevelMusic.new()
 	add_child(_music)
 	_music.play_track(MUSIC)
@@ -81,7 +94,7 @@ func _ready() -> void:
 	_settings.changed.connect(_apply_settings)
 	_apply_settings()
 	_update_camera()
-	_banner.display("Abuela Tuti", "Ven, Diego. Acércate a los faroles para encenderlos.", -1.0)
+	_dialogue.enqueue([&"question", &"answer", &"offer"])
 
 
 func _build_ui() -> void:
@@ -131,7 +144,7 @@ func _build_ui() -> void:
 	caption.text = "¡Rescata a la abuela Tuti!"
 	stack.add_child(caption)
 	var goal: Label = UI.label(22, COLOR_CREAM)
-	goal.text = "Calderón se la llevó para apagar los faroles.\nSigue las señales que Tuti dejó en el Bosque."
+	goal.text = "Los guardianes se la llevan al volcán.\nSigue las señales de Tuti. Empieza en el Bosque."
 	stack.add_child(goal)
 	continue_button = _button("EntrarAlBosque", "Jugar Bosque 1-1", _continue_into_forest)
 	stack.add_child(continue_button)
@@ -186,32 +199,31 @@ func _apply_settings() -> void:
 	hero.controls.full_jump = _settings.full_jump
 	hero.controls.block_current_physical()
 	_background.set_process(not _settings.menu_reduced_motion)
-	_music.set_music_volume(_settings.music_volume)
+	_update_music()
 
 
-func _build_calderon() -> void:
-	_calderon = Sprite2D.new()
-	_calderon.name = "Calderon"
-	_calderon.texture = CALDERON
-	_calderon.region_enabled = true
-	_calderon.region_filter_clip_enabled = true
-	_calderon.region_rect = Rect2(0, 0, 680, 680)
-	_calderon.offset = Vector2(0.0, -184.0)
-	_calderon.scale = Vector2.ONE * 0.46
-	_calderon.z_index = 2
-	_calderon.hide()
-	_place_actor(_calderon, ROUTE.CLEARING_X + 780.0)
-	add_child(_calderon)
+func _update_music() -> void:
+	var duck := 0.45 if phase == Beat.CALDERON else (0.50 if not _dialogue.active_speaker.is_empty() else 1.0)
+	_music.set_music_volume(_settings.music_volume * duck)
+
+
+func _show_subtitle(speaker: String, line: String) -> void:
+	_banner.display(speaker, line, maxf(2.0, float(line.length()) / 16.0 + 0.5))
 
 
 func _physics_process(delta: float) -> void:
 	if _returning:
 		return
+	_dialogue.tick(delta)
 	match phase:
 		Beat.WALK:
 			_walk(delta)
 		Beat.CALDERON:
-			_reveal(delta)
+			_capture.tick(delta)
+	_update_music()
+	_route.update_contact(_hero_contact, hero.position, true)
+	if phase == Beat.WALK:
+		_route.update_contact(_tuti_contact, tuti.position)
 	_update_camera()
 
 
@@ -224,50 +236,37 @@ func _walk(delta: float) -> void:
 		_chime.play()
 		if OS.has_feature("android") and OS.is_debug_build():
 			print("SUPER_DIEGO_PROLOGUE_LAMP n=%d" % lit_count)
-		match lit_count:
-			1: _banner.display("Abuela Tuti", "¡Ya brilla! Sigue mis pasos entre los árboles.", -1.0)
-			2: _banner.display("Abuela Tuti", "Dos luces. Desde la colina se ve el último farol.", -1.0)
-			3: _banner.display("Abuela Tuti", "Ya están los tres. Ven al claro, Diego.", -1.0)
-	# Tuti espera junto a cada farol y vuelve a acercarse si el jugador se queda atrás.
+	if lit_count >= 2 and not _bridge_dialogue:
+		_bridge_dialogue = true
+		_dialogue.enqueue([&"bridge", &"home"])
+
+	# Tuti guía a unos pasos sin dejar atrás a Diego. La raíz queda en la
+	# misma curva que pisa el CharacterBody; la marcha conserva la fase al parar.
 	var next_x := ROUTE.CLEARING_X + 92.0
 	if lit_count < ROUTE.FAROLES.size():
 		next_x = float(ROUTE.FAROLES[lit_count]) + 97.0
 	var lead := minf(next_x, hero.position.x + 178.0)
-	tuti.walk_to(lead, 342.0, delta, _settings.menu_reduced_motion)
-	tuti.position.y = ROUTE.height_at(tuti.position.x)
-	if absf(lead - tuti.position.x) < 3.0 and hero.velocity.x <= 14.0:
-		tuti.show_pose(0, false)
-	if _guide_line == 0 and hero.position.x > 3700.0:
-		_guide_line = 1
-		_banner.display("Abuela Tuti", "Bajemos al puente. Puedes correr o saltar, sin prisa.", -1.0)
-	if _guide_line == 1 and hero.position.x > 9350.0:
-		_guide_line = 2
-		_banner.display("Abuela Tuti", "Los faroles guían a quien no encuentra el camino a casa.", -1.0)
-	if lit_count == ROUTE.FAROLES.size() and hero.position.x >= ROUTE.CLEARING_X:
+	var previous := tuti.position.x
+	_place_actor(tuti, move_toward(previous, lead, 342.0 * delta))
+	var travel := tuti.position.x - previous
+	_tuti_distance += absf(travel)
+	var walking := absf(travel) > 0.025
+	if walking:
+		_tuti_facing_right = travel > 0.0
+	elif absf(hero.position.x - tuti.position.x) > 18.0:
+		_tuti_facing_right = hero.position.x > tuti.position.x
+	var slope := (ROUTE.height_at(tuti.position.x + 10.0) - ROUTE.height_at(tuti.position.x - 10.0)) / 20.0
+	tuti.update_walk(_tuti_distance, walking, _tuti_facing_right, slope, _settings.menu_reduced_motion)
+	if lit_count == ROUTE.FAROLES.size() and hero.position.x >= ROUTE.CLEARING_X and hero.is_on_floor():
 		phase = Beat.CALDERON
 		hero.controls.enabled = false
+		hero.facing = 1.0
 		touch.release_all()
 		touch.hide()
-		_calderon.show()
-		_banner.display("Calderón", "¡Apagaré los faroles! Nadie volverá por estos caminos.", -1.0)
-		_music.set_music_volume(_settings.music_volume * 0.45)
-
-
-func _reveal(delta: float) -> void:
-	_timer += delta
-	var arrival := smoothstep(0.0, 1.16, _timer) if not _settings.menu_reduced_motion else 1.0
-	var departure := smoothstep(3.35, 5.26, _timer)
-	_place_actor(_calderon, ROUTE.CLEARING_X + lerpf(770.0, 255.0, arrival) + departure * 830.0)
-	_calderon.flip_h = _timer >= 3.35
-	if _timer >= 2.85 and not _cut_view:
-		_cut_view = true
-		_banner.display("Abuela Tuti", "¡Diego! Sigue las señales que voy dejando. ¡Empieza en el Bosque!", -1.0)
-	if departure > 0.0:
-		tuti.walk_to(_calderon.position.x - 95.0, 460.0, delta, _settings.menu_reduced_motion)
-	else:
-		tuti.show_pose(3 if _cut_view else 0, false)
-	if _timer >= 5.7:
-		_show_result()
+		_dialogue.reset()
+		_banner.panel.hide()
+		_tuti_contact.hide()
+		_capture.start(Vector2(ROUTE.CLEARING_X, ROUTE.height_at(ROUTE.CLEARING_X)), tuti, _settings.menu_reduced_motion)
 
 
 func _place_actor(actor: Node2D, x: float) -> void:
@@ -278,7 +277,7 @@ func _update_camera() -> void:
 	var half := get_viewport_rect().size.x * 0.5
 	var ahead := 209.0
 	if phase != Beat.WALK:
-		ahead = 263.0
+		ahead = 340.0
 	_camera.position = Vector2(clampf(hero.position.x + ahead, half, maxf(half, ROUTE.WIDTH - half)), 356.0)
 	_background.camera_x = _camera.position.x
 
@@ -291,7 +290,8 @@ func _show_result() -> void:
 	touch.release_all()
 	touch.hide()
 	hero.controls.enabled = false
-	_calderon.hide()
+	_capture.dismiss()
+	_dialogue.reset()
 	tuti.hide()
 	_banner.hide()
 	skip_button.hide()

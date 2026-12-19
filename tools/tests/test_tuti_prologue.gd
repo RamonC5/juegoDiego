@@ -63,6 +63,18 @@ func _run() -> void:
 
 func _walk_whole_prologue() -> void:
 	var scene: Node2D = await _mount()
+	var actor_turns: Array[String] = [scene._dialogue.active_speaker]
+	scene._dialogue.spoken.connect(func(speaker: String, _words: String): actor_turns.append(speaker))
+	var floor_anchors := 0
+	for child: Node in scene._route.get_children():
+		if child.has_meta("root_pixel_y") and child is Sprite2D:
+			var root_offset: float = child.offset.y + float(child.get_meta("root_pixel_y"))
+			var floor_offset: float = child.position.y - ROUTE.height_at(child.position.x)
+			if absf(root_offset) < 0.1 and floor_offset >= 0.0 and floor_offset <= 8.0:
+				floor_anchors += 1
+	_check(floor_anchors == ROUTE.TREE_FOCI.size(), "Los 16 árboles se anclan por sus raíces visibles, no por el borde transparente")
+	_check(scene._dialogue.active_speaker == "Diego" and scene._dialogue.stream.get_length() > 1.0,
+		"Diego inicia la conversación con una pista de voz de la APK")
 	var hero: DiegoPlayer = scene.hero
 	var touch: HeroTouchControls = scene.touch
 	scene._settings.classic_touch = false
@@ -112,6 +124,12 @@ func _walk_whole_prologue() -> void:
 	var attempted_capture := false
 	var motion_ticks := 0
 	var boss_visible_for := 0
+	var saw_open_cage := false
+	var saw_closed_cage := false
+	var saw_tow := false
+	var max_contact_error := 0.0
+	var saw_alternation: Dictionary = {}
+	var attach_error := 0.0
 	_touch(right, true)
 	while scene.phase != 2 and cutoff < 5700:
 		await _step(1)
@@ -119,6 +137,8 @@ func _walk_whole_prologue() -> void:
 		alive = alive and not hero.dead
 		if scene.phase == 0:
 			motion_ticks += 1
+			saw_alternation[scene.tuti.planted_foot] = true
+			max_contact_error = maxf(max_contact_error, absf(scene.tuti.position.y - ROUTE.height_at(scene.tuti.position.x)))
 			crossed_bridge = crossed_bridge or (hero.position.x > ROUTE.BRIDGE.x and hero.position.x < ROUTE.BRIDGE.y and hero.is_on_floor())
 		if scene.lit_count != last:
 			last = scene.lit_count
@@ -126,14 +146,28 @@ func _walk_whole_prologue() -> void:
 				"Farol %d responde al paso y se ilumina cerca de Diego" % last)
 			if last == 2:
 				await _capture("02-despues-del-puente")
-		if scene.phase == 1 and scene._calderon.visible:
+		if scene.phase == 1 and is_instance_valid(scene._capture.calderon) and scene._capture.calderon.visible:
 			seen_calderon = true
 			boss_visible_for += 1
-			if boss_visible_for > 73 and not attempted_capture:
+			var capture: Node2D = scene._capture
+			saw_open_cage = saw_open_cage or capture.door_gap > 0.95
+			saw_closed_cage = saw_closed_cage or capture.door_gap < 0.05
+			saw_tow = saw_tow or capture.tow_progress > 0.75
+			if capture.door_gap < 0.01:
+				var interior: Vector2 = capture.cage.to_local(scene.tuti.global_position)
+				attach_error = maxf(attach_error, interior.distance_to(Vector2(-6, -21)))
+			if capture.elapsed > 4.65 and not attempted_capture:
 				attempted_capture = true
 				await _capture("03-calderon")
 	_touch(right, false)
 	await _step(3)
+	_check(max_contact_error <= 0.05 and saw_alternation.size() == 2, "Tuti alterna los dos apoyos sobre las cuestas reales")
+	_check(saw_open_cage and saw_closed_cage and saw_tow and attach_error < 0.12,
+		"Se ve cerrar la puerta y la jaula transporta a Tuti sin que sus pies resbalen dentro")
+	_check(scene._capture.guardians.size() == 8, "Calderón y los otros siete guardianes participan en el secuestro")
+	_check(actor_turns == ["Diego", "Abuela Tuti", "Diego", "Diego", "Abuela Tuti", "Calderón", "Diego", "Abuela Tuti"],
+		"Diego y Tuti conversan en el camino y se responden durante el secuestro")
+	_check(not scene._dialogue.playing, "Fin sin voces residuales")
 	_check(last == 3 and crossed_bridge, "Diego recorre a pie el puente y enciende las tres luces sin teletransporte")
 	_check(alive and hero.position.x >= ROUTE.CLEARING_X and seen_calderon and scene.phase == 2,
 		"Sin vidas perdidas; Calderón aparece y el prólogo termina")

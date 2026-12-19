@@ -27,6 +27,11 @@ const TREE_FOCI := [
 	Vector3(11525, 590, 1), Vector3(12690, 590, 0), Vector3(13320, 800, 1),
 	Vector3(14400, 690, 1),
 ]
+# Cotas del arte original, ignorando píxeles transparentes y motas del atlas.
+const TREE_ROOT_Y := 1120.0
+const GRASS_OPAQUE_Y := 322.0
+const BRIDGE_DECK_UV := 270.0 / 724.0
+const OPTIONAL_LEDGES := [3180.0, 5210.0, 8080.0, 10810.0, 11790.0]
 const GLOW := Color("ffcb73")
 var _lamps: Array[Sprite2D] = []
 var _glows: Array[Node2D] = []
@@ -82,13 +87,21 @@ func _draw_span(tile: Node2D, extent: Vector2, bridge: bool) -> void:
 			tile.draw_line(Vector2(ripx, ripy), Vector2(ripx + 25.0 + float(i % 5) * 10.0, ripy - 1.2),
 				Color(0.63, 0.89, 0.88, 0.20 + float(i % 4) * 0.065), 2.0, true)
 		# El mismo puente de raíces del Bosque, anclado en ambas orillas.
-		tile.draw_texture_rect(ROOTS, Rect2(-20, -14, extent.x + 40.0, 110.0), false)
+		var bridge_height := 163.0
+		var art_top := -BRIDGE_DECK_UV * bridge_height
+		tile.draw_texture_rect(ROOTS, Rect2(-30, art_top, extent.x + 60.0, bridge_height), false)
+		# La línea de tablones bajo el musgo une los extremos incluso donde
+		# el PNG deja huecos en la cubierta. Su canto superior está en y=0.
+		var deck := PackedVector2Array([Vector2(0, 4), Vector2(118, 3),
+			Vector2(270, 3), Vector2(413, 4), Vector2(606, 3), Vector2(extent.x, 4)])
+		tile.draw_polyline(deck, Color("51482a77"), 4.0, true)
 		return
 	var pixels := TERRAIN.get_size()
 	var band_scale := 0.36
-	var band_limit := 19.0
 	var top := pixels.y * 0.345
-	var band_h := (pixels.y - top) * band_scale
+	var vertical_scale := 0.60
+	var band_limit := (GRASS_OPAQUE_Y - top) * vertical_scale
+	var band_h := (pixels.y - top) * vertical_scale
 	tile.draw_colored_polygon(PackedVector2Array([Vector2.ZERO, extent,
 		extent + Vector2(0, 375), Vector2(0, 375)]), Color("2b261b"))
 	# Columnas verticales: comparten los vértices del suelo incluso en una
@@ -115,8 +128,10 @@ func _draw_span(tile: Node2D, extent: Vector2, bridge: bool) -> void:
 
 func _build_scatter() -> void:
 	for spot: Vector3 in TREE_FOCI:
-		var foot := Vector2(spot.x, height_at(spot.x) + 32.0)
-		var tree := _place(TREE, foot, spot.y, -7, is_equal_approx(spot.z, 1.0))
+		var foot := Vector2(spot.x, height_at(spot.x) + 6.0)
+		var tree := _place(TREE, foot, spot.y, -3, is_equal_approx(spot.z, 1.0))
+		tree.offset.y = -TREE_ROOT_Y
+		tree.set_meta("root_pixel_y", TREE_ROOT_Y)
 		tree.modulate = Color("99b985") if spot.x <= 8600.0 else Color("84a999")
 	for i in 35:
 		var x := 80.0 + float(i) * 418.0 + float(i % 3) * 73.0
@@ -124,15 +139,38 @@ func _build_scatter() -> void:
 			var fern := _place(_prop(1),
 				Vector2(x, height_at(x) + 7.0), 51.0 + float(i % 4) * 17.0, -4, i % 2 == 1)
 			fern.modulate = Color("b1c49b") if i % 3 == 0 else Color.WHITE
-	for x: float in [3180.0, 5210.0, 8080.0, 10810.0, 11790.0]:
+	for x: float in OPTIONAL_LEDGES:
 		# Apoyos opcionales muy separados para probar Salto. El camino de abajo sigue continuo.
-		var ground := height_at(x)
-		var platform := ForestPlatform.new()
-		platform.position = Vector2(x, ground - 106.0)
-		platform.dimensions = Vector2(185.0, 49.0)
-		platform.z_index = -1
-		add_child(platform)
-	_place(_prop(2), Vector2(14050, height_at(14050) + 14.0), 332.0, -5)
+		_place_root_ledge(x)
+	_place(_prop(2), Vector2(14050, height_at(14050) + 14.0), 332.0, -3)
+
+
+func _place_root_ledge(x: float) -> void:
+	var top := height_at(x) - 106.0
+	var platform := StaticBody2D.new()
+	platform.position = Vector2(x, top)
+	platform.collision_layer = 1
+	platform.collision_mask = 0
+	platform.z_index = -1
+	var step := CollisionShape2D.new()
+	var shape := RectangleShape2D.new()
+	shape.size = Vector2(185.0, 49.0)
+	step.shape = shape
+	step.position = shape.size * 0.5
+	step.one_way_collision = true
+	step.one_way_collision_margin = 8.0
+	platform.add_child(step)
+	platform.draw.connect(_draw_root_ledge.bind(platform))
+	add_child(platform)
+
+
+func _draw_root_ledge(node: StaticBody2D) -> void:
+	# La raíz de apoyo desciende hasta el sendero; no son losas de césped
+	# suspendidas. Solo la parte superior se puede pisar.
+	var uv := TREE.get_size()
+	node.draw_texture_rect_region(TREE, Rect2(12.0, 7.0, 153.0, 121.0),
+		Rect2(uv * Vector2(0.32, 0.68), uv * Vector2(0.36, 0.218)), Color("a6ad85"), false, true)
+	node.draw_texture_rect(ROOTS, Rect2(-7.0, -31.0, 202.0, 83.0), false)
 
 
 func _prop(index: int) -> AtlasTexture:
@@ -148,14 +186,52 @@ func _prop(index: int) -> AtlasTexture:
 func _place(texture: Texture2D, at: Vector2, height: float, z: int, flip := false) -> Sprite2D:
 	var sprite := Sprite2D.new()
 	sprite.texture = texture
+	# Reflejar alrededor del anclaje, no alrededor del centro del raster.
 	sprite.centered = false
 	sprite.offset = Vector2(-texture.get_width() * 0.5, -texture.get_height())
 	sprite.scale = Vector2.ONE * (height / texture.get_height())
 	sprite.position = at
 	sprite.z_index = z
-	sprite.flip_h = flip
+	if flip:
+		sprite.scale.x *= -1.0
 	add_child(sprite)
 	return sprite
+
+
+func update_contact(shadow: Sprite2D, foot: Vector2, ledges: bool = false) -> void:
+	var surface := height_at(foot.x)
+	var slope := height_at(foot.x + 12.0) - height_at(foot.x - 12.0)
+	if ledges:
+		for x: float in OPTIONAL_LEDGES:
+			var top := height_at(x) - 106.0
+			if foot.x >= x and foot.x <= x + 185.0 and foot.y <= top + 2.0:
+				surface = top
+				slope = 0.0
+				break
+	shadow.position = Vector2(foot.x, surface + 2.0)
+	shadow.rotation = atan2(slope, 24.0)
+	var altitude := maxf(0.0, surface - foot.y)
+	shadow.modulate.a = lerpf(0.48, 0.0, clampf(altitude / 150.0, 0.0, 1.0))
+
+
+func make_contact(node_name: String, half_width: float) -> Sprite2D:
+	var mask := Gradient.new()
+	mask.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
+	mask.colors = PackedColorArray([Color("272319"), Color("332819a0"), Color("33281900")])
+	var raster := GradientTexture2D.new()
+	raster.gradient = mask
+	raster.width = 64
+	raster.height = 32
+	raster.fill = GradientTexture2D.FILL_RADIAL
+	raster.fill_from = Vector2(0.5, 0.5)
+	raster.fill_to = Vector2(1.0, 0.5)
+	var shadow := Sprite2D.new()
+	shadow.name = node_name
+	shadow.texture = raster
+	shadow.scale = Vector2(half_width / 32.0, 0.29)
+	shadow.z_index = -1
+	add_child(shadow)
+	return shadow
 
 
 func _place_lamp(x: float) -> void:

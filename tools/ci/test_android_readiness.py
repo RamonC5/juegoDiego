@@ -7,7 +7,7 @@ from unittest.mock import patch
 from test_android_apk import (EXPECTED_ENEMIES, FOREST_LEVEL,
                               enemy_count_from_level, forest_art_ready, platform_stand_ready,
                               exercise_platform_posture, visible_pad, ClassicGestures,
-                              play_prologue_from_map, PROLOGUE_READY, MAP_READY, PROLOGUE_TILE)
+                              play_prologue_from_map, PROLOGUE_READY, MAP_READY, PROLOGUE_TILE, PROLOGUE_VOICE)
 from test_android_apk import verify_installed_identity
 
 
@@ -133,6 +133,7 @@ class ForestReadinessTests(unittest.TestCase):
         frames = [
             (PROLOGUE_TILE.search("SUPER_DIEGO_PROLOGUE_TILE center=0.3000,0.2400"), map_line),
             (PROLOGUE_READY.search("SUPER_DIEGO_PROLOGUE_READY back=0.0700,0.0640"), ""),
+            (PROLOGUE_VOICE.search("SUPER_DIEGO_PROLOGUE_VOICE seconds=2.03"), ""),
             (MAP_READY.search(map_line), map_line + "\n" + map_line),
         ]
         with patch("test_android_apk.await_screen", side_effect=frames) as waits, \
@@ -144,6 +145,7 @@ class ForestReadinessTests(unittest.TestCase):
         self.assertEqual(adb_mock.call_args_list[0].args, ("shell", "input", "tap", "600", "240"))
         self.assertEqual(adb_mock.call_args_list[1].args, ("shell", "input swipe 1140 690 1860 690 1550"))
         self.assertEqual(adb_mock.call_args_list[3].args, ("shell", "input", "tap", "140", "64"))
+        self.assertEqual(waits.call_args_list[2].args[0], PROLOGUE_VOICE)
         self.assertEqual(waits.call_args_list[-1].args[-1], 1)
         self.assertEqual(capture.call_count, 2)
 
