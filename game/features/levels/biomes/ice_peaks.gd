@@ -1,57 +1,78 @@
 class_name IcePeaksRuns
 extends Node2D
-## Valores locales del personaje, sin tocar su recurso compartido ni la física en aire.
+## Pista del recorrido principal. Los transportes y el interior de los secretos
+## conservan su propio soporte; no se modifican colisiones ni el terreno.
 
-const RUNS := {
-	"world_04_level_01": [Rect2(1340, 600, 410, 20), Rect2(4690, 364, 505, 20)],
-	"world_04_level_02": [Rect2(1350, 600, 360, 20), Rect2(1870, 600, 370, 20),
-		Rect2(4900, 364, 525, 20)],
-	"world_04_level_03": [Rect2(1370, 600, 470, 20), Rect2(5420, 270, 245, 20),
-		Rect2(5700, 270, 410, 20)],
-}
-const ICE := Color("6bc9e1")
-const ICE_DARK := Color("438cae")
-const RIM := Color("e7fbff")
+const ICE := Color("71c5dfb8")
+const ICE_DARK := Color("367aa4b0")
+const ICE_HIGHLIGHT := Color("dcf8ffd2")
+const SNOW := Color("f5fcff")
+const SNOW_SHADOW := Color("a6cde5")
 
 var stage: ForestStage
 var regions: Array[Rect2] = []
+var snow_bays: Array[Rect2] = []
 var _hero: DiegoPlayer
-var _dry: PlayerTuning
-var _ice: PlayerTuning
-var _seen: bool = false
-var sliding: bool = false
+var _seen := false
+var sliding := false
 
 
 static func install(target: ForestStage) -> void:
-	var layout: Array = RUNS.get(target.DEFINITION.level_id, [])
-	if layout.is_empty():
+	var layout := target.DEFINITION
+	if layout.world_id != "world_04" or layout.level_number not in [1, 2, 3]:
 		return
 	var course := IcePeaksRuns.new()
 	course.name = "IcePeaksRuns"
 	course.stage = target
-	var pacing := target.route_pacing
-	for rect: Rect2 in layout:
-		if pacing != null:
-			var start := pacing.project(rect.position.x)
-			var end := pacing.project(rect.end.x)
-			rect = Rect2(start, rect.position.y, end - start, rect.size.y)
-		course.regions.append(rect)
-	# Las otras dos llaves también se consiguen en hielo. Los márgenes de nieve
-	# dejan llegar desde el elevador y frenar con espacio antes de cada borde.
-	for key: Vector2 in target.DEFINITION.key_positions.slice(1):
-		for crest in target.DEFINITION.recovery_platforms:
-			if not is_equal_approx(key.y + 50.0, crest.position.y) \
-					or key.x <= crest.position.x + 120.0 or key.x >= crest.end.x - 120.0:
+	# Los tres faroles se mantienen, y la cuarta zona deja esperar ante la
+	# meta. No es un farol extra. Usar coordenadas ya compactadas.
+	for at: Vector2 in layout.checkpoints:
+		course._make_snow_bay(at, 146.0, 270.0)
+	course._make_snow_bay(layout.goal, 254.0, 166.0)
+	for child in target.get_children():
+		var tile := child as ForestPlatform
+		if tile == null or not tile.visible:
+			continue
+		var adventure := target as CampaignStage
+		if adventure != null and adventure.campaign_secret != null and tile.position.y > 605.0:
+			var secret_left := adventure.campaign_secret.position.x
+			if tile.position.x >= secret_left and tile.position.x < secret_left + CampaignSecret.WIDTH:
 				continue
-			course.regions.append(Rect2(crest.position + Vector2(68.0, 0.0),
-				Vector2(crest.size.x - 136.0, 20.0)))
-			break
-	target.set_meta("biome_view", course.regions[0].position - Vector2(90.0, 0.0))
+		var edge := Rect2(tile.position, Vector2(tile.dimensions.x, 16.0))
+		course._add_ice_segments(edge)
+	if course.regions.is_empty():
+		return
+	target.set_meta("biome_view", Vector2(1390.0, 600.0))
 	target.add_child(course)
 
 
+func _make_snow_bay(at: Vector2, before: float, after: float) -> void:
+	for child in stage.get_children():
+		var tile := child as ForestPlatform
+		if tile == null or not tile.visible or not tile.is_ground:
+			continue
+		if absf(tile.position.y - at.y) > 1.0 or tile.position.x >= at.x or tile.position.x + tile.dimensions.x <= at.x:
+			continue
+		var left := maxf(at.x - before, tile.position.x + 8.0)
+		var right := minf(at.x + after, tile.position.x + tile.dimensions.x - 8.0)
+		snow_bays.append(Rect2(left, at.y, right - left, 12.0))
+		return
+
+
+func _add_ice_segments(edge: Rect2) -> void:
+	var x := edge.position.x
+	for bay in snow_bays:
+		if absf(edge.position.y - bay.position.y) > 1.0 or bay.end.x <= x or bay.position.x >= edge.end.x:
+			continue
+		var before := minf(edge.end.x, bay.position.x)
+		if before > x:
+			regions.append(Rect2(x, edge.position.y, before - x, edge.size.y))
+		x = maxf(x, bay.end.x)
+	if x < edge.end.x:
+		regions.append(Rect2(x, edge.position.y, edge.end.x - x, edge.size.y))
+
+
 func _ready() -> void:
-	# La selección de la superficie va antes de la física del jugador, no un frame después.
 	process_physics_priority = -6
 	stage.biome_respawned.connect(_on_respawn)
 	queue_redraw()
@@ -61,57 +82,57 @@ func _physics_process(_delta: float) -> void:
 	var player := stage.player
 	if not is_instance_valid(player):
 		return
-	if _hero != player:
-		_hero = player
-		_dry = player.tuning
-		_ice = _dry.duplicate() as PlayerTuning
-		_ice.acceleration *= 0.48
-		_ice.braking *= 0.20
-		_ice.run_speed *= 1.08
-	# Un salto o un aterrizaje siguen usando los valores originales. Agacharse da
-	# agarre extra para que el impulso no obligue a saltar desde el borde.
-	var on_ice := not player.dead and not player.celebrating and player.is_on_floor() \
-		and _region_at(player.position) and not player.controls.held(&"crouch")
-	if not _seen and absf(player.position.x - regions[0].position.x + 170.0) < 140.0:
+	_hero = player
+	var feet := player.position
+	sliding = not player.dead and not player.celebrating and player.is_on_floor() and _region_at(feet)
+	player.ice_rink_active = sliding
+	if not _seen and feet.x > 320.0:
 		_seen = true
-		stage.hint_requested.emit("El hielo conserva el impulso. Suelta pronto o agáchate para frenar; los bordes blancos tienen agarre.")
-	if on_ice != sliding:
-		sliding = on_ice
-		player.tuning = _ice if on_ice else _dry
+		stage.hint_requested.emit("La pista de hielo no te deja parar. Salta para esquivar; suelta en la nieve blanca para frenar.")
 
 
 func _region_at(feet: Vector2) -> bool:
 	for region in regions:
-		if absf(feet.y - region.position.y) <= 4.0 and feet.x >= region.position.x and feet.x < region.end.x:
+		if absf(feet.y - region.position.y) <= 5.0 and feet.x >= region.position.x and feet.x < region.end.x:
+			return true
+	return false
+
+
+func snow_at(feet: Vector2) -> bool:
+	for bay in snow_bays:
+		if absf(feet.y - bay.position.y) <= 5.0 and feet.x >= bay.position.x and feet.x < bay.end.x:
 			return true
 	return false
 
 
 func _on_respawn(_at: Vector2) -> void:
-	if is_instance_valid(_hero) and _hero.tuning == _ice:
-		_hero.tuning = _dry
 	sliding = false
+	if is_instance_valid(_hero):
+		_hero.ice_rink_active = false
 
 
 func _exit_tree() -> void:
-	if is_instance_valid(_hero) and _hero.tuning == _ice:
-		_hero.tuning = _dry
+	if is_instance_valid(_hero):
+		_hero.ice_rink_active = false
 
 
 func _draw() -> void:
 	for region in regions:
-		draw_rect(region.grow_side(SIDE_TOP, -2.0), ICE_DARK)
-		draw_rect(Rect2(region.position, Vector2(region.size.x, 11)), ICE)
-		draw_line(region.position, Vector2(region.end.x, region.position.y), RIM, 3.0)
-		for edge: float in [region.position.x, region.end.x]:
-			for i in range(-2, 3):
-				var x := edge + float(i) * 5.0
-				draw_line(Vector2(x - 3.0, region.position.y), Vector2(x, region.position.y - 5.0), RIM, 2.0)
-		for n in range(1, int(region.size.x / 34.0)):
-			var x := region.position.x + float(n) * 34.0
-			var y := region.position.y + (4.0 if n % 2 == 0 else 8.0)
-			draw_line(Vector2(x - 5.0, y), Vector2(x + 13.0, y + 1.0),
-				Color(0.86, 0.99, 1.0, 0.68), 2.0)
-			if n % 3 == 0:
-				draw_line(Vector2(x + 2.0, y + 1.0), Vector2(x + 8.0, y + 9.0),
-					Color(0.59, 0.87, 0.93, 0.82), 2.0)
+		draw_rect(region, ICE_DARK)
+		draw_rect(Rect2(region.position, Vector2(region.size.x, 7)), ICE)
+		draw_line(region.position, Vector2(region.end.x, region.position.y), ICE_HIGHLIGHT, 2.0)
+		for index in range(1, ceili(region.size.x / 196.0)):
+			var x := region.position.x + float(index) * 196.0
+			if x + 24.0 <= region.end.x:
+				draw_line(Vector2(x, region.position.y + 5), Vector2(x + 24, region.position.y + 4), ICE_HIGHLIGHT, 1.5, true)
+	for bay in snow_bays:
+		draw_rect(bay, SNOW_SHADOW)
+		var top := PackedVector2Array([bay.position])
+		for index in range(1, 31):
+			var t := float(index) / 31.0
+			var height := sin(PI * t) * (12.0 + 3.2 * cos(float(index) * 1.6))
+			top.append(Vector2(lerpf(bay.position.x, bay.end.x, t), bay.position.y - height))
+		top.append(Vector2(bay.end.x, bay.position.y))
+		top.append(Vector2(bay.end.x, bay.position.y + 9.0))
+		top.append(bay.position + Vector2(0, 9))
+		draw_colored_polygon(top, SNOW)

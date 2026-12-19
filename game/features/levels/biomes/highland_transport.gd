@@ -23,6 +23,8 @@ var _steam_time := 0.0
 var _dock_time := 0.0
 var _dock_passed := false
 var _half_index := 0
+var _glacier_lift := false
+var _relay_dock := 0
 
 
 static func ensure_practice(level: ForestStage, world: String) -> void:
@@ -67,6 +69,8 @@ static func ensure_practice(level: ForestStage, world: String) -> void:
 
 
 func transport_hint() -> String:
+	if _glacier_lift:
+		return "ELEVADOR GLACIAR · Salta al tablero y suelta; tu peso lo pone en marcha."
 	match profile:
 		&"counterweight": return "TRINEO DE CONTRAPESO · Sube y deja que tu peso baje la placa de nieve."
 		&"sail": return "VELA DE AIRE · Ponte delante para subir y preparar un salto más alto. En el centro viajas abajo."
@@ -91,6 +95,15 @@ func _ready() -> void:
 			"world_04": profile = &"counterweight"
 			"world_07": profile = &"sail"
 			"world_08": profile = &"steam"
+	# La pista ya no permite esperar al pie de un ascensor. Mantener el
+	# embarque inferior disponible hasta que Diego salte al tablero.
+	if world == "world_04" and authored and absf(definition.end_position.x - definition.start_position.x) < 1.0 \
+			and definition.start_position.y > definition.end_position.y + 110.0:
+		_glacier_lift = true
+	if world == "world_04" and authored and absf(definition.end_position.y - definition.start_position.y) > 65.0 \
+			and absf(definition.end_position.x - definition.start_position.x) > 160.0:
+		_relay_dock = 1 if definition.end_position.x > definition.start_position.x else -1
+		_reset_relay_dock()
 	var rail := get_parent().get_child(get_index() - 1) as Line2D if get_index() > 0 else null
 	if rail != null:
 		rail.default_color = {"world_04": Color("b8e4ed"), "world_07": Color("b4dce6"),
@@ -99,7 +112,11 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	if profile == &"":
-		super._physics_process(delta)
+		if _glacier_lift or _relay_dock != 0:
+			var rider := stage.player
+			_wait_for_glacier_rider(delta, is_instance_valid(rider) and carries(rider))
+		else:
+			super._physics_process(delta)
 		return
 	var hero := stage.player
 	var aboard := is_instance_valid(hero) and carries(hero)
@@ -116,6 +133,22 @@ func _physics_process(delta: float) -> void:
 		queue_redraw()
 
 
+func _reset_relay_dock() -> void:
+	if _relay_dock < 0:
+		elapsed = definition.stop_seconds + definition.travel_seconds
+		position = definition.end_position
+
+
+func _wait_for_glacier_rider(delta: float, aboard: bool) -> void:
+	var dock_start := definition.stop_seconds + definition.travel_seconds if _relay_dock < 0 else 0.0
+	var dock_end := dock_start + definition.stop_seconds
+	if elapsed >= dock_start and elapsed < dock_end:
+		if not aboard:
+			return
+		elapsed = dock_end
+	super._physics_process(delta)
+
+
 func _counterweight_step(delta: float, aboard: bool) -> void:
 	var half_cycle := definition.stop_seconds + definition.travel_seconds
 	var half := floori(elapsed / half_cycle)
@@ -129,7 +162,12 @@ func _counterweight_step(delta: float, aboard: bool) -> void:
 		# La placa tarda en bajar y recupera su punto al bajar de ella.
 		charge = move_toward(charge, 1.0 if aboard else 0.0, delta * (2.65 if aboard else 4.2))
 		var warmup := minf(0.60, definition.stop_seconds)
-		var may_depart := (_dock_time >= warmup and charge >= 0.99) 			or _dock_time >= maxf(4.0, definition.stop_seconds + 1.85)
+		# El muelle de entrada espera. Si Diego se acerca desde el otro
+		# lado, el trineo aún puede cruzar vacío para ir a buscarlo.
+		var hero := stage.player
+		var waiting_far := is_instance_valid(hero) and absf(hero.position.x - definition.end_position.x) < 225.0
+		var may_depart := (_dock_time >= warmup and charge >= 0.99) \
+			or ((half == 1 or waiting_far) and _dock_time >= maxf(4.0, definition.stop_seconds + 1.85))
 		if not may_depart:
 			return
 		_dock_passed = true
@@ -174,6 +212,7 @@ func _steam_step(delta: float, valve_open: bool) -> void:
 
 func reset_cycle() -> void:
 	super.reset_cycle()
+	_reset_relay_dock()
 	drive = 1.0
 	charge = 0.0
 	pressure = 0.0

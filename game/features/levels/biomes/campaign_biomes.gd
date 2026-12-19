@@ -12,7 +12,7 @@ const HANDLERS := {
 }
 const TIPS := {
 	"world_03": "Ruinas del Sol · Agáchate sobre el disco iluminado al entrar. Más adelante, aterriza sobre los pedales de los espejos. En las losas móviles, agáchate para frenar.",
-	"world_04": "Cumbres de Hielo · El hielo conserva el impulso. Frena con tiempo; la nieve devuelve el agarre. Tu peso pone en marcha los trineos de contrapeso.",
+	"world_04": "Cumbres de Hielo · La pista mantiene a Diego en marcha. Las cuatro zonas blancas de nieve permiten frenar. Tu peso pone en marcha los trineos de contrapeso.",
 	"world_05": "Cuevas de Cristal · Lee las figuras de la geoda de izquierda a derecha. Suelta el movimiento un instante sobre cada placa. En una geoda móvil, quédate en el centro para cargarla.",
 	"world_06": "Pantano de Raíces · Salta al círculo central de la balsa. Si está lejos, espera junto al amarre. Detente sobre el flotador del torno para bajar la pasarela.",
 	"world_07": "Islas del Cielo · Entra en las columnas de aire y dirige a Diego hacia la repisa. En una aerolita con vela, adelanta el peso para ganar altura antes de saltar.",

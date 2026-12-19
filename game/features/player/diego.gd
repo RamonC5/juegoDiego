@@ -63,6 +63,8 @@ var vine_climb_distance: float = 0.0
 ## en esta rama de física y conserva sus acciones y fuerzas de tierra.
 var swim_waters: Array[CoralWater] = []
 var _wade_depth: float
+var ice_rink_active := false
+const ICE_MIN_SPEED := 128.0
 var swim_water: CoralWater
 var _swim_ferry: ForestMovingPlatform
 var _swim_kick_seconds: float
@@ -171,7 +173,13 @@ func _physics_process(delta: float) -> void:
 		if _vine_momentum_seconds > 0.0 and not was_grounded:
 			if is_zero_approx(axis) or signf(axis) == signf(velocity.x):
 				target_speed = velocity.x if absf(velocity.x) > absf(target_speed) else target_speed
-		velocity.x = move_toward(velocity.x, target_speed, acceleration * delta)
+		if ice_rink_active and was_grounded and controls.enabled:
+			velocity.x = _rink_speed(axis, speed, delta)
+			if not is_zero_approx(velocity.x):
+				facing = signf(velocity.x)
+				facing_node.scale.x = facing
+		else:
+			velocity.x = move_toward(velocity.x, target_speed, acceleration * delta)
 		if _buffer > 0.0 and (_coyote > 0.0 or jumps_used < 2):
 			_start_jump(_coyote <= 0.0)
 		if controls.consume(&"grab_throw") and not crouching and _action.is_empty():
@@ -182,7 +190,10 @@ func _physics_process(delta: float) -> void:
 		controls.discard_jumps()
 		controls.consume(&"grab_throw")
 		if _action != &"hurt":
-			velocity.x = move_toward(velocity.x, 0.0, tuning.braking * delta)
+			if ice_rink_active and was_grounded and controls.enabled:
+				velocity.x = _rink_speed(0.0, tuning.run_speed, delta)
+			else:
+				velocity.x = move_toward(velocity.x, 0.0, tuning.braking * delta)
 	if action_was_running:
 		_action_time += delta
 		if _action_time >= _action_duration():
@@ -230,6 +241,20 @@ func _physics_process(delta: float) -> void:
 	_update_animation()
 	if global_position.y > fall_limit_y:
 		_die()
+
+
+## Sobre hielo solo la nieve agarra; soltar o invertir el gesto conserva
+## marcha. Un choque físico sí puede pararla y permite salir hacia el otro lado.
+func _rink_speed(axis: float, limit: float, delta: float) -> float:
+	var direction := signf(velocity.x)
+	if is_zero_approx(velocity.x) or (is_on_wall() and direction != signf(axis)):
+		if absf(axis) < 0.1:
+			return 0.0
+		direction = signf(axis)
+	var thrust := maxf(0.0, axis * direction)
+	var target := lerpf(ICE_MIN_SPEED, maxf(limit * 1.08, ICE_MIN_SPEED), thrust)
+	var actual := move_toward(absf(velocity.x), target, (440.0 if thrust >= 0.1 else 108.0) * delta)
+	return direction * maxf(ICE_MIN_SPEED, actual)
 
 
 func _try_swim(delta: float) -> bool:
@@ -664,6 +689,10 @@ func _update_animation() -> void:
 			_play(&"carry_idle")
 		else:
 			_play(&"double_jump" if _air_jump_pose > 0.0 else (&"jump_up" if velocity.y < -50.0 else &"fall"))
+	elif ice_rink_active and absf(velocity.x) >= ICE_MIN_SPEED - 0.1:
+		# La pose de apoyo tiene las dos suelas sobre el hielo. El personaje
+		# no corre en el sitio cuando la pista lo lleva por inercia.
+		_play(&"carry_idle" if is_instance_valid(held_object) else &"land")
 	elif _landing > 0.0 and not is_instance_valid(held_object):
 		_play(&"land")
 	elif absf(velocity.x) < 12.0:
@@ -762,6 +791,7 @@ func recover_energy() -> void:
 
 
 func respawn(at: Vector2) -> void:
+	ice_rink_active = false
 	_leave_water()
 	_drop_object()
 	_set_crouching(false)
@@ -795,6 +825,11 @@ func suspend_controls() -> void:
 
 
 func _draw() -> void:
+	if ice_rink_active and is_on_floor() and absf(velocity.x) >= ICE_MIN_SPEED - 0.1:
+		var tail := -signf(velocity.x)
+		var spray := clampf(absf(velocity.x) / tuning.run_speed, 0.42, 1.0)
+		draw_line(Vector2(15 * tail, -2), Vector2((23 + 26 * spray) * tail, 1), Color("e2faffc4"), 2.5, true)
+		draw_line(Vector2(25 * tail, -6), Vector2((31 + 34 * spray) * tail, -3), Color("a8e7ffad"), 2.0, true)
 	# Protección continua y visible: sin parpadeos ni destellos.
 	if invulnerability > 0.0:
 		draw_arc(Vector2(0, -52), 62.0, 0.0, TAU, 48, Color("ffe4a8"), 3.0, true)

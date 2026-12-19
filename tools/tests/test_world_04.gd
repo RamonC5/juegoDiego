@@ -102,6 +102,41 @@ func _ice_run(index: int) -> bool:
 	return true
 
 
+# En el hielo los objetivos de maniobra son posiciones de paso, no de espera.
+func _move_to(x: float, limit: int = 1800) -> bool:
+	hero.controls.automatic_run = true
+	hero.controls.full_jump = true
+	for frame in limit:
+		if stage.completed:
+			return true
+		if hero.dead:
+			return false
+		var diff: float = x - hero.position.x
+		if absf(diff) < 8.0:
+			hero.controls.set_virtual_axis(0)
+			return true
+		hero.controls.set_virtual_axis(signf(diff))
+		await step(1)
+	hero.controls.clear_virtual()
+	return false
+
+
+func _board_lift(lift: ForestMovingPlatform) -> bool:
+	var x := lift.definition.start_position.x
+	if not await _move_to(x - 110.0):
+		return false
+	hero.controls.request_tap_jump()
+	for frame in 92:
+		var diff := x - hero.position.x
+		hero.controls.set_virtual_axis(clampf(diff / 30.0, -1.0, 1.0))
+		await step(1)
+		if lift.carries(hero):
+			hero.controls.clear_virtual()
+			return true
+	hero.controls.clear_virtual()
+	return false
+
+
 func _wait_floor() -> bool:
 	for i in 85:
 		if hero.is_on_floor():

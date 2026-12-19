@@ -12,6 +12,11 @@
       "ruta": "Petición de Ramón, 18-12-2026",
       "revision": "petición en chat",
       "observacion": "Diferenciar lo que se juega en cada mundo, no solo el decorado."
+    },
+    {
+      "ruta": "Confirmación de Ramón, 19-12-2026",
+      "revision": "respuesta en chat",
+      "observacion": "Pista en Cumbres de Hielo, con exactamente cuatro zonas de nieve por fase."
     }
   ],
   "dependencias": [
@@ -27,32 +32,34 @@
       "Pendiente primera partida en un dispositivo real; las simulaciones no miden duración ni diversión."
     ],
     "evidencias": [
-      "tools/tests/test_biome_solhielo.gd"
+      "tools/tests/test_biome_solhielo.gd",
+      "tools/tests/test_world_04.gd",
+      "tools/tests/test_highland_transport.gd"
     ],
     "funcional": [
-      "Comparar distancia al soltar en nieve y hielo, probar pausa y frenado agachado. Alcanzar las crestas con elevador y salto, recoger las tres llaves en movimiento y confirmar reaparición sin arrastre residual."
+      "Comprobar físicamente doce zonas de nieve, el gesto táctil en las tres fases, salida y victoria persistente con las tres llaves."
     ]
   },
-  "nombre": "Impulso sobre hielo y agarre en nieve",
-  "objetivo": "Leer las placas de glaciar y anticipar la frenada durante la aproximación principal y en las crestas de las tres llaves.",
+  "nombre": "Pista de hielo y cuatro áreas de frenada",
+  "objetivo": "Deslizarse por Cumbres de Hielo, enlazar saltos y transportes, y detenerse en las cuatro zonas de nieve.",
   "controles": {
-    "tactil": "Arrastra para avanzar y suelta antes de lo habitual; agáchate para recuperar agarre.",
-    "teclado": "Usa dirección, suelta antes o mantén agacharse para frenar.",
-    "mando": "Reduce la dirección o usa tu acción de agacharse antes del borde."
+    "tactil": "Arrastra para dar impulso, toca para saltar y suelta en la nieve para frenar. Agacharse no anula el impulso del hielo.",
+    "teclado": "Flechas o teclas configuradas para iniciar el deslizamiento; usa el salto y suelta la dirección sobre nieve.",
+    "mando": "Da impulso con el eje horizontal, salta y suelta la palanca sobre nieve para recuperar agarre."
   },
   "aprendizaje": {
-    "presentacion": "Primer tramo de hielo sobre suelo continuo sin barranco.",
-    "practica": "Suelta el arrastre para sentir la inercia y prueba a frenarla en nieve o agachándote.",
-    "combinacion": "Las crestas con llaves tienen franjas heladas con bordes de nieve; 4-2 alterna bandas y 4-3 incluye una cresta partida por un pequeño descanso de agarre."
+    "presentacion": "Entrada llana de hielo con margen para aprender antes del primer ascensor.",
+    "practica": "Suelta el arrastre en hielo para sentir la inercia; el siguiente farol está rodeado por nieve que frena.",
+    "combinacion": "Alterna hielo, saltos y embarques disponibles. Cada una de las tres fases tiene solo cuatro zonas de nieve: los tres faroles y la meta."
   },
   "reglas": {
-    "activacion": "Apoyar los pies sobre una franja. Reduce aceleración y rozamiento solo allí.",
-    "exito": "Administrar el impulso sobre las tres crestas y recoger las llaves existentes.",
-    "fallo": "Soltar tarde prolonga el movimiento, pero hay un margen de agarre señalado antes de cada borde.",
-    "recuperacion": "Agacharse recupera el agarre de suelo; al salir, saltar o reaparecer no se conserva la superficie."
+    "activacion": "Al tomar impulso sobre hielo, conserva el movimiento mientras los pies se apoyen en la pista. Soltar o empujar al revés reduce la velocidad, pero no ofrece frenada completa.",
+    "exito": "Usar las cuatro zonas de frenada y recoger las tres llaves en las crestas existentes.",
+    "fallo": "Si se pierde un salto, se aplica la colisión, el daño y el reintento normales. La nieve no cura ni crea un cuarto farol.",
+    "recuperacion": "Reaparecer conserva las llaves según las reglas previas y limpia el impulso. Las plataformas mantienen el embarque disponible."
   },
   "feedback": [
-    "Franjas brillantes con vetas horizontales, marcas en los bordes y nieve de agarre al terminar."
+    "Ribete del hielo, montículos blancos de nieve y estela de las suelas al deslizarse."
   ],
   "recompensa": "Las mismas llaves de las crestas existentes. No añade un sistema de premios.",
   "minutos_estimados": [
@@ -62,10 +69,10 @@
   "persistencia": {
     "al_morir": "Reaparecer restituye el ajuste de suelo y conserva la recogida de llaves del intento.",
     "al_cerrar": "No guarda velocidad ni superficie; conserva colección, equipo y resultados.",
-    "al_rejugar": "Vuelve a entrar desde el apoyo inicial normal."
+    "al_rejugar": "Diego parte del inicio sin impulso hasta el primer gesto; no se guarda velocidad."
   },
   "accesibilidad": {
-    "senales_no_solo_color": "Ribete delgado y vetas para el hielo; marcas verticales para el límite de agarre.",
+    "senales_no_solo_color": "Superficie lisa con un ribete frente a un montículo irregular de nieve.",
     "equivalencia_visual_sonora": "La diferencia se indica con textura, movimiento y pista, sin exigir audio.",
     "legibilidad_movil": "Bandas anchas y márgenes de agarre, sin reloj o saltos nuevos de precisión; revisión física pendiente.",
     "ajustes_control": "Mismos controles y salto; no altera ajuste global ni recursos compartidos."

@@ -7,7 +7,7 @@ Ramón probó Bosque Esmeralda y Costa de Coral, y observó que cambiar de escen
 | **Bosque Esmeralda** | Trepar, balancearse y enlazar saltos entre lianas, ramas y setas. | Conserva las lianas y pasos de copa, referencia de campaña y de controles en seco. |
 | **Costa de Coral** | Entrar al mar, nadar bajo la superficie y recuperar una llave sumergida. | De playa de práctica a tramos con corriente y cambio de sentido. Los secretos de Coral siguen siendo aparte. |
 | **Ruinas del Sol** | Seguir cómo se desvía la luz sobre placas para abrir un paso de piedra. | Secuencias más largas y otra disposición sobre suelo firme. |
-| **Cumbres de Hielo** | Calcular el deslizamiento; dejar espacio para frenar y usar la nieve como descanso con agarre. | Las zonas de hielo y nieve marcan cuándo cambiar el control del impulso. |
+| **Cumbres de Hielo** | Enlazar saltos y transportes con inercia continua; cuatro zonas de nieve permiten frenar: tres faroles y la meta. | La nieve tiene un borde irregular, frente a la pista lisa con una estela de patinaje. |
 | **Cuevas de Cristal** | Leer señales de resonancia y pisar notas; no requiere lanzar a otra diana idéntica a las del Bosque. | La secuencia crece y permite volver a intentar sin castigo destructivo. |
 | **Pantano de Raíces** | Cargar y soltar balsas de raíces con el peso de Diego. | Esperar menos y aprender a embarcar, salir y pedir que vuelvan desde ambas orillas. |
 | **Islas del Cielo** | Guiar a Diego en corrientes ascendentes en lugar de limitarse a esperar un ascensor. | Columnas señaladas que exigen buscar el borde de salida y calcular el aterrizaje. |

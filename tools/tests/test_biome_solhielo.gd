@@ -119,39 +119,92 @@ func _go_to_disc(x: float) -> bool:
 
 func _ice(number: int) -> void:
 	var run := stage.get_node_or_null("IcePeaksRuns") as IcePeaksRuns
-	if not check(run != null and run.regions.size() >= 2, "4-%d instala hielo local" % number):
+	if not check(run != null and run.regions.size() >= 10 and run.snow_bays.size() == 4,
+			"4-%d tiene pista continua sobre el terreno y exactamente cuatro zonas de nieve" % number):
 		return
-	var initial := run.regions[0]
 	var dry := hero.tuning
-	hero.respawn(Vector2(230.0, 600.0))
-	await step(5)
-	var dry_drift := await _coast_distance()
-	hero.respawn(initial.position + Vector2(26.0, 0.0))
+	hero.respawn(Vector2(640.0, 600.0))
 	await step(5)
 	var ice_drift := await _coast_distance()
-	check(run.sliding and hero.tuning != dry and ice_drift >= dry_drift + 18.0,
-		"4-%d al soltar, el hielo desliza %.0f px frente a %.0f en suelo" % [number, ice_drift, dry_drift])
+	check(run.sliding and hero.tuning == dry and ice_drift >= 35.0 and hero.sprite.animation == &"land",
+		"4-%d al soltar avanza %.0f px en hielo; la física de salto conserva su recurso" % [number, ice_drift])
 	var frozen_at := hero.position
 	paused = true
 	await step(22)
 	check(hero.position == frozen_at, "4-%d la pausa congela el deslizamiento" % number)
 	paused = false
 	hero.controls.set_virtual_action(&"crouch", true)
-	await step(12)
-	check(not run.sliding and hero.crouching and hero.tuning == dry and absf(hero.velocity.x) < 1.0,
-		"4-%d agacharse frena sin botón nuevo" % number)
+	hero.controls.set_virtual_axis(-1.0)
+	var ice_before := hero.position.x
+	await step(36)
+	check(run.sliding and hero.crouching and hero.position.x > ice_before + 65.0 and hero.velocity.x >= DiegoPlayer.ICE_MIN_SPEED - 0.1,
+		"4-%d ni agacharse ni invertir la dirección detiene el deslizamiento" % number)
 	hero.controls.clear_virtual()
-	hero.respawn(Vector2(initial.end.x + 35.0, initial.position.y))
-	await step(5)
-	check(not run.sliding and hero.tuning == dry, "4-%d la nieve recupera el agarre de suelo" % number)
+	for index in run.snow_bays.size():
+		var bay := run.snow_bays[index]
+		hero.controls.automatic_run = index % 2 == 0
+		hero.respawn(Vector2(bay.position.x - 20.0, bay.position.y))
+		await step(6)
+		var enough_ice := run.sliding
+		hero.controls.set_virtual_axis(1.0)
+		for frame in range(32):
+			await step(1)
+			if run.snow_at(hero.position):
+				break
+		hero.controls.clear_virtual()
+		await step(30)
+		check(enough_ice and run.snow_at(hero.position) and not run.sliding and hero.is_on_floor()
+			and absf(hero.velocity.x) < 1.0 and hero.tuning == dry,
+			"4-%d la nieve %d permite frenar físicamente al soltar · %s" % [number, index + 1, hero.position])
+		if index == 0:
+			hero.controls.set_virtual_axis(-1.0)
+			await step(24)
+			hero.controls.clear_virtual()
+			check(hero.velocity.x < 0 and hero.position.x < bay.position.x and run.sliding,
+				"4-%d desde la nieve puede iniciar el deslizamiento en el otro sentido" % number)
+	hero.controls.automatic_run = true
+	await _rink_touch(number, run)
 	for slot in stage.level_keys.size():
 		if not await _ice_key(number, slot):
 			return
 	check(stage.exit_door.is_open, "4-%d las tres llaves de las crestas abren la salida" % number)
+	stage.respawn_position = stage.checkpoint_positions()[0]
 	stage.respawn_player()
 	await step(3)
-	check(not run.sliding and hero.tuning == dry and stage.collected_keys.size() == 3,
-		"4-%d reaparecer devuelve agarre normal sin borrar las llaves" % number)
+	check(run.snow_at(hero.position) and not run.sliding and hero.tuning == dry and stage.collected_keys.size() == 3,
+		"4-%d reaparecer en el farol devuelve agarre sin borrar las llaves" % number)
+
+
+func _rink_touch(number: int, run: IcePeaksRuns) -> void:
+	main.settings.left_handed = number == 2
+	main.settings.gesture_scale = 1.0
+	main.settings.show_touch = true
+	main.touch.refresh()
+	var bay := run.snow_bays[0]
+	var thumb := Vector2(335 if number == 2 else 945, 350)
+	hero.respawn(Vector2(bay.position.x - 30.0, bay.position.y))
+	await step(6)
+	_touch(7, thumb, true)
+	var drag := InputEventScreenDrag.new()
+	drag.index = 7
+	drag.position = thumb + Vector2(82.0, 0)
+	root.push_input(drag, true)
+	await step(4)
+	var moving := run.sliding and hero.velocity.x > 128.0
+	var left := hero.position.x
+	_touch(7, drag.position, false)
+	await step(55)
+	check(moving and hero.position.x > left + 17.0 and run.snow_at(hero.position) and not run.sliding
+		and hero.is_on_floor() and absf(hero.velocity.x) < 1.0 and is_zero_approx(hero.controls.horizontal()),
+		"4-%d el gesto real se suelta en el hielo y Diego frena al entrar en nieve" % number)
+
+
+func _touch(index: int, at: Vector2, down: bool) -> void:
+	var event := InputEventScreenTouch.new()
+	event.index = index
+	event.position = at
+	event.pressed = down
+	root.push_input(event, true)
 
 
 func _ice_key(number: int, slot: int) -> bool:
