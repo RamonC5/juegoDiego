@@ -144,9 +144,9 @@ func _verify_route(stage: ForestStage, authored: ForestLevelDefinition) -> Fores
 		for idx in expected_keys.size():
 			expected_keys[idx] = stage.call("ocean_point", expected_keys[idx])
 	_check(spec.key_positions == expected_keys and spec.key_definition == compact.key_definition
-		and stage.level_keys.size() == 3 and stage.checkpoint_positions() == compact.checkpoints
-		and stage.checkpoint_positions().size() == 3,
-		id + ": tres llaves originales y tres faroles originales")
+		and stage.level_keys.size() == 3 and stage.authored_rest_positions() == compact.checkpoints
+		and stage.checkpoint_positions().size() == 2,
+		id + ": tres llaves originales y dos faroles originales")
 	for idx in stage.level_keys.size():
 		var key := stage.level_keys[idx]
 		_check(key.slot == idx and key.definition == compact.key_definition and key.position == expected_keys[idx]

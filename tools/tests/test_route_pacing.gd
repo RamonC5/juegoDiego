@@ -69,6 +69,23 @@ func _cross_beach_seam(hero: DiegoPlayer, water: CoralWater, seam: float, direct
 		and hero.position.y <= end_floor + 4.0 and not hero.dead and (on_sand or in_sea)
 
 
+func _check_playable_checkpoints(stage: ForestStage, faroles: Array[Vector2], id: String) -> bool:
+	var rest := stage.authored_rest_positions()
+	var safe := faroles.size() == 2 and rest.size() == 3 and faroles[0] == rest[0] \
+		and rest.has(faroles[1]) and faroles[1].x > faroles[0].x
+	for at in faroles:
+		var ratio := inverse_lerp(stage.DEFINITION.spawn.x, stage.DEFINITION.goal.x, at.x)
+		safe = safe and ratio >= 0.16 and ratio <= 0.84
+		if stage is CoralStage:
+			safe = safe and (stage as CoralStage).water_at(at.x) == null
+	_check(safe, id + ": solo dos claros de guardado dentro del recorrido")
+	if stage.DEFINITION.world_id == "world_04":
+		var rink := stage.get_node_or_null("IcePeaksRuns") as IcePeaksRuns
+		_check(rink != null and rink.snow_bays.size() == 4 and rink.snow_at(rest[1]),
+			id + ": cuatro puntos de nieve, el intermedio sin guardado")
+	return safe
+
+
 func _run() -> void:
 	root.size = Vector2i(1280, 720)
 	root.content_scale_size = root.size
@@ -132,6 +149,22 @@ func _run() -> void:
 					key_at = stage.ocean_point(key_at)
 				_check(now.key_positions[i].is_equal_approx(key_at) and not pacing.omits(source.key_positions[i].x),
 					id + ": llave conserva su posición relativa")
+			var faroles := stage.checkpoint_positions()
+			if _check_playable_checkpoints(stage, faroles, id):
+				var expected := -1
+				for index in now.checkpoints.size():
+					var at: Vector2 = now.checkpoints[index]
+					hero.respawn(at + Vector2(0, -6.0))
+					hero.health = 2
+					await _step(8)
+					expected = maxi(expected, faroles.find(at))
+					_check(stage.active_checkpoint_index == expected and hero.health == 2,
+						id + ": sensores sin curación y el claro sin farol no guarda")
+				hero.health = 2
+				stage.respawn_player()
+				await _step(8)
+				_check(hero.position.distance_to(faroles[1] + Vector2(55, 0)) < 10.0,
+					id + ": caída recupera el segundo guardado")
 			if stage is CampaignStage:
 				var secret := (stage as CampaignStage).campaign_secret
 				var filename := "res://game/data/worlds/world_%02d/secret_%02d.json" % [w, n]

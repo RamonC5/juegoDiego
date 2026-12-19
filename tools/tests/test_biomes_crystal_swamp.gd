@@ -28,9 +28,9 @@ func _run() -> void:
 			hero.controls.automatic_run = true
 			hero.controls.full_jump = true
 			await step(6)
-			check(stage.level_keys.size() == 3 and stage.checkpoint_positions().size() == 3
+			check(stage.level_keys.size() == 3 and stage.checkpoint_positions().size() == 2
 				and stage.campaign_secret != null and not stage.exit_door.is_open,
-				id + ": se mantienen tres llaves, tres faroles y su zona secreta")
+				id + ": se mantienen tres llaves, dos faroles y su zona secreta")
 			if world == 5:
 				await _check_resonance(id, number)
 			else:

@@ -50,8 +50,8 @@ func _run() -> void:
 	hero = main.player
 	main.progress = LevelProgress.new(_storage)
 	check(main._hud_title.text == "2–2" and stage.DEFINITION.level_id == LEVEL, "HUD e ID propios")
-	check(stage.checkpoint_positions().size() == 3 and stage.level_keys.size() == 3
-		and not stage.exit_door.is_open, "Tres faroles y salida cerrada antes de recoger las tres llaves")
+	check(stage.checkpoint_positions().size() == 2 and stage.level_keys.size() == 3
+		and not stage.exit_door.is_open, "Dos faroles y salida cerrada antes de recoger las tres llaves")
 	check(stage.moving_platforms.size() == 12, "Nueve elevadores y tres balsas")
 	# La regresión de 2-1 comprueba el mismo enemigo con daño lateral y pisotón.
 	hero.invulnerability = 100000.0
@@ -180,8 +180,13 @@ func _cross_pools(left: float) -> bool:
 
 func _check_pier_secret() -> bool:
 	var x: float = stage.DEFINITION.secret_grove.x
-	var checkpoint: Vector2 = stage.checkpoint_positions()[1]
-	hero.respawn(checkpoint - Vector2(85, 0))
+	# Activar el guardado anterior; el claro seco junto al muelle no guarda.
+	var checkpoint: Vector2 = stage.checkpoint_positions()[0]
+	hero.respawn(checkpoint)
+	await step(8)
+	if stage.active_checkpoint_index != 0:
+		return false
+	hero.respawn(stage.authored_rest_positions()[1] - Vector2(85, 0))
 	await step(8)
 	if not is_instance_valid(stage.secret_totem) or absf(stage.secret_totem.position.x - x) > 115:
 		return false
@@ -202,7 +207,7 @@ func _check_pier_secret() -> bool:
 		return false
 	hero.respawn(Vector2(x + 950, 930))
 	await step(10)
-	if not stage._secret_life_taken() or hero.maximum_health != 4 or stage.active_checkpoint_index != 1:
+	if not stage._secret_life_taken() or hero.maximum_health != 4 or stage.active_checkpoint_index != 0:
 		return false
 	var canal: ForestMovingPlatform = stage.moving_platforms[6]
 	# El canal abierto ahora permite nadar: una caída normal no es una derrota.

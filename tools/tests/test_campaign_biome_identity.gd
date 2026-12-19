@@ -41,8 +41,8 @@ func _run() -> void:
 				await physics_frame
 			var stage: ForestStage = main.stage
 			var hero: DiegoPlayer = main.player
-			_check(stage.level_keys.size() == 3 and stage.checkpoint_positions().size() == 3
-				and not stage.exit_door.is_open, id + ": tres llaves, tres faroles, puerta cerrada de inicio")
+			_check(stage.level_keys.size() == 3 and stage.checkpoint_positions().size() == 2
+				and not stage.exit_door.is_open, id + ": tres llaves, dos faroles, puerta cerrada de inicio")
 			_check(stage.DEFINITION.goal.is_equal_approx(compact.goal) and is_equal_approx(stage.DEFINITION.width, compact.width),
 				id + ": no se añadieron pasillos al recorrido corto")
 			_check(not hero.dead and hero.is_on_floor(), id + ": entrada sobre apoyo seguro")

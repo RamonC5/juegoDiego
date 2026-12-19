@@ -28,7 +28,7 @@ func _run() -> void:
 				enemy._contact.monitoring = false
 			await step(6)
 			check(stage.DEFINITION.level_id == "world_%02d_level_%02d" % [world, number] \
-				and stage.level_keys.size() == 3 and stage.checkpoint_positions().size() == 3 \
+				and stage.level_keys.size() == 3 and stage.checkpoint_positions().size() == 2 \
 				and not stage.exit_door.is_open and is_instance_valid(stage.campaign_secret),
 				"%d-%d conserva aventura, 3 llaves, 3 faroles y su zona secreta" % [world, number])
 			if world == 3:

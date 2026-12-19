@@ -29,8 +29,8 @@ func _run() -> void:
 	main.progress = LevelProgress.new(storage)
 	check(main._hud_title.text == "2–1" and stage.DEFINITION.key_definition.theme_id == &"coral",
 		"Nivel 2–1 y llaves de coral")
-	check(stage.level_keys.size() == 3 and stage.checkpoint_positions().size() == 3,
-		"Exactamente tres llaves y tres faroles")
+	check(stage.level_keys.size() == 3 and stage.checkpoint_positions().size() == 2,
+		"Exactamente tres llaves y dos faroles")
 	check(stage.moving_platforms.size() == 5, "Cinco balsas físicas")
 	await _check_pinza_marea()
 	hero.respawn(stage.DEFINITION.spawn)

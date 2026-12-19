@@ -34,7 +34,7 @@ func _run() -> void:
 				enemy.set_physics_process(false)
 				enemy.collision_layer = 0
 				enemy._contact.monitoring = false
-			_check(stage.level_keys.size() == 3 and stage.checkpoint_positions().size() == 3 and not stage.exit_door.is_open,
+			_check(stage.level_keys.size() == 3 and stage.checkpoint_positions().size() == 2 and not stage.exit_door.is_open,
 				id + ": se mantienen requisitos y descansos")
 			var real_targets := stage.throw_targets.filter(func(target: ForestThrowTarget): return target.collision_layer == 64)
 			var only_forest := (not real_targets.is_empty() and not stage.pine_stations.is_empty()) if world == 1 				else (real_targets.is_empty() and stage.pine_stations.is_empty())

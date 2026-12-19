@@ -31,7 +31,7 @@ func _run() -> void:
 	var stage: ForestStage = main.stage
 	var hero: DiegoPlayer = main.player
 	check(stage.DEFINITION.width < 44600.0 and stage.DEFINITION.region_names.size() == 10, "10 tramos en el bosque condensado")
-	check(stage.checkpoint_positions() == [stage.route_pacing.point(Vector2(12390, 600)), stage.route_pacing.point(Vector2(24390, 600)), stage.route_pacing.point(Vector2(36390, 600))], "exactamente tres puntos de guardado sobre suelo firme")
+	check(stage.checkpoint_positions() == [stage.route_pacing.point(Vector2(12390, 600)), stage.route_pacing.point(Vector2(36390, 600))], "exactamente dos puntos de guardado sobre suelo firme")
 	check(stage.enemies.size() <= 45 and stage.enemies.size() == stage.DEFINITION.enemy_kinds.size()
 		and stage.DEFINITION.enemy_kinds.has("bananeco") and stage.DEFINITION.enemy_kinds.has("lenguin")
 		and not stage.DEFINITION.enemy_kinds.has("terron"), "fauna exclusiva sin saturar el bosque condensado")
@@ -168,14 +168,14 @@ func _run() -> void:
 			break
 	hero.set_physics_process(false)
 	hero.gain_bonus_heart()
-	for checkpoint in [1, 2]:
+	for checkpoint in [1]:
 		hero.health = 2
 		stage._on_checkpoint(hero, checkpoint)
 		check(hero.health == 2 and hero.maximum_health == 4, "el punto %d tampoco cura con el corazón secreto desbloqueado" % checkpoint)
 	hero.health = 1
 	stage._on_checkpoint(hero, 0)
-	stage._on_checkpoint(hero, 3)
-	check(hero.health == 1 and stage.active_checkpoint_index == 2, "volver atrás o pasar un índice inexistente conserva vidas y el último punto")
+	stage._on_checkpoint(hero, 2)
+	check(hero.health == 1 and stage.active_checkpoint_index == 1, "volver atrás o pasar un índice inexistente conserva vidas y el último punto")
 	main.queue_free()
 	paused = false
 	await step(3)

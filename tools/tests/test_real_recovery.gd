@@ -1,5 +1,5 @@
 extends SceneTree
-## Plataformas reales y muerte/retorno físico con los tres puntos de guardado del bosque.
+## Plataformas reales y muerte/retorno físico con los dos puntos de guardado del bosque.
 var main: Node2D
 var checks: int = 0
 var failures: int = 0
@@ -112,7 +112,7 @@ func run() -> void:
 		high = minf(high, hero.position.y)
 	check(high < 515 and hero.is_on_floor() and absf(hero.position.y - 515) < 0.2, "poder levantarse por debajo conserva el salto y el aterrizaje encima de la misma plataforma")
 	# Cruzar físicamente cada uno de los tres puntos; conservar todos sus portones anteriores.
-	check(stage.checkpoint_positions().size() == 3, "el bosque real tiene solo tres puntos de guardado")
+	check(stage.checkpoint_positions().size() == 2, "el bosque real tiene solo dos puntos de guardado")
 	for checkpoint in stage.checkpoint_positions().size():
 		var last_gate: int = -1
 		for index in stage.root_gates.size():

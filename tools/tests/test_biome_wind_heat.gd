@@ -28,8 +28,8 @@ func _run() -> void:
 			await step(6)
 			check(stage.DEFINITION.level_id == id and stage.level_keys.size() == 3 and not stage.exit_door.is_open,
 				id + ": tres llaves originales, salida cerrada")
-			check(stage.checkpoint_positions().size() == 3 and is_instance_valid((stage as CampaignStage).campaign_secret),
-				id + ": tres faroles y secreto intactos")
+			check(stage.checkpoint_positions().size() == 2 and is_instance_valid((stage as CampaignStage).campaign_secret),
+				id + ": dos faroles y secreto intactos")
 			if world == 7:
 				await _check_wind(id)
 			else:

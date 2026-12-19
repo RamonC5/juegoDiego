@@ -79,7 +79,7 @@ func _check_sea(number: int, id: String) -> void:
 		protected = protected and (water.position.x + water.width < secret or water.position.x > secret + old_secret_width)
 		for farol in stage.checkpoint_positions():
 			protected = protected and not water.covers_x(farol.x)
-	_check(protected and stage.level_keys.size() == 3 and stage.checkpoint_positions().size() == 3,
+	_check(protected and stage.level_keys.size() == 3 and stage.checkpoint_positions().size() == 2,
 		id + ": secretos secos y tres llaves/faroles")
 	_check(stage.submerged_route_share() > 0.55 and stage.ocean_paths.all(func(water: CoralWater): return water.sealed),
 		id + ": más del 55% del trazado obligatorio en agua sellada")
@@ -140,7 +140,7 @@ func _full_reef_route(id: String, path: String) -> void:
 	var goal: Vector2 = stage.DEFINITION.goal
 	_check(await _walk_to(goal.x - 20.0) and stage.completed and stage.collected_keys.size() == 3
 		and LevelProgress.new(path).is_completed(id), id + ": desde la aparición hasta la victoria persistida")
-	_check(faroles == [0, 1, 2] and not stage._secret_life_taken(), id + ": pisa en orden los tres descansos secos")
+	_check(faroles == [0, 1] and not stage._secret_life_taken(), id + ": pisa en orden los dos guardados secos")
 	_check(covered / (goal.x - stage.DEFINITION.spawn.x) > 0.55,
 		"%s: %.1f%% nadado en un solo recorrido sin recolocaciones" % [id, 100.0 * covered / (goal.x - stage.DEFINITION.spawn.x)])
 

@@ -24,9 +24,9 @@ static func install(target: ForestStage) -> void:
 	var course := IcePeaksRuns.new()
 	course.name = "IcePeaksRuns"
 	course.stage = target
-	# Los tres faroles se mantienen, y la cuarta zona deja esperar ante la
-	# meta. No es un farol extra. Usar coordenadas ya compactadas.
-	for at: Vector2 in layout.checkpoints:
+	# Los tres claros nevados y la meta suman cuatro frenos; solo dos
+	# de esos claros tienen guardado. Usar coordenadas ya compactadas.
+	for at: Vector2 in target.authored_rest_positions():
 		course._make_snow_bay(at, 146.0, 270.0)
 	course._make_snow_bay(layout.goal, 254.0, 166.0)
 	for child in target.get_children():

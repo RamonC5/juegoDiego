@@ -35,8 +35,8 @@ func _run() -> void:
 		else:
 			check(await _swim_around_ray(coral),
 				id + ": con una Rayaleta activa, Diego cambia de cota, cruza su carril y no recibe daño")
-		check(stage.level_keys.size() == 3 and stage.checkpoint_positions().size() == 3
-			and not stage.exit_door.is_open, id + ": tres llaves, tres faroles y salida cerrada")
+		check(stage.level_keys.size() == 3 and stage.checkpoint_positions().size() == 2
+			and not stage.exit_door.is_open, id + ": tres llaves, dos faroles y salida cerrada")
 		main.queue_free()
 		main = null
 		await process_frame

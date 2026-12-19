@@ -22,7 +22,7 @@ func _run() -> void:
 			if candidate.has_key:
 				water = candidate
 				break
-		if not check(water != null and stage.level_keys.size() == 3 and stage.checkpoint_positions().size() == 3,
+		if not check(water != null and stage.level_keys.size() == 3 and stage.checkpoint_positions().size() == 2,
 				"2-%d: canal obligatorio y tres llaves/faroles" % number):
 			_finish()
 			return

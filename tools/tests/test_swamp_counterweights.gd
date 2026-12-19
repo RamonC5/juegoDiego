@@ -46,7 +46,7 @@ func _run() -> void:
 		var authored: ForestLevelDefinition = load("res://game/data/worlds/world_06/level_%02d.tres" % number)
 		_check(authored.bridges.size() == (1 if number == 1 else 2)
 			and stage.bridges.size() == expected and stage.throw_targets.size() == expected
-			and stage.level_keys.size() == 3 and stage.checkpoint_positions().size() == 3,
+			and stage.level_keys.size() == 3 and stage.checkpoint_positions().size() == 2,
 			id + ": conserva el recorte de ritmo, sus puentes, llaves y faroles")
 		for index in stage.bridges.size():
 			var bridge: RootBridge = stage.bridges[index]

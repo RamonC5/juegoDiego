@@ -18,7 +18,7 @@ func _run() -> void:
 	hero = main.player
 	check(main._hud_title.text == "2–3" and stage.DEFINITION.level_id == DRAFT_ID, "Identidad de 2-3")
 	check(stage.level_keys.size() == 3 and not stage.exit_door.is_open, "Puerta cerrada antes de las tres llaves")
-	check(stage.checkpoint_positions().size() == 3, "Tres faroles")
+	check(stage.checkpoint_positions().size() == 2, "Dos faroles")
 	check(ForestAdventureCatalog.scene_for(DRAFT_ID, main.progress).is_empty(), "2-3 bloqueado en un perfil nuevo")
 	main.progress.record_completion("world_02_level_02", {"seconds": 1, "keys": 3})
 	check(ForestAdventureCatalog.scene_for(DRAFT_ID, main.progress) == "res://game/boot/coral_level_03.tscn", "2-2 desbloquea 2-3")

@@ -47,7 +47,7 @@ func _run() -> void:
 		var origin: float = stage.route_pacing.project(raw_origin + 1000.0) - 1000.0
 		var ok := true
 		if i in [4, 8, 12]:
-			ok = await _move_to(origin + 188) and stage.active_checkpoint_index == i / 4 - 1 and hero.health == 2
+			ok = await _move_to(origin + 188) and stage.active_checkpoint_index == {4: 0, 8: 0, 12: 1}[i] and hero.health == 2
 		if ok and i == 0 and level_number == 3:
 			ok = await _solve_sun_gate()
 		if ok:

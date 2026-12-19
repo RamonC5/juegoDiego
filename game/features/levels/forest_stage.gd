@@ -24,6 +24,8 @@ var total_leaves: int = 0
 var total_crystals: int = 0
 var defeated_enemies: int = 0
 var checkpoint_active: bool = false
+var checkpoint_beacons: Array[Sprite2D] = []
+
 var active_checkpoint_index: int = -1
 var completed: bool = false
 var seconds: float = 0.0
@@ -60,10 +62,13 @@ var _miss_hints_shown: Array[StringName] = []
 
 var route_pacing: RoutePacing
 var original_definition: ForestLevelDefinition
+var _two_campaign_checkpoints := false
+var _checkpoints_for_attempt: Array[Vector2] = []
 
 
 func apply_route_pacing() -> void:
 	var campaign_encounters := EnemyEncounters.is_authored_adventure(DEFINITION)
+	_two_campaign_checkpoints = campaign_encounters
 	route_pacing = RoutePacing.for_level(DEFINITION.level_id)
 	if not route_pacing.bands.is_empty():
 		original_definition = DEFINITION
@@ -78,6 +83,13 @@ func apply_route_pacing() -> void:
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	respawn_position = DEFINITION.spawn
+	if _two_campaign_checkpoints and DEFINITION.checkpoints.size() == 3:
+		# Los claros siguen protegiendo la orilla y el terreno aunque no
+		# guarden. Si el último queda al borde de la meta (Volcán), el
+		# central hace de segundo guardado para dejar un tramo final real.
+		var last := DEFINITION.checkpoints[2]
+		var second := last if inverse_lerp(DEFINITION.spawn.x, DEFINITION.goal.x, last.x) <= 0.84 else DEFINITION.checkpoints[1]
+		_checkpoints_for_attempt.assign([DEFINITION.checkpoints[0], second])
 	for section in DEFINITION.ground_sections:
 		_add_ground_with_tunnel(section)
 	for section in DEFINITION.raised_platforms:
@@ -195,7 +207,8 @@ func _spawn_enemy(index: int) -> ForestEnemy:
 	enemy.kind = DEFINITION.enemy_kinds[index]
 	enemy.player = player
 	enemy.pursuit_bounds = Vector2(60.0, DEFINITION.width - 60.0)
-	enemy.sanctuaries = checkpoint_positions().duplicate()
+	var safe_clearings := authored_rest_positions() if _two_campaign_checkpoints else checkpoint_positions()
+	enemy.sanctuaries = safe_clearings.duplicate()
 	enemy.sanctuaries.push_front(DEFINITION.spawn)
 	if not enemy.is_flyer():
 		_set_enemy_support(enemy, spec)
@@ -337,6 +350,7 @@ func _build_secret() -> void:
 	add_child(secret_grove)
 	# Tótem a la izquierda, sobre suelo firme. Es decorativo, sin colisiones.
 	secret_totem = ForestSecretTotem.new()
+	secret_totem.world_id = DEFINITION.world_id
 	secret_totem.position = DEFINITION.secret_grove + Vector2(-180, 0)
 	add_child(secret_totem)
 	# Hojarasca sobre la trampilla y un rastro inferior hacia el extremo oeste.
@@ -484,8 +498,6 @@ func _build_scenery() -> void:
 		for x in [section.position.x + 55.0, section.end.x - 75.0]:
 			_prop(1, Vector2(x, 611), 92.0, 2)
 	_prop(2, DEFINITION.goal + Vector2(0, 7), 255.0, -2)
-	for at in checkpoint_positions():
-		_prop(3, at + Vector2(0, 6), 180.0, -2)
 
 
 func _add_collectible(at: Vector2, crystal: bool = false, legacy: Vector2 = Vector2.INF) -> void:
@@ -629,9 +641,16 @@ func _marker(at: Vector2, size: Vector2, callback: Callable) -> void:
 
 
 func _build_markers() -> void:
+	const BEACON := preload("res://game/features/levels/mechanisms/checkpoint_beacon.gd")
 	var positions: Array[Vector2] = checkpoint_positions()
 	for index in positions.size():
 		var at: Vector2 = positions[index]
+		var beacon := BEACON.new()
+		beacon.world_id = DEFINITION.world_id
+		beacon.slot = index
+		beacon.position = at
+		add_child(beacon)
+		checkpoint_beacons.append(beacon)
 		_marker(at + Vector2(0, -80), Vector2(115, 190), _on_checkpoint.bind(index))
 	exit_door = KeyExitDoor.new()
 	exit_door.key_definition = DEFINITION.key_definition
@@ -662,6 +681,13 @@ func _on_enemy_defeated(enemy: ForestEnemy, by_throw: bool) -> void:
 
 
 func checkpoint_positions() -> Array[Vector2]:
+	if not _checkpoints_for_attempt.is_empty():
+		return _checkpoints_for_attempt
+	return authored_rest_positions()
+
+
+## Se conservan los claros físicos incluso si ya no sirven de reaparición.
+func authored_rest_positions() -> Array[Vector2]:
 	if not DEFINITION.checkpoints.is_empty():
 		return DEFINITION.checkpoints
 	return [DEFINITION.checkpoint]
@@ -672,6 +698,8 @@ func _on_checkpoint(body: Node2D, index: int = 0) -> void:
 		return
 	checkpoint_active = true
 	active_checkpoint_index = index
+	for beacon in checkpoint_beacons:
+		beacon.show_activation(beacon.slot == index)
 	respawn_position = checkpoint_positions()[index] + Vector2(55, 0)
 	_capture_checkpoint_mechanisms()
 	# Consolidar solo el terreno que queda atrás, incluso si se atacó desde lejos.

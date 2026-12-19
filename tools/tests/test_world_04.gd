@@ -52,7 +52,7 @@ func _ice_run(index: int) -> bool:
 	await step(12)
 	check(def.level_id == "world_04_level_%02d" % (index + 1), "Identidad de Hielo 4-%d" % (index + 1))
 	check(stage.level_keys.size() == 3 and not stage.exit_door.is_open and def.crystal_positions.size() == 3 and stage.total_crystals >= 3, "Tres llaves obligatorias y tres cristales opcionales de ruta, más los del secreto")
-	check(stage.checkpoint_positions().size() == 3 and is_instance_valid(stage.campaign_secret), "Tres faroles reales y el secreto aprobado conserva su escena")
+	check(stage.checkpoint_positions().size() == 2 and is_instance_valid(stage.campaign_secret), "Dos faroles reales y el secreto aprobado conserva su escena")
 	var platform_index := 0
 	for i in def.region_starts.size():
 		var raw_x: float = def.region_starts[i].x
@@ -62,9 +62,9 @@ func _ice_run(index: int) -> bool:
 			continue
 		var x: float = stage.route_pacing.project(raw_x + 1000.0) - 1000.0
 		if i in [3, 6, 9]:
-			var intended: int = [3, 6, 9].find(i)
+			var intended: int = {3: 0, 6: 0, 9: 1}[i]
 			if not check(await _move_to(x + 190) and await _wait_floor() and stage.active_checkpoint_index == intended and hero.health == 2,
-					"Farol %d alcanzado sin curación" % (intended + 1)):
+					"Claro de nieve %d sin curación; solo los extremos guardan" % i):
 				return false
 		match PATTERNS[index][i]:
 			"ensayo":

@@ -57,7 +57,7 @@ func _run() -> void:
 	await step(8)
 	check(stage.DEFINITION.level_id == "world_01_level_03" and main._hud_title.text == "1–3", "Escena e interfaz del tercer nivel")
 	check(stage.DEFINITION.subtitle == "Las raíces de Nudor" and stage.bridges[0].definition.display_name == "Las raíces antiguas", "Nombres acentuados conservados al cargar el recurso")
-	check(stage.checkpoint_positions().size() == 3 and stage.level_keys.size() == 3, "Tres llaves y exactamente tres faroles")
+	check(stage.checkpoint_positions().size() == 2 and stage.level_keys.size() == 3, "Tres llaves y exactamente dos faroles")
 	check(not is_instance_valid(stage.secret_grove) and not is_instance_valid(stage.canopy_secret), "Secreto pendiente, sin construir una ubicación no validada")
 	check(stage.spring_pads.size() == stage.DEFINITION.spring_positions.size() and not stage.spring_pads.is_empty() and stage.enemies.size() == stage.DEFINITION.enemy_spawns.size() and stage.route_pacing.compact(main.level_definition).enemy_spawns.size() < main.level_definition.enemy_spawns.size() and stage.enemies.filter(func(e: ForestEnemy): return e.kind == "bananeco").size() == 4, "Contenido nuevo compuesto en el nivel real")
 	check(stage.firefly != null, "El ayudante puede acompañar en la nueva aventura")
@@ -102,7 +102,7 @@ func _run() -> void:
 		if index in [3, 8, 14]:
 			check(stage.collected_keys.size() == {3: 1, 8: 2, 14: 3}[index], "Llave recogida por contacto físico")
 		if index in [4, 8, 12]:
-			check(stage.active_checkpoint_index == {4: 0, 8: 1, 12: 2}[index] and hero.health == 2, "Contacto con farol conserva las dos vidas actuales")
+			check(stage.active_checkpoint_index == {4: 0, 8: 0, 12: 1}[index] and hero.health == 2, "Contacto con farol conserva las dos vidas actuales")
 	check(stage.crystals == 3 and collection.count("crystal", "world_01_level_03") == 3, "Cristales opcionales persistentes y únicos")
 	check(await ground_to(stage.DEFINITION.goal.x - 20) and stage.completed and not hero.dead, "Ruta completa hasta la salida con tres llaves")
 	check(progression.is_completed("world_01_level_03"), "Resultado independiente del tercer nivel")

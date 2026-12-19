@@ -36,7 +36,7 @@ func _run() -> void:
 		check(stage is CampaignStage, "Escena de campaña y terreno temático reales")
 		check(d.world_id == "world_08" and d.key_definition.theme_id == &"obsidiana", "Llaves de obsidiana")
 		check(stage.level_keys.size() == 3 and not stage.exit_door.is_open, "Puerta cerrada antes de las tres llaves")
-		check(stage.checkpoint_positions().size() == 3 and d.crystal_positions.size() == 3, "Tres faroles y tres cristales opcionales")
+		check(stage.checkpoint_positions().size() == 2 and d.crystal_positions.size() == 3, "Dos faroles y tres cristales opcionales")
 		var secret := (stage as CampaignStage).campaign_secret
 		if not check(await _run_route(d) and LevelProgress.new(save + ".json").is_completed(d.level_id)
 				and not secret.solved and hero.health == 2,
@@ -61,7 +61,7 @@ func _run_route(d: ForestLevelDefinition) -> bool:
 		var start: float = d.region_starts[i].x
 		var end: float = d.region_starts[i + 1].x if i + 1 < d.region_starts.size() else d.width
 		if i in [4, 8, 12]:
-			if not check(await _move_to(start + 187) and stage.active_checkpoint_index == i / 4 - 1
+			if not check(await _move_to(start + 187) and stage.active_checkpoint_index == {4: 0, 8: 1, 12: 1}[i]
 					and hero.health == 2, "Farol %d sin curación" % (i / 4)):
 				return false
 		for j in range(1, d.ground_sections.size()):

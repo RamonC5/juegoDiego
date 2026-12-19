@@ -8,7 +8,6 @@ const ECHO_ORDER := [1, 0]
 const ECHO_X := [540.0, 674.0]
 const ECHO_HALF := 31.0
 const ECHO_TONE := preload("res://game/assets/audio/sfx/corazan_bell_v001.wav")
-const TOTEM_ART: Texture2D = preload("res://game/assets/textures/environments/bosque_esmeralda/mechanisms/secret_totem_v001.png")
 
 var stage: ForestStage
 var data: Dictionary
@@ -31,7 +30,7 @@ var _bridge: ForestPlatform
 var _grille: StaticBody2D
 var _gate_animation: Tween
 var _hint_shown: bool
-var _totem: Sprite2D
+var _totem: ForestSecretTotem
 var _hatch: ForestPlatform
 var _hatch_open: bool
 var _overpass: StaticBody2D
@@ -65,30 +64,18 @@ func _ready() -> void:
 		_ledge(1090, 495, 160)
 		_ledge(1230, 556, 125)
 		_mover(Vector2(108, 589), Vector2(108, base_y + 15), 172.0, false)
-	_totem = Sprite2D.new()
-	_totem.texture = TOTEM_ART
-	_totem.position = Vector2(-66, 538)
-	_totem.scale = Vector2.ONE * (126.0 / TOTEM_ART.get_height())
-	_totem.modulate = world_palette[1]
-	_totem.z_index = 5
-	var alpha := ShaderMaterial.new()
-	alpha.shader = preload("res://game/features/levels/mechanisms/forest_asset_alpha.gdshader")
-	_totem.material = alpha
+	_totem = ForestSecretTotem.new()
+	_totem.world_id = stage.DEFINITION.world_id
+	_totem.position = Vector2(-66, 600)
+	_totem.height = 146.0
 	add_child(_totem)
-	if stage.DEFINITION.key_definition != null:
-		var glyph := Sprite2D.new()
-		glyph.texture = stage.DEFINITION.key_definition.icon_for(0)
-		if glyph.texture != null:
-			glyph.scale = Vector2.ONE * (31.0 / maxf(glyph.texture.get_size().x, glyph.texture.get_size().y))
-			glyph.position = Vector2(-66, 533)
-			glyph.z_index = 6
-			add_child(glyph)
 	_build_puzzle()
 	queue_redraw()
 
 
 func attach_hero(player: DiegoPlayer) -> void:
 	hero = player
+	_totem.hero = player
 	for vine in vines:
 		hero.swinging_vines.append(vine)
 

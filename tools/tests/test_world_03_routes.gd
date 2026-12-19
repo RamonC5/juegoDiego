@@ -51,7 +51,7 @@ func _run() -> void:
 
 		check(data.region_names.size() == 16 and data.key_definition.theme_id == &"arenisca", "16 tramos con llaves de arenisca")
 		check(stage.level_keys.size() == 3 and not stage.exit_door.is_open, "Puerta cerrada antes de las tres llaves")
-		check(stage.checkpoint_positions().size() == 3, "Exactamente tres faroles")
+		check(stage.checkpoint_positions().size() == 2, "Exactamente dos faroles")
 		check(data.crystal_positions.size() == 3 and not stage.root_gates.is_empty() and not stage.moving_platforms.is_empty(),
 			"Cristales opcionales, portones y losas físicas")
 		hero.health = 2
@@ -102,7 +102,7 @@ func _run() -> void:
 			and stage.root_gates.slice(1).all(func(gate: ForestRootGate): return not gate.is_open and not gate._shape.disabled),
 			"La reaparición restaura el primer portón y rearma los dos siguientes")
 		hero.health = 2
-		for index in range(1, 3):
+		for index in range(1, stage.checkpoint_positions().size()):
 			var at := stage.checkpoint_positions()[index]
 			hero.position = at + Vector2(0, -6)
 			hero.velocity = Vector2.ZERO

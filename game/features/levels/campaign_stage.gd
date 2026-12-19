@@ -107,10 +107,6 @@ func _add_platform(rect: Rect2, ground: bool, visible_art: bool = true) -> void:
 
 
 func _build_scenery() -> void:
-	var palette: Array = PALETTES.get(DEFINITION.world_id, [Color("4c382e"), Color("ddd5aa")])
-	for at in checkpoint_positions():
-		var lamp := _prop(3, at + Vector2(0, 6), 147.0, -2)
-		lamp.modulate = palette[1]
 	if DEFINITION.world_id == "world_08":
 		var magma := Node2D.new()
 		magma.z_index = -7

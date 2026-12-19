@@ -59,7 +59,7 @@ func _test_route(number: int) -> bool:
 	definition = stage.DEFINITION
 	var resonance := stage.get_node_or_null("CrystalResonance") as CrystalCaves
 	await step(8)
-	if not check(stage.level_keys.size() == 3 and stage.checkpoint_positions().size() == 3, "5-%d: tres llaves y tres faroles exactos" % number):
+	if not check(stage.level_keys.size() == 3 and stage.checkpoint_positions().size() == 2, "5-%d: tres llaves y dos faroles exactos" % number):
 		return false
 	var native_targets := stage.throw_targets.all(func(item: ForestThrowTarget) -> bool:
 		return item.get_script().resource_path.ends_with("/crystal_gate_station.gd") and item.collision_layer == 0)
@@ -80,9 +80,9 @@ func _test_route(number: int) -> bool:
 	for i in definition.region_starts.size():
 		var x: float = definition.region_starts[i].x
 		var end: float = definition.region_starts[i + 1].x if i + 1 < definition.region_starts.size() else definition.width
-		for farol in definition.checkpoints:
+		for farol in stage.checkpoint_positions():
 			if farol.x > x and farol.x < end:
-				if not check(await move_along(farol.x + 45) and stage.active_checkpoint_index == definition.checkpoints.find(farol)
+				if not check(await move_along(farol.x + 45) and stage.active_checkpoint_index == stage.checkpoint_positions().find(farol)
 						and hero.health == 2, "5-%d farol sin curación después de tramo %d" % [number, i]):
 					return false
 		for bridge in stage.bridges:

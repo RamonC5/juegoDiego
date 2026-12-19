@@ -3,6 +3,7 @@ extends ForestStage
 ## Las balsas, llaves y faroles comparten la lógica de las aventuras existentes.
 
 const SAND: Texture2D = preload("res://game/assets/textures/environments/costa_de_coral/sandbank_v001.webp")
+# Corazán conserva sus conchas decorativas, independientes de los tótems de aventura.
 const SHELL_TOTEM: Texture2D = preload("res://game/assets/textures/environments/costa_de_coral/shell_totem_v001.webp")
 const HEART: Texture2D = preload("res://game/assets/ui/hud_heart.svg")
 const OCEAN := preload("res://game/features/levels/coral/coral_ocean_layout.gd")
@@ -266,9 +267,6 @@ func _build_scenery() -> void:
 	shore.z_index = -9
 	shore.draw.connect(_draw_shore.bind(shore))
 	add_child(shore)
-	for at in checkpoint_positions():
-		var lantern: Sprite2D = _prop(3, at + Vector2(0, 6), 180.0, -2)
-		lantern.modulate = Color("ffd9ab")
 
 
 func start(hero: DiegoPlayer) -> void:
@@ -573,7 +571,7 @@ func _build_secret() -> void:
 	if entrance.x < 0.0:
 		return
 	secret_totem = ForestSecretTotem.new()
-	secret_totem.texture = SHELL_TOTEM
+	secret_totem.world_id = DEFINITION.world_id
 	secret_totem.position = entrance + Vector2(-90, 0)
 	add_child(secret_totem)
 	if DEFINITION.level_number == 2:

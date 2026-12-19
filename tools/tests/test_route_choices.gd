@@ -45,7 +45,7 @@ func _run() -> void:
 			enemy._contact.monitoring = false
 		_assert(stage.has_meta("route_choice_bounds"), id + ": alternativa presente")
 		var bounds: Rect2 = stage.get_meta("route_choice_bounds")
-		_assert(stage.DEFINITION.key_positions.size() == 3 and stage.checkpoint_positions().size() == 3 and not stage.exit_door.is_open,
+		_assert(stage.DEFINITION.key_positions.size() == 3 and stage.checkpoint_positions().size() == 2 and not stage.exit_door.is_open,
 			id + ": los requisitos de salida siguen intactos")
 		var bank_covers := false
 		for rect: Rect2 in stage.DEFINITION.ground_sections:

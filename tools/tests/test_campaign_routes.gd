@@ -63,9 +63,9 @@ func _run() -> void:
 				await process_frame
 			var stage: ForestStage = main.stage
 			check(stage is CampaignStage and stage.DEFINITION.level_id == level_id, "%s entra por la escena real" % level_id)
-			check(stage.level_keys.size() == 3 and stage.checkpoint_positions().size() == 3
+			check(stage.level_keys.size() == 3 and stage.checkpoint_positions().size() == 2
 				and is_instance_valid(stage.exit_door) and not stage.exit_door.is_open,
-				"%s tiene tres llaves, tres faroles y salida cerrada" % level_id)
+				"%s tiene tres llaves, dos faroles y salida cerrada" % level_id)
 			check(stage.enemies.size() == stage.DEFINITION.enemy_spawns.size(), "%s crea sus enemigos" % level_id)
 			main.queue_free()
 			await process_frame

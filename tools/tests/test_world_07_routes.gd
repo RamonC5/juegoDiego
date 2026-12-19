@@ -35,8 +35,8 @@ func run_route(number: int) -> bool:
 	await step(10)
 	check(definition.level_id == expected and stage.level_keys.size() == 3 and not stage.exit_door.is_open,
 		"7-%d carga y las tres llaves son obligatorias" % number)
-	check(stage.checkpoint_positions().size() == 3 and definition.crystal_positions.size() == 3,
-		"7-%d: tres faroles y cristales independientes de la puerta" % number)
+	check(stage.checkpoint_positions().size() == 2 and definition.crystal_positions.size() == 3,
+		"7-%d: dos faroles y cristales independientes de la puerta" % number)
 	hero.health = 2
 	hero.invulnerability = 0.0
 	hero.collision_mask = 1
@@ -58,7 +58,7 @@ func run_route(number: int) -> bool:
 			continue
 		var kind: String = ROUTES[number - 1][index]
 		if index in [4, 8, 12]:
-			if not check(await _move_to(x + 195) and stage.active_checkpoint_index == index / 4 - 1
+			if not check(await _move_to(x + 195) and stage.active_checkpoint_index == {4: 0, 8: 0, 12: 1}[index]
 				and hero.health == 2, "7-%d: farol %d alcanzado sin curación" % [number, index / 4]):
 				return false
 		if kind == "practice":

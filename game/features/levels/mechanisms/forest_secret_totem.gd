@@ -1,11 +1,13 @@
 class_name ForestSecretTotem
 extends Node2D
-## Madera, musgo y helechos raster del bosque. Señal ambiental sin colisión.
+## Señal tallada propia de cada bioma. Solo arte: no intercepta el recorrido.
 
-const TEXTURE: Texture2D = preload("res://game/assets/textures/environments/bosque_esmeralda/mechanisms/secret_totem_v001.png")
+const ART := preload("res://game/features/levels/mechanisms/biome_marker_art.gd")
 const ANIMATION_RADIUS: float = 390.0
 
-var texture: Texture2D = TEXTURE
+var world_id := "world_01"
+var height := 171.0
+var texture: Texture2D
 var hero: DiegoPlayer
 var _phase: float = 0.0
 var _nearby: bool = false
@@ -13,10 +15,9 @@ var _nearby: bool = false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
-	var alpha := ShaderMaterial.new()
-	alpha.shader = preload("res://game/features/levels/mechanisms/forest_asset_alpha.gdshader")
-	material = alpha
+	texture = ART.texture_for(world_id, true)
 	z_index = 4
+	add_to_group("biome_secret_totem")
 	queue_redraw()
 
 
@@ -34,8 +35,9 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	# La raíz queda a ras del suelo. El tronco no se estira ni oscila entero.
-	draw_texture_rect(texture, Rect2(-71, -190, 142, 203), false)
+	var width := height * texture.get_width() / texture.get_height()
+	draw_texture_rect(texture, Rect2(-width * 0.5, 4.0 - height, width, height), false)
 	if _nearby:
-		# Las tallas y la hojarasca también señalan el acceso, sin destellos.
-		var pulse: float = 0.05 + 0.025 * sin(_phase * 1.5)
-		draw_circle(Vector2(0, -71), 17.0, Color(0.75, 0.91, 0.53, pulse))
+		# Un reflejo sutil al acercarse. Sin icono de llave ni señal flotante.
+		var pulse := 0.06 + 0.025 * sin(_phase * 1.5)
+		draw_circle(Vector2(0, -height * 0.65), 13.0, Color(ART.hue_for(world_id), pulse))

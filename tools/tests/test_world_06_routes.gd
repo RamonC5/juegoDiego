@@ -32,8 +32,8 @@ func _run() -> void:
 		await step(10)
 		check(stage.level_keys.size() == 3 and not stage.exit_door.is_open and data.key_definition.theme_id == &"raices",
 			"Tres llaves de raíces y salida cerrada")
-		check(stage.checkpoint_positions().size() == 3 and data.crystal_positions.size() == 3,
-			"Tres faroles y cristales opcionales por aventura")
+		check(stage.checkpoint_positions().size() == 2 and data.crystal_positions.size() == 3,
+			"Dos faroles y cristales opcionales por aventura")
 		check(stage.campaign_secret != null and data.secret_grove.x < 0 and data.canopy_secret.x < 0,
 			"Se conserva el secreto de campaña existente en lugar de añadir una gruta del bosque")
 		if number == 1 and not check(await _manual_practice(stage.vine_crossings[0]),
@@ -51,8 +51,8 @@ func _run() -> void:
 			hero.respawn(at + Vector2(-105, 0))
 			hero.health = 2
 			await step(7)
-			check(await _move_to(at.x + 55) and stage.active_checkpoint_index == i and hero.health == 2,
-				"Farol %d físico sin curación" % (i + 1))
+			check(await _move_to(at.x + 55) and stage.active_checkpoint_index == {0: 0, 1: 0, 2: 1}[i] and hero.health == 2,
+				"Claro %d físico sin curación y solo guardan los señalados" % (i + 1))
 		if number == 2:
 			if not check(await cross_vine_ravine(0, true), "Cruce principal de cinco lianas con saltos reales"):
 				_finish()

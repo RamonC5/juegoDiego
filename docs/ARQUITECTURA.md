@@ -20,6 +20,17 @@ Esta base configura un juego de plataformas lateral 2D para Android y Windows. M
 
 Se conserva la elección artística «opción A» del plan previo, sin redefinirla en esta entrega. El proyecto usa escenas y recursos 2D; la especificación visual detallada y los recursos se incorporarán cuando se trabaje el arte.
 
+## Dos guardados por aventura · 0.32
+
+Las 24 aventuras reales activan dos claros interiores de la ruta. Si el
+último claro queda al borde de la meta, como en Volcán, el central es el
+segundo guardado. El claro sin señal conserva su
+geometría, los márgenes de enemigos y su papel como refugio: en Coral
+sigue seco y en Cumbres sigue siendo una de las cuatro zonas de nieve.
+Solo los dos guardados reales tienen sensor y señal. La reaparición
+espacial y el guardado de progreso conservan sus IDs y reglas; no se
+cura al activar un punto ni se añaden puntos a entrenamientos o arenas.
+
 ## Costa de Coral sumergida · 0.26
 
 `CoralStage` compone los corredores continuos, arrecifes y zanjas sobre la ruta
@@ -469,3 +480,19 @@ Las regresiones se integran en `test_player.gd` y `test_player_movement.gd`, ya 
 - Código de combate: `game/features/bosses/`. Texturas finales futuras: `game/assets/textures/characters/<boss_id>/`. Mantener autoría fuera de las exportaciones mediante `art/.gdignore`.
 - Jefes dañados exclusivamente mediante objetos lanzados durante la vulnerabilidad; nunca por pisotón, contacto u objeto sostenido.
 - Desde 0.15.0, Nudor tiene combate integrado en `game/features/bosses/` y escena `game/boot/forest_boss.tscn`, accesible tras Bosque 1-1, 1-2 y 1-3. Dos poses raster finales en `game/assets/textures/characters/nudor/poses_v001.png`, con malla de brazos y manos, avisos, apertura y derrota. Véanse `docs/jefes/nudor.md` y `docs/pruebas/bosque-1-3-nudor.md` para pruebas y límites (revisión gráfica/dispositivos pendientes).
+
+### Señales de ruta por bioma
+
+Los sensores de reaparición de cada aventura instancian un farol con
+arte propio. Solo el último farol activado se acentúa. Los tótems tienen
+una silueta y un emblema distintos de los faroles; señalan accesos
+opcionales y no parecen pedir una llave. No cambian colisiones ni el
+secreto al que apuntan.
+
+Los atlas raster de `game/assets/textures/environments/campaign/markers/`
+tienen ocho celdas, en orden de campaña de izquierda a derecha y de arriba
+abajo. Bosque usa hoja y talla; Coral, concha y arenisca; Ruinas, disco
+solar de piedra; Hielo, copo, escarcha y acero sin vegetación; Cristal,
+geoda; Pantano, raíces y gota; Cielo, pluma y veleta; Volcán, obsidiana y
+brasas. `test_biome_route_markers.gd` verifica los recursos, su colocación,
+activación y los tótems que instancia cada aventura real.

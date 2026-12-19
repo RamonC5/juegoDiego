@@ -32,9 +32,9 @@ Ocho murciélagos Nóctilo siguen rutas fijas, sin persecución, en grupos de 2,
 
 El usuario elige subir por una liana y recorrer las copas como secreto. Tras el primer farol, un tótem señala el agarre aéreo; ARRIBA trepa manualmente la liana larga. Cinco copas con hojas llevan a una vida adicional por intento y tres ramas permiten bajar al camino. El acceso permanece, el premio no se repite al reentrar y las tres llaves siguen en la ruta principal. La elección real y sus límites figuran en [Bosque 1-2](BOSQUE_1_2.md).
 
-## Tres puntos de guardado sin curación · 18-10-2026
+## Dos puntos de guardado en cada aventura · 19-12-2026
 
-Cada nivel tiene exactamente tres puntos de guardado; activarlos conserva las vidas actuales y su máximo. En Bosque 1-1 están en x=12390, 24390 y 36390, a altura 600, sobre suelo firme. Sustituye la distribución anterior de 12 faroles y su recarga de energía. No añadir puntos por aplicar la pauta histórica de intervalos; repartir los tres para formar cuatro tramos razonables.
+Las 24 aventuras de campaña tienen exactamente dos puntos de guardado en la parte interior del recorrido; activarlos conserva las vidas actuales y su máximo. En Bosque 1-1 se usan los claros firmes de autoría de x=12390 y x=36390 (antes de compactar). El claro del medio (x=24390) conserva su suelo y su resguardo, pero no activa la reaparición. El entrenamiento y los reintentos de jefe no cambian.
 
 La reaparición tras morir mantiene su comportamiento propio. Continúan la consolidación espacial del progreso anterior, el reinicio de lo posterior y la persistencia de colección, equipo y corazón secreto del intento. Los puntos no guardan una posición entre cierres de la aplicación.
 
@@ -86,7 +86,7 @@ Para el **primer bosque** prevalece la reducción específica autorizada a unos 
 
 Dimensionar cada aventura para al menos 15 minutos de ruta principal en primera partida normal. Usar inicialmente un presupuesto de 18–22 minutos y comprobarlo jugando; descontar pausas, cargas, cinemáticas, secretos y repeticiones por derrota. Las rejugadas expertas pueden ser más cortas. No imponer un tiempo de espera para abrir la puerta.
 
-Introducir una o dos dinámicas obligatorias nuevas por nivel y alternar plataformas, exploración, combate y pequeños rompecabezas. Enseñar primero en un lugar seguro, practicar y combinar después. Repartir exactamente tres puntos por nivel; activarlos no cura. Calcular el intervalo de sus cuatro tramos sin añadir faroles. Al reaparecer conservar el tramo anterior al farol y repetir el posterior; una diana pertenece al puente o portón que acciona aunque esté situada antes. Reponer herramientas imprescindibles y permitir regresar a una llave pendiente. Proponer guardado del intento como sistema nuevo para poder continuar otro día.
+Introducir una o dos dinámicas obligatorias nuevas por nivel y alternar plataformas, exploración, combate y pequeños rompecabezas. Enseñar primero en un lugar seguro, practicar y combinar después. Repartir exactamente dos puntos de guardado en el interior de cada aventura; activarlos no cura. Calcular el intervalo de los tres tramos sin añadir faroles. Al reaparecer conservar el tramo anterior al farol y repetir el posterior; una diana pertenece al puente o portón que acciona aunque esté situada antes. Reponer herramientas imprescindibles y permitir regresar a una llave pendiente. Proponer guardado del intento como sistema nuevo para poder continuar otro día.
 
 ## Progresión propuesta del primer mundo
 

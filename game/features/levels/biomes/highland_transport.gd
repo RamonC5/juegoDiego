@@ -44,7 +44,7 @@ static func ensure_practice(level: ForestStage, world: String) -> void:
 			continue
 		if world == "world_08" and level.DEFINITION.level_number == 1 and runway.intersects(Rect2(1340, 410, 260, 200)):
 			continue
-		if (level.DEFINITION.key_positions + level.checkpoint_positions()).any(func(at: Vector2) -> bool:
+		if (level.DEFINITION.key_positions + level.authored_rest_positions()).any(func(at: Vector2) -> bool:
 				return absf(at.x - runway.get_center().x) < 374.0):
 			continue
 		var data := MovingPlatformDefinition.new()
