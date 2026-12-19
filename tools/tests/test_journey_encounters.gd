@@ -121,3 +121,11 @@ func _tongue(main: Node2D, teacher: BiomeEnemy, monkey: BiomeEnemy) -> void:
 	await _step(30)
 	_check(not teacher.active and hero.health == health and not hero.dead,
 		"Lengüín: el pie de Diego lo derrota físicamente durante la apertura")
+	# La animación de derrota libera el cuerpo, pero la fase guarda
+	# su hueco para poder regenerarlo si Diego pierde una vida.
+	var defeated_index := teacher.spawn_index
+	await _step(70)
+	_check(not is_instance_valid(main.stage.enemies[defeated_index]),
+		"Bosque 1-1: el enemigo derrotado ya no existe, su hueco sigue indexado")
+	_check(monkey._local_turn_available(),
+		"Bosque 1-1: la patrulla continúa tras liberarse el enemigo derrotado")

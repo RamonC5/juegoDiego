@@ -155,8 +155,11 @@ func _local_turn_available() -> bool:
 	# resultado del grupo para cada contacto. Los bancos aislados usan grupo.
 	var neighbors: Array = stage.get("enemies") if stage is ForestStage else get_tree().get_nodes_in_group("biome_fauna")
 	for node in neighbors:
+		# El índice conserva el hueco de aparición tras liberar al enemigo.
+		if not is_instance_valid(node):
+			continue
 		var other := node as BiomeEnemy
-		if not is_instance_valid(other) or other == self or not other.active:
+		if other == null or other == self or not other.active:
 			continue
 		var distance := absf(other.global_position.x - global_position.x)
 		var queue_gap := 410.0 if encounter_role != &"" or other.encounter_role != &"" else 280.0
