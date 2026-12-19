@@ -2,6 +2,11 @@ extends Control
 ## Entrada -> mapa -> aventura. El nivel no se carga hasta una selección válida.
 
 const STORY := preload("res://game/features/story/campaign_story.gd")
+const PROLOGUE_SCENE := "res://game/boot/tuti_prologue.tscn"
+const PROLOGUE_LAMP := preload("res://game/assets/textures/environments/campaign/markers/faroles_v002.webp")
+const PROLOGUE_HEIGHT := 62.0
+const MAP_HEADER_HEIGHT := 76.0
+const MAP_SECTION_GAP := 10.0
 
 var initial_page: StringName = &"intro"
 var page: StringName = &"intro"
@@ -12,7 +17,8 @@ var play_button: Button
 var back_button: Button
 var motion_button: Button
 var _replay_button: Button
-var _story_button: Button
+var _prologue_button: Button
+var _prologue_action: Control
 var _map_final_button: Button
 var _title: Label
 var _hero_title: SuperheroTitle
@@ -64,8 +70,7 @@ func _ready() -> void:
 	motion_button.name = "ReducedMotion"
 	_replay_button = _button("Repetir aventuras", _restart_intro)
 	_replay_button.accessibility_name = "Repetir la animación de aventuras"
-	_story_button = _button("Historia de Tuti", _replay_opening)
-	_story_button.accessibility_name = "Rejugar el inicio de la búsqueda de la abuela Tuti"
+	_build_prologue_button()
 	_map_final_button = _button("Rescatar a Tuti", _open_mission_final)
 	_map_final_button.accessibility_name = "Abrir el desenlace sin repetir la victoria sobre Calderón"
 	get_viewport().size_changed.connect(_layout)
@@ -94,6 +99,47 @@ func _button(text: String, action: Callable) -> Button:
 	button.pressed.connect(action)
 	add_child(button)
 	return button
+
+
+func _build_prologue_button() -> void:
+	# La antigua acción de historia tiene un solo destino en el mapa y no
+	# forma parte del catálogo de islas ni de sus desbloqueos.
+	_prologue_button = _button("Mundo 0 · El farol de Tuti", _open_prologue)
+	_prologue_button.name = "PlayTutiPrologue"
+	_prologue_button.accessibility_name = "Mundo cero. El farol de Tuti. Jugar prólogo"
+	_prologue_button.accessibility_description = "Disponible desde el principio. Puedes volver a jugarlo sin cambiar el avance de los mundos."
+	_prologue_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_prologue_button.add_theme_font_size_override("font_size", 25)
+	_prologue_button.add_theme_constant_override("h_separation", 13)
+	_prologue_button.add_theme_constant_override("icon_max_width", 42)
+	var lamp := AtlasTexture.new()
+	lamp.atlas = PROLOGUE_LAMP
+	lamp.region = Rect2(0, 0, 192, 220)
+	lamp.filter_clip = true
+	_prologue_button.icon = lamp
+	var fills := [Color("214745"), Color("295a52"), Color("193c38")]
+	var borders := [Color("d4ae69"), Color("ffe4a0"), Color("ffe4a0")]
+	var states := ["normal", "hover", "pressed"]
+	for i in states.size():
+		var card := _style(fills[i], borders[i])
+		card.content_margin_left = 16
+		card.border_width_bottom = 3
+		_prologue_button.add_theme_stylebox_override(states[i], card)
+	# El rótulo de la derecha es decoración del mismo botón, no un segundo foco.
+	_prologue_action = Control.new()
+	_prologue_action.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_prologue_action.draw.connect(_draw_prologue_action)
+	_prologue_button.add_child(_prologue_action)
+
+
+func _draw_prologue_action() -> void:
+	var font: Font = _prologue_button.get_theme_default_font()
+	var text := "Jugar prólogo  ›"
+	var font_size := 19
+	var metrics := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size)
+	var origin := Vector2(_prologue_action.size.x - metrics.x, (PROLOGUE_HEIGHT - metrics.y) / 2.0 + font.get_ascent(font_size))
+	_prologue_action.draw_string(font, origin, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size, Color("ffe4a0"))
+
 
 
 func _style(fill: Color, border: Color) -> StyleBoxFlat:
@@ -125,6 +171,9 @@ func show_intro() -> void:
 	if _loading:
 		return
 	page = &"intro"
+	# El ciclo explícito del mapa no debe atrapar Tab cuando las islas están ocultas.
+	motion_button.focus_next = NodePath()
+	motion_button.focus_previous = NodePath()
 	intro.show()
 	_title.hide()
 	_hero_title.show()
@@ -132,7 +181,7 @@ func show_intro() -> void:
 	play_button.show()
 	back_button.hide()
 	_replay_button.visible = not settings.menu_reduced_motion
-	_story_button.show()
+	_prologue_button.hide()
 	_map_final_button.hide()
 	_hero_title.restart()
 	_subtitle.text = "Sigue los faroles.\nRescata a la abuela Tuti."
@@ -154,7 +203,7 @@ func show_map() -> void:
 	play_button.hide()
 	back_button.show()
 	_replay_button.hide()
-	_story_button.hide()
+	_prologue_button.show()
 	_map_final_button.visible = world_map.progress.is_completed("world_08_boss")
 	_map_final_button.text = "Repetir desenlace" if world_map.progress.is_completed(STORY.RESCUE_ID) else "Rescatar a Tuti"
 	_title.text = "Elige tu mundo"
@@ -162,8 +211,28 @@ func show_map() -> void:
 	_subtitle.text = ""
 	_status.text = "Recorridos de prueba · Los jefes pendientes no están incluidos." if WorldCatalog.preview_routes() else STORY.objective_for_map(world_map.progress)
 	_layout()
-	world_map.world_buttons[0].grab_focus()
+	_link_map_focus()
+	_prologue_button.grab_focus()
 	_log_map_ready.call_deferred()
+
+
+func _link_map_focus() -> void:
+	var ordered: Array[Button] = [_prologue_button]
+	ordered.append_array(world_map.world_buttons)
+	if _map_final_button.visible:
+		ordered.append(_map_final_button)
+	ordered.append(back_button)
+	ordered.append(motion_button)
+	for i in ordered.size():
+		var button := ordered[i]
+		button.focus_next = button.get_path_to(ordered[(i + 1) % ordered.size()])
+		button.focus_previous = button.get_path_to(ordered[posmod(i - 1, ordered.size())])
+	var forest := world_map.world_buttons[0]
+	_prologue_button.focus_neighbor_bottom = _prologue_button.get_path_to(forest)
+	for i in world_map.world_buttons.size():
+		if WorldCatalog.WORLDS[i].cell.y == 0:
+			var island := world_map.world_buttons[i]
+			island.focus_neighbor_top = island.get_path_to(_prologue_button)
 
 
 func _log_intro_ready() -> void:
@@ -175,6 +244,9 @@ func _log_map_ready() -> void:
 	var point: Vector2 = world_map.world_buttons[0].get_global_rect().get_center() / get_viewport_rect().size
 	var locked: Vector2 = world_map.world_buttons[2].get_global_rect().get_center() / get_viewport_rect().size
 	print("SUPER_DIEGO_MAP_READY worlds=8 unlocked=world_01,world_02 forest=%.4f,%.4f locked=%.4f,%.4f" % [point.x, point.y, locked.x, locked.y])
+	if _prologue_button.is_visible_in_tree():
+		var prologue: Vector2 = _prologue_button.get_global_rect().get_center() / get_viewport_rect().size
+		print("SUPER_DIEGO_PROLOGUE_TILE center=%.4f,%.4f" % [prologue.x, prologue.y])
 
 
 func _toggle_motion() -> void:
@@ -188,15 +260,8 @@ func _restart_intro() -> void:
 	_hero_title.restart()
 
 
-func _replay_opening() -> void:
-	if _loading:
-		return
-	_loading = true
-	var adventure: Node2D = load("res://game/boot/main.tscn").instantiate()
-	adventure.set_meta(&"replay_tuti_opening", true)
-	get_tree().root.add_child(adventure)
-	get_tree().current_scene = adventure
-	queue_free()
+func _open_prologue() -> void:
+	_open_map_scene(PROLOGUE_SCENE, "Preparando el prólogo…", "No se pudo abrir el prólogo. Vuelve a intentarlo.")
 
 
 func _open_mission_final() -> void:
@@ -236,13 +301,22 @@ func _layout() -> void:
 	if page == &"map":
 		_title.add_theme_font_size_override("font_size", 36)
 		_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_title.position = Vector2(area.position.x + 145, area.position.y + 19)
-		_title.size = Vector2(area.size.x - 435, 52)
-		_eyebrow.position = Vector2(area.position.x + 145, area.position.y - 2)
-		_eyebrow.size = Vector2(area.size.x - 435, 28)
+		var header_inset := motion_button.size.x + 16.0
+		_title.position = Vector2(area.position.x + header_inset, area.position.y + 19)
+		_title.size = Vector2(area.size.x - 2.0 * header_inset, 52)
+		_eyebrow.position = Vector2(area.position.x + header_inset, area.position.y - 2)
+		_eyebrow.size = Vector2(area.size.x - 2.0 * header_inset, 28)
 		_eyebrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		world_map.position = area.position + Vector2(0, 76)
-		world_map.size = Vector2(area.size.x, area.size.y - (132 if _map_final_button.visible else 120))
+		var prologue_width := minf(area.size.x, 550.0)
+		_prologue_button.position = area.position + Vector2((area.size.x - prologue_width) * 0.5, MAP_HEADER_HEIGHT)
+		_prologue_button.size = Vector2(prologue_width, PROLOGUE_HEIGHT)
+		_prologue_action.position = Vector2(0, 0)
+		_prologue_action.size = Vector2(prologue_width - 18.0, PROLOGUE_HEIGHT)
+		_prologue_action.queue_redraw()
+		# La tarjeta usa su propia fila, nunca tapa las ilustraciones ni los blancos de toque.
+		var islands_top := MAP_HEADER_HEIGHT + PROLOGUE_HEIGHT + MAP_SECTION_GAP
+		world_map.position = area.position + Vector2(0, islands_top)
+		world_map.size = Vector2(area.size.x, area.size.y - islands_top - (56 if _map_final_button.visible else 44))
 		if _map_final_button.visible:
 			_map_final_button.position = Vector2(area.end.x - 200, area.end.y - 54)
 			_map_final_button.size = Vector2(200, 54)
@@ -263,8 +337,6 @@ func _layout() -> void:
 		play_button.size = Vector2(330, 72)
 		_replay_button.position = play_button.position + Vector2(0, 87)
 		_replay_button.size = Vector2(180, 52)
-		_story_button.position = _replay_button.position + Vector2(192, 0)
-		_story_button.size = Vector2(172, 52)
 		intro.position = _safe.position
 		intro.size = _safe.size
 
@@ -276,23 +348,32 @@ func _request_world(world_id: String) -> void:
 	if target.is_empty():
 		_status.text = WorldCatalog.unavailable_reason(world_id, world_map.progress)
 		return
+	_open_map_scene(target, "Preparando aventura…", "No se pudo abrir la aventura. Vuelve a intentarlo.")
+
+
+func _open_map_scene(target: String, wait_text: String, error_text: String) -> void:
+	if _loading:
+		return
 	_loading = true
-	_status.text = "Preparando aventura…"
-	for button in world_map.world_buttons:
+	_status.text = wait_text
+	var controls: Array[Button] = [_prologue_button, back_button, motion_button, _map_final_button]
+	controls.append_array(world_map.world_buttons)
+	var focused: Control = get_viewport().gui_get_focus_owner()
+	for button in controls:
 		button.disabled = true
-	back_button.disabled = true
-	motion_button.disabled = true
 	# Mostrar la carga antes de importar el escenario. Ignorar dobles pulsaciones.
 	await get_tree().process_frame
 	await get_tree().process_frame
-	var error: Error = get_tree().change_scene_to_file(target)
+	var error := ERR_FILE_NOT_FOUND
+	if ResourceLoader.exists(target, "PackedScene"):
+		error = get_tree().change_scene_to_file(target)
 	if error != OK:
 		_loading = false
-		for button in world_map.world_buttons:
+		for button in controls:
 			button.disabled = false
-		back_button.disabled = false
-		motion_button.disabled = false
-		_status.text = "No se pudo abrir la aventura. Vuelve a intentarlo."
+		if is_instance_valid(focused):
+			focused.grab_focus()
+		_status.text = error_text
 
 
 func _unhandled_input(event: InputEvent) -> void:

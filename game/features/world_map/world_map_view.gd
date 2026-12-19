@@ -5,6 +5,8 @@ extends Control
 signal world_requested(world_id: String)
 
 const PAINTING: Texture2D = preload("res://game/assets/textures/world_map/adventure_islands_v001.webp")
+const LABEL_SIZE := 19
+const LABEL_MIN_SIZE := 15
 var map_rect := Rect2()
 var world_buttons: Array[Button] = []
 var _world_labels: Array[Label] = []
@@ -40,7 +42,7 @@ func _ready() -> void:
 		label.text = "%d · %s\n%s" % [index + 1, world.name, "ENTRAR" if unlocked else "BLOQUEADO"]
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		label.add_theme_font_size_override("font_size", 19)
+		label.add_theme_font_size_override("font_size", LABEL_SIZE)
 		label.add_theme_color_override("font_color", Color("fff2cd"))
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var card := StyleBoxFlat.new()
@@ -63,13 +65,23 @@ func _layout() -> void:
 	var painted_size := Vector2(PAINTING.get_size()) * factor
 	map_rect = Rect2((size - painted_size) * 0.5, painted_size)
 	var cell_size := painted_size / Vector2(4, 2)
+	# Dejar sitio dentro de las ocho tarjetas tras reservar la fila del prólogo.
+	# Medir los nombres en vez de dejar que un rótulo ensanche y pise otra isla.
+	var longest := 1.0
+	var font: Font = _world_labels[0].get_theme_default_font()
+	for label in _world_labels:
+		longest = maxf(longest, font.get_string_size(label.text.get_slice("\n", 0), HORIZONTAL_ALIGNMENT_LEFT, -1.0, LABEL_SIZE).x)
+	var font_size := clampi(floori(LABEL_SIZE * (cell_size.x - 24.0) / longest), LABEL_MIN_SIZE, LABEL_SIZE)
 	for index in world_buttons.size():
 		var cell: Vector2i = WorldCatalog.WORLDS[index].cell
 		var button: Button = world_buttons[index]
 		button.size = cell_size - Vector2(12, 8)
 		button.position = map_rect.position + Vector2(cell) * cell_size + Vector2(6, 4)
-		_world_labels[index].position = Vector2(0, button.size.y - 62)
-		_world_labels[index].size = Vector2(button.size.x, 62)
+		var label: Label = _world_labels[index]
+		if label.get_theme_font_size("font_size") != font_size:
+			label.add_theme_font_size_override("font_size", font_size)
+		label.position = Vector2(0, button.size.y - 62)
+		label.size = Vector2(button.size.x, 62)
 	queue_redraw()
 
 

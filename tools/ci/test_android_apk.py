@@ -315,6 +315,54 @@ def verify_installed_identity(prefix: str) -> None:
     raise RuntimeError("Android no mostró la ficha Super Diego tras esperar a que terminase de cargar.")
 
 
+PROLOGUE_TILE = re.compile(r"SUPER_DIEGO_PROLOGUE_TILE center=([0-9.]+),([0-9.]+)")
+PROLOGUE_READY = re.compile(r"SUPER_DIEGO_PROLOGUE_READY back=([0-9.]+),([0-9.]+)")
+PROLOGUE_LAMP = re.compile(r"SUPER_DIEGO_PROLOGUE_LAMP n=1(?=\s|$)")
+MAP_READY = re.compile(r"SUPER_DIEGO_MAP_READY worlds=8 unlocked=world_01,world_02 "
+                       r"forest=([0-9.]+),([0-9.]+) locked=([0-9.]+),([0-9.]+)")
+
+
+def await_screen(marker: re.Pattern, label: str, previous: int = 0) -> tuple[re.Match, str]:
+    deadline = time.monotonic() + 30
+    while time.monotonic() < deadline:
+        record = logs()
+        events = list(marker.finditer(record))
+        if len(events) > previous:
+            return events[-1], record
+        time.sleep(.65)
+    raise RuntimeError(f"No se confirmó {label} en el APK instalado.")
+
+
+def tap_coordinates(match: re.Match, width: int, height: int) -> None:
+    x, y = float(match[1]), float(match[2])
+    if not (0.01 < x < 0.99 and 0.01 < y < 0.99):
+        raise RuntimeError("El botón del prólogo quedó fuera del área pulsable.")
+    adb("shell", "input", "tap", str(round(width * x)), str(round(height * y)))
+
+
+def play_prologue_from_map(prefix: str, width: int, height: int) -> str:
+    tile, record = await_screen(PROLOGUE_TILE, "el Mundo 0 en el mapa")
+    old_ready = len(PROLOGUE_READY.findall(record))
+    old_lamps = len(PROLOGUE_LAMP.findall(record))
+    old_maps = len(MAP_READY.findall(record))
+    tap_coordinates(tile, width, height)
+    back, _ = await_screen(PROLOGUE_READY, "el prólogo jugable", old_ready)
+    screenshot(f"{prefix}_mundo_00.png")
+    classic = ClassicGestures(width, height)
+    for _ in range(12):
+        classic.hold("right", 1550)
+        time.sleep(.45)
+        if len(PROLOGUE_LAMP.findall(logs())) > old_lamps:
+            break
+    else:
+        raise RuntimeError("Diego no encendió el primer farol del prólogo con los gestos reales.")
+    screenshot(f"{prefix}_primer_farol_tuti.png")
+    # Volver no requiere terminar ni marca la campaña como completada.
+    tap_coordinates(back, width, height)
+    _, record = await_screen(MAP_READY, "el regreso desde el Mundo 0 al mapa", old_maps)
+    return record
+
+
 def enter_forest_from_map(prefix: str) -> str:
     """Recorrer entrada, mapa y candado mediante toques reales en el APK."""
     collected = ""
@@ -335,13 +383,19 @@ def enter_forest_from_map(prefix: str) -> str:
     match = None
     while time.monotonic() < deadline:
         collected += logs()
-        match = re.search(r"SUPER_DIEGO_MAP_READY worlds=8 unlocked=world_01,world_02 forest=([0-9.]+),([0-9.]+) locked=([0-9.]+),([0-9.]+)", collected)
+        match = MAP_READY.search(collected)
         if match:
             break
         time.sleep(1)
     if not match:
         raise RuntimeError("Jugar ahora no abrió el mapa de ocho mundos.")
     screenshot(f"{prefix}_mapa.png")
+    returned_map = play_prologue_from_map(prefix, width, height)
+    collected += returned_map
+    map_positions = list(MAP_READY.finditer(returned_map))
+    if not map_positions:
+        raise RuntimeError("No reapareció el selector de los ocho mundos.")
+    match = map_positions[-1]
     adb("shell", "input", "tap", str(int(width * float(match[3]))), str(int(height * float(match[4]))))
     time.sleep(.7)
     collected += logs()
@@ -444,6 +498,7 @@ def exercise(apk: Path, prefix: str, require_marker: bool) -> dict:
             "screen": [width, height],
             "enemy_art_marker": forest_art_ready(collected, EXPECTED_COMPACT_ENEMIES if require_marker else EXPECTED_ENEMIES),
             "entrance_map_verified": require_marker,
+            "world_00_first_lamp_verified": require_marker,
             "compact_route_goal_px": int(pace[1]) if pace else None,
             "platform_posture": posture,
             "visible_touch_pad": False if require_marker else None,

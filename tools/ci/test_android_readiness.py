@@ -6,7 +6,8 @@ from unittest.mock import patch
 
 from test_android_apk import (EXPECTED_ENEMIES, FOREST_LEVEL,
                               enemy_count_from_level, forest_art_ready, platform_stand_ready,
-                              exercise_platform_posture, visible_pad, ClassicGestures)
+                              exercise_platform_posture, visible_pad, ClassicGestures,
+                              play_prologue_from_map, PROLOGUE_READY, MAP_READY, PROLOGUE_TILE)
 from test_android_apk import verify_installed_identity
 
 
@@ -126,6 +127,25 @@ class ForestReadinessTests(unittest.TestCase):
         moves = [args.args[-1] for args in adb_mock.call_args_list]
         self.assertIn("input swipe 1116 552 660 552 340", moves)
         self.assertEqual(moves.count("input swipe 684 552 1116 552 670"), 2)
+
+    def test_prologue_uses_real_tap_drag_and_return_to_map(self):
+        map_line = "SUPER_DIEGO_MAP_READY worlds=8 unlocked=world_01,world_02 forest=0.2100,0.44 locked=0.6100,0.48"
+        frames = [
+            (PROLOGUE_TILE.search("SUPER_DIEGO_PROLOGUE_TILE center=0.3000,0.2400"), map_line),
+            (PROLOGUE_READY.search("SUPER_DIEGO_PROLOGUE_READY back=0.0700,0.0640"), ""),
+            (MAP_READY.search(map_line), map_line + "\n" + map_line),
+        ]
+        with patch("test_android_apk.await_screen", side_effect=frames) as waits, \
+                patch("test_android_apk.adb") as adb_mock, \
+                patch("test_android_apk.time.sleep"), \
+                patch("test_android_apk.logs", side_effect=["", "SUPER_DIEGO_PROLOGUE_LAMP n=1"]), \
+                patch("test_android_apk.screenshot") as capture:
+            self.assertEqual(play_prologue_from_map("nuevo", 2000, 1000), map_line + "\n" + map_line)
+        self.assertEqual(adb_mock.call_args_list[0].args, ("shell", "input", "tap", "600", "240"))
+        self.assertEqual(adb_mock.call_args_list[1].args, ("shell", "input swipe 1140 690 1860 690 1550"))
+        self.assertEqual(adb_mock.call_args_list[3].args, ("shell", "input", "tap", "140", "64"))
+        self.assertEqual(waits.call_args_list[-1].args[-1], 1)
+        self.assertEqual(capture.call_count, 2)
 
     def test_identity_reopens_settings_after_observed_return_to_launcher(self):
         home = ET.fromstring('<hierarchy><node package="com.google.android.apps.nexuslauncher" text="" /></hierarchy>')

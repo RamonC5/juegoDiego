@@ -1,10 +1,23 @@
 # Super Diego · El rescate de la abuela Tuti
 
-El farol de prólogo se enciende al acercarse con los controles habituales.
-Tuti enseña la señal y Calderón aparece antes de que arranque la búsqueda.
-La escena no bloquea la marcha, no añade guardados y se puede omitir desde el
-primer momento. «Historia de Tuti» en la entrada permite rejugarla aun con un
-perfil antiguo. Una aventura superada no obliga a ver el prólogo otra vez.
+## Mundo 0 · El farol de Tuti
+
+El primer acceso del mapa abre un prólogo jugable corto, separado de las
+24 aventuras. Diego acompaña a Tuti y enciende sus tres faroles al
+acercarse con sus controles habituales. La aparición de Calderón da paso
+a la búsqueda. Se puede omitir desde el inicio, volver al mapa en cualquier
+momento o elegir **Jugar Bosque 1-1** al terminar. No obliga a jugarlo para
+entrar en el Bosque y sigue disponible para rejugar.
+
+No contiene enemigos obligatorios, llaves, colección, secretos ni nuevos
+puntos de guardado de campaña. Al terminar u omitir se guarda un indicador
+narrativo separado. Así no se repite el secuestro si se entra en Bosque 1-1
+después del prólogo. Quien entra directamente en Bosque por primera vez
+todavía recibe la introducción original para entender quién es Tuti. El
+orden, desbloqueos, victorias y récords de los ocho mundos numerados no
+cambian, ni hay migración de partidas.
+
+## Campaña
 
 Los objetivos de campaña presentan el siguiente paso de la misión. Los faroles
 narrativos de entrada y las escenas de victoria muestran cambios de paisaje,

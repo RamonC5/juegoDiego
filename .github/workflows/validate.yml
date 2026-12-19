@@ -176,6 +176,19 @@ jobs:
             exit 1
           fi
 
+      - name: Comprobar el Mundo 0 y su entrada sin partidas previas
+        shell: bash
+        run: |
+          set -euo pipefail
+          for suite in test_prologue_marker test_prologue_selector test_tuti_prologue; do
+            export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/prologo-tests.XXXXXX")"
+            timeout 140s "$GODOT_BIN" --headless --path . --fixed-fps 60 \
+              --script "tools/tests/$suite.gd" 2>&1 | tee ".godot-logs/$suite.log"
+            if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' ".godot-logs/$suite.log"; then
+              exit 1
+            fi
+          done
+
       - name: Comprobar la ampliación y la persecución
         shell: bash
         run: |

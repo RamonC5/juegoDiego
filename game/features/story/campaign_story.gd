@@ -1,10 +1,11 @@
 extends RefCounted
 ## Relato de campaña derivado del nivel y de las victorias existentes.
-## No guarda nuevos campos, altera el mapa lógico ni cambia un requisito.
+## El prólogo guarda aparte su propio indicador; la campaña no cambia.
 
 const TRAIL := "res://game/features/story/story_trail.gd"
 const PAYOFF := "res://game/features/story/story_payoff.gd"
 const RESCUE_ID := "campaign_tuti_rescue"
+const PROLOGUE_STATUS_PATH := "user://tuti_story.cfg"
 
 const MILESTONES := {
 	"world_01": {"title": "Puente abierto", "line": "Nudor aparta las raíces. El puente vuelve a llevar a la costa.", "next": "Cruzar hacia la costa"},
@@ -31,6 +32,32 @@ const TRAIL_LINES := {
 static var introduction_seen := false
 
 
+## Evita repetir el secuestro en Bosque 1-1 después de jugar el Mundo 0.
+## El indicador nunca se mezcla con los récords ni las llaves de campaña.
+static func mark_prologue_seen(storage_path: String = PROLOGUE_STATUS_PATH) -> Error:
+	introduction_seen = true
+	if _read_prologue_marker(storage_path):
+		return OK
+	var state := ConfigFile.new()
+	state.set_value("story", "prologue_seen", true)
+	var temporary := storage_path + ".tmp"
+	var error := state.save(temporary)
+	if error != OK:
+		return error
+	return DirAccess.rename_absolute(temporary, storage_path)
+
+
+static func has_seen_prologue(storage_path: String = PROLOGUE_STATUS_PATH) -> bool:
+	return introduction_seen or _read_prologue_marker(storage_path)
+
+
+static func _read_prologue_marker(storage_path: String) -> bool:
+	if not FileAccess.file_exists(storage_path):
+		return false
+	var state := ConfigFile.new()
+	return state.load(storage_path) == OK and state.get_value("story", "prologue_seen", false) == true
+
+
 static func milestone_for(world_id: String) -> Dictionary:
 	return MILESTONES.get(world_id, {})
 
@@ -46,7 +73,7 @@ static func objective_for_map(progress: LevelProgress) -> String:
 	return "Rescata a la abuela Tuti · Sigue los faroles"
 
 
-static func install(main: Node2D) -> void:
+static func install(main: Node2D, prologue_path: String = PROLOGUE_STATUS_PATH) -> void:
 	var stage := main.stage as ForestStage
 	if stage == null:
 		return
@@ -56,7 +83,7 @@ static func install(main: Node2D) -> void:
 		return
 	var force := bool(main.get_meta(&"replay_tuti_opening", false))
 	var introduction: bool = world == "world_01" and (force or (
-		not introduction_seen and not main.progress.is_completed("world_01_level_01")
+		not main.progress.is_completed("world_01_level_01") and not has_seen_prologue(prologue_path)
 	))
 	var scene: Node2D = load(TRAIL).new()
 	scene.name = "TutiStoryTrail"
