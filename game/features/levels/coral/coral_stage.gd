@@ -77,36 +77,40 @@ func _select_physical_beaches() -> Array[Vector2]:
 
 
 func _add_ground_with_tunnel(rect: Rect2) -> void:
-	var cuts: Array[Vector2] = []
+	# Recortar la arena seca en ambas costas y hundir el fondo entre ellas.
+	# La rampa ya no forma una cubeta que vuelva a empujar a Diego arriba.
+	var beaches: Array[Vector2] = []
+	var beds: Array[Vector2] = []
 	if absf(rect.position.y - 600.0) < 0.1:
 		for beach in _physical_beaches:
-			var end := beach.x + beach.y * CoralWater.BEACH_WET_RUNOUT
-			var dry := beach.x - beach.y * CoralWater.BEACH_DRY_RUNOUT
-			var cut := Vector2(maxf(rect.position.x, minf(dry, end)),
-				minf(rect.end.x, maxf(dry, end)))
-			if cut.x < cut.y:
-				cuts.append(cut)
-	cuts.sort_custom(func(left: Vector2, right: Vector2) -> bool: return left.x < right.x)
-	var cursor := rect.position.x
-	for cut in cuts:
-		_add_ground_with_trench(rect, cursor, cut.x)
-		cursor = maxf(cursor, cut.y)
-	_add_ground_with_trench(rect, cursor, rect.end.x)
-
-
-func _add_ground_with_trench(rect: Rect2, left: float, right: float) -> void:
-	var before := left
-	for at in _trenches:
-		if at.y <= before or at.x >= right:
+			beaches.append(Vector2(minf(beach.x - beach.y * CoralWater.BEACH_DRY_RUNOUT,
+				beach.x + beach.y * CoralWater.BEACH_WET_RUNOUT),
+				maxf(beach.x - beach.y * CoralWater.BEACH_DRY_RUNOUT, beach.x + beach.y * CoralWater.BEACH_WET_RUNOUT)))
+		for span in _ocean_spans:
+			if _physical_beaches.has(Vector2(span.x, 1)) and _physical_beaches.has(Vector2(span.y, -1)):
+				beds.append(span)
+	var limits: Array[float] = [rect.position.x, rect.end.x]
+	for cut in beaches + beds + _trenches:
+		for limit: float in [cut.x, cut.y]:
+			if limit > rect.position.x and limit < rect.end.x:
+				limits.append(limit)
+	limits.sort()
+	for i in range(limits.size() - 1):
+		var left := limits[i]
+		var right := limits[i + 1]
+		var center := (left + right) * 0.5
+		if right - left < 0.001 or _in_spans(beaches, center):
 			continue
-		var edge := maxf(before, at.x)
-		if edge > before:
-			_add_platform(Rect2(before, rect.position.y, edge - before, rect.size.y), true)
-		var end := minf(right, at.y)
-		_add_platform(Rect2(edge, 930.0, end - edge, rect.size.y), true)
-		before = end
-	if before < right:
-		_add_platform(Rect2(before, rect.position.y, right - before, rect.size.y), true)
+		var height := rect.position.y
+		if _in_spans(_trenches, center):
+			height = 930.0
+		elif _in_spans(beds, center):
+			height = CoralWater.BEACH_BED
+		_add_platform(Rect2(left, height, right - left, rect.size.y), true)
+
+
+static func _in_spans(spans: Array[Vector2], x: float) -> bool:
+	return spans.any(func(span: Vector2) -> bool: return x > span.x and x < span.y)
 
 
 func _add_physical_beach(at: Vector2) -> void:
@@ -118,9 +122,14 @@ func _add_physical_beach(at: Vector2) -> void:
 	beach.z_index = -1
 	# Terminar plano por ambos lados: dejar la arista del rectángulo viejo
 	# lejos del talud evita enganchar el borde delantero de la cápsula.
-	var edge := PackedVector2Array([Vector2(-CoralWater.BEACH_DRY_RUNOUT, 600), Vector2(0, 600), Vector2(24, 603), Vector2(54, 617),
-		Vector2(84, 639), Vector2(114, 665), Vector2(145, 692), Vector2(185, 727),
-		Vector2(205, 739), Vector2(240, 727), Vector2(295, 688), Vector2(355, 633), Vector2(400, 600), Vector2(CoralWater.BEACH_WET_RUNOUT, 600)])
+	var paired := _ocean_spans.any(func(span: Vector2) -> bool:
+		return (at == Vector2(span.x, 1) or at == Vector2(span.y, -1)) \
+			and _physical_beaches.has(Vector2(span.x, 1)) and _physical_beaches.has(Vector2(span.y, -1)))
+	var bed := CoralWater.BEACH_BED if paired else 600.0
+	var edge := PackedVector2Array([Vector2(-CoralWater.BEACH_DRY_RUNOUT, 600), Vector2(0, 600),
+		Vector2(24, 602), Vector2(54, 617), Vector2(84, 636), Vector2(119, 654),
+		Vector2(165, 679), Vector2(221, 700), Vector2(285, 718),
+		Vector2(400, bed), Vector2(CoralWater.BEACH_WET_RUNOUT, bed)])
 	edge = _smooth_beach_profile(edge)
 	for index in edge.size():
 		edge[index].x *= at.y
@@ -378,7 +387,8 @@ func _try_reef_near(water: CoralWater, at: float, sequence: int) -> bool:
 		if number != 1 or not up:
 			rocks.append(Rect2(x - 39.0, water.surface_y() - 24.0, 78.0, roof - water.surface_y() + 24.0))
 		if number != 1 or up:
-			rocks.append(Rect2(x - 39.0, bed, 78.0, 606.0 - bed))
+			var base := CoralWater.BEACH_BED + 6.0 if water.shore_banks == Vector2.ONE else 606.0
+			rocks.append(Rect2(x - 39.0, bed, 78.0, base - bed))
 		if rocks.all(_free_reef_space):
 			var point := Vector2(x, (maxf(roof, water.surface_y() + 96.0) + bed) * 0.5 + 51.0)
 			# Solo algunos pasos pertenecen al puerto. Los demás son terreno,

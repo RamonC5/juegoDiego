@@ -32,7 +32,13 @@ func _run() -> void:
 	root.add_child(selector)
 	current_scene = selector
 	await _advance(4, false)
-	selector.level_buttons[0].pressed.emit()
+	var adventure := clampi(int(OS.get_environment("SUPER_DIEGO_CORAL_CAPTURE_LEVEL")), 1, 3)
+	if adventure > 1:
+		for i in range(1, adventure):
+			progress.record_completion("world_02_level_%02d" % i, {})
+		# La lista se construye al entrar, no cambia al preparar los guardados.
+		selector.level_buttons[adventure - 1].disabled = false
+	selector.level_buttons[adventure - 1].pressed.emit()
 	await _advance(10, false)
 	game = current_scene as Node2D
 	if game == null:
@@ -52,29 +58,28 @@ func _run() -> void:
 	if destination.is_empty():
 		destination = "res://art/levels/costa_de_coral/shore_preview"
 	DirAccess.make_dir_recursive_absolute(destination)
-	game.set_process(false)
 	game._reward_toast.hide()
 	# Oculta solamente el dibujo de la guía táctil en la captura.
 	game.touch.modulate.a = 0.0
-	hero.respawn(Vector2(shore - 55, 600))
+	hero.respawn(Vector2(shore - 285, 600))
 	var contact := Vector2(945, 350)
 	await _advance(14)
 	_touch(contact, true)
 	var swum := false
 	var waded := false
-	for i in 200:
+	for i in 350:
 		_drag(contact + Vector2(58, 0))
 		await _advance(1)
 		waded = waded or (not hero.controls.swimming and hero._wade_depth > 0.1)
-		if hero.swim_water == ocean and hero.position.x > shore + 245.0:
+		if hero.swim_water == ocean and hero.position.x > shore + 628.0:
 			swum = true
 			break
 	# Un arco corto en profundidad ya con la misma mano, luego volver a orilla.
 	for i in 53:
-		_drag(contact + Vector2(36, -22) if i < 29 else contact + Vector2(-60, 9))
+		_drag(contact + Vector2(40, 23) if i < 22 else contact + Vector2(-60, 0))
 		await _advance(1)
 	var returned := false
-	for i in 195:
+	for i in 340:
 		_drag(contact + Vector2(-81, 0))
 		await _advance(1)
 		if hero.position.x < shore - 47.0 and not hero.controls.swimming and hero.is_on_floor():
@@ -96,14 +101,11 @@ func _run() -> void:
 func _advance(count: int, record: bool = true) -> void:
 	for i in count:
 		await physics_frame
-		if is_instance_valid(game) and is_instance_valid(hero):
-			game._camera.position = hero.position + Vector2(93, -195)
-			game._camera.force_update_scroll()
 		await process_frame
 		if not record:
 			continue
 		sample_tick += 1
-		if sample_tick % 2 != 0:
+		if sample_tick % 4 != 0:
 			continue
 		await RenderingServer.frame_post_draw
 		var frame := root.get_texture().get_image()

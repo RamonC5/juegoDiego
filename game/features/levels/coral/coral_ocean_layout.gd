@@ -70,7 +70,6 @@ static func water(span: Vector2, adventure: int, index: int) -> CoralWater:
 		3:
 			result.surface_current = 13.0
 			result.deep_current = 27.0
-	# La corriente de salida del arrecife indica subida antes de una orilla
-	# seca. No compite por sí sola con el gesto de profundizar.
-	result.flow_bands.append(Vector4(result.width - 485.0, result.width, 16.0, -44.0))
+	# La ayuda de salida depende del rumbo de Diego, no de un chorro
+	# permanente en el límite este que también levantaba al entrar.
 	return result

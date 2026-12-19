@@ -120,7 +120,7 @@ static func _install_swim_fork(stage: ForestStage, authored_x: float) -> bool:
 				if not water.covers_x(x - 75.0) or not water.covers_x(x + width + 85.0):
 					continue
 				# La alternativa alta debe seguir bajo el agua incluso antes de entrar.
-				if maxf(water.shoreline_y(x - 25.0), water.shoreline_y(x + width + 35.0)) > 240.0 \
+				if maxf(water.play_surface_y(x - 25.0), water.play_surface_y(x + width + 35.0)) > 240.0 \
 						or water.position.x + water.width - (x + width) < 270.0:
 					continue
 				var rocks: Array[Rect2] = [Rect2(x + 135.0, 377.0, 210.0, 73.0), Rect2(x + 345.0, 397.0, 161.0, 57.0)]

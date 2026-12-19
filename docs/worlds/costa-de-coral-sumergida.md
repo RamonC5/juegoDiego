@@ -79,3 +79,28 @@ apoyo a distintas profundidades antes del nado y el retorno a tierra. [El captur
 dibuja la entrada, giro y retorno seguidos en la aventura 2-1. Graba a 30 fps
 con el renderizador Compatibility y un perfil aislado; es una captura del
 motor de escritorio, no una sesión con un teléfono físico.
+
+## 0.31.1 · Orilla y encuadre continuos
+
+La transición anterior tenía dos problemas distintos: la arena bajaba y
+volvía a su cota seca dentro del mar, y el atlas submarino se recortaba en
+el borde vertical de cada volumen. Ahora los taludes de los tres niveles
+conectan la arena seca (y=600) con el lecho (y=735), siempre descendiendo
+hacia mar abierto. Las zanjas más profundas y las aperturas del arrecife
+siguen disponibles. Se elimina el empuje ascendente fijo de la orilla
+este; la ayuda para recuperar el fondo al salir depende del rumbo de Diego.
+
+La espuma somera comparte la cota del vadeo (y=618). Mientras Diego entra,
+el encuadre panorámico va sumergiéndose y la lámina horizontal ocupa una
+parte creciente de la pantalla. El fondo se dibuja también detrás de la
+arena cercana para que no se vea un corte vertical donde termina el área
+jugable. El encuadre no amplía el volumen físico de nado ni los chorros de
+las rocas. En la salida el proceso se invierte, sin salto de cámara.
+
+La prueba táctil toma muestras de la cámara original (sin sustituir su
+posición), en ambas orillas de la primera ensenada de cada aventura,
+andando y corriendo. Comprueba bajada física, continuidad del gesto,
+progresión de la proporción de agua y recuperación de tierra sin salto.
+También verifica que todos los perfiles de playa comparten un descenso
+continuo. El canal de balsa, los secretos, las llaves, los faroles y
+Corazán mantienen sus reglas.

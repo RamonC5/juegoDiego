@@ -4,7 +4,7 @@ extends Node2D
 
 const DRY_SAND := preload("res://game/assets/textures/environments/costa_de_coral/sandbank_v001.webp")
 const WET_SAND := preload("res://game/assets/textures/environments/costa_de_coral/arena_mojada_v001.webp")
-const WATER_Y := 618.0
+const WATER_Y := CoralWater.BEACH_SURFACE
 const SEDIMENT_BOTTOM := 1000.0
 const SURF_LEFT := 54.0
 const SURF_RIGHT := 313.0

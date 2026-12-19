@@ -6,6 +6,7 @@ const TERRAIN: Texture2D = preload("res://game/assets/textures/environments/bosq
 var dimensions: Vector2 = Vector2(240, 64)
 var is_ground: bool = false
 var sand_texture: Texture2D
+var sand_subsoil_texture: Texture2D
 var biome_terrain: Texture2D
 var biome_cell: Rect2
 var biome_underlayer := Color("242023")
@@ -53,11 +54,17 @@ func _draw_sand() -> void:
 	var image_size: Vector2 = sand_texture.get_size()
 	var scale_factor: float = 0.6
 	var height: float = minf(dimensions.y, image_size.y * scale_factor)
-	if dimensions.y > height:
+	if dimensions.y > height and sand_subsoil_texture == null:
 		draw_rect(Rect2(0, height, dimensions.x, dimensions.y - height), Color("a47757"))
 	var x: float = 0.0
 	while x < dimensions.x:
 		var width: float = minf(dimensions.x - x, image_size.x * scale_factor)
+		if dimensions.y > height and sand_subsoil_texture != null:
+			var subsoil_size := sand_subsoil_texture.get_size()
+			var subsoil := Rect2(0.0, subsoil_size.y * 0.26,
+				subsoil_size.x * (width / (image_size.x * scale_factor)), subsoil_size.y * 0.74)
+			draw_texture_rect_region(sand_subsoil_texture, Rect2(x, height - 1.0, width, dimensions.y - height + 1.0),
+				subsoil, Color("c49f83"), false, true)
 		draw_texture_rect_region(sand_texture, Rect2(x, 0, width, height),
 			Rect2(0, 0, width / scale_factor, height / scale_factor))
 		x += width

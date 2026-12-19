@@ -19,6 +19,9 @@ var deep_current: float
 ## Proyección de la orilla arenosa en primer plano. El centro conserva su cota.
 const BEACH_SURFACE := 618.0
 const BEACH_SURFACE_REACH := 185.0
+const BEACH_BED := 735.0
+const BEACH_SWIM_BLEND_END := 245.0
+const BEACH_BLEND_END := 535.0
 const BEACH_DRY_RUNOUT := 48.0
 const BEACH_WET_RUNOUT := 448.0
 var shore_banks: Vector2
@@ -65,9 +68,37 @@ func play_surface_y(world_x: float) -> float:
 	if physical_shore_at(world_x):
 		return BEACH_SURFACE
 	var x := world_x - global_position.x
-	if (x <= width * 0.5 and shore_banks.x > 0.0) or (x > width * 0.5 and shore_banks.y > 0.0):
-		return surface_y()
+	if _natural_side(x):
+		return lerpf(BEACH_SURFACE, surface_y(),
+			smoothstep(BEACH_SURFACE_REACH, BEACH_SWIM_BLEND_END, minf(x, width - x)))
 	return shoreline_y(world_x)
+
+
+func _natural_side(x: float) -> bool:
+	return shore_banks.x > 0.0 if x <= width * 0.5 else shore_banks.y > 0.0
+
+
+func has_beach_at(world_x: float) -> bool:
+	var x := world_x - global_position.x
+	return covers_x(world_x) and _natural_side(x) and minf(x, width - x) <= BEACH_BLEND_END
+
+
+## Una sola lámina horizontal por ensenada. Su línea visible sube en el
+## encuadre al adentrarse, nunca es una cara vertical en coordenadas del mundo.
+## La cota visible es una transición del encuadre, no cambia volúmenes o fauna.
+func beach_reveal(world_position: Vector2) -> float:
+	var x := world_position.x - global_position.x
+	if not _natural_side(x):
+		return 1.0
+	var from_edge := minf(x, width - x)
+	var immersion := smoothstep(BEACH_SURFACE + 23.0, BEACH_SURFACE + 97.0, world_position.y)
+	return smoothstep(44.0, BEACH_BLEND_END, from_edge + 52.0 * immersion)
+
+
+func visible_surface_y(world_position: Vector2) -> float:
+	if not sealed or shore_banks == Vector2.ZERO:
+		return surface_y()
+	return lerpf(BEACH_SURFACE, surface_y(), beach_reveal(world_position))
 
 
 func floor_y() -> float:
@@ -126,6 +157,21 @@ func _band_flow(world_x: float) -> Vector2:
 	return flow
 
 
+## La inmersión de la cámara no termina en el borde del volumen físico.
+## Un fondo horizontal continuo pasa detrás de la arena, igual que el cielo.
+## No amplía la zona de nado, el alcance de las corrientes ni la fauna.
+func _panorama_active() -> bool:
+	if not sealed or shore_banks == Vector2.ZERO or not is_instance_valid(watcher):
+		return false
+	var x := watcher.global_position.x - global_position.x
+	return x >= (-315.0 if shore_banks.x > 0.0 else 0.0) \
+		and x <= width + (315.0 if shore_banks.y > 0.0 else 0.0)
+
+
+func _panorama_alpha(x: float, panorama: bool) -> float:
+	return 1.0 if panorama else _coast_alpha(x)
+
+
 func _visible_x() -> Vector2:
 	# Los tramos largos comparten fondo y corriente, pero solo animan detalles cercanos.
 	if not is_instance_valid(watcher):
@@ -143,28 +189,39 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var viewport := _visible_x()
+	var panorama := _panorama_active()
+	var painting := viewport
+	if panorama:
+		var x := watcher.global_position.x - global_position.x
+		painting = Vector2(x - 1350.0, x + 1350.0)
+	var eye := watcher.global_position if is_instance_valid(watcher) else global_position + Vector2(width * 0.5, 400.0)
+	var clip := visible_surface_y(eye) - surface_y()
 	var top := Color("218aac")
 	var bottom := Color("153e60")
 	for layer in WATER_LAYERS:
 		var ratio := float(layer) / WATER_LAYERS
-		var slice := depth / WATER_LAYERS
-		var y := ratio * depth
+		var y := maxf(clip, ratio * depth)
+		var end := (ratio + 1.0 / WATER_LAYERS) * depth
+		if end <= y:
+			continue
 		var shade := top.lerp(bottom, ratio)
-		if shore_width <= 0.0:
-			draw_rect(Rect2(0, y, width, slice), shade)
+		if panorama or shore_width <= 0.0:
+			var left := painting.x if panorama else 0.0
+			var right := painting.y if panorama else width
+			draw_rect(Rect2(left, y, right - left, end - y), shade)
 			continue
 		# La línea de superficie no se inclina con el cálculo del vadeo.
 		# Se funde el fondo submarino con la costa y la espuma se queda
 		# sobre la arena. Así no se ve una pared vertical de agua.
-		var stops := [0.0, shore_width * 0.25, shore_width * 0.68, shore_width * 1.55,
-			width - shore_width * 1.55, width - shore_width * 0.68, width - shore_width * 0.25, width]
+		var stops := _coast_stops()
 		for index in range(stops.size() - 1):
-			var a := maxf(viewport.x, stops[index])
-			var b := minf(viewport.y, stops[index + 1])
+			var a := maxf(painting.x, stops[index])
+			var b := minf(painting.y, stops[index + 1])
 			if b - a > 0.06:
-				_draw_fade_strip(a, b, y, slice, shade)
+				_draw_fade_strip(a, b, y, end - y, shade)
 	if sealed:
-		_draw_abyss(viewport)
+		_draw_abyss(painting, clip, panorama)
+		_draw_open_surface(painting, clip, panorama)
 	if shore_width > 0.0:
 		if shore_banks.x == 0.0:
 			_draw_beach_wash(0.0, 1.0, viewport)
@@ -174,7 +231,7 @@ func _draw() -> void:
 	_draw_outlets(viewport)
 	for ray in range(floori(viewport.x / 125.0), ceili(viewport.y / 125.0)):
 		var x := 76.0 + ray * 125.0 + sin(_time * 0.7 + ray) * 13.0
-		if x < 0.0 or x + 98.0 > width:
+		if x < 0.0 or x + 98.0 > width or clip > 0.0:
 			continue
 		draw_colored_polygon(PackedVector2Array([Vector2(x, 0), Vector2(x + 25, 0),
 			Vector2(minf(x + 98, width), minf(depth * 0.55, 310.0)), Vector2(minf(x + 78, width), minf(depth * 0.55, 310.0))]),
@@ -184,7 +241,7 @@ func _draw() -> void:
 		var y := 52.0 + layer * maxf(78.0, (depth - 125.0) / 3.0)
 		for index in range(floori(viewport.x / 120.0) - 1, ceili(viewport.y / 120.0) + 1):
 			var x := index * 120.0 + fposmod(layer * 41.0 + _time * current_at(surface_y() + y, global_position.x + index * 120.0) * 0.56, 120.0)
-			if x < 12.0 or x > width - 58.0 or surface_y() + y < shoreline_y(global_position.x + x) + 10.0:
+			if x < 12.0 or x > width - 58.0 or y < clip + 15.0 or surface_y() + y < shoreline_y(global_position.x + x) + 10.0:
 				continue
 			var a := Vector2(x, y + sin(_time * 0.9 + index) * 9.0)
 			var direction := signf(current_at(surface_y() + y, global_position.x + x))
@@ -213,7 +270,7 @@ func _draw() -> void:
 		draw_line(center + Vector2(-47, 7), center + Vector2(46, 7), Color("f5bd9e"), 3.0, true)
 
 
-func _draw_abyss(viewport: Vector2) -> void:
+func _draw_abyss(viewport: Vector2, clip: float, panorama: bool) -> void:
 	var tile := maxf(1130.0, depth * 2.0)
 	var camera_offset := 0.0
 	if is_instance_valid(watcher):
@@ -233,9 +290,8 @@ func _draw_abyss(viewport: Vector2) -> void:
 		# UV normalizadas: el fondo se desvanece en los mismos extremos
 		# que el color del mar, sin cortar el atlas en una columna visible.
 		var stops: Array[float] = [left]
-		for at in [shore_width * 0.25, shore_width * 0.68, shore_width * 1.55,
-				width - shore_width * 1.55, width - shore_width * 0.68, width - shore_width * 0.25]:
-			if at > left and at < right:
+		for at in _coast_stops():
+			if not panorama and at > left and at < right:
 				stops.append(at)
 		stops.append(right)
 		for piece in range(stops.size() - 1):
@@ -245,22 +301,41 @@ func _draw_abyss(viewport: Vector2) -> void:
 				continue
 			var ua := lerpf(ul, ur, (a - left) / (right - left))
 			var ub := lerpf(ul, ur, (b - left) / (right - left))
-			var c := Color(0.88, 0.91, 1.0, 0.84 * _coast_alpha(a))
-			var d := Color(0.88, 0.91, 1.0, 0.84 * _coast_alpha(b))
-			draw_polygon(PackedVector2Array([Vector2(a, 0), Vector2(b, 0), Vector2(b, depth), Vector2(a, depth)]),
-				PackedColorArray([c, d, d, c]), PackedVector2Array([Vector2(ua, 0), Vector2(ub, 0),
+			var c := Color(0.88, 0.91, 1.0, 0.84 * _panorama_alpha(a, panorama))
+			var d := Color(0.88, 0.91, 1.0, 0.84 * _panorama_alpha(b, panorama))
+			draw_polygon(PackedVector2Array([Vector2(a, clip), Vector2(b, clip), Vector2(b, depth), Vector2(a, depth)]),
+				PackedColorArray([c, d, d, c]), PackedVector2Array([Vector2(ua, clip / depth), Vector2(ub, clip / depth),
 					Vector2(ub, 1), Vector2(ua, 1)]), ABYSS)
+
+
+func _coast_stops() -> Array[float]:
+	var left := 176.0 if shore_banks.x > 0.0 else shore_width * 1.55
+	var right := 176.0 if shore_banks.y > 0.0 else shore_width * 1.55
+	return [0.0, left * 0.33, left * 0.66, left,
+		width - right, width - right * 0.66, width - right * 0.33, width]
 
 
 func _coast_alpha(x: float) -> float:
 	if shore_width <= 0.0:
 		return 1.0
-	var local := minf(x, width - x)
-	var natural := shore_banks.x > 0.0 if x <= width * 0.5 else shore_banks.y > 0.0
-	# Agua abierta a la vista en la playa; la luz submarina del fondo
-	# solo aparece progresivamente una vez pasada la zona de vadeo.
-	return smoothstep(81.0 if natural else 0.0, shore_width * 1.55, local)
+	var natural := _natural_side(x)
+	return smoothstep(0.0, 176.0 if natural else shore_width * 1.55, minf(x, width - x))
 
+
+func _draw_open_surface(viewport: Vector2, clip: float, panorama: bool) -> void:
+	if not panorama or clip < 8.0:
+		return
+	# Una banda de reflejo y una sola línea, no un material/quad por espuma.
+	var fade := smoothstep(12.0, 110.0, clip)
+	var light := Color(0.55, 0.93, 0.87, fade * 0.58)
+	var clear := Color(0.33, 0.77, 0.80, 0)
+	draw_polygon(PackedVector2Array([Vector2(viewport.x, clip), Vector2(viewport.y, clip),
+		Vector2(viewport.y, clip + 24.0), Vector2(viewport.x, clip + 24.0)]),
+		PackedColorArray([light, light, clear, clear]))
+	var wave := PackedVector2Array()
+	for x in range(floori(viewport.x / 16.0) * 16, ceili(viewport.y) + 32, 16):
+		wave.append(Vector2(x, clip + sin(x * 0.024 - _time * 2.4) * 2.7))
+	draw_polyline(wave, Color(0.76, 0.98, 0.93, fade * 0.78), 2.4, true)
 
 func _draw_fade_strip(a: float, b: float, y: float, h: float, shade: Color) -> void:
 	var l := Color(shade, _coast_alpha(a))

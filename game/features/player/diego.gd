@@ -363,7 +363,8 @@ func _swim_step(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, direction.x * SWIM_HORIZONTAL + drift, 940.0 * delta)
 	velocity.y = move_toward(velocity.y, target_y, 1160.0 * delta)
 	if swim_water.sealed:
-		var ceiling := top + (16.0 if shore else 96.0)
+		var ceiling := top + (lerpf(16.0, 96.0, smoothstep(CoralWater.BEACH_SURFACE_REACH, CoralWater.BEACH_SWIM_BLEND_END,
+			minf(x, swim_water.width - x))) if swim_water.has_beach_at(global_position.x) else 96.0)
 		velocity.y = clampf(velocity.y, minf(0, ceiling - global_position.y) / delta,
 			maxf(0, floor_y - 4.0 - global_position.y) / delta)
 	move_and_slide()

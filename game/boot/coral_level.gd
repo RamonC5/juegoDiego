@@ -4,6 +4,7 @@ const INTRO_SCENES: Texture2D = preload("res://game/assets/textures/entrance/adv
 
 
 var _dive_guide: Label
+var _shore_camera_bias: float
 
 
 func _create_stage() -> ForestStage:
@@ -29,6 +30,8 @@ func _dress_actual_shores(active_stage: CoralStage) -> void:
 	for bank in active_stage.get_children():
 		if bank is ForestPlatform and bank.sand_texture != null and bank.visible:
 			bank.material = light
+			if bank.is_ground:
+				bank.sand_subsoil_texture = SHORE_ART.WET_SAND
 		if not bank.is_in_group(&"coral_physical_beach"):
 			continue
 		for child in bank.get_children():
@@ -87,6 +90,17 @@ func _build_ui() -> void:
 
 func _process(delta: float) -> void:
 	super._process(delta)
+	if is_instance_valid(player) and not get_tree().paused:
+		var reveal := 0.0
+		for water in (stage as CoralStage).ocean_paths:
+			if water.covers_x(player.position.x) and water.has_beach_at(player.position.x):
+				reveal = water.beach_reveal(player.position)
+				break
+		# Mostrar algo más de arena y agua al vadear; con nado libre vuelve
+		# el seguimiento vertical normal. Sin tirón al cambiar de estado.
+		var target := 68.0 * sin(reveal * PI)
+		_shore_camera_bias = move_toward(_shore_camera_bias, target, delta * 155.0)
+		_camera.position.y += _shore_camera_bias
 	if not is_instance_valid(_dive_guide) or not is_instance_valid(player):
 		return
 	var near_key := false
