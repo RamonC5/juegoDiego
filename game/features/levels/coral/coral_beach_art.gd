@@ -5,7 +5,6 @@ extends Node2D
 const DRY_SAND := preload("res://game/assets/textures/environments/costa_de_coral/sandbank_v001.webp")
 const WET_SAND := preload("res://game/assets/textures/environments/costa_de_coral/arena_mojada_v001.webp")
 const WATER_Y := CoralWater.BEACH_SURFACE
-const SEDIMENT_BOTTOM := 1000.0
 const SURF_LEFT := 54.0
 const SURF_RIGHT := 313.0
 const MESH_HEIGHT := 316.0
@@ -63,10 +62,10 @@ func _draw() -> void:
 		for row in SWATCH_SLICES:
 			var y0 := float(row) / SWATCH_SLICES
 			var y1 := float(row + 1) / SWATCH_SLICES
-			var ya := minf(SEDIMENT_BOTTOM, a.y + y0 * MESH_HEIGHT)
-			var yb := minf(SEDIMENT_BOTTOM, b.y + y0 * MESH_HEIGHT)
-			var yc := minf(SEDIMENT_BOTTOM, b.y + y1 * MESH_HEIGHT)
-			var yd := minf(SEDIMENT_BOTTOM, a.y + y1 * MESH_HEIGHT)
+			var ya := a.y + y0 * MESH_HEIGHT
+			var yb := b.y + y0 * MESH_HEIGHT
+			var yc := b.y + y1 * MESH_HEIGHT
+			var yd := a.y + y1 * MESH_HEIGHT
 			if yc - yb < 0.1 or yd - ya < 0.1:
 				continue
 			var u_left := (a.x * seaward + 48.0) / 496.0
@@ -110,8 +109,8 @@ func _draw_surf() -> void:
 		var b := wave[i + 1]
 		var x := absf(a.x)
 		var xx := absf(b.x)
-		var base_a := _ground(x)
-		var base_b := _ground(xx)
+		var base_a := minf(_ground(x), WATER_Y + 45.0)
+		var base_b := minf(_ground(xx), WATER_Y + 45.0)
 		var a0 := _surf_alpha(x)
 		var a1 := _surf_alpha(xx)
 		if base_a < a.y + 1.0 or base_b < b.y + 1.0:

@@ -77,7 +77,7 @@ func _verify_shore(id: String, mirrored: bool) -> void:
 			continue
 		beach_count += 1
 		var coords: PackedVector2Array = bank.get_meta("beach_top")
-		all_descend = all_descend and absf(coords[-1].y - CoralWater.BEACH_BED) < 0.1
+		all_descend = all_descend and absf(coords[-1].y - CoralWater.BEACH_BED - stage._sea_offset) < 0.1
 		for i in range(1, coords.size()):
 			all_descend = all_descend and coords[i].y >= coords[i - 1].y - 0.01
 	_check(beach_count > 0 and all_descend, id + ": todas las playas bajan sin volver a subir hacia el mar")
@@ -103,13 +103,13 @@ func _cross_real_shore(id: String, water: CoralWater, direction: float, move_sta
 	var knees := false
 	var wet_x := 0.0
 	var last_y := hero.position.y
-	var last_share := _water_screen_share(water)
+	var initial_share := _water_screen_share(water)
+	var last_share := initial_share
 	var rise := 0.0
 	var max_tick := 0.0
-	var min_tick := 0.0
-	var panorama := true
-	var bands: Dictionary = {}
-	var initial_share := last_share
+	var water_still_world := true
+	var water_screen_shift := 0.0
+	var start_depth := hero.position.y - water.visible_surface_y()
 	for tick in 350:
 		_drag(MOVE_FINGER, move_start + Vector2(62.0 * direction, 0))
 		await _step(1)
@@ -121,10 +121,11 @@ func _cross_real_shore(id: String, water: CoralWater, direction: float, move_sta
 		last_y = hero.position.y
 		var share := _water_screen_share(water)
 		max_tick = maxf(max_tick, share - last_share)
-		min_tick = minf(min_tick, share - last_share)
 		last_share = share
-		bands[clampi(floori(share * 10), 0, 9)] = true
-		panorama = panorama and water._panorama_active()
+		water_still_world = water_still_world and is_equal_approx(water.visible_surface_y(), CoralWater.BEACH_SURFACE) \
+			and is_equal_approx(water.play_surface_y(hero.position.x), CoralWater.BEACH_SURFACE)
+		if depth < 94.0:
+			water_screen_shift = maxf(water_screen_shift, absf(share - initial_share))
 		if hero.swim_water == water and (hero.position.x - shore) * direction > 535.0:
 			wet_x = hero.position.x
 			break
@@ -133,16 +134,42 @@ func _cross_real_shore(id: String, water: CoralWater, direction: float, move_sta
 			label + ": mismo pulgar camina, baja apoyado por tobillos y rodillas y activa brazadas"):
 		_touch(MOVE_FINGER, move_start, false)
 		return
-	_check(panorama and rise < 3.0 and initial_share < 0.19 and last_share > 0.95 and bands.size() >= 8
-		and max_tick < 0.048 and min_tick > -0.035,
-		label + ": sin subida automática, agua en %.0f%% → %.0f%% del alto, %d bandas; salto máximo %.1f%%, ascenso no pedido %.1f px" %
-		[initial_share * 100.0, last_share * 100.0, bands.size(), max_tick * 100.0, rise])
+	_check(water_still_world and water_screen_shift < 0.016 and rise < 3.0
+		and hero.position.y - water.visible_surface_y() > start_depth + 122.0 and last_share < 0.28
+		and max_tick < 0.03,
+		label + ": la línea no sube durante el vadeo; Diego desciende %.0f px respecto al agua (desvío %.2f%%)" %
+		[hero.position.y - water.visible_surface_y() - start_depth, 100.0 * water_screen_shift])
+	# Nadar en horizontal no arrastra el plano. Ahora sí: una orden real
+	# hacia abajo hunde a Diego y la cámara lo sigue hasta perder superficie.
+	var deep_bands: Dictionary = {}
+	var steepest := 0.0
+	for tick in 250:
+		_steer(Vector2.DOWN)
+		await _step(1)
+		var share := _water_screen_share(water)
+		steepest = maxf(steepest, absf(share - last_share))
+		last_share = share
+		deep_bands[clampi(floori(share * 10), 0, 9)] = true
+		if hero.position.y >= 1228.0:
+			break
+	_check(water_still_world and hero.position.y >= 1228.0 and last_share > 0.95
+		and deep_bands.size() >= 7 and steepest < 0.04, label + ": el agua llena el encuadre solo al bajar buceando")
+	for tick in 165:
+		_steer(Vector2.UP)
+		await _step(1)
+		if hero.position.y < 730.0:
+			break
+	last_share = _water_screen_share(water)
+
 	var climbing := false
 	var reversal := false
 	var exit_step := 0.0
 	var exit_bands: Dictionary = {}
 	for tick in 340:
-		_drag(MOVE_FINGER, move_start + Vector2(-85.0 * direction, 0))
+		if hero.swim_water == water:
+			_steer(Vector2(-direction, 0.0))
+		else:
+			_drag(MOVE_FINGER, move_start + Vector2(-85.0 * direction, 0))
 		await _step(1)
 		reversal = reversal or (hero.swim_water == water and (wet_x - hero.position.x) * direction > 25.0)
 		climbing = climbing or (not hero.controls.swimming and hero.is_on_floor()
@@ -156,7 +183,7 @@ func _cross_real_shore(id: String, water: CoralWater, direction: float, move_sta
 	_check(reversal and climbing and (hero.position.x - shore) * direction < -35.0 and not hero.controls.swimming
 		and hero.is_on_floor() and absf(hero.position.y - 600.0) < 1.0 and game.touch._pointers.has(MOVE_FINGER),
 		label + ": vuelve a subir la arena sin soltar ni pulsar salto")
-	_check(last_share < 0.19 and exit_step < 0.055 and exit_bands.size() >= 8,
+	_check(last_share < 0.19 and exit_step < 0.032 and exit_bands.size() >= 1,
 		label + ": vuelve gradualmente a la vista seca sin corte de cámara")
 	_touch(MOVE_FINGER, move_start + Vector2(-85.0 * direction, 0), false)
 	await _step(3)
@@ -165,10 +192,15 @@ func _cross_real_shore(id: String, water: CoralWater, direction: float, move_sta
 		label + ": al soltar no queda dirección ni recoge/lanza por error")
 
 
+func _steer(off: Vector2) -> void:
+	var center: Vector2 = game.touch._pointers[MOVE_FINGER].origin
+	_drag(MOVE_FINGER, center + off * float(game.touch._travel) * 0.96)
+
+
 func _water_screen_share(water: CoralWater) -> float:
 	var camera := game.get_viewport().get_camera_2d()
 	camera.force_update_scroll()
-	var y := (root.get_canvas_transform() * Vector2(hero.position.x, water.visible_surface_y(hero.position))).y
+	var y := (root.get_canvas_transform() * Vector2(hero.position.x, water.visible_surface_y())).y
 	return clampf(1.0 - y / root.get_visible_rect().size.y, 0.0, 1.0)
 
 

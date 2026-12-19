@@ -104,3 +104,14 @@ progresión de la proporción de agua y recuperación de tierra sin salto.
 También verifica que todos los perfiles de playa comparten un descenso
 continuo. El canal de balsa, los secretos, las llaves, los faroles y
 Corazán mantienen sus reglas.
+
+## 0.31.2 · Diego se sumerge, no sube el mar
+
+La transición de cámara de la 0.31.1 levantaba la lámina visual aunque
+Diego no se hubiese hundido. Se elimina ese efecto: en las tres fases la
+superficie oceánica comparte la cota fija y=618 con la espuma de la orilla.
+El talud conecta físicamente con los arrecifes, situados ahora bajo esa
+cota. El encuadre conserva visible la línea durante el vadeo y sigue el
+descenso real de Diego al bucear. Los canales de balsa, el jefe y los
+secretos conservan su emplazamiento. Las llaves mantienen ID de nivel y
+ranura, y los coleccionables mantienen las coordenadas de su ID original.

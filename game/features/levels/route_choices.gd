@@ -81,6 +81,7 @@ static func _install_swim_fork(stage: ForestStage, authored_x: float) -> bool:
 	var volumes: Variant = stage.get("ocean_paths")
 	if not volumes is Array or volumes.is_empty():
 		return false
+	var sea_offset := float(stage.get("_sea_offset"))
 	var width := 440.0 if stage.DEFINITION.level_number == 3 else 640.0
 	for delta in range(0, 1541, 110):
 		for direction: float in ([1.0] if delta == 0 else [1.0, -1.0]):
@@ -95,7 +96,7 @@ static func _install_swim_fork(stage: ForestStage, authored_x: float) -> bool:
 			var protected := stage.DEFINITION.key_positions + stage.DEFINITION.checkpoints
 			if protected.any(func(at: Vector2) -> bool: return at.x >= x - 190.0 and at.x <= x + width + 190.0):
 				continue
-			var aquatic := Rect2(x - 70.0, 156.0, width + 140.0, 438.0)
+			var aquatic := Rect2(x - 70.0, 156.0 + sea_offset, width + 140.0, 438.0)
 			var original_plats := stage.DEFINITION.raised_platforms + stage.DEFINITION.recovery_platforms
 			if original_plats.any(func(at: Rect2) -> bool: return at.intersects(aquatic)):
 				continue
@@ -117,24 +118,24 @@ static func _install_swim_fork(stage: ForestStage, authored_x: float) -> bool:
 					return at.y > x - 100.0 and at.x < x + width + 100.0):
 				continue
 			for water: CoralWater in volumes:
-				if not water.covers_x(x - 75.0) or not water.covers_x(x + width + 85.0):
+				if not water.covers_x(x - 455.0) or not water.covers_x(x + width + 455.0):
 					continue
 				# La alternativa alta debe seguir bajo el agua incluso antes de entrar.
-				if maxf(water.play_surface_y(x - 25.0), water.play_surface_y(x + width + 35.0)) > 240.0 \
+				if maxf(water.play_surface_y(x - 25.0), water.play_surface_y(x + width + 35.0)) > 240.0 + sea_offset \
 						or water.position.x + water.width - (x + width) < 270.0:
 					continue
-				var rocks: Array[Rect2] = [Rect2(x + 135.0, 377.0, 210.0, 73.0), Rect2(x + 345.0, 397.0, 161.0, 57.0)]
+				var rocks: Array[Rect2] = [Rect2(x + 135.0, 377.0 + sea_offset, 210.0, 73.0), Rect2(x + 345.0, 397.0 + sea_offset, 161.0, 57.0)]
 				if width < 640.0:
-					rocks = [Rect2(x + 92.0, 377.0, 145.0, 73.0), Rect2(x + 237.0, 397.0, 110.0, 57.0)]
+					rocks = [Rect2(x + 92.0, 377.0 + sea_offset, 145.0, 73.0), Rect2(x + 237.0, 397.0 + sea_offset, 110.0, 57.0)]
 				for rock in rocks:
 					stage._add_platform(rock, true, false)
 					stage.get_child(-1).add_to_group("route_choice_support")
 				var reef := load("res://game/features/levels/coral/coral_reef.gd").new() as Node2D
 				reef.rocks = rocks
-				reef.passage = Vector2(x + width * 0.5, 335.0)
+				reef.passage = Vector2(x + width * 0.5, 335.0 + sea_offset)
 				reef.adventure = stage.DEFINITION.level_number
 				stage.add_child(reef)
-				stage.set_meta("route_choice_bounds", Rect2(x, 190, width, 410))
-				stage.set_meta("route_choice_swim_lanes", Vector2(328.0, 581.0))
+				stage.set_meta("route_choice_bounds", Rect2(x, 190.0 + sea_offset, width, 410))
+				stage.set_meta("route_choice_swim_lanes", Vector2(328.0 + sea_offset, 581.0 + sea_offset))
 				return true
 	return false

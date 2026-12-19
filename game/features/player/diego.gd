@@ -332,8 +332,10 @@ func _swim_step(delta: float) -> void:
 	var approaching_bank := (direction.x < -0.25 and x < 82.0
 		or direction.x > 0.25 and swim_water.width - x < 82.0)
 	var shore := swim_water.physical_shore_at(global_position.x) or top > swim_water.surface_y() + 2.0
-	var returning_to_beach := (direction.x < -0.25 and swim_water.shore_banks.x > 0.0 and x < 385.0) \
-		or (direction.x > 0.25 and swim_water.shore_banks.y > 0.0 and swim_water.width - x < 385.0)
+	var into_beach_water := (direction.x > 0.25 and swim_water.shore_banks.x > 0.0 and x < 420.0) \
+		or (direction.x < -0.25 and swim_water.shore_banks.y > 0.0 and swim_water.width - x < 420.0)
+	var returning_to_beach := (direction.x < -0.25 and swim_water.shore_banks.x > 0.0 and x < 505.0) \
+		or (direction.x > 0.25 and swim_water.shore_banks.y > 0.0 and swim_water.width - x < 505.0)
 	var exit_bank := not swim_water.sealed and approaching_bank and global_position.y <= top + 57.0
 	var target_y := 0.0
 	var heading := direction
@@ -354,7 +356,12 @@ func _swim_step(delta: float) -> void:
 	elif returning_to_beach and not shore:
 		# Acercarse de lado a playa permite recuperar el fondo sin saltar.
 		# Una orden vertical sigue teniendo prioridad sobre esta ayuda.
-		target_y = clampf((665.0 - global_position.y) * 2.4, -105.0, 135.0)
+		target_y = clampf((top + 46.0 - global_position.y) * 2.8, -SWIM_RISE, 118.0)
+	elif into_beach_water:
+		# Continúa la pendiente del bajío hasta que se sumerge el cuerpo;
+		# desde ahí la profundidad responde al gesto, no al avance del fondo.
+		target_y = clampf((top + 130.0 - global_position.y) * 2.1, 0.0, 96.0)
+		heading.y = target_y / 240.0
 	elif is_zero_approx(direction.x) and not swim_water.sealed:
 		# En aguas abiertas se flota al soltar. Una cámara cerrada permite
 		# quedarse quieto a media profundidad para preparar un lanzamiento.
@@ -363,8 +370,7 @@ func _swim_step(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, direction.x * SWIM_HORIZONTAL + drift, 940.0 * delta)
 	velocity.y = move_toward(velocity.y, target_y, 1160.0 * delta)
 	if swim_water.sealed:
-		var ceiling := top + (lerpf(16.0, 96.0, smoothstep(CoralWater.BEACH_SURFACE_REACH, CoralWater.BEACH_SWIM_BLEND_END,
-			minf(x, swim_water.width - x))) if swim_water.has_beach_at(global_position.x) else 96.0)
+		var ceiling := top + (16.0 if not is_zero_approx(swim_water.shore_banks.length_squared()) else 96.0)
 		velocity.y = clampf(velocity.y, minf(0, ceiling - global_position.y) / delta,
 			maxf(0, floor_y - 4.0 - global_position.y) / delta)
 	move_and_slide()
@@ -691,9 +697,9 @@ func _update_animation() -> void:
 		else:
 			_play(&"double_jump" if _air_jump_pose > 0.0 else (&"jump_up" if velocity.y < -50.0 else &"fall"))
 	elif ice_rink_active and absf(velocity.x) >= ICE_MIN_SPEED - 0.1:
-		# La pose de apoyo tiene las dos suelas sobre el hielo. El personaje
-		# no corre en el sitio cuando la pista lo lleva por inercia.
-		_play(&"carry_idle" if is_instance_valid(held_object) else &"land")
+		# La animación de aterrizaje flexiona mucho las rodillas. Sobre
+		# hielo, usa la silueta erguida y deja el agachado al gesto real.
+		_play(&"carry_idle" if is_instance_valid(held_object) else &"idle")
 	elif _landing > 0.0 and not is_instance_valid(held_object):
 		_play(&"land")
 	elif absf(velocity.x) < 12.0:

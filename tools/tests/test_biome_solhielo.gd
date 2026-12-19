@@ -126,7 +126,7 @@ func _ice(number: int) -> void:
 	hero.respawn(Vector2(640.0, 600.0))
 	await step(5)
 	var ice_drift := await _coast_distance()
-	check(run.sliding and hero.tuning == dry and ice_drift >= 35.0 and hero.sprite.animation == &"land",
+	check(run.sliding and hero.tuning == dry and ice_drift >= 35.0 and not hero.crouching,
 		"4-%d al soltar avanza %.0f px en hielo; la física de salto conserva su recurso" % [number, ice_drift])
 	var frozen_at := hero.position
 	paused = true
@@ -164,6 +164,7 @@ func _ice(number: int) -> void:
 				"4-%d desde la nieve puede iniciar el deslizamiento en el otro sentido" % number)
 	hero.controls.automatic_run = true
 	await _rink_touch(number, run)
+	await _rink_pose_touch(number, run)
 	for slot in stage.level_keys.size():
 		if not await _ice_key(number, slot):
 			return
@@ -197,6 +198,30 @@ func _rink_touch(number: int, run: IcePeaksRuns) -> void:
 	check(moving and hero.position.x > left + 17.0 and run.snow_at(hero.position) and not run.sliding
 		and hero.is_on_floor() and absf(hero.velocity.x) < 1.0 and is_zero_approx(hero.controls.horizontal()),
 		"4-%d el gesto real se suelta en el hielo y Diego frena al entrar en nieve" % number)
+
+
+func _rink_pose_touch(number: int, run: IcePeaksRuns) -> void:
+	var thumb := Vector2(335 if number == 2 else 945, 350)
+	hero.respawn(Vector2(640.0, 600.0))
+	await step(6)
+	_touch(7, thumb, true)
+	var drag := InputEventScreenDrag.new()
+	drag.index = 7
+	drag.position = thumb + Vector2(82.0, 0)
+	root.push_input(drag, true)
+	await step(12)
+	var upright := run.sliding and hero.sprite.visible and hero.sprite.animation == &"idle" and not hero.crouching
+	drag.position += Vector2(0, 136.0)
+	root.push_input(drag, true)
+	await step(5)
+	var ducked := run.sliding and hero.sprite.visible and hero.sprite.animation == &"crouch" and hero.crouching
+	_touch(7, drag.position, false)
+	var at := hero.position.x
+	await step(6)
+	var stood_again := run.sliding and hero.sprite.visible and hero.sprite.animation == &"idle" \
+		and not hero.crouching and hero.position.x > at + 8.0 and is_zero_approx(hero.controls.horizontal())
+	check(upright and ducked and stood_again,
+		"4-%d el gesto real distingue la pose erguida, agacharse y volver a erguirse sin parar" % number)
 
 
 func _touch(index: int, at: Vector2, down: bool) -> void:

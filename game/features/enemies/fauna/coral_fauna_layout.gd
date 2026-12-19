@@ -241,8 +241,15 @@ static func _rehouse_bank_enemy(level: ForestLevelDefinition, ocean: Array, terr
 			if _near_ocean_beach(ocean, x, 62.0) or not _safe_x(level, x, 42.0) \
 					or _quarter(level, x) != _quarter(level, original.x):
 				continue
-			var home := _actual_ground(terrain, Vector4(x, original.y, x - 100.0, x + 100.0))
-			if not is_finite(home.x) or (absf(home.y - original.y) > 48.0 and not is_equal_approx(home.y, CoralWater.BEACH_BED)):
+			var in_ocean := _volume_at(ocean, x, 0.0) != null
+			var ground := INF
+			for support in terrain:
+				var minimum := 660.0 if in_ocean else 585.0
+				if support.position.y >= minimum and support.position.y < ground \
+						and x > support.position.x + 45.0 and x < support.end.x - 45.0:
+					ground = support.position.y
+			var home := _actual_ground(terrain, Vector4(x, ground, x - 100.0, x + 100.0))
+			if not is_finite(home.x):
 				continue
 			if occupied.any(func(other: Vector4) -> bool: return absf(x - other.x) < 121.0 and absf(home.y - other.y) < 70.0):
 				continue

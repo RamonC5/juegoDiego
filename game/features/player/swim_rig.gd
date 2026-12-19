@@ -251,4 +251,7 @@ func _triangle(points: Array, first: Vector2, second: Vector2, third: Vector2,
 	for point: Vector2 in points:
 		shape.append(_local(_orient_arm(_skin(point, first, second, third, angles), far)))
 		uv.append(point / ATLAS.get_size())
+	# Un pliegue puede hacer colineal una cara durante una sola brazada.
+	if absf((shape[1] - shape[0]).cross(shape[2] - shape[0])) < 0.01:
+		return
 	draw_polygon(shape, PackedColorArray([Color.WHITE]), uv, ATLAS)

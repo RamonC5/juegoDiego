@@ -31,6 +31,8 @@ var ocean_passages: Array[Dictionary] = []
 var _ocean_spans: Array[Vector2] = []
 var _physical_beaches: Array[Vector2] = [] # x de inicio, hacia el mar (+1 o −1)
 var _trenches: Array[Vector2] = []
+var _sea_offset := 0.0
+var _beach_shape := PackedVector2Array()
 var _dive_hint_shown: bool
 var _ocean_hint_shown: bool
 
@@ -50,8 +52,77 @@ func _ready() -> void:
 		_ocean_spans = OCEAN.spans(DEFINITION, route_pacing, CHANNELS[number], secret_width)
 		_trenches = OCEAN.trenches(number, route_pacing)
 		_physical_beaches = _select_physical_beaches()
+		_sea_offset = OCEAN.sea_offset(number)
+		_beach_shape = _beach_profile(CoralWater.BEACH_BED + _sea_offset)
+		_adjust_offshore_definition()
 	super._ready()
 	_install_ocean_passages()
+
+
+## De coordenadas del diseño anterior a las de un mar a la altura de la playa.
+## Solo los tramos oceánicos: canales de balsa, faroles y secretos no se mueven.
+func ocean_point(at: Vector2) -> Vector2:
+	return at + Vector2(0, _sea_offset) if _in_spans(_ocean_spans, at.x) else at
+
+
+func _adjust_offshore_definition() -> void:
+	var local := DEFINITION.duplicate() as ForestLevelDefinition
+	var raised: Array[Rect2] = []
+	var recovery: Array[Rect2] = []
+	for rect in DEFINITION.raised_platforms:
+		raised.append(Rect2(rect.position + ocean_point(rect.get_center()) - rect.get_center(), rect.size))
+	for rect in DEFINITION.recovery_platforms:
+		recovery.append(Rect2(rect.position + ocean_point(rect.get_center()) - rect.get_center(), rect.size))
+	local.raised_platforms = raised
+	local.recovery_platforms = recovery
+	# Los elevadores y balsas ya situados en el arrecife conservan recorrido
+	# y recorrido de contacto. No quedan flotando sobre la nueva línea.
+	local.moving_platforms = DEFINITION.moving_platforms.duplicate()
+	for i in local.moving_platforms.size():
+		var track := local.moving_platforms[i]
+		var left := minf(track.start_position.x, track.end_position.x)
+		var right := maxf(track.start_position.x, track.end_position.x)
+		if _ocean_spans.any(func(span: Vector2) -> bool: return left > span.x and right < span.y):
+			var shifted := track.duplicate() as MovingPlatformDefinition
+			shifted.start_position.y += _sea_offset
+			shifted.end_position.y += _sea_offset
+			local.moving_platforms[i] = shifted
+
+	local.key_positions = DEFINITION.key_positions.duplicate()
+	for i in local.key_positions.size():
+		local.key_positions[i] = ocean_point(local.key_positions[i])
+	local.object_spawns = DEFINITION.object_spawns.duplicate()
+	for i in local.object_spawns.size():
+		var at := local.object_spawns[i]
+		var point := _lift_pickup_above_shore(ocean_point(Vector2(at.x, at.y)), 28.0)
+		local.object_spawns[i] = Vector3(point.x, point.y, at.z)
+	local.enemy_spawns = DEFINITION.enemy_spawns.duplicate()
+	for i in local.enemy_spawns.size():
+		var at := local.enemy_spawns[i]
+		var point := ocean_point(Vector2(at.x, at.y))
+		local.enemy_spawns[i] = Vector4(point.x, point.y, at.z, at.w)
+	DEFINITION = local
+
+
+func _add_collectible(at: Vector2, crystal: bool = false, legacy: Vector2 = Vector2.INF) -> void:
+	# No trasladar el ID heredado a la nueva cota.
+	var old_at := at if legacy == Vector2.INF else legacy
+	if legacy == Vector2.INF and original_definition != null:
+		old_at.x = snappedf(route_pacing.original_x(at.x), 0.0001)
+	super._add_collectible(_lift_pickup_above_shore(ocean_point(at), 44.0), crystal, old_at)
+
+
+func _lift_pickup_above_shore(point: Vector2, gap: float) -> Vector2:
+	for beach in _physical_beaches:
+		var x := (point.x - beach.x) * beach.y
+		if x < 0.0 or x > CoralWater.BEACH_WET_RUNOUT:
+			continue
+		var edge := _beach_shape
+		for i in range(1, edge.size()):
+			if x <= edge[i].x:
+				var y := lerpf(edge[i - 1].y, edge[i].y, inverse_lerp(edge[i - 1].x, edge[i].x, x))
+				return Vector2(point.x, minf(point.y, y - gap))
+	return point
 
 
 func _select_physical_beaches() -> Array[Vector2]:
@@ -86,9 +157,7 @@ func _add_ground_with_tunnel(rect: Rect2) -> void:
 			beaches.append(Vector2(minf(beach.x - beach.y * CoralWater.BEACH_DRY_RUNOUT,
 				beach.x + beach.y * CoralWater.BEACH_WET_RUNOUT),
 				maxf(beach.x - beach.y * CoralWater.BEACH_DRY_RUNOUT, beach.x + beach.y * CoralWater.BEACH_WET_RUNOUT)))
-		for span in _ocean_spans:
-			if _physical_beaches.has(Vector2(span.x, 1)) and _physical_beaches.has(Vector2(span.y, -1)):
-				beds.append(span)
+		beds.assign(_ocean_spans)
 	var limits: Array[float] = [rect.position.x, rect.end.x]
 	for cut in beaches + beds + _trenches:
 		for limit: float in [cut.x, cut.y]:
@@ -103,9 +172,9 @@ func _add_ground_with_tunnel(rect: Rect2) -> void:
 			continue
 		var height := rect.position.y
 		if _in_spans(_trenches, center):
-			height = 930.0
+			height = 930.0 + _sea_offset
 		elif _in_spans(beds, center):
-			height = CoralWater.BEACH_BED
+			height = CoralWater.BEACH_BED + _sea_offset
 		_add_platform(Rect2(left, height, right - left, rect.size.y), true)
 
 
@@ -122,20 +191,13 @@ func _add_physical_beach(at: Vector2) -> void:
 	beach.z_index = -1
 	# Terminar plano por ambos lados: dejar la arista del rectángulo viejo
 	# lejos del talud evita enganchar el borde delantero de la cápsula.
-	var paired := _ocean_spans.any(func(span: Vector2) -> bool:
-		return (at == Vector2(span.x, 1) or at == Vector2(span.y, -1)) \
-			and _physical_beaches.has(Vector2(span.x, 1)) and _physical_beaches.has(Vector2(span.y, -1)))
-	var bed := CoralWater.BEACH_BED if paired else 600.0
-	var edge := PackedVector2Array([Vector2(-CoralWater.BEACH_DRY_RUNOUT, 600), Vector2(0, 600),
-		Vector2(24, 602), Vector2(54, 617), Vector2(84, 636), Vector2(119, 654),
-		Vector2(165, 679), Vector2(221, 700), Vector2(285, 718),
-		Vector2(400, bed), Vector2(CoralWater.BEACH_WET_RUNOUT, bed)])
-	edge = _smooth_beach_profile(edge)
+	var bed := CoralWater.BEACH_BED + _sea_offset
+	var edge := _beach_shape.duplicate()
 	for index in edge.size():
 		edge[index].x *= at.y
 	var polygon := edge.duplicate()
-	polygon.append(Vector2(CoralWater.BEACH_WET_RUNOUT * at.y, 1000.0))
-	polygon.append(Vector2(-CoralWater.BEACH_DRY_RUNOUT * at.y, 1000.0))
+	polygon.append(Vector2(CoralWater.BEACH_WET_RUNOUT * at.y, bed + 300.0))
+	polygon.append(Vector2(-CoralWater.BEACH_DRY_RUNOUT * at.y, bed + 300.0))
 	# Solo colisiona la superficie de arena. Al rellenar el polígono,
 	# Godot lo divide en piezas convexas y una arista interior puede
 	# detener la cápsula al volver andando a la playa.
@@ -162,6 +224,12 @@ func _add_physical_beach(at: Vector2) -> void:
 	beach.add_child(rim)
 	add_child(beach)
 
+
+static func _beach_profile(bed: float) -> PackedVector2Array:
+	return _smooth_beach_profile(PackedVector2Array([Vector2(-CoralWater.BEACH_DRY_RUNOUT, 600), Vector2(0, 600),
+		Vector2(24, 602), Vector2(54, 617), Vector2(84, 636), Vector2(119, 654),
+		Vector2(165, 685), Vector2(221, 767), Vector2(285, 926),
+		Vector2(366, bed - 38.0), Vector2(420, bed), Vector2(CoralWater.BEACH_WET_RUNOUT, bed)]))
 
 ## Redondea las uniones sin mover los puntos de autoría ni invertir pendientes.
 ## La cápsula ve un cambio gradual de normal al cruzar el perfil a pie.
@@ -206,6 +274,8 @@ func _build_scenery() -> void:
 func start(hero: DiegoPlayer) -> void:
 	super.start(hero)
 	hero.swim_waters.assign(dive_waters)
+	for object in object_stations:
+		object.recovery_bounds.size.y += _sea_offset
 	for water in dive_waters:
 		water.watcher = hero
 	for object in object_stations:
@@ -214,6 +284,14 @@ func start(hero: DiegoPlayer) -> void:
 			object.aquatic = true
 			object.respawn_delay = 4.0
 	hero.swimming_changed.connect(_on_swimming_changed)
+
+
+func _physics_process(delta: float) -> void:
+	super._physics_process(delta)
+	if is_instance_valid(player):
+		var water := water_at(player.position.x)
+		if water != null and water.sealed:
+			player.fall_limit_y = water.floor_y() + 80.0
 
 
 func _on_swimming_changed(underwater: bool) -> void:
@@ -323,8 +401,8 @@ func _build_ocean_paths() -> void:
 		_add_platform(Rect2(span.x, water.floor_y(), water.width, 100.0), true)
 	if not ocean_paths.is_empty():
 		var first := ocean_paths[0]
-		set_meta("biome_view", Vector2(first.position.x + 940.0, 400.0))
-		set_meta("biome_water_view", Vector2(first.position.x + 940.0, 400.0))
+		set_meta("biome_view", ocean_point(Vector2(first.position.x + 940.0, 400.0)))
+		set_meta("biome_water_view", ocean_point(Vector2(first.position.x + 940.0, 400.0)))
 
 
 func water_at(x: float) -> CoralWater:
@@ -358,9 +436,9 @@ func _install_ocean_passages() -> void:
 			continue
 		for offset: float in [0.0, -36.0, 36.0, -73.0, 73.0, -110.0, 110.0]:
 			var x := center + offset
-			var roof := Rect2(x - 36.0, water.surface_y() - 24.0, 72.0, 680.0 - water.surface_y() + 24.0)
+			var roof := Rect2(x - 36.0, water.surface_y() - 24.0, 72.0, 680.0 + _sea_offset - water.surface_y() + 24.0)
 			if _free_reef_space(roof):
-				_add_passage([roof], Vector2(x, 830.0), true, trench)
+				_add_passage([roof], Vector2(x, 830.0 + _sea_offset), true, trench)
 				water.flow_bands.append(Vector4(trench.x - water.position.x + 16.0,
 					trench.x - water.position.x + 220.0, 4.0, 34.0))
 				water.flow_bands.append(Vector4(trench.y - water.position.x - 212.0,
@@ -383,11 +461,13 @@ func _try_reef_near(water: CoralWater, at: float, sequence: int) -> bool:
 		if number == 3:
 			roof = 35.0 if up else 274.0
 			bed = 316.0 if up else 600.0
+		roof += _sea_offset
+		bed += _sea_offset
 		var rocks: Array[Rect2] = []
 		if number != 1 or not up:
 			rocks.append(Rect2(x - 39.0, water.surface_y() - 24.0, 78.0, roof - water.surface_y() + 24.0))
 		if number != 1 or up:
-			var base := CoralWater.BEACH_BED + 6.0 if water.shore_banks == Vector2.ONE else 606.0
+			var base := CoralWater.BEACH_BED + _sea_offset + 6.0
 			rocks.append(Rect2(x - 39.0, bed, 78.0, base - bed))
 		if rocks.all(_free_reef_space):
 			var point := Vector2(x, (maxf(roof, water.surface_y() + 96.0) + bed) * 0.5 + 51.0)

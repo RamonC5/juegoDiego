@@ -74,13 +74,23 @@ func _run() -> void:
 		if hero.swim_water == ocean and hero.position.x > shore + 628.0:
 			swum = true
 			break
-	# Un arco corto en profundidad ya con la misma mano, luego volver a orilla.
-	for i in 53:
-		_drag(contact + Vector2(40, 23) if i < 22 else contact + Vector2(-60, 0))
+	# Se filma un descenso voluntario y el ascenso continuo posterior.
+	for i in 250:
+		_steer(Vector2.DOWN)
 		await _advance(1)
+		if hero.position.y >= 1228.0:
+			break
+	for i in 165:
+		_steer(Vector2.UP)
+		await _advance(1)
+		if hero.position.y <= 727.0:
+			break
 	var returned := false
 	for i in 340:
-		_drag(contact + Vector2(-81, 0))
+		if hero.controls.swimming:
+			_steer(Vector2.LEFT)
+		else:
+			_drag(contact + Vector2(-81, 0))
 		await _advance(1)
 		if hero.position.x < shore - 47.0 and not hero.controls.swimming and hero.is_on_floor():
 			returned = true
@@ -122,6 +132,11 @@ func _touch(at: Vector2, down: bool) -> void:
 	event.position = at
 	event.pressed = down
 	root.push_input(event, true)
+
+
+func _steer(direction: Vector2) -> void:
+	var center: Vector2 = game.touch._pointers[FINGER].origin
+	_drag(center + direction * float(game.touch._travel) * 0.96)
 
 
 func _drag(at: Vector2) -> void:

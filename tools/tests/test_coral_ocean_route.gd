@@ -104,7 +104,7 @@ func _check_sea(number: int, id: String) -> void:
 		_check(first.current_at(first.surface_y() + 100.0) * first.current_at(first.floor_y() - 150.0) < 0.0,
 			id + ": las dos capas de corriente empujan en sentidos opuestos")
 	if number == 3:
-		_check(max_depth >= 800.0, id + ": baja por debajo de un techo de roca hasta la zanja del faro")
+		_check(max_depth >= 800.0 + stage._sea_offset, id + ": baja por debajo de un techo de roca hasta la zanja del faro")
 	for index in stage.checkpoint_positions().size():
 		var farol: Vector2 = stage.checkpoint_positions()[index]
 		hero.respawn(farol - Vector2(110.0, 0.0))
@@ -228,11 +228,11 @@ func _swim_span(water: CoralWater, reposition: bool) -> Vector2:
 			continue
 		if gate.deep:
 			var trench: Vector2 = gate.trench
-			route.append({"at": Vector2(trench.x + 82.0, 512.0), "at_key": -1})
+			route.append({"at": stage.ocean_point(Vector2(trench.x + 82.0, 512.0)), "at_key": -1})
 			route.append({"at": Vector2(trench.x + 95.0, p.y), "at_key": -1})
 			route.append({"at": Vector2(p.x, p.y), "at_key": -1})
 			route.append({"at": Vector2(trench.y - 78.0, p.y), "at_key": -1})
-			route.append({"at": Vector2(trench.y - 62.0, 508.0), "at_key": -1})
+			route.append({"at": stage.ocean_point(Vector2(trench.y - 62.0, 508.0)), "at_key": -1})
 		else:
 			for delta in [-118.0, 0.0, 105.0]:
 				route.append({"at": p + Vector2(delta, 0.0), "at_key": -1})
@@ -252,19 +252,20 @@ func _swim_span(water: CoralWater, reposition: bool) -> Vector2:
 	# allí se pasa por encima en vez de insistir horizontalmente de lado.
 	if stage.DEFINITION.level_number == 3 and water.covers_x(stage.route_pacing.project(16530.0)):
 		for x in [16406.0, 16784.0]:
-			route.append({"at": Vector2(stage.route_pacing.project(x), 338.0), "at_key": -1})
+			route.append({"at": stage.ocean_point(Vector2(stage.route_pacing.project(x), 338.0)), "at_key": -1})
 	for key_index in [1, 2]:
 		var at: Vector2 = stage.level_keys[key_index].position
 		if water.covers_x(at.x):
 			route.append({"at": at + Vector2(0, 43), "at_key": key_index})
-	route.append({"at": Vector2(right - maxf(115.0, water.shore_width * 0.55), 451.0), "at_key": -1})
+	route.append({"at": Vector2(right - 385.0, water.surface_y() + 165.0), "at_key": -1})
+	route.append({"at": Vector2(right - 235.0, water.surface_y() + 70.0), "at_key": -1})
 	route.append({"at": Vector2(right + 55.0, 570.0), "at_key": -1})
 	route.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.at.x < b.at.x)
 	var entrance := Vector2(left + maxf(95.0, water.shore_width * 0.5), 502.0)
 	if water.shore_banks.x > 0.0:
 		# La cota visible a +200 está todavía sobre la arena sumergida.
 		# Entrar por el bajío antes de dirigirse hacia la primera abertura.
-		entrance = Vector2(left + 260.0, 675.0)
+		entrance = Vector2(left + 260.0, water.surface_y() + 105.0)
 	if not await _steer_to(water, entrance, -1):
 		print("NO PASO: entrada ", entrance, " en ", hero.position)
 		return Vector2.ZERO

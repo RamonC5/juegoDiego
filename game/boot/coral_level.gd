@@ -4,7 +4,7 @@ const INTRO_SCENES: Texture2D = preload("res://game/assets/textures/entrance/adv
 
 
 var _dive_guide: Label
-var _shore_camera_bias: float
+
 
 
 func _create_stage() -> ForestStage:
@@ -91,16 +91,18 @@ func _build_ui() -> void:
 func _process(delta: float) -> void:
 	super._process(delta)
 	if is_instance_valid(player) and not get_tree().paused:
-		var reveal := 0.0
-		for water in (stage as CoralStage).ocean_paths:
-			if water.covers_x(player.position.x) and water.has_beach_at(player.position.x):
-				reveal = water.beach_reveal(player.position)
-				break
-		# Mostrar algo más de arena y agua al vadear; con nado libre vuelve
-		# el seguimiento vertical normal. Sin tirón al cambiar de estado.
-		var target := 68.0 * sin(reveal * PI)
-		_shore_camera_bias = move_toward(_shore_camera_bias, target, delta * 155.0)
-		_camera.position.y += _shore_camera_bias
+		var coast := stage as CoralStage
+		var water := coast.water_at(player.position.x)
+		var shoreline := water != null and water.sealed
+		_camera.limit_bottom = 2280
+		if shoreline and player.position.y >= 600.0:
+			# Sobre el bajío la cámara no empuja el horizonte hacia arriba:
+			# primero se ve bajar el cuerpo. Sigue la zambullida ya sumergido.
+			var feet := player.position.y
+			var wade := 360.0 + maxf(0.0, feet - 712.0)
+			var dive := feet - 240.0
+			_camera.position.y = lerpf(wade, dive, smoothstep(712.0, 965.0, feet))
+
 	if not is_instance_valid(_dive_guide) or not is_instance_valid(player):
 		return
 	var near_key := false

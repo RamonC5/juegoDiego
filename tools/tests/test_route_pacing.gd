@@ -37,29 +37,32 @@ func _walk_to(hero: DiegoPlayer, target: float) -> void:
 func _beach_at_seam(stage: ForestStage, seam: float) -> CoralWater:
 	if stage is CoralStage:
 		for water: CoralWater in (stage as CoralStage).ocean_paths:
-			if water.physical_shore_at(seam):
+			if water.covers_x(seam):
 				return water
 	return null
 
 
-func _beach_floor(hero: DiegoPlayer, x: float) -> float:
-	var query := PhysicsRayQueryParameters2D.create(Vector2(x, 570), Vector2(x, 820), 1, [hero.get_rid()])
+func _beach_floor(hero: DiegoPlayer, x: float, limit: float) -> float:
+	var query := PhysicsRayQueryParameters2D.create(Vector2(x, 570), Vector2(x, limit), 1, [hero.get_rid()])
 	var hit := hero.get_world_2d().direct_space_state.intersect_ray(query)
 	return INF if hit.is_empty() else (hit.position as Vector2).y
 
 
 func _cross_beach_seam(hero: DiegoPlayer, water: CoralWater, seam: float, direction: float) -> bool:
 	var start_x := seam - direction * 112.0
-	var floor_y := _beach_floor(hero, start_x)
+	var floor_y := _beach_floor(hero, start_x, water.floor_y() + 50.0)
 	if is_inf(floor_y):
 		return false
-	hero.respawn(Vector2(start_x, floor_y - 1.0))
+	var headroom := floor_y
+	if water.covers_x(start_x):
+		headroom = minf(headroom, water.surface_y() + 160.0)
+	hero.respawn(Vector2(start_x, headroom - 1.0))
 	hero.invulnerability = 10.0
 	await _step(3)
 	# El talud puede cruzar la unión a distinta altura y el tramo hondo se
 	# cruza nadando. Debe haber suelo continuo y no se permiten saltos.
 	await _walk_to(hero, seam + direction * 45.0)
-	var end_floor := _beach_floor(hero, hero.position.x)
+	var end_floor := _beach_floor(hero, hero.position.x, water.floor_y() + 50.0)
 	var on_sand := hero.is_on_floor() and absf(hero.position.y - end_floor) < 10.0
 	var in_sea := hero.swim_water == water and hero.position.y >= water.play_surface_y(hero.position.x) - 8.0
 	return (hero.position.x - seam) * direction > 25.0 and not is_inf(end_floor) \
@@ -112,16 +115,22 @@ func _run() -> void:
 				id + ": llaves y faroles conservados, salida cerrada")
 			_check(now.crystal_positions.size() == source.crystal_positions.size() and now.fragment_ids == source.fragment_ids,
 				id + ": conserva cristales y fragmentos")
+			var crystal_at := pacing.point(old_crystal)
+			if stage is CoralStage:
+				crystal_at = stage._lift_pickup_above_shore(stage.ocean_point(crystal_at), 44.0)
 			var old_reward_found := false
 			for c in stage.collectibles:
 				if c.persistent_id == saved_id:
-					old_reward_found = c.taken and c.position.is_equal_approx(pacing.point(old_crystal))
+					old_reward_found = c.taken and c.position.is_equal_approx(crystal_at)
 			_check(old_reward_found and save.count("crystal",id) == 1, id + ": cristal guardado no reaparece")
 			for i in now.checkpoints.size():
 				_check(now.checkpoints[i].is_equal_approx(pacing.point(source.checkpoints[i])) and not pacing.omits(source.checkpoints[i].x),
 					id + ": farol conserva su posición relativa")
 			for i in now.key_positions.size():
-				_check(now.key_positions[i].is_equal_approx(pacing.point(source.key_positions[i])) and not pacing.omits(source.key_positions[i].x),
+				var key_at := pacing.point(source.key_positions[i])
+				if stage is CoralStage:
+					key_at = stage.ocean_point(key_at)
+				_check(now.key_positions[i].is_equal_approx(key_at) and not pacing.omits(source.key_positions[i].x),
 					id + ": llave conserva su posición relativa")
 			if stage is CampaignStage:
 				var secret := (stage as CampaignStage).campaign_secret
