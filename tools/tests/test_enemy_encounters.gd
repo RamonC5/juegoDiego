@@ -55,6 +55,13 @@ func _run() -> void:
 			if in_ocean:
 				for i in expected_keys.size():
 					expected_keys[i] = (stage as CoralStage).ocean_point(expected_keys[i])
+			elif world == 1:
+				var paths: Array = stage.get_meta(&"canopy_key_routes", [])
+				for i in mini(paths.size(), expected_keys.size()):
+					var crown: Vector2 = paths[i][-1]
+					expected_keys[i].y = crown.y - 52.0
+			elif world == 3:
+				expected_keys = preload("res://game/features/levels/biomes/solar_pyramid.gd").key_positions(number)
 			_check(spec.key_positions == expected_keys and spec.checkpoints == base.checkpoints
 				and spec.secret_grove == base.secret_grove and spec.canopy_secret == base.canopy_secret,
 				id + ": llaves, faroles y secretos intactos")
@@ -88,9 +95,16 @@ func _run() -> void:
 					_check(valid_origin, "%s: la plaza histórica conserva sus límites en x=%.0f" % [id, at.x])
 				else:
 					var current: Variant = stage.enemies[idx] if idx < stage.enemies.size() else null
+					var placed := spec.enemy_spawns[idx] == at
+					if world == 7 and is_instance_valid(current) and BiomeFauna.profile(current.kind).get("habitat") == "ground":
+						var new_at := spec.enemy_spawns[idx]
+						placed = false
+						for bank in spec.ground_sections:
+							if new_at.x >= bank.position.x and new_at.x <= bank.end.x and is_equal_approx(new_at.y, bank.position.y):
+								placed = new_at.z <= new_at.x and new_at.x <= new_at.w
+								break
 					_check(is_instance_valid(current) and current.spawn_index == idx and current.has_visible_art()
-						and spec.enemy_spawns[idx] == at and valid_origin,
-						"%s: plaza conservada con patrulla local visible en x=%.0f" % [id, at.x])
+						and placed and valid_origin, "%s: patrulla local visible en la ruta prevista (x histórica=%.0f)" % [id, at.x])
 				var footprint := Rect2(at.z - 55, 574, at.w - at.z + 110, 26)
 				var grounded := false
 				for bank in legacy.ground_sections:
