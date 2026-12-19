@@ -12,7 +12,7 @@ def main():
     profiles = sorted(AUTHORING.glob("fauna_??_??.gd"))
     assert len(profiles) == 4, profiles
     source = "\n".join(profile.read_text(encoding="utf-8") for profile in profiles)
-    sprites = set(re.findall(r'res://(game/assets/textures/characters/[^/"]+/idle_v001\.png)', source))
+    sprites = set(re.findall(r'res://(game/assets/textures/characters/[^/"]+/idle_v[0-9]{3}\.(?:png|webp))', source))
     assert len(sprites) == 40, sorted(sprites)
     with ZipFile(sys.argv[1]) as apk:
         names = set(apk.namelist())
