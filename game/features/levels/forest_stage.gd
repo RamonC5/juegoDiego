@@ -30,6 +30,7 @@ const FOREST_HINTS: Dictionary = {
 var sand_texture: Texture2D
 var ferry_decks: bool = false
 var player: DiegoPlayer
+var forest_ride_mount: ForestRideMount
 var collection_progress: CollectionProgress
 var fragments: Array[ForestFragment] = []
 var firefly: ForestFirefly
@@ -149,6 +150,34 @@ func _ready() -> void:
 		object_stations.append(object)
 
 
+func _load_ride_mount_appearance() -> void:
+	# Los niveles restantes y las arenas no cargan las texturas ni las voces.
+	var feed: Node2D = load("res://game/features/mount/ride_feeding.gd").new()
+	feed.name = "AlimentacionMontura"
+	forest_ride_mount.add_child(feed)
+	var art: Node2D = load("res://game/features/companions/forest_mount_visual.gd").new()
+	art.name = "ExploradorDelBosque"
+	art.mount = forest_ride_mount
+	art.feeding = feed
+	art.candidate = player
+	forest_ride_mount.attach_visual(art)
+	forest_ride_mount.mouth_offset = Vector2(34.0, -108.0)
+	var voice: Node2D = load("res://game/features/companions/forest_mount_voice.gd").new()
+	voice.name = "VozDeDiegoMontado"
+	forest_ride_mount.add_child(voice)
+	forest_ride_mount.voice_cue.connect(voice.say)
+	forest_ride_mount.dismounted.connect(func(_rider: DiegoPlayer): voice.clear())
+	forest_ride_mount.try_eat = func(hero: DiegoPlayer, mouth: Vector2, facing: float) -> bool:
+		var bit: bool = feed.try_eat(hero, mouth, facing)
+		if bit:
+			art.bite()
+		return bit
+	forest_ride_mount.tick_food = feed.tick
+	forest_ride_mount.cancel_food = feed.cancel
+	forest_ride_mount.reset_food = feed.reset
+	feed.swallowed.connect(art.swallow)
+
+
 ## Llamado solo desde arenas. Los dos puestos históricos mantienen su posición.
 func _build_boss_supplies(left: Vector2, right: Vector2, delay: float, bounds: Rect2) -> void:
 	var basic: ThrowableDefinition = ThrowableCatalog.DEFINITIONS[2]
@@ -184,6 +213,15 @@ func start(hero: DiegoPlayer) -> void:
 	player = hero
 	player.fall_limit_y = 980.0
 	player.position = DEFINITION.spawn
+	if _authored_campaign and DEFINITION.level_id == "world_01_level_02":
+		forest_ride_mount = ForestRideMount.new()
+		forest_ride_mount.name = "ForestRideMount"
+		forest_ride_mount.position = ForestRideMount.START
+		add_child(forest_ride_mount)
+		forest_ride_mount.attach_candidate(hero)
+		forest_ride_mount.hint_requested.connect(func(text: String): hint_requested.emit(text))
+		biome_respawned.connect(forest_ride_mount.reset_for_respawn)
+		_load_ride_mount_appearance()
 	if is_instance_valid(firefly):
 		firefly.hero = hero
 		firefly._refresh()
@@ -726,7 +764,8 @@ func _on_enemy_defeated(enemy: ForestEnemy, by_throw: bool) -> void:
 	if not _is_before_respawn(DEFINITION.enemy_spawns[enemy.spawn_index].x):
 		_defeated_since_checkpoint.append(enemy.spawn_index)
 	defeated_enemies += 1
-	hint_requested.emit("¡Buen lanzamiento!" if by_throw else "¡Buen pisotón! Mantén el salto para llegar más alto.")
+	if not enemy.defeated_by_mount:
+		hint_requested.emit("¡Buen lanzamiento!" if by_throw else "¡Buen pisotón! Mantén el salto para llegar más alto.")
 
 
 func checkpoint_positions() -> Array[Vector2]:

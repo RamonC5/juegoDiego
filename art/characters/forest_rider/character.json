@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "character_id": "forest_rider",
+  "role": "companion",
+  "world_ids": ["world_01"],
+  "integration_status": "godot_checked",
+  "design_status": "user_selected",
+  "visual_reference": "Retrato privado del usuario, no incluido ni enlazado",
+  "frame_size": [1200, 1310],
+  "pivot_px": [555, 1258],
+  "display_scale": 0.112,
+  "animations": [
+    {"name": "idle", "path": "game/assets/textures/characters/forest_rider/idle_v001.png", "frames": 1},
+    {"name": "diego_seated", "path": "game/assets/textures/characters/forest_rider/diego_seated_v001.png", "frames": 1, "pivot_px": [369, 897], "display_scale": 0.087}
+  ],
+  "motion": {
+    "technique": "malla raster 2D con segmentos de pierna, hombro, antebrazo y barriga aislados",
+    "poses": ["idle", "run", "air", "flutter", "bite"],
+    "source": "game/features/companions/forest_mount_motion.gdshader",
+    "integration": "world_01_level_02"
+  },
+  "generation": "Ilustraciones originales con ImageGen; no se incluyeron las fotos ni los fondos de referencia.",
+  "validation": "PNG RGBA con márgenes comprobados; recorrido y renderer Compatibility probados. Móvil físico pendiente."
+}

@@ -176,6 +176,19 @@ jobs:
             exit 1
           fi
 
+      - name: Comprobar la montura exclusiva de Bosque 1-2
+        shell: bash
+        run: |
+          set -euo pipefail
+          for suite in test_forest_ride_mount test_ride_feeding test_forest_mount_integration; do
+            export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/montura-tests.XXXXXX")"
+            timeout 140s "$GODOT_BIN" --headless --path . --fixed-fps 60 \
+              --script "tools/tests/$suite.gd" 2>&1 | tee ".godot-logs/$suite.log"
+            if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' ".godot-logs/$suite.log"; then
+              exit 1
+            fi
+          done
+
       - name: Comprobar el Mundo 0 y su entrada sin partidas previas
         shell: bash
         run: |
@@ -442,6 +455,13 @@ jobs:
               voices = sorted(Path("game/assets/audio/story").glob("*.ogg"))
               assert len(voices) == 8, voices
               assets.extend(voice.as_posix() for voice in voices)
+              mount = [
+                  "game/assets/textures/characters/forest_rider/idle_v001.png",
+                  "game/assets/textures/characters/forest_rider/diego_seated_v001.png",
+                  "game/assets/audio/mount/arre.ogg",
+                  "game/assets/audio/mount/shoo.ogg",
+              ]
+              assets.extend(mount)
               for source in assets:
                   metadata = f"assets/{source}.import"
                   assert metadata in names, f"Falta la importación de {source}"

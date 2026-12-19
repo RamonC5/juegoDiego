@@ -22,6 +22,8 @@ var kind: String = "terron"
 var patrol: Vector2 = Vector2(0, 200)
 var player: DiegoPlayer
 var active: bool = true
+var defeated_by_mount: bool = false
+var _mount_mouth: Vector2 = Vector2.ZERO
 var _direction: float = -1.0
 var _visual: EnemyVisual
 var _scale: float = 1.0
@@ -436,6 +438,20 @@ func receive_thrown_hit(object: ThrowableObject) -> void:
 		defeat(true)
 
 
+## Centro del contacto real, no el extremo de un ala o apéndice visual.
+func mount_target_point() -> Vector2:
+	return _contact.get_child(0).global_position
+
+
+func defeat_by_mount(mouth: Vector2) -> bool:
+	if not active or is_queued_for_deletion():
+		return false
+	defeated_by_mount = true
+	_mount_mouth = mouth
+	defeat(false)
+	return not active
+
+
 func defeat(by_throw: bool) -> void:
 	if not active:
 		return
@@ -445,6 +461,15 @@ func defeat(by_throw: bool) -> void:
 	_contact.set_deferred("monitoring", false)
 	defeated.emit(self, by_throw)
 	var tween := create_tween()
+	if defeated_by_mount:
+		# Solo se recoge la silueta. No trasladar el cuerpo ni sus sensores.
+		var where := _visual.position + to_local(_mount_mouth) - to_local(mount_target_point())
+		tween.set_parallel()
+		tween.tween_property(_visual, "position", where, 0.12).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+		tween.tween_property(_visual, "scale", Vector2.ONE * (_scale * 0.18), 0.12)
+		tween.tween_property(_visual, "modulate:a", 0.0, 0.12)
+		tween.chain().tween_callback(queue_free)
+		return
 	tween.tween_property(_visual, "scale", Vector2(1.35, 0.2) * _scale, 0.14)
 	tween.tween_interval(0.22)
 	tween.tween_property(_visual, "modulate:a", 0.0, 0.25)

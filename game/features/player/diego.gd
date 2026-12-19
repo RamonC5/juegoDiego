@@ -25,6 +25,8 @@ signal swimming_changed(underwater: bool)
 var health: int = 3
 var facing: float = 1.0
 var held_object: ThrowableObject
+## Solo la aventura de Bosque con montura asigna este campo.
+var forest_ride_mount: ForestRideMount
 var invulnerability: float = 0.0
 var dead: bool = false
 var celebrating: bool = false
@@ -195,8 +197,10 @@ func _physics_process(delta: float) -> void:
 			velocity.x = move_toward(velocity.x, target_speed, acceleration * delta)
 		if _buffer > 0.0 and (_coyote > 0.0 or jumps_used < 2):
 			_start_jump(_coyote <= 0.0)
-		if controls.consume(&"grab_throw") and not crouching and _action.is_empty():
-			_interact()
+		if controls.consume(&"grab_throw") and _action.is_empty():
+			var mount_used := is_instance_valid(forest_ride_mount) and forest_ride_mount.handle_action(self)
+			if not mount_used and not crouching:
+				_interact()
 	else:
 		# Un golpe o una acción no deja un salto esperando para ejecutarse después.
 		_buffer = 0.0
@@ -217,6 +221,8 @@ func _physics_process(delta: float) -> void:
 		velocity.y *= tuning.short_jump_factor
 		_jump_cut_allowed = false
 	_apply_gravity(delta)
+	if is_instance_valid(forest_ride_mount) and forest_ride_mount.rider == self:
+		velocity.y = forest_ride_mount.support_fall(self, velocity.y, delta, was_grounded)
 	var falling_speed: float = velocity.y
 	move_and_slide()
 	for area in foot_sensor.get_overlapping_areas():
@@ -528,6 +534,9 @@ func _try_grab_swinging_vine(previous_hand: Vector2 = Vector2.INF) -> void:
 			nearest_distance = distance
 	if nearest == null:
 		return
+	# Si Diego alcanza el nudo, Lolo espera en el último apoyo.
+	# La montura no corta un agarre que la ruta original ya permitía.
+	_leave_ride()
 	attached_vine = nearest
 	vine_climb_distance = 0.0
 	_recent_vine = null
@@ -658,6 +667,8 @@ func _apply_gravity(delta: float) -> void:
 
 
 func _update_crouch(grounded: bool) -> void:
+	if _riding():
+		return
 	if grounded and controls.held(&"crouch") and _action.is_empty():
 		_set_crouching(true)
 	elif crouching and can_stand():
@@ -754,6 +765,9 @@ func _update_animation() -> void:
 		_play(&"crouch")
 	elif not _action.is_empty():
 		_play(_action)
+	elif _riding():
+		# Los pasos son de la montura. No ciclar carrera de Diego en la silla.
+		_play(&"carry_idle")
 	elif not is_on_floor():
 		if is_instance_valid(held_object):
 			_play(&"carry_idle")
@@ -799,6 +813,7 @@ func take_damage(source: Vector2) -> bool:
 		return false
 	health -= 1
 	health_changed.emit(health)
+	_leave_ride()
 	release_vine_on_failure()
 	_drop_object()
 	if health <= 0:
@@ -820,6 +835,7 @@ func _drop_object() -> void:
 func _die() -> void:
 	if dead:
 		return
+	_leave_ride()
 	_leave_water()
 	dead = true
 	release_vine_on_failure()
@@ -834,6 +850,7 @@ func _die() -> void:
 func celebrate() -> void:
 	if dead or celebrating:
 		return
+	_leave_ride()
 	_leave_water()
 	celebrating = true
 	release_vine_on_failure()
@@ -860,7 +877,17 @@ func recover_energy() -> void:
 	health_changed.emit(health)
 
 
+func _riding() -> bool:
+	return is_instance_valid(forest_ride_mount) and forest_ride_mount.rider == self
+
+
+func _leave_ride() -> void:
+	if _riding():
+		forest_ride_mount.dismount()
+
+
 func respawn(at: Vector2) -> void:
+	_leave_ride()
 	_reset_stride()
 	ice_rink_active = false
 	_leave_water()

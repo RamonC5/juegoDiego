@@ -178,3 +178,11 @@ Nueva [pose de agarre con ambas manos](../art/characters/diego/vine_hang_source_
 - Código de combate: `game/features/bosses/`. Texturas finales futuras: `game/assets/textures/characters/<boss_id>/`. Mantener autoría fuera de las exportaciones mediante `art/.gdignore`.
 - Jefes dañados exclusivamente mediante objetos lanzados durante la vulnerabilidad; nunca por pisotón, contacto u objeto sostenido.
 - Desde 0.15.0, Nudor tiene combate integrado en `game/features/bosses/` y escena `game/boot/forest_boss.tscn`, accesible tras Bosque 1-1, 1-2 y 1-3. Dos poses raster finales en `game/assets/textures/characters/nudor/poses_v001.png`, con malla de brazos y manos, avisos, apertura y derrota. Véanse `docs/jefes/nudor.md` y `docs/pruebas/bosque-1-3-nudor.md` para pruebas y límites (revisión gráfica/dispositivos pendientes).
+
+### Explorador del Bosque (compañero opcional)
+
+Solo aparece en Bosque 1-2. Lleva a Diego a caballito, ayuda a planear
+y puede comerse a malvados normales sin alterar colisiones al crecer.
+[Montura y pruebas](worlds/bosque-1-2-montura.md) ·
+[Ficha y rig](../art/characters/forest_rider/character.json) ·
+[Ilustración integrada](../game/assets/textures/characters/forest_rider/idle_v001.png).
