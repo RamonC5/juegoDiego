@@ -1,0 +1,432 @@
+[
+  {
+    "source": "lenguin",
+    "world_sheet": 1,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.951,
+    "value_correlation": 0.809,
+    "width": 177,
+    "height": 102,
+    "alpha_equal": true
+  },
+  {
+    "source": "bananeco",
+    "world_sheet": 1,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.945,
+    "value_correlation": 0.853,
+    "width": 177,
+    "height": 154,
+    "alpha_equal": true
+  },
+  {
+    "source": "velaluz",
+    "world_sheet": 1,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.969,
+    "value_correlation": 0.849,
+    "width": 177,
+    "height": 139,
+    "alpha_equal": true
+  },
+  {
+    "source": "avellanin",
+    "world_sheet": 1,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.97,
+    "value_correlation": 0.864,
+    "width": 172,
+    "height": 156,
+    "alpha_equal": true
+  },
+  {
+    "source": "trompiz",
+    "world_sheet": 1,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.96,
+    "value_correlation": 0.846,
+    "width": 177,
+    "height": 121,
+    "alpha_equal": true
+  },
+  {
+    "source": "pinzamarea",
+    "world_sheet": 2,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.949,
+    "value_correlation": 0.802,
+    "width": 177,
+    "height": 140,
+    "alpha_equal": true
+  },
+  {
+    "source": "brincamar",
+    "world_sheet": 2,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.95,
+    "value_correlation": 0.796,
+    "width": 177,
+    "height": 114,
+    "alpha_equal": true
+  },
+  {
+    "source": "rayaleta",
+    "world_sheet": 2,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.942,
+    "value_correlation": 0.788,
+    "width": 177,
+    "height": 133,
+    "alpha_equal": true
+  },
+  {
+    "source": "erifaro",
+    "world_sheet": 2,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.962,
+    "value_correlation": 0.83,
+    "width": 177,
+    "height": 153,
+    "alpha_equal": true
+  },
+  {
+    "source": "tintapop",
+    "world_sheet": 2,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.96,
+    "value_correlation": 0.814,
+    "width": 177,
+    "height": 136,
+    "alpha_equal": true
+  },
+  {
+    "source": "arcilon",
+    "world_sheet": 3,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.987,
+    "value_correlation": 0.915,
+    "width": 256,
+    "height": 230,
+    "alpha_equal": true
+  },
+  {
+    "source": "tablizo",
+    "world_sheet": 3,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.977,
+    "value_correlation": 0.873,
+    "width": 256,
+    "height": 225,
+    "alpha_equal": true
+  },
+  {
+    "source": "dunizco",
+    "world_sheet": 3,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.969,
+    "value_correlation": 0.907,
+    "width": 256,
+    "height": 150,
+    "alpha_equal": true
+  },
+  {
+    "source": "pilastron",
+    "world_sheet": 3,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.985,
+    "value_correlation": 0.923,
+    "width": 190,
+    "height": 256,
+    "alpha_equal": true
+  },
+  {
+    "source": "solrueda",
+    "world_sheet": 3,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.994,
+    "value_correlation": 0.909,
+    "width": 254,
+    "height": 256,
+    "alpha_equal": true
+  },
+  {
+    "source": "patifilo",
+    "world_sheet": 4,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.97,
+    "value_correlation": 0.9,
+    "width": 256,
+    "height": 144,
+    "alpha_equal": true
+  },
+  {
+    "source": "copalud",
+    "world_sheet": 4,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.957,
+    "value_correlation": 0.887,
+    "width": 255,
+    "height": 256,
+    "alpha_equal": true
+  },
+  {
+    "source": "balumba",
+    "world_sheet": 4,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.995,
+    "value_correlation": 0.922,
+    "width": 256,
+    "height": 240,
+    "alpha_equal": true
+  },
+  {
+    "source": "estalino",
+    "world_sheet": 4,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.94,
+    "value_correlation": 0.862,
+    "width": 256,
+    "height": 109,
+    "alpha_equal": true
+  },
+  {
+    "source": "venton",
+    "world_sheet": 4,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.978,
+    "value_correlation": 0.935,
+    "width": 256,
+    "height": 212,
+    "alpha_equal": true
+  },
+  {
+    "source": "geodin",
+    "world_sheet": 5,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.995,
+    "value_correlation": 0.889,
+    "width": 392,
+    "height": 338,
+    "alpha_equal": true
+  },
+  {
+    "source": "pulsarra",
+    "world_sheet": 5,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.995,
+    "value_correlation": 0.937,
+    "width": 392,
+    "height": 337,
+    "alpha_equal": true
+  },
+  {
+    "source": "prismaleta",
+    "world_sheet": 5,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.984,
+    "value_correlation": 0.849,
+    "width": 392,
+    "height": 255,
+    "alpha_equal": true
+  },
+  {
+    "source": "resonajo",
+    "world_sheet": 5,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.985,
+    "value_correlation": 0.867,
+    "width": 392,
+    "height": 333,
+    "alpha_equal": true
+  },
+  {
+    "source": "esquirlin",
+    "world_sheet": 5,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.948,
+    "value_correlation": 0.913,
+    "width": 392,
+    "height": 293,
+    "alpha_equal": true
+  },
+  {
+    "source": "lodolapo",
+    "world_sheet": 6,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.976,
+    "value_correlation": 0.84,
+    "width": 392,
+    "height": 188,
+    "alpha_equal": true
+  },
+  {
+    "source": "raizanco",
+    "world_sheet": 6,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.932,
+    "value_correlation": 0.853,
+    "width": 392,
+    "height": 360,
+    "alpha_equal": true
+  },
+  {
+    "source": "nenuflig",
+    "world_sheet": 6,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.988,
+    "value_correlation": 0.919,
+    "width": 392,
+    "height": 282,
+    "alpha_equal": true
+  },
+  {
+    "source": "turbiona",
+    "world_sheet": 6,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.981,
+    "value_correlation": 0.829,
+    "width": 392,
+    "height": 165,
+    "alpha_equal": true
+  },
+  {
+    "source": "cascarisco",
+    "world_sheet": 6,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.974,
+    "value_correlation": 0.909,
+    "width": 392,
+    "height": 249,
+    "alpha_equal": true
+  },
+  {
+    "source": "cometin",
+    "world_sheet": 7,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.976,
+    "value_correlation": 0.831,
+    "width": 232,
+    "height": 178,
+    "alpha_equal": true
+  },
+  {
+    "source": "nubalto",
+    "world_sheet": 7,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.956,
+    "value_correlation": 0.911,
+    "width": 208,
+    "height": 232,
+    "alpha_equal": true
+  },
+  {
+    "source": "giravela",
+    "world_sheet": 7,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.975,
+    "value_correlation": 0.9,
+    "width": 227,
+    "height": 232,
+    "alpha_equal": true
+  },
+  {
+    "source": "trompaviento",
+    "world_sheet": 7,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.984,
+    "value_correlation": 0.913,
+    "width": 232,
+    "height": 176,
+    "alpha_equal": true
+  },
+  {
+    "source": "paracaidita",
+    "world_sheet": 7,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.973,
+    "value_correlation": 0.938,
+    "width": 232,
+    "height": 232,
+    "alpha_equal": true
+  },
+  {
+    "source": "carbonujo",
+    "world_sheet": 8,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.985,
+    "value_correlation": 0.935,
+    "width": 232,
+    "height": 138,
+    "alpha_equal": true
+  },
+  {
+    "source": "forjillo",
+    "world_sheet": 8,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.973,
+    "value_correlation": 0.912,
+    "width": 230,
+    "height": 232,
+    "alpha_equal": true
+  },
+  {
+    "source": "obsidionte",
+    "world_sheet": 8,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.98,
+    "value_correlation": 0.906,
+    "width": 232,
+    "height": 143,
+    "alpha_equal": true
+  },
+  {
+    "source": "magmalandra",
+    "world_sheet": 8,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.95,
+    "value_correlation": 0.883,
+    "width": 232,
+    "height": 144,
+    "alpha_equal": true
+  },
+  {
+    "source": "cenizal",
+    "world_sheet": 8,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.973,
+    "value_correlation": 0.916,
+    "width": 232,
+    "height": 194,
+    "alpha_equal": true
+  },
+  {
+    "source": "pinzote",
+    "world_sheet": 9,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.984,
+    "value_correlation": 0.943,
+    "width": 1000,
+    "height": 410,
+    "alpha_equal": true
+  },
+  {
+    "source": "chispero",
+    "world_sheet": 9,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.991,
+    "value_correlation": 0.946,
+    "width": 1000,
+    "height": 452,
+    "alpha_equal": true
+  },
+  {
+    "source": "briznon",
+    "world_sheet": 9,
+    "uses_registered_paint": true,
+    "coverage_overlap": 0.991,
+    "value_correlation": 0.976,
+    "width": 1000,
+    "height": 652,
+    "alpha_equal": true
+  }
+]

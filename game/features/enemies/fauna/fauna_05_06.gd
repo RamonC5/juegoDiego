@@ -3,16 +3,16 @@ extends RefCounted
 ## La patrulla base, los avisos, el daño y la recuperación pertenecen al motor de fauna.
 
 const Motion = preload("res://game/features/enemies/enemy_motion_profiles.gd")
-const GEODIN = preload("res://game/assets/textures/characters/geodin/idle_v001.png")
-const PULSARRA = preload("res://game/assets/textures/characters/pulsarra/idle_v001.png")
-const PRISMALETA = preload("res://game/assets/textures/characters/prismaleta/idle_v001.png")
-const RESONAJO = preload("res://game/assets/textures/characters/resonajo/idle_v001.png")
-const ESQUIRLIN = preload("res://game/assets/textures/characters/esquirlin/idle_v001.png")
-const LODOLAPO = preload("res://game/assets/textures/characters/lodolapo/idle_v001.png")
-const RAIZANCO = preload("res://game/assets/textures/characters/raizanco/idle_v001.png")
-const NENUFLIG = preload("res://game/assets/textures/characters/nenuflig/idle_v001.png")
-const TURBIONA = preload("res://game/assets/textures/characters/turbiona/idle_v001.png")
-const CASCARISCO = preload("res://game/assets/textures/characters/cascarisco/idle_v001.png")
+const GEODIN = preload("res://game/assets/textures/characters/geodin/idle_v002.webp")
+const PULSARRA = preload("res://game/assets/textures/characters/pulsarra/idle_v002.webp")
+const PRISMALETA = preload("res://game/assets/textures/characters/prismaleta/idle_v002.webp")
+const RESONAJO = preload("res://game/assets/textures/characters/resonajo/idle_v002.webp")
+const ESQUIRLIN = preload("res://game/assets/textures/characters/esquirlin/idle_v002.webp")
+const LODOLAPO = preload("res://game/assets/textures/characters/lodolapo/idle_v002.webp")
+const RAIZANCO = preload("res://game/assets/textures/characters/raizanco/idle_v002.webp")
+const NENUFLIG = preload("res://game/assets/textures/characters/nenuflig/idle_v002.webp")
+const TURBIONA = preload("res://game/assets/textures/characters/turbiona/idle_v002.webp")
+const CASCARISCO = preload("res://game/assets/textures/characters/cascarisco/idle_v002.webp")
 
 
 static func roster(world: int) -> Array[Dictionary]:

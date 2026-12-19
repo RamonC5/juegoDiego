@@ -3,6 +3,7 @@ extends Node2D
 ## Columnas de aire de Islas del Cielo. No son plataformas ni trasladan la posición.
 ## La corriente sostiene a Diego con velocidad y la salida requiere dirigirlo al balcón.
 
+const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const RISE_SPEED := 410.0
 const FLOOR_Y := 600.0
 const EXIT_CLEARANCE := 64.0
@@ -125,10 +126,18 @@ func _draw() -> void:
 	var height := y1 - y0
 	var base_c := reaches.position.x + reaches.size.x * 0.47
 	var top_c := base_c + (86.0 if leaning else 24.0)
-	# Anillos en la boca de viento; las cintas claras y los granos alargados
-	# permiten leer la dirección sin color, texto, sonido ni flechas.
-	draw_arc(Vector2(base_c, y1 + 6.0), 45.0, 3.35, 6.10, 25, Color(0.35, 0.78, 0.88, 0.84), 4.0, true)
-	draw_arc(Vector2(base_c, y1 + 2.0), 29.0, 3.35, 6.12, 21, Color(0.83, 0.99, 1.0, 0.72), 2.0, true)
+	# Boca de metal y piedra a ras de la cornisa: las cintas salen de ella,
+	# en lugar de comenzar en un anillo de interfaz flotante.
+	var mouth := PackedVector2Array([Vector2(base_c - 49, y1 + 7), Vector2(base_c - 38, y1 - 4),
+		Vector2(base_c + 37, y1 - 4), Vector2(base_c + 48, y1 + 7),
+		Vector2(base_c + 36, y1 + 10), Vector2(base_c - 36, y1 + 10)])
+	ART.facet(self, mouth, Rect2(base_c - 49, y1 - 4, 97, 14), ART.IRON,
+		Color("e4edf0"), Color("8099a3"))
+	for j in 4:
+		var x := base_c - 22.0 + j * 14.0
+		draw_line(Vector2(x - 4, y1 + 6), Vector2(x, y1 + 1), Color("455968"), 2.6, true)
+	draw_line(Vector2(base_c - 33.0, y1 - 3.5), Vector2(base_c + 33.0, y1 - 3.5),
+		Color("effaffc4"), 1.9, true)
 	for strand in 4:
 		var pts := PackedVector2Array()
 		for step in 19:
@@ -136,8 +145,20 @@ func _draw() -> void:
 			var wobble := sin(u * TAU * 1.24 + float(strand) * 1.7 + elapsed * 1.6) * (8.0 + u * 13.0)
 			pts.append(Vector2(lerpf(base_c, top_c, u) + (strand - 1.5) * 26.0 + wobble,
 				y1 - u * height))
-		draw_polyline(pts, Color(0.51, 0.91, 1.0, 0.17), 9.0, true)
-		draw_polyline(pts, Color(0.86, 0.99, 1.0, 0.78 if engaged else 0.43), 2.6, true)
+		var edges := PackedVector2Array()
+		var tints := PackedColorArray()
+		var opacity := 0.71 if engaged else 0.54
+		for i in pts.size():
+			var u := float(i) / float(pts.size() - 1)
+			var spread := 2.0 + 5.2 * sin(u * PI)
+			edges.append(pts[i] - Vector2(spread, 0))
+			tints.append(Color(0.86, 0.97, 1.0, opacity * (1.0 - u * 0.68)))
+		for i in range(pts.size() - 1, -1, -1):
+			var u := float(i) / float(pts.size() - 1)
+			var spread := 2.0 + 5.2 * sin(u * PI)
+			edges.append(pts[i] + Vector2(spread, 0))
+			tints.append(Color(0.60, 0.83, 0.90, 0.11 * (1.0 - u)))
+		draw_polygon(edges, tints)
 	for seed in 19:
 		var u := fposmod(float(seed) * 0.317 + elapsed * (0.34 + float(seed % 4) * 0.04), 1.0)
 		var x := lerpf(base_c, top_c, u) + sin(float(seed) * 35.9 + u * 8.0) * (26.0 + 26.0 * u)

@@ -3,11 +3,7 @@ extends Node2D
 ## Pista del recorrido principal. Los transportes y el interior de los secretos
 ## conservan su propio soporte; no se modifican colisiones ni el terreno.
 
-const ICE := Color("71c5dfb8")
-const ICE_DARK := Color("367aa4b0")
-const ICE_HIGHLIGHT := Color("dcf8ffd2")
-const SNOW := Color("f5fcff")
-const SNOW_SHADOW := Color("a6cde5")
+const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 
 var stage: ForestStage
 var regions: Array[Rect2] = []
@@ -118,21 +114,46 @@ func _exit_tree() -> void:
 
 func _draw() -> void:
 	for region in regions:
-		draw_rect(region, ICE_DARK)
-		draw_rect(Rect2(region.position, Vector2(region.size.x, 7)), ICE)
-		draw_line(region.position, Vector2(region.end.x, region.position.y), ICE_HIGHLIGHT, 2.0)
-		for index in range(1, ceili(region.size.x / 196.0)):
-			var x := region.position.x + float(index) * 196.0
-			if x + 24.0 <= region.end.x:
-				draw_line(Vector2(x, region.position.y + 5), Vector2(x + 24, region.position.y + 4), ICE_HIGHLIGHT, 1.5, true)
+		_draw_glaze(region)
 	for bay in snow_bays:
-		draw_rect(bay, SNOW_SHADOW)
-		var top := PackedVector2Array([bay.position])
-		for index in range(1, 31):
-			var t := float(index) / 31.0
-			var height := sin(PI * t) * (12.0 + 3.2 * cos(float(index) * 1.6))
-			top.append(Vector2(lerpf(bay.position.x, bay.end.x, t), bay.position.y - height))
-		top.append(Vector2(bay.end.x, bay.position.y))
-		top.append(Vector2(bay.end.x, bay.position.y + 9.0))
-		top.append(bay.position + Vector2(0, 9))
-		draw_colored_polygon(top, SNOW)
+		_draw_snow_bank(bay)
+
+
+func _draw_glaze(run: Rect2) -> void:
+	# La huella deslizante queda a ras de roca; el hielo refracta algo de
+	# la veta original, sin la barra luminosa continua que tapaba el arte.
+	const SEGMENT := 210.0
+	var x := run.position.x
+	while x < run.end.x:
+		var width := minf(SEGMENT, run.end.x - x)
+		var n := floori(x / SEGMENT)
+		var y := run.position.y
+		var deep := 12.0 + 1.8 * sin(float(n) * 2.1)
+		var top := PackedVector2Array([Vector2(x, y), Vector2(x + width, y),
+			Vector2(x + width, y + deep - 2.0), Vector2(x + width * 0.64, y + deep),
+			Vector2(x + width * 0.29, y + deep - 2.1), Vector2(x, y + deep - 1.0)])
+		ART.facet(self, top, Rect2(x, y, width, deep), ART.GLACIER,
+			Color(0.94, 1.0, 1.0, 0.90), Color(0.62, 0.87, 0.99, 0.29))
+		if width > 28.0:
+			var start := x + width * (0.18 + 0.11 * sin(float(n) * 2.3))
+			var tip := minf(x + width - 2.0, start + 24.0 + 6.0 * cos(float(n)))
+			draw_line(Vector2(start - 4.0, y + 3.8), Vector2(tip, y + 2.0),
+				Color(0.88, 0.98, 1.0, 0.67), 1.4, true)
+		x += width
+
+
+func _draw_snow_bank(bay: Rect2) -> void:
+	var y := bay.position.y
+	var shadow := PackedVector2Array([Vector2(bay.position.x + 5.0, y), Vector2(bay.end.x - 3.0, y),
+		Vector2(bay.end.x - 17.0, y + 13.0), Vector2(bay.position.x + 18.0, y + 12.0)])
+	ART.facet(self, shadow, bay, ART.POWDER, Color("c2dfe9"), Color("6592ae"))
+	var shape := PackedVector2Array([bay.position])
+	for i in range(1, 23):
+		var t := float(i) / 23.0
+		var drift := sin(PI * t) * (9.0 + 2.7 * cos(t * TAU * 2.1) + 1.8 * sin(t * TAU * 3.3))
+		shape.append(Vector2(lerpf(bay.position.x, bay.end.x, t), y - drift))
+	shape.append(Vector2(bay.end.x, y))
+	shape.append(Vector2(bay.end.x - minf(8.0, bay.size.x * 0.08), y + 7.0))
+	shape.append(Vector2(bay.position.x + minf(13.0, bay.size.x * 0.08), y + 8.0))
+	ART.facet(self, shape, Rect2(bay.position - Vector2(0, 13), Vector2(bay.size.x, 23)), ART.POWDER,
+		Color.WHITE, Color("a6cadf"))

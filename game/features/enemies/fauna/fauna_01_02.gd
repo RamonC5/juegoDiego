@@ -6,7 +6,7 @@ extends RefCounted
 const BOSQUE: Array[Dictionary] = [
 	{
 		"id": "bananeco", "name": "Bananeco",
-		"texture": preload("res://game/assets/textures/characters/bananeco/idle_v001.png"),
+		"texture": preload("res://game/assets/textures/characters/bananeco/idle_v002.webp"),
 		"habitat": "perch", "movement": "swing", "attack": "banana",
 		"warning": "Alza el plátano y se balancea antes de soltarlo.",
 		"counter": "Cambia de sitio al verlo alzar el brazo o espera bajo la rama.",
@@ -15,7 +15,7 @@ const BOSQUE: Array[Dictionary] = [
 	},
 	{
 		"id": "lenguin", "name": "Lengüín",
-		"texture": preload("res://game/assets/textures/characters/lenguin/idle_v001.png"),
+		"texture": preload("res://game/assets/textures/characters/lenguin/idle_v002.webp"),
 		"habitat": "ground", "movement": "creep", "attack": "tongue",
 		"warning": "Se aplasta, abre la boca y marca la línea baja.",
 		"counter": "Salta sobre la lengua y aprovecha cuando la recoja.",
@@ -24,7 +24,7 @@ const BOSQUE: Array[Dictionary] = [
 	},
 	{
 		"id": "avellanin", "name": "Avellanín",
-		"texture": preload("res://game/assets/textures/characters/avellanin/idle_v001.png"),
+		"texture": preload("res://game/assets/textures/characters/avellanin/idle_v002.webp"),
 		"habitat": "ground", "movement": "hop", "attack": "nut",
 		"warning": "Se para a dos patas y enseña la avellana.",
 		"counter": "Salta sobre la avellana rodante o déjala pasar antes de acercarte.",
@@ -33,7 +33,7 @@ const BOSQUE: Array[Dictionary] = [
 	},
 	{
 		"id": "velaluz", "name": "Velaluz",
-		"texture": preload("res://game/assets/textures/characters/velaluz/idle_v001.png"),
+		"texture": preload("res://game/assets/textures/characters/velaluz/idle_v002.webp"),
 		"habitat": "air", "movement": "hover", "attack": "dive",
 		"warning": "Se queda quieta arriba, cierra las alas y señala la diagonal.",
 		"counter": "Sal de la diagonal y pisa al volver de su picado.",
@@ -42,7 +42,7 @@ const BOSQUE: Array[Dictionary] = [
 	},
 	{
 		"id": "trompiz", "name": "Trompiz",
-		"texture": preload("res://game/assets/textures/characters/trompiz/idle_v001.png"),
+		"texture": preload("res://game/assets/textures/characters/trompiz/idle_v002.webp"),
 		"habitat": "ground", "movement": "walk", "attack": "charge",
 		"warning": "Rasca el suelo con la pezuña, baja el hocico y marca su carril.",
 		"counter": "Salta la embestida: no gira durante la carrera.",
@@ -54,7 +54,7 @@ const BOSQUE: Array[Dictionary] = [
 const COSTA: Array[Dictionary] = [
 	{
 		"id": "brincamar", "name": "Brincamar",
-		"texture": preload("res://game/assets/textures/characters/brincamar/idle_v001.png"),
+		"texture": preload("res://game/assets/textures/characters/brincamar/idle_v002.webp"),
 		"habitat": "water", "movement": "bob", "attack": "breach",
 		"warning": "Hace círculos y burbujas antes de saltar junto a la balsa.",
 		"counter": "Cruza por el otro lado de la balsa o espera a que vuelva al agua.",
@@ -63,7 +63,7 @@ const COSTA: Array[Dictionary] = [
 	},
 	{
 		"id": "pinzamarea", "name": "Pinzamarea",
-		"texture": preload("res://game/assets/textures/characters/pinzamarea/idle_v001.png"),
+		"texture": preload("res://game/assets/textures/characters/pinzamarea/idle_v002.webp"),
 		"habitat": "ground", "movement": "sidestep", "attack": "claw",
 		"warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
 		"counter": "Retrocede un paso o salta por encima de la pinza.",
@@ -72,7 +72,7 @@ const COSTA: Array[Dictionary] = [
 	},
 	{
 		"id": "tintapop", "name": "Tintapop",
-		"texture": preload("res://game/assets/textures/characters/tintapop/idle_v001.png"),
+		"texture": preload("res://game/assets/textures/characters/tintapop/idle_v002.webp"),
 		"habitat": "water", "movement": "anchor", "attack": "ink",
 		"warning": "Alza los brazos y dibuja un círculo de tinta visible.",
 		"counter": "Nada por encima o espera a que se disipe el pulso.",
@@ -81,7 +81,7 @@ const COSTA: Array[Dictionary] = [
 	},
 	{
 		"id": "rayaleta", "name": "Rayaleta",
-		"texture": preload("res://game/assets/textures/characters/rayaleta/idle_v001.png"),
+		"texture": preload("res://game/assets/textures/characters/rayaleta/idle_v002.webp"),
 		"habitat": "air", "movement": "glide", "attack": "dive",
 		"warning": "Inclina la punta de sus aletas y dibuja una estela de espuma antes de bajar.",
 		"counter": "Espera en la repisa, esquiva la bajada y rebota sobre ella al remontar.",
@@ -90,7 +90,7 @@ const COSTA: Array[Dictionary] = [
 	},
 	{
 		"id": "erifaro", "name": "Erifaro",
-		"texture": preload("res://game/assets/textures/characters/erifaro/idle_v001.png"),
+		"texture": preload("res://game/assets/textures/characters/erifaro/idle_v002.webp"),
 		"habitat": "ground", "movement": "skate", "attack": "spikes",
 		"warning": "Se encoge y las púas empiezan a temblar.",
 		"counter": "Aléjate hasta que retraiga las púas y pisa después.",

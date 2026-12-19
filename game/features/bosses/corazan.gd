@@ -244,7 +244,17 @@ func _draw() -> void:
 func _draw_warning_lane(bounds: Rect2, heading: float) -> void:
 	# Forma y dirección visibles incluso sin sonido, destellos o cambio de color.
 	var local := Rect2(to_local(bounds.position), bounds.size)
-	draw_rect(local, Color("f5bc5538"))
+	var y0 := local.position.y
+	var yc := local.get_center().y
+	var y1 := local.end.y
+	var left := local.position.x
+	var right := local.end.x
+	var border := Color(0.94, 0.63, 0.29, 0.25)
+	var middle := Color(0.97, 0.72, 0.43, 0.075)
+	draw_polygon(PackedVector2Array([Vector2(left, y0), Vector2(right, y0), Vector2(right, yc), Vector2(left, yc)]),
+		PackedColorArray([border, border, middle, middle]))
+	draw_polygon(PackedVector2Array([Vector2(left, yc), Vector2(right, yc), Vector2(right, y1), Vector2(left, y1)]),
+		PackedColorArray([middle, middle, border, border]))
 	var edge := Color("ffe6bb")
 	for x in range(int(local.position.x) + 10, int(local.end.x) - 13, 30):
 		draw_line(Vector2(x, local.position.y), Vector2(x + 15, local.position.y), edge, 2.5, true)
@@ -257,13 +267,32 @@ func _draw_warning_lane(bounds: Rect2, heading: float) -> void:
 
 
 func _draw_pressure(at: Vector2, heading: float) -> void:
-	var front := PackedVector2Array([at + Vector2(-heading * 27.0, -37.0),
-		at + Vector2(heading * 7.0, -25.0), at + Vector2(heading * 28.0, -10.0),
-		at + Vector2(heading * 28.0, 10.0), at + Vector2(heading * 7.0, 25.0),
-		at + Vector2(-heading * 27.0, 37.0)])
-	draw_colored_polygon(front, Color("4cc1c6b8"))
-	draw_polyline(front, Color("dcfff4"), 5.0, true)
-	draw_arc(at - Vector2(45.0 * heading, 0), 16.0, -PI * 0.85, PI * 0.85, 15, Color("dcfff4ad"), 3.0, true)
+	# Cruza el mismo carril; las venas de espuma deforman solo el dibujo.
+	var front := PackedVector2Array()
+	for i in 15:
+		var ratio := float(i) / 14.0
+		var bulge := sin(ratio * PI)
+		var turbulence := sin(ratio * 11.8 + elapsed * 8.0) * bulge * 2.4
+		front.append(at + Vector2(heading * (-23.0 + bulge * 49.0 + turbulence), lerpf(-37.0, 37.0, ratio)))
+	var polygon := front.duplicate()
+	polygon.append(at + Vector2(-heading * 26.0, 31.0))
+	polygon.append(at + Vector2(-heading * 31.0, 0.0))
+	polygon.append(at + Vector2(-heading * 26.0, -31.0))
+	var tints := PackedColorArray()
+	for i in front.size():
+		var crest := sin(float(i) / 14.0 * PI)
+		tints.append(Color(0.32 + crest * 0.35, 0.78 + crest * 0.13, 0.78 + crest * 0.18, 0.42 + crest * 0.16))
+	for i in 3:
+		tints.append(Color(0.30, 0.77, 0.81, 0.07))
+	draw_polygon(polygon, tints)
+	draw_polyline(front, Color(0.74, 0.97, 0.92, 0.76), 3.2, true)
+	for i in [3, 6, 9, 12]:
+		var origin := front[i] - Vector2(heading * 7.0, 0.0)
+		var curve := PackedVector2Array([
+			origin - Vector2(heading * 57.0, 1.5 + float(i % 3) * 2.5),
+			origin - Vector2(heading * 21.0, -4.0),
+			origin])
+		draw_polyline(curve, Color(0.70, 0.96, 0.92, 0.39), 1.65, true)
 
 
 func _draw_swim_trail(at: Vector2) -> void:

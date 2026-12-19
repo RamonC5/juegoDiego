@@ -2,6 +2,8 @@ class_name CrystalCaves
 extends Node2D
 ## La segunda llave conserva posición e ID: una geoda física la protege hasta reproducir sus notas.
 
+const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
+
 const PUZZLES: Dictionary = {
 	1: [0, 1],
 	2: [1, 0, 2],
@@ -176,8 +178,14 @@ func _draw() -> void:
 	# Los glifos son facetas grabadas: no dependen de identificar colores o sonidos.
 	var panel_width := 42.0 + sequence.size() * 47.0
 	var panel := Rect2(-panel_width * 0.5, -188.0, panel_width, 44.0)
-	draw_rect(panel, Color("332455"))
-	draw_rect(panel, Color("907ac8"), false, 3.0)
+	var frame := PackedVector2Array([panel.position + Vector2(7, 1), Vector2(panel.end.x - 9.0, panel.position.y),
+		Vector2(panel.end.x, panel.position.y + 10), Vector2(panel.end.x - 3.0, panel.end.y - 8),
+		panel.end + Vector2(-14, 0), Vector2(panel.position.x + 8.0, panel.end.y),
+		Vector2(panel.position.x, panel.end.y - 11.0), Vector2(panel.position.x, panel.position.y + 8)])
+	ART.facet(self, frame, panel, ART.AMETHYST, Color("d8c4eb"), Color("8d78a9"))
+	var sheet := Rect2(panel.position + Vector2(8, 6), panel.size - Vector2(16, 12))
+	draw_rect(sheet, Color("2c2046e3"))
+	draw_line(sheet.position + Vector2(3, 0), Vector2(sheet.end.x - 4.0, sheet.position.y), Color("d5c7e765"), 1.4, true)
 	for i in sequence.size():
 		var ink: Color = NOTE_COLORS[sequence[i]] if i < progress else Color("b7a5da")
 		var at := Vector2(panel.position.x + 44.0 + float(i) * 47.0, -165.5)
@@ -189,24 +197,31 @@ func _draw() -> void:
 		if i == _last_note and _flash_seconds > 0 and _wrong:
 			outline = Color("de9588")
 		var deck := Rect2(point + Vector2(-PAD_HALF, 5), Vector2(PAD_HALF * 2.0, 12))
-		draw_rect(deck, Color("624f83"))
-		draw_line(deck.position, Vector2(deck.end.x, deck.position.y), outline, 4.0, true)
+		var tile := PackedVector2Array([deck.position, Vector2(deck.end.x, deck.position.y),
+			deck.end + Vector2(-5, 0), Vector2(deck.position.x + 5.0, deck.end.y)])
+		ART.facet(self, tile, deck, ART.AMETHYST, outline.lerp(Color.WHITE, 0.19), Color("807094"))
+		draw_line(deck.position + Vector2(3, 0), Vector2(deck.end.x - 3, deck.position.y), outline, 2.6, true)
 		_draw_glyph(point + Vector2(0, -17), i, outline, 15.0, glow)
 	var apart: float = 30.0 * _opened_visual
 	for side in [-1, 1]:
 		var root := Vector2(float(side) * (CHAMBER_HALF - 9.0 + apart), 0.0)
 		var tip := root + Vector2(-float(side) * (13.0 - 8.0 * _opened_visual), -145.0 + 51.0 * _opened_visual)
 		var face := PackedVector2Array([root + Vector2(-13.0, 0.0), root + Vector2(15.0, 0.0), tip + Vector2(10.0, 12.0), tip])
-		draw_colored_polygon(face, Color("8d6ac6") if not open else Color("706296"))
-		draw_line(root, tip, Color("dfc8ff"), 4.0, true)
+		var bounds := Rect2(minf(root.x - 13.0, tip.x), tip.y, 52.0, -tip.y)
+		ART.facet(self, face, bounds, ART.AMETHYST, Color("e1d4ef") if not open else Color("b3a5cc"), Color("9581ae"))
+		draw_line(root, tip, Color("dfc8ffd2"), 2.1, true)
+		draw_line(tip, face[2], Color("ecdefe"), 2.0, true)
 	if _opened_visual < 1.0:
 		var tint := Color("c29cf0")
 		tint.a = 1.0 - _opened_visual
-		draw_line(Vector2(-CHAMBER_HALF + 11.0, -ROOF_HEIGHT), Vector2(CHAMBER_HALF - 11.0, -ROOF_HEIGHT), tint, 9.0, true)
+		var roof := Rect2(-CHAMBER_HALF + 9.0, -ROOF_HEIGHT - 4.0, (CHAMBER_HALF - 9.0) * 2.0, 10.0)
+		ART.slab(self, roof, ART.AMETHYST, tint.lightened(0.18))
 		var inside := Rect2(-CHAMBER_HALF + 22.0, -ROOF_HEIGHT + 10.0, (CHAMBER_HALF - 22.0) * 2.0, ROOF_HEIGHT - 10.0)
-		tint.a *= 0.23
-		draw_rect(inside, tint)
-	draw_line(Vector2(-CHAMBER_HALF - 19, 0), Vector2(CHAMBER_HALF + 19, 0), Color("9e86dd"), 5.0, true)
+		tint.a *= 0.24
+		var glass := PackedVector2Array([inside.position, Vector2(inside.end.x, inside.position.y),
+			inside.end, Vector2(inside.position.x, inside.end.y)])
+		draw_polygon(glass, PackedColorArray([tint, Color(tint, tint.a * 0.32), Color(tint, tint.a * 0.58), Color(tint, tint.a * 0.16)]))
+	ART.slab(self, Rect2(-CHAMBER_HALF - 12, -1, (CHAMBER_HALF + 12) * 2, 7), ART.AMETHYST, Color("bdabdf"))
 
 
 func _draw_glyph(at: Vector2, symbol: int, color: Color, radius: float, lit: bool) -> void:

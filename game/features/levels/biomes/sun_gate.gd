@@ -2,12 +2,11 @@ extends ForestRootGate
 ## Compuerta de arenisca: los heliostatos cargan el receptor y la piedra sube.
 ## Conserva el contrato del portón para guardar por farol, no su madera ni arte.
 
+const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const HEIGHT := 1280.0
 const WIDTH := 76.0
 const SOCKET := Vector2(-48, -151)
 const EDGE := Color("754b49")
-const STONE := Color("ba8051")
-const LIGHT_STONE := Color("edbd7f")
 const SUN := Color("ffdfa0")
 
 
@@ -52,32 +51,52 @@ func restore_state(stations: Array[StringName]) -> void:
 
 
 func _draw_stone() -> void:
-	_roots.draw_rect(Rect2(-WIDTH * 0.5, -HEIGHT, WIDTH, HEIGHT), EDGE)
+	_roots.draw_rect(Rect2(-WIDTH * 0.5, -HEIGHT, WIDTH, HEIGHT), EDGE.darkened(0.30))
 	for row in 20:
 		var y := -HEIGHT + row * 64.0
-		var seam := -21.0 if row % 2 == 0 else 10.0
-		_roots.draw_rect(Rect2(-33.0, y + 2.0, 66.0, 59.0), STONE)
-		_roots.draw_line(Vector2(-33.0, y + 4.0), Vector2(31.0, y + 4.0), LIGHT_STONE, 3.0, true)
-		_roots.draw_line(Vector2(seam, y + 5.0), Vector2(seam + 4.0, y + 61.0), EDGE, 2.0, true)
-	_roots.draw_rect(Rect2(-45.0, -28.0, 90.0, 21.0), EDGE)
-	_roots.draw_line(Vector2(-42.0, -25.0), Vector2(42.0, -25.0), LIGHT_STONE, 5.0, true)
+		var seam := -17.0 if row % 2 == 0 else 8.0
+		for side in 2:
+			var x0 := -37.5 if side == 0 else seam + 1.0
+			var x1 := seam - 1.0 if side == 0 else 36.0
+			var face := _stone_face(x0, x1, y + 1.0, 62.0)
+			ART.sandstone(_roots, face, Rect2(x0, y, x1 - x0, 64.0),
+				0.04 + 0.18 * float((row + side * 2) % 4),
+				Color("fff3dc"), Color("a18774"))
+			_roots.draw_line(Vector2(x0 + 5.0, y + 4.0), Vector2(x1 - 3.0, y + 2.8),
+				Color(0.99, 0.86, 0.63, 0.52), 1.7, true)
+	var beam := _stone_face(-45.0, 45.0, -28.0, 21.0)
+	ART.sandstone(_roots, beam, Rect2(-45, -28, 90, 21), 0.28, Color.WHITE, Color("b18b67"))
+
+
+func _stone_face(left: float, right: float, top: float, depth: float) -> PackedVector2Array:
+	var chip := minf(4.0, (right - left) * 0.1)
+	return PackedVector2Array([Vector2(left + chip, top), Vector2(right - chip, top + 1.0),
+		Vector2(right, top + chip), Vector2(right - 1.0, top + depth - chip),
+		Vector2(right - chip * 2.0, top + depth), Vector2(left + chip, top + depth - 1.0),
+		Vector2(left, top + depth - chip), Vector2(left, top + chip)])
 
 
 func _draw() -> void:
 	# Los canales laterales, anclados al suelo, enmarcan el hueco abierto.
 	for side: float in [-1.0, 1.0]:
 		var x := side * 48.0
-		draw_line(Vector2(x, -252.0), Vector2(x, 0.0), EDGE, 13.0, true)
-		draw_line(Vector2(x - 2.0, -248.0), Vector2(x - 2.0, -2.0), LIGHT_STONE, 3.0, true)
+		var stave := _stone_face(x - 7.0, x + 7.0, -252.0, 252.0)
+		ART.sandstone(self, stave, Rect2(x - 7, -252, 14, 252), 0.66,
+			Color("e3cbad"), Color("a88461"))
+		for y in [-190.0, -112.0, -38.0]:
+			ART.slab(self, Rect2(x - 8.5, y, 17.0, 8), ART.BRONZE, Color("c29f78"))
 	# El receptor está engastado en el canal izquierdo, no flotando sobre
 	# el hueco; conserva un destino visible para el rayo al alzarse la piedra.
-	draw_rect(Rect2(-58, -259, 116, 17), EDGE)
-	draw_line(Vector2(-56.0, -256.0), Vector2(56.0, -256.0), LIGHT_STONE, 4.0, true)
+	ART.sandstone(self, _stone_face(-58, 58, -259, 17), Rect2(-58, -259, 116, 17), 0.45,
+		Color("fff2d6"), Color("ad8760"))
 	var glow := SUN if not activated.is_empty() else Color("af8056")
-	draw_colored_polygon(PackedVector2Array([SOCKET + Vector2(0, -20), SOCKET + Vector2(22, 0),
-		SOCKET + Vector2(0, 20), SOCKET + Vector2(-22, 0)]), EDGE)
-	draw_colored_polygon(PackedVector2Array([SOCKET + Vector2(0, -13), SOCKET + Vector2(14, 0),
-		SOCKET + Vector2(0, 13), SOCKET + Vector2(-14, 0)]), glow)
+	draw_circle(SOCKET, 21.5, Color("513930"))
+	var medallion := PackedVector2Array([SOCKET + Vector2(0, -21), SOCKET + Vector2(21, 0),
+		SOCKET + Vector2(0, 21), SOCKET + Vector2(-21, 0)])
+	ART.facet(self, medallion, Rect2(SOCKET - Vector2(21, 21), Vector2(42, 42)), ART.BRONZE,
+		Color("ffe2aa"), Color("ae7950"))
+	draw_circle(SOCKET, 11.0, glow.darkened(0.25), true, -1.0, true)
+	draw_circle(SOCKET - Vector2(2.5, 2.0), 6.0, glow, true, -1.0, true)
 	if is_open:
 		return
 	for i in definition.stations.size():
@@ -85,4 +104,4 @@ func _draw() -> void:
 		if definition.stations.size() == 1:
 			marker.x = 0.0
 		var color := SUN if activated.has(definition.stations[i].mechanism_id) else EDGE
-		draw_rect(Rect2(marker - Vector2(5, 6), Vector2(10, 12)), color)
+		ART.rivet(self, marker, 4.5, color)

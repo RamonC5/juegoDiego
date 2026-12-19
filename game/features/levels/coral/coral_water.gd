@@ -7,6 +7,8 @@ const SURFACE := 618.0
 const FLOOR := 970.0
 const WATER_LAYERS := 12
 const ABYSS := preload("res://game/assets/textures/environments/costa_de_coral/abismo_v001.webp")
+const PAINTED_REEF := preload("res://game/assets/textures/environments/costa_de_coral/abismo_v002.webp")
+var painted_ocean := false
 var width: float
 var depth: float = FLOOR - SURFACE
 ## Una sección sellada mantiene a Diego dentro de la cámara submarina.
@@ -163,6 +165,9 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var viewport := _visible_x()
+	if painted_ocean:
+		_draw_painted_water(viewport)
+		return
 	var panorama := _panorama_active()
 	var painting := viewport
 	if panorama:
@@ -243,8 +248,62 @@ func _draw() -> void:
 		draw_line(center + Vector2(-47, 7), center + Vector2(46, 7), Color("f5bd9e"), 3.0, true)
 
 
-func _draw_abyss(viewport: Vector2, panorama: bool) -> void:
-	var tile := maxf(1130.0, depth * 2.0)
+func _draw_painted_water(view: Vector2) -> void:
+	if view.y <= view.x:
+		return
+	# Cover only the same world-space water volume; no overlay on Diego or
+	# camera-dependent displacement of the surface at y=618. The painting
+	# already supplies soft natural light and silhouettes in the distance.
+	_draw_abyss(view, true, PAINTED_REEF)
+	_draw_painted_surface(view)
+	if shore_width > 0.0:
+		if shore_banks.x == 0.0:
+			_draw_beach_wash(0.0, 1.0, view)
+		if shore_banks.y == 0.0:
+			_draw_beach_wash(width, -1.0, view)
+	_draw_current_glints(view)
+	_draw_vents(view)
+	_draw_outlets(view)
+
+
+func _draw_painted_surface(view: Vector2) -> void:
+	var start := floori(view.x / 19.0)
+	var end := ceili(view.y / 19.0)
+	var edge := PackedVector2Array()
+	var colors := PackedColorArray()
+	for i in range(start, end + 1):
+		var x := clampf(float(i) * 19.0, view.x, view.y)
+		var pulse := sin(x * 0.021 - _time * 1.65) * 2.0 + sin(x * 0.049 + _time * 1.2) * 1.05
+		edge.append(Vector2(x, pulse))
+		colors.append(Color(0.85, 0.98, 0.94, 0.32 + 0.22 * sin(x * 0.071 - _time * 0.9)))
+	var face := PackedVector2Array([Vector2(view.x, 0.0), Vector2(view.y, 0.0),
+		Vector2(view.y, 51.0), Vector2(view.x, 51.0)])
+	draw_polygon(face, PackedColorArray([Color(0.62, 0.90, 0.88, 0.30), Color(0.62, 0.90, 0.88, 0.30),
+		Color(0.37, 0.76, 0.73, 0.0), Color(0.37, 0.76, 0.73, 0.0)]))
+	draw_polyline_colors(edge, colors, 2.8, true)
+
+
+func _draw_current_glints(view: Vector2) -> void:
+	# Two sparse layers of translucent drifting specks show where the
+	# horizontal current reverses, without the old grid of repeating icons.
+	for layer in 2:
+		for i in range(floori(view.x / 180.0) - 1, ceili(view.y / 180.0) + 1):
+			var seed := float(i + layer * 11)
+			var y := 95.0 + layer * minf(depth * 0.48, 421.0) + sin(seed * 2.349) * 55.0
+			var flow := current_at(surface_y() + y, global_position.x + 180.0 * i)
+			var x := float(i) * 180.0 + fposmod(seed * 51.0 + _time * flow * 0.62, 180.0)
+			if x < view.x or x > view.y:
+				continue
+			var point := Vector2(x, y + sin(_time * 0.8 + seed) * 7.0)
+			var flicker := 0.19 + 0.09 * sin(_time * 1.1 + seed)
+			var sheen := Color(0.72, 0.96, 0.90, flicker)
+			draw_circle(point, 1.5 + float(posmod(i, 3)) * 0.42, sheen, true, -1.0, true)
+			if absf(flow) > 24.0:
+				draw_line(point, point - Vector2(signf(flow) * 13.0, -0.5), Color(sheen, flicker * 0.50), 1.2, true)
+
+
+func _draw_abyss(viewport: Vector2, panorama: bool, art: Texture2D = ABYSS) -> void:
+	var tile := maxf(1130.0, depth * (2.31 if painted_ocean else 2.0))
 	var camera_offset := 0.0
 	if is_instance_valid(watcher):
 		camera_offset = clampf((watcher.global_position.x - global_position.x) * 0.23, 0.0, width * 0.23)
@@ -274,11 +333,12 @@ func _draw_abyss(viewport: Vector2, panorama: bool) -> void:
 				continue
 			var ua := lerpf(ul, ur, (a - left) / (right - left))
 			var ub := lerpf(ul, ur, (b - left) / (right - left))
-			var c := Color(0.88, 0.91, 1.0, 0.84 * _panorama_alpha(a, panorama))
-			var d := Color(0.88, 0.91, 1.0, 0.84 * _panorama_alpha(b, panorama))
+			var col := Color("e4f4f4") if painted_ocean else Color(0.88, 0.91, 1.0, 0.84)
+			var c := Color(col, col.a * _panorama_alpha(a, panorama))
+			var d := Color(col, col.a * _panorama_alpha(b, panorama))
 			draw_polygon(PackedVector2Array([Vector2(a, 0), Vector2(b, 0), Vector2(b, depth), Vector2(a, depth)]),
 				PackedColorArray([c, d, d, c]), PackedVector2Array([Vector2(ua, 0), Vector2(ub, 0),
-					Vector2(ub, 1), Vector2(ua, 1)]), ABYSS)
+					Vector2(ub, 1), Vector2(ua, 1)]), art)
 
 
 func _coast_stops() -> Array[float]:

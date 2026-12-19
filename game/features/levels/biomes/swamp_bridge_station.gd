@@ -2,6 +2,7 @@ extends ForestThrowTarget
 ## El peso de Diego hunde el flotador, tensa el cabo y baja la pasarela.
 ## La superclase aporta únicamente el contrato de activación y guardado.
 
+const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const HOLD_SECONDS := 0.66
 const RELEASE_SECONDS := 0.32
 const RAFT_HALF := 47.0
@@ -70,8 +71,8 @@ func _draw() -> void:
 	var pressed := pressure * 10.0
 	var deck := Vector2(0, -6.0 + pressed)
 	# Torno y cabo hasta el gozne. La herramienta se apoya en pilotes visibles.
-	draw_line(pivot, Vector2(pivot.x, 6), Color("4a4935"), 15, true)
-	draw_line(pulley, Vector2(pulley.x, 11), Color("514430"), 11, true)
+	ART.slab(self, Rect2(pivot.x - 7, pivot.y, 14, 6 - pivot.y), ART.MANGROVE, Color("ab947b"))
+	ART.slab(self, Rect2(pulley.x - 6, pulley.y, 12, 11 - pulley.y), ART.MANGROVE, Color("9b876f"))
 	draw_polyline(PackedVector2Array([deck + Vector2(38, -5), pivot,
 		Vector2(lerpf(pivot.x, pulley.x, 0.52), -26.0 - 12.0 * pressure),
 		pulley, Vector2(edge + 6, 0)]), Color("594a38"), 7, true)
@@ -79,17 +80,19 @@ func _draw() -> void:
 		Vector2(lerpf(pivot.x, pulley.x, 0.52), -26.0 - 12.0 * pressure),
 		pulley, Vector2(edge + 6, 0)]), Color("c9a06b"), 3, true)
 	for wheel in [pivot, pulley]:
-		draw_circle(wheel, 10.0, Color("8c6347"))
-		draw_arc(wheel, 8.0, -PI * 0.8, PI * 0.65, 16, Color("ecc488"), 2, true)
+		ART.rivet(self, wheel, 9.0, Color("ad8561"))
+		draw_arc(wheel, 8.0, -PI * 0.8, PI * 0.65, 16, Color("d6af7c"), 2, true)
 		draw_line(wheel - Vector2.from_angle(pressure * TAU) * 7.0,
 			wheel + Vector2.from_angle(pressure * TAU) * 7.0, Color("4d473f"), 2, true)
-	draw_colored_polygon(PackedVector2Array([deck + Vector2(-51, -4), deck + Vector2(48, -4),
-		deck + Vector2(42, 9), deck + Vector2(-36, 12)]), Color("79694c"))
+	var float_board := PackedVector2Array([deck + Vector2(-51, -4), deck + Vector2(48, -4),
+		deck + Vector2(42, 9), deck + Vector2(-36, 12)])
+	ART.facet(self, float_board, Rect2(deck - Vector2(51, 4), Vector2(100, 17)), ART.MANGROVE,
+		Color("d6c49c"), Color("88745e"))
 	# Tablones y cabos claros, sin círculo de puntería ni resplandor de diana.
 	for i in 6:
 		var x := deck.x - 45.0 + float(i) * 16.0
 		draw_line(Vector2(x, deck.y - 3.0), Vector2(x + 10, deck.y - 4.0),
-			Color("bc986a"), 4, true)
+			Color("bc986aa2"), 2.0, true)
 	for x in [-29.0, 29.0]:
 		draw_line(deck + Vector2(x, -6), deck + Vector2(x, 10), Color("e9cf92"), 3, true)
 	if pressure > 0.02:

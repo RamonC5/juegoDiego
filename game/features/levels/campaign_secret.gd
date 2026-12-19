@@ -2,6 +2,7 @@ class_name CampaignSecret
 extends Node2D
 ## Cuarto de desvío sin teletransporte. El acceso principal queda siempre libre.
 
+const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const WIDTH: float = 1380.0
 const FLOOR: float = 932.0
 const ECHO_ORDER := [1, 0]
@@ -421,15 +422,49 @@ func reset_attempt() -> void:
 
 func _draw() -> void:
 	if lower:
-		draw_rect(Rect2(48, 610, WIDTH - 96, FLOOR - 607), world_palette[0].darkened(0.27))
-		draw_rect(Rect2(48, 875, WIDTH - 96, 50), world_palette[0].darkened(0.12))
+		_draw_cave_wall()
 	for i in plates.size():
 		var marker := Rect2(plates[i] - Vector2(35, 10), Vector2(70, 10))
-		draw_rect(marker, Color("9bd7a9") if i in placed else world_palette[1])
-		draw_rect(marker, Color("202e42"), false, 2.0)
+		var glow: Color = Color("9bd7a9") if i in placed else world_palette[1]
+		ART.slab(self, marker, ART.BRONZE, glow)
+		draw_line(marker.position + Vector2(3.0, 0), Vector2(marker.end.x - 3.0, marker.position.y), glow, 1.8, true)
 
 	if mode == "crystal_echo":
 		_draw_echo_plates()
+
+
+func _draw_cave_wall() -> void:
+	# La cámara exterior ya ve parte del desvío bajo la plataforma.
+	# Usar la misma veta del bioma, en sombra, en lugar de un rectángulo liso.
+	var world := clampi(int(stage.DEFINITION.world_id.get_slice("_", 1)) - 3, 0, 5)
+	var size := ART.TERRAIN.get_size() / Vector2(2, 3)
+	var origin := Vector2(world % 2, floori(float(world) / 2.0)) * size
+	var sample := Rect2(origin + size * Vector2(0.06, 0.30), size * Vector2(0.88, 0.68))
+	var tint := Color(0.61, 0.61, 0.67).lerp(world_palette[0], 0.28)
+	var wall := Rect2(48, 610, WIDTH - 96, FLOOR - 607)
+	const SPAN := 360.0
+	const STRATUM := 82.0
+	var atlas_size := ART.TERRAIN.get_size()
+	for row in ceili(wall.size.y / STRATUM):
+		var y := wall.position.y + row * STRATUM
+		var height := minf(STRATUM, wall.end.y - y)
+		for col in ceili(wall.size.x / SPAN):
+			var x := wall.position.x + col * SPAN
+			var width := minf(SPAN, wall.end.x - x)
+			var box := PackedVector2Array([Vector2(x, y), Vector2(x + width, y),
+				Vector2(x + width, y + height), Vector2(x, y + height)])
+			var u := 0.0 if col % 2 == 0 else 1.0
+			var v := 0.0 if row % 2 == 0 else 1.0
+			var last_u := u + width / SPAN * (1.0 if col % 2 == 0 else -1.0)
+			var last_v := v + height / STRATUM * (1.0 if row % 2 == 0 else -1.0)
+			var uv := PackedVector2Array()
+			for coord: Vector2 in [Vector2(u, v), Vector2(last_u, v), Vector2(last_u, last_v), Vector2(u, last_v)]:
+				uv.append((sample.position + coord * sample.size) / atlas_size)
+			draw_polygon(box, PackedColorArray([tint]), uv, ART.TERRAIN)
+	var shade := PackedVector2Array([wall.position, Vector2(wall.end.x, wall.position.y),
+		wall.end, Vector2(wall.position.x, wall.end.y)])
+	draw_polygon(shade, PackedColorArray([Color(0.16, 0.12, 0.20, 0.36), Color(0.16, 0.12, 0.20, 0.36),
+		Color(0.19, 0.17, 0.24, 0.17), Color(0.19, 0.17, 0.24, 0.17)]))
 
 
 func _draw_echo_plates() -> void:
@@ -438,8 +473,12 @@ func _draw_echo_plates() -> void:
 	var panel := PackedVector2Array([Vector2(412, base_y), Vector2(396, base_y - 61),
 		Vector2(410, base_y - 94), Vector2(505, base_y - 94), Vector2(518, base_y - 71),
 		Vector2(510, base_y)])
-	draw_colored_polygon(panel, Color("44345e"))
-	draw_polyline(panel, Color("886ca7"), 4.0, true)
+	ART.facet(self, panel, Rect2(396, base_y - 94.0, 122, 94.0), ART.AMETHYST,
+		Color("bea9d8"), Color("816f99"))
+	var engraving := PackedVector2Array([Vector2(409, base_y - 78), Vector2(504, base_y - 79),
+		Vector2(511, base_y - 50), Vector2(404, base_y - 50)])
+	draw_colored_polygon(engraving, Color("291d41df"))
+	draw_polyline(panel, Color("ae93bdab"), 2.2, true)
 	for i in ECHO_ORDER.size():
 		var note := int(ECHO_ORDER[i])
 		var lit := i < echo_progress
@@ -450,8 +489,9 @@ func _draw_echo_plates() -> void:
 		var tint := Color("9af2e4") if i == 0 else Color("efcfff")
 		if not lit:
 			tint = tint.darkened(0.34)
-		draw_rect(Rect2(x - ECHO_HALF, base_y - 9, ECHO_HALF * 2.0, 12.0), Color("4c386c"))
-		draw_line(Vector2(x - ECHO_HALF, base_y - 9), Vector2(x + ECHO_HALF, base_y - 9), tint, 4.0, true)
+		ART.slab(self, Rect2(x - ECHO_HALF, base_y - 9, ECHO_HALF * 2.0, 12.0), ART.AMETHYST,
+			tint.lerp(Color("876ba7"), 0.4))
+		draw_line(Vector2(x - ECHO_HALF + 2.0, base_y - 9), Vector2(x + ECHO_HALF - 2.0, base_y - 9), tint, 2.9, true)
 		_draw_echo_glyph(Vector2(x, base_y - 29), i, tint, lit)
 
 

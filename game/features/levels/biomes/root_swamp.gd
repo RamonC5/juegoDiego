@@ -2,6 +2,8 @@ class_name RootSwamp
 extends Node2D
 ## Balsa de raíces: el peso la hunde y la suelta del amarre. No es un ascensor con reloj.
 
+const WATER_ATLAS := preload("res://game/assets/textures/entrance/adventure_scenes_v001.png")
+
 const DOCK_PULL: float = 156.0
 const BANK_WAIT: float = 0.80
 const MUD_LINE: float = 27.0
@@ -127,12 +129,36 @@ func _draw_braid(overlay: Node2D) -> void:
 
 func _draw() -> void:
 	var length := far_bank.x - near_bank.x
-	draw_rect(Rect2(0, MUD_LINE, length, 520.0), Color("324e41"))
-	draw_rect(Rect2(0, MUD_LINE, length, 22.0), Color("566f51"))
-	draw_line(Vector2(0, MUD_LINE), Vector2(length, MUD_LINE), Color("91a873"), 3.0, true)
-	for x in range(32, int(length - 22.0), 74):
-		var height := 4 + (x * 7) % 17
-		draw_line(Vector2(x, MUD_LINE - 3), Vector2(x + 33, MUD_LINE - height), Color("718d64"), 2.0, true)
+	# Turba somera con un reflejo deslavado junto a la línea del agua. Las
+	# bandas de color tienen un gradiente continuo, no dos franjas planas.
+	var bank_x := PackedVector2Array([Vector2(0, MUD_LINE), Vector2(length, MUD_LINE),
+		Vector2(length, MUD_LINE + 520.0), Vector2(0, MUD_LINE + 520.0)])
+	draw_polygon(bank_x, PackedColorArray([Color("36645c"), Color("477261"),
+		Color("1b3532"), Color("314b3f")]))
+	var cell := WATER_ATLAS.get_size() / Vector2(2, 4)
+	# De la propia escena del Manglar, solo luz reflejada (sin tabla ni raíces).
+	var sample := Rect2(cell * Vector2(1.37, 2.577), cell * Vector2(0.13, 0.109))
+	var left := 0.0
+	const REFLECTION_SPAN := 280.0
+	while left < length:
+		var strip := minf(REFLECTION_SPAN, length - left)
+		draw_texture_rect_region(WATER_ATLAS, Rect2(left, MUD_LINE, strip, 93),
+			Rect2(sample.position, Vector2(sample.size.x * strip / REFLECTION_SPAN, sample.size.y)),
+			Color("9ebbb4c9"), false, true)
+		left += strip
+	var fade := PackedVector2Array([Vector2(0, MUD_LINE), Vector2(length, MUD_LINE),
+		Vector2(length, MUD_LINE + 94.0), Vector2(0, MUD_LINE + 94.0)])
+	draw_polygon(fade, PackedColorArray([Color(0.15, 0.28, 0.24, 0.04), Color(0.15, 0.28, 0.24, 0.04),
+		Color(0.17, 0.31, 0.27, 0.94), Color(0.17, 0.31, 0.27, 0.94)]))
+	for lane in 3:
+		var y := MUD_LINE + float(lane) * 28.0
+		for x in range(22 + lane * 27, int(length - 22.0), 79):
+			var k := float(x + lane * 31)
+			var spread := minf(38.0 + 14.0 * sin(k * 0.41), length - x)
+			var yy := y + 3.0 * sin(k)
+			var pool := PackedVector2Array([Vector2(x, yy + 2.0), Vector2(x + spread * 0.42, yy),
+				Vector2(x + spread, yy + 1.4)])
+			draw_polyline(pool, Color(0.61, 0.74, 0.57, 0.40 - lane * 0.09), 1.6, true)
 	for x in [0.0, length]:
 		for i in 3:
 			var stalk := Vector2(x + (i - 1) * 13, MUD_LINE + 9)

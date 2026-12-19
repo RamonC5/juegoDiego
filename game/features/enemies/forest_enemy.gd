@@ -12,9 +12,9 @@ const SPRITES: Dictionary = {
 	"vainete": preload("res://game/assets/textures/characters/vainete/idle_v001.png"),
 	"plumin": preload("res://game/assets/textures/characters/plumin/idle_v001.png"),
 	"remiendo": preload("res://game/assets/textures/characters/remiendo/idle_v001.png"),
-	"pinzote": preload("res://game/assets/textures/characters/pinzote/idle_v001.png"),
-	"chispero": preload("res://game/assets/textures/characters/chispero/idle_v001.png"),
-	"briznon": preload("res://game/assets/textures/characters/briznon/idle_v001.png"),
+	"pinzote": preload("res://game/assets/textures/characters/pinzote/idle_v002.webp"),
+	"chispero": preload("res://game/assets/textures/characters/chispero/idle_v002.webp"),
+	"briznon": preload("res://game/assets/textures/characters/briznon/idle_v002.webp"),
 }
 
 var spawn_index: int = -1

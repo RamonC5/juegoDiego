@@ -27,20 +27,64 @@ func _dress_actual_shores(active_stage: CoralStage) -> void:
 	light.shader = UNDERSEA
 	light.set_shader_parameter("span_count", spans)
 	light.set_shader_parameter("sea_spans", submerged)
+	light.set_shader_parameter("sediment", SHORE_ART.SEDIMENT)
+	var slope_light := light.duplicate() as ShaderMaterial
+	slope_light.set_shader_parameter("slope_mesh", true)
 	for bank in active_stage.get_children():
 		if bank is ForestPlatform and bank.sand_texture != null and bank.visible:
-			bank.material = light
-			if bank.is_ground:
-				bank.sand_subsoil_texture = SHORE_ART.WET_SAND
-		if not bank.is_in_group(&"coral_physical_beach"):
+			if _short_coast_shelf(bank, active_stage):
+				_dress_shelf(bank)
+			else:
+				bank.material = light
+				if bank.is_ground:
+					bank.sand_subsoil_texture = SHORE_ART.SEDIMENT
+		if not bank.is_in_group(&"coral_physical_beach") and not bank.is_in_group(&"coral_painted_shelf"):
 			continue
 		for child in bank.get_children():
 			if child is Polygon2D or child is Line2D:
 				child.hide()
 		var art := SHORE_ART.new()
 		art.stage = active_stage
-		art.material = light
+		art.material = slope_light
 		bank.add_child(art)
+
+
+func _short_coast_shelf(bank: ForestPlatform, stage: CoralStage) -> bool:
+	# Leave full ground cross-sections, bays built for secrets and ferries
+	# alone. Isolated platforms inside and approaching the sea are exposed rock.
+	var center := bank.position.x + bank.dimensions.x * 0.5
+	if stage.DEFINITION.secret_grove.x >= 0.0 and center > stage.DEFINITION.secret_grove.x - 180.0 \
+			and center < stage.DEFINITION.secret_grove.x + 1690.0:
+		return false
+	var short := bank.dimensions.x <= 460.0 and bank.dimensions.y <= 136.0
+	for water in stage.ocean_paths:
+		if short and water.shore_distance(center) >= -430.0:
+			return true
+		if water.covers_x(center) and bank.dimensions.x <= 1100.0 and bank.dimensions.y <= 480.0 \
+				and bank.position.y > water.surface_y() + 72.0 and bank.position.y < water.surface_y() + 565.0:
+			return true
+	return false
+
+
+func _dress_shelf(bank: ForestPlatform) -> void:
+	const ROCK := preload("res://game/assets/textures/environments/costa_de_coral/repisa_v002.webp")
+	const OUTCROP := preload("res://game/assets/textures/environments/costa_de_coral/penasco_v002.webp")
+	# Hide only the platform's original rectangle. This child's raster is
+	# aligned to the same contact surface, independent of collision.
+	bank.self_modulate.a = 0.0
+	var art := Sprite2D.new()
+	art.centered = false
+	art.position.y = -2.0
+	var large := bank.dimensions.y > 136.0
+	art.texture = OUTCROP if large else ROCK
+	var visible_depth := bank.dimensions.y + 3.0 if large else clampf(bank.dimensions.y + 3.0, 29.0, 96.0)
+	if large:
+		visible_depth /= 0.875
+		art.position.y = -visible_depth * 0.125
+	art.scale = Vector2(bank.dimensions.x, visible_depth) / art.texture.get_size()
+	if bank.position.y > CoralWater.BEACH_SURFACE:
+		art.modulate = Color("b0dad5")
+	bank.add_child(art)
 
 
 func _create_backdrop() -> ForestBackdrop:

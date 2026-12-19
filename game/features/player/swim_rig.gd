@@ -59,6 +59,9 @@ var _carrying: bool
 var _scull: float
 var _head_pitch: float
 var _body_width: float = 1.0
+var _source_gear: Material
+var _water_light := Color.WHITE
+var _far_light := Color.WHITE
 var grip_position: Vector2
 var wrist_positions := PackedVector2Array([Vector2.ZERO, Vector2.ZERO])
 var ankle_positions := PackedVector2Array([Vector2.ZERO, Vector2.ZERO])
@@ -69,8 +72,16 @@ var elbow_positions := PackedVector2Array([Vector2.ZERO, Vector2.ZERO])
 var knee_positions := PackedVector2Array([Vector2.ZERO, Vector2.ZERO])
 
 
-func show_pose(cycle: float, effort: float, carrying: bool, gear: Material) -> void:
-	material = gear
+func show_pose(cycle: float, effort: float, carrying: bool, gear: Material, immersion: float = 0.0) -> void:
+	# La ropa conserva sus máscaras originales; la luz se mezcla después.
+	# Solo se duplica al cambiar equipo, no en cada cuadro.
+	if gear != _source_gear:
+		_source_gear = gear
+		material = gear.duplicate() if gear != null else null
+		if material is ShaderMaterial:
+			(material as ShaderMaterial).set_shader_parameter("use_raster_light", true)
+	_water_light = Color.WHITE.lerp(Color(0.86, 0.96, 1.0), immersion)
+	_far_light = _water_light.lerp(Color(0.77, 0.86, 0.94), 0.47)
 	_carrying = carrying
 	var glide := smoothstep(0.025, 0.37, effort)
 	var power := smoothstep(0.22, 0.94, effort)
@@ -184,7 +195,7 @@ func _skin(at: Vector2, joint1: Vector2, joint2: Vector2, joint3: Vector2, angle
 
 func _draw() -> void:
 	_draw_arm(_arms[1], true, false)
-	_strip(FAR_LEG, FAR_HIP, FAR_KNEE, FAR_ANKLE, _legs[1])
+	_strip(FAR_LEG, FAR_HIP, FAR_KNEE, FAR_ANKLE, _legs[1], false, true)
 	_strip(NEAR_LEG, NEAR_HIP, NEAR_KNEE, NEAR_ANKLE, _legs[0])
 	_face(HEAD)
 	_torso(BODY)
@@ -205,7 +216,7 @@ func _draw_arm(angles: Vector3, far: bool, holding: bool) -> void:
 		var offset := (point - OPEN_SOCKET).rotated(0.94 + angles.x + angles.y + angles.z) * 0.88
 		shape.append(_local(_orient_arm(at + offset, far)))
 		uv.append(point / HAND_ATLAS.get_size())
-	draw_polygon(shape, PackedColorArray([Color.WHITE]), uv, HAND_ATLAS)
+	draw_polygon(shape, PackedColorArray([_far_light if far else _water_light]), uv, HAND_ATLAS)
 
 
 func _face(rows: Array) -> void:
@@ -219,7 +230,7 @@ func _face(rows: Array) -> void:
 		for point: Vector2 in points:
 			shape.append(_head_local(point))
 			uv.append(point / ATLAS.get_size())
-		draw_polygon(shape, PackedColorArray([Color.WHITE]), uv, ATLAS)
+		draw_polygon(shape, PackedColorArray([_water_light]), uv, ATLAS)
 
 
 func _torso(points: Array) -> void:
@@ -228,11 +239,11 @@ func _torso(points: Array) -> void:
 	for point: Vector2 in points:
 		shape.append(_local(point))
 		uv.append(point / ATLAS.get_size())
-	draw_polygon(shape, PackedColorArray([Color.WHITE]), uv, ATLAS)
+	draw_polygon(shape, PackedColorArray([_water_light]), uv, ATLAS)
 
 
 func _strip(rows: Array, first: Vector2, second: Vector2, third: Vector2,
-		angles: Vector3, far := false) -> void:
+		angles: Vector3, far := false, behind := false) -> void:
 	for index in range(rows.size() - 1):
 		var top: Vector3 = rows[index]
 		var bottom: Vector3 = rows[index + 1]
@@ -240,12 +251,12 @@ func _strip(rows: Array, first: Vector2, second: Vector2, third: Vector2,
 		var b := Vector2(top.y, top.z)
 		var c := Vector2(bottom.y, bottom.z)
 		var d := Vector2(bottom.x, bottom.z)
-		_triangle([a, b, d], first, second, third, angles, far)
-		_triangle([b, c, d], first, second, third, angles, far)
+		_triangle([a, b, d], first, second, third, angles, far, behind)
+		_triangle([b, c, d], first, second, third, angles, far, behind)
 
 
 func _triangle(points: Array, first: Vector2, second: Vector2, third: Vector2,
-		angles: Vector3, far: bool) -> void:
+		angles: Vector3, far: bool, behind: bool) -> void:
 	var shape := PackedVector2Array()
 	var uv := PackedVector2Array()
 	for point: Vector2 in points:
@@ -254,4 +265,4 @@ func _triangle(points: Array, first: Vector2, second: Vector2, third: Vector2,
 	# Un pliegue puede hacer colineal una cara durante una sola brazada.
 	if absf((shape[1] - shape[0]).cross(shape[2] - shape[0])) < 0.01:
 		return
-	draw_polygon(shape, PackedColorArray([Color.WHITE]), uv, ATLAS)
+	draw_polygon(shape, PackedColorArray([_far_light if far or behind else _water_light]), uv, ATLAS)

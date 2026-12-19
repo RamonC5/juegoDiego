@@ -3,8 +3,8 @@ extends Sprite2D
 
 const ART := preload("res://game/features/levels/mechanisms/biome_marker_art.gd")
 const HEIGHT := 143.0
-const IDLE_TINT := Color(0.82, 0.84, 0.87)
-const LIT_TINT := Color(1.13, 1.08, 0.94)
+const IDLE_TINT := Color(0.92, 0.93, 0.94)
+const LIT_TINT := Color(1.07, 1.04, 0.98)
 
 var world_id: String
 var slot: int

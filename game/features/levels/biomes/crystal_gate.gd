@@ -1,6 +1,8 @@
 extends ForestRootGate
 ## Cierra con facetas minerales: no usa la textura ni el árbol visual de raíces.
 
+const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
+
 
 
 func _ready() -> void:
@@ -25,12 +27,16 @@ func _ready() -> void:
 func _draw_facet_column() -> void:
 	for shard in 12:
 		var y := 8.0 - shard * 112.0
-		var hue := [Color("70549c"), Color("a582d6"), Color("583d7c")][shard % 3] as Color
-		var vertices := PackedVector2Array([Vector2(-37, y - 10), Vector2(-32, y - 111),
-			Vector2(-9, y - 137), Vector2(38, y - 109), Vector2(30, y), Vector2(-4, y - 21)])
-		_roots.draw_colored_polygon(vertices, hue)
-		_roots.draw_polyline(vertices, hue.lightened(0.36), 3.0, true)
-		_roots.draw_line(Vector2(-9, y - 137), Vector2(-4, y - 21), hue.darkened(0.25), 3.0, true)
+		var hue := [Color("bb9aca"), Color("d8bceb"), Color("b7b2e0")][shard % 3] as Color
+		var axis := -8.0 + sin(float(shard) * 2.8) * 8.0
+		var face := PackedVector2Array([Vector2(-37, y - 10), Vector2(-32, y - 111),
+			Vector2(axis, y - 137), Vector2(38, y - 109), Vector2(30, y), Vector2(axis + 4, y - 21)])
+		var bounds := Rect2(-38, y - 138, 76, 138)
+		ART.facet(_roots, face, bounds, ART.AMETHYST, hue, hue.darkened(0.35))
+		ART.facet(_roots, PackedVector2Array([face[2], face[3], face[4], face[5]]),
+			bounds, ART.AMETHYST, Color(0.75, 0.83, 1.0, 0.75), Color(0.37, 0.33, 0.58, 0.85))
+		_roots.draw_line(face[2], face[5], Color(0.93, 0.80, 1.0, 0.47), 1.9, true)
+		_roots.draw_line(face[2], face[3], Color(0.88, 0.95, 1.0, 0.63), 2.4, true)
 
 
 func _draw() -> void:

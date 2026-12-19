@@ -1,6 +1,7 @@
 extends ForestThrowTarget
 ## Las losas leen las pisadas de Diego. El cuerpo no intercepta proyectiles.
 
+const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const NOTE_X := [0.0, 76.0]
 const NOTE_HALF := 23.0
 const TONE = preload("res://game/assets/audio/sfx/corazan_bell_v001.wav")
@@ -106,8 +107,13 @@ func _draw() -> void:
 	# La partitura va tallada en una veta vertical que nace en el suelo.
 	var face := PackedVector2Array([Vector2(-55, 0), Vector2(-65, -58), Vector2(-53, -89),
 		Vector2(57, -89), Vector2(67, -63), Vector2(56, 0)])
-	draw_colored_polygon(face, Color("382955"))
-	draw_polyline(face, Color("9875bd"), 3.0, true)
+	ART.facet(self, face, Rect2(-65, -91, 132, 91), ART.AMETHYST,
+		Color("c1add5"), Color("78648a"))
+	draw_polyline(face, Color("b6a2cd"), 2.2, true)
+	var tablet := PackedVector2Array([Vector2(-47, -82), Vector2(47, -82), Vector2(54, -70),
+		Vector2(51, -48), Vector2(-51, -48), Vector2(-54, -70)])
+	draw_colored_polygon(tablet, Color("251a3ade"))
+	draw_line(Vector2(-43, -80), Vector2(44, -80), Color("c5b7d493"), 1.5, true)
 	var spacing := 31.0
 	for i in sequence.size():
 		var ink := Color("c2aecf")
@@ -123,8 +129,11 @@ func _draw() -> void:
 		var tint := AQUA if i == 0 else LILAC
 		if not lit:
 			tint = tint.darkened(0.37)
-		draw_rect(Rect2(offset - NOTE_HALF, -10.0, NOTE_HALF * 2.0, 13.0), Color("4c386c"))
-		draw_line(Vector2(offset - NOTE_HALF, -9), Vector2(offset + NOTE_HALF, -9), tint, 4.0, true)
+		var tile := PackedVector2Array([Vector2(offset - NOTE_HALF, -10), Vector2(offset + NOTE_HALF, -10),
+			Vector2(offset + NOTE_HALF - 3.0, 3), Vector2(offset - NOTE_HALF + 4.0, 3)])
+		ART.facet(self, tile, Rect2(offset - NOTE_HALF, -10, NOTE_HALF * 2, 13), ART.AMETHYST,
+			tint.lightened(0.12), Color("8c759e"))
+		draw_line(tile[0], tile[1], tint, 2.9, true)
 		_glyph(Vector2(offset, -25), i, tint, 12.0, lit)
 		if _previous == i and not _error and _strike > 0.0:
 			draw_arc(Vector2(offset, -22), 18.0 + (0.38 - _strike) * 55.0, -PI, 0.0,

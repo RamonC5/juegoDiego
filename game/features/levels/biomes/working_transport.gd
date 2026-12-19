@@ -2,6 +2,8 @@ extends ForestMovingPlatform
 ## Un solo contrato de colisión, perfiles de viaje propios. Se invierte en
 ## la misma vía y se conservan las orillas, el soporte y la recuperación.
 
+const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
+
 var stage: ForestStage
 var visual_only := false
 var _charge: float = 0.0
@@ -83,41 +85,44 @@ func _draw() -> void:
 
 
 func _draw_coast(w: float) -> void:
+	const BOAT := preload("res://game/assets/textures/environments/costa_de_coral/barca_v002.webp")
+	const CAGE := preload("res://game/assets/textures/environments/costa_de_coral/campana_v002.webp")
 	var boat := is_equal_approx(definition.start_position.y, definition.end_position.y)
-	var rim := PackedVector2Array([Vector2(-w, 0), Vector2(w, 0), Vector2(w - 12, 21),
-		Vector2(w - 41, 33), Vector2(-w + 41, 33), Vector2(-w + 12, 21)])
-	_deck(rim, Color("67433a"), Color("d69f6a"))
-	draw_line(Vector2(-w + 8, 8), Vector2(w - 8, 8), Color("ffc893"), 4.0, true)
-	draw_line(Vector2(-w + 18, 19), Vector2(w - 18, 19), Color("aa7055"), 3.0, true)
-	for x in [-w + 18, -w * 0.30, w * 0.30, w - 18]:
-		draw_circle(Vector2(x, 14), 3.5, Color("f5d6a1"))
+	var submerged := global_position.y > CoralWater.SURFACE + 60.0
+	var tint := Color("a6ccc7") if submerged else Color.WHITE
 	if boat:
-		for side in [-1.0, 1.0]:
-			var end: float = side * (w - 14)
-			draw_line(Vector2(end, -4), Vector2(end - side * 4, -18), Color("d0aa81"), 6.0, true)
-			draw_arc(Vector2(end - side * 17, 7), 12, -0.4, PI + 0.6, 14, Color("e1ca9f"), 3.2, true)
-			var wake := 10.0 + absf(_trim) * 21.0
-			draw_arc(Vector2(end + side * 2, 31), wake, PI * 0.13, PI * 0.80, 14,
-				Color(0.72, 0.96, 0.92, 0.5), 2.5, true)
-	else:
-		var frame := PackedVector2Array([Vector2(-w + 18, 2), Vector2(-w + 42, -55), Vector2(w - 42, -55), Vector2(w - 18, 2)])
-		draw_polyline(frame, Color("3c6280"), 9, true)
-		draw_polyline(frame, Color("b9a875"), 3, true)
-		draw_circle(Vector2(0, -57), 11, Color("ccab72"))
-		draw_circle(Vector2(0, -57), 5, Color("524541"))
+		draw_texture_rect(BOAT, Rect2(-w, -17.0, w * 2.0, 54.0), false, tint)
+		if absf(global_position.y - CoralWater.SURFACE) < 70.0:
+			for side: float in [-1.0, 1.0]:
+				var wake := 10.0 + absf(_trim) * 21.0
+				draw_arc(Vector2(side * (w - 4.0), 29.0), wake, PI * 0.13, PI * 0.80, 14,
+					Color(0.72, 0.96, 0.92, 0.38), 2.5, true)
+		return
+	# El cable termina en la argolla del propio raster y nace por encima
+	# del recorrido del cabrestante, no de una raya que atraviesa la cabina.
+	var high := definition.start_position if definition.start_position.y < definition.end_position.y else definition.end_position
+	var support := high - position - Vector2(0.0, 106.0)
+	if submerged:
+		support.y = minf(support.y, CoralWater.SURFACE - global_position.y - 78.0)
+	var eye := Vector2(0.0, -86.0)
+	draw_line(support, eye, Color("425d51") if submerged else Color("695336"), 6.0, true)
+	draw_line(support - Vector2(1.0, 0.0), eye - Vector2(1.0, 0.0),
+		Color("9eb2a1") if submerged else Color("c2a778"), 1.6, true)
+	draw_texture_rect(CAGE, Rect2(-w, -90.0, w * 2.0, 108.0), false, tint)
 
 
 func _draw_sun(w: float) -> void:
 	var rim := PackedVector2Array([Vector2(-w, 0), Vector2(w, 0), Vector2(w - 16, 23),
 		Vector2(w - 42, 43), Vector2(-w + 42, 43), Vector2(-w + 16, 23)])
-	_deck(rim, Color("98654a"), Color("edbd80"))
-	draw_rect(Rect2(-w + 13, -2, w * 2 - 26, 7), Color("f2c989"))
+	ART.sandstone(self, rim, Rect2(-w, 0, w * 2.0, 43), 0.39, Color("ffedce"), Color("aa7e68"))
+	draw_line(Vector2(-w + 11, 0), Vector2(w - 11, 0), Color("edc285"), 2.55, true)
+	ART.slab(self, Rect2(-w + 13, 1, w * 2 - 26, 5), ART.BRONZE, Color("cda573"))
 	for side in [-1.0, 1.0]:
 		draw_line(Vector2(side * 28, 17), Vector2(side * (w - 14), 17), Color("d99a62"), 3, true)
 		draw_line(Vector2(side * 40, 27), Vector2(side * (w - 26), 27), Color("603f3f"), 4, true)
 	var at := Vector2(0, 24)
-	draw_circle(at, 21.0, Color("573e40"))
-	draw_arc(at, 16, 0.0, TAU, 22, Color("fbce78"), 3.5)
+	ART.rivet(self, at, 16.8, Color("946547"))
+	draw_arc(at, 16, 0.0, TAU, 22, Color("e2b47a"), 2.5)
 	for ray in 8:
 		var wheel := float(ray) * TAU / 8.0 + elapsed * 1.4
 		draw_line(at + Vector2.from_angle(wheel) * 5.0, at + Vector2.from_angle(wheel) * 14.0, Color("f7ce7f"), 2.0, true)
@@ -129,11 +134,14 @@ func _draw_sun(w: float) -> void:
 func _draw_quartz(w: float) -> void:
 	var rim := PackedVector2Array([Vector2(-w, 0), Vector2(w, 0), Vector2(w - 9, 17),
 		Vector2(w * 0.55, 37), Vector2(0, 59), Vector2(-w * 0.55, 37), Vector2(-w + 9, 17)])
-	_deck(rim, Color("66468f"), Color("d6aefb"))
-	draw_colored_polygon(PackedVector2Array([Vector2(-w + 10, 4), Vector2(0, 12), Vector2(0, 54),
-		Vector2(-w * 0.55, 34)]), Color("9e73cb"))
-	draw_colored_polygon(PackedVector2Array([Vector2(0, 12), Vector2(w - 10, 4), Vector2(w * 0.55, 34),
-		Vector2(0, 54)]), Color("4d5486"))
+	var bounds := Rect2(-w, 0, w * 2.0, 59)
+	ART.facet(self, rim, bounds, ART.AMETHYST, Color("e6ccea"), Color("7a678d"))
+	ART.facet(self, PackedVector2Array([Vector2(-w + 10, 4), Vector2(0, 12), Vector2(0, 54),
+		Vector2(-w * 0.55, 34)]), bounds, ART.AMETHYST, Color("ead9ffdb"), Color("9e7eb3e0"))
+	ART.facet(self, PackedVector2Array([Vector2(0, 12), Vector2(w - 10, 4), Vector2(w * 0.55, 34),
+		Vector2(0, 54)]), bounds, ART.AMETHYST, Color("c7d7f0dc"), Color("8078b2e0"))
+	draw_line(Vector2(-w + 5.0, 0), Vector2(w - 5.0, 0), Color("dbc7efc7"), 2.0, true)
+	draw_line(Vector2(0, 12), Vector2(0, 54), Color("c7b9efd4"), 1.6, true)
 	for i in 3:
 		var x := 22.0 * float(i - 1)
 		var beam := Color("bd92dc").lerp(Color("d3fff2"), float(_charge >= float(i + 1) * 0.30))
@@ -143,11 +151,16 @@ func _draw_quartz(w: float) -> void:
 
 
 func _draw_roots(w: float) -> void:
-	for i in 3:
-		var y := 8.0 + 9.0 * i
-		var inset := i * 6.0
-		draw_line(Vector2(-w + inset, y), Vector2(w - inset, y), [Color("60472e"), Color("4c382d"), Color("433329")][i], 13.0, true)
-		draw_line(Vector2(-w + 4 + inset, y - 3), Vector2(w - inset - 4, y - 3), Color("927658"), 2, true)
+	for i in range(2, -1, -1):
+		var y := 2.0 + 10.0 * i
+		var inset := i * 7.0
+		var log_face := PackedVector2Array([Vector2(-w + inset, y + 4), Vector2(-w + 12 + inset, y),
+			Vector2(w - inset - 9, y + 1), Vector2(w - inset, y + 6), Vector2(w - inset - 8, y + 13),
+			Vector2(-w + inset + 7, y + 14)])
+		ART.facet(self, log_face, Rect2(-w + inset, y, (w - inset) * 2, 14), ART.MANGROVE,
+			Color("e1c49b").darkened(i * 0.07), Color("8c785f").darkened(i * 0.06))
+		draw_line(log_face[1] + Vector2(3, 1), log_face[2] - Vector2(1, 0),
+			Color("b9a7848f"), 1.4, true)
 	for i in range(-2, 3):
 		var x := w * 0.33 * i
 		draw_polyline(PackedVector2Array([Vector2(x - 8, 1), Vector2(x + 2, 14), Vector2(x - 2, 33)]),

@@ -418,7 +418,11 @@ func _update_swim_pose(heading: Vector2, delta: float) -> void:
 	swim_rig.visible = rig_active
 	if rig_active:
 		var carrying := is_instance_valid(held_object)
-		swim_rig.show_pose(_swim_stroke, _swim_effort, carrying, sprite.material)
+		var immersion := 0.0
+		if is_instance_valid(swim_water):
+			var depth := global_position.y - 54.0 - swim_water.play_surface_y(global_position.x)
+			immersion = smoothstep(0.0, 490.0, depth)
+		swim_rig.show_pose(_swim_stroke, _swim_effort, carrying, sprite.material, immersion)
 		hand.position = swim_rig.grip_position if carrying else _standing_hand_position
 	else:
 		hand.position = _standing_hand_position

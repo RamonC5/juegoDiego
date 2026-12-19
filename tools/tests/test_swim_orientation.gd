@@ -83,9 +83,14 @@ func _verify_water(id: String, stage: CoralStage, hero: DiegoPlayer) -> void:
 		await _step(20)
 		var label := "%s %s" % [id, direction]
 		_check(hero.swim_water == water and hero.controls.swimming, label + ": modo agua real activo")
+		var normal_gear := hero.sprite.material as ShaderMaterial
+		var swim_gear := hero.swim_rig.material as ShaderMaterial
 		_check(hero.swim_rig.is_visible_in_tree() and not hero.sprite.visible
-			and hero.swim_rig.material == hero.sprite.material,
-			label + ": articulaciones visibles con el material real de Diego")
+			and normal_gear != null and swim_gear != null and swim_gear != normal_gear
+			and swim_gear.shader == normal_gear.shader and swim_gear.get_shader_parameter("use_raster_light")
+			and not normal_gear.get_shader_parameter("use_raster_light")
+			and swim_gear.get_shader_parameter("outfit") == normal_gear.get_shader_parameter("outfit"),
+			label + ": el mismo vestuario conserva color y recibe luz de agua sin teñir el sprite seco")
 		_check(_heading(hero).dot(direction) > 0.997, label + ": cabeza en la dirección solicitada")
 		_check((hero.position - origin).dot(direction) > 19.0, label + ": el movimiento sigue la orden")
 		_check((hero.facing_node.transform * DiegoPlayer.SWIM_PIVOT).distance_to(DiegoPlayer.SWIM_PIVOT) < 0.002,

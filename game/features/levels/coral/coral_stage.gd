@@ -212,6 +212,7 @@ func _add_physical_beach(at: Vector2) -> void:
 	collision.shape = surface
 	beach.add_child(collision)
 	beach.set_meta("beach_top", edge)
+	beach.set_meta("art_floor", bed + 300.0)
 	beach.set_meta("seaward", at.y)
 	beach.add_to_group("coral_physical_beach")
 	var art := Polygon2D.new()
@@ -364,6 +365,10 @@ func _build_shore_ramp(at: Vector2, direction: float) -> void:
 		vertices[index].x *= direction
 	for index in edge.size():
 		edge[index].x *= direction
+	shore.set_meta("beach_top", edge)
+	shore.set_meta("seaward", direction)
+	shore.set_meta("art_floor", CoralWater.FLOOR - at.y + 3.0)
+	shore.add_to_group("coral_painted_shelf")
 	var camera_surface := Polygon2D.new()
 	camera_surface.polygon = vertices
 	camera_surface.color = Color("98785f")
@@ -615,7 +620,14 @@ func _build_tide_cave(entrance: Vector2) -> void:
 
 
 func _build_moving_platforms() -> void:
+	var first_platform_child := get_child_count()
 	super._build_moving_platforms()
+	# Las balsas pintadas tienen estela; las campanas dibujan su propio cable.
+	# Ocultar solo la guía de autoría, no sus plataformas físicas.
+	for i in range(first_platform_child, get_child_count()):
+		var decoration := get_child(i) as Line2D
+		if decoration != null:
+			decoration.hide()
 	if DEFINITION.level_number != 3 or DEFINITION.secret_grove.x < 0:
 		return
 	var entrance: Vector2 = DEFINITION.secret_grove

@@ -9,7 +9,7 @@ static func roster(world: int) -> Array[Dictionary]:
 			return [
 				{
 					"id": "cometin", "name": "Cometín", "habitat": "air", "movement": "glide", "attack": "dive",
-					"texture": preload("res://game/assets/textures/characters/cometin/idle_v001.png"),
+					"texture": preload("res://game/assets/textures/characters/cometin/idle_v002.webp"),
 					"warning": "Se ladea, orienta el morro y marca la diagonal del planeo.",
 					"counter": "Sal de la diagonal; espera al final del planeo para pisarlo o acertarle al pasar.",
 					"color": Color("55dfe3"), "windup": 0.68, "reach": 178.0, "speed": 114.0,
@@ -26,7 +26,7 @@ static func roster(world: int) -> Array[Dictionary]:
 				},
 				{
 					"id": "nubalto", "name": "Nubalto", "habitat": "ground", "movement": "hop", "attack": "leap",
-					"texture": preload("res://game/assets/textures/characters/nubalto/idle_v001.png"),
+					"texture": preload("res://game/assets/textures/characters/nubalto/idle_v002.webp"),
 					"warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
 					"counter": "Pasa bajo el arco o salta detrás de su aterrizaje.",
 					"color": Color("b7bdfc"), "windup": 0.66, "reach": 132.0, "speed": 109.0,
@@ -43,7 +43,7 @@ static func roster(world: int) -> Array[Dictionary]:
 				},
 				{
 					"id": "giravela", "name": "Giravela", "habitat": "ground", "movement": "skate", "attack": "charge",
-					"texture": preload("res://game/assets/textures/characters/giravela/idle_v001.png"),
+					"texture": preload("res://game/assets/textures/characters/giravela/idle_v002.webp"),
 					"warning": "Clava el pie, inclina la vela y anuncia con una flecha su carrera recta.",
 					"counter": "Salta la carrera o sube a una terraza; no cambia de dirección a mitad de camino.",
 					"color": Color("ffe17b"), "windup": 0.77, "reach": 174.0, "speed": 107.0,
@@ -61,7 +61,7 @@ static func roster(world: int) -> Array[Dictionary]:
 				},
 				{
 					"id": "trompaviento", "name": "Trompaviento", "habitat": "ground", "movement": "walk", "attack": "gust",
-					"texture": preload("res://game/assets/textures/characters/trompaviento/idle_v001.png"),
+					"texture": preload("res://game/assets/textures/characters/trompaviento/idle_v002.webp"),
 					"warning": "Hincha el fuelle y apunta la boca; suelta una ráfaga recta fácil de seguir.",
 					"counter": "Salta por encima de la ráfaga lenta y aprovecha la pausa; el proyectil no sigue a Diego.",
 					"color": Color("ffd498"), "windup": 0.78, "reach": 175.0, "speed": 85.0,
@@ -78,7 +78,7 @@ static func roster(world: int) -> Array[Dictionary]:
 				},
 				{
 					"id": "paracaidita", "name": "Paracaidita", "habitat": "air", "movement": "swing", "attack": "drop",
-					"texture": preload("res://game/assets/textures/characters/paracaidita/idle_v001.png"),
+					"texture": preload("res://game/assets/textures/characters/paracaidita/idle_v002.webp"),
 					"warning": "Deja de desplazarse de lado y aparece la columna de caída.",
 					"counter": "Da un paso al lado de la columna y aprovecha el rebote para pasar o atacar.",
 					"color": Color("ffcbdc"), "windup": 0.79, "reach": 153.0, "speed": 76.0,
@@ -97,7 +97,7 @@ static func roster(world: int) -> Array[Dictionary]:
 			return [
 				{
 					"id": "carbonujo", "name": "Carbonujo", "habitat": "ground", "movement": "creep", "attack": "stomp",
-					"texture": preload("res://game/assets/textures/characters/carbonujo/idle_v001.png"),
+					"texture": preload("res://game/assets/textures/characters/carbonujo/idle_v002.webp"),
 					"warning": "Encorva sus placas y sacude el suelo antes de soltar dos ondas bajas.",
 					"counter": "Salta las ondas terrestres; al desplegar las placas puede recibir un pisotón.",
 					"color": Color("e8af76"), "windup": 0.79, "reach": 136.0, "speed": 90.0,
@@ -115,7 +115,7 @@ static func roster(world: int) -> Array[Dictionary]:
 				},
 				{
 					"id": "forjillo", "name": "Forjillo", "habitat": "ground", "movement": "sidestep", "attack": "puff",
-					"texture": preload("res://game/assets/textures/characters/forjillo/idle_v001.png"),
+					"texture": preload("res://game/assets/textures/characters/forjillo/idle_v002.webp"),
 					"warning": "Se inclina con el horno de frente; la escoria sale en un arco corto.",
 					"counter": "Queda fuera de la caída corta o salta el proyectil cuando descienda.",
 					"color": Color("ffbb65"), "windup": 0.68, "reach": 142.0, "speed": 81.0,
@@ -133,7 +133,7 @@ static func roster(world: int) -> Array[Dictionary]:
 				},
 				{
 					"id": "obsidionte", "name": "Obsidionte", "habitat": "ground", "movement": "walk", "attack": "spikes",
-					"texture": preload("res://game/assets/textures/characters/obsidionte/idle_v001.png"),
+					"texture": preload("res://game/assets/textures/characters/obsidionte/idle_v002.webp"),
 					"warning": "Se encoge y marca un círculo antes de erizar las placas de vidrio.",
 					"counter": "Sal de su círculo y vuelve por arriba o lanza un objeto cuando se relaje.",
 					"color": Color("d6b7ff"), "windup": 0.92, "reach": 115.0, "speed": 78.0,
@@ -151,7 +151,7 @@ static func roster(world: int) -> Array[Dictionary]:
 				},
 				{
 					"id": "magmalandra", "name": "Magmalandra", "habitat": "ground", "movement": "burrow", "attack": "tongue",
-					"texture": preload("res://game/assets/textures/characters/magmalandra/idle_v001.png"),
+					"texture": preload("res://game/assets/textures/characters/magmalandra/idle_v002.webp"),
 					"warning": "Se estira y marca una línea baja justo donde sacará la lengua.",
 					"counter": "Salta la lengua recta, sin colocarte delante hasta que la recoja.",
 					"color": Color("ff916c"), "windup": 0.62, "reach": 131.0, "speed": 113.0,
@@ -169,7 +169,7 @@ static func roster(world: int) -> Array[Dictionary]:
 				},
 				{
 					"id": "cenizal", "name": "Cenizal", "habitat": "air", "movement": "hover", "attack": "shards",
-					"texture": preload("res://game/assets/textures/characters/cenizal/idle_v001.png"),
+					"texture": preload("res://game/assets/textures/characters/cenizal/idle_v002.webp"),
 					"warning": "Se queda quieto, señala su objetivo y suelta un abanico de chispas.",
 					"counter": "Cambia de altura o queda a su espalda cuando fija la dirección de las chispas.",
 					"color": Color("ffcf87"), "windup": 0.74, "reach": 188.0, "speed": 97.0,

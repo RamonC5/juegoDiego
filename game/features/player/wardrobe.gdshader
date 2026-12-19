@@ -1,6 +1,13 @@
 shader_type canvas_item;
 render_mode unshaded;
 
+uniform bool use_raster_light = false;
+varying vec3 raster_light;
+
+void vertex() {
+	raster_light = COLOR.rgb;
+}
+
 uniform int outfit = 0;
 uniform vec4 scarf_color : source_color = vec4(1.0);
 uniform vec4 vest_color : source_color = vec4(1.0);
@@ -44,6 +51,6 @@ void fragment() {
 		rgb = mix(rgb, vec3(0.045, 0.047, 0.10) * (0.5 + light * 0.52),
 			spots * fabric * 0.97);
 	}
-	COLOR = vec4(rgb, smoothstep(0.13, 0.40, c.a));
+	COLOR = vec4(rgb * (use_raster_light ? raster_light : vec3(1.0)), smoothstep(0.13, 0.40, c.a));
 }
 

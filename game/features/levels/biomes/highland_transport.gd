@@ -3,11 +3,9 @@ extends ForestMovingPlatform
 ## Las columnas de viento y los cruces térmicos conservan prioridad sobre sus
 ## antiguas cubiertas: sus instaladores desactivan esos nodos como antes.
 
-const BIOME_SURFACE := preload("res://game/assets/textures/environments/campaign/biome_terrain_v001.webp")
-const SNOW := Color("e9faff")
+const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const ICE := Color("72cadf")
 const TWILIGHT := Color("4a6486")
-const SAIL := Color("fbebc9")
 const BASALT := Color("463f4d")
 const EMBER := Color("ffaf61")
 
@@ -240,17 +238,18 @@ func _draw() -> void:
 func _sled(edge: float) -> void:
 	# La placa dentada, el patín y el bloque de contrapeso se leen por silueta.
 	_hull(edge, 25.0, ICE, Color("487f9b"))
-	draw_rect(Rect2(-edge + 8.0, 0, edge * 2.0 - 16.0, 5), SNOW)
+	ART.slab(self, Rect2(-edge + 8.0, 0, edge * 2.0 - 16.0, 5), ART.POWDER, Color("d0ecf4"))
 	for direction in [-1.0, 1.0]:
 		var x: float = direction * (edge - 24.0)
 		draw_line(Vector2(x, 20), Vector2(x, 35), TWILIGHT, 5.0, true)
 	draw_polyline(PackedVector2Array([Vector2(-edge + 13, 30), Vector2(-edge + 27, 38),
 		Vector2(edge - 26, 38), Vector2(edge - 12, 30)]), Color("638fab"), 6.0, true)
 	var press := roundf(charge * 8.0)
-	draw_rect(Rect2(-45, -9 + press, 90, 8), SNOW)
-	draw_rect(Rect2(-42, -7 + press, 84.0 * charge, 4), Color("53b0c9"))
-	draw_rect(Rect2(-24, 23 + press, 48, 12), TWILIGHT)
-	draw_line(Vector2(-17, 26 + press), Vector2(17, 26 + press), SNOW, 2.0, true)
+	ART.slab(self, Rect2(-45, -9 + press, 90, 8), ART.IRON, Color("d6eef5"))
+	draw_rect(Rect2(-42, -7 + press, 84.0 * charge, 4), Color("87d9e8"))
+	ART.slab(self, Rect2(-24, 23 + press, 48, 12), ART.IRON, Color("829ba9"))
+	for x in [-17.0, 17.0]:
+		ART.rivet(self, Vector2(x, 28 + press), 2.6, Color("b0cbd9"))
 
 
 func _aerolite(edge: float) -> void:
@@ -261,10 +260,11 @@ func _aerolite(edge: float) -> void:
 	draw_line(Vector2(mast_x, 31), Vector2(mast_x, 95), Color("b18c69"), 7, true)
 	var sail := PackedVector2Array([Vector2(mast_x, 34), Vector2(mast_x - 59 - trim, 74),
 		Vector2(mast_x - 41 - trim * 0.44, 90), Vector2(mast_x, 87)])
-	draw_colored_polygon(sail, SAIL)
+	ART.facet(self, sail, Rect2(mast_x - 110.0, 34, 120, 63), ART.SAILCLOTH,
+		Color("fff7df"), Color("c1a68d"))
 	sail.append(sail[0])
-	draw_polyline(sail, Color("c7906e"), 2.6, true)
-	draw_line(Vector2(mast_x, 49), Vector2(mast_x - 30 - trim, 77), Color("d3a784"), 2.0, true)
+	draw_polyline(sail, Color("a18169"), 2.4, true)
+	draw_line(Vector2(mast_x, 49), Vector2(mast_x - 30 - trim, 77), Color("a18d7bad"), 1.8, true)
 	# Banderín inferior fuera de los pies; varía físicamente con el trim.
 	draw_colored_polygon(PackedVector2Array([Vector2(mast_x + 2, 94), Vector2(mast_x + 43 + trim * 0.3, 92),
 		Vector2(mast_x + 34, 102), Vector2(mast_x + 2, 109)]), Color("dd9869"))
@@ -275,7 +275,8 @@ func _piston(edge: float) -> void:
 	draw_line(Vector2(-edge + 12, 1), Vector2(edge - 12, 1), Color("c1a699"), 4, true)
 	for direction in [-1.0, 1.0]:
 		var x: float = (edge - 33.0) * direction
-		draw_rect(Rect2(x - 11.0, 21, 22, 23), Color("74605f"))
+		ART.slab(self, Rect2(x - 11.0, 21, 22, 23), ART.IRON, Color("b0a599"))
+		ART.rivet(self, Vector2(x, 33), 4.0, Color("a68a72"))
 		draw_line(Vector2(x - 9, 21), Vector2(x + 9, 21), EMBER, 3.0, true)
 		for streak in 3:
 			var phase := fposmod(_steam_time * 2.4 + streak * 0.31, 1.0)
@@ -283,30 +284,29 @@ func _piston(edge: float) -> void:
 				44.0 + phase * (18.0 + pressure * 51.0))
 			var fog := Color(0.96, 0.81, 0.69, (1.0 - phase) * (0.32 + pressure * 0.47))
 			draw_arc(end, 3.0 + phase * 7.0, 0.2, 5.4, 10, fog, 2.5, true)
-	draw_rect(Rect2(-25.0, -8.0 + 5.0 * charge, 50, 7), Color("a88272"))
+	ART.slab(self, Rect2(-25.0, -8.0 + 5.0 * charge, 50, 7), ART.BRONZE, Color("c0a08d"))
 	draw_line(Vector2(-17, -7.0 + 5.0 * charge), Vector2(17, -7.0 + 5.0 * charge), EMBER, 2, true)
 	draw_arc(Vector2(0, 20), 8, 0, TAU, 22, Color("20232b"), 5.5, true)
 	draw_arc(Vector2(0, 20), 8, -PI * 0.5, -PI * 0.5 + maxf(0.02, pressure) * TAU, 18, EMBER, 3, true)
 
 
 func _hull(edge: float, depth: float, top: Color, shade: Color) -> void:
-	# El mismo material que el terreno da cuerpo sólido al vehículo; las
-	# piezas móviles (placa, patines, vela y válvula) se dibujan encima.
-	var poly := PackedVector2Array([Vector2(-edge, 0), Vector2(edge, 0),
+	var face := PackedVector2Array([Vector2(-edge, 0), Vector2(edge, 0),
 		Vector2(edge - 12.0, depth * 0.72), Vector2(edge * 0.49, depth),
 		Vector2(-edge * 0.58, depth), Vector2(-edge + 13, depth * 0.53)])
-	var cells := { "world_04": Vector2(1, 0), "world_07": Vector2(0, 2), "world_08": Vector2(1, 2) }
-	var cell: Vector2 = cells.get(stage.DEFINITION.world_id, Vector2.ZERO)
-	var uv := PackedVector2Array()
-	for point in poly:
-		var ratio := Vector2(inverse_lerp(-edge, edge, point.x), inverse_lerp(0.0, depth, point.y))
-		uv.append((cell + Vector2(0.13 + ratio.x * 0.74, 0.07 + ratio.y * 0.74)) / Vector2(2, 3))
-	draw_polygon(poly, PackedColorArray([shade.lightened(0.58)]), uv, BIOME_SURFACE)
-	poly.append(poly[0])
-	draw_polyline(poly, shade, 2.4, true)
+	var bounds := Rect2(-edge, 0, edge * 2, depth)
+	match stage.DEFINITION.world_id:
+		"world_04":
+			ART.facet(self, face, bounds, ART.IRON, Color("d8e9f4"), Color("536f8b"))
+		"world_07":
+			ART.facet(self, face, bounds, ART.MANGROVE, Color("e6dac4"), Color("928878"))
+		"world_08":
+			ART.facet(self, face, bounds, ART.OBSIDIAN, Color("f6e8df"), Color("ac9aa0"))
+	face.append(face[0])
+	draw_polyline(face, shade.darkened(0.18), 1.9, true)
 	var lip := PackedVector2Array([Vector2(-edge, 0), Vector2(edge, 0),
-		Vector2(edge - 9, 8), Vector2(-edge + 9, 8)])
-	draw_colored_polygon(lip, Color(top, 0.88))
+		Vector2(edge - 8, 8), Vector2(-edge + 9, 8)])
+	ART.facet(self, lip, Rect2(-edge, 0, edge * 2, 8), ART.BRONZE if stage.DEFINITION.world_id == "world_08" else ART.IRON,
+		top.lightened(0.32), top.darkened(0.18))
 	for i in range(-2, 3):
-		var x := edge * float(i) * 0.38
-		draw_line(Vector2(x - 4.0, 6), Vector2(x + 4.0, 6), top.darkened(0.46), 1.8, true)
+		ART.rivet(self, Vector2(edge * float(i) * 0.38, 6), 2.1, top.darkened(0.28))

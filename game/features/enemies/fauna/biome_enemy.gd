@@ -495,16 +495,23 @@ func _draw() -> void:
 		var progress := 1.0 - remaining / maxf(duration, 0.001)
 		var glyph := Vector2(0, -_height - 20)
 		# La silueta y geometría (no el color por sí solo) anuncian la acción.
-		draw_circle(glyph, 13, Color(0.10, 0.10, 0.12, 0.9))
-		draw_arc(glyph, 13, -PI / 2.0, -PI / 2.0 + TAU * progress, 16, WARNING, 3.0, true)
-		draw_line(glyph - Vector2(0, 6), glyph + Vector2(0, 1), WARNING, 3.0, true)
-		draw_circle(glyph + Vector2(0, 6), 1.7, WARNING)
+		# La forma y el tiempo del aviso no cambian. Sombra suave detrás
+		# del núcleo y un contorno cálido en lugar de un disco negro plano.
+		_painted_orb(glyph, 12.0, Color("4a312a"), 0.90)
+		draw_arc(glyph, 13, -PI / 2.0, -PI / 2.0 + TAU * progress, 20, Color("ffc982"), 3.0, true)
+		draw_line(glyph - Vector2(0, 6), glyph + Vector2(0, 1), Color("fff3d4"), 2.8, true)
+		draw_circle(glyph + Vector2(0, 6), 1.7, Color("fff3d4"), true)
 		_draw_warning(attack, progress)
 	elif action == Action.STRIKE and _trace.size() >= 2:
 		if attack in HORIZONTAL:
-			draw_line(_trace[0], _trace[1], Color(0.10, 0.08, 0.10, 0.88), 18 if attack == "tongue" else 13, true)
-			draw_line(_trace[0], _trace[1], color.lightened(0.2), 11 if attack == "tongue" else 7, true)
-			draw_circle(_trace[1], 6 if attack == "tongue" else 4, color.lightened(0.35))
+			var thick := 12.0 if attack == "tongue" else 8.0
+			var from := _trace[0]
+			var to := _trace[1]
+			var normal := from.direction_to(to).orthogonal()
+			draw_line(from, to, Color(color.darkened(0.69), 0.78), thick + 3.0, true)
+			draw_line(from, to, color.darkened(0.16), thick, true)
+			draw_line(from + normal * 1.5, to + normal * 1.5, Color(color.lightened(0.22), 0.82), thick * 0.28, true)
+			_painted_orb(to, thick * 0.5, color, 0.95)
 		if attack in PULSE:
 			var radius := _trace[1].distance_to(_trace[2])
 			if attack in ["stomp", "slam"]:
@@ -520,15 +527,30 @@ func _draw() -> void:
 				draw_arc(point + tail, radius, 0.15, PI - 0.12, 14, Color(0.20, 0.13, 0.035), 10, true)
 				draw_arc(point + tail, radius, 0.15, PI - 0.12, 14, Color(1.0, 0.81, 0.20), 6, true)
 			"shards":
-				draw_colored_polygon(PackedVector2Array([point + Vector2(0, -radius), point + Vector2(radius, 0),
-					point + Vector2(0, radius), point - Vector2(radius, 0)]), color.lightened(0.28))
+				var tip := point + Vector2(0, -radius)
+				var end := point + Vector2(0, radius)
+				draw_colored_polygon(PackedVector2Array([tip, end, point - Vector2(radius, 0)]), color.lightened(0.35))
+				draw_colored_polygon(PackedVector2Array([tip, point + Vector2(radius, 0), end]), color.darkened(0.24))
+				draw_line(tip.lerp(end, 0.16), end.lerp(tip, 0.22), Color("e3cbff"), 1.6, true)
 			"gust":
 				for n in 3:
 					draw_arc(point, radius + n * 3, -PI * 0.5, PI * 0.5, 12, color.lightened(0.35), 2.0, true)
 			_:
-				draw_circle(point, radius + 2.0, Color(0.10, 0.07, 0.10, 0.92))
-				draw_circle(point, radius, color.lightened(0.20))
-				draw_circle(point - Vector2(3, 3), radius * 0.32, color.lightened(0.63))
+				_painted_orb(point, radius, color, 0.94)
+
+
+const ORB_TRIANGLES := [0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 5, 0, 5, 6, 0, 6, 7, 0, 7, 8, 0, 8, 9, 0, 9, 10, 0, 10, 11, 0, 11, 12, 0, 12, 13, 0, 13, 14, 0, 14, 15, 0, 15, 16, 0, 16, 1]
+
+func _painted_orb(at: Vector2, radius: float, color: Color, strength: float) -> void:
+	var mesh := PackedVector2Array([at - Vector2.ONE * radius * 0.22])
+	var paint := PackedColorArray([Color(color.lightened(0.35), strength)])
+	# Un abanico único y textura implícita de luz, sin círculos concéntricos.
+	for i in 16:
+		var normal := Vector2.from_angle(float(i) / 16.0 * TAU)
+		mesh.append(at + normal * radius)
+		var shade := (normal.dot(Vector2(-0.74, -0.67)) + 1.0) * 0.5
+		paint.append(Color(color.darkened(0.48).lerp(color, shade * 0.54), strength * 0.83))
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), ORB_TRIANGLES, mesh, paint)
 
 
 func _draw_warning(attack: String, progress: float) -> void:

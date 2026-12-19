@@ -15,8 +15,38 @@ IMPORTED_ASSETS = (
 IMPORTED_ASSETS += tuple(f"game/assets/audio/music/world_{w:02}.ogg" for w in range(1, 9))
 GUARDIANS = ("escaral", "ventisquin", "amatista", "manglon", "alisol", "calderon")
 IMPORTED_ASSETS += tuple(f"game/assets/textures/characters/{name}/parts_v001.png" for name in GUARDIANS)
-NORMAL_ENEMIES = ("terron", "moflete", "goteron", "noctilo", "vainete", "plumin", "remiendo", "pinzote", "chispero", "briznon")
+NORMAL_ENEMIES = ("terron", "moflete", "goteron", "noctilo", "vainete", "plumin", "remiendo")
 IMPORTED_ASSETS += tuple(f"game/assets/textures/characters/{name}/idle_v001.png" for name in NORMAL_ENEMIES)
+
+# Revisiones publicadas: comprobar que el APK trae su arte real, no solo el anterior.
+REPAINTED = (
+    'arcilon', 'avellanin', 'balumba', 'bananeco', 'brincamar',
+    'briznon', 'carbonujo', 'cascarisco', 'cenizal', 'chispero',
+    'cometin', 'copalud', 'dunizco', 'erifaro', 'esquirlin',
+    'estalino', 'forjillo', 'geodin', 'giravela', 'lenguin',
+    'lodolapo', 'magmalandra', 'nenuflig', 'nubalto', 'obsidionte',
+    'paracaidita', 'patifilo', 'pilastron', 'pinzamarea', 'pinzote',
+    'prismaleta', 'pulsarra', 'raizanco', 'rayaleta', 'resonajo',
+    'solrueda', 'tablizo', 'tintapop', 'trompaviento', 'trompiz',
+    'turbiona', 'velaluz', 'venton',
+)
+IMPORTED_ASSETS += tuple(f"game/assets/textures/characters/{name}/idle_v002.webp" for name in REPAINTED)
+IMPORTED_ASSETS += (
+    "game/assets/textures/environments/campaign/markers/faroles_v002.webp",
+    "game/assets/textures/environments/campaign/markers/totems_v002.webp",
+    "game/assets/textures/environments/campaign/mechanism_material_v001.webp",
+    "game/assets/textures/environments/costa_de_coral/abismo_v002.webp",
+    "game/assets/textures/environments/costa_de_coral/estratos_v002.webp",
+    "game/assets/textures/environments/costa_de_coral/penasco_v002.webp",
+    "game/assets/textures/environments/costa_de_coral/repisa_v002.webp",
+    "game/assets/textures/environments/costa_de_coral/ancla_v002.webp",
+    "game/assets/textures/environments/costa_de_coral/red_v002.webp",
+    "game/assets/textures/environments/costa_de_coral/esclusa_v002.webp",
+    "game/assets/textures/environments/costa_de_coral/columna_v002.webp",
+    "game/assets/textures/environments/costa_de_coral/campana_v002.webp",
+    "game/assets/textures/environments/costa_de_coral/concha_v002.webp",
+    "game/assets/textures/environments/costa_de_coral/barca_v002.webp",
+)
 
 # Cargados por ruta en ejecución, no solo por dependencia directa de una escena.
 BIOME_SCRIPTS = tuple(

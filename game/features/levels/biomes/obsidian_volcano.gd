@@ -3,6 +3,7 @@ extends Node2D
 ## Cruces de roca fija con pulsos de calor visibles: frío, aviso y calor.
 ## El vapor no daña. El calor solo hace daño al tocar la superficie activa.
 
+const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const SAFE_Y := 600.0
 const COLD := 0
 const WARNING := 1
@@ -175,28 +176,43 @@ func _draw() -> void:
 		var b := deck.end
 		var warm := warm_slots.has(i)
 		var state := temperature(i)
-		var base := Color("362738") if warm else Color("26273a")
-		draw_colored_polygon(PackedVector2Array([a, Vector2(b.x, a.y), b - Vector2(8, 7),
-			a + Vector2(12, deck.size.y), a + Vector2(3, 26)]), base)
+		var slab := PackedVector2Array([a, Vector2(b.x, a.y), b - Vector2(8, 7),
+			Vector2(lerpf(a.x, b.x, 0.48), b.y), a + Vector2(12, deck.size.y), a + Vector2(3, 21)])
+		var lamp := Color("cfb0b4") if warm else Color("b4b1cc")
+		if state == WARNING:
+			lamp = Color("ffc19f")
+		elif state == HOT:
+			lamp = Color("ffe6a5")
+		ART.facet(self, slab, deck, ART.OBSIDIAN, lamp, Color("9b8294"))
 		var rim := Color("bd7662") if warm else Color("aca3bf")
 		if state == WARNING:
 			rim = Color("ffc47a")
 		elif state == HOT:
 			rim = Color("fff0b0")
-		draw_line(a, Vector2(b.x, a.y), rim, 5.0, true)
+		draw_line(a, Vector2(b.x, a.y), rim.darkened(0.39), 5.0, true)
+		draw_line(a + Vector2(3, -0.5), Vector2(b.x - 3.0, a.y - 0.5), rim, 2.5, true)
+		if state != COLD:
+			var glow := PackedVector2Array([a, Vector2(b.x, a.y),
+				Vector2(b.x - 8.0, a.y + 22.0), a + Vector2(8.0, 22.0)])
+			draw_polygon(glow, PackedColorArray([Color(rim, 0.46), Color(rim, 0.46), Color(rim, 0.0), Color(rim, 0.0)]))
 		for j in 3:
 			var x := a.x + deck.size.x * (float(j) + 1.0) / 4.0
 			var crack := PackedVector2Array([Vector2(x - 10.0, a.y + 3.0), Vector2(x + 2.0, a.y + 12.0),
 				Vector2(x - 5.0, a.y + 22.0), Vector2(x + 11.0, a.y + 32.0)])
-			draw_polyline(crack, rim, 2.5 if warm else 1.5, true)
+			draw_polyline(crack, Color(rim, 0.79 if warm else 0.37), 2.2 if warm else 1.2, true)
 			if not warm or state == COLD:
 				continue
 			var pulse := fposmod(seconds * 1.42 + j * 0.31, 1.0)
 			if state == WARNING:
 				# Vapor blanquecino, no llamas: aviso inocuo.
-				draw_line(Vector2(x, a.y - 8.0 - 20.0 * pulse), Vector2(x - 9.0, a.y - 23.0 - 20.0 * pulse),
-					Color(0.98, 0.92, 0.86, 0.82 * (1.0 - pulse)), 4.0, true)
+				var start := Vector2(x, a.y - 6.0 - 20.0 * pulse)
+				var curve := PackedVector2Array([start, start + Vector2(5, -6),
+					start + Vector2(2, -13), start + Vector2(-7, -21)])
+				draw_polyline(curve, Color(0.98, 0.92, 0.86, 0.65 * (1.0 - pulse)), 4.3, true)
+				draw_polyline(curve, Color(1.0, 0.98, 0.91, 0.78 * (1.0 - pulse)), 1.8, true)
 			else:
 				var high := 18.0 + 14.0 * sin(pulse * PI)
-				draw_colored_polygon(PackedVector2Array([Vector2(x - 12.0, a.y), Vector2(x - 4.0, a.y - high * 0.7),
-					Vector2(x + 6.0, a.y - high), Vector2(x + 15.0, a.y)]), Color(1.0, 0.45, 0.18, 0.82))
+				var flame := PackedVector2Array([Vector2(x - 12.0, a.y), Vector2(x - 7.0, a.y - high * 0.52),
+					Vector2(x + 5.0, a.y - high), Vector2(x + 8.0, a.y - high * 0.42), Vector2(x + 12.0, a.y)])
+				draw_polygon(flame, PackedColorArray([Color("ea622fbe"), Color("f99149cf"),
+					Color("ffc97a59"), Color("ff9c40b2"), Color("ef7f38c9")]))

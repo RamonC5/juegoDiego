@@ -1,8 +1,8 @@
 extends RefCounted
 ## Atlas inmutables de señales de ruta: misma función, silueta propia por bioma.
 
-const BEACONS := preload("res://game/assets/textures/environments/campaign/markers/faroles_v001.webp")
-const TOTEMS := preload("res://game/assets/textures/environments/campaign/markers/totems_v001.webp")
+const BEACONS := preload("res://game/assets/textures/environments/campaign/markers/faroles_v002.webp")
+const TOTEMS := preload("res://game/assets/textures/environments/campaign/markers/totems_v002.webp")
 const CELL := Vector2(192, 220)
 const HUES := [Color("c4e985"), Color("ffd8a9"), Color("ffe6a1"), Color("b9e8ff"),
 	Color("ebc6ff"), Color("b6e5ad"), Color("cef2f6"), Color("ffbe91")]
