@@ -64,6 +64,8 @@ func _open_and_verify(number: int, id: String, progress: LevelProgress, path: St
 		await _full_reef_route(id, path)
 	else:
 		await _check_sea(number, id)
+		if number == 1:
+			await _check_flat_shore_exit(id)
 	await AUDIO_CLEANUP.flush(self)
 	game.queue_free()
 	paused = false
@@ -115,6 +117,20 @@ func _check_sea(number: int, id: String) -> void:
 		hero.controls.clear_virtual()
 		_check(stage.active_checkpoint_index == index and not is_instance_valid(hero.swim_water) and hero.health == 2,
 			"%s: farol seco %d sin curación" % [id, index + 1])
+
+
+func _check_flat_shore_exit(id: String) -> void:
+	# La física podía tratar una junta de arena como pared al salir del quinto
+	# corredor, según la fracción de píxel al abandonar la natación.
+	var water: CoralWater = stage.ocean_paths[4]
+	var edge := water.position.x + water.width
+	for offset_y in [-0.01, 0.0, 0.045]:
+		hero.respawn(Vector2(edge - 2.07, 600.0 + offset_y))
+		hero.controls.set_virtual_axis(1)
+		await _step(24)
+		_check(hero.position.x > edge + 55.0 and hero.is_on_floor()
+			and not is_instance_valid(hero.swim_water), "%s: la salida plana es continua a y=%.3f" % [id, 600.0 + offset_y])
+	hero.controls.clear_virtual()
 
 
 func _check_tidal_choices(number: int, id: String) -> void:

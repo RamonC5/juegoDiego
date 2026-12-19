@@ -283,10 +283,21 @@ func _add_physical_beach(at: Vector2) -> void:
 	# Solo colisiona la superficie de arena. Al rellenar el polígono,
 	# Godot lo divide en piezas convexas y una arista interior puede
 	# detener la cápsula al volver andando a la playa.
+	# Un extremo entre dos tramos planos puede dar una normal horizontal
+	# al rozarlo la cápsula. La arena plana debe ser un solo segmento físico;
+	# se conserva el contorno completo para el dibujo y los cambios de pendiente.
 	var segments := PackedVector2Array()
-	for i in range(edge.size() - 1):
-		segments.append(edge[i])
-		segments.append(edge[i + 1])
+	var anchor := edge[0]
+	for i in range(1, edge.size()):
+		var point := edge[i]
+		if i < edge.size() - 1:
+			var before := point - anchor
+			var after := edge[i + 1] - point
+			if absf(before.cross(after)) <= 0.0001 and before.dot(after) > 0.0:
+				continue
+		segments.append(anchor)
+		segments.append(point)
+		anchor = point
 	var surface := ConcavePolygonShape2D.new()
 	surface.segments = segments
 	var collision := CollisionShape2D.new()
