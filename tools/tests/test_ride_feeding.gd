@@ -3,6 +3,7 @@ extends SceneTree
 ## fauna ya registrada para repetir distancias y muros sin azar de patrulla.
 
 const Feeding := preload("res://game/features/mount/ride_feeding.gd")
+const CLEAN := preload("res://tools/tests/audio_cleanup.gd")
 const DT := 1.0 / 60.0
 const START := Vector2(430.0, 600.0)
 
@@ -44,7 +45,7 @@ func _run() -> void:
 	await _frames(10)
 	if not current_scene is Node2D or current_scene.scene_file_path != "res://game/boot/forest_level_02.tscn":
 		_check(false, "Aceptar cambia al Bosque 1-2 real")
-		_finish(path)
+		await _finish(path)
 		return
 	_main = current_scene as Node2D
 	_stage = _main.stage
@@ -145,7 +146,7 @@ func _run() -> void:
 			break
 	if next == null:
 		_check(false, "El recurso cuenta con fauna posterior al farol")
-		_finish(path)
+		await _finish(path)
 		return
 	var index := next.spawn_index
 	_place(next, across + Vector2(100.0, 34.0))
@@ -165,11 +166,12 @@ func _run() -> void:
 	await _attempt()
 	_check(_feed.eaten_count == 1 and _stage.defeated_enemies == 5, "Se puede derrotar a la nueva instancia una vez")
 
+	await CLEAN.flush(self)
 	_main.queue_free()
 	await _frames(2)
 	await _other_level("res://game/boot/main.tscn", "Bosque 1-1 queda fuera")
 	await _other_level("res://game/boot/forest_boss.tscn", "La arena de Nudor y el jefe quedan fuera")
-	_finish(path)
+	await _finish(path)
 
 
 func _other_level(path: String, description: String) -> void:
@@ -180,6 +182,7 @@ func _other_level(path: String, description: String) -> void:
 	scene.add_child(feeder)
 	await _frames(2)
 	_check(not feeder.try_eat(scene.player, scene.player.global_position + Vector2(63, -73), 1.0), description)
+	await CLEAN.flush(self)
 	scene.queue_free()
 	await _frames(2)
 
@@ -232,6 +235,7 @@ func _check(condition: bool, label: String) -> void:
 
 
 func _finish(path: String) -> void:
+	await CLEAN.flush(self)
 	for suffix in ["", ".bak", ".tmp"]:
 		if FileAccess.file_exists(path + suffix):
 			DirAccess.remove_absolute(path + suffix)
