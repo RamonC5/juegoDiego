@@ -466,7 +466,9 @@ jobs:
           grep -q "package: name='com.ramonc5.saltoheroes'" .godot-logs/apk-package.log
           version="$(sed -n 's/^config\/version="\([^"]*\)"/\1/p' project.godot)"
           test -n "$version"
-          grep -Fq "versionName='$version'" .godot-logs/apk-package.log
+          # La exportación de Actions numera la APK.
+          grep '^package:' .godot-logs/apk-package.log
+          grep -Fq "versionName='${version}-ci.${GITHUB_RUN_NUMBER}'" .godot-logs/apk-package.log
           grep -q "application-label:'Super Diego'" .godot-logs/apk-package.log
           grep -q "native-code: 'arm64-v8a'" .godot-logs/apk-package.log
           (cd builds/android && sha256sum super-diego.apk > super-diego.apk.sha256)
