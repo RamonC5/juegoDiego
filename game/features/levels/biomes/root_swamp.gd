@@ -6,6 +6,7 @@ extends Node2D
 const WATER_ATLAS := preload("res://game/assets/textures/entrance/adventure_scenes_v001.png")
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const TRANSPORT := preload("res://game/features/levels/biomes/working_transport.gd")
+const TIDE := preload("res://game/features/levels/biomes/swamp_tide_crossing.gd")
 
 const DOCK_PULL: float = 156.0
 const BANK_WAIT: float = 0.62
@@ -32,6 +33,12 @@ var _recall: float = -1.0
 var _noticed: bool = false
 var _signalled_departure: bool = false
 var _braid: Node2D
+var has_sluice := false
+var diverted := false
+var _sluice_vines: Array[ForestSwingingVine] = []
+var _grip_latch: ForestSwingingVine
+var _sluice_hint := false
+var _installed_vines := false
 
 
 static func install(target: ForestStage) -> void:
@@ -62,7 +69,14 @@ static func install(target: ForestStage) -> void:
 		for tile in islets:
 			tile.collision_layer = 0
 			tile.hide()
-		_add_channel(target, left, right, "channel_%d" % index)
+		if target._authored_campaign and target.DEFINITION.level_number == 2:
+			var tide := TIDE.new()
+			tide.stage = target
+			tide.position = Vector2(left, 600.0)
+			tide.width = right - left
+			target.add_child(tide)
+		else:
+			_add_channel(target, left, right, "channel_%d" % index)
 
 	# Conserva el corto ensayo seco (6-1) y una única travesía de cuerda
 	# (6-2). Los demás barrancos largos pasan a ser cauces de maniobra.
@@ -115,6 +129,8 @@ static func _add_crossing(target: ForestStage, moving: ForestMovingPlatform) -> 
 	crossing.far_bank = moving.definition.end_position + Vector2(DOCK_PULL, 0.0)
 	crossing.position = crossing.near_bank
 	crossing.fork_count = 2 if target.DEFINITION.level_number == 3 or crossing.far_bank.x - crossing.near_bank.x > 1000.0 else 1
+	crossing.has_sluice = target._authored_campaign and target.DEFINITION.level_number == 3 \
+		and String(moving.definition.platform_id).contains("_long_")
 	target.add_child(crossing)
 	target._platform_hints_shown.append(moving.definition.platform_id)
 	if not target.has_meta("biome_view"):
@@ -132,6 +148,16 @@ func _ready() -> void:
 	raft.add_child(braid)
 	braid.draw.connect(_draw_braid.bind(braid))
 	_braid = braid
+	if has_sluice:
+		for side in [0, 1]:
+			var vine := ForestSwingingVine.new()
+			vine.position = Vector2(-92.0 if side == 0 else far_bank.x - near_bank.x + 92.0, -241.0)
+			vine.length = 143.0
+			vine.swing_amplitude = 0.095
+			vine.deliberate_grip = true
+			vine.z_index = 3
+			add_child(vine)
+			_sluice_vines.append(vine)
 	queue_redraw()
 
 
@@ -139,8 +165,13 @@ func _physics_process(delta: float) -> void:
 	var hero := stage.player
 	if not is_instance_valid(hero) or hero.dead or stage.completed:
 		return
+	if has_sluice and not _installed_vines:
+		_installed_vines = true
+		hero.swinging_vines.append_array(_sluice_vines)
 	if is_zero_approx(speed) and absf(hero.position.x - (near_bank.x + far_bank.x) * 0.5) > 1600.0:
 		return
+	if has_sluice:
+		_update_sluice(hero)
 	if not _noticed and hero.position.x > near_bank.x - 250.0 and hero.position.x < far_bank.x + 250.0:
 		_noticed = true
 		stage.hint_requested.emit("Salta al tronco y camina hacia una punta para navegar. Vuelve al centro para frenar.")
@@ -163,7 +194,10 @@ func _physics_process(delta: float) -> void:
 				_signalled_departure = true
 				stage.hint_requested.emit("En la zona de raíces, carga mucho la punta para bajar al canal rápido, o poco para seguir el remanso.")
 		_update_fork(rocking)
-		if fork == 2:
+		if diverted and travel > 0.12 and travel < 0.88:
+			fork = 2
+			desired *= 1.33
+		elif fork == 2:
 			desired *= 1.24
 		elif fork == 1:
 			desired *= 0.87
@@ -193,10 +227,32 @@ func _physics_process(delta: float) -> void:
 	heading = signf(speed)
 	var immersion := 11.0 + absf(rocking) * 24.0 if loaded else 0.0
 	var lane_y := _lane_depth(travel, fork) if fork > 0 else 0.0
+	if diverted:
+		var fraction := clampf(inverse_lerp(0.06, 0.94, travel), 0.0, 1.0)
+		lane_y = 68.0 * sin(fraction * PI)
 	depth = move_toward(depth, immersion + lane_y, delta * 116.0)
 	raft.position = raft.definition.start_position.lerp(raft.definition.end_position, travel) + Vector2(0, depth)
 	if not is_equal_approx(old_depth, depth) or not is_equal_approx(old_rocking, rocking) or not is_equal_approx(old_speed, speed):
 		_braid.queue_redraw()
+
+
+func _update_sluice(hero: DiegoPlayer) -> void:
+	var near_shore := absf(hero.position.x - near_bank.x + 92.0) < 215.0 \
+		or absf(hero.position.x - far_bank.x - 92.0) < 215.0
+	if near_shore and not _sluice_hint:
+		_sluice_hint = true
+		stage.hint_requested.emit("Liana del desagüe: salta y mantén arriba junto al nudo para desviar el agua. Vuelve a saltar para soltarla.")
+	var grip := hero.attached_vine
+	if not _sluice_vines.has(grip):
+		_grip_latch = null
+		return
+	if _grip_latch == grip:
+		return
+	_grip_latch = grip
+	diverted = not diverted
+	queue_redraw()
+	stage.hint_requested.emit("El desagüe lleva el tronco por el cauce inferior rápido." if diverted
+		else "El desagüe se cerró. El tronco vuelve al cauce del remanso.")
 
 
 func _called_dock(hero: DiegoPlayer) -> float:
@@ -243,6 +299,12 @@ func _on_respawn(at: Vector2) -> void:
 		# Conserva la última posición si el cruce quedó atrás. Desde
 		# cualquiera de las orillas se puede recuperar si hubo que volver.
 		return
+	if has_sluice:
+		diverted = false
+		_grip_latch = null
+		for vine in _sluice_vines:
+			vine.reset_cycle()
+		queue_redraw()
 	travel = 0.0
 	depth = 0.0
 	rocking = 0.0
@@ -305,6 +367,8 @@ func _draw() -> void:
 		for i in 3:
 			var stalk := Vector2(x + (i - 1) * 13, MUD_LINE + 9)
 			draw_line(stalk, stalk + Vector2((i - 1) * 8, -39.0 + i * 6), Color("9bba79"), 3.0, true)
+	if has_sluice:
+		_draw_sluice(length)
 	for i in fork_count:
 		var x := lerpf(DOCK_PULL, length - DOCK_PULL, 0.50 if fork_count == 1 else 0.32 + i * 0.36)
 		for side in [-1.0, 1.0]:
@@ -322,3 +386,23 @@ func _draw() -> void:
 			var shift := 8.0 * cos(float(strand) * 2.11 + float(i))
 			draw_polyline(PackedVector2Array([Vector2(x - 99 + shift, y - 2), Vector2(x - 48, y + 3),
 				Vector2(x + 27 + shift, y + 8), Vector2(x + 92, y)]), Color("9bb9a268"), 1.6, true)
+
+
+func _draw_sluice(length: float) -> void:
+	var color := Color("afdcaa") if diverted else Color("8eaa76")
+	var flow := PackedVector2Array()
+	for i in 19:
+		var ratio := float(i) / 18.0
+		var dip := sin(ratio * PI)
+		flow.append(Vector2(50.0 + ratio * (length - 100.0), 43.0 + dip * (79.0 if diverted else 7.0)))
+	draw_polyline(flow, Color("224a44"), 20.0 if diverted else 12.0, true)
+	draw_polyline(flow, color, 3.4 if diverted else 1.7, true)
+	for side in [0, 1]:
+		var x := -92.0 if side == 0 else length + 92.0
+		var anchor := Vector2(x, -241.0)
+		draw_polyline(PackedVector2Array([anchor + Vector2(-53, 23), anchor + Vector2(-17, 7),
+			anchor + Vector2(38, -7)]), Color("6c6448"), 15.0, true)
+		var pulley := Vector2(x, -71.0)
+		draw_arc(pulley, 16, -PI * 0.9, PI * 0.89, 15, color, 5.2, true)
+		draw_line(pulley + Vector2(0, 16), Vector2(x, MUD_LINE + 18.0), Color("ac9c6e"), 6, true)
+		draw_rect(Rect2(x - 14, MUD_LINE + (17.0 if diverted else -4.0), 28.0, 14.0), color)

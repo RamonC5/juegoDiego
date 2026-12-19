@@ -3,16 +3,22 @@
 En las tres aventuras cambia el camino obligatorio, no solo el decorado. Los
 claros que contienen la entrada, las llaves, los dos faroles, los secretos y la
 salida conservan sus coordenadas físicas. Entre ellos hay islas separadas,
-sin suelo, ferri ni plataforma que sustituya a la cometa en los cruces.
-El pequeño transporte de prueba y los desvíos aprobados permanecen.
+sin un suelo terrestre que sustituya a la cometa. La segunda aventura tiene
+velas intermedias a las que se llega volando. El pequeño transporte de prueba y
+los desvíos aprobados permanecen.
 
 - **7-1:** despegue ante un cartel físico, cintas de corriente anchas y tomas
   de tierra amplias para aprender. El personaje decide el rumbo con la dirección.
-- **7-2:** hay pasos bajos bajo rocas suspendidas y pasos altos sobre agujas.
-  Se suelta Salto para bajar antes del techo y se mantiene otra vez para
-  retomar el vuelo. Durante el paso bajo, la corriente no impulsa contra el techo.
-- **7-3:** se encadenan pasos bajos y altos en un solo vuelo, con rachas
-  pequeñas que no cierran ningún corredor ni exigen esperar.
+- **7-2:** en los enlaces de vela se suelta Salto para aterrizar en una
+  cubierta que se desplaza por un cable. El contacto de Diego orienta su vela y
+  activa las cintas centrales de los dos sentidos; la cubierta lo lleva a otra
+  altura para despegar. El impulso no requiere pisar un punto exacto ni pulsar
+  un botón nuevo. Los pasos de roca intermedios separan los enlaces.
+- **7-3:** frentes de viento anunciados con franjas largas arriba y cintas de
+  sotavento debajo. La tela abierta ofrece resistencia a la ráfaga; soltar
+  Salto permite bajar al corredor resguardado. Al reabrir debajo del techo,
+  las corrientes no lanzan a Diego contra la roca. Se puede volver por el
+  mismo paso y no hace falta esperar a que termine el frente.
 - **Alisol:** su aviso de ráfaga activa las dos corrientes que pueden
   enlazarse en vuelo. Soltar fuera de ellas permite bajar y lanzar durante
   la apertura. Los dos refugios de suelo y la munición renovable siguen
@@ -51,5 +57,9 @@ reutilizan los materiales propios de Islas.
 prueba usa gestos táctiles clásicos y espejados, una carrera desactivada,
 la pausa, la reapertura, los aterrizajes y las dos toberas de Alisol.
 La segunda recorre las tres aventuras desde la entrada hasta la victoria
-guardada, con el movimiento y las colisiones reales, aislando la fauna.
+guardada, con el movimiento y las colisiones reales, aislando la fauna. En 7-2
+verifica contacto con la cubierta y apertura de las corrientes; en 7-3
+comprueba el gesto de plegado al cruzar el frente. Con el mismo recorrido
+automatizado en 7-2 y carrera desactivada, pasa de 217,2 s en 0.39 a 217,9 s
+en esta revisión; no es una medición de juego en personas.
 Complementar con los contratos generales de IDs, fauna, desvíos y guardados.

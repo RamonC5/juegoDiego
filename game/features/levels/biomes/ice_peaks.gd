@@ -6,12 +6,24 @@ extends Node2D
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const DESCENT := preload("res://game/features/levels/biomes/ice_descent.gd")
 const ICE_BANK := preload("res://game/features/levels/biomes/ice_banked_route.gd")
+const ALCOVE := preload("res://game/features/levels/biomes/ice_icicle_alcove.gd")
+const CORNICE := preload("res://game/features/levels/biomes/ice_cracking_cornice.gd")
+# Coordenadas de autoría, no del mapa después de compactar. Los seis
+# enclaves están entre repisas, fuera de faroles/secretos y del aterrizaje.
+const ICICLE_SITES := [1600.0, 3695.0, 5860.0, 18670.0, 23470.0, 27010.0]
+const PHASE_HELP := [
+	"Cumbres de Hielo · La pista no frena. Usa los surcos blancos para saltar con impulso y cruza las curvas en ambos sentidos. Solo puedes parar en la nieve blanca.",
+	"La gruta de carámbanos · La sombra marca dónde cae el hielo. Salta por encima de las esquirlas al tocar el suelo. Algunos trozos quedan como rampas.",
+	"Las aristas quebradizas · Toma altura y salta de la cornisa antes de que se desprenda. Puedes cruzar por las curvas bajas o recuperar la altura desde los peldaños."
+]
 
 var stage: ForestStage
 var regions: Array[Rect2] = []
 var snow_bays: Array[Rect2] = []
 var bank: ICE_BANK
 var descents: Array[DESCENT] = []
+var alcoves: Array[ALCOVE] = []
+var cornices: Array[CORNICE] = []
 var _hero: DiegoPlayer
 var _seen := false
 var _bank_seen := false
@@ -43,14 +55,15 @@ static func install(target: ForestStage) -> void:
 		course._add_ice_segments(edge)
 	if course.regions.is_empty():
 		return
-	target.set_meta(&"biome_help", "Cumbres de Hielo · La pista no frena. Usa los surcos blancos para saltar con impulso y cruza las curvas en ambos sentidos. Solo puedes parar en la nieve blanca.")
-	target.set_meta("biome_view", Vector2(1390.0, 600.0))
+	target.set_meta(&"biome_help", PHASE_HELP[layout.level_number - 1])
+	target.set_meta("biome_view", [Vector2(1390, 600), Vector2(1500, 600), Vector2(2950, 600)][layout.level_number - 1])
 	target.add_child(course)
 	course.bank = ICE_BANK.new()
 	course.bank.name = "BankedRoute"
 	course.bank.configure(layout.level_number, target)
 	course.add_child(course.bank)
 	course._build_descents()
+	course._build_phase_features(layout.level_number)
 
 
 func _build_descents() -> void:
@@ -96,6 +109,33 @@ func _build_descents() -> void:
 		downhill.configure(left.end.x, right.position.x, layout.level_number, safe_middle)
 		add_child(downhill)
 		descents.append(downhill)
+
+
+func _build_phase_features(number: int) -> void:
+	if number == 2:
+		for i in ICICLE_SITES.size():
+			var x: float = ICICLE_SITES[i]
+			if stage.route_pacing != null:
+				if stage.route_pacing.omits(x):
+					continue
+				x = stage.route_pacing.project(x)
+			var alcove := ALCOVE.new()
+			alcove.name = "GrutaCarambano%d" % (i + 1)
+			alcove.configure(stage, x, i in [0, 3], i)
+			add_child(alcove)
+			alcoves.append(alcove)
+	elif number == 3:
+		# Solo dos gargantas con una sola grieta y en suelo no reservado.
+		# La repisa de llaves y el acercamiento al secreto conservan la ruta.
+		for index in [0, 2]:
+			if index >= descents.size() or descents[index].jump_gaps.size() != 1:
+				continue
+			var descent := descents[index]
+			var cornice := CORNICE.new()
+			cornice.name = "AristaQuebradiza%d" % (cornices.size() + 1)
+			cornice.configure(stage, descent.position, descent.jump_gaps[0])
+			add_child(cornice)
+			cornices.append(cornice)
 
 
 func _boost_descent_jump() -> void:
@@ -160,7 +200,7 @@ func _physics_process(delta: float) -> void:
 		descent.hint_at(feet)
 	if not _seen and feet.x > 320.0:
 		_seen = true
-		stage.hint_requested.emit("La pista de hielo no te deja parar. Salta para esquivar; suelta en la nieve blanca para frenar.")
+		stage.hint_requested.emit(PHASE_HELP[stage.DEFINITION.level_number - 1])
 
 	if not _bank_seen and feet.x > bank.position.x - 295.0 and feet.x < bank.position.x + bank.profile[-1].x:
 		_bank_seen = true
@@ -168,6 +208,12 @@ func _physics_process(delta: float) -> void:
 
 
 func _region_at(feet: Vector2) -> bool:
+	for alcove in alcoves:
+		if alcove.supports(stage.to_global(feet)):
+			return true
+	for cornice in cornices:
+		if cornice.supports(stage.to_global(feet)):
+			return true
 	if is_instance_valid(bank) and bank.supports(stage.to_global(feet)):
 		return true
 	for descent in descents:

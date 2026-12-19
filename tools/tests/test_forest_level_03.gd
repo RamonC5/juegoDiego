@@ -70,6 +70,17 @@ func _run() -> void:
 		enemy.collision_layer = 0
 		enemy._stomp.collision_layer = 0
 		enemy._contact.monitoring = false
+	var windy := true
+	for crossing: ForestVineCrossing in stage.vine_crossings:
+		var first: ForestSwingingVine = crossing.vines[0]
+		var second: ForestSwingingVine = crossing.vines[1]
+		var gust_x := 0.0
+		for i in 120:
+			var t := float(i) / 30.0
+			var calm := first.swing_amplitude * sin(t * ForestSwingingVine.SWING_SPEED + first.phase_offset)
+			gust_x = maxf(gust_x, absf(sin(first.angle_at(t)) - sin(calm)) * first.length)
+		windy = windy and crossing.gusts_enabled and gust_x > 32.0 and first.gust_side == -second.gust_side
+	check(windy, "Los tres barrancos tienen ráfagas físicas que acercan las lianas por parejas")
 	var vine_index: int = 0
 	for gate in stage.root_gates:
 		var index := int(str(gate.definition.gate_id).get_slice("_", 2))

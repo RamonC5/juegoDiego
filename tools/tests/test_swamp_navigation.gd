@@ -2,6 +2,8 @@ extends "res://tools/tests/test_swamp_volcanic_machines.gd"
 ## Entradas táctiles clásicas en las tres escenas reales. El tronco navega,
 ## cambia de vía y permite volver sin recolocar a Diego durante la travesía.
 
+const TIDE := preload("res://game/features/levels/biomes/swamp_tide_crossing.gd")
+
 func _run() -> void:
 	root.size = Vector2i(1280, 720)
 	root.content_scale_size = root.size
@@ -35,10 +37,17 @@ func _run() -> void:
 					channels.append(child)
 				elif id.contains("_long_"):
 					longs.append(child)
-		if check(channels.size() == 1 and longs.size() == (3 if number == 3 else 1),
-				"6-%d: los islotes y barrancos de la ruta acogen %d tramos nuevos de navegación" % [number, channels.size() + longs.size()]):
-			await _exercise(channels[0], number)
+		var tide := stage.get_node_or_null("MuelleBajamar") as TIDE
+		if check(channels.size() == (0 if number == 2 else 1) and longs.size() == (3 if number == 3 else 1)
+				and ((tide != null) == (number == 2)),
+				"6-%d: conserva las travesías salvo los islotes que convierten 6-2 en bajamar" % number):
+			if number == 2:
+				await _exercise_tide(tide)
+			else:
+				await _exercise(channels[0], number)
 			await _exercise(longs[0], number)
+			if number == 3:
+				await _exercise_sluice(longs[0])
 		await preload("res://tools/tests/audio_cleanup.gd").flush(self)
 		main.queue_free()
 		await step(4)
@@ -103,6 +112,127 @@ func _exercise(crossing: RootSwamp, number: int) -> void:
 	await step(9)
 	check(crossing.travel == 0.0 and crossing.fork == 0 and is_zero_approx(crossing.speed),
 		prefix + "el guardado anterior rearma solo la travesía")
+
+
+func _exercise_tide(tide: TIDE) -> void:
+	var bank := tide.position + Vector2(-tide.PAD_CENTER, 0)
+	stage.respawn_position = bank
+	stage.respawn_player()
+	await step(8)
+	var middle := tide.position + tide.LOW[0].get_center()
+	check(not tide.low_tide and not _mud_support(middle), "6-2: pleamar oculta el barro y su colisión")
+	_vertical(1)
+	await step(5)
+	touch(11, MOVE, false)
+	check(tide.low_tide and hero.is_on_floor(), "6-2: agacharse sobre la raíz de la orilla abre el desagüe")
+	var level := tide.water_level
+	paused = true
+	await step(30)
+	check(is_equal_approx(tide.water_level, level), "6-2: la pausa detiene la bajamar")
+	paused = false
+	axis(1)
+	await step(13)
+	axis(0)
+	check(await _tide_route(tide, true, 1), "6-2: el sendero de barro permite cruzar cuando baja el agua")
+	check(await _tide_route(tide, true, -1), "6-2: el barro deja volver sin recargar la fase")
+	check(_mud_support(middle), "6-2: el apoyo descubierto existe físicamente")
+	stage.respawn_position = tide.position + Vector2(tide.width + 95, 0)
+	stage.respawn_player()
+	await step(6)
+	check(tide.low_tide, "6-2: reaparición al otro lado conserva el paso resuelto")
+	_vertical(1)
+	await step(38)
+	touch(11, MOVE, false)
+	check(not tide.low_tide and not _mud_support(middle), "6-2: la orilla contraria puede volver a inundarlo")
+	check(await _tide_route(tide, false, -1), "6-2: las raíces altas permiten cruzar con pleamar")
+	stage.respawn_position = bank
+	stage.respawn_player()
+	await step(8)
+	check(not tide.low_tide and is_equal_approx(tide.water_level, tide.WATER_HIGH),
+		"6-2: el farol previo rearma el desagüe")
+
+
+func _tide_route(tide: TIDE, low: bool, direction: int) -> bool:
+	var near := tide.position.x - 26.0 if direction == 1 else tide.position.x + tide.width + 26.0
+	axis(float(direction))
+	for i in 48:
+		if (near - hero.position.x) * direction < 3.0:
+			break
+		await step(1)
+	axis(0.0)
+	if low:
+		var mud_end := tide.position.x + (tide.width - 45.0 if direction == 1 else 45.0)
+		axis(float(direction))
+		for i in 190:
+			if (mud_end - hero.position.x) * direction < 4.0 or hero.dead:
+				break
+			await step(1)
+		axis(0)
+		if hero.dead or not hero.is_on_floor() or absf(hero.position.y - tide.position.y - 48.0) > 4.0:
+			return false
+	else:
+		var rails: Array = tide.HIGH.duplicate()
+		if direction < 0:
+			rails.reverse()
+		for deck: Rect2 in rails:
+			if not await _jump_ashore(tide.position + Vector2(deck.get_center().x, deck.position.y)):
+				return false
+	var end_x := tide.width + 52.0 if direction == 1 else -52.0
+	return await _jump_ashore(tide.position + Vector2(end_x, 0.0))
+
+
+func _mud_support(at: Vector2) -> bool:
+	var ray := PhysicsRayQueryParameters2D.create(at - Vector2(0, 40), at + Vector2(0, 25), 1)
+	return not stage.get_world_2d().direct_space_state.intersect_ray(ray).is_empty()
+
+
+func _exercise_sluice(crossing: RootSwamp) -> void:
+	if not check(crossing.has_sluice and crossing._sluice_vines.size() == 2,
+			"6-3: hay un nudo real del canal a cada lado"):
+		return
+	var bank := crossing.near_bank + Vector2(-92.0, -15.0)
+	stage.respawn_position = bank
+	stage.respawn_player()
+	await step(8)
+	_vertical(-1)
+	tap(8, JUMP)
+	for i in 36:
+		await step(1)
+		if crossing.diverted:
+			break
+	touch(11, MOVE, false)
+	if not check(crossing.diverted and hero.attached_vine == crossing._sluice_vines[0],
+			"6-3: un salto y el gesto arriba enganchan la liana y desvían el agua"):
+		return
+	await step(15)
+	if not check(await _jump_ashore(crossing.near_bank + Vector2(-28.0, -15.0)),
+			"6-3: suelta el nudo y vuelve a la orilla"):
+		return
+	if not check(await _board_touch(crossing.raft), "6-3: embarca en el mismo tronco tras liberar la compuerta"):
+		return
+	var crossed_deep := false
+	for i in 430:
+		_trim(crossing.raft, 82.0)
+		await step(1)
+		crossed_deep = crossed_deep or (crossing.depth > 80.0 and crossing.raft.carries(hero))
+		if crossing.travel == 1.0 or hero.dead:
+			break
+	axis(0)
+	check(crossed_deep and crossing.travel == 1.0 and not hero.dead,
+		"6-3: el desvío baja físicamente el tronco y alcanza la otra orilla")
+	stage.respawn_position = bank
+	stage.respawn_player()
+	await step(6)
+	check(not crossing.diverted and is_zero_approx(crossing.depth),
+		"6-3: volver al farol previo cierra la compuerta")
+
+
+func _vertical(direction: float) -> void:
+	touch(11, MOVE, true)
+	var event := InputEventScreenDrag.new()
+	event.index = 11
+	event.position = MOVE + Vector2(0.0, direction * 108.0)
+	root.push_input(event, true)
 
 
 func _trim(raft: ForestMovingPlatform, relative: float) -> void:

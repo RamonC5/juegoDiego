@@ -344,7 +344,8 @@ func _swim_step(delta: float) -> void:
 	controls.discard_jumps()
 	if controls.consume(&"grab_throw") and controls.aquatic_items and _action.is_empty():
 		_swim_throw_aim = (direction.normalized() if direction.length() >= SWIM_HEADING_DEAD_ZONE else _swim_aim)
-		_interact()
+		if is_instance_valid(held_object) or not swim_water.route_wreck_current(global_position - Vector2(0.0, 49.0)):
+			_interact()
 	var top := swim_water.play_surface_y(global_position.x)
 	var floor_y := swim_water.floor_y()
 	var drift := swim_water.current_at(global_position.y, global_position.x)

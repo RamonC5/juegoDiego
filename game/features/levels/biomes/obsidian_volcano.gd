@@ -31,7 +31,11 @@ static func install(level: ForestStage) -> void:
 	if level.DEFINITION.world_id != "world_08" or number not in [1, 2, 3]:
 		return
 	var controlled := load("res://game/features/levels/biomes/obsidian_valve_crossing.gd") as GDScript
-	var help := "Volcán de Obsidiana: agáchate en las válvulas de cobre. Las ruedas enfrían el paso bajo; las palancas levantan los pistones."
+	var help: String = [
+		"Volcán de Obsidiana · Agáchate en la rueda de cobre para abrir el paso refrigerado.",
+		"Volcán de Obsidiana · Abre la palanca, salta a la bandeja y déjate subir por el vapor.",
+		"Volcán de Obsidiana · Desvía la lava con la rueda para descubrir el vado, o toma la galería alta con la palanca.",
+	][number - 1]
 	level.set_meta(&"biome_help", help)
 	var count := 0
 	if number == 1:

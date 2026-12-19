@@ -1,0 +1,70 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "estado": "ampliacion",
+  "fuentes": [
+    {
+      "ruta": "docs/worlds/recorridos-campana-8020.md",
+      "revision": "c4e95adaeefb1c9793d0f29ce7ff0f51942ba037",
+      "observacion": "Base comprobada de geometría, controles y persistencia 0.39."
+    }
+  ],
+  "controles": {
+    "tactil": "Dirección y salto clásicos; mitades intercambiables.",
+    "teclado": "Dirección y salto de la configuración actual.",
+    "mando": "Dirección y salto de la configuración actual."
+  },
+  "minutos_estimados": [
+    0.15,
+    0.5
+  ],
+  "dificultad": "Intermedia; primero en un claro donde reconocer el aviso y después cerca de una decisión física. Los minutos se refieren al encuentro, no a una medición de partida.",
+  "persistencia": {
+    "al_morir": "Rearmar el encuentro y volver al farol sin perder llaves ya recogidas.",
+    "al_cerrar": "No añadir campos al perfil; conservar progreso, colección y equipamiento existentes.",
+    "al_rejugar": "Restablecer el encuentro con los mismos lugares y ventanas."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Contorno físico, movimiento y sombra.",
+    "equivalencia_visual_sonora": "El aviso visual permite reaccionar en silencio.",
+    "legibilidad_movil": "Enmarcar el aviso y la alternativa antes de cruzar.",
+    "ajustes_control": "No añadir botones ni modificar configuraciones de control."
+  },
+  "id": "lluvia_arena_ruinas",
+  "nombre": "Galería bajo la lluvia de arena",
+  "objetivo": "Leer la acumulación de arena y elegir altura para atravesar la pirámide.",
+  "dependencias": [
+    {
+      "id": "piramide",
+      "estado": "implementada",
+      "detalle": "Aprovechar cámaras, suelo y escalones de Ruinas sin cambiar los ID de las tres llaves."
+    }
+  ],
+  "aprendizaje": {
+    "presentacion": "Observar granos caer antes de que la primera duna cambie el borde.",
+    "practica": "Subir por la duna o elegir el acceso bajo cuando esté libre.",
+    "combinacion": "Conectar altura y peso en etapas distintas, con aperturas reversibles."
+  },
+  "reglas": {
+    "activacion": "Una abertura visible avisa antes de que la arena cambie el terreno.",
+    "exito": "Cruzar la cámara aprovechando su cota y dejar acceso de retorno.",
+    "fallo": "Escoger un acceso demasiado bajo; no sepultar al personaje ni bloquearlo.",
+    "recuperacion": "Mantener suficiente espacio para retirarse y rearmar tras la reaparición."
+  },
+  "feedback": [
+    "Granos y contorno visible de la duna",
+    "Alturas y accesos distinguibles sin depender del color"
+  ],
+  "recompensa": "Avance hacia las llaves existentes, no pago ni premio nuevo.",
+  "validacion": {
+    "funcional": [
+      "Cruzar las cámaras reales tras derrota y en pausa",
+      "Verificar que las llaves mantienen ID y el único bloqueo final es la puerta"
+    ],
+    "jugando": [
+      "Leer la arena en la primera pantalla móvil",
+      "Completar la etapa sin acumular esperas"
+    ],
+    "evidencias": []
+  }
+}

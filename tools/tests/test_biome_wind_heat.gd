@@ -67,6 +67,69 @@ func _check_wind(id: String) -> void:
 	check(is_equal_approx(course.clock, before), id + ": viento detenido durante pausa")
 	paused = false
 	hero.controls.clear_virtual()
+	if stage.DEFINITION.level_number == 2:
+		await _return_via_sail(course)
+	elif stage.DEFINITION.level_number == 3:
+		check(course.fronts.size() >= 3, "7-3: frentes propios, sin velas móviles de 7-2")
+		for index: int in course.fronts:
+			var front: Rect2 = course.fronts[index]
+			check(course.obstructions[index].size() > 0 and front.end.y < 455.0,
+				"7-3: cada frente deja una entrada de sotavento por debajo del techo")
+
+
+func _return_via_sail(course: Node) -> void:
+	check(course.relays.size() == 3, "7-2: tres velas físicas de enlace")
+	var first: int = course.relays.keys()[0]
+	var relay: ForestMovingPlatform = course.relays[first]
+	var gap: Vector2 = course.crossings[first]
+	var closed := 0
+	for vent: Rect2 in course.jets[first]:
+		closed += int(not bool(course.call("current_open", first, vent)))
+	check(closed >= 1 and not relay.get("linked"), "7-2: las cintas centrales aún están cerradas")
+	hero.respawn(Vector2(gap.y + 55.0, 600.0))
+	await step(8)
+	var boarded := false
+	var carried := 0
+	var momentum_start := hero.position.x
+	hero.controls.request_tap_jump()
+	for tick in 1760:
+		if hero.dead:
+			break
+		var aim := gap.x - 68.0
+		var keep := hero.position.x > gap.x + 23.0
+		if relay.carries(hero):
+			if not boarded:
+				momentum_start = hero.position.x
+			boarded = true
+			carried += 1
+			if carried < 12:
+				hero.controls.touch_jump_held = false
+				hero.controls.set_virtual_axis(0.0)
+				await step(1)
+				continue
+			hero.controls.request_tap_jump()
+		elif not boarded:
+			var deck: Vector2 = relay.position
+			aim = deck.x
+			keep = absf(hero.position.x - deck.x) > 160.0
+			if not keep and hero.position.y > deck.y + 15.0 and hero.jumps_used < 2:
+				hero.controls.request_tap_jump()
+		hero.controls.touch_jump_held = keep
+		var ahead := aim - (hero.position.x + hero.velocity.x * 0.14)
+		hero.controls.set_virtual_axis(clampf(ahead / 32.0, -1.0, 1.0))
+		await step(1)
+		if hero.is_on_floor() and hero.position.x < gap.x - 23.0:
+			break
+	hero.controls.clear_virtual()
+	check(boarded and carried >= 12 and bool(relay.get("linked"))
+		and momentum_start > gap.x + 100 and not hero.dead and hero.is_on_floor()
+		and hero.position.x < gap.x - 23.0, "7-2: se puede abrir el enlace desde la orilla contraria y cruzar físicamente a la izquierda")
+	check(course.jets[first].all(func(vent: Rect2): return course.call("current_open", first, vent)),
+		"7-2: la apertura desbloquea las cintas centrales")
+	course.call("_reset_after_respawn", Vector2(gap.y + 155.0, 600.0))
+	check(bool(relay.get("linked")), "7-2: un guardado posterior conserva el enlace")
+	course.call("_reset_after_respawn", Vector2(gap.x - 155.0, 600.0))
+	check(not bool(relay.get("linked")), "7-2: un guardado anterior rearma el enlace")
 
 
 func _check_heat(id: String) -> void:
@@ -102,6 +165,12 @@ func _check_heat(id: String) -> void:
 	await step(54)
 	check(bool(crossing.call("settled")), id + ": no hay que mantener pulsado ni esperar un ciclo periódico")
 	if number > 1:
+		if number == 2:
+			check(not (crossing.call("steam_indices") as Array).is_empty(),
+				"8-2: el circuito alto tiene ascensor de vapor activado por contacto")
+		else:
+			check(absf(float(crossing.call("lava_surface")) - 724.0) < 1.0,
+				"8-3: con galería alta la lava mantiene el cauce y el límite de calor")
 		var low: Array[Rect2] = crossing.call("supports_for", 1)
 		var upper: Array[Rect2] = crossing.call("supports_for", 2)
 		check(upper[1].position.y <= low[1].position.y - 75.0, id + ": cada circuito construye un itinerario físico distinto")
@@ -113,6 +182,20 @@ func _check_heat(id: String) -> void:
 		await step(4)
 		check(int(crossing.get("mode")) == 1 and bool(crossing.call("settled")),
 			id + ": la orilla contraria puede rearmar el otro circuito para volver a por una llave")
+		if number == 3:
+			check(float(crossing.call("lava_surface")) > 864.0 and (crossing.get("_basalt_decks") as Array).all(
+				func(deck: StaticBody2D) -> bool: return deck.collision_layer == 1),
+				"8-3: la derivación baja la superficie de calor y revela apoyos físicos bajos")
+			var decks: Array[Rect2] = crossing.call("supports_for", 1).duplicate()
+			decks.reverse()
+			var returned := true
+			for deck in decks:
+				returned = await jump_to(deck.get_center().x, deck.position.y)
+				if not returned:
+					break
+			if returned:
+				returned = await jump_to(crossing.left_bank - 59.0, 600.0)
+			check(returned and not hero.dead, "8-3: retorno físico por el cauce desviado")
 	stage.respawn_position = stage.checkpoint_positions()[-1]
 	stage.respawn_player()
 	await step(4)

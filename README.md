@@ -1,5 +1,14 @@
 # Super Diego · Juego Diego
 
+## Una fase no se juega igual que la siguiente · 0.40
+
+Las fases de cada mundo alternan decisiones, no solo decorados: cruza la
+pirámide escapando de la arena, lee la sombra de los carámbanos o aterriza
+en velas que abren corrientes de aire. Los enemigos anuncian sus entradas
+con señales del entorno. Se mantienen los mandos clásicos, las llaves,
+los dos guardados por aventura y el rescate de Tuti.
+[Diseño y método de prueba](docs/worlds/ritmo-entre-fases.md).
+
 ## Animación y alternativas · 0.18.0
 
 Los malvados y guardianes tienen movimientos más naturales sin cambiar colisiones ni el tiempo de reacción. Las 24 aventuras permiten elegir entre un paso firme y una variante de salto, rebote o transporte. [Estudio y guía de comprobación](docs/ESTUDIO_MALVADOS_Y_DINAMISMO.md).

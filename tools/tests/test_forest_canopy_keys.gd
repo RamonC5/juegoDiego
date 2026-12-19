@@ -83,6 +83,8 @@ func _run() -> void:
 						break
 				_assert(hero.attached_vine == vine, id + ": se agarra al pedir trepa con el gesto clásico")
 				_touch(0, up.position, false)
+		if i == 3:
+			await _verify_windy_shortcuts(id)
 		_assert(stage.exit_door.is_open and stage.collected_keys.size() == 3, id + ": la salida depende solo de sus tres llaves")
 		progress.record_completion(id, {})
 		main.queue_free()
@@ -90,3 +92,57 @@ func _run() -> void:
 	await preload("res://tools/tests/audio_cleanup.gd").flush(self)
 	print("LLAVES EN LAS COPAS: %d comprobaciones, %d fallos" % [checks, failures])
 	quit(0 if failures == 0 else 1)
+
+func _verify_windy_shortcuts(id: String) -> void:
+	var routes: Array = stage.get_meta(&"wind_canopy_shortcuts", [])
+	_assert(routes.size() == 3, id + ": salida alta en los tres barrancos")
+	for route: Dictionary in routes:
+		var gate: ForestRootGate = route.gate
+		var vine: ForestSwingingVine = route.vine
+		for direction in [1.0, -1.0]:
+			var crossed := await _cross_root_by_vine(gate, vine, direction)
+			_assert(crossed and not gate.is_open and not gate._shape.disabled
+				and gate.activated.is_empty(), "%s %s %.0f: cruza la raíz con gestos sin romper las dianas (%s)"
+				% [id, gate.definition.gate_id, direction, hero.position])
+
+
+func _cross_root_by_vine(gate: ForestRootGate, vine: ForestSwingingVine, direction: float) -> bool:
+	var edge := gate.position.x
+	await _neutral_at(Vector2(edge - direction * 177.0, 600.0))
+	_tap()
+	for i in 58:
+		await _step()
+		if i > 12 and hero.is_on_floor():
+			break
+	if not hero.is_on_floor() or absf(hero.position.y - 516.0) > 4.0:
+		return false
+	# El salto no se inicia a ciegas: espera que el nudo vuelva a esta
+	# orilla. El gesto dirige a Diego; la cuerda siempre sigue en física.
+	for i in 220:
+		await _step()
+		if (vine.grip_global_position().x - edge) * direction < -55.0:
+			break
+	_tap()
+	for i in 110:
+		var dx := vine.grip_global_position().x - hero.position.x
+		_direction(signf(dx) if absf(dx) > 16.0 else 0.0)
+		await _step()
+		if hero.attached_vine == vine:
+			break
+		if i > 30 and hero.is_on_floor():
+			return false
+	if hero.attached_vine != vine:
+		return false
+	_direction(direction)
+	for i in 240:
+		await _step()
+		if i > 14 and (hero.position.x - edge) * direction > 19.0 and vine.grip_velocity.x * direction > 25.0:
+			_tap()
+			break
+	for i in 130:
+		await _step()
+		if hero.is_on_floor() and (hero.position.x - edge) * direction > 78.0:
+			_direction(0)
+			return true
+	_direction(0)
+	return false

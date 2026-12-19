@@ -2,6 +2,8 @@ extends "res://tools/tests/test_forest_route.gd"
 ## Recorre tres rutas en orden: entradas reales, secuencias de pisadas, plataformas y salida.
 ## Sus enemigos no causan contacto para aislar recorrido. No mide duración humana.
 
+const CRYSTAL_CROSSING := preload("res://game/features/levels/biomes/crystal_bridge.gd")
+
 var save_path: String
 
 
@@ -90,10 +92,10 @@ func _test_route(number: int) -> bool:
 				if not check(await play_station(bridge.definition) and float(hero.position.x) < bridge.position.x, "5-%d abre puente %d pisando las losas" % [number, i]):
 					return false
 				await step(40)
-				if not check(bridge.state == RootBridge.State.OPEN and await move_along(bridge.definition.bridge_rect.end.x + 90), "5-%d cruza puente %d" % [number, i]):
+				if not check(bridge.state == RootBridge.State.OPEN and await cross_crystal(bridge as CRYSTAL_CROSSING, 1, bridge.definition.bridge_rect.end.x + 90), "5-%d cruza puente %d" % [number, i]):
 					return false
 				if i == 1 or i == 5:
-					if not check(await move_along(bridge.position.x - 55) and await move_along(bridge.definition.bridge_rect.end.x + 90),
+					if not check(await cross_crystal(bridge as CRYSTAL_CROSSING, -1, bridge.position.x - 55) and await cross_crystal(bridge as CRYSTAL_CROSSING, 1, bridge.definition.bridge_rect.end.x + 90),
 							"5-%d puente %d vuelve a ambas orillas" % [number, i]):
 						return false
 		var old_rock_start: float = authored.region_starts[i].x + 1180.0
@@ -128,6 +130,41 @@ func _test_route(number: int) -> bool:
 		return false
 	print("5-%d: %.1f s simulados, con combate aislado" % [number, stage.seconds])
 	return true
+
+
+func cross_crystal(bridge: CRYSTAL_CROSSING, direction: int, exit_x: float) -> bool:
+	if not is_instance_valid(bridge):
+		return false
+	if bridge.crossing == CRYSTAL_CROSSING.Crossing.WAVE:
+		return await move_along(exit_x)
+	var near := bridge.position.x - 76.0 if direction == 1 else bridge.definition.bridge_rect.end.x + 76.0
+	if not await move_along(near):
+		return false
+	var order := range(0, bridge.decks.size()) if direction > 0 else range(bridge.decks.size() - 1, -1, -1)
+	for index: int in order:
+		var deck := bridge.decks[index]
+		if not await _jump_crystal(bridge.position.x + bridge.piece_rects[index].get_center().x, deck):
+			return false
+	# El último apoyo termina a ras de suelo. Bajar caminando evita
+	# confundir las viejas repisas por encima de la salida con la orilla.
+	return await move_along(exit_x)
+
+
+func _jump_crystal(x: float, collider: CollisionShape2D) -> bool:
+	hero.controls.request_tap_jump()
+	for frame in 76:
+		var delta: float = x - hero.position.x - hero.velocity.x * 0.11
+		hero.controls.set_virtual_axis(clampf(delta / 41.0, -0.91, 0.91) if absf(delta) > 4.0 else 0.0)
+		await step(1)
+		if hero.dead:
+			break
+		if frame > 12 and hero.is_on_floor():
+			for i in hero.get_slide_collision_count():
+				if hero.get_slide_collision(i).get_collider() == collider.get_parent():
+					hero.controls.clear_virtual()
+					return true
+	hero.controls.clear_virtual()
+	return false
 
 
 func move_along(x: float, limit: int = 1700) -> bool:

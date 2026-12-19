@@ -231,7 +231,7 @@ func _rope_intercept(current: ForestSwingingVine, following: ForestSwingingVine)
 		var b := minf(t, boost_time)
 		var dx := takeoff.x * t + hero.tuning.air_acceleration * b * (t - b * 0.5)
 		var hand_at := origin + Vector2(dx, takeoff.y * t + (hero.tuning.gravity * 0.5) * t * t)
-		var tilt := following.swing_amplitude * sin((following.elapsed + t) * ForestSwingingVine.SWING_SPEED + following.phase_offset)
+		var tilt := following.angle_at(following.elapsed + t)
 		var knot := following.global_position + Vector2(sin(tilt), cos(tilt)) * following.length
 		if hand_at.distance_to(knot) < 33.0:
 			return true

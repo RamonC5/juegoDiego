@@ -41,8 +41,46 @@ func _run() -> void:
 			await RenderingServer.frame_post_draw
 			if root.get_texture().get_image().save_png(_directory.path_join(entry.id + ".png")) != OK:
 				success = false
+		if world in [3, 4]:
+			success = (await _capture_weather(world, stage, hero, entry.id)) and success
 		main.queue_free()
 		await process_frame
 	await preload("res://tools/tests/audio_cleanup.gd").flush(self)
 	print("CAPTURAS DE DINÁMICAS: ", "OK" if success else "INCOMPLETAS")
 	quit(0 if success else 1)
+
+## Evidencia de la mecánica actuando, no solo el decorado vacío.
+func _capture_weather(world: int, stage: ForestStage, hero: DiegoPlayer, id: String) -> bool:
+	var event: Node2D
+	var slug: String
+	if world == 3:
+		var rooms: Array = stage.get_meta(&"pyramid_sand_rooms", [])
+		if rooms.is_empty():
+			return false
+		event = rooms[0]
+		slug = "lluvia"
+		hero.respawn(Vector2(event.position.x - 120.0, 600.0))
+	else:
+		event = stage.get_node_or_null("IcePeaksRuns/GrutaCarambano1") as Node2D
+		if event == null:
+			return false
+		slug = "carambano"
+		hero.respawn(Vector2(event.global_position.x - 585.0, 600.0))
+		for enemy in stage.enemies:
+			enemy.set_physics_process(false)
+			enemy.collision_layer = 0
+			enemy._contact.monitoring = false
+	hero.invulnerability = 10.0
+	for tick in 160:
+		await physics_frame
+		if world == 4:
+			hero.controls.set_virtual_axis(1.0)
+		var active := float(event.get("_fill")) >= 0.43 if world == 3 else (
+			int(event.get("state")) == 2 and float(event.get("elapsed")) >= 0.22)
+		if active:
+			hero.controls.clear_virtual()
+			await process_frame
+			await RenderingServer.frame_post_draw
+			return root.get_texture().get_image().save_png(_directory.path_join(id + "-" + slug + ".png")) == OK
+	print("DINÁMICA no activada para la captura: ", id, " en ", hero.position)
+	return false

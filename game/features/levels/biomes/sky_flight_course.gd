@@ -2,6 +2,7 @@ extends Node2D
 ## Vuelo reversible; el cuerpo de Diego sigue moviéndose con colisiones reales.
 ## El rumbo procede de los controles existentes. Nunca se traslada a Diego.
 
+const SAIL := preload("res://game/features/levels/biomes/sky_sail_relay.gd")
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const SINK_SPEED := 69.0
 const LIFT_ACCEL := 3800.0
@@ -20,6 +21,9 @@ var hero: DiegoPlayer
 var crossings: Array[Vector2] = []
 var jets: Array[Array] = []
 var obstructions: Array[Array] = []
+var relays := {}
+var fronts := {}
+var _encounter_advice := {}
 var canopy: Node2D
 var bands: Array[Node2D] = []
 var bank := 0.0
@@ -56,6 +60,10 @@ func _ready() -> void:
 		var blocks: Array[Rect2] = []
 		var phase := stage.DEFINITION.level_number
 		var lesson := i == 0
+		var needs_sail := phase == 2 and i in [2, 6, 11] and span >= 1180.0
+		if needs_sail:
+			_add_sail_relay(i, pair)
+		var is_front := phase == 3 and i in [2, 5, 8, 12, 14] and span >= 1320.0
 		# La primera travesía es legible y grande en cada fase; las siguientes
 		# enlazan pasos distintos a escala de cámara, nunca aire sin indicios.
 		var count := maxi(2, roundi(span / (500.0 if phase == 1 else 430.0)))
@@ -64,7 +72,7 @@ func _ready() -> void:
 			var high: float = [313.0, 284.0, 315.0][phase - 1] + (36.0 if posmod(j + i, 3) == 1 else 0.0)
 			var width := minf(297.0, span / count * 0.63)
 			winds.append(Rect2(x - width * 0.5, high, width, 780.0 - high))
-		if phase >= 2 and not lesson and span >= 1320.0:
+		if phase >= 2 and not needs_sail and not lesson and span >= 1320.0:
 			# Una aguja auténtica deja salida por arriba; un techo de caliza
 			# tallado deja espacio abajo para pasar erguido antes de reabrir.
 			var x := lerpf(pair.x, pair.y, 0.46)
@@ -73,6 +81,8 @@ func _ready() -> void:
 				blocks.append(Rect2(x - 64, 403, 128, 480))
 			else:
 				blocks.append(Rect2(x - 73, 118, 146, 216))
+				if is_front:
+					fronts[i] = Rect2(x - 278.0, 151.0, 522.0, 278.0)
 			if phase == 3 and span >= 1790.0:
 				blocks.append(Rect2(lerpf(pair.x, pair.y, 0.73) - 66.0, 400, 132, 480))
 		for block in blocks:
@@ -94,6 +104,35 @@ func _ready() -> void:
 			rewards[stable_reward(pair.x + span * 0.24)] = REWARD_KIND
 	stage.set_meta(&"route_feature_pickups", rewards)
 	stage.biome_respawned.connect(_reset_after_respawn)
+
+
+func _add_sail_relay(index: int, pair: Vector2) -> void:
+	var middle := (pair.x + pair.y) * 0.5
+	var data := MovingPlatformDefinition.new()
+	data.platform_id = StringName("cielo_vela_enlace_%d" % index)
+	data.display_name = "Vela de enlace"
+	data.start_position = Vector2(middle - 104.0, 540.0)
+	data.end_position = Vector2(middle + 104.0, 440.0)
+	data.width = 224.0
+	data.stop_seconds = 0.62
+	data.travel_seconds = 1.65
+	var sail := SAIL.new()
+	sail.name = "VelaEnlace%d" % index
+	sail.stage = stage
+	sail.definition = data
+	add_child(sail)
+	relays[index] = sail
+
+
+func current_open(index: int, vent: Rect2) -> bool:
+	if not relays.has(index):
+		return true
+	var sail: ForestMovingPlatform = relays[index]
+	if sail.get("linked"):
+		return true
+	# El viento bajo permite llegar a cubierta desde ambos bordes. Al pisar
+	# la vela la misma tobera canaliza su empuje hasta las rutas altas.
+	return absf(vent.get_center().x - (sail.definition.start_position.x + 104.0)) > 360.0
 
 
 func stable_reward(x: float) -> Vector2:
@@ -184,6 +223,15 @@ func _animate_region(at: Vector2) -> void:
 		_near = upcoming
 	if _near >= 0:
 		bands[_near].queue_redraw()
+	if _near >= 0 and not _encounter_advice.has(_near):
+		var gap := crossings[_near]
+		if at.x >= gap.x - 280.0 and at.x <= gap.y + 280.0:
+			if relays.has(_near):
+				_encounter_advice[_near] = true
+				stage.hint_requested.emit("ENLACE DE VELA · Suelta Salto sobre la cubierta móvil. Desde ella abrirás las cintas centrales hacia las dos orillas.")
+			elif fronts.has(_near):
+				_encounter_advice[_near] = true
+				stage.hint_requested.emit("FRENTE DE VIENTO · Las franjas grises empujan la cometa arriba. Suelta y baja hasta las cintas claras, bajo la roca.")
 	if not _briefed and at.x >= crossings[0].x - 295.0 and at.x <= crossings[0].x:
 		_briefed = true
 		stage.hint_requested.emit("COMETA · Salta desde la bandera, mantén Salto y elige dirección. Las corrientes sostienen la vela; suelta para aterrizar.")
@@ -194,7 +242,7 @@ func _glide(at: Vector2, delta: float) -> void:
 	lift = 0.0
 	var equilibrium := INF
 	for inlet: Rect2 in jets[active]:
-		if not inlet.has_point(at):
+		if not inlet.has_point(at) or (not is_instance_valid(arena_boss) and not current_open(active, inlet)):
 			continue
 		var edge := minf(at.x - inlet.position.x, inlet.end.x - at.x)
 		var eddy := 1.0
@@ -217,6 +265,13 @@ func _glide(at: Vector2, delta: float) -> void:
 	# No borra el impulso del primer ni del segundo salto bajo las velas.
 	# La corriente cambia solo el descenso; izquierda y derecha siguen
 	# aplicando las propias aceleraciones, frenos y colisiones de Diego.
+	# La tela abierta ofrece resistencia al frente. Al plegarla Diego
+	# cae al corredor de sotavento con la física de salto normal.
+	if fronts.has(active) and fronts[active].has_point(at):
+		var gale := 1.0 if active % 2 == 0 else -1.0
+		hero.velocity.x += gale * (hero.tuning.air_acceleration + 460.0) * delta
+		hero.velocity.x = clampf(hero.velocity.x, -290.0, 290.0)
+		limit = minf(limit, -46.0)
 	var pre_gravity := limit - hero.tuning.gravity * delta
 	if hero.velocity.y > pre_gravity:
 		hero.velocity.y = move_toward(hero.velocity.y, pre_gravity, LIFT_ACCEL * delta)
@@ -234,10 +289,15 @@ func _fold() -> void:
 	canopy.queue_redraw()
 
 
-func _reset_after_respawn(_at: Vector2) -> void:
+func _reset_after_respawn(at: Vector2) -> void:
 	_fold()
 	airborne_age = 0.0
 	active = -1
+	for index: int in relays:
+		relays[index].restore_after(at.x, crossings[index].y)
+	for index: int in _encounter_advice.keys():
+		if at.x <= crossings[index].y:
+			_encounter_advice.erase(index)
 
 
 func _draw_canopy() -> void:
@@ -268,6 +328,15 @@ func _paint(surface: Node2D, index: int) -> void:
 	_windsock(surface, Vector2(pair.y + 42.0, 600), 1.0)
 	if index == 0:
 		_guide_board(surface, Vector2(pair.x - 267.0, 600.0))
+	if relays.has(index):
+		var relay: ForestMovingPlatform = relays[index]
+		var left := relay.definition.start_position - Vector2(103.0, 147.0)
+		var right := relay.definition.end_position + Vector2(105.0, -147.0)
+		surface.draw_line(left, right, DARK, 3.0, true)
+		for point in [left, right]:
+			surface.draw_circle(point, 8, Color("cb9664"), false, 3.0, true)
+	if fronts.has(index):
+		_draw_front(surface, fronts[index], index)
 	for rock: Rect2 in obstructions[index]:
 		_rock(surface, rock)
 	for vent: Rect2 in jets[index]:
@@ -330,8 +399,25 @@ func _guide_board(surface: Node2D, foot: Vector2) -> void:
 	surface.draw_string(font, box.position + Vector2(0, 67), "SUELTA PARA BAJAR", HORIZONTAL_ALIGNMENT_CENTER, 178, 15, Color("ffedce"))
 
 
+func _draw_front(surface: Node2D, front: Rect2, index: int) -> void:
+	var heading := 1.0 if index % 2 == 0 else -1.0
+	for layer in 5:
+		var y := front.position.y + 48.0 + layer * 46.0
+		var stripe := PackedVector2Array()
+		for i in 12:
+			var u := float(i) / 11.0
+			var x := lerpf(front.position.x, front.end.x, u)
+			stripe.append(Vector2(x, y + sin(u * TAU + _flight_art_clock * heading * 3.0 + layer * 0.9) * 12.0))
+		surface.draw_polyline(stripe, Color("56648073"), 9.0, true)
+		surface.draw_polyline(stripe, Color("b4c3dbaf"), 3.2, true)
+		var speed := fposmod(_flight_art_clock * heading * 0.49 + layer * 0.19, 1.0)
+		var x := lerpf(front.position.x, front.end.x - 38.0, speed)
+		surface.draw_line(Vector2(x, y + 23.0), Vector2(x + 24.0 * heading, y + 17.0),
+			Color("d2cedce0"), 3.2, true)
+
+
 func _ribbons(surface: Node2D, vent: Rect2, region: int) -> void:
-	var heat := 0.68
+	var heat := 0.68 if current_open(region, vent) else 0.20
 	if active == region and opened and is_instance_valid(hero) and vent.has_point(hero.position):
 		heat = 0.94
 	var start := vent.end.y - 22.0

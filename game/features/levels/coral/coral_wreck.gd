@@ -8,6 +8,8 @@ const TIMBER := preload("res://game/assets/textures/environments/costa_de_coral/
 const NET := preload("res://game/assets/textures/environments/costa_de_coral/red_v002.webp")
 const ANCHOR := preload("res://game/assets/textures/environments/costa_de_coral/ancla_v002.webp")
 const EFFECT_REACH := 355.0
+const WHEEL := Vector2(-4.0, -104.0)
+const WHEEL_REACH := 82.0
 const BOARDS: Array[Rect2] = [
 	Rect2(-248.0, -72.0, 175.0, 38.0),
 	Rect2(73.0, -72.0, 175.0, 38.0),
@@ -22,6 +24,9 @@ var intensity := 0.6
 var pulsed := false
 var boarded := true
 var stage_color := Color("a6c8be")
+var controllable := false
+var hatch_routed_low := false
+var _crank := 0.0
 
 
 func _ready() -> void:
@@ -46,6 +51,32 @@ func includes(world_x: float) -> bool:
 	return absf(world_x - global_position.x) < EFFECT_REACH
 
 
+func wheel_world() -> Vector2:
+	return to_global(Vector2(WHEEL.x * direction, WHEEL.y))
+
+
+func route_from(at: Vector2) -> bool:
+	var wheel := wheel_world()
+	if not controllable or at.distance_squared_to(wheel) > WHEEL_REACH * WHEEL_REACH:
+		return false
+	if not at.is_equal_approx(wheel):
+		var ray := PhysicsRayQueryParameters2D.create(at, wheel, 1)
+		ray.hit_from_inside = true
+		if not get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
+			return false
+	hatch_routed_low = not hatch_routed_low
+	_crank = PI * 0.5 if hatch_routed_low else 0.0
+	queue_redraw()
+	return true
+
+
+func reset_route(after: Vector2) -> void:
+	if controllable and global_position.x + 262.0 >= after.x and hatch_routed_low:
+		hatch_routed_low = false
+		_crank = 0.0
+		queue_redraw()
+
+
 func current_modifier(at: Vector2, time: float) -> Vector4:
 	var local := at - global_position
 	var longitudinal := local.x * direction
@@ -57,6 +88,10 @@ func current_modifier(at: Vector2, time: float) -> Vector4:
 	var edge := 1.0 - smoothstep(48.0, 151.0, distance_y)
 	var jet := entrance * falloff * edge * intensity * _pulse(time)
 	var climb := smoothstep(-165.0, -65.0, longitudinal) * (1.0 - smoothstep(32.0, 168.0, longitudinal))
+	# Cuando se gira la escotilla, su tablón desvía el caudal a la salida
+	# inferior. Ningún estado bloquea el casco ni impide volver a la rueda.
+	if hatch_routed_low:
+		climb = 0.0
 	# Remanso: lees from the two slanted, broken ribs. Damp the background
 	# tide and the local jet together, rather than layering conflicting force.
 	var calm := 0.0
@@ -71,7 +106,7 @@ func current_modifier(at: Vector2, time: float) -> Vector4:
 ## Called only during the player's existing upward stroke. Swimmers can
 ## still take the hatch without it; the directional boost is a reward, not a lock.
 func stroke_boost(at: Vector2, aim: Vector2, time: float) -> Vector2:
-	if not boarded or aim.x * direction < 0.25 or aim.y > 0.25:
+	if not boarded or hatch_routed_low or aim.x * direction < 0.25 or aim.y > 0.25:
 		return Vector2.ZERO
 	var m := current_modifier(at, time)
 	var local := at - global_position
@@ -93,6 +128,8 @@ func reward_points() -> Array[Vector2]:
 
 
 func _stream_y(x: float) -> float:
+	if hatch_routed_low:
+		return lerpf(128.0, 88.0, smoothstep(-200.0, 135.0, x))
 	return lerpf(128.0, -177.0, smoothstep(-199.0, 137.0, x))
 
 
@@ -146,6 +183,8 @@ func _draw() -> void:
 	for rib in RIBS:
 		_draw_rib(rib, -266.0, -35.0)
 	_draw_board(BOARDS[2], Color(stage_color, 0.97))
+	if controllable:
+		_draw_hatch_crank()
 	for side in 2:
 		var board := BOARDS[side]
 		_draw_board(board, Color(stage_color, 0.91))
@@ -200,3 +239,17 @@ func _draw_board(board: Rect2, tint: Color) -> void:
 		Color("9ba891"), 2.3, true)
 	for x in [board.position.x + 14.0, board.end.x - 14.0]:
 		draw_circle(Vector2(x, board.position.y + 10.0), 2.7, Color("a8a784"), true, -1.0, true)
+
+func _draw_hatch_crank() -> void:
+	var wheel := Vector2(WHEEL.x * direction, WHEEL.y)
+	var pivot := Vector2(-63.0 * direction, -59.0)
+	var flap := pivot + (Vector2(direction, 0.0) if hatch_routed_low else Vector2(0.25 * direction, -0.97)) * 55.0
+	_grained_beam(pivot, flap, 11.0)
+	draw_line(pivot, wheel, Color("8ba69f"), 3.5, true)
+	draw_circle(wheel, 26.0, Color("314c50"), true, -1.0, true)
+	draw_arc(wheel, 21.0, 0.0, TAU, 28, Color("d8b484"), 3.8, true)
+	for i in 4:
+		var tip := wheel + Vector2.from_angle(float(i) * PI * 0.5 + _crank + 0.24) * 23.0
+		draw_line(wheel, tip, Color("b0a384"), 3.0, true)
+		draw_circle(tip, 4.1, Color("d3c5a6"), true, -1.0, true)
+	draw_circle(wheel, 6.0, Color("b9a477"), true, -1.0, true)

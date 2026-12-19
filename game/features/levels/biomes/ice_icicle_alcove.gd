@@ -1,0 +1,217 @@
+extends Node2D
+## Una caída por aproximación: la edad del nivel no decide si golpea.
+## El mismo hielo que se ve caer ocupa el volumen de impacto; los restos
+## se apagan o quedan apoyados en la pista como rampa física.
+const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
+const WARNING_TIME := 0.62
+const DROP_TIME := 0.39
+const IMPACT_TIME := 0.42
+const RESET_DISTANCE := 790.0
+const FALL_HEIGHT := 280.0
+const LENGTH := 104.0
+const RAMP := [Vector2(-87, 0), Vector2(-33, -10), Vector2(17, -34), Vector2(42, -26), Vector2(85, 0)]
+enum State {HANGING, WARNING, FALLING, IMPACT, REST}
+
+var stage: ForestStage
+var keep_ramp := false
+var lead := 0.32
+var variant := 0
+var state := State.HANGING
+var elapsed := 0.0
+var _root: StaticBody2D
+var _struck := false
+var _debris_live := false
+var _is_briefing := false
+
+
+func configure(target: ForestStage, at: float, ramp: bool, number: int) -> void:
+	stage = target
+	position = Vector2(at, 600.0)
+	keep_ramp = ramp
+	variant = number
+	_is_briefing = number == 0
+	lead = 0.36 if _is_briefing else (0.33 if number % 2 == 0 else 0.31)
+
+
+func _ready() -> void:
+	z_index = 1
+	process_physics_priority = -4
+	if keep_ramp:
+		_root = StaticBody2D.new()
+		_root.name = "RestosDeHielo"
+		_root.collision_layer = 0
+		_root.collision_mask = 0
+		add_child(_root)
+		for index in range(RAMP.size() - 1):
+			var segment := SegmentShape2D.new()
+			segment.a = RAMP[index]
+			segment.b = RAMP[index + 1]
+			var edge := CollisionShape2D.new()
+			edge.shape = segment
+			edge.one_way_collision = true
+			edge.one_way_collision_margin = 8.0
+			_root.add_child(edge)
+	stage.biome_respawned.connect(reset_for_respawn)
+	queue_redraw()
+
+
+func _physics_process(delta: float) -> void:
+	var hero := stage.player
+	if not is_instance_valid(hero) or hero.dead or hero.celebrating:
+		return
+	var feet := to_local(hero.global_position)
+	var distance := absf(feet.x)
+	if distance > RESET_DISTANCE:
+		if state != State.HANGING:
+			_reset()
+		return
+	if state == State.HANGING:
+		var approach := -signf(feet.x) * hero.velocity.x
+		var reference := hero.tuning.run_speed if hero.controls.automatic_run or hero.controls.held(&"run") else hero.tuning.walk_speed
+		var desired := lerpf(128.0, reference * 1.08, absf(hero.controls.horizontal()))
+		var travel := maxf(approach, desired)
+		# Anticipar el sprint que acaba de iniciar: usar solo la velocidad
+		# instantánea acortaba el aviso cuando aún se estaba acelerando.
+		var horizon := minf(595.0, travel * (WARNING_TIME + DROP_TIME) + maxf(103.0, travel * lead))
+		if approach > 83.0 and absf(feet.y) < 198.0 and distance > 205.0 and distance < horizon:
+			_transition(State.WARNING)
+			if _is_briefing:
+				_is_briefing = false
+				stage.hint_requested.emit("La gruta de carámbanos · Mira la sombra. Cuando el hielo toque el suelo, salta por encima de las esquirlas.")
+		return
+	if state == State.REST:
+		if keep_ramp and not _debris_live and (absf(feet.x) > 109.0 or feet.y < -41.0):
+			_debris_live = true
+			_root.set_deferred("collision_layer", 1)
+			queue_redraw()
+		return
+	var previous := elapsed
+	elapsed += delta
+	match state:
+		State.WARNING:
+			if elapsed >= WARNING_TIME:
+				_transition(State.FALLING)
+		State.FALLING:
+			var previous_tip := _tip(previous)
+			var tip := _tip(elapsed)
+			# Unión de ambas posiciones: ni un impulso lateral ni un frame
+			# lento hacen que el personaje atraviese la caída sin contacto.
+			_strike(hero, feet, Rect2(-20.0, previous_tip - LENGTH, 40.0, tip - previous_tip + LENGTH))
+			if elapsed >= DROP_TIME:
+				_transition(State.IMPACT)
+		State.IMPACT:
+			_strike(hero, feet, Rect2(-39.0, -26.0, 78.0, 29.0))
+			if elapsed >= IMPACT_TIME:
+				_transition(State.REST)
+	queue_redraw()
+
+
+func _strike(hero: DiegoPlayer, feet: Vector2, danger: Rect2) -> void:
+	if _struck:
+		return
+	# Tronco y pies de la cápsula; el espray decorativo no golpea.
+	var profile := Rect2(feet - Vector2(13.0, 64.0 if hero.crouching else 90.0),
+		Vector2(26.0, 60.0 if hero.crouching else 86.0))
+	if danger.intersects(profile) and hero.take_damage(global_position):
+		_struck = true
+
+
+func _tip(at: float) -> float:
+	var t := clampf(at / DROP_TIME, 0.0, 1.0)
+	return -FALL_HEIGHT * (1.0 - t * t)
+
+
+func _transition(next: State) -> void:
+	state = next
+	elapsed = 0.0
+	queue_redraw()
+
+
+func reset_for_respawn(_at: Vector2) -> void:
+	_reset()
+
+
+func _reset() -> void:
+	_debris_live = false
+	_struck = false
+	if is_instance_valid(_root):
+		_root.set_deferred("collision_layer", 0)
+	_transition(State.HANGING)
+
+
+func supports(feet: Vector2) -> bool:
+	if not _debris_live:
+		return false
+	var at := to_local(feet)
+	for i in range(RAMP.size() - 1):
+		var left: Vector2 = RAMP[i]
+		var right: Vector2 = RAMP[i + 1]
+		if at.x >= left.x and at.x <= right.x:
+			return absf(at.y - lerpf(left.y, right.y, inverse_lerp(left.x, right.x, at.x))) <= 8.0
+	return false
+
+
+func _draw() -> void:
+	var roof_left := -181.0 - (variant % 3) * 13.0
+	var roof_right := 185.0 + (variant % 2) * 23.0
+	# El glaciar nace fuera de cámara. Una hilera plana y aislada parecía
+	# una plataforma flotante, no el techo que sostiene los carámbanos.
+	var ceiling := PackedVector2Array([Vector2(roof_left - 34, -814), Vector2(roof_right + 46, -814),
+		Vector2(roof_right + 28, -643), Vector2(roof_right - 11, -568),
+		Vector2(roof_right - 36, -493), Vector2(roof_right - 24, -436),
+		Vector2(99, -421), Vector2(66, -409), Vector2(29, -415), Vector2(-8, -389),
+		Vector2(-56, -412), Vector2(-95, -408), Vector2(roof_left + 24, -441),
+		Vector2(roof_left + 39, -507), Vector2(roof_left + 8, -581), Vector2(roof_left - 10, -676)])
+	ART.facet(self, ceiling, Rect2(roof_left - 35, -815, roof_right - roof_left + 82, 427.0),
+		ART.GLACIER, Color("566d8c"), Color("a4d5e7"))
+	var vein := PackedVector2Array([Vector2(-61, -657), Vector2(-31, -593),
+		Vector2(-46, -552), Vector2(-13, -510), Vector2(17, -477),
+		Vector2(5, -438), Vector2(-8, -389)])
+	draw_polyline(vein, Color("5e91b0a8"), 3.2, true)
+	draw_polyline(vein, Color("c2dfe59c"), 1.15, true)
+	draw_polyline(PackedVector2Array([Vector2(roof_left + 25, -442), Vector2(-95, -408),
+		Vector2(-56, -412), Vector2(-8, -389), Vector2(29, -415), Vector2(66, -409),
+		Vector2(roof_right - 24, -436)]), Color("cde9f2"), 2.0, true)
+	_draw_icicle(Vector2(-96, -411), 13.0, 36.0, Color("9acad5"))
+	_draw_icicle(Vector2(82, -415), 17.0, 45.0, Color("a3d8e6"))
+	_draw_icicle(Vector2(115, -424), 7.0, 22.0, Color("b0d7e3"))
+	if state == State.HANGING or state == State.WARNING or state == State.FALLING:
+		var tip := _tip(elapsed if state == State.FALLING else 0.0)
+		var tension := clampf(elapsed / WARNING_TIME, 0.0, 1.0) if state == State.WARNING else 0.0
+		var wiggle := sin(tension * TAU * 2.2) * tension * 3.2 if state == State.WARNING else 0.0
+		_draw_icicle(Vector2(wiggle, tip - LENGTH), 28.0, LENGTH, Color("b1e6f4"))
+		if state == State.WARNING:
+			draw_polyline(PackedVector2Array([Vector2(-23, -393), Vector2(-15, -381), Vector2(-5, -388),
+				Vector2(5, -372), Vector2(21, -385)]), Color("fff3c7"), 2.1 + 1.1 * tension, true)
+			for i in 7:
+				var p := fmod(tension * 3.4 + float(i) * 0.193, 1.0)
+				var dot := Vector2(sin(float(i) * 2.4) * (9.0 + 26.0 * p), -383.0 + p * p * 135.0)
+				draw_circle(dot, 1.2 + float(i % 3) * 0.55, Color(0.90, 0.97, 1.0, 1.0 - p * 0.74), true, -1.0, true)
+	if state in [State.WARNING, State.FALLING, State.IMPACT]:
+		# La línea de sombra crece en el plano por el que ya se desliza Diego.
+		var strength := minf(1.0, elapsed / WARNING_TIME + 0.25) if state == State.WARNING else 1.0
+		var width := 28.0 + strength * 18.0
+		draw_line(Vector2(-width, -1), Vector2(width, -1), Color(0.12, 0.26, 0.46, 0.68), 11.0, true)
+		draw_line(Vector2(-width * 0.82, -2), Vector2(width * 0.82, -2),
+			Color(1.0, 0.76, 0.44, strength), 2.8, true)
+	if state == State.IMPACT:
+		var t := clampf(elapsed / IMPACT_TIME, 0.0, 1.0)
+		for i in 9:
+			var h := float(i - 4)
+			var p := Vector2(h * (5.0 + t * 9.0), -t * (1.0 - t) * (100.0 - absf(h) * 9.0))
+			_draw_icicle(p, 3.0 + float(i % 3) * 1.4, 9.0 + float(i % 4) * 3.0, Color(0.7, 0.89, 0.98, 1.0 - t * 0.6))
+	if state == State.REST and _debris_live:
+		var heap := PackedVector2Array(RAMP)
+		heap.append(Vector2(-87, 9))
+		ART.facet(self, heap, Rect2(-88, -36, 174, 45), ART.GLACIER, Color("def9ff"), Color("6fabc6"))
+		draw_polyline(PackedVector2Array(RAMP), Color("c7f5ff"), 2.1, true)
+
+
+func _draw_icicle(at: Vector2, width: float, length: float, light: Color) -> void:
+	var face := PackedVector2Array([at + Vector2(-width, -3), at + Vector2(width * 0.68, 0),
+		at + Vector2(width * 0.34, length * 0.54), at + Vector2(width * 0.06, length),
+		at + Vector2(-width * 0.48, length * 0.43)])
+	ART.facet(self, face, Rect2(at.x - width, at.y - 5, width * 2.0, length + 8.0),
+		ART.GLACIER, light, Color(0.68, 0.89, 1.0, light.a))
+	draw_line(at + Vector2(-width * 0.22, 4), at + Vector2(width * 0.06, length * 0.90),
+		Color(0.85, 0.98, 1.0, light.a * 0.72), 1.2, true)

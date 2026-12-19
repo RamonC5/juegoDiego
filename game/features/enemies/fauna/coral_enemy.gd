@@ -61,6 +61,12 @@ func flight_position(seconds: float) -> Vector2:
 		sin(phase * 0.78) * 23.0 + cos(phase * 0.42) * 10.0)
 
 
+func _entrance_depth_matches() -> bool:
+	# Los peces de las balsas también pueden avisar al pasar por arriba.
+	# La fauna de arrecife solo sale si Diego está dentro del mismo volumen.
+	return super._entrance_depth_matches() and (not _needs_same_water() or player.swim_water == water)
+
+
 func _needs_same_water() -> bool:
 	return is_instance_valid(water) and (kind != "brincamar" or deep_ambush)
 

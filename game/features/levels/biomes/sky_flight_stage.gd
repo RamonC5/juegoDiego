@@ -10,8 +10,8 @@ const AIRPORT_Y := 600.0
 const STAGE_TIP := "Islas del Cielo · Salta cerca del borde y mantén Salto para abrir la cometa. Dirige a Diego hacia las corrientes para subir. Suelta y vuelve a mantener para bajar y retomar el vuelo."
 const SIGNS := [
 	"Mantén Salto para abrir la cometa. Busca las cintas blancas para recuperar altura.",
-	"Lee la abertura entre las rocas. Suelta Salto para bajar y mantenlo otra vez al entrar en las cintas.",
-	"Las paredes tienen pasos altos y bajos. Enlaza corrientes, baja bajo la roca y sube por barlovento.",
+	"Aterriza en la vela móvil para abrir el enlace; despega al alcanzar las cintas claras.",
+	"El frente empuja la cometa. Dobla la vela para bajar a sotavento y vuelve a abrirla tras la aguja.",
 ]
 
 var crossings: Array[Vector2] = []

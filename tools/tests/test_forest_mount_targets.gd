@@ -121,6 +121,21 @@ func _run() -> void:
 	_check(not high.active, "La diana elevada se rompe con el toque clásico desde su repisa")
 	_check(mount.rider == hero and feeder.eaten_count == 0 and stage.collected_keys.size() == keys_before,
 		"Diego no baja, y las dianas no cuentan como comida ni dan llaves")
+	var shortcut := _target(&"ramon_canopy_shortcut")
+	var canopy_bridge := stage.get_meta(&"ramon_shortcut", null) as RootBridge
+	if _check(is_instance_valid(shortcut) and is_instance_valid(canopy_bridge)
+		and canopy_bridge._shape.disabled, "El atajo de la copa permanece físicamente cerrado"):
+		await _near_target(shortcut, 128.0)
+		await _classic_action()
+		await _step(40)
+		_check(not shortcut.active and canopy_bridge.state == RootBridge.State.OPEN
+			and not canopy_bridge._shape.disabled and mount.rider == hero,
+			"La lengua suelta la nueva pasarela de la copa sin desmontar")
+		hero.global_position = canopy_bridge.global_position + Vector2(67.0, -52.0)
+		hero.velocity = Vector2.ZERO
+		await _step(29)
+		_check(hero.is_on_floor() and absf(hero.position.y - canopy_bridge.position.y) < 4.0,
+			"Diego aterriza en las raíces que liberó Ramón")
 	await _finish_target_test()
 
 

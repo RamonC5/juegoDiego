@@ -2,6 +2,7 @@ extends Node2D
 ## Chambers connect through the original ruin; light makes a traversable route.
 
 const ROOM := preload("res://game/features/levels/biomes/solar_pyramid_room.gd")
+const SAND_ROOM := preload("res://game/features/levels/biomes/solar_sand_room.gd")
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 # Runtime positions clear of the old elevators, heliostats, crystals,
 # rest points and the approved secret.
@@ -13,7 +14,12 @@ const CHAMBERS := [
 const KEY_ROOMS: Array[int] = [2, 6, 9]
 const ENTRY := 2140.0
 const SPAN := 960.0
-const HELP := "En la pirámide, agáchate sobre el espejo del pedestal. El haz despliega los escalones de verdad. En las salas dobles, sube al segundo espejo y elige por qué galería salir."
+const MIRROR_ROOMS: Array[int] = [0, 2, 6, 9]
+const HELP := [
+	"Ruinas del Sol · Agáchate en los espejos del pedestal. Sigue el haz hasta las galerías de las llaves.",
+	"Ruinas del Sol · El techo suelta arena. Busca el paso bajo antes de que se llene, o sube por la duna hasta la galería.",
+	"Ruinas del Sol · Desvía la arena a las cestas. Los contrapesos levantan losas de piedra para alcanzar la galería.",
+]
 
 static func install(target: ForestStage) -> void:
 	var phase := target.DEFINITION.level_number
@@ -31,19 +37,38 @@ static func install(target: ForestStage) -> void:
 		var width := minf(SPAN, margin_end - x)
 		panel.draw.connect(pyramid._draw_gallery.bind(panel, width, x == int(ENTRY), phase))
 	var rooms: Array[Node2D] = []
-	for x: int in CHAMBERS[phase - 1]:
-		var room := ROOM.new()
-		room.name = "GaleriaSolar%02d" % (rooms.size() + 1)
-		room.stage = target
-		room.phase = phase
-		room.room_number = rooms.size()
-		room.holds_key = room.room_number in KEY_ROOMS
-		room.position.x = x
-		pyramid.add_child(room)
-		rooms.append(room)
+	var mirrors: Array[Node2D] = []
+	var sand_rooms: Array[Node2D] = []
+	if phase == 1:
+		for i: int in MIRROR_ROOMS:
+			var mirror := ROOM.new()
+			mirror.name = "GaleriaSolar%02d" % (i + 1)
+			mirror.stage = target
+			mirror.phase = 3 if i == KEY_ROOMS.back() else (2 if i == 6 else 1)
+			mirror.room_number = i
+			mirror.holds_key = i in KEY_ROOMS
+			mirror.allows_low = i == 6
+			mirror.position.x = CHAMBERS[phase - 1][i]
+			pyramid.add_child(mirror)
+			rooms.append(mirror)
+			mirrors.append(mirror)
+	else:
+		for i in KEY_ROOMS.size():
+			var index: int = KEY_ROOMS[i]
+			var sand := SAND_ROOM.new()
+			sand.name = "%s%02d" % ["LluviaDeArena" if phase == 2 else "ContrapesosDeArena", i + 1]
+			sand.stage = target
+			sand.phase = phase
+			sand.variant = i
+			sand.position.x = CHAMBERS[phase - 1][index]
+			pyramid.add_child(sand)
+			rooms.append(sand)
+			sand_rooms.append(sand)
 	target.set_meta("pyramid_chambers", rooms)
+	target.set_meta("pyramid_mirrors", mirrors)
+	target.set_meta("pyramid_sand_rooms", sand_rooms)
 	target.set_meta("pyramid_bounds", Vector2(ENTRY, margin_end))
-	target.set_meta("biome_help", HELP)
+	target.set_meta("biome_help", str(HELP[phase - 1]))
 
 
 static func key_positions(phase: int) -> Array[Vector2]:

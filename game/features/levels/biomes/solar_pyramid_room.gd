@@ -32,6 +32,7 @@ var stage: ForestStage
 var phase: int
 var room_number: int
 var holds_key := false
+var allows_low := false
 var lit := 0
 var passage := 0
 var hint_seen := false
@@ -63,7 +64,7 @@ func _ready() -> void:
 	if phase >= 2 and room_number > 0:
 		_selector_start = _plate_data.size()
 		_plate_data.append(Vector2(365, CREST))
-		if not holds_key:
+		if not holds_key or allows_low:
 			_plate_data.append(Vector2(446, CREST))
 	_block(Rect2(WALL_X, -780, 40, HIGH_TOP + 780))
 	_block(Rect2(WALL_X, CREST, 40, LOW_TOP - CREST))
@@ -135,7 +136,7 @@ func _read_mirror(hero: DiegoPlayer, at: Vector2, delta: float) -> void:
 		return
 	var first := lit
 	var last := lit
-	if _selector_start == lit and not holds_key:
+	if _selector_start == lit and (not holds_key or allows_low):
 		last += 1
 	for i in range(first, last + 1):
 		var spot := _plate_data[i]
@@ -210,7 +211,7 @@ func _draw() -> void:
 		lit_chain.append(_plate_data[lit] - Vector2(0, 32))
 	for i in range(1, lit_chain.size()):
 		_beam(lit_chain[i - 1], lit_chain[i], i == lit_chain.size() - 1 and passage == 0)
-	if passage == 0 and _selector_start == lit and not holds_key:
+	if passage == 0 and _selector_start == lit and (not holds_key or allows_low):
 		var origin: Vector2 = lit_chain[-2]
 		_beam(origin, _plate_data[-1] - Vector2(0, 32), true)
 	for i in _plate_data.size():
@@ -234,7 +235,7 @@ func _beam(from: Vector2, to: Vector2, preview: bool) -> void:
 func _draw_mirror(i: int) -> void:
 	var spot := _plate_data[i]
 	var center := spot - Vector2(0, 32)
-	var active := i == lit or (_selector_start == lit and i == lit + 1 and not holds_key)
+	var active := i == lit or (_selector_start == lit and i == lit + 1 and (not holds_key or allows_low))
 	var tint := GOLD if active and passage == 0 else AMBER
 	var plinth := Rect2(spot - Vector2(27, 8), Vector2(54, 7))
 	ART.slab(self, plinth, ART.BRONZE, tint)

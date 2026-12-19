@@ -1,8 +1,9 @@
 extends "res://tools/tests/test_forest_route.gd"
-## Playable route checks: three actual map entries, 33 physical rooms,
+## Playable route checks: three actual map entries, differentiated physical rooms,
 ## supported directions, mirrored classic touch and checkpoint persistence.
 
 const ROOM := preload("res://game/features/levels/biomes/solar_pyramid_room.gd")
+const SAND_ROOM := preload("res://game/features/levels/biomes/solar_sand_room.gd")
 const FLUSH := preload("res://tools/tests/audio_cleanup.gd")
 var side := false
 var storage := ""
@@ -46,16 +47,30 @@ func _run() -> void:
 			enemy.collision_layer = 0
 			enemy._contact.monitoring = false
 		var rooms: Array = stage.get_meta(&"pyramid_chambers", [])
-		check(rooms.size() == 11 and stage.checkpoint_positions().size() == 2 and stage.level_keys.size() == 3,
-			"Once cámaras obligatorias, dos faroles y tres llaves")
+		check(rooms.size() == [4, 3, 3][n - 1] and stage.checkpoint_positions().size() == 2 and stage.level_keys.size() == 3,
+			"Salas propias de cada aventura, dos faroles y tres llaves")
+		check(stage.get_meta(&"pyramid_mirrors", []).size() == (4 if n == 1 else 0)
+			and stage.get_meta(&"pyramid_sand_rooms", []).size() == (0 if n == 1 else 3),
+			"La lluvia y los contrapesos sustituyen los espejos en vez de añadirles otro tramo")
 		check(stage.total_leaves + stage.total_crystals + stage.fragments.size() == [74, 80, 86][n - 1],
 			"Conserva el presupuesto original de colección")
 		for index in rooms.size():
-			var room: ROOM = rooms[index]
+			var room: Node2D = rooms[index]
 			check(_clear_terrain(room), "3-%d sala %d: suelo continuo, sin tapar llaves, faroles ni estructuras" % [n, index + 1])
 			hero.respawn(Vector2(room.position.x + 63.0, 600.0))
 			await step(9)
-			if not await _solve_room(room, n > 1 and index % 2 == 1 and not room.holds_key, index == 0):
+			var crossed := false
+			if room is ROOM:
+				var mirror := room as ROOM
+				if mirror.allows_low:
+					check(await _solve_room(mirror, true, false), "El espejo intermedio permite escoger el pasaje agachado")
+					mirror._on_respawn(mirror.position - Vector2(30, 0))
+					hero.respawn(Vector2(mirror.position.x + 63.0, 600.0))
+					await step(9)
+				crossed = await _solve_room(mirror, false, index == 0)
+			elif room is SAND_ROOM:
+				crossed = await _solve_sand_room(room as SAND_ROOM)
+			if not crossed:
 				check(false, "Solución física interrumpida en 3-%d sala %d" % [n, index + 1])
 				_cleanup()
 				await _finish_suite()
@@ -72,15 +87,15 @@ func _run() -> void:
 	await _finish_suite()
 
 
-func _clear_terrain(room: ROOM) -> bool:
+func _clear_terrain(room: Node2D) -> bool:
 	var start := room.position.x
-	var end := start + room.WIDTH
-	var footprint := Rect2(start, 188, room.WIDTH, 410)
+	var end := start + ROOM.WIDTH
+	var footprint := Rect2(start, 188, ROOM.WIDTH, 410)
 	var flats := stage.DEFINITION.ground_sections.duplicate()
 	flats.sort_custom(func(a: Rect2, b: Rect2) -> bool: return a.position.x < b.position.x)
 	var edge := start
 	for rect: Rect2 in flats:
-		if absf(rect.position.y - room.BASE) <= 0.1 and rect.position.x <= edge + 0.1 and rect.end.x >= edge:
+		if absf(rect.position.y - ROOM.BASE) <= 0.1 and rect.position.x <= edge + 0.1 and rect.end.x >= edge:
 			edge = rect.end.x
 	if edge < end:
 		return false
@@ -131,7 +146,7 @@ func _solve_room(room: ROOM, low: bool, test_dark: bool) -> bool:
 		return false
 	if low:
 		await step(45)
-		if not check(hero.is_on_floor() and absf(hero.position.y - room.BASE) <= 3.0
+		if not check(hero.is_on_floor() and absf(hero.position.y - ROOM.BASE) <= 3.0
 				and room._stairs[0].disabled, "La escalera se repliega y deja una bajada real al pasaje"):
 			return false
 		if not await _walk(x + 488.0):
@@ -151,6 +166,50 @@ func _solve_room(room: ROOM, low: bool, test_dark: bool) -> bool:
 	return check(hero.position.x > x + 570.0 and not hero.dead, "Salida física y retorno sin consumir recursos")
 
 
+func _solve_sand_room(room: SAND_ROOM) -> bool:
+	var x := room.position.x
+	if room.phase == 2:
+		if room.variant == 1:
+			check(not room._started and room._lower.disabled, "Antes de soltar arena el paso bajo está realmente abierto")
+			if not await _walk(x + 607.0, true) or not await _walk(x + 95.0, true):
+				return false
+			check(not room._started, "El cruce temprano puede ir y volver sin activar la compuerta")
+			await _crouch_touch()
+		elif not await _walk(x + 98.0):
+			return false
+		check(room._started and not room._upper.disabled, "El movimiento avisa antes de abrir la galería alta")
+		await step(146)
+		if not check(room._fill >= 0.99 and room._low_buried and not room._lower.disabled
+			and room._upper.disabled, "La duna física enterró el paso bajo y liberó la galería alta"):
+			return false
+		if not await jump_to(x + 185.0, 535.0) or not await jump_to(x + 283.0, 454.0) 			or not await jump_to(x + 395.0, ROOM.CREST):
+			return false
+	else:
+		if not await _walk(x + SAND_ROOM.LEVER_X):
+			return false
+		await _crouch_touch()
+		await step(100)
+		if not check(room._left_charge > 0.98 and absf(room._left.position.y - 454.0) < 1.0,
+			"El peso de la arena eleva la primera losa física"):
+			return false
+		if not await jump_to(x + 140.0, 548.0) or not await jump_to(x + 258.0, 454.0):
+			return false
+		if room.variant != 0:
+			check(not room._second and not room._upper.disabled, "La siguiente cesta no se activa sin alcanzar la losa")
+			if not await _walk(x + SAND_ROOM.LEFT_X + 19.0):
+				return false
+			await _crouch_touch()
+		await step(94)
+		if not check(room._second and room._right_charge > 0.98 and room._upper.disabled,
+			"La segunda cesta abre el paso cuando su losa alcanza la galería"):
+			return false
+		if not await jump_to(x + 404.0, ROOM.CREST):
+			return false
+	if not await _walk(x + 616.0) or not await _walk(x + 482.0) or not await _walk(x + 625.0):
+		return false
+	return check(absf(hero.position.y - ROOM.CREST) < 4.0, "Diego atraviesa la galería física y puede volver por arriba")
+
+
 func _walk(at: float, crouched := false) -> bool:
 	for frame in 625:
 		var error := at - hero.position.x
@@ -167,10 +226,10 @@ func _walk(at: float, crouched := false) -> bool:
 
 func _checkpoint_test(rooms: Array) -> bool:
 	var at := stage.checkpoint_positions()[0]
-	var before: ROOM
-	var after: ROOM
-	for room: ROOM in rooms:
-		if room.position.x < at.x - room.WIDTH:
+	var before: Node2D
+	var after: Node2D
+	for room: Node2D in rooms:
+		if room.position.x < at.x - ROOM.WIDTH:
 			before = room
 		elif after == null:
 			after = room
@@ -181,7 +240,7 @@ func _checkpoint_test(rooms: Array) -> bool:
 		return false
 	stage.respawn_player()
 	await step(15)
-	return before != null and after != null and before.passage != 0 and after.passage == 0 and absf(hero.position.x - at.x - 55) < 3.0
+	return before != null and after != null and int(before.get("passage")) != 0 and int(after.get("passage")) == 0 and absf(hero.position.x - at.x - 55) < 3.0
 
 
 func _crouch_touch() -> void:

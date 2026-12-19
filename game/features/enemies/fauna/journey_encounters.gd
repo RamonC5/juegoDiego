@@ -18,6 +18,11 @@ const PLANS := {
 
 
 static func prepare(stage: ForestStage) -> void:
+	_prepare_lessons(stage)
+	load("res://game/features/enemies/fauna/fauna_entrance_plan.gd").prepare(stage)
+
+
+static func _prepare_lessons(stage: ForestStage) -> void:
 	var definition := stage.DEFINITION
 	var plan: Array = PLANS.get(definition.world_id, [])
 	if plan.is_empty() or definition.level_number not in [1, 2, 3]:

@@ -3,6 +3,11 @@ extends ForestEnemy
 ## Fauna local: al ver a Diego anuncia, fija una trayectoria y deja una apertura.
 ## Los lanzamientos son efectos de este enemigo y se limpian con el farol.
 enum Action { ROAM, TELL, STRIKE, RECOVER }
+const ENTRANCE_ART := preload("res://game/features/enemies/fauna/fauna_entrance_art.gd")
+const ENTRANCE_LEAD := 440.0
+const ENTRANCE_VERTICAL := 255.0
+const ENTRANCE_TIME := 0.76
+const ENTRANCE_FIRST_TIME := 0.92
 const BODY_STRIKES := ["charge", "dive", "leap", "breach", "torpedo", "drop"]
 const RANGED := ["banana", "nut", "volley", "shards", "gust", "puff"]
 const HORIZONTAL := ["tongue", "beam", "claw"]
@@ -37,6 +42,12 @@ var _attacks: Array[Dictionary] = []
 var _trace := PackedVector2Array()
 var _visual_home := Vector2.ZERO
 var _attack_drawing_live := false
+var entrance_cue: StringName
+var entrance_first := false
+var entrance_progress := 1.0
+var entrance_ready := true
+var _entrance_running := false
+var _entrance_side := 1.0
 # Margen mayor que el cuerpo y su actuación local; los proyectiles y los
 # avisos de ataque se dibujan independientemente, aunque el cuerpo no esté.
 const POSE_OVERSCAN := 180.0
@@ -50,6 +61,102 @@ func _ready() -> void:
 	encounter_feature = encounter.get("feature", &"")
 	super._ready()
 	_rest = _initial_rest()
+	var stage := get_parent() as ForestStage
+	if stage != null:
+		var entrances: Dictionary = stage.get_meta(&"fauna_entrances", {})
+		var entrance: Dictionary = entrances.get(spawn_index, {})
+		entrance_cue = entrance.get("cue", &"")
+		entrance_first = entrance.get("first", false)
+		if entrance_cue != &"":
+			_rearm_entrance()
+			stage.biome_respawned.connect(_rearm_after_checkpoint)
+
+
+func _rearm_after_checkpoint(at: Vector2) -> void:
+	if active and _home_global.x > at.x:
+		_rearm_entrance()
+
+
+func _rearm_entrance() -> void:
+	entrance_progress = 0.0
+	entrance_ready = false
+	_entrance_running = false
+	_entrance_side = 1.0
+	set_collision_layer_value(3, false)
+	_stomp.enabled = false
+	_visual.rotation = 0.0
+	_paint_entrance()
+	queue_redraw()
+
+
+func _entrance_depth_matches() -> bool:
+	return absf(player.global_position.y - global_position.y) <= ENTRANCE_VERTICAL
+
+
+func _tick_entrance(delta: float) -> void:
+	if player.dead or player.celebrating:
+		return
+	if not _entrance_running:
+		var offset := player.global_position.x - global_position.x
+		if absf(offset) > ENTRANCE_LEAD or not _entrance_depth_matches() \
+				or _inside_sanctuary(player.global_position):
+			return
+		_entrance_running = true
+		_entrance_side = 1.0 if offset < 0.0 else -1.0
+	if entrance_progress < 1.0:
+		entrance_progress = minf(1.0, entrance_progress + delta / (ENTRANCE_FIRST_TIME if entrance_first else ENTRANCE_TIME))
+		_paint_entrance(delta)
+		queue_redraw()
+		if entrance_progress < 1.0:
+			return
+	# Incluso si Diego esprinta, la figura nunca se vuelve sólida dentro
+	# de su cuerpo. Terminar de salir andando mantiene visible la silueta.
+	if _contact.overlaps_body(player) or global_position.distance_to(player.global_position) < _half_width + 25.0:
+		_roam(delta)
+		_animate(delta)
+		return
+	set_collision_layer_value(3, true)
+	_stomp.enabled = true
+	entrance_ready = true
+	# La llegada sustituye al reposo inicial. La preparación del ataque
+	# normal sigue completa; no retrasar además una ventana de nado.
+	_rest = 0.0
+
+
+func _paint_entrance(delta := 0.0) -> void:
+	var visible_fraction := smoothstep(0.17, 0.94, entrance_progress)
+	var ghost := Color(0.47, 0.57, 0.62, 0.19) if entrance_cue in [&"arrecife", &"nube"] \
+		else Color(0.55, 0.58, 0.57, 0.14)
+	_visual.modulate = ghost.lerp(Color.WHITE, visible_fraction)
+	var offset := Vector2(-32 * _entrance_side, 4)
+	match entrance_cue:
+		&"hojas":
+			offset = Vector2(-32 * _entrance_side, -18) if is_flyer() else Vector2(0, 29)
+		&"arena", &"nieve", &"fango", &"grieta":
+			offset = Vector2(3.0 * _entrance_side, 28.0)
+		&"veta":
+			offset = Vector2(-7 * _entrance_side, -22.0 if is_flyer() else 22.0)
+		&"nube":
+			offset = Vector2(-33 * _entrance_side, -28)
+	_visual.position = _visual_home + offset * (1.0 - visible_fraction)
+	var reach := lerpf(0.74, 1.0, visible_fraction)
+	_visual.scale = Vector2(_scale, _scale * reach)
+	if entrance_progress > 0.19 and delta > 0.0:
+		_visual.face_left((_entrance_side > 0.0) != bool(design.get("faces_left", false)), true)
+		_visual.advance(delta, 55.0, false, false, false, _pose_enters_view())
+
+
+func receive_thrown_hit(object: ThrowableObject) -> void:
+	if entrance_ready:
+		super.receive_thrown_hit(object)
+
+
+func mount_target_point() -> Vector2:
+	return super.mount_target_point() if entrance_ready else Vector2.INF
+
+
+func defeat_by_mount(mouth: Vector2) -> bool:
+	return super.defeat_by_mount(mouth) if entrance_ready else false
 
 
 func _initial_rest() -> float:
@@ -107,7 +214,7 @@ func flight_position(seconds: float) -> Vector2:
 
 
 func can_see_player() -> bool:
-	return _eligible()
+	return entrance_ready and _eligible()
 
 
 func reset_awareness() -> void:
@@ -121,6 +228,8 @@ func reset_awareness() -> void:
 	_locked_banana_arc.clear()
 	_visual.position = _visual_home
 	_visual.scale = Vector2.ONE * _scale
+	if not entrance_ready:
+		_paint_entrance()
 	_update_attack_drawing()
 
 
@@ -171,6 +280,8 @@ func _local_turn_available() -> bool:
 			continue
 		if other.action in [Action.TELL, Action.STRIKE]:
 			return false
+		if other.entrance_first and other._entrance_running and other.entrance_progress < 1.0:
+			return false
 		# Una banana sigue en el aire cuando el mono ya está recogiendo
 		# el brazo. No iniciar otra orden sobre el mismo aterrizaje.
 		for shot in other._attacks:
@@ -185,6 +296,9 @@ func _physics_process(delta: float) -> void:
 	if absf(player.global_position.x - global_position.x) > SIMULATION_RANGE:
 		if action != Action.ROAM or not _attacks.is_empty():
 			reset_awareness()
+		return
+	if not entrance_ready:
+		_tick_entrance(delta)
 		return
 	clock += delta
 	_rest = maxf(0, _rest - delta)
@@ -586,6 +700,8 @@ func _animate(delta: float) -> void:
 func _draw() -> void:
 	if design.is_empty() or not active:
 		return
+	if not entrance_ready and entrance_progress < 1.0:
+		ENTRANCE_ART.draw(self, entrance_cue, entrance_progress, _height, is_flyer())
 	var color: Color = design.color
 	var attack: String = design.attack
 	if action == Action.TELL:

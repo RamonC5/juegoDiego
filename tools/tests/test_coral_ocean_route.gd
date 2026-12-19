@@ -138,6 +138,9 @@ func _check_tidal_choices(number: int, id: String) -> void:
 	var physical := true
 	var habitat := true
 	var alternates := true
+	var shelters := 0
+	var warning_before_force := true
+	var directions: Array[float] = []
 	for water: CoralWater in stage.ocean_paths:
 		for reef in water.reef_flows:
 			total += 1
@@ -151,6 +154,13 @@ func _check_tidal_choices(number: int, id: String) -> void:
 			habitat = habitat and water.shore_distance(x) >= 750.0
 			habitat = habitat and stage.ocean_passages.any(func(opening: Dictionary) -> bool:
 				return opening.habitat != &"wreck" and opening.point == reef.center)
+			if reef.shelter_center.is_finite():
+				shelters += int(reef.shelter(reef.shelter_center) > 0.96
+					and reef.shelter(reef.shelter_center + Vector2(180.0, 0)) < 0.01)
+			if reef.warned:
+				directions.append(reef.direction)
+				warning_before_force = warning_before_force and reef.warning(0.55 - reef.phase) > 0.8 \
+					and reef.warning(active) < 0.01 and reef.strength(active) > reef.strength(0.55 - reef.phase) * 3.0
 			if number == 1:
 				alternates = alternates and is_equal_approx(reef.strength(active), reef.strength(quiet))
 			elif number == 2:
@@ -163,6 +173,11 @@ func _check_tidal_choices(number: int, id: String) -> void:
 	_check(total >= [12, 8, 8][number - 1] and habitat,
 		"%s: %d mareas de arrecife ligadas a una abertura física, fuera del vadeo" % [id, total])
 	_check(physical and alternates, id + ": elige el flujo, cambia de estrato o pasa bajo el pulso según la aventura")
+	if number == 1:
+		_check(shelters >= 4, id + ": hay remansos protegidos y corriente abierta entre ellos")
+	if number == 3:
+		_check(shelters >= 6 and directions.has(1.0) and directions.has(-1.0) and warning_before_force,
+			id + ": los focos avisan antes del chorro y el refugio alterna de lado")
 	_check(stage.ocean_passages.size() >= [19, 14, 15][number - 1],
 		id + ": tramos vacíos sustituidos por pasos, sin cambiar la distancia")
 

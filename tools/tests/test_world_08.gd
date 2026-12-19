@@ -117,10 +117,41 @@ func _cross_pressure(crossing: ObsidianVolcano, route_mode: int) -> bool:
 		return false
 	var decks: Array[Rect2] = crossing.call("supports_for", route_mode)
 	for deck in decks:
+		var index := decks.find(deck)
+		var steam: Array[int] = crossing.call("steam_indices")
+		if route_mode == 2 and index in steam:
+			if not await _lift_steam(crossing, index, deck):
+				return false
+			continue
 		if not await jump_to(deck.get_center().x, deck.position.y):
 			print("fallo apoyo ", deck, " real ", hero.position)
 			return false
 	return await jump_to(crossing.right_bank + 70, 600) and hero.health == 2
+
+
+func _lift_steam(crossing: ObsidianVolcano, index: int, upper: Rect2) -> bool:
+	var dock: Vector2 = crossing.call("steam_dock", index)
+	var coils: Array = crossing.get("_drive_pistons")
+	var coil: AnimatableBody2D = coils[index]
+	hero.controls.set_virtual_action(&"jump", false)
+	await step(2)
+	hero.controls.set_virtual_action(&"jump", true)
+	var attached := false
+	for frame in 125:
+		var diff := dock.x - hero.position.x
+		hero.controls.set_virtual_axis(signf(diff) if absf(diff) > 6.0 else 0.0)
+		await step(1)
+		if hero.is_on_floor():
+			for contact in hero.get_slide_collision_count():
+				if hero.get_slide_collision(contact).get_collider() == coil:
+					attached = true
+					break
+		if attached and hero.is_on_floor() and absf(hero.position.y - upper.position.y) < 3.5:
+			hero.controls.clear_virtual()
+			return check(absf(dock.y - hero.position.y) > 53.0, "La chimenea eleva a Diego en contacto real")
+	hero.controls.clear_virtual()
+	print("La chimenea no elevó a Diego: ", hero.position, " cubierta ", coil.position)
+	return false
 
 
 func _reach_high_key(d: ForestLevelDefinition, start: float, key: Vector2) -> bool:

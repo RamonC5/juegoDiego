@@ -13,6 +13,11 @@ const TEXTURE: Texture2D = preload("res://game/assets/textures/environments/bosq
 ## Las lianas de barranco siguen agarrándose al saltar como antes.
 var deliberate_grip: bool = false
 var phase_offset: float = 0.0
+var gust_offset := 0.0
+var gust_side := 0.0
+
+const GUST_CLOCK := 1.57
+const GUST_ANGLE := 0.125
 ## Las lianas de barranco conservan sus medidas; el acceso al dosel es más largo.
 var length: float = LENGTH
 var swing_amplitude: float = SWING_AMPLITUDE
@@ -32,7 +37,7 @@ func _ready() -> void:
 	alpha.shader = preload("res://game/features/levels/mechanisms/forest_asset_alpha.gdshader")
 	material = alpha
 	process_physics_priority = -12
-	angle = swing_amplitude * sin(phase_offset)
+	angle = angle_at(0.0)
 	_last_grip = grip_global_position()
 	previous_grip = _last_grip
 	_visual = Node2D.new()
@@ -48,12 +53,23 @@ func _physics_process(delta: float) -> void:
 	# Resorte amortiguado: el arrastre aporta impulso y se libera gradualmente.
 	_lean_velocity += (-_lean * 4.0 - _lean_velocity * 1.4) * delta
 	_lean = clampf(_lean + _lean_velocity * delta, -0.17, 0.17)
-	angle = swing_amplitude * sin(elapsed * SWING_SPEED + phase_offset) + _lean
+	angle = angle_at(elapsed)
 	var next_grip: Vector2 = grip_global_position()
 	previous_grip = _last_grip
 	grip_velocity = (next_grip - _last_grip) / maxf(delta, 0.001)
 	_last_grip = next_grip
 	_sync_raster()
+
+
+func gust_at(time: float) -> float:
+	var swell := sin(time * GUST_CLOCK + gust_offset)
+	# Llegada suave, ráfagas separadas y una breve calma en el cambio de lado.
+	return signf(swell) * smoothstep(0.13, 0.86, absf(swell))
+
+
+func angle_at(time: float) -> float:
+	return swing_amplitude * sin(time * SWING_SPEED + phase_offset) + _lean \
+		+ gust_side * GUST_ANGLE * gust_at(time)
 
 
 func push(axis: float, delta: float) -> void:
@@ -73,7 +89,7 @@ func reset_cycle() -> void:
 	elapsed = 0.0
 	_lean = 0.0
 	_lean_velocity = 0.0
-	angle = swing_amplitude * sin(phase_offset)
+	angle = angle_at(0.0)
 	grip_velocity = Vector2.ZERO
 	_last_grip = grip_global_position()
 	previous_grip = _last_grip

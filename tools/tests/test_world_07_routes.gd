@@ -140,6 +140,10 @@ func _fly(index: int) -> bool:
 	var at_rock := -1
 	var blockers: Array = flight.obstructions[index]
 	var steering_end := minf(landed_x, stage.DEFINITION.goal.x - 290.0)
+	var relay = flight.relays.get(index)
+	var boarded_sail := false
+	var dropped_leeward := false
+	var carried := 0
 	hero.controls.request_tap_jump()
 	_hold(true)
 	for tick in 1850:
@@ -166,6 +170,26 @@ func _fly(index: int) -> bool:
 					aim = obstacle.position.x - 86.0
 				keep = true
 			break
+		if flight.fronts.has(index):
+			var front: Rect2 = flight.fronts[index]
+			dropped_leeward = dropped_leeward or (not keep and front.grow(110.0).has_point(position))
+		if is_instance_valid(relay):
+			if relay.carries(hero):
+				boarded_sail = true
+				carried += 1
+				hero.controls.set_virtual_axis(0.0)
+				if carried < 12:
+					_hold(false)
+					await _step(1)
+					continue
+				if hero.is_on_floor():
+					hero.controls.request_tap_jump()
+			elif not boarded_sail:
+				var deck: Vector2 = relay.position
+				aim = deck.x
+				keep = absf(position.x - deck.x) > 160.0
+				if not keep and position.y > deck.y + 15.0 and hero.jumps_used < 2:
+					hero.controls.request_tap_jump()
 		_hold(keep)
 		_guide(aim)
 		await _step(1)
@@ -174,7 +198,8 @@ func _fly(index: int) -> bool:
 		if hero.is_on_floor() and hero.position.x >= gap.y + 22.0:
 			_hold(false)
 			hero.controls.set_virtual_axis(0)
-			return sustained >= 115 and hero.position.x - original_x >= gap.y - gap.x
+			var exercise: bool = (not is_instance_valid(relay) or (boarded_sail and relay.linked and carried >= 12)) 				and (not flight.fronts.has(index) or dropped_leeward)
+			return exercise and sustained >= (102 if is_instance_valid(relay) else 115) and hero.position.x - original_x >= gap.y - gap.x
 	_hold(false)
 	print("Vuelo detenido en %s para %s, contacto=%s y bloque=%d, apoyo=%s" %
 		[hero.position, gap, hero.is_on_wall(), at_rock, hero.is_on_floor()])

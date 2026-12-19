@@ -26,6 +26,10 @@ var _valve_modes: Array[int] = []
 var _cool_pistons: Array[AnimatableBody2D] = []
 var _drive_pistons: Array[AnimatableBody2D] = []
 var _drive_surfaces: Array[Rect2] = []
+var _steam_stops: Array[int] = []
+var _steam_ratios := {}
+var _basalt_decks: Array[StaticBody2D] = []
+var _steam_art_clock := 0.0
 
 
 func _ready() -> void:
@@ -48,14 +52,24 @@ func _ready() -> void:
 			fractions = [0.125, 0.275, 0.425, 0.575, 0.725, 0.875]
 		for i in fractions.size():
 			var x: float = left_bank + span * fractions[i] - 56.0
-			surfaces.append(Rect2(x, 599.0, 112.0, 19.0))
+			var low_y := 633.0 + 13.0 * float(i % 2) if phase_number == 3 else 599.0
+			surfaces.append(Rect2(x, low_y, 112.0, 19.0))
 			if dual:
 				var arch := 1.0 - absf(float(fractions[i]) - 0.5) * 2.0
 				var upper := (572.0 - arch * 131.0) if phase_number == 3 else (582.0 - arch * 115.0)
 				_drive_surfaces.append(Rect2(x, upper, 112.0, 19.0))
 
-	_build_coils(surfaces, _cool_pistons)
-	_build_coils(_drive_surfaces, _drive_pistons)
+	if not practice and phase_number == 3:
+		_build_basalt_decks()
+	else:
+		_build_coils(surfaces, _cool_pistons)
+	if phase_number == 2 and not practice and chamber_index % 2 == 0:
+		_steam_stops.append(1)
+		if _drive_surfaces.size() >= 6:
+			_steam_stops.append(4)
+		for index in _steam_stops:
+			_steam_ratios[index] = 0.0
+	_build_coils(_drive_surfaces, _drive_pistons, true)
 	stage.biome_respawned.connect(_on_respawn)
 	queue_redraw()
 
@@ -81,10 +95,47 @@ func settled() -> bool:
 	return mode != CLOSED and _pressure >= 0.999
 
 
-func _build_coils(decks: Array[Rect2], output: Array[AnimatableBody2D]) -> void:
-	for deck in decks:
+func lava_surface() -> float:
+	if phase_number == 3 and mode == COOL:
+		return lerpf(724.0, 890.0, smoothstep(0.0, 1.0, _pressure))
+	return 724.0
+
+
+func steam_indices() -> Array[int]:
+	return _steam_stops.duplicate()
+
+
+func steam_dock(index: int) -> Vector2:
+	assert(index in _steam_stops)
+	return _drive_pistons[index].get("deck_home")
+
+
+func _build_basalt_decks() -> void:
+	for deck in surfaces:
+		var step := StaticBody2D.new()
+		step.position = deck.get_center()
+		step.collision_layer = 0
+		step.collision_mask = 0
+		var shape := CollisionShape2D.new()
+		var tile := RectangleShape2D.new()
+		tile.size = deck.size
+		shape.shape = tile
+		shape.one_way_collision = true
+		shape.one_way_collision_margin = 8.0
+		step.add_child(shape)
+		add_child(step)
+		_basalt_decks.append(step)
+
+
+func _build_coils(decks: Array[Rect2], output: Array[AnimatableBody2D], driven: bool = false) -> void:
+	for index in decks.size():
+		var deck := decks[index]
 		var piston := PISTON.new()
-		piston.deck_home = Vector2(deck.get_center().x, 600.0 if practice else 733.0)
+		var dock := 600.0 if practice else 733.0
+		if driven and index in _steam_stops:
+			# El andén inferior se recoge por contacto, no por el reloj.
+			dock = minf(588.0, deck.position.y + 92.0)
+		piston.deck_home = Vector2(deck.get_center().x, dock)
 		piston.travel = piston.deck_home.y - deck.position.y
 		add_child(piston)
 		piston.collision_layer = 0
@@ -98,6 +149,8 @@ func _on_respawn(at: Vector2) -> void:
 	if right_bank >= at.x:
 		mode = CLOSED
 		_pressure = 0.0
+		for index in _steam_stops:
+			_steam_ratios[index] = 0.0
 		_hint_sent = false
 		_update_coils()
 		queue_redraw()
@@ -122,6 +175,10 @@ func _physics_process(delta: float) -> void:
 			stage.hint_requested.emit("VÁLVULA DE ENSAYO · Agáchate sobre la base de cobre. Tú pones el vapor en marcha.")
 		elif _drive_surfaces.is_empty():
 			stage.hint_requested.emit("TUBERÍA DE REFRIGERACIÓN · Agáchate sobre la válvula de cobre para levantar el paso bajo.")
+		elif phase_number == 3:
+			stage.hint_requested.emit("DERIVACIÓN · La rueda conduce la lava al aliviadero y descubre la senda. La palanca deja la lava alta y abre el paso elevado.")
+		elif not _steam_stops.is_empty():
+			stage.hint_requested.emit("CHIMENEAS · Abre la palanca. Aterriza en la bandeja de vapor: tu peso activa el ascenso. Salta hacia la siguiente.")
 		else:
 			stage.hint_requested.emit("DOS CIRCUITOS · Agáchate en la rueda de radios para enfriar el paso bajo o en la de palanca para elevar los pistones.")
 	var handle := _handle_under(hero)
@@ -134,14 +191,51 @@ func _physics_process(delta: float) -> void:
 		if _press >= PRESS_SECONDS:
 			mode = _valve_modes[handle]
 			_pressure = 0.0
+			for index in _steam_stops:
+				_steam_ratios[index] = 0.0
 			_press = 0.0
-			stage.hint_requested.emit("PASO BAJO · El refrigerante endurece las losas. El circuito queda abierto."
-				if mode == COOL else "PASO ALTO · El vapor impulsa los pistones. Sube de uno a otro.")
+			if phase_number == 3:
+				stage.hint_requested.emit("ALIVIADERO · La lava baja y deja las rocas al descubierto."
+					if mode == COOL else "RAMAL ALTO · La lava vuelve al cauce. Cruza por las cubiertas elevadas.")
+			else:
+				stage.hint_requested.emit("PASO BAJO · El refrigerante endurece las losas. El circuito queda abierto."
+					if mode == COOL else "PASO ALTO · El vapor impulsa los pistones. Sube de uno a otro.")
 		queue_redraw()
 	if mode != CLOSED and _pressure < 1.0:
 		_pressure = minf(1.0, _pressure + delta / FILL_SECONDS)
 		_update_coils()
 		queue_redraw()
+	if mode == DRIVE and not _steam_stops.is_empty() and settled():
+		_ride_steam(hero, delta)
+	if phase_number == 3 and hero.position.x > left_bank + 14.0 and hero.position.x < right_bank - 14.0 			and hero.position.y >= lava_surface() + 8.0:
+		# La cota visible y el contacto caliente comparten la misma superficie.
+		var source := Vector2(clampf(hero.position.x, left_bank + 48.0, right_bank - 48.0), lava_surface())
+		hero.take_damage(stage.to_global(source))
+
+
+func _ride_steam(hero: DiegoPlayer, delta: float) -> void:
+	for index in _steam_stops:
+		var coil: AnimatableBody2D = _drive_pistons[index]
+		if absf(hero.position.x - coil.position.x) > 370.0:
+			continue
+		var standing := false
+		if hero.is_on_floor():
+			for i in hero.get_slide_collision_count():
+				var hit := hero.get_slide_collision(i)
+				if hit.get_collider() == coil and hit.get_normal().y < -0.75:
+					standing = true
+					break
+		var old: float = _steam_ratios[index]
+		# A pie mantiene la cima. Cerca, la presión cae lentamente para que
+		# se pueda regresar desde la bandeja siguiente tras un salto corto.
+		var target := 1.0 if standing else (old if absf(hero.position.x - coil.position.x) < 114.0 else 0.0)
+		var lift := move_toward(old, target, delta * (2.05 if standing else 0.55))
+		if is_equal_approx(lift, old):
+			continue
+		_steam_ratios[index] = lift
+		coil.call("read_chamber", lift, lift, true)
+	_steam_art_clock = fposmod(_steam_art_clock + delta, TAU * 8.0)
+	queue_redraw()
 
 
 func _handle_under(hero: DiegoPlayer) -> int:
@@ -155,23 +249,31 @@ func _handle_under(hero: DiegoPlayer) -> int:
 
 func _update_coils() -> void:
 	_drive_coils(_cool_pistons, mode == COOL)
-	_drive_coils(_drive_pistons, mode == DRIVE)
+	_drive_coils(_drive_pistons, mode == DRIVE, true)
+	for i in _basalt_decks.size():
+		_basalt_decks[i].collision_layer = 1 if mode == COOL and lava_surface() > surfaces[i].position.y + 64.0 and _pressure > 0.45 else 0
 
 
-func _drive_coils(deck_group: Array[AnimatableBody2D], active: bool) -> void:
+func _drive_coils(deck_group: Array[AnimatableBody2D], active: bool, driven: bool = false) -> void:
 	for i in deck_group.size():
 		var coil = deck_group[i]
 		var lag := 0.45 * float(i) / float(maxi(deck_group.size() - 1, 1))
 		var progress := smoothstep(lag, 1.0, _pressure) if active else 0.0
 		coil.visible = active
 		coil.collision_layer = 1 if active and progress > 0.86 else 0
-		coil.read_chamber(progress, progress, active)
+		var lift: float = _steam_ratios[i] if active and driven and i in _steam_stops else progress
+		coil.read_chamber(progress, lift, active)
 
 
 func _draw() -> void:
+	if mode == DRIVE and settled():
+		for index in _steam_stops:
+			_draw_steam_chimney(index)
 	var span := right_bank - left_bank
 	var line_y := 653.0 if practice else 695.0
-	if forged_channel:
+	if phase_number == 3 and not practice:
+		_draw_diversion(span)
+	elif forged_channel:
 		# La lava visible se extiende bajo las antiguas piedras retiradas.
 		draw_rect(Rect2(left_bank, 724.0, span, 460.0), Color("71312e"))
 		draw_rect(Rect2(left_bank, 724.0, span, 27.0), Color("ed682f"))
@@ -211,6 +313,40 @@ func _draw() -> void:
 		if active or fill > 0.0:
 			draw_arc(tap, 22.0, -PI / 2.0, -PI / 2.0 + TAU * (_pressure if active else fill),
 				24, lip, 2.0, true)
+
+
+func _draw_steam_chimney(index: int) -> void:
+	var dock := steam_dock(index)
+	var mast := Rect2(dock.x - 35.0, dock.y + 19.0, 70.0, 733.0 - dock.y)
+	ART.slab(self, mast, ART.IRON, Color("8c7c75"))
+	ART.slab(self, Rect2(dock.x - 32.0, dock.y + 19.0, 64.0, 11.0), ART.BRONZE, COPPER)
+	var progress: float = _steam_ratios[index]
+	for i in 4:
+		var shift := fposmod(_steam_art_clock * (0.8 if progress > 0.0 else 0.32) + i * 0.253, 1.0)
+		var puff := dock + Vector2(sin(shift * TAU + i) * 28.0, 16.0 - shift * (54.0 + progress * 96.0))
+		draw_arc(puff, 8.0 + 10.0 * shift, PI * 0.82, PI * 2.26, 15,
+			Color(0.98, 0.91, 0.83, sin(shift * PI) * (0.51 + progress * 0.27)), 3.1, true)
+
+
+func _draw_diversion(span: float) -> void:
+	var surface := lava_surface()
+	# El telón de basalto cubre el antiguo cauce fijo; la lámina que queda
+	# coincide con la región física de calor. No altera fondos ni arenas.
+	draw_rect(Rect2(left_bank, 724.0, span, 465.0), Color("4a3039"))
+	draw_rect(Rect2(left_bank, surface, span, 1150.0 - surface), Color("71312e"))
+	draw_rect(Rect2(left_bank, surface, span, 27.0), Color("ed682f"))
+	draw_line(Vector2(left_bank, surface), Vector2(right_bank, surface), Color("ffbd69"), 5.3, true)
+	if mode == COOL:
+		var sluice := Rect2(left_bank + span * 0.5 - 45, 668, 90, surface - 641.0)
+		ART.slab(self, sluice, ART.IRON, Color("956b54"))
+		draw_line(sluice.get_center() - Vector2(0, sluice.size.y * 0.5), Vector2(sluice.get_center().x, surface),
+			Color("de653baf"), 7.0, true)
+		for i in surfaces.size():
+			var deck := surfaces[i]
+			if _basalt_decks[i].collision_layer == 0:
+				continue
+			ART.slab(self, deck, ART.OBSIDIAN, Color("b4a094"))
+			draw_line(deck.position + Vector2(4, 0), Vector2(deck.end.x - 4, deck.position.y), Color("ead0a9"), 3.2, true)
 
 
 func _pipe(points: PackedVector2Array, active: bool) -> void:

@@ -5,16 +5,18 @@
 | Aventura | Qué decide Diego | Cruces físicos |
 | --- | --- | --- |
 | 8-1 · La calzada de ceniza | Ensaya en suelo firme. Agáchate en una rueda de cobre para enviar refrigerante al canal y elevar tres apoyos. Los antiguos saltos de basalto forman una fragua larga con seis apoyos controlados. | 4 |
-| 8-2 · La forja dormida | Elige entre enfriar el paso bajo con la rueda de radios o dirigir vapor a la pasarela alta con la palanca. La rueda queda más atrás y la palanca más cerca del borde; ambos circuitos pueden recorrerse en sentido contrario. | 6 |
-| 8-3 · El borde del cráter | Encadena canales, recodos de fragua y dos pisos de pistones. Decide antes de cada salto si prefieres mantener la ruta baja o ganar altura con otro circuito. Ambas rutas dejan visible el destino antes del salto. | 7 |
+| 8-2 · La forja dormida | Abre la palanca y llega con un salto a la bandeja baja de una chimenea; el peso pone en marcha el vapor y Diego asciende de verdad antes del siguiente salto. El circuito refrigerado ofrece la alternativa inferior. | 6 |
+| 8-3 · El borde del cráter | La rueda desvía la lava por un aliviadero, baja su superficie y destapa rocas fijas. La palanca deja lava alta y habilita la galería elevada; cambiar de orilla no bloquea la vuelta. | 7 |
 
 Un cruce no aparece al esperar ni tiene una losa automática que lo sustituya:
 el interruptor es el propio gesto clásico de agacharse encima de la base
 metálica. Los tubos, radios, palancas, manómetros y émbolos anuncian físicamente
 qué camino se está formando. La carga dura menos de un segundo; no hay una
-ventana contrarreloj. El paso se mantiene desplegado para retroceder y ambas
-orillas tienen control. Reaparecer conserva el estado de los cruces anteriores
-al guardado y rearma los posteriores. La pausa congela la presión.
+ventana contrarreloj. En 8-2, la bandeja espera al pasajero, sube al tocarla y
+mantiene altura mientras Diego la pisa. En 8-3, el límite de calor acompaña
+la lámina visible de lava. Ambas orillas tienen control. Reaparecer conserva
+el circuito de los cruces anteriores al guardado y rearma los posteriores. La
+pausa congela presión, ascenso y descenso.
 
 No se ha ampliado el trazado horizontal ni se han añadido llaves, faroles,
 enemigos o coleccionables. Exactamente tres llaves de obsidiana y dos faroles
@@ -44,11 +46,12 @@ las válvulas. El rescate y el resultado guardado son los mismos.
 
 ## Pruebas
 
-- `tools/tests/test_world_08.gd`: 83 comprobaciones, sin fallos. Las tres rutas
+- `tools/tests/test_world_08.gd`: 85 comprobaciones, sin fallos. Las tres rutas
   completas desde el inicio hasta la puerta, sin recolocar a Diego, con combate
-  aislado. Recorre los 17 cruces con refrigerante y vapor, y verifica llaves,
+  aislado. Recorre los 17 cruces con refrigerante y vapor, verifica contacto y elevación
+  en las chimeneas de 8-2, y comprueba llaves,
   faroles, paso por los secretos cerrados y victoria persistida.
-- `tools/tests/test_biome_wind_heat.gd`: 91 comprobaciones, sin fallos, entre
+- `tools/tests/test_biome_wind_heat.gd`: 74 comprobaciones, sin fallos, entre
   Cielo y Volcán. Gesto clásico real normal y con lados invertidos, pausa,
   retorno cambiando de circuito y rearme selectivo de los faroles.
 - `tools/tests/test_campaign_main_rhythm.gd`: prueba cada ruta real y aterriza

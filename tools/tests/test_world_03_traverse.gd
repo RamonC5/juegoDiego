@@ -3,6 +3,7 @@ extends "res://tools/tests/test_coral_level_02.gd"
 ## RUINAS_SUITE=1/2/3 permite ejecutar los recorridos por separado.
 
 const ROOM := preload("res://game/features/levels/biomes/solar_pyramid_room.gd")
+const SAND_ROOM := preload("res://game/features/levels/biomes/solar_sand_room.gd")
 var cleared_rooms := 0
 
 const PATTERNS := [
@@ -90,8 +91,8 @@ func _run() -> void:
 			_finish()
 			return
 	var won: bool = await _move_to(stage.DEFINITION.goal.x - 20)
-	check(won and stage.completed and stage.collected_keys.size() == 3 and cleared_rooms == 11,
-		"Ruta continua, once cámaras obligatorias, tres llaves y victoria")
+	check(won and stage.completed and stage.collected_keys.size() == 3 and cleared_rooms == [4, 3, 3][level_number - 1],
+		"Ruta continua, salas propias, tres llaves y victoria")
 	check(LevelProgress.new(storage + ".progress").is_completed(data.level_id), "Resultado guardado")
 	print("RUINAS 3-%d: %.1f s simulados sin combate; no es duración observada de primera partida." % [level_number, stage.seconds])
 	DirAccess.remove_absolute(storage + ".progress")
@@ -100,10 +101,11 @@ func _run() -> void:
 
 
 func _move_to(x: float, limit: int = 1800) -> bool:
-	for room: ROOM in stage.get_meta(&"pyramid_chambers", []):
-		var shutter := room.position.x + room.WALL_X
+	for room in stage.get_meta(&"pyramid_chambers", []):
+		var shutter: float = room.position.x + ROOM.WALL_X
 		if hero.position.x < shutter and x >= shutter and room.passage == 0:
-			if not await _solve_chamber(room):
+			var crossed: bool = await _solve_chamber(room as ROOM) if room is ROOM else await _solve_sand_chamber(room as SAND_ROOM)
+			if not crossed:
 				print("No se pudo cruzar %s: %s %s" % [room.name, room.passage, hero.position])
 				return false
 			cleared_rooms += 1
@@ -140,6 +142,51 @@ func _solve_chamber(room: ROOM) -> bool:
 		hero.controls.clear_virtual()
 		await step(4)
 	return room.passage == room.OPEN_HIGH and await super._move_to(x + 617.0) 		and absf(hero.position.y - room.CREST) < 4.0
+
+
+func _solve_sand_chamber(room: SAND_ROOM) -> bool:
+	if room == null:
+		return false
+	var x := room.position.x
+	if not await super._move_to(x + SAND_ROOM.LEVER_X):
+		return false
+	if room.phase == 3 or room.variant == 1:
+		hero.controls.set_virtual_action(&"crouch", true)
+		await step(24)
+		hero.controls.clear_virtual()
+		await step(4)
+	if room.phase == 2:
+		await step(143)
+		if room.passage != room.OPEN_HIGH or not room._low_buried:
+			return false
+		if (not await _climb_sand_support(x + 185.0, 535.0)
+				or not await _climb_sand_support(x + 283.0, 454.0)
+				or not await _climb_sand_support(x + 397.0, ROOM.CREST)):
+			return false
+	else:
+		await step(93)
+		if not await jump_to(x + 140.0, 548.0) or not await jump_to(x + 258.0, 454.0):
+			return false
+		if room.variant != 0:
+			if not await super._move_to(x + SAND_ROOM.LEFT_X + 19.0):
+				return false
+			hero.controls.set_virtual_action(&"crouch", true)
+			await step(22)
+			hero.controls.clear_virtual()
+		await step(91)
+		if not room._second or room.passage != room.OPEN_HIGH or not await jump_to(x + 404.0, ROOM.CREST):
+			return false
+	return await super._move_to(x + 617.0) and absf(hero.position.y - ROOM.CREST) < 4.0
+
+
+func _climb_sand_support(x: float, y: float) -> bool:
+	# La duna permite saltarse un borde; no repetir hacia abajo si el salto
+	# ya aterrizó sobre la siguiente terraza física.
+	if hero.is_on_floor() and hero.position.y <= y + 4.0:
+		return true
+	if await jump_to(x, y):
+		return true
+	return hero.is_on_floor() and hero.position.y < y - 4.0
 
 
 func _solve_sun_gate() -> bool:

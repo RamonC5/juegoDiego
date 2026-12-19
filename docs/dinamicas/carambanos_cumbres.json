@@ -1,0 +1,70 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "estado": "ampliacion",
+  "fuentes": [
+    {
+      "ruta": "docs/worlds/recorridos-campana-8020.md",
+      "revision": "c4e95adaeefb1c9793d0f29ce7ff0f51942ba037",
+      "observacion": "Base comprobada de geometría, controles y persistencia 0.39."
+    }
+  ],
+  "controles": {
+    "tactil": "Dirección y salto clásicos; mitades intercambiables.",
+    "teclado": "Dirección y salto de la configuración actual.",
+    "mando": "Dirección y salto de la configuración actual."
+  },
+  "minutos_estimados": [
+    0.15,
+    0.5
+  ],
+  "dificultad": "Intermedia; primero en un claro donde reconocer el aviso y después cerca de una decisión física. Los minutos se refieren al encuentro, no a una medición de partida.",
+  "persistencia": {
+    "al_morir": "Rearmar el encuentro y volver al farol sin perder llaves ya recogidas.",
+    "al_cerrar": "No añadir campos al perfil; conservar progreso, colección y equipamiento existentes.",
+    "al_rejugar": "Restablecer el encuentro con los mismos lugares y ventanas."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Contorno físico, movimiento y sombra.",
+    "equivalencia_visual_sonora": "El aviso visual permite reaccionar en silencio.",
+    "legibilidad_movil": "Enmarcar el aviso y la alternativa antes de cruzar.",
+    "ajustes_control": "No añadir botones ni modificar configuraciones de control."
+  },
+  "id": "carambanos_cumbres",
+  "nombre": "Techo de carámbanos",
+  "objetivo": "Leer la caída y cambiar la trazada sin frenar la pista de hielo.",
+  "dependencias": [
+    {
+      "id": "descenso_helado",
+      "estado": "implementada",
+      "detalle": "Usar la inercia de Cumbres y conservar exactamente sus cuatro descansos de nieve."
+    }
+  ],
+  "aprendizaje": {
+    "presentacion": "Observar fracturas y sombra desde un tramo libre.",
+    "practica": "Cambiar de trayectoria antes de un carámbano aislado.",
+    "combinacion": "Saltar entre ventanas claras y aprovechar el nuevo apoyo cuando se asiente."
+  },
+  "reglas": {
+    "activacion": "Fractura en una posición prevista al acercarse.",
+    "exito": "Cruzar por la trayectoria libre o por el apoyo asentado.",
+    "fallo": "Contacto con el hielo mientras cae, nunca con el aviso.",
+    "recuperacion": "No bloquear ambos carriles y permitir reintentar desde el farol."
+  },
+  "feedback": [
+    "Grieta, escarcha y sombra antes del impacto",
+    "Hielo asentado con perfil diferenciable"
+  ],
+  "recompensa": "Paso hacia las llaves existentes, sin añadir un coleccionable.",
+  "validacion": {
+    "funcional": [
+      "Verificar caída, daño, colisión de apoyo y pausa",
+      "Comprobar que siguen los cuatro puntos de nieve y dos guardados"
+    ],
+    "jugando": [
+      "Cruzar con gesto clásico en ambos lados",
+      "Hacer un primer intento en móvil con sonido desactivado"
+    ],
+    "evidencias": []
+  }
+}

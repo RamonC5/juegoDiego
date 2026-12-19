@@ -7,6 +7,15 @@ const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const PIECES := 5
 const STEP_SECONDS := 0.175
 const HOLD_BY_LEVEL := [4.25, 3.70, 3.25]
+const TERRACE_HEIGHTS := [0.0, -49.0, -96.0, -49.0, 0.0]
+const UPPER_HEIGHTS := [0.0, -63.0, -124.0, -63.0, 0.0]
+const LOWER_HEIGHTS := [0.0, 45.0, 14.0, 45.0, 0.0]
+enum Crossing { WAVE, TERRACES, FORK }
+var crossing := Crossing.WAVE
+var upper_branch := false
+var _terraces: Array[AnimatableBody2D] = []
+var _branch_latch := false
+var _shape_offsets := PackedFloat32Array()
 var stage: ForestStage
 var decks: Array[CollisionShape2D] = []
 var piece_rects: Array[Rect2] = []
@@ -20,6 +29,11 @@ var _briefed := false
 func _ready() -> void:
 	super._ready()
 	stage = get_parent() as ForestStage
+	if stage._authored_campaign:
+		if stage.DEFINITION.level_number == 2:
+			crossing = Crossing.TERRACES
+		elif stage.DEFINITION.level_number == 3:
+			crossing = Crossing.FORK
 	# RootBridge concentra las señales y contratos de recuperación. Su
 	# rectángulo único se retira: cada faceta tiene su propio apoyo.
 	remove_child(_shape)
@@ -41,7 +55,18 @@ func _ready() -> void:
 		collider.disabled = true
 		collider.one_way_collision = true
 		collider.one_way_collision_margin = 8.0
-		add_child(collider)
+		var tile: AnimatableBody2D
+		if crossing == Crossing.WAVE:
+			add_child(collider)
+		else:
+			tile = AnimatableBody2D.new()
+			tile.collision_layer = 1
+			tile.collision_mask = 0
+			tile.sync_to_physics = true
+			add_child(tile)
+			tile.add_child(collider)
+		_terraces.append(tile)
+		_shape_offsets.append(0.0)
 		decks.append(collider)
 	# El fondo es para recuperarse, no una senda inferior de orilla a orilla.
 	# Cada mitad conserva peldaños de vuelta al mismo lado.
@@ -65,6 +90,8 @@ func reset_closed() -> void:
 	state = State.CLOSED
 	_progress = 0.0
 	_shore = 0
+	_branch_latch = false
+	upper_branch = false
 	_cancel_wave()
 	set_physics_process(false)
 	queue_redraw()
@@ -74,6 +101,8 @@ func restore_open() -> void:
 	state = State.OPEN
 	_progress = 1.0
 	_shore = 0
+	_branch_latch = false
+	upper_branch = false
 	_cancel_wave()
 	set_physics_process(true)
 	queue_redraw()
@@ -81,8 +110,11 @@ func restore_open() -> void:
 
 func _cancel_wave() -> void:
 	wave_age = -1.0
-	for collider in decks:
-		collider.set_deferred("disabled", true)
+	for i in decks.size():
+		decks[i].set_deferred("disabled", true)
+		if _terraces[i] != null:
+			_terraces[i].position.y = 0.0
+		_shape_offsets[i] = 0.0
 
 
 func _physics_process(delta: float) -> void:
@@ -105,21 +137,38 @@ func _physics_process(delta: float) -> void:
 			shore = 1
 		elif feet.x > width and feet.x <= width + 130.0:
 			shore = -1
-	if shore != 0 and shore != _shore:
+	var choosing_upper := crossing == Crossing.FORK and shore != 0 and hero.controls.held(&"crouch")
+	if shore != 0 and (shore != _shore or (choosing_upper and not _branch_latch)):
 		if not _briefed:
 			_briefed = true
-			stage.hint_requested.emit("La piedra de la orilla lanza un eco. Sigue su luz antes de que se apaguen los cristales. Puedes volver a encenderlo desde ambas orillas.")
-		# Entrar por el lado opuesto rearma solo cuando Diego ya pisó tierra.
+			stage.hint_requested.emit(_crossing_hint())
+		# Los dos extremos leen la misma decisión. Soltar agachado no
+		# cambia el ramal debajo de Diego: solo se elige con los pies en tierra.
 		wave_direction = shore
+		upper_branch = choosing_upper
 		wave_age = 0.0
+	_branch_latch = choosing_upper
 	_shore = shore
 	if wave_age < 0.0:
 		return
 	wave_age += delta
-	var hold := float(HOLD_BY_LEVEL[stage.DEFINITION.level_number - 1])
+	var hold := hold_seconds()
 	for i in PIECES:
-		var age := wave_age - float(i if wave_direction > 0 else PIECES - 1 - i) * STEP_SECONDS
+		var age := _piece_age(i)
 		var enabled := age >= 0.0 and age < hold
+		var y := 0.0
+		if enabled:
+			if crossing == Crossing.TERRACES:
+				# Cada apoyo sube con la luz, se sostiene al cruzar y
+				# oscila suavemente antes de decaer el eco.
+				y = float(TERRACE_HEIGHTS[i]) * (0.72 + 0.28 * smoothstep(0.0, 0.82, age))
+				y += 15.0 * sin(TAU * age / 2.45) * sin(PI * float(i) / float(PIECES - 1))
+			elif crossing == Crossing.FORK:
+				var lane := UPPER_HEIGHTS if upper_branch else LOWER_HEIGHTS
+				y = float(lane[i]) * (0.80 + 0.20 * smoothstep(0.0, 0.64, age))
+		if _terraces[i] != null and not is_equal_approx(_shape_offsets[i], y):
+			_shape_offsets[i] = y
+			_terraces[i].position.y = y
 		if decks[i].disabled == enabled:
 			decks[i].set_deferred("disabled", not enabled)
 	if wave_age > hold + PIECES * STEP_SECONDS:
@@ -130,6 +179,46 @@ func _physics_process(delta: float) -> void:
 	if _visual_clock <= 0.0:
 		_visual_clock = 0.043
 		queue_redraw()
+
+
+func hold_seconds() -> float:
+	if crossing == Crossing.TERRACES:
+		return 6.25
+	if crossing == Crossing.FORK:
+		return 7.0 if upper_branch else 5.9
+	return float(HOLD_BY_LEVEL[stage.DEFINITION.level_number - 1])
+
+
+func _piece_age(i: int) -> float:
+	return -1.0 if wave_age < 0.0 else wave_age - float(i if wave_direction > 0 else PIECES - 1 - i) * STEP_SECONDS
+
+
+func _crossing_hint() -> String:
+	match crossing:
+		Crossing.TERRACES:
+			return "El eco levanta las cornisas. Salta de una a otra mientras brillan; la luz baja por el otro lado."
+		Crossing.FORK:
+			return "De pie, el eco baja a la garganta. Agáchate en la veta para alimentar el arco alto, que dura más. Elige desde cualquier orilla."
+	return "La piedra de la orilla lanza un eco. Sigue su luz antes de que se apaguen los cristales. Puedes volver a encenderlo desde ambas orillas."
+
+
+func _draw_branches() -> void:
+	var arch := PackedVector2Array()
+	var lower := PackedVector2Array()
+	var height := TERRACE_HEIGHTS if crossing == Crossing.TERRACES else UPPER_HEIGHTS
+	for i in PIECES:
+		var center := Vector2(piece_rects[i].get_center().x, 13.0)
+		arch.append(center + Vector2(0, float(height[i])))
+		lower.append(center + Vector2(0, float(LOWER_HEIGHTS[i])))
+	draw_polyline(arch, Color("7e66a0") if not upper_branch else Color("e6c6ee"), 3.0, true)
+	if crossing == Crossing.FORK:
+		draw_polyline(lower, Color("618c91") if upper_branch else Color("98e3e1"), 3.0, true)
+	for i in range(1, PIECES - 1):
+		var knot := arch[i]
+		var mount := PackedVector2Array([knot + Vector2(-7, 0), knot + Vector2(0, -9),
+			knot + Vector2(7, 0), knot + Vector2(0, 9)])
+		draw_colored_polygon(mount, Color("9578ba"))
+		draw_line(knot + Vector2(-3, 0), knot + Vector2(0, -7), Color("e1cce8"), 1.2, true)
 
 
 func _draw() -> void:
@@ -146,10 +235,13 @@ func _draw() -> void:
 		var plate := Rect2(origin, -7, 48, 10)
 		ART.slab(self, plate, ART.AMETHYST, Color("c8c0f1") if state == State.OPEN else Color("8a7394"))
 		draw_line(plate.position + Vector2(5, 0), Vector2(plate.end.x - 5, plate.position.y), Color("c2dbe5"), 1.6, true)
+	if crossing != Crossing.WAVE:
+		_draw_branches()
 	for i in PIECES:
 		var box := piece_rects[i]
-		var hold := 4.0 if not is_instance_valid(stage) else float(HOLD_BY_LEVEL[stage.DEFINITION.level_number - 1])
-		var age := -1.0 if wave_age < 0.0 else wave_age - float(i if wave_direction > 0 else PIECES - 1 - i) * STEP_SECONDS
+		box.position.y = _shape_offsets[i]
+		var hold := hold_seconds()
+		var age := _piece_age(i)
 		if age < 0.0 or age >= hold:
 			# Solo las pequeñas puntas del brote quedan bajo el recorrido.
 			for offset in [0.26, 0.64]:
@@ -159,8 +251,8 @@ func _draw() -> void:
 			continue
 		var at := box.position
 		var end := Vector2(box.end.x, at.y)
-		var tip := Vector2(box.get_center().x, 27.0 + float(i % 2) * 7.0)
-		var face := PackedVector2Array([at, end, end + Vector2(-7, 15), tip, Vector2(at.x + 7, 15)])
+		var tip := Vector2(box.get_center().x, at.y + 27.0 + float(i % 2) * 7.0)
+		var face := PackedVector2Array([at, end, end + Vector2(-7, 15), tip, at + Vector2(7, 15)])
 		var fading := smoothstep(hold - 0.85, hold, age)
 		var light := Color("def8fa").lerp(Color("ac7fac"), fading)
 		ART.facet(self, face, Rect2(box.position, Vector2(box.size.x, 36)), ART.AMETHYST, light, Color("7a619d"))

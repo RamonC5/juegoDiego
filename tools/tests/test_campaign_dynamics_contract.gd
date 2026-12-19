@@ -54,17 +54,22 @@ func _run() -> void:
 						same_keys = same_keys and key.slot == i and is_equal_approx(key.position.x, known.x) and key.position.y < 240.0
 				elif world == 3:
 					var rooms: Array = stage.get_meta(&"pyramid_chambers", [])
-					same_keys = rooms.size() == 11 and stage.level_keys.size() == 3
+					var mirrors: Array = stage.get_meta(&"pyramid_mirrors", [])
+					var sand: Array = stage.get_meta(&"pyramid_sand_rooms", [])
+					var lock_rooms := rooms.filter(func(room: Node2D): return bool(room.get("holds_key")))
+					same_keys = lock_rooms.size() == 3 and stage.level_keys.size() == 3
 					var previous_key_x := 0.0
 					for i in stage.level_keys.size():
-						var key: LevelKey = stage.level_keys[i]
-						var room_index: int = [2, 6, 9][i]
-						if not same_keys or room_index >= rooms.size():
+						if not same_keys or i >= lock_rooms.size():
 							break
-						var room: Node2D = rooms[room_index]
+						var key: LevelKey = stage.level_keys[i]
+						var room: Node2D = lock_rooms[i]
 						same_keys = key.slot == i and key.position.x > previous_key_x and key.position.x > room.position.x \
 							and key.position.x < room.position.x + 940.0 and key.position.y < 400.0
 						previous_key_x = key.position.x
+					_check(rooms.size() == [4, 3, 3][index] and mirrors.size() == [4, 0, 0][index]
+						and sand.size() == [0, 3, 3][index],
+						"%s cambia la mecánica en vez de repetir cámaras de espejos" % entry.id)
 				_check(same_keys and snapshot.keys.size() == 3 and not stage.exit_door.is_open,
 					"%s conserva las tres llaves y no abre la puerta antes de tiempo" % entry.id)
 				_check(snapshot.checkpoints == previous.checkpoints and snapshot.checkpoints.size() == 2,

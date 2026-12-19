@@ -7,6 +7,10 @@ const TREE := preload("res://game/assets/textures/environments/bosque_esmeralda/
 var stage: ForestStage
 var branches: Array[ForestSpringBranch] = []
 var pocket_vine: ForestSwingingVine
+var ramon_target: ForestThrowTarget
+var ramon_bridge: RootBridge
+var _ramon_released := false
+var bypass_vines: Array[ForestSwingingVine] = []
 var _hero_attached := false
 var _lesson_shown := false
 
@@ -23,6 +27,7 @@ static func install(target: ForestStage) -> bool:
 	# ni sus retos de llaves. Los ascensos solo se instalan en campaña.
 	if target.original_definition != null and EnemyEncounters.is_authored_adventure(target.original_definition):
 		load("res://game/features/levels/biomes/forest_canopy_keys.gd").install(target)
+		route._add_phase_signature.call_deferred()
 	return true
 
 
@@ -82,12 +87,107 @@ func _build(phase: int) -> void:
 	_attach_hero.call_deferred()
 
 
+func _add_phase_signature() -> void:
+	match stage.DEFINITION.level_number:
+		2:
+			_build_ramon_shortcut()
+		3:
+			for i in stage.vine_crossings.size():
+				stage.vine_crossings[i].enable_gusts(0.45 + float(i) * 0.79)
+			_build_wind_shortcuts()
+
+
+func _build_wind_shortcuts() -> void:
+	# Los portones a la salida de un barranco conservan sus dos dianas y
+	# el camino de abajo. Ahora la raíz termina donde puede sobrevolarse
+	# desde las ramas: el recorrido no exige lanzar otra vez al salir.
+	var shortcuts: Array[Dictionary] = []
+	for gate: ForestRootGate in stage.root_gates:
+		var id := str(gate.definition.gate_id)
+		if id not in ["raices_porton_03", "raices_porton_07", "raices_porton_10"]:
+			continue
+		var stage_x := gate.position.x
+		var shape := gate._shape.shape as RectangleShape2D
+		shape.size.y = 172.0
+		gate._shape.position.y = -86.0
+		var first := gate._roots.get_child(0) as Sprite2D
+		first.scale.x *= 172.0 / 350.0
+		first.position.y = -86.0
+		for i in range(1, gate._roots.get_child_count()):
+			(gate._roots.get_child(i) as Sprite2D).hide()
+		for side in [-1.0, 1.0]:
+			var ledge := ForestCanopyBranch.new()
+			ledge.position = Vector2(stage_x + side * 177.0 - 70.0, 516.0)
+			ledge.dimensions = Vector2(140.0, 27.0)
+			ledge.z_index = -1
+			add_child(ledge)
+			_tree(Vector2(stage_x + side * 170.0, 600.0), 548.0 if side < 0.0 else 536.0)
+		_wind_anchor(stage_x)
+		var vine := ForestSwingingVine.new()
+		vine.position = Vector2(stage_x, 72.0)
+		vine.length = 225.0
+		vine.swing_amplitude = 0.40
+		vine.gust_side = 1.0
+		vine.gust_offset = 0.7 + float(shortcuts.size()) * 1.6
+		vine.phase_offset = 0.86
+		vine.z_index = -2
+		add_child(vine)
+		bypass_vines.append(vine)
+		if is_instance_valid(stage.player):
+			stage.player.swinging_vines.append(vine)
+		shortcuts.append({"gate": gate, "vine": vine})
+	stage.set_meta(&"wind_canopy_shortcuts", shortcuts)
+
+
+func _wind_anchor(x: float) -> void:
+	var atlas := AtlasTexture.new()
+	atlas.atlas = RootBridge.TEXTURE
+	atlas.region = Rect2(atlas.atlas.get_size() * Vector2(0.007, 0.26),
+		atlas.atlas.get_size() * Vector2(0.987, 0.52))
+	var branch := Sprite2D.new()
+	branch.texture = atlas
+	branch.position = Vector2(x, 68.0)
+	branch.scale = Vector2(462.0, 46.0) / atlas.region.size
+	branch.rotation = -0.035
+	branch.modulate = Color("d7d9bb")
+	branch.z_index = -4
+	add_child(branch)
+
+
+func _build_ramon_shortcut() -> void:
+	# La diana libera una pasarela corta que ataja la subida a las copas.
+	# La rama y la liana continúan disponibles si Ramón se queda atrás.
+	var start := _x(7210.0)
+	var design := RootBridgeDefinition.new()
+	design.mechanism_id = &"ramon_canopy_shortcut"
+	design.display_name = "Pasarela de Ramón"
+	design.target_position = Vector2(start + 38.0, 530.0)
+	design.bridge_rect = Rect2(start + 200.0, 446.0, 307.0, 32.0)
+	ramon_bridge = RootBridge.new()
+	ramon_bridge.name = "RamonCanopyShortcut"
+	ramon_bridge.definition = design
+	add_child(ramon_bridge)
+	ramon_target = ForestThrowTarget.new()
+	ramon_target.name = "RamonShortcutTarget"
+	ramon_target.definition = design
+	add_child(ramon_target)
+	stage.throw_targets.append(ramon_target)
+	ramon_target.activated.connect(func(_id: StringName) -> void:
+		_ramon_released = true
+		ramon_bridge.activate()
+		stage.hint_requested.emit("¡Pasarela abierta! Salta a las raíces y sigue hacia la copa."))
+	stage.set_meta(&"ramon_shortcut", ramon_bridge)
+
+
 func _attach_hero() -> void:
 	if _hero_attached or not is_instance_valid(stage.player):
 		return
 	_hero_attached = true
 	if is_instance_valid(pocket_vine):
 		stage.player.swinging_vines.append(pocket_vine)
+	for vine in bypass_vines:
+		if not stage.player.swinging_vines.has(vine):
+			stage.player.swinging_vines.append(vine)
 
 
 func _physics_process(_delta: float) -> void:
@@ -95,16 +195,16 @@ func _physics_process(_delta: float) -> void:
 		_attach_hero()
 	if _lesson_shown or not _hero_attached or stage.player.dead or stage.completed:
 		return
-	var near_x := branches[0].rest_position.x
+	var near_x := branches[0].rest_position.x - (117.0 if stage.DEFINITION.level_number == 2 else 0.0)
 	if absf(stage.player.position.x - near_x) >= 145.0:
 		return
 	_lesson_shown = true
 	set_physics_process(false)
 	var text := "Rama elástica · Sube de un salto; vuelve a pulsar al ver enderezarse la rama."
 	if stage.DEFINITION.level_number == 2:
-		text = "Sobre las copas · Salta cuando la rama rebote y apunta a la liana. Vuelve a saltar para soltarte."
+		text = "Sobre las copas · Con Ramón, toca Acción cerca de la diana para soltar una pasarela. Sin él puedes usar la rama y la liana."
 	elif stage.DEFINITION.level_number == 3:
-		text = "Dos ramas seguidas · Apunta a la segunda antes de saltar. Más adelante, busca las llaves en las copas."
+		text = "Barranco ventoso · Mira las hojas: los soplos acercan las lianas por parejas. Suéltate cuando la siguiente venga hacia ti."
 	stage.hint_requested.emit(text)
 
 
@@ -114,6 +214,18 @@ func _reset_after(at: Vector2) -> void:
 			branch.reset_motion()
 	if is_instance_valid(pocket_vine) and pocket_vine.position.x + 100.0 >= at.x:
 		pocket_vine.reset_cycle()
+	for vine in bypass_vines:
+		if vine.global_position.x + 185.0 >= at.x:
+			vine.reset_cycle()
+	if is_instance_valid(ramon_target):
+		if ramon_bridge.position.x + ramon_bridge.definition.bridge_rect.size.x >= at.x:
+			_ramon_released = false
+			ramon_target.reset_to_intact()
+			ramon_bridge.reset_closed()
+		elif _ramon_released:
+			# ForestStage restaura las dianas de autoría antes de esta señal.
+			ramon_target.restore_activated()
+			ramon_bridge.restore_open()
 
 
 func _x(authored_x: float) -> float:

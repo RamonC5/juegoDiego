@@ -95,9 +95,12 @@ func _install_route_dynamics() -> void:
 		wreck.intensity = spec[3]
 		wreck.pulsed = spec[4]
 		wreck.boarded = spec[5]
+		wreck.controllable = number == 2 and _authored_campaign
 		wreck.stage_color = [Color("acc9b1"), Color("a6c8be"), Color("a4c4cb")][number - 1]
 		add_child(wreck)
 		water.wrecks.append(wreck)
+		if wreck.controllable:
+			biome_respawned.connect(wreck.reset_route)
 		for point in wreck.reward_points():
 			pickups[point] = "buceo"
 		if not has_meta(&"route_feature_preview"):
@@ -398,8 +401,10 @@ func _physics_process(delta: float) -> void:
 				for wreck in water.wrecks:
 					if absf(player.position.x - wreck.position.x) < 465.0:
 						_wreck_hint_shown = true
-						if wreck.boarded:
-							hint_requested.emit("PECIO · En los remansos las burbujas suben rectas. Da una brazada a favor del flujo para subir por la escotilla; por debajo se sigue avanzando.")
+						if wreck.controllable:
+							hint_requested.emit("PECIO · Gira la rueda de la escotilla con Acción para desviar el chorro. El casco queda abierto por debajo en los dos sentidos.")
+						elif wreck.boarded:
+							hint_requested.emit("PECIO · Usa una brazada a favor del flujo para subir por la escotilla; el paso inferior sigue abierto.")
 						else:
 							hint_requested.emit("PECIO · Mira hacia dónde se inclinan las burbujas. Tras las costillas rotas el agua se calma; el paso por abajo está despejado.")
 						break
@@ -410,9 +415,9 @@ func _on_swimming_changed(underwater: bool) -> void:
 		if not _ocean_hint_shown:
 			_ocean_hint_shown = true
 			hint_requested.emit([
-				"ARRECIFE · Pasa por debajo del ancla o sube con las burbujas que salen de las rocas.",
+				"ARRECIFE · Busca el agua tranquila detrás del coral: las burbujas rectas marcan los refugios entre las corrientes.",
 				"CORRIENTES · Cambia de profundidad si el agua te frena. Las burbujas del pecio te muestran el rumbo.",
-				"FARO SUMERGIDO · Las tuberías sueltan chorros por pulsos. Puedes esperar o pasar por otra cota.",
+				"FARO SUMERGIDO · Los focos ámbar anuncian el chorro. Cruza cuando se apague o baja hasta el siguiente refugio.",
 			][DEFINITION.level_number - 1])
 		return
 	if underwater and not _dive_hint_shown:
@@ -616,7 +621,17 @@ func _install_reef_tides() -> void:
 		# competing lift near the seabed.
 		if passage.deep or water.vents.any(func(vent: Vector4) -> bool: return absf(local_x - vent.x) < 500.0):
 			gradient = 0.0
-		water.reef_flows.append(CoralWater.REEF_FLOW.new(at, number, heading, gradient, phase_index * 0.73))
+		var flow = CoralWater.REEF_FLOW.new(at, number, heading, gradient, phase_index * 0.73)
+		if _authored_campaign and number == 1 and phase_index % 3 == 0:
+			# Detrás de una pared ya existente, no en mar abierto: el
+			# remanso queda tras el borde que separa ambas rutas.
+			flow.shelter_center = at + Vector2(143.0, 0.0)
+		if _authored_campaign and number == 3:
+			# Descansaderos alternados en el lado protegido del pulso.
+			# El carril de abajo sigue practicable en cualquier momento.
+			flow.shelter_center = at + Vector2(heading * 154.0, 36.0 if passage.deep else 62.0)
+			flow.warned = true
+		water.reef_flows.append(flow)
 		if number == 2 and passage.habitat != &"nets":
 			var sheltered_y := at.y + 79.0
 			# The newly surfaced wake sits in the lee of the support,

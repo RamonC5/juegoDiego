@@ -154,6 +154,56 @@ func _verify_wreck(water: CoralWater, wreck: CoralWreck, id: String, number: int
 	_touch(MOVE, MOVE_AT, false)
 	_check(side and returned and not hero.dead and hero.swim_water == water,
 		label + ": salida lateral de la escotilla de vuelta al trayecto, sin reiniciar")
+	if number == 2 and index == 0:
+		await _verify_manual_hatch(water, wreck, label)
+
+
+func _verify_manual_hatch(water: CoralWater, wreck: CoralWreck, label: String) -> void:
+	var wheel := wreck.wheel_world()
+	hero.respawn(wheel + Vector2(0, 49))
+	await _step(6)
+	_check(hero.swim_water == water and not wreck.hatch_routed_low,
+		label + ": la rueda accesible no altera por sí sola el rumbo")
+	var probe := wreck.position + Vector2(81.0 * wreck.direction, 93.0)
+	var up := wreck.current_modifier(probe, 0.0).w
+	_touch(MOVE, MOVE_AT, true)
+	_touch(MOVE, MOVE_AT, false)
+	await _step(8)
+	var down := wreck.current_modifier(probe, 0.0).w
+	_check(wreck.hatch_routed_low and down > up + 0.23
+		and wreck.stroke_boost(wreck.position + Vector2(-61.0 * wreck.direction, 23.0),
+			Vector2(wreck.direction, 0.0), 0.0).is_zero_approx(),
+		label + ": el toque clásico desvía el chorro hacia abajo, no solo el dibujo")
+	game.settings.classic_touch = false
+	game.touch.refresh()
+	var button: Vector2 = game.touch.control_rect(&"action").get_center()
+	_touch(MOVE, button, true)
+	_touch(MOVE, button, false)
+	await _step(8)
+	_check(not wreck.hatch_routed_low, label + ": el botón visible devuelve el chorro a la escotilla")
+	var payload := ThrowableObject.new()
+	payload.definition = ThrowableCatalog.DEFINITIONS[2]
+	payload.position = wheel
+	payload.aquatic = true
+	stage.add_child(payload)
+	payload.pick_up(hero.hand)
+	hero.held_object = payload
+	_touch(MOVE, button, true)
+	_touch(MOVE, button, false)
+	await _step(30)
+	_check(not wreck.hatch_routed_low and not is_instance_valid(hero.held_object)
+		and payload.state == ThrowableObject.State.THROWN,
+		label + ": junto a la rueda, Acción todavía lanza un objeto sostenido")
+	payload.queue_free()
+	game.settings.classic_touch = true
+	game.touch.refresh()
+	hero.respawn(wheel + Vector2(0, 49))
+	await _step(6)
+	_touch(MOVE, MOVE_AT, true)
+	_touch(MOVE, MOVE_AT, false)
+	await _step(4)
+	stage.biome_respawned.emit(wheel - Vector2(10.0, 0.0))
+	_check(not wreck.hatch_routed_low, label + ": reaparecer antes del pecio rearma su escotilla")
 
 
 func _go(water: CoralWater, target: Vector2) -> bool:

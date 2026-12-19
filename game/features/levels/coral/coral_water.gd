@@ -95,7 +95,8 @@ func current_at(world_y: float, world_x: float = INF) -> float:
 		if downstream > 0.0 and downstream < 245.0 and distance_y < 60.0:
 			jet += outlet.z * 49.0 * _vent_strength(outlet) * (1.0 - smoothstep(25.0, 245.0, downstream)) \
 				* (1.0 - smoothstep(24.0, 60.0, distance_y))
-	var flow := base + _band_flow(world_x).x + jet + _reef_flow(world_x, world_y).x
+	var reef := _reef_flow(world_x, world_y)
+	var flow := (base + _band_flow(world_x).x + jet) * (1.0 - 0.72 * reef.z) + reef.x
 	if is_finite(world_x):
 		for shelter in wake_shelters:
 			var local := world_x - global_position.x - shelter.x
@@ -113,7 +114,8 @@ func current_at(world_y: float, world_x: float = INF) -> float:
 
 
 func vertical_current_at(world_x: float, world_y: float = INF) -> float:
-	var lift := _band_flow(world_x).y + _reef_flow(world_x, world_y).y
+	var reef := _reef_flow(world_x, world_y)
+	var lift := _band_flow(world_x).y + reef.y
 	# El chorro sale de una abertura visible, no de toda la columna de mar.
 	for vent in vents:
 		if world_y < vent.y - 235.0 or world_y > vent.y + 4.0:
@@ -121,6 +123,7 @@ func vertical_current_at(world_x: float, world_y: float = INF) -> float:
 		var distance := absf(world_x - global_position.x - vent.x)
 		if distance < vent.z:
 			lift -= 57.0 * (1.0 - smoothstep(0.0, vent.z, distance)) * _vent_strength(vent)
+	lift *= 1.0 - 0.64 * reef.z
 	for wreck in wrecks:
 		if wreck.includes(world_x) and is_finite(world_y):
 			var local_flow := wreck.current_modifier(Vector2(world_x, world_y), _time)
@@ -128,15 +131,26 @@ func vertical_current_at(world_x: float, world_y: float = INF) -> float:
 	return clampf(lift, -86.0, 76.0)
 
 
-func _reef_flow(world_x: float, world_y: float) -> Vector2:
+func _reef_flow(world_x: float, world_y: float) -> Vector3:
 	if not is_finite(world_x) or not is_finite(world_y):
-		return Vector2.ZERO
+		return Vector3.ZERO
 	var at := Vector2(world_x, world_y)
 	var result := Vector2.ZERO
+	var calm := 0.0
 	for reef in reef_flows:
 		if absf(world_x - reef.center.x) < REEF_FLOW.REACH:
 			result += reef.current(at, _time)
-	return result
+			calm = maxf(calm, reef.shelter(at))
+	return Vector3(result.x, result.y, calm)
+
+
+## Usa Acción sin añadir botones; un objeto que ya está en la mano conserva
+## la prioridad. La rueda solo responde al nadador junto al casco.
+func route_wreck_current(at: Vector2) -> bool:
+	for wreck in wrecks:
+		if wreck.route_from(at):
+			return true
+	return false
 
 
 func wreck_stroke_at(at: Vector2, aim: Vector2) -> Vector2:

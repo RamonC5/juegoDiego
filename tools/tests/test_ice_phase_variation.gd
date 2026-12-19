@@ -1,0 +1,225 @@
+extends "res://tools/tests/test_ice_banked_routes.gd"
+## Diferencias de fase por el punto de entrada real y con toques inyectados.
+## El combate de fauna se aísla para medir daño y apoyos del propio hielo.
+const ALCOVE := preload("res://game/features/levels/biomes/ice_icicle_alcove.gd")
+const CORNICE := preload("res://game/features/levels/biomes/ice_cracking_cornice.gd")
+
+var _direction_button := Vector2.ZERO
+var _jump_button := Vector2.ZERO
+
+
+func _run() -> void:
+	root.size = Vector2i(1280, 720)
+	root.content_scale_size = root.size
+	for number in range(1, 4):
+		main = load("res://game/boot/campaign/world_04/level_%02d.tscn" % number).instantiate()
+		main.collection_progress = CollectionProgress.new(_profile)
+		root.add_child(main)
+		current_scene = main
+		stage = main.stage
+		hero = main.player
+		_disable_enemies()
+		await step(6)
+		var run := stage.get_node("IcePeaksRuns") as IcePeaksRuns
+		check(run.alcoves.size() == [0, 6, 0][number - 1] and run.cornices.size() == [0, 0, 2][number - 1],
+			"4-%d tiene solo el encuentro propio de su fase" % number)
+		check(run.snow_bays.size() == 4 and stage.checkpoint_positions().size() == 2 and stage.level_keys.size() == 3,
+			"4-%d conserva cuatro nieves, dos faroles y tres llaves" % number)
+		if number == 2:
+			await _cross_icicle(run.alcoves[1], 1.0, true, true, false)
+			await _cross_icicle(run.alcoves[1], 1.0, false, true, false)
+			await _cross_icicle(run.alcoves[1], -1.0, true, false, true)
+			await _cross_icicle(run.alcoves[0], 1.0, true, true, false)
+			await _ride_debris(run.alcoves[0])
+			await _reset_from_real_checkpoint(run.alcoves[3])
+		if number == 3:
+			await _travel_high(run, 0, 1.0, false, true)
+			await _travel_high(run, 2, -1.0, true, true)
+			await _collapse_and_recover(run.cornices[0])
+		main.queue_free()
+		paused = false
+		await step(6)
+	for suffix in ["", ".bak", ".tmp"]:
+		DirAccess.remove_absolute(_profile + suffix)
+	await preload("res://tools/tests/audio_cleanup.gd").flush(self)
+	print("VARIEDAD DE HIELO: %d comprobaciones, %d fallos." % [checks, failures])
+	quit(0 if failures == 0 else 1)
+
+
+func _disable_enemies() -> void:
+	hero.collision_mask = 1
+	hero.foot_sensor.collision_mask = 0
+	for enemy in stage.enemies:
+		enemy.set_physics_process(false)
+		enemy.collision_layer = 0
+		enemy._contact.monitoring = false
+
+
+func _start_touch(direction: float, left_handed: bool, running: bool) -> void:
+	main.settings.left_handed = left_handed
+	main.settings.classic_touch = true
+	main.settings.show_touch = true
+	main.touch.refresh()
+	hero.controls.automatic_run = running
+	hero.controls.full_jump = true
+	var thumb := Vector2(335 if left_handed else 945, 350)
+	_jump_button = Vector2(945 if left_handed else 335, 350)
+	_direction_button = thumb + Vector2(direction * (105.0 if running else 60.0), 0)
+	_drag(thumb, _direction_button)
+
+
+func _end_touch() -> void:
+	_touch(7, _direction_button, false)
+
+
+func _cross_icicle(alcove: ALCOVE, direction: float, evade: bool, running: bool, mirrored: bool) -> void:
+	hero.respawn(Vector2(alcove.position.x - direction * 585.0, 600.0))
+	alcove.reset_for_respawn(Vector2.ZERO)
+	await step(6)
+	_start_touch(direction, mirrored, running)
+	var warned := 0
+	var attacked := false
+	var jumped := false
+	var arrived := false
+	var health := hero.health
+	var on_ice := false
+	for i in 300:
+		var ahead := (alcove.position.x - hero.position.x) * direction
+		if alcove.state == ALCOVE.State.WARNING:
+			warned += 1
+		attacked = attacked or alcove.state == ALCOVE.State.FALLING
+		if evade and not jumped and ahead < 94.0 and ahead > 37.0 and alcove.state == ALCOVE.State.IMPACT and hero.is_on_floor():
+			_tap(_jump_button)
+			jumped = true
+		await step(1)
+		on_ice = on_ice or (hero.ice_rink_active and not hero.crouching)
+		if hero.dead or hero.health != health and not evade:
+			break
+		if ahead < -108.0 and hero.is_on_floor():
+			arrived = true
+			break
+	_end_touch()
+	check(warned >= 30 and attacked and on_ice, "4-2: grieta visible antes de la caída y derrape erguido (%s)" % alcove.name)
+	check((arrived and jumped and hero.health == health) if evade else hero.health == health - 1,
+		"4-2: %s (%s, carrera %s)" % [
+			"salta las esquirlas sin daño" if evade else "la trayectoria sin reacción sí recibe un impacto",
+			"gestos invertidos" if mirrored else "gestos clásicos", "sí" if running else "no"])
+
+
+func _ride_debris(alcove: ALCOVE) -> void:
+	await step(60)
+	check(alcove.state == ALCOVE.State.REST and alcove._debris_live,
+		"4-2: los trozos de esta caída conservan una rampa física")
+	hero.respawn(Vector2(alcove.position.x - 103.0, 599.0))
+	await step(5)
+	_start_touch(1.0, false, true)
+	var rode := false
+	for i in 65:
+		await step(1)
+		if hero.is_on_floor() and hero.ice_rink_active and alcove.supports(hero.global_position) and hero.position.y < 591.0:
+			rode = true
+		if hero.position.x > alcove.position.x + 123.0:
+			break
+	_end_touch()
+	check(rode, "4-2: no son esquirlas pintadas; Diego sube y patina sobre la rampa")
+
+
+func _reset_from_real_checkpoint(alcove: ALCOVE) -> void:
+	var farol := stage.checkpoint_positions()[0]
+	hero.respawn(farol - Vector2(100, 0))
+	await step(5)
+	_start_touch(1.0, false, true)
+	for i in 55:
+		await step(1)
+		if stage.active_checkpoint_index == 0:
+			break
+	_end_touch()
+	check(stage.active_checkpoint_index == 0, "4-2: los gestos activan el farol antes del tramo de prueba")
+	hero.respawn(Vector2(alcove.position.x - 380.0, 600.0))
+	await step(5)
+	_start_touch(1.0, false, true)
+	for i in 110:
+		await step(1)
+		if alcove.state == ALCOVE.State.WARNING:
+			break
+	_end_touch()
+	check(alcove.state == ALCOVE.State.WARNING, "4-2: se arma al entrar físicamente en la gruta")
+	var before := alcove.elapsed
+	paused = true
+	await step(18)
+	check(is_equal_approx(alcove.elapsed, before), "4-2: el aviso no avanza durante pausa")
+	paused = false
+	stage.respawn_player()
+	await step(6)
+	check(alcove.state == ALCOVE.State.HANGING and hero.position.distance_to(farol) < 70.0
+		and stage.active_checkpoint_index == 0, "4-2: reaparecer en el farol rearma el tramo")
+
+
+func _travel_high(run: IcePeaksRuns, descent_index: int, direction: float, mirrored: bool, running: bool) -> void:
+	var descent := run.descents[descent_index]
+	var gap: Vector2 = descent.jump_gaps[0]
+	var lip: float = descent.position.x + (gap.x if direction > 0 else gap.y)
+	var path: PackedVector2Array = descent.paths[1]
+	var end: float = descent.position.x + path[-1].x
+	var start := descent.position.x - 111.0 if direction > 0 else end + 109.0
+	hero.respawn(Vector2(start, 600.0))
+	await step(6)
+	_start_touch(direction, mirrored, running)
+	var first := false
+	var second := false
+	var crossed := false
+	var cracked := false
+	var cornice := run.cornices[0 if descent_index == 0 else 1]
+	var min_y := INF
+	for i in 390:
+		var approach := (lip - hero.position.x) * direction
+		if not first and approach < 106.0 and approach > 35.0 and hero.is_on_floor():
+			_tap(_jump_button)
+			first = true
+		min_y = minf(min_y, hero.position.y)
+		if cornice.state == CORNICE.State.CRACKING:
+			cracked = true
+			if not second and cornice.elapsed > 0.19 and hero.is_on_floor():
+				_tap(_jump_button)
+				second = true
+		if (hero.position.x > end + 22.0 if direction > 0 else hero.position.x < descent.position.x - 22.0) and hero.is_on_floor():
+			crossed = true
+			break
+		if hero.dead:
+			break
+		await step(1)
+	_end_touch()
+	check(first and cracked and second and crossed and not hero.dead,
+		"4-3: toma la cornisa desde la curva y salta al crujir (%s, y mínima %.1f, %s/%s/%s)" %
+		["invertido" if mirrored else "clásico", min_y, cracked, second, crossed])
+
+
+func _collapse_and_recover(cornice: CORNICE) -> void:
+	cornice.reset_for_respawn(Vector2.ZERO)
+	hero.respawn(cornice.position + Vector2(0, cornice.high.position.y - 2.0))
+	await step(10)
+	check(hero.is_on_floor() and cornice.state == CORNICE.State.CRACKING, "4-3: el peso agrieta la cornisa real")
+	await step(115)
+	var feet := hero.global_position
+	check(cornice.state == CORNICE.State.EMPTY and hero.is_on_floor() and cornice.supports(feet) and not hero.dead
+		and feet.y > cornice.position.y + 110.0, "4-3: el desprendimiento cae al piso de recuperación sin perder vida")
+	_start_touch(1.0, false, true)
+	var jumped := false
+	var jumped_twice := false
+	var saw_floor := false
+	for i in 230:
+		var x := hero.position.x - cornice.position.x
+		if not jumped and hero.is_on_floor() and x > 10:
+			_tap(_jump_button)
+			jumped = true
+		if jumped and not jumped_twice and hero.position.y < cornice.position.y + 58.0 and hero.velocity.y > -80.0:
+			_tap(_jump_button)
+			jumped_twice = true
+		if hero.is_on_floor() and x > 166.0 and hero.position.y < cornice.position.y + 62.0:
+			saw_floor = true
+			break
+		if hero.dead:
+			break
+		await step(1)
+	_end_touch()
+	check(jumped and saw_floor and not hero.dead, "4-3: regreso desde abajo con salto existente, sin recolocar")

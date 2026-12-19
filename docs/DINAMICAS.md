@@ -5,6 +5,11 @@ Campaña vigente: [Rescatar a la abuela Tuti · 0.36](worlds/rescate-de-tuti-036
 [Recorridos principales 80/20 · 0.39](worlds/recorridos-campana-8020.md):
 ascensos, buceo, pirámide, hielo, ondas, navegación, vuelo y presión.
 
+[Ritmo entre fases · 0.40](worlds/ritmo-entre-fases.md): cada segunda y tercera
+aventura cambia la decisión principal, no solo el número de obstáculos.
+[Ficha de carámbanos](dinamicas/carambanos_cumbres.json) ·
+[Ficha de lluvia de arena](dinamicas/lluvia_arena_ruinas.json).
+
 ## Identidad jugable de los ocho mundos · 0.35
 
 [Diseño, progresión y evidencias](worlds/dinamicas-ocho-mundos-035.md). Cada mundo distingue una acción, no solo el decorado. No se añaden fases, botones ni secretos.
