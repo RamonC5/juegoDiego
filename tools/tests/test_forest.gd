@@ -41,6 +41,8 @@ func _run() -> void:
 	_check(stage.DEFINITION.level_id == "world_01_level_01", "identificador estable del primer mundo")
 	_check(not stage.checkpoint_active and not stage.completed, "nivel nuevo sin completar")
 	_check(stage.level_keys.size() == 3 and stage.collected_keys.is_empty(), "el intento empieza con tres llaves pendientes")
+	_check(not stage.has_meta(&"canopy_key_routes") and stage.level_keys[1].position.y == 466.0,
+		"el banco de mecánicas conserva las llaves de su propio recorrido")
 	_check(not stage.exit_door.is_open, "la puerta empieza cerrada")
 	stage._on_goal(hero)
 	_check(not stage.completed and main.progress.levels.is_empty(), "cero llaves no permite completar ni guardar el nivel")

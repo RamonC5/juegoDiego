@@ -19,7 +19,10 @@ static func install(target: ForestStage) -> bool:
 	route.stage = target
 	target.add_child(route)
 	route._build(target.DEFINITION.level_number)
-	load("res://game/features/levels/biomes/forest_canopy_keys.gd").install(target)
+	# El campo de pruebas de Bosque comparte el ID, pero no la geometría
+	# ni sus retos de llaves. Los ascensos solo se instalan en campaña.
+	if target.original_definition != null and EnemyEncounters.is_authored_adventure(target.original_definition):
+		load("res://game/features/levels/biomes/forest_canopy_keys.gd").install(target)
 	return true
 
 
