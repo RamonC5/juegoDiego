@@ -120,7 +120,7 @@ def exercise_platform_posture(pad: dict[str, tuple[int, int]] | ClassicGestures,
     positions = []
     retried_at_rest = False
     hurdle_attempts = 0
-    for attempt in range(10):
+    for attempt in range(16 if classic else 10):
         hold("down", 900)
         time.sleep(.7)
         record = logs()
@@ -146,11 +146,16 @@ def exercise_platform_posture(pad: dict[str, tuple[int, int]] | ClassicGestures,
             hurdle_attempts += 1
             time.sleep(.65)
             continue
-        if classic and 652 <= x <= 890 and y < 570:
-            # La latencia del emulador puede hacerle aterrizar encima.
-            # Volver por el lado izquierdo, bajar al suelo y reintentar.
-            hold("left", min(1100, max(320, int((x - 628) / 310 * 1000) + 145)))
-            time.sleep(.65)
+        if classic and 620 <= x <= 890 and y < 570:
+            # El dispositivo puede aterrizar sobre la repisa elevada (y=515)
+            # tras saltar, o en el escalón de la raíz (y=552). Desde la
+            # repisa hay que salir por la izquierda; desde el escalón hay
+            # que continuar a la derecha para caer bajo ella.
+            if y < 535:
+                hold("left", min(1200, max(340, int((x - 625) / 310 * 1000) + 145)))
+            else:
+                hold("right", min(1050, max(670, int((755 - x) / 310 * 1000) + 175)))
+            time.sleep(.7)
             continue
         if 670 <= x <= 876:
             if not retried_at_rest:

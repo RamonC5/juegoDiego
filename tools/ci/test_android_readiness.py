@@ -108,6 +108,25 @@ class ForestReadinessTests(unittest.TestCase):
         self.assertEqual(adb_mock.call_args_list[2].args,
                          ("shell", "input swipe 264 464 264 464 290; input swipe 684 552 1116 552 760"))
 
+    def test_classic_steps_off_the_root_shelf_after_landing_high(self):
+        # Registro de Actions 277: volver a la izquierda desde x=654
+        # repetía el mismo escalón; nunca caía al suelo de la plataforma.
+        records = [
+            f"SALTO_POSTURE state=crouch x={x:.2f} y={y:.2f}\n"
+            f"SALTO_POSTURE state=stand x={x:.2f} y={y:.2f}"
+            for x, y in [(543.0, 599.99), (661.90, 514.93),
+                         (624.15, 552.00), (654.49, 551.93), (756.80, 599.93)]
+        ]
+        with patch("test_android_apk.adb") as adb_mock, \
+                patch("test_android_apk.time.sleep"), \
+                patch("test_android_apk.logs", side_effect=records), \
+                patch("test_android_apk.screenshot"):
+            result = exercise_platform_posture(ClassicGestures(1200, 800), "test")
+        self.assertTrue(result["stood_under_platform"])
+        moves = [args.args[-1] for args in adb_mock.call_args_list]
+        self.assertIn("input swipe 1116 552 660 552 340", moves)
+        self.assertEqual(moves.count("input swipe 684 552 1116 552 670"), 2)
+
     def test_identity_reopens_settings_after_observed_return_to_launcher(self):
         home = ET.fromstring('<hierarchy><node package="com.google.android.apps.nexuslauncher" text="" /></hierarchy>')
         details = ET.fromstring('<hierarchy><node package="com.android.settings" text="Super Diego" /></hierarchy>')
