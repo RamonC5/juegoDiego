@@ -51,7 +51,11 @@ func _run() -> void:
 			_check(added == (2 if number == 1 else 3), id + ": dos o tres malvados nuevos, sin reescribir los anteriores")
 			_check(source == stage.original_definition and base.width == spec.width and spec.goal == base.goal,
 				id + ": mantiene el recorrido corto")
-			_check(spec.key_positions == base.key_positions and spec.checkpoints == base.checkpoints
+			var expected_keys := base.key_positions.duplicate()
+			if in_ocean:
+				for i in expected_keys.size():
+					expected_keys[i] = (stage as CoralStage).ocean_point(expected_keys[i])
+			_check(spec.key_positions == expected_keys and spec.checkpoints == base.checkpoints
 				and spec.secret_grove == base.secret_grove and spec.canopy_secret == base.canopy_secret,
 				id + ": llaves, faroles y secretos intactos")
 			_check(legacy.enemy_spawns.slice(0, base.enemy_spawns.size()) == base.enemy_spawns

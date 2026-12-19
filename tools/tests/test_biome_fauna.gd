@@ -139,13 +139,17 @@ func _verify_route(stage: ForestStage, authored: ForestLevelDefinition) -> Fores
 	_check(stage.original_definition == authored and spec.width == compact.width and spec.spawn == compact.spawn
 		and spec.goal == compact.goal and stage.exit_door.position == compact.goal and not stage.exit_door.is_open,
 		id + ": mantiene el inicio, el recorte de ruta y la salida cerrada")
-	_check(spec.key_positions == compact.key_positions and spec.key_definition == compact.key_definition
+	var expected_keys := compact.key_positions.duplicate()
+	if _has_ocean(stage):
+		for idx in expected_keys.size():
+			expected_keys[idx] = stage.call("ocean_point", expected_keys[idx])
+	_check(spec.key_positions == expected_keys and spec.key_definition == compact.key_definition
 		and stage.level_keys.size() == 3 and stage.checkpoint_positions() == compact.checkpoints
 		and stage.checkpoint_positions().size() == 3,
 		id + ": tres llaves originales y tres faroles originales")
 	for idx in stage.level_keys.size():
 		var key := stage.level_keys[idx]
-		_check(key.slot == idx and key.definition == compact.key_definition and key.position == compact.key_positions[idx]
+		_check(key.slot == idx and key.definition == compact.key_definition and key.position == expected_keys[idx]
 			and not key.taken, "%s: la llave %d mantiene su índice, posición y arte" % [id, idx + 1])
 	_check(spec.secret_grove == compact.secret_grove and spec.canopy_secret == compact.canopy_secret
 		and spec.fragment_ids == compact.fragment_ids and spec.fragment_positions == compact.fragment_positions
