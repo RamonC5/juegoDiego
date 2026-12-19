@@ -3,14 +3,14 @@ extends RefCounted
 ## estados grabados ni desbloqueos nuevos: se apoya en el progreso de 0.35.
 
 const ADVENTURES := [
-	[["Sigue las señales de Tuti", "Cruza el claro y sigue sus señales"],
+	[["Busca las señales de Tuti en las copas", "Cruza el claro y sigue sus señales"],
 	 ["Alcanza las copas del bosque", "Sigue el rastro hacia el gran roble"],
-	 ["Llega al puente de raíces", "Entra en el claro de Nudor"]],
+	 ["Enlaza las copas sobre las raíces", "Entra en el claro de Nudor"]],
 	[["Sigue la pista bajo el agua", "Regresa a la orilla de los muelles"],
 	 ["Atraviesa los muelles hundidos", "Sigue la corriente hacia el faro"],
 	 ["Llega al faro de las mareas", "Entra en la cámara de Corazán"]],
-	[["Sigue el primer haz de luz", "Cruza la primera puerta solar"],
-	 ["Orienta los espejos del templo", "Sigue la luz hasta la sala interior"],
+	[["Entra en la pirámide y sigue el haz", "Cruza la primera puerta solar"],
+	 ["Orienta los espejos de la pirámide", "Sigue la luz hasta la sala interior"],
 	 ["Llega al último espejo", "Entra en el santuario de Escaral"]],
 	[["Encuentra un paso por la nieve", "Sigue por la ruta del deshielo"],
 	 ["Cruza la pista de hielo", "Pasa al siguiente tramo del glaciar"],
@@ -21,7 +21,7 @@ const ADVENTURES := [
 	[["Encuentra el canal navegable", "Llega a la pasarela del manglar"],
 	 ["Cruza las raíces del manglar", "Sigue el puente hasta el embarcadero"],
 	 ["Llega al embarcadero bloqueado", "Pasa al refugio de Manglón"]],
-	[["Sube a la primera isla", "Dirígete hacia las corrientes altas"],
+	[["Vuela hasta la siguiente isla", "Dirígete hacia las corrientes altas"],
 	 ["Cruza las islas entre ráfagas", "Aterriza junto a la torre del viento"],
 	 ["Llega al mirador del volcán", "Entra en el dominio de Alisol"]],
 	[["Busca la entrada al volcán", "Pasa a las galerías de obsidiana"],

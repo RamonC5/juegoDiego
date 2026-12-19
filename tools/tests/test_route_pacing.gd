@@ -133,8 +133,20 @@ func _run() -> void:
 			_check(now.crystal_positions.size() == source.crystal_positions.size() and now.fragment_ids == source.fragment_ids,
 				id + ": conserva cristales y fragmentos")
 			var crystal_at := pacing.point(old_crystal)
+			var sky_course := stage.get_node_or_null("SkyFlightCourse")
+			var flight_gaps: Array[Vector2] = []
 			if stage is CoralStage:
 				crystal_at = stage._lift_pickup_above_shore(stage.ocean_point(crystal_at), 44.0)
+			elif sky_course != null:
+				flight_gaps.assign(sky_course.get("crossings"))
+				var in_flight := false
+				for crossing in flight_gaps:
+					if crystal_at.x >= crossing.x and crystal_at.x <= crossing.y:
+						crystal_at = sky_course.call("stable_reward", crystal_at.x)
+						in_flight = true
+						break
+				if not in_flight:
+					crystal_at.y = clampf(crystal_at.y + 44.0, 365.0, 545.0) - 44.0
 			var old_reward_found := false
 			for c in stage.collectibles:
 				if c.persistent_id == saved_id:
@@ -147,8 +159,14 @@ func _run() -> void:
 				var key_at := pacing.point(source.key_positions[i])
 				if stage is CoralStage:
 					key_at = stage.ocean_point(key_at)
-				_check(now.key_positions[i].is_equal_approx(key_at) and not pacing.omits(source.key_positions[i].x),
-					id + ": llave conserva su posición relativa")
+				elif w == 1:
+					var paths: Array = stage.get_meta(&"canopy_key_routes", [])
+					var crown: Vector2 = paths[i][-1]
+					key_at.y = crown.y - 52.0
+				elif w == 3:
+					key_at = preload("res://game/features/levels/biomes/solar_pyramid.gd").key_positions(n)[i]
+				_check(now.key_positions[i].is_equal_approx(key_at) and stage.level_keys[i].slot == i
+					and not pacing.omits(source.key_positions[i].x), id + ": llave conserva su índice y su ubicación diseñada")
 			var faroles := stage.checkpoint_positions()
 			if _check_playable_checkpoints(stage, faroles, id):
 				var expected := -1
@@ -175,6 +193,17 @@ func _run() -> void:
 				if band.z < band.y - band.x:
 					continue
 				var seam := pacing.project(band.x)
+				# En Islas, el recorte puede caer dentro de un barranco nuevo.
+				# El recorrido físico íntegro con cometa está en test_world_07_routes.
+				var airway := Vector2.ZERO
+				for crossing in flight_gaps:
+					if crossing.x < seam + 116.0 and crossing.y > seam - 116.0:
+						airway = crossing
+						break
+				if airway != Vector2.ZERO:
+					_check(airway.y - airway.x > 790.0 and not hero.dead,
+						id + ": la unión aérea pertenece a un cruce de cometa real")
+					continue
 				var beach := _beach_at_seam(stage, seam)
 				if beach != null:
 					for direction: float in [1.0, -1.0]:

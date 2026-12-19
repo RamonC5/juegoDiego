@@ -9,6 +9,9 @@ const SWING_SPEED: float = 1.62
 const HAND_REACH: float = 70.0
 const TEXTURE: Texture2D = preload("res://game/assets/textures/environments/bosque_esmeralda/mechanisms/swinging_vine_v001.png")
 
+## Los desvíos sobre un sendero concurrido permiten pasar de largo.
+## Las lianas de barranco siguen agarrándose al saltar como antes.
+var deliberate_grip: bool = false
 var phase_offset: float = 0.0
 ## Las lianas de barranco conservan sus medidas; el acceso al dosel es más largo.
 var length: float = LENGTH

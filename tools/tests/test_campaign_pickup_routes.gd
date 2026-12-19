@@ -4,7 +4,7 @@ extends "res://tools/tests/test_forest_route.gd"
 const STYLES := [
 	["ramas", "salida de liana"], ["buceo"], ["escalones", "junto al espejo"],
 	["derrape"], ["geoda", "eco de notas"], ["desembarco", "raíces"],
-	["columna de aire", "repisa de viento"], ["salto entre refugios"],
+	["travesía de cometa", "corriente de cometa"], ["salto entre refugios"],
 ]
 const LEGACY_FIRST := "world_01_level_01/leaf/310/551"
 var _profile := "user://campaign-pickups-%d-%d" % [OS.get_process_id(), Time.get_ticks_usec()]
@@ -88,6 +88,8 @@ func _phase(world: int, index: int, entry: Dictionary, profile: CollectionProgre
 	if world == 2:
 		check(int(mix.get("buceo", 0)) > normal * 0.7, entry.id + ": mayoría de piezas profundas")
 		await _dive(entry.id)
+	elif world == 7:
+		await _fly_to_pickup(entry.id)
 	else:
 		await _jump(entry.id)
 	main.queue_free()
@@ -181,3 +183,34 @@ func _dive(id: String) -> void:
 			check(true, id + ": bucear hasta una pieza la recoge físicamente")
 			return
 	check(false, id + ": faltó encontrar una bajada despejada para el control físico")
+
+
+
+func _fly_to_pickup(id: String) -> void:
+	var course := stage.get_node("SkyFlightCourse")
+	var gap: Vector2 = course.crossings[1]
+	var prize: ForestCollectible
+	for item in stage.collectibles:
+		if item.taken or item.get_meta(&"route_pickup", "") != "travesía de cometa":
+			continue
+		if item.position.x > gap.x + 90.0 and item.position.x < gap.y - 90.0:
+			prize = item
+			break
+	if not check(is_instance_valid(prize), id + ": una recompensa visible en la corriente de la segunda travesía"):
+		return
+	hero.respawn(Vector2(gap.x - 58.0, 600.0))
+	hero.invulnerability = 10.0
+	await step(8)
+	hero.controls.request_tap_jump()
+	hero.controls.touch_jump_held = true
+	var gliding := false
+	for i in 420:
+		var distance := prize.position.x - (hero.position.x + hero.velocity.x * 0.13)
+		hero.controls.set_virtual_axis(clampf(distance / 41.0, -1.0, 1.0))
+		await step(1)
+		gliding = gliding or course.opened
+		if prize.taken or hero.dead:
+			break
+	hero.controls.clear_virtual()
+	check(prize.taken and gliding and not hero.dead and not hero.is_on_floor(),
+		id + ": la recompensa nueva se recoge físicamente durante el vuelo")

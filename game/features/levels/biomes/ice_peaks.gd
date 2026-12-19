@@ -1,15 +1,17 @@
 class_name IcePeaksRuns
 extends Node2D
-## Pista del recorrido principal. Los transportes y el interior de los secretos
-## conservan su propio soporte; las curvas opcionales se montan por separado.
+## Pista principal continua y descensos entre orillas reales.
+## Los ascensos de llaves y los secretos conservan su propio soporte.
 
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
+const DESCENT := preload("res://game/features/levels/biomes/ice_descent.gd")
 const ICE_BANK := preload("res://game/features/levels/biomes/ice_banked_route.gd")
 
 var stage: ForestStage
 var regions: Array[Rect2] = []
 var snow_bays: Array[Rect2] = []
 var bank: ICE_BANK
+var descents: Array[DESCENT] = []
 var _hero: DiegoPlayer
 var _seen := false
 var _bank_seen := false
@@ -41,12 +43,65 @@ static func install(target: ForestStage) -> void:
 		course._add_ice_segments(edge)
 	if course.regions.is_empty():
 		return
+	target.set_meta(&"biome_help", "Cumbres de Hielo · La pista no frena. Usa los surcos blancos para saltar con impulso y cruza las curvas en ambos sentidos. Solo puedes parar en la nieve blanca.")
 	target.set_meta("biome_view", Vector2(1390.0, 600.0))
 	target.add_child(course)
 	course.bank = ICE_BANK.new()
 	course.bank.name = "BankedRoute"
 	course.bank.configure(layout.level_number, target)
 	course.add_child(course.bank)
+	course._build_descents()
+
+
+func _build_descents() -> void:
+	var layout := stage.DEFINITION
+	for i in range(layout.ground_sections.size() - 1):
+		var left := layout.ground_sections[i]
+		var right := layout.ground_sections[i + 1]
+		var span := right.position.x - left.end.x
+		if span < 810.0 or span > 1250.0 or left.position.y != 600.0 or right.position.y != 600.0:
+			continue
+		var safe_middle := Rect2()
+		for rect in layout.raised_platforms:
+			if rect.position.x > left.end.x and rect.end.x < right.position.x and rect.position.y < 530.0:
+				safe_middle = rect
+				break
+		# El mismo hueco de terreno, con apoyos nuevos. No mover llaves,
+		# guardados ni repisas de premio que están en las orillas.
+		for tile in stage.get_children():
+			if tile is ForestPlatform and tile.position.x > left.end.x and tile.position.x + tile.dimensions.x < right.position.x \
+					and not is_equal_approx(tile.position.y, safe_middle.position.y):
+				stage.remove_child(tile)
+				tile.queue_free()
+		for j in range(stage.moving_platforms.size() - 1, -1, -1):
+			var move := stage.moving_platforms[j]
+			var x := move.definition.start_position.x
+			if x < left.end.x or x > right.position.x:
+				continue
+			var rail := stage.get_child(move.get_index() - 1) as Line2D
+			if rail != null:
+				stage.remove_child(rail)
+				rail.queue_free()
+			stage.moving_platforms.remove_at(j)
+			stage.remove_child(move)
+			move.queue_free()
+		# Los avisos de los antiguos transbordadores eran parte de los datos
+		# de autoría. El nuevo aviso del descenso se ocupa de la misma zona.
+		for hint_x in stage._route_hints.keys():
+			if float(hint_x) > left.end.x - 460.0 and float(hint_x) < left.end.x + 95.0:
+				stage._route_hints.erase(hint_x)
+		var downhill := DESCENT.new()
+		downhill.name = "Descent%d" % (descents.size() + 1)
+		downhill.stage = stage
+		downhill.configure(left.end.x, right.position.x, layout.level_number, safe_middle)
+		add_child(downhill)
+		descents.append(downhill)
+
+
+func _boost_descent_jump() -> void:
+	if is_instance_valid(_hero):
+		for descent in descents:
+			descent.boost_jump(_hero)
 
 
 func _make_snow_bay(at: Vector2, before: float, after: float) -> void:
@@ -85,13 +140,24 @@ func _physics_process(delta: float) -> void:
 	var player := stage.player
 	if not is_instance_valid(player):
 		return
-	_hero = player
+	if _hero != player:
+		if is_instance_valid(_hero) and _hero.jumped.is_connected(_boost_descent_jump):
+			_hero.jumped.disconnect(_boost_descent_jump)
+		_hero = player
+		_hero.jumped.connect(_boost_descent_jump)
 	bank.attach(player)
 	var feet := player.position
 	sliding = not player.dead and not player.celebrating and player.is_on_floor() and _region_at(feet)
 	player.ice_rink_active = sliding
 	if sliding and player.controls.enabled:
 		bank.accelerate_descent(player, delta)
+		for descent in descents:
+			var surface := descent.touched(player.global_position)
+			if surface != Vector2.INF:
+				descent.push_downhill(player, surface.y, delta)
+				break
+	for descent in descents:
+		descent.hint_at(feet)
 	if not _seen and feet.x > 320.0:
 		_seen = true
 		stage.hint_requested.emit("La pista de hielo no te deja parar. Salta para esquivar; suelta en la nieve blanca para frenar.")
@@ -104,6 +170,9 @@ func _physics_process(delta: float) -> void:
 func _region_at(feet: Vector2) -> bool:
 	if is_instance_valid(bank) and bank.supports(stage.to_global(feet)):
 		return true
+	for descent in descents:
+		if descent.touched(stage.to_global(feet)) != Vector2.INF:
+			return true
 	for region in regions:
 		if absf(feet.y - region.position.y) <= 5.0 and feet.x >= region.position.x and feet.x < region.end.x:
 			return true

@@ -30,7 +30,9 @@ var shore_lines := Vector2(618.0, 618.0)
 var vents: Array[Vector4] = [] # x local, y del respiradero, radio y desfase
 var outlets: Array[Vector4] = [] # x local, y de la boca, dirección (-1/1), desfase
 var wake_shelters: Array[Vector4] = [] # x centro, y de la abertura, alcance, semialtura
+const REEF_FLOW := preload("res://game/features/levels/coral/coral_reef_flow.gd")
 var wrecks: Array[CoralWreck] = []
+var reef_flows: Array[REEF_FLOW] = []
 var has_key: bool
 var watcher: Node2D
 var _time: float
@@ -93,7 +95,7 @@ func current_at(world_y: float, world_x: float = INF) -> float:
 		if downstream > 0.0 and downstream < 245.0 and distance_y < 60.0:
 			jet += outlet.z * 49.0 * _vent_strength(outlet) * (1.0 - smoothstep(25.0, 245.0, downstream)) \
 				* (1.0 - smoothstep(24.0, 60.0, distance_y))
-	var flow := base + _band_flow(world_x).x + jet
+	var flow := base + _band_flow(world_x).x + jet + _reef_flow(world_x, world_y).x
 	if is_finite(world_x):
 		for shelter in wake_shelters:
 			var local := world_x - global_position.x - shelter.x
@@ -111,7 +113,7 @@ func current_at(world_y: float, world_x: float = INF) -> float:
 
 
 func vertical_current_at(world_x: float, world_y: float = INF) -> float:
-	var lift := _band_flow(world_x).y
+	var lift := _band_flow(world_x).y + _reef_flow(world_x, world_y).y
 	# El chorro sale de una abertura visible, no de toda la columna de mar.
 	for vent in vents:
 		if world_y < vent.y - 235.0 or world_y > vent.y + 4.0:
@@ -124,6 +126,17 @@ func vertical_current_at(world_x: float, world_y: float = INF) -> float:
 			var local_flow := wreck.current_modifier(Vector2(world_x, world_y), _time)
 			lift = (lift + local_flow.y) * local_flow.z
 	return clampf(lift, -86.0, 76.0)
+
+
+func _reef_flow(world_x: float, world_y: float) -> Vector2:
+	if not is_finite(world_x) or not is_finite(world_y):
+		return Vector2.ZERO
+	var at := Vector2(world_x, world_y)
+	var result := Vector2.ZERO
+	for reef in reef_flows:
+		if absf(world_x - reef.center.x) < REEF_FLOW.REACH:
+			result += reef.current(at, _time)
+	return result
 
 
 func wreck_stroke_at(at: Vector2, aim: Vector2) -> Vector2:
@@ -289,6 +302,10 @@ func _draw_painted_water(view: Vector2) -> void:
 		if shore_banks.y == 0.0:
 			_draw_beach_wash(width, -1.0, view)
 	_draw_current_glints(view)
+	for reef in reef_flows:
+		var at := reef.center - global_position
+		if at.x + REEF_FLOW.REACH >= view.x and at.x - REEF_FLOW.REACH <= view.y:
+			reef.draw_glints(self, at, _time)
 	for wreck in wrecks:
 		var at := wreck.global_position - global_position
 		if at.x + CoralWreck.EFFECT_REACH >= view.x and at.x - CoralWreck.EFFECT_REACH <= view.y:

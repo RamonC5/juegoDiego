@@ -48,6 +48,7 @@ var _beach_shape := PackedVector2Array()
 var _dive_hint_shown: bool
 var _ocean_hint_shown: bool
 var _wreck_hint_shown: bool
+var _reef_tide_hint_shown: bool
 
 var _bonus_taken: bool = false
 var _bonus_sprite: Sprite2D
@@ -371,6 +372,17 @@ func _physics_process(delta: float) -> void:
 		var water := water_at(player.position.x)
 		if water != null and water.sealed:
 			player.fall_limit_y = water.floor_y() + 80.0
+			if not _reef_tide_hint_shown and player.swim_water == water:
+				for reef in water.reef_flows:
+					if absf(player.position.x - reef.center.x) < 510.0:
+						_reef_tide_hint_shown = true
+						var tip: String = [
+							"ARRECIFE · Las conchas marcan la abertura. Las burbujas te muestran el paso.",
+							"MUELLES · Si las burbujas vienen de frente, cambia de altura o busca el remanso.",
+							"FARO · Si el chorro te frena, baja por debajo. No hace falta esperar.",
+						][DEFINITION.level_number - 1]
+						hint_requested.emit(tip)
+						break
 			if not _wreck_hint_shown and player.swim_water == water:
 				for wreck in water.wrecks:
 					if absf(player.position.x - wreck.position.x) < 465.0:
@@ -537,10 +549,72 @@ func _install_ocean_passages() -> void:
 				water.flow_bands.append(Vector4(trench.y - water.position.x - 212.0,
 					trench.y - water.position.x - 15.0, 9.0, -37.0))
 				break
+	_fill_long_offshore_runs(sequence)
 	ocean_passages.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.point.x < b.point.x)
+	_install_reef_tides()
 
 
-func _try_reef_near(water: CoralWater, at: float, sequence: int) -> bool:
+func _fill_long_offshore_runs(sequence: int) -> void:
+	# Leave breathing room at the actual beaches, and don't insert new
+	# structures in a grotto, key chamber, teach point or wreck approach.
+	# Fill only multi-screen empty stretches; the old openings remain valid.
+	for water in ocean_paths:
+		var left := water.position.x
+		var right := left + water.width
+		var anchors: Array[Vector2] = [Vector2(left + 705.0, 0.0), Vector2(right - 705.0, 0.0)]
+		for passage in ocean_passages:
+			var at: Vector2 = passage.point
+			if at.x > left + 705.0 and at.x < right - 705.0:
+				anchors.append(at)
+		anchors.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
+		for index in range(1, anchors.size()):
+			var previous := anchors[index - 1]
+			var next := anchors[index]
+			var room := next.x - previous.x
+			if room < 3080.0:
+				continue
+			var parity := 1 if previous.y != 0.0 and previous.y < water.surface_y() + 400.0 else 0
+			for fraction: float in [0.50, 0.38, 0.62]:
+				var center := lerpf(previous.x, next.x, fraction)
+				# Use a plain reef rather than reusing a nearby landmark.
+				if _try_reef_near(water, center, (sequence + index) * 2 + parity, true):
+					break
+
+
+func _install_reef_tides() -> void:
+	var number := DEFINITION.level_number
+	var phase_index := 0
+	for passage in ocean_passages:
+		var at: Vector2 = passage.point
+		var water := water_at(at.x)
+		if water == null or not water.sealed or passage.habitat == &"wreck" 				or water.shore_distance(at.x) < 750.0:
+			continue
+		if water.wrecks.any(func(wreck: CoralWreck) -> bool: return absf(at.x - wreck.position.x) < 860.0):
+			continue
+		var local_x := at.x - water.position.x
+		# A foreground sluice already communicates a jet and its safe
+		# lane. Don't superimpose a second tide over that outlet.
+		if water.outlets.any(func(outlet: Vector4) -> bool: return absf(local_x - outlet.x) < 690.0):
+			continue
+		var span_index := ocean_paths.find(water)
+		var heading := -1.0 if (number == 2 and span_index % 2 == 1) 			or (number == 3 and phase_index % 2 == 1) else 1.0
+		# A gate's natural y is the character's feet. Stream particles
+		# are drawn at mid-body while the physical field uses feet.
+		var gradient := -74.0 if at.y < water.surface_y() + 420.0 else 82.0
+		# Preserve distinct vertical vent columns and don't draw a
+		# competing lift near the seabed.
+		if passage.deep or water.vents.any(func(vent: Vector4) -> bool: return absf(local_x - vent.x) < 500.0):
+			gradient = 0.0
+		water.reef_flows.append(CoralWater.REEF_FLOW.new(at, number, heading, gradient, phase_index * 0.73))
+		if number == 2 and passage.habitat != &"nets":
+			var sheltered_y := at.y + 79.0
+			# The newly surfaced wake sits in the lee of the support,
+			# downstream and just outside the strong forward layer.
+			water.wake_shelters.append(Vector4(at.x - water.position.x, sheltered_y - 20.0, 231.0, 119.0))
+		phase_index += 1
+
+
+func _try_reef_near(water: CoralWater, at: float, sequence: int, infill := false) -> bool:
 	var number := DEFINITION.level_number
 	for offset: float in [0.0, -54.0, 54.0, -108.0, 108.0, -162.0, 162.0, -216.0, 216.0]:
 		var x := at + offset
@@ -569,11 +643,11 @@ func _try_reef_near(water: CoralWater, at: float, sequence: int) -> bool:
 			# Solo algunos pasos pertenecen al puerto. Los demás son terreno,
 			# para que el ancla señale un pecio y no se vuelva un adorno repetido.
 			var habitat := &"reef"
-			if number == 1 and sequence % 6 == 1:
+			if not infill and number == 1 and sequence % 6 == 1:
 				habitat = &"anchor"
-			elif number == 2 and sequence % 4 == 1:
+			elif not infill and number == 2 and sequence % 4 == 1:
 				habitat = &"nets"
-			elif number == 3 and sequence % 4 == 1:
+			elif not infill and number == 3 and sequence % 4 == 1:
 				habitat = &"sluice"
 			var has_vent := up and sequence % 4 == 0
 			_add_passage(rocks, point, false, Vector2.ZERO, habitat, has_vent)

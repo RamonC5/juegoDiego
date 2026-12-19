@@ -96,11 +96,15 @@ func _run() -> void:
 				and await walk_to(stage.route_pacing.project(origin_x + 4290)) and await jump_to(stage.route_pacing.project(origin_x + 4445), -45), "Desvío máximo de cristal, con saltos reales"):
 				_finish()
 				return
-		if not check(gate.is_open and await ground_to(gate.position.x + 110), "Tramo %d: cruce y retorno abierto" % index):
+		var safe_exit := gate.position.x + 110.0
+		if not check(gate.is_open and await walk_to(safe_exit), "Tramo %d: cruce y retorno abierto" % index):
 			_finish()
 			return
 		if index in [3, 8, 14]:
-			check(stage.collected_keys.size() == {3: 1, 8: 2, 14: 3}[index], "Llave recogida por contacto físico")
+			var count: int = {3: 1, 8: 2, 14: 3}[index]
+			if not check(await reach_canopy_key(count - 1) and stage.collected_keys.size() == count, "Llave de copa recogida por contacto físico"):
+				_finish()
+				return
 		if index in [4, 8, 12]:
 			check(stage.active_checkpoint_index == {4: 0, 8: 0, 12: 1}[index] and hero.health == 2, "Contacto con farol conserva las dos vidas actuales")
 	check(stage.crystals == 3 and collection.count("crystal", "world_01_level_03") == 3, "Cristales opcionales persistentes y únicos")

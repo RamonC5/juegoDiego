@@ -1,12 +1,26 @@
 # Volcán de Obsidiana
 
-| Aventura | Aprendizaje y reto | Llaves |
-| --- | --- | --- |
-| 8-1 · La calzada de ceniza | Primera losa sobre suelo firme. Una lengua de lava introduce las paradas, un islote permite ensayar el relevo y los bloques bajos enseñan a cruzar saltando. | Cantera, cornisa y calzada. |
-| 8-2 · La forja dormida | Alterna pasos de dos losas, roturas de terreno con apoyos inmóviles y subidas por repisas. El último canal combina lo probado sin sumar exigencias al final. | Tenazas, hogar y fragua. |
-| 8-3 · El borde del cráter | Ascenso por espolones y tres cruces de dos losas con islotes seguros. La cresta deja ver cada destino y el tramo final vuelve a una losa sencilla antes de la puerta. | Espolón, arco y cumbre. |
+## Ruta principal · válvulas de obsidiana
 
-Cada ruta tiene 14 tramos de autoría, exactamente tres llaves de obsidiana y tres faroles; no curan. Los tres cristales de cada aventura son opcionales, con repisas relativas a la dificultad del tramo. Cada orilla ofrece suelo firme, las losas paran al llegar y funcionan también en sentido inverso. Se usan enemigos del reparto existente, admiten pisotón y no vigilan los saltos sobre lava. No se altera el guardado ni el movimiento del jugador. La duración de una primera partida, el contraste en el móvil y los reintentos sin ayuda están pendientes de observación; no son duraciones medidas.
+| Aventura | Qué decide Diego | Cruces físicos |
+| --- | --- | --- |
+| 8-1 · La calzada de ceniza | Ensaya en suelo firme. Agáchate en una rueda de cobre para enviar refrigerante al canal y elevar tres apoyos. Los antiguos saltos de basalto forman una fragua larga con seis apoyos controlados. | 4 |
+| 8-2 · La forja dormida | Elige entre enfriar el paso bajo con la rueda de radios o dirigir vapor a la pasarela alta con la palanca. La rueda queda más atrás y la palanca más cerca del borde; ambos circuitos pueden recorrerse en sentido contrario. | 6 |
+| 8-3 · El borde del cráter | Encadena canales, recodos de fragua y dos pisos de pistones. Decide antes de cada salto si prefieres mantener la ruta baja o ganar altura con otro circuito. Ambas rutas dejan visible el destino antes del salto. | 7 |
+
+Un cruce no aparece al esperar ni tiene una losa automática que lo sustituya:
+el interruptor es el propio gesto clásico de agacharse encima de la base
+metálica. Los tubos, radios, palancas, manómetros y émbolos anuncian físicamente
+qué camino se está formando. La carga dura menos de un segundo; no hay una
+ventana contrarreloj. El paso se mantiene desplegado para retroceder y ambas
+orillas tienen control. Reaparecer conserva el estado de los cruces anteriores
+al guardado y rearma los posteriores. La pausa congela la presión.
+
+No se ha ampliado el trazado horizontal ni se han añadido llaves, faroles,
+enemigos o coleccionables. Exactamente tres llaves de obsidiana y dos faroles
+sin curación; los claros restantes siguen siendo descansos. El taller
+opcional conserva su pequeño ciclo antiguo para quien busque las brasas,
+pero no reemplaza ni evita las válvulas del trayecto principal.
 
 ## Secretos opcionales
 
@@ -20,8 +34,31 @@ Los tres tótems de obsidiana señalan una losa que se abre solo al agacharse en
 
 ## Jefe final
 
-Tras la puerta de la cumbre y las tres aventuras completadas se abre la arena de [Calderón](../jefes/calderon.md), con suelo firme y sin farol adicional.
+Tras la puerta de la cumbre y las tres aventuras completadas se abre la arena de
+[Calderón](../jefes/calderon.md), con suelo firme y sin farol adicional.
+Cuando anuncia los tres respiraderos, agacharse en una rueda desvía su
+columna conectada y concede 0,65 s más de apertura. Las otras columnas
+siguen activas. La válvula no daña: se necesita acertar con objetos lanzados
+cuando el corazón está expuesto. El siguiente ataque y el reintento limpian
+las válvulas. El rescate y el resultado guardado son los mismos.
 
 ## Pruebas
 
-`tools/tests/test_world_08.gd` comprueba la geometría y conduce a Diego por las rutas, con combate aislado, desde la escena base. Verifica los tres faroles sin curación, la puerta tras las tres llaves y que Diego pisa la losa cerrada sin activar el desvío. Resultado en Godot sin render: 26 comprobaciones en 8-1, 35 en 8-2 y 39 en 8-3; ningún fallo. No acredita un dispositivo físico ni equilibrio con el combate activo.
+- `tools/tests/test_world_08.gd`: 83 comprobaciones, sin fallos. Las tres rutas
+  completas desde el inicio hasta la puerta, sin recolocar a Diego, con combate
+  aislado. Recorre los 17 cruces con refrigerante y vapor, y verifica llaves,
+  faroles, paso por los secretos cerrados y victoria persistida.
+- `tools/tests/test_biome_wind_heat.gd`: 91 comprobaciones, sin fallos, entre
+  Cielo y Volcán. Gesto clásico real normal y con lados invertidos, pausa,
+  retorno cambiando de circuito y rearme selectivo de los faroles.
+- `tools/tests/test_campaign_main_rhythm.gd`: prueba cada ruta real y aterriza
+  físicamente sobre los apoyos activados de Volcán.
+- `tools/tests/test_late_guardian_arenas.gd`: 51 comprobaciones, sin fallos,
+  incluidas la anulación de una sola columna, la apertura ampliada,
+  el reintento y el lanzamiento real de una piña contra Calderón.
+- `tools/tests/test_campaign_pickup_routes.gd`: 209 comprobaciones, sin fallos.
+  Conserva 74/80/86 piezas opcionales, IDs históricos, separación de llaves
+  y posiciones fuera de los sólidos (incluidas las carreras de los pistones).
+
+Godot 4.7.2, física de 60 Hz. No sustituye una primera partida en teléfono
+real ni mide duración humana, rendimiento Android o combate activo de ruta.

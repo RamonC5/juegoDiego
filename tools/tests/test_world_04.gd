@@ -83,18 +83,9 @@ func _ice_run(index: int) -> bool:
 						"Ascensor, llave y descenso: %s" % def.region_names[i]):
 					return false
 				platform_index += 2
-			"canal":
-				if not check(await _ice_ferry(stage.moving_platforms[platform_index], 148.0, 607.0), "Transporte: %s" % def.region_names[i]):
+			"canal", "isla", "relevo":
+				if not check(await _cross_descent(x + 730.0), "Descenso físico: %s" % def.region_names[i]):
 					return false
-				platform_index += 1
-			"isla":
-				if not check(await _cross_ice_island(x + 730), "Repisa intermedia: %s" % def.region_names[i]):
-					return false
-			"relevo":
-				if not check(await _cross_ice_relay(stage.moving_platforms[platform_index],
-						stage.moving_platforms[platform_index + 1], x + 730), "Dos transportes: %s" % def.region_names[i]):
-					return false
-				platform_index += 2
 		check(stage.exit_door.is_open == (i >= 10), "La salida no adelanta el requisito de llaves")
 	if not check(await _move_to(stage.DEFINITION.goal.x - 20) and stage.completed, "Recorrido completo 4-%d" % (index + 1)):
 		return false
@@ -154,61 +145,32 @@ func _ride_ice_ridge(up: ForestMovingPlatform, down: ForestMovingPlatform) -> bo
 		and absf(hero.position.y - 600.0) < 4.0
 
 
-func _ice_ferry(ferry: ForestMovingPlatform, offset: float, y: float) -> bool:
-	var left: float = ferry.definition.start_position.x - offset
-	var right: float = ferry.definition.end_position.x + offset
-	return await _move_to(left - 35) and await _board_ice_ferry(ferry) \
-		and await _ride_ice_ferry(ferry) and await jump_to(right + 58, y - 7.0)
-
-
-func _board_ice_ferry(ferry: ForestMovingPlatform) -> bool:
-	for frame in 900:
-		if absf(ferry.position.x - ferry.definition.start_position.x) < 5.0:
-			break
-		await step(1)
-	hero.controls.request_tap_jump()
-	for frame in 84:
-		var diff: float = ferry.position.x - hero.position.x
-		hero.controls.set_virtual_axis(signf(diff) if absf(diff) > 16 else 0.0)
-		await step(1)
-		if ferry.carries(hero):
-			hero.controls.clear_virtual()
-			return true
-	hero.controls.clear_virtual()
-	return false
-
-
-func _ride_ice_ferry(ferry: ForestMovingPlatform) -> bool:
-	for frame in 760:
-		if ferry.carries(hero) and ferry.position.distance_to(ferry.definition.end_position) < 8.0:
-			return true
-		await step(1)
-	return false
-
-
-func _cross_ice_island(left: float) -> bool:
-	return await _move_to(left - 40) and await jump_to(left + 170, 637) \
-		and await _move_to(left + 240) and await jump_to(left + 405, 577) \
-		and await _move_to(left + 553) and await jump_to(left + 745, 630) \
-		and await _move_to(left + 823) and await jump_to(left + 1045, 600)
-
-
-func _cross_ice_relay(first: ForestMovingPlatform, second: ForestMovingPlatform, left: float) -> bool:
-	if not await _move_to(left - 35) or not await _board_ice_ferry(first) \
-			or not await _ride_ice_ferry(first) or not await jump_to(left + 566, 502) \
-			or not await _move_to(left + 685):
+func _cross_descent(left: float) -> bool:
+	var run := stage.get_node("IcePeaksRuns") as IcePeaksRuns
+	for descent in run.descents:
+		if absf(descent.position.x - left) > 2.0:
+			continue
+		hero.controls.automatic_run = true
+		hero.controls.full_jump = true
+		var last: PackedVector2Array = descent.paths[1]
+		var far := left + last[-1].x + 23.0
+		var jumps := 0
+		hero.controls.set_virtual_axis(1.0)
+		for frame in range(1500):
+			if hero.dead:
+				break
+			if hero.position.x > far and hero.is_on_floor():
+				hero.controls.clear_virtual()
+				return jumps == descent.jump_gaps.size()
+			if jumps < descent.jump_gaps.size():
+				var lip := left + descent.jump_gaps[jumps].x
+				var distance := lip - hero.position.x
+				if hero.is_on_floor() and distance < 48.0 and distance > -9.0:
+					hero.controls.request_tap_jump()
+					jumps += 1
+			await step(1)
+		hero.controls.clear_virtual()
 		return false
-	for frame in 1000:
-		if second.position.distance_to(second.definition.end_position) < 5.0:
-			break
-		await step(1)
-	if not await jump_to(second.definition.end_position.x, 521) or not second.carries(hero):
-		return false
-	return await _wait_relay_return(second) and await jump_to(left + 1285, 600)
-
-func _wait_relay_return(ferry: ForestMovingPlatform) -> bool:
-	for frame in 1000:
-		if ferry.carries(hero) and ferry.position.distance_to(ferry.definition.start_position) < 8.0:
-			return true
-		await step(1)
-	return false
+	# El compactador de ritmo recorta un tramo completo que ya no cruza.
+	return stage.DEFINITION.ground_sections.any(func(rect: Rect2):
+		return rect.position.x <= left and rect.end.x >= left)

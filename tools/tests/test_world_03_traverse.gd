@@ -2,6 +2,9 @@ extends "res://tools/tests/test_coral_level_02.gd"
 ## Recorre una aventura con botones reales y sin teletransporte. Se aísla el combate.
 ## RUINAS_SUITE=1/2/3 permite ejecutar los recorridos por separado.
 
+const ROOM := preload("res://game/features/levels/biomes/solar_pyramid_room.gd")
+var cleared_rooms := 0
+
 const PATTERNS := [
 	["terrace", "crawl", "single", "key_steps", "patrol", "stones", "double", "steps_gap",
 	"key_lift", "terrace", "single_high", "stones", "patrol", "crawl_pair", "key_steps", "terrace"],
@@ -58,10 +61,13 @@ func _run() -> void:
 					ok = await _open_gate(stage.root_gates[next_gate], origin)
 					next_gate += 1
 				"key_steps":
-					ok = await _ascend(origin + 1190, 3, origin + 1710)
-					ok = ok and await _move_to(origin + 2310)
-					await step(50)
-				"key_lift", "practice_lift":
+					# La antigua escalera solo conduce al cristal opcional.
+					ok = await _move_to(origin + 2310)
+				"key_lift":
+					# El antiguo mirador tiene paso a nivel del suelo.
+					ok = await _move_to(origin + 2480)
+					next_lift += 2
+				"practice_lift":
 					var rise: ForestMovingPlatform = stage.moving_platforms[next_lift]
 					var top: float = rise.definition.end_position.y - 32
 					ok = await _board_lift(rise) and await _rise(rise) and await jump_to(origin + 1520, top)
@@ -84,12 +90,56 @@ func _run() -> void:
 			_finish()
 			return
 	var won: bool = await _move_to(stage.DEFINITION.goal.x - 20)
-	check(won and stage.completed and stage.collected_keys.size() == 3, "Ruta continua, tres llaves y victoria")
+	check(won and stage.completed and stage.collected_keys.size() == 3 and cleared_rooms == 11,
+		"Ruta continua, once cámaras obligatorias, tres llaves y victoria")
 	check(LevelProgress.new(storage + ".progress").is_completed(data.level_id), "Resultado guardado")
 	print("RUINAS 3-%d: %.1f s simulados sin combate; no es duración observada de primera partida." % [level_number, stage.seconds])
 	DirAccess.remove_absolute(storage + ".progress")
 	DirAccess.remove_absolute(storage + ".collection")
 	_finish()
+
+
+func _move_to(x: float, limit: int = 1800) -> bool:
+	for room: ROOM in stage.get_meta(&"pyramid_chambers", []):
+		var shutter := room.position.x + room.WALL_X
+		if hero.position.x < shutter and x >= shutter and room.passage == 0:
+			if not await _solve_chamber(room):
+				print("No se pudo cruzar %s: %s %s" % [room.name, room.passage, hero.position])
+				return false
+			cleared_rooms += 1
+	return await super._move_to(x, limit)
+
+
+func _solve_chamber(room: ROOM) -> bool:
+	var x := room.position.x
+	if not await super._move_to(x + room._plate_data[0].x):
+		return false
+	hero.controls.set_virtual_action(&"crouch", true)
+	await step(28)
+	hero.controls.clear_virtual()
+	await step(4)
+	if room.lit == 0:
+		return false
+	if not await jump_to(x + 187.0, 526.0) or not await jump_to(x + 283.0, 452.0):
+		return false
+	if room.phase == 3 and room.room_number >= 2:
+		if not await super._move_to(x + room._plate_data[1].x):
+			return false
+		hero.controls.set_virtual_action(&"crouch", true)
+		await step(16)
+		hero.controls.clear_virtual()
+		await step(4)
+		if room.lit != 2:
+			return false
+	var high_x := x + float(room._plate_data[room._selector_start].x if room._selector_start >= 0 else 360.0)
+	if not await jump_to(high_x, room.CREST) or not await super._move_to(high_x):
+		return false
+	if room._selector_start >= 0:
+		hero.controls.set_virtual_action(&"crouch", true)
+		await step(27)
+		hero.controls.clear_virtual()
+		await step(4)
+	return room.passage == room.OPEN_HIGH and await super._move_to(x + 617.0) 		and absf(hero.position.y - room.CREST) < 4.0
 
 
 func _solve_sun_gate() -> bool:

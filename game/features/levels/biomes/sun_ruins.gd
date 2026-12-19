@@ -2,6 +2,7 @@ class_name SunRuinsStation
 extends Node2D
 ## El sol alinea espejos pisando sus discos. No comparte dianas ni munición con el Bosque.
 
+const PYRAMID := preload("res://game/features/levels/biomes/solar_pyramid.gd")
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 
 const ROUTES := {
@@ -41,6 +42,7 @@ static func install(target: ForestStage) -> void:
 		station.discs.append(pacing.project(x) if pacing != null else x)
 	target.set_meta("biome_view", Vector2(station.shutter_x - 365.0, FLOOR_Y))
 	target.add_child(station)
+	PYRAMID.install(target)
 
 
 func _ready() -> void:

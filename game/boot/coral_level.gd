@@ -104,9 +104,9 @@ func _build_ui() -> void:
 	guide.text = level_definition.subtitle.to_upper() + "\n"
 	guide.text += "Buceo: usa el control de dirección para nadar, también en diagonal. Brazada te impulsa. Acción recoge o lanza; apunta nadando antes de usarla. En modo clásico se mantienen los gestos de las dos mitades. No hay límite de aire.\n"
 	match level_definition.level_number:
-		1: guide.text += "Sigue las conchas del arrecife. Mira cómo se mueven las burbujas del pecio y busca agua tranquila tras sus costillas. La primera llave sigue bajo la balsa."
-		2: guide.text += "Si la corriente te frena, cambia de altura. En el pecio, da una brazada a favor del flujo para subir por la escotilla a las conchas. También puedes pasar por debajo."
-		3: guide.text += "En el faro, sigue las conchas ámbar y observa los pulsos de burbujas en el pecio. La Cueva de Marea sigue siendo opcional."
+		1: guide.text += "Alterna profundidad para pasar entre las rocas. Las conchas marcan las aberturas y la marea las recorre. La primera llave sigue bajo la balsa."
+		2: guide.text += "Las capas de agua se mueven en sentidos opuestos. Cambia de altura cuando las burbujas vengan de frente; cerca de la roca o de una costilla del pecio hay remansos."
+		3: guide.text += "Sigue las conchas ámbar para bajar a las zanjas. Cuando las burbujas anuncien un chorro, puedes bajar por debajo sin esperar. La Cueva de Marea sigue siendo opcional."
 	guide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var guide_box: Node = _key_hint.get_parent()
 	guide_box.add_child(guide)

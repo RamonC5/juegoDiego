@@ -36,6 +36,10 @@ func _create_backdrop() -> ForestBackdrop:
 	var view := AtlasTexture.new()
 	view.atlas = WORLD_BACKDROPS
 	view.region = Rect2(offset + Vector2(2, 2), sheet_cell - Vector2(4, 4))
+	if level_definition.world_id == "world_06" and level_definition.level_number <= 3:
+		# La pasarela pintada al pie de la vista existía solo en el
+		# menú; en los cauces se confunde con un suelo sin colisión.
+		view.region.size.y = floorf(sheet_cell.y * 0.60) - 2.0
 	view.filter_clip = true
 	var result := ForestBackdrop.new()
 	result.background = view

@@ -44,106 +44,97 @@ func _run() -> void:
 
 
 func _check_wind(id: String) -> void:
-	var count := 0
-	var key_lifts := 0
-	for mover in stage.moving_platforms:
-		if not mover.has_meta(&"sky_wind"):
-			continue
-		var wind: SkyIslands = mover.get_meta(&"sky_wind")
-		count += 1
-		check(not mover.visible and mover.collision_layer == 0, id + ": el viento sustituye el ascensor")
-		hero.respawn(Vector2(wind.reaches.position.x - 78.0, 600.0))
-		await step(8)
-		var let_go := false
-		var reached := false
-		var lifted := false
-		for i in 235:
-			hero.controls.set_virtual_axis(0 if let_go else 1)
-			await step(1)
-			lifted = lifted or (wind.engaged and hero.position.y < 555.0 and hero.velocity.y < -100.0)
-			if hero.position.x > wind.landing.position.x + 82.0 and hero.position.y <= wind.landing.position.y + 4.0:
-				let_go = true
-			if let_go and hero.is_on_floor():
-				reached = absf(hero.position.y - wind.landing.position.y) <= 4.0
-				break
-		hero.controls.clear_virtual()
-		check(lifted and reached and not hero.dead, id + ": sube con la corriente y entra al balcón sin saltos")
-		if not reached:
-			continue
-		for at in stage.DEFINITION.key_positions:
-			if at.x <= wind.landing.position.x or at.x >= wind.landing.end.x \
-					or absf(at.y - wind.landing.position.y + 50.0) > 4.0:
-				continue
-			var before := stage.collected_keys.size()
-			check(await walk_to(at.x, 215) and stage.collected_keys.size() == before + 1,
-				id + ": el ascenso conduce a una llave real")
-			key_lifts += 1
-		if count == 1:
-			var before := wind.elapsed
-			paused = true
-			await step(12)
-			check(is_equal_approx(wind.elapsed, before), id + ": viento detenido durante pausa")
-			paused = false
-	check(count >= 3 and key_lifts >= 1, id + ": corrientes recurrentes y al menos una necesaria para las llaves")
+	var course := stage.get_node("SkyFlightCourse")
+	var gap: Vector2 = course.crossings[0]
+	var start := Vector2(gap.x - 62.0, 600.0)
+	check(gap.y - gap.x > 1100.0, id + ": campo de vuelo sin cubierta")
+	hero.respawn(start)
+	await step(8)
+	hero.controls.request_tap_jump()
+	hero.controls.touch_jump_held = true
+	var rose := false
+	for i in 430:
+		hero.controls.set_virtual_axis(1.0)
+		await step(1)
+		rose = rose or (course.opened and course.lift > 0.6 and hero.velocity.y < -100.0)
+		if hero.position.x > gap.y - 20.0:
+			break
+	check(rose and course.opened and hero.position.x > gap.y - 20.0 and not hero.dead,
+		id + ": una travesía real utiliza el viento, no un ascensor")
+	var before: float = course.clock
+	paused = true
+	await step(12)
+	check(is_equal_approx(course.clock, before), id + ": viento detenido durante pausa")
+	paused = false
+	hero.controls.clear_virtual()
 
 
 func _check_heat(id: String) -> void:
-	var count := 0
+	var crossings: Array = stage.get_meta(&"obsidian_pressure_crossings", [])
+	var number := stage.DEFINITION.level_number
+	check(crossings.size() == [4, 6, 7][number - 1], id + ": todas las lenguas de lava y cadenas de roca tienen válvulas")
 	for mover in stage.moving_platforms:
-		if not mover.has_meta(&"heat_crossing"):
-			continue
-		var crossing: ObsidianVolcano = mover.get_meta(&"heat_crossing")
-		count += 1
-		check(not mover.visible and mover.collision_layer == 0 and crossing.surfaces.size() == 5,
-			id + ": el cruce usa rocas térmicas y refugios, no una losa móvil")
-		crossing.seconds = 0.0
-		hero.respawn(Vector2(crossing.left_bank - 45, 600))
-		hero.invulnerability = 0.0
-		await step(8)
-		var full_health := hero.health
-		var crossed := true
-		for i in crossing.surfaces.size():
-			var deck: Rect2 = crossing.surfaces[i]
-			if crossing.warm_slots.has(i):
-				# Esperar en la anterior fría hasta que acabe el ciclo; cruzar
-				# al principio de la ventana siguiente permite ambos saltos.
-				for tick in 650:
-					var slot := crossing.warm_slots.find(i)
-					var phase := fposmod(crossing.seconds + crossing.clocks[slot],
-						crossing.cold_seconds + crossing.WARNING_SECONDS + crossing.hot_seconds)
-					if phase < crossing.cold_seconds - 2.2:
-						break
-					await step(1)
-			if not await jump_to(deck.get_center().x, deck.position.y):
-				crossed = false
-				break
-		if crossed:
-			crossed = await jump_to(crossing.right_bank + 70, 600)
-		check(crossed and hero.health == full_health and not hero.dead,
-			id + ": cruza con saltos reales esperando en refugios, sin daño")
-		if count == 1:
-			await _heat_states(id, crossing)
-	check(count >= 3, id + ": el ciclo de basalto reaparece en el recorrido")
-
-
-func _heat_states(id: String, crossing: ObsidianVolcano) -> void:
-	var slot := crossing.warm_slots[0]
-	var plate: Rect2 = crossing.surfaces[slot]
-	hero.respawn(Vector2(plate.get_center().x, plate.position.y))
-	hero.invulnerability = 0.0
-	var full_health := hero.health
-	crossing.seconds = crossing.cold_seconds + 0.1
-	await step(6)
-	check(crossing.temperature(slot) == crossing.WARNING and hero.health == full_health,
-		id + ": el vapor avisa sin infligir daño")
-	var clock := crossing.seconds
+		if mover.has_meta(&"heat_crossing"):
+			check(not mover.visible and mover.collision_layer == 0, id + ": no queda un transporte automático por lava")
+	if crossings.is_empty():
+		return
+	var crossing: ObsidianVolcano = crossings[0]
+	main.settings.classic_touch = true
+	main.settings.left_handed = number == 2
+	main.settings.show_touch = true
+	main.touch.refresh()
+	var route_mode := 1 if number == 1 else 2
+	var valve: Vector2 = crossing.call("valve_position", route_mode)
+	hero.respawn(valve)
+	await step(140)
+	check(int(crossing.get("mode")) == 0 and not bool(crossing.call("settled")),
+		id + ": quedarse quieto junto a la válvula no habilita apoyos")
+	_pressure_touch(true)
+	await step(18)
+	var pressure: float = crossing.get("_pressure")
+	check(hero.crouching and int(crossing.get("mode")) == route_mode and pressure > 0.0 and pressure < 0.50,
+		id + ": un arrastre clásico hacia abajo gira la válvula, también con lados invertidos")
 	paused = true
 	await step(12)
-	check(crossing.seconds == clock, id + ": la pausa congela la fase térmica")
+	check(is_equal_approx(pressure, float(crossing.get("_pressure"))), id + ": la pausa congela la presión")
 	paused = false
-	crossing.seconds = crossing.cold_seconds + crossing.WARNING_SECONDS + 0.2
-	await step(8)
-	check(hero.health == full_health - 1 and not hero.dead, id + ": solo el basalto caliente daña")
+	_pressure_touch(false)
+	await step(54)
+	check(bool(crossing.call("settled")), id + ": no hay que mantener pulsado ni esperar un ciclo periódico")
+	if number > 1:
+		var low: Array[Rect2] = crossing.call("supports_for", 1)
+		var upper: Array[Rect2] = crossing.call("supports_for", 2)
+		check(upper[1].position.y <= low[1].position.y - 75.0, id + ": cada circuito construye un itinerario físico distinto")
+		hero.respawn(crossing.call("valve_position", 1, true))
+		await step(6)
+		_pressure_touch(true)
+		await step(60)
+		_pressure_touch(false)
+		await step(4)
+		check(int(crossing.get("mode")) == 1 and bool(crossing.call("settled")),
+			id + ": la orilla contraria puede rearmar el otro circuito para volver a por una llave")
+	stage.respawn_position = stage.checkpoint_positions()[-1]
 	stage.respawn_player()
-	check(crossing.temperature(slot) == crossing.COLD and not hero.dead,
-		id + ": el cruce posterior rearma el primer intervalo frío al reaparecer")
+	await step(4)
+	# En 8-1 las primeras válvulas también quedan antes del segundo farol.
+	check(bool(crossing.call("settled")), id + ": el farol posterior conserva el circuito activado")
+	stage.respawn_position = stage.DEFINITION.spawn
+	stage.respawn_player()
+	await step(4)
+	check(int(crossing.get("mode")) == 0, id + ": el farol anterior rearma el circuito")
+
+
+func _pressure_touch(pressed: bool) -> void:
+	var anchor := Vector2(335 if main.settings.left_handed else 941, 335)
+	var touch := InputEventScreenTouch.new()
+	touch.index = 18
+	touch.position = anchor
+	touch.pressed = pressed
+	root.push_input(touch, true)
+	if not pressed:
+		return
+	var drag := InputEventScreenDrag.new()
+	drag.index = touch.index
+	drag.position = anchor + Vector2(0, 93)
+	drag.relative = Vector2(0, 93)
+	root.push_input(drag, true)

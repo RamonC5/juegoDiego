@@ -83,6 +83,7 @@ func _check_sea(number: int, id: String) -> void:
 		id + ": secretos secos y tres llaves/faroles")
 	_check(stage.submerged_route_share() > 0.55 and stage.ocean_paths.all(func(water: CoralWater): return water.sealed),
 		id + ": más del 55% del trazado obligatorio en agua sellada")
+	_check_tidal_choices(number, id)
 	var covered := 0.0
 	var max_depth := 0.0
 	var sea_complete := true
@@ -114,6 +115,40 @@ func _check_sea(number: int, id: String) -> void:
 		hero.controls.clear_virtual()
 		_check(stage.active_checkpoint_index == index and not is_instance_valid(hero.swim_water) and hero.health == 2,
 			"%s: farol seco %d sin curación" % [id, index + 1])
+
+
+func _check_tidal_choices(number: int, id: String) -> void:
+	var total := 0
+	var physical := true
+	var habitat := true
+	var alternates := true
+	for water: CoralWater in stage.ocean_paths:
+		for reef in water.reef_flows:
+			total += 1
+			var x: float = reef.center.x
+			var y: float = reef.depth_at(0.0)
+			var active: float = 2.0 - reef.phase
+			var quiet: float = -reef.phase
+			var current: Vector2 = reef.current(Vector2(x, y), active)
+			physical = physical and current.x * reef.direction > 30.0
+			physical = physical and reef.current(Vector2(x - 490.0, y), active).is_zero_approx()
+			habitat = habitat and water.shore_distance(x) >= 750.0
+			habitat = habitat and stage.ocean_passages.any(func(opening: Dictionary) -> bool:
+				return opening.habitat != &"wreck" and opening.point == reef.center)
+			if number == 1:
+				alternates = alternates and is_equal_approx(reef.strength(active), reef.strength(quiet))
+			elif number == 2:
+				var opposite: Vector2 = reef.current(Vector2(x, y + reef.OUTER_DEPTH * 1.75), active)
+				alternates = alternates and current.x * opposite.x < 0.0
+			else:
+				var below: Vector2 = reef.current(Vector2(x, y + 80.0), active)
+				alternates = alternates and below.is_zero_approx() \
+					and current.length() > 3.0 * reef.current(Vector2(x, y), quiet).length()
+	_check(total >= [12, 8, 8][number - 1] and habitat,
+		"%s: %d mareas de arrecife ligadas a una abertura física, fuera del vadeo" % [id, total])
+	_check(physical and alternates, id + ": elige el flujo, cambia de estrato o pasa bajo el pulso según la aventura")
+	_check(stage.ocean_passages.size() >= [19, 14, 15][number - 1],
+		id + ": tramos vacíos sustituidos por pasos, sin cambiar la distancia")
 
 
 func _full_reef_route(id: String, path: String) -> void:

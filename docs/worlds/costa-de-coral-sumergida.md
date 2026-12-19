@@ -115,3 +115,28 @@ cota. El encuadre conserva visible la línea durante el vadeo y sigue el
 descenso real de Diego al bucear. Los canales de balsa, el jefe y los
 secretos conservan su emplazamiento. Las llaves mantienen ID de nivel y
 ranura, y los coleccionables mantienen las coordenadas de su ID original.
+
+## 80/20 · Una travesía submarina, no plataformas bajo un filtro
+
+El trazado de Coral ya era el más diferenciado. Se conservan las playas
+físicas, las balsas cruzables a nado, ambos guardados secos, las tres llaves,
+los secretos y la cámara de Corazán. En las zonas amplias se sustituyen
+trayectos largos sin decisión por arrecifes navegables (16→19 pasos en 2-1,
+12→14 en 2-2 y 15 en 2-3). Los originales siguen en su sitio. No crece la
+distancia entre aparición y meta ni se modifica el volumen de agua.
+
+- **2-1**: navegar arriba y abajo alrededor de pilares y repisas. Las
+  conchas señalan el hueco; una corriente suave dibuja su aproximación.
+- **2-2**: los estratos se separan al pasar por el arrecife, con corrientes
+  opuestas y remansos junto a la roca, además de las costillas del pecio.
+  Se gana terreno al escoger el estrato y se puede retroceder.
+- **2-3**: la corriente local aparece en pulsos claros del lado alto de la
+  abertura. En vez de esperar a la calma, el jugador puede descender y
+  atravesar por debajo. Mantiene las zanjas y sus conchas ámbar.
+
+Los peces y las señales son exclusivos de Costa. Las corrientes no golpean,
+no consumen aire, no llevan automáticamente a Diego y no se aplican cerca
+de un bajío. Las partículas se dibujan solamente en la vista, siguiendo el
+estrato y el sentido de cada flujo. Se conservan los mismos mandos y las
+brazadas existentes. La cifra de cobertura horizontal mide geometría, no
+tiempo humano ni cumplimiento de un porcentaje global de jugabilidad.

@@ -335,6 +335,12 @@ func _build_ui() -> void:
 		var objective_box := _key_hint.get_parent()
 		objective_box.add_child(_pause_objective)
 		objective_box.move_child(_pause_objective, 0)
+		if stage.has_meta(&"canopy_key_routes"):
+			var canopy_guide := Label.new()
+			canopy_guide.text = "Llaves en las copas · Salta a la rama baja. Desde ella, vuelve a pulsar para impulsarte hacia arriba. Para la liana lateral, salta y mantén arriba. Baja por un lado para volver al sendero."
+			canopy_guide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			objective_box.add_child(canopy_guide)
+			objective_box.move_child(canopy_guide, 1)
 	_build_arsenal_result(menu_column)
 	var buttons: Container = _resume_button.get_parent()
 	var collection_button := _button("Colección", _open_wardrobe)

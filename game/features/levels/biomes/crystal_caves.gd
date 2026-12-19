@@ -45,6 +45,7 @@ static func install(target: ForestStage) -> void:
 	room.position = room.key.position + Vector2(0.0, 50.0)
 	_replace_root_gate(target, room.key.position.x)
 	target.add_child(room)
+	target.set_meta(&"biome_help", "Cuevas de Cristal · Pisa las placas en el orden grabado. En el foso, entra por el cristal de la orilla y cruza con la ola de luz antes de que se apague. Detente un instante sobre las notas de la geoda.")
 	target.set_meta("biome_view", room.position + Vector2(-270.0, 0.0))
 	if target.has_signal(&"biome_respawned"):
 		target.connect(&"biome_respawned", room._on_respawn)

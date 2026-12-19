@@ -2,6 +2,9 @@
 
 Campaña vigente: [Rescatar a la abuela Tuti · 0.36](worlds/rescate-de-tuti-036.md).
 
+[Recorridos principales 80/20 · 0.39](worlds/recorridos-campana-8020.md):
+ascensos, buceo, pirámide, hielo, ondas, navegación, vuelo y presión.
+
 ## Identidad jugable de los ocho mundos · 0.35
 
 [Diseño, progresión y evidencias](worlds/dinamicas-ocho-mundos-035.md). Cada mundo distingue una acción, no solo el decorado. No se añaden fases, botones ni secretos.

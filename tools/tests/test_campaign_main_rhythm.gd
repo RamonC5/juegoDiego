@@ -44,7 +44,7 @@ func _run() -> void:
 					2: await _cross_current(sites[0], entry.id)
 					6: await _board(sites[0], entry.id)
 					7: await _rise(sites[0], entry.id)
-					8: await _cross_hot(sites[0], entry.id)
+					8: await _cross_pressure(sites[0], entry.id)
 			_game.queue_free()
 			await _ticks(3)
 	for suffix in ["", ".bak", ".tmp"]:
@@ -184,47 +184,60 @@ func _board(crossing: RootSwamp, id: String) -> void:
 			break
 	_hero.controls.clear_virtual()
 	var crossed := false
-	for i in 520:
-		await _ticks(1)
-		if crossing.travel > 0.97:
-			crossed = true
-			break
+	if boarded:
+		crossed = await preload("res://tools/tests/swamp_steer.gd").ride(self, _hero, crossing, 1.0)
 	_check(boarded and crossed and not _hero.dead,
-		id + ": embarque con un salto y balsa reacciona al peso sin esperar vacía")
+		id + ": embarque con un salto y navegación real al desplazar el peso")
 
 
-func _rise(flow: SkyIslands, id: String) -> void:
-	_hero.respawn(Vector2(flow.reaches.get_center().x, 600))
+func _rise(course: Node2D, id: String) -> void:
+	var gap: Vector2 = course.crossings[0]
+	_hero.respawn(Vector2(gap.x - 58.0, 600.0))
 	_hero.invulnerability = 10.0
-	await _ticks(5)
-	var lifted := false
-	for i in 100:
-		await _ticks(1)
-		if _hero.position.y <= flow.landing.position.y + 8.0 and flow.engaged:
-			lifted = true
-			break
-	_check(lifted and not _hero.dead and _hero.jumps_used <= 1,
-		id + ": la salida de viento eleva a Diego sin doble salto")
-
-
-func _cross_hot(heat: ObsidianVolcano, id: String) -> void:
-	var cold := heat.surfaces[0]
-	var warm := heat.surfaces[1]
-	_hero.respawn(Vector2(cold.get_center().x, cold.position.y - 63.0))
-	_hero.invulnerability = 10.0
-	await _ticks(24)
-	var start_x := _hero.position.x
+	await _ticks(7)
 	_hero.controls.request_tap_jump()
-	var moved := false
-	for i in 145:
-		_hero.controls.set_virtual_axis(clampf((warm.get_center().x - _hero.position.x) / 49.0, -0.7, 1.0))
+	_hero.controls.touch_jump_held = true
+	var lifted := false
+	for i in 235:
+		_hero.controls.set_virtual_axis(1.0)
 		await _ticks(1)
-		if _hero.is_on_floor() and absf(_hero.position.y - warm.position.y) < 5.0 				and absf(_hero.position.x - warm.get_center().x) < warm.size.x * 0.47:
-			moved = true
+		lifted = lifted or (course.opened and course.lift > 0.6 and _hero.velocity.y < -100.0)
+		if _hero.position.x >= gap.x + 820.0:
 			break
 	_hero.controls.clear_virtual()
-	_check(moved and not _hero.dead and _hero.position.x > start_x + 45.0,
-		id + ": de la roca fría a la losa de presión con un salto")
+	_check(lifted and not _hero.dead and _hero.position.x >= gap.x + 820.0 and _hero.jumps_used <= 1,
+		id + ": el viento sostiene un vuelo dirigido más allá de un doble salto")
+
+
+func _cross_pressure(heat: ObsidianVolcano, id: String) -> void:
+	var valve: Vector2 = heat.call("valve_position", 1)
+	_hero.respawn(valve)
+	_hero.invulnerability = 10.0
+	await _ticks(6)
+	_hero.controls.set_virtual_action(&"crouch", true)
+	await _ticks(59)
+	_hero.controls.clear_virtual()
+	_check(int(heat.get("mode")) == 1 and bool(heat.call("settled")),
+		id + ": Diego enfría y despliega la calzada accionando el mecanismo él mismo")
+	var deck := heat.surfaces[0]
+	for i in 55:
+		var reach := heat.left_bank - 20.0 - _hero.position.x
+		_hero.controls.set_virtual_axis(clampf(reach / 38.0, 0.0, 1.0))
+		await _ticks(1)
+		if reach < 10.0:
+			break
+	_hero.controls.request_tap_jump()
+	var landed := false
+	for i in 97:
+		var dx := deck.get_center().x - _hero.position.x
+		_hero.controls.set_virtual_axis(clampf((dx - 0.12 * _hero.velocity.x) / 42.0, -0.75, 1.0))
+		await _ticks(1)
+		if _hero.is_on_floor() and absf(_hero.position.y - deck.position.y) < 4.0 \
+				and absf(_hero.position.x - deck.get_center().x) < 53.0:
+			landed = true
+			break
+	_hero.controls.clear_virtual()
+	_check(landed and not _hero.dead, id + ": el circuito construye un apoyo que recibe un salto real")
 
 
 func _supports(deck: Node2D) -> bool:

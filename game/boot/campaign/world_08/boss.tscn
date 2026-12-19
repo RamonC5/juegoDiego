@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3]
 
-[ext_resource type="Script" path="res://game/boot/campaign_boss.gd" id="1"]
+[ext_resource type="Script" path="res://game/boot/campaign/world_08/boss_pressure.gd" id="1"]
 [ext_resource type="Resource" path="res://game/data/worlds/world_08/boss.tres" id="2"]
 
 [node name="CampaignGuardian" type="Node2D"]

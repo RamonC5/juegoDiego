@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3]
 
-[ext_resource type="Script" path="res://game/boot/campaign_level.gd" id="1"]
+[ext_resource type="Script" path="res://game/boot/campaign/world_03/solar_pyramid_level.gd" id="1"]
 [ext_resource type="Resource" path="res://game/data/worlds/world_03/level_03.tres" id="2"]
 
 [node name="Adventure" type="Node2D"]

@@ -97,6 +97,35 @@ func _ruins() -> void:
 	arena.respawn_player()
 	check(not boss.reflection_active and boss.reflection_plate == -1, "Reintento rearma el espejo")
 
+	hero.respawn(Vector2(702.0, 600.0))
+	hero.invulnerability = 99
+	main.settings.classic_touch = true
+	main.settings.left_handed = true
+	main.settings.show_touch = true
+	main.touch.refresh()
+	for t in 250:
+		if boss.state == CampaignBoss.State.WARNING:
+			break
+		await step(1)
+	var down := InputEventScreenTouch.new()
+	down.index = 3
+	down.position = Vector2(335, 420)
+	down.pressed = true
+	root.push_input(down, true)
+	var drag := InputEventScreenDrag.new()
+	drag.index = down.index
+	drag.position = down.position + Vector2(0, 70)
+	root.push_input(drag, true)
+	await step(6)
+	check(hero.crouching and not boss.reflection_active, "Agacharse distingue un roce breve de una alineación")
+	await step(12)
+	check(boss.reflection_active and boss.reflection_plate == 1 and boss.focal_x == 192.0,
+		"Escaral: el gesto clásico invertido de la pirámide desvía el otro espejo")
+	var up := InputEventScreenTouch.new()
+	up.index = down.index
+	up.position = drag.position
+	root.push_input(up, true)
+
 
 func _ice() -> void:
 	var arena := stage as CampaignBossStage

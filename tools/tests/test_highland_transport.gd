@@ -51,6 +51,17 @@ func _run() -> void:
 				enemy.collision_layer = 0
 				enemy._contact.monitoring = false
 			hero.invulnerability = 10.0
+			if world == 4:
+				# El transbordador de cañón se retiró al convertirlo en pista.
+				# test_ice_descents cubre saltos, colisiones y retorno con toques.
+				var run := stage.get_node_or_null("IcePeaksRuns") as IcePeaksRuns
+				_check(run != null and not run.descents.is_empty() and run.snow_bays.size() == 4,
+					id + ": los descensos sustituyen los transbordadores de cañón")
+				await AUDIO_CLEANUP.flush(self)
+				main.queue_free()
+				await _step(3)
+				progress.record_completion(id, {})
+				continue
 			var active: Array[ForestMovingPlatform] = []
 			for platform in stage.moving_platforms:
 				if platform.visible and platform.get("profile") not in [null, &""]:

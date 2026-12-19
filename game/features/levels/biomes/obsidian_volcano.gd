@@ -30,22 +30,21 @@ static func install(level: ForestStage) -> void:
 	var number := level.DEFINITION.level_number
 	if level.DEFINITION.world_id != "world_08" or number not in [1, 2, 3]:
 		return
-	level.set_meta(&"biome_help", "Volcán de Obsidiana: el vapor avisa del calor. Espera sobre una roca negra o salta la placa; pisa cuando se enfríe.")
-	# Un calentador visible sobre tierra firme enseña vapor y temperatura
-	# antes del primer abismo. Más adelante se aplica en los cruces.
+	var controlled := load("res://game/features/levels/biomes/obsidian_valve_crossing.gd") as GDScript
+	var help := "Volcán de Obsidiana: agáchate en las válvulas de cobre. Las ruedas enfrían el paso bajo; las palancas levantan los pistones."
+	level.set_meta(&"biome_help", help)
+	var count := 0
 	if number == 1:
-		var sample := ObsidianVolcano.new()
+		# La primera válvula se ensaya encima de suelo firme, sin lava ni multa.
+		var sample: ObsidianVolcano = controlled.new()
+		sample.name = "ObsidianValvePractice"
 		sample.stage = level
 		sample.left_bank = 1380.0
-		sample.right_bank = 1570.0
-		sample.cold_seconds = 4.6
-		sample.hot_seconds = 1.45
+		sample.right_bank = 1640.0
+		sample.set("practice", true)
 		sample.training_surface = true
-		sample.surfaces = [Rect2(1380, SAFE_Y, 190, 25)]
-		sample.warm_slots = [0]
-		sample.clocks = [0.0]
 		level.add_child(sample)
-		level.set_meta(&"biome_view", Vector2(sample.left_bank - 115.0, SAFE_Y))
+		level.set_meta(&"biome_view", Vector2(1255.0, SAFE_Y))
 	for mover in level.moving_platforms:
 		var data := mover.definition
 		if number == 1 and data.platform_id == &"obsidiana_01_losa_01":
@@ -60,22 +59,70 @@ static func install(level: ForestStage) -> void:
 			var after := level.DEFINITION.ground_sections[i]
 			if not is_equal_approx(before.end.x, left) or after.position.x <= left + 550.0:
 				continue
-			var heat := ObsidianVolcano.new()
-			heat.stage = level
-			heat.left_bank = left
-			heat.right_bank = after.position.x
-			heat.cold_seconds = [4.6, 4.25, 4.1][number - 1]
-			heat.hot_seconds = [1.45, 1.65, 1.75][number - 1]
-			heat._make_decks(number)
-			level.add_child(heat)
+			var route := _add_controlled_crossing(level, controlled, left, after.position.x, count)
 			if not level.has_meta(&"biome_view"):
 				level.set_meta(&"biome_view", Vector2(left - 100.0, SAFE_Y))
-			mover.set_meta(&"heat_crossing", heat)
+			mover.set_meta(&"heat_crossing", route)
 			_disable_deck(level, mover)
 			_replace_ride_hint(level, left - 360.0, left + 150.0)
+			count += 1
 			break
 
+	# Los antiguos conjuntos de cuatro saltos cortos también se sustituyen:
+	# las tres rocas intermedias se ven al elevarlas desde la fragua.
+	var ground := level.DEFINITION.ground_sections
+	for i in range(1, ground.size() - 3):
+		if not (is_equal_approx(ground[i].size.x, 260.0)
+				and is_equal_approx(ground[i + 1].size.x, 240.0)
+				and is_equal_approx(ground[i + 2].size.x, 230.0)):
+			continue
+		var left := ground[i - 1].end.x
+		var right := ground[i + 3].position.x
+		if not is_equal_approx(right - left, 1340.0):
+			continue
+		var removable := ground.slice(i, i + 3)
+		var scenery: Array[ForestPlatform] = []
+		for child in level.get_children():
+			var tile := child as ForestPlatform
+			if tile != null and tile.is_ground and Rect2(tile.position, tile.dimensions) in removable:
+				scenery.append(tile)
+		if scenery.size() != removable.size():
+			continue
+		for tile in scenery:
+			tile.collision_layer = 0
+			tile.hide()
+		var route := _add_controlled_crossing(level, controlled, left, right, count)
+		route.set("forged_channel", true)
+		_replace_ride_hint(level, left - 360.0, left + 100.0)
+		count += 1
+	# El ejercicio heredado sobre suelo firme sigue siendo opcional, separado
+	# de la válvula inicial y sin transporte autónomo en la ruta de lava.
 	load("res://game/features/levels/biomes/highland_transport.gd").ensure_practice(level, "world_08")
+
+
+static func _add_controlled_crossing(level: ForestStage, script: GDScript,
+		left: float, right: float, index: int) -> ObsidianVolcano:
+	var route: ObsidianVolcano = script.new()
+	route.name = "ObsidianValveCrossing%d" % (index + 1)
+	route.stage = level
+	route.left_bank = left
+	route.right_bank = right
+	route.set("phase_number", level.DEFINITION.level_number)
+	route.set("chamber_index", index)
+	level.add_child(route)
+	var crossings: Array = level.get_meta(&"obsidian_pressure_crossings", [])
+	crossings.append(route)
+	level.set_meta(&"obsidian_pressure_crossings", crossings)
+	# Conservar el tipo de reto de colección sin recuperar una roca que el
+	# jugador pueda usar cuando la válvula está cerrada. Se reasigna un ID
+	# histórico y nunca aumenta el número de premios.
+	if index < 2:
+		var bonus: Dictionary = level.get_meta(&"route_feature_pickups", {})
+		var landing := route.surfaces[1]
+		bonus[Vector2(landing.get_center().x, landing.position.y - 152.0)] = "salto entre refugios"
+		level.set_meta(&"route_feature_pickups", bonus)
+	return route
+
 
 static func install_optional(level: ForestStage, x: float) -> bool:
 	var number := level.DEFINITION.level_number
@@ -110,6 +157,15 @@ static func install_optional(level: ForestStage, x: float) -> bool:
 	plant._add_piston(Vector2(x + 373, 515), 123.0 if number == 1 else 133.0)
 	if number > 1:
 		plant._add_piston(Vector2(x + 651, 457), 108.0 if number == 2 else 158.0)
+	# El reloj de la cámara puede mover la cubierta antes de que su cuerpo
+	# sincronice la posición inicial. Usar la carrera completa, no la
+	# transformada del primer fotograma, para evitar premios dentro de ella.
+	var press_envelopes: Array[Rect2] = []
+	for piston in plant.pistons:
+		var home: Vector2 = piston.get("deck_home")
+		var travel: float = piston.get("travel")
+		press_envelopes.append(Rect2(home.x - 56.0, home.y - travel, 112.0, travel + 19.0))
+	level.set_meta(&"obsidian_pickup_obstacles", press_envelopes)
 	level.set_meta(&"route_choice_bounds", Rect2(x, 190, width, 410))
 	level.set_meta(&"route_feature_preview", Vector2(x + 395, SAFE_Y))
 	var points: Dictionary = level.get_meta(&"route_feature_pickups", {})
@@ -144,7 +200,7 @@ static func _disable_deck(level: ForestStage, mover: ForestMovingPlatform) -> vo
 
 static func _replace_ride_hint(level: ForestStage, from: float, to: float) -> void:
 	for hint in level.DEFINITION.route_hints:
-		if float(hint) >= from and float(hint) <= to and "losa" in str(level.DEFINITION.route_hints[hint]):
+		if float(hint) >= from and float(hint) <= to and ("losa" in str(level.DEFINITION.route_hints[hint]) or "basalto" in str(level.DEFINITION.route_hints[hint])):
 			level.DEFINITION.route_hints[hint] = level.get_meta(&"biome_help")
 
 

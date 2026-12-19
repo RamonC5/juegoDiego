@@ -1,0 +1,277 @@
+extends Node2D
+## The upper gallery and the service passage are physical. A chosen aperture
+## never closes under Diego, including when returning for a missed key.
+
+const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
+const GOLD := Color("ffe6ac")
+const AMBER := Color("e49b57")
+const DEPTH := Color("554254")
+const WIDTH := 870.0
+const CREST := 378.0
+const HIGH_TOP := 211.0
+const LOW_TOP := 524.0
+const BASE := 600.0
+const WALL_X := 510.0
+const HOLD := 0.17
+const FLIP := 0.20
+const SOURCE := Vector2(57, 245)
+const RISERS := [
+	Rect2(134, 526, 190, 33),
+	Rect2(235, 452, 185, 33),
+	Rect2(325, CREST, 186, 36),
+]
+const RETURNS := [
+	Rect2(545, CREST, 135, 36),
+	Rect2(641, 452, 137, 33),
+	Rect2(740, 526, 130, 33),
+]
+const OPEN_HIGH := 1
+const OPEN_LOW := 2
+
+var stage: ForestStage
+var phase: int
+var room_number: int
+var holds_key := false
+var lit := 0
+var passage := 0
+var hint_seen := false
+var hold := 0.0
+var _target := -1
+var _selector_start := -1
+var _redraw := -1
+var _deploy := 0.0
+var _shutter_progress := 0.0
+var _stairs: Array[CollisionShape2D] = []
+var _shutters: Array[CollisionShape2D] = []
+var _plate_data: Array[Vector2] = []
+var _furniture: Node2D
+var _body := StaticBody2D.new()
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_PAUSABLE
+	process_physics_priority = -10
+	z_index = -1
+	_body.collision_layer = 1
+	_body.collision_mask = 0
+	add_child(_body)
+	_plate_data = [Vector2(101 if room_number % 2 == 0 else 128, BASE)]
+	# El selector de dos caras se alcanza desde la cámara superior. La
+	# fase final añade un espejo real sobre el escalón intermedio.
+	if phase == 3 and room_number >= 2:
+		_plate_data.append(Vector2(283, 452))
+	if phase >= 2 and room_number > 0:
+		_selector_start = _plate_data.size()
+		_plate_data.append(Vector2(365, CREST))
+		if not holds_key:
+			_plate_data.append(Vector2(446, CREST))
+	_block(Rect2(WALL_X, -780, 40, HIGH_TOP + 780))
+	_block(Rect2(WALL_X, CREST, 40, LOW_TOP - CREST))
+	_shutters.append(_block(Rect2(WALL_X, HIGH_TOP, 40, CREST - HIGH_TOP)))
+	_shutters.append(_block(Rect2(WALL_X, LOW_TOP, 40, BASE - LOW_TOP)))
+	for rect: Rect2 in RISERS:
+		var step := _block(rect, true)
+		step.disabled = true
+		_stairs.append(step)
+	for rect: Rect2 in RETURNS:
+		_block(rect, true)
+	_furniture = Node2D.new()
+	_furniture.z_index = -1
+	_furniture.draw.connect(_draw_stonework)
+	add_child(_furniture)
+	stage.biome_respawned.connect(_on_respawn)
+
+
+func _block(rect: Rect2, step := false) -> CollisionShape2D:
+	var slab := CollisionShape2D.new()
+	var shape := RectangleShape2D.new()
+	shape.size = rect.size
+	slab.shape = shape
+	slab.position = rect.get_center()
+	slab.one_way_collision = step
+	slab.one_way_collision_margin = 8.0
+	_body.add_child(slab)
+	return slab
+
+
+func _physics_process(delta: float) -> void:
+	var hero := stage.player
+	if not is_instance_valid(hero) or hero.dead or stage.completed:
+		return
+	var at := to_local(hero.global_position)
+	if at.x < -830.0 or at.x > WIDTH + 680.0:
+		return
+	if not hint_seen and at.x > -145.0 and at.x < 140.0:
+		hint_seen = true
+		if room_number == 0:
+			stage.hint_requested.emit("Agáchate en el espejo de la entrada. Sigue el haz por la escalera de piedra que despliega.")
+		elif room_number == 1 and phase > 1:
+			stage.hint_requested.emit("Arriba, el disco redondo abre la galería. El rombo recoge la escalera y abre un paso que se cruza agachado.")
+		elif holds_key:
+			stage.hint_requested.emit("La luz lleva a la cámara de la llave. Alinea sus espejos y cruza por arriba.")
+	var stair_goal := float(lit > 0 and passage != OPEN_LOW)
+	if not is_equal_approx(_deploy, stair_goal):
+		_deploy = move_toward(_deploy, stair_goal, delta / FLIP)
+		if _deploy >= 1.0 or (_deploy <= 0.0 and passage == OPEN_LOW):
+			for step in _stairs:
+				step.set_deferred("disabled", passage == OPEN_LOW)
+	if passage != 0 and _shutter_progress < 1.0:
+		_shutter_progress = minf(1.0, _shutter_progress + delta / FLIP)
+		if _shutter_progress >= 1.0:
+			_shutters[passage - 1].set_deferred("disabled", true)
+	if passage == 0:
+		_read_mirror(hero, at, delta)
+	var draw_state := int(_deploy * 12) + 32 * lit + 128 * (passage * 13 + int(_shutter_progress * 12))
+	draw_state += 4096 * (int(hold / HOLD * 10) + 11 * (_target + 1))
+	if _redraw != draw_state:
+		_redraw = draw_state
+		queue_redraw()
+
+
+func _read_mirror(hero: DiegoPlayer, at: Vector2, delta: float) -> void:
+	if not hero.is_on_floor() or not hero.crouching:
+		hold = 0.0
+		_target = -1
+		return
+	var first := lit
+	var last := lit
+	if _selector_start == lit and not holds_key:
+		last += 1
+	for i in range(first, last + 1):
+		var spot := _plate_data[i]
+		var tolerance := 44.0 if i == 0 else 34.0
+		if absf(at.x - spot.x) > tolerance or absf(at.y - spot.y) > 5.5:
+			continue
+		if _target != i:
+			_target = i
+			hold = 0.0
+		hold += delta
+		if hold >= HOLD:
+			hold = 0.0
+			_target = -1
+			lit += 1
+			if lit == _plate_data.size() or (_selector_start >= 0 and i >= _selector_start):
+				passage = OPEN_LOW if _selector_start >= 0 and i > _selector_start else OPEN_HIGH
+		return
+	hold = 0.0
+	_target = -1
+
+
+func _on_respawn(at: Vector2) -> void:
+	hold = 0.0
+	_target = -1
+	if at.x > global_position.x + WIDTH + 15.0:
+		return
+	lit = 0
+	passage = 0
+	_deploy = 0.0
+	_shutter_progress = 0.0
+	for step in _stairs:
+		step.set_deferred("disabled", true)
+	for shutter in _shutters:
+		shutter.set_deferred("disabled", false)
+	queue_redraw()
+
+
+func _draw_stonework() -> void:
+	var base := _furniture
+	for wall: Rect2 in [Rect2(WALL_X - 4, 6, 48, HIGH_TOP - 6),
+			Rect2(WALL_X - 4, CREST, 48, LOW_TOP - CREST)]:
+		for y in range(int(wall.position.y), int(wall.end.y), 43):
+			_stone(base, Rect2(wall.position.x, y, wall.size.x, minf(42.0, wall.end.y - y)),
+				Color("b89b83"), 0.24 + 0.04 * (y % 4))
+	for cap: Vector2 in [Vector2(WALL_X + 20, HIGH_TOP), Vector2(WALL_X + 20, LOW_TOP)]:
+		var lintel := Rect2(cap - Vector2(36, 24), Vector2(72, 23))
+		_stone(base, lintel, Color("d3b18d"), 0.48)
+		ART.rivet(base, cap - Vector2(0, 12), 6.5, AMBER)
+	for rect: Rect2 in RETURNS:
+		_draw_step(base, rect, Color("bb9f86"))
+	for i in RISERS.size():
+		var rect: Rect2 = RISERS[i]
+		_stone(base, Rect2(rect.position.x + rect.size.x - 34.0, rect.position.y + 3.0, 32, 27),
+			Color("9c7d72"), 0.10 + i * 0.11)
+	for x: float in [105, 650, 811]:
+		base.draw_line(Vector2(x, 596), Vector2(x, 567), Color("9b7055"), 6, true)
+		ART.rivet(base, Vector2(x, 568), 9, Color("c58b58"))
+
+
+func _draw() -> void:
+	if _furniture == null:
+		return
+	var final := Vector2(WALL_X + 20, HIGH_TOP - 12) if passage <= OPEN_HIGH else Vector2(WALL_X + 20, LOW_TOP - 12)
+	var lit_chain := [SOURCE]
+	for i in lit:
+		lit_chain.append(_plate_data[i] - Vector2(0, 32))
+	if passage != 0:
+		if _selector_start >= 0:
+			lit_chain[-1] = _plate_data[_selector_start + int(passage == OPEN_LOW)] - Vector2(0, 32)
+		lit_chain.append(final)
+	else:
+		lit_chain.append(_plate_data[lit] - Vector2(0, 32))
+	for i in range(1, lit_chain.size()):
+		_beam(lit_chain[i - 1], lit_chain[i], i == lit_chain.size() - 1 and passage == 0)
+	if passage == 0 and _selector_start == lit and not holds_key:
+		var origin: Vector2 = lit_chain[-2]
+		_beam(origin, _plate_data[-1] - Vector2(0, 32), true)
+	for i in _plate_data.size():
+		_draw_mirror(i)
+	ART.rivet(self, SOURCE, 19.0, Color("e3b57d"))
+	draw_arc(SOURCE, 12.0, 0.0, TAU, 22, GOLD, 2.6, true)
+	if _deploy > 0:
+		var motion := smoothstep(0.0, 1.0, _deploy)
+		for step: Rect2 in RISERS:
+			var part := Rect2(Vector2(step.end.x - step.size.x * motion, step.position.y), Vector2(step.size.x * motion, step.size.y))
+			_draw_step(self, part, Color("efd0ac"))
+	_draw_shutter(OPEN_HIGH, HIGH_TOP, CREST)
+	_draw_shutter(OPEN_LOW, LOW_TOP, BASE)
+
+
+func _beam(from: Vector2, to: Vector2, preview: bool) -> void:
+	draw_line(from, to, Color(1.0, 0.69, 0.31, 0.13 if preview else 0.21), 15.0, true)
+	draw_line(from, to, Color(GOLD, 0.54 if preview else 0.95), 2.65, true)
+
+
+func _draw_mirror(i: int) -> void:
+	var spot := _plate_data[i]
+	var center := spot - Vector2(0, 32)
+	var active := i == lit or (_selector_start == lit and i == lit + 1 and not holds_key)
+	var tint := GOLD if active and passage == 0 else AMBER
+	var plinth := Rect2(spot - Vector2(27, 8), Vector2(54, 7))
+	ART.slab(self, plinth, ART.BRONZE, tint)
+	draw_line(center, spot - Vector2(0, 7), Color("ae795e"), 9, true)
+	ART.rivet(self, center, 15, AMBER)
+	if _selector_start >= 0 and i > _selector_start:
+		draw_polyline(PackedVector2Array([center - Vector2(0, 9), center + Vector2(8, 0),
+			center + Vector2(0, 9), center - Vector2(8, 0), center - Vector2(0, 9)]), tint, 2.0, true)
+	else:
+		draw_arc(center, 7.5, 0.0, TAU, 17, tint, 2.4, true)
+	if i == _target and hold > 0.0:
+		draw_arc(center, 20.0, -PI * 0.5, -PI * 0.5 + TAU * hold / HOLD, 16, GOLD, 3.6, true)
+
+
+func _draw_shutter(which: int, from: float, to: float) -> void:
+	var size := (to - from) * (1.0 - (_shutter_progress if passage == which else 0.0))
+	if size < 2.0:
+		return
+	for y in range(0, ceili(size), 29):
+		_stone(self, Rect2(WALL_X, from + y, 40, minf(27.5, size - y)),
+			Color("a08070"), 0.16 + 0.06 * (y % 5))
+
+
+func _draw_step(canvas: Node2D, rect: Rect2, color: Color) -> void:
+	_stone(canvas, rect, color, 0.22)
+	if rect.size.x > 18:
+		canvas.draw_line(rect.position + Vector2(3, 0), rect.position + Vector2(rect.size.x - 4, 0),
+			color.lightened(0.23), 2.1, true)
+
+
+func _stone(canvas: Node2D, rect: Rect2, light: Color, grain: float) -> void:
+	if not rect.has_area():
+		return
+	var a := rect.position
+	var b := rect.end
+	var bevel := minf(minf(5.0, rect.size.x * 0.17), rect.size.y * 0.37)
+	ART.sandstone(canvas, PackedVector2Array([a + Vector2(bevel, 0), Vector2(b.x - bevel, a.y),
+		Vector2(b.x, a.y + bevel), b - Vector2(0, bevel), b - Vector2(bevel, 0),
+		Vector2(a.x + bevel, b.y), Vector2(a.x, b.y - bevel), a + Vector2(0, bevel)]),
+		rect, grain, light, DEPTH)

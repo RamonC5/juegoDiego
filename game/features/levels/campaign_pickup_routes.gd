@@ -38,6 +38,8 @@ func _arrange(budget: int) -> void:
 		var box := block.shape as RectangleShape2D
 		if body != null and not body is ForestPlatform and (body.collision_layer & 1) != 0 and not block.disabled and box != null:
 			_fixed_obstacles.append(Rect2(_stage.to_local(block.global_position) - box.size * 0.5, box.size))
+	for envelope: Rect2 in _stage.get_meta(&"obsidian_pickup_obstacles", []):
+		_fixed_obstacles.append(envelope)
 	var level := _stage.DEFINITION
 	_build_lesson(level.spawn.x + 130.0)
 	_build_biome_sites()

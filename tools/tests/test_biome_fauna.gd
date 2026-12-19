@@ -143,14 +143,21 @@ func _verify_route(stage: ForestStage, authored: ForestLevelDefinition) -> Fores
 	if _has_ocean(stage):
 		for idx in expected_keys.size():
 			expected_keys[idx] = stage.call("ocean_point", expected_keys[idx])
+	elif spec.world_id == "world_01":
+		var routes: Array = stage.get_meta(&"canopy_key_routes", [])
+		for idx in mini(expected_keys.size(), routes.size()):
+			var branch: Vector2 = routes[idx][-1]
+			expected_keys[idx].y = branch.y - 52.0
+	elif spec.world_id == "world_03":
+		expected_keys = preload("res://game/features/levels/biomes/solar_pyramid.gd").key_positions(spec.level_number)
 	_check(spec.key_positions == expected_keys and spec.key_definition == compact.key_definition
 		and stage.level_keys.size() == 3 and stage.authored_rest_positions() == compact.checkpoints
 		and stage.checkpoint_positions().size() == 2,
-		id + ": tres llaves originales y dos faroles originales")
+		id + ": tres llaves del itinerario y dos faroles originales")
 	for idx in stage.level_keys.size():
 		var key := stage.level_keys[idx]
 		_check(key.slot == idx and key.definition == compact.key_definition and key.position == expected_keys[idx]
-			and not key.taken, "%s: la llave %d mantiene su índice, posición y arte" % [id, idx + 1])
+			and not key.taken, "%s: la llave %d mantiene su índice, arte y posición prevista" % [id, idx + 1])
 	_check(spec.secret_grove == compact.secret_grove and spec.canopy_secret == compact.canopy_secret
 		and spec.fragment_ids == compact.fragment_ids and spec.fragment_positions == compact.fragment_positions
 		and spec.crystal_positions == compact.crystal_positions,

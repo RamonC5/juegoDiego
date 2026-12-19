@@ -64,22 +64,16 @@ func _run_route(d: ForestLevelDefinition) -> bool:
 			if not check(await _move_to(start + 187) and stage.active_checkpoint_index == {4: 0, 8: 1, 12: 1}[i]
 					and hero.health == 2, "Farol %d sin curación" % (i / 4)):
 				return false
-		for j in range(1, d.ground_sections.size()):
-			var left: float = d.ground_sections[j - 1].end.x
-			var right: float = d.ground_sections[j].position.x
-			if left < start or right >= end or right <= left:
+		var crossings: Array = stage.get_meta(&"obsidian_pressure_crossings", []).duplicate()
+		crossings.sort_custom(func(a: ObsidianVolcano, b: ObsidianVolcano): return a.left_bank < b.left_bank)
+		for crossing in crossings:
+			if crossing.left_bank < start or crossing.right_bank >= end:
 				continue
-			var crossing: ObsidianVolcano
-			for candidate in stage.moving_platforms:
-				if is_equal_approx(candidate.definition.start_position.x, left + 156) and candidate.has_meta(&"heat_crossing"):
-					crossing = candidate.get_meta(&"heat_crossing")
-					break
-			if is_instance_valid(crossing):
-				if not check(await _cross_thermal(crossing), "Cruce por roca térmica: %.0f → %.0f" % [left, right]):
-					return false
-				crossings_seen += 1
-			elif not check(await _move_to(left - 40) and await jump_to(right + 44, 600), "Salto de basalto: %.0f → %.0f" % [left, right]):
+			var route_mode := 2 if d.level_number > 1 and crossings_seen % 2 == 0 else 1
+			if not check(await _cross_pressure(crossing, route_mode),
+					"Cruce activado por válvula: %.0f → %.0f; circuito %d" % [crossing.left_bank, crossing.right_bank, route_mode]):
 				return false
+			crossings_seen += 1
 		# La losa cerrada mantiene el paso recto; agacharse para entrar es optativo.
 		var secret: CampaignSecret = (stage as CampaignStage).campaign_secret
 		if is_instance_valid(secret) and secret.lower and secret.position.x >= start and secret.position.x < end:
@@ -104,31 +98,27 @@ func _run_route(d: ForestLevelDefinition) -> bool:
 				return false
 			if not check(stage.exit_door.is_open == (keys_seen == 3), "La puerta exige tres llaves"):
 				return false
-	return check(crossings_seen == [3, 4, 5][d.level_number - 1] and hero.health == 2,
-			"Todos los cruces térmicos superados sin daño") \
+	return check(crossings_seen == [4, 6, 7][d.level_number - 1] and hero.health == 2,
+			"Todos los cruces controlados superados sin daño") \
 		and await _move_to(d.goal.x - 20) and stage.completed
 
 
-func _cross_thermal(crossing: ObsidianVolcano) -> bool:
-	if not await _move_to(crossing.left_bank - 45):
+func _cross_pressure(crossing: ObsidianVolcano, route_mode: int) -> bool:
+	var valve: Vector2 = crossing.call("valve_position", route_mode)
+	if not await _move_to(valve.x):
 		return false
-	for index in crossing.surfaces.size():
-		var deck := crossing.surfaces[index]
-		if crossing.warm_slots.has(index):
-			# Observa el ciclo desde el refugio. No se toca el reloj ni se
-			# fuerza la fase; espera a que quepan la entrada y la salida.
-			var slot := crossing.warm_slots.find(index)
-			var safe_window := false
-			for tick in 650:
-				var phase := fposmod(crossing.seconds + crossing.clocks[slot],
-					crossing.cold_seconds + crossing.WARNING_SECONDS + crossing.hot_seconds)
-				if phase < crossing.cold_seconds - 2.2:
-					safe_window = true
-					break
-				await step(1)
-			if not safe_window:
-				return false
+	hero.controls.set_virtual_action(&"crouch", true)
+	await step(59)
+	hero.controls.clear_virtual()
+	await step(2)
+	if int(crossing.get("mode")) != route_mode or not bool(crossing.call("settled")):
+		return false
+	if not await _move_to(crossing.left_bank - 23.0):
+		return false
+	var decks: Array[Rect2] = crossing.call("supports_for", route_mode)
+	for deck in decks:
 		if not await jump_to(deck.get_center().x, deck.position.y):
+			print("fallo apoyo ", deck, " real ", hero.position)
 			return false
 	return await jump_to(crossing.right_bank + 70, 600) and hero.health == 2
 

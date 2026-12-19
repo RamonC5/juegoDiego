@@ -2,6 +2,8 @@ extends "res://tools/tests/test_forest_route.gd"
 ## Escenas reales 5-1…5-3 y 6-1…6-3; solo se aísla el combate.
 ## Se sitúa a Diego al comienzo de cada encuentro, pero no se le teletransporta para resolverlo.
 
+const SWAMP_STEER := preload("res://tools/tests/swamp_steer.gd")
+
 
 func _run() -> void:
 	root.size = Vector2i(1280, 720)
@@ -115,29 +117,30 @@ func _ride_checkpointed(id: String, crossing: RootSwamp) -> void:
 		id + ": descargada no parte por temporizador")
 	if not check(await _board(crossing.raft), id + ": salto real desde tierra firme a la balsa"):
 		return
-	await step(32)
+	# Embarcar no basta para mover el tronco: coloca a Diego físicamente en
+	# el centro y luego carga una punta para dirigir el viaje por el remanso.
+	for i in 50:
+		var center := crossing.raft.position.x - hero.position.x
+		hero.controls.set_virtual_axis(clampf((center - hero.velocity.x * 0.10) / 34.0, -0.55, 0.55))
+		await step(1)
+	hero.controls.clear_virtual()
+	await step(28)
 	check(crossing.depth > 7.0 and crossing.raft.carries(hero)
-		and crossing.heading == 1.0 and crossing.travel > 0.0,
-		id + ": el peso hunde y libera la balsa, el suelo de abajo no finge el transporte")
+		and is_zero_approx(crossing.heading),
+		id + ": el tronco baja bajo el peso, pero en el centro no inicia un viaje con reloj")
+	hero.controls.set_virtual_axis(1.0)
+	await step(11)
+	hero.controls.clear_virtual()
+	await step(8)
+	check(crossing.heading == 1.0 and crossing.travel > 0.0,
+		id + ": caminar hacia la punta derecha impulsa realmente la balsa")
 	var previous := crossing.travel
 	paused = true
 	await step(27)
 	check(is_equal_approx(previous, crossing.travel), id + ": la pausa congela la travesía")
 	paused = false
-	for i in 470:
-		if crossing.travel == 1.0:
-			break
-		await step(1)
-	check(crossing.travel == 1.0 and crossing.raft.carries(hero), id + ": lleva a Diego hasta la orilla opuesta")
-	var centered_depth := crossing.depth
-	hero.controls.set_virtual_axis(1.0)
-	for frame in 22:
-		if hero.position.x - crossing.raft.position.x >= 65.0:
-			break
-		await step(1)
-	hero.controls.clear_virtual()
-	await step(14)
-	check(crossing.travel == 1.0 and crossing.raft.carries(hero) and crossing.depth > centered_depth + 4.0,
+	check(await SWAMP_STEER.ride(self, hero, crossing, 1.0), id + ": lleva a Diego hasta la orilla opuesta")
+	check(crossing.depth > 13.0 and absf(crossing.rocking) > 0.2,
 		id + ": al acercarse a un extremo la carga hunde más la cubierta")
 	if not check(await jump_to(right.x, 600.0), id + ": desembarco por salto real sobre tierra seca"):
 		return
@@ -146,12 +149,8 @@ func _ride_checkpointed(id: String, crossing: RootSwamp) -> void:
 	var replay := await _board(crossing.raft)
 	check(replay, id + ": puede regresar abordando desde la derecha")
 	if replay:
-		for i in 475:
-			if crossing.travel == 0.0:
-				break
-			await step(1)
-		check(crossing.travel == 0.0 and crossing.raft.carries(hero)
-			and await jump_to(left.x, 600.0), id + ": devuelve físicamente a la orilla anterior")
+		check(await SWAMP_STEER.ride(self, hero, crossing, -1.0, true)
+			and await jump_to(left.x, 600.0), id + ": devuelve físicamente a la orilla anterior por el canal rápido")
 	# Se simula el reintento en un farol posterior: llamar la balsa, no saltar al vacío.
 	stage.respawn_position = left
 	stage.respawn_player()

@@ -1,6 +1,6 @@
 extends Node2D
-## Variaciones visibles por encima de la ruta habitual. Sustituyen los apoyos
-## genéricos de elección, no los tres retos de llave ni los secretos existentes.
+## Ensaya sobre suelo firme antes de las tres ascensiones obligatorias
+## a las copas con llave. Los secretos siguen independientes.
 
 const TREE := preload("res://game/assets/textures/environments/bosque_esmeralda/canopy_tree_v001.png")
 
@@ -19,6 +19,7 @@ static func install(target: ForestStage) -> bool:
 	route.stage = target
 	target.add_child(route)
 	route._build(target.DEFINITION.level_number)
+	load("res://game/features/levels/biomes/forest_canopy_keys.gd").install(target)
 	return true
 
 
@@ -100,7 +101,7 @@ func _physics_process(_delta: float) -> void:
 	if stage.DEFINITION.level_number == 2:
 		text = "Sobre las copas · Salta cuando la rama rebote y apunta a la liana. Vuelve a saltar para soltarte."
 	elif stage.DEFINITION.level_number == 3:
-		text = "Dos ramas seguidas · Apunta a la segunda antes de saltar. Por abajo se puede seguir sin recoger hojas."
+		text = "Dos ramas seguidas · Apunta a la segunda antes de saltar. Más adelante, busca las llaves en las copas."
 	stage.hint_requested.emit(text)
 
 

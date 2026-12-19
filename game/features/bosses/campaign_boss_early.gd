@@ -1,6 +1,6 @@
 extends CampaignBoss
 ## Los retos de Ruinas y Cumbres usan el suelo de su mundo, no botones nuevos:
-## una caída orienta el espejo; la nieve devuelve la tracción para el siguiente salto.
+## agacharse o aterrizar orienta el espejo; la nieve devuelve la tracción.
 
 const SOLAR_PLATES: Array[Vector2] = [Vector2(465, 600), Vector2(702, 600)]
 const SOLAR_REFLECTOR := Vector2(608, 398)
@@ -13,6 +13,8 @@ var reflection_active := false
 var reflection_plate := -1
 var _reflected_this_chain := false
 var _was_grounded := false
+var _crouch_plate := -1
+var _crouch_hold := 0.0
 
 
 func prepare_arena(_arena: CampaignBossStage) -> void:
@@ -25,6 +27,8 @@ func reset_encounter() -> void:
 	reflection_plate = -1
 	_reflected_this_chain = false
 	_was_grounded = false
+	_crouch_plate = -1
+	_crouch_hold = 0.0
 	super.reset_encounter()
 
 
@@ -36,6 +40,8 @@ func _next_attack() -> void:
 func _warn(pattern: String) -> void:
 	reflection_active = false
 	reflection_plate = -1
+	_crouch_plate = -1
+	_crouch_hold = 0.0
 	super._warn(pattern)
 
 
@@ -50,26 +56,48 @@ func _physics_process(delta: float) -> void:
 		hero.ice_rink_active = not hero.dead and not hero.celebrating and hero.is_on_floor() and ICE_REGION.has_point(hero.position)
 	else:
 		var grounded := hero.is_on_floor()
-		if not _was_grounded and grounded and not hero.dead:
-			_redirect_from_landing()
+		if grounded and not hero.dead:
+			var plate := _reflector_near_hero()
+			if not _was_grounded:
+				_redirect_reflector()
+			if hero.crouching and plate >= 0 and state == State.WARNING and attack == "strike" and not reflection_active:
+				if _crouch_plate != plate:
+					_crouch_hold = 0.0
+					_crouch_plate = plate
+				_crouch_hold += delta
+				if _crouch_hold >= 0.17:
+					_redirect_reflector()
+			else:
+				_crouch_plate = -1
+				_crouch_hold = 0.0
+		else:
+			_crouch_plate = -1
+			_crouch_hold = 0.0
 		_was_grounded = grounded
 	super._physics_process(delta)
 
 
-func _redirect_from_landing() -> void:
-	# Primero se ve la marca, el aterrizaje la mueve una sola vez y después
-	# siempre queda tiempo de reacción. Fuera de aviso el pedal sigue quieto.
+func _redirect_reflector() -> void:
+	# Primero se ve la marca; la decisión la mueve una sola vez y deja
+	# tiempo de reacción. Fuera de aviso el espejo sigue quieto.
 	if state != State.WARNING or attack != "strike" or reflection_active or elapsed > 0.85:
 		return
+	var at := _reflector_near_hero()
+	if at < 0:
+		return
+	reflection_plate = at
+	reflection_active = true
+	_reflected_this_chain = true
+	focal_x = 825.0 if at == 0 else 192.0
+	warning_started.emit("Espejo girado · El haz se aparta y el escudo tardará más en cerrarse.")
+
+
+func _reflector_near_hero() -> int:
 	for i in SOLAR_PLATES.size():
 		var at := SOLAR_PLATES[i]
 		if absf(hero.position.x - at.x) <= 35.0 and absf(hero.position.y - at.y) < 5.0:
-			reflection_plate = i
-			reflection_active = true
-			_reflected_this_chain = true
-			focal_x = 825.0 if i == 0 else 192.0
-			warning_started.emit("Espejo girado · El haz se aparta y el escudo tardará más en cerrarse.")
-			break
+			return i
+	return -1
 
 
 func attack_boxes() -> Array[Rect2]:

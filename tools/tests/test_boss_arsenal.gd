@@ -200,8 +200,8 @@ func _pulse_throw(after: int) -> void:
 	hero.controls.set_virtual_action(&"grab_throw", false)
 	await step(after)
 
-## Solo la línea de hojas del suelo principal: posición de autoría y contacto
-## físico con la superficie. Excluye cámaras secretas, plataformas y cristales.
+## Solo las piezas del camino principal, también en las corrientes de aire.
+## Excluye cámaras secretas y cristales.
 func _main_route_leaves() -> Array[ForestCollectible]:
 	var available: Array[ForestCollectible] = []
 	for item in stage.collectibles:
@@ -213,6 +213,15 @@ func _main_route_leaves() -> Array[ForestCollectible]:
 ## El montaje del arsenal no vuelve a recorrer 24 fases. Coloca a Diego cerca
 ## de la pieza y deja que el Area2D la recoja con el sistema de juego normal.
 func _reach_sample(item: ForestCollectible) -> bool:
+	# En vuelo pueden tocarse dos plumas con el mismo salto. Para comprobar
+	# un umbral de una sola pieza, aislar sensores vecinos solo en este ensayo.
+	var nearby: Array[ForestCollectible] = []
+	var masks := PackedInt32Array()
+	for neighbor in stage.collectibles:
+		if neighbor != item and not neighbor.taken and neighbor.global_position.distance_to(item.global_position) < 225.0:
+			nearby.append(neighbor)
+			masks.append(neighbor.collision_mask)
+			neighbor.collision_mask = 0
 	# El área se activa por cercanía. Esperar fuera del radio antes de
 	# colocarlo dentro permite que la activación diferida llegue al motor.
 	hero.respawn(item.global_position - Vector2(0, 128))
@@ -225,4 +234,6 @@ func _reach_sample(item: ForestCollectible) -> bool:
 	if not item.taken:
 		print("No recogida: ", item.persistent_id, ", ", item.global_position, ", héroe ", hero.global_position,
 			", activa=", item.monitoring, ", agua=", hero.controls.swimming)
+	for i in nearby.size():
+		nearby[i].collision_mask = masks[i]
 	return item.taken

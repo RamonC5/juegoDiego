@@ -523,6 +523,8 @@ func _try_grab_swinging_vine(previous_hand: Vector2 = Vector2.INF) -> void:
 			continue
 		if vine == _recent_vine and _vine_regrab_seconds > 0.0:
 			continue
+		if vine.deliberate_grip and not controls.held(&"climb_up"):
+			continue
 		# Barrido relativo mano/nudo: no perder un agarre entre dos pasos físicos.
 		var from: Vector2 = previous_hand - vine.previous_grip
 		var to: Vector2 = hand_position - vine.grip_global_position()

@@ -156,6 +156,25 @@ func _pressure() -> void:
 	check(hero.health == hp, "Calderón: el refugio entre respiraderos no causa daño")
 
 
+	stage.respawn_player()
+	hero.respawn(Vector2(685, 600))
+	hero.invulnerability = 0.0
+	guardian.health = 3
+	guardian._warn("pillars")
+	var opening := guardian._opening_time()
+	hero.controls.set_virtual_action(&"crouch", true)
+	await step(26)
+	hero.controls.clear_virtual()
+	var regions := guardian.attack_boxes()
+	check(guardian.get("redirected_outlet") == 1 and regions.size() == 2
+			and not regions.any(func(area: Rect2) -> bool: return area.has_point(Vector2(875.0, 530.0))),
+		"Calderón: agacharse en la válvula corta solo el respiradero conectado")
+	check(guardian._opening_time() > opening + 0.60 and guardian.health == 3,
+		"Calderón: desviar el vapor da margen para lanzar, pero no daña")
+	stage.respawn_player()
+	check(guardian.get("redirected_outlet") == -1, "Calderón: reintentar restablece las válvulas")
+
+
 func _legitimate_shot(id: String) -> void:
 	stage.respawn_player()
 	hero.respawn(Vector2(768, 600))

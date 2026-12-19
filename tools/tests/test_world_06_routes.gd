@@ -139,4 +139,12 @@ func _take_key(key_at: Vector2, expected: int) -> bool:
 func _try_ferry(platform: ForestMovingPlatform) -> bool:
 	hero.respawn(Vector2(platform.definition.start_position.x - 330, 600))
 	await step(10)
-	return await _cross_ferry(platform)
+	for child in stage.get_children():
+		var crossing := child as RootSwamp
+		if crossing != null and crossing.raft == platform:
+			if not await _board_ferry(platform):
+				return false
+			if not await preload("res://tools/tests/swamp_steer.gd").ride(self, hero, crossing, 1.0):
+				return false
+			return await jump_to(crossing.far_bank.x + 45.0, 600.0)
+	return false

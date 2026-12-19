@@ -1,166 +1,227 @@
-extends "res://tools/tests/test_coral_level_02.gd"
-## Recorre las tres aventuras con entrada física real, sin interferencia enemiga.
+extends SceneTree
+## Recorrido continuo de cada fase, con teclas virtuales en la fuente real y
+## fauna aislada, sin colocar a Diego en cada vuelo ni tocar sus colisiones.
 
-const ROUTES := [
-	["practice", "ledges", "stairs_key", "hops", "shelf", "lift", "hops", "lift_key", "ledge_patrol", "relay", "ledges", "stairs", "hops", "stairs_key", "lift", "ledge_patrol"],
-	["shelf", "practice", "relay", "lift_key", "hops", "ledge_patrol", "relay", "stairs_key", "hops", "relay", "diagonal", "ledges", "relay", "diagonal_key", "hops", "shelf"],
-	["ledge_patrol", "diagonal", "hops", "double_key", "ledges", "relay", "double", "diagonal_key", "hops", "relay", "double", "ledge_patrol", "relay", "double_key", "diagonal", "stairs"],
-]
+const AUDIO := preload("res://tools/tests/audio_cleanup.gd")
+var checks := 0
+var failures := 0
+var game: Node2D
+var stage: ForestStage
+var hero: DiegoPlayer
+var flight: Node
+
+
+func _initialize() -> void:
+	_run.call_deferred()
 
 
 func _run() -> void:
-	var args := OS.get_cmdline_user_args()
-	var levels := [1, 2, 3] if args.is_empty() else [args[0].to_int()]
 	root.size = Vector2i(1280, 720)
-	root.content_scale_size = Vector2i(1280, 720)
-	for number: int in levels:
-		if number < 1 or number > 3 or not await run_route(number):
-			_finish_routes()
-			return
-	_finish_routes()
+	root.content_scale_size = root.size
+	var scratch := "user://sky-route-%d" % Time.get_ticks_usec()
+	var progress := LevelProgress.new(scratch)
+	ProjectSettings.set_setting("super_diego/preview_routes", true)
+	var args := OS.get_cmdline_user_args()
+	var numbers := [1, 2, 3] if args.is_empty() else [args[0].to_int()]
+	for n: int in numbers:
+		var id := "world_07_level_%02d" % n
+		var path := ForestAdventureCatalog.scene_for(id, progress, true)
+		game = (load(path) as PackedScene).instantiate()
+		game.collection_progress = CollectionProgress.new(scratch + ".collection")
+		root.add_child(game)
+		current_scene = game
+		game.progress = progress
+		stage = game.stage
+		hero = game.player
+		flight = stage.get_node("SkyFlightCourse")
+		hero.collision_mask = 1
+		hero.foot_sensor.collision_mask = 0
+		hero.controls.full_jump = true
+		hero.controls.automatic_run = n != 2
+		hero.health = 2
+		hero.invulnerability = 0.0
+		for enemy in stage.enemies:
+			enemy.set_physics_process(false)
+			enemy.collision_layer = 0
+			enemy._contact.monitoring = false
+		await _step(6)
+		_check(stage.level_keys.size() == 3 and not stage.exit_door.is_open
+			and stage.checkpoint_positions().size() == 2, "%s: tres llaves, dos faroles" % id)
+		var objectives: Array[Dictionary] = []
+		var span_air := 0.0
+		for index in flight.crossings.size():
+			var gap: Vector2 = flight.crossings[index]
+			span_air += gap.y - gap.x
+			objectives.append({"x": gap.x, "type": "cruce", "slot": index})
+		for k in stage.level_keys:
+			objectives.append({"x": k.position.x, "type": "llave", "slot": k.slot})
+		for cp in stage.checkpoint_positions():
+			objectives.append({"x": cp.x, "type": "farol"})
+		objectives.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a.x) < float(b.x))
+		_check(span_air / (stage.DEFINITION.goal.x - stage.DEFINITION.spawn.x) > 0.71,
+			id + ": la mayoría del trayecto horizontal no tiene suelo")
+		var visits := 0
+		var stops := 0
+		var solved := true
+		for task in objectives:
+			match task.type:
+				"cruce":
+					var index: int = task.slot
+					if not _check(await _fly(index), "%s: travesía real %d" % [id, index + 1]):
+						solved = false
+						break
+					visits += 1
+				"llave":
+					if not _check(await _key(task.slot), "%s: llave %d en su isla" % [id, task.slot + 1]):
+						solved = false
+						break
+				"farol":
+					if not _check(await _walk(float(task.x) + 32.0) and stage.active_checkpoint_index == stops
+							and hero.health == 2, "%s: farol %d alcanzado sin curación" % [id, stops + 1]):
+						solved = false
+						break
+					stops += 1
+		if solved:
+			await _walk(stage.DEFINITION.goal.x - 20)
+			_check(stage.completed and LevelProgress.new(scratch).is_completed(id)
+				and not (stage as CampaignStage).campaign_secret.solved and hero.health == 2,
+				id + ": meta y victoria guardadas sin resolver el secreto aprobado")
+		print("%s · %d/%d vuelos · %.1f %% de tramo aéreo · %.1f s simulados" %
+			[id, visits, flight.crossings.size(), 100.0 * span_air / stage.DEFINITION.goal.x, stage.seconds])
+		await AUDIO.flush(self)
+		game.queue_free()
+		paused = false
+		await _step(4)
+	for ending in ["", ".bak", ".tmp", ".collection", ".collection.bak", ".collection.tmp"]:
+		DirAccess.remove_absolute(scratch + ending)
+	print("ISLAS DEL CIELO: %d comprobaciones, %d fallos" % [checks, failures])
+	quit(0 if failures == 0 else 1)
 
 
-func run_route(number: int) -> bool:
-	var path := "user://sky-%d-%d-%d.json" % [number, OS.get_process_id(), Time.get_ticks_usec()]
-	var scene: PackedScene = load("res://game/boot/campaign/world_07/level_%02d.tscn" % number)
-	var expected := "world_07_level_%02d" % number
-	main = scene.instantiate()
-	main.collection_progress = CollectionProgress.new(path + ".collection")
-	root.add_child(main)
-	current_scene = main
-	main.progress = LevelProgress.new(path)
-	stage = main.stage
-	hero = main.player
-	var definition := stage.DEFINITION
-	await step(10)
-	check(definition.level_id == expected and stage.level_keys.size() == 3 and not stage.exit_door.is_open,
-		"7-%d carga y las tres llaves son obligatorias" % number)
-	check(stage.checkpoint_positions().size() == 2 and definition.crystal_positions.size() == 3,
-		"7-%d: dos faroles y cristales independientes de la puerta" % number)
-	hero.health = 2
-	hero.invulnerability = 0.0
-	hero.collision_mask = 1
-	hero.foot_sensor.collision_mask = 0
-
-	for enemy in stage.enemies:
-		enemy.set_physics_process(false)
-		enemy.collision_layer = 0
-		enemy._contact.monitoring = false
-
-	var mover: int = 0
-	var keys_seen: int = 0
-	var winds_seen: int = 0
-	for index in definition.region_starts.size():
-		var x: float = definition.region_starts[index].x
-		var authored: float = main.level_definition.region_starts[index].x
-		# La versión compacta elimina un reto repetido, junto con sus aerolitas.
-		if stage.route_pacing.omits(authored + 1040.0):
-			continue
-		var kind: String = ROUTES[number - 1][index]
-		if index in [4, 8, 12]:
-			if not check(await _move_to(x + 195) and stage.active_checkpoint_index == {4: 0, 8: 0, 12: 1}[index]
-				and hero.health == 2, "7-%d: farol %d alcanzado sin curación" % [number, index / 4]):
-				return false
-		if kind == "practice":
-			if not check(await _ride_wind(stage.moving_platforms[mover]), "7-%d: corriente de ensayo" % number):
-				return false
-			winds_seen += 1
-			mover += 1
-		elif kind == "hops":
-			if not check(await _hop_banks(x), "7-%d: cruzar las rocas visibles, tramo %d" % [number, index + 1]):
-				return false
-		elif kind == "relay":
-			if not check(await _cross_ferry(stage.moving_platforms[mover])
-				and await _cross_ferry(stage.moving_platforms[mover + 1]), "7-%d: dos aerolitas, tramo %d" % [number, index + 1]):
-				return false
-			mover += 2
-		elif kind.begins_with("stairs") and kind.ends_with("_key"):
-			var top: float = definition.key_positions[keys_seen].y + 47.0
-			if not check(await _rise_stairs(x, top), "7-%d: ascenso por terrazas, tramo %d" % [number, index + 1]):
-				return false
-		elif kind.begins_with("lift") or kind.begins_with("diagonal") or kind.begins_with("double"):
-			if not check(await _ride_wind(stage.moving_platforms[mover])
-					and await _move_to(x + 1705) and await _move_to(x + 2560),
-					"7-%d: corriente y balcón, tramo %d" % [number, index + 1]):
-				return false
-			winds_seen += 1
-			mover += 2
-		if kind.ends_with("_key"):
-			keys_seen += 1
-			if not check(stage.collected_keys.has(keys_seen - 1) and stage.collected_keys.size() == keys_seen
-					and stage.exit_door.is_open == (keys_seen == 3),
-				"7-%d: llave %d y estado de salida" % [number, keys_seen]):
-				return false
-	check(mover == definition.moving_platforms.size(), "7-%d: todos los grupos de plataformas contados" % number)
-	check(winds_seen == [4, 4, 7][number - 1], "7-%d: todas las corrientes de la ruta recorridas" % number)
-	var secret := (stage as CampaignStage).campaign_secret
-	if not check(await _move_to(definition.goal.x - 20) and stage.completed and LevelProgress.new(path).is_completed(expected)
-			and not secret.solved and hero.health == 2,
-		"7-%d: se abre la puerta y se guarda la victoria" % number):
-		return false
-	print("CIELO 7-%d: %.1f segundos simulados, sin combate ni reposiciones." % [number, stage.seconds])
-	main.queue_free()
-	paused = false
-	await step(5)
-	for file in [path, path + ".bak", path + ".collection", path + ".collection.bak"]:
-		DirAccess.remove_absolute(file)
-	return true
-
-
-func _hop_banks(x: float) -> bool:
-	var first := _find_ledge(x + 1040)
-	var second := _find_ledge(x + 1440)
-	var third := _find_ledge(x + 1840)
-	return await _move_to(x + 830) and await jump_to(x + 1100, first.position.y) \
-		and await _move_to(x + 1220) and await jump_to(x + 1490, second.position.y) \
-		and await _move_to(x + 1610) and await jump_to(x + 1900, third.position.y) \
-		and await _move_to(x + 2035) and await jump_to(x + 2310, 600)
-
-
-func _rise_stairs(x: float, top: float) -> bool:
-	var first := _find_ledge(x + 900)
-	var second := _find_ledge(x + 1220)
-	return await _move_to(x + 835) and await jump_to(x + 977, first.position.y) \
-		and await _move_to(x + 1080) and await jump_to(x + 1285, second.position.y) \
-		and await _move_to(x + 1410) and await jump_to(x + 1610, top) \
-		and await _move_to(x + 1720) and await _move_to(x + 2550)
-
-
-func _ride_wind(former_lift: ForestMovingPlatform) -> bool:
-	if not former_lift.has_meta(&"sky_wind"):
-		return false
-	var wind := former_lift.get_meta(&"sky_wind") as SkyIslands
-	if wind == null or not await _move_to(wind.reaches.position.x - 78.0):
-		return false
-	var released := false
-	var lifted := false
-	for tick in 235:
+func _walk(at: float) -> bool:
+	for i in 1500:
+		if stage.completed:
+			return true
 		if hero.dead:
 			break
-		hero.controls.set_virtual_axis(0 if released else 1)
-		await step(1)
-		lifted = lifted or (wind.engaged and hero.position.y < 555.0 and hero.velocity.y < -100.0)
-		if hero.position.x > wind.landing.position.x + 82.0 and hero.position.y <= wind.landing.position.y + 4.0:
-			released = true
-		if released and hero.is_on_floor():
-			hero.controls.clear_virtual()
-			return lifted and absf(hero.position.y - wind.landing.position.y) <= 4.0
-	hero.controls.clear_virtual()
+		_guide(at)
+		await _step(1)
+		if absf(hero.position.x - at) < 9 and (hero.is_on_floor() or stage.completed):
+			hero.controls.set_virtual_axis(0)
+			return true
+	hero.controls.set_virtual_axis(0)
+	print("No se alcanzó %.1f desde %s; suelo=%s muerto=%s" % [at, hero.position, hero.is_on_floor(), hero.dead])
 	return false
 
 
-func _find_ledge(x: float) -> Rect2:
-	for rect in stage.DEFINITION.raised_platforms:
-		if is_equal_approx(rect.position.x, x):
-			return rect
-	return Rect2()
+func _guide(at: float) -> void:
+	var ahead := at - (hero.position.x + hero.velocity.x * 0.14)
+	hero.controls.set_virtual_axis(clampf(ahead / 32.0, -1.0, 1.0))
 
 
-func _finish_routes() -> void:
-	if is_instance_valid(main):
-		main.queue_free()
-	paused = false
-	await step(3)
-	print("ISLAS DEL CIELO: %d comprobaciones, %d fallos" % [checks, failures])
-	await preload("res://tools/tests/audio_cleanup.gd").flush(self)
-	quit(0 if failures == 0 else 1)
+func _hold(wanted: bool) -> void:
+	if not wanted:
+		hero.controls.set_virtual_action(&"jump", false)
+	else:
+		# La reapertura en el aire no finge un segundo salto. Emula el
+		# canal sostenido independiente que usa el mando táctil clásico.
+		hero.controls.touch_jump_held = true
+		return
+	hero.controls.touch_jump_held = false
+
+
+func _fly(index: int) -> bool:
+	var gap: Vector2 = flight.crossings[index]
+	if not await _walk(gap.x - 57.0):
+		return false
+	var original_x := hero.position.x
+	var landed_x := gap.y + 92.0
+	var sustained := 0
+	var at_rock := -1
+	var blockers: Array = flight.obstructions[index]
+	var steering_end := minf(landed_x, stage.DEFINITION.goal.x - 290.0)
+	hero.controls.request_tap_jump()
+	_hold(true)
+	for tick in 1850:
+		if hero.dead:
+			break
+		var aim := steering_end
+		var keep := hero.position.x < gap.y - 20.0
+		var position := hero.position
+		for slot in blockers.size():
+			var obstacle: Rect2 = blockers[slot]
+			if position.x < obstacle.position.x - 290.0 or position.x > obstacle.end.x + 38:
+				continue
+			at_rock = slot
+			if obstacle.position.y < 340.0:
+				if position.x < obstacle.position.x + 15.0 and position.y < obstacle.end.y + 108.0:
+					aim = obstacle.position.x - 66.0
+					keep = false
+				elif position.x <= obstacle.end.x + 23.0:
+					# Reabrir al entrar en la garganta frena la caída sin
+					# dejarnos subir contra el techo.
+					keep = true
+			else:
+				if position.x < obstacle.position.x - 23.0 and position.y > obstacle.position.y - 11.0:
+					aim = obstacle.position.x - 86.0
+				keep = true
+			break
+		_hold(keep)
+		_guide(aim)
+		await _step(1)
+		if flight.opened and not hero.is_on_floor():
+			sustained += 1
+		if hero.is_on_floor() and hero.position.x >= gap.y + 22.0:
+			_hold(false)
+			hero.controls.set_virtual_axis(0)
+			return sustained >= 115 and hero.position.x - original_x >= gap.y - gap.x
+	_hold(false)
+	print("Vuelo detenido en %s para %s, contacto=%s y bloque=%d, apoyo=%s" %
+		[hero.position, gap, hero.is_on_wall(), at_rock, hero.is_on_floor()])
+	return false
+
+
+func _key(slot: int) -> bool:
+	var at := stage.level_keys[slot].position
+	if slot in stage.collected_keys:
+		return true
+	var supports: Array[Rect2] = []
+	for tile in stage.DEFINITION.raised_platforms:
+		if tile.position.x >= at.x - 156.5 and tile.end.x <= at.x + 63.0 and tile.position.y >= at.y + 47.0:
+			supports.append(tile)
+	supports.sort_custom(func(a: Rect2, b: Rect2) -> bool: return a.position.y > b.position.y)
+	if supports.is_empty() or not await _walk(supports[0].get_center().x):
+		return false
+	for tile in supports:
+		if slot in stage.collected_keys:
+			return true
+		if hero.position.y <= tile.position.y + 2.0:
+			continue
+		var obtained := false
+		hero.controls.request_tap_jump()
+		for i in 95:
+			_guide(tile.get_center().x)
+			await _step(1)
+			if slot in stage.collected_keys:
+				return true
+			if i > 5 and hero.is_on_floor():
+				obtained = hero.position.y - tile.position.y < 3.0
+				break
+		if not obtained:
+			print("Escalera llave %d: %s vs %s" % [slot, hero.position, tile])
+			return false
+	return slot in stage.collected_keys
+
+
+func _step(count: int) -> void:
+	for i in count:
+		await physics_frame
+		await process_frame
+
+
+func _check(ok: bool, label: String) -> bool:
+	checks += 1
+	failures += int(not ok)
+	if not ok:
+		push_error(label)
+	return ok

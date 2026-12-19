@@ -11,12 +11,12 @@ const HANDLERS := {
 	"world_08": "res://game/features/levels/biomes/obsidian_volcano.gd",
 }
 const TIPS := {
-	"world_03": "Ruinas del Sol · Agáchate sobre el disco iluminado al entrar. Más adelante, aterriza sobre los pedales de los espejos. En las losas móviles, agáchate para frenar.",
-	"world_04": "Cumbres de Hielo · La pista mantiene a Diego en marcha. Las cuatro zonas blancas de nieve permiten frenar. Tu peso pone en marcha los trineos de contrapeso.",
-	"world_05": "Cuevas de Cristal · Lee las figuras de la geoda de izquierda a derecha. Suelta el movimiento un instante sobre cada placa. En una geoda móvil, quédate en el centro para cargarla.",
-	"world_06": "Pantano de Raíces · Salta al círculo central de la balsa. Si está lejos, espera junto al amarre. Detente sobre el flotador del torno para bajar la pasarela.",
-	"world_07": "Islas del Cielo · Entra en las columnas de aire y dirige a Diego hacia la repisa. Desde la aerolita señalada con mangas de viento, mantén el salto para planear con la cometa y suéltalo al querer bajar.",
-	"world_08": "Volcán de Obsidiana · Espera a que se enfríe la roca. Usa los refugios entre pulsos de calor. En las plataformas con válvulas, agáchate en el centro para aprovechar el vapor.",
+	"world_03": "Ruinas del Sol · Entra en la pirámide. Cambia el haz con los pedales de los espejos y mira qué escaleras y puertas se abren.",
+	"world_04": "Cumbres de Hielo · La pista mantiene a Diego en marcha. Las cuatro zonas blancas de nieve permiten frenar. Usa las curvas y salta en las marcas antes del borde.",
+	"world_05": "Cuevas de Cristal · Lee las figuras de la geoda de izquierda a derecha. Suelta el movimiento un instante sobre cada placa. Cruza cuando llegue el pulso visible; la repisa de la otra orilla permite volver.",
+	"world_06": "Pantano de Raíces · Salta al tronco y camina hacia la punta para navegar. Vuelve al centro para frenar y cambia el peso para dar la vuelta.",
+	"world_07": "Islas del Cielo · Despega desde una isla con mangas de viento. Mantén el salto para abrir la cometa, dirige el vuelo y suéltalo para bajar a tierra.",
+	"world_08": "Volcán de Obsidiana · Agáchate sobre la válvula de cobre. La línea de tubería muestra si enfrías las losas bajas o levantas los pistones. El paso también permite volver.",
 }
 
 
