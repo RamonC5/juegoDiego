@@ -99,7 +99,7 @@ func handle_action(hero: DiegoPlayer) -> bool:
 	_clear_gallop()
 	_sync_rider(0.0)
 	mounted.emit(hero)
-	hint_requested.emit("Mantén Salto en el aire para planear. Acción: Ramón se agacha y come. Abajo + Acción: bajarse.")
+	hint_requested.emit("Mantén Salto en el aire para planear. Acción: come o rompe dianas cercanas. Abajo + Acción: bajarse.")
 	return true
 
 

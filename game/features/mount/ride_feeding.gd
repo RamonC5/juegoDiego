@@ -15,6 +15,7 @@ const SWALLOW := 0.28
 const COOLDOWN := 0.48
 const DUCK_SECONDS := 0.085
 const LEAN_FORWARD := 8.0
+const DISC_EDGE := 39.0
 const BELLY_SCALES := [1.0, 1.055, 1.12, 1.165, 1.21, 1.25]
 
 ## La montura de Bosque 1-2 usa el mismo descenso para la malla, el
@@ -33,7 +34,7 @@ var _cooldown := 0.0
 var _elapsed := -1.0
 var _chew := 0.0
 var _retract_offset := Vector2.ZERO
-var _target: ForestEnemy
+var _target: Node2D
 var _has_aimed := false
 
 
@@ -107,18 +108,19 @@ func tick(delta: float, mouth: Vector2) -> void:
 		_target = _find_target(stage)
 		_has_aimed = true
 	if previous < EXTEND:
-		var end := _mouth + Vector2(_facing * REACH, 0.0)
-		var has_target := is_instance_valid(_target) and _can_target(_target)
-		if has_target:
-			end = _target.mount_target_point()
+		var contact := _aim_point(_target) if is_instance_valid(_target) else Vector2.INF
+		var end := contact if contact.is_finite() else _mouth + Vector2(_facing * REACH, 0.0)
 		var u := minf(1.0, tongue_time / EXTEND)
 		_tip = _clip_terrain(_mouth, _mouth.lerp(end, 1.0 - (1.0 - u) * (1.0 - u)))
 		if tongue_time >= EXTEND:
-			if has_target and _tip.distance_squared_to(end) < 1.0 and _target.defeat_by_mount(_mouth):
-				eaten_count += 1
-				belly_tier = 2 if eaten_count >= 5 else (1 if eaten_count >= 2 else 0)
-				_chew = SWALLOW
-				swallowed.emit(eaten_count, belly_tier)
+			if contact.is_finite() and _tip.distance_squared_to(contact) < 1.0:
+				if _target is ForestThrowTarget:
+					_target.receive_tongue_hit(_tip)
+				elif _target is ForestEnemy and _target.defeat_by_mount(_mouth):
+					eaten_count += 1
+					belly_tier = 2 if eaten_count >= 5 else (1 if eaten_count >= 2 else 0)
+					_chew = SWALLOW
+					swallowed.emit(eaten_count, belly_tier)
 			_retract_offset = _tip - _mouth
 			_target = null
 	else:
@@ -160,30 +162,55 @@ func _stage_for(hero: DiegoPlayer) -> ForestStage:
 	return stage
 
 
-func _find_target(stage: ForestStage) -> ForestEnemy:
-	var best: ForestEnemy
+func _find_target(stage: ForestStage) -> Node2D:
+	var best: Node2D
 	var distance := INF
-	# Usar solo los cuerpos de fauna de esta etapa, nunca jefes o arrojadizos.
-	# La lista refleja las instancias nuevas tras reaparecer en el farol.
-	for enemy in stage.enemies:
-		if not is_instance_valid(enemy) or not _can_target(enemy):
+	# Solo la fauna normal y dianas registradas en esta aventura. La lengua
+	# golpea una cosa por vez: un malvado delante aún intercepta el ataque.
+	for enemy: ForestEnemy in stage.enemies:
+		if not is_instance_valid(enemy):
 			continue
-		var d := _mouth.distance_squared_to(enemy.mount_target_point())
-		if d < distance:
-			distance = d
+		var point := _aim_point(enemy)
+		if point.is_finite() and point.distance_squared_to(_mouth) < distance:
+			distance = point.distance_squared_to(_mouth)
 			best = enemy
+	for target: ForestThrowTarget in stage.throw_targets:
+		if not is_instance_valid(target):
+			continue
+		var point := _aim_point(target)
+		if point.is_finite() and point.distance_squared_to(_mouth) < distance:
+			distance = point.distance_squared_to(_mouth)
+			best = target
 	return best
 
 
-func _can_target(enemy: ForestEnemy) -> bool:
-	if not enemy.active or enemy.is_queued_for_deletion() or not enemy.is_inside_tree():
-		return false
-	if absf(enemy.global_position.x - _mouth.x) > REACH:
-		return false
-	var point := enemy.mount_target_point()
+func _aim_point(target: Node2D) -> Vector2:
+	if not is_instance_valid(target) or target.is_queued_for_deletion() or not target.is_inside_tree():
+		return Vector2.INF
+	if target is ForestEnemy:
+		var point: Vector2 = target.mount_target_point()
+		if target.active and absf(target.global_position.x - _mouth.x) <= REACH \
+				and _can_touch(point, AIM_HEIGHT + crouch_drop * attack_crouch()):
+			return point
+	elif target is ForestThrowTarget and target.active:
+		# La diana grande admite contacto en el círculo visible. No hay
+		# que acertar a un único píxel central ni se alarga la lengua.
+		var center := target.global_position
+		var distance := _mouth.distance_to(center)
+		if (center.x - _mouth.x) * _facing < 0.0 or distance > REACH + DISC_EDGE:
+			return Vector2.INF
+		var edge := center.move_toward(_mouth, minf(DISC_EDGE, maxf(0.0, distance - 8.0)))
+		if _can_touch(edge, 134.0):
+			return edge
+		if _can_touch(center, 134.0):
+			return center
+	return Vector2.INF
+
+
+func _can_touch(point: Vector2, height: float) -> bool:
 	var offset := point - _mouth
-	return offset.x * _facing >= 4.0 and offset.y >= -AIM_HEIGHT - crouch_drop * attack_crouch() and offset.y <= AIM_BELOW and offset.length_squared() <= REACH * REACH \
-		and _terrain_hit(_mouth, point).is_empty()
+	return offset.x * _facing >= 4.0 and offset.y >= -height and offset.y <= AIM_BELOW \
+		and offset.length_squared() <= REACH * REACH and _terrain_hit(_mouth, point).is_empty()
 
 
 func _mouth_reachable() -> bool:

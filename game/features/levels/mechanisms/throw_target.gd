@@ -8,6 +8,7 @@ signal activated(mechanism_id: StringName)
 const TEXTURE: Texture2D = preload("res://game/assets/textures/environments/bosque_esmeralda/mechanisms/throw_target_v001.png")
 const BREAK_SECONDS: float = 0.72
 const SHARD_COUNT: int = 19
+const HIT_RADIUS := 58.0
 
 var definition: RootBridgeDefinition
 var active: bool = true
@@ -24,7 +25,7 @@ func _ready() -> void:
 	collision_mask = 8
 	var shape := CollisionShape2D.new()
 	var circle := CircleShape2D.new()
-	circle.radius = 58.0
+	circle.radius = HIT_RADIUS
 	shape.shape = circle
 	add_child(shape)
 	_sprite = Sprite2D.new()
@@ -39,6 +40,20 @@ func _ready() -> void:
 func receive_thrown_hit(object: ThrowableObject) -> void:
 	if not active or not is_instance_valid(object) or not object.can_cause_thrown_damage():
 		return
+	_activate()
+
+
+## Usa el mismo impacto, los mismos fragmentos y la misma señal que un
+## objeto arrojado. El controlador de la lengua resuelve alcance y terreno.
+func receive_tongue_hit(contact: Vector2) -> bool:
+	if not active or not contact.is_finite() or not is_instance_valid(definition) \
+			or global_position.distance_squared_to(contact) > HIT_RADIUS * HIT_RADIUS:
+		return false
+	_activate()
+	return true
+
+
+func _activate() -> void:
 	break_apart()
 	activated.emit(definition.mechanism_id)
 

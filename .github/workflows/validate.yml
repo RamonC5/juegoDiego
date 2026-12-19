@@ -180,7 +180,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for suite in test_forest_ride_mount test_ride_feeding test_forest_mount_integration; do
+          for suite in test_forest_ride_mount test_ride_feeding test_forest_mount_integration test_forest_mount_targets; do
             export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/montura-tests.XXXXXX")"
             timeout 140s "$GODOT_BIN" --headless --path . --fixed-fps 60 \
               --script "tools/tests/$suite.gd" 2>&1 | tee ".godot-logs/$suite.log"
