@@ -1,14 +1,14 @@
-# Explorador del Bosque · Bosque 1-2
+# Ramón, explorador del Bosque · Bosque 1-2
 
 Montura opcional exclusiva de «Alcanza las copas del bosque». Acércate al
-explorador en el claro inicial y pulsa **Acción** para subir a caballito.
+explorador Ramón en el claro inicial y pulsa **Acción** para subir a caballito.
 Al galopar, Diego dice «¡Arre, arre!»; al parar de verdad, «¡Shoo!». Son
 pistas pregrabadas con subtítulos, sin red ni permiso de micrófono. Las voces
 usan la misma [fuente y estilo del prólogo](prologo-el-farol-de-tuti.md).
 
 - **Salto:** funciona como el de Diego. Mantenerlo durante la caída ayuda
   a planear hasta 0,33 s, una sola vez por despegue, sin sustituir el doble salto.
-- **Acción mientras vas montado:** lanza una lengua de fantasía corta.
+- **Acción mientras vas montado:** Ramón se agacha automáticamente antes de sacar la lengua. Al bajarla, alcanza a los malvados pequeños del suelo sin cambiar los mandos ni la cápsula.
   Solo atrapa malvados normales al alcance y visibles. Una pared bloquea
   el ataque; fallar nunca desmonta. La barriga crece con cada captura y
   distingue tres tallas, sin ensanchar la cápsula ni mover la boca.

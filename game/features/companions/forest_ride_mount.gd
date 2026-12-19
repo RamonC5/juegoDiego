@@ -99,7 +99,7 @@ func handle_action(hero: DiegoPlayer) -> bool:
 	_clear_gallop()
 	_sync_rider(0.0)
 	mounted.emit(hero)
-	hint_requested.emit("Mantén Salto en el aire para planear. Acción: comer. Abajo + Acción: bajarse.")
+	hint_requested.emit("Mantén Salto en el aire para planear. Acción: Ramón se agacha y come. Abajo + Acción: bajarse.")
 	return true
 
 
@@ -175,7 +175,7 @@ func _physics_process(delta: float) -> void:
 		_update_voice(delta)
 	elif is_instance_valid(_candidate) and not _near_hint and _near(_candidate):
 		_near_hint = true
-		hint_requested.emit("Acércate al explorador y pulsa Acción para subir a caballito.")
+		hint_requested.emit("Acércate a Ramón y pulsa Acción para subir a caballito.")
 
 
 func _sync_rider(delta: float) -> void:

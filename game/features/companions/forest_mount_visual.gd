@@ -52,12 +52,12 @@ func _ready() -> void:
 	add_child(_seated)
 	_seated.hide()
 	_boarding = Label.new()
-	_boarding.text = "Acción · Subir"
-	_boarding.accessibility_name = "Pulsa Acción para subir a caballito"
+	_boarding.text = "Acción · Subir con Ramón"
+	_boarding.accessibility_name = "Pulsa Acción para subir a caballito con Ramón"
 	_boarding.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_boarding.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_boarding.position = Vector2(-85.0, -173.0)
-	_boarding.size = Vector2(170.0, 29.0)
+	_boarding.position = Vector2(-120.0, -173.0)
+	_boarding.size = Vector2(240.0, 29.0)
 	_boarding.z_index = 9
 	_boarding.add_theme_font_size_override("font_size", 22)
 	_boarding.add_theme_color_override("font_color", Color("ffe6a5"))
@@ -106,14 +106,18 @@ func _process(delta: float) -> void:
 	var cadence := sin(phase * TAU + 0.30)
 	var bob := -2.0 * absf(cadence) * _walk_blend
 	var volume := (float(feeding.belly_scale) - 1.0) if is_instance_valid(feeding) else 0.0
+	var crouch := Vector2.ZERO
+	if is_instance_valid(feeding):
+		crouch = Vector2(feeding.crouch_forward(), feeding.crouch_drop * feeding.attack_crouch())
 	for material: ShaderMaterial in _material:
 		material.set_shader_parameter("left_step", back / SCALE)
 		material.set_shader_parameter("right_step", front / SCALE)
 		material.set_shader_parameter("run_swing", cadence * 0.21 * _walk_blend)
 		material.set_shader_parameter("bounce", bob / SCALE)
 		material.set_shader_parameter("belly", volume)
+		material.set_shader_parameter("crouch", crouch / SCALE)
 		material.set_shader_parameter("jaw", maxf(_jaw, _chew * absf(sin(_air_clock * 3.0)) * 0.60))
-	_seated.position = SEAT + Vector2(0.0, bob)
+	_seated.position = SEAT + crouch + Vector2(0.0, bob)
 	_seated.rotation = cadence * 0.045 * _walk_blend
 
 

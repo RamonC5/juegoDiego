@@ -7,6 +7,7 @@ uniform float run_swing;
 uniform float bounce;
 uniform float belly;
 uniform float jaw;
+uniform vec2 crouch;
 varying vec4 tint;
 
 vec2 joint(vec2 px, vec2 pivot, float angle, float weight) {
@@ -38,6 +39,11 @@ void vertex() {
 		vec2 chin = (at - vec2(0.68, 0.251)) / vec2(0.10, 0.057);
 		VERTEX.y += jaw * 40.0 * (1.0-smoothstep(0.13, 1.01, length(chin)));
 	}
+	// Baja la cabeza y el respaldo, y flexiona las rodillas por encima
+	// de las botas. Los pies y las uniones entre capas quedan en su sitio.
+	float fold = 1.0 - smoothstep(0.30, 0.88, at.y);
+	VERTEX += crouch * fold;
+	VERTEX.x += crouch.y * 0.19 * smoothstep(0.56, 0.72, at.y) * (1.0-smoothstep(0.73, 0.88, at.y));
 }
 
 void fragment() {

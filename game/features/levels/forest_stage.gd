@@ -154,6 +154,7 @@ func _load_ride_mount_appearance() -> void:
 	# Los niveles restantes y las arenas no cargan las texturas ni las voces.
 	var feed: Node2D = load("res://game/features/mount/ride_feeding.gd").new()
 	feed.name = "AlimentacionMontura"
+	feed.crouch_drop = 34.0
 	forest_ride_mount.add_child(feed)
 	var art: Node2D = load("res://game/features/companions/forest_mount_visual.gd").new()
 	art.name = "ExploradorDelBosque"

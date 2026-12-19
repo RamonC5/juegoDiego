@@ -13,8 +13,13 @@ const EXTEND := 0.11
 const RETRACT := 0.17
 const SWALLOW := 0.28
 const COOLDOWN := 0.48
+const DUCK_SECONDS := 0.085
+const LEAN_FORWARD := 8.0
 const BELLY_SCALES := [1.0, 1.055, 1.12, 1.165, 1.21, 1.25]
 
+## La montura de Bosque 1-2 usa el mismo descenso para la malla, el
+## asiento y el origen de la lengua. El cuerpo físico no se modifica.
+var crouch_drop := 0.0
 var eaten_count: int = 0
 var belly_tier: int = 0
 ## Aplicar solo al dibujo de la barriga, nunca al cuerpo físico ni al personaje completo.
@@ -22,6 +27,7 @@ var belly_scale: float = 1.0
 var _hero: DiegoPlayer
 var _facing := 1.0
 var _mouth := Vector2.ZERO
+var _standing_mouth := Vector2.ZERO
 var _tip := Vector2.ZERO
 var _cooldown := 0.0
 var _elapsed := -1.0
@@ -43,6 +49,7 @@ func try_eat(hero: DiegoPlayer, mouth: Vector2, facing: float) -> bool:
 		return false
 	_hero = hero
 	_facing = signf(facing)
+	_standing_mouth = mouth
 	_mouth = mouth
 	_tip = mouth
 	_elapsed = 0.0
@@ -51,13 +58,27 @@ func try_eat(hero: DiegoPlayer, mouth: Vector2, facing: float) -> bool:
 	return true
 
 
+func attack_crouch() -> float:
+	if _elapsed < 0.0 or crouch_drop <= 0.0:
+		return 0.0
+	var windup := smoothstep(0.0, DUCK_SECONDS, _elapsed)
+	var rise := smoothstep(DUCK_SECONDS + EXTEND + RETRACT * 0.45,
+		DUCK_SECONDS + EXTEND + RETRACT, _elapsed)
+	return windup * (1.0 - rise)
+
+
+func crouch_forward() -> float:
+	return LEAN_FORWARD * attack_crouch()
+
+
 func tick(delta: float, mouth: Vector2) -> void:
 	_cooldown = maxf(0.0, _cooldown - delta)
 	belly_scale = lerpf(belly_scale, BELLY_SCALES[mini(eaten_count, BELLY_SCALES.size() - 1)], 1.0 - exp(-12.0 * delta))
 	var was_chewing := _chew > 0.0
 	_chew = maxf(0.0, _chew - delta)
 	if mouth.is_finite():
-		_mouth = mouth
+		_standing_mouth = mouth
+	_mouth = _standing_mouth
 	if _elapsed < 0.0:
 		if was_chewing:
 			queue_redraw()
@@ -66,11 +87,22 @@ func tick(delta: float, mouth: Vector2) -> void:
 		cancel()
 		return
 	var stage := _stage_for(_hero)
-	if stage == null or not _mouth_reachable():
+	if stage == null:
 		cancel()
 		return
-	var previous := _elapsed
+	var windup := DUCK_SECONDS if crouch_drop > 0.0 else 0.0
+	var previous := maxf(_elapsed - windup, 0.0)
 	_elapsed += delta
+	var lowered := attack_crouch()
+	_mouth += Vector2(_facing * LEAN_FORWARD, crouch_drop) * lowered
+	if _elapsed < windup:
+		_tip = _mouth
+		queue_redraw()
+		return
+	if not _mouth_reachable():
+		cancel()
+		return
+	var tongue_time := _elapsed - windup
 	if not _has_aimed:
 		_target = _find_target(stage)
 		_has_aimed = true
@@ -79,9 +111,9 @@ func tick(delta: float, mouth: Vector2) -> void:
 		var has_target := is_instance_valid(_target) and _can_target(_target)
 		if has_target:
 			end = _target.mount_target_point()
-		var u := minf(1.0, _elapsed / EXTEND)
+		var u := minf(1.0, tongue_time / EXTEND)
 		_tip = _clip_terrain(_mouth, _mouth.lerp(end, 1.0 - (1.0 - u) * (1.0 - u)))
-		if _elapsed >= EXTEND:
+		if tongue_time >= EXTEND:
 			if has_target and _tip.distance_squared_to(end) < 1.0 and _target.defeat_by_mount(_mouth):
 				eaten_count += 1
 				belly_tier = 2 if eaten_count >= 5 else (1 if eaten_count >= 2 else 0)
@@ -90,7 +122,7 @@ func tick(delta: float, mouth: Vector2) -> void:
 			_retract_offset = _tip - _mouth
 			_target = null
 	else:
-		var u := clampf((_elapsed - EXTEND) / RETRACT, 0.0, 1.0)
+		var u := clampf((tongue_time - EXTEND) / RETRACT, 0.0, 1.0)
 		_tip = _clip_terrain(_mouth, _mouth + _retract_offset * (1.0 - u) * (1.0 - u))
 		if u >= 1.0:
 			_elapsed = -1.0
@@ -150,7 +182,7 @@ func _can_target(enemy: ForestEnemy) -> bool:
 		return false
 	var point := enemy.mount_target_point()
 	var offset := point - _mouth
-	return offset.x * _facing >= 4.0 and offset.y >= -AIM_HEIGHT and offset.y <= AIM_BELOW and offset.length_squared() <= REACH * REACH \
+	return offset.x * _facing >= 4.0 and offset.y >= -AIM_HEIGHT - crouch_drop * attack_crouch() and offset.y <= AIM_BELOW and offset.length_squared() <= REACH * REACH \
 		and _terrain_hit(_mouth, point).is_empty()
 
 
