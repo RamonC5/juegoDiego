@@ -42,6 +42,7 @@ static func install(level: ForestStage) -> void:
 			break
 
 	load("res://game/features/levels/biomes/highland_transport.gd").ensure_practice(level, "world_07")
+	load("res://game/features/levels/biomes/sky_kite.gd").install(level)
 
 static func _add_column(level: ForestStage, mover: ForestMovingPlatform, shelf: Rect2, bends: bool) -> void:
 	var wind := SkyIslands.new()

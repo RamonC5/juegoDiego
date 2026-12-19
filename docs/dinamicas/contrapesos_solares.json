@@ -1,0 +1,76 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "estado": "implementada",
+  "fuentes": [
+    {
+      "ruta": "AGENTS.md",
+      "revision": "f787727c",
+      "observacion": "Dos faroles, tres llaves, colección por mundo y secretos acordados."
+    },
+    {
+      "ruta": "Petición de Ramón, 19-12-2026",
+      "revision": "estudio y aprobación por chat",
+      "observacion": "Cambiar la dinámica con la identidad del mundo, sin alargar la fase ni añadir controles."
+    }
+  ],
+  "minutos_estimados": [
+    0.25,
+    0.6
+  ],
+  "persistencia": {
+    "al_morir": "El apoyo solo afecta al intento. La colección ya recogida se conserva mediante sus mismos IDs históricos.",
+    "al_cerrar": "Se reinicia el intento, no las piezas ya guardadas.",
+    "al_rejugar": "La alternativa es opcional; las llaves y las recompensas mantienen sus reglas originales."
+  },
+  "id": "contrapesos_solares",
+  "nombre": "Torno de contrapesos solares",
+  "objetivo": "Orientar un espejo y elegir cómo distribuir la altura entre las dos losas, con regreso al suelo firme.",
+  "dependencias": [
+    {
+      "id": "pedales_heliostato",
+      "estado": "implementada",
+      "detalle": "Aterrizaje sobre pedal iluminado de Ruinas."
+    }
+  ],
+  "controles": {
+    "tactil": "Salta sobre el pedal y usa el salto y la dirección que ya conoces para subir.",
+    "teclado": "Usa tus teclas de dirección y salto, sin acción de interacción nueva.",
+    "mando": "Orienta y usa el salto asignado."
+  },
+  "aprendizaje": {
+    "presentacion": "El brillo del espejo llega a una de las dos poleas visibles; la repisa baja deja mirar desde suelo seguro.",
+    "practica": "En 3-1, saltar sobre el pedal redistribuye la altura y permite probar el primer balcón.",
+    "combinacion": "En 3-2 y 3-3 se eleva el balcón y se amplía el salto desde la losa. Debajo queda la misma ruta firme."
+  },
+  "reglas": {
+    "activacion": "Aterrizaje desde al menos 28 px sobre el mismo pedal. El contacto andando o un lanzamiento no activan.",
+    "exito": "El rayo gira; una losa sube al mismo tiempo que baja la otra y Diego alcanza la cornisa con doble salto.",
+    "fallo": "Al caer, Diego vuelve a la bancada original; no se cierra ni la puerta principal ni el retorno.",
+    "recuperacion": "Aterrizar otra vez devuelve las losas. Si el farol queda antes del desvío, el mecanismo vuelve a su estado inicial."
+  },
+  "feedback": [
+    "Rayo, dos cuerdas tensadas, ruedas ancladas y desplazamiento opuesto de las cubiertas."
+  ],
+  "recompensa": "Dos soles de arenisca ya presupuestados e IDs históricos. No afectan a llaves o secretos.",
+  "dificultad": "Desvío opcional con tramo de resolución de 15–35 segundos estimados, no sumados a la ruta principal.",
+  "accesibilidad": {
+    "senales_no_solo_color": "El rayo cambia de dirección y las dos losas cambian físicamente de altura.",
+    "equivalencia_visual_sonora": "No requiere sonido.",
+    "legibilidad_movil": "Pedal de bronce de 90 px, guía en pausa y cue breve al acercarse. Teléfono físico pendiente.",
+    "ajustes_control": "Conserva salto corto/completo, lado del control y sensibilidad."
+  },
+  "validacion": {
+    "funcional": [
+      "Aterrizaje táctil, cambio de ambas colisiones, recogida real y retorno antes del farol en las tres escenas."
+    ],
+    "jugando": [
+      "Prueba automatizada de las tres bifurcaciones; sin medir duración de partida ni teléfono físico."
+    ],
+    "evidencias": [
+      "tools/tests/test_solar_crystal_forks.gd",
+      "tools/tests/test_route_choices.gd",
+      "tools/tests/test_world_03_routes.gd"
+    ]
+  }
+}

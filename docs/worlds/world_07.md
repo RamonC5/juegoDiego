@@ -31,3 +31,28 @@ python3 tools/authoring/build_world_07.py
 python3 .agents/skills/crear-dinamicas-salto-heroes/scripts/validar_dinamicas.py --actual docs/niveles/world_07_level_0{1,2,3}.json
 godot --headless --fixed-fps 60 --path . --script tools/tests/test_world_07_routes.gd
 ```
+
+## Cometa sobre las aerolitas
+
+Desde una aerolita de vela señalada con mangas de viento, mantener el salto despliega la cometa en pleno vuelo.
+La misma pulsación que inicia el salto se mantiene; el toque corto, el segundo
+salto y los controles diestro/zurdo conservan sus acciones. Suelta el salto para
+caer hacia la cornisa. Si se pierde el contacto al pausar, al volver no queda
+un salto retenido. La tela procede del atlas pintado original de mecanismos.
+
+- **7-1:** la aerolita escuela enseña un planeo ancho sobre tierra firme, con
+  manga de viento a la salida y una cornisa amplia al aterrizar. Terminar abajo
+  no impide continuar.
+- **7-2:** la cubierta opcional existente desemboca en dos cintas seguidas.
+  La primera sostiene la cometa y la segunda permite sostener el vuelo hasta
+  la pluma y la repisa, manteniendo el camino inferior disponible.
+- **7-3:** la ráfaga final pasa más arriba: Diego puede renunciar al premio y
+  bajar a la primera cornisa, o apurar el planeo por encima de la segunda.
+  Los chorros pequeños solo actúan sobre la cometa; las columnas de viento de
+  la ruta principal siguen funcionando como antes.
+
+Las plumas del planeo reutilizan el cupo de piezas de cada fase. No cambian
+las tres llaves, los dos guardados, los secretos aprobados ni los extremos
+de la ruta. La suite `test_sky_kite.gd` usa eventos táctiles, colisiones y
+recogida real en las tres escenas; fija el atraque de ensayo y aísla fauna
+para repetir ambos desenlaces. La duración real se debe comprobar en un móvil.

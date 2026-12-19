@@ -1,15 +1,18 @@
 class_name IcePeaksRuns
 extends Node2D
 ## Pista del recorrido principal. Los transportes y el interior de los secretos
-## conservan su propio soporte; no se modifican colisiones ni el terreno.
+## conservan su propio soporte; las curvas opcionales se montan por separado.
 
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
+const ICE_BANK := preload("res://game/features/levels/biomes/ice_banked_route.gd")
 
 var stage: ForestStage
 var regions: Array[Rect2] = []
 var snow_bays: Array[Rect2] = []
+var bank: ICE_BANK
 var _hero: DiegoPlayer
 var _seen := false
+var _bank_seen := false
 var sliding := false
 
 
@@ -40,6 +43,10 @@ static func install(target: ForestStage) -> void:
 		return
 	target.set_meta("biome_view", Vector2(1390.0, 600.0))
 	target.add_child(course)
+	course.bank = ICE_BANK.new()
+	course.bank.name = "BankedRoute"
+	course.bank.configure(layout.level_number, target)
+	course.add_child(course.bank)
 
 
 func _make_snow_bay(at: Vector2, before: float, after: float) -> void:
@@ -74,20 +81,29 @@ func _ready() -> void:
 	queue_redraw()
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	var player := stage.player
 	if not is_instance_valid(player):
 		return
 	_hero = player
+	bank.attach(player)
 	var feet := player.position
 	sliding = not player.dead and not player.celebrating and player.is_on_floor() and _region_at(feet)
 	player.ice_rink_active = sliding
+	if sliding and player.controls.enabled:
+		bank.accelerate_descent(player, delta)
 	if not _seen and feet.x > 320.0:
 		_seen = true
 		stage.hint_requested.emit("La pista de hielo no te deja parar. Salta para esquivar; suelta en la nieve blanca para frenar.")
 
+	if not _bank_seen and feet.x > bank.position.x - 295.0 and feet.x < bank.position.x + bank.profile[-1].x:
+		_bank_seen = true
+		stage.hint_requested.emit("Aprovecha la velocidad: salta en el borde alto de la curva. La pista de abajo sigue abierta.")
+
 
 func _region_at(feet: Vector2) -> bool:
+	if is_instance_valid(bank) and bank.supports(stage.to_global(feet)):
+		return true
 	for region in regions:
 		if absf(feet.y - region.position.y) <= 5.0 and feet.x >= region.position.x and feet.x < region.end.x:
 			return true

@@ -1,0 +1,611 @@
+{
+	"world_01_level_01": {
+		"checkpoints": [
+			"(12390.0, 600.0)",
+			"(32840.0, 600.0)"
+		],
+		"common_count": 59,
+		"common_digest": "4213b5f6dadd300dcd071aa4f084eb2c0343182644f54bfce1155b8ba9c79b8f",
+		"keys": [
+			"(20185.0, 550.0)",
+			"(32185.0, 550.0)",
+			"(40635.0, 550.0)"
+		],
+		"span": [
+			"(180.0, 600.0)",
+			"(40850.0, 600.0)"
+		],
+		"special": [
+			"world_01_level_01/crystal/19990/468",
+			"world_01_level_01/crystal/31990/468",
+			"world_01_level_01/crystal/43990/468",
+			"world_01_level_01/fragment/clear",
+			"world_01_level_01/fragment/grove",
+			"world_01_level_01/fragment/vines",
+			"world_01_level_01/leaf/10440/1026",
+			"world_01_level_01/leaf/10585/1026",
+			"world_01_level_01/leaf/10730/1026",
+			"world_01_level_01/leaf/10875/1026",
+			"world_01_level_01/leaf/11020/1026",
+			"world_01_level_01/leaf/11165/1026",
+			"world_01_level_01/leaf/11310/1026",
+			"world_01_level_01/leaf/11455/1026",
+			"world_01_level_01/leaf/11600/1026"
+		]
+	},
+	"world_01_level_02": {
+		"checkpoints": [
+			"(19320.0, 600.0)",
+			"(53010.0, 600.0)"
+		],
+		"common_count": 56,
+		"common_digest": "9b4be60e1990f2e71e608eb0ff2a16be106977ba5c27ec3a8879e096bd22aa8d",
+		"keys": [
+			"(19100.0, 550.0)",
+			"(38390.0, 550.0)",
+			"(67190.0, 550.0)"
+		],
+		"span": [
+			"(180.0, 600.0)",
+			"(71910.0, 600.0)"
+		],
+		"special": [
+			"world_01_level_02/crystal/18490/145",
+			"world_01_level_02/crystal/42490/145",
+			"world_01_level_02/crystal/71290/145",
+			"world_01_level_02/leaf/19660/20",
+			"world_01_level_02/leaf/19660/200",
+			"world_01_level_02/leaf/19660/380",
+			"world_01_level_02/leaf/19910/-107",
+			"world_01_level_02/leaf/20030/-107",
+			"world_01_level_02/leaf/20150/-107",
+			"world_01_level_02/leaf/20450/-147",
+			"world_01_level_02/leaf/20570/-147",
+			"world_01_level_02/leaf/20690/-147",
+			"world_01_level_02/leaf/20990/-97",
+			"world_01_level_02/leaf/21110/-97",
+			"world_01_level_02/leaf/21230/-97",
+			"world_01_level_02/leaf/21530/-127",
+			"world_01_level_02/leaf/21650/-127",
+			"world_01_level_02/leaf/21770/-127",
+			"world_01_level_02/leaf/22070/-77",
+			"world_01_level_02/leaf/22190/-77",
+			"world_01_level_02/leaf/22310/-77",
+			"world_01_level_02/leaf/22620/113",
+			"world_01_level_02/leaf/22920/298",
+			"world_01_level_02/leaf/23220/473"
+		]
+	},
+	"world_01_level_03": {
+		"checkpoints": [
+			"(19320.0, 600.0)",
+			"(53010.0, 600.0)"
+		],
+		"common_count": 83,
+		"common_digest": "a907bb4d3b7722ec36d8088d642255782091ffdfce75962a8dc738d6d979837d",
+		"keys": [
+			"(19100.0, 550.0)",
+			"(38390.0, 550.0)",
+			"(67190.0, 550.0)"
+		],
+		"span": [
+			"(180.0, 600.0)",
+			"(71910.0, 600.0)"
+		],
+		"special": [
+			"world_01_level_03/crystal/18845/-90",
+			"world_01_level_03/crystal/42845/-90",
+			"world_01_level_03/crystal/71645/-90"
+		]
+	},
+	"world_02_level_01": {
+		"checkpoints": [
+			"(16940.0, 600.0)",
+			"(47195.0, 600.0)"
+		],
+		"common_count": 64,
+		"common_digest": "96ab470ae9376c643fdae1178c4043d35b8b9ae75f9e50fc7843988994fe30a6",
+		"keys": [
+			"(10445.0, 893.0)",
+			"(28350.0, 825.0)",
+			"(53550.0, 825.0)"
+		],
+		"span": [
+			"(180.0, 600.0)",
+			"(63645.0, 600.0)"
+		],
+		"special": [
+			"world_02_level_01/crystal/15290/409",
+			"world_02_level_01/crystal/32090/409",
+			"world_02_level_01/crystal/57290/409",
+			"world_02_level_01/leaf/34710/805",
+			"world_02_level_01/leaf/34830/805",
+			"world_02_level_01/leaf/34950/805",
+			"world_02_level_01/leaf/35070/805",
+			"world_02_level_01/leaf/35190/805",
+			"world_02_level_01/leaf/35390/805",
+			"world_02_level_01/leaf/35490/805"
+		]
+	},
+	"world_02_level_02": {
+		"checkpoints": [
+			"(14140.0, 600.0)",
+			"(39160.0, 600.0)"
+		],
+		"common_count": 71,
+		"common_digest": "874d34e613f1b6b2d6b478ca7866ffdeabd2f7be29da26b460f223b7dcb7f1c2",
+		"keys": [
+			"(15790.0, 913.0)",
+			"(26220.0, 839.0)",
+			"(44240.0, 839.0)"
+		],
+		"span": [
+			"(180.0, 600.0)",
+			"(52810.0, 600.0)"
+		],
+		"special": [
+			"world_02_level_02/crystal/26690/-25",
+			"world_02_level_02/crystal/46740/-19",
+			"world_02_level_02/crystal/5440/141",
+			"world_02_level_02/leaf/28986/709",
+			"world_02_level_02/leaf/29236/759",
+			"world_02_level_02/leaf/29510/813",
+			"world_02_level_02/leaf/29664/884",
+			"world_02_level_02/leaf/29741/884",
+			"world_02_level_02/leaf/29948/884"
+		]
+	},
+	"world_02_level_03": {
+		"checkpoints": [
+			"(14140.0, 600.0)",
+			"(39335.0, 600.0)"
+		],
+		"common_count": 78,
+		"common_digest": "48883b6e0f0f976ff39587f98e438dac52c9ec0f959e77cb7eeeae5f1596cbcd",
+		"keys": [
+			"(9250.0, 920.0)",
+			"(26210.0, 882.0)",
+			"(40905.0, 837.0)"
+		],
+		"span": [
+			"(180.0, 600.0)",
+			"(52985.0, 600.0)"
+		],
+		"special": [
+			"world_02_level_03/crystal/22960/-2",
+			"world_02_level_03/crystal/29942/787",
+			"world_02_level_03/crystal/36960/-47",
+			"world_02_level_03/crystal/50960/-47",
+			"world_02_level_03/leaf/29255/889",
+			"world_02_level_03/leaf/29390/889",
+			"world_02_level_03/leaf/29580/889",
+			"world_02_level_03/leaf/29758/889"
+		]
+	},
+	"world_03_level_01": {
+		"checkpoints": [
+			"(12760.0, 600.0)",
+			"(35145.0, 600.0)"
+		],
+		"common_count": 68,
+		"common_digest": "d4632ee040dd7b6d98c9f8e81c9ee43e42ae642bb6925b1b4aa442f71331eea6",
+		"keys": [
+			"(11150.0, 316.0)",
+			"(26920.0, 206.0)",
+			"(42985.0, 316.0)"
+		],
+		"span": [
+			"(180.0, 600.0)",
+			"(47405.0, 600.0)"
+		],
+		"special": [
+			"world_03_level_01/crystal/11296/313",
+			"world_03_level_01/crystal/27125/205",
+			"world_03_level_01/crystal/45946/313",
+			"world_03_level_01/leaf/13900/887",
+			"world_03_level_01/leaf/14030/887",
+			"world_03_level_01/leaf/14160/887"
+		]
+	},
+	"world_03_level_02": {
+		"checkpoints": [
+			"(12760.0, 600.0)",
+			"(34885.0, 600.0)"
+		],
+		"common_count": 76,
+		"common_digest": "d07a2fae49c342ff4379eee53bf08e0b0ab14715c1bb436986867cbf379d9f50",
+		"keys": [
+			"(8020.0, 171.0)",
+			"(26900.0, 316.0)",
+			"(42745.0, 171.0)"
+		],
+		"span": [
+			"(180.0, 600.0)",
+			"(47145.0, 600.0)"
+		],
+		"special": [
+			"world_03_level_02/crystal/26467/259",
+			"world_03_level_02/crystal/27076/209",
+			"world_03_level_02/crystal/45915/65",
+			"world_03_level_02/crystal/8115/65"
+		]
+	},
+	"world_03_level_03": {
+		"checkpoints": [
+			"(12760.0, 600.0)",
+			"(34810.0, 600.0)"
+		],
+		"common_count": 82,
+		"common_digest": "4892a4d05bec611c9e2b03a16697a9a306e26ad058f5aa28fb56334fc3d12aae",
+		"keys": [
+			"(11150.0, 316.0)",
+			"(26920.0, 136.0)",
+			"(42670.0, 136.0)"
+		],
+		"span": [
+			"(180.0, 600.0)",
+			"(47070.0, 600.0)"
+		],
+		"special": [
+			"world_03_level_03/crystal/11507/83",
+			"world_03_level_03/crystal/27225/-60",
+			"world_03_level_03/crystal/39112/722",
+			"world_03_level_03/crystal/46125/-60"
+		]
+	},
+	"world_04_level_01": {
+		"checkpoints": [
+			"(6120.0, 600.0)",
+			"(18430.0, 600.0)"
+		],
+		"common_count": 68,
+		"common_digest": "d83ca2da400f0ad873929a1e0ebdba788ec66c0ff5758fa00b795145c37ed6d8",
+		"keys": [
+			"(4930.0, 314.0)",
+			"(14045.0, 314.0)",
+			"(21600.0, 220.0)"
+		],
+		"span": [
+			"(180.0, 600.0)",
+			"(24278.0, 600.0)"
+		],
+		"special": [
+			"world_04_level_01/crystal/11870/298",
+			"world_04_level_01/crystal/21150/335",
+			"world_04_level_01/crystal/2890/268",
+			"world_04_level_01/leaf/6840/887",
+			"world_04_level_01/leaf/6970/887",
+			"world_04_level_01/leaf/7100/887"
+		]
+	},
+	"world_04_level_02": {
+		"checkpoints": [
+			"(6410.0, 600.0)",
+			"(19770.0, 600.0)"
+		],
+		"common_count": 76,
+		"common_digest": "a9c78688175887e21571eabb0ffe824ea4abc99bceba3956c51005a32e17b43d",
+		"keys": [
+			"(5170.0, 314.0)",
+			"(14900.0, 220.0)",
+			"(23395.0, 220.0)"
+		],
+		"span": [
+			"(180.0, 600.0)",
+			"(26298.0, 600.0)"
+		],
+		"special": [
+			"world_04_level_02/crystal/13170/402",
+			"world_04_level_02/crystal/14832/722",
+			"world_04_level_02/crystal/22530/335",
+			"world_04_level_02/crystal/3150/298"
+		]
+	},
+	"world_04_level_03": {
+		"checkpoints": [
+			"(7090.0, 600.0)",
+			"(20700.0, 600.0)"
+		],
+		"common_count": 82,
+		"common_digest": "58797ce38459e12d6ef6dd7a0adf14a463d636dac818a7b96132082e2fdb272b",
+		"keys": [
+			"(5780.0, 220.0)",
+			"(15775.0, 220.0)",
+			"(24570.0, 127.0)"
+		],
+		"span": [
+			"(180.0, 600.0)",
+			"(27618.0, 600.0)"
+		],
+		"special": [
+			"world_04_level_03/crystal/13280/335",
+			"world_04_level_03/crystal/24430/352",
+			"world_04_level_03/crystal/24912/609",
+			"world_04_level_03/crystal/4080/352"
+		]
+	},
+	"world_05_level_01": {
+		"checkpoints": [
+			"(11355.0, 600.0)",
+			"(32450.0, 600.0)"
+		],
+		"common_count": 68,
+		"common_digest": "4b03757fd436efc4ecb7fd1cf792969e1e5162c9f4a986a2a5a666a6ec3e6c30",
+		"keys": [
+			"(11118.0, 550.0)",
+			"(29493.0, 550.0)",
+			"(41273.0, 550.0)"
+		],
+		"span": [
+			"(180.0, 600.0)",
+			"(43375.0, 600.0)"
+		],
+		"special": [
+			"world_05_level_01/crystal/23360/468",
+			"world_05_level_01/crystal/34900/468",
+			"world_05_level_01/crystal/5820/468",
+			"world_05_level_01/leaf/12450/887",
+			"world_05_level_01/leaf/12580/887",
+			"world_05_level_01/leaf/12710/887"
+		]
+	},
+	"world_05_level_02": {
+		"checkpoints": [
+			"(13075.0, 600.0)",
+			"(36100.0, 600.0)"
+		],
+		"common_count": 76,
+		"common_digest": "9457e433962dea3db65c49e84a6d0dd39c64310d22f72d5d8c3f7f404742d45e",
+		"keys": [
+			"(12838.0, 550.0)",
+			"(32653.0, 550.0)",
+			"(45883.0, 550.0)"
+		],
+		"span": [
+			"(180.0, 600.0)",
+			"(48115.0, 600.0)"
+		],
+		"special": [
+			"world_05_level_02/crystal/12415/380",
+			"world_05_level_02/crystal/26718/261",
+			"world_05_level_02/crystal/27735/380",
+			"world_05_level_02/crystal/38035/380"
+		]
+	},
+	"world_05_level_03": {
+		"checkpoints": [
+			"(13845.0, 600.0)",
+			"(38285.0, 600.0)"
+		],
+		"common_count": 82,
+		"common_digest": "614afdb637641a4f5ff4e5163f89f06a65fac2ed11c5721aed4c1fae592a923a",
+		"keys": [
+			"(13608.0, 550.0)",
+			"(34418.0, 550.0)",
+			"(48628.0, 550.0)"
+		],
+		"span": [
+			"(180.0, 600.0)",
+			"(50920.0, 600.0)"
+		],
+		"special": [
+			"world_05_level_03/crystal/13350/266",
+			"world_05_level_03/crystal/26820/266",
+			"world_05_level_03/crystal/42157/650",
+			"world_05_level_03/crystal/47170/266"
+		]
+	},
+	"world_06_level_01": {
+		"checkpoints": [
+			"(9365.0, 600.0)",
+			"(26960.0, 600.0)"
+		],
+		"common_count": 68,
+		"common_digest": "bf4809e652f8792efdabccbebde85f6a8486888836e97f714323a38df39815b8",
+		"keys": [
+			"(7964.0, 306.0)",
+			"(18589.0, 306.0)",
+			"(31529.0, 306.0)"
+		],
+		"span": [
+			"(180.0, 600.0)",
+			"(35315.0, 600.0)"
+		],
+		"special": [
+			"world_06_level_01/crystal/21144/414",
+			"world_06_level_01/crystal/34084/414",
+			"world_06_level_01/crystal/8484/414",
+			"world_06_level_01/leaf/8380/887",
+			"world_06_level_01/leaf/8510/887",
+			"world_06_level_01/leaf/8640/887"
+		]
+	},
+	"world_06_level_02": {
+		"checkpoints": [
+			"(9415.0, 600.0)",
+			"(27510.0, 600.0)"
+		],
+		"common_count": 76,
+		"common_digest": "6308f3c294069234066f92c33994171733fcc3df542c96cb97ecda6158297b8b",
+		"keys": [
+			"(7994.0, 286.0)",
+			"(19719.0, 286.0)",
+			"(32669.0, 286.0)"
+		],
+		"span": [
+			"(180.0, 600.0)",
+			"(37535.0, 600.0)"
+		],
+		"special": [
+			"world_06_level_02/crystal/21445/734",
+			"world_06_level_02/crystal/22133/167",
+			"world_06_level_02/crystal/35083/167",
+			"world_06_level_02/crystal/8283/167"
+		]
+	},
+	"world_06_level_03": {
+		"checkpoints": [
+			"(10235.0, 600.0)",
+			"(28805.0, 600.0)"
+		],
+		"common_count": 82,
+		"common_digest": "d84141ffaa0750840d30c910c6ed9767f4179cdb437ea889e1473dbd84a4c194",
+		"keys": [
+			"(8844.0, 266.0)",
+			"(22144.0, 266.0)",
+			"(34024.0, 266.0)"
+		],
+		"span": [
+			"(180.0, 600.0)",
+			"(39110.0, 600.0)"
+		],
+		"special": [
+			"world_06_level_03/crystal/22587/50",
+			"world_06_level_03/crystal/31855/734",
+			"world_06_level_03/crystal/36587/50",
+			"world_06_level_03/crystal/9287/50"
+		]
+	},
+	"world_07_level_01": {
+		"checkpoints": [
+			"(10940.0, 600.0)",
+			"(30450.0, 600.0)"
+		],
+		"common_count": 68,
+		"common_digest": "5bb747d0eff172ced40e1538dfb4bd9810f0e425ac5056b9a0c9c513ab1016fe",
+		"keys": [
+			"(6950.0, 345.0)",
+			"(20490.0, 240.0)",
+			"(34830.0, 311.0)"
+		],
+		"span": [
+			"(180.0, 600.0)",
+			"(41180.0, 600.0)"
+		],
+		"special": [
+			"world_07_level_01/crystal/15172/257",
+			"world_07_level_01/crystal/28810/382",
+			"world_07_level_01/crystal/4190/418",
+			"world_07_level_01/leaf/11710/887",
+			"world_07_level_01/leaf/11840/887",
+			"world_07_level_01/leaf/11970/887"
+		]
+	},
+	"world_07_level_02": {
+		"checkpoints": [
+			"(11360.0, 600.0)",
+			"(32295.0, 600.0)"
+		],
+		"common_count": 76,
+		"common_digest": "53acffc070b5540d095230025e9e73c5266485132c651ea095604cc9264c6f35",
+		"keys": [
+			"(9880.0, 243.0)",
+			"(21470.0, 297.0)",
+			"(36995.0, 226.0)"
+		],
+		"span": [
+			"(180.0, 600.0)",
+			"(43725.0, 600.0)"
+		],
+		"special": [
+			"world_07_level_02/crystal/15330/406",
+			"world_07_level_02/crystal/29017/787",
+			"world_07_level_02/crystal/30642/181",
+			"world_07_level_02/crystal/42390/479"
+		]
+	},
+	"world_07_level_03": {
+		"checkpoints": [
+			"(9930.0, 600.0)",
+			"(34760.0, 600.0)"
+		],
+		"common_count": 82,
+		"common_digest": "abbcaaf6352584b62b3ed7c35211b24b1cb682d1ba8db62181ef2fc20d01638f",
+		"keys": [
+			"(8010.0, 208.0)",
+			"(20680.0, 195.0)",
+			"(39500.0, 154.0)"
+		],
+		"span": [
+			"(180.0, 600.0)",
+			"(47160.0, 600.0)"
+		],
+		"special": [
+			"world_07_level_03/crystal/19792/89",
+			"world_07_level_03/crystal/32612/50",
+			"world_07_level_03/crystal/43752/95",
+			"world_07_level_03/crystal/45862/122"
+		]
+	},
+	"world_08_level_01": {
+		"checkpoints": [
+			"(8315.0, 600.0)",
+			"(18915.0, 600.0)"
+		],
+		"common_count": 68,
+		"common_digest": "ce0c39f7f1907eaf7b0caa28f7b243a8dfaf9f5bd59afa4788379461aa8166de",
+		"keys": [
+			"(7120.0, 552.0)",
+			"(17510.0, 372.0)",
+			"(28220.0, 552.0)"
+		],
+		"span": [
+			"(180.0, 600.0)",
+			"(33635.0, 600.0)"
+		],
+		"special": [
+			"world_08_level_01/crystal/11600/552",
+			"world_08_level_01/crystal/13860/372",
+			"world_08_level_01/crystal/1500/552",
+			"world_08_level_01/leaf/11050/887",
+			"world_08_level_01/leaf/11180/887",
+			"world_08_level_01/leaf/11310/887"
+		]
+	},
+	"world_08_level_02": {
+		"checkpoints": [
+			"(10555.0, 600.0)",
+			"(19107.0, 600.0)"
+		],
+		"common_count": 76,
+		"common_digest": "6bd4c0132379cf8c649874065f2aa06d275b91afeb0eef7e40c1b6e383af4a5d",
+		"keys": [
+			"(9350.0, 339.0)",
+			"(17602.0, 339.0)",
+			"(28662.0, 552.0)"
+		],
+		"span": [
+			"(180.0, 600.0)",
+			"(34427.0, 600.0)"
+		],
+		"special": [
+			"world_08_level_02/crystal/1360/339",
+			"world_08_level_02/crystal/17360/339",
+			"world_08_level_02/crystal/25410/339",
+			"world_08_level_02/crystal/25497/787"
+		]
+	},
+	"world_08_level_03": {
+		"checkpoints": [
+			"(10805.0, 600.0)",
+			"(19708.0, 600.0)"
+		],
+		"common_count": 82,
+		"common_digest": "f02b134c1441b022f08178619f8ce65bfb929c959fb7701779031b0ae8b0226d",
+		"keys": [
+			"(9600.0, 294.0)",
+			"(18453.0, 294.0)",
+			"(29753.0, 294.0)"
+		],
+		"span": [
+			"(180.0, 600.0)",
+			"(36278.0, 600.0)"
+		],
+		"special": [
+			"world_08_level_03/crystal/17760/294",
+			"world_08_level_03/crystal/23110/294",
+			"world_08_level_03/crystal/37432/722",
+			"world_08_level_03/crystal/6810/294"
+		]
+	}
+}

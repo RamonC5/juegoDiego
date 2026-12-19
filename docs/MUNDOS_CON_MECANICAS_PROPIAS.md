@@ -1,5 +1,7 @@
 # Ocho mundos con maneras distintas de jugar
 
+La [revisión 0.35](worlds/dinamicas-ocho-mundos-035.md) amplía estos recorridos. Esta página describe su base anterior. La regla vigente es de dos faroles jugables por aventura.
+
 Ramón probó Bosque Esmeralda y Costa de Coral, y observó que cambiar de escenario no cambiaba suficientemente lo que hacía Diego. La revisión conserva la campaña y hace que el nombre de cada mundo describa también una acción que el jugador aprende y vuelve a usar en su ruta principal.
 
 | Mundo | Idea de juego | Escalado |

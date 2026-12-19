@@ -1,0 +1,74 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "id": "remansos_pecios_coral",
+  "nombre": "Remansos y escotillas de Costa de Coral",
+  "estado": "implementada",
+  "fuentes": [
+    {
+      "ruta": "game/features/levels/coral/coral_wreck.gd",
+      "revision": "Ampliación de diciembre de 2026 sobre f787727c",
+      "observacion": "Casco, escotilla abierta, flujo local, remansos y asistencia en la brazada existente."
+    },
+    {
+      "ruta": "tools/tests/test_coral_wrecks.gd",
+      "revision": "Ampliación de diciembre de 2026 sobre f787727c",
+      "observacion": "Escenas reales abiertas desde el selector y control con eventos táctiles."
+    }
+  ],
+  "objetivo": "Orientar a Diego según las burbujas, descansar en agua tranquila y salir de un remanso para cruzar bajo el casco o subir por la escotilla.",
+  "dependencias": [
+    {
+      "id": "buceo_de_coral",
+      "estado": "implementada",
+      "detalle": "Dirección en dos ejes, brazada existente, arrecife con superficie fija."
+    }
+  ],
+  "controles": {
+    "tactil": "Arrastrar hacia donde nadar y tocar la otra mitad para la brazada. No exige otro botón ni cambia las mitades.",
+    "teclado": "Dirección y acción habitual de salto para dar una brazada ascendente.",
+    "mando": "Dirección y acción habitual de salto para dar una brazada ascendente."
+  },
+  "aprendizaje": {
+    "presentacion": "El casco abierto de 2-1 permite ver las burbujas curvas de la corriente y las rectas del remanso, junto con una concha alcanzable sin brazada.",
+    "practica": "En 2-2 hay tres pasos en ambos sentidos con una ruta inferior continua y escotillas abiertas. El último refuerza el flujo inverso.",
+    "combinacion": "En 2-3 los dos pecios tienen pulsos visibles más débiles y más fuertes. El paso inferior queda abierto durante todo el ciclo."
+  },
+  "reglas": {
+    "activacion": "Las costillas reducen el arrastre en su sotavento. Una brazada en la dirección del flujo añade ayuda al ascenso cerca del hueco.",
+    "exito": "Cruzar nadando bajo el casco o entrar en la cubierta de carga para alcanzar las conchas.",
+    "fallo": "La madera detiene un giro adelantado; no hay cierre, pérdida de aire ni daño propio.",
+    "recuperacion": "Volver al remanso o rodear la borda y salir al agua libre. El rumbo de vuelta no exige atravesar otra vez la escotilla."
+  },
+  "feedback": [
+    "Burbujas con estela curva en el flujo, burbujas pequeñas y casi verticales en agua calmada.",
+    "Las dos mitades de madera rota y el tejido auténtico del pecio encuadran el hueco libre de la escotilla."
+  ],
+  "recompensa": "Recoloca conchas del presupuesto existente en los remansos y la cubierta. Conserva los premios e identificadores históricos.",
+  "minutos_estimados": [0.05, 0.30],
+  "dificultad": "El jugador ve con tiempo el cambio de sentido, y el descenso libre sirve como alternativa sin penalización ni paso estrecho obligatorio.",
+  "persistencia": {
+    "al_morir": "El remanso y la apertura no guardan estado. Siguen al volver al farol sin curación y sin duplicar la concha.",
+    "al_cerrar": "El intento vuelve a empezar; las conchas ya recogidas conservan el identificador de siempre.",
+    "al_rejugar": "Se mantienen coleccionables, ropa y arsenal. Los flujos no consumen nada ni desbloquean una puerta."
+  },
+  "accesibilidad": {
+    "equivalencia_visual_sonora": "No se necesita audio para anticipar fuerza, dirección ni apertura.",
+    "ajustes_control": "Reutiliza la configuración de los dos pulgares, teclado y mando.",
+    "senales_no_solo_color": "Trayectoria, separación de burbujas y huecos físicos indican el contrajuego.",
+    "legibilidad_movil": "El paso inferior es ancho y los bordes de la abertura conservan su contraste con el arrecife."
+  },
+  "validacion": {
+    "funcional": [
+      "Pasar en ambas direcciones con el control táctil y recoger conchas dentro de la cubierta sin sustituir el gesto de nado.",
+      "Cruzar los corredores desde la arena, mantener tres llaves, dos guardados y el mismo total coleccionable."
+    ],
+    "jugando": [
+      "Comprobar el primer descubrimiento, los giros y el rendimiento tras varias fases en un Android físico."
+    ],
+    "evidencias": [
+      "Godot 4.7.2: pasos táctiles por debajo, entradas por escotilla y retorno lateral en escenas normales de la campaña.",
+      "Pruebas de orilla continua y corredores reales: el plano del mar no se eleva, no cambian faroles ni llaves."
+    ]
+  }
+}

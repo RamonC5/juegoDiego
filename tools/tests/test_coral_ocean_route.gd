@@ -233,6 +233,10 @@ func _swim_span(water: CoralWater, reposition: bool) -> Vector2:
 			route.append({"at": Vector2(p.x, p.y), "at_key": -1})
 			route.append({"at": Vector2(trench.y - 78.0, p.y), "at_key": -1})
 			route.append({"at": stage.ocean_point(Vector2(trench.y - 62.0, 508.0)), "at_key": -1})
+		elif gate.habitat == &"wreck":
+			# Descender antes del casco y recuperar cota después de la borda.
+			for delta in [-315.0, 0.0, 315.0]:
+				route.append({"at": p + Vector2(delta, 34.0), "at_key": -1})
 		else:
 			for delta in [-118.0, 0.0, 105.0]:
 				route.append({"at": p + Vector2(delta, 0.0), "at_key": -1})

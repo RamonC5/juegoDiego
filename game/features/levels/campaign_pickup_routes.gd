@@ -4,6 +4,7 @@ extends RefCounted
 
 const CAMPAIGN_TOTAL := [74, 80, 86] # Incluye secretos, cristales y fragmentos.
 const MIN_SPACING := 68.0
+const STABLE_ROSTER := preload("res://game/features/levels/campaign_pickup_roster.gd")
 const VOLCANO := "res://game/features/levels/biomes/obsidian_volcano.gd"
 const SKY := "res://game/features/levels/biomes/sky_islands.gd"
 const ICE := "res://game/features/levels/biomes/ice_peaks.gd"
@@ -43,7 +44,9 @@ func _arrange(budget: int) -> void:
 	_build_traverse_sites()
 	if budget <= 0:
 		return
+	_keep_active_roster(level.level_id)
 	_choose_near(level.spawn.x + 130.0, ["inicio"])
+	_take_feature_sites(budget)
 	var special_budget := mini(19 + level.level_number * 2, budget / 3)
 	# Repartir los sitios especiales (puntos de salto, viento, buceo...) antes
 	# del resto, para no volver a convertir el recorrido en una alfombra.
@@ -60,7 +63,39 @@ func _arrange(budget: int) -> void:
 		for edge: float in [-110.0, 0.0, 110.0]:
 			if _used.size() < budget:
 				_choose_near(mid + edge)
-	# Los límites y la distancia mandan por encima del objetivo orientativo.
+	# Si una estructura elimina un candidato, completar en los huecos
+	# válidos sin crear nuevos identificadores ni superar el presupuesto.
+	for site in _candidates:
+		if _used.size() >= budget or _legacy.is_empty():
+			break
+		if site.kind != "inicio":
+			_take(site)
+
+
+func _keep_active_roster(level_id: String) -> void:
+	if not STABLE_ROSTER.ROSTER.has(level_id):
+		return
+	var active := {}
+	for id: String in STABLE_ROSTER.ROSTER[level_id].split(" ", false):
+		active[id] = true
+	var keep: Array[Vector2] = []
+	for at in _legacy:
+		if active.has("%d/%d" % [int(at.x), int(at.y)]):
+			keep.append(at)
+	_legacy = keep
+
+
+func _take_feature_sites(budget: int) -> void:
+	var positions: Dictionary = _stage.get_meta(&"route_feature_pickups", {})
+	var limit := mini(budget, _used.size() + 6)
+	for at: Vector2 in positions:
+		if _used.size() >= limit:
+			break
+		var previous := _candidates.size()
+		_offer(at, str(positions[at]), 3)
+		if _candidates.size() > previous:
+			_take(_candidates[-1])
+
 
 
 func _build_lesson(at_x: float) -> void:

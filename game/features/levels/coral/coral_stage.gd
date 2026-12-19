@@ -11,6 +11,17 @@ const REEF := preload("res://game/features/levels/coral/coral_reef.gd")
 const GROTTO_WIDTH: float = 1540.0
 const PIER_WIDTH: float = 1515.0
 const TIDE_CAVE_WIDTH: float = 1530.0
+# Authored x (projected exactly once), world y, flow direction, intensity,
+# pulsed, board collision. Preview an open hull in 2-1; two cargo holds in
+# 2-2 teach/consolidate, then a late reversed current. 2-3 mixes the clocks.
+const WRECKS := [
+	[[20010.0, 1030.0, 1.0, 0.79, false, false]],
+	[[9840.0, 1111.0, 1.0, 0.64, false, true],
+		[17510.0, 1104.0, -1.0, 0.83, false, true],
+		[45280.0, 1132.0, -1.0, 0.93, false, true]],
+	[[25200.0, 1143.0, 1.0, 0.87, true, true],
+		[49360.0, 1014.0, 1.0, 1.0, true, true]],
+]
 # Bordes de playa de autoría y corriente en superficie/fondo. Ninguna entrada
 # pertenece a la gruta, al muelle secreto o a la Cueva de marea.
 const CHANNELS := {
@@ -36,6 +47,7 @@ var _sea_offset := 0.0
 var _beach_shape := PackedVector2Array()
 var _dive_hint_shown: bool
 var _ocean_hint_shown: bool
+var _wreck_hint_shown: bool
 
 var _bonus_taken: bool = false
 var _bonus_sprite: Sprite2D
@@ -58,6 +70,74 @@ func _ready() -> void:
 		_adjust_offshore_definition()
 	super._ready()
 	_install_ocean_passages()
+
+
+
+func _install_route_dynamics() -> void:
+	var number := DEFINITION.level_number
+	if DEFINITION.world_id != "world_02" or number < 1 or number > WRECKS.size():
+		return
+	var pickups: Dictionary = get_meta(&"route_feature_pickups", {})
+	for spec in WRECKS[number - 1]:
+		var original_x: float = spec[0]
+		if route_pacing != null and route_pacing.omits(original_x):
+			continue
+		var x := original_x if route_pacing == null else route_pacing.project(original_x)
+		var water := water_at(x)
+		var at := Vector2(x, spec[1])
+		if not _wreck_fits(water, at):
+			continue
+		var wreck := CoralWreck.new()
+		wreck.name = "CoralWreck"
+		wreck.position = at
+		wreck.direction = spec[2]
+		wreck.intensity = spec[3]
+		wreck.pulsed = spec[4]
+		wreck.boarded = spec[5]
+		wreck.stage_color = [Color("acc9b1"), Color("a6c8be"), Color("a4c4cb")][number - 1]
+		add_child(wreck)
+		water.wrecks.append(wreck)
+		for point in wreck.reward_points():
+			pickups[point] = "buceo"
+		if not has_meta(&"route_feature_preview"):
+			set_meta(&"route_feature_preview", at + Vector2(26.0, -117.0))
+		# The same lower crossing is still always available in both
+		# directions. Touch inputs or rewards aren't prerequisites.
+		ocean_passages.append({"point": at + Vector2(0, 86), "deep": false,
+			"trench": Vector2.ZERO, "habitat": &"wreck"})
+	if not pickups.is_empty():
+		set_meta(&"route_feature_pickups", pickups)
+
+
+func _wreck_fits(water: CoralWater, at: Vector2) -> bool:
+	if water == null or not water.sealed or water.shore_distance(at.x) < 805.0:
+		return false
+	var footprint := Rect2(at + Vector2(-270.0, -319.0), Vector2(540.0, 420.0))
+	if footprint.position.y < water.surface_y() + 72.0 or footprint.end.y > water.floor_y() - 112.0:
+		return false
+	for trench in _trenches:
+		if trench.x - 164.0 < footprint.end.x and trench.y + 164.0 > footprint.position.x:
+			return false
+	var fork: Rect2 = get_meta(&"route_choice_bounds", Rect2())
+	if fork.has_area() and footprint.grow(34.0).intersects(fork):
+		return false
+	for platform in DEFINITION.raised_platforms + DEFINITION.recovery_platforms:
+		if footprint.grow(15.0).intersects(platform):
+			return false
+	for key in DEFINITION.key_positions:
+		if absf(key.x - at.x) < 380.0:
+			return false
+	for item in DEFINITION.object_spawns:
+		if footprint.has_point(Vector2(item.x, item.y)):
+			return false
+	for track in DEFINITION.moving_platforms:
+		var min_at: Vector2 = track.start_position.min(track.end_position)
+		var max_at: Vector2 = track.start_position.max(track.end_position)
+		var swept := Rect2(min_at - Vector2(track.width * 0.5, 65.0),
+			max_at - min_at + Vector2(track.width, 138.0))
+		if footprint.grow_individual(60.0, 0.0, 60.0, 40.0).intersects(swept):
+			return false
+	return true
 
 
 ## De coordenadas del diseño anterior a las de un mar a la altura de la playa.
@@ -291,6 +371,15 @@ func _physics_process(delta: float) -> void:
 		var water := water_at(player.position.x)
 		if water != null and water.sealed:
 			player.fall_limit_y = water.floor_y() + 80.0
+			if not _wreck_hint_shown and player.swim_water == water:
+				for wreck in water.wrecks:
+					if absf(player.position.x - wreck.position.x) < 465.0:
+						_wreck_hint_shown = true
+						if wreck.boarded:
+							hint_requested.emit("PECIO · En los remansos las burbujas suben rectas. Da una brazada a favor del flujo para subir por la escotilla; por debajo se sigue avanzando.")
+						else:
+							hint_requested.emit("PECIO · Mira hacia dónde se inclinan las burbujas. Tras las costillas rotas el agua se calma; el paso por abajo está despejado.")
+						break
 
 
 func _on_swimming_changed(underwater: bool) -> void:
@@ -299,7 +388,7 @@ func _on_swimming_changed(underwater: bool) -> void:
 			_ocean_hint_shown = true
 			hint_requested.emit([
 				"ARRECIFE · Pasa por debajo del ancla o sube con las burbujas que salen de las rocas.",
-				"CORRIENTES · Cambia de profundidad si el agua te frena. Tras las redes hay agua más tranquila.",
+				"CORRIENTES · Cambia de profundidad si el agua te frena. Las burbujas del pecio te muestran el rumbo.",
 				"FARO SUMERGIDO · Las tuberías sueltan chorros por pulsos. Puedes esperar o pasar por otra cota.",
 			][DEFINITION.level_number - 1])
 		return
@@ -429,7 +518,8 @@ func _install_ocean_passages() -> void:
 		var stride := 1720.0 if number == 1 else 1790.0 if number == 2 else 1960.0
 		var at := water.position.x + 920.0
 		while at < water.position.x + water.width - 780.0:
-			if _try_reef_near(water, at, sequence):
+			var replaced := water.wrecks.any(func(wreck: CoralWreck) -> bool: return absf(at - wreck.position.x) < 280.0)
+			if replaced or _try_reef_near(water, at, sequence):
 				sequence += 1
 			at += stride
 	for trench in _trenches:
@@ -454,6 +544,8 @@ func _try_reef_near(water: CoralWater, at: float, sequence: int) -> bool:
 	var number := DEFINITION.level_number
 	for offset: float in [0.0, -54.0, 54.0, -108.0, 108.0, -162.0, 162.0, -216.0, 216.0]:
 		var x := at + offset
+		if water.wrecks.any(func(wreck: CoralWreck) -> bool: return absf(x - wreck.position.x) < 410.0):
+			continue
 		if _trenches.any(func(at_trench: Vector2) -> bool: return x > at_trench.x - 145.0 and x < at_trench.y + 145.0):
 			continue
 		var up := sequence % 2 == 0

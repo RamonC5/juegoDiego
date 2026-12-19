@@ -367,6 +367,10 @@ func _swim_step(delta: float) -> void:
 		# quedarse quieto a media profundidad para preparar un lanzamiento.
 		target_y = clampf((top + 32.0 - global_position.y) * 4.4, -140.0, 95.0)
 	target_y += swim_water.vertical_current_at(global_position.x, global_position.y)
+	if kick:
+		var from_current := swim_water.wreck_stroke_at(global_position, direction)
+		drift += from_current.x
+		target_y += from_current.y
 	velocity.x = move_toward(velocity.x, direction.x * SWIM_HORIZONTAL + drift, 940.0 * delta)
 	velocity.y = move_toward(velocity.y, target_y, 1160.0 * delta)
 	if swim_water.sealed:
@@ -459,9 +463,19 @@ func _leave_water() -> void:
 func _start_jump(in_air: bool) -> void:
 	jumps_used = 2 if in_air else 1
 	velocity.y = -tuning.air_jump_speed if in_air else -tuning.jump_speed
+	# El impulso de la rama solo se toma al pulsar estando realmente encima.
+	var spring_jump := false
+	if not in_air and is_on_floor():
+		for i in get_slide_collision_count():
+			var contact := get_slide_collision(i)
+			var branch := contact.get_collider() as ForestSpringBranch
+			if branch != null and contact.get_normal().y < -0.7:
+				velocity.y = -branch.rebound()
+				spring_jump = true
+				break
 	_buffer = 0.0
 	_coyote = 0.0
-	_jump_cut_allowed = not _buffered_tap_jump
+	_jump_cut_allowed = not _buffered_tap_jump and not spring_jump
 	_landing = 0.0
 	_air_jump_pose = 0.18 if in_air else 0.0
 	# Reiniciar las poses de impulso incluso si el salto anterior sigue ascendiendo.

@@ -1,5 +1,9 @@
 # Dinámicas y progresión de Super Diego
 
+## Identidad jugable de los ocho mundos · 0.35
+
+[Diseño, progresión y evidencias](worlds/dinamicas-ocho-mundos-035.md). Cada mundo distingue una acción, no solo el decorado. No se añaden fases, botones ni secretos.
+
 Diseño para un niño de 10 años: ocho mundos, cada uno con tres aventuras y un jefe posterior. Los niveles superados siguen disponibles. Cada aventura requiere tres llaves de su ambiente, recogidas automáticamente y sin ocupar las manos; hojas, cristales y secretos permanecen opcionales.
 
 [Banda sonora de los ocho mundos](BANDA_SONORA.md).

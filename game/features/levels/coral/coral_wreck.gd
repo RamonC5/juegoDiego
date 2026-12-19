@@ -1,0 +1,202 @@
+class_name CoralWreck
+extends Node2D
+## A broken cargo hold: an open main passage below the hull, a raised optional
+## lane through the hatch, and quieter water where a rib breaks the current.
+## Coordinates are in the fixed water world, never relative to the camera.
+
+const TIMBER := preload("res://game/assets/textures/environments/costa_de_coral/barca_v002.webp")
+const NET := preload("res://game/assets/textures/environments/costa_de_coral/red_v002.webp")
+const ANCHOR := preload("res://game/assets/textures/environments/costa_de_coral/ancla_v002.webp")
+const EFFECT_REACH := 355.0
+const BOARDS: Array[Rect2] = [
+	Rect2(-248.0, -72.0, 175.0, 38.0),
+	Rect2(73.0, -72.0, 175.0, 38.0),
+	Rect2(-192.0, -302.0, 384.0, 32.0),
+]
+# The hull's outer silhouette is painted; these are the walkable wood edges.
+const REWARD_POINTS: Array[Vector2] = [Vector2(7.0, -172.0), Vector2(141.0, -172.0)]
+const RIBS: Array[float] = [-210.0, 171.0]
+
+var direction := 1.0
+var intensity := 0.6
+var pulsed := false
+var boarded := true
+var stage_color := Color("a6c8be")
+
+
+func _ready() -> void:
+	z_index = -3
+	if not boarded:
+		return
+	var frame := StaticBody2D.new()
+	frame.name = "Deck"
+	frame.collision_layer = 1
+	frame.collision_mask = 0
+	add_child(frame)
+	for board in BOARDS:
+		var shape := RectangleShape2D.new()
+		shape.size = board.size
+		var collider := CollisionShape2D.new()
+		collider.shape = shape
+		collider.position = board.get_center()
+		frame.add_child(collider)
+
+
+func includes(world_x: float) -> bool:
+	return absf(world_x - global_position.x) < EFFECT_REACH
+
+
+func current_modifier(at: Vector2, time: float) -> Vector4:
+	var local := at - global_position
+	var longitudinal := local.x * direction
+	# Flow bends up through the missing deck boards; it does not push an
+	# entire vertical column or 'pull' Diego through the wood.
+	var entrance := smoothstep(-320.0, -225.0, longitudinal)
+	var falloff := 1.0 - smoothstep(143.0, EFFECT_REACH, longitudinal)
+	var distance_y := absf(local.y - _stream_y(longitudinal))
+	var edge := 1.0 - smoothstep(48.0, 151.0, distance_y)
+	var jet := entrance * falloff * edge * intensity * _pulse(time)
+	var climb := smoothstep(-165.0, -65.0, longitudinal) * (1.0 - smoothstep(32.0, 168.0, longitudinal))
+	# Remanso: lees from the two slanted, broken ribs. Damp the background
+	# tide and the local jet together, rather than layering conflicting force.
+	var calm := 0.0
+	for rib in RIBS:
+		var wake := (local.x - rib) * direction - 62.0
+		var lee := 1.0 - smoothstep(23.0, 65.0, absf(wake))
+		calm = maxf(calm, lee * (1.0 - smoothstep(24.0, 82.0, absf(local.y - 78.0))))
+	var damping := 1.0 - 0.82 * calm
+	return Vector4(direction * 110.0, -54.0 * jet * climb, damping, jet)
+
+
+## Called only during the player's existing upward stroke. Swimmers can
+## still take the hatch without it; the directional boost is a reward, not a lock.
+func stroke_boost(at: Vector2, aim: Vector2, time: float) -> Vector2:
+	if not boarded or aim.x * direction < 0.25 or aim.y > 0.25:
+		return Vector2.ZERO
+	var m := current_modifier(at, time)
+	var local := at - global_position
+	var alignment := smoothstep(0.25, 0.68, aim.x * direction)
+	var near_opening := 1.0 - smoothstep(102.0, 208.0, absf(local.x))
+	var aided := absf(m.x) * m.w * m.z * alignment * near_opening
+	return Vector2(direction * aided * 0.73, -aided * 0.27)
+
+
+func reward_points() -> Array[Vector2]:
+	var result: Array[Vector2] = []
+	if not boarded:
+		# La primera concha prueba el remanso sin exigir una escotilla.
+		return [position + Vector2(RIBS[0] + 62.0, 40.0)]
+	else:
+		for point in REWARD_POINTS:
+			result.append(position + Vector2(point.x * direction, point.y))
+	return result
+
+
+func _stream_y(x: float) -> float:
+	return lerpf(128.0, -177.0, smoothstep(-199.0, 137.0, x))
+
+
+func _pulse(time: float) -> float:
+	if not pulsed:
+		return 1.0
+	var cycle := fposmod(time, 4.1)
+	return 0.45 + 0.55 * smoothstep(0.6, 1.25, cycle) * (1.0 - smoothstep(2.4, 3.2, cycle))
+
+
+## Drawn by CoralWater in its own existing viewport-cropped redraw.
+func draw_flow(canvas: Node2D, offset: Vector2, time: float) -> void:
+	var pulse := _pulse(time)
+	for i in 12:
+		var along := -313.0 + fposmod(i * 52.3 + time * (48.0 + 34.0 * intensity), 626.0)
+		var separation := sin(i * 2.38) * 29.0
+		var at := offset + Vector2(direction * along, _stream_y(along) + separation)
+		var fade := smoothstep(-313.0, -216.0, along) * (1.0 - smoothstep(208.0, 313.0, along))
+		var tail_x := along - lerpf(10.0, 22.0, intensity)
+		var tail := offset + Vector2(direction * tail_x, _stream_y(tail_x) + separation)
+		var color := Color(0.72, 0.98, 0.91, fade * (0.25 + 0.29 * pulse))
+		canvas.draw_line(tail, at, Color(color, color.a * 0.61), 1.6, true)
+		canvas.draw_arc(at, 2.0 + fposmod(i * 0.67, 2.0), -2.91, 1.2, 9, color, 1.35, true)
+	# Behind a rib, bubbles rise almost straight up and leave no long wake.
+	for i in RIBS.size():
+		var x := RIBS[i] + direction * 62.0
+		for j in 3:
+			var fall := fposmod(time * (12.0 + j * 2.0) + float(j * 31 + i * 19), 76.0)
+			var point := offset + Vector2(x + j * 9.0 - 8.0 + sin(time * 1.0 + j) * 3.0, 112.0 - fall)
+			canvas.draw_circle(point, 1.8 + j * 0.4, Color(0.74, 0.98, 0.84, 0.31 * sin(fall * PI / 76.0)), true, -1.0, true)
+
+
+func _draw() -> void:
+	if not boarded:
+		# A broken, open training wreck with the cargo deck torn away.
+		draw_texture_rect(TIMBER, Rect2(-238.0, -223.0, 476.0, 94.0), false, Color("729e99"))
+		draw_texture_rect(ANCHOR, Rect2(161.0, -223.0, 78.0, 159.0), false, Color("91afa1"))
+		_draw_rib(RIBS[0], -228.0, 19.0)
+		_draw_rib(RIBS[1], -203.0, 56.0)
+		return
+	# Fragmented boat sides frame real negative space in the hatch. Reuse
+	# the painted hull's complete curved edges, rope and grain, not a tint
+	# rectangle masquerading as an obstacle.
+	draw_texture_rect(NET, Rect2(120.0, -259.0, 76.0, 182.0), false, Color("72a29a"))
+	var size := TIMBER.get_size()
+	draw_texture_rect_region(TIMBER, Rect2(-251.0, -137.0, 178.0, 105.0),
+		Rect2(0, 0, size.x * 0.41, size.y), Color("739e95"))
+	draw_texture_rect_region(TIMBER, Rect2(73.0, -137.0, 178.0, 105.0),
+		Rect2(size.x * 0.59, 0, size.x * 0.41, size.y), Color("739e95"))
+	draw_texture_rect(ANCHOR, Rect2(181.0, -123.0, 79.0, 194.0), false, Color("92ada3"))
+	for rib in RIBS:
+		_draw_rib(rib, -266.0, -35.0)
+	_draw_board(BOARDS[2], Color(stage_color, 0.97))
+	for side in 2:
+		var board := BOARDS[side]
+		_draw_board(board, Color(stage_color, 0.91))
+		var edge := board.end.x if side == 0 else board.position.x
+		var inward := -1.0 if side == 0 else 1.0
+		draw_line(Vector2(edge + inward * 2.0, -69.0), Vector2(edge + inward * 2.0, -43.0),
+			Color("9aab93"), 2.8, true)
+		# A small safety ring and frayed line frame the broken decking.
+		var eye := Vector2(edge + inward * 13.0, -81.0)
+		draw_arc(eye, 6.0, PI * 0.18, PI * 1.88, 13, Color("b0a380"), 2.5, true)
+		draw_line(eye + Vector2(inward * 4.0, 4), eye + Vector2(inward * 19.0, 17.0),
+			Color("677c6b"), 2.3, true)
+		_wood_chip(Vector2(edge + inward * 43.0, -99.0), inward)
+		_wood_chip(Vector2(edge + inward * 8.0, -59.0), inward)
+
+
+func _wood_chip(at: Vector2, side: float) -> void:
+	var vertices := PackedVector2Array([at, at + Vector2(17.0 * side, 4.0),
+		at + Vector2(27.0 * side, 17.0), at + Vector2(2.0 * side, 18.0)])
+	draw_polygon(vertices, PackedColorArray([Color("88a28b")]),
+		PackedVector2Array([Vector2(0.35, 0.60), Vector2(0.54, 0.61),
+			Vector2(0.66, 0.78), Vector2(0.38, 0.78)]), TIMBER)
+
+
+func _draw_rib(x: float, top: float, bottom: float) -> void:
+	var bend := lerpf(top, bottom, 0.7)
+	var upper := Vector2(x * 0.72, top)
+	var knee := Vector2(x, bend)
+	var pier := Vector2(x * 0.86, bottom)
+	_grained_beam(upper, knee, 18.0)
+	_grained_beam(knee, pier, 19.0)
+	for ratio: float in [0.24, 0.58, 0.92]:
+		var bolt := upper.lerp(knee, ratio)
+		draw_circle(bolt, 4.1, Color("596449"), true, -1.0, true)
+		draw_circle(bolt + Vector2(-1, -1), 2.1, Color("a6a47b"), true, -1.0, true)
+
+
+func _grained_beam(a: Vector2, b: Vector2, width: float) -> void:
+	var n := (b - a).normalized().orthogonal() * width * 0.5
+	draw_polygon(PackedVector2Array([a - n, b - n, b + n, a + n]),
+		PackedColorArray([Color("96af9b")]),
+		PackedVector2Array([Vector2(0.28, 0.58), Vector2(0.72, 0.58),
+			Vector2(0.72, 0.92), Vector2(0.28, 0.92)]), TIMBER)
+	draw_line(a - n, b - n, Color("81a08d"), 2.0, true)
+
+
+func _draw_board(board: Rect2, tint: Color) -> void:
+	var size := TIMBER.get_size()
+	var grained := Rect2(size.x * 0.18, size.y * 0.58, size.x * 0.65, size.y * 0.33)
+	draw_texture_rect_region(TIMBER, board, grained, tint)
+	draw_line(board.position + Vector2(2, 1), Vector2(board.end.x - 2, board.position.y + 1.0),
+		Color("9ba891"), 2.3, true)
+	for x in [board.position.x + 14.0, board.end.x - 14.0]:
+		draw_circle(Vector2(x, board.position.y + 10.0), 2.7, Color("a8a784"), true, -1.0, true)

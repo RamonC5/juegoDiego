@@ -81,6 +81,9 @@ func _capture() -> void:
 		item._on_body_entered(main.player)
 	for fragment in main.stage.fragments:
 		fragment._on_body_entered(main.player)
+	# La colección es global; una sola aventura nunca debe superar 100.
+	# Completar el perfil de captura con IDs reales de otras fases del Bosque.
+	await _collect_from_other_phases(main.collection_progress)
 	main.player.respawn(Vector2(650, 600))
 	main.player.set_physics_process(false)
 	main.player.sprite.stop()
@@ -117,3 +120,29 @@ func _capture() -> void:
 	await preload("res://tools/tests/audio_cleanup.gd").flush(self)
 	quit()
 
+
+
+func _collect_from_other_phases(profile: CollectionProgress) -> void:
+	var target := 0
+	for outfit in CollectionRewards.OUTFITS:
+		target = maxi(target, int(outfit["leaves"]))
+	for resource: ForestLevelDefinition in [
+		preload("res://game/data/worlds/world_01/level_02.tres"),
+		preload("res://game/data/worlds/world_01/level_03.tres"),
+	]:
+		if profile.count("leaf") >= target:
+			break
+		var stage := ForestStage.new()
+		stage.DEFINITION = resource
+		stage.apply_route_pacing()
+		stage.collection_progress = profile
+		stage.visible = false
+		stage.process_mode = Node.PROCESS_MODE_DISABLED
+		root.add_child(stage)
+		for item in stage.collectibles:
+			if not item.crystal:
+				profile.collect_item(stage.DEFINITION.level_id, item.persistent_id, "leaf")
+			if profile.count("leaf") >= target:
+				break
+		stage.queue_free()
+		await process_frame

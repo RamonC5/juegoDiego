@@ -26,6 +26,8 @@ var _touch_axis: float = 0.0
 var _virtual_swim: Vector2 = Vector2.ZERO
 var _tap_jumps: int = 0
 var consumed_tap_jump: bool = false
+# El contacto sostenido se informa aparte: no añade otro salto a la cola táctil.
+var touch_jump_held := false
 
 
 func _process(_delta: float) -> void:
@@ -59,6 +61,10 @@ func _set_action(source: Dictionary, presses: Dictionary, action: StringName, do
 	if down and not bool(source.get(action, false)) and enabled:
 		presses[action] = true
 	source[action] = down and enabled
+
+
+func jump_hold() -> bool:
+	return enabled and (touch_jump_held or held(&"jump"))
 
 
 func held(action: StringName) -> bool:
@@ -126,6 +132,7 @@ func clear_virtual() -> void:
 
 
 func clear_touch() -> void:
+	touch_jump_held = false
 	_tap_jumps = 0
 	consumed_tap_jump = false
 	_touch_held.clear()

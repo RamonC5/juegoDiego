@@ -35,6 +35,20 @@ static func install(stage: ForestStage) -> void:
 	if spec.is_empty() or stage.original_definition == null:
 		return
 	var anchor := Vector2(stage.route_pacing.project(float(spec[0])), 0.0)
+	match stage.DEFINITION.world_id:
+		"world_01":
+			if load("res://game/features/levels/biomes/forest_spring_route.gd").install(stage):
+				return
+		"world_03", "world_05":
+			var design: GDScript = load("res://game/features/levels/biomes/solar_crystal_routes.gd")
+			design.install(stage, anchor.x)
+			return
+		"world_06":
+			if load("res://game/features/levels/biomes/swamp_balance.gd").install(stage, anchor.x):
+				return
+		"world_08":
+			if load("res://game/features/levels/biomes/obsidian_volcano.gd").install_optional(stage, anchor.x):
+				return
 	if stage.DEFINITION.world_id == "world_02" and _install_swim_fork(stage, anchor.x):
 		return
 	var style: String = spec[1]

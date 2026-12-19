@@ -30,6 +30,7 @@ var shore_lines := Vector2(618.0, 618.0)
 var vents: Array[Vector4] = [] # x local, y del respiradero, radio y desfase
 var outlets: Array[Vector4] = [] # x local, y de la boca, dirección (-1/1), desfase
 var wake_shelters: Array[Vector4] = [] # x centro, y de la abertura, alcance, semialtura
+var wrecks: Array[CoralWreck] = []
 var has_key: bool
 var watcher: Node2D
 var _time: float
@@ -102,6 +103,10 @@ func current_at(world_y: float, world_x: float = INF) -> float:
 				var spread := smoothstep(0.0, 68.0, lee) * (1.0 - smoothstep(shelter.z * 0.56, shelter.z, lee))
 				var layer_mask := 1.0 - smoothstep(shelter.w * 0.56, shelter.w, distance_y)
 				flow *= 1.0 - (0.74 * spread * layer_mask)
+	for wreck in wrecks:
+		if wreck.includes(world_x):
+			var local_flow := wreck.current_modifier(Vector2(world_x, world_y), _time)
+			flow = lerpf(flow, local_flow.x, local_flow.w) * local_flow.z
 	return clampf(flow, -112.0, 112.0)
 
 
@@ -114,7 +119,18 @@ func vertical_current_at(world_x: float, world_y: float = INF) -> float:
 		var distance := absf(world_x - global_position.x - vent.x)
 		if distance < vent.z:
 			lift -= 57.0 * (1.0 - smoothstep(0.0, vent.z, distance)) * _vent_strength(vent)
+	for wreck in wrecks:
+		if wreck.includes(world_x) and is_finite(world_y):
+			var local_flow := wreck.current_modifier(Vector2(world_x, world_y), _time)
+			lift = (lift + local_flow.y) * local_flow.z
 	return clampf(lift, -86.0, 76.0)
+
+
+func wreck_stroke_at(at: Vector2, aim: Vector2) -> Vector2:
+	for wreck in wrecks:
+		if wreck.includes(at.x):
+			return wreck.stroke_boost(at, aim, _time)
+	return Vector2.ZERO
 
 
 func _vent_strength(vent: Vector4) -> float:
@@ -262,6 +278,10 @@ func _draw_painted_water(view: Vector2) -> void:
 		if shore_banks.y == 0.0:
 			_draw_beach_wash(width, -1.0, view)
 	_draw_current_glints(view)
+	for wreck in wrecks:
+		var at := wreck.global_position - global_position
+		if at.x + CoralWreck.EFFECT_REACH >= view.x and at.x - CoralWreck.EFFECT_REACH <= view.y:
+			wreck.draw_flow(self, at, _time)
 	_draw_vents(view)
 	_draw_outlets(view)
 

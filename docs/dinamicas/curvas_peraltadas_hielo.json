@@ -1,0 +1,81 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "id": "curvas_peraltadas_hielo",
+  "nombre": "Curvas peraltadas de Cumbres",
+  "estado": "implementada",
+  "fuentes": [
+    {
+      "ruta": "game/features/levels/biomes/ice_peaks.gd",
+      "revision": "base f787727c91af1e2252f159207723a884eff91b64",
+      "observacion": "Conserva las cuatro superficies de nieve y monta la curva opcional junto al recorrido."
+    },
+    {
+      "ruta": "game/features/levels/biomes/ice_banked_route.gd",
+      "revision": "implementación de diciembre de 2026",
+      "observacion": "Las curvas usan soportes unidireccionales, aceleración por la pendiente e impulso acotado al borde."
+    }
+  ],
+  "objetivo": "Leer una trayectoria en hielo y aprovechar su velocidad para alcanzar una cornisa sin interrumpir la marcha.",
+  "dependencias": [
+    {
+      "id": "pista_hielo",
+      "estado": "implementada",
+      "detalle": "Conserva la marcha, con agarre únicamente en las cuatro zonas de nieve."
+    },
+    {
+      "id": "salto",
+      "estado": "implementada",
+      "detalle": "Escucha solo el salto desde apoyo real; conserva el doble salto y el control aéreo."
+    }
+  ],
+  "controles": {
+    "tactil": "Se mantiene el arrastre de dirección. Tocar el lado de salto cerca del borde alto de la curva.",
+    "teclado": "Avanzar a la derecha y pulsar la acción normal de salto cerca del borde.",
+    "mando": "Guiar con el eje horizontal y pulsar el botón de salto existente."
+  },
+  "aprendizaje": {
+    "presentacion": "4-1: la curva baja nace a ras de suelo y permite ensayar en una superficie continua.",
+    "practica": "4-2: saltar a la galería alta y usar la pendiente para llegar a la cornisa o seguir por el suelo.",
+    "combinacion": "4-3: encadenar la cornisa inicial y el cuenco más pronunciado para salvar el vano largo del atajo."
+  },
+  "reglas": {
+    "activacion": "El impulso exige avance suficiente, estar de pie y saltar desde el contacto de la curva dentro del último tramo.",
+    "exito": "El salto lleva a la terraza alta y permite recoger copos sin que el atajo abra la puerta.",
+    "fallo": "Saltar pronto o no saltar en el borde no activa el impulso; la nieve no interviene en la recuperación de la maniobra.",
+    "recuperacion": "El terreno inferior se mantiene continuo y recibe al personaje. Si llega una derrota independiente, reaparece en el farol normal."
+  },
+  "feedback": [
+    "La forma del cuenco y la veta azul pintada describen apoyo, bajada y labio.",
+    "Tres surcos en la superficie señalan la zona de despegue sin iconos flotantes ni ruido obligatorio."
+  ],
+  "recompensa": "Copos del reparto existente, con los mismos IDs históricos, sin añadir piezas ni cambiar requisitos de llaves.",
+  "minutos_estimados": [0.05, 0.15],
+  "dificultad": "Guiada al comienzo y opcional hasta el final. El salto temprano no se castiga con un vacío.",
+  "persistencia": {
+    "al_morir": "El terreno y los guardados no cambian; los copos ya recogidos se mantienen por identidad histórica.",
+    "al_cerrar": "No hay estado temporal de peralte que persistir; se conserva la colección habitual.",
+    "al_rejugar": "Se reconstruye la curva y se restauran únicamente las reglas habituales del intento."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Silueta pronunciada del labio y surcos visibles sobre el apoyo; la alternativa inferior no se cierra.",
+    "equivalencia_visual_sonora": "Es posible elegir y ejecutar la trayectoria sin oír música ni efectos.",
+    "legibilidad_movil": "El salto tiene una ventana amplia y las terrazas conservan los bordes físicos visibles.",
+    "ajustes_control": "Respeta ambos lados táctiles y no exige activar la carrera automática."
+  },
+  "validacion": {
+    "funcional": [
+      "Verificar contacto real sobre la curva, aceleración, un impulso por salto, apoyo y vuelta al suelo.",
+      "Confirmar 4 zonas de nieve, 2 faroles, 3 llaves y retorno inferior con salto temprano."
+    ],
+    "jugando": [
+      "Mover y saltar con eventos táctiles, con ambos lados y con carrera automática activada y desactivada.",
+      "Pendiente una primera partida en Android físico y con el público objetivo."
+    ],
+    "evidencias": [
+      "tools/tests/test_ice_banked_routes.gd: 37 comprobaciones, 0 fallos en escenas reales con Godot 4.7.2.",
+      "test_world_04 (75), test_biome_solhielo (113), test_route_choices (225), test_route_pacing (549), test_campaign_pickup_routes (209): cero fallos.",
+      "Tres capturas del juego con render Compatibility."
+    ]
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "id": "ramas_elasticas",
+  "nombre": "Ramas elásticas y liana de las copas",
+  "estado": "implementada",
+  "fuentes": [
+    {
+      "ruta": "game/data/worlds/world_01/level_02.tres",
+      "revision": "f787727c91af1e2252f159207723a884eff91b64",
+      "observacion": "Ruta, secretos y recursos del Bosque conservados. La liana corta usa el mismo controlador y raster pendular que las existentes."
+    },
+    {
+      "ruta": "game/features/levels/biomes/forest_spring_route.gd",
+      "revision": "ramas elásticas",
+      "observacion": "Desvíos de altura visibles, sustituyen plataformas opcionales genéricas."
+    }
+  ],
+  "objetivo": "Elegir el instante del salto para ganar altura en las ramas, usar una liana corta y enlazar copas sin cambiar el camino principal.",
+  "dependencias": [
+    { "id": "doble_salto", "estado": "implementada", "detalle": "Un salto aéreo normal queda disponible tras el impulso." },
+    { "id": "lianas_oscilantes", "estado": "implementada", "detalle": "El agarre sigue el barrido mano-nudo; no hay botón nuevo." }
+  ],
+  "controles": {
+    "tactil": "El toque de salto existente primero sube a la rama y después impulsa. Arrastrar orienta; al colgar, otro toque suelta la liana.",
+    "teclado": "Configuración habitual de movimiento y salto.",
+    "mando": "Eje y botón habitual de salto."
+  },
+  "aprendizaje": {
+    "presentacion": "Una rama baja sobre suelo firme antes del primer Bananeco en Bosque 1-1.",
+    "practica": "Un apoyo de salto y una copa a plena vista sobre la ruta de 1-1.",
+    "combinacion": "En 1-2, rama, liana corta y copa junto al Bananeco; en 1-3, encadenar dos ramas para recoger las hojas altas."
+  },
+  "reglas": {
+    "activacion": "Solo el salto existente con contacto de suelo comprobado en la rama; aterrizar en ella no lanza automáticamente.",
+    "exito": "Impulso de 900 px/s, 1070 entre 0,13 y 0,53 s tras cargarla. Velocidad horizontal y segundo salto conservados.",
+    "fallo": "La rama no cae ni consume nada. Si no alcanza el siguiente apoyo, Diego vuelve al sendero abierto, sin perder una llave.",
+    "recuperacion": "La pausa congela la flexión. Tras reaparecer se rearma el tramo posterior al punto."
+  },
+  "feedback": [
+    "La raíz no se mueve al ceder el tramo de musgo; los brotes aclaran levemente al enderezarse.",
+    "Hay suelo visible debajo, hojas altas que sugieren el arco y un nudo raster legible para el agarre."
+  ],
+  "recompensa": "Hojas opcionales recolocadas con su identidad histórica. Sin premio obligatorio, nueva llave ni secreto añadido.",
+  "minutos_estimados": [0.2, 0.75],
+  "dificultad": "Desvío opcional. La ventana amplia deja margen; incluso fuera de ella se recibe más impulso que en el suelo.",
+  "persistencia": {
+    "al_morir": "Mantiene colección permanente y llaves del intento. Las ramas posteriores vuelven al reposo.",
+    "al_cerrar": "No se guarda la posición ni la oscilación. Se mantienen colección, ropa y resultados.",
+    "al_rejugar": "Restablece el apoyo y conserva los IDs recogidos."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "La altura y la flexión del apoyo comunican el impulso. Suelo continuo como alternativa.",
+    "equivalencia_visual_sonora": "Sin audio obligatorio ni destellos; la rama se endereza y el nudo se balancea.",
+    "legibilidad_movil": "No introduce iconos flotantes ni nuevas zonas táctiles.",
+    "ajustes_control": "Respeta ambos lados táctiles y conserva el doble salto."
+  },
+  "validacion": {
+    "funcional": [
+      "Las tres escenas de aventura del selector: dos guardados, tres llaves, presupuesto de 74/80/86 piezas y entrada por el toque habitual.",
+      "Flexión sin expulsión, impulso sincronizado, pausa, reaparición, hoja recogida, cadena de dos ramas de 1-3 y cadena con liana y ataque de Bananeco en 1-2.",
+      "El desvío se cruza por debajo tanto andando como corriendo."
+    ],
+    "jugando": ["Las pruebas de tacto son inyección de eventos en Godot; falta observación en Android físico y duración humana."],
+    "evidencias": ["tools/tests/test_forest_spring_route.gd", "tools/tests/test_route_choices.gd"]
+  }
+}

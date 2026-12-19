@@ -1,0 +1,76 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "estado": "implementada",
+  "fuentes": [
+    {
+      "ruta": "AGENTS.md",
+      "revision": "f787727c",
+      "observacion": "Dos faroles, tres llaves, colección por mundo y secretos acordados."
+    },
+    {
+      "ruta": "Petición de Ramón, 19-12-2026",
+      "revision": "estudio y aprobación por chat",
+      "observacion": "Cambiar la dinámica con la identidad del mundo, sin alargar la fase ni añadir controles."
+    }
+  ],
+  "minutos_estimados": [
+    0.25,
+    0.6
+  ],
+  "persistencia": {
+    "al_morir": "El apoyo solo afecta al intento. La colección ya recogida se conserva mediante sus mismos IDs históricos.",
+    "al_cerrar": "Se reinicia el intento, no las piezas ya guardadas.",
+    "al_rejugar": "La alternativa es opcional; las llaves y las recompensas mantienen sus reglas originales."
+  },
+  "id": "veta_de_eco",
+  "nombre": "Veta de eco de Cuevas de Cristal",
+  "objetivo": "Leer una onda luminosa, cruzar dos cristales alineados y decidir cuándo saltar de nuevo.",
+  "dependencias": [
+    {
+      "id": "geoda_resonancia",
+      "estado": "implementada",
+      "detalle": "Conserva separadamente placas, figuras y geoda de la llave."
+    }
+  ],
+  "controles": {
+    "tactil": "Salto y arrastre normales; suelta movimiento para esperar sobre la repisa.",
+    "teclado": "Salto y teclas de dirección existentes, sin acción rítmica distinta.",
+    "mando": "Usa la dirección y el salto asignado; el compás no añade botones."
+  },
+  "aprendizaje": {
+    "presentacion": "Se ve el ciclo entero desde una repisa firme.",
+    "practica": "En 5-1, cruza con margen largo cuando las dos geodas encajan.",
+    "combinacion": "En 5-2 y 5-3 se separan más los apoyos y se acorta la unión; la segunda geoda eleva a Diego para el salto alto."
+  },
+  "reglas": {
+    "activacion": "El pulso corre a 156 BPM, el mismo tempo del tema local. Las dos geodas se unen cada ocho tiempos.",
+    "exito": "Durante la unión se puede caminar entre ellas sin saltar. Luego la segunda vuelve a subir y acerca a Diego al balcón.",
+    "fallo": "No hay daño ni vuelta atrás forzada; la bancada sigue abierta bajo las plataformas.",
+    "recuperacion": "Espera el siguiente pulso o continúa por debajo. Pausar detiene el ciclo; reaparecer no cambia su compás."
+  },
+  "feedback": [
+    "Dos crestas recorren la veta y un filo de luz coincide con la nota y con la junta física de las dos geodas."
+  ],
+  "recompensa": "Dos esquirlas de geoda ya presupuestadas; la ruta principal mantiene placas, llaves y secretos.",
+  "dificultad": "Ventana de paso aproximada de 1,15 a 1,46 s. Desvío opcional; no suma tiempo a la ruta principal.",
+  "accesibilidad": {
+    "senales_no_solo_color": "Las plataformas convergen y su borde dibuja una línea continua al encajar.",
+    "equivalencia_visual_sonora": "Un eco coincide con la junta; queda siempre el borde luminoso equivalente para jugar en silencio.",
+    "legibilidad_movil": "Repisa amplia, ventanas de cruce con margen y pistas en pausa. Teléfono físico pendiente.",
+    "ajustes_control": "Hereda todas las opciones de salto, marcha, sensibilidad y lado del control."
+  },
+  "validacion": {
+    "funcional": [
+      "Alineación, pausa, embarque, cruce físico, salto a la repisa y recogida real en las tres escenas."
+    ],
+    "jugando": [
+      "Prueba automatizada desde el selector y capturas reales Compatibility; no mide una primera partida en móvil físico."
+    ],
+    "evidencias": [
+      "tools/tests/test_solar_crystal_forks.gd",
+      "tools/tests/test_route_choices.gd",
+      "tools/tests/test_world_05_routes.gd"
+    ]
+  }
+}

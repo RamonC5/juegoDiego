@@ -177,6 +177,7 @@ func _begin_pointer(index: int, point: Vector2) -> bool:
 		"age": 0.0, "mode": mode, "may_tap": mode == &"pending"
 			or (mode == &"swim_pending" and input_source.aquatic_items)}
 	if not movement_side:
+		input_source.touch_jump_held = true
 		input_source.request_tap_jump()
 	queue_redraw()
 	return true
@@ -381,6 +382,11 @@ func _end_pointer(index: int, point: Vector2, canceled: bool) -> void:
 
 
 func _sync_virtual() -> void:
+	input_source.touch_jump_held = false
+	for pointer in _pointers.values():
+		if pointer.mode == &"jump":
+			input_source.touch_jump_held = true
+			break
 	if input_source.swimming:
 		input_source.set_touch_axis(0.0)
 		input_source.set_touch_action(&"run", false)

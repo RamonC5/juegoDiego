@@ -180,7 +180,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for suite in test_collection_rewards test_biome_pickup_identity test_reward_presentation test_forest_expansion test_gameplay_polish test_audio_respawn test_checkpoint_recovery test_real_recovery test_breakable_targets test_lianas_dianas test_bat_flights test_secret_grove test_forest_route test_forest_level_02 test_canopy_secret test_forest_level_03 test_nudor test_coral_level_01 test_coral_level_02 test_coral_level_03 test_coral_rhythm test_coral_ferry_fauna test_coral_ocean_fauna test_coral_ocean_route test_coral_natural_shore test_corazan test_campaign_routes test_route_pacing test_biome_route_markers test_route_choices test_campaign_secrets test_campaign_guardians test_boss_pose test_boss_arsenal test_campaign_pickup_routes test_enemy_encounters test_biome_fauna test_fauna_raster_finish test_fauna_combat test_enemy_pursuit test_campaign_biome_identity test_world_transport_identity test_highland_transport test_swamp_counterweights test_world_03_routes test_world_05_routes test_world_06_routes test_coral_swim test_coral_swim_guidance test_coral_aquatic_items test_swim_orientation test_touch_swim_controls test_swim_touch_route test_touch_coral_shore test_biome_solhielo test_world_04 test_biomes_crystal_swamp test_biome_wind_heat; do
+          for suite in test_collection_rewards test_biome_pickup_identity test_reward_presentation test_forest_expansion test_gameplay_polish test_audio_respawn test_checkpoint_recovery test_real_recovery test_breakable_targets test_lianas_dianas test_bat_flights test_secret_grove test_forest_route test_forest_level_02 test_canopy_secret test_forest_level_03 test_nudor test_coral_level_01 test_coral_level_02 test_coral_level_03 test_coral_rhythm test_coral_ferry_fauna test_coral_ocean_fauna test_coral_ocean_route test_coral_natural_shore test_corazan test_campaign_routes test_route_pacing test_biome_route_markers test_route_choices test_campaign_dynamics_contract test_forest_spring_route test_ice_banked_routes test_sky_kite test_solar_crystal_forks test_swamp_volcanic_machines test_coral_wrecks test_campaign_secrets test_campaign_guardians test_boss_pose test_boss_arsenal test_campaign_pickup_routes test_enemy_encounters test_biome_fauna test_fauna_raster_finish test_fauna_combat test_enemy_pursuit test_campaign_biome_identity test_world_transport_identity test_highland_transport test_swamp_counterweights test_world_03_routes test_world_05_routes test_world_06_routes test_world_07_routes test_world_08 test_coral_swim test_coral_swim_guidance test_coral_aquatic_items test_swim_orientation test_touch_swim_controls test_swim_touch_route test_touch_coral_shore test_biome_solhielo test_world_04 test_biomes_crystal_swamp test_biome_wind_heat; do
             timeout 180s "$GODOT_BIN" --headless --fixed-fps 60 --path . \
               --script "tools/tests/$suite.gd" 2>&1 | tee ".godot-logs/$suite.log"
             if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' ".godot-logs/$suite.log"; then
@@ -374,7 +374,11 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE=1 timeout 180s xvfb-run -a "$GODOT_BIN" \
             --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 30 --path . \
             --script tools/tests/capture_biome_routes.gd 2>&1 | tee .godot-logs/biome-routes-render.log
-          if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' .godot-logs/biome-routes-render.log; then
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 120s xvfb-run -a "$GODOT_BIN" \
+            --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 30 --path . \
+            --script tools/tests/capture_new_dynamics.gd -- res://art/biome-route-preview/nuevas \
+            2>&1 | tee .godot-logs/new-dynamics-render.log
+          if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' .godot-logs/{biome-routes,new-dynamics}-render.log; then
             exit 1
           fi
 
@@ -382,7 +386,9 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: mundos-con-dinamicas-${{ github.run_number }}
-          path: art/biome-route-preview/*.png
+          path: |
+            art/biome-route-preview/*.png
+            art/biome-route-preview/nuevas/*.png
           if-no-files-found: error
           retention-days: 30
 
