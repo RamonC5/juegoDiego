@@ -2,9 +2,9 @@ extends Node2D
 ## Tuti es actor de historia, nunca área de daño, enemigo o guardado.
 ## Las cuatro poses originales tienen una raíz fija en los apoyos.
 
-const ATLAS := preload("res://game/assets/textures/characters/tuti/poses_v001.png")
+const ATLAS := preload("res://game/assets/textures/characters/tuti/poses_v002.png")
 const CELL := Vector2(256, 256)
-const ROOTS := [Vector2(131, 241), Vector2(124, 241), Vector2(130, 238), Vector2(117, 239)]
+const ROOT := Vector2(128, 241)
 const HEIGHT_FACTOR := 0.55
 var _actor: Sprite2D
 var _walking_phase := 0.0
@@ -29,7 +29,7 @@ func show_pose(number: int, faces_right: bool) -> void:
 	_pose = number
 	_faces_right = faces_right
 	_actor.region_rect = Rect2(Vector2(number % 2, number >> 1) * CELL, CELL)
-	_actor.offset = -ROOTS[number]
+	_actor.offset = -ROOT
 	_actor.scale = Vector2(HEIGHT_FACTOR if faces_right else -HEIGHT_FACTOR, HEIGHT_FACTOR)
 
 

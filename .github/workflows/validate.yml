@@ -425,7 +425,7 @@ jobs:
               assert apk.read(profiles[0]) == Path("game/data/worlds/route_pacing.json").read_bytes()
               names = set(apk.namelist())
               import re
-              atlas = "assets/game/assets/textures/characters/tuti/poses_v001.png.import"
+              atlas = "assets/game/assets/textures/characters/tuti/poses_v002.png.import"
               assert atlas in names, "Falta la importación raster de Tuti"
               targets = re.findall(r'(?m)^path(?:\.[\w.]+)?="res://([^"]+)"', apk.read(atlas).decode())
               assert targets and all(f"assets/{target}" in names for target in targets), targets

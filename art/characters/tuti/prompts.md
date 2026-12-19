@@ -11,3 +11,7 @@ como identidad, no es una fotografía y no se solicita recrear a alguien real.
 Se empaquetaron las cuatro poses en celdas idénticas con fondo transparente.
 Una máscara de componentes de alfa quitó motas desconectadas del borde, sin
 alterar prendas, facciones o miembros. El archivo de juego sigue en RGBA.
+
+## Revisión v002
+
+Ilustración raster original: pelo plateado suelto, gafas ligeras y vestuario de guardiana. Mantener el estilo pictórico y las cuatro poses preexistentes (reposo, dos apoyos de marcha y reencuentro), fondo transparente y punto de apoyo estable. No se distribuye ningún archivo de referencia.

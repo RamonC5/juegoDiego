@@ -2,19 +2,75 @@
   "schema_version": 1,
   "character_id": "tuti",
   "role": "story_actor",
-  "world_ids": ["world_01", "world_08"],
-  "design_status": "proposed",
+  "world_ids": [
+    "world_01",
+    "world_08"
+  ],
+  "design_status": "user_selected",
   "visual_reference": "game/assets/textures/characters/diego/idle_v001.png",
-  "frame_size": [256, 256],
-  "pivot_px": [[131, 241], [124, 241], [130, 238], [117, 239]],
+  "frame_size": [
+    256,
+    256
+  ],
+  "pivot_px": [
+    [
+      128,
+      241
+    ],
+    [
+      128,
+      241
+    ],
+    [
+      128,
+      241
+    ],
+    [
+      128,
+      241
+    ]
+  ],
   "display_scale": 0.55,
   "animations": [
-    {"name": "idle", "frame": 0},
-    {"name": "walk", "frames": [1, 2], "loop": true, "basis": "distance"},
-    {"name": "reunion", "frame": 3}
+    {
+      "name": "idle",
+      "frame": 0
+    },
+    {
+      "name": "walk",
+      "frames": [
+        1,
+        2
+      ],
+      "loop": true,
+      "basis": "distance"
+    },
+    {
+      "name": "reunion",
+      "frame": 3
+    }
   ],
-  "runtime_texture": "game/assets/textures/characters/tuti/poses_v001.png",
-  "generation": {"tool": "ImageGen", "prompts": "prompts.md"},
-  "validation": {"sprite_check": "pass; four RGBA cells, no clipped silhouettes", "android_physical": "pending"},
-  "integration_status": "godot_checked"
+  "runtime_texture": "game/assets/textures/characters/tuti/poses_v002.png",
+  "generation": {
+    "tool": "ImageGen",
+    "prompts": "prompts.md",
+    "reference": "estilo pictórico de Diego y del atlas v001; no se distribuyen referencias externas"
+  },
+  "validation": {
+    "sprite_check": "pass; 512×512 RGBA, cuatro celdas limpias de 256×256",
+    "android_physical": "pending",
+    "story": "Godot Compatibility: 52/52, prólogo, ocho guardianes y ruta final"
+  },
+  "integration_status": "godot_checked",
+  "motion": {
+    "technique": "posiciones raster con raíz común",
+    "poses": [
+      "reposo",
+      "paso A",
+      "paso B",
+      "reencuentro"
+    ],
+    "basis": "distancia de marcha",
+    "scope": "prólogo y desenlace"
+  }
 }

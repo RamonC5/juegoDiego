@@ -2,7 +2,7 @@
 
 **[Abuela Tuti](../art/characters/tuti/ficha.md)** (`tuti`): guardiana ficticia de los faroles.
 Forma parte del inicio jugable y abre el último paso junto a Diego.
-[Retrato raster de Tuti](../art/characters/tuti/concept_v001.png).
+[Retrato raster de Tuti](../art/characters/tuti/concept_v002.png).
 
 **Guardianes de campaña:** [Escaral](jefes/escaral.md), [Ventisquín](jefes/ventisquin.md), [Amatista](jefes/amatista.md), [Manglón](jefes/manglon.md), [Alisol](jefes/alisol.md) y [Calderón](jefes/calderon.md).
 

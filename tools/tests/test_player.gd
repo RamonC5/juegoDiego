@@ -637,17 +637,18 @@ func _test_settings_migration() -> void:
 	legacy.set_value("controls", "button_scale", 1.3)
 	legacy.set_value("controls", "left_handed", true)
 	legacy.set_value("controls", "full_jump", true)
+	legacy.set_value("controls", "classic_touch", false)
 	legacy.save(ControlSettings.PATH)
 	var settings := ControlSettings.new()
 	root.add_child(settings)
-	_check(is_equal_approx(settings.gesture_scale, 1.3) and settings.left_handed and settings.full_jump and not settings.classic_touch, "los ajustes de la versión con botones migran sin perder preferencias")
+	_check(is_equal_approx(settings.gesture_scale, 1.3) and settings.left_handed and settings.full_jump and settings.classic_touch, "la versión con botones vuelve a gestos sin perder tamaño, manos ni salto alto")
 	settings.gesture_scale = 1.1
 	settings.show_gesture_hints = false
-	settings.classic_touch = true
+	settings.classic_touch = false
 	settings.save()
 	var saved := ConfigFile.new()
 	saved.load(ControlSettings.PATH)
-	_check(is_equal_approx(float(saved.get_value("controls", "gesture_scale")), 1.1) and not saved.get_value("controls", "show_gesture_hints") and saved.get_value("controls", "classic_touch"), "recorrido, modo clásico y guía se guardan de forma persistente")
+	_check(is_equal_approx(float(saved.get_value("controls", "gesture_scale")), 1.1) and not saved.get_value("controls", "show_gesture_hints") and not saved.get_value("controls", "classic_touch") and saved.get_value("controls", "touch_layout_revision", 0) > 0, "una elección nueva de botones queda guardada junto al recorrido y la guía")
 	settings.queue_free()
 	if existed:
 		var file := FileAccess.open(ControlSettings.PATH, FileAccess.WRITE)
