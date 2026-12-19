@@ -97,16 +97,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not is_instance_valid(player):
 		return
-	var half_width: float = get_viewport_rect().size.x / 2.0
-	if not get_tree().paused:
-		var desired_look_ahead := _horizontal_framing(half_width)
-		_look_ahead = move_toward(_look_ahead, desired_look_ahead, delta * 760.0)
-		_camera.position.x = clampf(player.position.x + _look_ahead, half_width,
-			maxf(half_width, stage.DEFINITION.width - half_width))
-	# Un desplazamiento vertical de Diego mueve la cámara la misma distancia.
-	# Sin límite de velocidad: una caída a 900 px/s no puede dejar la cámara atrás.
-	if not get_tree().paused:
-		_camera.position.y = clampf(player.position.y - 240.0, -170.0, 1020.0)
+	_update_camera(delta)
 	backdrop.camera_x = _camera.position.x
 	_distance.value = clampf(player.position.x / stage.DEFINITION.goal.x * 100.0, 0.0, 100.0)
 	if not get_tree().paused:
@@ -123,6 +114,20 @@ func _process(delta: float) -> void:
 		if is_instance_valid(_last_held_object):
 			_show_hint("%s en las manos · Toque corto o %s para lanzar." % [
 				_last_held_object.definition.display_name, settings.key_label(&"grab_throw")])
+
+
+func _update_camera(delta: float) -> void:
+	var half_width: float = get_viewport_rect().size.x / 2.0
+	if not get_tree().paused:
+		var desired_look_ahead := _horizontal_framing(half_width)
+		_look_ahead = move_toward(_look_ahead, desired_look_ahead, delta * 760.0)
+		_camera.position.x = clampf(player.position.x + _look_ahead, half_width,
+			maxf(half_width, stage.DEFINITION.width - half_width))
+	# Un desplazamiento vertical de Diego mueve la cámara la misma distancia.
+	# Sin límite de velocidad: una caída a 900 px/s no puede dejar la cámara atrás.
+	if not get_tree().paused:
+		_camera.position.y = clampf(player.position.y - 240.0, -170.0, 1020.0)
+
 
 
 func _horizontal_framing(half_width: float) -> float:

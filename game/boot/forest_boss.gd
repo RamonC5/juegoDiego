@@ -56,11 +56,14 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	super._process(delta)
 	# Claro completo visible en móvil: ni el aviso ni el jefe quedan fuera de cámara.
-	_camera.position = Vector2(640, 360)
-	_camera.zoom = Vector2.ONE * minf(1.0, get_viewport_rect().size.x / 1280.0)
 	var arena: ForestBossStage = stage as ForestBossStage
 	if is_instance_valid(arena.boss):
 		arena.boss.visual.reduced_motion = settings.menu_reduced_motion
+
+
+func _update_camera(_delta: float) -> void:
+	_camera.position = Vector2(640, 360)
+	_camera.zoom = Vector2.ONE * minf(1.0, get_viewport_rect().size.x / 1280.0)
 
 
 func _layout_hud() -> void:

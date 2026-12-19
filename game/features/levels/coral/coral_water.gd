@@ -165,31 +165,42 @@ func _panorama_alpha(x: float, panorama: bool) -> float:
 
 
 func _visible_x() -> Vector2:
-	# Los tramos largos comparten fondo y corriente, pero solo animan detalles cercanos.
+	# La cámara encuadra por delante y el ancho cambia en móvil. Limitar
+	# geometría al lienzo que se ve (con margen), nunca al cuerpo de Diego.
+	var viewport_rect := get_viewport_rect()
+	if get_viewport().get_camera_2d() != null and viewport_rect.has_area():
+		var seen := get_global_transform_with_canvas().affine_inverse() * viewport_rect
+		var padding := 112.0
+		return Vector2(clampf(seen.position.x - padding, 0.0, width),
+			clampf(seen.end.x + padding, 0.0, width))
 	if not is_instance_valid(watcher):
 		return Vector2(0, minf(width, 1200.0))
 	var x := watcher.global_position.x - global_position.x
-	return Vector2(maxf(0, x - 1350.0), minf(width, x + 1350.0))
+	return Vector2(clampf(x - 1350.0, 0.0, width), clampf(x + 1350.0, 0.0, width))
 
 
 func _process(delta: float) -> void:
-	if not is_instance_valid(watcher) or absf(watcher.global_position.x - global_position.x - width * 0.5) > width * 0.5 + 1100.0:
-		return
-	_time += delta
-	queue_redraw()
+	# El reloj de las corrientes sigue regido por cercanía física; una
+	# pantalla más ancha no cambia empuje ni fase del pecio.
+	var near := is_instance_valid(watcher) and absf(watcher.global_position.x - global_position.x - width * 0.5) <= width * 0.5 + 1100.0
+	if near:
+		_time += delta
+	if near or get_viewport().get_camera_2d() != null:
+		var seen := _visible_x()
+		if seen.y > seen.x:
+			queue_redraw()
 
 
 func _draw() -> void:
 	var viewport := _visible_x()
+	if viewport.y <= viewport.x:
+		return
 	if painted_ocean:
 		_draw_painted_water(viewport)
 		return
 	var panorama := _panorama_active()
 	var painting := viewport
-	if panorama:
-		var x := watcher.global_position.x - global_position.x
-		painting = Vector2(maxf(0.0, x - 1350.0), minf(width, x + 1350.0))
-	
+
 	var top := Color("218aac")
 	var bottom := Color("153e60")
 	for layer in WATER_LAYERS:

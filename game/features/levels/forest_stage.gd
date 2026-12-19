@@ -12,6 +12,21 @@ signal level_completed(level_id: String, result: Dictionary)
 var DEFINITION: ForestLevelDefinition = preload("res://game/data/worlds/world_01/level_01.tres")
 const PROPS: Texture2D = preload("res://game/assets/textures/environments/bosque_esmeralda/forest_props_v001.png")
 
+const FOREST_HINTS: Dictionary = {
+	350: "Consigue tres llaves de ramas para abrir la salida. Salta encima de Terrón para eliminarlo; tocarlo de lado hace daño.",
+	950: "Toca para coger el barril. Otro toque lo lanza en la dirección que miras.",
+	1490: "Las hojas dibujan el salto sobre el hueco. Puedes caminar o correr.",
+	2240: "Las tres llaves están repartidas por las tres rutas del bosque. Los cristales son opcionales. Más adelante practicarás con una piña.",
+	2460: "EL PUENTE DE RAÍCES · Toca para coger la piña. Mira a la diana y toca otra vez para lanzar.",
+	3330: "Repite el lanzamiento a la segunda diana para abrir el puente hacia las rutas del bosque.",
+	4380: "Combina saltos y pisotones. Los enemigos te perseguirán al verte, también desde las plataformas.",
+	5350: "La vasija del bosque se puede recoger y lanzar. Se rompe al impactar y vuelve a su puesto.",
+	5450: "TRONCOS VIAJEROS · Salta sobre el tronco y suelta el arrastre: te llevará. Si caes, vuelve a probar desde el suelo.",
+	7150: "RAÍCES · DOS MARCAS: activa DIANA 1 en la repisa y DIANA 2 en el suelo. Cada una tiene su piña. Al abrir el paso podrás regresar.",
+	25000: "LIANAS: salta para agarrarte a un nudo móvil. Balancea con el arrastre y vuelve a saltar hacia la siguiente.",
+	6250: "El segundo tronco sube y baja. Espera abajo, sube y salta a la repisa alta. Más adelante combinarás este viaje con dianas.",
+}
+
 var sand_texture: Texture2D
 var ferry_decks: bool = false
 var player: DiegoPlayer
@@ -53,6 +68,7 @@ var _activity_seconds: float = 0.0
 var _platform_hints_shown: Array[StringName] = []
 var respawn_position: Vector2 = DEFINITION.spawn
 var _hints_passed: Dictionary = {}
+var _route_hints: Dictionary = {}
 ## Derrotas posteriores al farol por índice de origen; las instancias pueden haberse liberado.
 var _defeated_since_checkpoint: Array[int] = []
 var _throw_hint_target: ForestThrowTarget
@@ -83,6 +99,10 @@ func apply_route_pacing() -> void:
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	respawn_position = DEFINITION.spawn
+	# La ruta ya está compactada: las posiciones de estos avisos no se
+	# recalculan en cada paso físico.
+	_route_hints = DEFINITION.route_hints if not DEFINITION.route_hints.is_empty() else (
+		route_pacing.map_hints(FOREST_HINTS) if original_definition != null else FOREST_HINTS)
 	if _authored_campaign and DEFINITION.checkpoints.size() == 3:
 		# Los claros siguen protegiendo la orilla y el terreno aunque no
 		# guarden. Si el último queda al borde de la meta (Volcán), el
@@ -872,28 +892,10 @@ func _physics_process(delta: float) -> void:
 			_miss_hints_shown.append(_throw_hint_target.definition.mechanism_id)
 			hint_requested.emit("Acércate a la piña, mira hacia la diana y vuelve a lanzar. Las piñas regresan a su puesto.")
 			_throw_hint_target = null
-	var hints: Dictionary = {
-		350: "Consigue tres llaves de ramas para abrir la salida. Salta encima de Terrón para eliminarlo; tocarlo de lado hace daño.",
-		950: "Toca para coger el barril. Otro toque lo lanza en la dirección que miras.",
-		1490: "Las hojas dibujan el salto sobre el hueco. Puedes caminar o correr.",
-		2240: "Las tres llaves están repartidas por las tres rutas del bosque. Los cristales son opcionales. Más adelante practicarás con una piña.",
-		2460: "EL PUENTE DE RAÍCES · Toca para coger la piña. Mira a la diana y toca otra vez para lanzar.",
-		3330: "Repite el lanzamiento a la segunda diana para abrir el puente hacia las rutas del bosque.",
-		4380: "Combina saltos y pisotones. Los enemigos te perseguirán al verte, también desde las plataformas.",
-		5350: "La vasija del bosque se puede recoger y lanzar. Se rompe al impactar y vuelve a su puesto.",
-		5450: "TRONCOS VIAJEROS · Salta sobre el tronco y suelta el arrastre: te llevará. Si caes, vuelve a probar desde el suelo.",
-		7150: "RAÍCES · DOS MARCAS: activa DIANA 1 en la repisa y DIANA 2 en el suelo. Cada una tiene su piña. Al abrir el paso podrás regresar.",
-		25000: "LIANAS: salta para agarrarte a un nudo móvil. Balancea con el arrastre y vuelve a saltar hacia la siguiente.",
-		6250: "El segundo tronco sube y baja. Espera abajo, sube y salta a la repisa alta. Más adelante combinarás este viaje con dianas.",
-	}
-	if not DEFINITION.route_hints.is_empty():
-		hints = DEFINITION.route_hints
-	elif original_definition != null:
-		hints = route_pacing.map_hints(hints)
-	for x in hints:
+	for x in _route_hints:
 		if player.position.x >= float(x) and not _hints_passed.has(x):
 			_hints_passed[x] = true
-			hint_requested.emit(hints[x])
+			hint_requested.emit(_route_hints[x])
 
 
 

@@ -20,6 +20,7 @@ var _lean_velocity: float = 0.0
 var previous_grip: Vector2 = Vector2.ZERO
 var grip_velocity: Vector2 = Vector2.ZERO
 var _last_grip: Vector2 = Vector2.ZERO
+var _visual: Node2D
 
 
 func _ready() -> void:
@@ -31,7 +32,12 @@ func _ready() -> void:
 	angle = swing_amplitude * sin(phase_offset)
 	_last_grip = grip_global_position()
 	previous_grip = _last_grip
-	queue_redraw()
+	_visual = Node2D.new()
+	_visual.name = "VineRaster"
+	_visual.use_parent_material = true
+	_visual.draw.connect(_draw_raster)
+	add_child(_visual)
+	_sync_raster()
 
 
 func _physics_process(delta: float) -> void:
@@ -44,7 +50,7 @@ func _physics_process(delta: float) -> void:
 	previous_grip = _last_grip
 	grip_velocity = (next_grip - _last_grip) / maxf(delta, 0.001)
 	_last_grip = next_grip
-	queue_redraw()
+	_sync_raster()
 
 
 func push(axis: float, delta: float) -> void:
@@ -68,14 +74,17 @@ func reset_cycle() -> void:
 	grip_velocity = Vector2.ZERO
 	_last_grip = grip_global_position()
 	previous_grip = _last_grip
-	queue_redraw()
+	_sync_raster()
 
 
-func _draw() -> void:
-	# Una cuerda raster con hojas y nudo orgánico conserva el acabado del bosque.
-	draw_set_transform(Vector2.ZERO, -angle)
-	var source := Rect2(TEXTURE.get_size() * Vector2(0.30, 0), TEXTURE.get_size() * Vector2(0.40, 1.0))
-	draw_texture_rect_region(TEXTURE, Rect2(-40, -8, 80, length + 30), source)
-	draw_set_transform(Vector2.ZERO)
+func _sync_raster() -> void:
+	if is_instance_valid(_visual):
+		# La textura no cambia: solo gira el mismo dibujo. El agarre y
+		# la velocidad del péndulo se siguen calculando en física.
+		_visual.rotation = -angle
 
 
+func _draw_raster() -> void:
+	var size := TEXTURE.get_size()
+	var source := Rect2(size * Vector2(0.30, 0), size * Vector2(0.40, 1.0))
+	_visual.draw_texture_rect_region(TEXTURE, Rect2(-40, -8, 80, length + 30), source)

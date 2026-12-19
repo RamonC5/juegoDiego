@@ -101,7 +101,8 @@ static func _build_mesh(rect: Rect2, source_size: Vector2) -> ArrayMesh:
 	return mesh
 
 
-func advance(delta: float, horizontal_speed: float, grounded: bool, alert: bool = false, noticing: bool = false) -> void:
+func advance(delta: float, horizontal_speed: float, grounded: bool, alert: bool = false,
+		noticing: bool = false, paint_pose: bool = true) -> void:
 	var speed := absf(horizontal_speed)
 	var previous_speed := _settled_speed
 	_settled_speed = lerpf(_settled_speed, speed, 1.0 - exp(-delta * 9.0))
@@ -111,7 +112,7 @@ func advance(delta: float, horizontal_speed: float, grounded: bool, alert: bool 
 	_air_blend = move_toward(_air_blend, 0.0 if grounded else 1.0, delta * 6.0)
 	_alert_blend = move_toward(_alert_blend, 1.0 if alert else 0.0, delta * 4.0)
 	_notice_blend = move_toward(_notice_blend, 1.0 if noticing else 0.0, delta * (8.0 if noticing else 5.0))
-	_update_turn(delta)
+	_update_turn(delta, paint_pose)
 	_breath_phase = fposmod(_breath_phase + delta * TAU * 0.38, TAU)
 	# El reloj de las patas lo mueve la distancia recorrida, no el estado de patrulla.
 	# La zancada efectiva se acorta a baja velocidad, sin saltar de fase.
@@ -120,7 +121,10 @@ func advance(delta: float, horizontal_speed: float, grounded: bool, alert: bool 
 	if profile.flying:
 		frequency = float(profile.frequency) * (1.0 + 0.14 * _alert_blend - 0.07 * _notice_blend)
 	phase = fposmod(phase + delta * TAU * frequency, TAU)
-	_apply_pose()
+	# No se pausa el ciclo: al volver a encuadre se dibuja la fase actual,
+	# con zancadas, giro y gesto de ataque continuos.
+	if paint_pose:
+		_apply_pose()
 
 
 func face_left(left: bool, ease_turn: bool = false) -> void:
@@ -131,15 +135,16 @@ func face_left(left: bool, ease_turn: bool = false) -> void:
 		_mesh.scale.x = -1.0 if left else 1.0
 
 
-func _update_turn(delta: float) -> void:
+func _update_turn(delta: float, paint_pose: bool) -> void:
 	if flip_h != _wanted_left:
 		_turn = move_toward(_turn, 1.0, delta * (9.0 if profile.flying else 12.0))
 		if _turn >= 1.0:
 			flip_h = _wanted_left
 	else:
 		_turn = move_toward(_turn, 0.0, delta * 8.0)
-	var squeeze := 0.23 if not reduced_motion else 0.10
-	_mesh.scale.x = (-1.0 if flip_h else 1.0) * (1.0 - smoothstep(0.0, 1.0, _turn) * squeeze)
+	if paint_pose:
+		var squeeze := 0.23 if not reduced_motion else 0.10
+		_mesh.scale.x = (-1.0 if flip_h else 1.0) * (1.0 - smoothstep(0.0, 1.0, _turn) * squeeze)
 
 
 ## Posición del extremo y giro de despegue, con una fase plana de apoyo.

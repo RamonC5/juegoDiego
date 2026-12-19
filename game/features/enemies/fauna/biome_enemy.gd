@@ -36,6 +36,10 @@ var _rest := 0.0
 var _attacks: Array[Dictionary] = []
 var _trace := PackedVector2Array()
 var _visual_home := Vector2.ZERO
+var _attack_drawing_live := false
+# Margen mayor que el cuerpo y su actuación local; los proyectiles y los
+# avisos de ataque se dibujan independientemente, aunque el cuerpo no esté.
+const POSE_OVERSCAN := 180.0
 
 
 func _ready() -> void:
@@ -117,14 +121,14 @@ func reset_awareness() -> void:
 	_locked_banana_arc.clear()
 	_visual.position = _visual_home
 	_visual.scale = Vector2.ONE * _scale
-	queue_redraw()
+	_update_attack_drawing()
 
 
 func defeat(by_throw: bool) -> void:
 	_attacks.clear()
 	_trace.clear()
 	action = Action.ROAM
-	queue_redraw()
+	_update_attack_drawing()
 	super.defeat(by_throw)
 
 
@@ -213,8 +217,27 @@ func _physics_process(delta: float) -> void:
 	_animate(delta)
 	if not _safe_from_passive_hit():
 		_check_contact()
-	queue_redraw()
+	_update_attack_drawing()
 
+
+func _update_attack_drawing() -> void:
+	var visible_effect := action == Action.TELL or (action == Action.STRIKE and _trace.size() >= 2) \
+		or not _attacks.is_empty()
+	# _draw solo se usa para estos avisos, trazas y objetos. En reposo,
+	# no invalidar el CanvasItem cada paso; al terminar se limpia una vez.
+	if visible_effect or _attack_drawing_live:
+		queue_redraw()
+	_attack_drawing_live = visible_effect
+
+
+func _pose_enters_view() -> bool:
+	var viewport := get_viewport()
+	# Banco aislado/escena sin cámara: conservar el comportamiento directo.
+	if viewport.get_camera_2d() == null:
+		return true
+	var bounds := viewport.get_visible_rect().grow(POSE_OVERSCAN)
+	var screen := get_canvas_transform() * global_position
+	return bounds.has_point(screen)
 
 func _safe_from_passive_hit() -> bool:
 	# La silueta queda pisable durante el descanso; el daño no duplica el ataque.
@@ -542,7 +565,8 @@ func _animate(delta: float) -> void:
 	_visual.action_tell = move_toward(_visual.action_tell, windup_pose, delta * 8.0)
 	_visual.action_strike = move_toward(_visual.action_strike, strike_pose, delta * 15.0)
 	_visual.face_left((face < 0.0) != bool(design.get("faces_left", false)), true)
-	_visual.advance(delta, velocity.x, not is_flyer() and is_on_floor(), hint or strike, hint)
+	_visual.advance(delta, velocity.x, not is_flyer() and is_on_floor(), hint or strike,
+		hint, _pose_enters_view())
 	var pitch := 0.0
 	if hint:
 		pitch = -0.10 * face * smoothstep(0, duration, duration - remaining)

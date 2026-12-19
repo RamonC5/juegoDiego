@@ -13,6 +13,7 @@ var seaward := 1.0
 var profile := PackedVector2Array()
 var _surf: Node2D
 var _time: float
+var _foam_samples := PackedVector2Array() # costado fijo: cota de fondo y opacidad
 
 
 func _ready() -> void:
@@ -21,6 +22,11 @@ func _ready() -> void:
 	profile = bank.get_meta("beach_top")
 	_build_mesh(float(bank.get_meta("art_floor", INF)))
 	if bank.is_in_group(&"coral_physical_beach"):
+		# La espuma oscila, pero el relieve y la máscara en cada muestra
+		# pertenecen a la playa estática (el mismo perfil que las colisiones).
+		for i in 33:
+			var x := lerpf(SURF_LEFT, SURF_RIGHT, float(i) / 32.0)
+			_foam_samples.append(Vector2(minf(_ground(x), WATER_Y + 45.0), _surf_alpha(x)))
 		_surf = Node2D.new()
 		_surf.name = "ShoreSurface"
 		_surf.z_index = 3
@@ -100,12 +106,10 @@ func _draw_surf() -> void:
 	for i in range(wave.size() - 1):
 		var a := wave[i]
 		var b := wave[i + 1]
-		var x := absf(a.x)
-		var xx := absf(b.x)
-		var base_a := minf(_ground(x), WATER_Y + 45.0)
-		var base_b := minf(_ground(xx), WATER_Y + 45.0)
-		var a0 := _surf_alpha(x)
-		var a1 := _surf_alpha(xx)
+		var base_a := _foam_samples[i].x
+		var base_b := _foam_samples[i + 1].x
+		var a0 := _foam_samples[i].y
+		var a1 := _foam_samples[i + 1].y
 		if base_a < a.y + 1.0 or base_b < b.y + 1.0:
 			continue
 		var stripe_a := Color(0.46, 0.82, 0.78, a0 * 0.25 * clarity)
