@@ -76,7 +76,7 @@ func _ready() -> void:
 		entries.add_child(button)
 		level_buttons.append(button)
 	status = Label.new()
-	status.text = "Tres llaves para salir · Cristales y hojas opcionales"
+	status.text = "Tres llaves para salir · %s y cristales opcionales" % BiomeCollectionArt.label_for(world_id)
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(status)

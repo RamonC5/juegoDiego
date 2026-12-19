@@ -102,7 +102,7 @@ func _process(delta: float) -> void:
 
 
 func _try_nearby_leaf() -> void:
-	# Solo hojas junto a Diego; nunca cristales, fragmentos ni premios tras paredes.
+	# Solo objetos comunes al alcance de Diego; nunca cristales, fragmentos ni premios tras paredes.
 	for item in collectibles:
 		if item.taken or item.crystal or item.position.distance_to(hero.position + Vector2(0, -48)) > 68.0:
 			continue

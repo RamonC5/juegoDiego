@@ -71,7 +71,7 @@ func _ready() -> void:
 	)
 	_apply_collection()
 	if collection_progress.count("leaf") == 0:
-		_show_reward_toast("Recoge 12 hojas para desbloquear tu primer pañuelo · Colección")
+		_show_reward_toast("Reúne 12 coleccionables para desbloquear tu primer pañuelo · Colección")
 	settings.changed.connect(_apply_settings)
 	_apply_settings()
 	player.health_changed.connect(_update_health)
@@ -215,7 +215,8 @@ func _build_ui() -> void:
 	row.add_child(_keys_card)
 	_key_counter = _keys_card.value_label
 	_leaves_counter = HudCounter.new()
-	_leaves_counter.configure(preload("res://game/assets/ui/hud_leaf.svg"), "Hojas")
+	_leaves_counter.configure(BiomeCollectionArt.icon_for(level_definition.world_id),
+		BiomeCollectionArt.label_for(level_definition.world_id))
 	row.add_child(_leaves_counter)
 	_crystals_counter = HudCounter.new()
 	_crystals_counter.configure(preload("res://game/assets/ui/hud_crystal.svg"), "Cristales")
@@ -352,14 +353,14 @@ func _refresh_arsenal_result() -> void:
 	var status := "Disponible contra el jefe"
 	if collected < goal:
 		var remaining := goal - collected
-		status = "Falta 1 hoja de esta etapa" if remaining == 1 else "Faltan %d hojas de esta etapa" % remaining
-	_arsenal_result_text.text = "%s · %d/%d hojas\n%s" % [definition.display_name, mini(collected, goal), goal, status]
+		status = "Falta 1 en esta etapa" if remaining == 1 else "Faltan %d en esta etapa" % remaining
+	_arsenal_result_text.text = "%s · %d/%d %s\n%s" % [definition.display_name, mini(collected, goal), goal, BiomeCollectionArt.name_for(world_id), status]
 
 
 func _boss_arsenal_help() -> String:
 	var info := PackedStringArray([
 		"MUNICIÓN DE LA ARENA",
-		"Las piñas básicas se reponen siempre. Las hojas añaden estos puestos sin gastarse:",
+		"Las piñas básicas se reponen siempre. Los coleccionables añaden estos puestos sin gastarse:",
 	])
 	var world_id := level_definition.world_id
 	for number in range(1, BossArsenal.THRESHOLDS.size() + 1):
@@ -369,7 +370,7 @@ func _boss_arsenal_help() -> String:
 		var goal := BossArsenal.THRESHOLDS[number - 1]
 		var count := BossArsenal.leaf_count(collection_progress, world_id, number)
 		var status := "disponible" if count >= goal else "bloqueado"
-		info.append("%s · etapa %d · %d/%d hojas · %s" % [definition.display_name, number, mini(count, goal), goal, status])
+		info.append("%s · etapa %d · %d/%d %s · %s" % [definition.display_name, number, mini(count, goal), goal, BiomeCollectionArt.name_for(world_id), status])
 	return "\n".join(info)
 
 
@@ -470,7 +471,7 @@ func _apply_collection() -> void:
 	var equipped: Dictionary = CollectionRewards.outfit(collection_progress.equipped)
 	_wardrobe_button.add_theme_color_override("icon_normal_color", Color(equipped.accent))
 	_wardrobe_button.tooltip_text = "Equipado: %s · Próximo: %s" % [equipped.name, next.name]
-	_wardrobe_button.accessibility_description = "%d equipaciones desbloqueadas de %d. Equipado: %s. %d hojas permanentes. Próxima recompensa: %s" % [collection_progress.unlocked_outfits().size(), CollectionRewards.OUTFITS.size(), equipped.name, collection_progress.count("leaf"), next.name]
+	_wardrobe_button.accessibility_description = "%d equipaciones desbloqueadas de %d. Equipado: %s. %d coleccionables permanentes. Próxima recompensa: %s" % [collection_progress.unlocked_outfits().size(), CollectionRewards.OUTFITS.size(), equipped.name, collection_progress.count("leaf"), next.name]
 
 
 func _on_reward_unlocked(id: String) -> void:
@@ -534,9 +535,10 @@ func _on_level_completed(level_id: String, result: Dictionary) -> void:
 
 func _completion_text() -> String:
 	var elapsed: int = int(_result.get("seconds", 0.0))
-	return "¡%s completado!\nLlaves %d / 3 · Hojas %d / %d · Cristales %d / %d\nTiempo %d:%02d · %s" % [
+	return "¡%s completado!\nLlaves %d / 3 · %s %d / %d · Cristales %d / %d\nTiempo %d:%02d · %s" % [
 		_level_label(),
-		int(_result.get("keys", 0)), int(_result.get("leaves", 0)), stage.total_leaves, int(_result.get("crystals", 0)), stage.total_crystals,
+		int(_result.get("keys", 0)), BiomeCollectionArt.label_for(level_definition.world_id),
+		int(_result.get("leaves", 0)), stage.total_leaves, int(_result.get("crystals", 0)), stage.total_crystals,
 		elapsed / 60, elapsed % 60,
 		"Resultado guardado. ¡Puedes rejugar!" if _result.get("saved", false) else "No se pudo guardar este resultado.",
 	]

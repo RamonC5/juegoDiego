@@ -62,13 +62,13 @@ var _miss_hints_shown: Array[StringName] = []
 
 var route_pacing: RoutePacing
 var original_definition: ForestLevelDefinition
-var _two_campaign_checkpoints := false
+var _authored_campaign := false
 var _checkpoints_for_attempt: Array[Vector2] = []
 
 
 func apply_route_pacing() -> void:
 	var campaign_encounters := EnemyEncounters.is_authored_adventure(DEFINITION)
-	_two_campaign_checkpoints = campaign_encounters
+	_authored_campaign = campaign_encounters
 	route_pacing = RoutePacing.for_level(DEFINITION.level_id)
 	if not route_pacing.bands.is_empty():
 		original_definition = DEFINITION
@@ -83,7 +83,7 @@ func apply_route_pacing() -> void:
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	respawn_position = DEFINITION.spawn
-	if _two_campaign_checkpoints and DEFINITION.checkpoints.size() == 3:
+	if _authored_campaign and DEFINITION.checkpoints.size() == 3:
 		# Los claros siguen protegiendo la orilla y el terreno aunque no
 		# guarden. Si el último queda al borde de la meta (Volcán), el
 		# central hace de segundo guardado para dejar un tramo final real.
@@ -100,7 +100,8 @@ func _ready() -> void:
 		_add_platform(Rect2(x - 40, -600, 80, 2000), true, false)
 	_build_scenery()
 	preload("res://game/features/levels/route_choices.gd").install(self)
-	_build_collectibles()
+	if not _authored_campaign:
+		_build_collectibles()
 	_build_keys()
 	_build_markers()
 	_build_bridges()
@@ -113,6 +114,9 @@ func _ready() -> void:
 		add_child(spring)
 		spring_pads.append(spring)
 	_build_secret()
+	_install_route_dynamics()
+	if _authored_campaign:
+		_build_campaign_collectibles()
 	_build_collection_rewards()
 	for spec in DEFINITION.object_spawns:
 		var object := ThrowableObject.new()
@@ -207,7 +211,7 @@ func _spawn_enemy(index: int) -> ForestEnemy:
 	enemy.kind = DEFINITION.enemy_kinds[index]
 	enemy.player = player
 	enemy.pursuit_bounds = Vector2(60.0, DEFINITION.width - 60.0)
-	var safe_clearings := authored_rest_positions() if _two_campaign_checkpoints else checkpoint_positions()
+	var safe_clearings := authored_rest_positions() if _authored_campaign else checkpoint_positions()
 	enemy.sanctuaries = safe_clearings.duplicate()
 	enemy.sanctuaries.push_front(DEFINITION.spawn)
 	if not enemy.is_flyer():
@@ -504,6 +508,9 @@ func _add_collectible(at: Vector2, crystal: bool = false, legacy: Vector2 = Vect
 	var collectible := ForestCollectible.new()
 	collectible.position = at
 	collectible.crystal = crystal
+	if not crystal and BiomeCollectionArt.world_index(DEFINITION.world_id) > 0:
+		collectible.route_icon = BiomeCollectionArt.icon_for(DEFINITION.world_id)
+		collectible.route_glow = BiomeCollectionArt.glow_for(DEFINITION.world_id)
 	var old_at := at if legacy == Vector2.INF else legacy
 	if legacy == Vector2.INF and original_definition != null:
 		old_at.x = snappedf(route_pacing.original_x(at.x), 0.0001)
@@ -568,6 +575,25 @@ func _request_collection(item: ForestCollectible) -> bool:
 
 func _on_fragment_collected(_item: ForestCollectible) -> void:
 	hint_requested.emit("Fragmento de luz recogido. Reúne los tres para despertar a Luci; consulta tu colección en pausa.")
+
+
+## Los biomas preparan sus apoyos antes de distribuir premios, sin tocar las salas secretas.
+func _install_route_dynamics() -> void:
+	pass
+
+
+func _build_campaign_collectibles() -> void:
+	var secret_items := collectibles.duplicate()
+	collectibles.clear()
+	var source := DEFINITION if original_definition == null else original_definition
+	for at in source.crystal_positions:
+		_route_collectible(at, true)
+	var crystals_on_route := collectibles.duplicate()
+	collectibles.clear()
+	var reserved := secret_items.size() + crystals_on_route.size() + DEFINITION.fragment_positions.size()
+	preload("res://game/features/levels/campaign_pickup_routes.gd").build(self, reserved)
+	collectibles.append_array(crystals_on_route)
+	collectibles.append_array(secret_items)
 
 
 func _route_collectible(legacy: Vector2, crystal: bool = false) -> void:
@@ -820,7 +846,7 @@ func respawn_player() -> void:
 	player.invulnerability = 1.5
 	player.controls.block_current_physical()
 	biome_respawned.emit(respawn_position)
-	hint_requested.emit("¡Otra oportunidad! Conservas lo resuelto antes del farol. El tramo siguiente está listo para repetir. Mantienes las llaves, hojas y cristales.")
+	hint_requested.emit("¡Otra oportunidad! Conservas lo resuelto antes del farol. El tramo siguiente está listo para repetir. Mantienes las llaves, los coleccionables y los cristales.")
 
 
 func _physics_process(delta: float) -> void:

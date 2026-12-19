@@ -32,6 +32,7 @@ REPAINTED = (
 )
 IMPORTED_ASSETS += tuple(f"game/assets/textures/characters/{name}/idle_v002.webp" for name in REPAINTED)
 IMPORTED_ASSETS += (
+    "game/assets/textures/environments/campaign/coleccionables_v001.webp",
     "game/assets/textures/environments/campaign/markers/faroles_v002.webp",
     "game/assets/textures/environments/campaign/markers/totems_v002.webp",
     "game/assets/textures/environments/campaign/mechanism_material_v001.webp",

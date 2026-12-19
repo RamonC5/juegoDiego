@@ -158,9 +158,10 @@ func _run() -> void:
 	check(not stage.completed, "una llave mantiene bloqueada la salida ampliada")
 	var active_leaves: int = 0
 	for leaf in stage.collectibles:
-		if leaf.visible:
+		if leaf.visible and not leaf.crystal:
 			active_leaves += 1
-	check(active_leaves < 120 and stage.total_leaves > 220, "solo se animan y detectan las hojas de la zona cercana")
+	check(active_leaves > 0 and active_leaves < stage.total_leaves and stage.total_leaves <= 100,
+		"aunque hay menos objetos, solo se animan y detectan los de la zona cercana")
 	for leaf in stage.collectibles:
 		if leaf.visible and not leaf.taken:
 			leaf._on_body_entered(hero)

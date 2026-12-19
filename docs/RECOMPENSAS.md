@@ -117,3 +117,19 @@ Los trajes Ladybug conservan la cara, las gafas, las proporciones y el acabado r
 El esquema de guardado sigue en 1. Los perfiles antiguos que ya obtuvieron el premio por colección completa conservan ese desbloqueo. Morir, cerrar y rejugar siguen conservando hojas y equipo; no se conceden hojas duplicadas.
 
 Las regresiones comprueban los límites de 60, 80, 100 y 150 hojas, desbloqueo sin fragmentos/cristales, persistencia, compatibilidad anterior y equipamiento con clic/toque real. Las capturas Compatibility incluyen ambos trajes. Tacto y rendimiento en Android y Windows físicos siguen pendientes.
+
+## 0.34 · Una colección por mundo
+
+Las hojas son la colección de Bosque. Los demás mundos ofrecen conchas
+(Costa), soles de arenisca (Ruinas), copos (Cumbres), esquirlas de geoda
+(Cuevas), semillas de manglar (Pantano), plumas (Islas) y brasas (Volcán).
+El nombre del HUD, del resultado y del vestuario coincide con la silueta
+que se recoge. No son monedas: se acumulan para equipo y munición sin
+gastarse y no sustituyen a las tres llaves.
+
+El perfil sigue contando las recogidas antiguas del mismo tipo. Si una pieza
+ya no aparece en la ruta revisada, conserva su mérito en las recompensas
+permanentes, pero no infla el contador de la fase actual. Las piezas que
+se recolocan conservan su ID histórico. La arena sigue derivando sus
+premios de 12, 24 o 36 recogidas distintas de su aventura correspondiente.
+Los premios, equipaciones, ayuda y progreso guardados no se migran ni borran.

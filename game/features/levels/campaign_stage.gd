@@ -48,6 +48,9 @@ func _ready() -> void:
 			if original_definition != null:
 				_secret_data.x = route_pacing.project(float(info.x))
 	super._ready()
+
+
+func _install_route_dynamics() -> void:
 	CampaignBiomes.install(self)
 
 

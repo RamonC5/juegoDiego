@@ -7,6 +7,8 @@ signal collected(collectible: ForestCollectible)
 var persistent_id: String = ""
 var request_collection: Callable
 var taken: bool = false
+var route_icon: Texture2D
+var route_glow := Color.WHITE
 var _time: float = 0.0
 
 
@@ -54,6 +56,10 @@ func _draw() -> void:
 		draw_colored_polygon(PackedVector2Array([bob + Vector2(0, -27), bob + Vector2(18, -6), bob + Vector2(0, 7)]), Color("69eab2"))
 		draw_colored_polygon(PackedVector2Array([bob + Vector2(18, -6), bob + Vector2(0, 29), bob + Vector2(0, 7)]), Color("14806c"))
 		draw_polyline(outline + PackedVector2Array([outline[0]]), Color("e7fff0"), 2.0, true)
+	elif route_icon != null:
+		# La silueta se comparte con el HUD. La luz tenue no añade área de contacto.
+		draw_circle(bob, 19.0, Color(route_glow, 0.13), true, -1.0, true)
+		draw_texture_rect(route_icon, Rect2(bob - Vector2(20, 20), Vector2(40, 40)), false)
 	else:
 		draw_circle(bob, 21, Color(1.0, 0.8, 0.32, 0.10))
 		var points := PackedVector2Array([Vector2(-12, 10), Vector2(-12, -3), Vector2(-5, -14), Vector2(14, -17), Vector2(14, -2), Vector2(5, 11)])

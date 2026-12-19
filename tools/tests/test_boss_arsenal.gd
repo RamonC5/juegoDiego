@@ -25,23 +25,25 @@ func _run() -> void:
 			var route_id: String = routes[stage_index].id
 			var collected := BossArsenal.leaf_count(collection, id, number)
 			var available := _main_route_leaves()
-			check(collected < target and available.size() >= target - collected, route_id + ": hojas únicas suficientes solo sobre el suelo principal")
+			check(collected < target and available.size() >= target - collected, route_id + ": piezas únicas suficientes sin entrar al secreto")
 			if available.size() < target - collected or target <= collected:
 				quit(1)
 				return
+			var physical_collection := true
 			for i in range(target - collected - 1):
-				available[i]._on_body_entered(hero)
+				physical_collection = await _reach_sample(available[i]) and physical_collection
+			check(physical_collection, route_id + ": las piezas de prueba se recogen con la colisión del jugador")
 			check(not BossArsenal.unlocked(collection, id, number), route_id + ": bloqueado a una hoja")
 			if world == 1 and number == 1:
 				stage.completed = true
 				main._open_menu("Resultado de prueba", false)
 				await step(2)
-				check(main._arsenal_result.visible and "Falta 1 hoja" in main._arsenal_result_text.text, "Resultado muestra nombre, progreso y hoja que falta")
+				check(main._arsenal_result.visible and "Falta 1 en esta etapa" in main._arsenal_result_text.text, "Resultado muestra nombre, progreso y hoja que falta")
 				stage.completed = false
 				main._resume()
 			var last: ForestCollectible = available[target - collected - 1]
 			var permanent_id := last.persistent_id
-			last._on_body_entered(hero)
+			await _reach_sample(last)
 			check(BossArsenal.unlocked(collection, id, number) and not collection.collect_item(route_id, permanent_id, "leaf"),
 				route_id + ": la última hoja desbloquea y no se puede contar otra vez")
 			# La propia lógica de salida prepara el resultado de fin de etapa.
@@ -202,14 +204,25 @@ func _pulse_throw(after: int) -> void:
 ## físico con la superficie. Excluye cámaras secretas, plataformas y cristales.
 func _main_route_leaves() -> Array[ForestCollectible]:
 	var available: Array[ForestCollectible] = []
-	var seen := {}
-	var space := stage.get_world_2d().direct_space_state
 	for item in stage.collectibles:
-		if item.crystal or item.taken or not is_equal_approx(item.position.y, 551.0) or seen.has(item.persistent_id):
-			continue
-		var ray := PhysicsRayQueryParameters2D.create(item.global_position, item.global_position + Vector2(0, 52), 1)
-		var ground := space.intersect_ray(ray)
-		if not ground.is_empty() and is_equal_approx(float(ground.position.y) - stage.global_position.y, 600.0):
-			seen[item.persistent_id] = true
+		if not item.crystal and not item.taken and item.has_meta(&"route_pickup"):
 			available.append(item)
 	return available
+
+
+## El montaje del arsenal no vuelve a recorrer 24 fases. Coloca a Diego cerca
+## de la pieza y deja que el Area2D la recoja con el sistema de juego normal.
+func _reach_sample(item: ForestCollectible) -> bool:
+	# El área se activa por cercanía. Esperar fuera del radio antes de
+	# colocarlo dentro permite que la activación diferida llegue al motor.
+	hero.respawn(item.global_position - Vector2(0, 128))
+	hero.invulnerability = 10.0
+	stage._update_activity()
+	await step(3)
+	hero.respawn(item.global_position + Vector2(0, 40))
+	hero.invulnerability = 10.0
+	await step(5)
+	if not item.taken:
+		print("No recogida: ", item.persistent_id, ", ", item.global_position, ", héroe ", hero.global_position,
+			", activa=", item.monitoring, ", agua=", hero.controls.swimming)
+	return item.taken

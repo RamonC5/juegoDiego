@@ -166,8 +166,10 @@ func _run() -> void:
 	for item in stage.collectibles:
 		ids[item.persistent_id] = true
 	check(ids.size() == stage.collectibles.size(), "todas las hojas y cristales tienen IDs únicos")
-	check(stage.total_leaves > 300, "150 hojas permiten obtener todos los trajes dejando más de la mitad pendientes")
-	var leaf: ForestCollectible = stage.collectibles[0]
+	check(stage.total_leaves >= 36 and stage.total_leaves + stage.total_crystals + stage.fragments.size() <= 100,
+		"la fase tiene suficiente colección y respeta el tope de 100 objetos opcionales")
+	var normals := stage.collectibles.filter(func(item: ForestCollectible): return not item.crystal)
+	var leaf: ForestCollectible = normals[0]
 	var hidden_summary: String = main._collection_menu._summary.text
 	var hidden_preview: Material = main._collection_menu._preview.material
 	hero.respawn(leaf.position + Vector2(0, 45))
@@ -227,7 +229,9 @@ func _run() -> void:
 	replay.collection_progress = CollectionProgress.new(game_path)
 	root.add_child(replay)
 	await step(4)
-	check(replay.stage.collectibles[0].taken and replay.collection_progress.has_item(id), "nueva escena conserva la colección sin volver a conceder hojas")
+	var kept_pickup: Array = replay.stage.collectibles.filter(func(item: ForestCollectible): return item.persistent_id == id)
+	check(kept_pickup.size() == 1 and kept_pickup[0].taken and replay.collection_progress.has_item(id),
+		"nueva escena conserva la recogida por ID sin volver a concederla")
 	check(replay.stage.collected_keys.is_empty() and replay.stage.activated_mechanisms.is_empty(), "rejugar mantiene el reinicio de llaves y mecanismos del intento")
 	check(replay.collection_progress.equipped == "autumn_scarf" and replay.stage.firefly.awake, "ropa y ayudante sobreviven al cierre de la escena")
 	replay.queue_free()

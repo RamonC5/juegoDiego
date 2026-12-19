@@ -229,7 +229,7 @@ func _run() -> void:
 	for collectible in stage.collectibles:
 		if not collectible.crystal and (last_leaf == null or collectible.position.x > last_leaf.position.x):
 			last_leaf = collectible
-	_check(last_leaf.taken, "la última hoja se recoge antes de que la meta detenga al jugador")
+	_check(last_leaf != null and last_leaf.position.x <= stage.DEFINITION.goal.x - 130.0, "la última pieza opcional queda accesible antes del sensor de meta")
 	_check(hero.celebrating, "llegar a la salida reproduce victoria")
 	_check(main.progress.levels.get(stage.DEFINITION.level_id, {}).get("completed", false), "meta guarda la finalización")
 	var old_result: Dictionary = main.progress.levels.get(stage.DEFINITION.level_id, {}).duplicate()

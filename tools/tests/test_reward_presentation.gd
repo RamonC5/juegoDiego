@@ -102,15 +102,18 @@ func _run() -> void:
 	check(CollectionProgress.new(storage).equipped == "autumn_scarf", "La equipación elegida sobrevive al cierre")
 	main._close_wardrobe()
 	main._resume()
+	# Ninguna fase contiene 100 piezas comunes. Los premios se obtienen
+	# recorriendo varias aventuras y suman conchas igual que hojas.
 	for item in main.stage.collectibles:
-		if main.collection_progress.count("leaf") >= 100:
+		if main.collection_progress.count("leaf") >= 36:
 			break
 		if not item.crystal:
 			item._on_body_entered(main.player)
+	await _collect_from_another_adventure(main.collection_progress, 100, "res://game/boot/coral_level_01.tscn")
 	check(main.collection_progress.is_unlocked("ladybug_hero") and not main.collection_progress.is_unlocked("ladybug_legend"), "100 hojas bastan para Ladybug épica, la estelar sigue bloqueada")
 	main._open_wardrobe()
 	await frames()
-	check(main._collection_menu._requirements["ladybug_legend"].text.contains("100 / 150 hojas acumuladas"), "el menú muestra una meta de hojas alcanzable")
+	check(main._collection_menu._requirements["ladybug_legend"].text.contains("100 / 150 coleccionables acumulados"), "el menú muestra una meta de hojas alcanzable")
 	check(main._collection_menu._bars["ladybug_legend"].max_value == 150 and main._collection_menu._bars["ladybug_legend"].value == 100, "la barra cuenta únicamente hojas")
 	var ladybug_button: Button = main._collection_menu._actions["ladybug_hero"]
 	ladybug_button.grab_focus()
@@ -122,11 +125,7 @@ func _run() -> void:
 	check(CollectionProgress.new(storage).equipped == "ladybug_hero", "el equipamiento épico se conserva al reiniciar")
 	main._close_wardrobe()
 	main._resume()
-	for item in main.stage.collectibles:
-		if main.collection_progress.count("leaf") >= 150:
-			break
-		if not item.crystal:
-			item._on_body_entered(main.player)
+	await _collect_from_another_adventure(main.collection_progress, 150, "res://game/boot/coral_level_02.tscn")
 	check(main.collection_progress.is_unlocked("ladybug_legend") and not main.collection_progress.helper_unlocked(), "Ladybug estelar se obtiene sin los fragmentos de Luci")
 	check(not main.collection_progress.level_complete(CollectionRewards.FOREST_ID), "la colección puede seguir incompleta al obtener todos los trajes")
 	main._open_wardrobe()
@@ -150,3 +149,19 @@ func _run() -> void:
 	print("PRESENTACIÓN DE RECOMPENSAS: %d comprobaciones, %d fallos" % [checks, failures])
 	await preload("res://tools/tests/audio_cleanup.gd").flush(self)
 	quit(0 if failures == 0 else 1)
+
+
+
+func _collect_from_another_adventure(profile: CollectionProgress, goal: int, scene_path: String) -> void:
+	var other: Node2D = (load(scene_path) as PackedScene).instantiate()
+	other.collection_progress = profile
+	root.add_child(other)
+	other.hide()
+	other.player.set_physics_process(false)
+	for item in other.stage.collectibles:
+		if profile.count("leaf") >= goal:
+			break
+		if not item.crystal:
+			item._on_body_entered(other.player)
+	other.queue_free()
+	await frames()

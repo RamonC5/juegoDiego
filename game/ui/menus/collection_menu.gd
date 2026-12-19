@@ -164,7 +164,7 @@ func _ready() -> void:
 			_status.text = "Luci te acompaña." if progress.helper_enabled else "Luci descansa. Puedes activarla cuando quieras."
 	)
 	helper_column.add_child(_helper_button)
-	_status = _label("Las hojas desbloquean equipo sin gastarse.", 17)
+	_status = _label("Los coleccionables desbloquean equipo sin gastarse.", 17)
 	_status.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_panel.add_child(_status)
 	progress.changed.connect(_on_progress_changed)
@@ -271,9 +271,10 @@ func refresh() -> void:
 	var next: Dictionary = progress.next_reward()
 	var next_text: String = "¡Todos los trajes desbloqueados!" if progress.unlocked_outfits().size() == CollectionRewards.OUTFITS.size() else (
 		"Próximo: %s · %s" % [next.name, _requirement_for(next)])
-	_summary.text = "%d / %d equipaciones · %d / %d hojas · %d / %d cristales · %d / 3 fragmentos\n%s" % [
+	_summary.text = "%d / %d equipaciones · %d / %d %s · %d / %d cristales · %d / 3 fragmentos\n%s" % [
 		progress.unlocked_outfits().size(), CollectionRewards.OUTFITS.size(),
-		progress.count("leaf", level_id), total_leaves, progress.count("crystal", level_id),
+		progress.count_in_manifest("leaf", level_id), total_leaves, BiomeCollectionArt.name_for(level_id),
+		progress.count_in_manifest("crystal", level_id),
 		total_crystals, progress.count("fragment", CollectionRewards.FOREST_ID), next_text]
 	for outfit in CollectionRewards.OUTFITS:
 		var action: Button = _actions[outfit.id]
@@ -290,7 +291,7 @@ func refresh() -> void:
 		var bar: ProgressBar = _bars[outfit.id]
 		bar.max_value = maxi(1, int(outfit.leaves))
 		bar.value = bar.max_value if unlocked else mini(progress.count("leaf"), int(outfit.leaves))
-	_helper_label.text = "Desbloqueada · Señala secretos y acerca hojas próximas." if progress.helper_unlocked() else (
+	_helper_label.text = "Desbloqueada · Señala secretos y acerca coleccionables próximos." if progress.helper_unlocked() else (
 		"Fragmentos: %d / 3 · Busca en Bosque 1–1: primeras repisas, gruta y lianas." % progress.count("fragment", CollectionRewards.FOREST_ID))
 	_helper_button.disabled = not progress.helper_unlocked()
 	_helper_button.text = ("Dejar descansar a Luci" if progress.helper_enabled else "Activar a Luci") if progress.helper_unlocked() else "Luci está bloqueada · Reúne tres fragmentos"
@@ -300,7 +301,7 @@ func refresh() -> void:
 func _requirement_for(outfit: Dictionary) -> String:
 	if int(outfit.leaves) == 0:
 		return "Desde el inicio"
-	return "%d / %d hojas acumuladas" % [mini(progress.count("leaf"), int(outfit.leaves)), int(outfit.leaves)]
+	return "%d / %d coleccionables acumulados" % [mini(progress.count("leaf"), int(outfit.leaves)), int(outfit.leaves)]
 
 
 func _layout() -> void:

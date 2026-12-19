@@ -66,6 +66,20 @@ func count(kind: String, level_id: String = "") -> int:
 	return total
 
 
+## Este número solo se usa para la vitrina de la fase actual. Las recogidas
+## archivadas siguen contando para premios y munición en count().
+func count_in_manifest(kind: String, level_id: String) -> int:
+	if not _manifests.has(level_id):
+		return count(kind, level_id)
+	var total := 0
+	var manifest: Dictionary = _manifests[level_id]
+	for id in manifest:
+		if manifest[id] == kind and collected.has(id):
+			var entry: Dictionary = collected[id]
+			total += int(entry.level == level_id and entry.kind == kind)
+	return total
+
+
 func collect_item(level_id: String, id: String, kind: String) -> bool:
 	var manifest: Dictionary = _manifests.get(level_id, {})
 	if collected.has(id) or manifest.get(id, "") != kind:

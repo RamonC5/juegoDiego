@@ -189,3 +189,20 @@ Por petición del 18-10-2026, Diego puede lanzar durante el salto conservando di
 [Recorrido y estado](BOSQUE_1_3.md) · [Ficha v2](niveles/world_01_level_03.json) · [Combate de Nudor](jefes/nudor.md) · [Pruebas](pruebas/bosque-1-3-nudor.md). El recorrido y el combate están integrados; el secreto no se construye hasta validar ubicación y actividad. La ficha permanece en ampliación.
 
 - [Pasos y plataformas propios de cada mundo](worlds/pasos-propios.md).
+
+## Coleccionables opcionales por bioma · 0.34
+
+Las tres aventuras de cada mundo contienen 74, 80 y 86 piezas opcionales,
+respectivamente, contando las comunes, los cristales, los fragmentos y los
+premios de colección de los desvíos ya aprobados. Ninguna supera 100.
+Las llaves imprescindibles y los corazones quedan fuera de ese recuento.
+Tras una muestra fácil, hay pequeños grupos con espacio entre ellos:
+ramas y saltos en Bosque, profundidad en Coral, escalones cerca de los espejos
+en Ruinas, saltos en deslizamiento en Cumbres, repisas de geoda en Cuevas,
+desembarcos y raíces en Pantano, columnas de aire en Islas y refugios en
+Volcán. No se han puesto más llaves ni partes obligatorias.
+
+La selección utiliza los apoyos y las paredes de cada escena real. Un objeto
+recolocado conserva una identidad histórica y no vuelve a concederse al que
+ya lo obtuvo. Lo retirado del recorrido sigue contando para el progreso
+permanente, sin sumarse al contador visible de la fase actual.
