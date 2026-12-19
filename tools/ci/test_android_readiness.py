@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from test_android_apk import (EXPECTED_ENEMIES, FOREST_LEVEL,
                               enemy_count_from_level, forest_art_ready, platform_stand_ready,
-                              exercise_platform_posture, visible_pad)
+                              exercise_platform_posture, visible_pad, ClassicGestures)
 from test_android_apk import verify_installed_identity
 
 
@@ -88,6 +88,25 @@ class ForestReadinessTests(unittest.TestCase):
         self.assertEqual(adb_mock.call_count, 4)
         cmd = adb_mock.call_args_list[2].args
         self.assertEqual(cmd, ("shell", "input swipe 1217 652 1217 652 120; input swipe 198 596 198 596 760"))
+
+    def test_classic_android_uses_two_halves_and_real_swipes(self):
+        records = [
+            "SALTO_POSTURE state=crouch x=542.99 y=599.99\n"
+            "SALTO_POSTURE state=stand x=542.99 y=599.99",
+            "SALTO_POSTURE state=crouch x=760.00 y=599.93\n"
+            "SALTO_POSTURE state=stand x=760.00 y=599.93",
+        ]
+        with patch("test_android_apk.adb") as adb_mock, \
+                patch("test_android_apk.time.sleep"), \
+                patch("test_android_apk.logs", side_effect=records), \
+                patch("test_android_apk.screenshot"):
+            result = exercise_platform_posture(ClassicGestures(1200, 800), "test")
+        self.assertTrue(result["stood_under_platform"])
+        self.assertFalse(result["teleported"])
+        self.assertEqual(adb_mock.call_args_list[0].args, ("shell", "input swipe 684 552 1116 552 1800"))
+        self.assertEqual(adb_mock.call_args_list[1].args, ("shell", "input swipe 888 384 888 656 900"))
+        self.assertEqual(adb_mock.call_args_list[2].args,
+                         ("shell", "input swipe 264 464 264 464 290; input swipe 684 552 1116 552 760"))
 
     def test_identity_reopens_settings_after_observed_return_to_launcher(self):
         home = ET.fromstring('<hierarchy><node package="com.google.android.apps.nexuslauncher" text="" /></hierarchy>')

@@ -162,24 +162,24 @@ func _ending() -> void:
 	_check(ending.scene_file_path.ends_with("campaign_ending.tscn") and ending.phase == 0
 		and ending.gate.collision_layer == 1, "Tuti espera dentro de un portón que realmente impide el paso")
 	var previous_boss: Dictionary = profile.levels["world_08_boss"].duplicate(true)
-	var mobile: bool = ending.touch.has_method("control_rect")
-	var finger := Vector2.ZERO
-	if mobile:
-		ending._settings.set("classic_touch", false)
-		ending._settings.show_touch = true
-		ending.touch.refresh()
-		finger = ending.touch.call("control_rect", &"right").get_center()
-		_touch(finger, true)
-	else:
-		ending.hero.controls.set_virtual_axis(1.0)
+	ending._settings.classic_touch = true
+	ending._settings.left_handed = false
+	ending._settings.show_touch = true
+	ending.touch.refresh()
+	var finger := Vector2(890, 500)
+	var moved_finger := finger + Vector2(130, 0)
+	_touch(finger, true)
+	var drag := InputEventScreenDrag.new()
+	drag.index = 3
+	drag.position = moved_finger
+	root.push_input(drag, true)
 	var ticks := 0
 	while ending.phase < 3 and ticks < 600:
 		await _step(1)
 		ticks += 1
 		if ticks == 150:
 			await _capture("03-puente")
-	if mobile:
-		_touch(finger, false)
+	_touch(moved_finger, false)
 	_check(ending.phase == 3 and ending.crossing_ticks > 20 and ending.gate.collision_layer == 0,
 		"Tuti abre el portón y Diego pisa el puente de vuelta")
 	_check(ending.tuti.position.x >= 1232.0 and ending.hero.position.x >= 1322.0,

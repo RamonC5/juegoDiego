@@ -5,14 +5,16 @@ extends Node
 signal changed
 
 const PATH: String = "user://controls.cfg"
+const TOUCH_LAYOUT_REVISION := 1
 const ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"climb_up", &"jump", &"crouch", &"grab_throw", &"run", &"pause"]
 var automatic_run: bool = true
 var full_jump: bool = false
 var show_touch: bool = true
 var left_handed: bool = false
-## Los botones son el valor inicial incluso al actualizar un perfil antiguo.
-## Los gestos anteriores siguen disponibles como opción, sin migrar otras preferencias.
-var classic_touch: bool = false
+## Volver a los gestos en perfiles nuevos y en la primera lectura de 0.36.0.
+## A partir de ahí, conservar la elección que se haga en Opciones.
+var classic_touch: bool = true
+var storage_path := PATH
 var gesture_scale: float = 1.0
 var show_gesture_hints: bool = true
 var music_volume: float = 0.6
@@ -24,12 +26,13 @@ func _ready() -> void:
 	for action in ACTIONS:
 		_default_keys[action] = _key_codes(action)
 	var config := ConfigFile.new()
-	if config.load(PATH) == OK:
+	if config.load(storage_path) == OK:
 		automatic_run = bool(config.get_value("controls", "automatic_run", true))
 		full_jump = bool(config.get_value("controls", "full_jump", false))
 		show_touch = bool(config.get_value("controls", "show_touch", true))
 		left_handed = bool(config.get_value("controls", "left_handed", false))
-		classic_touch = bool(config.get_value("controls", "classic_touch", false))
+		if int(config.get_value("controls", "touch_layout_revision", 0)) >= TOUCH_LAYOUT_REVISION:
+			classic_touch = bool(config.get_value("controls", "classic_touch", true))
 		# Migrar el ajuste de tamaño anterior sin borrar las teclas ni preferencias.
 		gesture_scale = clampf(float(config.get_value("controls", "gesture_scale",
 			config.get_value("controls", "button_scale", 1.0))), 0.8, 1.4)
@@ -46,11 +49,12 @@ func save() -> void:
 	var config := ConfigFile.new()
 	for property in ["automatic_run", "full_jump", "show_touch", "left_handed", "gesture_scale", "show_gesture_hints", "classic_touch"]:
 		config.set_value("controls", property, get(property))
+	config.set_value("controls", "touch_layout_revision", TOUCH_LAYOUT_REVISION)
 	config.set_value("audio", "music_volume", music_volume)
 	config.set_value("accessibility", "menu_reduced_motion", menu_reduced_motion)
 	for action in ACTIONS:
 		config.set_value("keys", String(action), _key_codes(action))
-	if config.save(PATH) != OK:
+	if config.save(storage_path) != OK:
 		push_warning("No se pudieron guardar los ajustes de control.")
 	changed.emit()
 

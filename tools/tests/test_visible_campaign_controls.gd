@@ -1,6 +1,5 @@
 extends SceneTree
-## Los controles por defecto se ejecutan en las escenas reales. Las pruebas de
-## arrastre antiguo se conservan aparte, activando expresamente ese ajuste.
+## Gestos clásicos y cruceta opcional ejercitados en las 24 escenas reales.
 
 var checks: int
 var failures: int
@@ -72,9 +71,67 @@ func _jump_height(at: Vector2, hold_frames: int, on_controller: bool = false) ->
 		top = minf(top, hero.position.y)
 	return at.y - top
 
+func _load_settings(path: String) -> ControlSettings:
+	var service := ControlSettings.new()
+	service.storage_path = path
+	root.add_child(service)
+	return service
+
+
+func _check_default_profiles() -> void:
+	var path := "user://revisar-mandos-%d.cfg" % Time.get_ticks_usec()
+	var fresh := _load_settings(path)
+	_check(fresh.classic_touch, "una partida nueva abre con gestos clásicos")
+	fresh.free()
+	var legacy := ConfigFile.new()
+	legacy.set_value("controls", "classic_touch", false)
+	legacy.set_value("controls", "left_handed", true)
+	legacy.set_value("controls", "gesture_scale", 1.24)
+	legacy.set_value("audio", "music_volume", 0.39)
+	legacy.save(path)
+	var migrated := _load_settings(path)
+	_check(migrated.classic_touch and migrated.left_handed
+		and is_equal_approx(migrated.gesture_scale, 1.24)
+		and is_equal_approx(migrated.music_volume, 0.39),
+		"0.36.0 vuelve a gestos sin perder mano, tamaño ni volumen")
+	migrated.classic_touch = false
+	migrated.save()
+	migrated.free()
+	var chosen := _load_settings(path)
+	_check(not chosen.classic_touch and chosen.left_handed,
+		"una elección posterior de cruceta persiste al reiniciar")
+	chosen.free()
+	DirAccess.remove_absolute(path)
+
+
+func _classic_at(spawn: Vector2, mirrored: bool, id: String) -> void:
+	game.settings.classic_touch = true
+	game.settings.show_touch = true
+	game.settings.left_handed = mirrored
+	game.settings.gesture_scale = 1.0
+	game.settings.automatic_run = true
+	game._apply_settings()
+	pad.refresh()
+	await _neutral_at(spawn)
+	var slide := Vector2(365 if mirrored else 873, 475)
+	var jump := Vector2(960 if mirrored else 270, 460)
+	_touch(0, slide, true)
+	_drag(0, slide + Vector2(110, 0))
+	await _step(8)
+	var moved := hero.position.x > spawn.x + 8.0 and hero.controls.horizontal() > 0.95
+	_touch(1, jump, true)
+	_touch(1, jump, false)
+	await _step(9)
+	_check(moved and not hero.controls.direct_touch_scheme and hero.controls.horizontal() > 0.95
+		and hero.position.y < spawn.y - 42.0 and hero.velocity.x > 0.0 and not hero.crouching,
+		id + ": arrastre y salto clásico a dos pulgares" + (" con manos invertidas" if mirrored else ""))
+	_touch(0, slide + Vector2(110, 0), false)
+
+
 func _run() -> void:
 	root.size = Vector2i(1280, 720)
 	root.content_scale_size = root.size
+	_check_default_profiles()
 	var scratch := "user://mandos-campana-%d" % Time.get_ticks_usec()
 	var profile := CollectionProgress.new(scratch)
 	for w in range(1, 9):
@@ -89,14 +146,15 @@ func _run() -> void:
 			hero = game.player
 			var stage: ForestStage = game.stage
 			await _step(5)
-			_set_layout(index == 1)
 			var spawn := stage.DEFINITION.spawn
-			await _neutral_at(spawn)
 			hero.collision_mask = 1
 			for enemy in stage.enemies:
 				enemy.collision_layer = 0
 				enemy.set_physics_process(false)
 				enemy._contact.monitoring = false
+			await _classic_at(spawn, index == 1, entry.id)
+			_set_layout(index == 1)
+			await _neutral_at(spawn)
 			_check(not pad.control_rect(&"jump").intersects(pad.control_rect(&"pad"))
 				and pad.control_rect(&"jump").size.x >= 48.0
 				and pad.control_rect(&"action").size.x >= 48.0
@@ -129,7 +187,7 @@ func _run() -> void:
 			await _step(2)
 	DirAccess.remove_absolute(scratch)
 	DirAccess.remove_absolute(scratch + ".bak")
-	print("CRUCETA DE CAMPAÑA: %d comprobaciones, %d fallos" % [checks, failures])
+	print("GESTOS Y CRUCETA DE CAMPAÑA: %d comprobaciones, %d fallos" % [checks, failures])
 	quit(0 if failures == 0 else 1)
 
 func _forest_precision(at: Vector2) -> void:

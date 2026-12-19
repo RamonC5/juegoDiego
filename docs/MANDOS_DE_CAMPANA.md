@@ -1,6 +1,12 @@
-# Mandos de campaña: cruceta, salto y acción
+# Mandos de campaña: gestos y cruceta opcional
 
-El modo táctil inicial tiene cruceta visible y dos botones separados. En tierra,
+Desde 0.36.1 vuelven los gestos de 0.35 como modo táctil inicial: arrastra
+para moverte, toca el lado opuesto para saltar a altura completa, y toca
+el lado de movimiento para coger o lanzar. En Coral, los gestos conservan
+la dirección libre y la brazada. La actualización cambia el modo táctil
+sin borrar las demás preferencias. Si eliges botones después, se guardan.
+
+El modo opcional tiene cruceta visible y dos botones separados. En tierra,
 izquierda y derecha mueven, arriba trepa y abajo agacha. Se puede deslizar el
 mismo pulgar entre direcciones; una diagonal decidida permite agacharse y
 avanzar. Salto responde al tocar, no al soltar. Una pulsación breve da un salto
@@ -14,7 +20,7 @@ playa conserva la dirección al entrar o salir del agua. Salto cambia a Brazada
 sin mudarse de sitio. Acción conserva el lanzamiento sumergido donde ya estaba
 permitido. No se toca la simulación del agua ni los descansos de Cumbres.
 
-La dirección sostenida acelera progresivamente hasta la carrera anterior; al
+Con la cruceta, la dirección sostenida acelera progresivamente hasta la carrera anterior; al
 soltar o invertir, la frenada es más rápida. El control aéreo permite corregir y
 conserva mejor el impulso al soltar. Las alturas máximas y el doble salto de la
 campaña no se recortan. Los controles de teclado y mando utilizan la misma curva.
@@ -32,6 +38,6 @@ Pruebas: `test_visible_campaign_controls.gd` usa las 24 escenas y las entradas
 reales del motor (táctil en el lienzo y eventos de mando inyectados). Mide altura
 baja y alta, carrera/frenada, acciones independientes y cancelación de contactos,
 y verifica movimiento en tierra, playa, océano e hielo. No equivale a una
-partida completa observada con un niño. El smoke de Android usa centros
-normalizados de la interfaz y toques enviados al APK instalado, no escenas
-de prueba; la comprobación física sigue pendiente.
+partida completa observada con un niño. La prueba de Android usa gestos reales sobre el APK instalado y verifica
+el salto, el movimiento y la recuperación de postura bajo una plataforma.
+La comprobación en un dispositivo físico sigue pendiente.

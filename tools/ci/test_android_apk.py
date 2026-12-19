@@ -31,7 +31,7 @@ PAD_PATTERN = re.compile(
 def visible_pad(log: str, width: int, height: int) -> dict[str, tuple[int, int]]:
     matches = PAD_PATTERN.findall(log)
     if not matches:
-        raise RuntimeError("El APK no mostró la cruceta y los botones táctiles por defecto.")
+        raise RuntimeError("El APK no mostró la cruceta y los botones táctiles.")
     at = [float(value) for value in matches[-1]]
     if any(not 0.02 < x < 0.98 for x in at):
         raise RuntimeError(f"El mando quedó fuera de la zona segura: {at}.")
@@ -49,6 +49,37 @@ def hold_button(pad: dict[str, tuple[int, int]], key: str, millis: int) -> None:
 def tap_button(pad: dict[str, tuple[int, int]], key: str) -> None:
     adb("shell", "input", "tap", *map(str, pad[key]))
 
+
+
+class ClassicGestures:
+    """Pantalla limpia: dirección en la mitad derecha y salto en la izquierda."""
+
+    def __init__(self, width: int, height: int):
+        self.width = width
+        self.height = height
+
+    def _point(self, x: float, y: float) -> tuple[str, str]:
+        return str(round(self.width * x)), str(round(self.height * y))
+
+    def swipe(self, key: str, millis: int) -> str:
+        endpoints = {
+            "right": ((.57, .69), (.93, .69)),
+            "left": ((.93, .69), (.55, .69)),
+            "down": ((.74, .48), (.74, .82)),
+        }
+        start, end = endpoints[key]
+        return " ".join(["input", "swipe", *self._point(*start), *self._point(*end), str(millis)])
+
+    def hold(self, key: str, millis: int) -> None:
+        adb("shell", self.swipe(key, millis))
+
+    def jump(self) -> None:
+        adb("shell", "input", "tap", *self._point(.22, .58))
+
+    def jump_move(self, delay_ms: int, move_ms: int) -> None:
+        x, y = self._point(.22, .58)
+        # Mantener brevemente el mismo toque no recorta la altura clásica.
+        adb("shell", f"input swipe {x} {y} {x} {y} {delay_ms}; {self.swipe('right', move_ms)}")
 
 
 def platform_stand_ready(log: str) -> bool:
@@ -72,15 +103,25 @@ def jump_then_move(pad: dict[str, tuple[int, int]], hold_ms: int, move_ms: int) 
         f"input swipe {dx} {dy} {dx} {dy} {move_ms}")
 
 
-def exercise_platform_posture(pad: dict[str, tuple[int, int]], prefix: str) -> dict:
+def exercise_platform_posture(pad: dict[str, tuple[int, int]] | ClassicGestures, prefix: str) -> dict:
+    classic = isinstance(pad, ClassicGestures)
+    if classic:
+        hold, hop = pad.hold, pad.jump_move
+    else:
+        def hold(key: str, millis: int) -> None:
+            hold_button(pad, key, millis)
+
+        def hop(delay_ms: int, millis: int) -> None:
+            jump_then_move(pad, delay_ms, millis)
+
     # Antes de saltar, llegar por el suelo hasta quedar bajo la repisa.
-    hold_button(pad, "right", 1800)
+    hold("right", 1800)
     time.sleep(.65)
     positions = []
     retried_at_rest = False
     hurdle_attempts = 0
     for attempt in range(10):
-        hold_button(pad, "down", 900)
+        hold("down", 900)
         time.sleep(.7)
         record = logs()
         if platform_stand_ready(record):
@@ -92,14 +133,23 @@ def exercise_platform_posture(pad: dict[str, tuple[int, int]], prefix: str) -> d
             if attempt < 2:
                 continue
             screenshot(f"{prefix}_boton_agacharse_no_recibido.png")
-            raise RuntimeError("El APK no registró el botón de agacharse.")
-        x = float(crouches[-1][1])
-        positions.append(x)
+            raise RuntimeError("El APK no registró la orden de agacharse.")
+        x, y = map(float, crouches[-1][1:])
+        positions.append((x, y))
         # La primera raíz de 1-1 queda antes de la repisa, a x=562.
         # Desde su borde se supera con un salto real, no con un vicio de test.
         if 510 <= x <= 552 and hurdle_attempts < 3:
-            jump_then_move(pad, 120 + hurdle_attempts * 70, 760)
+            # El salto clásico completo necesita atrasar el arrastre para
+            # pasar bajo la plataforma en vez de aterrizar encima.
+            delay = 290 if classic else 120
+            hop(delay + hurdle_attempts * 65, 760)
             hurdle_attempts += 1
+            time.sleep(.65)
+            continue
+        if classic and 652 <= x <= 890 and y < 570:
+            # La latencia del emulador puede hacerle aterrizar encima.
+            # Volver por el lado izquierdo, bajar al suelo y reintentar.
+            hold("left", min(1100, max(320, int((x - 628) / 310 * 1000) + 145)))
             time.sleep(.65)
             continue
         if 670 <= x <= 876:
@@ -109,10 +159,10 @@ def exercise_platform_posture(pad: dict[str, tuple[int, int]], prefix: str) -> d
                 continue
             raise RuntimeError("El protagonista se quedó agachado bajo la plataforma real.")
         duration = min(2200, max(240, int(abs(750 - x) / 310 * 1000) + 145))
-        hold_button(pad, "right" if x < 750 else "left", duration)
+        hold("right" if x < 750 else "left", duration)
         time.sleep(.7)
     screenshot(f"{prefix}_recorrido_plataforma_incompleto.png")
-    raise RuntimeError("La cruceta táctil no alcanzó el interior de la primera plataforma. "
+    raise RuntimeError("El control táctil no alcanzó el interior de la primera plataforma. "
                        f"Posiciones observadas: {positions}")
 
 
@@ -351,17 +401,22 @@ def exercise(apk: Path, prefix: str, require_marker: bool) -> dict:
         width, height = screenshot(f"{prefix}_inicio.png")
         if width <= height:
             raise RuntimeError("El juego no está en orientación horizontal.")
-        pad = visible_pad(collected + logs(), width, height) if require_marker else None
-        posture = exercise_platform_posture(pad, prefix) if pad else None
-        # Controles reales del despliegue. El APK histórico no tiene cruceta.
-        if pad:
+        gestures = ClassicGestures(width, height)
+        if require_marker:
+            layout_log = collected + logs()
+            if "SUPER_DIEGO_TOUCH mode=classic" not in layout_log or PAD_PATTERN.search(layout_log):
+                raise RuntimeError("Una instalación limpia debe abrir con gestos clásicos, sin cruceta.")
+        posture = exercise_platform_posture(gestures, prefix) if require_marker else None
+        if require_marker:
             jump_events = logs().count("SUPER_DIEGO_JUMP ")
-            hold_button(pad, "jump", 120)
-            tap_button(pad, "jump")
+            gestures.jump()
+            time.sleep(.14)
+            gestures.jump()
+            time.sleep(.08)
             screenshot(f"{prefix}_doble_salto.png")
             if logs().count("SUPER_DIEGO_JUMP ") <= jump_events:
-                raise RuntimeError("El botón Salto no produjo un salto real de Diego.")
-            hold_button(pad, "right", 2200)
+                raise RuntimeError("El toque clásico no produjo un salto real de Diego.")
+            gestures.hold("right", 2200)
         else:
             adb("shell", "input", "tap", str(int(width * .20)), str(int(height * .50)))
             time.sleep(.15)
@@ -386,7 +441,8 @@ def exercise(apk: Path, prefix: str, require_marker: bool) -> dict:
             "entrance_map_verified": require_marker,
             "compact_route_goal_px": int(pace[1]) if pace else None,
             "platform_posture": posture,
-            "visible_touch_pad": bool(pad),
+            "visible_touch_pad": False if require_marker else None,
+            "classic_touch_verified": require_marker,
             "screenshots": [f"{prefix}_{suffix}.png" for suffix in ("inicio", "enemigo", "pausa")],
         }
     finally:

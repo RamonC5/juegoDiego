@@ -535,12 +535,14 @@ func _layout_direct() -> void:
 	var action_x := jump_x + side * (jump_size * 0.5 + action_size * 0.5 + 14.0)
 	_button_rects[&"jump"] = _centered_rect(Vector2(jump_x, bottom - jump_size * 0.5 - 17.0), jump_size)
 	_button_rects[&"action"] = _centered_rect(Vector2(action_x, bottom - action_size * 0.5 - 46.0), action_size)
-	if OS.has_feature("android") and OS.is_debug_build() and not settings.classic_touch:
-		var fields := PackedStringArray()
-		for key: StringName in [&"left", &"right", &"down", &"jump", &"action"]:
-			var at := control_rect(key).get_center() / size
-			fields.append("%s=%.5f,%.5f" % [key, at.x, at.y])
-		var line := "SUPER_DIEGO_PAD " + " ".join(fields)
+	if OS.has_feature("android") and OS.is_debug_build():
+		var line := "SUPER_DIEGO_TOUCH mode=classic"
+		if not settings.classic_touch:
+			var fields := PackedStringArray()
+			for key: StringName in [&"left", &"right", &"down", &"jump", &"action"]:
+				var at := control_rect(key).get_center() / size
+				fields.append("%s=%.5f,%.5f" % [key, at.x, at.y])
+			line = "SUPER_DIEGO_PAD " + " ".join(fields)
 		if _trace_layout != line:
 			_trace_layout = line
 			print(line)
