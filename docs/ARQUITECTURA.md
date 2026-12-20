@@ -20,6 +20,17 @@ Esta base configura un juego de plataformas lateral 2D para Android y Windows. M
 
 Se conserva la elección artística «opción A» del plan previo, sin redefinirla en esta entrega. El proyecto usa escenas y recursos 2D; la especificación visual detallada y los recursos se incorporarán cuando se trabaje el arte.
 
+## Carga de entrada · 0.45
+
+`startup.tscn` es la escena de arranque. Reproduce la película mientras
+Godot carga las texturas de `entrance.tscn` en segundo plano. Los scripts
+de la portada reutilizan esas texturas y se preparan en el hilo principal.
+La escena de carga no se reutiliza al volver del mapa o de una aventura.
+Si el usuario salta antes de que termine el trabajo, mantiene la pantalla
+de carga hasta que la portada esté lista. Un fallo de vídeo no impide
+jugar. Movimiento reducido abre la portada sin reproducir la película.
+La repetición manual se hace en la portada y no usa la carga de arranque.
+
 ## Dos guardados por aventura · 0.32
 
 Las 24 aventuras reales activan dos claros interiores de la ruta. Si el

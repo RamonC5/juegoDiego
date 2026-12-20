@@ -1,12 +1,15 @@
 # Super Diego · Juego Diego
 
-## Una película para el rescate de Tuti · 0.44
+## Película durante la carga y fases más claras · 0.45
 
-Al pulsar **Jugar ahora** por primera vez, una película presenta a Diego, el
-farol de Tuti y la búsqueda por varios mundos. Se puede pausar o saltar; en
-**Ver historia de Tuti** se puede volver a ver. Con movimiento reducido no
-se inicia de forma automática. El Mundo 0 jugable queda en el mapa y la
-película no modifica partidas, llaves ni progreso.
+Al abrir Super Diego, la película de Diego y Tuti acompaña la carga real de
+la portada. Se puede pausar o saltar; con movimiento reducido no se inicia
+automáticamente. Una vez en la portada, **Jugar ahora** abre directamente el
+mapa y **Ver historia de Tuti** repite la película bajo demanda. El Mundo 0
+jugable y las partidas guardadas se conservan.
+
+Cada tarjeta de fase destaca su ilustración y nombre, sin sinopsis. Los
+candados siguen distinguiendo las aventuras aún no disponibles.
 [Fuentes de la película](tools/authoring/intro_tuti/RENDER.md).
 
 ## Controles separados y lava más alta · 0.43

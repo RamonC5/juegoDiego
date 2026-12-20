@@ -1,11 +1,12 @@
 extends SceneTree
-## Ruta real de la portada con ratón táctil, estado local, fallo y segunda visita.
+## Arranque real, carga en paralelo, regreso directo y repetición opcional.
 
-const ENTRANCE := preload("res://game/boot/entrance.tscn")
+const BOOT := preload("res://game/boot/startup.tscn")
 const FILM := preload("res://game/boot/entrance_film.gd")
+const ENTRANCE := "res://game/boot/entrance.tscn"
 var checks := 0
 var failures := 0
-var path := "user://intro-cine-test-%d.cfg" % Time.get_ticks_usec()
+var path := "user://intro-carga-test-%d.cfg" % Time.get_ticks_usec()
 
 
 func _initialize() -> void:
@@ -33,98 +34,130 @@ func _tap(control: Control) -> void:
 	await _step()
 
 
-func _open(saved_path: String) -> Control:
-	var scene: Control = ENTRANCE.instantiate()
-	scene.film_state_path = saved_path
-	root.add_child(scene)
-	current_scene = scene
+func _new_boot(settings_path: String, asset: String = FILM.ASSET, destination: String = ENTRANCE) -> Control:
+	var boot: Control = BOOT.instantiate()
+	boot.controls_path = settings_path
+	boot.film_asset = asset
+	boot.entrance_path = destination
+	root.add_child(boot)
+	current_scene = boot
+	return boot
+
+
+func _wait_title(timeout_ms: int = 6500) -> Control:
+	var start := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - start < timeout_ms:
+		if current_scene != null and current_scene.scene_file_path == ENTRANCE:
+			return current_scene
+		await _step(1)
+	return null
+
+
+func _dispose_current() -> void:
+	if is_instance_valid(current_scene):
+		current_scene.queue_free()
 	await _step()
-	return scene
 
 
 func _run() -> void:
+	Engine.max_fps = 60
 	root.size = Vector2i(1280, 720)
 	root.content_scale_size = Vector2i(1280, 720)
-	_check(ResourceLoader.exists(FILM.ASSET, "VideoStream"), "La película se importa como recurso de juego.")
-	var scene := await _open(path)
-	scene.settings.menu_reduced_motion = false
-	scene._apply_motion()
-	_check(scene.play_button.has_focus() and scene._replay_button.visible, "Portada con Jugar ahora y Ver historia.")
-	await _tap(scene.play_button)
-	var modal: Control = scene._film
-	_check(scene.page == &"film" and is_instance_valid(modal)
-		and not scene.world_map.visible and not scene.intro.visible and not scene.play_button.visible,
-		"La primera partida abre únicamente la película, no el mapa o un nivel.")
+	_check(ProjectSettings.get_setting("application/run/main_scene") == BOOT.resource_path
+		and ResourceLoader.exists(FILM.ASSET, "VideoStream"), "La escena de carga y su película son recursos exportables.")
+	var boot := _new_boot(path)
+	var modal: Control = boot._film
+	_check(is_instance_valid(modal) and boot._waiting and boot._packed == null,
+		"El arranque pide la portada en segundo plano e inicia el vídeo sin tocar Jugar ahora.")
 	if not is_instance_valid(modal):
 		quit(1)
 		return
 	_check(modal._skip.has_focus() and modal._skip.size.y >= 48, "Saltar accesible con mando y pantalla.")
 	var start := Time.get_ticks_msec()
-	while is_instance_valid(scene._film) and not modal._started and Time.get_ticks_msec() - start < 3800:
+	while Time.get_ticks_msec() - start < 5500 and (not modal._started or boot._packed == null):
 		await _step()
-	_check(is_instance_valid(scene._film) and modal._started and modal._video.get_video_texture().get_width() >= 360,
-		"El reproductor real decodifica el vídeo y empieza a avanzar.")
-	if not is_instance_valid(scene._film):
-		quit(1)
-		return
+	var frame: Texture2D = modal._video.get_video_texture()
+	_check(modal._started and is_instance_valid(frame) and frame.get_width() >= 360,
+		"Se decodifican fotogramas reales antes de entrar al menú.")
+	_check(boot._packed != null and not boot._waiting and current_scene == boot
+		and "LISTO" in modal._title.text, "La carga acaba mientras sigue el vídeo y ofrece continuar sin esperar.")
+	modal.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	var paused_on_focus_loss: bool = modal._video.paused
+	modal.notification(NOTIFICATION_APPLICATION_FOCUS_IN)
+	_check(paused_on_focus_loss and not modal._video.paused, "Un aviso del sistema pausa sin impedir que la intro se reanude.")
 	await _tap(modal._pause)
 	var clock: float = modal._video.stream_position
 	await _step(8)
-	_check(modal._video.paused and is_equal_approx(modal._video.stream_position, clock),
-		"Pausar congela el vídeo y Reanudar conserva el momento.")
+	modal.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	modal.notification(NOTIFICATION_APPLICATION_FOCUS_IN)
+	_check(modal._video.paused and is_equal_approx(modal._video.stream_position, clock), "Pausar conserva la posición del vídeo.")
 	await _tap(modal._pause)
 	_check(not modal._video.paused, "Reanudar devuelve la reproducción.")
-	var before: Variant = scene.world_map.progress.is_completed("world_00")
+	root.size = Vector2i(1024, 768)
+	await _step(5)
+	_check(modal._safe.encloses(modal._skip.get_global_rect())
+		and modal._safe.encloses(modal._pause.get_global_rect())
+		and is_equal_approx(modal._video.size.x / modal._video.size.y, 16.0 / 9.0),
+		"En 4:3 el vídeo conserva proporción y los botones caben.")
 	await _tap(modal._skip)
-	_check(scene.page == &"map" and scene._film == null and scene.world_map.visible
-		and scene._prologue_button.has_focus() and scene.world_map.progress.is_completed("world_00") == before,
-		"Saltar vuelve al mapa, libera el reproductor y no concede progreso.")
-	var cfg := ConfigFile.new()
-	_check(cfg.load(path) == OK and cfg.get_value("entrada", "vista", 0) > 0,
-		"La intro no se repite automáticamente al reiniciar.")
-	scene.queue_free()
-	await _step()
-	scene = await _open(path)
+	var scene := await _wait_title()
+	_check(is_instance_valid(scene) and not is_instance_valid(boot)
+		and scene.page == &"intro" and scene.play_button.has_focus(), "Saltar entra a la portada y libera la escena de carga.")
+	if not is_instance_valid(scene):
+		quit(1)
+		return
 	await _tap(scene.play_button)
-	_check(scene.page == &"map" and scene._film == null, "Volver a jugar abre directamente el mapa.")
+	_check(scene.page == &"map" and scene._film == null and scene.world_map.visible
+		and scene._prologue_button.has_focus(), "Jugar ahora lleva al mapa sin reproducir la película otra vez.")
 	await _tap(scene.back_button)
 	await _tap(scene._replay_button)
 	modal = scene._film
 	_check(scene.page == &"film" and is_instance_valid(modal), "Ver historia reproduce la película bajo demanda.")
-	root.size = Vector2i(1024, 768)
-	await _step(5)
 	if is_instance_valid(modal):
-		_check(modal._safe.encloses(modal._skip.get_global_rect())
-			and modal._safe.encloses(modal._pause.get_global_rect())
-			and is_equal_approx(modal._video.size.x / modal._video.size.y, 16.0 / 9.0),
-			"Tablet 4:3 conserva la imagen completa y los botones en la zona segura.")
-		if "--watch-end" in OS.get_cmdline_user_args():
-			var deadline := Time.get_ticks_msec() + 45000
-			while is_instance_valid(scene._film) and Time.get_ticks_msec() < deadline:
-				await _step()
-			_check(not is_instance_valid(scene._film),
-				"El final natural del vídeo libera el reproductor sin intervención.")
-		else:
-			await _tap(modal._skip)
+		await _tap(modal._skip)
 	_check(scene.page == &"intro" and scene._replay_button.has_focus(), "La repetición devuelve a la portada.")
-	scene.queue_free()
-	await _step()
-	scene = await _open(path + ".reduced")
-	scene.settings.menu_reduced_motion = true
-	scene._apply_motion()
-	await _tap(scene.play_button)
-	_check(scene.page == &"map" and scene._film == null and not FileAccess.file_exists(path + ".reduced"),
-		"Movimiento reducido no inicia vídeo ni falsea la marca de visualización.")
-	scene.queue_free()
-	await _step()
-	scene = await _open(path + ".missing")
-	scene.settings.menu_reduced_motion = false
-	scene.film_asset = "res://video-inexistente.ogv"
-	await _tap(scene.play_button)
-	_check(scene.page == &"map" and scene._film == null and not FileAccess.file_exists(path + ".missing"),
-		"Si el vídeo no está disponible, Jugar ahora abre el mapa sin guardar.")
-	scene.queue_free()
-	await _step()
+	await _dispose_current()
+	boot = _new_boot(path)
+	modal = boot._film
+	_check(is_instance_valid(modal), "Un nuevo arranque vuelve a reproducir la película, aunque antes se haya saltado.")
+	if "--watch-end" in OS.get_cmdline_user_args():
+		scene = await _wait_title(45000)
+		_check(is_instance_valid(scene) and not is_instance_valid(boot), "Fin natural de la intro: se abre la portada y se libera el vídeo.")
+	else:
+		await _tap(modal._skip)
+		scene = await _wait_title()
+	if not is_instance_valid(scene):
+		quit(1)
+		return
+	await _dispose_current()
+	boot = _new_boot(path)
+	modal = boot._film
+	modal._skip.pressed.emit()
+	_check(boot._waiting and boot._packed == null and boot._film == null
+		and boot._caption.text.begins_with("Cargando") and current_scene == boot,
+		"Saltar antes de terminar deja la carga real en marcha, sin abrir una escena incompleta.")
+	scene = await _wait_title()
+	_check(is_instance_valid(scene), "Al acabar la carga tras un salto temprano aparece la portada.")
+	await _dispose_current()
+	_new_boot(path, "res://video-inexistente.ogv")
+	scene = await _wait_title()
+	_check(is_instance_valid(scene) and scene.page == &"intro", "Un vídeo ausente no interrumpe la carga.")
+	await _dispose_current()
+	var reduced := ConfigFile.new()
+	reduced.set_value("accessibility", "menu_reduced_motion", true)
+	reduced.save(path)
+	boot = _new_boot(path)
+	_check(boot._film == null, "Movimiento reducido inicia la carga sin película.")
+	scene = await _wait_title()
+	_check(is_instance_valid(scene), "Movimiento reducido entra en la portada sin vídeo.")
+	await _dispose_current()
+	boot = _new_boot(path, FILM.ASSET, "res://menu-inexistente.tscn")
+	_check(boot._retry.visible and boot._retry.has_focus(), "Fallo de carga: Reintentar es visible y enfocable.")
+	boot.entrance_path = ENTRANCE
+	await _tap(boot._retry)
+	scene = await _wait_title()
+	_check(is_instance_valid(scene), "Reintentar usa la misma carga y vuelve a la portada.")
+	await _dispose_current()
 	DirAccess.remove_absolute(path)
-	print("PELÍCULA DE ENTRADA: %d comprobaciones, %d fallos" % [checks, failures])
+	print("PELÍCULA DE CARGA: %d comprobaciones, %d fallos" % [checks, failures])
 	quit(0 if failures == 0 else 1)

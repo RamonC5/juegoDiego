@@ -29,7 +29,7 @@ func _run() -> void:
 	root.add_child(menu)
 	current_scene = menu
 	await step(3)
-	check(not menu.level_buttons[0].disabled and "Rejugar" in menu.level_buttons[0].text,
+	check(not menu.level_buttons[0].disabled and "Rejugar" in menu.level_buttons[0].accessibility_name,
 		"La primera fase queda disponible para rejugar")
 	check(not menu.level_buttons[1].disabled and menu.level_buttons[1].has_focus(),
 		"El selector lee el guardado y enfoca 2-2")

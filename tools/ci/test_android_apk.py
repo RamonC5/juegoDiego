@@ -376,27 +376,19 @@ def play_prologue_from_map(prefix: str, width: int, height: int) -> str:
 
 def enter_forest_from_map(prefix: str) -> str:
     """Recorrer entrada, mapa y candado mediante toques reales en el APK."""
-    collected = ""
-    deadline = time.monotonic() + 90
-    match = None
-    while time.monotonic() < deadline:
-        collected += logs()
-        match = re.search(r"SUPER_DIEGO_ENTRANCE_READY play=([0-9.]+),([0-9.]+)", collected)
-        if match:
-            break
-        time.sleep(1)
-    if not match:
-        raise RuntimeError("El APK no mostró la nueva entrada de Super Diego.")
     dismiss_fullscreen_hint()
-    width, height = screenshot(f"{prefix}_entrada.png")
-    adb("shell", "input", "tap", str(int(width * float(match[1]))), str(int(height * float(match[2]))))
-    film, record = await_screen(FILM_READY, "la película de Diego y Tuti con vídeo decodificado")
-    collected += record
-    if not 0.80 <= float(film[3]) < 8.0:
-        raise RuntimeError("La película no reprodujo el inicio tras Jugar ahora.")
-    screenshot(f"{prefix}_historia_tuti.png")
+    film, collected = await_screen(FILM_READY, "la película decodificada durante el arranque")
+    entrance_pattern = re.compile(r"SUPER_DIEGO_ENTRANCE_READY play=(\d+\.\d+),(\d+\.\d+)")
+    if entrance_pattern.search(collected) or not 0.80 <= float(film[3]) < 8.0:
+        raise RuntimeError("La película debe reproducirse durante la carga, antes de la portada.")
+    dismiss_fullscreen_hint()
+    width, height = screenshot(f"{prefix}_historia_tuti.png")
     tap_coordinates(film, width, height)
-    match, record = await_screen(MAP_READY, "el mapa de ocho mundos después de saltar la película")
+    entrance, record = await_screen(entrance_pattern, "la portada después de saltar la película de carga")
+    collected += record
+    screenshot(f"{prefix}_entrada.png")
+    tap_coordinates(entrance, width, height)
+    match, record = await_screen(MAP_READY, "el mapa de ocho mundos al pulsar Jugar ahora")
     collected += record
     screenshot(f"{prefix}_mapa.png")
     returned_map = play_prologue_from_map(prefix, width, height)
@@ -522,6 +514,7 @@ def exercise(apk: Path, prefix: str, require_marker: bool) -> dict:
             "enemy_art_marker": forest_art_ready(collected, EXPECTED_COMPACT_ENEMIES if require_marker else EXPECTED_ENEMIES),
             "entrance_map_verified": require_marker,
             "tuti_intro_video_decoded_and_skipped": require_marker,
+            "tuti_intro_before_entrance_verified": require_marker,
             "world_00_first_lamp_verified": require_marker,
             "compact_route_goal_px": int(pace[1]) if pace else None,
             "platform_posture": posture,

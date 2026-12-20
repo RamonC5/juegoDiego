@@ -123,7 +123,8 @@ func _run() -> void:
 	current_scene = menu
 	await _ticks(2)
 	time_button = menu.find_child("Contrarreloj1", true, false)
-	_check(PROFILE.format_time(best) in time_button.text and "Medalla de dominio" in menu.level_buttons[0].text,
+	_check(PROFILE.format_time(best) in time_button.accessibility_description
+		and "Medalla de dominio" in menu.level_buttons[0].accessibility_description,
 		"El mapa de aventuras muestra la marca y la medalla al regresar")
 	await _close(menu)
 	await _finish()

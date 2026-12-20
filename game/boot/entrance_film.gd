@@ -19,7 +19,22 @@ var _position := 0.0
 var _started := false
 var _logged := false
 var _done := false
+var _resume_on_focus := false
 var _safe := Rect2()
+
+
+static func safe_area(viewport: Viewport) -> Rect2:
+	var safe := viewport.get_visible_rect()
+	var physical := DisplayServer.get_display_safe_area()
+	if OS.has_feature("android") and physical.has_area():
+		safe = viewport.get_screen_transform().affine_inverse() * Rect2(physical)
+	return safe
+
+
+func set_startup_loading(loading: bool) -> void:
+	_title.text = "CARGANDO SUPER DIEGO…" if loading else "SUPER DIEGO · LISTO PARA JUGAR"
+	_skip.text = "Saltar intro ›" if loading else "Continuar ›"
+	_skip.accessibility_name = "Saltar la película de introducción" if loading else "Continuar a la portada"
 
 
 func _ready() -> void:
@@ -149,6 +164,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _toggle_pause() -> void:
 	if _done or _video.stream == null:
 		return
+	_resume_on_focus = false
 	_set_paused(not _video.paused)
 
 
@@ -158,8 +174,14 @@ func _set_paused(value: bool) -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_instance_valid(_video) and _video.is_playing():
+	if _done or not is_instance_valid(_video):
+		return
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and _video.is_playing() and not _video.paused:
+		_resume_on_focus = true
 		_set_paused(true)
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN and _resume_on_focus:
+		_resume_on_focus = false
+		_set_paused(false)
 
 
 func _complete(viewed: bool) -> void:

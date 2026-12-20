@@ -4,6 +4,11 @@ extends Control
 
 const PAPER_ART := preload("res://game/ui/menus/adventure_paper.gd")
 const MAP_PAINTING: Texture2D = preload("res://game/assets/textures/world_map/adventure_islands_v001.webp")
+const PHASE_ATLAS: Texture2D = preload("res://game/assets/textures/world_map/phase_cards_v001.webp")
+const PICKER_ICON := preload("res://game/ui/menus/phase_picker_icon.gd")
+const THUMBNAIL_SIZE := Vector2(384, 172)
+const CARD_HEIGHT := 200.0
+const IMAGE_HEIGHT := 139.0
 const REPLAY := preload("res://game/features/replay/replay_challenge.gd")
 
 @export var world_id: String = "world_01"
@@ -53,55 +58,36 @@ func _ready() -> void:
 	scroll.custom_minimum_size.y = 100
 	column.add_child(scroll)
 	var replay_profile := REPLAY.PROFILE.new()
-	var entries := VBoxContainer.new()
+	var entries := GridContainer.new()
+	entries.columns = 2
 	entries.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	entries.add_theme_constant_override("separation", 12)
+	entries.add_theme_constant_override("h_separation", 14)
+	entries.add_theme_constant_override("v_separation", 12)
 	scroll.add_child(entries)
-	for level in ForestAdventureCatalog.levels_for(world_id):
+	var catalog := ForestAdventureCatalog.levels_for(world_id)
+	for index in catalog.size():
+		var level: Dictionary = catalog[index]
 		var available: bool = not ForestAdventureCatalog.scene_for(level.id, progress, WorldCatalog.preview_routes()).is_empty()
 		var state: String = "Completado · Rejugar" if progress.is_completed(level.id) else "Disponible"
 		if not available:
 			state = "Bloqueado · Completa las tres aventuras" if level.id.ends_with("_boss") else "Bloqueado · Completa %s" % _adventure_number(level.requires)
-		var button := Button.new()
-		var route_detail: String = level.detail if not available or level.id.ends_with("_boss") 			else _detail_with_secret(level.id, level.detail)
-		button.text = "%s\n%s\n%s" % [level.name, route_detail, state]
-		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		button.custom_minimum_size = Vector2(0, 88)
-		button.disabled = not available
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		if level.id.ends_with("_boss") and available:
-			button.add_theme_stylebox_override("normal", PAPER_ART.ink_plate(Color("e5bd78"), PAPER_ART.EDGE, 5))
+		var options := HBoxContainer.new()
+		options.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		options.add_theme_constant_override("separation", 6)
+		entries.add_child(options)
+		var button := _make_card(level, index, available)
 		button.accessibility_name = "%s. %s" % [level.name, state]
-		button.accessibility_description = route_detail
-		button.pressed.connect(_request_level.bind(level.id))
-		level_buttons.append(button)
 		if available and REPLAY.PROFILE.is_adventure(level.id) and replay_profile.medal(level.id):
-			button.text += "\nMedalla de dominio"
+			button.accessibility_description = "Medalla de dominio"
+		options.add_child(button)
+		level_buttons.append(button)
 		if available and REPLAY.PROFILE.is_adventure(level.id) and progress.is_completed(level.id):
-			var time_button := Button.new()
-			var best: int = replay_profile.best_cs(level.id)
-			time_button.name = "Contrarreloj" + str(level.id).right(1)
-			time_button.text = "Contrarreloj\n" + (REPLAY.PROFILE.format_time(best) if best > 0 else "Sin récord")
-			time_button.accessibility_name = "Contrarreloj " + _adventure_number(level.id)
-			time_button.custom_minimum_size = Vector2(158.0, 54.0)
-			time_button.add_theme_stylebox_override("normal", PAPER_ART.ink_plate(Color("efcf94"), Color("a37443"), 5))
-			time_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			time_button.tooltip_text = "Reto local opcional. Una caída anula la marca; puedes volver a empezar."
-			time_button.pressed.connect(_request_trial.bind(level.id))
-			var options := HBoxContainer.new()
-			options.add_theme_constant_override("separation", 10)
-			entries.add_child(options)
-			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			options.add_child(button)
-			options.add_child(time_button)
-		else:
-			entries.add_child(button)
+			options.add_child(_make_trial(level.id, replay_profile))
 	status = Label.new()
-	var storyline := preload("res://game/features/story/campaign_story.gd").milestone_for(world_id)
-	status.text = str(storyline.get("title", "")) if progress.is_completed(world_id + "_boss") 		else "Sigue el rastro de Tuti · %s y cristales opcionales" % BiomeCollectionArt.label_for(world_id)
 	status.add_theme_color_override("font_color", PAPER_ART.MUTED_INK)
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	status.hide()
 	column.add_child(status)
 	var back := Button.new()
 	back.text = "Volver al mapa"
@@ -142,15 +128,72 @@ func _add_island_scene() -> void:
 	add_child(scene)
 	PAPER_ART.decorate(scene, &"map_edge")
 
-func _detail_with_secret(level_id: String, description: String) -> String:
-	var index := int(level_id.get_slice("_", 3))
-	var registered := FileAccess.file_exists("res://game/data/worlds/%s/secret_%02d.json" % [world_id, index])
-	registered = registered or level_id in ["world_01_level_01", "world_01_level_02", "world_02_level_03"]
-	if not registered:
-		return description
-	var result: Dictionary = progress.levels.get(level_id, {})
-	var mark := "Secreto encontrado" if result.get("secret_discovered", false) else "Busca el desvío"
-	return "%s · %s" % [description, mark]
+func _make_card(level: Dictionary, index: int, available: bool) -> Button:
+	var button := Button.new()
+	button.text = level.name
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	button.custom_minimum_size = Vector2(0, CARD_HEIGHT)
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.disabled = not available
+	button.add_theme_font_size_override("font_size", 22)
+	for skin: StringName in [&"normal", &"hover", &"pressed", &"disabled"]:
+		var style := get_theme_stylebox(skin, &"Button").duplicate() as StyleBoxFlat
+		style.content_margin_top = IMAGE_HEIGHT + 9.0
+		style.content_margin_bottom = 7.0
+		style.content_margin_left = 12.0
+		style.content_margin_right = 12.0
+		if level.id.ends_with("_boss") and available and skin == &"normal":
+			style.bg_color = Color("e5bd78")
+		button.add_theme_stylebox_override(skin, style)
+	var crop := AtlasTexture.new()
+	crop.atlas = PHASE_ATLAS
+	crop.filter_clip = true
+	crop.region = Rect2(Vector2(index, int(world_id.get_slice("_", 1)) - 1) * THUMBNAIL_SIZE, THUMBNAIL_SIZE)
+	var art := TextureRect.new()
+	art.name = "ImagenFase"
+	art.texture = crop
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	art.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	art.offset_left = 7
+	art.offset_right = -7
+	art.offset_top = 7
+	art.offset_bottom = 7 + IMAGE_HEIGHT
+	if not available:
+		art.modulate = Color("b4a997")
+	button.add_child(art)
+	if not available:
+		var lock := PICKER_ICON.new()
+		lock.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		lock.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		lock.offset_left = -44
+		lock.offset_right = -10
+		lock.offset_top = 10
+		lock.offset_bottom = 44
+		button.add_child(lock)
+	button.pressed.connect(_request_level.bind(level.id))
+	return button
+
+
+func _make_trial(level_id: String, replay_profile: RefCounted) -> Button:
+	var button := Button.new()
+	var best: int = replay_profile.best_cs(level_id)
+	var mark: String = REPLAY.PROFILE.format_time(best) if best > 0 else "Sin récord"
+	button.name = "Contrarreloj" + level_id.right(1)
+	button.accessibility_name = "Contrarreloj " + _adventure_number(level_id)
+	button.accessibility_description = mark
+	button.tooltip_text = "Contrarreloj · " + mark
+	button.custom_minimum_size = Vector2(50.0, 53.0)
+	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	button.add_theme_stylebox_override("normal", PAPER_ART.ink_plate(Color("efcf94"), Color("a37443"), 0))
+	var clock := PICKER_ICON.new()
+	clock.kind = PICKER_ICON.Kind.CLOCK
+	clock.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	clock.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	button.add_child(clock)
+	button.pressed.connect(_request_trial.bind(level_id))
+	return button
 
 
 func _layout() -> void:
@@ -158,8 +201,8 @@ func _layout() -> void:
 	var physical: Rect2i = DisplayServer.get_display_safe_area()
 	if OS.has_feature("android") and physical.has_area():
 		safe = get_viewport().get_screen_transform().affine_inverse() * Rect2(physical)
-	var width: float = minf(760, safe.size.x - 40)
-	var height: float = minf(650, safe.size.y - 40)
+	var width: float = minf(984, safe.size.x - 34)
+	var height: float = minf(598, safe.size.y - 34)
 	_panel.position = safe.position + Vector2((safe.size.x - width) / 2.0, (safe.size.y - height) / 2.0)
 	_panel.size = Vector2(width, height)
 
@@ -186,9 +229,11 @@ func _request_level(id: String, trial := false) -> void:
 		return
 	var target: String = ForestAdventureCatalog.scene_for(id, progress, WorldCatalog.preview_routes())
 	if target.is_empty():
+		status.show()
 		status.text = "Nudor requiere las tres aventuras del bosque." if id == "world_01_boss" else "Completa la aventura anterior."
 		return
 	_loading = true
+	status.show()
 	status.text = "Preparando contrarreloj…" if trial else "Preparando aventura…"
 	await get_tree().process_frame
 	if trial:
