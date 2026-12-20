@@ -8,6 +8,7 @@ var _lit := false
 var _ready_for_input := false
 var _progress := 0.0
 var _pulse := 0.0
+var _frozen := false
 var _time := 0.0
 var _stage: ForestStage
 var _face := Sprite2D.new()
@@ -44,10 +45,19 @@ func _process(delta: float) -> void:
 		return
 	var dx := hero.global_position.x - global_position.x
 	if absf(dx) > 1050.0:
-		_pulse = 0.0
+		if _pulse > 0.0:
+			_pulse = 0.0
+			_face.rotation = 0.0
+			_glass.set_shader_parameter("flash", 0.0)
+			queue_redraw()
 		return
 	var host := _stage.get_parent()
 	var still: bool = "settings" in host and is_instance_valid(host.settings) and host.settings.menu_reduced_motion
+	if still and _frozen and _pulse == 0.0:
+		return
+	if still != _frozen:
+		_frozen = still
+		queue_redraw()
 	_time = 0.0 if still else fmod(_time + delta, TAU * 20.0)
 	var was_pulsing := _pulse > 0.0
 	_pulse = 0.0 if still else maxf(0.0, _pulse - delta * 2.8)
