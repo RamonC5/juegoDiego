@@ -116,18 +116,21 @@ func _run() -> void:
 		paused = false
 		await step(3)
 	var ending: Control = load("res://game/boot/campaign_ending.tscn").instantiate()
-	ending.set("progress", LevelProgress.new(scratch + ".json"))
+	var finale_profile := LevelProgress.new(scratch + ".json")
+	ending.set("progress", finale_profile)
 	root.add_child(ending)
+	current_scene = ending
 	await process_frame
-	check(is_instance_valid(ending.skip_button) and ending.skip_button.visible,
-		"Final real y botón para omitir el puente")
+	check(is_instance_valid(ending.skip_button) and ending.skip_button.visible
+		and ending.skip_button.text == "Volver al mapa",
+		"Final real disponible; aún no completa por omitir la fuga")
 	ending.skip_button.pressed.emit()
 	await process_frame
-	check(ending.get_viewport().gui_get_focus_owner() == ending.return_button,
-		"Creditos con botón Volver al mapa enfocado")
-	ending.return_button.pressed.emit()
-	await process_frame
-	check(str(current_scene.scene_file_path).ends_with("entrance.tscn"), "Desde el final vuelve al mapa para rejugar")
+	check(is_instance_valid(current_scene) and str(current_scene.scene_file_path).ends_with("entrance.tscn"),
+		"Desde la fuga se vuelve al mapa para rejugar")
+	check(not finale_profile.is_completed("campaign_tuti_rescue")
+		and finale_profile.is_completed("world_08_boss"),
+		"Volver desde la fuga no registra el rescate ni borra a Calderón")
 	current_scene.queue_free()
 	await process_frame
 	await preload("res://tools/tests/audio_cleanup.gd").flush(self)
