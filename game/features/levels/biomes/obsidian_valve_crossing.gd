@@ -230,10 +230,6 @@ func _physics_process(delta: float) -> void:
 		queue_redraw()
 	if mode == DRIVE and not _steam_stops.is_empty() and settled():
 		_ride_steam(hero, delta)
-	if phase_number == 3 and hero.position.x > left_bank + 14.0 and hero.position.x < right_bank - 14.0 			and hero.position.y >= lava_surface() + 8.0:
-		# La cota visible y el contacto caliente comparten la misma superficie.
-		var source := Vector2(clampf(hero.position.x, left_bank + 48.0, right_bank - 48.0), lava_surface())
-		hero.take_damage(stage.to_global(source))
 
 
 func _ride_steam(hero: DiegoPlayer, delta: float) -> void:
@@ -296,11 +292,6 @@ func _draw() -> void:
 	var line_y := 653.0 if practice else 695.0
 	if phase_number == 3 and not practice:
 		_draw_diversion(span)
-	elif forged_channel:
-		# La lava visible se extiende bajo las antiguas piedras retiradas.
-		draw_rect(Rect2(left_bank, 724.0, span, 460.0), Color("71312e"))
-		draw_rect(Rect2(left_bank, 724.0, span, 27.0), Color("ed682f"))
-		draw_line(Vector2(left_bank, 724), Vector2(right_bank, 724), Color("ffbd69"), 6.0)
 	# Todo tubo pasa DEBAJO del suelo y conserva su forma cuando se corta
 	# la presión; el desplazamiento del émbolo y del mando también es visible.
 	if not practice:
@@ -353,12 +344,8 @@ func _draw_steam_chimney(index: int) -> void:
 
 func _draw_diversion(span: float) -> void:
 	var surface := lava_surface()
-	# El telón de basalto cubre el antiguo cauce fijo; la lámina que queda
-	# coincide con la región física de calor. No altera fondos ni arenas.
-	draw_rect(Rect2(left_bank, 724.0, span, 465.0), Color("4a3039"))
-	draw_rect(Rect2(left_bank, surface, span, 1150.0 - surface), Color("71312e"))
-	draw_rect(Rect2(left_bank, surface, span, 27.0), Color("ed682f"))
-	draw_line(Vector2(left_bank, surface), Vector2(right_bank, surface), Color("ffbd69"), 5.3, true)
+	# El cauce y su contacto se dibujan en el campo común de lava.
+	# Solo se conservan aquí las piezas de la compuerta del aliviadero.
 	if mode == COOL:
 		var sluice := Rect2(left_bank + span * 0.5 - 45, 668, 90, surface - 641.0)
 		ART.slab(self, sluice, ART.IRON, Color("956b54"))

@@ -272,6 +272,13 @@ func _on_health_changed(health: int) -> void:
 	_refresh()
 
 
+func invalidate_fall() -> void:
+	if trial:
+		invalid_trial = true
+		_refresh()
+		_refresh_hud()
+
+
 func _on_respawn(_at: Vector2) -> void:
 	_armed.clear()
 	_zone_time.clear()

@@ -23,6 +23,8 @@ var _tile_material: ShaderMaterial
 var _world_palette: Array
 var _secret_data: Dictionary = {}
 var campaign_secret: CampaignSecret
+var volcano_lava: Node2D
+var _lava_recovery := -1
 
 
 func _ready() -> void:
@@ -48,6 +50,13 @@ func _ready() -> void:
 			if original_definition != null:
 				_secret_data.x = route_pacing.project(float(info.x))
 	super._ready()
+	if DEFINITION.world_id == "world_08" and DEFINITION.level_number in [1, 2, 3]:
+		volcano_lava = load("res://game/features/levels/biomes/obsidian_lava_field.gd").new()
+		volcano_lava.name = "CauceDeLava"
+		volcano_lava.stage = self
+		add_child(volcano_lava)
+		var lesson := "La lava burbujea antes de lanzar una bola. Salta cuando vuelva a bajar. Una caída cuesta un corazón."
+		set_meta(&"biome_help", str(get_meta(&"biome_help", "")) + " " + lesson)
 
 
 func _install_route_dynamics() -> void:
@@ -114,21 +123,31 @@ func _add_platform(rect: Rect2, ground: bool, visible_art: bool = true) -> void:
 
 
 func _build_scenery() -> void:
-	if DEFINITION.world_id == "world_08":
-		var magma := Node2D.new()
-		magma.z_index = -7
-		magma.draw.connect(_draw_lava.bind(magma))
-		add_child(magma)
+	# La escenografía de campaña sale del fondo del bioma, no del bosque.
+	# El campo de lava se instala cuando termina la geometría del volcán.
+	pass
 
 
-func _draw_lava(magma: Node2D) -> void:
-	var spans: Array[Rect2] = DEFINITION.ground_sections.duplicate()
-	spans.sort_custom(func(a: Rect2, b: Rect2) -> bool: return a.position.x < b.position.x)
-	var edge: float = 0.0
-	for land in spans:
-		if land.position.x > edge:
-			var width: float = land.position.x - edge
-			magma.draw_rect(Rect2(edge, 723, width, 460), Color("71312e"))
-			magma.draw_rect(Rect2(edge, 723, width, 28), Color("ed682f"))
-			magma.draw_line(Vector2(edge, 724), Vector2(land.position.x, 724), Color("ffbd69"), 6.0)
-		edge = maxf(edge, land.end.x)
+func fall_into_volcano() -> void:
+	if not is_instance_valid(player) or player.dead or player.celebrating or completed:
+		return
+	_lava_recovery = player.health - 1
+	var replay := get_node_or_null("Dominio")
+	if is_instance_valid(replay):
+		replay.call("invalidate_fall")
+	if _lava_recovery <= 0:
+		_lava_recovery = -1
+		player._die()
+	else:
+		respawn_player()
+		hint_requested.emit("La lava te quitó un corazón. Conservas las llaves y reapareces en el último farol.")
+
+
+func remaining_health_on_respawn() -> int:
+	var remaining := _lava_recovery
+	_lava_recovery = -1
+	return remaining
+
+
+func lava_camera_floor(at: Vector2) -> float:
+	return volcano_lava.lava_camera_floor(at) if is_instance_valid(volcano_lava) else 0.0

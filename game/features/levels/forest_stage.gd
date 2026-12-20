@@ -847,6 +847,10 @@ func _capture_checkpoint_mechanisms() -> void:
 				_remember_checkpoint_activation(station.mechanism_id, gate.definition.position.x + 38.0)
 
 
+func remaining_health_on_respawn() -> int:
+	return -1
+
+
 func respawn_player() -> void:
 	# Reaplicar el estado consolidado, incluido el collider: omitir un reset no restaura
 	# un portón que se haya quedado bloqueado con las dianas resueltas al otro lado.
@@ -882,7 +886,7 @@ func respawn_player() -> void:
 	for spring in spring_pads:
 		if not _is_before_respawn(spring.position.x):
 			spring.reset_target()
-	player.respawn(respawn_position)
+	player.respawn(respawn_position, remaining_health_on_respawn())
 	if is_instance_valid(firefly) and firefly.awake:
 		firefly.position = player.position + Vector2(-75, -135)
 	for platform in moving_platforms:

@@ -942,7 +942,7 @@ func _leave_ride() -> void:
 		forest_ride_mount.dismount()
 
 
-func respawn(at: Vector2) -> void:
+func respawn(at: Vector2, remaining_health := -1) -> void:
 	set_paraglider_pose(false)
 	_leave_ride()
 	_reset_stride()
@@ -953,7 +953,7 @@ func respawn(at: Vector2) -> void:
 	release_vine_on_failure()
 	global_position = at
 	velocity = Vector2.ZERO
-	health = maximum_health
+	health = maximum_health if remaining_health < 0 else clampi(remaining_health, 1, maximum_health)
 	dead = false
 	celebrating = false
 	invulnerability = 0.0

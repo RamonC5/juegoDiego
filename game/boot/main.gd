@@ -28,6 +28,7 @@ var _result: Dictionary = {}
 var _top_panel: PanelContainer
 var _key_counter: Label
 var _look_ahead: float = 0.0
+var _lava_framing := 0.0
 var _objective: Label
 var _pause_objective: Label
 var _next_level_button: Button
@@ -134,7 +135,15 @@ func _update_camera(delta: float) -> void:
 	# Un desplazamiento vertical de Diego mueve la cámara la misma distancia.
 	# Sin límite de velocidad: una caída a 900 px/s no puede dejar la cámara atrás.
 	if not get_tree().paused:
-		_camera.position.y = clampf(player.position.y - 240.0, -170.0, 1020.0)
+		var at_y := player.position.y - 240.0
+		var campaign := stage as CampaignStage
+		if is_instance_valid(campaign) and is_instance_valid(campaign.volcano_lava):
+			var half_height := get_viewport_rect().size.y * 0.5
+			var lower_edge := campaign.lava_camera_floor(player.position)
+			var offset := clampf(lower_edge - half_height - at_y, 0.0, 212.0)
+			_lava_framing = move_toward(_lava_framing, offset, delta * 580.0)
+			at_y += _lava_framing
+		_camera.position.y = clampf(at_y, -170.0, 1020.0)
 
 
 

@@ -65,3 +65,22 @@ las válvulas. El rescate y el resultado guardado son los mismos.
 
 Godot 4.7.2, física de 60 Hz. No sustituye una primera partida en teléfono
 real ni mide duración humana, rendimiento Android o combate activo de ruta.
+
+
+## Lava bajo los saltos · 0.41.1
+
+El cauce empieza en los huecos físicos, no en la lava pintada del fondo. La
+cámara deja ver una franja de la superficie cerca de los cruces. Caer resta
+exactamente un corazón y vuelve al último farol o al inicio sin curar a Diego
+ni quitar llaves. Si era el último corazón, sale el reintento de siempre.
+
+Los surtidores se sitúan en los huecos, no sobre un aterrizaje. El burbujeo
+visible dura 1,03 s antes de la bola vertical. La frecuencia y altura suben
+entre las tres fases; al drenar el cauce en 8-3, sus surtidores se apagan. Un
+impacto usa el daño normal y no atraviesa plataformas. Los bancos y secretos
+permanecen seguros; no cambia Calderón ni el desenlace. La pausa congela la
+erupción y una caída invalida el intento de contrarreloj.
+
+Consultar `test_volcano_lava.gd` (caídas, coste exacto, reintento, pausa,
+impacto y drenaje) y `test_world_08.gd` (los tres recorridos, sin recolocar a
+Diego). Son comprobaciones automatizadas, no una partida en teléfono físico.

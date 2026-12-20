@@ -1,0 +1,255 @@
+extends Node2D
+## Cauce físico de las tres aventuras. Una misma cota define dibujo, caída
+## y nacimiento de los proyectiles; el aliviadero puede bajar esa cota.
+const VIEW := preload("res://game/assets/textures/entrance/adventure_scenes_v001.png")
+const MAGMA_CROP := Rect2(529, 1458, 478, 76)
+const NORMAL_Y := 714.0
+const BALL_RADIUS := 15.0
+const WARNING := 1.03
+const SPAN_PAD := 5.0
+const GRAVITY := 1700.0
+const LOCAL_VIEW := 950.0
+var stage: CampaignStage
+var pools: Array[Dictionary] = []
+var visible_slots: Array[int] = []
+var _draw_time := 0.0
+var _art_tick := -1
+var _last_view_x := INF
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_PAUSABLE
+	process_physics_priority = 14
+	z_index = -6
+	stage.biome_respawned.connect(_reset)
+	var ground := stage.DEFINITION.ground_sections.duplicate()
+	ground.sort_custom(func(a: Rect2, b: Rect2): return a.position.x < b.position.x)
+	var controlled: Array = stage.get_meta(&"obsidian_pressure_crossings", [])
+	var bank := 0.0
+	for land: Rect2 in ground:
+		if land.position.x - bank > 13.0:
+			var overlay := false
+			for crossing in controlled:
+				if minf(land.position.x, crossing.right_bank) - maxf(bank, crossing.left_bank) > 2.0:
+					overlay = true
+					break
+			if not overlay:
+				_add_pool(bank, land.position.x, null)
+		bank = maxf(bank, land.end.x)
+	for crossing in controlled:
+		_add_pool(crossing.left_bank, crossing.right_bank, crossing)
+	pools.sort_custom(func(a: Dictionary, b: Dictionary): return a.left < b.left)
+
+
+func _add_pool(left: float, right: float, crossing: Node2D) -> void:
+	# La cámara secreta se queda seca y conserva su suelo; tampoco se
+	# introducen surtidores en claros, faroles ni en la arena de Calderón.
+	var lower := stage.campaign_secret
+	if is_instance_valid(lower) and lower.lower and left < lower.position.x + lower.WIDTH and right > lower.position.x:
+		if left < lower.position.x - 20.0:
+			_add_pool(left, lower.position.x - 2.0, null)
+		if right > lower.position.x + lower.WIDTH + 20.0:
+			_add_pool(lower.position.x + lower.WIDTH + 2.0, right, null)
+		return
+	var slot := pools.size()
+	var vent := (left + right) * 0.5
+	if is_instance_valid(crossing):
+		var decks: Array[Rect2] = crossing.supports_for(1)
+		# En hueco entre apoyos, nunca sobre la posición de aterrizaje.
+		# Alternar lado; los pasos de aprendizaje solo tienen un surtidor.
+		if decks.size() >= 3:
+			var at := mini(decks.size() - 2, floori((decks.size() - 2) / 2.0) + slot % 2)
+			vent = (decks[at].end.x + decks[at + 1].position.x) * 0.5
+	var period: float = [4.55, 4.12, 3.75][stage.DEFINITION.level_number - 1]
+	var lift: float = [169.0, 205.0, 220.0][stage.DEFINITION.level_number - 1]
+	pools.append({"left": left, "right": right, "cross": crossing, "vent": vent,
+		"period": period, "velocity": sqrt(2.0 * GRAVITY * lift), "lift": lift,
+		"clock": 0.0, "offset": float(slot % 3) * 0.17, "spent": false,
+		"vented": right - left >= 86.0})
+
+
+func surface(pool: Dictionary) -> float:
+	var crossing = pool.cross
+	return crossing.lava_surface() if is_instance_valid(crossing) and crossing.phase_number == 3 else NORMAL_Y
+
+
+func vents_open(pool: Dictionary) -> bool:
+	var crossing = pool.cross
+	# El lecho drenado es la alternativa que evita las erupciones.
+	return pool.vented and not (is_instance_valid(crossing) and crossing.phase_number == 3
+		and crossing.mode == 1 and crossing.lava_surface() > 766.0)
+
+
+func _reset(at: Vector2) -> void:
+	for pool in pools:
+		pool.clock = 0.0
+		pool.spent = false
+	_last_view_x = INF
+	_update_art(at.x)
+	queue_redraw()
+
+
+func lava_camera_floor(at: Vector2) -> float:
+	# Conservar una banda del cauce en pantalla durante el salto cerca
+	# del borde. La cámara no persigue un desagüe muy por debajo de Diego.
+	var framing := 0.0
+	for pool in pools:
+		var dist := maxf(maxf(pool.left - at.x, at.x - pool.right), 0.0)
+		if dist > 285.0:
+			continue
+		var horizon := surface(pool)
+		if horizon - at.y > 485.0:
+			continue
+		framing = maxf(framing, (horizon + 57.0) * (1.0 - smoothstep(118.0, 285.0, dist))
+			+ (at.y + 120.0) * smoothstep(118.0, 285.0, dist))
+	return framing
+
+
+func ball_at(pool: Dictionary, clock_at: float) -> Vector2:
+	var elapsed: float = clock_at - pool.period + pool.offset
+	var air: float = elapsed * pool.velocity - 0.5 * GRAVITY * elapsed * elapsed
+	if elapsed < 0.0 or air <= 0.0:
+		return Vector2.INF
+	return Vector2(pool.vent, surface(pool) - air)
+
+
+func _physics_process(delta: float) -> void:
+	var hero := stage.player
+	if not is_instance_valid(hero) or hero.dead or hero.celebrating or stage.completed:
+		return
+	var at := hero.position
+	_update_art(at.x)
+	_draw_time += delta
+	var draw_tick := floori(_draw_time * 24.0)
+	if draw_tick != _art_tick and not visible_slots.is_empty():
+		_art_tick = draw_tick
+		queue_redraw()
+	for i in visible_slots:
+		var pool := pools[i]
+		var y := surface(pool)
+		if at.x > pool.left + SPAN_PAD and at.x < pool.right - SPAN_PAD and at.y >= y + 1.0:
+			stage.call_deferred("fall_into_volcano")
+			return
+		if not vents_open(pool) or at.x < pool.left - 295.0 or at.x > pool.right + 295.0:
+			if pool.clock > 0.0:
+				pool.clock = 0.0
+				pool.spent = false
+			continue
+		var before := ball_at(pool, pool.clock)
+		pool.clock += delta
+		if pool.clock > pool.period - pool.offset + 2.0 * pool.velocity / GRAVITY + 0.085:
+			pool.clock = 0.0
+			pool.spent = false
+		_ball_hit(hero, pool, before)
+
+
+func _ball_hit(hero: DiegoPlayer, pool: Dictionary, before: Vector2) -> void:
+	if pool.spent:
+		return
+	var now := ball_at(pool, pool.clock)
+	if not now.is_finite() or absf(hero.position.x - now.x) > 48.0:
+		return
+	var last := before if before.is_finite() else Vector2(now.x, surface(pool))
+	var core := hero.position - Vector2(0, 23.0 if hero.crouching else 43.0)
+	var contact := Geometry2D.get_closest_point_to_segment(core, last, now)
+	if contact.distance_squared_to(core) > pow(BALL_RADIUS + 14.0, 2.0):
+		return
+	# No golpear desde abajo a través de una plataforma ya alcanzada.
+	var query := PhysicsRayQueryParameters2D.create(contact, core, 1)
+	if contact.distance_squared_to(core) < 1.0 or get_world_2d().direct_space_state.intersect_ray(query).is_empty():
+		pool.spent = hero.take_damage(contact)
+
+
+func _update_art(at: float) -> void:
+	if absf(at - _last_view_x) < 24.0:
+		return
+	_last_view_x = at
+	var fresh: Array[int] = []
+	for i in pools.size():
+		var p := pools[i]
+		if p.left <= at + LOCAL_VIEW and p.right >= at - LOCAL_VIEW:
+			fresh.append(i)
+	if fresh != visible_slots:
+		for i in visible_slots:
+			if not fresh.has(i):
+				pools[i].clock = 0.0
+				pools[i].spent = false
+		visible_slots = fresh
+		queue_redraw()
+
+
+func _draw() -> void:
+	for i in visible_slots:
+		var p := pools[i]
+		var y := surface(p)
+		var left: float = p.left
+		var right: float = p.right
+		var width := right - left
+		draw_rect(Rect2(left, y, width, 336.0), Color("622b2c"))
+		var cursor := left
+		while cursor < right:
+			var span := minf(338.0, right - cursor)
+			var art := Rect2(MAGMA_CROP.position, Vector2(MAGMA_CROP.size.x * span / 338.0, MAGMA_CROP.size.y))
+			draw_texture_rect_region(VIEW, Rect2(cursor, y + 2.0, span, 108.0), art, Color("fdb683"), false, true)
+			cursor += span
+		draw_rect(Rect2(left, y + 109.0, width, 115.0), Color("8a3830"))
+		_draw_molten_skin(left, right, y)
+		if vents_open(p):
+			_draw_vent(p, y)
+
+
+func _draw_molten_skin(left: float, right: float, y: float) -> void:
+	var lip := PackedVector2Array()
+	var lower := PackedVector2Array()
+	var hues := PackedColorArray()
+	var count := maxi(2, ceili((right - left) / 22.0))
+	for i in range(count + 1):
+		var x := lerpf(left, right, float(i) / count)
+		var pulse := sin((x - left) * 0.036 - _draw_time * 2.0)
+		var veins := sin((x - left) * 0.017 + _draw_time * 1.16)
+		lip.append(Vector2(x, y + pulse * 1.6))
+		lower.append(Vector2(x, y + 27.0 + 7.0 * veins + 3.0 * pulse))
+		hues.append(Color("ff9f3c").lerp(Color("ffd27a"), 0.52 + 0.45 * veins))
+	var strip := lip.duplicate()
+	lower.reverse()
+	strip.append_array(lower)
+	for x in lower:
+		hues.append(Color(0.82, 0.22, 0.09, 0.72))
+	draw_polygon(strip, hues)
+	draw_polyline(lip, Color("fff0a2"), 2.7, true)
+	for i in range(1, count, 3):
+		var first := lip[i] + Vector2(0, 7 + sin(_draw_time + float(i)) * 2.4)
+		var last := lip[mini(count, i + 1)] + Vector2(0, 9.0)
+		draw_line(first, last, Color("ffe198b7"), 2.2, true)
+
+
+func _draw_vent(p: Dictionary, y: float) -> void:
+	var at := Vector2(p.vent, y)
+	var warning_age: float = p.clock - (p.period - p.offset - WARNING)
+	if warning_age >= 0.0 and warning_age < WARNING:
+		var charge := warning_age / WARNING
+		for i in 3:
+			var beat := fposmod(charge * 2.0 + i / 3.0, 1.0)
+			var u := 9.0 + 19.0 * beat
+			draw_arc(at + Vector2(0, -4.0 - 20.0 * beat), u, PI, TAU, 15,
+				Color(1.0, 0.88, 0.56, 1.0 - beat * 0.60), 2.6, true)
+		draw_line(at + Vector2(-14, 1), at + Vector2(14, 1), Color("fff3b7"), 4.0, true)
+	var ball := ball_at(p, p.clock)
+	if not ball.is_finite():
+		return
+	var age: float = p.clock - p.period + p.offset
+	var direction := -1.0 if age * GRAVITY > p.velocity else 1.0
+	for i in [3, 2, 1]:
+		var trail := ball + Vector2(sin(float(i) * 2.6) * 7.0, direction * float(i) * 8.0)
+		draw_circle(trail, 9.0 - float(i) * 1.55, Color(1.0, 0.52, 0.18, 0.66 - 0.12 * i), true, -1.0, true)
+	var rock := PackedVector2Array()
+	var glow := PackedColorArray()
+	for i in 12:
+		var ray := Vector2.from_angle(float(i) * TAU / 12.0 + age * 0.9)
+		var deform := sin(float(i) * 3.5 + age * 6.0) * 2.2
+		rock.append(ball + ray * (BALL_RADIUS + deform))
+		glow.append(Color("873d27").lerp(Color("ef7d29"), clampf(0.5 - ray.y * 0.4, 0.0, 1.0)))
+	draw_polygon(rock, glow)
+	draw_polyline(rock + PackedVector2Array([rock[0]]), Color("572d27"), 2.2, true)
+	draw_circle(ball - Vector2(1.0, 3.5), 7.5, Color("ffac4c"), true, -1.0, true)
+	draw_line(ball + Vector2(-4.0, 3.0), ball + Vector2(3.0, -6.0), Color("ffe199"), 2.8, true)
