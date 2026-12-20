@@ -4,6 +4,7 @@ extends Node2D
 ## lane through the hatch, and quieter water where a rib breaks the current.
 ## Coordinates are in the fixed water world, never relative to the camera.
 
+const MATERIAL := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const TIMBER := preload("res://game/assets/textures/environments/costa_de_coral/barca_v002.webp")
 const NET := preload("res://game/assets/textures/environments/costa_de_coral/red_v002.webp")
 const ANCHOR := preload("res://game/assets/textures/environments/costa_de_coral/ancla_v002.webp")
@@ -275,34 +276,41 @@ func draw_flow(canvas: Node2D, offset: Vector2, time: float) -> void:
 func _draw() -> void:
 	if not boarded:
 		# A broken, open training wreck with the cargo deck torn away.
-		draw_texture_rect(TIMBER, Rect2(-238.0, -223.0, 476.0, 94.0), false, Color("729e99"))
-		draw_texture_rect(ANCHOR, Rect2(161.0, -223.0, 78.0, 159.0), false, Color("91afa1"))
-		_draw_rib(RIBS[0], -228.0, 19.0)
-		_draw_rib(RIBS[1], -203.0, 56.0)
+		# Casco de ensayo: los palos rematan dentro de la madera. El
+		# naufragio abierto queda en un plano mate, atravesable.
+		_draw_rib(RIBS[0], -198.0, 19.0, Color("718f78"))
+		_draw_rib(RIBS[1], -185.0, 56.0, Color("89987e"))
+		draw_texture_rect(TIMBER, Rect2(-238.0, -207.0, 476.0, 94.0), false, Color("879f85"))
+		draw_texture_rect(ANCHOR, Rect2(161.0, -205.0, 78.0, 159.0), false, Color("729a91"))
 		return
-	# Fragmented boat sides frame real negative space in the hatch. Reuse
-	# the painted hull's complete curved edges, rope and grain, not a tint
-	# rectangle masquerading as an obstacle.
+	# Costillas del fondo. La silueta curva acaba en las dos tablas
+	# sólidas; nunca tapa la abertura lateral ni la escotilla transitables.
+	var beam_tint := Color("928f66") if not pulsed else Color("8295a1")
+	for i in RIBS.size():
+		var rib := RIBS[i]
+		var side := -1.0 if i == 0 else 1.0
+		_draw_rib(rib, -279.0, -46.0, beam_tint)
+		var lower := Vector2(side * 230.0, -78.0)
+		_grained_beam(lower, lower + Vector2(side * 21.0, -44.0), 22.0, beam_tint)
 	if not cargo_rigged:
-		draw_texture_rect(NET, Rect2(120.0, -259.0, 76.0, 182.0), false, Color("72a29a"))
+		draw_texture_rect(NET, Rect2(120.0, -261.0, 76.0, 182.0), false, Color("7a9389"))
 	var size := TIMBER.get_size()
-	draw_texture_rect_region(TIMBER, Rect2(-251.0, -137.0, 178.0, 105.0),
-		Rect2(0, 0, size.x * 0.41, size.y), Color("739e95"))
-	draw_texture_rect_region(TIMBER, Rect2(73.0, -137.0, 178.0, 105.0),
-		Rect2(size.x * 0.59, 0, size.x * 0.41, size.y), Color("739e95"))
-	var anchor_x := 181.0 if not cargo_rigged or direction > 0.0 else -260.0
-	var anchor_y := -123.0 - (CARGO_ANCHOR_RISE if cargo_rigged else 0.0)
-	draw_texture_rect(ANCHOR, Rect2(anchor_x, anchor_y, 79.0, 194.0), false, Color("92ada3"))
+	var hull_tint := Color("bbb187") if not pulsed else Color("8ba3ab")
+	draw_texture_rect_region(TIMBER, Rect2(-253.0, -147.0, 179.0, 114.0),
+		Rect2(0, 0, size.x * 0.41, size.y), hull_tint)
+	draw_texture_rect_region(TIMBER, Rect2(74.0, -147.0, 179.0, 114.0),
+		Rect2(size.x * 0.59, 0, size.x * 0.41, size.y), hull_tint)
+	_draw_board(BOARDS[2], stage_color)
 	if cargo_rigged:
+		_draw_rigged_anchor()
 		_draw_cargo()
-	for rib in RIBS:
-		_draw_rib(rib, -266.0, -35.0)
-	_draw_board(BOARDS[2], Color(stage_color, 0.97))
+	else:
+		draw_texture_rect(ANCHOR, Rect2(181.0, -123.0, 79.0, 194.0), false, Color("86988e"))
 	if controllable:
 		_draw_hatch_crank()
 	for side in 2:
 		var board := BOARDS[side]
-		_draw_board(board, Color(stage_color, 0.91))
+		_draw_board(board, stage_color.darkened(0.08))
 		var edge := board.end.x if side == 0 else board.position.x
 		var inward := -1.0 if side == 0 else 1.0
 		draw_line(Vector2(edge + inward * 2.0, -69.0), Vector2(edge + inward * 2.0, -43.0),
@@ -316,20 +324,60 @@ func _draw() -> void:
 		_wood_chip(Vector2(edge + inward * 8.0, -59.0), inward)
 
 
+func _draw_rigged_anchor() -> void:
+	# La parte mate del extremo es óxido y barro. Los travesaños
+	# visibles ocupan las cotas reales de la caña y las uñas.
+	var eye := Vector2(direction * 219.0, -51.0 - CARGO_ANCHOR_RISE)
+	var pin := Vector2(direction * 195.0, -271.0)
+	_draw_rope(PackedVector2Array([pin, Vector2(direction * 243.0, -180.0),
+		Vector2(direction * 248.0, -135.0), eye]), Color("716954"), 6.4)
+	var bounds := Rect2(direction * 219.0 - 31.0, eye.y - 7.0, 62.0, 123.0)
+	var crop := Rect2(Vector2(0.0, ANCHOR.get_height() * 0.303), Vector2(ANCHOR.get_width(), ANCHOR.get_height() * 0.696))
+	draw_texture_rect_region(ANCHOR, bounds, crop, Color("bec3a7"))
+	draw_arc(eye, 6.2, 0, TAU, 15, Color("9ea894"), 2.4, true)
+
+
 func _draw_cargo() -> void:
 	var center := cargo_center()
+	var bottom := center.y + _cargo_height() * 0.5
 	var top := center + Vector2(0, -_cargo_height() * 0.5)
 	var rail := Vector2(180.0 * direction, -278.0)
-	var tackle := rail + Vector2(0.0, 25.0)
-	draw_line(tackle, top, Color("354d42"), 7.5, true)
-	draw_line(tackle, top, Color("b9a987"), 3.2, true)
-	draw_arc(tackle, 8.0, 0.0, TAU, 17, Color("b1a288"), 2.8, true)
-	var extent := Rect2(top - Vector2(21.0, 0.0), Vector2(42.0, _cargo_height() + 3.0))
-	# Los travesaños dejan visible el camino por encima o debajo del
-	# aparejo. El único cuerpo sólido coincide con este bulto de carga.
-	draw_texture_rect(NET, extent, false, Color("d2c2a0"))
-	draw_line(Vector2(extent.position.x, extent.end.y - 5.0),
-		Vector2(extent.end.x, extent.end.y - 5.0), Color("75583c"), 6.0, true)
+	var tackle := rail + Vector2(0.0, 12.0)
+	_draw_rope(PackedVector2Array([rail + Vector2(-26 * direction, -13), rail, tackle,
+		top + Vector2(-9.0, 1.0)]), Color("b69a73"), 6.2)
+	_draw_rope(PackedVector2Array([tackle, top + Vector2(9.0, 1.0)]), Color("b69a73"), 5.5)
+	MATERIAL.rivet(self, tackle, 11.0, Color("6b5b40"))
+	draw_arc(tackle + Vector2(-1, -1), 8.5, 2.9, 6.1, 16, Color("bbac82"), 2.0, true)
+	# Las redes cerradas cargan bultos. Permite distinguir el volumen
+	# sólido de los aparejos del fondo; no agranda la caja física.
+	var width := 32.0
+	var extent := Rect2(top - Vector2(width * 0.5, 0), Vector2(width, _cargo_height()))
+	var cloth := Color("a89a74").lerp(Color("877e5c"), _cargo_lift)
+	var sack := PackedVector2Array([Vector2(extent.position.x + 2.0, extent.position.y + 8.0),
+		Vector2(extent.end.x - 3.0, extent.position.y + 5.0), Vector2(extent.end.x - 2.0, bottom - 13.0),
+		Vector2(extent.end.x - 9.0, bottom - 5.0), Vector2(extent.position.x + 3.0, bottom - 9.0)])
+	MATERIAL.facet(self, sack, extent, MATERIAL.SAILCLOTH, cloth, Color("67614e"))
+	draw_texture_rect(NET, extent, false, Color("e2be86"))
+	var hem_y := bottom - 4.0
+	draw_line(Vector2(extent.position.x, hem_y), Vector2(extent.end.x, hem_y), Color("544b36"), 6.0, true)
+	draw_line(Vector2(extent.position.x + 3.0, hem_y - 1.5), Vector2(extent.end.x - 3.0, hem_y - 1.5),
+		Color("c1a175"), 1.7, true)
+
+
+func _draw_rope(points: PackedVector2Array, tint: Color, width: float) -> void:
+	draw_polyline(points, Color("494534"), width + 1.4, true)
+	draw_polyline(points, tint, width * 0.54, true)
+	for i in range(1, points.size()):
+		var from := points[i - 1]
+		var to := points[i]
+		var step := to - from
+		if step.length_squared() < 8.0 * 8.0:
+			continue
+		var cross := step.normalized().orthogonal() * width * 0.32
+		var count := mini(12, floori(step.length() / 9.0))
+		for j in count:
+			var at := from.lerp(to, (float(j) + 0.4) / count)
+			draw_line(at - cross, at + cross + step.normalized() * 2.0, Color(tint.darkened(0.36), 0.65), 1.4, true)
 
 
 func _wood_chip(at: Vector2, side: float) -> void:
@@ -340,36 +388,48 @@ func _wood_chip(at: Vector2, side: float) -> void:
 			Vector2(0.66, 0.78), Vector2(0.38, 0.78)]), TIMBER)
 
 
-func _draw_rib(x: float, top: float, bottom: float) -> void:
+func _draw_rib(x: float, top: float, bottom: float, tint: Color) -> void:
 	var bend := lerpf(top, bottom, 0.7)
 	var upper := Vector2(x * 0.72, top)
 	var knee := Vector2(x, bend)
 	var pier := Vector2(x * 0.86, bottom)
-	_grained_beam(upper, knee, 18.0)
-	_grained_beam(knee, pier, 19.0)
+	_grained_beam(upper, knee, 21.0, tint)
+	_grained_beam(knee, pier, 22.0, tint)
 	for ratio: float in [0.24, 0.58, 0.92]:
 		var bolt := upper.lerp(knee, ratio)
 		draw_circle(bolt, 4.1, Color("596449"), true, -1.0, true)
 		draw_circle(bolt + Vector2(-1, -1), 2.1, Color("a6a47b"), true, -1.0, true)
 
 
-func _grained_beam(a: Vector2, b: Vector2, width: float) -> void:
+func _grained_beam(a: Vector2, b: Vector2, width: float, tint := Color("b4a57e")) -> void:
 	var n := (b - a).normalized().orthogonal() * width * 0.5
 	draw_polygon(PackedVector2Array([a - n, b - n, b + n, a + n]),
-		PackedColorArray([Color("96af9b")]),
+		PackedColorArray([tint, tint, tint.darkened(0.26), tint.darkened(0.32)]),
 		PackedVector2Array([Vector2(0.28, 0.58), Vector2(0.72, 0.58),
 			Vector2(0.72, 0.92), Vector2(0.28, 0.92)]), TIMBER)
-	draw_line(a - n, b - n, Color("81a08d"), 2.0, true)
+	draw_line(a - n, b - n, Color(tint.lightened(0.25), 0.88), 2.4, true)
 
 
 func _draw_board(board: Rect2, tint: Color) -> void:
-	var size := TIMBER.get_size()
-	var grained := Rect2(size.x * 0.18, size.y * 0.58, size.x * 0.65, size.y * 0.33)
-	draw_texture_rect_region(TIMBER, board, grained, tint)
-	draw_line(board.position + Vector2(2, 1), Vector2(board.end.x - 2, board.position.y + 1.0),
-		Color("9ba891"), 2.3, true)
-	for x in [board.position.x + 14.0, board.end.x - 14.0]:
-		draw_circle(Vector2(x, board.position.y + 10.0), 2.7, Color("a8a784"), true, -1.0, true)
+	var a := board.position
+	var b := Vector2(board.end.x, a.y)
+	var c := board.end - Vector2(5.0, 0.0)
+	var d := Vector2(a.x + 5.0, board.end.y)
+	var outline := PackedVector2Array([a, b, b + Vector2(0, board.size.y * 0.59), c, d,
+		a + Vector2(0, board.size.y * 0.67)])
+	if pulsed:
+		MATERIAL.facet(self, outline, board, MATERIAL.IRON, tint, Color("5e7588"))
+		MATERIAL.slab(self, Rect2(a + Vector2(4, 2), Vector2(board.size.x - 8.0, 4.5)), MATERIAL.BRONZE, Color("ac9b89"))
+	else:
+		var uv := PackedVector2Array([Vector2(0.18, 0.57), Vector2(0.84, 0.57), Vector2(0.84, 0.8),
+			Vector2(0.82, 0.93), Vector2(0.20, 0.93), Vector2(0.18, 0.8)])
+		var shade := tint.darkened(0.36)
+		draw_polygon(outline, PackedColorArray([tint, tint, tint.darkened(0.24), shade, shade, shade]), uv, TIMBER)
+		draw_line(a + Vector2(3.0, 2.0), b - Vector2(3.0, -2.0), Color("c6b182"), 2.5, true)
+		draw_line(a + Vector2(6.0, 13.0), b + Vector2(-6.0, 13.0), Color(0.18, 0.19, 0.13, 0.46), 2, true)
+	for x in [a.x + 14.0, b.x - 14.0]:
+		MATERIAL.rivet(self, Vector2(x, a.y + 9.0), 3.8, Color("a99d70"))
+
 
 func _draw_hatch_crank() -> void:
 	var wheel := Vector2(WHEEL.x * direction, WHEEL.y)
@@ -377,7 +437,9 @@ func _draw_hatch_crank() -> void:
 	var flap := pivot + (Vector2(direction, 0.0) if hatch_routed_low else Vector2(0.25 * direction, -0.97)) * 55.0
 	_grained_beam(pivot, flap, 11.0)
 	draw_line(pivot, wheel, Color("8ba69f"), 3.5, true)
-	draw_circle(wheel, 26.0, Color("314c50"), true, -1.0, true)
+	draw_circle(wheel + Vector2(2.0, 3.0), 25.0, Color("233c3c"), true, -1.0, true)
+	draw_circle(wheel, 23.8, Color("3c5650"), true, -1.0, true)
+	draw_arc(wheel + Vector2(-1, -1), 24.0, 2.6, 5.55, 24, Color("887c58"), 2.6, true)
 	draw_arc(wheel, 21.0, 0.0, TAU, 28, Color("d8b484"), 3.8, true)
 	for i in 4:
 		var tip := wheel + Vector2.from_angle(float(i) * PI * 0.5 + _crank + 0.24) * 23.0

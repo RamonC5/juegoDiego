@@ -3,6 +3,7 @@ extends Node2D
 
 const ROOM := preload("res://game/features/levels/biomes/solar_pyramid_room.gd")
 const SAND_ROOM := preload("res://game/features/levels/biomes/solar_sand_room.gd")
+const STONE := preload("res://game/features/levels/biomes/campaign_stone_edges.gd")
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 # Runtime positions clear of the old elevators, heliostats, crystals,
 # rest points and the approved secret.
@@ -93,7 +94,7 @@ func _draw_gallery(panel: Node2D, width: float, is_entrance: bool, phase: int) -
 		var shell := slope.duplicate()
 		shell.append(Vector2(width, slope[-1].y))
 		shell.append(Vector2(width, 600))
-		ART.sandstone(panel, shell, Rect2(0, slope[-1].y, width, 600 - slope[-1].y),
+		STONE.sandstone(panel, shell, Rect2(0, slope[-1].y, width, 600 - slope[-1].y),
 			0.04, Color("d3c09d"), Color("756178"))
 		panel.draw_polyline(slope, Color("d8b381"), 9.0, true)
 		for tier in 8:
@@ -107,32 +108,71 @@ func _draw_gallery(panel: Node2D, width: float, is_entrance: bool, phase: int) -
 		panel.draw_polyline(portal, Color("af8e75"), 11.0, true)
 		ART.rivet(panel, Vector2(entry_x, 146), 13, Color("cda876"))
 	else:
-		panel.draw_rect(panel_rect, h)
+		var panel_id := floori(panel.position.x / SPAN)
+		var pattern := posmod(panel_id + phase * 7, 5)
+		var hall: Color = [Color("604e52"), Color("624642"), Color("56404c")][phase - 1]
+		panel.draw_rect(panel_rect, h.lerp(hall, 0.74))
+		# Aprieta el aparejo en las esquinas y alterna bloques altos y bajos.
+		# La decoración no perfila una plataforma falsa en el fondo.
 		for row in 9:
 			var y := 69.0 * row - 36.0
-			var block_width := SPAN / 5.0
-			var offset := 0.0 if (row % 2 == 0) else block_width * 0.5
-			for i in 6:
+			var block_width := SPAN / (4.0 + float(posmod(row + pattern, 3)))
+			var offset := 0.0 if (row % 2 == 0) else block_width * 0.42
+			for i in 8:
 				var left := maxf(0.0, i * block_width - offset)
 				var right := minf(width, (i + 1) * block_width - offset)
 				if right - left < 6.0:
 					continue
-				var block := Rect2(left, y, right - left - 1.0, 67.0)
-				var tint := Color("797078").lightened(0.035 * float((row + i) % 4))
-				_masonry(panel, block, tint, 0.02 + 0.09 * float((row + i) % 5))
-		# La cámara ve hornacinas con dovelas, sombra de contacto, jambas
-		# y un alféizar. No se confunden con salidas activas del muro frontal.
-		for u: float in [0.26, 0.76]:
-			_draw_arch(panel, width * u, 385.0)
-		# Dintel de las dos cotas visibles; cada capitel cambia la sombra.
-		for u: float in [0.019, 0.49, 0.97]:
-			var x := width * u
-			_masonry(panel, Rect2(x - 11.0, 159.0, 22.0, 419.0), Color("766879"), 0.18)
-			for y: float in [156.0, 374.0, 579.0]:
-				_masonry(panel, Rect2(x - 22.0, y, 44.0, 17.0), Color("a28980"), 0.31)
+				var block := Rect2(left, y, right - left - 1.6, 66.0)
+				var trim := float(posmod(row * 17 + i * 7 + panel_id * 11, 13)) / 12.0
+				var tint := hall.lightened(0.12 + trim * 0.20)
+				_masonry(panel, block, tint, 0.03 + 0.28 * trim)
+				if (row + i * 3 + panel_id) % 6 == 0 and right - left > 46.0:
+					panel.draw_line(block.position + Vector2(9, 3),
+						Vector2(block.end.x - 12, block.position.y + 3), Color("dcc2a32f"), 1.5, true)
+		match pattern:
+			0:
+				_draw_arch(panel, width * 0.43, 389.0)
+			1, 3:
+				_draw_arch(panel, width * 0.24, 410.0)
+				_draw_arch(panel, width * 0.72, 383.0)
+			2:
+				_carved_stele(panel, Vector2(width * 0.61, 460), phase)
+			4:
+				_carved_stele(panel, Vector2(width * 0.28, 430), phase)
+				_draw_arch(panel, width * 0.74, 397.0)
+		var buttress_x := width * (0.93 if pattern % 2 == 0 else 0.08)
+		_masonry(panel, Rect2(buttress_x - 17.0, 94.0, 34.0, 483.0), hall.lightened(0.20), 0.16)
+		for y: float in [122.0, 379.0, 569.0]:
+			_masonry(panel, Rect2(buttress_x - 25.0, y, 50.0, 16.0), hall.lightened(0.30), 0.27)
 
 	panel.draw_line(Vector2(0, 593), Vector2(width, 593), Color("b18c7252"), 5.0)
 
+
+
+func _carved_stele(panel: Node2D, foot: Vector2, phase: int) -> void:
+	var plaque := Rect2(foot - Vector2(49, 201), Vector2(98, 193))
+	_masonry(panel, plaque.grow(6.0), Color("473846"), 0.19)
+	_masonry(panel, plaque, Color("7d6865"), 0.27)
+	var centre := plaque.get_center() - Vector2(0, 20)
+	var incised := Color("534352")
+	if phase == 1:
+		panel.draw_arc(centre, 24.0, 0.0, TAU, 22, incised, 3.2, true)
+		for ray in 8:
+			var axis := Vector2.from_angle(float(ray) * TAU / 8.0)
+			panel.draw_line(centre + axis * 30.0, centre + axis * 37.0, incised, 3.1, true)
+	elif phase == 2:
+		for i in 3:
+			var top := centre + Vector2(-30, i * 14)
+			panel.draw_polyline(PackedVector2Array([top, top + Vector2(27, -16), top + Vector2(62, 0)]), incised, 3.2, true)
+	else:
+		panel.draw_line(centre - Vector2(30, 0), centre + Vector2(30, 0), incised, 4.0, true)
+		panel.draw_line(centre + Vector2(0, -18), centre + Vector2(0, 35), incised, 4.0, true)
+		for sign_value: float in [-1, 1]:
+			var bowl := centre + Vector2(26 * sign_value, 22)
+			panel.draw_arc(bowl, 12.0, 0.0, PI, 12, incised, 3.0, true)
+	for y in [plaque.end.y - 36, plaque.end.y - 24]:
+		panel.draw_line(Vector2(plaque.position.x + 19, y), Vector2(plaque.end.x - 20, y), incised, 2.0, true)
 
 
 func _draw_arch(panel: Node2D, x: float, floor_y: float) -> void:
@@ -149,7 +189,7 @@ func _draw_arch(panel: Node2D, x: float, floor_y: float) -> void:
 		var box := Rect2(relief[0], Vector2.ZERO)
 		for p in relief:
 			box = box.expand(p)
-		ART.sandstone(panel, relief, box, 0.11 + 0.07 * (j % 4),
+		STONE.sandstone(panel, relief, box, 0.11 + 0.07 * (j % 4),
 			Color("b29387"), Color("5b4b60"))
 	var sill := Rect2(x - 98.0, floor_y - 2.0, 196.0, 15.0)
 	_masonry(panel, sill, Color("9b7f78"), 0.39)
@@ -162,7 +202,7 @@ func _masonry(panel: Node2D, stone: Rect2, tint: Color, grain: float) -> void:
 	var a := stone.position
 	var b := stone.end
 	var chip := minf(6.0, minf(stone.size.x, stone.size.y) * 0.22)
-	ART.sandstone(panel, PackedVector2Array([a + Vector2(chip, 0), Vector2(b.x - chip, a.y),
+	STONE.sandstone(panel, PackedVector2Array([a + Vector2(chip, 0), Vector2(b.x - chip, a.y),
 		Vector2(b.x, a.y + chip), b - Vector2(0, chip), b - Vector2(chip, 0),
 		Vector2(a.x + chip, b.y), Vector2(a.x, b.y - chip), a + Vector2(0, chip)]),
 		stone, grain, tint, tint.darkened(0.25))

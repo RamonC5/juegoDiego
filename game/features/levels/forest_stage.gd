@@ -2,6 +2,8 @@ class_name ForestStage
 extends Node2D
 ## Construye el nivel desde sus datos y emite hechos; boot gestiona UI y progreso.
 
+const BIG_FAUNA := preload("res://game/features/enemies/fauna/big_encounter_plan.gd")
+
 signal hint_requested(text: String)
 signal counts_changed(leaves: int, crystals: int)
 signal keys_changed(collected: int, required: int)
@@ -241,6 +243,7 @@ func start(hero: DiegoPlayer) -> void:
 		load("res://game/features/enemies/fauna/coral_fauna_layout.gd").prepare(self)
 	if _authored_campaign:
 		load("res://game/features/enemies/fauna/journey_encounters.gd").prepare(self)
+		BIG_FAUNA.prepare(self)
 	for crossing in vine_crossings:
 		crossing.attach_player(hero)
 	for index in DEFINITION.enemy_spawns.size():
@@ -265,7 +268,7 @@ func _spawn_enemy(index: int) -> ForestEnemy:
 		var is_coral := DEFINITION.world_id == "world_02" and DEFINITION.level_number <= 3
 		var native: BiomeEnemy = load("res://game/features/enemies/fauna/coral_enemy.gd").new() \
 			if is_coral else BiomeEnemy.new()
-		native.design = design
+		native.design = BIG_FAUNA.profile(self, index, design)
 		enemy = native
 	enemy.spawn_index = index
 	enemy.position = Vector2(spec.x, spec.y)

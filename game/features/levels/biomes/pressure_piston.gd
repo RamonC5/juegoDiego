@@ -43,7 +43,7 @@ func _draw() -> void:
 	var lip := PackedVector2Array([Vector2(-half, 0), Vector2(half, 0), Vector2(half - 5, 15),
 		Vector2(half - 23, 22), Vector2(16 - half, 22), Vector2(2 - half, 13)])
 	ART.facet(self, lip, Rect2(-half - 1, 0, deck_width + 2, 22), ART.OBSIDIAN, Color("d0b8a6"), Color("947b84"))
-	draw_line(Vector2(5 - half, -0.5), Vector2(half - 5, -0.5), Color("c2ab9a"), 2.4, true)
+	ART.physical_edge(self, Vector2(-half, 0.0), Vector2(half, 0.0), Color("403039"), Color("e2cab0"))
 	ART.slab(self, Rect2(-11, 19, 22, stroke + 27), ART.IRON, Color("d2c3b4"))
 	draw_line(Vector2(-5, 23), Vector2(-5, stroke + 44), Color("e6c6a9"), 2.0, true)
 	ART.slab(self, Rect2(-27, stroke + 31, 54, 42), ART.IRON, IRON)

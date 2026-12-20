@@ -101,10 +101,15 @@ func _draw_coast(w: float) -> void:
 	# El cable termina en la argolla del propio raster y nace por encima
 	# del recorrido del cabrestante, no de una raya que atraviesa la cabina.
 	var high := definition.start_position if definition.start_position.y < definition.end_position.y else definition.end_position
-	var support := high - position - Vector2(0.0, 106.0)
+	# El polipasto viaja alineado con la cabina. Si la antigua guía
+	# tenía un componente diagonal al compactar, no se dibuja un cable
+	# que cruce todo el mar: una polea y un tirante local bastan.
+	var support := Vector2(0.0, clampf(high.y - position.y - 106.0, -245.0, -106.0))
 	if submerged:
-		support.y = minf(support.y, CoralWater.SURFACE - global_position.y - 78.0)
+		support.y = clampf(minf(support.y, CoralWater.SURFACE - global_position.y - 78.0), -245.0, -106.0)
 	var eye := Vector2(0.0, -86.0)
+	draw_circle(support, 8.0, Color("576754") if submerged else Color("62482f"), true, -1.0, true)
+	draw_arc(support, 6.5, 3.14, 6.28, 12, Color("adc3a8") if submerged else Color("d8b27f"), 1.6, true)
 	draw_line(support, eye, Color("425d51") if submerged else Color("695336"), 6.0, true)
 	draw_line(support - Vector2(1.0, 0.0), eye - Vector2(1.0, 0.0),
 		Color("9eb2a1") if submerged else Color("c2a778"), 1.6, true)
@@ -152,20 +157,28 @@ func _draw_quartz(w: float) -> void:
 
 func _draw_roots(w: float) -> void:
 	for i in range(2, -1, -1):
-		var y := 2.0 + 10.0 * i
+		var y := 11.0 * i
 		var inset := i * 7.0
 		var log_face := PackedVector2Array([Vector2(-w + inset, y + 4), Vector2(-w + 12 + inset, y),
 			Vector2(w - inset - 9, y + 1), Vector2(w - inset, y + 6), Vector2(w - inset - 8, y + 13),
 			Vector2(-w + inset + 7, y + 14)])
 		ART.facet(self, log_face, Rect2(-w + inset, y, (w - inset) * 2, 14), ART.MANGROVE,
-			Color("e1c49b").darkened(i * 0.07), Color("8c785f").darkened(i * 0.06))
+			Color("cfb58c").darkened(i * 0.12), Color("5f5543").darkened(i * 0.08))
 		draw_line(log_face[1] + Vector2(3, 1), log_face[2] - Vector2(1, 0),
 			Color("b9a7848f"), 1.4, true)
+	ART.physical_edge(self, Vector2(-w, 0.0), Vector2(w, 0.0), Color("4a3e34"), Color("d8c395"))
+	for side in [-1.0, 1.0]:
+		var cap := Vector2(side * (w - 14.0), 16.0)
+		draw_circle(cap, 9.0, Color("9a7756"), true, -1.0, true)
+		for ring in [4.1, 6.1]:
+			draw_arc(cap + Vector2(side * 1.0, -0.5), ring, PI * 0.16, TAU * 0.87, 12,
+				Color("5a5141"), 1.1, true)
 	for i in range(-2, 3):
 		var x := w * 0.33 * i
-		draw_polyline(PackedVector2Array([Vector2(x - 8, 1), Vector2(x + 2, 14), Vector2(x - 2, 33)]),
-			Color("bfa876"), 4.0, true)
-	draw_arc(Vector2(0, 3), 15, 0, TAU, 22, Color("c5dc86"), 3, true)
+		var cord := PackedVector2Array([Vector2(x - 8, 1), Vector2(x + 2, 14), Vector2(x - 2, 33)])
+		draw_polyline(cord, Color("433f32"), 6.2, true)
+		draw_polyline(cord, Color("b19567"), 3.5, true)
+	draw_arc(Vector2(0, 5), 13, PI * 0.08, PI * 0.92, 18, Color("c3ce93"), 2.4, true)
 
 
 func _deck(rim: PackedVector2Array, fill: Color, edge: Color) -> void:

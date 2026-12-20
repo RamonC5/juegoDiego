@@ -167,7 +167,8 @@ func _draw() -> void:
 		var point := a.lerp(b, 0.41) + Vector2(0, lerpf(depth_a, depth_b, 0.41) + (5.0 if i % 2 else 1.0))
 		var outline := PackedVector2Array([a, b, b + Vector2(0, depth_b), point, a + Vector2(0, depth_a)])
 		_draw_ice_facet(outline, 0.0, width)
-		draw_line(a + Vector2(0, 1.1), b + Vector2(0, 1.1), Color("c1e9fa"), 2.4, true)
+		draw_line(a + Vector2(0, 3.2), b + Vector2(0, 3.2), Color("274962"), 4.8, true)
+		draw_line(a + Vector2(0, 0.45), b + Vector2(0, 0.45), Color("c8effc"), 2.35, true)
 		# Surcos de deslizamiento dibujados sobre el labio, nunca flechas flotantes.
 		if a.x >= lip_x - 12.0:
 			for streak in 3:

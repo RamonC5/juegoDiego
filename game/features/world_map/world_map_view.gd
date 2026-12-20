@@ -5,6 +5,7 @@ extends Control
 signal world_requested(world_id: String)
 
 const PAINTING: Texture2D = preload("res://game/assets/textures/world_map/adventure_islands_v001.webp")
+const PAPER_ART := preload("res://game/ui/menus/adventure_paper.gd")
 const STORY := preload("res://game/features/story/campaign_story.gd")
 const LABEL_SIZE := 19
 const LABEL_MIN_SIZE := 15
@@ -15,10 +16,17 @@ var reduced_motion: bool = false
 var _clock: float = 0.0
 var progress: LevelProgress
 var _unlocked: Array[bool] = []
+var _earned: Array[bool] = []
+var _shackle: StyleBoxFlat
+var _trim: StyleBoxFlat
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_shackle = PAPER_ART.ink_plate(Color("ecd4a0"), Color("ecd4a0"), 0, 3)
+	_shackle.set_border_width_all(0)
+	_trim = PAPER_ART.ink_plate(Color("173431"), Color("a67d4e"), 0, 0)
+	_trim.set_border_width_all(2)
 	if progress == null:
 		progress = LevelProgress.new()
 	for index in WorldCatalog.WORLDS.size():
@@ -29,6 +37,7 @@ func _ready() -> void:
 		button.name = world.id
 		button.accessibility_name = "%s. %s" % [world.name, "Disponible, entrar" if unlocked else WorldCatalog.unavailable_reason(world.id, progress)]
 		var earned := progress.is_completed(world.id + "_boss")
+		_earned.append(earned)
 		var clue: Dictionary = STORY.milestone_for(world.id) if earned else {}
 		button.accessibility_description = clue.get("line", world.detail)
 		if earned:
@@ -48,13 +57,10 @@ func _ready() -> void:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		label.add_theme_font_size_override("font_size", LABEL_SIZE)
-		label.add_theme_color_override("font_color", Color("fff2cd"))
+		label.add_theme_color_override("font_color", PAPER_ART.INK if unlocked else Color("fff1cb"))
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var card := StyleBoxFlat.new()
-		card.bg_color = Color(0.025, 0.12, 0.14, 0.97)
-		card.border_color = Color("ffe3a3") if unlocked else Color("638d88")
-		card.set_border_width_all(2)
-		card.set_corner_radius_all(14)
+		var card := PAPER_ART.ink_plate(Color("f0daaa") if unlocked else Color(0.075, 0.13, 0.13, 0.96),
+			Color("9b6433") if unlocked else Color("967b56"), 0, 9)
 		label.add_theme_stylebox_override("normal", card)
 		button.add_child(label)
 		_world_labels.append(label)
@@ -99,29 +105,31 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if not map_rect.has_area():
 		return
+	draw_style_box(_trim, map_rect.grow(5.0))
 	draw_texture_rect(PAINTING, map_rect, false)
+	draw_rect(map_rect, Color(0.98, 0.71, 0.35, 0.05), true)
 	var cell_size := map_rect.size / Vector2(4, 2)
 	for index in WorldCatalog.WORLDS.size():
 		var world: Dictionary = WorldCatalog.WORLDS[index]
 		var cell: Vector2 = Vector2(world.cell)
 		var center := map_rect.position + (cell + Vector2(0.5, 0.31)) * cell_size
 		var unlocked: bool = _unlocked[index]
+		var earned: bool = _earned[index]
 		if unlocked:
-			var pulse: float = 0.0 if reduced_motion else sin(_clock * 2.2) * 3.0
-			draw_circle(center, 24 + pulse, Color(1, 0.84, 0.43, 0.2))
-			draw_circle(center, 18, Color("ffe29a"))
-			draw_colored_polygon(PackedVector2Array([center + Vector2(-5, -9), center + Vector2(10, 0), center + Vector2(-5, 9)]), Color("123e38"))
+			var pulse: float = 0.0 if reduced_motion else sin(_clock * 2.2) * 2.0
+			draw_circle(center, 23 + pulse, Color(1, 0.81, 0.46, 0.22), true, -1.0, true)
+			draw_circle(center + Vector2(0, 2), 20.0, Color("694326"), true, -1.0, true)
+			draw_circle(center, 19.0, Color("e6bd77"), true, -1.0, true)
+			draw_arc(center, 15.0, 0, TAU, 28, Color("fff0bc"), 1.0, true)
+			if earned:
+				draw_polyline(PackedVector2Array([center + Vector2(-7, 0), center + Vector2(-2, 5),
+					center + Vector2(7, -6)]), Color("294435"), 3.0, true)
+			else:
+				draw_colored_polygon(PackedVector2Array([center + Vector2(-4, -8),
+					center + Vector2(8, 0), center + Vector2(-4, 8)]), Color("57361d"))
 		else:
-			# Candado dibujado como UI, con el texto BLOQUEADO en su botón.
-			draw_circle(center, 24, Color(0.035, 0.12, 0.16, 0.94))
-			draw_arc(center + Vector2(0, -4), 8, PI, TAU, 20, Color("e8d9ae"), 4, true)
-			draw_style_box(_lock_box(), Rect2(center + Vector2(-11, -5), Vector2(22, 18)))
-			draw_circle(center + Vector2(0, 2), 2.5, Color("203c42"))
-			draw_line(center + Vector2(0, 3), center + Vector2(0, 7), Color("203c42"), 3, true)
-
-
-func _lock_box() -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("e8d9ae")
-	style.set_corner_radius_all(4)
-	return style
+			draw_circle(center, 19.5, Color(0.064, 0.10, 0.10, 0.95), true, -1.0, true)
+			draw_arc(center, 18.0, 0, TAU, 28, Color("bd9564"), 1.2, true)
+			draw_arc(center + Vector2(0, -4), 6.0, PI, TAU, 16, Color("ecd4a0"), 2.5, true)
+			draw_style_box(_shackle, Rect2(center + Vector2(-8, -4), Vector2(16, 13)))
+			draw_circle(center + Vector2(0, 2), 2.0, Color("30281e"), true, -1.0, true)

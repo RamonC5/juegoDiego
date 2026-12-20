@@ -2,6 +2,7 @@ class_name CampaignStage
 extends ForestStage
 ## Composición de terreno, secretos y dinámica principal de los seis biomas.
 
+const STONE_EDGES := preload("res://game/features/levels/biomes/campaign_stone_edges.gd")
 const TILE := preload("res://game/features/levels/campaign_platform.gdshader")
 const PALETTES := {
 	"world_03": [Color("644470"), Color("f5cb91")],
@@ -119,6 +120,12 @@ func _add_platform(rect: Rect2, ground: bool, visible_art: bool = true) -> void:
 		tile.biome_terrain = _biome_terrain
 		tile.biome_cell = _biome_cell
 		tile.biome_underlayer = _biome_underlayer
+		if DEFINITION.world_id in ["world_03", "world_05"]:
+			tile.draw.connect(STONE_EDGES.draw.bind(tile, DEFINITION.world_id))
+		if DEFINITION.world_id == "world_05":
+			# Geodas del suelo como material; los pulsos de uso siguen separados.
+			tile.self_modulate = Color("afb0c1")
+		tile.biome_edge_profile = int(DEFINITION.world_id.right(2))
 	add_child(tile)
 
 

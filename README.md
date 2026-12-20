@@ -1,5 +1,12 @@
 # Super Diego · Juego Diego
 
+## Dirección gráfica y fauna táctica · 0.42
+
+Terreno y peligros se distinguen del fondo en los ocho mundos. Los guardianes
+muestran mejor sus aperturas y una variante de fauna grande por mundo
+plantea un cruce diferente. Mapa y vestuario conservan su navegación.
+[Dirección gráfica y verificación](docs/worlds/direccion-grafica-042.md).
+
 ## Impulso, sorpresas y rescate · 0.41
 
 Las 24 fases cambian qué decisión toma Diego: abre el pecio bajo el agua,

@@ -344,8 +344,7 @@ func _draw() -> void:
 			rim = Color("ffc47a")
 		elif state == HOT:
 			rim = Color("fff0b0")
-		draw_line(a, Vector2(b.x, a.y), rim.darkened(0.39), 5.0, true)
-		draw_line(a + Vector2(3, -0.5), Vector2(b.x - 3.0, a.y - 0.5), rim, 2.5, true)
+		ART.physical_edge(self, a, Vector2(b.x, a.y), Color("403039"), rim.lightened(0.21))
 		if state != COLD:
 			var glow := PackedVector2Array([a, Vector2(b.x, a.y),
 				Vector2(b.x - 8.0, a.y + 22.0), a + Vector2(8.0, 22.0)])
@@ -397,5 +396,4 @@ func _draw_feed_pipes() -> void:
 			for streak in 3:
 				var age := fposmod(seconds * 2.12 + streak * 0.31, 1.0)
 				var spot := tube[1] + Vector2(age * 45.0, -age * 21.0)
-				draw_arc(spot, 3.2 + age * 10.0, 0.2, 5.4, 13,
-					Color(0.99, 0.93, 0.86, 0.52 * (1.0 - age)), 2.6, true)
+				ART.steam(self, spot, Vector2(13.0, 11.0) + Vector2(22.0, 17.0) * age, sin(age * PI) * 0.63)

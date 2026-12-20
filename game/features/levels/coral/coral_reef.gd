@@ -23,7 +23,7 @@ func _ready() -> void:
 
 func _draw() -> void:
 	for rock in rocks:
-		var tint: Color = [Color("c4e7de"), Color("a3ced6"), Color("abc6dc")][clampi(adventure - 1, 0, 2)]
+		var tint: Color = [Color("d9ede0"), Color("aecbc0"), Color("a8a9cd")][clampi(adventure - 1, 0, 2)]
 		var hanging := rock.position.y < passage.y
 		var art := STONE
 		if rock.size.x >= rock.size.y * 1.65:
@@ -43,6 +43,12 @@ func _draw() -> void:
 			# Preserve the painted head and footing on tall supports. Only the
 			# wall/rope/net in the centre extends to fill the collision height.
 			_draw_three_parts(art, rock, tint, art == STONE and hanging)
+		# La cara firme remata en la cota del collider. El tono sólo
+		# ilumina su borde, no crea una repisa nueva.
+		if habitat in [&"reef", &"basalt"] and not hanging and rock.size.x >= 40.0:
+			var start := rock.position + Vector2(rock.size.x * 0.15, 2.0)
+			var end := start + Vector2(rock.size.x * 0.68, 0)
+			draw_line(start, end, Color(0.85, 0.92, 0.81, 0.26), 2.0, true)
 		if art == SLUICE and hanging:
 			_draw_outlet(Vector2(rock.position.x - 4.0, rock.end.y - 28.0))
 		if has_vent and not hanging:

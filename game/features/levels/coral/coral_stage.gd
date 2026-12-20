@@ -98,7 +98,7 @@ func _install_route_dynamics() -> void:
 		wreck.controllable = number == 2 and _authored_campaign
 		# Una bodega de carga especial, no tres copias de la red.
 		wreck.cargo_rigged = wreck.controllable and is_equal_approx(original_x, 9840.0)
-		wreck.stage_color = [Color("acc9b1"), Color("a6c8be"), Color("a4c4cb")][number - 1]
+		wreck.stage_color = [Color("c5d2a3"), Color("dfc698"), Color("b0c1d3")][number - 1]
 		add_child(wreck)
 		water.wrecks.append(wreck)
 		if wreck.controllable:

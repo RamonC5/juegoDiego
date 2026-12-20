@@ -19,8 +19,17 @@ func _ready() -> void:
 	_actor.region_filter_clip_enabled = true
 	_actor.centered = false
 	_actor.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	var light := ShaderMaterial.new()
+	light.shader = preload("res://game/features/player/sprite_alpha.gdshader")
+	_actor.material = light
 	add_child(_actor)
 	show_pose(0, true)
+
+
+func _draw() -> void:
+	draw_set_transform(Vector2(0, -2.0), 0.0, Vector2(1.0, 0.25))
+	draw_circle(Vector2.ZERO, 24.0, Color("17233053"))
+	draw_set_transform(Vector2.ZERO)
 
 
 func show_pose(number: int, faces_right: bool) -> void:

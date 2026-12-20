@@ -233,22 +233,39 @@ func _draw_branches() -> void:
 		var center := Vector2(piece_rects[i].get_center().x, 13.0)
 		arch.append(center + Vector2(0, float(height[i])))
 		lower.append(center + Vector2(0, float(LOWER_HEIGHTS[i])))
-	draw_polyline(arch, Color("7e66a0") if not upper_branch else Color("e6c6ee"), 3.0, true)
-	if crossing == Crossing.TERRACES:
-		for i in range(1, PIECES):
-			var age := _piece_age(i)
-			if age < -0.07 or age > 0.55:
-				continue
-			var from := arch[i - wave_direction] if i - wave_direction >= 0 and i - wave_direction < PIECES else arch[i]
-			draw_line(from, arch[i], Color(0.81, 0.95, 1.0, 1.0 - clampf(age / 0.55, 0.0, 1.0)), 4.0, true)
+	var rush := _wave_route_age()
+	# El arco usa largos estratos facetados; la garganta usa inclusiones
+	# redondas de otra cota. Ninguna veta está pintada como suelo sólido.
+	for i in range(1, PIECES):
+		var start := arch[i - 1]
+		var end := arch[i]
+		var active_edge := crossing == Crossing.TERRACES or upper_branch
+		var distance := absf(float(_wave_index(i)) - rush)
+		var pulse := clampf(1.0 - distance * 0.96, 0.0, 1.0) if rush >= 0.0 and active_edge else 0.0
+		draw_line(start.lerp(end, 0.07), start.lerp(end, 0.88), Color("624f77"), 4.2, true)
+		if pulse > 0.0:
+			draw_line(start.lerp(end, 0.07), start.lerp(end, 0.88), Color(0.75, 0.91, 0.94, pulse * 0.88), 2.2, true)
 	if crossing == Crossing.FORK:
-		draw_polyline(lower, Color("618c91") if upper_branch else Color("98e3e1"), 3.0, true)
+		for i in range(1, PIECES):
+			var start := lower[i - 1]
+			var end := lower[i]
+			for point in 8:
+				var at := start.lerp(end, (float(point) + 0.5) / 8.0)
+				var age := absf(float(_wave_index(i)) - rush)
+				var glow := clampf(1.0 - age * 0.96, 0.0, 1.0) if rush >= 0.0 and not upper_branch else 0.0
+				draw_circle(at, 2.3 + glow, Color("425a65").lerp(Color("b7e7e1"), glow), true, -1.0, true)
 	for i in range(1, PIECES - 1):
 		var knot := arch[i]
 		var mount := PackedVector2Array([knot + Vector2(-7, 0), knot + Vector2(0, -9),
 			knot + Vector2(7, 0), knot + Vector2(0, 9)])
-		draw_colored_polygon(mount, Color("9578ba"))
-		draw_line(knot + Vector2(-3, 0), knot + Vector2(0, -7), Color("e1cce8"), 1.2, true)
+		draw_colored_polygon(mount, Color("73628d"))
+		draw_line(knot + Vector2(-3, 0), knot + Vector2(0, -7), Color("ad94bd"), 1.2, true)
+
+
+func _wave_route_age() -> float:
+	if wave_age < 0.0 or wave_age > STEP_SECONDS * (PIECES + 1):
+		return -1.0
+	return wave_age / STEP_SECONDS
 
 
 func _draw() -> void:
@@ -259,13 +276,19 @@ func _draw() -> void:
 	var core := PackedVector2Array([Vector2(width / 2.0, 28), Vector2(width / 2.0 + 14, 53),
 		Vector2(width / 2.0 + 23, 277), Vector2(width / 2.0 + 37, 296),
 		Vector2(width / 2.0 - 37, 296), Vector2(width / 2.0 - 16, 212)])
-	ART.facet(self, core, Rect2(width / 2.0 - 37, 28, 74, 268), ART.AMETHYST, Color("a486bd"), Color("47365f"))
+	ART.facet(self, core, Rect2(width / 2.0 - 37, 28, 74, 268), ART.AMETHYST, Color("74648c"), Color("342841"))
+	draw_line(core[0], core[5], Color("a086b36d"), 2.0, true)
 	for side in [-1, 1]:
 		var origin := -74.0 if side < 0 else width + 24.0
 		var plate := Rect2(origin, -7, 48, 10)
-		ART.slab(self, plate, ART.AMETHYST, Color("c8c0f1") if state == State.OPEN else Color("8a7394"))
-		draw_line(plate.position + Vector2(5, 0), Vector2(plate.end.x - 5, plate.position.y), Color("c2dbe5"), 1.6, true)
 		var incoming_side: bool = side == -wave_direction
+		var transmitting := incoming_side and wave_age >= 0.0 and wave_age < 0.70
+		ART.slab(self, plate, ART.AMETHYST, Color("c8c0f1") if transmitting else Color("746381"))
+		draw_line(plate.position + Vector2(5, 0), Vector2(plate.end.x - 5, plate.position.y),
+			Color("d6f2f1") if transmitting else Color("907481"), 1.6, true)
+		for indent in [0.26, 0.51, 0.76]:
+			var plate_groove := plate.position + Vector2(plate.size.x * indent, 2)
+			draw_line(plate_groove, plate_groove + Vector2(-2, 4), Color("493c53"), 1.5, true)
 		if crossing == Crossing.WAVE and incoming_side and _teaching_pulse > 0.0:
 			var start := plate.get_center() + Vector2(0, -3)
 			var tip := Vector2(0.0 if side < 0 else width, -2.0)
@@ -273,8 +296,8 @@ func _draw() -> void:
 			draw_line(start, lamp, Color("bdf8fc"), 2.6, true)
 		if crossing == Crossing.FORK:
 			var upper_pad := Rect2(plate.position + Vector2(side * 22, -9), Vector2(30, 8))
-			var relay: bool = _relay_lit and incoming_side
-			var glow := Color("e6d5f9") if relay else Color("9781aa")
+			var relay: bool = _relay_lit and transmitting
+			var glow := Color("e7dcf2") if relay else Color("735e89")
 			ART.slab(self, upper_pad, ART.AMETHYST, glow)
 			var hub := upper_pad.get_center() + Vector2(0, -8)
 			var elbow := Vector2(0 if side < 0 else width, -18)
@@ -290,7 +313,7 @@ func _draw() -> void:
 			# Solo las pequeñas puntas del brote quedan bajo el recorrido.
 			for offset in [0.26, 0.64]:
 				var seed := Vector2(box.position.x + box.size.x * offset, 21.0)
-				var tint := Color("a68bb9") if state == State.CLOSED else Color("cfb2eb")
+				var tint := Color("735d7c") if state == State.CLOSED else Color("9983a8")
 				draw_polyline(PackedVector2Array([seed + Vector2(-4, 10), seed, seed + Vector2(4, 10)]), tint, 2.0, true)
 			continue
 		var at := box.position
@@ -298,10 +321,12 @@ func _draw() -> void:
 		var tip := Vector2(box.get_center().x, at.y + 27.0 + float(i % 2) * 7.0)
 		var face := PackedVector2Array([at, end, end + Vector2(-7, 15), tip, at + Vector2(7, 15)])
 		var fading := smoothstep(hold - 0.85, hold, age)
-		var light := Color("def8fa").lerp(Color("ac7fac"), fading)
-		ART.facet(self, face, Rect2(box.position, Vector2(box.size.x, 36)), ART.AMETHYST, light, Color("7a619d"))
-		draw_line(at + Vector2(0, 1), end + Vector2(0, 1), light, 2.7, true)
-		draw_line(at.lerp(end, 0.32), tip, Color("ccade6"), 1.5, true)
+		var ridge := Color("bca6d4").lerp(Color("775d82"), fading)
+		var crown := Color("aaa2be").lerp(Color("6e5c7d"), fading)
+		ART.facet(self, face, Rect2(box.position, Vector2(box.size.x, 36)), ART.AMETHYST, crown, Color("493850"))
+		draw_line(at + Vector2(0, 1), end + Vector2(0, 1), ridge, 3.1, true)
+		draw_line(at + Vector2(5, 7), end - Vector2(5, -7), Color("472f5fa1"), 2.0, true)
+		draw_line(at.lerp(end, 0.32) + Vector2(0, 7), tip, Color("9675a5"), 1.5, true)
 		if age < 0.34:
 			var crest := at.lerp(end, clampf(age / STEP_SECONDS, 0.0, 1.0) if wave_direction > 0 else 1.0 - clampf(age / STEP_SECONDS, 0.0, 1.0))
 			draw_arc(crest + Vector2(0, -5), 14.0, -PI, 0.0, 12, Color("e4faff"), 2.5, true)

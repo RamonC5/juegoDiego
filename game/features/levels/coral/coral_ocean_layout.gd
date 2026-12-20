@@ -54,6 +54,7 @@ static func water(span: Vector2, adventure: int, index: int) -> CoralWater:
 	result.depth = float(FLOORS[adventure - 1]) - surface
 	result.sealed = true
 	result.painted_ocean = true
+	result.visual_profile = adventure
 	result.allow_items = true
 	result.shore_width = minf(400.0, result.width * 0.30)
 	result.shore_lines = Vector2.ONE * CoralWater.BEACH_SURFACE

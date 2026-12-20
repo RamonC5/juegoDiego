@@ -3,6 +3,15 @@ extends Node2D
 ## Fondo en CanvasLayer: parallax limitado, sin cámaras 3D ni sacudidas.
 
 const BACKGROUND: Texture2D = preload("res://game/assets/textures/environments/bosque_esmeralda/forest_backdrop_v001.png")
+const DEPTH := preload("res://game/features/levels/painted_depth.gdshader")
+const ATMOSPHERES := [
+	[Color("458381"), 0.23], [Color("237e90"), 0.16], [Color("a88965"), 0.22],
+	[Color("6488b1"), 0.28], [Color("556489"), 0.30], [Color("42656b"), 0.25],
+	[Color("95b7c9"), 0.16], [Color("714848"), 0.34],
+]
+var campaign_world := 0
+var _depth_material: ShaderMaterial
+
 var background: Texture2D = BACKGROUND
 var camera_x: float = 640.0
 var _time: float = 0.0
@@ -17,6 +26,13 @@ var _active_background: Texture2D
 func _ready() -> void:
 	_tiles = Node2D.new()
 	_tiles.name = "BackdropTiles"
+	if campaign_world >= 1 and campaign_world <= ATMOSPHERES.size():
+		_depth_material = ShaderMaterial.new()
+		_depth_material.shader = DEPTH
+		var art: Array = ATMOSPHERES[campaign_world - 1]
+		_depth_material.set_shader_parameter("depth_ink", art[0])
+		_depth_material.set_shader_parameter("strength", art[1])
+		_tiles.material = _depth_material
 	_tiles.draw.connect(_draw_tiles)
 	add_child(_tiles)
 	_motes = Node2D.new()
@@ -44,6 +60,8 @@ func _sync_tiles() -> void:
 	_tiles.position.x = -fposmod(travel, width)
 	if parity != _tile_parity or size != _screen_size or background != _active_background:
 		_tile_parity = parity
+		if _depth_material != null and size != _screen_size:
+			_depth_material.set_shader_parameter("screen_height", size.y)
 		_screen_size = size
 		_tile_size = Vector2(width, size.y)
 		_active_background = background

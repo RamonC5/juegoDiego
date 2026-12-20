@@ -123,7 +123,8 @@ func _draw() -> void:
 			var face := PackedVector2Array([a, b, b + Vector2(0, 24), a.lerp(b, 0.49) + Vector2(0, 41), a + Vector2(0, 27)])
 			var rect := Rect2(a.x, minf(a.y, b.y), b.x - a.x, absf(a.y - b.y) + 43.0)
 			ART.facet(self, face, rect, ART.GLACIER, Color("d7fafd"), Color("528bac"))
-			draw_line(a, b, Color("c9f0ff"), 2.2, true)
+			draw_line(a + Vector2(0, 3.1), b + Vector2(0, 3.1), Color("25475e"), 4.5, true)
+			draw_line(a + Vector2(0, 0.45), b + Vector2(0, 0.45), Color("c5eeff"), 2.35, true)
 		for edge in [0, path.size() - 2]:
 			var a := path[edge]
 			var b := path[edge + 1]

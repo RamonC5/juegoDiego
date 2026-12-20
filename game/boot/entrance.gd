@@ -1,6 +1,7 @@
 extends Control
 ## Entrada -> mapa -> aventura. El nivel no se carga hasta una selección válida.
 
+const PAPER_ART := preload("res://game/ui/menus/adventure_paper.gd")
 const STORY := preload("res://game/features/story/campaign_story.gd")
 const PROLOGUE_SCENE := "res://game/boot/tuti_prologue.tscn"
 const PROLOGUE_LAMP := preload("res://game/assets/textures/environments/campaign/markers/faroles_v002.webp")
@@ -20,6 +21,7 @@ var _replay_button: Button
 var _prologue_button: Button
 var _prologue_action: Control
 var _map_final_button: Button
+var _map_binding: Control
 var _title: Label
 var _hero_title: SuperheroTitle
 var _eyebrow: Label
@@ -38,6 +40,11 @@ func _ready() -> void:
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(background)
+	_map_binding = Control.new()
+	_map_binding.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_map_binding.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_map_binding)
+	PAPER_ART.decorate(_map_binding, &"map_edge")
 	intro = AdventureIntro.new()
 	intro.accessibility_name = "Diego explora ocho escenarios de aventura, escapa de Moflete y esquiva a Nóctilo. Corre, salta y se balancea en una liana. Puedes ir al mapa en cualquier momento."
 	add_child(intro)
@@ -45,6 +52,7 @@ func _ready() -> void:
 	add_child(world_map)
 	world_map.world_requested.connect(_request_world)
 	_title = _label("", 88, Color("fff2cd"))
+	_title.add_theme_font_override("font", PAPER_ART.title_font())
 	_hero_title = SuperheroTitle.new()
 	add_child(_hero_title)
 	_eyebrow = _label("OCHO MUNDOS · UNA GRAN AVENTURA", 19, Color("e4b968"))
@@ -117,7 +125,7 @@ func _build_prologue_button() -> void:
 	lamp.region = Rect2(0, 0, 192, 220)
 	lamp.filter_clip = true
 	_prologue_button.icon = lamp
-	var fills := [Color("214745"), Color("295a52"), Color("193c38")]
+	var fills := [Color("4e3827"), Color("624733"), Color("3b2b20")]
 	var borders := [Color("d4ae69"), Color("ffe4a0"), Color("ffe4a0")]
 	var states := ["normal", "hover", "pressed"]
 	for i in states.size():
@@ -178,6 +186,7 @@ func show_intro() -> void:
 	_title.hide()
 	_hero_title.show()
 	world_map.hide()
+	_map_binding.hide()
 	play_button.show()
 	back_button.hide()
 	_replay_button.visible = not settings.menu_reduced_motion
@@ -200,6 +209,7 @@ func show_map() -> void:
 	_title.show()
 	_hero_title.hide()
 	world_map.show()
+	_map_binding.show()
 	play_button.hide()
 	back_button.show()
 	_replay_button.hide()

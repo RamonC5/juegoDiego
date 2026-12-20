@@ -183,24 +183,24 @@ func _draw() -> void:
 		Vector2(panel.end.x, panel.position.y + 10), Vector2(panel.end.x - 3.0, panel.end.y - 8),
 		panel.end + Vector2(-14, 0), Vector2(panel.position.x + 8.0, panel.end.y),
 		Vector2(panel.position.x, panel.end.y - 11.0), Vector2(panel.position.x, panel.position.y + 8)])
-	ART.facet(self, frame, panel, ART.AMETHYST, Color("d8c4eb"), Color("8d78a9"))
+	ART.facet(self, frame, panel, ART.AMETHYST, Color("9e86ae"), Color("534569"))
 	var sheet := Rect2(panel.position + Vector2(8, 6), panel.size - Vector2(16, 12))
 	draw_rect(sheet, Color("2c2046e3"))
 	draw_line(sheet.position + Vector2(3, 0), Vector2(sheet.end.x - 4.0, sheet.position.y), Color("d5c7e765"), 1.4, true)
 	for i in sequence.size():
-		var ink: Color = NOTE_COLORS[sequence[i]] if i < progress else Color("b7a5da")
+		var ink: Color = NOTE_COLORS[sequence[i]] if i < progress else Color("a58eb2")
 		var at := Vector2(panel.position.x + 44.0 + float(i) * 47.0, -165.5)
 		_draw_glyph(at, sequence[i], ink, 12.0, i < progress)
 	for i in (2 if sequence.size() == 2 else PAD_X.size()):
 		var glow: bool = i == _last_note and _flash_seconds > 0 and not _wrong
 		var point := Vector2(PAD_X[i], -15.0)
-		var outline := Color("fbf6d8") if glow else NOTE_COLORS[i]
+		var outline := Color("fbf6d8") if glow else NOTE_COLORS[i].lerp(Color("796888"), 0.48)
 		if i == _last_note and _flash_seconds > 0 and _wrong:
 			outline = Color("de9588")
 		var deck := Rect2(point + Vector2(-PAD_HALF, 5), Vector2(PAD_HALF * 2.0, 12))
 		var tile := PackedVector2Array([deck.position, Vector2(deck.end.x, deck.position.y),
 			deck.end + Vector2(-5, 0), Vector2(deck.position.x + 5.0, deck.end.y)])
-		ART.facet(self, tile, deck, ART.AMETHYST, outline.lerp(Color.WHITE, 0.19), Color("807094"))
+		ART.facet(self, tile, deck, ART.AMETHYST, outline if glow else Color("8d789c"), Color("554468"))
 		draw_line(deck.position + Vector2(3, 0), Vector2(deck.end.x - 3, deck.position.y), outline, 2.6, true)
 		_draw_glyph(point + Vector2(0, -17), i, outline, 15.0, glow)
 	var apart: float = 30.0 * _opened_visual
@@ -209,9 +209,9 @@ func _draw() -> void:
 		var tip := root + Vector2(-float(side) * (13.0 - 8.0 * _opened_visual), -145.0 + 51.0 * _opened_visual)
 		var face := PackedVector2Array([root + Vector2(-13.0, 0.0), root + Vector2(15.0, 0.0), tip + Vector2(10.0, 12.0), tip])
 		var bounds := Rect2(minf(root.x - 13.0, tip.x), tip.y, 52.0, -tip.y)
-		ART.facet(self, face, bounds, ART.AMETHYST, Color("e1d4ef") if not open else Color("b3a5cc"), Color("9581ae"))
-		draw_line(root, tip, Color("dfc8ffd2"), 2.1, true)
-		draw_line(tip, face[2], Color("ecdefe"), 2.0, true)
+		ART.facet(self, face, bounds, ART.AMETHYST, Color("a991bf") if not open else Color("8e759e"), Color("625175"))
+		draw_line(root, tip, Color("ad90c7a2"), 2.1, true)
+		draw_line(tip, face[2], Color("ba9bc9"), 2.0, true)
 	if _opened_visual < 1.0:
 		var tint := Color("c29cf0")
 		tint.a = 1.0 - _opened_visual

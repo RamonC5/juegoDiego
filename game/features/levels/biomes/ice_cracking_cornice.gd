@@ -166,10 +166,15 @@ func _draw() -> void:
 	var tint := Color("a1bcce").lerp(Color("fff4db"), pulse)
 	for i in 3:
 		var x := slab.position.x + slab.size.x * (0.26 + 0.24 * float(i))
-		var zig := PackedVector2Array([Vector2(x - 6, top + 1), Vector2(x + 2, top + 8),
-			Vector2(x - 1, top + 13), Vector2(x + 8, top + 20)])
-		draw_polyline(zig, shadow, 3.2 + pulse * 1.9, true)
-		draw_polyline(zig, tint, 1.25, true)
+		var zig := PackedVector2Array([Vector2(x - 8, top + 1), Vector2(x + 2, top + 8),
+			Vector2(x - 1, top + 14), Vector2(x + 8, top + 22)])
+		draw_polyline(zig, shadow, 4.2 + pulse * 3.1, true)
+		draw_polyline(zig, tint, 1.5 + pulse, true)
+		if state == State.CRACKING:
+			var fork := PackedVector2Array([Vector2(x + 2, top + 8), Vector2(x + 16, top + 11),
+				Vector2(x + 20, top + 15), Vector2(x + 26 + pulse * 7.0, top + 16)])
+			draw_polyline(fork, shadow, 4.4, true)
+			draw_polyline(fork, tint, 1.9, true)
 		if state == State.CRACKING:
 			for j in 3:
 				var f := fmod(pulse * 2.10 + float(j) * 0.34 + float(i) * 0.13, 1.0)
@@ -185,4 +190,6 @@ func _draw_slab(rect: Rect2, brittle: bool) -> void:
 		a.lerp(b, 0.68) + Vector2(0, depth * 0.84), a.lerp(b, 0.43) + Vector2(0, depth),
 		a.lerp(b, 0.17) + Vector2(0, depth * 0.78), a + Vector2(8, depth * 0.53)])
 	ART.facet(self, face, rect, ART.GLACIER, Color("d8f6f7") if brittle else Color("94d9ee"), Color("506e9b"))
-	draw_line(a, b, Color("f6e8c8") if brittle else Color("afe9fc"), 2.0, true)
+	draw_line(a + Vector2(0, 3.0), b + Vector2(0, 3.0), Color("274a65"), 4.4, true)
+	draw_line(a + Vector2(0, 0.4), b + Vector2(0, 0.4),
+		Color("faedce") if brittle else Color("b2e8fb"), 2.4, true)

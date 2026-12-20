@@ -69,6 +69,7 @@ func _build_playable_bridge() -> void:
 	region.region = Rect2(Vector2(cell.x, cell.y * 3.0) + Vector2(3,3), cell - Vector2(6,6))
 	region.filter_clip = true
 	_background = ForestBackdrop.new()
+	_background.campaign_world = 8
 	_background.background = region
 	background_layer.add_child(_background)
 	if _settings.menu_reduced_motion:

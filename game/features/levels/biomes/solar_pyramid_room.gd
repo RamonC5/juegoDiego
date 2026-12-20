@@ -2,6 +2,7 @@ extends Node2D
 ## The upper gallery and the service passage are physical. A chosen aperture
 ## never closes under Diego, including when returning for a missed key.
 
+const STONE := preload("res://game/features/levels/biomes/campaign_stone_edges.gd")
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const GOLD := Color("ffe6ac")
 const AMBER := Color("e49b57")
@@ -263,11 +264,18 @@ func _draw_mirror(i: int) -> void:
 	var spot := _plate_data[i]
 	var center := spot - Vector2(0, 32)
 	var active := i == lit or (_selector_start == lit and i == lit + 1 and (not holds_key or allows_low))
-	var tint := GOLD if active and passage == 0 else AMBER
+	var tint := Color("f6dc93") if active and passage == 0 else Color("ad805d")
+	var is_selected := (i < lit and (_selector_start < 0 or i < _selector_start
+		or i == _selector_start + int(passage == OPEN_LOW)))
 	var plinth := Rect2(spot - Vector2(27, 8), Vector2(54, 7))
 	ART.slab(self, plinth, ART.BRONZE, tint)
 	draw_line(center, spot - Vector2(0, 7), Color("ae795e"), 9, true)
-	ART.rivet(self, center, 15, AMBER)
+	ART.rivet(self, center, 18, Color("9b694c"))
+	var disc := PackedVector2Array([center + Vector2(-12, -9), center + Vector2(10, -11),
+		center + Vector2(13, 9), center + Vector2(-8, 11)])
+	draw_polygon(disc, PackedColorArray([Color("ddd1af"), Color("b0b4a1"), Color("677780"), Color("806761")]))
+	draw_line(center + Vector2(-9, -5), center + Vector2(8, -8),
+		Color("fff0b7") if is_selected else Color("dad1a8"), 1.5, true)
 	if _selector_start >= 0 and i > _selector_start:
 		draw_polyline(PackedVector2Array([center - Vector2(0, 9), center + Vector2(8, 0),
 			center + Vector2(0, 9), center - Vector2(8, 0), center - Vector2(0, 9)]), tint, 2.0, true)
@@ -289,8 +297,13 @@ func _draw_shutter(which: int, from: float, to: float) -> void:
 func _draw_step(canvas: Node2D, rect: Rect2, color: Color) -> void:
 	_stone(canvas, rect, color, 0.22)
 	if rect.size.x > 18:
-		canvas.draw_line(rect.position + Vector2(3, 0), rect.position + Vector2(rect.size.x - 4, 0),
-			color.lightened(0.23), 2.1, true)
+		var usable_a := rect.position + Vector2(4, 0)
+		var usable_b := Vector2(rect.end.x - 4, rect.position.y)
+		canvas.draw_line(usable_a, usable_b, color.lightened(0.23), 2.0, true)
+		canvas.draw_line(usable_a + Vector2(0, 6), usable_b + Vector2(0, 6), Color("685056be"), 2.2, true)
+		for seam in range(52, int(rect.size.x) - 16, 54):
+			var joint := rect.position + Vector2(seam, 7)
+			canvas.draw_line(joint, joint + Vector2(-3, minf(12.0, rect.size.y - 8.0)), Color("72585a82"), 1.8, true)
 
 
 func _stone(canvas: Node2D, rect: Rect2, light: Color, grain: float) -> void:
@@ -299,7 +312,7 @@ func _stone(canvas: Node2D, rect: Rect2, light: Color, grain: float) -> void:
 	var a := rect.position
 	var b := rect.end
 	var bevel := minf(minf(5.0, rect.size.x * 0.17), rect.size.y * 0.37)
-	ART.sandstone(canvas, PackedVector2Array([a + Vector2(bevel, 0), Vector2(b.x - bevel, a.y),
+	STONE.sandstone(canvas, PackedVector2Array([a + Vector2(bevel, 0), Vector2(b.x - bevel, a.y),
 		Vector2(b.x, a.y + bevel), b - Vector2(0, bevel), b - Vector2(bevel, 0),
 		Vector2(a.x + bevel, b.y), Vector2(a.x, b.y - bevel), a + Vector2(0, bevel)]),
 		rect, grain, light, DEPTH)

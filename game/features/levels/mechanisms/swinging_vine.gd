@@ -29,9 +29,17 @@ var previous_grip: Vector2 = Vector2.ZERO
 var grip_velocity: Vector2 = Vector2.ZERO
 var _last_grip: Vector2 = Vector2.ZERO
 var _visual: Node2D
+var _art_tier := 0
+const _WOOD_LIGHT := [Color.WHITE, Color("f1e5ab"), Color("fff0bc"), Color("dbe7be")]
+const _KNOT_CORE := [Color("c6ae6e"), Color("e1cb90"), Color("ead89d"), Color("c5ce8c")]
 
 
 func _ready() -> void:
+	var owner_cursor := get_parent()
+	while is_instance_valid(owner_cursor) and not owner_cursor is ForestStage:
+		owner_cursor = owner_cursor.get_parent()
+	if owner_cursor is ForestStage and owner_cursor.DEFINITION.world_id == "world_01" and owner_cursor._authored_campaign:
+		_art_tier = clampi(owner_cursor.DEFINITION.level_number, 1, 3)
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	var alpha := ShaderMaterial.new()
 	alpha.shader = preload("res://game/features/levels/mechanisms/forest_asset_alpha.gdshader")
@@ -106,4 +114,17 @@ func _sync_raster() -> void:
 func _draw_raster() -> void:
 	var size := TEXTURE.get_size()
 	var source := Rect2(size * Vector2(0.30, 0), size * Vector2(0.40, 1.0))
-	_visual.draw_texture_rect_region(TEXTURE, Rect2(-40, -8, 80, length + 30), source)
+	var frame := Rect2(-40, -8, 80, length + 30)
+	if _art_tier == 0:
+		_visual.draw_texture_rect_region(TEXTURE, frame, source)
+		return
+	# Silueta de la misma liana, recortada por alfa y desplazada solo
+	# dos píxeles. El subrayado no cambia cuerda, gesto ni pose.
+	var shadow := Color(0.24, 0.24, 0.17, 0.85)
+	_visual.draw_texture_rect_region(TEXTURE, Rect2(frame.position + Vector2(2.5, 1.5), frame.size), source, shadow)
+	_visual.draw_texture_rect_region(TEXTURE, frame, source, _WOOD_LIGHT[_art_tier])
+	# El nudo terminal de fibras torcidas termina en el anclaje real
+	# de la mano. Sirve de lectura sobre el follaje (no icono flotante).
+	var tip := Vector2(0, length)
+	_visual.draw_arc(tip, 6.6, -2.63, 1.10, 12, Color("3b301f"), 3.2, true)
+	_visual.draw_arc(tip + Vector2(-0.9, -1.0), 5.2, -2.67, 1.10, 12, _KNOT_CORE[_art_tier], 1.9, true)

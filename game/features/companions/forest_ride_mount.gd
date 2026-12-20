@@ -58,6 +58,13 @@ func _ready() -> void:
 	_last_ground = global_position
 
 
+func _draw() -> void:
+	draw_set_transform(Vector2(0, -2.0), 0.0, Vector2(1.0, 0.23))
+	draw_circle(Vector2.ZERO, 43.0, Color("16263364"))
+	draw_circle(Vector2.ZERO, 33.0, Color("1d222a48"))
+	draw_set_transform(Vector2.ZERO)
+
+
 func attach_candidate(hero: DiegoPlayer) -> void:
 	_candidate = hero
 	hero.forest_ride_mount = self

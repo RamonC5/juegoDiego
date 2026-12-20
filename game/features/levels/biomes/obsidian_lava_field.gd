@@ -1,6 +1,7 @@
 extends Node2D
 ## Cauce físico de las tres aventuras. Una misma cota define dibujo, caída
 ## y nacimiento de los proyectiles; el aliviadero puede bajar esa cota.
+const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const VIEW := preload("res://game/assets/textures/entrance/adventure_scenes_v001.png")
 const MAGMA_CROP := Rect2(529, 1458, 478, 76)
 const NORMAL_Y := 714.0
@@ -185,15 +186,19 @@ func _draw() -> void:
 		var left: float = p.left
 		var right: float = p.right
 		var width := right - left
-		draw_rect(Rect2(left, y, width, 336.0), Color("622b2c"))
+		var bank := PackedVector2Array([Vector2(left, y), Vector2(right, y), Vector2(right, y + 330.0), Vector2(left, y + 330.0)])
+		draw_polygon(bank, PackedColorArray([Color("eb702c"), Color("d65326"), Color("492237"), Color("5a2534")]))
 		var cursor := left
 		while cursor < right:
 			var span := minf(338.0, right - cursor)
 			var art := Rect2(MAGMA_CROP.position, Vector2(MAGMA_CROP.size.x * span / 338.0, MAGMA_CROP.size.y))
-			draw_texture_rect_region(VIEW, Rect2(cursor, y + 2.0, span, 108.0), art, Color("fdb683"), false, true)
+			draw_texture_rect_region(VIEW, Rect2(cursor, y + 5.0, span, 96.0), art, Color(1.0, 0.67, 0.40, 0.41), false, true)
 			cursor += span
-		draw_rect(Rect2(left, y + 109.0, width, 115.0), Color("8a3830"))
+		var deep := PackedVector2Array([Vector2(left, y + 62.0), Vector2(right, y + 62.0), Vector2(right, y + 102.0), Vector2(left, y + 102.0)])
+		draw_polygon(deep, PackedColorArray([Color(1.0, 0.31, 0.1, 0.0), Color(1.0, 0.31, 0.1, 0.0),
+			Color("bc4833"), Color("c55135")]))
 		_draw_molten_skin(left, right, y)
+		_draw_ambient_bubbles(left, right, y, i)
 		if vents_open(p):
 			_draw_vent(p, y)
 
@@ -202,25 +207,52 @@ func _draw_molten_skin(left: float, right: float, y: float) -> void:
 	var lip := PackedVector2Array()
 	var lower := PackedVector2Array()
 	var hues := PackedColorArray()
-	var count := maxi(2, ceili((right - left) / 22.0))
+	# Pequeña ondulación superficial, pero la cresta no se aleja de la
+	# cota que usa la caída. No se dibuja oscuro por encima del peligro.
+	var count := maxi(2, ceili((right - left) / 29.0))
 	for i in range(count + 1):
 		var x := lerpf(left, right, float(i) / count)
 		var pulse := sin((x - left) * 0.036 - _draw_time * 2.0)
-		var veins := sin((x - left) * 0.017 + _draw_time * 1.16)
+		var veins := sin((x - left) * 0.019 + _draw_time * 1.32)
 		lip.append(Vector2(x, y + pulse * 1.6))
-		lower.append(Vector2(x, y + 27.0 + 7.0 * veins + 3.0 * pulse))
+		lower.append(Vector2(x, y + 33.0 + 8.0 * veins + 3.0 * pulse))
 		hues.append(Color("ff9f3c").lerp(Color("ffd27a"), 0.52 + 0.45 * veins))
 	var strip := lip.duplicate()
 	lower.reverse()
 	strip.append_array(lower)
 	for x in lower:
-		hues.append(Color(0.82, 0.22, 0.09, 0.72))
+		hues.append(Color(0.98, 0.35, 0.09, 0.14))
 	draw_polygon(strip, hues)
-	draw_polyline(lip, Color("fff0a2"), 2.7, true)
+	draw_polyline(lip, Color("ffdd91"), 3.7, true)
 	for i in range(1, count, 3):
-		var first := lip[i] + Vector2(0, 7 + sin(_draw_time + float(i)) * 2.4)
-		var last := lip[mini(count, i + 1)] + Vector2(0, 9.0)
-		draw_line(first, last, Color("ffe198b7"), 2.2, true)
+		var first := lip[i] + Vector2(0, 10.0 + sin(_draw_time * 1.45 + float(i)) * 3.2)
+		var last := lip[mini(count, i + 1)] + Vector2(9.0, 11.0)
+		draw_line(first, last, Color("ffdd87b8"), 2.2, true)
+
+
+func _draw_ambient_bubbles(left: float, right: float, y: float, slot: int) -> void:
+	var count := clampi(ceili((right - left) / 136.0), 1, 12)
+	for i in count:
+		var seed := float(i + slot * 13)
+		var x := lerpf(left + 8.0, right - 8.0, (float(i) + 0.5 + 0.25 * sin(seed * 1.57)) / count)
+		var age := fposmod(_draw_time * (0.66 + 0.09 * cos(seed)) + seed * 0.217, 1.0)
+		# Las microburbujas quedan bajo la línea de contacto; solo el
+		# surtidor con aviso levanta proyectiles por encima de la lava.
+		var at := Vector2(x, y + 9.0 + _bubble_depth(age, seed))
+		if age < 0.67:
+			var size := lerpf(3.0, 10.5, age / 0.67)
+			draw_circle(at, size, Color("ae492cb5"), true, -1.0, true)
+			draw_arc(at, size - 0.6, PI * 0.99, TAU * 0.92, 12, Color("ffd580"), 2.1, true)
+			draw_circle(at + Vector2(-size * 0.27, -size * 0.48), 1.5, Color("fff7bd"), true, -1.0, true)
+		elif age < 0.88:
+			var wave := inverse_lerp(0.67, 0.88, age)
+			var tint := Color(1.0, 0.77, 0.34, 0.81 * (1.0 - wave))
+			var radius := 8.0 + 10.0 * wave
+			draw_arc(at, radius, PI * 0.13, PI * 0.82, 11, tint, 1.7, true)
+
+
+func _bubble_depth(age: float, seed: float) -> float:
+	return 5.0 + 16.0 * (1.0 - age) + 4.0 * sin(seed * 0.84)
 
 
 func _draw_vent(p: Dictionary, y: float) -> void:
@@ -231,8 +263,10 @@ func _draw_vent(p: Dictionary, y: float) -> void:
 		for i in 3:
 			var beat := fposmod(charge * 2.0 + i / 3.0, 1.0)
 			var u := 9.0 + 19.0 * beat
-			draw_arc(at + Vector2(0, -4.0 - 20.0 * beat), u, PI, TAU, 15,
-				Color(1.0, 0.88, 0.56, 1.0 - beat * 0.60), 2.6, true)
+			var puff := at + Vector2(sin(float(i + 1) * 2.14 + beat * 2.4) * 11.0, -8.0 - 38.0 * beat)
+			ART.steam(self, puff, Vector2(24.0, 19.0) + Vector2(36.0, 17.0) * beat, sin(beat * PI) * (0.63 + 0.31 * charge))
+			draw_arc(at + Vector2(0, -5.0 - 12.0 * beat), u, PI, TAU, 15,
+				Color(1.0, 0.78, 0.38, 1.0 - beat * 0.60), 3.2, true)
 		draw_line(at + Vector2(-14, 1), at + Vector2(14, 1), Color("fff3b7"), 4.0, true)
 	var ball := ball_at(p, p.clock)
 	if not ball.is_finite():

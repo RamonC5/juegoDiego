@@ -48,6 +48,7 @@ func _ready() -> void:
 	background_layer.layer = -20
 	add_child(background_layer)
 	backdrop = _create_backdrop()
+	backdrop.campaign_world = int(level_definition.world_id.get_slice("_", 1))
 	background_layer.add_child(backdrop)
 	stage = _create_stage()
 	stage.DEFINITION = level_definition
@@ -123,6 +124,11 @@ func _process(delta: float) -> void:
 		if is_instance_valid(_last_held_object):
 			_show_hint("%s en las manos · Toque corto o %s para lanzar." % [
 				_last_held_object.definition.display_name, settings.key_label(&"grab_throw")])
+
+
+func _apply_settings() -> void:
+	super._apply_settings()
+	player.reduced_actor_motion = settings.menu_reduced_motion
 
 
 func _update_camera(delta: float) -> void:
@@ -243,12 +249,17 @@ func _build_ui() -> void:
 	_top_panel = PanelContainer.new()
 	_top_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var panel_style := StyleBoxFlat.new()
-	panel_style.bg_color = Color(0.025, 0.12, 0.10, 0.94)
-	panel_style.set_corner_radius_all(14)
-	panel_style.content_margin_left = 14
-	panel_style.content_margin_right = 14
-	panel_style.content_margin_top = 8
-	panel_style.content_margin_bottom = 8
+	panel_style.bg_color = Color("172c39d9")
+	panel_style.set_corner_radius_all(18)
+	panel_style.set_border_width_all(1)
+	panel_style.border_color = Color("cda76b90")
+	panel_style.shadow_color = Color("111d2b88")
+	panel_style.shadow_size = 4
+	panel_style.shadow_offset = Vector2(0, 2)
+	panel_style.content_margin_left = 15
+	panel_style.content_margin_right = 12
+	panel_style.content_margin_top = 5
+	panel_style.content_margin_bottom = 5
 	_top_panel.add_theme_stylebox_override("panel", panel_style)
 	_ui.add_child(_top_panel)
 	var column := VBoxContainer.new()
@@ -257,7 +268,7 @@ func _build_ui() -> void:
 	_top_panel.add_child(column)
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_theme_constant_override("separation", 10)
+	row.add_theme_constant_override("separation", 7)
 	column.add_child(row)
 	var title_column := VBoxContainer.new()
 	title_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -302,7 +313,7 @@ func _build_ui() -> void:
 	_wardrobe_button.icon = preload("res://game/assets/ui/hud_wardrobe.svg")
 	_wardrobe_button.expand_icon = true
 	_wardrobe_button.add_theme_constant_override("icon_max_width", 30)
-	_wardrobe_button.custom_minimum_size = Vector2(110, 54)
+	_wardrobe_button.custom_minimum_size = Vector2(100, 54)
 	_wardrobe_button.accessibility_name = "Colección y vestuario"
 	row.add_child(_wardrobe_button)
 	var pause_button := _button("Ⅱ", _toggle_pause)
@@ -315,7 +326,7 @@ func _build_ui() -> void:
 	_distance.show_percentage = false
 	_distance.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var fill := StyleBoxFlat.new()
-	fill.bg_color = Color("b8df99")
+	fill.bg_color = Color("f5cc8a")
 	fill.set_corner_radius_all(2)
 	_distance.add_theme_stylebox_override("fill", fill)
 	column.add_child(_distance)
@@ -510,7 +521,7 @@ func _layout_hud() -> void:
 		safe = inverse * Rect2(physical)
 	_top_panel.position = safe.position + Vector2(16, 12)
 	_hud_title.visible = safe.size.x >= 1100 or (is_instance_valid(_replay) and _replay.trial)
-	_top_panel.size = Vector2(safe.size.x - 32, 82)
+	_top_panel.size = Vector2(safe.size.x - 32, 70)
 	_message.position = _top_panel.position + Vector2(0, _top_panel.size.y + 10)
 	_message.size = Vector2(minf(760, safe.size.x - 32), 0)
 	if is_instance_valid(_reward_toast):

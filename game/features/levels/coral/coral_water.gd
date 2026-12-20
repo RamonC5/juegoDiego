@@ -8,7 +8,13 @@ const FLOOR := 970.0
 const WATER_LAYERS := 12
 const ABYSS := preload("res://game/assets/textures/environments/costa_de_coral/abismo_v001.webp")
 const PAINTED_REEF := preload("res://game/assets/textures/environments/costa_de_coral/abismo_v002.webp")
+# Sólo color de escena: el volumen y sus dos componentes de corriente
+# se calculan antes y no conocen este perfil visual.
 var painted_ocean := false
+var visual_profile := 0
+const FAR_SURFACE := [Color("e4f4f4"), Color("d2eef0"), Color("b4d9e7"), Color("83afdb")]
+const FAR_HAZE := [Color("e4f4f4"), Color("a6cfdc"), Color("829eb5"), Color("637aa7")]
+const DEEP_PAINT := [Color("e4f4f4"), Color("85aebc"), Color("60919e"), Color("4a5e87")]
 var width: float
 var depth: float = FLOOR - SURFACE
 ## Una sección sellada mantiene a Diego dentro de la cámara submarina.
@@ -395,12 +401,29 @@ func _draw_abyss(viewport: Vector2, panorama: bool, art: Texture2D = ABYSS) -> v
 				continue
 			var ua := lerpf(ul, ur, (a - left) / (right - left))
 			var ub := lerpf(ul, ur, (b - left) / (right - left))
-			var col := Color("e4f4f4") if painted_ocean else Color(0.88, 0.91, 1.0, 0.84)
-			var c := Color(col, col.a * _panorama_alpha(a, panorama))
-			var d := Color(col, col.a * _panorama_alpha(b, panorama))
-			draw_polygon(PackedVector2Array([Vector2(a, 0), Vector2(b, 0), Vector2(b, depth), Vector2(a, depth)]),
-				PackedColorArray([c, d, d, c]), PackedVector2Array([Vector2(ua, 0), Vector2(ub, 0),
-					Vector2(ub, 1), Vector2(ua, 1)]), art)
+			var air := Color(0.88, 0.91, 1.0, 0.84)
+			var horizon: Color = FAR_SURFACE[visual_profile] if painted_ocean else air
+			var mist: Color = FAR_HAZE[visual_profile] if painted_ocean else air
+			var deep: Color = DEEP_PAINT[visual_profile] if painted_ocean else air
+			var fade_a := _panorama_alpha(a, panorama)
+			var fade_b := _panorama_alpha(b, panorama)
+			var c := Color(horizon, horizon.a * fade_a)
+			var d := Color(horizon, horizon.a * fade_b)
+			# Dos bandas suaves: la gradación sigue el volumen de agua y
+			# envía el arrecife pintado detrás de la ruta, no delante de Diego.
+			if painted_ocean:
+				var ledge := depth * 0.36
+				var e := Color(mist, mist.a * fade_b)
+				var f := Color(mist, mist.a * fade_a)
+				draw_polygon(PackedVector2Array([Vector2(a, 0), Vector2(b, 0), Vector2(b, ledge), Vector2(a, ledge)]),
+					PackedColorArray([c, d, e, f]), PackedVector2Array([Vector2(ua, 0), Vector2(ub, 0),
+						Vector2(ub, 0.36), Vector2(ua, 0.36)]), art)
+				c = f
+				d = e
+			var start := 0.36 if painted_ocean else 0.0
+			draw_polygon(PackedVector2Array([Vector2(a, depth * start), Vector2(b, depth * start), Vector2(b, depth), Vector2(a, depth)]),
+				PackedColorArray([c, d, Color(deep, deep.a * fade_b), Color(deep, deep.a * fade_a)]),
+				PackedVector2Array([Vector2(ua, start), Vector2(ub, start), Vector2(ub, 1), Vector2(ua, 1)]), art)
 
 
 func _coast_stops() -> Array[float]:

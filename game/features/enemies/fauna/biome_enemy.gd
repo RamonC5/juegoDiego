@@ -29,6 +29,7 @@ var duration := 0.0
 var aimed_at := Vector2.ZERO
 var takeoff := Vector2.ZERO
 var strike_count := 0
+var _big_tactic: StringName
 var encounter_role: StringName
 var encounter_feature: StringName
 var _locked_lateral_origin := Vector2.ZERO
@@ -55,6 +56,7 @@ const POSE_OVERSCAN := 180.0
 
 func _ready() -> void:
 	add_to_group("biome_fauna")
+	_big_tactic = design.get("tactical_size", &"")
 	var plan: Dictionary = get_parent().get_meta(&"journey_encounters", {})
 	var encounter: Dictionary = plan.get(spawn_index, {})
 	encounter_role = encounter.get("role", &"")
@@ -147,8 +149,14 @@ func _paint_entrance(delta := 0.0) -> void:
 
 
 func receive_thrown_hit(object: ThrowableObject) -> void:
-	if entrance_ready:
-		super.receive_thrown_hit(object)
+	if not entrance_ready:
+		return
+	if _big_tactic == &"rodar" and action == Action.STRIKE and object.can_cause_thrown_damage():
+		var stage := get_parent() as ForestStage
+		if stage != null:
+			stage.hint_requested.emit("La coraza desvía el tiro mientras rueda. Lanza cuando se desenrolle.")
+		return
+	super.receive_thrown_hit(object)
 
 
 func mount_target_point() -> Vector2:
@@ -255,6 +263,11 @@ func _eligible() -> bool:
 		# La balsa unilateral permite salir del agua; una pared maciza no.
 		var opening := _source() + Vector2(0, -minf(float(design.get("surface_offset", 55.0)), 60.0))
 		return _clear(_source(), opening, true)
+	if _big_tactic == &"pinza":
+		var gap := _player_center() - _horizontal_origin()
+		# La articulación grande puede defender el bajo del ancla, no
+		# seguir a Diego hacia cualquier cota ni atacar detrás del casco.
+		return absf(gap.x) <= reach and gap.y >= -110.0 and gap.y <= 60.0 			and _clear(_horizontal_origin(), _player_center())
 	if absf(difference.x) > reach or absf(difference.y) > vertical:
 		return false
 	if attack in ["tongue", "claw"] and absf(_player_center().y - _horizontal_origin().y) > 52.0:
@@ -335,7 +348,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _update_attack_drawing() -> void:
-	var visible_effect := action == Action.TELL or (action == Action.STRIKE and _trace.size() >= 2) \
+	var visible_effect := action == Action.TELL or (action == Action.STRIKE and (_trace.size() >= 2 or _big_tactic == &"rodar")) \
 		or not _attacks.is_empty()
 	# _draw solo se usa para estos avisos, trazas y objetos. En reposo,
 	# no invalidar el CanvasItem cada paso; al terminar se limpia una vez.
@@ -384,6 +397,8 @@ func _begin_tell() -> void:
 func _begin_strike() -> void:
 	action = Action.STRIKE
 	duration = float(ATTACK_DURATIONS.get(design.attack, 0.4))
+	if _big_tactic == &"rodar":
+		duration = 0.84 # La rodadura ocupa el corredor, no telegira al héroe.
 	remaining = duration
 	takeoff = global_position
 	_struck = false
@@ -408,6 +423,8 @@ func _player_center() -> Vector2:
 
 
 func _horizontal_origin() -> Vector2:
+	if _big_tactic == &"pinza":
+		return global_position - Vector2(0, _height * 0.72)
 	if design.attack == "tongue":
 		# Lengua baja: saltarla. El rayo alto sí permite pasar agachado.
 		return global_position - Vector2(0, 33)
@@ -417,6 +434,10 @@ func _horizontal_origin() -> Vector2:
 
 
 func _attack_ray(origin: Vector2) -> Vector2:
+	if _big_tactic == &"pinza":
+		var reach := float(design.reach)
+		var y := clampf((aimed_at.y - origin.y) / reach, -0.65, 0.22)
+		return Vector2(_turn, y).normalized()
 	if design.attack == "beam" and is_flyer():
 		var aim := aimed_at - origin
 		if aim.length_squared() > 0.1:
@@ -688,6 +709,11 @@ func _animate(delta: float) -> void:
 		pitch = clampf(velocity.y / 1150.0, -0.29, 0.29) * face
 	_visual.rotation = lerpf(_visual.rotation, pitch, 1.0 - exp(-delta * 12.0))
 	var squeeze := 0.88 if hint and design.attack in ["leap", "spikes", "breach", "slam"] else 1.0
+	if hint and _big_tactic in [&"rodar", &"embestida", &"columna", &"raices"]:
+		squeeze = lerpf(1.0, 0.86, windup_pose)
+	if strike and _big_tactic == &"rodar":
+		_visual.rotation = sin(clock * 21.0) * 0.21
+		squeeze = 0.87
 	if hint and design.attack == "tongue":
 		# La papada se prepara antes del ataque, sin alterar la colisión
 		# ni sustituir la animación articulada de mandíbula y patas.
@@ -716,6 +742,8 @@ func _draw() -> void:
 			draw_line(glyph - Vector2(0, 6), glyph + Vector2(0, 1), Color("fff3d4"), 2.8, true)
 			draw_circle(glyph + Vector2(0, 6), 1.7, Color("fff3d4"), true)
 		_draw_warning(attack, progress)
+		if _big_tactic != &"":
+			_draw_large_tell(attack, progress)
 	elif action == Action.STRIKE and _trace.size() >= 2:
 		if attack in HORIZONTAL:
 			var thick := 12.0 if attack == "tongue" else 8.0
@@ -732,6 +760,12 @@ func _draw() -> void:
 				draw_line(_trace[0], _trace[2], color.lightened(0.35), 8, true)
 			else:
 				draw_arc(_trace[1], radius, 0, TAU, 28, color.lightened(0.26), 5, true)
+	if action == Action.STRIKE and _big_tactic == &"rodar":
+		var radius := _height * 0.44
+		draw_arc(Vector2(0, -radius), radius, clock * 12.0, clock * 12.0 + PI * 0.72,
+			16, Color("f7c188ae"), 2.8, true)
+		draw_arc(Vector2(0, -radius), radius + 4.0, clock * 12.0 + PI,
+			clock * 12.0 + PI * 1.53, 12, Color("f4ad6773"), 1.8, true)
 	for shot: Dictionary in _attacks:
 		var point := to_local(Vector2(shot.point))
 		var radius := float(shot.radius)
@@ -751,6 +785,33 @@ func _draw() -> void:
 					draw_arc(point, radius + n * 3, -PI * 0.5, PI * 0.5, 12, color.lightened(0.35), 2.0, true)
 			_:
 				_painted_orb(point, radius, color, 0.94)
+
+
+func _draw_large_tell(attack: String, progress: float) -> void:
+	# La forma indica la maniobra: ni depender de color, ni añadir iconos.
+	var warm := Color("ffe1a9")
+	var dark := Color("423233c8")
+	if _big_tactic == &"pinza":
+		var from := to_local(_locked_lateral_origin)
+		var end := to_local(_locked_lateral_tip)
+		var along := from.direction_to(end)
+		var at := end - along * 22.0
+		draw_arc(at, 17.0, along.angle() - 0.87, along.angle() + 0.87, 17, dark, 6.0, true)
+		draw_arc(at, 17.0, along.angle() - 0.87, along.angle() + 0.87, 17, warm, 2.8, true)
+	elif attack in ["charge"]:
+		var x := _turn * (_half_width + 13.0 + progress * 19.0)
+		for index in 3:
+			var at := Vector2(x + _turn * index * 20.0, -18.0)
+			var mark := PackedVector2Array([at + Vector2(-_turn * 10, -6), at, at + Vector2(-_turn * 10, 6)])
+			draw_polyline(mark, dark, 6.0, true)
+			draw_polyline(mark, warm, 2.7, true)
+	else:
+		var y := -10.0 - progress * 4.0
+		draw_dashed_line(Vector2(-_half_width - 26, y), Vector2(_half_width + 26, y),
+			dark, 6, 12, true, true)
+		draw_dashed_line(Vector2(-_half_width - 26, y), Vector2(_half_width + 26, y),
+			warm, 2.6, 12, true, true)
+
 
 
 const ORB_TRIANGLES := [0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 5, 0, 5, 6, 0, 6, 7, 0, 7, 8, 0, 8, 9, 0, 9, 10, 0, 10, 11, 0, 11, 12, 0, 12, 13, 0, 13, 14, 0, 14, 15, 0, 15, 16, 0, 16, 1]

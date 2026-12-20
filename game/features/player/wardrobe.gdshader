@@ -51,6 +51,8 @@ void fragment() {
 		rgb = mix(rgb, vec3(0.045, 0.047, 0.10) * (0.5 + light * 0.52),
 			spots * fabric * 0.97);
 	}
+	float rim = smoothstep(0.35, 0.80, light) * (1.0 - smoothstep(0.37, 0.80, c.a));
+	rgb += rim * vec3(0.066, 0.047, 0.024);
 	COLOR = vec4(rgb * (use_raster_light ? raster_light : vec3(1.0)), smoothstep(0.13, 0.40, c.a));
 }
 

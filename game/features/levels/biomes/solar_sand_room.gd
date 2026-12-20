@@ -2,6 +2,7 @@ extends Node2D
 ## Las tres cámaras bajas de 3-2 se convierten en dunas al caer arena.
 ## En 3-3, en cambio, el peso mueve losas ascendentes: no son espejos disfrazados.
 
+const STONE := preload("res://game/features/levels/biomes/campaign_stone_edges.gd")
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const MIRROR := preload("res://game/features/levels/biomes/solar_pyramid_room.gd")
 const WIDTH := MIRROR.WIDTH
@@ -289,7 +290,7 @@ func _draw() -> void:
 			_sandbank(ledge, crest_y)
 		if _low_buried:
 			var bank := PackedVector2Array([Vector2(510, LOW_TOP), Vector2(550, LOW_TOP), Vector2(570, BASE), Vector2(491, BASE)])
-			ART.sandstone(self, bank, Rect2(491, LOW_TOP, 79, BASE - LOW_TOP), 0.42, SAND, Color("9b603e"))
+			ART.facet(self, bank, Rect2(491, LOW_TOP, 79, BASE - LOW_TOP), ART.POWDER, Color("f3bb84"), Color("9b663e"))
 	else:
 		_lever(Vector2(LEVER_X, BASE), _started)
 		if variant != 0:
@@ -328,8 +329,14 @@ func _sandbank(ledge: Rect2, y: float) -> void:
 		a + Vector2(-depth * 0.38, depth)])
 	var frame := Rect2(mound[3], Vector2(mound[2].x - mound[3].x, depth))
 	frame.position.y = y
-	ART.sandstone(self, mound, frame, 0.42, Color("f8ce90"), Color("9e6142"))
-	draw_line(a, b, Color("ffe0a6"), 2.1, true)
+	ART.facet(self, mound, frame, ART.POWDER, Color("f8ca90"), Color("9e6142"))
+	# Perfil granular y estratos curvos, nunca la hilada recta de una losa.
+	draw_line(a, b, Color("edca8d"), 2.3, true)
+	for wind in 4:
+		var ratio := 0.15 + float(wind) * 0.22
+		var point := a.lerp(b, ratio) + Vector2(-5.0, 5.0 + 2.0 * wind)
+		draw_arc(point + Vector2(0, 8), 11.0, 3.6, 5.4, 8,
+			Color("ffe1ad91"), 1.35, true)
 	for offset: float in [12, 24, 43]:
 		if depth > offset + 8.0:
 			draw_line(a + Vector2(-offset * 0.22, offset), b + Vector2(offset * 0.12, offset + 3.0),
@@ -361,10 +368,18 @@ func _weight(x: float, deck_y: float, charge: float, live: bool, seed: float, wi
 	var bucket_x := x + 72.0
 	var bucket_y := lerpf(322.0, 501.0, smoothstep(0.0, 1.0, charge))
 	var deck := Rect2(x + offset - width / 2.0, deck_y, width, 26.0)
-	draw_polyline(PackedVector2Array([Vector2(x - 38, deck_y + 3), Vector2(x, CHIP_Y + 4),
-		Vector2(bucket_x, CHIP_Y + 4), Vector2(bucket_x, bucket_y - 4)]), Color("674634"), 4.0, true)
+	var rope := PackedVector2Array([Vector2(x - 38, deck_y + 3), Vector2(x, CHIP_Y + 4),
+		Vector2(bucket_x, CHIP_Y + 4), Vector2(bucket_x, bucket_y - 4)])
+	draw_polyline(rope, Color("4c3738"), 6.6, true)
+	draw_polyline(rope, Color("b2855d"), 2.3, true)
+	ART.rivet(self, Vector2(x, CHIP_Y + 4), 12, Color("b37c55"))
+	draw_arc(Vector2(x, CHIP_Y + 4), 6.0, 0, TAU, 14, Color("715244"), 2.0, true)
 	_stone(self, deck, Color("bd9676"))
-	draw_line(deck.position, Vector2(deck.end.x, deck_y), Color("f5cd9f"), 2.3, true)
+	draw_line(deck.position, Vector2(deck.end.x, deck_y), Color("ebc8a9"), 2.3, true)
+	var band := Rect2(deck.position + Vector2(4, 16), Vector2(deck.size.x - 8, 6))
+	ART.slab(self, band, ART.BRONZE, Color("c08c69"))
+	for joint in [0.20, 0.80]:
+		ART.rivet(self, band.position + Vector2(band.size.x * joint, 2.0), 3.5, Color("765b61"))
 	var bucket := PackedVector2Array([Vector2(bucket_x - 17, bucket_y - 5), Vector2(bucket_x + 17, bucket_y - 5),
 		Vector2(bucket_x + 12, bucket_y + 23), Vector2(bucket_x - 12, bucket_y + 23)])
 	ART.facet(self, bucket, Rect2(bucket_x - 17, bucket_y - 5, 34, 28), ART.BRONZE, BRONZE, Color("6c4a4b"))
@@ -391,4 +406,4 @@ func _stone(canvas: Node2D, rect: Rect2, tint: Color) -> void:
 	var polygon := PackedVector2Array([a + Vector2(chip, 0), Vector2(b.x - chip, a.y),
 		Vector2(b.x, a.y + chip), b - Vector2(0, chip), b - Vector2(chip, 0),
 		Vector2(a.x + chip, b.y), Vector2(a.x, b.y - chip), a + Vector2(0, chip)])
-	ART.sandstone(canvas, polygon, rect, 0.31, tint.lightened(0.28), tint.darkened(0.31))
+	STONE.sandstone(canvas, polygon, rect, 0.31, tint.lightened(0.28), tint.darkened(0.31))

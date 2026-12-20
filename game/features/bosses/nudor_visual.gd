@@ -2,6 +2,7 @@ class_name NudorVisual
 extends Node2D
 ## Dos poses raster con mallas y articulaciones independientes de la colisión.
 
+const READABILITY := preload("res://game/features/bosses/guardian_readability.gd")
 const ART: Texture2D = preload("res://game/assets/textures/characters/nudor/poses_v001.png")
 var closed: EnemyVisual
 var opened: EnemyVisual
@@ -10,6 +11,7 @@ var _pose: float = 0.0
 var _wrists: float = 0.0
 var _load: float = 0.0
 var reduced_motion: bool = false
+var _clarity: READABILITY
 
 
 func _ready() -> void:
@@ -24,6 +26,8 @@ func _ready() -> void:
 			closed = actor
 		else:
 			opened = actor
+	_clarity = READABILITY.new()
+	add_child(_clarity)
 	reset_pose()
 
 
@@ -48,9 +52,9 @@ func advance_pose(delta: float, state: int, elapsed: float, warning: float) -> v
 	closed.modulate.a = 1.0 - _opening
 	var target: float = 0.0
 	if state in [NudorBoss.State.SLAM_WARNING, NudorBoss.State.SWEEP_WARNING]:
-		target = smoothstep(0.0, warning, elapsed)
+		target = 1.18 * smoothstep(0.0, warning * 0.78, elapsed)
 	elif state in [NudorBoss.State.SLAM, NudorBoss.State.SWEEP]:
-		target = -0.55 - 0.23 * BossBodyMotion.strike(elapsed, 0.13, 0.40)
+		target = -0.70 - 0.23 * BossBodyMotion.strike(elapsed, 0.13, 0.40)
 	elif state == NudorBoss.State.HURT:
 		target = 0.28 * BossBodyMotion.recoil(elapsed, 0.78)
 	_pose = BossBodyMotion.follow(_pose, target, 8.5, delta)
@@ -67,6 +71,9 @@ func advance_pose(delta: float, state: int, elapsed: float, warning: float) -> v
 		angles[1] -= lerpf(_pose, _wrists, accent) * 0.31
 		angles[2] -= _pose * 0.35
 		angles[3] += lerpf(_pose, _wrists, accent) * 0.27
+		if exposing:
+			angles[0] -= 0.14 * _opening
+			angles[2] += 0.16 * _opening
 		actor._motion_material.set_shader_parameter("angles", angles)
 		actor.position.x = _load * 7.0 * accent
 		actor.position.y += 60.14 + compress * 36.0
@@ -78,3 +85,4 @@ func advance_pose(delta: float, state: int, elapsed: float, warning: float) -> v
 		rotation = move_toward(rotation, -0.08, delta * 0.15)
 	else:
 		rotation = BossBodyMotion.follow(rotation, _load * 0.052 * accent, 5.0, delta)
+	_clarity.paint(opened, "nudor", _opening if state == NudorBoss.State.OPEN else 0.0)

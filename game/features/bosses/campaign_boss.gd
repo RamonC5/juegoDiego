@@ -26,7 +26,16 @@ const MOTION := {
 	"alisol": Vector4(0.052, 6.0, 5.7, 0.55),
 	"calderon": Vector4(0.088, 2.4, 4.0, 0.46),
 }
-const ALPHA := preload("res://game/features/bosses/corazan_alpha.gdshader")
+const READABILITY := preload("res://game/features/bosses/guardian_readability.gd")
+# Cambio de silueta por biome y por pose: carga, golpe, apertura. Sin desplazamiento físico.
+const POSTURE := {
+	"escaral": Vector3(0.13, -0.07, 0.18),
+	"ventisquin": Vector3(0.16, -0.11, 0.21),
+	"amatista": Vector3(0.19, -0.18, 0.28),
+	"manglon": Vector3(0.14, -0.09, 0.18),
+	"alisol": Vector3(0.22, -0.17, 0.25),
+	"calderon": Vector3(0.14, -0.14, 0.28),
+}
 
 var config: Dictionary
 var hero: DiegoPlayer
@@ -58,6 +67,7 @@ var _tracks: Array[float] = []
 var _art_id: String
 var _limb_at: Vector2
 var _swing: float
+var _clarity: READABILITY
 
 
 func _ready() -> void:
@@ -72,28 +82,28 @@ func _ready() -> void:
 	collider.position = Vector2(6, -104)
 	add_child(collider)
 	var art := ResourceLoader.load(str(config.art)) as Texture2D
-	var mat := ShaderMaterial.new()
-	mat.shader = ALPHA
 	_art_id = str(config.art).get_base_dir().get_file()
 	maximum_health = int(BossRhythm.HEALTH[_art_id])
 	var rig: Array = RIGS[_art_id]
-	_closed = _piece(art, 0, Vector2.ZERO, Vector2(245, 220), mat)
+	_closed = _piece(art, 0, Vector2.ZERO, Vector2(245, 220))
 	_body_home = -(float(rig[0]) - float(art.get_height()) / 2.0) * _closed.scale.y - 3.0
 	_body_scale = _closed.scale
 	_closed.position.y = _body_home
-	_open = _piece(art, 1, Vector2(0, _body_home), Vector2(245, 220), mat)
+	_open = _piece(art, 1, Vector2(0, _body_home), Vector2(245, 220))
 	_limb_at = rig[2]
 	_swing = rig[3]
-	_limb = _piece(art, 2, _limb_at, Vector2(123, 108), mat)
+	_limb = _piece(art, 2, _limb_at, Vector2(123, 108))
 	_limb.centered = false
 	_limb.offset = -_limb.texture.get_size() * Vector2(rig[1])
 	if _art_id in ["manglon", "calderon"]:
 		move_child(_limb, _closed.get_index())
 
+	_clarity = READABILITY.new()
+	add_child(_clarity)
 	reset_encounter()
 
 
-func _piece(art: Texture2D, index: int, at: Vector2, dimensions: Vector2, mat: ShaderMaterial) -> Sprite2D:
+func _piece(art: Texture2D, index: int, at: Vector2, dimensions: Vector2) -> Sprite2D:
 	var texture := AtlasTexture.new()
 	texture.atlas = art
 	var cell := Vector2(art.get_width() / 3.0, art.get_height())
@@ -101,10 +111,10 @@ func _piece(art: Texture2D, index: int, at: Vector2, dimensions: Vector2, mat: S
 	texture.filter_clip = true
 	var sprite := Sprite2D.new()
 	sprite.texture = texture
-	sprite.material = mat
 	sprite.position = at
 	var scale_fit := dimensions / cell
 	sprite.scale = Vector2.ONE * minf(scale_fit.x, scale_fit.y)
+	sprite.material = READABILITY.material_for(texture, _art_id, sprite.scale.x)
 	add_child(sprite)
 	return sprite
 
@@ -284,10 +294,11 @@ func _apply_pose(delta: float) -> void:
 	_open.modulate.a = _mix
 	_closed.modulate.a = 1.0 - _mix
 	var prepare := 0.0
+	var posture: Vector3 = POSTURE[_art_id]
 	if state == State.WARNING:
-		prepare = 0.9 * smoothstep(0.0, warning_seconds() * 0.78, elapsed)
+		prepare = (0.90 + posture.x) * smoothstep(0.0, warning_seconds() * 0.73, elapsed)
 	elif state == State.ATTACK:
-		prepare = -0.5 - 0.34 * BossBodyMotion.strike(elapsed, 0.12, 0.42)
+		prepare = -0.57 + posture.y - 0.32 * BossBodyMotion.strike(elapsed, 0.12, 0.42)
 	elif state == State.HURT:
 		prepare = 0.2 + 0.36 * BossBodyMotion.recoil(elapsed, 0.7)
 	elif showing:
@@ -328,7 +339,11 @@ func _apply_pose(delta: float) -> void:
 		joint_offset = _closed.position.x if _mix < 0.5 else _open.position.x
 	_limb.position = Vector2(joint_offset + _limb_at.x, _limb_at.y + rooted_y - _body_home)
 	var trailing := (_follow_through - _pose) * profile.w + breathe * 0.075
-	_limb.rotation = (_pose + trailing * secondary) * _swing
+	var release := posture.z * _mix if state == State.OPEN else 0.0
+	_limb.rotation = (_pose - release + trailing * secondary) * _swing
+	if state == State.OPEN:
+		_limb.position.x += absf(_limb_at.x) * 0.14 * signf(_limb_at.x) * _mix
+	_clarity.paint(_open, _art_id, _mix if state == State.OPEN else 0.0)
 	_limb.modulate.a = lerpf(1.0, 0.83, _mix)
 	if absf(_closed_x) > 65.0 and showing:
 		_limb.modulate.a *= absf(2.0 * _mix - 1.0)
@@ -337,8 +352,16 @@ func _apply_pose(delta: float) -> void:
 func _draw() -> void:
 	if state == State.WARNING and attack in ["wave", "charge"]:
 		var x := traveling_x - global_position.x
-		draw_arc(Vector2(x, -25), 27.0, PI, TAU, 22, Color("fff3c9"), 4.0, true)
-		draw_arc(Vector2(x, -25), 42.0, PI, TAU, 22, _color, 4.0, true)
+		var horn := Vector2(x, -25)
+		draw_arc(horn, 33.0, PI, TAU, 22, Color("292137"), 7.0, true)
+		draw_arc(horn, 33.0, PI, TAU, 22, Color("fff3c9"), 3.2, true)
+		if attack == "wave":
+			var lane_y := to_local(Vector2(0, 582)).y
+			for dx in range(int(travel_end_x()) + 15, int(traveling_x), 83):
+				var at := Vector2(to_local(Vector2(dx, 0)).x, lane_y)
+				var wave_tip := PackedVector2Array([at + Vector2(9, -6), at, at + Vector2(9, 6)])
+				draw_polyline(wave_tip, Color("282438"), 5.5, true)
+				draw_polyline(wave_tip, Color("fff3c9"), 2.2, true)
 		return
 	for bounds in attack_boxes():
 		var p := to_local(bounds.position)

@@ -1,6 +1,7 @@
 class_name CollectionMenu
 extends Control
-## Cabecera fija, catálogo desplazable y vista previa que comparte el material del juego.
+## Cuaderno de tapa fija, páginas desplazables y vista previa que comparte el material del juego.
+const PAPER_ART := preload("res://game/ui/menus/adventure_paper.gd")
 
 signal closed
 signal play_requested
@@ -10,6 +11,7 @@ var total_leaves: int = 0
 var total_crystals: int = 3
 var _panel: Panel
 var _header: HBoxContainer
+var _title: Label
 var _body: HBoxContainer
 var _portrait: PanelContainer
 var _summary: Label
@@ -39,16 +41,7 @@ static func preview_texture() -> Texture2D:
 
 
 func _style(fill: Color, border: Color, padding: int = 14) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = fill
-	style.border_color = border
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(18)
-	style.content_margin_left = padding
-	style.content_margin_right = padding
-	style.content_margin_top = padding
-	style.content_margin_bottom = padding
-	return style
+	return PAPER_ART.ink_plate(fill, border, padding)
 
 
 func _button(text: String, action: Callable) -> Button:
@@ -60,7 +53,7 @@ func _button(text: String, action: Callable) -> Button:
 	return button
 
 
-func _label(text: String, font_size: int = 18, color: Color = Color("c3d2e5")) -> Label:
+func _label(text: String, font_size: int = 18, color: Color = PAPER_ART.MUTED_INK) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -75,33 +68,28 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var palette := Theme.new()
 	palette.default_font_size = 18
-	for state in ["normal", "hover", "pressed", "disabled"]:
-		palette.set_stylebox(state, "Button", _style(Color("20354c") if state != "disabled" else Color("19293d"), Color("57718a"), 10))
-	palette.set_stylebox("hover", "Button", _style(Color("304e66"), Color("8ceac7"), 10))
-	var focus := _style(Color.TRANSPARENT, Color("ffe4a0"), 0)
-	focus.set_border_width_all(4)
-	palette.set_stylebox("focus", "Button", focus)
-	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-		palette.set_color(state, "Button", Color("f4f8ff"))
-	palette.set_color("font_disabled_color", "Button", Color("bdcbdc"))
+	PAPER_ART.style_buttons(palette, 7)
 	theme = palette
 	var shade := ColorRect.new()
-	shade.color = Color(0.015, 0.035, 0.07, 0.96)
+	shade.color = Color(0.055, 0.085, 0.072, 0.87)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(shade)
 	# Un Panel, sin mínimo impuesto por el catálogo: nunca crece fuera del área segura.
 	_panel = Panel.new()
-	_panel.add_theme_stylebox_override("panel", _style(Color("102034"), Color("3b536e"), 0))
+	_panel.add_theme_stylebox_override("panel", _style(PAPER_ART.PAPER_SOFT, PAPER_ART.EDGE, 0))
 	add_child(_panel)
+	PAPER_ART.decorate(_panel, &"spread")
 	_header = HBoxContainer.new()
 	_header.add_theme_constant_override("separation", 12)
 	_panel.add_child(_header)
-	var title := _label("Tu equipación", 30, Color("f5f8ff"))
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_header.add_child(title)
+	_title = _label("Cuaderno de aventuras", 30, PAPER_ART.INK)
+	_title.add_theme_font_override("font", PAPER_ART.title_font())
+	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_header.add_child(_title)
 	_play_button = _button("Seguir jugando", func(): play_requested.emit())
 	_play_button.custom_minimum_size.x = 170
+	_play_button.add_theme_stylebox_override("normal", _style(Color("d6a858"), PAPER_ART.EDGE, 9))
 	_header.add_child(_play_button)
 	_close_button = _button("‹  Volver", func(): closed.emit())
 	_close_button.accessibility_name = "Volver a la pausa"
@@ -113,12 +101,13 @@ func _ready() -> void:
 	_body.add_theme_constant_override("separation", 18)
 	_panel.add_child(_body)
 	_portrait = PanelContainer.new()
-	_portrait.add_theme_stylebox_override("panel", _style(Color("1b3149"), Color("3d6074"), 16))
+	_portrait.add_theme_stylebox_override("panel", _style(Color("e3cb99"), Color("ad8051"), 16))
 	_body.add_child(_portrait)
 	var portrait_column := VBoxContainer.new()
 	portrait_column.add_theme_constant_override("separation", 8)
 	_portrait.add_child(portrait_column)
-	_selection_label = _label("", 23, Color("f5f8ff"))
+	PAPER_ART.decorate(_portrait, &"cover")
+	_selection_label = _label("", 23, PAPER_ART.INK)
 	_selection_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_selection_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	portrait_column.add_child(_selection_label)
@@ -133,7 +122,7 @@ func _ready() -> void:
 	_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_preview.accessibility_name = "Diego con la equipación seleccionada"
 	portrait_column.add_child(_preview)
-	var caption := _label("Prueba · Elige · Equipa", 17, Color("8ceac7"))
+	var caption := _label("Equipo de Diego", 17, PAPER_ART.INK)
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	portrait_column.add_child(caption)
 	var scroll := ScrollContainer.new()
@@ -150,12 +139,12 @@ func _ready() -> void:
 	for outfit in CollectionRewards.OUTFITS:
 		_add_outfit(list, outfit)
 	var helper_card := PanelContainer.new()
-	helper_card.add_theme_stylebox_override("panel", _style(Color("1a3040"), Color("6e9a84")))
+	helper_card.add_theme_stylebox_override("panel", _style(Color("e7dcb2"), Color("64754b")))
 	list.add_child(helper_card)
 	var helper_column := VBoxContainer.new()
 	helper_column.add_theme_constant_override("separation", 10)
 	helper_card.add_child(helper_column)
-	helper_column.add_child(_label("Luci · Tu compañera de aventuras", 22, Color("ceef9f")))
+	helper_column.add_child(_label("Luci · Tu compañera de aventuras", 22, Color("344228")))
 	_helper_label = _label("")
 	_helper_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	helper_column.add_child(_helper_label)
@@ -202,7 +191,9 @@ func _add_outfit(list: VBoxContainer, outfit: Dictionary) -> void:
 	view_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	view_button.custom_minimum_size = Vector2(0, 48)
 	view_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	view_button.add_theme_color_override("font_color", accent)
+	view_button.add_theme_font_override("font", PAPER_ART.title_font())
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		view_button.add_theme_color_override(state, accent.darkened(0.62))
 	view_button.accessibility_name = "Probar " + outfit.name
 	view_button.tooltip_text = outfit.description
 	info.add_child(view_button)
@@ -215,8 +206,8 @@ func _add_outfit(list: VBoxContainer, outfit: Dictionary) -> void:
 	bar.custom_minimum_size.y = 6
 	bar.show_percentage = false
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bar.add_theme_stylebox_override("background", _style(Color("0d1b2b"), Color("0d1b2b"), 0))
-	bar.add_theme_stylebox_override("fill", _style(accent, accent, 0))
+	bar.add_theme_stylebox_override("background", _style(Color("cdb78d"), Color("cdb78d"), 0))
+	bar.add_theme_stylebox_override("fill", _style(accent.darkened(0.34), accent.darkened(0.43), 0))
 	info.add_child(bar)
 	_bars[outfit.id] = bar
 	var action := _button("", _equip.bind(outfit.id))
@@ -242,14 +233,15 @@ func _select(id: String) -> void:
 	_selection_label.text = outfit.name
 	_equipped_label.text = "✓ Equipado" if progress.equipped == id else (
 		"Disponible para equipar" if progress.is_unlocked(id) else "Vista previa · Bloqueado")
-	_equipped_label.add_theme_color_override("font_color", Color(outfit.accent))
-	_portrait.add_theme_stylebox_override("panel", _style(Color("1b3149"), Color(outfit.accent), 16))
+	_equipped_label.add_theme_color_override("font_color", Color(outfit.accent).darkened(0.62))
+	var tint := Color(outfit.accent).lerp(Color("e5d09c"), 0.84)
+	_portrait.add_theme_stylebox_override("panel", _style(tint, Color(outfit.accent).darkened(0.40), 16))
 	_status.text = outfit.description
 	for entry in CollectionRewards.OUTFITS:
 		var selected: bool = entry.id == id
 		_cards[entry.id].add_theme_stylebox_override("panel", _style(
-			Color("243c52") if selected else Color("182a40"),
-			Color(entry.accent) if selected else Color("354b64"), 12))
+			Color("fff1cb") if selected else Color("ebd8ad"),
+			Color(entry.accent).darkened(0.38) if selected else Color("bb9d70"), 12))
 
 
 func _equip(id: String) -> void:
@@ -313,12 +305,13 @@ func _layout() -> void:
 		safe = get_viewport().get_screen_transform().affine_inverse() * Rect2(physical)
 	_panel.size = Vector2(minf(1140, safe.size.x - 24), minf(680, safe.size.y - 24))
 	_panel.position = safe.position + (safe.size - _panel.size) / 2.0
+	_title.add_theme_font_size_override("font_size", 22 if _panel.size.x < 700.0 else 30)
 	_header.position = Vector2(20, 16)
 	_header.size = Vector2(_panel.size.x - 40, 56)
 	_summary.position = Vector2(20, 84)
 	_summary.size = Vector2(_panel.size.x - 40, 56)
 	_body.position = Vector2(20, 148)
 	_body.size = Vector2(_panel.size.x - 40, maxf(100, _panel.size.y - 202))
-	_portrait.custom_minimum_size.x = clampf(_panel.size.x * 0.25, 200, 280)
+	_portrait.custom_minimum_size.x = clampf(_panel.size.x * 0.25, 150, 280)
 	_status.position = Vector2(20, _panel.size.y - 40)
 	_status.size = Vector2(_panel.size.x - 40, 28)

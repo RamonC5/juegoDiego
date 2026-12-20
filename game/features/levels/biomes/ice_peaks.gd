@@ -251,40 +251,54 @@ func _draw() -> void:
 
 
 func _draw_glaze(run: Rect2) -> void:
-	# La huella deslizante queda a ras de roca; el hielo refracta algo de
-	# la veta original, sin la barra luminosa continua que tapaba el arte.
-	const SEGMENT := 210.0
+	# La línea de contacto coincide con y del suelo. La cara azul continua
+	# tapa la capa de nieve del atlas en tramos que realmente son hielo.
+	const SEGMENT := 168.0
 	var x := run.position.x
+	var y := run.position.y
+	var sparks := PackedVector2Array()
 	while x < run.end.x:
 		var width := minf(SEGMENT, run.end.x - x)
 		var n := floori(x / SEGMENT)
-		var y := run.position.y
-		var deep := 12.0 + 1.8 * sin(float(n) * 2.1)
-		var top := PackedVector2Array([Vector2(x, y), Vector2(x + width, y),
-			Vector2(x + width, y + deep - 2.0), Vector2(x + width * 0.64, y + deep),
-			Vector2(x + width * 0.29, y + deep - 2.1), Vector2(x, y + deep - 1.0)])
-		ART.facet(self, top, Rect2(x, y, width, deep), ART.GLACIER,
-			Color(0.94, 1.0, 1.0, 0.90), Color(0.62, 0.87, 0.99, 0.29))
-		if width > 28.0:
-			var start := x + width * (0.18 + 0.11 * sin(float(n) * 2.3))
-			var tip := minf(x + width - 2.0, start + 24.0 + 6.0 * cos(float(n)))
-			draw_line(Vector2(start - 4.0, y + 3.8), Vector2(tip, y + 2.0),
-				Color(0.88, 0.98, 1.0, 0.67), 1.4, true)
+		var a := Vector2(x, y)
+		var b := Vector2(x + width, y)
+		var deep := 29.0 + 2.7 * sin(float(n) * 2.1)
+		var slab := PackedVector2Array([a, b, b + Vector2(0, 29),
+			a.lerp(b, 0.73) + Vector2(0, deep - 4.0),
+			a.lerp(b, 0.38) + Vector2(0, deep + 5.0), a + Vector2(0, 29)])
+		ART.facet(self, slab, Rect2(x, y, width, maxf(34.0, deep + 5.0)), ART.GLACIER,
+			Color("8dd9f6"), Color("254963"))
+		if width > 31.0:
+			var start := x + width * (0.25 + 0.13 * sin(float(n) * 2.3))
+			var tip := minf(x + width - 2.0, start + 34.0 + 5.0 * cos(float(n)))
+			sparks.append(Vector2(start - 4.0, y + 9.0))
+			sparks.append(Vector2(tip, y + 5.8))
+			sparks.append(Vector2(start + 8.0, y + 14.0))
+			sparks.append(Vector2(minf(x + width - 1.0, tip + 7.0), y + 11.6))
 		x += width
+	draw_line(Vector2(run.position.x, y + 3.4), Vector2(run.end.x, y + 3.4), Color("27475ede"), 4.4, true)
+	draw_line(Vector2(run.position.x, y + 0.35), Vector2(run.end.x, y + 0.35), Color("c2f0ff"), 2.3, true)
+	if not sparks.is_empty():
+		draw_multiline(sparks, Color("ddf7ffba"), 1.7, true)
 
 
 func _draw_snow_bank(bay: Rect2) -> void:
+	# La nieve no brilla como el hielo, ni dibuja una colina que el pie no
+	# podría pisar. El volumen y el grano quedan debajo del borde físico.
 	var y := bay.position.y
-	var shadow := PackedVector2Array([Vector2(bay.position.x + 5.0, y), Vector2(bay.end.x - 3.0, y),
-		Vector2(bay.end.x - 17.0, y + 13.0), Vector2(bay.position.x + 18.0, y + 12.0)])
-	ART.facet(self, shadow, bay, ART.POWDER, Color("c2dfe9"), Color("6592ae"))
-	var shape := PackedVector2Array([bay.position])
-	for i in range(1, 23):
-		var t := float(i) / 23.0
-		var drift := sin(PI * t) * (9.0 + 2.7 * cos(t * TAU * 2.1) + 1.8 * sin(t * TAU * 3.3))
-		shape.append(Vector2(lerpf(bay.position.x, bay.end.x, t), y - drift))
-	shape.append(Vector2(bay.end.x, y))
-	shape.append(Vector2(bay.end.x - minf(8.0, bay.size.x * 0.08), y + 7.0))
-	shape.append(Vector2(bay.position.x + minf(13.0, bay.size.x * 0.08), y + 8.0))
-	ART.facet(self, shape, Rect2(bay.position - Vector2(0, 13), Vector2(bay.size.x, 23)), ART.POWDER,
-		Color.WHITE, Color("a6cadf"))
+	var width := bay.size.x
+	var deep := 36.0
+	var shape := PackedVector2Array([bay.position, Vector2(bay.end.x, y)])
+	for i in range(1, 21):
+		var t := 1.0 - float(i) / 21.0
+		var drift := (17.0 + 5.0 * cos(t * TAU * 2.1) + 2.6 * sin(t * TAU * 3.3)) * sin(PI * t)
+		shape.append(Vector2(lerpf(bay.position.x, bay.end.x, t), y + 11.0 + drift))
+	shape.append(Vector2(bay.position.x, y + 10.0))
+	ART.facet(self, shape, Rect2(bay.position, Vector2(width, deep)), ART.POWDER,
+		Color("fff4df"), Color("b4c5d5"))
+	draw_line(Vector2(bay.position.x + 0.5, y + 1.75), Vector2(bay.end.x - 0.5, y + 1.75),
+		Color("e4ded0"), 3.0, true)
+	for i in floori(width / 13.0):
+		var point := Vector2(bay.position.x + 6.0 + i * 13.0, y + 5.5 + 6.4 * (sin(i * 5.07) + 1.0) * 0.5)
+		draw_circle(point, 0.8 + (i % 3) * 0.33, Color("728a9b71") if i % 4 != 0 else Color("fff7e9"),
+			true, -1.0, true)

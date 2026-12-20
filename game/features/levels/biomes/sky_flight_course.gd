@@ -116,10 +116,46 @@ func _ready() -> void:
 		painter.draw.connect(_paint.bind(painter, i))
 		add_child(painter)
 		bands.append(painter)
+		if long_crossing:
+			_install_recovery_deck(i)
 		if i >= 1:
 			rewards[stable_reward(pair.x + span * 0.24)] = REWARD_KIND
 	stage.set_meta(&"route_feature_pickups", rewards)
 	stage.biome_respawned.connect(_reset_after_respawn)
+
+
+func _install_recovery_deck(index: int) -> void:
+	var target: float = soaring_lanes[index]
+	# Esta piel se deriva del rectángulo de la plataforma, no altera su
+	# forma, capa o altura. Detrás de Diego, encima de la roca subyacente.
+	for support in stage.DEFINITION.raised_platforms:
+		if absf(support.get_center().x - target) > 0.5 or support.size.x < 275.0:
+			continue
+		var art := Node2D.new()
+		art.name = "CubiertaMaterial%d" % index
+		art.z_as_relative = false
+		art.z_index = -1
+		art.draw.connect(_draw_recovery_deck.bind(art, support))
+		add_child(art)
+		return
+
+
+func _draw_recovery_deck(surface: Node2D, box: Rect2) -> void:
+	var a := box.position
+	var b := Vector2(box.end.x, a.y)
+	var hull := PackedVector2Array([a, b, b + Vector2(0, 9.0), b + Vector2(-14.0, 26.0),
+		a.lerp(b, 0.65) + Vector2(0, 32.0), a.lerp(b, 0.30) + Vector2(0, 31.0),
+		a + Vector2(11.0, 24.0), a + Vector2(0, 9.0)])
+	ART.facet(surface, hull, box, ART.IRON, Color("a18170"), Color("4d4857"))
+	ART.slab(surface, Rect2(a, Vector2(box.size.x, 10.0)), ART.SAILCLOTH, Color("d9b795"))
+	surface.draw_line(a + Vector2(0, 11.5), b + Vector2(0, 11.5), Color("4b3944"), 2.8, true)
+	surface.draw_line(a + Vector2(0, 0.7), b + Vector2(0, 0.7), Color("fff0cb"), 2.8, true)
+	for x in [a.x + 14.0, a.x + 48.0, b.x - 48.0, b.x - 14.0]:
+		ART.rivet(surface, Vector2(x, a.y + 16), 3.2, Color("efbd82"))
+	for x in [a.x + 25.0, b.x - 25.0]:
+		var bracket := PackedVector2Array([Vector2(x - 5, a.y + 17), Vector2(x + 5, a.y + 17),
+			Vector2(x + 3, a.y + 30), Vector2(x - 3, a.y + 30)])
+		surface.draw_colored_polygon(bracket, Color("dae0df"))
 
 
 func _add_sail_relay(index: int, pair: Vector2) -> void:
@@ -414,12 +450,12 @@ func _paint(surface: Node2D, index: int) -> void:
 		surface.draw_line(left, right, DARK, 3.0, true)
 		for point in [left, right]:
 			surface.draw_circle(point, 8, Color("cb9664"), false, 3.0, true)
+	for vent: Rect2 in jets[index]:
+		_ribbons(surface, vent, index)
 	if fronts.has(index):
 		_draw_front(surface, fronts[index], index)
 	for rock: Rect2 in obstructions[index]:
 		_rock(surface, rock)
-	for vent: Rect2 in jets[index]:
-		_ribbons(surface, vent, index)
 
 
 func _windsock(surface: Node2D, foot: Vector2, direction: float) -> void:
@@ -479,39 +515,58 @@ func _guide_board(surface: Node2D, foot: Vector2) -> void:
 
 
 func _draw_front(surface: Node2D, front: Rect2, index: int) -> void:
-	var heading := 1.0 if index % 2 == 0 else -1.0
-	for layer in 5:
-		var y := front.position.y + 48.0 + layer * 46.0
+	# La numeración visual cambia al unir dos travesías. El rumbo de la
+	# bandera y de las estelas debe venir del mismo ordinal que la física.
+	var heading := front_direction(index)
+	for layer in 4:
+		var y := front.position.y + 39.0 + layer * 59.0
 		var stripe := PackedVector2Array()
 		for i in 12:
 			var u := float(i) / 11.0
-			var x := lerpf(front.position.x, front.end.x, u)
-			stripe.append(Vector2(x, y + sin(u * TAU + _flight_art_clock * heading * 3.0 + layer * 0.9) * 12.0))
-		surface.draw_polyline(stripe, Color("56648073"), 9.0, true)
-		surface.draw_polyline(stripe, Color("b4c3dbaf"), 3.2, true)
-		var speed := fposmod(_flight_art_clock * heading * 0.49 + layer * 0.19, 1.0)
-		var x := lerpf(front.position.x, front.end.x - 38.0, speed)
-		surface.draw_line(Vector2(x, y + 23.0), Vector2(x + 24.0 * heading, y + 17.0),
-			Color("d2cedce0"), 3.2, true)
+			var x := lerpf(front.position.x + 22.0, front.end.x - 22.0, u)
+			stripe.append(Vector2(x, y + sin(u * TAU + _flight_art_clock * heading * 2.2 + layer * 0.91) * 7.5))
+		surface.draw_polyline(stripe, Color("50485fa2"), 6.4, true)
+		surface.draw_polyline(stripe, Color("ffdbadc9"), 2.65, true)
+		# La señal clara permanece incluso al congelar las partículas.
+		var at := stripe[6 if layer % 2 == 0 else 4]
+		var arrow := PackedVector2Array([at + Vector2(-heading * 11.0, -8.0), at,
+			at + Vector2(-heading * 11.0, 8.0)])
+		surface.draw_polyline(arrow, Color("4f3e56"), 5.3, true)
+		surface.draw_polyline(arrow, Color("ffebc5"), 2.6, true)
+		for j in 2:
+			var p := fposmod(_flight_art_clock * heading * 0.37 + layer * 0.18 + j * 0.50, 1.0)
+			var particle := Vector2(lerpf(front.position.x + 30.0, front.end.x - 30.0, p), y + 20.0)
+			surface.draw_line(particle - Vector2(heading * 27.0, 0), particle,
+				Color(1.0, 0.87, 0.70, sin(PI * p) * 0.89), 2.4, true)
 
 
 func _ribbons(surface: Node2D, vent: Rect2, region: int) -> void:
-	var heat := 0.68 if current_open(region, vent) else 0.20
+	var channel_open := current_open(region, vent)
+	var heat := 0.70 if channel_open else 0.22
 	if active == region and opened and is_instance_valid(hero) and vent.has_point(hero.position):
-		heat = 0.94
+		heat = 0.98
 	var start := vent.end.y - 22.0
 	var end_y := vent.position.y + 6.0
 	var x := vent.get_center().x
-	for strand in 4:
+	for strand in 3:
 		var points := PackedVector2Array()
-		for j in 17:
-			var p := float(j) / 16.0
-			var wave := sin(6.7 * p + _flight_art_clock * 2.5 + strand * 2.14)
-			var spread := lerpf(0.20, 0.32, p) * vent.size.x
-			points.append(Vector2(x + (strand - 1.5) * spread * 0.62 + wave * 12.0, lerpf(start, end_y, p)))
-		surface.draw_polyline(points, Color(0.18, 0.44, 0.61, heat * 0.47), 3.2 + strand * 0.25, true)
-		surface.draw_polyline(points, Color(TRACE, heat * (0.57 + strand * 0.055)), 1.8 + strand * 0.2, true)
-	for i in 7:
-		var p := fposmod(_flight_art_clock * 0.53 + i * 0.267 + x * 0.005, 1.0)
-		var at := Vector2(x + sin(i * 5.7 + p * 6.7) * vent.size.x * 0.34, lerpf(start, end_y, p))
-		surface.draw_line(at + Vector2(-2, 8), at, Color(TRACE, sin(PI * p) * heat), 2.5, true)
+		for j in 15:
+			var p := float(j) / 14.0
+			var wave := sin(7.5 * p + _flight_art_clock * 2.2 + strand * 2.11)
+			var spread := lerpf(0.13, 0.30, p) * vent.size.x
+			points.append(Vector2(x + (strand - 1.0) * spread * 0.79 + wave * 9.0, lerpf(start, end_y, p)))
+		surface.draw_polyline(points, Color(0.11, 0.31, 0.43, heat * 0.63), 4.4, true)
+		surface.draw_polyline(points, Color(TRACE, heat * (0.68 + strand * 0.06)), 2.3, true)
+	if not channel_open:
+		return
+	# Subida: trazos verticales y parejas abiertas en la parte baja. Frente:
+	# trazos laterales y puntas horizontalmente orientadas. No depende del color.
+	for level in [0.26, 0.58, 0.81]:
+		var at := Vector2(x + sin(level * TAU) * vent.size.x * 0.10, lerpf(start, end_y, level))
+		var arrow := PackedVector2Array([at + Vector2(-8.0, 6.0), at - Vector2(0, 5.0), at + Vector2(8.0, 6.0)])
+		surface.draw_polyline(arrow, Color(0.09, 0.34, 0.47, 0.78 * heat), 5.1, true)
+		surface.draw_polyline(arrow, Color(TRACE, 0.95 * heat), 2.6, true)
+	for i in 5:
+		var p := fposmod(_flight_art_clock * 0.58 + i * 0.257 + x * 0.005, 1.0)
+		var at := Vector2(x + sin(i * 5.7 + p * 6.7) * vent.size.x * 0.26, lerpf(start, end_y, p))
+		surface.draw_line(at + Vector2(-1, 13), at, Color(TRACE, sin(PI * p) * heat), 2.7, true)

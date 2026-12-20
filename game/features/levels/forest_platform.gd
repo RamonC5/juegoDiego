@@ -2,6 +2,7 @@ class_name ForestPlatform
 extends StaticBody2D
 ## Colisión independiente del recorte de terreno raster.
 
+const BIOME_ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const TERRAIN: Texture2D = preload("res://game/assets/textures/environments/bosque_esmeralda/forest_terrain_v001.png")
 var dimensions: Vector2 = Vector2(240, 64)
 var is_ground: bool = false
@@ -10,9 +11,18 @@ var sand_subsoil_texture: Texture2D
 var biome_terrain: Texture2D
 var biome_cell: Rect2
 var biome_underlayer := Color("242023")
+var biome_edge_profile := 0
+
+var _forest_profile := 0
+
+const _FOREST_MOSS := [Color.WHITE, Color("f6f1db"), Color("f5edbd"), Color("dce5d2")]
+const _FOREST_SOIL := [Color.WHITE, Color("d5bea1"), Color("cbb08d"), Color("afbaaf")]
 
 
 func _ready() -> void:
+	var stage := get_parent() as ForestStage
+	if is_instance_valid(stage) and stage.DEFINITION.world_id == "world_01" and stage._authored_campaign:
+		_forest_profile = clampi(stage.DEFINITION.level_number, 1, 3)
 	collision_layer = 1
 	collision_mask = 0
 	var body := CollisionShape2D.new()
@@ -41,13 +51,67 @@ func _draw() -> void:
 	var surface_offset: float = 19.0
 	var cap_height: float = minf(dimensions.y + surface_offset, (image_size.y - source_y) * ratio)
 	if is_ground:
-		draw_rect(Rect2(Vector2.ZERO, dimensions), Color("30291e"))
+		_draw_forest_subsoil(image_size, ratio, cap_height - surface_offset)
 	var x: float = 0.0
 	while x < dimensions.x:
 		var width: float = minf(image_size.x * ratio, dimensions.x - x)
-		draw_texture_rect_region(TERRAIN, Rect2(x, -surface_offset, width, cap_height),
-			Rect2(0, source_y, width / ratio, cap_height / ratio))
+		var the_cap := Rect2(x, -surface_offset, width, cap_height)
+		var sampled := Rect2(0, source_y, width / ratio, cap_height / ratio)
+		if _forest_profile == 0:
+			draw_texture_rect_region(TERRAIN, the_cap, sampled)
+		else:
+			var bevel := minf(9.0, width * 0.38) if not is_ground else 0.0
+			var a := the_cap.position
+			var b := Vector2(the_cap.end.x, a.y)
+			var c := the_cap.end - Vector2(bevel if the_cap.end.x >= dimensions.x else 0.0, 0)
+			var d := Vector2(x + (bevel if is_zero_approx(x) else 0.0), c.y)
+			var u := sampled.position / image_size
+			var v := sampled.end / image_size
+			var moss: Color = _FOREST_MOSS[_forest_profile]
+			var earth: Color = _FOREST_SOIL[_forest_profile]
+			draw_polygon(PackedVector2Array([a, b, c, d]), PackedColorArray([moss, moss, earth, earth]),
+				PackedVector2Array([u, Vector2(v.x, u.y), v, Vector2(u.x, v.y)]), TERRAIN)
+			if not is_ground:
+				_forest_edge(x, the_cap.end.x, the_cap.end.y, bevel)
 		x += width
+
+
+func _draw_forest_subsoil(size: Vector2, scale: float, surface_depth: float) -> void:
+	draw_rect(Rect2(Vector2.ZERO, dimensions), Color("30291e"))
+	if _forest_profile == 0 or dimensions.y - surface_depth < 1:
+		return
+	# Ground phase is in world x: two adjoining authoring sections use
+	# the same strata. The familiar moss atlas stays the foreground cap.
+	var tile := size.x * scale
+	var x := 0.0
+	var depth := dimensions.y - surface_depth
+	var u := fposmod(position.x, tile)
+	if tile - u < 0.001:
+		u = 0.0
+	while x < dimensions.x - 0.001:
+		var span := minf(dimensions.x - x, tile - u)
+		var start := Vector2(x, surface_depth - 0.8)
+		var stop := Vector2(x + span, dimensions.y)
+		var tint := Color("99806b").lerp(_FOREST_SOIL[_forest_profile], 0.21)
+		var shadow := Color("493c36").lerp(tint, 0.16)
+		var uv := Vector2(u / tile, 0.87)
+		var end_uv := Vector2((u + span) / tile, lerpf(0.73, 0.54, clampf(depth / 400.0, 0.0, 1.0)))
+		draw_polygon(PackedVector2Array([start, Vector2(stop.x, start.y), stop, Vector2(start.x, stop.y)]),
+			PackedColorArray([tint, tint, shadow, shadow]), PackedVector2Array([
+				uv, Vector2(end_uv.x, uv.y), end_uv, Vector2(uv.x, end_uv.y)]), TERRAIN)
+		x += span
+		u = 0.0
+
+
+func _forest_edge(start: float, end: float, depth: float, bevel: float) -> void:
+	if depth < 17.0:
+		return
+	var ridge := Color(0.15, 0.115, 0.075, 0.40)
+	var inner := Color(ridge, 0.0)
+	var a := Vector2(start + (bevel if is_zero_approx(start) else 0.0), depth)
+	var b := Vector2(end - (bevel if end >= dimensions.x else 0.0), depth)
+	var lift := Vector2(0, -minf(20.0, depth * 0.32))
+	draw_polygon(PackedVector2Array([a + lift, b + lift, b, a]), PackedColorArray([inner, inner, ridge, ridge]))
 
 
 func _draw_sand() -> void:
@@ -116,6 +180,13 @@ func _draw_biome_terrain() -> void:
 			x = right
 		y = low
 		row += 1
+	# Bordes activos del manglar y del volcán: textura pintada, contorno
+	# legible y la misma coordenada de apoyo que usa el terreno.
+	match biome_edge_profile:
+		6:
+			BIOME_ART.physical_edge(self, Vector2.ZERO, Vector2(dimensions.x, 0), Color("322d22"), Color("ad9b6d"))
+		8:
+			BIOME_ART.physical_edge(self, Vector2.ZERO, Vector2(dimensions.x, 0), Color("302631"), Color("cab299"))
 
 
 func _stratum_tint(depth: float) -> Color:

@@ -235,19 +235,26 @@ func _draw() -> void:
 		var wiggle := sin(tension * TAU * 2.2) * tension * 3.2 if state == State.WARNING else 0.0
 		_draw_icicle(Vector2(wiggle, tip - LENGTH), 28.0, LENGTH, Color("b1e6f4"))
 		if state == State.WARNING:
-			draw_polyline(PackedVector2Array([Vector2(-23, -393), Vector2(-15, -381), Vector2(-5, -388),
-				Vector2(5, -372), Vector2(21, -385)]), Color("fff3c7"), 2.1 + 1.1 * tension, true)
+			var fracture := PackedVector2Array([Vector2(-32, -411), Vector2(-21, -402), Vector2(-23, -393),
+				Vector2(-15, -381), Vector2(-5, -388), Vector2(5, -372), Vector2(21, -385), Vector2(28, -388)])
+			draw_polyline(fracture, Color("102b43d9"), 8.0, true)
+			draw_polyline(fracture, Color("ffe6a3"), 3.1 + 1.25 * tension, true)
+			draw_line(Vector2(-21, -402), Vector2(-41, -423), Color("ffe8c9"), 2.6, true)
+			draw_line(Vector2(-5, -388), Vector2(2, -408), Color("ffe8c9"), 2.5, true)
 			for i in 7:
 				var p := fmod(tension * 3.4 + float(i) * 0.193, 1.0)
 				var dot := Vector2(sin(float(i) * 2.4) * (9.0 + 26.0 * p), -383.0 + p * p * 135.0)
 				draw_circle(dot, 1.2 + float(i % 3) * 0.55, Color(0.90, 0.97, 1.0, 1.0 - p * 0.74), true, -1.0, true)
 	if state in [State.WARNING, State.FALLING, State.IMPACT]:
-		# La línea de sombra crece en el plano por el que ya se desliza Diego.
-		var strength := minf(1.0, elapsed / WARNING_TIME + 0.25) if state == State.WARNING else 1.0
-		var width := 28.0 + strength * 18.0
-		draw_line(Vector2(-width, -1), Vector2(width, -1), Color(0.12, 0.26, 0.46, 0.68), 11.0, true)
-		draw_line(Vector2(-width * 0.82, -2), Vector2(width * 0.82, -2),
-			Color(1.0, 0.76, 0.44, strength), 2.8, true)
+		_draw_impact_warning()
+	if state == State.FALLING:
+		var tip := _tip(elapsed)
+		# Dos estelas cortas siguen la punta real; no ocupan el hueco
+		# entero como un peligro ficticio ni alteran su barrido de impacto.
+		for side in [-1, 1]:
+			var edge := float(side) * 23.0
+			draw_line(Vector2(edge, tip - 62.0), Vector2(edge - side * 4.0, tip - 11.0),
+				Color("daf5ffc0"), 2.2, true)
 	if state == State.IMPACT:
 		var t := clampf(elapsed / IMPACT_TIME, 0.0, 1.0)
 		for i in 9:
@@ -266,6 +273,36 @@ func _draw() -> void:
 		heap.append(Vector2(-87, 9))
 		ART.facet(self, heap, Rect2(-88, -36, 174, 45), ART.GLACIER, Color("def9ff"), Color("6fabc6"))
 		draw_polyline(PackedVector2Array(RAMP), Color("c7f5ff"), 2.1, true)
+
+
+func _draw_impact_warning() -> void:
+	# La huella es una elipse proyectada sobre el piso, con barras de
+	# lectura por forma. Su anchura interior coincide con las esquirlas.
+	var progress := clampf(elapsed / WARNING_TIME, 0.0, 1.0) if state == State.WARNING else 1.0
+	var width := lerpf(39.0, 49.0, progress)
+	var shadow := PackedVector2Array()
+	var rim := PackedVector2Array()
+	for i in 25:
+		var angle := TAU * float(i) / 24.0
+		var point := Vector2(cos(angle) * width, -2.0 + sin(angle) * 10.5)
+		shadow.append(point)
+		rim.append(point)
+	shadow.remove_at(shadow.size() - 1)
+	draw_colored_polygon(shadow, Color("112946df"))
+	draw_polyline(rim, Color("ffe39f"), 2.8, true)
+	var slashes := PackedVector2Array()
+	for i in [-2, -1, 0, 1, 2]:
+		var x := float(i) * 13.6
+		slashes.append(Vector2(x - 4.0, -6.5))
+		slashes.append(Vector2(x + 3.5, 2.7))
+	draw_multiline(slashes, Color(1.0, 0.93, 0.73, 0.74 + progress * 0.22), 2.35, true)
+	if state == State.WARNING:
+		for side in [-1, 1]:
+			var x := float(side) * (width + 4.0)
+			var corner := PackedVector2Array([Vector2(x + side * 17, -10),
+				Vector2(x + side * 4, -10), Vector2(x, -6)])
+			draw_polyline(corner, Color("13253e"), 5.4, true)
+			draw_polyline(corner, Color("ffe6ae"), 2.3, true)
 
 
 func _draw_icicle(at: Vector2, width: float, length: float, light: Color) -> void:

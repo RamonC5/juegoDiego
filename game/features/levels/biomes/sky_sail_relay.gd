@@ -50,9 +50,11 @@ func _draw() -> void:
 		CORD, 3.2, true)
 	draw_line(Vector2(-14, 11), fabric[1], WOOD, 5.2, true)
 	draw_line(fabric[1], fabric[1] + Vector2(26.0 if linked else 16.0, 14), Color("c36a49"), 4.1, true)
-	var deck := PackedVector2Array([Vector2(-w, 0), Vector2(w, 0), Vector2(w - 13, 19),
-		Vector2(w - 47, 42), Vector2(-w + 45, 42), Vector2(-w + 16, 23)])
-	ART.facet(self, deck, Rect2(-w, 0.0, 2.0 * w, 44), ART.IRON, Color("e6c499"), Color("716c82"))
-	draw_line(Vector2(-w + 3, 1), Vector2(w - 4, 1), Color("fff3d3"), 3.2, true)
-	for x in [-w + 27, 0.0, w - 27]:
-		ART.rivet(self, Vector2(x, 12), 5, WOOD)
+	var deck := PackedVector2Array([Vector2(-w, 0), Vector2(w, 0), Vector2(w, 8), Vector2(w - 13, 20),
+		Vector2(w - 49, 32), Vector2(-w + 42, 32), Vector2(-w + 16, 20), Vector2(-w, 8)])
+	ART.facet(self, deck, Rect2(-w, 0.0, 2.0 * w, 34), ART.IRON, Color("ebc29c"), Color("575467"))
+	ART.slab(self, Rect2(-w, 0.0, 2.0 * w, 8.0), ART.SAILCLOTH, Color("dfbb92"))
+	draw_line(Vector2(-w, 9), Vector2(w, 9), Color("523e47"), 3.2, true)
+	draw_line(Vector2(-w, 0.7), Vector2(w, 0.7), Color("fff0cb"), 2.8, true)
+	for x in [-w + 25, 0.0, w - 25]:
+		ART.rivet(self, Vector2(x, 14), 3.9, WOOD)

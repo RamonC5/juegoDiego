@@ -430,14 +430,14 @@ func _draw() -> void:
 	# bandas de color tienen un gradiente continuo, no dos franjas planas.
 	var bank_x := PackedVector2Array([Vector2(0, MUD_LINE), Vector2(length, MUD_LINE),
 		Vector2(length, MUD_LINE + 520.0), Vector2(0, MUD_LINE + 520.0)])
-	draw_polygon(bank_x, PackedColorArray([Color("36645c"), Color("477261"),
-		Color("1b3532"), Color("314b3f")]))
+	draw_polygon(bank_x, PackedColorArray([Color("3c635a"), Color("477166"),
+		Color("1a3333"), Color("263d3a")]))
 	var cell := WATER_ATLAS.get_size() / Vector2(2, 4)
 	# Solo agua reflejada de la escena del Manglar, sin bordes de
 	# repetición ni tablones pintados que parezcan un apoyo real.
 	var sample := Rect2(cell * Vector2(1.30, 2.555), cell * Vector2(0.39, 0.050))
 	draw_texture_rect_region(WATER_ATLAS, Rect2(0, MUD_LINE, length, 90.0),
-		sample, Color("a5c1bba8"), false, true)
+		sample, Color("98b9adba"), false, true)
 	var fade := PackedVector2Array([Vector2(0, MUD_LINE), Vector2(length, MUD_LINE),
 		Vector2(length, MUD_LINE + 94.0), Vector2(0, MUD_LINE + 94.0)])
 	draw_polygon(fade, PackedColorArray([Color(0.15, 0.28, 0.24, 0.04), Color(0.15, 0.28, 0.24, 0.04),
@@ -481,26 +481,62 @@ func _draw() -> void:
 func _draw_refuge() -> void:
 	var a := refuge_rect.position
 	var b := Vector2(refuge_rect.end.x, a.y)
-	var bounds := Rect2(a, Vector2(refuge_rect.size.x, MUD_LINE - a.y + 44.0))
-	var stem := b.x + 36.0 if refuge_kind == 2 else refuge_rect.get_center().x
-	var silhouette := PackedVector2Array([a, b, b + Vector2(-8, 15), Vector2(stem + 14, MUD_LINE + 42),
-		Vector2(stem - 17, MUD_LINE + 35), a + Vector2(20, 25)])
-	ART.facet(self, silhouette, bounds.grow(40.0), ART.MANGROVE, Color("c5be88"), Color("314b38"))
-	draw_line(a + Vector2(1, 0), b - Vector2(1, 0), Color("dfd39b"), 3.1, true)
-	for i in 4:
-		var x := lerpf(a.x + 20.0, b.x - 20.0, float(i) / 3.0)
-		draw_line(Vector2(x, a.y + 4), Vector2(lerpf(x, stem, 0.57), MUD_LINE + 9.0), Color("7b8063"), 1.5, true)
+	var center := refuge_rect.get_center().x
+	var stem := b.x + 36.0 if refuge_kind == 2 else center + 28.0
+	for i in 3:
+		var ratio := 0.19 + i * 0.32
+		var start := a.lerp(b, ratio) + Vector2(0, 7.0)
+		var winding := -35.0 + i * 34.0
+		var root_tip := Vector2(stem + winding * 1.65, MUD_LINE + 39.0)
+		var curve := PackedVector2Array([start, Vector2(lerpf(start.x, stem, 0.19) - winding * 0.23, a.y + 32.0),
+			Vector2(lerpf(start.x, stem, 0.51) + winding * 0.25, a.y + 60.0),
+			Vector2(lerpf(stem, root_tip.x, 0.50), MUD_LINE + 5.0), root_tip])
+		_draw_bark_root(curve, 22.0 + i * 2.8)
+	var cap := PackedVector2Array([a, b, b + Vector2(-4.0, 9.0), b + Vector2(-19.0, 19.0),
+		Vector2(center + 30.0, a.y + 15.0), Vector2(center - 2.0, a.y + 25.0),
+		Vector2(center - 49.0, a.y + 19.0), a + Vector2(8.0, 12.0)])
+	ART.facet(self, cap, Rect2(a, Vector2(refuge_rect.size.x, 27.0)), ART.MANGROVE, Color("bbaa77"), Color("50402f"))
+	ART.physical_edge(self, a, b, Color("423830"), Color("d0c28e"))
+	draw_line(Vector2(center - 47.0, a.y + 10.0), Vector2(center + 56.0, a.y + 11.0), Color("98795099"), 1.4, true)
+
+
+func _draw_bark_root(curve: PackedVector2Array, width: float) -> void:
+	# La silueta se ramifica por debajo del apoyo, sin otra arista
+	# horizontal que parezca una plataforma adicional.
+	var ribbon := PackedVector2Array()
+	var other_side := PackedVector2Array()
+	var glint := PackedVector2Array()
+	var bounds := Rect2(curve[0], Vector2.ZERO)
+	for i in curve.size():
+		var direction := curve[mini(i + 1, curve.size() - 1)] - curve[maxi(i - 1, 0)]
+		var normal := direction.normalized().orthogonal()
+		var thickness := lerpf(width * 0.63, 2.1, float(i) / float(curve.size() - 1))
+		var a := curve[i] + normal * thickness
+		var b := curve[i] - normal * thickness * 0.84
+		ribbon.append(a)
+		other_side.append(b)
+		glint.append(curve[i] - normal * thickness * 0.42)
+		bounds = bounds.expand(a).expand(b)
+	other_side.reverse()
+	ribbon.append_array(other_side)
+	ART.facet(self, ribbon, bounds, ART.MANGROVE, Color("b59160"), Color("3b5140"))
+	draw_polyline(glint, Color("ae967476"), 1.65, true)
 
 
 func _draw_sluice(length: float) -> void:
-	var color := Color("afdcaa") if diverted else Color("8eaa76")
+	var color := Color("a8d7bf") if diverted else Color("789a83")
 	var flow := PackedVector2Array()
 	for i in 19:
 		var ratio := float(i) / 18.0
 		var dip := sin(ratio * PI)
 		flow.append(Vector2(50.0 + ratio * (length - 100.0), 43.0 + dip * (79.0 if diverted else 7.0)))
-	draw_polyline(flow, Color("224a44"), 20.0 if diverted else 12.0, true)
-	draw_polyline(flow, color, 3.4 if diverted else 1.7, true)
+	draw_polyline(flow, Color("244a48a6"), 31.0 if diverted else 16.0, true)
+	# Espuma en trazos cortos y desplazados: el raudal no parece un riel.
+	for i in range(1, flow.size() - 1, 2):
+		var curl := flow[i] + Vector2(0, sin(float(i) * 1.55) * 8.0)
+		draw_line(curl, curl.lerp(flow[i + 1], 0.74), color, 2.8 if diverted else 1.4, true)
+		if diverted:
+			draw_line(curl + Vector2(-9.0, 6.0), curl + Vector2(11.0, 7.0), Color("bbd9b677"), 1.5, true)
 	for side in [0, 1]:
 		var x := -92.0 if side == 0 else length + 92.0
 		var anchor := Vector2(x, -241.0)

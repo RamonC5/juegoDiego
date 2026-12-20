@@ -22,6 +22,9 @@ signal swimming_changed(underwater: bool)
 @onready var foot_sensor: Area2D = $FootSensor
 @onready var body_collision: CollisionShape2D = $CollisionShape2D
 
+var reduced_actor_motion := false
+var _art_lean := 0.0
+
 var health: int = 3
 var facing: float = 1.0
 var held_object: ThrowableObject
@@ -115,6 +118,9 @@ func _physics_process(delta: float) -> void:
 	invulnerability = maxf(0.0, invulnerability - delta)
 	_landing = maxf(0.0, _landing - delta)
 	_air_jump_pose = maxf(0.0, _air_jump_pose - delta)
+	# El giro gráfico no mueve el pivote del cuerpo, mano ni cápsula.
+	# Solo inclinamos la hoja de dibujo y nunca mientras lleva un objeto.
+	_tick_art_pose(delta)
 	queue_redraw()
 	if celebrating:
 		if crouching and can_stand():
@@ -981,7 +987,27 @@ func suspend_controls() -> void:
 	_buffer = 0.0
 
 
+func _tick_art_pose(delta: float) -> void:
+	var pose := 0.0
+	var intent := controls.horizontal()
+	if not reduced_actor_motion and not dead and not celebrating and _action.is_empty() 			and not controls.swimming and not paraglider_pose_active and not is_instance_valid(attached_vine) 			and not is_instance_valid(held_object) and not _riding() and not crouching:
+		if is_on_floor():
+			var braking := absf(velocity.x) > 85.0 and absf(intent) > 0.28 and velocity.x * intent < 0.0
+			pose = -signf(velocity.x) * (0.084 if braking else 0.035 * smoothstep(86.0, 330.0, absf(velocity.x)))
+			if _landing > 0.0:
+				pose = -signf(velocity.x) * _landing * 0.39
+	else:
+		_art_lean = 0.0
+	_art_lean = move_toward(_art_lean, pose, delta * 0.86)
+	sprite.rotation = _art_lean * facing
+
+
 func _draw() -> void:
+	if is_on_floor() and not controls.swimming and not _riding():
+		draw_set_transform(Vector2(0, -2.0), 0.0, Vector2(1.0, 0.24))
+		draw_circle(Vector2.ZERO, 23.0, Color("17233050"))
+		draw_circle(Vector2.ZERO, 17.0, Color("15212d3d"))
+		draw_set_transform(Vector2.ZERO)
 	if ice_rink_active and is_on_floor() and absf(velocity.x) >= ICE_MIN_SPEED - 0.1:
 		var tail := -signf(velocity.x)
 		var spray := clampf(absf(velocity.x) / tuning.run_speed, 0.42, 1.0)

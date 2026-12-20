@@ -24,6 +24,10 @@ func _ready() -> void:
 	_boss_label.text = "Nudor · %d / %d" % [arena.boss.health, arena.boss.maximum_health]
 	_boss_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_boss_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_boss_label.add_theme_color_override("font_shadow_color", Color("111d29"))
+	_boss_label.add_theme_color_override("font_outline_color", Color("14222f"))
+	_boss_label.add_theme_constant_override("outline_size", 5)
+	_boss_label.add_theme_constant_override("shadow_offset_y", 2)
 	_boss_label.add_theme_color_override("font_color", Color("fff2c9"))
 	_boss_label.add_theme_font_size_override("font_size", 24)
 	_ui.add_child(_boss_label)
@@ -31,6 +35,16 @@ func _ready() -> void:
 	_boss_bar.max_value = arena.boss.maximum_health
 	_boss_bar.value = arena.boss.health
 	_boss_bar.show_percentage = false
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color("172735")
+	track.set_border_width_all(1)
+	track.border_color = Color("6b7780")
+	track.set_corner_radius_all(3)
+	_boss_bar.add_theme_stylebox_override("background", track)
+	var strength := StyleBoxFlat.new()
+	strength.bg_color = Color("e6ad58")
+	strength.set_corner_radius_all(3)
+	_boss_bar.add_theme_stylebox_override("fill", strength)
 	_boss_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_boss_bar.accessibility_name = "Resistencia de Nudor"
 	_boss_bar.accessibility_description = "Solo recibe objetos lanzados a la bellota cuando abre el pecho."

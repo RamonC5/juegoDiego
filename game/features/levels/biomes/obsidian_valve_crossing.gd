@@ -295,9 +295,9 @@ func _draw() -> void:
 	# Todo tubo pasa DEBAJO del suelo y conserva su forma cuando se corta
 	# la presión; el desplazamiento del émbolo y del mando también es visible.
 	if not practice:
-		_pipe(PackedVector2Array([Vector2(left_bank, line_y), Vector2(right_bank, line_y)]), mode == COOL)
+		_pipe(PackedVector2Array([Vector2(left_bank, line_y), Vector2(right_bank, line_y)]), mode == COOL, true)
 		if not _drive_surfaces.is_empty():
-			_pipe(PackedVector2Array([Vector2(left_bank, line_y + 15.0), Vector2(right_bank, line_y + 15.0)]), mode == DRIVE)
+			_pipe(PackedVector2Array([Vector2(left_bank, line_y + 15.0), Vector2(right_bank, line_y + 15.0)]), mode == DRIVE, true)
 	for i in _valves.size():
 		var at := _valves[i]
 		var valve_mode := _valve_modes[i]
@@ -335,11 +335,15 @@ func _draw_steam_chimney(index: int) -> void:
 	ART.slab(self, mast, ART.IRON, Color("8c7c75"))
 	ART.slab(self, Rect2(dock.x - 32.0, dock.y + 19.0, 64.0, 11.0), ART.BRONZE, COPPER)
 	var progress: float = _steam_ratios[index]
-	for i in 4:
-		var shift := fposmod(_steam_art_clock * (0.8 if progress > 0.0 else 0.32) + i * 0.253, 1.0)
-		var puff := dock + Vector2(sin(shift * TAU + i) * 28.0, 16.0 - shift * (54.0 + progress * 96.0))
-		draw_arc(puff, 8.0 + 10.0 * shift, PI * 0.82, PI * 2.26, 15,
-			Color(0.98, 0.91, 0.83, sin(shift * PI) * (0.51 + progress * 0.27)), 3.1, true)
+	for i in 5:
+		var age := fposmod(_steam_art_clock * (0.86 if progress > 0.0 else 0.41) + i * 0.20 + index * 0.131, 1.0)
+		var wobble := sin(age * TAU + float(i) * 2.11) * lerpf(5.0, 27.0, age)
+		var puff := dock + Vector2(wobble, 11.0 - age * (82.0 + progress * 108.0))
+		var diameter := Vector2(26.0 + 56.0 * age, 23.0 + 37.0 * age)
+		var thickness := sin(age * PI) * (0.56 + progress * 0.38)
+		ART.steam(self, puff, diameter, thickness)
+		if i % 2 == 0:
+			ART.steam(self, puff + Vector2(-13.0 + age * 26.0, 6), diameter * 0.63, thickness * 0.57)
 
 
 func _draw_diversion(span: float) -> void:
@@ -356,16 +360,23 @@ func _draw_diversion(span: float) -> void:
 			if _basalt_decks[i].collision_layer == 0:
 				continue
 			ART.slab(self, deck, ART.OBSIDIAN, Color("b4a094"))
-			draw_line(deck.position + Vector2(4, 0), Vector2(deck.end.x - 4, deck.position.y), Color("ead0a9"), 3.2, true)
+			ART.physical_edge(self, deck.position, Vector2(deck.end.x, deck.position.y), Color("423139"), Color("d9b8a5"))
 
 
-func _pipe(points: PackedVector2Array, active: bool) -> void:
+func _pipe(points: PackedVector2Array, active: bool, buried: bool = false) -> void:
 	draw_polyline(points, DARK_PIPE, 9.0, true)
-	draw_polyline(points, COPPER.darkened(0.28), 5.0, true)
-	draw_polyline(points, Color("d8a675") if active else Color("8c6255"), 2.1, true)
+	draw_polyline(points, COPPER.darkened(0.40 if buried else 0.28), 5.0, true)
+	draw_polyline(points, Color("88513e") if buried else (Color("d8a675") if active else Color("8c6255")), 2.1, true)
 	if not active:
 		return
 	var color := COOL_FINISH if mode == COOL else DRIVE_FINISH
+	if buried:
+		# Los aros sellados contrastan con el borde continuo de las losas:
+		# una tubería no parece una barra por la que se pueda caminar.
+		for x in range(int(points[0].x + 29.0), int(points[1].x - 16.0), 77):
+			var at := Vector2(x, points[0].y)
+			draw_line(at - Vector2(0, 4.0), at + Vector2(0, 4.0), color.darkened(0.14), 3.0, true)
+		return
 	for i in range(1, points.size()):
 		var end := points[i - 1].lerp(points[i], _pressure)
 		draw_line(points[i - 1], end, color, 2.6, true)

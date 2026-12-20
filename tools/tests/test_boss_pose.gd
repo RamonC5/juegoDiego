@@ -62,16 +62,16 @@ func _nudor(v: NudorVisual) -> void:
 	var neutral := v.closed.scale
 	for frame in range(60):
 		v.advance_pose(1.0/60, NudorBoss.State.SLAM_WARNING, frame / 60.0, 1.0)
-	_check(v.closed.scale.y < neutral.y and absf(v.closed.position.x) > 2.0, "Nudor carga el peso en las raíces")
+	_check(v.closed.scale.y < neutral.y and absf(v.closed.position.x) > 2.0 and not v._clarity.visible, "Nudor carga el peso en las raíces")
 	for frame in range(8):
 		v.advance_pose(1.0/60, NudorBoss.State.SLAM, frame / 60.0, 1.0)
 	_check(absf(v._wrists - v._pose) > 0.06, "Nudor retrasa las muñecas al golpear")
 	v.reduced_motion = true
 	for frame in range(20):
 		v.advance_pose(1.0/60, NudorBoss.State.OPEN, frame / 60.0, 1.0)
-	_check(v.opened.modulate.a > 0.9 and v.closed.scale == neutral, "Nudor mantiene la abertura con movimiento reducido")
+	_check(v.opened.modulate.a > 0.9 and v.closed.scale == neutral and v._clarity.visible, "Nudor mantiene la abertura con movimiento reducido")
 	v.reset_pose()
-	_check(v.opened.modulate.a == 0.0 and v.closed.scale == neutral, "Nudor vuelve a la pose de inicio")
+	_check(v.opened.modulate.a == 0.0 and v.closed.scale == neutral and not v._clarity.visible, "Nudor vuelve a la pose de inicio")
 
 
 func _corazan(v: CorazanVisual) -> void:
@@ -86,8 +86,12 @@ func _corazan(v: CorazanVisual) -> void:
 	v.reduced_motion = true
 	v.advance_pose(1.0/60, CorazanBoss.State.BELL_WARNING, 0.34, 1.0, 1)
 	_check(v._closed.position == origin and absf(v._bell.rotation) > 0.05, "Corazán conserva el aviso visual en modo reducido")
+	for frame in range(20):
+		v.advance_pose(1.0/60, CorazanBoss.State.OPEN, frame / 60.0, 1.0, 0)
+	_check(v._clarity.visible and v._clarity.core_position().y < -66.0 and v._clarity.core_position().y > -163.0,
+		"Corazán acentúa la perla dentro del dibujo vulnerable")
 	v.reset_pose()
-	_check(v._opening.modulate.a == 0.0 and v._closed.position == origin, "Corazán vuelve a la pose de inicio")
+	_check(v._opening.modulate.a == 0.0 and v._closed.position == origin and not v._clarity.visible, "Corazán vuelve a la pose de inicio")
 
 
 func _campaign(boss: CampaignBoss) -> void:
@@ -104,7 +108,7 @@ func _campaign(boss: CampaignBoss) -> void:
 	for frame in range(92):
 		boss.elapsed = frame / 60.0
 		boss._apply_pose(1.0/60)
-	_check(boss._closed.scale.y < neutral.y and absf(boss._limb.rotation) > 0.4, id + ": el apoyo carga y la extremidad anticipa")
+	_check(boss._closed.scale.y < neutral.y and absf(boss._limb.rotation) > 0.4 and not boss._clarity.visible, id + ": el apoyo carga y la extremidad anticipa")
 	boss.state = CampaignBoss.State.ATTACK
 	boss.attack = "charge"
 	boss.traveling_x = boss.global_position.x - 280.0
@@ -118,7 +122,11 @@ func _campaign(boss: CampaignBoss) -> void:
 	boss.reduced_motion = true
 	for frame in range(26):
 		boss._apply_pose(1.0/60)
-	_check(boss._open.modulate.a >= 0.98 and boss._open.scale == neutral, id + ": abertura estática en modo reducido")
+	_check(boss._open.modulate.a >= 0.98 and boss._open.scale == neutral and boss._clarity.visible, id + ": abertura estática en modo reducido")
+	var spot := boss._clarity.core_position()
+	_check(absf(spot.x) <= 110.0 and spot.y >= -171.0 and spot.y <= -48.0, id + ": la arista acompaña al punto débil real")
+	var material := boss._open.material as ShaderMaterial
+	_check(material.get_shader_parameter("uv_box").is_equal_approx(Vector4(1.0/3.0, 0.0, 2.0/3.0, 1.0)), id + ": el realce no muestrea la pose vecina")
 	_check(hit_box != null and hit_box.transform == collision, id + ": conserva forma y posición de la colisión")
 	boss.reset_encounter()
-	_check(boss._closed.position.x == 0.0 and boss._open.modulate.a == 0.0, id + ": limpia la pose al reintentar")
+	_check(boss._closed.position.x == 0.0 and boss._open.modulate.a == 0.0 and not boss._clarity.visible, id + ": limpia la pose al reintentar")

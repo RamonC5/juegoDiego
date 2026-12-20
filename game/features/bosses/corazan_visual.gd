@@ -3,13 +3,13 @@ extends Node2D
 ## Piezas raster con pivotes independientes: ninguna de ellas decide el daño.
 
 const ART: Texture2D = preload("res://game/assets/textures/characters/corazan/parts_v001.png")
-const ART_SHADER := preload("res://game/features/bosses/corazan_alpha.gdshader")
+const READABILITY := preload("res://game/features/bosses/guardian_readability.gd")
 # Crops en el atlas fuente 1536 × 1024. Los dos cuerpos comparten raíz, escala y encuadre.
 const CROPS := [
 	Rect2(22, 42, 450, 426), Rect2(534, 42, 450, 426), Rect2(1060, 83, 442, 342),
 	Rect2(84, 558, 363, 427), Rect2(618, 588, 281, 344), Rect2(1058, 621, 432, 254),
 ]
-var _alpha: ShaderMaterial
+var _clarity: READABILITY
 var claw_texture: Texture2D
 var reduced_motion: bool = false
 var _closed: Sprite2D
@@ -26,8 +26,6 @@ var _weight: float
 
 
 func _ready() -> void:
-	_alpha = ShaderMaterial.new()
-	_alpha.shader = ART_SHADER
 	var closed_art := _crop(0)
 	var open_art := _crop(1)
 	claw_texture = _crop(2)
@@ -52,6 +50,8 @@ func _ready() -> void:
 	_joint.position = Vector2(-46, 1)
 	_shoulder.add_child(_joint)
 	_sprite(_joint, claw_texture, Vector2(-37, 1), Vector2(105, 75))
+	_clarity = READABILITY.new()
+	add_child(_clarity)
 	reset_pose()
 
 
@@ -65,11 +65,11 @@ func _crop(index: int) -> Texture2D:
 func _sprite(parent: Node2D, art: Texture2D, at: Vector2, dimensions: Vector2) -> Sprite2D:
 	var sprite := Sprite2D.new()
 	sprite.texture = art
-	sprite.material = _alpha
 	sprite.position = at
 	if art != null:
 		var fit := dimensions / art.get_size()
 		sprite.scale = Vector2.ONE * minf(fit.x, fit.y)
+	sprite.material = READABILITY.material_for(art as AtlasTexture, "corazan", sprite.scale.x)
 	parent.add_child(sprite)
 	return sprite
 
@@ -98,9 +98,9 @@ func advance_pose(delta: float, state: int, elapsed: float, warning: float, beat
 	_phase += delta * 3.2 * flourish
 	var target := 0.0
 	if state == CorazanBoss.State.CLAW_WARNING:
-		target = 1.04 * smoothstep(0.0, warning * 0.76, elapsed)
+		target = 1.14 * smoothstep(0.0, warning * 0.76, elapsed)
 	elif state == CorazanBoss.State.CLAW:
-		target = -0.5 - BossBodyMotion.strike(elapsed, 0.11, 0.40) * 0.28
+		target = -0.63 - BossBodyMotion.strike(elapsed, 0.11, 0.40) * 0.28
 	elif state == CorazanBoss.State.BELL_WARNING:
 		target = smoothstep(0.0, warning * 0.83, elapsed) * -0.22
 	elif state == CorazanBoss.State.HURT:
@@ -116,7 +116,8 @@ func advance_pose(delta: float, state: int, elapsed: float, warning: float, beat
 	_opening.position = _closed.position
 	_bell.position = Vector2(49, -173) + shell_shift
 	_shoulder.position = Vector2(-32, -98) + shell_shift
-	_shoulder.rotation = _pose + sin(_phase) * 0.055 * flourish
+	_shoulder.rotation = _pose - (0.22 * _open_mix if state == CorazanBoss.State.OPEN else 0.0) + sin(_phase) * 0.055 * flourish
+	_clarity.paint(_opening, "corazan", _open_mix if state == CorazanBoss.State.OPEN else 0.0)
 	var settling := (_wrist - _pose) * 0.52
 	_joint.rotation = -_pose * 0.36 + (settling + sin(_phase - 0.92) * 0.093) * flourish
 	for i in _legs.size():

@@ -2,6 +2,8 @@ class_name ForestAdventureMenu
 extends Control
 ## Selección táctil, teclado y mando; solo carga el nivel tras elegirlo.
 
+const PAPER_ART := preload("res://game/ui/menus/adventure_paper.gd")
+const MAP_PAINTING: Texture2D = preload("res://game/assets/textures/world_map/adventure_islands_v001.webp")
 const REPLAY := preload("res://game/features/replay/replay_challenge.gd")
 
 @export var world_id: String = "world_01"
@@ -18,26 +20,16 @@ func _ready() -> void:
 		progress = LevelProgress.new()
 	var palette := Theme.new()
 	palette.default_font_size = 23
-	palette.set_color("font_disabled_color", "Button", Color("bfd0c8"))
-	var normal := StyleBoxFlat.new()
-	normal.bg_color = Color("193d3e")
-	normal.set_corner_radius_all(14)
-	normal.set_border_width_all(2)
-	normal.border_color = Color("699489")
-	palette.set_stylebox("normal", "Button", normal)
-	var focus: StyleBoxFlat = normal.duplicate()
-	focus.set_border_width_all(4)
-	focus.border_color = Color("ffe2a1")
-	palette.set_stylebox("focus", "Button", focus)
-	palette.set_stylebox("hover", "Button", focus)
+	PAPER_ART.style_buttons(palette, 2)
 	theme = palette
 	var background := ColorRect.new()
-	background.color = Color("0a2933")
+	background.color = PAPER_ART.SHELL
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(background)
+	_add_island_scene()
 	_panel = PanelContainer.new()
-	var style: StyleBoxFlat = normal.duplicate()
+	var style: StyleBoxFlat = PAPER_ART.ink_plate(PAPER_ART.PAPER_SOFT, PAPER_ART.EDGE, 0, 15)
 	style.content_margin_left = 24
 	style.content_margin_right = 24
 	style.content_margin_top = 18
@@ -49,6 +41,8 @@ func _ready() -> void:
 	_panel.add_child(column)
 	var title := Label.new()
 	title.text = WorldCatalog.name_for(world_id)
+	title.add_theme_font_override("font", PAPER_ART.title_font())
+	title.add_theme_color_override("font_color", PAPER_ART.INK)
 	title.add_theme_font_size_override("font_size", 32)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
@@ -74,6 +68,9 @@ func _ready() -> void:
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		button.custom_minimum_size = Vector2(0, 88)
 		button.disabled = not available
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		if level.id.ends_with("_boss") and available:
+			button.add_theme_stylebox_override("normal", PAPER_ART.ink_plate(Color("e5bd78"), PAPER_ART.EDGE, 5))
 		button.accessibility_name = "%s. %s" % [level.name, state]
 		button.accessibility_description = route_detail
 		button.pressed.connect(_request_level.bind(level.id))
@@ -87,6 +84,7 @@ func _ready() -> void:
 			time_button.text = "Contrarreloj\n" + (REPLAY.PROFILE.format_time(best) if best > 0 else "Sin récord")
 			time_button.accessibility_name = "Contrarreloj " + _adventure_number(level.id)
 			time_button.custom_minimum_size = Vector2(158.0, 54.0)
+			time_button.add_theme_stylebox_override("normal", PAPER_ART.ink_plate(Color("efcf94"), Color("a37443"), 5))
 			time_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			time_button.tooltip_text = "Reto local opcional. Una caída anula la marca; puedes volver a empezar."
 			time_button.pressed.connect(_request_trial.bind(level.id))
@@ -101,12 +99,14 @@ func _ready() -> void:
 	status = Label.new()
 	var storyline := preload("res://game/features/story/campaign_story.gd").milestone_for(world_id)
 	status.text = str(storyline.get("title", "")) if progress.is_completed(world_id + "_boss") 		else "Sigue el rastro de Tuti · %s y cristales opcionales" % BiomeCollectionArt.label_for(world_id)
+	status.add_theme_color_override("font_color", PAPER_ART.MUTED_INK)
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(status)
 	var back := Button.new()
 	back.text = "Volver al mapa"
 	back.custom_minimum_size.y = 54
+	back.add_theme_stylebox_override("normal", PAPER_ART.ink_plate(Color("d9b477"), PAPER_ART.EDGE, 5))
 	back.pressed.connect(_return_to_map)
 	column.add_child(back)
 	get_viewport().size_changed.connect(_layout)
@@ -119,6 +119,28 @@ func _ready() -> void:
 	level_buttons[focus_index].grab_focus()
 	_log_ready.call_deferred()
 
+
+
+func _add_island_scene() -> void:
+	var cell := Vector2i.ZERO
+	for world in WorldCatalog.WORLDS:
+		if world.id == world_id:
+			cell = world.cell
+			break
+	var panel_texture := AtlasTexture.new()
+	panel_texture.atlas = MAP_PAINTING
+	var tile := Vector2(MAP_PAINTING.get_size()) / Vector2(4, 2)
+	panel_texture.region = Rect2(Vector2(cell) * tile, tile)
+	panel_texture.filter_clip = true
+	var scene := TextureRect.new()
+	scene.texture = panel_texture
+	scene.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	scene.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	scene.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	scene.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	scene.modulate = Color(0.65, 0.62, 0.55, 0.47)
+	add_child(scene)
+	PAPER_ART.decorate(scene, &"map_edge")
 
 func _detail_with_secret(level_id: String, description: String) -> String:
 	var index := int(level_id.get_slice("_", 3))
