@@ -1,0 +1,16 @@
+# Revisión visual de Super Diego 0.45.0
+
+Base b6f491f827f37d059a883136f55d663a8b955ec3. [Capturas originales de Actions 301](https://github.com/RamonC5/juegoDiego/actions/runs/50635124381). Para comparar se usan los mismos guiones de tools/tests, por nombre de PNG. Una captura de ruta no acredita una partida completa.
+
+| Mundo | Aspectos observados en la base |
+|---|---|
+| Bosque | El tronco central se repite en los tres arranques. Los verdes de la fauna y el suelo se funden. |
+| Coral | La franja del mar corta el fondo. Bajo el agua los elementos pequeños pierden contraste. |
+| Sol | Interior borroso a gran escala. El espejo parece un remache y apenas se distingue el grabado. |
+| Hielo | La cornisa y el fondo comparten azules y blancos intensos. |
+| Cristal | El dibujo lineal de la estación se pierde entre las aristas de la cueva. |
+| Pantano | Troncos, pasarelas y raíces presentan valores similares. |
+| Cielo | El parapente cruza nubes muy claras. El plano distante domina casi todo el encuadre. |
+| Volcán | Las señales cálidas compiten con la lava. |
+
+El HUD tiene cajas muy próximas y los avisos de historia cubren parte del paisaje. Se mantienen los retratos y las poses pintadas. Revisar a escala de teléfono las señales de los jefes y los símbolos de rutas.
