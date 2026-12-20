@@ -102,6 +102,9 @@ func _ready() -> void:
 	for index in level_buttons.size():
 		if not level_buttons[index].disabled:
 			focus_index = index
+			# En revisión hay varias pendientes simultáneas. Preferir la primera.
+			if not progress.is_completed(catalog[index].id):
+				break
 	level_buttons[focus_index].grab_focus()
 	_log_ready.call_deferred()
 

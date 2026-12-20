@@ -17,3 +17,7 @@ Los cinco agentes solicitados en paralelo devolvieron límite de uso antes de ap
 ## Dirección de arte
 
 Se registran las 24 composiciones previstas, paletas, legibilidad de apoyos, raíces de animación y jerarquía. El inventario inicial contiene 189 scripts, 48 escenas y 15 shaders.
+
+## Regresión de selección y capturas previas
+
+En la base, seis suites fallaron al ejecutar los bloqueos con revisión activa. El selector saltaba a la última opción abierta. Ahora empieza en la primera pendiente, conserva el acceso a las tres y no altera datos. Se han aislado los casos que requieren progresión normal, añadido una captura del mapa abierto y adaptado el recorrido Android para comprobar que Ruinas se abre y permite volver. El registro del mapa ya consulta el catálogo. La comprobación local test_graphics_preview.gd valida 64 combinaciones de acceso y ocho focos de inicio sin crear guardado.

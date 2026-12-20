@@ -227,7 +227,7 @@ func show_map() -> void:
 	_title.text = "Elige tu mundo"
 	_eyebrow.text = "LAS AVENTURAS DE DIEGO"
 	_subtitle.text = ""
-	_status.text = "Recorridos de prueba · Los jefes pendientes no están incluidos." if WorldCatalog.preview_routes() else STORY.objective_for_map(world_map.progress)
+	_status.text = "Revisión gráfica · 24 aventuras abiertas. Completa las tres de cada mundo para ver a su guardián." if WorldCatalog.preview_routes() else STORY.objective_for_map(world_map.progress)
 	_layout()
 	_link_map_focus()
 	_prologue_button.grab_focus()
@@ -261,7 +261,11 @@ func _log_intro_ready() -> void:
 func _log_map_ready() -> void:
 	var point: Vector2 = world_map.world_buttons[0].get_global_rect().get_center() / get_viewport_rect().size
 	var locked: Vector2 = world_map.world_buttons[2].get_global_rect().get_center() / get_viewport_rect().size
-	print("SUPER_DIEGO_MAP_READY worlds=8 unlocked=world_01,world_02 forest=%.4f,%.4f locked=%.4f,%.4f" % [point.x, point.y, locked.x, locked.y])
+	var available := PackedStringArray()
+	for world: Dictionary in WorldCatalog.WORLDS:
+		if not WorldCatalog.scene_for(world.id, world_map.progress, WorldCatalog.preview_routes()).is_empty():
+			available.append(world.id)
+	print("SUPER_DIEGO_MAP_READY worlds=8 unlocked=%s forest=%.4f,%.4f ruins=%.4f,%.4f" % [",".join(available), point.x, point.y, locked.x, locked.y])
 	if _prologue_button.is_visible_in_tree():
 		var prologue: Vector2 = _prologue_button.get_global_rect().get_center() / get_viewport_rect().size
 		print("SUPER_DIEGO_PROLOGUE_TILE center=%.4f,%.4f" % [prologue.x, prologue.y])

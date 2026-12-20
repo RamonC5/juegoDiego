@@ -325,8 +325,8 @@ PROLOGUE_TILE = re.compile(r"SUPER_DIEGO_PROLOGUE_TILE center=([0-9.]+),([0-9.]+
 PROLOGUE_READY = re.compile(r"SUPER_DIEGO_PROLOGUE_READY back=([0-9.]+),([0-9.]+)")
 PROLOGUE_VOICE = re.compile(r"SUPER_DIEGO_PROLOGUE_VOICE seconds=([0-9.]+)")
 PROLOGUE_LAMP = re.compile(r"SUPER_DIEGO_PROLOGUE_LAMP n=1(?=\s|$)")
-MAP_READY = re.compile(r"SUPER_DIEGO_MAP_READY worlds=8 unlocked=world_01,world_02 "
-                       r"forest=([0-9.]+),([0-9.]+) locked=([0-9.]+),([0-9.]+)")
+MAP_READY = re.compile(r"SUPER_DIEGO_MAP_READY worlds=8 unlocked=world_01,world_02(?:,world_03,world_04,world_05,world_06,world_07,world_08)? "
+                       r"forest=([0-9.]+),([0-9.]+) (?:locked|ruins)=([0-9.]+),([0-9.]+)")
 
 
 def await_screen(marker: re.Pattern, label: str, previous: int = 0) -> tuple[re.Match, str]:
@@ -397,18 +397,30 @@ def enter_forest_from_map(prefix: str) -> str:
     if not map_positions:
         raise RuntimeError("No reapareció el selector de los ocho mundos.")
     match = map_positions[-1]
-    adb("shell", "input", "tap", str(int(width * float(match[3]))), str(int(height * float(match[4]))))
-    time.sleep(.7)
-    collected += logs()
-    if READY_PATTERN.search(collected):
-        raise RuntimeError("Un mundo bloqueado abrió el bosque.")
-    screenshot(f"{prefix}_mundo_bloqueado.png")
+    if ",world_08 " in match[0]:
+        # La misma isla abre el selector de Ruinas. Verificarlo y volver al mapa.
+        previous = len(MAP_READY.findall(returned_map))
+        adb("shell", "input", "tap", str(int(width * float(match[3]))), str(int(height * float(match[4]))))
+        _, opened = await_screen(re.compile(r"SUPER_DIEGO_LEVELS_READY first="), "el selector de Ruinas")
+        screenshot(f"{prefix}_ruinas_revision.png")
+        adb("shell", "input", "keyevent", "4")
+        match, returned = await_screen(MAP_READY, "volver de Ruinas al mapa", previous)
+        collected += opened + returned
+    else:
+        adb("shell", "input", "tap", str(int(width * float(match[3]))), str(int(height * float(match[4]))))
+        time.sleep(.7)
+        collected += logs()
+        if READY_PATTERN.search(collected):
+            raise RuntimeError("Un mundo bloqueado abrió el bosque.")
+        screenshot(f"{prefix}_mundo_bloqueado.png")
+    selectors_before = len(re.findall(r"SUPER_DIEGO_LEVELS_READY first=", logs()))
     adb("shell", "input", "tap", str(int(width * float(match[1]))), str(int(height * float(match[2]))))
     deadline = time.monotonic() + 30
     match = None
     while time.monotonic() < deadline:
         collected += logs()
-        match = re.search(r"SUPER_DIEGO_LEVELS_READY first=([0-9.]+),([0-9.]+)", collected)
+        selectors = list(re.finditer(r"SUPER_DIEGO_LEVELS_READY first=([0-9.]+),([0-9.]+)", logs()))
+        match = selectors[-1] if len(selectors) > selectors_before else None
         if match:
             break
         time.sleep(1)

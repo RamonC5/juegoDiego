@@ -12,6 +12,8 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	# Este guion comprueba expresamente los bloqueos de la campaña normal.
+	ProjectSettings.set_setting("super_diego/preview_routes", false)
 	root.content_scale_size = Vector2i(1280, 720)
 	var illustrated := {}
 	for dimensions in [Vector2i(640, 360), Vector2i(1024, 768)]:
