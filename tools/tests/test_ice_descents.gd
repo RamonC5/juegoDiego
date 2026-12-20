@@ -47,8 +47,8 @@ func _cross_descent(descent: Node2D, number: int, reverse: bool) -> void:
 	hero.controls.automatic_run = not reverse
 	hero.controls.full_jump = true
 	await step(6)
-	var thumb := Vector2(335 if reverse else 945, 350)
-	var tap := Vector2(945 if reverse else 335, 350)
+	var thumb := Vector2(945 if reverse else 335, 350)
+	var tap: Vector2 = main.touch.control_rect(&"jump").get_center()
 	var drag_end := thumb + Vector2(direction * 105.0, 0)
 	_drag(thumb, drag_end)
 	var gaps: Array[Vector2] = descent.jump_gaps.duplicate()
