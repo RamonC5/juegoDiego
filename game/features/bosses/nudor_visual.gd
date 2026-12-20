@@ -45,7 +45,7 @@ func reset_pose() -> void:
 		advance_pose(0.0, NudorBoss.State.WAITING, 0.0, 1.0)
 
 
-func advance_pose(delta: float, state: int, elapsed: float, warning: float) -> void:
+func advance_pose(delta: float, state: int, elapsed: float, warning: float, phase: int = 1) -> void:
 	var exposing: bool = state in [NudorBoss.State.OPEN, NudorBoss.State.HURT, NudorBoss.State.DEFEATED]
 	_opening = move_toward(_opening, 1.0 if exposing else 0.0, delta * 5.0)
 	opened.modulate.a = _opening
@@ -62,7 +62,10 @@ func advance_pose(delta: float, state: int, elapsed: float, warning: float) -> v
 	_load = BossBodyMotion.follow(_load, _pose, 3.8, delta)
 	var accent := float(not reduced_motion)
 	var compress := _load * 0.052 * accent
+	var charge := target if state in [NudorBoss.State.SLAM_WARNING, NudorBoss.State.SWEEP_WARNING] else 0.0
+	var light := READABILITY.light_for(phase, charge, state == NudorBoss.State.HURT, elapsed, reduced_motion)
 	for actor in [closed, opened]:
+		actor.set_combat_light(light)
 		actor.reduced_motion = reduced_motion
 		actor.advance(delta, 0.0, true, target != 0.0)
 		var angles: PackedFloat32Array = actor.pose_angles.duplicate()

@@ -343,6 +343,10 @@ func _apply_pose(delta: float) -> void:
 	_limb.rotation = (_pose - release + trailing * secondary) * _swing
 	if state == State.OPEN:
 		_limb.position.x += absf(_limb_at.x) * 0.14 * signf(_limb_at.x) * _mix
+	var charge := prepare if state == State.WARNING else 0.0
+	var light := READABILITY.light_for(combat_phase(), charge, state == State.HURT or _open_recoil > 0.0,
+		0.32 - _open_recoil if _open_recoil > 0.0 else elapsed, reduced_motion)
+	_clarity.illuminate(_closed, _open, _limb, light)
 	_clarity.paint(_open, _art_id, _mix if state == State.OPEN else 0.0)
 	_limb.modulate.a = lerpf(1.0, 0.83, _mix)
 	if absf(_closed_x) > 65.0 and showing:

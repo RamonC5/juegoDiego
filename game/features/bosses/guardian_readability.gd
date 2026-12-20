@@ -29,6 +29,7 @@ const RELIEF := preload("res://game/features/bosses/guardian_relief.gdshader")
 var source: Sprite2D
 var boss_id: String
 var openness := 0.0
+var _last_light := Vector3.ZERO
 
 
 static func material_for(piece: AtlasTexture, id: String, image_scale: float) -> ShaderMaterial:
@@ -45,6 +46,21 @@ static func material_for(piece: AtlasTexture, id: String, image_scale: float) ->
 	material.set_shader_parameter("relief", value[2])
 	material.set_shader_parameter("edge_pixels", clampf(2.5 / image_scale, 3.0, 13.0))
 	return material
+
+
+# Reloj del encuentro: la pausa también congela el relieve. Ningún oscilador libre.
+static func light_for(phase: int, charge: float, hurt: bool, elapsed: float, reduced: bool) -> Vector3:
+	var recoil := 1.0 - smoothstep(0.0, 0.27, elapsed) if hurt and not reduced else 0.0
+	return Vector3(clampf(charge, 0.0, 1.0), clampf((phase - 1) * 0.50, 0.0, 1.0), recoil)
+
+
+func illuminate(body: Sprite2D, exposed: Sprite2D, limb: Sprite2D, light: Vector3) -> void:
+	if light == _last_light:
+		return
+	_last_light = light
+	for part: Sprite2D in [body, exposed, limb]:
+		var shader := part.material as ShaderMaterial
+		shader.set_shader_parameter("combat_light", light)
 
 
 func paint(art: Sprite2D, id: String, opening: float) -> void:

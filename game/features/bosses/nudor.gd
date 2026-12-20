@@ -191,7 +191,7 @@ func _physics_process(delta: float) -> void:
 	_open_recoil = maxf(0.0, _open_recoil - delta)
 	var showing_hit := state == State.OPEN and _open_recoil > 0.0
 	visual.advance_pose(delta, State.HURT if showing_hit else state,
-		0.32 - _open_recoil if showing_hit else state_seconds, _warning_time())
+		0.32 - _open_recoil if showing_hit else state_seconds, _warning_time(), combat_phase())
 	var bounds := attack_bounds()
 	var warning := state in [State.SLAM_WARNING, State.SWEEP_WARNING]
 	_attack_art.visible = bounds.has_area() or root_jammed

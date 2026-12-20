@@ -6,6 +6,9 @@ extends Sprite2D
 const MOTION_SHADER: Shader = preload("res://game/features/enemies/enemy_limb_motion.gdshader")
 const GRID: int = 40
 static var _meshes: Dictionary = {}
+static var _penumbra: GradientTexture2D
+var _contact_shadow: Sprite2D
+var _lighting := Vector3.ZERO
 
 var profile: Dictionary
 var pose_angles := PackedFloat32Array()
@@ -58,6 +61,9 @@ func configure(id: String, source: Texture2D, custom: Dictionary = {}) -> void:
 	_motion_material = ShaderMaterial.new()
 	_motion_material.shader = MOTION_SHADER
 	_mesh.material = _motion_material
+	_motion_material.set_shader_parameter("bounce", _reflected_light(id))
+	if _natural and not profile.flying:
+		_attach_shadow(rect.size)
 	add_child(_mesh)
 	var pivots := PackedVector2Array()
 	var zones := PackedVector4Array()
@@ -75,6 +81,50 @@ func configure(id: String, source: Texture2D, custom: Dictionary = {}) -> void:
 	_motion_material.set_shader_parameter("region_origin", region.position)
 	_motion_material.set_shader_parameter("region_extent", region.size)
 	_apply_pose()
+
+
+static func _reflected_light(id: String) -> Color:
+	match id:
+		"brincamar", "pinzamarea", "tintapop", "rayaleta", "erifaro", "goteron", "pinzote":
+			return Color("60efee")
+		"arcilon", "tablizo", "dunizco", "pilastron", "solrueda":
+			return Color("ffaf48")
+		"patifilo", "copalud", "balumba", "estalino", "venton":
+			return Color("9cdcff")
+		"geodin", "pulsarra", "prismaleta", "resonajo", "esquirlin":
+			return Color("e084ff")
+		"lodolapo", "raizanco", "nenuflig", "turbiona", "cascarisco":
+			return Color("86e4ae")
+		"cometin", "nubalto", "giravela", "trompaviento", "paracaidita":
+			return Color("ffd2c5")
+		"carbonujo", "forjillo", "obsidionte", "magmalandra", "cenizal", "chispero":
+			return Color("ff692c")
+	return Color("d2e675")
+
+
+func _attach_shadow(size_px: Vector2) -> void:
+	if _penumbra == null:
+		var ramp := Gradient.new()
+		ramp.offsets = PackedFloat32Array([0.0, 0.31, 0.67, 1.0])
+		ramp.colors = PackedColorArray([Color("180e27b0"), Color("2011278e"), Color("271c382e"), Color("271c3800")])
+		_penumbra = GradientTexture2D.new()
+		_penumbra.width = 96
+		_penumbra.height = 24
+		_penumbra.gradient = ramp
+		_penumbra.fill = GradientTexture2D.FILL_RADIAL
+		_penumbra.fill_from = Vector2(0.5, 0.5)
+		_penumbra.fill_to = Vector2(1.0, 0.5)
+	_contact_shadow = Sprite2D.new()
+	_contact_shadow.texture = _penumbra
+	_contact_shadow.position = size_px * Vector2(0.035, -0.024)
+	_contact_shadow.scale = size_px * Vector2(0.89, 0.17) / _penumbra.get_size()
+	add_child(_contact_shadow)
+
+
+func set_combat_light(value: Vector3) -> void:
+	if value != _lighting:
+		_lighting = value
+		_motion_material.set_shader_parameter("combat_light", value)
 
 
 static func _build_mesh(rect: Rect2, source_size: Vector2) -> ArrayMesh:
@@ -168,6 +218,11 @@ func _support_pose(cycle: float, item: Dictionary) -> Vector3:
 
 
 func _apply_pose() -> void:
+	if _contact_shadow != null:
+		_contact_shadow.modulate.a = 1.0 - smoothstep(0.0, 0.48, _air_blend)
+	if _natural:
+		var windup := maxf(action_tell, _notice_blend * 0.55)
+		set_combat_light(Vector3(windup, 0.0, action_strike * (0.25 if reduced_motion else 0.62)))
 	var strength := 0.45 if reduced_motion else 1.0
 	var airborne_scale := 1.0 - _air_blend * 0.68
 	var limb_drive := _gait * airborne_scale

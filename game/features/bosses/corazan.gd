@@ -242,7 +242,7 @@ func _physics_process(delta: float) -> void:
 	_open_recoil = maxf(0.0, _open_recoil - delta)
 	var showing_hit := state == State.OPEN and _open_recoil > 0.0
 	visual.advance_pose(delta, State.HURT if showing_hit else state,
-		0.32 - _open_recoil if showing_hit else elapsed, _warning_time(), bell_beats)
+		0.32 - _open_recoil if showing_hit else elapsed, _warning_time(), bell_beats, combat_phase())
 	queue_redraw()
 
 

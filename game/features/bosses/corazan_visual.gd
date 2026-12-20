@@ -88,7 +88,7 @@ func reset_pose() -> void:
 		advance_pose(0.0, CorazanBoss.State.WAITING, 0.0, 1.0, 0)
 
 
-func advance_pose(delta: float, state: int, elapsed: float, warning: float, beats: int) -> void:
+func advance_pose(delta: float, state: int, elapsed: float, warning: float, beats: int, phase: int = 1) -> void:
 	var showing_pearl: bool = state in [CorazanBoss.State.OPEN, CorazanBoss.State.HURT, CorazanBoss.State.DEFEATED]
 	_open_mix = move_toward(_open_mix, float(showing_pearl), delta * 8.0)
 	_closed.modulate.a = 1.0 - _open_mix
@@ -117,6 +117,11 @@ func advance_pose(delta: float, state: int, elapsed: float, warning: float, beat
 	_bell.position = Vector2(49, -173) + shell_shift
 	_shoulder.position = Vector2(-32, -98) + shell_shift
 	_shoulder.rotation = _pose - (0.22 * _open_mix if state == CorazanBoss.State.OPEN else 0.0) + sin(_phase) * 0.055 * flourish
+	var charge := 0.0
+	if state in [CorazanBoss.State.CLAW_WARNING, CorazanBoss.State.BELL_WARNING]:
+		charge = smoothstep(0.0, warning * 0.82, elapsed)
+	_clarity.illuminate(_closed, _opening, _bell,
+		READABILITY.light_for(phase, charge, state == CorazanBoss.State.HURT, elapsed, reduced_motion))
 	_clarity.paint(_opening, "corazan", _open_mix if state == CorazanBoss.State.OPEN else 0.0)
 	var settling := (_wrist - _pose) * 0.52
 	_joint.rotation = -_pose * 0.36 + (settling + sin(_phase - 0.92) * 0.093) * flourish
