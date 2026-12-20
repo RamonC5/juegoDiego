@@ -10,6 +10,7 @@ const ANCHOR := preload("res://game/assets/textures/environments/costa_de_coral/
 const EFFECT_REACH := 355.0
 const WHEEL := Vector2(-4.0, -104.0)
 const WHEEL_REACH := 82.0
+const CARGO_ANCHOR_RISE := 49.0
 const BOARDS: Array[Rect2] = [
 	Rect2(-248.0, -72.0, 175.0, 38.0),
 	Rect2(73.0, -72.0, 175.0, 38.0),
@@ -62,14 +63,15 @@ func _ready() -> void:
 func _install_anchor(frame: StaticBody2D) -> void:
 	# La línea de amarre cede visualmente, pero solo el hierro de la
 	# caña y sus uñas cuentan como obstáculo sólido. La salida baja
-	# queda separada por más de un cuerpo de Diego.
+	# deja gálibo a la cápsula completa en la cota baja señalizada;
+	# las uñas no obligan a bucear más hondo ni a accionar la rueda.
 	var bits := [Rect2(209, -55, 20, 109), Rect2(192, 38, 56, 23)]
 	for bit: Rect2 in bits:
 		var shape := RectangleShape2D.new()
 		shape.size = bit.size
 		var collider := CollisionShape2D.new()
 		collider.shape = shape
-		collider.position = bit.get_center() * Vector2(direction, 1.0)
+		collider.position = bit.get_center() * Vector2(direction, 1.0) - Vector2(0.0, CARGO_ANCHOR_RISE)
 		frame.add_child(collider)
 
 
@@ -289,7 +291,8 @@ func _draw() -> void:
 	draw_texture_rect_region(TIMBER, Rect2(73.0, -137.0, 178.0, 105.0),
 		Rect2(size.x * 0.59, 0, size.x * 0.41, size.y), Color("739e95"))
 	var anchor_x := 181.0 if not cargo_rigged or direction > 0.0 else -260.0
-	draw_texture_rect(ANCHOR, Rect2(anchor_x, -123.0, 79.0, 194.0), false, Color("92ada3"))
+	var anchor_y := -123.0 - (CARGO_ANCHOR_RISE if cargo_rigged else 0.0)
+	draw_texture_rect(ANCHOR, Rect2(anchor_x, anchor_y, 79.0, 194.0), false, Color("92ada3"))
 	if cargo_rigged:
 		_draw_cargo()
 	for rib in RIBS:
