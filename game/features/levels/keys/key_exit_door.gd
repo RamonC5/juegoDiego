@@ -107,8 +107,10 @@ func _physics_process(_delta: float) -> void:
 func _draw() -> void:
 	for index in REQUIRED_KEYS:
 		var at := Vector2((index - 1) * 31, -112)
-		draw_circle(at, 14.0, Color("15352c"))
-		draw_arc(at, 14.0, 0.0, TAU, 32, Color("ebce91"), 2.0, true)
+		draw_circle(at + Vector2(0, 2), 15.0, Color("341932"), true, -1, true)
+		draw_circle(at, 14.0, Color("15594c") if _found.has(index) else Color("26233b"), true, -1, true)
+		draw_arc(at, 14.0, 0.0, TAU, 32, Color("ffcd56"), 2.0, true)
+		draw_arc(at, 12.0, PI, TAU, 20, Color("fff2ae"), 2.0, true)
 		if _found.has(index) and index < _icons.size() and _icons[index] != null:
 			draw_texture_rect(_icons[index], Rect2(at - Vector2(11, 11), Vector2(22, 22)), false)
 		else:

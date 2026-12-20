@@ -54,17 +54,29 @@ func reset_target() -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	# Tallo y enganche orgánicos con un aro de cristal legible sin texto.
-	draw_line(Vector2(0, -114), Vector2(0, -49), Color("4e6141"), 11.0, true)
-	draw_line(Vector2(0, -114), Vector2(13, -86), Color("729457"), 4.0, true)
+	# El borde superior coincide con el apoyo unilateral de 160 px.
+	for side in [-1.0, 1.0]:
+		var a := Vector2(side * 28, -114)
+		var b := Vector2(side * 65, 12)
+		draw_line(a, b, Color("293748"), 9.0, true)
+		draw_line(a, b, Color("86b545"), 5.0, true)
+		draw_line(a - Vector2(1, 0), b - Vector2(1, 0), Color("eaff9b"), 1.5, true)
 	if intact:
-		draw_circle(Vector2(0, 8), 77.0, Color(0.06, 0.19, 0.23, 0.65))
-		draw_circle(Vector2.ZERO, 72.0, Color("286875"))
-		draw_circle(Vector2.ZERO, 56.0, Color("83c9b9"))
-		draw_circle(Vector2.ZERO, 33.0, Color("285c70"))
-		draw_circle(Vector2.ZERO, 15.0, Color("d6f1d5"))
-		draw_arc(Vector2.ZERO, 72.0, 0.0, TAU, 40, Color("f0eed2"), 6.0, true)
-		draw_arc(Vector2.ZERO, 45.0, 0.0, TAU, 40, Color("f4dfac"), 3.0, true)
+		var deck := Rect2(-80, 0, 160, 40)
+		var wood := RootBridge.TEXTURE
+		var source := Rect2(wood.get_size() * Vector2(0.007, 0.26), wood.get_size() * Vector2(0.987, 0.52))
+		draw_texture_rect_region(wood, deck, source)
+		draw_line(Vector2(-78, 3), Vector2(78, 3), Color("12334a"), 8.0, true)
+		draw_line(Vector2(-77, 2), Vector2(77, 2), Color("8affdb"), 4.0, true)
+		for x in [-65, 65]:
+			draw_circle(Vector2(x, 12), 9, Color("563027"), true, -1, true)
+			draw_circle(Vector2(x, 11), 6, Color("ffbe37"), true, -1, true)
+			draw_circle(Vector2(x - 1, 9), 2.5, Color("fff5be"), true, -1, true)
+		# Dos chevrones ascendentes indican rebote incluso sin distinguir colores.
+		for y in [10, 23]:
+			var arrow := PackedVector2Array([Vector2(-16, y + 9), Vector2(0, y), Vector2(16, y + 9)])
+			draw_polyline(arrow, Color("153149"), 10.0, true)
+			draw_polyline(arrow, Color("acffde"), 5.0, true)
 	else:
 		# Fragmentos de tamaños desiguales, con caída y transparencia progresiva.
 		var fraction: float = minf(1.0, elapsed / 0.85)

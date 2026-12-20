@@ -33,20 +33,24 @@ func reset() -> void:
 
 
 func _draw() -> void:
-	if hit:
-		if is_pot:
+	if is_pot:
+		if hit:
 			for i in 4:
 				var p := Vector2(-24.0 + i * 15.0, 29.0 - (i % 2) * 7.0)
-				draw_colored_polygon(PackedVector2Array([p, p + Vector2(5, -12), p + Vector2(16, 5)]), Color("b76f44"))
-		else:
-			draw_circle(Vector2.ZERO, 28.0, Color("7ed7ac"))
-		return
-	if is_pot:
+				var shard := PackedVector2Array([p, p + Vector2(5, -12), p + Vector2(16, 5)])
+				draw_colored_polygon(shard, Color("c86539"))
+				draw_polyline(shard, Color("ffd686"), 2.0, true)
+			return
 		var art: ThrowableDefinition = ThrowableCatalog.DEFINITIONS[3]
 		var size: Vector2 = art.texture.get_size()
 		draw_texture_rect_region(art.texture, Rect2(-31, -38, 62, 76),
 			Rect2(art.art_region.position * size, art.art_region.size * size))
+		return
+	var face := Rect2(-35, -35, 70, 70)
+	draw_texture_rect(ForestThrowTarget.TEXTURE, face, false, Color("86efbe") if hit else Color.WHITE)
+	if hit:
+		var tick := PackedVector2Array([Vector2(-16, 0), Vector2(-5, 11), Vector2(17, -13)])
+		draw_polyline(tick, Color("163748"), 12.0, true)
+		draw_polyline(tick, Color("efffe4"), 6.0, true)
 	else:
-		draw_circle(Vector2.ZERO, 35.0, Color("f6dc9c"))
-		draw_circle(Vector2.ZERO, 25.0, Color("445a89"))
-		draw_circle(Vector2.ZERO, 12.0, Color("ffedc5"))
+		ForestThrowTarget.draw_bullseye(self, Vector2.ZERO, 10.0)

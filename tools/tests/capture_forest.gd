@@ -181,10 +181,29 @@ func _capture() -> void:
 	_save("preview_keys_open")
 	main.queue_free()
 	await _frames(2)
+	await _capture_campaign_art()
 	await preload("res://tools/tests/audio_cleanup.gd").flush(self)
 	quit()
 
 
-
-
-
+func _capture_campaign_art() -> void:
+	# La integración continua recoge preview_*.png en esta misma carpeta.
+	root.size = Vector2i(1280, 720)
+	root.content_scale_size = root.size
+	for world in range(2, 9):
+		var path := "res://game/boot/coral_level_02.tscn"
+		if world > 2:
+			path = "res://game/boot/campaign/world_%02d/level_02.tscn" % world
+		main = (load(path) as PackedScene).instantiate()
+		main.collection_progress = CollectionProgress.new("user://art-review-%d.json" % Time.get_ticks_usec())
+		root.add_child(main)
+		main.player.invulnerability = 9999
+		await _frames(5)
+		_save("preview_world_%02d_start" % world)
+		if world > 2:
+			var secret: CampaignSecret = main.stage.campaign_secret
+			main.player.respawn(secret.position + Vector2(365, secret.base_y))
+			await _frames(6)
+			_save("preview_world_%02d_%s" % [world, secret.mode])
+		main.queue_free()
+		await _frames(2)

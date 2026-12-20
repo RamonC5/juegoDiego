@@ -54,6 +54,11 @@ func _draw_shore(shore: Node2D) -> void:
 		shore.draw_rect(Rect2(left, 710, width, 860), Color("2b8891"))
 		shore.draw_rect(Rect2(left, 710, width, 17), Color("9de0cf"))
 		shore.draw_rect(Rect2(left, 745, width, 825), Color("246878"))
+		for wave_index in int(width / 48.0):
+			var crest := Vector2(left + wave_index * 48.0 + 24, 709)
+			shore.draw_arc(crest, 24, 0, PI, 12, Color("72daca"), 9, true)
+			shore.draw_arc(crest, 24, 0, PI, 12, Color("e6fff6"), 4, true)
+			shore.draw_line(crest + Vector2(-14, 38 + wave_index % 3 * 8), crest + Vector2(9, 38 + wave_index % 3 * 8), Color("6dcfcd"), 3, true)
 	if cave.x >= 0.0:
 		if DEFINITION.level_number == 2:
 			shore.draw_rect(Rect2(cave, Vector2(PIER_WIDTH, 370)), Color("386d71"))

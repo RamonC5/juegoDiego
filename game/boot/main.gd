@@ -38,6 +38,7 @@ func _ready() -> void:
 	background_layer.layer = -20
 	add_child(background_layer)
 	backdrop = _create_backdrop()
+	backdrop.route_width = level_definition.width
 	background_layer.add_child(backdrop)
 	stage = _create_stage()
 	stage.DEFINITION = level_definition

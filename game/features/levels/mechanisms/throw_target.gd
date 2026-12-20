@@ -34,6 +34,17 @@ func _ready() -> void:
 	material.shader = preload("res://game/features/player/sprite_alpha.gdshader")
 	_sprite.material = material
 	add_child(_sprite)
+	var center_art := Node2D.new()
+	center_art.scale = Vector2.ONE / _sprite.scale.x
+	center_art.draw.connect(draw_bullseye.bind(center_art, Vector2.ZERO, 19.0))
+	_sprite.add_child(center_art)
+
+
+static func draw_bullseye(canvas: Node2D, at: Vector2, radius: float) -> void:
+	canvas.draw_circle(at, radius + 3.0, Color("fff0b7"), true, -1, true)
+	canvas.draw_circle(at, radius, Color("721f37"), true, -1, true)
+	canvas.draw_circle(at - Vector2(0, radius * 0.1), radius * 0.81, Color("fb4436"), true, -1, true)
+	canvas.draw_circle(at - Vector2(0.26, 0.36) * radius, radius * 0.24, Color("fff7cf"), true, -1, true)
 
 
 func receive_thrown_hit(object: ThrowableObject) -> void:
@@ -78,7 +89,7 @@ func break_apart() -> void:
 		shard.uv = uv
 		shard.texture = TEXTURE
 		shard.material = _sprite.material
-		shard.modulate = Color(0.89, 0.96, 1.0)
+		shard.modulate = Color(1.0, 0.93, 0.77)
 		shard.scale = _sprite.scale
 		shard.position = center * _sprite.scale
 		_fragments.add_child(shard)
@@ -87,7 +98,7 @@ func break_apart() -> void:
 		edge.points = local_vertices
 		edge.closed = true
 		edge.width = 1.4 / maxf(_sprite.scale.x, 0.001)
-		edge.default_color = Color(0.81, 0.96, 1.0, 0.52)
+		edge.default_color = Color(1.0, 0.80, 0.34, 0.68)
 		shard.add_child(edge)
 		var outward: Vector2 = (center / maxf(source_size.x, source_size.y) + Vector2(rng.randf_range(-0.18, 0.18), rng.randf_range(-0.18, 0.18))).normalized()
 		if outward.length_squared() < 0.01:

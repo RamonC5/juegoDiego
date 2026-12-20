@@ -1,5 +1,5 @@
 extends StaticBody2D
-## Diana geométrica de entrenamiento, sin representar a un enemigo del catálogo.
+## Diana de entrenamiento, sin representar a un enemigo del catálogo.
 
 signal completed
 
@@ -48,14 +48,14 @@ func _complete() -> void:
 func _draw() -> void:
 	if not active:
 		return
-	var height: float = 40.0 if kind == &"stomp" else 100.0
-	var rectangle := Rect2(-40, -height, 80, height)
-	draw_rect(rectangle, Color("e7b969") if active else Color("a1c4ae"))
-	draw_rect(rectangle, Color("23474a"), false, 3.0)
-	if active and kind == &"stomp":
-		draw_line(Vector2(-24, -33), Vector2(0, -14), Color("23474a"), 4.0, true)
-		draw_line(Vector2(0, -14), Vector2(24, -33), Color("23474a"), 4.0, true)
-	elif active:
-		draw_arc(Vector2(0, -50), 27, 0, TAU, 32, Color("23474a"), 4.0, true)
-		draw_circle(Vector2(0, -50), 9, Color("23474a"))
-
+	if kind == &"stomp":
+		var wood := RootBridge.TEXTURE
+		var source := Rect2(wood.get_size() * Vector2(0.007, 0.26), wood.get_size() * Vector2(0.987, 0.52))
+		draw_texture_rect_region(wood, Rect2(-40, -40, 80, 40), source)
+		var arrow := PackedVector2Array([Vector2(-19, -31), Vector2(0, -13), Vector2(19, -31)])
+		draw_polyline(arrow, Color("183340"), 11, true)
+		draw_polyline(arrow, Color("fff6b8"), 6, true)
+	else:
+		draw_line(Vector2(0, -22), Vector2.ZERO, Color("6c3925"), 12, true)
+		draw_texture_rect(ForestThrowTarget.TEXTURE, Rect2(-40, -95, 80, 80), false)
+		ForestThrowTarget.draw_bullseye(self, Vector2(0, -55), 12.0)

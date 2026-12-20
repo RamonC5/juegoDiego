@@ -3,6 +3,9 @@ extends Area2D
 
 signal collected(collectible: ForestCollectible)
 
+const LEAF_ICON: Texture2D = preload("res://game/assets/ui/hud_leaf.svg")
+const CRYSTAL_ICON: Texture2D = preload("res://game/assets/ui/hud_crystal.svg")
+
 @export var crystal: bool = false
 var persistent_id: String = ""
 var request_collection: Callable
@@ -44,22 +47,10 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var bob := Vector2(0, sin(_time * 2.0) * 3.0)
-	if crystal:
-		draw_circle(bob, 30, Color(0.1, 0.9, 0.65, 0.12))
-		var outline := PackedVector2Array([Vector2(0, -27), Vector2(18, -6), Vector2(12, 17), Vector2(0, 29), Vector2(-15, 12), Vector2(-18, -6)])
-		for index in outline.size():
-			outline[index] += bob
-		draw_colored_polygon(outline, Color("2abb96"))
-		draw_colored_polygon(PackedVector2Array([bob + Vector2(0, -27), bob + Vector2(-18, -6), bob + Vector2(0, 7)]), Color("c7ffe5"))
-		draw_colored_polygon(PackedVector2Array([bob + Vector2(0, -27), bob + Vector2(18, -6), bob + Vector2(0, 7)]), Color("69eab2"))
-		draw_colored_polygon(PackedVector2Array([bob + Vector2(18, -6), bob + Vector2(0, 29), bob + Vector2(0, 7)]), Color("14806c"))
-		draw_polyline(outline + PackedVector2Array([outline[0]]), Color("e7fff0"), 2.0, true)
-	else:
-		draw_circle(bob, 21, Color(1.0, 0.8, 0.32, 0.10))
-		var points := PackedVector2Array([Vector2(-12, 10), Vector2(-12, -3), Vector2(-5, -14), Vector2(14, -17), Vector2(14, -2), Vector2(5, 11)])
-		for index in points.size():
-			points[index] += bob
-		draw_colored_polygon(points, Color("f4c85e"))
-		draw_line(bob + Vector2(-12, 13), bob + Vector2(11, -13), Color("fff4b7"), 2.5, true)
-
-
+	# La silueta que se recoge coincide con la del contador.
+	var icon := CRYSTAL_ICON if crystal else LEAF_ICON
+	var span := 58.0 if crystal else 36.0
+	var face := Rect2(bob - Vector2.ONE * span * 0.5, Vector2.ONE * span)
+	draw_circle(bob, span * 0.58, Color("7affd62a") if crystal else Color("ffcd5026"))
+	draw_texture_rect(icon, Rect2(face.position + Vector2(0, 3), face.size), false, Color("201934bc"))
+	draw_texture_rect(icon, face, false)

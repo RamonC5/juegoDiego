@@ -4,12 +4,12 @@ extends ForestStage
 
 const TILE := preload("res://game/features/levels/campaign_platform.gdshader")
 const PALETTES := {
-	"world_03": [Color("644470"), Color("f5cb91")],
-	"world_04": [Color("235276"), Color("def8ff")],
-	"world_05": [Color("362252"), Color("daa7f7")],
-	"world_06": [Color("263727"), Color("abc06b")],
-	"world_07": [Color("455a93"), Color("fff3dc")],
-	"world_08": [Color("251d32"), Color("dba58c")],
+	"world_03": [Color("77405a"), Color("ffce67")],
+	"world_04": [Color("165384"), Color("adfaff")],
+	"world_05": [Color("422578"), Color("f1a4ff")],
+	"world_06": [Color("143d49"), Color("99e754")],
+	"world_07": [Color("4455ac"), Color("fff3dc")],
+	"world_08": [Color("382044"), Color("ff9562")],
 }
 var _tile_material: ShaderMaterial
 var _world_palette: Array
@@ -103,4 +103,9 @@ func _draw_lava(magma: Node2D) -> void:
 			magma.draw_rect(Rect2(edge, 723, width, 460), Color("71312e"))
 			magma.draw_rect(Rect2(edge, 723, width, 28), Color("ed682f"))
 			magma.draw_line(Vector2(edge, 724), Vector2(land.position.x, 724), Color("ffbd69"), 6.0)
+			for i in int(width / 52.0):
+				var center := Vector2(edge + 26 + i * 52, 724)
+				magma.draw_circle(center, 20, Color("ff792b"), true, -1, true)
+				magma.draw_arc(center, 20, PI, TAU, 16, Color("ffe384"), 5, true)
+				magma.draw_arc(center, 12, PI, PI * 1.5, 8, Color("fff8be"), 3, true)
 		edge = maxf(edge, land.end.x)

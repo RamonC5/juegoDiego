@@ -171,13 +171,21 @@ func _build_grille() -> void:
 	shape.shape = rectangle
 	shape.position = Vector2(0, -92.5)
 	_grille.add_child(shape)
-	for x in [-8.0, 0.0, 8.0]:
-		var bar := Line2D.new()
-		bar.points = PackedVector2Array([Vector2(x, -184), Vector2(x, 0)])
-		bar.width = 3.0
-		bar.default_color = Color("e6ad68")
-		_grille.add_child(bar)
+	_grille.draw.connect(_draw_grille)
 	add_child(_grille)
+
+
+func _draw_grille() -> void:
+	for x in [-8, 0, 8]:
+		_grille.draw_rect(Rect2(x - 4, -185, 8, 185), Color("362440"))
+		_grille.draw_rect(Rect2(x - 3, -184, 5, 182), Color("dc7734"))
+		_grille.draw_rect(Rect2(x - 3, -184, 2, 182), Color("ffe486"))
+	for y in [-176, -93, -10]:
+		_grille.draw_rect(Rect2(-16, y - 8, 32, 16), Color("392342"))
+		_grille.draw_rect(Rect2(-14, y - 6, 28, 12), Color("ffa735"))
+		_grille.draw_rect(Rect2(-14, y - 6, 28, 3), Color("fff4b1"))
+		for x in [-9, 9]:
+			_grille.draw_circle(Vector2(x, y), 2.5, Color("783522"), true, -1, true)
 
 
 func _ramp(from: Vector2, to: Vector2, thickness: float) -> void:
@@ -359,8 +367,25 @@ func reset_attempt() -> void:
 func _draw() -> void:
 	if lower:
 		draw_rect(Rect2(48, 610, WIDTH - 96, FLOOR - 607), world_palette[0].darkened(0.27))
-		draw_rect(Rect2(48, 875, WIDTH - 96, 50), world_palette[0].darkened(0.12))
+		# La veta de roca queda detrás de las piezas y no marca suelo pisable.
+		var rock := ForestPlatform.TERRAIN
+		var cell := rock.get_size() * Vector2(1.0, 0.4)
+		var src := Rect2(Vector2(0, rock.get_height() * 0.58), cell)
+		for i in 3:
+			var width := (WIDTH - 96.0) / 3.0
+			draw_texture_rect_region(rock, Rect2(48 + i * width, 610, width, FLOOR - 610),
+				src, Color(0.55, 0.53, 0.67, 0.42))
+		for i in 8:
+			draw_rect(Rect2(48, 610 + i * 10, WIDTH - 96, 10), Color(0.04, 0.03, 0.14, 0.48 - i * 0.06))
 	for i in plates.size():
-		var marker := Rect2(plates[i] - Vector2(35, 10), Vector2(70, 10))
-		draw_rect(marker, Color("9bd7a9") if i in placed else world_palette[1])
-		draw_rect(marker, Color("202e42"), false, 2.0)
+		var pressed := i in placed
+		var p := plates[i]
+		var top := p - Vector2(0, 7 if pressed else 17)
+		draw_rect(Rect2(p - Vector2(39, 7), Vector2(78, 7)), Color("26203a"))
+		draw_rect(Rect2(top - Vector2(33, 2), Vector2(66, p.y - top.y)), Color("532d37"))
+		draw_rect(Rect2(top - Vector2(31, 0), Vector2(62, p.y - top.y - 2)), Color("168666") if pressed else Color("da5725"))
+		draw_rect(Rect2(top - Vector2(31, 0), Vector2(62, 4)), Color("92ffd4") if pressed else Color("ffdd64"))
+		if not pressed:
+			for x in [-21, 21]:
+				draw_polyline(PackedVector2Array([top + Vector2(x - 5, 6), top + Vector2(x, 11),
+					top + Vector2(x + 5, 6)]), Color.WHITE, 2.5, true)

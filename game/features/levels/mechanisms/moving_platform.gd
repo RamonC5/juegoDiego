@@ -73,4 +73,12 @@ func _draw() -> void:
 	else:
 		draw_texture_rect_region(TEXTURE, deck, source)
 	# Marca de apoyo clara, además del movimiento y de los rótulos de los puestos.
-	draw_line(Vector2(-24, 7), Vector2(24, 7), Color("fff3cb"), 4.0, true)
+	var vertical := is_equal_approx(definition.start_position.x, definition.end_position.x)
+	for side in [-1, 1]:
+		var axis := Vector2.DOWN if vertical else Vector2.RIGHT
+		var tip: Vector2 = Vector2(0, 10) + axis * side * (9 if vertical else 17)
+		var rear: Vector2 = tip - axis * side * 6
+		var wing := axis.orthogonal() * 6
+		var arrow := PackedVector2Array([rear + wing, tip, rear - wing])
+		draw_polyline(arrow, Color("30213a"), 7.0, true)
+		draw_polyline(arrow, Color("fff0ad"), 3.0, true)
