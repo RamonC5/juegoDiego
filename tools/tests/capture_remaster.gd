@@ -1,0 +1,113 @@
+extends SceneTree
+## Puntos de inspección de la cámara, sin simular que se ha recorrido el nivel.
+## En una carpeta de usuario temporal, usar la misma versión y ventana en ambas revisiones.
+
+var directory := "res://art/revision"
+var failed := false
+var rendered := 0
+
+
+func _initialize() -> void:
+	_review.call_deferred()
+
+
+func _tick(count: int) -> void:
+	for i in count:
+		await process_frame
+
+
+func _shot(label: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	await RenderingServer.frame_post_draw
+	var image := root.get_texture().get_image()
+	if image == null or image.save_webp(directory.path_join(label + ".webp"), true, 0.87) != OK:
+		push_error("Captura fallida " + label)
+		failed = true
+	else:
+		rendered += 1
+
+
+func _review() -> void:
+	seed(4526)
+	root.size = Vector2i(1280, 720)
+	root.content_scale_size = root.size
+	ProjectSettings.set_setting("super_diego/preview_routes", true)
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(directory))
+	var scratch := "user://art-%s" % Time.get_ticks_usec()
+	var book := CollectionProgress.new(scratch)
+	book.collected["world_01_level_01/leaf/310/551"] = {"level": "world_01_level_01", "kind": "leaf"}
+	for world in range(1, 9):
+		for level: Dictionary in ForestAdventureCatalog.levels_for("world_%02d" % world):
+			var scene := (load(level.scene) as PackedScene).instantiate() as Node2D
+			scene.collection_progress = book
+			root.add_child(scene)
+			current_scene = scene
+			scene.player.invulnerability = 99999
+			if level.id.ends_with("_boss"):
+				await _arena(scene, level.id)
+			else:
+				await _adventure(scene, level.id)
+			scene.queue_free()
+			await _tick(2)
+		await preload("res://tools/tests/audio_cleanup.gd").flush(self)
+	print("VISTAS REMASTER · ", rendered)
+	quit(1 if failed else 0)
+
+
+func _adventure(scene: Node2D, id: String) -> void:
+	var stage: ForestStage = scene.stage
+	var data: ForestLevelDefinition = stage.DEFINITION
+	var hero: DiegoPlayer = scene.player
+	hero.set_physics_process(false)
+	var points := {"01-inicio": data.spawn, "02-tercio": data.spawn.lerp(data.goal, 0.3333),
+		"03-mitad": data.spawn.lerp(data.goal, 0.5), "04-ultimo": data.spawn.lerp(data.goal, 0.6667),
+		"05-meta": data.goal - Vector2(220, 0), "06-mecanismo": stage.get_meta("biome_view", data.key_positions[0]),
+		"07-especial": stage.get_meta("biome_water_view", data.key_positions[2])}
+	for label: String in points:
+		hero.position = points[label]
+		await _tick(5)
+		await _shot(id + "-" + label)
+
+
+func _arena(scene: Node2D, id: String) -> void:
+	# Se inyectan estados de autoría para revisar siluetas sin provocar victorias.
+	# La suite de combate independiente usa lanzamientos físicos de verdad.
+	var boss: Node2D = scene.stage.boss
+	var early := boss is NudorBoss or boss is CorazanBoss
+	await _tick(3)
+	await _shot(id + "-01-entrada")
+	_attack(boss)
+	await _tick(24)
+	await _shot(id + "-02-aviso")
+	for i in 120:
+		if boss.state == 3 or (early and boss.state == 5):
+			break
+		await _tick(1)
+	await _tick(4)
+	await _shot(id + "-03-ataque")
+	boss._enter(6 if early else 4)
+	await _tick(12)
+	await _shot(id + "-04-apertura")
+	boss._enter(7 if early else 5)
+	await _tick(4)
+	await _shot(id + "-05-impacto")
+	boss.health = 5 if id == "world_08_boss" else 1
+	_attack(boss)
+	await _tick(27)
+	await _shot(id + "-06-fase2")
+	if id == "world_08_boss":
+		boss.health = 1
+		_attack(boss)
+		await _tick(27)
+		await _shot(id + "-07-fase3")
+	boss._enter(8 if early else 6)
+	await _tick(9)
+	await _shot(id + "-08-retirada")
+
+
+func _attack(boss: Node2D) -> void:
+	if boss is NudorBoss:
+		boss._begin_attack()
+	else:
+		boss._next_attack()

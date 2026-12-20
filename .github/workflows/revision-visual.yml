@@ -1,0 +1,56 @@
+name: Comparar ilustraciones y rendimiento
+on:
+  push:
+    branches: [codex/remaster-definitiva-045]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  comparativa:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          path: propuesta
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 26b718fe48158c44fc192b5feaf7efb5e69b6235
+          persist-credentials: false
+          path: base
+      - name: Obtener el mismo Godot y los mismos guiones
+        run: |
+          set -euo pipefail
+          v="$(tr -d '\r\n' < propuesta/.godot-version)"
+          archive="Godot_v${v}-stable_linux.x86_64.zip"
+          curl -fsSL --retry 3 "https://github.com/godotengine/godot/releases/download/${v}-stable/$archive" -o "$archive"
+          sha512sum -c propuesta/tools/godot-linux-x86_64.sha512
+          unzip -q "$archive"
+          mv "Godot_v${v}-stable_linux.x86_64" godot
+          cp propuesta/tools/tests/{measure,capture}_remaster.gd base/tools/tests/
+          command -v xvfb-run || (sudo apt-get update && sudo apt-get install -y xvfb)
+      - name: Capturar y cronometrar en el mismo equipo
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          set -euo pipefail
+          mkdir -p evidencia
+          for rev in base propuesta; do
+            export XDG_DATA_HOME="$(mktemp -d)"
+            ./godot --headless --path "$rev" --import > "evidencia/$rev-import.log" 2>&1
+            xvfb-run -a ./godot --path "$rev" --audio-driver Dummy --rendering-method gl_compatibility \
+              --disable-vsync --script tools/tests/measure_remaster.gd 2>&1 | tee "evidencia/$rev-medidas.log"
+            /usr/bin/time -v xvfb-run -a ./godot --path "$rev" --audio-driver Dummy --rendering-method gl_compatibility \
+              --fixed-fps 30 --script tools/tests/capture_remaster.gd 2>&1 | tee "evidencia/$rev-capturas.log"
+            mv "$rev/art/revision" "evidencia/$rev"
+            test "$(find "evidencia/$rev" -name '*.webp' | wc -l)" -eq 225
+          done
+          if grep -E '(SCRIPT ERROR|ERROR|Parse Error):' evidencia/*.log; then exit 1; fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: comparativa-visual-${{ github.run_number }}
+          path: evidencia
+          retention-days: 30
+          if-no-files-found: error

@@ -21,3 +21,7 @@ Se registran las 24 composiciones previstas, paletas, legibilidad de apoyos, ra�
 ## Regresión de selección y capturas previas
 
 En la base, seis suites fallaron al ejecutar los bloqueos con revisión activa. El selector saltaba a la última opción abierta. Ahora empieza en la primera pendiente, conserva el acceso a las tres y no altera datos. Se han aislado los casos que requieren progresión normal, añadido una captura del mapa abierto y adaptado el recorrido Android para comprobar que Ruinas se abre y permite volver. El registro del mapa ya consulta el catálogo. La comprobación local test_graphics_preview.gd valida 64 combinaciones de acceso y ocho focos de inicio sin crear guardado.
+
+## Instrumentación
+
+Los seis casos que fallaban en la base pasan en Godot 4.7.2. Nuevo guion de 168 puntos de cámara de campaña y 57 estados de arena de autoría. El guion no concede victorias. Se distingue de las pruebas con física de la CI estándar. En mediciones se separan diez fotogramas de calentamiento de 90 intervalos de reloj real por mundo. Los monitores del motor no representan por sí solos la memoria residente del proceso.
