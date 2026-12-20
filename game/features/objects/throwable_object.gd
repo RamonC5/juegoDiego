@@ -34,6 +34,27 @@ var _thrown_wet: bool = false
 var _visual: Sprite2D
 var _base_scale: float = 1.0
 var _squash: float = 0.0
+const PAINT := preload("res://game/features/player/painted_light.gd")
+var _trail := PackedVector2Array()
+var _thrower: DiegoPlayer
+
+
+func _clear_trail() -> void:
+	if not _trail.is_empty():
+		_trail.clear()
+		queue_redraw()
+
+
+func _draw() -> void:
+	if state != State.THROWN or _trail.is_empty():
+		return
+	var tint := Color("71e4ff") if _thrown_wet else Color("ffc56b")
+	for i in _trail.size():
+		var amount := (i + 1.0) / float(_trail.size())
+		var at := to_local(_trail[i])
+		var radius := definition.collision_radius * (0.25 + 0.84 * amount)
+		PAINT.glow(self, at, Vector2.ONE * radius, Color(tint, amount * 0.48))
+		PAINT.glow(self, at, Vector2.ONE * radius * 0.43, Color(1, 1, 0.91, amount * 0.66))
 
 
 func _ready() -> void:
@@ -71,6 +92,7 @@ func pick_up(anchor: Node2D) -> void:
 		return
 	_world = get_parent()
 	state = State.HELD
+	_thrower = anchor.get_parent().get_parent() as DiegoPlayer if anchor.get_parent() != null else null
 	velocity = Vector2.ZERO
 	collision_layer = 0
 	collision_mask = 0
@@ -129,6 +151,14 @@ func _physics_process(delta: float) -> void:
 	if state == State.BROKEN:
 		return
 	if state == State.THROWN:
+		if is_instance_valid(_thrower) and not _thrower.reduced_actor_motion:
+			if _trail.is_empty() or _trail[-1].distance_squared_to(global_position) >= 49.0:
+				if _trail.size() == 6:
+					_trail.remove_at(0)
+				_trail.append(global_position)
+			queue_redraw()
+		else:
+			_clear_trail()
 		_flight_time += delta
 		if not can_cause_thrown_damage():
 			_settle()
@@ -158,6 +188,8 @@ func _physics_process(delta: float) -> void:
 		var target: Object = collision.get_collider()
 		if can_cause_thrown_damage() and target.has_method("receive_thrown_hit"):
 			# El receptor valida su vulnerabilidad antes de consumir el impacto.
+			if is_instance_valid(_thrower):
+				_thrower.reward_glints(collision.get_position(), Color("ffac60"), false)
 			target.receive_thrown_hit(self)
 			hit_target.emit(target)
 			if definition.break_on_impact:
@@ -209,12 +241,14 @@ func _update_visual(delta: float) -> void:
 
 
 func _settle() -> void:
+	_clear_trail()
 	state = State.FREE
 	if respawn_delay > 0.0 and _return_time < 0.0:
 		_return_time = respawn_delay
 
 
 func _break_apart() -> void:
+	_clear_trail()
 	state = State.BROKEN
 	collision_layer = 0
 	collision_mask = 0
@@ -229,6 +263,7 @@ func reset_to_spawn() -> void:
 	if state == State.HELD:
 		return
 	global_position = _spawn_position
+	_clear_trail()
 	rotation = 0.0
 	scale = Vector2.ONE
 	velocity = Vector2.ZERO

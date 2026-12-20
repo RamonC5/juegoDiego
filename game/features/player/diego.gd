@@ -22,8 +22,11 @@ signal swimming_changed(underwater: bool)
 @onready var foot_sensor: Area2D = $FootSensor
 @onready var body_collision: CollisionShape2D = $CollisionShape2D
 
+const PAINT := preload("res://game/features/player/painted_light.gd")
+
 var reduced_actor_motion := false
 var _art_lean := 0.0
+var _travel := preload("res://game/features/player/travel_effects.gd").new()
 
 var health: int = 3
 var facing: float = 1.0
@@ -121,6 +124,11 @@ func _physics_process(delta: float) -> void:
 	# El giro gráfico no mueve el pivote del cuerpo, mano ni cápsula.
 	# Solo inclinamos la hoja de dibujo y nunca mientras lleva un objeto.
 	_tick_art_pose(delta)
+	if reduced_actor_motion:
+		_travel.clear()
+	else:
+		var running := is_on_floor() and not controls.swimming and not _riding() and not dead and not celebrating
+		_travel.advance(delta, global_position, velocity.x if running else 0.0, _wade_depth > 0.0, ice_rink_active)
 	queue_redraw()
 	if celebrating:
 		if crouching and can_stand():
@@ -260,6 +268,8 @@ func _physics_process(delta: float) -> void:
 		_try_grab_swinging_vine(previous_feet + VINE_HAND_OFFSET)
 	if is_on_floor() and not _bounce_airborne and not was_grounded and falling_speed > 160.0:
 		_landing = 0.10
+		if not reduced_actor_motion and not _riding():
+			_travel.landing(global_position, _wade_depth > 0.0, ice_rink_active)
 	if is_on_floor() and not _bounce_airborne:
 		jumps_used = 0
 		_air_jump_pose = 0.0
@@ -319,6 +329,10 @@ func _try_swim(delta: float) -> bool:
 		_leave_water()
 		return false
 	if swim_water != water:
+		if not reduced_actor_motion and velocity.y > 105.0 and not water.sealed:
+			var surface := water.play_surface_y(global_position.x)
+			if absf(global_position.y - surface) < 80.0:
+				_travel.landing(Vector2(global_position.x, surface), true, false)
 		swim_water = water
 		controls.aquatic_items = water.allow_items
 		controls.swimming = true
@@ -908,12 +922,18 @@ func _die() -> void:
 	health_changed.emit(health)
 
 
+func reward_glints(at: Vector2, tint: Color, major: bool) -> void:
+	if not reduced_actor_motion:
+		_travel.reward(at, tint, major)
+
+
 func celebrate() -> void:
 	if dead or celebrating:
 		return
 	_leave_ride()
 	_leave_water()
 	celebrating = true
+	reward_glints(global_position + Vector2(0, -89), Color("ffce69"), true)
 	set_paraglider_pose(false)
 	release_vine_on_failure()
 	_drop_object()
@@ -949,6 +969,7 @@ func _leave_ride() -> void:
 
 
 func respawn(at: Vector2, remaining_health := -1) -> void:
+	_travel.clear()
 	set_paraglider_pose(false)
 	_leave_ride()
 	_reset_stride()
@@ -1003,11 +1024,10 @@ func _tick_art_pose(delta: float) -> void:
 
 
 func _draw() -> void:
+	if not reduced_actor_motion:
+		_travel.paint(self)
 	if is_on_floor() and not controls.swimming and not _riding():
-		draw_set_transform(Vector2(0, -2.0), 0.0, Vector2(1.0, 0.24))
-		draw_circle(Vector2.ZERO, 23.0, Color("17233050"))
-		draw_circle(Vector2.ZERO, 17.0, Color("15212d3d"))
-		draw_set_transform(Vector2.ZERO)
+		PAINT.contact(self, 23.0)
 	if ice_rink_active and is_on_floor() and absf(velocity.x) >= ICE_MIN_SPEED - 0.1:
 		var tail := -signf(velocity.x)
 		var spray := clampf(absf(velocity.x) / tuning.run_speed, 0.42, 1.0)
@@ -1015,7 +1035,13 @@ func _draw() -> void:
 		draw_line(Vector2(25 * tail, -6), Vector2((31 + 34 * spray) * tail, -3), Color("a8e7ffad"), 2.0, true)
 	# Protección continua y visible: sin parpadeos ni destellos.
 	if invulnerability > 0.0:
-		draw_arc(Vector2(0, -52), 62.0, 0.0, TAU, 48, Color("ffe4a8"), 3.0, true)
+		var center := Vector2(0, -52)
+		PAINT.glow(self, center, Vector2(72, 72), Color("86e5ed33"))
+		draw_arc(center, 62.0, 0.0, TAU, 64, Color("28365492"), 5.0, true)
+		draw_arc(center, 62.0, 0.0, TAU, 64, Color("ffe4a8"), 2.4, true)
+		draw_arc(center, 57.0, 3.52, 4.12, 14, Color("fffdeee6"), 3.2, true)
+		draw_arc(center, 58.0, 0.24, 1.15, 16, Color("99edffba"), 2.0, true)
+		PAINT.glint(self, center + Vector2(-32, -53), 10.0, Color("fffde8"))
 
 
 

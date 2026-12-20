@@ -638,7 +638,9 @@ func _request_collection(item: ForestCollectible) -> bool:
 	return collection_progress.collect_item(DEFINITION.level_id, item.persistent_id, kind)
 
 
-func _on_fragment_collected(_item: ForestCollectible) -> void:
+func _on_fragment_collected(item: ForestCollectible) -> void:
+	if is_instance_valid(player):
+		player.reward_glints(item.global_position, Color("ffda83"), true)
 	hint_requested.emit("Fragmento de luz recogido. Reúne los tres para despertar a Luci; consulta tu colección en pausa.")
 
 
@@ -754,6 +756,9 @@ func _build_markers() -> void:
 
 
 func _on_collected(collectible: ForestCollectible) -> void:
+	if is_instance_valid(player):
+		var tint := Color("69ffcf") if collectible.crystal else collectible.route_glow
+		player.reward_glints(collectible.global_position, tint, collectible.crystal)
 	if collectible.crystal:
 		crystals += 1
 		hint_requested.emit("Cristal %d / 3. ¡Sigue explorando!" % crystals)

@@ -7,6 +7,13 @@ signal collected(key: LevelKey)
 @export var definition: LevelKeyDefinition
 @export_range(0, 2) var slot: int = 0
 var taken: bool = false
+const PAINT := preload("res://game/features/player/painted_light.gd")
+
+
+func _draw() -> void:
+	PAINT.glow(self, Vector2.ZERO, Vector2(52, 52), Color("ffcf5484"))
+	PAINT.glint(self, Vector2(-24, -18), 11.0, Color("fffad7"))
+	PAINT.glint(self, Vector2(22, 16), 6.0, Color("fffad7"))
 
 
 func _ready() -> void:
@@ -33,6 +40,9 @@ func _ready() -> void:
 	number.add_theme_color_override("font_color", Color("fff2c9"))
 	var background := StyleBoxFlat.new()
 	background.bg_color = Color("163c30")
+	background.shadow_color = Color("151331ba")
+	background.shadow_size = 3
+	background.shadow_offset = Vector2(0, 2)
 	background.set_corner_radius_all(10)
 	background.set_border_width_all(2)
 	background.border_color = Color("ebce91")
@@ -47,4 +57,5 @@ func _on_body_entered(body: Node2D) -> void:
 	taken = true
 	visible = false
 	set_deferred("monitoring", false)
+	body.reward_glints(global_position, Color("ffe698"), true)
 	collected.emit(self)
