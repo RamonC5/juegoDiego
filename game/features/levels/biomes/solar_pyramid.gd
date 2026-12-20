@@ -3,6 +3,7 @@ extends Node2D
 
 const ROOM := preload("res://game/features/levels/biomes/solar_pyramid_room.gd")
 const SAND_ROOM := preload("res://game/features/levels/biomes/solar_sand_room.gd")
+const RELIEF := preload("res://game/assets/textures/mechanisms/sun_relief.webp")
 const STONE := preload("res://game/features/levels/biomes/campaign_stone_edges.gd")
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 # Runtime positions clear of the old elevators, heliostats, crystals,
@@ -91,8 +92,6 @@ func _draw_gallery(panel: Node2D, width: float, is_entrance: bool, phase: int) -
 			var rise := Vector2(30, -94)
 			slope.append(previous + Vector2(0, rise.y))
 			slope.append(previous + rise + Vector2(41, 0))
-		# Cada hilada toma un recorte independiente. Ampliar una sola esquirla
-		# de 62 px a todo el frontón hacía ilegible la textura de la entrada.
 		_draw_facade(panel, slope, width, phase)
 		var entry_x := float([800.0, 860.0, 520.0][phase - 1])
 		var portal := PackedVector2Array([Vector2(entry_x - 79, 594), Vector2(entry_x - 79, 190),
@@ -154,25 +153,27 @@ func _draw_gallery(panel: Node2D, width: float, is_entrance: bool, phase: int) -
 
 
 func _draw_facade(panel: Node2D, slope: PackedVector2Array, width: float, phase: int) -> void:
-	var ochre: Color = [Color("c7b09c"), Color("d2ac8b"), Color("bd9b90")][phase - 1]
+	# Un relieve continuo sigue la silueta escalonada. La mitad superior
+	# se comprime fuera del plano jugable para no estirar el sol.
+	var ink: Color = [Color("cdd2ee"), Color("d3c4dd"), Color("bcc9ed")][phase - 1]
+	var size := RELIEF.get_size()
 	for tier in 13:
 		var step := slope[2 * tier + 1]
 		var span := width - step.x
-		var stones := maxi(1, roundi(span / 125.0))
-		var pitch := span / stones
-		panel.draw_rect(Rect2(step, Vector2(span, 94)), Color("412b32"))
-		var left := step.x
-		for i in stones:
-			var variation := float(posmod(i * 19 + tier * 11 + phase, 17)) / 16.0
-			var right := width if i == stones - 1 else step.x + pitch * (i + 0.83 + variation * 0.34)
-			var block := Rect2(left, step.y + 2.0, right - left - 2.0, 90.0)
-			var tint := ochre.lerp(Color("896e75"), variation * 0.57)
-			_masonry(panel, block, tint, variation)
-			var rim := block.position + Vector2(6, 2)
-			panel.draw_line(rim, rim + Vector2(block.size.x - 12, 0), Color("ffe6ae63"), 2.2, true)
-			if i == 0:
-				panel.draw_line(rim, rim + Vector2(0, 79), Color("ffdb9270"), 4.0, true)
-			left = right
+		var area := Rect2(step, Vector2(span, 94))
+		var top := 0.0
+		var height := 94.0
+		if tier < 7:
+			top = 128.0 + (6 - tier) * 94.0
+		else:
+			height = 128.0 / 6.0
+			top = (12 - tier) * height
+		var source := Rect2(step.x * size.x / width, top, span * size.x / width, height)
+		var upper := ink.darkened(0.26 * clampf(step.y / 600.0, 0.0, 1.0))
+		var lower := ink.darkened(0.26 * clampf(area.end.y / 600.0, 0.0, 1.0))
+		ART._textured(panel, PackedVector2Array([step, Vector2(width, step.y),
+			area.end, Vector2(step.x, area.end.y)]), area, RELIEF, source, upper, lower)
+		panel.draw_line(step + Vector2(1, 0), step + Vector2(1, 94), Color("ffdb9270"), 3.0, true)
 		# Cornisa corta de piedra clara en cada peldaño, sin extender el
 		# perfil luminoso sobre los espejos del primer plano.
 		_masonry(panel, Rect2(step - Vector2(2, 1), Vector2(76, 14)), Color("ffdfa0"), tier * 0.17)

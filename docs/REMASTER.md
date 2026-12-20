@@ -20,3 +20,7 @@ El HUD tiene cajas muy próximas y los avisos de historia cubren parte del paisa
 Luz superior izquierda, oclusión violeta bajo los salientes y reflejos fríos en cristal. Reservar los blancos cálidos para señales accionables. Cada bioma conserva su pintura y material dominante. El detalle se concentra en el plano jugable y pierde contraste hacia el fondo. La cara de cada espejo lleva un símbolo con borde oscuro, independiente del color. La opción de movimiento reducido debe mantener las señales funcionales y suprimir el movimiento ornamental añadido.
 
 El cristal solar es una ilustración original generada para este proyecto, exportada con alfa a 180 px para un tamaño de juego de unos 56 px. El reflejo se simula localmente para evitar una copia de pantalla por espejo.
+
+## Segunda pasada en Ruinas del Sol
+
+Al comparar la entrada de 3-1 en 62364d3 se apreciaba una repetición del mismo bloque y demasiado contraste detrás de Diego. El frontón utiliza ahora un relieve solar original generado para Super Diego (WebP, 960 × 960). Las trece franjas siguen el perfil de la pirámide. Los siete tramos inferiores tienen escala 1:1 y la luz se atenúa a los pies del jugador.
