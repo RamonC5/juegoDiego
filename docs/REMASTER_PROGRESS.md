@@ -13,3 +13,7 @@ Se verificó SHA-512 del motor 4.7.2 y se importó y arrancó la base en Linux. 
 Los cinco agentes solicitados en paralelo devolvieron límite de uso antes de aportar cambios. Se continúa con integración directa, capturas, importaciones y pruebas por lotes. La escritura remota utiliza el conector de GitHub con cotejo de árboles, por falta de autenticación de escritura en la consola.
 
 [Inventario por archivo](remaster/inventario.md) · [Aventuras y dirección de arte](remaster/escenarios.md). Cada estado se refiere únicamente al trabajo descrito. Las pruebas de puntos aislados no equivalen a completar una partida. Hasta contar con evidencias posteriores, la aceptación visual, las mediciones y las plataformas quedan pendientes.
+
+## Dirección de arte
+
+Se registran las 24 composiciones previstas, paletas, legibilidad de apoyos, raíces de animación y jerarquía. El inventario inicial contiene 189 scripts, 48 escenas y 15 shaders.
