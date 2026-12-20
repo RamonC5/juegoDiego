@@ -49,6 +49,8 @@ func _ready() -> void:
 	add_child(background_layer)
 	backdrop = _create_backdrop()
 	backdrop.campaign_world = int(level_definition.world_id.get_slice("_", 1))
+	backdrop.adventure = clampi(level_definition.level_number, 1, 3)
+	backdrop.reduced_motion = settings.menu_reduced_motion
 	background_layer.add_child(backdrop)
 	stage = _create_stage()
 	stage.DEFINITION = level_definition
@@ -129,6 +131,7 @@ func _process(delta: float) -> void:
 func _apply_settings() -> void:
 	super._apply_settings()
 	player.reduced_actor_motion = settings.menu_reduced_motion
+	backdrop.reduced_motion = settings.menu_reduced_motion
 
 
 func _update_camera(delta: float) -> void:

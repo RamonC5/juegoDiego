@@ -9,7 +9,21 @@ const ATMOSPHERES := [
 	[Color("6488b1"), 0.28], [Color("556489"), 0.30], [Color("42656b"), 0.25],
 	[Color("95b7c9"), 0.16], [Color("714848"), 0.34],
 ]
+# Luz filtrada, partículas y corriente vertical en píxeles por segundo.
+const WEATHER := [
+	[Color("ffea99"), Color("dfff82"), 8.0],
+	[Color("b6faff"), Color("deffff"), -19.0],
+	[Color("ffcd81"), Color("ffe6ae"), 5.0],
+	[Color("d4faff"), Color("ffffff"), 29.0],
+	[Color("af9bff"), Color("82fff8"), -8.0],
+	[Color("acecc9"), Color("f5ff8b"), -4.0],
+	[Color("fff7dc"), Color("fcffff"), 7.0],
+	[Color("ff7838"), Color("ffb446"), -34.0],
+]
+var adventure := 1
+var reduced_motion := false
 var campaign_world := 0
+var _halo: GradientTexture2D
 var _depth_material: ShaderMaterial
 
 var background: Texture2D = BACKGROUND
@@ -20,6 +34,7 @@ var _motes: Node2D
 var _tile_size := Vector2.ZERO
 var _screen_size := Vector2.ZERO
 var _tile_parity := -1
+var _last_light_offset := -1.0
 var _active_background: Texture2D
 
 
@@ -32,9 +47,21 @@ func _ready() -> void:
 		var art: Array = ATMOSPHERES[campaign_world - 1]
 		_depth_material.set_shader_parameter("depth_ink", art[0])
 		_depth_material.set_shader_parameter("strength", art[1])
+		_depth_material.set_shader_parameter("sunlight", WEATHER[campaign_world - 1][0])
+		_depth_material.set_shader_parameter("uplight", campaign_world == 8)
 		_tiles.material = _depth_material
 	_tiles.draw.connect(_draw_tiles)
 	add_child(_tiles)
+	_halo = GradientTexture2D.new()
+	_halo.width = 32
+	_halo.height = 32
+	_halo.fill = GradientTexture2D.FILL_RADIAL
+	_halo.fill_from = Vector2(0.5, 0.5)
+	_halo.fill_to = Vector2(1.0, 0.5)
+	_halo.gradient = Gradient.new()
+	_halo.gradient.offsets = PackedFloat32Array([0.0, 0.14, 0.26, 0.58, 1.0])
+	_halo.gradient.colors = PackedColorArray([Color.WHITE, Color.WHITE, Color("ffffff77"),
+		Color("ffffff28"), Color("ffffff00")])
 	_motes = Node2D.new()
 	_motes.name = "BackdropMotes"
 	_motes.draw.connect(_draw_motes)
@@ -43,9 +70,10 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	_time += delta
 	_sync_tiles()
-	_motes.queue_redraw()
+	if not reduced_motion and not get_tree().paused:
+		_time += delta
+		_motes.queue_redraw()
 
 
 func _sync_tiles() -> void:
@@ -53,13 +81,21 @@ func _sync_tiles() -> void:
 	if size.y <= 0.0 or background == null or background.get_height() <= 0:
 		return
 	var width: float = size.y * background.get_width() / background.get_height()
-	var travel: float = camera_x * 0.17
+	var view_x := 640.0 if reduced_motion else camera_x
+	var travel := view_x * 0.17 + width * (adventure - 1) * 0.31
+	var light_offset := view_x * 0.055 + adventure * 234.0
+	if _depth_material != null and light_offset != _last_light_offset:
+		# La luz recorre el fondo a menor velocidad que la pintura.
+		_depth_material.set_shader_parameter("light_offset", light_offset)
+		_last_light_offset = light_offset
 	var parity := posmod(floori(travel / width), 2)
 	# Mismo espejo y solape: cuando no cambia la baldosa, solo se
 	# traslada la capa. No se vuelve a crear su lista de dibujos.
 	_tiles.position.x = -fposmod(travel, width)
 	if parity != _tile_parity or size != _screen_size or background != _active_background:
 		_tile_parity = parity
+		if size != _screen_size:
+			_motes.queue_redraw()
 		if _depth_material != null and size != _screen_size:
 			_depth_material.set_shader_parameter("screen_height", size.y)
 		_screen_size = size
@@ -86,9 +122,19 @@ func _draw_motes() -> void:
 	var size := get_viewport_rect().size
 	if size.x <= 0.0:
 		return
-	# Las motas permanecen encima de la misma imagen, con el mismo parallax.
-	for index in 26:
-		var x: float = fposmod(index * 173.0 - camera_x * 0.3 + _time * 5.0, size.x)
-		var y: float = 190.0 + fposmod(index * 89.0, maxf(100.0, size.y - 300.0))
-		y += sin(_time * 0.45 + index) * 7.0
-		_motes.draw_circle(Vector2(x, y), 1.5, Color(1, 0.94, 0.65, 0.45))
+	var climate: Array = WEATHER[clampi(campaign_world - 1, 0, WEATHER.size() - 1)]
+	var tint: Color = climate[1]
+	var drift: float = climate[2]
+	var view_x := 640.0 if reduced_motion else camera_x
+	for index in 32:
+		var near := index % 3 == 0
+		var distance := 0.39 if near else 0.24
+		var phase := index * 2.43 + adventure
+		var age := _time * (1.0 if near else 0.63)
+		var x := fposmod(index * 317.0 - view_x * distance + age * 10.0 + 13.0 * sin(age * 0.5 + phase), size.x + 40.0) - 20.0
+		var y := fposmod(index * 109.0 + age * drift + 6.0 * sin(age * 0.83 + phase), size.y + 40.0) - 20.0
+		var halo := Vector2.ONE * (17.0 if near else 9.0)
+		if campaign_world == 8 or campaign_world == 4:
+			halo.y *= 1.48
+		var opacity := (0.65 if near else 0.42) + 0.17 * sin(age * 1.3 + phase)
+		_motes.draw_texture_rect(_halo, Rect2(Vector2(x, y) - halo * 0.5, halo), false, Color(tint, opacity))

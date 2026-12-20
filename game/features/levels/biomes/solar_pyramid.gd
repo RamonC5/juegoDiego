@@ -91,21 +91,24 @@ func _draw_gallery(panel: Node2D, width: float, is_entrance: bool, phase: int) -
 			var rise := Vector2(30, -94)
 			slope.append(previous + Vector2(0, rise.y))
 			slope.append(previous + rise + Vector2(41, 0))
-		var shell := slope.duplicate()
-		shell.append(Vector2(width, slope[-1].y))
-		shell.append(Vector2(width, 600))
-		STONE.sandstone(panel, shell, Rect2(0, slope[-1].y, width, 600 - slope[-1].y),
-			0.04, Color("d3c09d"), Color("756178"))
-		panel.draw_polyline(slope, Color("d8b381"), 9.0, true)
-		for tier in 8:
-			var seam := slope[2 * tier + 1]
-			panel.draw_line(seam, Vector2(width, seam.y), Color("3026317a"), 4.0, true)
+		# Cada hilada toma un recorte independiente. Ampliar una sola esquirla
+		# de 62 px a todo el frontón hacía ilegible la textura de la entrada.
+		_draw_facade(panel, slope, width, phase)
 		var entry_x := float([800.0, 860.0, 520.0][phase - 1])
 		var portal := PackedVector2Array([Vector2(entry_x - 79, 594), Vector2(entry_x - 79, 190),
 			Vector2(entry_x - 57, 146), Vector2(entry_x + 57, 146), Vector2(entry_x + 79, 190),
 			Vector2(entry_x + 79, 594)])
-		panel.draw_colored_polygon(portal, Color("443444"))
-		panel.draw_polyline(portal, Color("af8e75"), 11.0, true)
+		panel.draw_polygon(portal, PackedColorArray([Color("594153"), Color("241b30"),
+			Color("181425"), Color("181425"), Color("302439"), Color("7d5851")]))
+		panel.draw_polyline(portal, Color("34202c"), 23.0, true)
+		panel.draw_polyline(portal, Color("8b6956"), 16.0, true)
+		panel.draw_polyline(portal, Color("dfb884"), 4.0, true)
+		for side in [-1, 1]:
+			var column_x := entry_x + float(side) * 80.0
+			for i in 6:
+				_masonry(panel, Rect2(column_x - 14, 201 + i * 64, 28, 62), Color("cead86"), i * 0.12)
+			for y in [186, 562, 579]:
+				_masonry(panel, Rect2(column_x - 21, y, 42, 15), Color("f3cf92"), y * 0.03)
 		ART.rivet(panel, Vector2(entry_x, 146), 13, Color("cda876"))
 	else:
 		var panel_id := floori(panel.position.x / SPAN)
@@ -148,6 +151,32 @@ func _draw_gallery(panel: Node2D, width: float, is_entrance: bool, phase: int) -
 
 	panel.draw_line(Vector2(0, 593), Vector2(width, 593), Color("b18c7252"), 5.0)
 
+
+
+func _draw_facade(panel: Node2D, slope: PackedVector2Array, width: float, phase: int) -> void:
+	var ochre: Color = [Color("c7b09c"), Color("d2ac8b"), Color("bd9b90")][phase - 1]
+	for tier in 13:
+		var step := slope[2 * tier + 1]
+		var span := width - step.x
+		var stones := maxi(1, roundi(span / 125.0))
+		var pitch := span / stones
+		panel.draw_rect(Rect2(step, Vector2(span, 94)), Color("412b32"))
+		var left := step.x
+		for i in stones:
+			var variation := float(posmod(i * 19 + tier * 11 + phase, 17)) / 16.0
+			var right := width if i == stones - 1 else step.x + pitch * (i + 0.83 + variation * 0.34)
+			var block := Rect2(left, step.y + 2.0, right - left - 2.0, 90.0)
+			var tint := ochre.lerp(Color("896e75"), variation * 0.57)
+			_masonry(panel, block, tint, variation)
+			var rim := block.position + Vector2(6, 2)
+			panel.draw_line(rim, rim + Vector2(block.size.x - 12, 0), Color("ffe6ae63"), 2.2, true)
+			if i == 0:
+				panel.draw_line(rim, rim + Vector2(0, 79), Color("ffdb9270"), 4.0, true)
+			left = right
+		# Cornisa corta de piedra clara en cada peldaño, sin extender el
+		# perfil luminoso sobre los espejos del primer plano.
+		_masonry(panel, Rect2(step - Vector2(2, 1), Vector2(76, 14)), Color("ffdfa0"), tier * 0.17)
+		panel.draw_line(step + Vector2(1, 1), step + Vector2(70, 1), Color("ffe5b6"), 3.0, true)
 
 
 func _carved_stele(panel: Node2D, foot: Vector2, phase: int) -> void:
