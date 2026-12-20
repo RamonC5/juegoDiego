@@ -11,6 +11,7 @@ const PAINTED_REEF := preload("res://game/assets/textures/environments/costa_de_
 # Sólo color de escena: el volumen y sus dos componentes de corriente
 # se calculan antes y no conocen este perfil visual.
 var painted_ocean := false
+var _gardens: Texture2D
 var visual_profile := 0
 const FAR_SURFACE := [Color("e4f4f4"), Color("d2eef0"), Color("b4d9e7"), Color("83afdb")]
 const FAR_HAZE := [Color("e4f4f4"), Color("a6cfdc"), Color("829eb5"), Color("637aa7")]
@@ -315,6 +316,7 @@ func _draw_painted_water(view: Vector2) -> void:
 	# camera-dependent displacement of the surface at y=618. The painting
 	# already supplies soft natural light and silhouettes in the distance.
 	_draw_abyss(view, true, PAINTED_REEF)
+	_draw_gardens(view)
 	_draw_painted_surface(view)
 	if shore_width > 0.0:
 		if shore_banks.x == 0.0:
@@ -504,3 +506,18 @@ func _draw_outlets(viewport: Vector2) -> void:
 				sin(bubble * 13.41) * (9.0 + phase * 31.0) - phase * 8.0)
 			draw_arc(at, 3.0 + float(bubble % 4), -2.0, PI * 1.35, 10,
 				Color(0.73, 1.0, 0.95, (1.0 - phase) * 0.8), 1.6, true)
+
+# Jardines del fondo marino. El naufragio y los canales de nado conservan
+# sus límites y señales por encima de esta capa del lecho.
+func _draw_gardens(view: Vector2) -> void:
+	if _gardens == null:
+		_gardens = load("res://game/assets/textures/remaster/world2.webp")
+	for n in range(floori(view.x / 437.0), ceili(view.y / 437.0)):
+		var x := 204.0 + n * 437.0
+		if x > width - 162.0 or _coast_alpha(x) < 0.8:
+			continue
+		var side := 182.0 + float(posmod(n, 4)) * 37.0
+		var col := posmod(visual_profile - 1 + n, 3)
+		var source := Rect2(col * 384, 768, 384, 384).grow(-2)
+		draw_texture_rect_region(_gardens, Rect2(x - side * 0.5, depth - side + 12, side, side),
+			source, Color(0.46, 0.83, 0.96, 0.67), false, true)

@@ -20,6 +20,10 @@ const WEATHER := [
 	[Color("fff7dc"), Color("fcffff"), 7.0],
 	[Color("ff7838"), Color("ffb446"), -34.0],
 ]
+const SCENERY := preload("res://game/features/levels/painted_scenery.gd")
+var scenery: SCENERY
+var camera_y := 360.0
+var arena := false
 var adventure := 1
 var reduced_motion := false
 var campaign_world := 0
@@ -52,6 +56,10 @@ func _ready() -> void:
 		_tiles.material = _depth_material
 	_tiles.draw.connect(_draw_tiles)
 	add_child(_tiles)
+	if campaign_world in range(1, 9):
+		scenery = SCENERY.new()
+		add_child(scenery)
+		scenery.setup(campaign_world, adventure, arena)
 	_halo = GradientTexture2D.new()
 	_halo.width = 32
 	_halo.height = 32
@@ -82,7 +90,9 @@ func _sync_tiles() -> void:
 		return
 	var width: float = size.y * background.get_width() / background.get_height()
 	var view_x := 640.0 if reduced_motion else camera_x
-	var travel := view_x * 0.17 + width * (adventure - 1) * 0.31
+	if scenery:
+		scenery.follow(size, Vector2(camera_x, camera_y), reduced_motion, _time)
+	var travel := view_x * (0.045 if scenery else 0.17) + width * (adventure - 1) * 0.31
 	var light_offset := view_x * 0.055 + adventure * 234.0
 	if _depth_material != null and light_offset != _last_light_offset:
 		# La luz recorre el fondo a menor velocidad que la pintura.

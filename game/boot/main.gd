@@ -49,6 +49,7 @@ func _ready() -> void:
 	add_child(background_layer)
 	backdrop = _create_backdrop()
 	backdrop.campaign_world = int(level_definition.world_id.get_slice("_", 1))
+	backdrop.arena = level_definition.level_id.ends_with("_boss")
 	backdrop.adventure = clampi(level_definition.level_number, 1, 3)
 	backdrop.reduced_motion = settings.menu_reduced_motion
 	background_layer.add_child(backdrop)
@@ -111,6 +112,7 @@ func _process(delta: float) -> void:
 		return
 	_update_camera(delta)
 	backdrop.camera_x = _camera.position.x
+	backdrop.camera_y = _camera.position.y
 	_distance.value = clampf(player.position.x / stage.DEFINITION.goal.x * 100.0, 0.0, 100.0)
 	if not get_tree().paused:
 		_tip_seconds = maxf(0.0, _tip_seconds - delta)

@@ -29,3 +29,7 @@ Los seis casos que fallaban en la base pasan en Godot 4.7.2. Nuevo guion de 168 
 ## Producción del paisaje
 
 Ocho atlas WebP con transparencia de 1152 × 1152, divididos en tres filas de tres motivos a 384 px. Total de 72 ilustraciones. Registros de generación en art/levels/remaster. Horizonte original conservado por su amplitud y detalle, corroborado en las 24 vistas anteriores. En el atlas de Cristal se ajustó el umbral de alfa durante la preparación para evitar el halo rectangular alrededor de las luces.
+
+## Composición en Godot
+
+ForestBackdrop y PaintedScenery cargan el atlas del mundo actual. El horizonte y las tres filas ilustradas se desplazan a 0,045, 0,105, 0,255 y 0,52 por píxel horizontal. El plano de juego conserva la cámara física. La bruma atenúa los apoyos falsos, las islas flotan y el lecho marino añade jardines en Coral. El modo reducido y la pausa fijan el movimiento. Las arenas reducen la presencia de las capas. Pendiente comprobar composición y costuras en las vistas nuevas.

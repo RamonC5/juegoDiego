@@ -1,0 +1,18 @@
+shader_type canvas_item;
+render_mode unshaded;
+uniform vec4 tint : source_color;
+uniform float depth;
+uniform bool floating;
+
+void fragment() {
+	vec4 paint = COLOR;
+	float v = clamp(UV.y * 3.0 - depth, 0.0, 1.0);
+	float veil = (2.0 - depth) * 0.105;
+	float lower = smoothstep(0.65, 1.0, v);
+	paint.rgb = mix(paint.rgb, tint.rgb, veil + lower * 0.075);
+	// La bruma integra la base en el paisaje sin crear apoyos ilusorios.
+	if (!floating) {
+		paint.a *= 1.0 - lower * (depth < 0.5 ? 0.97 : 0.64);
+	}
+	COLOR = paint;
+}
