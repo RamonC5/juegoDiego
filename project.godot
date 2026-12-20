@@ -17,6 +17,14 @@ config/use_custom_user_dir=true
 config/custom_user_dir_name="SaltoHeroes"
 boot_splash/show_image=false
 
+[autoload]
+
+RemasterTools="*res://game/boot/remaster_tools.gd"
+
+[super_diego]
+
+preview_routes=true
+
 [display]
 
 window/size/viewport_width=1280
