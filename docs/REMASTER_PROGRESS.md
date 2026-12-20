@@ -1,0 +1,15 @@
+# Super Diego 0.45.0 · Seguimiento de la remasterización
+
+## Base y alcance
+
+20 de diciembre de 2026. Se ejecutó `git fetch origin` en RamonC5/juegoDiego. Rama `codex/remaster-definitiva-045` creada desde el último main verificado `b6f491f827f37d059a883136f55d663a8b955ec3`. Integración por avance rápido hasta `26b718fe48158c44fc192b5feaf7efb5e69b6235`. La [PR 7](https://github.com/RamonC5/juegoDiego/pull/7) seguía abierta. El árbol de juego incorpora la primera revisión de `e69e8d3`, el modo de inspección de `26e4bdd` y los [26 apartados](PROMPT_REMASTER_DEFINITIVA.md).
+
+Permanece activo `super_diego/preview_routes` para los ocho mundos y 24 aventuras. Los guardianes requieren las victorias reales de sus tres aventuras. F12 y captura nativa de Android permanecen habilitadas. Las pruebas usan directorios temporales. Nunca se prepara el perfil del jugador.
+
+## Auditoría inicial
+
+Se verificó SHA-512 del motor 4.7.2 y se importó y arrancó la base en Linux. El entorno de ejecución carece de pantalla y no admite el socket de Xvfb. Para la inspección previa se recuperaron los PNG de [Actions 308](https://github.com/RamonC5/juegoDiego/actions/runs/50646023363) de la primera pasada, con las mismas ilustraciones. Los dos commits posteriores solo agregan la herramienta de capturas, el ajuste de revisión y el encargo. El modo de prueba altera el foco. [Actions 311](https://github.com/RamonC5/juegoDiego/actions/runs/50653958180) se detuvo en la selección de la montura de 1-2. Se debe contrastar el foco con y sin desbloqueo.
+
+Los cinco agentes solicitados en paralelo devolvieron límite de uso antes de aportar cambios. Se continúa con integración directa, capturas, importaciones y pruebas por lotes. La escritura remota utiliza el conector de GitHub con cotejo de árboles, por falta de autenticación de escritura en la consola.
+
+[Inventario por archivo](remaster/inventario.md) · [Aventuras y dirección de arte](remaster/escenarios.md). Cada estado se refiere únicamente al trabajo descrito. Las pruebas de puntos aislados no equivalen a completar una partida. Hasta contar con evidencias posteriores, la aceptación visual, las mediciones y las plataformas quedan pendientes.
