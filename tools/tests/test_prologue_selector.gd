@@ -79,6 +79,8 @@ func _fresh_map() -> Control:
 	await _frames()
 	_check(not scene._prologue_button.visible, "No se duplica como Historia de Tuti en la presentación")
 	await _tap(scene.play_button)
+	if scene.page == &"film":
+		await _tap(scene._film._skip)
 	await _frames()
 	_check(scene.page == &"map" and scene._prologue_button.has_focus(), "Toque Jugar abre el mapa con primer foco en Mundo 0")
 	return scene
@@ -123,6 +125,8 @@ func _run() -> void:
 		await _key(KEY_TAB)
 		_check(scene._replay_button.has_focus(), "La portada conserva su orden de teclado tras cerrar el mapa")
 		await _tap(scene.play_button)
+		if scene.page == &"film":
+			await _tap(scene._film._skip)
 		await _tap(scene.world_map.world_buttons[2])
 		_check(current_scene == scene and "Mundo bloqueado" in scene._status.text, "La isla cerrada conserva su candado")
 		await _tap(forest)

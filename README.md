@@ -1,5 +1,14 @@
 # Super Diego · Juego Diego
 
+## Una película para el rescate de Tuti · 0.44
+
+Al pulsar **Jugar ahora** por primera vez, una película presenta a Diego, el
+farol de Tuti y la búsqueda por varios mundos. Se puede pausar o saltar; en
+**Ver historia de Tuti** se puede volver a ver. Con movimiento reducido no
+se inicia de forma automática. El Mundo 0 jugable queda en el mapa y la
+película no modifica partidas, llaves ni progreso.
+[Fuentes de la película](tools/authoring/intro_tuti/RENDER.md).
+
 ## Controles separados y lava más alta · 0.43
 
 Los gestos de dirección se hacen a la izquierda; un toque a la derecha usa

@@ -193,7 +193,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for suite in test_prologue_marker test_prologue_selector test_prologue_tuti_walk test_prologue_capture test_tuti_prologue; do
+          for suite in test_entrance_film test_prologue_marker test_prologue_selector test_prologue_tuti_walk test_prologue_capture test_tuti_prologue; do
             export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/prologo-tests.XXXXXX")"
             timeout 140s "$GODOT_BIN" --headless --path . --fixed-fps 60 \
               --script "tools/tests/$suite.gd" 2>&1 | tee ".godot-logs/$suite.log"

@@ -2,6 +2,8 @@ extends Control
 ## Entrada -> mapa -> aventura. El nivel no se carga hasta una selección válida.
 
 const PAPER_ART := preload("res://game/ui/menus/adventure_paper.gd")
+const FILM := preload("res://game/boot/entrance_film.gd")
+const FILM_REVISION := 1
 const STORY := preload("res://game/features/story/campaign_story.gd")
 const PROLOGUE_SCENE := "res://game/boot/tuti_prologue.tscn"
 const PROLOGUE_LAMP := preload("res://game/assets/textures/environments/campaign/markers/faroles_v002.webp")
@@ -11,6 +13,10 @@ const MAP_SECTION_GAP := 10.0
 
 var initial_page: StringName = &"intro"
 var page: StringName = &"intro"
+var film_state_path := "user://intro_cine.cfg"
+var film_asset := FILM.ASSET
+var _film: FILM
+var _film_seen := false
 var settings: ControlSettings
 var intro: AdventureIntro
 var world_map: AdventureWorldMap
@@ -34,6 +40,9 @@ var _safe := Rect2()
 func _ready() -> void:
 	settings = ControlSettings.new()
 	add_child(settings)
+	var film_state := ConfigFile.new()
+	if film_state.load(film_state_path) == OK:
+		_film_seen = int(film_state.get_value("entrada", "vista", 0)) >= FILM_REVISION
 	_build_theme()
 	var background := ColorRect.new()
 	background.color = Color("0a2933")
@@ -61,9 +70,9 @@ func _ready() -> void:
 	_status = _label("", 19, Color("e0e6d9"))
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	play_button = _button("Jugar ahora", show_map)
+	play_button = _button("Jugar ahora", _play_now)
 	play_button.name = "PlayNow"
-	play_button.accessibility_name = "Jugar ahora. Abrir mapa de mundos"
+	play_button.accessibility_name = "Jugar ahora. Ver la introducción la primera vez y abrir el mapa de mundos"
 	play_button.add_theme_font_size_override("font_size", 30)
 	var primary := _style(Color("edbb60"), Color("ffe3a3"))
 	play_button.add_theme_stylebox_override("normal", primary)
@@ -76,8 +85,8 @@ func _ready() -> void:
 	back_button.name = "BackToIntro"
 	motion_button = _button("", _toggle_motion)
 	motion_button.name = "ReducedMotion"
-	_replay_button = _button("Repetir aventuras", _restart_intro)
-	_replay_button.accessibility_name = "Repetir la animación de aventuras"
+	_replay_button = _button("Ver historia de Tuti", _play_film.bind(false))
+	_replay_button.accessibility_name = "Ver la película de Diego y Tuti subtitulada"
 	_build_prologue_button()
 	_map_final_button = _button("Rescatar a Tuti", _open_mission_final)
 	_map_final_button.accessibility_name = "Abrir el desenlace sin repetir la victoria sobre Calderón"
@@ -179,6 +188,11 @@ func show_intro() -> void:
 	if _loading:
 		return
 	page = &"intro"
+	intro.set_reduced_motion(settings.menu_reduced_motion)
+	motion_button.show()
+	_eyebrow.show()
+	_subtitle.show()
+	_status.show()
 	# El ciclo explícito del mapa no debe atrapar Tab cuando las islas están ocultas.
 	motion_button.focus_next = NodePath()
 	motion_button.focus_previous = NodePath()
@@ -189,7 +203,7 @@ func show_intro() -> void:
 	_map_binding.hide()
 	play_button.show()
 	back_button.hide()
-	_replay_button.visible = not settings.menu_reduced_motion
+	_replay_button.show()
 	_prologue_button.hide()
 	_map_final_button.hide()
 	_hero_title.restart()
@@ -205,6 +219,9 @@ func show_map() -> void:
 	if _loading:
 		return
 	page = &"map"
+	motion_button.show()
+	_eyebrow.show()
+	_status.show()
 	intro.hide()
 	_title.show()
 	_hero_title.hide()
@@ -265,9 +282,46 @@ func _toggle_motion() -> void:
 	_apply_motion()
 
 
-func _restart_intro() -> void:
-	intro.restart()
-	_hero_title.restart()
+func _play_now() -> void:
+	if _film_seen or settings.menu_reduced_motion:
+		show_map()
+	else:
+		_play_film(true)
+
+
+func _play_film(continue_to_map: bool) -> void:
+	if page != &"intro" or is_instance_valid(_film) or _loading:
+		return
+	page = &"film"
+	intro.set_reduced_motion(true)
+	for control: Control in [intro, _hero_title, play_button, _replay_button, motion_button, _subtitle, _eyebrow, _status]:
+		control.hide()
+	_film = FILM.new()
+	_film.name = "StoryFilm"
+	_film.ended.connect(_finish_film.bind(continue_to_map))
+	add_child(_film)
+	_film.begin(settings.music_volume, _safe, film_asset)
+
+
+func _finish_film(viewed: bool, continue_to_map: bool) -> void:
+	if not is_instance_valid(_film):
+		return
+	remove_child(_film)
+	_film.queue_free()
+	_film = null
+	if viewed and not _film_seen:
+		_film_seen = true
+		var film_state := ConfigFile.new()
+		film_state.set_value("entrada", "vista", FILM_REVISION)
+		if film_state.save(film_state_path) != OK:
+			push_warning("No se pudo guardar la preferencia de la película de entrada.")
+	if continue_to_map:
+		show_map()
+	else:
+		show_intro()
+		_replay_button.grab_focus()
+		if not viewed:
+			_status.text = "No se pudo reproducir la historia. Puedes jugar ahora."
 
 
 func _open_prologue() -> void:
@@ -292,7 +346,7 @@ func _apply_motion() -> void:
 	world_map.reduced_motion = settings.menu_reduced_motion
 	motion_button.text = "Movimiento reducido: sí" if settings.menu_reduced_motion else "Movimiento reducido: no"
 	motion_button.accessibility_name = motion_button.text + ". Cambiar animación del menú"
-	_replay_button.visible = page == &"intro" and not settings.menu_reduced_motion
+	_replay_button.visible = page == &"intro"
 
 
 func _layout() -> void:
@@ -300,6 +354,10 @@ func _layout() -> void:
 	var physical: Rect2i = DisplayServer.get_display_safe_area()
 	if OS.has_feature("android") and physical.has_area():
 		_safe = get_viewport().get_screen_transform().affine_inverse() * Rect2(physical)
+	if page == &"film":
+		if is_instance_valid(_film):
+			_film.reflow(_safe)
+		return
 	var margin := Vector2(32, 20)
 	var area := Rect2(_safe.position + margin, _safe.size - margin * 2)
 	motion_button.position = Vector2(area.end.x - 268, area.position.y)
@@ -346,7 +404,7 @@ func _layout() -> void:
 		play_button.position = _subtitle.position + Vector2(0, 88)
 		play_button.size = Vector2(330, 72)
 		_replay_button.position = play_button.position + Vector2(0, 87)
-		_replay_button.size = Vector2(180, 52)
+		_replay_button.size = Vector2(255, 54)
 		intro.position = _safe.position
 		intro.size = _safe.size
 

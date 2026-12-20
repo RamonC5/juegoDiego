@@ -18,6 +18,7 @@ import xml.etree.ElementTree as ET
 PACKAGE = "com.ramonc5.saltoheroes"
 OUTPUT = Path("art/android")
 FOREST_LEVEL = Path(__file__).resolve().parents[2] / "game/data/worlds/world_01/level_01.tres"
+FILM_READY = re.compile(r"SUPER_DIEGO_FILM_READY skip=(\d+\.\d+),(\d+\.\d+) clock=(\d+\.\d+)")
 READY_PATTERN = re.compile(
     r"SALTO_FOREST_READY level=world_01_level_01 enemies=(\d+) art=(\d+)(?=\s|$)"
 )
@@ -342,7 +343,7 @@ def await_screen(marker: re.Pattern, label: str, previous: int = 0) -> tuple[re.
 def tap_coordinates(match: re.Match, width: int, height: int) -> None:
     x, y = float(match[1]), float(match[2])
     if not (0.01 < x < 0.99 and 0.01 < y < 0.99):
-        raise RuntimeError("El botón del prólogo quedó fuera del área pulsable.")
+        raise RuntimeError("El control quedó fuera del área pulsable.")
     adb("shell", "input", "tap", str(round(width * x)), str(round(height * y)))
 
 
@@ -389,16 +390,14 @@ def enter_forest_from_map(prefix: str) -> str:
     dismiss_fullscreen_hint()
     width, height = screenshot(f"{prefix}_entrada.png")
     adb("shell", "input", "tap", str(int(width * float(match[1]))), str(int(height * float(match[2]))))
-    deadline = time.monotonic() + 30
-    match = None
-    while time.monotonic() < deadline:
-        collected += logs()
-        match = MAP_READY.search(collected)
-        if match:
-            break
-        time.sleep(1)
-    if not match:
-        raise RuntimeError("Jugar ahora no abrió el mapa de ocho mundos.")
+    film, record = await_screen(FILM_READY, "la película de Diego y Tuti con vídeo decodificado")
+    collected += record
+    if not 0.80 <= float(film[3]) < 8.0:
+        raise RuntimeError("La película no reprodujo el inicio tras Jugar ahora.")
+    screenshot(f"{prefix}_historia_tuti.png")
+    tap_coordinates(film, width, height)
+    match, record = await_screen(MAP_READY, "el mapa de ocho mundos después de saltar la película")
+    collected += record
     screenshot(f"{prefix}_mapa.png")
     returned_map = play_prologue_from_map(prefix, width, height)
     collected += returned_map
@@ -522,6 +521,7 @@ def exercise(apk: Path, prefix: str, require_marker: bool) -> dict:
             "screen": [width, height],
             "enemy_art_marker": forest_art_ready(collected, EXPECTED_COMPACT_ENEMIES if require_marker else EXPECTED_ENEMIES),
             "entrance_map_verified": require_marker,
+            "tuti_intro_video_decoded_and_skipped": require_marker,
             "world_00_first_lamp_verified": require_marker,
             "compact_route_goal_px": int(pace[1]) if pace else None,
             "platform_posture": posture,

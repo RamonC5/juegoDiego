@@ -1,0 +1,26 @@
+# En busca de la abuela Tuti · fuentes de la intro
+
+Film narrativo de 34 s, 640×360, 24 fps. Utiliza únicamente sprites, voces,
+fondos y música ya publicados en Super Diego. El cuerpo nadando y planeando
+se renderiza desde el rig de Diego del juego; los cabos de la vela se anclan
+a las posiciones de ambas palmas. No se usaron fotografías de referencia.
+
+Reproducir con Godot 4.7.2 Compatibility (X11/Xvfb con GLX si no hay pantalla),
+FFmpeg con libx264/libtheora/libvorbis, Python 3 con Pillow y NumPy, y las
+fuentes DejaVu Sans y Serif conforme a las rutas de Debian:
+
+```bash
+repo=/ruta/a/juegoDiego
+source="$repo/tools/authoring/intro_tuti"
+out=/ruta/a/salida
+mkdir -p "$out/poses"
+godot --headless --path "$repo" --editor --import --quit
+SUPER_DIEGO_POSES="$out/poses" godot --path "$repo" --rendering-method gl_compatibility \
+  --audio-driver Dummy --script "$source/render_poses.gd" > "$out/poses.log"
+python3 "$source/render_intro.py" "$repo" "$out"
+```
+
+El MP4 (H.264 + AAC) es la copia de revisión, y el OGV (Theora + Vorbis)
+la versión que se reproduce en el juego. La cadena genera también una hoja
+de comprobación de encuadres con los gestos y puntos narrativos principales.
+El montaje llega a donde Diego ve a Tuti, pero no muestra cómo la libera.
