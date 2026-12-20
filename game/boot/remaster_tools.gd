@@ -6,14 +6,8 @@ var _capturing := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	if OS.get_name() == "Android" and Engine.has_singleton("AndroidRuntime"):
-		var runtime := Engine.get_singleton("AndroidRuntime")
-		var activity: Variant = runtime.call("getActivity")
-		if activity != null:
-			# Permitir la captura nativa con encendido y volumen abajo.
-			activity.runOnUiThread(func() -> void:
-				activity.getWindow().clearFlags(0x00002000) # FLAG_SECURE
-			)
+	# La ventana de exportación ya permite capturas nativas. Android recibe
+	# Encendido + Volumen abajo directamente, sin instalar un puente Java.
 
 
 func _input(event: InputEvent) -> void:

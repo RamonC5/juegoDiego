@@ -37,3 +37,7 @@ ForestBackdrop y PaintedScenery cargan el atlas del mundo actual. El horizonte y
 ## Comprobación adicional del selector
 
 La ejecución 313 detectó que un perfil antiguo con 1-2 superada y sin 1-1 enfocaba la primera pendiente. Se recomienda ahora la aventura siguiente a la victoria más avanzada. Las tres siguen abiertas en revisión. Se añaden los perfiles discontinuos a la verificación.
+
+## Android y evidencia de la primera tanda
+
+[Comparativa 1](https://github.com/RamonC5/juegoDiego/actions/runs/50656481700) generó 225 pares en 1280 × 720 con Godot 4.7.2. Se han revisado los 24 encuadres de mecanismos. Resaltan la costa poco poblada en profundidad y los marcos solares pequeños. El render por software llvmpipe quedó por debajo de 60 FPS. [Validación 314](https://github.com/RamonC5/juegoDiego/actions/runs/50656481668) compiló, instaló y capturó en Android, luego falló. El registro muestra una conversión imposible de Callable a JavaObject y que Atrás en Ruinas abrió mapa y portada simultáneamente. Se conserva la ventana capturable por defecto, sin la llamada Java, y se difiere la nueva escena hasta finalizar la notificación nativa. Se mantienen F12 y la comprobación real con Atrás. Pendiente repetir la prueba en el emulador.

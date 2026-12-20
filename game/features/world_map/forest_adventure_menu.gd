@@ -252,6 +252,7 @@ func _request_level(id: String, trial := false) -> void:
 func _return_to_map() -> void:
 	if _loading:
 		return
+	_loading = true
 	var entrance: Control = load("res://game/boot/entrance.tscn").instantiate()
 	entrance.set("initial_page", &"map")
 	get_tree().root.add_child(entrance)
@@ -267,4 +268,6 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		_return_to_map()
+		# La notificación se propaga por la raíz. El mapa nuevo no debe
+		# recibir también el mismo Atrás y saltar directamente a la portada.
+		_return_to_map.call_deferred()
