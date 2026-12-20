@@ -78,6 +78,9 @@ var _swim_stroke: float
 var _swim_effort: float
 var _swim_aim := Vector2.RIGHT
 var _swim_throw_aim := Vector2.RIGHT
+var paraglider_pose_active := false
+var _paraglider_pitch := 0.0
+var _paraglider_cycle := 0.0
 const SWIM_HORIZONTAL := 232.0
 const SWIM_DESCEND := 218.0
 const SWIM_RISE := 272.0
@@ -257,6 +260,11 @@ func _physics_process(delta: float) -> void:
 	if is_on_ceiling():
 		_jump_cut_allowed = false
 		_air_jump_pose = 0.0
+	if paraglider_pose_active:
+		if is_on_floor() or is_instance_valid(attached_vine) or not _action.is_empty():
+			set_paraglider_pose(false)
+		else:
+			_paraglider_orientation()
 	_update_animation()
 	if global_position.y > fall_limit_y:
 		_die()
@@ -415,7 +423,49 @@ func _swim_step(delta: float) -> void:
 	sprite.speed_scale = 0.65 if _action.is_empty() else 1.0
 
 
+## Solo usa la malla de Diego y su material. La cápsula y los sensores
+## conservan su orientación y los estados de salto normales.
+func set_paraglider_pose(enabled: bool, delta: float = 0.0) -> void:
+	if enabled and (dead or celebrating or controls.swimming or is_instance_valid(attached_vine) or not _action.is_empty()):
+		enabled = false
+	if not enabled:
+		if not paraglider_pose_active:
+			return
+		paraglider_pose_active = false
+		_paraglider_pitch = 0.0
+		_paraglider_cycle = 0.0
+		swim_rig.transform = Transform2D.IDENTITY
+		if not controls.swimming:
+			swim_rig.hide()
+			sprite.show()
+		return
+	if not paraglider_pose_active:
+		_paraglider_pitch = 0.84
+		paraglider_pose_active = true
+	_paraglider_cycle = fposmod(_paraglider_cycle + delta * 2.9, TAU)
+	var target := 1.42 + clampf(velocity.y / 900.0, -0.12, 0.17)
+	_paraglider_pitch = move_toward(_paraglider_pitch, target, delta * 5.2)
+	_paraglider_orientation()
+	swim_rig.show_paraglider_pose(_paraglider_cycle, controls.horizontal() * facing, sprite.material)
+	sprite.hide()
+
+
+func _paraglider_orientation() -> void:
+	# La mirada sigue el desplazamiento real durante el breve frenazo de
+	# un giro, incluso aunque la entrada ya haya espejado el dibujo base.
+	var direction := signf(velocity.x) if absf(velocity.x) > 40.0 else facing
+	var side := direction * facing
+	var pose := Transform2D(_paraglider_pitch, Vector2(side, 1.0), 0.0, Vector2.ZERO)
+	pose.origin = SWIM_PIVOT - pose.basis_xform(SWIM_PIVOT)
+	swim_rig.transform = pose
+
+
+func paraglider_grip(index: int) -> Vector2:
+	return swim_rig.to_global(swim_rig.palm_positions[clampi(index, 0, 1)])
+
+
 func _update_swim_pose(heading: Vector2, delta: float) -> void:
+	set_paraglider_pose(false)
 	var effort := minf(heading.length(), 1.0)
 	if effort >= SWIM_HEADING_DEAD_ZONE:
 		# El arte mira hacia arriba desde el pecho. rotate_toward evita dar la
@@ -815,6 +865,7 @@ func take_damage(source: Vector2) -> bool:
 	if invulnerability > 0.0 or dead or celebrating:
 		return false
 	health -= 1
+	set_paraglider_pose(false)
 	health_changed.emit(health)
 	_leave_ride()
 	release_vine_on_failure()
@@ -841,6 +892,7 @@ func _die() -> void:
 	_leave_ride()
 	_leave_water()
 	dead = true
+	set_paraglider_pose(false)
 	release_vine_on_failure()
 	health = 0
 	velocity.x = 0.0
@@ -856,6 +908,7 @@ func celebrate() -> void:
 	_leave_ride()
 	_leave_water()
 	celebrating = true
+	set_paraglider_pose(false)
 	release_vine_on_failure()
 	_drop_object()
 	controls.clear_virtual()
@@ -890,6 +943,7 @@ func _leave_ride() -> void:
 
 
 func respawn(at: Vector2) -> void:
+	set_paraglider_pose(false)
 	_leave_ride()
 	_reset_stride()
 	ice_rink_active = false
@@ -920,6 +974,7 @@ func respawn(at: Vector2) -> void:
 
 
 func suspend_controls() -> void:
+	set_paraglider_pose(false)
 	_reset_stride()
 	controls.enabled = false
 	controls.clear_virtual()

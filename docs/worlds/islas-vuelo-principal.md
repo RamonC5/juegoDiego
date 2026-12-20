@@ -63,3 +63,25 @@ comprueba el gesto de plegado al cruzar el frente. Con el mismo recorrido
 automatizado en 7-2 y carrera desactivada, pasa de 217,2 s en 0.39 a 217,9 s
 en esta revisión; no es una medición de juego en personas.
 Complementar con los contratos generales de IDs, fauna, desvíos y guardados.
+
+## Corrección de mando y parapente · 0.40.1
+
+En los frentes de 7-3, el empuje lateral superaba la aceleración aérea de
+Diego. Incluso manteniendo el gesto correcto sin tocar una roca, el viento
+podía arrastrarlo hacia atrás. La oposición ahora se limita a menos de la
+mitad de la aceleración disponible cuando el jugador pide ir contra el
+viento; la ráfaga sigue sosteniendo y desviando el ala. Los chorros
+verticales y las rocas reales conservan sus colisiones y rutas. Soltar
+Salto sigue permitiendo bajar a sotavento.
+
+El parapente usa un ala arqueada de tela con costillas y suspentes unidos a
+las manos. Diego se inclina casi horizontal en el sentido de marcha y
+conserva su arte, vestuario y cápsula de colisión. Al soltar, aterrizar o
+reaparecer vuelve a sus animaciones habituales.
+
+La regresión `test_sky_front_steering.gd` reprodujo retroceso en las cuatro
+combinaciones de dos sentidos y dos disposiciones del control clásico.
+La corrección avanza en las cuatro, con viento y sin tocar una pared.
+`test_paraglider_visual.gd` comprueba la postura, los agarres, el giro y la
+recuperación en las tres fases y en la arena de Alisol. La captura de
+dinámicas de 7-2 incluye un fotograma dentro de una corriente.

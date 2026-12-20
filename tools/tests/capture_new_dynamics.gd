@@ -43,6 +43,8 @@ func _run() -> void:
 				success = false
 		if world in [3, 4]:
 			success = (await _capture_weather(world, stage, hero, entry.id)) and success
+		elif world == 7:
+			success = (await _capture_paraglider(stage, hero, entry.id)) and success
 		main.queue_free()
 		await process_frame
 	await preload("res://tools/tests/audio_cleanup.gd").flush(self)
@@ -83,4 +85,30 @@ func _capture_weather(world: int, stage: ForestStage, hero: DiegoPlayer, id: Str
 			await RenderingServer.frame_post_draw
 			return root.get_texture().get_image().save_png(_directory.path_join(id + "-" + slug + ".png")) == OK
 	print("DINÁMICA no activada para la captura: ", id, " en ", hero.position)
+	return false
+
+func _capture_paraglider(stage: ForestStage, hero: DiegoPlayer, id: String) -> bool:
+	var flight := stage.get_node_or_null("SkyFlightCourse")
+	if flight == null:
+		return false
+	var gap: Vector2 = flight.crossings[0]
+	for enemy in stage.enemies:
+		enemy.set_physics_process(false)
+		enemy.collision_layer = 0
+		enemy._contact.monitoring = false
+	hero.respawn(Vector2(gap.x - 62.0, 600.0))
+	hero.controls.full_jump = true
+	hero.controls.automatic_run = true
+	for frame in 8:
+		await physics_frame
+	hero.controls.request_tap_jump()
+	for frame in 220:
+		hero.controls.touch_jump_held = true
+		hero.controls.set_virtual_axis(1.0)
+		await physics_frame
+		if flight.opened and flight.lift > 0.60 and hero.paraglider_pose_active and hero.velocity.x > 130.0:
+			await process_frame
+			await RenderingServer.frame_post_draw
+			return root.get_texture().get_image().save_png(_directory.path_join(id + "-parapente.png")) == OK
+	print("Parapente no se abrió en la corriente para la captura: ", hero.position)
 	return false

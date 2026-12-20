@@ -56,6 +56,7 @@ const FAR_LEG := [Vector3(340, 403, 410), Vector3(339, 408, 433), Vector3(342, 4
 var _arms: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
 var _legs: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
 var _carrying: bool
+var _paraglider_gripping := false
 var _scull: float
 var _head_pitch: float
 var _body_width: float = 1.0
@@ -72,14 +73,39 @@ var elbow_positions := PackedVector2Array([Vector2.ZERO, Vector2.ZERO])
 var knee_positions := PackedVector2Array([Vector2.ZERO, Vector2.ZERO])
 
 
-func show_pose(cycle: float, effort: float, carrying: bool, gear: Material, immersion: float = 0.0) -> void:
-	# La ropa conserva sus máscaras originales; la luz se mezcla después.
-	# Solo se duplica al cambiar equipo, no en cada cuadro.
+func _apply_gear(gear: Material) -> void:
 	if gear != _source_gear:
 		_source_gear = gear
 		material = gear.duplicate() if gear != null else null
 		if material is ShaderMaterial:
 			(material as ShaderMaterial).set_shader_parameter("use_raster_light", true)
+
+
+func show_paraglider_pose(cycle: float, lean: float, gear: Material) -> void:
+	_apply_gear(gear)
+	_carrying = false
+	_paraglider_gripping = true
+	_water_light = Color.WHITE
+	_far_light = Color("dce5ef")
+	_body_width = 0.94
+	_scull = sin(cycle) * 1.8
+	# El piloto levanta la mirada y mantiene las manos en los mandos,
+	# con pequeños movimientos asimétricos de freno y de las piernas.
+	_head_pitch = -0.57 + sin(cycle * 0.91) * 0.035
+	_arms[0] = _arm_angles(Vector2(-101.0 + lean * 14.0, -44.0 + sin(cycle) * 2.4), -0.18)
+	_arms[1] = _arm_angles(Vector2(102.0 + lean * 14.0, -19.0 + sin(cycle + 0.8) * 2.4), 0.08)
+	_legs[0] = Vector3(-0.49 + sin(cycle - 0.55) * 0.05, 0.19, 0.40)
+	_legs[1] = Vector3(-0.05 + sin(cycle - 1.35) * 0.05, 0.26, 0.44)
+	_measure()
+	visible = true
+	queue_redraw()
+
+
+func show_pose(cycle: float, effort: float, carrying: bool, gear: Material, immersion: float = 0.0) -> void:
+	# La ropa conserva sus máscaras originales; la luz se mezcla después.
+	# Solo se duplica al cambiar equipo, no en cada cuadro.
+	_apply_gear(gear)
+	_paraglider_gripping = false
 	_water_light = Color.WHITE.lerp(Color(0.86, 0.96, 1.0), immersion)
 	_far_light = _water_light.lerp(Color(0.77, 0.86, 0.94), 0.47)
 	_carrying = carrying
@@ -194,12 +220,20 @@ func _skin(at: Vector2, joint1: Vector2, joint2: Vector2, joint3: Vector2, angle
 
 
 func _draw() -> void:
-	_draw_arm(_arms[1], true, false)
+	_draw_arm(_arms[1], true, _paraglider_gripping)
 	_strip(FAR_LEG, FAR_HIP, FAR_KNEE, FAR_ANKLE, _legs[1], false, true)
 	_strip(NEAR_LEG, NEAR_HIP, NEAR_KNEE, NEAR_ANKLE, _legs[0])
 	_face(HEAD)
 	_torso(BODY)
-	_draw_arm(_arms[0], false, _carrying)
+	if _paraglider_gripping:
+		_draw_harness()
+	_draw_arm(_arms[0], false, _carrying or _paraglider_gripping)
+
+
+func _draw_harness() -> void:
+	var strap := PackedVector2Array([_local(Vector2(322, 281)), _local(Vector2(351, 340)), _local(Vector2(385, 383))])
+	draw_polyline(strap, Color("654a42"), 2.5, true)
+	draw_polyline(strap, Color("af8874"), 0.8, true)
 
 
 func _draw_arm(angles: Vector3, far: bool, holding: bool) -> void:

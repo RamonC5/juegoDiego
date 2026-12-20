@@ -7,11 +7,11 @@ const PRACTICE := preload("res://game/features/levels/biomes/highland_transport.
 const PICKUP_IDS := preload("res://game/features/levels/campaign_pickup_roster.gd")
 const FORKS := preload("res://game/features/levels/route_choices.gd")
 const AIRPORT_Y := 600.0
-const STAGE_TIP := "Islas del Cielo · Salta cerca del borde y mantén Salto para abrir la cometa. Dirige a Diego hacia las corrientes para subir. Suelta y vuelve a mantener para bajar y retomar el vuelo."
+const STAGE_TIP := "Islas del Cielo · Salta cerca del borde y mantén Salto para abrir el parapente. Dirige a Diego hacia las corrientes para subir. Suelta y vuelve a mantener para bajar y retomar el vuelo."
 const SIGNS := [
-	"Mantén Salto para abrir la cometa. Busca las cintas blancas para recuperar altura.",
+	"Mantén Salto para abrir el parapente. Busca las cintas blancas para recuperar altura.",
 	"Aterriza en la vela móvil para abrir el enlace; despega al alcanzar las cintas claras.",
-	"El frente empuja la cometa. Dobla la vela para bajar a sotavento y vuelve a abrirla tras la aguja.",
+	"El frente empuja el parapente. Suelta Salto para bajar a sotavento y vuelve a abrirla tras la aguja.",
 ]
 
 var crossings: Array[Vector2] = []

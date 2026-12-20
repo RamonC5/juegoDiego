@@ -1,6 +1,7 @@
 extends Node2D
 ## Planeo opcional de Islas del Cielo. Solo se abre al saltar de una aerolita;
 ## las cintas nunca alteran el camino de tierra, las llaves o los ascensores.
+const PARAGLIDER := preload("res://game/features/levels/biomes/paraglider_art.gd")
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const SINK_SPEED := 92.0
 const GLIDE_SECONDS := 2.1
@@ -96,7 +97,7 @@ func _physics_process(delta: float) -> void:
 		queue_redraw()
 		if not _taught and at.x >= school.position.x - 150.0 and at.x <= school.position.x + 80.0 				and absf(at.y - school.position.y) < 145.0:
 			_taught = true
-			var tip := "COMETA · Salta desde la vela y mantén el salto para planear. Suelta para bajar."
+			var tip := "PARAPENTE · Salta desde la vela y mantén el salto para planear. Suelta para bajar."
 			if not flow.is_empty():
 				tip += " Sigue las cintas para ganar altura."
 			stage.hint_requested.emit(tip)
@@ -131,6 +132,7 @@ func _physics_process(delta: float) -> void:
 	if hero.velocity.y > pre_gravity:
 		hero.velocity.y = move_toward(hero.velocity.y, pre_gravity, delta * 4800.0)
 	_bank = move_toward(_bank, hero.controls.horizontal(), delta * 6.0)
+	hero.set_paraglider_pose(true, delta)
 	_canopy.position = at
 	_canopy.queue_redraw()
 
@@ -138,7 +140,7 @@ func _physics_process(delta: float) -> void:
 func _from_platform() -> void:
 	if not hero.controls.jump_hold() or hero.jumps_used != 1 or is_instance_valid(hero.held_object):
 		return
-	# Solo las velas señalizadas de la ruta opcional entregan la cometa.
+	# Solo las velas señalizadas de la ruta opcional entregan el parapente.
 	# Así las aerolitas del recorrido de llaves conservan su curva de salto.
 	if school.carries(hero):
 		_age = 0.0
@@ -147,6 +149,8 @@ func _from_platform() -> void:
 
 
 func _finish() -> void:
+	if opened and is_instance_valid(hero):
+		hero.set_paraglider_pose(false)
 	_remaining = 0.0
 	_age = 0.0
 	_bank = 0.0
@@ -156,33 +160,9 @@ func _finish() -> void:
 
 
 func _draw_canopy() -> void:
-	if not opened:
-		return
-	# Dos paños triangulares de la misma tela pintada que la aerolita.
-	var center := Vector2(_bank * 17.0, -169.0)
-	var peak := center + Vector2(_bank * 12.0, -30)
-	var right := center + Vector2(63, 10 + _bank * 10.0)
-	var left := center + Vector2(-64, 10 - _bank * 10.0)
-	var body := center + Vector2(0, 19)
-	var area := Rect2(center.x - 68, center.y - 30, 136, 55)
-	ART.facet(_canopy, PackedVector2Array([peak, left, body]), area, ART.SAILCLOTH,
-		LINEN, Color("c1885f"))
-	ART.facet(_canopy, PackedVector2Array([peak, body, right]), area, ART.SAILCLOTH,
-		Color("fff3d4"), Color("d4a777"))
-	_canopy.draw_polyline(PackedVector2Array([left, peak, right, body, left]), CORD, 2.7, true)
-	_canopy.draw_line(peak, body, Color("b27951"), 1.9, true)
-	# Las líneas llegan a las manos abiertas de la pose aérea, no a la
-	# cabeza. Desplazar levemente el apoyo al cambiar el lado de Diego.
-	var hand_left := Vector2(-32, -53.0 - hero.facing * 6.0)
-	var hand_right := Vector2(32, -53.0 + hero.facing * 6.0)
-	_canopy.draw_line(left, hand_left, Color("9b7256"), 1.9, true)
-	_canopy.draw_line(right, hand_right, Color("9b7256"), 1.9, true)
-	_canopy.draw_circle(hand_left, 2.3, CORD, true, -1.0, true)
-	_canopy.draw_circle(hand_right, 2.3, CORD, true, -1.0, true)
-
-	var tail := PackedVector2Array([right, right + Vector2(15, 3), right + Vector2(30, 7 + sin(_clock * 2.0) * 7.0),
-		right + Vector2(44, 13 + sin(_clock * 2.0 + 1.1) * 7.0)])
-	_canopy.draw_polyline(tail, ROSE, 4.2, true)
+	if opened and is_instance_valid(hero) and hero.paraglider_pose_active:
+		PARAGLIDER.draw(_canopy, _bank, _clock,
+			_canopy.to_local(hero.paraglider_grip(0)), _canopy.to_local(hero.paraglider_grip(1)))
 
 
 func _draw() -> void:

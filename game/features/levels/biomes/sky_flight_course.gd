@@ -3,6 +3,7 @@ extends Node2D
 ## El rumbo procede de los controles existentes. Nunca se traslada a Diego.
 
 const SAIL := preload("res://game/features/levels/biomes/sky_sail_relay.gd")
+const PARAGLIDER := preload("res://game/features/levels/biomes/paraglider_art.gd")
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const SINK_SPEED := 69.0
 const LIFT_ACCEL := 3800.0
@@ -231,10 +232,10 @@ func _animate_region(at: Vector2) -> void:
 				stage.hint_requested.emit("ENLACE DE VELA · Suelta Salto sobre la cubierta móvil. Desde ella abrirás las cintas centrales hacia las dos orillas.")
 			elif fronts.has(_near):
 				_encounter_advice[_near] = true
-				stage.hint_requested.emit("FRENTE DE VIENTO · Las franjas grises empujan la cometa arriba. Suelta y baja hasta las cintas claras, bajo la roca.")
+				stage.hint_requested.emit("FRENTE DE VIENTO · Mantén la dirección para avanzar. Suelta Salto si necesitas bajar a las cintas bajo la roca.")
 	if not _briefed and at.x >= crossings[0].x - 295.0 and at.x <= crossings[0].x:
 		_briefed = true
-		stage.hint_requested.emit("COMETA · Salta desde la bandera, mantén Salto y elige dirección. Las corrientes sostienen la vela; suelta para aterrizar.")
+		stage.hint_requested.emit("PARAPENTE · Salta desde la bandera, mantén Salto y elige dirección. Usa las corrientes para subir y suelta para aterrizar.")
 
 
 func _glide(at: Vector2, delta: float) -> void:
@@ -262,20 +263,25 @@ func _glide(at: Vector2, delta: float) -> void:
 	if lift > 0.0:
 		var rise := clampf((equilibrium - at.y) * 4.7, -LIFT_SPEED, SINK_SPEED)
 		limit = lerpf(limit, rise, lift)
-	# No borra el impulso del primer ni del segundo salto bajo las velas.
-	# La corriente cambia solo el descenso; izquierda y derecha siguen
-	# aplicando las propias aceleraciones, frenos y colisiones de Diego.
-	# La tela abierta ofrece resistencia al frente. Al plegarla Diego
-	# cae al corredor de sotavento con la física de salto normal.
+	# Las toberas normales solo sostienen en vertical. En el frente se
+	# conserva el viento lateral, pero no puede anular la orden sostenida.
+	# Plegar el parapente sigue siendo la manera de bajar a sotavento.
 	if fronts.has(active) and fronts[active].has_point(at):
 		var gale := 1.0 if active % 2 == 0 else -1.0
-		hero.velocity.x += gale * (hero.tuning.air_acceleration + 460.0) * delta
-		hero.velocity.x = clampf(hero.velocity.x, -290.0, 290.0)
+		var steering := hero.controls.horizontal()
+		var lateral := hero.tuning.air_acceleration + 460.0
+		if steering * gale < 0.0:
+			# Dejar más de la mitad del empuje de Diego incluso al andar,
+			# al rozar la cruceta o al usar las mitades táctiles invertidas.
+			lateral = hero.tuning.air_acceleration * 0.42 * absf(steering)
+		var room := maxf(0.0, 290.0 - gale * hero.velocity.x)
+		hero.velocity.x += gale * minf(room, lateral * delta)
 		limit = minf(limit, -46.0)
 	var pre_gravity := limit - hero.tuning.gravity * delta
 	if hero.velocity.y > pre_gravity:
 		hero.velocity.y = move_toward(hero.velocity.y, pre_gravity, LIFT_ACCEL * delta)
 	bank = move_toward(bank, hero.controls.horizontal(), delta * 6.0)
+	hero.set_paraglider_pose(true, delta)
 	canopy.position = at
 	canopy.queue_redraw()
 
@@ -283,6 +289,8 @@ func _glide(at: Vector2, delta: float) -> void:
 func _fold() -> void:
 	if not opened:
 		return
+	if is_instance_valid(hero):
+		hero.set_paraglider_pose(false)
 	opened = false
 	lift = 0.0
 	bank = 0.0
@@ -301,25 +309,9 @@ func _reset_after_respawn(at: Vector2) -> void:
 
 
 func _draw_canopy() -> void:
-	if not opened:
-		return
-	var top := Vector2(bank * 31.0, -180.0)
-	var keel := top + Vector2(bank * -13.0, 35.0)
-	var left := top + Vector2(-72.0, 19.0 - bank * 13.0)
-	var right := top + Vector2(72.0, 19.0 + bank * 13.0)
-	var pattern := Rect2(top.x - 78.0, top.y - 1.0, 156.0, 43.0)
-	ART.facet(canopy, PackedVector2Array([top, left, keel]), pattern, ART.SAILCLOTH,
-		LINEN, Color("d3a476"))
-	ART.facet(canopy, PackedVector2Array([top, keel, right]), pattern, ART.SAILCLOTH,
-		Color("fff7db"), Color("d6a780"))
-	canopy.draw_polyline(PackedVector2Array([left, top, right, keel, left]), BRASS, 2.6, true)
-	canopy.draw_line(top, keel, Color("9b7052"), 2.0, true)
-	canopy.draw_line(left, Vector2(-33, -55), BRASS, 1.8, true)
-	canopy.draw_line(right, Vector2(32, -57), BRASS, 1.8, true)
-	var tail := PackedVector2Array()
-	for i in 7:
-		tail.append(keel + Vector2(i * -7.0 * hero.facing, i * 5.2 + sin(_flight_art_clock * 5.2 - i * 0.54) * i * 0.53))
-	canopy.draw_polyline(tail, ROSE, 3.8, true)
+	if opened and is_instance_valid(hero) and hero.paraglider_pose_active:
+		PARAGLIDER.draw(canopy, bank, _flight_art_clock,
+			canopy.to_local(hero.paraglider_grip(0)), canopy.to_local(hero.paraglider_grip(1)))
 
 
 func _paint(surface: Node2D, index: int) -> void:
