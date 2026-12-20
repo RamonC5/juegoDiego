@@ -99,12 +99,11 @@ func _ready() -> void:
 	_layout()
 	_layout.call_deferred()
 	var focus_index: int = 0
-	for index in level_buttons.size():
-		if not level_buttons[index].disabled:
+	# Respetar también perfiles antiguos con victorias no consecutivas.
+	# La revisión permite abrir las tres pero no cambia la etapa recomendada.
+	for index in range(1, level_buttons.size()):
+		if not level_buttons[index].disabled and progress.is_completed(catalog[index - 1].id):
 			focus_index = index
-			# En revisión hay varias pendientes simultáneas. Preferir la primera.
-			if not progress.is_completed(catalog[index].id):
-				break
 	level_buttons[focus_index].grab_focus()
 	_log_ready.call_deferred()
 

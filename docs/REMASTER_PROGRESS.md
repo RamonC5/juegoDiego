@@ -33,3 +33,7 @@ Ocho atlas WebP con transparencia de 1152 × 1152, divididos en tres filas de tr
 ## Composición en Godot
 
 ForestBackdrop y PaintedScenery cargan el atlas del mundo actual. El horizonte y las tres filas ilustradas se desplazan a 0,045, 0,105, 0,255 y 0,52 por píxel horizontal. El plano de juego conserva la cámara física. La bruma atenúa los apoyos falsos, las islas flotan y el lecho marino añade jardines en Coral. El modo reducido y la pausa fijan el movimiento. Las arenas reducen la presencia de las capas. Pendiente comprobar composición y costuras en las vistas nuevas.
+
+## Comprobación adicional del selector
+
+La ejecución 313 detectó que un perfil antiguo con 1-2 superada y sin 1-1 enfocaba la primera pendiente. Se recomienda ahora la aventura siguiente a la victoria más avanzada. Las tres siguen abiertas en revisión. Se añaden los perfiles discontinuos a la verificación.
