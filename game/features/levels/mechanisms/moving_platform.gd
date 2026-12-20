@@ -2,6 +2,7 @@ class_name ForestMovingPlatform
 extends AnimatableBody2D
 ## Movimiento físico continuo; CharacterBody2D transporta al pasajero sin reparentarlo.
 
+const LEDGE := preload("res://game/features/levels/painted_ledge.gd")
 const TEXTURE: Texture2D = preload("res://game/assets/textures/environments/bosque_esmeralda/mechanisms/root_bridge_v001.png")
 
 var definition: MovingPlatformDefinition
@@ -71,6 +72,6 @@ func _draw() -> void:
 		draw_texture_rect_region(TEXTURE, Rect2(deck.position, Vector2(deck.size.x, 29)),
 			source, Color("f7c387"))
 	else:
-		draw_texture_rect_region(TEXTURE, deck, source)
+		LEDGE.paint(self, 1, Vector2(-definition.width * 0.5, 0), definition.width, 34)
 	# Marca de apoyo clara, además del movimiento y de los rótulos de los puestos.
 	draw_line(Vector2(-24, 7), Vector2(24, 7), Color("fff3cb"), 4.0, true)

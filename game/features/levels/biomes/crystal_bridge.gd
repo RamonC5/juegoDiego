@@ -3,6 +3,7 @@ extends RootBridge
 ## guarda una plataforma infinita: cada orilla despierta una onda física.
 ## Los apoyos se rompen de atrás hacia delante; el foso devuelve al origen.
 
+const LEDGE := preload("res://game/features/levels/painted_ledge.gd")
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const PIECES := 5
 const STEP_SECONDS := 0.175
@@ -324,6 +325,7 @@ func _draw() -> void:
 		var ridge := Color("bca6d4").lerp(Color("775d82"), fading)
 		var crown := Color("aaa2be").lerp(Color("6e5c7d"), fading)
 		ART.facet(self, face, Rect2(box.position, Vector2(box.size.x, 36)), ART.AMETHYST, crown, Color("493850"))
+		LEDGE.paint(self, 5, at, box.size.x, 27, Color.WHITE.lerp(Color("887198"), fading))
 		draw_line(at + Vector2(0, 1), end + Vector2(0, 1), ridge, 3.1, true)
 		draw_line(at + Vector2(5, 7), end - Vector2(5, -7), Color("472f5fa1"), 2.0, true)
 		draw_line(at.lerp(end, 0.32) + Vector2(0, 7), tip, Color("9675a5"), 1.5, true)

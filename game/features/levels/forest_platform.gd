@@ -2,6 +2,7 @@ class_name ForestPlatform
 extends StaticBody2D
 ## Colisión independiente del recorte de terreno raster.
 
+const LEDGE := preload("res://game/features/levels/painted_ledge.gd")
 const BIOME_ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const TERRAIN: Texture2D = preload("res://game/assets/textures/environments/bosque_esmeralda/forest_terrain_v001.png")
 var dimensions: Vector2 = Vector2(240, 64)
@@ -13,6 +14,7 @@ var biome_cell: Rect2
 var biome_underlayer := Color("242023")
 var biome_edge_profile := 0
 
+var _paint_world := 0
 var _forest_profile := 0
 
 const _FOREST_MOSS := [Color.WHITE, Color("f6f1db"), Color("f5edbd"), Color("dce5d2")]
@@ -21,7 +23,9 @@ const _FOREST_SOIL := [Color.WHITE, Color("d5bea1"), Color("cbb08d"), Color("afb
 
 func _ready() -> void:
 	var stage := get_parent() as ForestStage
-	if is_instance_valid(stage) and stage.DEFINITION.world_id == "world_01" and stage._authored_campaign:
+	if is_instance_valid(stage) and stage._authored_campaign:
+		_paint_world = int(stage.DEFINITION.world_id.right(2))
+	if _paint_world == 1:
 		_forest_profile = clampi(stage.DEFINITION.level_number, 1, 3)
 	collision_layer = 1
 	collision_mask = 0
@@ -37,6 +41,16 @@ func _ready() -> void:
 
 
 func _draw() -> void:
+	if _paint_world and not is_ground and dimensions.x >= 40:
+		LEDGE.paint(self, _paint_world, Vector2.ZERO, dimensions.x, clampf(dimensions.y, 27, 46))
+		return
+	_draw_body()
+	# Las paredes y los tramos enterrados mantienen el material estratificado.
+	if _paint_world and is_ground and dimensions.x >= 102 and dimensions.y >= 50:
+		LEDGE.paint(self, _paint_world, Vector2.ZERO, dimensions.x, 38)
+
+
+func _draw_body() -> void:
 	if sand_texture != null:
 		_draw_sand()
 		return

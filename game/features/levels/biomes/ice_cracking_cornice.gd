@@ -2,6 +2,7 @@ extends Node2D
 ## La costra alta es un atajo frágil, el canal inferior queda abierto.
 ## Caer con la cornisa no pierde una vida: el fondo tiene peldaños de hielo
 ## de salida a ambos lados, compatibles con el salto normal.
+const LEDGE := preload("res://game/features/levels/painted_ledge.gd")
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const BREAK_TIME := 0.59
 const REARM_DISTANCE := 760.0
@@ -190,6 +191,7 @@ func _draw_slab(rect: Rect2, brittle: bool) -> void:
 		a.lerp(b, 0.68) + Vector2(0, depth * 0.84), a.lerp(b, 0.43) + Vector2(0, depth),
 		a.lerp(b, 0.17) + Vector2(0, depth * 0.78), a + Vector2(8, depth * 0.53)])
 	ART.facet(self, face, rect, ART.GLACIER, Color("d8f6f7") if brittle else Color("94d9ee"), Color("506e9b"))
+	LEDGE.paint(self, 4, a, rect.size.x, minf(depth, 43), Color.WHITE if brittle else Color("c9e6f4"))
 	draw_line(a + Vector2(0, 3.0), b + Vector2(0, 3.0), Color("274a65"), 4.4, true)
 	draw_line(a + Vector2(0, 0.4), b + Vector2(0, 0.4),
 		Color("faedce") if brittle else Color("b2e8fb"), 2.4, true)
