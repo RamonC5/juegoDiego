@@ -365,6 +365,7 @@ func _test_interface() -> void:
 	await _step(5)
 	var original_classic: bool = main.settings.classic_touch
 	main.settings.classic_touch = true
+	main.settings.legacy_touch_zones = true
 	main.settings.show_touch = true
 	main.settings.left_handed = false
 	main.settings.gesture_scale = 1.0

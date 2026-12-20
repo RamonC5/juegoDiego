@@ -87,6 +87,7 @@ func _check_wave(echo: ECHO, number: int) -> void:
 
 func _use_upper_branch(echo: ECHO, label: String, left: float, right: float) -> void:
 	main.settings.classic_touch = true
+	main.settings.legacy_touch_zones = true
 	main.settings.left_handed = echo.get_index() % 2 == 0
 	main.settings.show_touch = true
 	main.settings.gesture_scale = 1.0

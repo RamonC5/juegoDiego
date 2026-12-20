@@ -143,6 +143,7 @@ func _check_heat(id: String) -> void:
 		return
 	var crossing: ObsidianVolcano = crossings[0]
 	main.settings.classic_touch = true
+	main.settings.legacy_touch_zones = true
 	main.settings.left_handed = number == 2
 	main.settings.show_touch = true
 	main.touch.refresh()

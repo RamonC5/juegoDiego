@@ -163,6 +163,7 @@ func _ending() -> void:
 		and ending.gate.collision_layer == 1, "Tuti espera dentro de un portón que realmente impide el paso")
 	var previous_boss: Dictionary = profile.levels["world_08_boss"].duplicate(true)
 	ending._settings.classic_touch = true
+	ending._settings.legacy_touch_zones = true
 	ending._settings.left_handed = false
 	ending._settings.show_touch = true
 	ending.touch.refresh()

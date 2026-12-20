@@ -14,6 +14,8 @@ var left_handed: bool = false
 ## Volver a los gestos en perfiles nuevos y en la primera lectura de 0.36.0.
 ## A partir de ahí, conservar la elección que se haga en Opciones.
 var classic_touch: bool = true
+## Conserva el mando anterior como opción; perfiles nuevos y existentes usan la separación.
+var legacy_touch_zones: bool = false
 var storage_path := PATH
 var gesture_scale: float = 1.0
 var show_gesture_hints: bool = true
@@ -33,6 +35,7 @@ func _ready() -> void:
 		left_handed = bool(config.get_value("controls", "left_handed", false))
 		if int(config.get_value("controls", "touch_layout_revision", 0)) >= TOUCH_LAYOUT_REVISION:
 			classic_touch = bool(config.get_value("controls", "classic_touch", true))
+		legacy_touch_zones = bool(config.get_value("controls", "legacy_touch_zones", false))
 		# Migrar el ajuste de tamaño anterior sin borrar las teclas ni preferencias.
 		gesture_scale = clampf(float(config.get_value("controls", "gesture_scale",
 			config.get_value("controls", "button_scale", 1.0))), 0.8, 1.4)
@@ -47,7 +50,7 @@ func _ready() -> void:
 
 func save() -> void:
 	var config := ConfigFile.new()
-	for property in ["automatic_run", "full_jump", "show_touch", "left_handed", "gesture_scale", "show_gesture_hints", "classic_touch"]:
+	for property in ["automatic_run", "full_jump", "show_touch", "left_handed", "gesture_scale", "show_gesture_hints", "classic_touch", "legacy_touch_zones"]:
 		config.set_value("controls", property, get(property))
 	config.set_value("controls", "touch_layout_revision", TOUCH_LAYOUT_REVISION)
 	config.set_value("audio", "music_volume", music_volume)

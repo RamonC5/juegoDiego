@@ -205,6 +205,7 @@ func _return_wo_mark() -> void:
 		DirAccess.remove_absolute(story_file)
 	var scene: Node2D = await _mount()
 	scene._settings.classic_touch = true
+	scene._settings.legacy_touch_zones = true
 	scene._settings.automatic_run = true
 	scene._settings.left_handed = true
 	scene._settings.menu_reduced_motion = true

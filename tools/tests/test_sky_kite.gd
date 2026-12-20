@@ -45,6 +45,7 @@ func _run() -> void:
 		var movement := Vector2(955, 505) if n != 2 else Vector2(265, 505)
 		var jump := Vector2(265, 505) if n != 2 else Vector2(955, 505)
 		main.settings.classic_touch = true
+		main.settings.legacy_touch_zones = true
 		main.settings.left_handed = n == 2
 		main.touch.refresh()
 

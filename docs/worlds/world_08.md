@@ -75,8 +75,12 @@ exactamente un corazón y vuelve al último farol o al inicio sin curar a Diego
 ni quitar llaves. Si era el último corazón, sale el reintento de siempre.
 
 Los surtidores se sitúan en los huecos, no sobre un aterrizaje. El burbujeo
-visible dura 1,03 s antes de la bola vertical. La frecuencia y altura suben
-entre las tres fases; al drenar el cauce en 8-3, sus surtidores se apagan. Un
+visible dura 1,03 s antes de la bola vertical. La frecuencia y la altura suben
+entre las tres fases. Las bolas suben al menos 244, 276 y 312 px desde la
+superficie, respectivamente; en los cruces controlados alcanzan también
+el arco de salto por encima de los apoyos de la galería alta. La subida
+es vertical y deja más de dos segundos de paso libre entre el regreso
+de una bola y el siguiente aviso. Al drenar el cauce en 8-3, sus surtidores se apagan. Un
 impacto usa el daño normal y no atraviesa plataformas. Los bancos y secretos
 permanecen seguros; no cambia Calderón ni el desenlace. La pausa congela la
 erupción y una caída invalida el intento de contrarreloj.

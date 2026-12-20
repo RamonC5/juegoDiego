@@ -89,8 +89,8 @@ func _verify_channel(id: String, mirrored: bool) -> void:
 	if not _check(ferry != null and water != null, id + ": balsa y canal con llave reales"):
 		return
 	var key: Node2D = stage.level_keys[0]
-	var move_start := Vector2(335 if mirrored else 945, 350)
-	var action_point := Vector2(945 if mirrored else 335, 330)
+	var move_start := Vector2(945 if mirrored else 335, 350)
+	var action_point: Vector2 = game.touch.control_rect(&"jump").get_center()
 	var beach := water.position.x
 	hero.respawn(Vector2(beach - 29.0, 600.0))
 	await _step(8)

@@ -21,6 +21,7 @@ func _run() -> void:
 			stage = main.stage
 			hero = main.player
 			main.settings.classic_touch = true
+			main.settings.legacy_touch_zones = true
 			main.settings.left_handed = false
 			main.settings.show_touch = true
 			main.settings.gesture_scale = 1.0

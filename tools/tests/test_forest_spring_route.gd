@@ -100,6 +100,7 @@ func _run() -> void:
 		hero = main.player
 		route = stage.get_node("ForestSpringRoute")
 		main.settings.classic_touch = true
+		main.settings.legacy_touch_zones = true
 		main.settings.left_handed = i == 2
 		main.touch.refresh()
 		await _step(8)

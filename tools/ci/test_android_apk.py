@@ -22,6 +22,7 @@ READY_PATTERN = re.compile(
     r"SALTO_FOREST_READY level=world_01_level_01 enemies=(\d+) art=(\d+)(?=\s|$)"
 )
 POSTURE_PATTERN = re.compile(r"SALTO_POSTURE state=(crouch|stand) x=(-?\d+\.\d+) y=(-?\d+\.\d+)")
+GESTURE_PATTERN = re.compile(r"SUPER_DIEGO_TOUCH mode=classic jump=(\d+\.\d+),(\d+\.\d+)")
 PAD_PATTERN = re.compile(
     r"SUPER_DIEGO_PAD left=(\d+\.\d+),(\d+\.\d+) right=(\d+\.\d+),(\d+\.\d+) "
     r"down=(\d+\.\d+),(\d+\.\d+) jump=(\d+\.\d+),(\d+\.\d+) action=(\d+\.\d+),(\d+\.\d+)"
@@ -52,20 +53,21 @@ def tap_button(pad: dict[str, tuple[int, int]], key: str) -> None:
 
 
 class ClassicGestures:
-    """Pantalla limpia: dirección en la mitad derecha y salto en la izquierda."""
+    """Gestos a la izquierda; toque de Acción y botón de Salto a la derecha."""
 
-    def __init__(self, width: int, height: int):
+    def __init__(self, width: int, height: int, jump_at: tuple[float, float] = (.94, .90)):
         self.width = width
         self.height = height
+        self.jump_at = jump_at
 
     def _point(self, x: float, y: float) -> tuple[str, str]:
         return str(round(self.width * x)), str(round(self.height * y))
 
     def swipe(self, key: str, millis: int) -> str:
         endpoints = {
-            "right": ((.57, .69), (.93, .69)),
-            "left": ((.93, .69), (.55, .69)),
-            "down": ((.74, .48), (.74, .82)),
+            "right": ((.09, .69), (.45, .69)),
+            "left": ((.45, .69), (.07, .69)),
+            "down": ((.26, .48), (.26, .82)),
         }
         start, end = endpoints[key]
         return " ".join(["input", "swipe", *self._point(*start), *self._point(*end), str(millis)])
@@ -74,10 +76,13 @@ class ClassicGestures:
         adb("shell", self.swipe(key, millis))
 
     def jump(self) -> None:
-        adb("shell", "input", "tap", *self._point(.22, .58))
+        adb("shell", "input", "tap", *self._point(*self.jump_at))
+
+    def tap_at(self, x: float, y: float) -> None:
+        adb("shell", "input", "tap", *self._point(x, y))
 
     def jump_move(self, delay_ms: int, move_ms: int) -> None:
-        x, y = self._point(.22, .58)
+        x, y = self._point(*self.jump_at)
         # Mantener brevemente el mismo toque no recorta la altura clásica.
         adb("shell", f"input swipe {x} {y} {x} {y} {delay_ms}; {self.swipe('right', move_ms)}")
 
@@ -465,13 +470,27 @@ def exercise(apk: Path, prefix: str, require_marker: bool) -> dict:
         width, height = screenshot(f"{prefix}_inicio.png")
         if width <= height:
             raise RuntimeError("El juego no está en orientación horizontal.")
-        gestures = ClassicGestures(width, height)
+        posture = None
         if require_marker:
             layout_log = collected + logs()
-            if "SUPER_DIEGO_TOUCH mode=classic" not in layout_log or PAD_PATTERN.search(layout_log):
-                raise RuntimeError("Una instalación limpia debe abrir con gestos clásicos, sin cruceta.")
-        posture = exercise_platform_posture(gestures, prefix) if require_marker else None
-        if require_marker:
+            matches = GESTURE_PATTERN.findall(layout_log)
+            if not matches or PAD_PATTERN.search(layout_log):
+                raise RuntimeError("Una instalación limpia debe abrir con gestos y Acción separada.")
+            jump_x, jump_y = map(float, matches[-1])
+            if not (.60 < jump_x < .98 and .72 < jump_y < .98):
+                raise RuntimeError(f"El botón Salto no está en la zona derecha segura: {jump_x}, {jump_y}.")
+            gestures = ClassicGestures(width, height, (jump_x, jump_y))
+            before = logs()
+            gestures.tap_at(.25, .48)
+            gestures.tap_at(.78, .52)
+            time.sleep(.15)
+            after = logs()
+            if (after.count("SUPER_DIEGO_ACTION_TOUCH") != before.count("SUPER_DIEGO_ACTION_TOUCH") + 1
+                    or after.count("SUPER_DIEGO_JUMP ") != before.count("SUPER_DIEGO_JUMP ")):
+                raise RuntimeError("El toque de Acción se confundió con la dirección o el salto.")
+            posture = exercise_platform_posture(gestures, prefix)
+            if logs().count("SUPER_DIEGO_ACTION_TOUCH") != after.count("SUPER_DIEGO_ACTION_TOUCH"):
+                raise RuntimeError("Un arrastre de dirección disparó Acción.")
             jump_events = logs().count("SUPER_DIEGO_JUMP ")
             gestures.jump()
             time.sleep(.14)
@@ -508,6 +527,7 @@ def exercise(apk: Path, prefix: str, require_marker: bool) -> dict:
             "platform_posture": posture,
             "visible_touch_pad": False if require_marker else None,
             "classic_touch_verified": require_marker,
+            "separate_action_touch_verified": require_marker,
             "screenshots": [f"{prefix}_{suffix}.png" for suffix in ("inicio", "enemigo", "pausa")],
         }
     finally:

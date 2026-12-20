@@ -1,6 +1,6 @@
 class_name HeroTouchControls
 extends Control
-## Mando visible con dos pulgares. El modo Gestos conserva el esquema anterior.
+## Gestos analógicos y mando visible; la dirección nunca se convierte en Acción.
 ## Cada contacto conserva su función aunque se arrastre fuera de su botón.
 
 const NO_POINTER: int = -2
@@ -47,7 +47,7 @@ func _ready() -> void:
 	_pad_active_style = _key_style(Color("72501eef"), Color("ffdb83"))
 	_move_hint = _hint_label("←  ●  →")
 	_action_hint = _hint_label("Salta · Salta otra vez")
-	_move_hint.accessibility_name = "Arrastra para moverte, mantén arriba para trepar por una liana, desliza abajo y a los lados para avanzar agachado o toca para coger o lanzar, también en el aire"
+	_move_hint.accessibility_name = "Arrastra para moverte, mantén arriba para trepar y abajo para agacharte. Toca el lado opuesto para coger o lanzar."
 	_action_hint.accessibility_name = "Pulsa una vez para saltar y otra vez en el aire para hacer un doble salto"
 	resized.connect(refresh)
 	settings.changed.connect(refresh)
@@ -113,7 +113,10 @@ func refresh() -> void:
 
 func _process(delta: float) -> void:
 	for pointer in _pointers.values():
+		var age_before: float = pointer.age
 		pointer.age += delta
+		if pointer.mode == &"action" and age_before <= TAP_SECONDS and pointer.age > TAP_SECONDS:
+			queue_redraw()
 	if _guide_time > 0:
 		_guide_time = maxf(0, _guide_time-delta)
 		_update_guides()
@@ -180,19 +183,41 @@ func _begin_pointer(index: int, point: Vector2) -> bool:
 			return false
 	if not settings.classic_touch:
 		return _begin_direct(index, point)
-	var movement_side: bool = (point.x >= _play_area.get_center().x) != settings.left_handed
+	var separate := not settings.legacy_touch_zones
+	var movement_side := _is_classic_movement_side(point)
 	var mode: StringName = &"jump"
+	if separate and not movement_side:
+		mode = &"jump" if control_rect(&"jump").has_point(point) else &"action"
+		for contact: Dictionary in _pointers.values():
+			if contact.mode == mode:
+				return false
 	if movement_side:
 		mode = &"swim_pending" if input_source.swimming else &"pending"
 	_pointers[index] = {"origin": point, "start": point, "point": point,
 		"axis_reference": point, "max_distance": 0.0,
-		"age": 0.0, "mode": mode, "may_tap": mode == &"pending"
-			or (mode == &"swim_pending" and input_source.aquatic_items)}
-	if not movement_side:
+		"age": 0.0, "mode": mode, "may_tap": (mode == &"action" and _can_use_action())
+			or (not separate and (mode == &"pending"
+			or (mode == &"swim_pending" and input_source.aquatic_items)))}
+	if mode == &"jump":
 		input_source.touch_jump_held = true
 		input_source.request_tap_jump()
 	queue_redraw()
 	return true
+
+
+func _is_classic_movement_side(point: Vector2) -> bool:
+	return ((point.x < _play_area.get_center().x) != settings.left_handed) != settings.legacy_touch_zones
+
+
+func _can_use_action() -> bool:
+	return not input_source.swimming or input_source.aquatic_items
+
+
+func _action_pulse() -> void:
+	if OS.has_feature("android") and OS.is_debug_build():
+		print("SUPER_DIEGO_ACTION_TOUCH")
+	input_source.set_touch_action(&"grab_throw", true)
+	input_source.set_touch_action(&"grab_throw", false)
 
 
 func _move_pointer(index: int, point: Vector2) -> void:
@@ -205,6 +230,9 @@ func _move_pointer(index: int, point: Vector2) -> void:
 	var previous: Vector2 = pointer.point
 	pointer.point = point
 	pointer.max_distance = maxf(pointer.max_distance, point.distance_to(pointer.start))
+	if pointer.mode in [&"action", &"jump"]:
+		queue_redraw()
+		return
 	if input_source.swimming:
 		_move_in_water(index, pointer)
 	else:
@@ -395,13 +423,14 @@ func _end_pointer(index: int, point: Vector2, canceled: bool) -> void:
 	if not canceled:
 		_move_pointer(index, point)
 	var pointer: Dictionary = _pointers[index]
-	var is_action_tap: bool = pointer.mode == &"pending" or (pointer.mode == &"swim_pending"
-		and input_source.swimming and input_source.aquatic_items)
+	var is_action_tap: bool = pointer.mode == &"action" and _can_use_action() 		and _play_area.has_point(point) and not _is_classic_movement_side(point) 		and not control_rect(&"jump").has_point(point)
+	if settings.legacy_touch_zones:
+		is_action_tap = pointer.mode == &"pending" or (pointer.mode == &"swim_pending"
+			and input_source.swimming and input_source.aquatic_items)
 	if not canceled and is_action_tap and bool(pointer.may_tap) \
 			and pointer.max_distance <= _tap_slop and pointer.age <= TAP_SECONDS:
-		# El toque se reconoce al soltar; no dispara una acción al iniciar un salto.
-		input_source.set_touch_action(&"grab_throw", true)
-		input_source.set_touch_action(&"grab_throw", false)
+		# Confirmar al soltar evita disparar al deslizar o al cruzar el botón Salto.
+		_action_pulse()
 	_pointers.erase(index)
 	if _movement_pointer == index:
 		_movement_pointer = NO_POINTER
@@ -474,7 +503,13 @@ func _draw() -> void:
 	if not settings.classic_touch:
 		_draw_direct()
 		return
-	# Solo hay trazos mientras se toca; no existen objetivos fijos que acertar.
+	# Acción admite toda su mitad, excepto el botón dedicado al salto.
+	if not settings.legacy_touch_zones:
+		var action_held := false
+		for contact: Dictionary in _pointers.values():
+			action_held = action_held or (contact.mode == &"action"
+				and contact.max_distance <= _tap_slop and contact.age <= TAP_SECONDS)
+		_draw_action_keys(action_held)
 	for pointer in _pointers.values():
 		var point: Vector2 = pointer.point
 		if pointer.mode == &"swim":
@@ -536,8 +571,11 @@ func _layout_direct() -> void:
 	_button_rects[&"jump"] = _centered_rect(Vector2(jump_x, bottom - jump_size * 0.5 - 17.0), jump_size)
 	_button_rects[&"action"] = _centered_rect(Vector2(action_x, bottom - action_size * 0.5 - 46.0), action_size)
 	if OS.has_feature("android") and OS.is_debug_build():
-		var line := "SUPER_DIEGO_TOUCH mode=classic"
-		if not settings.classic_touch:
+		var line := "SUPER_DIEGO_TOUCH mode=legacy"
+		if settings.classic_touch and not settings.legacy_touch_zones:
+			var at := control_rect(&"jump").get_center() / size
+			line = "SUPER_DIEGO_TOUCH mode=classic jump=%.5f,%.5f" % [at.x, at.y]
+		elif not settings.classic_touch:
 			var fields := PackedStringArray()
 			for key: StringName in [&"left", &"right", &"down", &"jump", &"action"]:
 				var at := control_rect(key).get_center() / size
@@ -586,10 +624,8 @@ func _begin_direct(index: int, point: Vector2) -> bool:
 		_movement_pointer = index
 	elif mode == &"jump":
 		input_source.request_tap_jump(false)
-	elif mode == &"action":
-		if not input_source.swimming or input_source.aquatic_items:
-			input_source.set_touch_action(&"grab_throw", true)
-			input_source.set_touch_action(&"grab_throw", false)
+	elif mode == &"action" and _can_use_action():
+		_action_pulse()
 	_sync_direct()
 	queue_redraw()
 	return true
@@ -635,12 +671,16 @@ func _draw_direct() -> void:
 		_draw_key(&"right", "→", _pad_direct.x >= 0.44, 0.48)
 		_draw_key(&"up", "↑", _pad_direct.y <= -0.59, 0.48)
 		_draw_key(&"down", "↓", _pad_direct.y >= 0.59, 0.48)
-	var jump_held := input_source.touch_jump_held
 	var action_held := false
 	for pointer: Dictionary in _pointers.values():
 		action_held = action_held or pointer.mode == &"action"
-	_draw_key(&"jump", "BRAZADA" if in_water else "SALTO", jump_held, 0.205)
-	_draw_key(&"action", "ACCIÓN", action_held, 0.23)
+	_draw_action_keys(action_held)
+
+
+func _draw_action_keys(action_held: bool) -> void:
+	_draw_key(&"jump", "BRAZADA" if input_source.swimming else "SALTO", input_source.touch_jump_held, 0.205)
+	if _can_use_action():
+		_draw_key(&"action", "ACCIÓN", action_held, 0.23)
 
 
 func _draw_key(key: StringName, label: String, pressed: bool, relative_type: float) -> void:

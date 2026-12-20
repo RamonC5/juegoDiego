@@ -222,14 +222,15 @@ func _build_menu() -> void:
 	box.add_theme_constant_override("separation", 13)
 	scroll.add_child(box)
 	var instructions := Label.new()
-	instructions.text = "GESTOS CLÁSICOS (predeterminados)\nArrastra en la mitad derecha para moverte: arriba trepa y abajo agacha. Toca ese lado para coger o lanzar. Toca en la mitad izquierda para saltar y otra vez en el aire para el doble salto. Bajo el agua arrastra para nadar y toca el lado de salto para dar una brazada. Puedes intercambiar las manos.\nSi desactivas los gestos, aparecen la cruceta y los botones Salto y Acción. Mantén Salto para ganar altura.\nMando: cruceta o palanca, botón inferior para saltar, lateral izquierdo para acción y Start para pausa. Teclado: A/D, Espacio, S/↓, W/↑ y E."
+	instructions.text = "GESTOS CON ACCIÓN SEPARADA\nIzquierda: arrastra para moverte. Arriba trepa y abajo agacha. Derecha: toca para coger, lanzar o interactuar, excepto en SALTO. Pulsa SALTO otra vez en el aire para el doble salto. En el agua arrastra para nadar y pulsa BRAZADA para subir. Puedes intercambiar manos.\nPuedes activar la cruceta (mantén Salto para ganar altura) o recuperar la distribución anterior de gestos.\nMando: cruceta o palanca, botón inferior para saltar, lateral izquierdo para acción y Start para pausa. Teclado: A/D, Espacio, S/↓, W/↑ y E."
 	instructions.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(instructions)
 	for spec in [["Carrera automática al mantener dirección", "automatic_run"],
 		["Salto alto con un solo toque o pulsación", "full_jump"],
 		["Mostrar controles táctiles y de ratón en Windows", "show_touch"],
 		["Intercambiar manos", "left_handed"],
-		["Usar gestos clásicos (desmarca para ver los botones)", "classic_touch"]]:
+		["Usar gestos (desmarca para ver la cruceta)", "classic_touch"],
+		["Gestos: usar la distribución anterior", "legacy_touch_zones"]]:
 		var checkbox := CheckBox.new()
 		checkbox.text = spec[0]
 		checkbox.button_pressed = settings.get(spec[1])

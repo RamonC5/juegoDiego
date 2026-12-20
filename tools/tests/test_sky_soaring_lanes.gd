@@ -37,6 +37,7 @@ func _run() -> void:
 			"%d sustituye dos cruces y conserva llaves y faroles" % number)
 		var switched := number == 2
 		main.settings.classic_touch = true
+		main.settings.legacy_touch_zones = true
 		main.settings.left_handed = switched
 		main.settings.show_touch = true
 		main.touch.refresh()

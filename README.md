@@ -1,5 +1,16 @@
 # Super Diego · Juego Diego
 
+## Controles separados y lava más alta · 0.43
+
+Los gestos de dirección se hacen a la izquierda; un toque a la derecha usa
+Acción, salvo en el botón SALTO / BRAZADA. Se pueden invertir las manos, elegir
+la cruceta o recuperar la distribución anterior desde Pausa. El gesto se fija
+al apoyar el dedo: cruzar la pantalla no convierte un arrastre en un lanzamiento.
+
+En Volcán, los surtidores alcanzan también los saltos sobre las plataformas
+altas. Conservan el aviso, el intervalo de paso seguro y la desactivación al
+drenar el canal.
+
 ## Dirección gráfica y fauna táctica · 0.42
 
 Terreno y peligros se distinguen del fondo en los ocho mundos. Los guardianes
@@ -82,7 +93,7 @@ El APK es una compilación de pruebas firmada, con versión y commit en `build-i
 
 ## Jugar y abrir el proyecto
 
-- **Táctil:** pulsa en la mitad izquierda para saltar y pulsa otra vez en el aire para el doble salto. En la derecha, arrastra a los lados para moverte, mantén abajo para agacharte, mantén arriba junto a una liana para trepar o toca brevemente para coger/lanzar. Admite varios dedos e intercambio de lados.
+- **Táctil:** arrastra a la izquierda para moverte, mantener abajo para agacharte o mantener arriba para trepar. Toca en la derecha para coger, lanzar o interactuar, excepto en **SALTO / BRAZADA**. Toca SALTO una segunda vez en el aire para el doble salto. Admite varios dedos e intercambio de lados.
 - **Teclado:** A/D o flechas, Espacio, S/flecha abajo, E y Escape. También admite mando.
 - **Pausa:** sensibilidad, lados intercambiables, salto completo, carrera, guías y teclas reasignables. Foco visible y textos de energía y coleccionables.
 

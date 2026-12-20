@@ -47,6 +47,7 @@ func _against(course: Node, direction: float) -> int:
 
 func _sample(main: Node, course: Node, hero: DiegoPlayer, index: int, direction: float, mirrored: bool) -> void:
 	main.settings.classic_touch = true
+	main.settings.legacy_touch_zones = true
 	main.settings.left_handed = mirrored
 	main.settings.show_touch = true
 	main.touch.refresh()

@@ -49,6 +49,7 @@ func _run() -> void:
 		for crossing in controlled:
 			coverage = coverage and field.pools.any(func(p: Dictionary):
 				return p.left == crossing.left_bank and p.right == crossing.right_bank and p.cross == crossing)
+		_check_eruption_reach(field, phase)
 		var well: Dictionary = field.pools.filter(func(p): return p.cross == controlled.front())[0]
 		var y: float = field.surface(well)
 		_check(coverage and field.vents_open(well) and y >= 700.0, "Cauce continuo debajo de todos los pasos principales")
@@ -137,3 +138,27 @@ func _run() -> void:
 	await preload("res://tools/tests/audio_cleanup.gd").flush(self)
 	print("CAUCE VOLCÁNICO: %d comprobaciones, %d fallos" % [checks, failures])
 	quit(0 if failures == 0 else 1)
+
+
+func _check_eruption_reach(field: Node2D, phase: int) -> void:
+	for pool: Dictionary in field.pools:
+		if not field.vents_open(pool):
+			continue
+		var launch: float = pool.period - pool.offset
+		var apex: float = pool.velocity / field.GRAVITY
+		var surface: float = field.surface(pool)
+		var top: Vector2 = field.ball_at(pool, launch + apex)
+		var at_launch: Vector2 = field.ball_at(pool, launch - 0.01)
+		var at_return: Vector2 = field.ball_at(pool, launch + 2.0 * apex + 0.01)
+		var highest := surface
+		if is_instance_valid(pool.cross):
+			for mode in [1, 2]:
+				for deck: Rect2 in pool.cross.supports_for(mode):
+					highest = minf(highest, deck.position.y)
+		var raised_minimum: float = [240.0, 270.0, 305.0][phase - 1]
+		_check(top.is_finite() and is_equal_approx(top.x, pool.vent)
+			and top.y <= minf(surface - raised_minimum, highest - 105.0),
+			"8-%d: el ápice del x=%.0f cruza la altura del salto sobre sus apoyos" % [phase, pool.vent])
+		_check(not at_launch.is_finite() and not at_return.is_finite()
+			and launch - field.WARNING >= 2.3 and 2.0 * apex < 1.55,
+			"8-%d: aviso y más de dos segundos de paso libre en x=%.0f" % [phase, pool.vent])

@@ -100,6 +100,7 @@ func _ruins() -> void:
 	hero.respawn(Vector2(702.0, 600.0))
 	hero.invulnerability = 99
 	main.settings.classic_touch = true
+	main.settings.legacy_touch_zones = true
 	main.settings.left_handed = true
 	main.settings.show_touch = true
 	main.touch.refresh()

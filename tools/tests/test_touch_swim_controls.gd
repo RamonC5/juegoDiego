@@ -81,6 +81,7 @@ func _run() -> void:
 		for left_handed in [false, true]:
 			_main.settings.left_handed = left_handed
 			_main.settings.classic_touch = true
+			_main.settings.legacy_touch_zones = true
 			_main.settings.show_touch = true
 			_main.settings.gesture_scale = 1.0
 			_touch_ui.refresh()

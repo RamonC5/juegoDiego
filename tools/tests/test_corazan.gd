@@ -4,7 +4,7 @@ extends "res://tools/tests/test_forest_route.gd"
 const SCENE := preload("res://game/boot/coral_boss.tscn")
 const MENU := preload("res://game/boot/coral_adventures.tscn")
 const ID := "world_02_boss"
-const MOVE_POINT := Vector2(947, 364)
+const MOVE_POINT := Vector2(333, 364)
 const ACTION_POINT := Vector2(1096, 452)
 var boss: CorazanBoss
 var arena: CoralBossStage

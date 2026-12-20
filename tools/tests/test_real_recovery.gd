@@ -54,6 +54,7 @@ func run() -> void:
 		enemy._contact.monitoring = false
 		enemy._stomp.collision_layer = 0
 	main.settings.classic_touch = true
+	main.settings.legacy_touch_zones = true
 	main.settings.show_touch = true
 	main.settings.left_handed = false
 	main._apply_settings()

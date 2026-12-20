@@ -17,6 +17,7 @@ func _run() -> void:
 		stage = main.stage
 		hero = main.player
 		main.settings.classic_touch = true
+		main.settings.legacy_touch_zones = true
 		main.settings.left_handed = i == 2
 		main.touch.refresh()
 		await _step(6)

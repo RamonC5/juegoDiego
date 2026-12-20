@@ -1,10 +1,11 @@
 # Mandos de campaña: gestos y cruceta opcional
 
-Desde 0.36.1 vuelven los gestos de 0.35 como modo táctil inicial: arrastra
-para moverte, toca el lado opuesto para saltar a altura completa, y toca
-el lado de movimiento para coger o lanzar. En Coral, los gestos conservan
-la dirección libre y la brazada. La actualización cambia el modo táctil
-sin borrar las demás preferencias. Si eliges botones después, se guardan.
+Desde 0.43, los gestos conservan la dirección analógica a la izquierda, y
+Acción a la derecha funciona al soltar un toque corto, incluso fuera del
+indicador de Acción. El botón SALTO / BRAZADA ocupa una zona exclusiva en
+ese lado. Un deslizamiento, un contacto cancelado o una transición entre
+tierra y agua no lanzan por error. Se pueden invertir los lados y volver
+a la distribución de 0.36.1 desde Pausa sin borrar ajustes ni partidas.
 
 El modo opcional tiene cruceta visible y dos botones separados. En tierra,
 izquierda y derecha mueven, arriba trepa y abajo agacha. Se puede deslizar el

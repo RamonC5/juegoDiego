@@ -59,6 +59,7 @@ func _verify_scene(scratch: String, number: int, id: String) -> void:
 	collection.register_level(id, stage.collection_progress._manifests.get(id, {}))
 	stage.collection_progress = collection
 	game.settings.classic_touch = true
+	game.settings.legacy_touch_zones = true
 	game.settings.show_touch = true
 	game.settings.gesture_scale = 1.0
 	game.settings.left_handed = false
@@ -228,6 +229,7 @@ func _verify_manual_hatch(water: CoralWater, wreck: CoralWreck, label: String) -
 		label + ": junto a la rueda, Acción todavía lanza un objeto sostenido")
 	payload.queue_free()
 	game.settings.classic_touch = true
+	game.settings.legacy_touch_zones = true
 	game.touch.refresh()
 	hero.respawn(wheel + Vector2(0, 49))
 	await _step(6)

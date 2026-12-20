@@ -159,7 +159,7 @@ func _verify_high_fruit(feeder: Node2D) -> void:
 	hero.velocity = Vector2.ZERO
 	await _step(20)
 	_check(approach.carries(hero) and mount.rider == hero, "Ramón aterriza en la rama que le acerca al fruto")
-	var jump := Vector2(975, 340)
+	var jump: Vector2 = pad.control_rect(&"jump").get_center()
 	_touch(1, jump, true)
 	await _step(4)
 	_touch(1, jump, false)

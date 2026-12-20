@@ -34,6 +34,7 @@ func _capture() -> void:
 	_main.settings.automatic_run = true
 	_main.settings.full_jump = false
 	_main.settings.classic_touch = true
+	_main.settings.legacy_touch_zones = true
 	_main.settings.show_touch = true
 	_main.settings.show_gesture_hints = true
 	_main._apply_settings()

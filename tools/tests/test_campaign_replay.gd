@@ -144,16 +144,16 @@ func _real_forest_jump(route: Node, challenge: REPLAY) -> void:
 		await _ticks(1)
 		if branch._load_time >= branch.BEST_START:
 			break
-	var x: float = route.touch.size.x * 0.25
+	var jump: Vector2 = route.touch.control_rect(&"jump").get_center()
 	var event := InputEventScreenTouch.new()
 	event.index = 4
-	event.position = Vector2(x, route.touch.size.y * 0.66)
+	event.position = jump
 	event.pressed = true
 	root.push_input(event, true)
 	await _ticks(3)
 	event = InputEventScreenTouch.new()
 	event.index = 4
-	event.position = Vector2(x, route.touch.size.y * 0.66)
+	event.position = jump
 	event.pressed = false
 	root.push_input(event, true)
 	_check(challenge.marks.has(branch.name), "Rebote real cronometrado con gesto clásico gana un sello")

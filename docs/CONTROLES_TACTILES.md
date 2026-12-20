@@ -12,7 +12,19 @@ Revisión del 15 de octubre de 2026, solicitada tras probar los botones del entr
 
 Esta distribución es una adaptación para las acciones existentes de Diego, no una reproducción exacta de otro juego. Los valores de sensibilidad requieren valoración jugando en los dispositivos físicos.
 
-## Distribución actual · doble salto (17 de octubre de 2026)
+## Distribución predeterminada desde 0.43
+
+- **Izquierda:** arrastre horizontal para marcha y carrera; arriba para trepar,
+  abajo para agacharse y dirección libre de 360° en el agua. Un toque quieto
+  en esta mitad no activa ningún objeto.
+- **Derecha:** un toque corto y sin arrastre ejecuta Acción al soltar. El
+  botón independiente **SALTO / BRAZADA** actúa al apoyar; en tierra admite
+  una segunda pulsación para el doble salto.
+- Cada dedo conserva su función hasta soltar, aunque cruce de lado. Se puede
+  mover y actuar a dos pulgares. Pausa permite invertir las mitades, elegir
+  la cruceta o recuperar la distribución anterior.
+
+## Distribución anterior · doble salto (17 de octubre de 2026)
 
 | Zona | Gesto | Resultado |
 | --- | --- | --- |

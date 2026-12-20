@@ -101,13 +101,13 @@ class ForestReadinessTests(unittest.TestCase):
                 patch("test_android_apk.time.sleep"), \
                 patch("test_android_apk.logs", side_effect=records), \
                 patch("test_android_apk.screenshot"):
-            result = exercise_platform_posture(ClassicGestures(1200, 800), "test")
+            result = exercise_platform_posture(ClassicGestures(1200, 800, (.94, .90)), "test")
         self.assertTrue(result["stood_under_platform"])
         self.assertFalse(result["teleported"])
-        self.assertEqual(adb_mock.call_args_list[0].args, ("shell", "input swipe 684 552 1116 552 1800"))
-        self.assertEqual(adb_mock.call_args_list[1].args, ("shell", "input swipe 888 384 888 656 900"))
+        self.assertEqual(adb_mock.call_args_list[0].args, ("shell", "input swipe 108 552 540 552 1800"))
+        self.assertEqual(adb_mock.call_args_list[1].args, ("shell", "input swipe 312 384 312 656 900"))
         self.assertEqual(adb_mock.call_args_list[2].args,
-                         ("shell", "input swipe 264 464 264 464 290; input swipe 684 552 1116 552 760"))
+                         ("shell", "input swipe 1128 720 1128 720 290; input swipe 108 552 540 552 760"))
 
     def test_classic_steps_off_the_root_shelf_after_landing_high(self):
         # Registro de Actions 277: volver a la izquierda desde x=654
@@ -122,11 +122,11 @@ class ForestReadinessTests(unittest.TestCase):
                 patch("test_android_apk.time.sleep"), \
                 patch("test_android_apk.logs", side_effect=records), \
                 patch("test_android_apk.screenshot"):
-            result = exercise_platform_posture(ClassicGestures(1200, 800), "test")
+            result = exercise_platform_posture(ClassicGestures(1200, 800, (.94, .90)), "test")
         self.assertTrue(result["stood_under_platform"])
         moves = [args.args[-1] for args in adb_mock.call_args_list]
-        self.assertIn("input swipe 1116 552 660 552 340", moves)
-        self.assertEqual(moves.count("input swipe 684 552 1116 552 670"), 2)
+        self.assertIn("input swipe 540 552 84 552 340", moves)
+        self.assertEqual(moves.count("input swipe 108 552 540 552 670"), 2)
 
     def test_prologue_uses_real_tap_drag_and_return_to_map(self):
         map_line = "SUPER_DIEGO_MAP_READY worlds=8 unlocked=world_01,world_02 forest=0.2100,0.44 locked=0.6100,0.48"
@@ -143,7 +143,7 @@ class ForestReadinessTests(unittest.TestCase):
                 patch("test_android_apk.screenshot") as capture:
             self.assertEqual(play_prologue_from_map("nuevo", 2000, 1000), map_line + "\n" + map_line)
         self.assertEqual(adb_mock.call_args_list[0].args, ("shell", "input", "tap", "600", "240"))
-        self.assertEqual(adb_mock.call_args_list[1].args, ("shell", "input swipe 1140 690 1860 690 1550"))
+        self.assertEqual(adb_mock.call_args_list[1].args, ("shell", "input swipe 180 690 900 690 1550"))
         self.assertEqual(adb_mock.call_args_list[3].args, ("shell", "input", "tap", "140", "64"))
         self.assertEqual(waits.call_args_list[2].args[0], PROLOGUE_VOICE)
         self.assertEqual(waits.call_args_list[-1].args[-1], 1)

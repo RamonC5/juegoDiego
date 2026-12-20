@@ -5,6 +5,9 @@ const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const VIEW := preload("res://game/assets/textures/entrance/adventure_scenes_v001.png")
 const MAGMA_CROP := Rect2(529, 1458, 478, 76)
 const NORMAL_Y := 714.0
+const BASE_LIFT := [244.0, 276.0, 312.0]
+const CLEARANCE := [110.0, 121.0, 137.0]
+const VALVE_MODES := [1, 2]
 const BALL_RADIUS := 15.0
 const WARNING := 1.03
 const SPAN_PAD := 5.0
@@ -61,8 +64,19 @@ func _add_pool(left: float, right: float, crossing: Node2D) -> void:
 		if decks.size() >= 3:
 			var at := mini(decks.size() - 2, floori((decks.size() - 2) / 2.0) + slot % 2)
 			vent = (decks[at].end.x + decks[at + 1].position.x) * 0.5
-	var period: float = [4.55, 4.12, 3.75][stage.DEFINITION.level_number - 1]
-	var lift: float = [169.0, 205.0, 220.0][stage.DEFINITION.level_number - 1]
+	var phase := stage.DEFINITION.level_number - 1
+	var period: float = [4.55, 4.12, 3.75][phase]
+	var lift: float = BASE_LIFT[phase]
+	if is_instance_valid(crossing):
+		# Alcanzar el arco del salto incluso cuando está abierta la galería
+		# alta. Tomar los apoyos de ambos circuitos; cambiar de válvula nunca
+		# cambia la velocidad de una bola que ya está en el aire.
+		var highest_deck := NORMAL_Y
+		for mode in VALVE_MODES:
+			for deck: Rect2 in crossing.supports_for(mode):
+				highest_deck = minf(highest_deck, deck.position.y)
+		var launch_surface: float = crossing.lava_surface() if crossing.phase_number == 3 else NORMAL_Y
+		lift = maxf(lift, launch_surface - highest_deck + CLEARANCE[phase])
 	pools.append({"left": left, "right": right, "cross": crossing, "vent": vent,
 		"period": period, "velocity": sqrt(2.0 * GRAVITY * lift), "lift": lift,
 		"clock": 0.0, "offset": float(slot % 3) * 0.17, "spent": false,

@@ -101,6 +101,7 @@ func _run() -> void:
 func _through_touch(main: Node2D, actor: BiomeEnemy) -> void:
 	var hero: DiegoPlayer = main.player
 	main.settings.classic_touch = true
+	main.settings.legacy_touch_zones = true
 	main.settings.left_handed = false
 	main.touch.refresh()
 	for enemy in main.stage.enemies:

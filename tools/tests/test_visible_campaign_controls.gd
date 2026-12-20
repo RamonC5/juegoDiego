@@ -81,7 +81,7 @@ func _load_settings(path: String) -> ControlSettings:
 func _check_default_profiles() -> void:
 	var path := "user://revisar-mandos-%d.cfg" % Time.get_ticks_usec()
 	var fresh := _load_settings(path)
-	_check(fresh.classic_touch, "una partida nueva abre con gestos clásicos")
+	_check(fresh.classic_touch and not fresh.legacy_touch_zones, "una partida nueva separa Acción de los gestos")
 	fresh.free()
 	var legacy := ConfigFile.new()
 	legacy.set_value("controls", "classic_touch", false)
@@ -90,15 +90,16 @@ func _check_default_profiles() -> void:
 	legacy.set_value("audio", "music_volume", 0.39)
 	legacy.save(path)
 	var migrated := _load_settings(path)
-	_check(migrated.classic_touch and migrated.left_handed
+	_check(migrated.classic_touch and not migrated.legacy_touch_zones and migrated.left_handed
 		and is_equal_approx(migrated.gesture_scale, 1.24)
 		and is_equal_approx(migrated.music_volume, 0.39),
 		"0.36.0 vuelve a gestos sin perder mano, tamaño ni volumen")
 	migrated.classic_touch = false
+	migrated.legacy_touch_zones = true
 	migrated.save()
 	migrated.free()
 	var chosen := _load_settings(path)
-	_check(not chosen.classic_touch and chosen.left_handed,
+	_check(not chosen.classic_touch and chosen.legacy_touch_zones and chosen.left_handed,
 		"una elección posterior de cruceta persiste al reiniciar")
 	chosen.free()
 	DirAccess.remove_absolute(path)
@@ -113,19 +114,52 @@ func _classic_at(spawn: Vector2, mirrored: bool, id: String) -> void:
 	game._apply_settings()
 	pad.refresh()
 	await _neutral_at(spawn)
-	var slide := Vector2(365 if mirrored else 873, 475)
-	var jump := Vector2(960 if mirrored else 270, 460)
+	var slide := Vector2(873 if mirrored else 365, 475)
+	var action := Vector2(265 if mirrored else 965, 398)
+	var jump := pad.control_rect(&"jump").get_center()
+	_touch(7, slide, true)
+	_touch(7, slide, false)
+	_check(not hero.controls.consume(&"grab_throw") and not hero.controls.consume(&"jump")
+		and is_zero_approx(hero.controls.horizontal()), id + ": un toque en dirección no acciona ni salta")
+	_touch(7, action, true)
+	_drag(7, action + Vector2(0, 75))
+	_drag(7, action)
+	_touch(7, action, false)
+	_check(not hero.controls.consume(&"grab_throw") and not hero.controls.consume(&"jump")
+		and not hero.controls.held(&"crouch"), id + ": arrastrar por Acción no cambia postura ni dispara")
+	_touch(7, action, true)
+	_touch(7, action, false)
+	_check(hero.controls.consume(&"grab_throw") and not hero.controls.consume(&"grab_throw")
+		and not hero.controls.consume(&"jump"), id + ": toque libre de Acción genera una sola orden")
+	_touch(7, slide, true)
+	_drag(7, slide + Vector2(0, 65))
+	var crouch_only := hero.controls.held(&"crouch") and not hero.controls.held(&"climb_up")
+	_touch(7, slide + Vector2(0, 65), false)
+	_touch(7, slide, true)
+	_drag(7, slide - Vector2(0, 65))
+	_check(crouch_only and hero.controls.held(&"climb_up")
+		and not hero.controls.held(&"crouch") and not hero.controls.consume(&"grab_throw"),
+		id + ": arriba y abajo son gestos distintos sin Acción")
+	_touch(7, slide - Vector2(0, 65), false)
 	_touch(0, slide, true)
 	_drag(0, slide + Vector2(110, 0))
 	await _step(8)
 	var moved := hero.position.x > spawn.x + 8.0 and hero.controls.horizontal() > 0.95
+	_touch(7, action, true)
+	_touch(7, action, false)
+	_check(hero.controls.consume(&"grab_throw") and hero.controls.horizontal() > 0.95,
+		id + ": Acción con el otro pulgar no suelta la dirección")
 	_touch(1, jump, true)
 	_touch(1, jump, false)
 	await _step(9)
 	_check(moved and not hero.controls.direct_touch_scheme and hero.controls.horizontal() > 0.95
 		and hero.position.y < spawn.y - 42.0 and hero.velocity.x > 0.0 and not hero.crouching,
 		id + ": arrastre y salto clásico a dos pulgares" + (" con manos invertidas" if mirrored else ""))
-	_touch(0, slide + Vector2(110, 0), false)
+	var over: Vector2 = slide + Vector2(-335 if mirrored else 335, 0)
+	_drag(0, over)
+	_touch(0, over, false)
+	_check(is_zero_approx(hero.controls.horizontal()) and not hero.controls.consume(&"grab_throw"),
+		id + ": soltar el arrastre en la otra mitad no activa Acción")
 
 
 func _run() -> void:
@@ -246,6 +280,20 @@ func _forest_precision(at: Vector2) -> void:
 	root.size = Vector2i(1024, 768)
 	root.content_scale_size = root.size
 	await _step(4)
+	_set_layout(true)
+	game.settings.classic_touch = true
+	pad.refresh()
+	var tablet_action := Vector2(pad.size.x * 0.25, pad.size.y * 0.55)
+	_touch(7, tablet_action, true)
+	_touch(7, tablet_action, false)
+	_check(hero.controls.consume(&"grab_throw") and pad._play_area.encloses(pad.control_rect(&"jump"))
+		and not hero.controls.consume(&"jump"), "Acción zurda en tablet 4:3 sin salto")
+	_key(1, &"jump", true)
+	_key(2, &"jump", true)
+	_check(hero.controls.consume(&"jump") and not hero.controls.consume(&"jump"),
+		"dos dedos en el mismo botón no gastan ambos saltos")
+	_key(2, &"jump", false)
+	_key(1, &"jump", false)
 	_set_layout(true)
 	_check(pad.control_rect(&"jump").get_center().x < pad.size.x * 0.5
 		and pad._play_area.encloses(pad.control_rect(&"jump"))

@@ -8,17 +8,17 @@ La escena de arranque abre **Bosque Esmeralda 1-1**, y Pausa permite volver a la
 
 | Acción | Android y tablet Windows | Teclado inicial | Mando |
 | --- | --- | --- | --- |
-| Moverse | Arrastrar horizontalmente desde cualquier punto de la mitad derecha; soltar para parar | A / D o flechas | Cruceta o palanca izquierda |
-| Saltar / doble salto | Pulsar una vez en la mitad izquierda y otra vez durante el vuelo | Espacio, dos pulsaciones | A, dos pulsaciones |
-| Trepar por liana | Mientras está agarrado, arrastrar arriba en la mitad derecha y mantener; soltar conserva la altura | W / flecha arriba (reasignable) | Cruceta arriba o palanca izquierda hacia arriba |
-| Agacharse / avanzar agachado | Deslizar abajo en la mitad derecha y arrastrar horizontalmente con el mismo dedo; soltar para levantarse cuando haya espacio | S / flecha abajo (reasignable) | Cruceta abajo o palanca izquierda hacia abajo |
-| Recoger / lanzar | Toque corto en cualquier punto de la mitad derecha; también se lanza mientras salta | E | X |
+| Moverse | Arrastrar horizontalmente desde cualquier punto de la mitad izquierda; soltar para parar | A / D o flechas | Cruceta o palanca izquierda |
+| Saltar / doble salto | Pulsar SALTO una vez y otra vez durante el vuelo | Espacio, dos pulsaciones | A, dos pulsaciones |
+| Trepar por liana | Mientras está agarrado, arrastrar arriba en la mitad izquierda y mantener; soltar conserva la altura | W / flecha arriba (reasignable) | Cruceta arriba o palanca izquierda hacia arriba |
+| Agacharse / avanzar agachado | Deslizar abajo en la mitad izquierda y arrastrar horizontalmente con el mismo dedo; soltar para levantarse cuando haya espacio | S / flecha abajo (reasignable) | Cruceta abajo o palanca izquierda hacia abajo |
+| Recoger / lanzar | Toque corto en la mitad derecha, fuera de SALTO y del HUD; también se lanza mientras salta | E | X |
 | Correr | Arrastre largo; carrera con arrastre corto opcional | Mayús o carrera automática | B o carrera automática |
 | Pausar / ajustar | Botón Pausa | Escape | Start |
 
 En **Pausa y controles** se pueden cambiar las teclas, activar carrera con arrastres cortos, usar salto completo en teclado y mando, intercambiar las mitades y ajustar el recorrido de los gestos. Los ajustes se guardan en `user://controls.cfg`, separados del futuro progreso. Android siempre permite gestos; en Windows están activados de inicio y también se pueden probar con el ratón. El ajuste anterior de tamaño se migra a recorrido, conservando las demás preferencias.
 
-No hay botones de juego fijos. Cada dedo conserva su función al cruzar el centro; se puede mover, saltar y actuar simultáneamente. El origen horizontal sigue al dedo en arrastres largos para facilitar invertir la dirección. Cancelar un contacto, pausar o perder el foco libera la entrada correspondiente. Los trazos solo aparecen al tocar y las guías superpuestas permanecen ocultas y las instrucciones se consultan en pausa. Se respetan el área segura y la relación de aspecto. El menú conserva contraste alto, foco de teclado, navegación de mando y desplazamiento. [Referencias y detalle de los gestos](CONTROLES_TACTILES.md).
+SALTO y el indicador de ACCIÓN están en el lado opuesto al gesto de dirección. Cada dedo conserva su función al cruzar el centro; se puede mover, saltar y actuar simultáneamente. El origen horizontal sigue al dedo en arrastres largos para facilitar invertir la dirección. Cancelar un contacto, pausar o perder el foco libera la entrada correspondiente. Los trazos solo aparecen al tocar y las guías superpuestas permanecen ocultas y las instrucciones se consultan en pausa. Se respetan el área segura y la relación de aspecto. El menú conserva contraste alto, foco de teclado, navegación de mando y desplazamiento. [Referencias y detalle de los gestos](CONTROLES_TACTILES.md).
 
 ## Movimiento inicial
 

@@ -36,6 +36,7 @@ func _run() -> void:
 		hero = main.player
 		side = n % 2 == 0
 		main.settings.classic_touch = true
+		main.settings.legacy_touch_zones = true
 		main.settings.show_touch = true
 		main.settings.left_handed = side
 		main.touch.refresh()

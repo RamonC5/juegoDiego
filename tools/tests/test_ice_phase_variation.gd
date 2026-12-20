@@ -65,8 +65,8 @@ func _start_touch(direction: float, left_handed: bool, running: bool) -> void:
 	main.touch.refresh()
 	hero.controls.automatic_run = running
 	hero.controls.full_jump = true
-	var thumb := Vector2(335 if left_handed else 945, 350)
-	_jump_button = Vector2(945 if left_handed else 335, 350)
+	var thumb := Vector2(945 if left_handed else 335, 350)
+	_jump_button = main.touch.control_rect(&"jump").get_center()
 	_direction_button = thumb + Vector2(direction * (105.0 if running else 60.0), 0)
 	_drag(thumb, _direction_button)
 

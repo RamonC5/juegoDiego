@@ -61,6 +61,7 @@ func _run() -> void:
 	game._reward_toast.hide()
 	# Oculta solamente el dibujo de la guía táctil en la captura.
 	game.settings.classic_touch = true
+	game.settings.legacy_touch_zones = true
 	game.touch.refresh()
 	game.touch.modulate.a = 0.0
 	hero.respawn(Vector2(shore - 285, 600))
