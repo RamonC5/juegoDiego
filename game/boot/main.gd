@@ -130,7 +130,6 @@ func _process(delta: float) -> void:
 
 func _apply_settings() -> void:
 	super._apply_settings()
-	player.reduced_actor_motion = settings.menu_reduced_motion
 	backdrop.reduced_motion = settings.menu_reduced_motion
 
 
@@ -244,7 +243,7 @@ func _build_ui() -> void:
 	focus.bg_color = Color(0, 0, 0, 0)
 	focus.set_border_width_all(3)
 	focus.border_color = Color("ffd27d")
-	theme.set_stylebox("focus", "Button", focus)
+	MENU_ART.style_enamel(theme)
 	theme.set_stylebox("focus", "CheckBox", focus)
 	theme.set_icon("checked", "CheckBox", preload("res://game/assets/ui/checkbox_on.svg"))
 	theme.set_icon("unchecked", "CheckBox", preload("res://game/assets/ui/checkbox_off.svg"))
@@ -252,10 +251,10 @@ func _build_ui() -> void:
 	_top_panel = PanelContainer.new()
 	_top_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var panel_style := StyleBoxFlat.new()
-	panel_style.bg_color = Color("172c39d9")
+	panel_style.bg_color = Color("12243bec")
 	panel_style.set_corner_radius_all(18)
 	panel_style.set_border_width_all(1)
-	panel_style.border_color = Color("cda76b90")
+	panel_style.border_color = Color("eac987bf")
 	panel_style.shadow_color = Color("111d2b88")
 	panel_style.shadow_size = 4
 	panel_style.shadow_offset = Vector2(0, 2)
@@ -340,7 +339,12 @@ func _build_ui() -> void:
 	_message.add_theme_color_override("font_color", Color("fff3d0"))
 	var hint_style := StyleBoxFlat.new()
 	hint_style.bg_color = Color(0.025, 0.12, 0.10, 0.91)
-	hint_style.set_corner_radius_all(10)
+	hint_style.set_corner_radius_all(15)
+	hint_style.set_border_width_all(2)
+	hint_style.border_color = Color("7fc7b2")
+	hint_style.shadow_color = Color("0d142c98")
+	hint_style.shadow_size = 3
+	hint_style.shadow_offset = Vector2(1, 2)
 	hint_style.content_margin_left = 16
 	hint_style.content_margin_right = 16
 	hint_style.content_margin_top = 10

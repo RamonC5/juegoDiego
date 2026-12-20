@@ -9,7 +9,7 @@ const PAPER_BRIGHT := Color("fff3d4")
 const EDGE := Color("765136")
 const LEATHER := Color("513322")
 const GOLD := Color("ba8246")
-const FOCUS := Color("754018")
+const FOCUS := Color("20365f")
 const SHELL := Color("152928")
 const PALE := Color("fff0cb")
 
@@ -24,7 +24,45 @@ static func ink_plate(fill: Color, edge: Color, margin: int = 12, radius: int = 
 	box.set_border_width_all(2)
 	box.border_width_bottom = 3
 	box.set_content_margin_all(margin)
+	if radius >= 8 and fill.a > 0.0:
+		box.shadow_color = Color("261c3952")
+		box.shadow_offset = Vector2(1, 2)
+		box.shadow_size = 3
 	return box
+
+
+# Esmalte para fondos oscuros. El relieve no altera las cajas de interacción.
+static func enamel(fill: Color, rim: Color, down: bool = false) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = fill
+	box.set_corner_radius_all(15)
+	box.set_border_width_all(2)
+	box.border_width_bottom = 2 if down else 4
+	box.border_color = rim
+	box.set_content_margin_all(2)
+	box.content_margin_left = 8
+	box.content_margin_right = 8
+	if not down:
+		box.shadow_color = Color("0d142c98")
+		box.shadow_offset = Vector2(1, 2)
+		box.shadow_size = 3
+	return box
+
+
+static func style_enamel(palette: Theme) -> void:
+	palette.set_stylebox("normal", "Button", enamel(Color("1d3950"), Color("629b9e")))
+	palette.set_stylebox("hover", "Button", enamel(Color("215662"), Color("92f2d5")))
+	palette.set_stylebox("pressed", "Button", enamel(Color("11213c"), Color("ffe6a3"), true))
+	palette.set_stylebox("hover_pressed", "Button", palette.get_stylebox("pressed", "Button"))
+	palette.set_stylebox("disabled", "Button", enamel(Color("263247"), Color("566576"), true))
+	var ring := enamel(Color.TRANSPARENT, Color("fff3a8"), true)
+	ring.set_border_width_all(4)
+	ring.set_expand_margin_all(2)
+	palette.set_stylebox("focus", "Button", ring)
+	for state in ["font_color", "font_hover_color", "font_pressed_color",
+			"font_hover_pressed_color", "font_focus_color"]:
+		palette.set_color(state, "Button", Color("fff8df"))
+	palette.set_color("font_disabled_color", "Button", Color("c2d2db"))
 
 
 static func title_font() -> FontVariation:
@@ -48,12 +86,16 @@ static func decorate(parent: Control, design: StringName) -> void:
 static func style_buttons(theme: Theme, margin: int = 9) -> void:
 	theme.set_stylebox("normal", "Button", ink_plate(PAPER, Color("b18a57"), margin, 9))
 	theme.set_stylebox("hover", "Button", ink_plate(PAPER_BRIGHT, EDGE, margin, 9))
-	theme.set_stylebox("pressed", "Button", ink_plate(Color("e6c993"), EDGE, margin, 9))
+	var pressed := ink_plate(Color("e6c993"), EDGE, margin, 9)
+	pressed.shadow_size = 0
+	pressed.border_width_bottom = 2
+	theme.set_stylebox("pressed", "Button", pressed)
+	theme.set_stylebox("hover_pressed", "Button", pressed)
 	theme.set_stylebox("disabled", "Button", ink_plate(Color("e5d7b6"), Color("bcaa88"), margin, 9))
 	var focus := ink_plate(Color.TRANSPARENT, FOCUS, 0, 9)
-	focus.set_border_width_all(3)
+	focus.set_border_width_all(4)
 	theme.set_stylebox("focus", "Button", focus)
-	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
 		theme.set_color(state, "Button", INK)
 	theme.set_color("font_disabled_color", "Button", Color("594d3d"))
 	var track := ink_plate(Color("d3be96"), Color("d3be96"), 0, 3)

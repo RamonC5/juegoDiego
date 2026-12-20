@@ -4,6 +4,7 @@ extends Control
 
 signal world_requested(world_id: String)
 
+const MARK := preload("res://game/ui/menus/phase_picker_icon.gd")
 const PAINTING: Texture2D = preload("res://game/assets/textures/world_map/adventure_islands_v001.webp")
 const PAPER_ART := preload("res://game/ui/menus/adventure_paper.gd")
 const STORY := preload("res://game/features/story/campaign_story.gd")
@@ -23,8 +24,9 @@ var _trim: StyleBoxFlat
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_shackle = PAPER_ART.ink_plate(Color("ecd4a0"), Color("ecd4a0"), 0, 3)
-	_shackle.set_border_width_all(0)
+	_shackle = PAPER_ART.ink_plate(Color("ffc660"), Color("996036"), 0, 3)
+	_shackle.set_border_width_all(1)
+	_shackle.border_width_bottom = 3
 	_trim = PAPER_ART.ink_plate(Color("173431"), Color("a67d4e"), 0, 0)
 	_trim.set_border_width_all(2)
 	if progress == null:
@@ -119,7 +121,9 @@ func _draw() -> void:
 			var pulse: float = 0.0 if reduced_motion else sin(_clock * 2.2) * 2.0
 			draw_circle(center, 23 + pulse, Color(1, 0.81, 0.46, 0.22), true, -1.0, true)
 			draw_circle(center + Vector2(0, 2), 20.0, Color("694326"), true, -1.0, true)
-			draw_circle(center, 19.0, Color("e6bd77"), true, -1.0, true)
+			draw_circle(center, 19.0, Color("ffd66c"), true, -1.0, true)
+			draw_arc(center, 18.0, PI, PI * 1.6, 20, Color("fff9bf"), 2.2, true)
+			draw_circle(center, 14, Color("91edc9") if earned else Color("ffedac"), true, -1.0, true)
 			draw_arc(center, 15.0, 0, TAU, 28, Color("fff0bc"), 1.0, true)
 			if earned:
 				draw_polyline(PackedVector2Array([center + Vector2(-7, 0), center + Vector2(-2, 5),
@@ -128,8 +132,4 @@ func _draw() -> void:
 				draw_colored_polygon(PackedVector2Array([center + Vector2(-4, -8),
 					center + Vector2(8, 0), center + Vector2(-4, 8)]), Color("57361d"))
 		else:
-			draw_circle(center, 19.5, Color(0.064, 0.10, 0.10, 0.95), true, -1.0, true)
-			draw_arc(center, 18.0, 0, TAU, 28, Color("bd9564"), 1.2, true)
-			draw_arc(center + Vector2(0, -4), 6.0, PI, TAU, 16, Color("ecd4a0"), 2.5, true)
-			draw_style_box(_shackle, Rect2(center + Vector2(-8, -4), Vector2(16, 13)))
-			draw_circle(center + Vector2(0, 2), 2.0, Color("30281e"), true, -1.0, true)
+			MARK.draw_lock(self, center, _shackle)

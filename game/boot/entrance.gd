@@ -75,6 +75,14 @@ func _ready() -> void:
 	play_button.add_theme_color_override("font_focus_color", Color("173d37"))
 	play_button.add_theme_color_override("font_pressed_color", Color("173d37"))
 	play_button.add_theme_stylebox_override("hover", _style(Color("ffdb8c"), Color("fff1c7")))
+	var down := PAPER_ART.enamel(Color("e8a94b"), Color("ffecaf"), true)
+	for state in ["pressed", "hover_pressed"]:
+		play_button.add_theme_stylebox_override(state, down)
+	play_button.add_theme_color_override("font_hover_pressed_color", Color("173d37"))
+	var ring := PAPER_ART.enamel(Color.TRANSPARENT, Color("142445"), true)
+	ring.set_border_width_all(4)
+	ring.set_expand_margin_all(2)
+	play_button.add_theme_stylebox_override("focus", ring)
 	back_button = _button("‹  Inicio", show_intro)
 	back_button.name = "BackToIntro"
 	motion_button = _button("", _toggle_motion)
@@ -154,11 +162,7 @@ func _draw_prologue_action() -> void:
 
 
 func _style(fill: Color, border: Color) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = fill
-	style.set_corner_radius_all(14)
-	style.set_border_width_all(2)
-	style.border_color = border
+	var style := PAPER_ART.enamel(fill, border)
 	style.content_margin_left = 12
 	style.content_margin_right = 12
 	return style
@@ -167,14 +171,7 @@ func _style(fill: Color, border: Color) -> StyleBoxFlat:
 func _build_theme() -> void:
 	var palette := Theme.new()
 	palette.default_font_size = 19
-	palette.set_stylebox("normal", "Button", _style(Color(0.025, 0.12, 0.14, 0.96), Color("638d88")))
-	palette.set_stylebox("hover", "Button", _style(Color("245456"), Color("ffe3a3")))
-	palette.set_stylebox("pressed", "Button", _style(Color("346563"), Color("fff2cd")))
-	var focus := _style(Color(0, 0, 0, 0), Color("ffe49a"))
-	focus.set_border_width_all(4)
-	palette.set_stylebox("focus", "Button", focus)
-	palette.set_color("font_color", "Button", Color("fff2cd"))
-	palette.set_color("font_hover_color", "Button", Color("ffffff"))
+	PAPER_ART.style_enamel(palette)
 	theme = palette
 
 
