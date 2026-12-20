@@ -3,6 +3,7 @@ extends Node2D
 ## El sol alinea espejos pisando sus discos. No comparte dianas ni munición con el Bosque.
 
 const PYRAMID := preload("res://game/features/levels/biomes/solar_pyramid.gd")
+const LENS := preload("res://game/features/levels/biomes/solar_lens.gd")
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 
 const ROUTES := {
@@ -18,6 +19,7 @@ const DOOR_TOP := 125.0
 const SAND_SIDE := Color("8f6261")
 const GOLD := Color("ffe6a2")
 
+var _lenses: Array[LENS] = []
 var stage: ForestStage
 var shutter_x: float
 var discs: Array[float] = []
@@ -58,6 +60,10 @@ func _ready() -> void:
 	_barrier.shape = shape
 	_barrier.position.y = (DOOR_TOP + FLOOR_Y) * 0.5
 	stone.add_child(_barrier)
+	for i in discs.size():
+		var lens := LENS.new(stage, Vector2(discs[i] - shutter_x, FLOOR_Y - 26), i)
+		_lenses.append(lens)
+		add_child(lens)
 	stage.biome_respawned.connect(_on_respawn)
 	queue_redraw()
 
@@ -179,19 +185,4 @@ func _draw_disc(center: Vector2, id: int, active: bool) -> void:
 	ART.facet(self, tread, deck, ART.BRONZE, glow.lightened(0.23), Color("866047"))
 	draw_line(deck.position + Vector2(9, 2), Vector2(deck.end.x - 9, deck.position.y + 2),
 		Color(glow, 0.8), 1.8, true)
-	ART.rivet(self, center, 20.0 if active else 18.0, Color("956a53"))
-	draw_circle(center, 13.7, Color("604b52"), true, -1.0, true)
-	if id == 0:
-		draw_arc(center, 10.0, 0.0, TAU, 20, glow, 3.0, true)
-	elif id == 1:
-		draw_polyline(PackedVector2Array([center + Vector2(0, -11), center + Vector2(10, 8),
-			center + Vector2(-10, 8), center + Vector2(0, -11)]), glow, 3.0, true)
-	else:
-		draw_polyline(PackedVector2Array([center + Vector2(0, -11), center + Vector2(10, 0),
-			center + Vector2(0, 11), center + Vector2(-10, 0), center + Vector2(0, -11)]),
-			glow, 3.0, true)
-	if active:
-		draw_arc(center, 24.0, 0.0, TAU, 24, GOLD, 2.0, true)
-		if _hold > 0.0:
-			draw_arc(center, 29.0, -PI * 0.5, -PI * 0.5 + TAU * _hold / ALIGN_SECONDS,
-				20, GOLD, 5.0, true)
+	_lenses[id].indicate(active, id < aligned, _hold / ALIGN_SECONDS if active else 0.0)

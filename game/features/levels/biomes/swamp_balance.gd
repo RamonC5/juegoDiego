@@ -240,7 +240,19 @@ func _draw() -> void:
 	var face := PackedVector2Array([Vector2(-HALF, 0), Vector2(HALF, 0),
 		Vector2(HALF - 11, 24), Vector2(36, 31), Vector2(-70, 26), Vector2(-HALF + 13, 19)])
 	ART.facet(self, face, Rect2(-HALF, 0, HALF * 2, 31), ART.MANGROVE, Color("e1c49a"), Color("80654f"))
-	draw_line(Vector2(-HALF + 7, 0), Vector2(HALF - 8, 0), Color("9ca05b"), 3.6, true)
+	ART.physical_edge(self, Vector2(-HALF + 7, 0), Vector2(HALF - 8, 0), Color("52632e"), Color("c5dc73"))
+	# Herrajes en espiga indican qué extremo presionar; el izquierdo queda libre en la segunda ruta.
+	for side: int in [-1, 1]:
+		var binding := Vector2(side * 125, 10)
+		var cord := PackedVector2Array([binding + Vector2(-8, -9), binding + Vector2(8, 12)])
+		draw_polyline(cord, BARK.darkened(0.52), 5.0, true)
+		draw_polyline(cord, ROPE.lightened(0.38), 2.4, true)
+		if number == 3 or (side < 0 and number == 2):
+			continue
+		var mark := Vector2(side * 89, 11)
+		var cut := PackedVector2Array([mark + Vector2(-11, -3), mark + Vector2(0, 5), mark + Vector2(11, -3)])
+		draw_polyline(cut, Color("351e21"), 6.0, true)
+		draw_polyline(cut, Color("ffe6a0"), 3.3, true)
 	for x in [-134.0, -117.0, 117.0, 134.0]:
 		draw_line(Vector2(x - 3, -1), Vector2(x + 4, 23), ROPE, 3.1, true)
 	for x in [-145.0, -62.0, 62.0, 145.0]:
@@ -267,6 +279,18 @@ func _draw_basket(pivot: Vector2) -> void:
 	for i in 7:
 		var s := float(i + 1) / 8.0
 		draw_line(shell[0].lerp(shell[1], s), shell[3].lerp(shell[2], s), ROPE.darkened(0.17), 1.4, true)
+	for row in 3:
+		var ratio := float(row + 1) * 0.24
+		var start := shell[0].lerp(shell[3], ratio)
+		var end := shell[1].lerp(shell[2], ratio)
+		draw_line(start, end, BARK.darkened(0.36), 4, true)
+		draw_line(start, end, ROPE.lightened(0.18), 1.8, true)
+	if locked:
+		var clasp := BASKET + Vector2(0, 18)
+		ART.rivet(self, clasp, 10, ROPE)
+		var check := PackedVector2Array([clasp + Vector2(-6, -1), clasp + Vector2(-1, 4), clasp + Vector2(7, -5)])
+		draw_polyline(check, Color("2a2533"), 5, true)
+		draw_polyline(check, Color("cdffb0"), 2.5, true)
 	ART.slab(self, Rect2(THROW_PAD - 34, 593, 68, 7), ART.MANGROVE, Color("d6bd80"))
 	var hinge := Vector2(108, 300)
 	var pole := PackedVector2Array([hinge + Vector2(-9, -18), hinge + Vector2(9, -18),

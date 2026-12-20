@@ -52,7 +52,17 @@ func _draw() -> void:
 	for x in [-22.0, 22.0]:
 		ART.rivet(self, Vector2(x, stroke + 38), 3.3, COPPER)
 	var dial := Vector2(0, stroke + 53)
-	draw_circle(dial, 12, Color("402d31"), true, -1.0, true)
+	draw_circle(dial, 14, COPPER.darkened(0.33), true, -1.0, true)
+	draw_circle(dial, 12, Color("271d30"), true, -1.0, true)
+	draw_arc(dial, 13, PI, 1.59 * PI, 12, Color("ffe5b1"), 1.8, true)
+	for tick in 5:
+		var ray := Vector2.from_angle(PI * (0.84 + tick * 0.33))
+		draw_line(dial + ray * 7, dial + ray * 10, Color("fff2db"), 1.4, true)
+	for side in [-1, 1]:
+		var start := Vector2(side * 20, stroke + 46)
+		draw_line(start, start + Vector2(0, 14), Color("342232"), 6.0, true)
+		draw_line(start + Vector2(0, 14), start + Vector2(0, 14 - 14 * gauge),
+			Color("fff1a1") if capped else Color("ea8c55"), 3.0, true)
 	draw_arc(dial, 9.0, PI * 0.83, PI * 2.17, 15, Color("e8bb98"), 1.8, true)
 	draw_line(dial, dial + Vector2.from_angle(lerpf(PI * 0.84, PI * 2.16, gauge)) * 8,
 		Color("ffd791") if capped else Color("cbb7a4"), 2.4, true)

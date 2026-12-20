@@ -95,6 +95,13 @@ func _draw() -> void:
 			Color("bc986aa2"), 2.0, true)
 	for x in [-29.0, 29.0]:
 		draw_line(deck + Vector2(x, -6), deck + Vector2(x, 10), Color("e9cf92"), 3, true)
+	# Al tensar el cabo, las dos lazadas se cierran hasta tocar la clavija central.
+	for side: int in [-1, 1]:
+		var knot := deck + Vector2(side * lerpf(23, 8, pressure), 3)
+		var loop := PackedVector2Array([knot + Vector2(side * 4, -5), knot, knot + Vector2(side * 4, 5)])
+		draw_polyline(loop, Color("452e29"), 6.0, true)
+		draw_polyline(loop, Color("ffe5a7"), 3.0, true)
+	ART.rivet(self, deck + Vector2(0, 3), 4.7, Color("e3b46e") if active else Color("adffca"))
 	if pressure > 0.02:
 		var y := 8.0 - pressure * 2.0
 		draw_arc(Vector2(-36, y), 15.0 + 8.0 * pressure, 0.1, PI - 0.1, 16, Color("a4ddab"), 2.0, true)

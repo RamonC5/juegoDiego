@@ -1,0 +1,79 @@
+extends Node2D
+## Presentation only. The room still owns alignment, timers and collision.
+const LENS := preload("res://game/assets/textures/mechanisms/solar_lens.png")
+const GLASS := preload("res://game/features/levels/biomes/solar_lens.gdshader")
+var _glass := ShaderMaterial.new()
+var _mark := PackedVector2Array()
+var _lit := false
+var _ready_for_input := false
+var _progress := 0.0
+var _pulse := 0.0
+var _time := 0.0
+var _stage: ForestStage
+var _face := Sprite2D.new()
+
+
+func _init(stage: ForestStage, at: Vector2, symbol: int) -> void:
+	_stage = stage
+	position = at
+	_glass.shader = GLASS
+	_face.material = _glass
+	_face.texture = LENS
+	_face.scale = Vector2.ONE * (56.0 / LENS.get_width())
+	_face.show_behind_parent = true
+	add_child(_face)
+	var count := 32 if symbol == 0 else (3 if symbol == 1 else 4)
+	for i in count + 1:
+		_mark.append(Vector2.UP.rotated(TAU * i / count) * (7.5 if symbol == 0 else 9.5))
+
+
+func indicate(available: bool, selected: bool, amount: float) -> void:
+	if selected != _lit:
+		_pulse = 1.0
+	_lit = selected
+	_ready_for_input = available
+	_progress = amount
+	_glass.set_shader_parameter("focus", float(available))
+	_glass.set_shader_parameter("charge", 1.0 if selected else amount)
+	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	var hero := _stage.player
+	if not is_instance_valid(hero):
+		return
+	var dx := hero.global_position.x - global_position.x
+	if absf(dx) > 1050.0:
+		_pulse = 0.0
+		return
+	var host := _stage.get_parent()
+	var still: bool = "settings" in host and is_instance_valid(host.settings) and host.settings.menu_reduced_motion
+	_time = 0.0 if still else fmod(_time + delta, TAU * 20.0)
+	var was_pulsing := _pulse > 0.0
+	_pulse = 0.0 if still else maxf(0.0, _pulse - delta * 2.8)
+	_glass.set_shader_parameter("clock", _time)
+	_glass.set_shader_parameter("reflection", 0.0 if still else clampf(dx / 145.0, -1.0, 1.0))
+	_glass.set_shader_parameter("flash", _pulse)
+	_face.rotation = sin(_pulse * PI) * (0.22 if _lit else -0.22)
+	if (_ready_for_input and not still) or was_pulsing:
+		queue_redraw()
+
+
+func _draw() -> void:
+	draw_polyline(_mark, Color("172344"), 5.2, true)
+	draw_polyline(_mark, Color("fff7cd") if _lit or _ready_for_input else Color("c2d3dc"), 2.4, true)
+	if _lit:
+		draw_polyline(PackedVector2Array([Vector2(-5, 0), Vector2(-1, 4), Vector2(6, -4)]), Color("362342"), 2.6, true)
+	if _progress > 0.0:
+		draw_arc(Vector2.ZERO, 29, -PI / 2, TAU * _progress - PI / 2, 36, Color("fff5b4"), 3.5, true)
+	if not _ready_for_input and _pulse <= 0.0:
+		return
+	for i in 3:
+		var angle := -2.7 + 1.11 * i + 0.14 * sin(_time * 2.0 + i)
+		var ray := Vector2.from_angle(angle)
+		var point := ray * (30.0 + 9.0 * _pulse + 2.0 * sin(_time * 3.0 + i))
+		var size := 2.9 + 1.3 * cos(_time * 3.0 + i) + 2.0 * _pulse
+		var star := PackedVector2Array()
+		for j in 8:
+			star.append(point + Vector2.UP.rotated(j * PI / 4) * size * (1.0 if j % 2 == 0 else 0.27))
+		draw_colored_polygon(star, Color("fff6bd"))

@@ -153,6 +153,10 @@ func _draw() -> void:
 		draw_line(cord[2], cord[3], Color("624939"), 5.0, true)
 		draw_line(cord[0] - Vector2(1, 0), cord[1] - Vector2(1, 0), Color("dcb687"), 1.5, true)
 		draw_line(cord[2] + Vector2(1, 0), cord[3] + Vector2(1, 0), Color("dcb687"), 1.5, true)
+		for tooth in 8:
+			var ray := Vector2.from_angle(float(tooth) * TAU / 8.0 + eased * PI)
+			draw_line(axle + ray * 14, axle + ray * 21, Color("643835"), 7.0, true)
+			draw_line(axle + ray * 15, axle + ray * 20, SAND, 4.2, true)
 		ART.rivet(self, axle, 16, SAND.darkened(0.19))
 		draw_arc(axle, 11, ease(lift, 0.62) * TAU, ease(lift, 0.62) * TAU + PI * 0.85, 16, SUN, 2.0, true)
 	var beam_to := a if high_route else b
@@ -161,15 +165,44 @@ func _draw() -> void:
 	ART.rivet(self, beam_to, 8.5, Color("fbc36b"))
 	var shaft := Rect2(SOURCE.x - 8, SOURCE.y + 8, 17, 107)
 	_stone(shaft, 0.47, Color("a9886e"))
-	var blade := Vector2.from_angle(0.53 if high_route else 0.88) * 23.0
-	draw_line(SOURCE - blade, SOURCE + blade, Color("694337"), 13.0, true)
-	draw_line(SOURCE - blade, SOURCE + blade, Color("acbdb1"), 8.0, true)
-	draw_line(SOURCE - blade * 0.78 - Vector2(0, 2), SOURCE + blade * 0.58 - Vector2(0, 2), SUN, 2.6, true)
-	var tread := Rect2(PEDAL - Vector2(45, 10), Vector2(90, 8))
+	ART.slab(self, Rect2(SOURCE + Vector2(-14, 14), Vector2(28, 12)), ART.BRONZE, SAND)
+	ART.slab(self, Rect2(SOURCE + Vector2(-15, 91), Vector2(30, 13)), ART.BRONZE, SAND)
+	var host: Node = stage.get_parent() if is_instance_valid(stage) else null
+	var reduced: bool = is_instance_valid(host) and "settings" in host and is_instance_valid(host.settings) and host.settings.menu_reduced_motion
+	_profile_mirror(float(high_route) if reduced else eased)
+	var press := 0.0 if reduced else 4.0 * eased * (1.0 - eased)
+	var tread := Rect2(PEDAL - Vector2(45, 10 - press * 3.0), Vector2(90, 8))
 	ART.slab(self, tread, ART.BRONZE, SAND)
 	draw_line(tread.position + Vector2(6, 1), Vector2(tread.end.x - 6, tread.position.y + 1), SUN, 2.6, true)
-	for x in [-23, 0, 23]:
-		ART.rivet(self, PEDAL + Vector2(x, -6), 2.5, SAND)
+	for x in [-32, 32]:
+		ART.rivet(self, tread.get_center() + Vector2(x, 0), 3.0, SAND)
+	var foot := tread.get_center()
+	var notch := PackedVector2Array([foot + Vector2(-11, -9), foot, foot + Vector2(11, -9)])
+	draw_polyline(notch, Color("4a2325"), 6.0, true)
+	draw_polyline(notch, SUN, 3.0, true)
+
+
+func _profile_mirror(eased: float) -> void:
+	# La cuna de bronce sigue al torno. La salida del rayo marca el destino al instante.
+	var angle := lerpf(0.88, 0.53, eased)
+	draw_set_transform(SOURCE, angle)
+	var frame := PackedVector2Array([Vector2(-31, -4), Vector2(-24, -10),
+		Vector2(24, -10), Vector2(31, -4), Vector2(25, 8), Vector2(11, 12),
+		Vector2(0, 17), Vector2(-11, 12), Vector2(-25, 8)])
+	ART.facet(self, frame, Rect2(-31, -10, 62, 27), ART.BRONZE, Color("fff3bc"), Color("945036"))
+	draw_polyline(frame, Color("562933"), 2.6, true)
+	draw_line(frame[1], frame[2], SUN, 2.8, true)
+	var pane := PackedVector2Array([Vector2(-24, -6), Vector2(24, -6), Vector2(18, 5), Vector2(-18, 5)])
+	draw_polygon(pane, PackedColorArray([Color("f6fffe"), Color("77f1ff"), Color("24709b"), Color("5875b6")]))
+	draw_line(pane[2], pane[3], Color("ffe790"), 1.8, true)
+	var streak := lerpf(-12, 12, eased)
+	for shift: float in [-5.0, 0.0]:
+		draw_line(Vector2(streak + shift, 4), Vector2(streak + shift + 4, -5),
+			Color("f5ffffe4"), 1.6 if shift < 0 else 4.2, true)
+	for x in [-26, 26]:
+		ART.rivet(self, Vector2(x, -1), 4.8, SAND)
+	ART.rivet(self, Vector2(0, 10), 5.2, Color("52d9d4"))
+	draw_set_transform(Vector2.ZERO)
 
 
 func _stone(rect: Rect2, offset: float, tint: Color) -> void:

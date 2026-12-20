@@ -3,6 +3,7 @@ extends Node2D
 ## never closes under Diego, including when returning for a missed key.
 
 const STONE := preload("res://game/features/levels/biomes/campaign_stone_edges.gd")
+const LENS := preload("res://game/features/levels/biomes/solar_lens.gd")
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const GOLD := Color("ffe6ac")
 const AMBER := Color("e49b57")
@@ -30,6 +31,7 @@ const RETURNS := [
 const OPEN_HIGH := 1
 const OPEN_LOW := 2
 
+var _lenses: Array[LENS] = []
 var stage: ForestStage
 var phase: int
 var room_number: int
@@ -82,6 +84,11 @@ func _ready() -> void:
 	_furniture.z_index = -1
 	_furniture.draw.connect(_draw_stonework)
 	add_child(_furniture)
+	for i in _plate_data.size():
+		var diamond := _selector_start >= 0 and i > _selector_start
+		var lens := LENS.new(stage, _plate_data[i] - Vector2(0, 32), 2 if diamond else 0)
+		_lenses.append(lens)
+		add_child(lens)
 	stage.biome_respawned.connect(_on_respawn)
 
 
@@ -270,19 +277,7 @@ func _draw_mirror(i: int) -> void:
 	var plinth := Rect2(spot - Vector2(27, 8), Vector2(54, 7))
 	ART.slab(self, plinth, ART.BRONZE, tint)
 	draw_line(center, spot - Vector2(0, 7), Color("ae795e"), 9, true)
-	ART.rivet(self, center, 18, Color("9b694c"))
-	var disc := PackedVector2Array([center + Vector2(-12, -9), center + Vector2(10, -11),
-		center + Vector2(13, 9), center + Vector2(-8, 11)])
-	draw_polygon(disc, PackedColorArray([Color("ddd1af"), Color("b0b4a1"), Color("677780"), Color("806761")]))
-	draw_line(center + Vector2(-9, -5), center + Vector2(8, -8),
-		Color("fff0b7") if is_selected else Color("dad1a8"), 1.5, true)
-	if _selector_start >= 0 and i > _selector_start:
-		draw_polyline(PackedVector2Array([center - Vector2(0, 9), center + Vector2(8, 0),
-			center + Vector2(0, 9), center - Vector2(8, 0), center - Vector2(0, 9)]), tint, 2.0, true)
-	else:
-		draw_arc(center, 7.5, 0.0, TAU, 17, tint, 2.4, true)
-	if i == _target and hold > 0.0:
-		draw_arc(center, 20.0, -PI * 0.5, -PI * 0.5 + TAU * hold / HOLD, 16, GOLD, 3.6, true)
+	_lenses[i].indicate(active and passage == 0, is_selected, hold / HOLD if i == _target else 0.0)
 
 
 func _draw_shutter(which: int, from: float, to: float) -> void:
