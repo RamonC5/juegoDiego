@@ -45,3 +45,7 @@ La ejecución 313 detectó que un perfil antiguo con 1-2 superada y sin 1-1 enfo
 ## Apoyos y terreno
 
 Ocho cornisas ilustradas en terrain.webp. El atlas aporta extremos de raíz, coral, arenisca, hielo, amatista, madera atada, piedra alada y basalto remachado. Se alinea por la mediana del primer píxel opaco (25, 25, 19, 21, 24, 23, 19, 24). Las juntas de tramos anchos solapan los extremos y las piezas estrechas conservan el ornamento central. Se mantienen bases y estratos, los avisos del hielo y la onda de cristal. Sin cambios en dimensiones ni tiempos de colisión. Prueba local de troncos móviles, 27 comprobaciones correctas. Faltan vistas posteriores de continuidad, cantos y sombras.
+
+## Pinceladas compartidas
+
+Se ha importado fx.webp, con 16 imágenes transparentes. PaintedFX selecciona una región de 160 px por referencia. Se comparte entre escena, desplazamiento y combate, sin emitir nodos. Se retoman en paralelo fauna, guardianes, actores, mecanismos, menús y galería. Las importaciones locales incluyen los atlas de galería, retirada, piezas móviles e interfaz.
