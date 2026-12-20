@@ -100,6 +100,15 @@ func _verify_wreck(water: CoralWater, wreck: CoralWreck, id: String, number: int
 	if wreck.pulsed:
 		_check(wreck.current_modifier(rush, 1.7).w > 1.9 * wreck.current_modifier(rush, 0.1).w,
 			label + ": la fuerza cambia con el pulso")
+		var strong := wreck.stroke_boost(rush, Vector2(direction, -0.1), 1.7)
+		var slack := wreck.stroke_boost(rush, Vector2(direction, -0.1), 0.1)
+		_check(strong.y < slack.y * 2.5,
+			label + ": entrar en la bocana durante el pulso fuerte aumenta la subida")
+	elif not wreck.boarded:
+		var boost := wreck.stroke_boost(rush, Vector2(direction, -0.08), 0.0)
+		_check(boost.x * direction > 19.0 and boost.y < 0.0
+			and wreck.stroke_boost(rush, Vector2(-direction, -0.08), 0.0).is_zero_approx(),
+			label + ": el casco de ensayo amplifica la brazada solo a favor de la corriente")
 	var entrance := at + Vector2(-320.0 * direction, 166.0)
 	var exit := at + Vector2(320.0 * direction, 166.0)
 	hero.respawn(entrance)
@@ -148,6 +157,24 @@ func _verify_wreck(water: CoralWater, wreck: CoralWreck, id: String, number: int
 			await _step(14)
 			await RenderingServer.frame_post_draw
 			_check(root.get_texture().get_image().save_png(path) == OK, "captura real 2-2")
+	if wreck.cargo_rigged:
+		var net := wreck.get_node_or_null("SuspendedCargoNet") as AnimatableBody2D
+		_check(is_instance_valid(net) and net.collision_layer == 1 and net.position.y > -170.0,
+			label + ": la red cerrada tiene colisión visible de terreno")
+		# Desde la concha se baja a la rueda con los mismos gestos; no
+		# recolocar entre la rueda, el repliegue y la salida lateral.
+		_touch(MOVE, MOVE_AT, true)
+		var reached_wheel := await _go(water, wreck.wheel_world() + Vector2(0, 50))
+		_touch(MOVE, MOVE_AT, false)
+		_touch(MOVE, MOVE_AT, true)
+		_touch(MOVE, MOVE_AT, false)
+		await _step(40)
+		_check(reached_wheel and wreck.hatch_routed_low and net.position.y < -234.0,
+			label + ": Acción en la rueda iza la red física antes del cruce")
+		_touch(MOVE, MOVE_AT, true)
+		var rose := await _go(water, at + Vector2(18.0, -126.0))
+		_touch(MOVE, MOVE_AT, false)
+		_check(rose and hero.swim_water == water, label + ": sube a la ruta alta sin salir del agua")
 	_touch(MOVE, MOVE_AT, true)
 	var side := await _go(water, at + Vector2(305.0, -126.0))
 	var returned := await _go(water, at + Vector2(320.0, 166.0))
@@ -155,6 +182,11 @@ func _verify_wreck(water: CoralWater, wreck: CoralWreck, id: String, number: int
 	_check(side and returned and not hero.dead and hero.swim_water == water,
 		label + ": salida lateral de la escotilla de vuelta al trayecto, sin reiniciar")
 	if number == 2 and index == 0:
+		_check(wreck._cargo_departed, label + ": cruzar la red abierta registra el tramo de dominio")
+		wreck.reset_route(at - Vector2(310.0, 0.0))
+		await _step(4)
+		_check(not wreck.hatch_routed_low and wreck.cargo_center().y > -170.0,
+			label + ": el guardado anterior devuelve red y compuerta a su posición")
 		await _verify_manual_hatch(water, wreck, label)
 
 

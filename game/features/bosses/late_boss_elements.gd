@@ -13,6 +13,8 @@ var lever: AnimatableBody2D
 var tilt := 0.0
 var loaded_charge := 0.0
 var air_lift := false
+var reached_top_in_lift := false
+var _entered_low_in_lift := false
 
 
 func _ready() -> void:
@@ -38,10 +40,24 @@ func _ready() -> void:
 func reset_elements() -> void:
 	loaded_charge = 0.0
 	air_lift = false
+	reached_top_in_lift = false
+	_entered_low_in_lift = false
 	tilt = 0.0
 	if is_instance_valid(lever):
 		lever.rotation = 0.0
 	queue_redraw()
+
+
+func is_on_trunk() -> bool:
+	if not is_instance_valid(lever) or not is_instance_valid(boss.hero) or not boss.hero.is_on_floor():
+		return false
+	var feet := lever.to_local(boss.hero.global_position)
+	if absf(feet.x) >= 91.0 or absf(feet.y) >= 11.0:
+		return false
+	for i in boss.hero.get_slide_collision_count():
+		if boss.hero.get_slide_collision(i).get_collider() == lever:
+			return true
+	return false
 
 
 func tick(delta: float) -> void:
@@ -54,21 +70,25 @@ func tick(delta: float) -> void:
 		var bias := 0.0
 		# La lista de contactos puede conservar un cuadro el cuerpo previo
 		# cuando se reaparece. Confirma los pies antes de transferir peso.
-		var feet := lever.to_local(hero.global_position)
-		if hero.is_on_floor() and absf(feet.x) < 91.0 and absf(feet.y) < 11.0:
-			for i in hero.get_slide_collision_count():
-				if hero.get_slide_collision(i).get_collider() == lever:
-					bias = clampf((hero.global_position.x - lever.global_position.x) / 64.0, -1.0, 1.0)
-					break
+		if is_on_trunk():
+			bias = clampf((hero.global_position.x - lever.global_position.x) / 64.0, -1.0, 1.0)
 		if absf(bias) > 0.26:
 			loaded_charge = minf(1.0, loaded_charge + delta)
 		tilt = move_toward(tilt, 0.25 * bias, 1.1 * delta)
 		lever.rotation = tilt
 	if kind == "alisol":
 		air_lift = boss.attack == "wave" and boss.state in [CampaignBoss.State.WARNING, CampaignBoss.State.ATTACK]
+		if not air_lift:
+			reached_top_in_lift = false
+			_entered_low_in_lift = false
 		if air_lift and not hero.is_on_floor() and hero._action != &"hurt" and hero.controls.enabled:
 			for jet: Rect2 in WIND_POCKETS:
 				if jet.has_point(to_local(hero.global_position)):
+					var depth := (hero.global_position.y - jet.position.y) / jet.size.y
+					if depth >= 0.45:
+						_entered_low_in_lift = true
+					if _entered_low_in_lift and depth <= 0.28:
+						reached_top_in_lift = true
 					# El salto sigue siendo del jugador; la corriente sólo lo sostiene.
 					hero.velocity.y = minf(hero.velocity.y, 24.0 - hero.tuning.gravity * delta)
 					break

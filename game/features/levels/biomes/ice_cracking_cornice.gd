@@ -15,6 +15,7 @@ var elapsed := 0.0
 var _deck: AnimatableBody2D
 var _recovery: StaticBody2D
 var _introduced := false
+var _rider: DiegoPlayer
 
 
 func configure(target: ForestStage, at: Vector2, gap: Vector2) -> void:
@@ -68,6 +69,9 @@ func _physics_process(delta: float) -> void:
 	var hero := stage.player
 	if not is_instance_valid(hero) or hero.dead or hero.celebrating:
 		return
+	if _rider != hero:
+		_rider = hero
+		hero.jumped.connect(_on_cornice_jump)
 	var feet := to_local(hero.global_position)
 	if absf(feet.x) > REARM_DISTANCE:
 		if state != State.FIRM:
@@ -95,6 +99,26 @@ func _physics_process(delta: float) -> void:
 			_deck.set_deferred("collision_layer", 0)
 			state = State.EMPTY
 	queue_redraw()
+
+
+func _on_cornice_jump() -> void:
+	if state != State.CRACKING or not is_instance_valid(_rider) or _rider.jumps_used != 1 \
+			or not _rider.is_on_floor():
+		return
+	var here := to_local(_rider.global_position)
+	var direction := signf(_rider.velocity.x)
+	# Cualquiera de las dos orillas es salida. Los peldaños inferiores
+	# siguen siendo el camino si el salto llega tarde.
+	if not _top_contact(here) or absf(_rider.velocity.x) < 160.0 or direction * here.x < 0.0:
+		return
+	for i in _rider.get_slide_collision_count():
+		if _rider.get_slide_collision(i).get_collider() == _deck:
+			_rider.velocity.x = direction * minf(630.0, absf(_rider.velocity.x) + 140.0 + 74.0 * elapsed / BREAK_TIME)
+			_rider.velocity.y = minf(_rider.velocity.y, -735.0)
+			var mastery := stage.get_node_or_null("Dominio")
+			if mastery != null:
+				mastery.call("mark_segment", StringName("salida_%s" % name))
+			return
 
 
 func _top_contact(at: Vector2) -> bool:

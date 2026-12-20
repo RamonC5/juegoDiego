@@ -17,6 +17,9 @@ const BODY_CENTER_OFFSET := Vector2(0.0, -117.0)
 const HERO_CENTER_OFFSET := Vector2(0.0, -60.0)
 const HERO_HALF_SIZE := Vector2(20.0, 23.0)
 const CHARGE_RETURN := 0.68
+const WAKE_BONUS := 1.0
+const WAKE_LEFT := 564.0
+const WAKE_RIGHT := 936.0
 
 @export var maximum_health: int = BossRhythm.HEALTH["corazan"]
 @export var warning_seconds: float = 1.65
@@ -40,6 +43,9 @@ var _wave_from_right: bool
 var _open_recoil: float
 var _attack_hit: bool
 var _bell_audio: AudioStreamPlayer
+var flanked := false
+var _wake_distance := 0.0
+var _previous_swim_center := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -65,6 +71,8 @@ func _ready() -> void:
 
 func reset_encounter() -> void:
 	cycle = 0
+	flanked = false
+	_wake_distance = 0.0
 	health = maximum_health
 	bell_beats = 0
 	lane_y = _dock.y + BODY_CENTER_OFFSET.y
@@ -100,6 +108,9 @@ func _enter(next: State) -> void:
 		bell_beats = 0
 		_wave_from_right = combat_phase() == 1 or (cycle + int(rhythm.warning_index() == 2)) % 2 == 0
 		wave_x = LANE_RIGHT if _wave_from_right else LANE_LEFT
+	if state == State.CLAW:
+		_wake_distance = 0.0
+		_previous_swim_center = hero.global_position + HERO_CENTER_OFFSET
 	if state == State.OPEN:
 		rhythm.begin_opening()
 		_open_recoil = 0.0
@@ -128,6 +139,7 @@ func _charge_time() -> float:
 
 
 func _next_attack() -> void:
+	flanked = false
 	_warn(rhythm.start("corazan", ["claw", "wave"], cycle, combat_phase()))
 
 
@@ -199,6 +211,7 @@ func _physics_process(delta: float) -> void:
 			var lane_end := Vector2(CHARGE_END_X, lane_start.y)
 			if elapsed < active:
 				global_position = lane_start.lerp(lane_end, smoothstep(0.0, active, elapsed))
+				_tick_wake()
 			else:
 				# Regreso del cangrejo sin daño; la franja desaparece antes de subir o bajar.
 				global_position = lane_end.lerp(_dock, smoothstep(active, active + CHARGE_RETURN, elapsed))
@@ -217,7 +230,7 @@ func _physics_process(delta: float) -> void:
 			if is_equal_approx(wave_x, end):
 				_finish_attack()
 		State.OPEN, State.HURT:
-			if elapsed >= (opening_seconds if state == State.OPEN else 0.9):
+			if elapsed >= (opening_time() if state == State.OPEN else 0.9):
 				cycle += 1
 				_next_attack()
 	var threat := attack_bounds()
@@ -231,6 +244,33 @@ func _physics_process(delta: float) -> void:
 	visual.advance_pose(delta, State.HURT if showing_hit else state,
 		0.32 - _open_recoil if showing_hit else elapsed, _warning_time(), bell_beats)
 	queue_redraw()
+
+
+func opening_time() -> float:
+	return opening_seconds + (WAKE_BONUS if flanked else 0.0)
+
+
+func flank_route() -> Rect2:
+	# La estela va por fuera del volumen de daño que ve el jugador.
+	# Siempre hay una banda en profundidad navegable.
+	var offset_y := -101.0 if lane_y > 390.0 else 101.0
+	var y := lane_y + offset_y
+	return Rect2(WAKE_LEFT, y - (59.0 if offset_y < 0.0 else 20.0), WAKE_RIGHT - WAKE_LEFT, 79.0)
+
+
+func _tick_wake() -> void:
+	var center := hero.global_position + HERO_CENTER_OFFSET
+	var advanced := minf(12.0, center.x - _previous_swim_center.x)
+	var wake := flank_route()
+	# La punta junto a la pinza no cuenta. Hay que nadar a la derecha
+	# por el agua ya cruzada por Corazán, en sentido opuesto a la pinza.
+	if is_instance_valid(hero.swim_water) and wake.has_point(center) and center.x >= global_position.x + 123.0:
+		_wake_distance = maxf(0.0, _wake_distance + advanced)
+		if _wake_distance >= 64.0:
+			flanked = true
+	else:
+		_wake_distance = 0.0
+	_previous_swim_center = center
 
 
 func is_in_breakwater_lee(center: Vector2) -> bool:
@@ -253,6 +293,8 @@ func _draw() -> void:
 		_draw_warning_lane(guide, -1.0 if state == State.CLAW_WARNING or _wave_from_right else 1.0)
 		if state == State.BELL_WARNING:
 			_draw_shelter_marks()
+	if state == State.CLAW_WARNING or (state == State.CLAW and elapsed < _charge_time()):
+		_draw_flank_route()
 	var active := attack_bounds()
 	if active.has_area():
 		var at := to_local(active.get_center())
@@ -327,6 +369,18 @@ func _draw_pressure(at: Vector2, heading: float) -> void:
 			origin - Vector2(heading * 21.0, -4.0),
 			origin])
 		draw_polyline(curve, Color(0.70, 0.96, 0.92, 0.39), 1.65, true)
+
+
+func _draw_flank_route() -> void:
+	var wake := flank_route()
+	var start := wake.position.x if state == State.CLAW_WARNING else maxf(wake.position.x, global_position.x + 123.0)
+	var tint := Color("e6ffec") if flanked else Color("aad7ddd0")
+	for x in range(int(start + 10), int(wake.end.x - 12), 32):
+		var at := to_local(Vector2(x, wake.get_center().y))
+		draw_polyline(PackedVector2Array([at + Vector2(-7, -6), at + Vector2(3, 0), at + Vector2(-7, 6)]),
+			tint, 2.6, true)
+		if state == State.CLAW:
+			draw_arc(at + Vector2(-11, 0), 12, PI * 0.56, PI * 1.44, 9, tint, 1.6, true)
 
 
 func _draw_swim_trail(at: Vector2) -> void:

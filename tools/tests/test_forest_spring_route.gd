@@ -126,6 +126,7 @@ func _run() -> void:
 		_assert(await _board(first), id + ": un toque desde el suelo sube, sin rebote automático")
 		if i == 1:
 			await _lesson(first)
+			await _return_chain()
 		elif i == 2:
 			await _vine_fork(first)
 		else:
@@ -164,6 +165,55 @@ func _lesson(first: ForestSpringBranch) -> void:
 	await _step(3)
 	_assert(first.position.is_equal_approx(first.rest_position) and first._release <= 0.001 and first._load_time <= 0.001,
 		"1-1: reaparición libera la carga de la rama")
+
+
+func _return_chain() -> void:
+	var second: ForestSpringBranch = route.branches[1]
+	var third: ForestSpringBranch = route.branches[2]
+	var vine := stage.get_meta(&"return_canopy_vine", null) as ForestSwingingVine
+	_assert(vine != null and vine in hero.swinging_vines, "1-1: la liana alta pertenece al recorrido real")
+	if vine == null:
+		return
+	_assert(await _board(second), "1-1: inicia el tramo en la rama inferior")
+	if not second.carries(hero):
+		return
+	await _step(9)
+	_direction(1.0)
+	_tap()
+	for i in 114:
+		if hero.position.x > third.rest_position.x - 26.0:
+			_direction(0)
+		await _step()
+		if third.carries(hero):
+			break
+	_assert(third.carries(hero), "1-1: encadena las dos ramas físicas (%s)" % hero.position)
+	if not third.carries(hero):
+		return
+	await _step(10)
+	_direction(1.0)
+	_tap()
+	for i in 83:
+		await _step()
+		if hero.attached_vine == vine:
+			break
+		if hero.position.x > vine.position.x - 24.0:
+			_direction(0.0)
+	_assert(hero.attached_vine == vine, "1-1: el segundo impulso alcanza la liana alta (%s; nudo %s)" % [hero.position, vine.grip_global_position()])
+	if hero.attached_vine != vine:
+		return
+	_direction(1.0)
+	await _step(14)
+	_tap()
+	await _step(1)
+	_assert(hero.attached_vine == null, "1-1: un toque libera el agarre tras tomar impulso")
+	for i in 125:
+		if hero.position.x > vine.position.x + 180.0:
+			_direction(0.0)
+		await _step()
+		if hero.is_on_floor():
+			break
+	_assert(hero.is_on_floor() and absf(hero.position.y - 292.0) < 4.0,
+		"1-1: suelta la liana y aterriza en la copa alta (%s)" % hero.position)
 
 
 func _vine_fork(first: ForestSpringBranch) -> void:

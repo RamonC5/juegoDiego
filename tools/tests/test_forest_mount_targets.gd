@@ -136,7 +136,54 @@ func _run() -> void:
 		await _step(29)
 		_check(hero.is_on_floor() and absf(hero.position.y - canopy_bridge.position.y) < 4.0,
 			"Diego aterriza en las raíces que liberó Ramón")
+	await _verify_high_fruit(feeder)
 	await _finish_target_test()
+
+
+func _verify_high_fruit(feeder: Node2D) -> void:
+	var fruit: Node2D = stage.get_meta(&"ramon_high_fruit", null)
+	var branch := stage.get_meta(&"ramon_fruit_branch", null) as RootBridge
+	if not _check(is_instance_valid(fruit) and is_instance_valid(branch)
+			and fruit.active and branch._shape.disabled, "Fruto alto y rama plegada existen en Bosque 1-2"):
+		return
+	var before: Vector2 = fruit.global_position
+	hero.global_position = Vector2(before.x - 117.0, 599.0)
+	hero.facing = 1.0
+	hero.velocity = Vector2.ZERO
+	await _step(8)
+	await _classic_action()
+	_check(fruit.active and branch._shape.disabled, "El fruto no se recoge desde el suelo")
+	var approach := stage.get_node("ForestSpringRoute").branches[0] as ForestSpringBranch
+	hero.global_position = approach.rest_position + Vector2(30.0, -38.0)
+	hero.facing = 1.0
+	hero.velocity = Vector2.ZERO
+	await _step(20)
+	_check(approach.carries(hero) and mount.rider == hero, "Ramón aterriza en la rama que le acerca al fruto")
+	var jump := Vector2(975, 340)
+	_touch(1, jump, true)
+	await _step(4)
+	_touch(1, jump, false)
+	await _classic_action()
+	_check(not fruit.active and mount.rider == hero and feeder.eaten_count == 0,
+		"El toque clásico en el aire tira del fruto sin desmontar ni engordar")
+	await _step(14)
+	_check(branch.state == RootBridge.State.OPEN and not branch._shape.disabled,
+		"La rama del fruto pasa de plegada a apoyo físico independiente")
+	if branch.state == RootBridge.State.OPEN:
+		for enemy: ForestEnemy in stage.enemies:
+			enemy.collision_layer = 0
+		hero.release_vine_on_failure()
+		hero.global_position = branch.global_position + Vector2(157.0, -31.0)
+		hero.velocity = Vector2.ZERO
+		await _step(52)
+		var on_rama := false
+		for i in hero.get_slide_collision_count():
+			on_rama = on_rama or hero.get_slide_collision(i).get_collider() == branch
+		_check(on_rama and hero.is_on_floor() and absf(hero.position.y - branch.position.y) < 4.0,
+			"Diego puede aterrizar sobre la rama del fruto con Ramón (%s; rama %s)" % [hero.position, branch.position])
+	stage.biome_respawned.emit(fruit.position - Vector2(320, 0))
+	await _step(4)
+	_check(fruit.active and branch._shape.disabled, "Un guardado anterior rearma fruto y rama")
 
 
 func _target(id: StringName) -> ForestThrowTarget:

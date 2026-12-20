@@ -275,6 +275,15 @@ func _prize(at: Vector2, crystal: bool) -> void:
 		return solved and stage._request_collection(collectible)
 
 
+func has_persistent_prize() -> bool:
+	if stage.collection_progress == null:
+		return false
+	for reward in _rewards:
+		if is_instance_valid(reward) and stage.collection_progress.has_item(reward.persistent_id):
+			return true
+	return false
+
+
 func _update_solved() -> void:
 	if solved:
 		return

@@ -27,12 +27,14 @@ var tray := Rect2()
 var lip_x: float
 var required_speed: float
 var takeoff: Vector2
+var _phase := 1
 var _bank: StaticBody2D
 var _player: DiegoPlayer
 
 
 func configure(number: int, stage: ForestStage) -> void:
 	var layout: Dictionary = SITES[number - 1]
+	_phase = number
 	position = layout.at
 	profile = PackedVector2Array(layout.profile)
 	tray = layout.tray
@@ -143,8 +145,13 @@ func _on_jump() -> void:
 	for i in hero.get_slide_collision_count():
 		var hit := hero.get_slide_collision(i)
 		if hit.get_collider() == _bank and hit.get_normal().dot(Vector2.UP) > 0.7:
-			hero.velocity.x = maxf(hero.velocity.x, takeoff.x)
-			hero.velocity.y = minf(hero.velocity.y, takeoff.y)
+			# No todas las trazadas se sienten iguales. La velocidad extra
+			# solo premia el tercio final del labio y un impulso ya ganado.
+			var clean := smoothstep(lip_x + 16.0, profile[-1].x - 30.0, feet.x)
+			var earned := clean * smoothstep(floor_speed, hero.tuning.run_speed * 1.16, hero.velocity.x)
+			var extra := [42.0, 27.0, 55.0][_phase - 1] as float
+			hero.velocity.x = maxf(hero.velocity.x, takeoff.x + extra * earned)
+			hero.velocity.y = minf(hero.velocity.y, takeoff.y - 20.0 * earned)
 			launched.emit(hero.velocity)
 			return
 
@@ -167,6 +174,12 @@ func _draw() -> void:
 				var from := a.lerp(b, 0.12 + 0.18 * streak) + Vector2(0, 6 + streak * 2)
 				var to := a.lerp(b, 0.52 + 0.18 * streak) + Vector2(0, 6 + streak * 2)
 				draw_line(from, to, Color("f4ffffdb"), 1.1, true)
+	# Graduaciones dentro del hielo: juntas cerca del punto de salida,
+	# separadas al principio. Se leen sin audio y sin un HUD de velocidad.
+	for j in 3:
+		var x: float = profile[-1].x - [71.0, 44.0, 26.0][j]
+		var y := surface_y(x)
+		draw_line(Vector2(x - 5, y + 2.3), Vector2(x + 2, y + 6.5), Color("efffff"), 2.0, true)
 	if tray.has_area():
 		var a := tray.position
 		var b := Vector2(tray.end.x, a.y)

@@ -93,6 +93,10 @@ func respawn_player() -> void:
 	super.respawn_player()
 
 
+func secret_discovered() -> bool:
+	return super.secret_discovered() or (is_instance_valid(campaign_secret) and campaign_secret.has_persistent_prize())
+
+
 func _add_platform(rect: Rect2, ground: bool, visible_art: bool = true) -> void:
 	var tile := ForestPlatform.new()
 	tile.position = rect.position

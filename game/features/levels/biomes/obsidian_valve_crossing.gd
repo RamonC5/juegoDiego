@@ -15,6 +15,10 @@ var phase_number := 1
 var chamber_index := 0
 var practice := false
 var forged_channel := false
+var finale := false
+# Formas escritas a ambos lados: la ruta de vuelta usa los mismos apoyos.
+const COOLED_FINALE_Y := [598.0, 560.0, 521.0, 521.0, 556.0, 595.0]
+const DIVERSION_FINALE_Y := [637.0, 672.0, 686.0, 689.0, 655.0, 624.0]
 var mode := CLOSED
 var _pressure := 0.0
 var _press := 0.0
@@ -53,19 +57,30 @@ func _ready() -> void:
 		for i in fractions.size():
 			var x: float = left_bank + span * fractions[i] - 56.0
 			var low_y := 633.0 + 13.0 * float(i % 2) if phase_number == 3 else 599.0
-			surfaces.append(Rect2(x, low_y, 112.0, 19.0))
+			var width := 112.0
+			if finale and fractions.size() == 6:
+				if phase_number == 1:
+					low_y = COOLED_FINALE_Y[i]
+					width = 182.0 if i in [2, 3] else 128.0
+				elif phase_number == 3:
+					low_y = DIVERSION_FINALE_Y[i]
+					width = 153.0 if i in [2, 3] else 120.0
+			surfaces.append(Rect2(x + (112.0 - width) * 0.5, low_y, width, 19.0))
 			if dual:
 				var arch := 1.0 - absf(float(fractions[i]) - 0.5) * 2.0
 				var upper := (572.0 - arch * 131.0) if phase_number == 3 else (582.0 - arch * 115.0)
+				if finale and fractions.size() == 6:
+					# Final de chimeneas: ascenso, pasarela alta y descenso.
+					upper = [565.0, 515.0, 447.0, 447.0, 516.0, 559.0][i] if phase_number == 2 						else [558.0, 495.0, 460.0, 430.0, 488.0, 531.0][i]
 				_drive_surfaces.append(Rect2(x, upper, 112.0, 19.0))
 
 	if not practice and phase_number == 3:
 		_build_basalt_decks()
 	else:
 		_build_coils(surfaces, _cool_pistons)
-	if phase_number == 2 and not practice and chamber_index % 2 == 0:
-		_steam_stops.append(1)
-		if _drive_surfaces.size() >= 6:
+	if not practice and ((phase_number == 2 and (finale or chamber_index % 2 == 0)) or (phase_number == 3 and finale)):
+		_steam_stops.append(2 if phase_number == 3 else 1)
+		if _drive_surfaces.size() >= 6 and phase_number == 2:
 			_steam_stops.append(4)
 		for index in _steam_stops:
 			_steam_ratios[index] = 0.0
@@ -136,6 +151,7 @@ func _build_coils(decks: Array[Rect2], output: Array[AnimatableBody2D], driven: 
 			# El andén inferior se recoge por contacto, no por el reloj.
 			dock = minf(588.0, deck.position.y + 92.0)
 		piston.deck_home = Vector2(deck.get_center().x, dock)
+		piston.deck_width = deck.size.x
 		piston.travel = piston.deck_home.y - deck.position.y
 		add_child(piston)
 		piston.collision_layer = 0
@@ -173,6 +189,13 @@ func _physics_process(delta: float) -> void:
 		_hint_sent = true
 		if practice:
 			stage.hint_requested.emit("VÁLVULA DE ENSAYO · Agáchate sobre la base de cobre. Tú pones el vapor en marcha.")
+		elif finale:
+			var finale_hint: String = [
+				"FRAGUA ESCALONADA · Abre el agua en la rueda. Las mesas centrales forman una loma amplia: salta a la primera y sube por tramos.",
+				"DOBLE CHIMENEA · Pisa una bandeja para subir y enlaza la pasarela alta. La rueda de refrigeración mantiene otra ruta.",
+				"ALIVIADERO FINAL · Desvía la lava y baja al lecho hundido, o acciona el vapor y toma la chimenea sobre el cauce."
+			][phase_number - 1]
+			stage.hint_requested.emit(finale_hint)
 		elif _drive_surfaces.is_empty():
 			stage.hint_requested.emit("TUBERÍA DE REFRIGERACIÓN · Agáchate sobre la válvula de cobre para levantar el paso bajo.")
 		elif phase_number == 3:

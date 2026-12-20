@@ -27,10 +27,20 @@ var stage_color := Color("a6c8be")
 var controllable := false
 var hatch_routed_low := false
 var _crank := 0.0
+var cargo_rigged := false
+var _cargo: AnimatableBody2D
+var _cargo_shape: RectangleShape2D
+var _cargo_lift := 0.0
+var _cargo_target := 0.0
+var _cargo_departed := false
+var _cargo_stage: CoralStage
 
 
 func _ready() -> void:
 	z_index = -3
+	set_physics_process(false)
+	if cargo_rigged:
+		_install_cargo()
 	if not boarded:
 		return
 	var frame := StaticBody2D.new()
@@ -45,6 +55,76 @@ func _ready() -> void:
 		collider.shape = shape
 		collider.position = board.get_center()
 		frame.add_child(collider)
+	if cargo_rigged:
+		_install_anchor(frame)
+
+
+func _install_anchor(frame: StaticBody2D) -> void:
+	# La línea de amarre cede visualmente, pero solo el hierro de la
+	# caña y sus uñas cuentan como obstáculo sólido. La salida baja
+	# queda separada por más de un cuerpo de Diego.
+	var bits := [Rect2(209, -55, 20, 109), Rect2(192, 38, 56, 23)]
+	for bit: Rect2 in bits:
+		var shape := RectangleShape2D.new()
+		shape.size = bit.size
+		var collider := CollisionShape2D.new()
+		collider.shape = shape
+		collider.position = bit.get_center() * Vector2(direction, 1.0)
+		frame.add_child(collider)
+
+
+func _install_cargo() -> void:
+	_cargo_stage = get_parent() as CoralStage
+	_cargo = AnimatableBody2D.new()
+	_cargo.name = "SuspendedCargoNet"
+	_cargo.sync_to_physics = true
+	_cargo.collision_layer = 1
+	_cargo.collision_mask = 0
+	_cargo.position = cargo_center()
+	_cargo_shape = RectangleShape2D.new()
+	_cargo_shape.size = Vector2(32.0, _cargo_height())
+	var contact := CollisionShape2D.new()
+	contact.shape = _cargo_shape
+	_cargo.add_child(contact)
+	add_child(_cargo)
+
+
+func cargo_center() -> Vector2:
+	# La red está colgada en la salida de la bodega, no en el centro
+	# de su escotilla. La quilla nunca intercepta el carril inferior.
+	return Vector2((188.0 + _cargo_lift * 19.0) * direction, -165.0 - _cargo_lift * 81.0)
+
+
+func _cargo_height() -> float:
+	return lerpf(133.0, 48.0, _cargo_lift)
+
+
+func _sync_cargo() -> void:
+	_cargo.position = cargo_center()
+	_cargo_shape.size.y = _cargo_height()
+
+
+func _physics_process(delta: float) -> void:
+	if not cargo_rigged:
+		return
+	if not is_equal_approx(_cargo_lift, _cargo_target):
+		_cargo_lift = move_toward(_cargo_lift, _cargo_target, delta * 1.65)
+		_sync_cargo()
+		queue_redraw()
+	var hero := _cargo_stage.player if is_instance_valid(_cargo_stage) else null
+	if is_instance_valid(hero):
+		var at: Vector2 = hero.global_position - global_position
+		var forward := at.x * direction
+		if (_cargo_target > 0.0 and not _cargo_departed and is_instance_valid(hero.swim_water)
+				and forward > 240.0 and forward < 290.0 and at.y > -154.0 and at.y < -83.0):
+			_cargo_departed = true
+			var tracker := _cargo_stage.get_node_or_null("Dominio")
+			if is_instance_valid(tracker):
+				tracker.call("mark_segment", &"coral_bodega_red")
+		if (_cargo_target == 0.0 or _cargo_departed or at.length_squared() > 730.0 * 730.0) and is_equal_approx(_cargo_lift, _cargo_target):
+			set_physics_process(false)
+	elif is_equal_approx(_cargo_lift, _cargo_target):
+		set_physics_process(false)
 
 
 func includes(world_x: float) -> bool:
@@ -66,6 +146,11 @@ func route_from(at: Vector2) -> bool:
 			return false
 	hatch_routed_low = not hatch_routed_low
 	_crank = PI * 0.5 if hatch_routed_low else 0.0
+	if cargo_rigged:
+		# La desviación alimenta la polea: recoge la red hacia el techo
+		# aunque el chorro principal salga ahora por debajo del casco.
+		_cargo_target = 1.0 if hatch_routed_low else 0.0
+		set_physics_process(true)
 	queue_redraw()
 	return true
 
@@ -74,6 +159,13 @@ func reset_route(after: Vector2) -> void:
 	if controllable and global_position.x + 262.0 >= after.x and hatch_routed_low:
 		hatch_routed_low = false
 		_crank = 0.0
+		if cargo_rigged:
+			_cargo_target = 0.0
+			_cargo_lift = 0.0
+			_cargo_departed = false
+			_sync_cargo()
+			_cargo.reset_physics_interpolation()
+			set_physics_process(false)
 		queue_redraw()
 
 
@@ -99,6 +191,13 @@ func current_modifier(at: Vector2, time: float) -> Vector4:
 		var wake := (local.x - rib) * direction - 62.0
 		var lee := 1.0 - smoothstep(23.0, 65.0, absf(wake))
 		calm = maxf(calm, lee * (1.0 - smoothstep(24.0, 82.0, absf(local.y - 78.0))))
+	if cargo_rigged:
+		# Ancla de proa visible en el mismo sitio que el remanso. El
+		# agua calma se aprende y se puede usar incluso sin girar.
+		var anchor_lee := Vector2(280.0 * direction, 65.0)
+		var residual := local - anchor_lee
+		calm = maxf(calm, (1.0 - smoothstep(25.0, 94.0, absf(residual.x))) *
+			(1.0 - smoothstep(34.0, 78.0, absf(residual.y))))
 	var damping := 1.0 - 0.82 * calm
 	return Vector4(direction * 110.0, -54.0 * jet * climb, damping, jet)
 
@@ -106,14 +205,18 @@ func current_modifier(at: Vector2, time: float) -> Vector4:
 ## Called only during the player's existing upward stroke. Swimmers can
 ## still take the hatch without it; the directional boost is a reward, not a lock.
 func stroke_boost(at: Vector2, aim: Vector2, time: float) -> Vector2:
-	if not boarded or hatch_routed_low or aim.x * direction < 0.25 or aim.y > 0.25:
+	if hatch_routed_low or aim.x * direction < 0.25 or aim.y > 0.25:
 		return Vector2.ZERO
 	var m := current_modifier(at, time)
 	var local := at - global_position
 	var alignment := smoothstep(0.25, 0.68, aim.x * direction)
 	var near_opening := 1.0 - smoothstep(102.0, 208.0, absf(local.x))
 	var aided := absf(m.x) * m.w * m.z * alignment * near_opening
-	return Vector2(direction * aided * 0.73, -aided * 0.27)
+	if not boarded:
+		# En 2-1 el casco está abierto: ensayar cómo enganchar la
+		# corriente antes de entrar a las bodegas estrechas de 2-2.
+		return Vector2(direction * aided * 0.79, -aided * 0.15)
+	return Vector2(direction * aided * 0.73, -aided * (0.42 if pulsed and _pulse(time) > 0.86 else 0.27))
 
 
 func reward_points() -> Array[Vector2]:
@@ -153,6 +256,11 @@ func draw_flow(canvas: Node2D, offset: Vector2, time: float) -> void:
 		var color := Color(0.72, 0.98, 0.91, fade * (0.25 + 0.29 * pulse))
 		canvas.draw_line(tail, at, Color(color, color.a * 0.61), 1.6, true)
 		canvas.draw_arc(at, 2.0 + fposmod(i * 0.67, 2.0), -2.91, 1.2, 9, color, 1.35, true)
+	if pulsed:
+		var socket := offset + Vector2(60.0 * direction, -106.0)
+		var amber := Color(0.98, 0.72, 0.43, 0.36 + pulse * 0.34)
+		canvas.draw_circle(socket, 7.0 + 2.0 * pulse, amber, true, -1.0, true)
+		canvas.draw_arc(socket, 14.0, 0.0, TAU, 17, Color(amber, amber.a * 0.58), 1.8, true)
 	# Behind a rib, bubbles rise almost straight up and leave no long wake.
 	for i in RIBS.size():
 		var x := RIBS[i] + direction * 62.0
@@ -173,13 +281,17 @@ func _draw() -> void:
 	# Fragmented boat sides frame real negative space in the hatch. Reuse
 	# the painted hull's complete curved edges, rope and grain, not a tint
 	# rectangle masquerading as an obstacle.
-	draw_texture_rect(NET, Rect2(120.0, -259.0, 76.0, 182.0), false, Color("72a29a"))
+	if not cargo_rigged:
+		draw_texture_rect(NET, Rect2(120.0, -259.0, 76.0, 182.0), false, Color("72a29a"))
 	var size := TIMBER.get_size()
 	draw_texture_rect_region(TIMBER, Rect2(-251.0, -137.0, 178.0, 105.0),
 		Rect2(0, 0, size.x * 0.41, size.y), Color("739e95"))
 	draw_texture_rect_region(TIMBER, Rect2(73.0, -137.0, 178.0, 105.0),
 		Rect2(size.x * 0.59, 0, size.x * 0.41, size.y), Color("739e95"))
-	draw_texture_rect(ANCHOR, Rect2(181.0, -123.0, 79.0, 194.0), false, Color("92ada3"))
+	var anchor_x := 181.0 if not cargo_rigged or direction > 0.0 else -260.0
+	draw_texture_rect(ANCHOR, Rect2(anchor_x, -123.0, 79.0, 194.0), false, Color("92ada3"))
+	if cargo_rigged:
+		_draw_cargo()
 	for rib in RIBS:
 		_draw_rib(rib, -266.0, -35.0)
 	_draw_board(BOARDS[2], Color(stage_color, 0.97))
@@ -199,6 +311,22 @@ func _draw() -> void:
 			Color("677c6b"), 2.3, true)
 		_wood_chip(Vector2(edge + inward * 43.0, -99.0), inward)
 		_wood_chip(Vector2(edge + inward * 8.0, -59.0), inward)
+
+
+func _draw_cargo() -> void:
+	var center := cargo_center()
+	var top := center + Vector2(0, -_cargo_height() * 0.5)
+	var rail := Vector2(180.0 * direction, -278.0)
+	var tackle := rail + Vector2(0.0, 25.0)
+	draw_line(tackle, top, Color("354d42"), 7.5, true)
+	draw_line(tackle, top, Color("b9a987"), 3.2, true)
+	draw_arc(tackle, 8.0, 0.0, TAU, 17, Color("b1a288"), 2.8, true)
+	var extent := Rect2(top - Vector2(21.0, 0.0), Vector2(42.0, _cargo_height() + 3.0))
+	# Los travesaños dejan visible el camino por encima o debajo del
+	# aparejo. El único cuerpo sólido coincide con este bulto de carga.
+	draw_texture_rect(NET, extent, false, Color("d2c2a0"))
+	draw_line(Vector2(extent.position.x, extent.end.y - 5.0),
+		Vector2(extent.end.x, extent.end.y - 5.0), Color("75583c"), 6.0, true)
 
 
 func _wood_chip(at: Vector2, side: float) -> void:

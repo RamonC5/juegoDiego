@@ -25,7 +25,9 @@ var rhythm := BossRhythm.new()
 var _attack_hit: bool
 var _open_recoil: float
 var _attack_art: Sprite2D
+const ROOT_SEAM := Rect2(703, 589, 106, 20)
 var root_jammed := false
+var bound_by_seam := false
 
 
 func _ready() -> void:
@@ -57,6 +59,7 @@ func _ready() -> void:
 func reset_encounter() -> void:
 	health = maximum_health
 	cycles = 0
+	bound_by_seam = false
 	rhythm.reset()
 	_attack_hit = false
 	_open_recoil = 0.0
@@ -77,6 +80,7 @@ func _enter(next: State) -> void:
 	if next != State.OPEN:
 		root_jammed = false
 	if next == State.SLAM_WARNING:
+		bound_by_seam = false
 		# Fija el destino desde el aviso: nunca sigue a Diego al final del golpe.
 		slam_x = clampf(hero.global_position.x, arena_left + 105, arena_right - 170) if is_instance_valid(hero) else arena_left + 300
 	if next == State.SWEEP:
@@ -114,6 +118,7 @@ func _finish_attack() -> void:
 	if pattern.is_empty():
 		# La raíz queda atrapada: ya no hace daño, pero muestra por qué se abre el pecho.
 		root_jammed = state == State.SLAM
+		bound_by_seam = root_jammed and not _attack_hit and absf(slam_x - ROOT_SEAM.get_center().x) <= ROOT_SEAM.size.x * 0.5
 		_enter(State.OPEN)
 	else:
 		_warn(pattern)
@@ -176,7 +181,7 @@ func _physics_process(delta: float) -> void:
 			if sweep_x <= arena_left + 80.0:
 				_finish_attack()
 		State.OPEN:
-			if state_seconds >= opening_seconds:
+			if state_seconds >= opening_time():
 				cycles += 1
 				_begin_attack()
 		State.HURT:
@@ -206,7 +211,18 @@ func _physics_process(delta: float) -> void:
 			hero.take_damage(Vector2(bounds.get_center().x, global_position.y))
 
 
+func opening_time() -> float:
+	return opening_seconds + (0.90 if bound_by_seam else 0.0)
+
+
 func _draw() -> void:
+	# Raíces cruzadas, reconocibles antes del aviso; sin colisión adicional.
+	var center := to_local(Vector2(ROOT_SEAM.get_center().x, global_position.y - 3.0))
+	for shift in [-20.0, 20.0]:
+		var root := PackedVector2Array([center + Vector2(-47, -1), center + Vector2(shift, -13),
+			center + Vector2(shift * -0.5, 0), center + Vector2(46, -3)])
+		draw_polyline(root, Color("553b2b"), 6.0, true)
+		draw_polyline(root, Color("f0cf9a") if bound_by_seam else Color("b89873"), 2.2, true)
 	if state == State.SLAM_WARNING:
 		var x := slam_x - global_position.x
 		# El contorno marca todo el ancho, incluso sin color ni vibración.

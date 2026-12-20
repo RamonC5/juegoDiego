@@ -8,6 +8,8 @@ const PIECES := 5
 const STEP_SECONDS := 0.175
 const HOLD_BY_LEVEL := [4.25, 3.70, 3.25]
 const TERRACE_HEIGHTS := [0.0, -49.0, -96.0, -49.0, 0.0]
+const TERRACE_ALTERNATE := 25.0
+const RELAY_LAG := 0.06
 const UPPER_HEIGHTS := [0.0, -63.0, -124.0, -63.0, 0.0]
 const LOWER_HEIGHTS := [0.0, 45.0, 14.0, 45.0, 0.0]
 enum Crossing { WAVE, TERRACES, FORK }
@@ -24,6 +26,8 @@ var wave_direction := 1
 var _shore := 0
 var _visual_clock := 0.0
 var _briefed := false
+var _relay_lit := false
+var _teaching_pulse := 0.0
 
 
 func _ready() -> void:
@@ -110,6 +114,8 @@ func restore_open() -> void:
 
 func _cancel_wave() -> void:
 	wave_age = -1.0
+	_relay_lit = false
+	_teaching_pulse = 0.0
 	for i in decks.size():
 		decks[i].set_deferred("disabled", true)
 		if _terraces[i] != null:
@@ -146,12 +152,15 @@ func _physics_process(delta: float) -> void:
 		# cambia el ramal debajo de Diego: solo se elige con los pies en tierra.
 		wave_direction = shore
 		upper_branch = choosing_upper
+		_relay_lit = choosing_upper
+		_teaching_pulse = 0.38 if crossing == Crossing.WAVE else 0.0
 		wave_age = 0.0
 	_branch_latch = choosing_upper
 	_shore = shore
 	if wave_age < 0.0:
 		return
 	wave_age += delta
+	_teaching_pulse = maxf(0.0, _teaching_pulse - delta)
 	var hold := hold_seconds()
 	for i in PIECES:
 		var age := _piece_age(i)
@@ -162,7 +171,13 @@ func _physics_process(delta: float) -> void:
 				# Cada apoyo sube con la luz, se sostiene al cruzar y
 				# oscila suavemente antes de decaer el eco.
 				y = float(TERRACE_HEIGHTS[i]) * (0.72 + 0.28 * smoothstep(0.0, 0.82, age))
-				y += 15.0 * sin(TAU * age / 2.45) * sin(PI * float(i) / float(PIECES - 1))
+				# Dos crestas opuestas: al acercarse la onda una losa sube
+				# y la siguiente baja. Las dos orillas permanecen enrasadas.
+				if i == 1 or i == 3:
+					var complement := -1.0 if _wave_index(i) == 1 else 1.0
+					y += TERRACE_ALTERNATE * complement * sin(TAU * wave_age / 2.8)
+				elif i == 2:
+					y += 9.0 * sin(TAU * age / 2.45)
 			elif crossing == Crossing.FORK:
 				var lane := UPPER_HEIGHTS if upper_branch else LOWER_HEIGHTS
 				y = float(lane[i]) * (0.80 + 0.20 * smoothstep(0.0, 0.64, age))
@@ -171,7 +186,7 @@ func _physics_process(delta: float) -> void:
 			_terraces[i].position.y = y
 		if decks[i].disabled == enabled:
 			decks[i].set_deferred("disabled", not enabled)
-	if wave_age > hold + PIECES * STEP_SECONDS:
+	if wave_age > hold + PIECES * STEP_SECONDS + RELAY_LAG:
 		_cancel_wave()
 		queue_redraw()
 		return
@@ -189,16 +204,24 @@ func hold_seconds() -> float:
 	return float(HOLD_BY_LEVEL[stage.DEFINITION.level_number - 1])
 
 
+func _wave_index(i: int) -> int:
+	return i if wave_direction > 0 else PIECES - 1 - i
+
+
 func _piece_age(i: int) -> float:
-	return -1.0 if wave_age < 0.0 else wave_age - float(i if wave_direction > 0 else PIECES - 1 - i) * STEP_SECONDS
+	var index := _wave_index(i)
+	# El eco alto recibe un relevo en la segunda placa. El primer apoyo
+	# sigue respondiendo al instante; el relevo solo cambia los siguientes.
+	var lag := RELAY_LAG if _relay_lit and index >= 2 else 0.0
+	return -1.0 if wave_age < 0.0 else wave_age - float(index) * STEP_SECONDS - lag
 
 
 func _crossing_hint() -> String:
 	match crossing:
 		Crossing.TERRACES:
-			return "El eco levanta las cornisas. Salta de una a otra mientras brillan; la luz baja por el otro lado."
+			return "Mira la veta antes de saltar. El eco alterna la altura de las cornisas y enciende su borde de una orilla a otra."
 		Crossing.FORK:
-			return "De pie, el eco baja a la garganta. Agáchate en la veta para alimentar el arco alto, que dura más. Elige desde cualquier orilla."
+			return "De pie, la primera placa envía el eco al fondo. Agáchate junto a ella para enlazar la segunda placa y levantar el arco alto."
 	return "La piedra de la orilla lanza un eco. Sigue su luz antes de que se apaguen los cristales. Puedes volver a encenderlo desde ambas orillas."
 
 
@@ -211,6 +234,13 @@ func _draw_branches() -> void:
 		arch.append(center + Vector2(0, float(height[i])))
 		lower.append(center + Vector2(0, float(LOWER_HEIGHTS[i])))
 	draw_polyline(arch, Color("7e66a0") if not upper_branch else Color("e6c6ee"), 3.0, true)
+	if crossing == Crossing.TERRACES:
+		for i in range(1, PIECES):
+			var age := _piece_age(i)
+			if age < -0.07 or age > 0.55:
+				continue
+			var from := arch[i - wave_direction] if i - wave_direction >= 0 and i - wave_direction < PIECES else arch[i]
+			draw_line(from, arch[i], Color(0.81, 0.95, 1.0, 1.0 - clampf(age / 0.55, 0.0, 1.0)), 4.0, true)
 	if crossing == Crossing.FORK:
 		draw_polyline(lower, Color("618c91") if upper_branch else Color("98e3e1"), 3.0, true)
 	for i in range(1, PIECES - 1):
@@ -235,6 +265,20 @@ func _draw() -> void:
 		var plate := Rect2(origin, -7, 48, 10)
 		ART.slab(self, plate, ART.AMETHYST, Color("c8c0f1") if state == State.OPEN else Color("8a7394"))
 		draw_line(plate.position + Vector2(5, 0), Vector2(plate.end.x - 5, plate.position.y), Color("c2dbe5"), 1.6, true)
+		var incoming_side: bool = side == -wave_direction
+		if crossing == Crossing.WAVE and incoming_side and _teaching_pulse > 0.0:
+			var start := plate.get_center() + Vector2(0, -3)
+			var tip := Vector2(0.0 if side < 0 else width, -2.0)
+			var lamp := start.lerp(tip, 1.0 - _teaching_pulse / 0.38)
+			draw_line(start, lamp, Color("bdf8fc"), 2.6, true)
+		if crossing == Crossing.FORK:
+			var upper_pad := Rect2(plate.position + Vector2(side * 22, -9), Vector2(30, 8))
+			var relay: bool = _relay_lit and incoming_side
+			var glow := Color("e6d5f9") if relay else Color("9781aa")
+			ART.slab(self, upper_pad, ART.AMETHYST, glow)
+			var hub := upper_pad.get_center() + Vector2(0, -8)
+			var elbow := Vector2(0 if side < 0 else width, -18)
+			draw_polyline(PackedVector2Array([hub, hub + Vector2(0, -9), elbow]), glow, 2.2, true)
 	if crossing != Crossing.WAVE:
 		_draw_branches()
 	for i in PIECES:

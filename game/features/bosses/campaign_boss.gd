@@ -228,6 +228,10 @@ func attack_boxes() -> Array[Rect2]:
 	return boxes
 
 
+func travel_end_x() -> float:
+	return 154.0
+
+
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(hero) or hero.dead:
 		return
@@ -242,8 +246,9 @@ func _physics_process(delta: float) -> void:
 		State.ATTACK:
 			if attack in ["charge", "wave"]:
 				var speed := (490.0 if attack == "charge" else 360.0) + 35.0 * (combat_phase() - 1)
-				traveling_x = move_toward(traveling_x, 154.0, delta * speed)
-				if traveling_x <= 154.0:
+				var endpoint := travel_end_x()
+				traveling_x = move_toward(traveling_x, endpoint, delta * speed)
+				if traveling_x <= endpoint:
 					_finish_attack()
 			elif elapsed >= 0.55:
 				_finish_attack()

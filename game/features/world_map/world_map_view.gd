@@ -5,6 +5,7 @@ extends Control
 signal world_requested(world_id: String)
 
 const PAINTING: Texture2D = preload("res://game/assets/textures/world_map/adventure_islands_v001.webp")
+const STORY := preload("res://game/features/story/campaign_story.gd")
 const LABEL_SIZE := 19
 const LABEL_MIN_SIZE := 15
 var map_rect := Rect2()
@@ -27,7 +28,11 @@ func _ready() -> void:
 		var button := Button.new()
 		button.name = world.id
 		button.accessibility_name = "%s. %s" % [world.name, "Disponible, entrar" if unlocked else WorldCatalog.unavailable_reason(world.id, progress)]
-		button.accessibility_description = world.detail
+		var earned := progress.is_completed(world.id + "_boss")
+		var clue: Dictionary = STORY.milestone_for(world.id) if earned else {}
+		button.accessibility_description = clue.get("line", world.detail)
+		if earned:
+			button.accessibility_name += ". " + str(clue.get("title", ""))
 		button.tooltip_text = button.accessibility_name
 		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		button.add_theme_font_size_override("font_size", 19)
@@ -39,7 +44,7 @@ func _ready() -> void:
 		add_child(button)
 		world_buttons.append(button)
 		var label := Label.new()
-		label.text = "%d · %s\n%s" % [index + 1, world.name, "ENTRAR" if unlocked else "BLOQUEADO"]
+		label.text = "%d · %s\n%s" % [index + 1, world.name, ("PISTA ENCONTRADA" if earned else "ENTRAR") if unlocked else "BLOQUEADO"]
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		label.add_theme_font_size_override("font_size", LABEL_SIZE)

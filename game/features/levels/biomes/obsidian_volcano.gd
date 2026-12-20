@@ -75,15 +75,18 @@ static func install(level: ForestStage) -> void:
 	# Los antiguos conjuntos de cuatro saltos cortos también se sustituyen:
 	# las tres rocas intermedias se ven al elevarlas desde la fragua.
 	var ground := level.DEFINITION.ground_sections
+	# El último encuentro no recicla la misma silueta que el primero.
+	# La lista se ordena de izquierda a derecha por terreno, no por índice
+	# de los transportes: conservar IDs e índices de las salas anteriores.
+	var finale_left := -1.0
 	for i in range(1, ground.size() - 3):
-		if not (is_equal_approx(ground[i].size.x, 260.0)
-				and is_equal_approx(ground[i + 1].size.x, 240.0)
-				and is_equal_approx(ground[i + 2].size.x, 230.0)):
+		if _is_forged_span(ground, i):
+			finale_left = ground[i - 1].end.x
+	for i in range(1, ground.size() - 3):
+		if not _is_forged_span(ground, i):
 			continue
 		var left := ground[i - 1].end.x
 		var right := ground[i + 3].position.x
-		if not is_equal_approx(right - left, 1340.0):
-			continue
 		var removable := ground.slice(i, i + 3)
 		var scenery: Array[ForestPlatform] = []
 		for child in level.get_children():
@@ -95,7 +98,8 @@ static func install(level: ForestStage) -> void:
 		for tile in scenery:
 			tile.collision_layer = 0
 			tile.hide()
-		var route := _add_controlled_crossing(level, controlled, left, right, count)
+		var route := _add_controlled_crossing(level, controlled, left, right, count,
+			level._authored_campaign and is_equal_approx(left, finale_left))
 		route.set("forged_channel", true)
 		_replace_ride_hint(level, left - 360.0, left + 100.0)
 		count += 1
@@ -104,8 +108,12 @@ static func install(level: ForestStage) -> void:
 	load("res://game/features/levels/biomes/highland_transport.gd").ensure_practice(level, "world_08")
 
 
+static func _is_forged_span(ground: Array[Rect2], i: int) -> bool:
+	return is_equal_approx(ground[i].size.x, 260.0) and is_equal_approx(ground[i + 1].size.x, 240.0) 		and is_equal_approx(ground[i + 2].size.x, 230.0) and is_equal_approx(ground[i + 3].position.x - ground[i - 1].end.x, 1340.0)
+
+
 static func _add_controlled_crossing(level: ForestStage, script: GDScript,
-		left: float, right: float, index: int) -> ObsidianVolcano:
+		left: float, right: float, index: int, finale: bool = false) -> ObsidianVolcano:
 	var route: ObsidianVolcano = script.new()
 	route.name = "ObsidianValveCrossing%d" % (index + 1)
 	route.stage = level
@@ -113,7 +121,10 @@ static func _add_controlled_crossing(level: ForestStage, script: GDScript,
 	route.right_bank = right
 	route.set("phase_number", level.DEFINITION.level_number)
 	route.set("chamber_index", index)
+	route.set("finale", finale)
 	level.add_child(route)
+	if finale:
+		level.set_meta(&"obsidian_act_finale", route)
 	var crossings: Array = level.get_meta(&"obsidian_pressure_crossings", [])
 	crossings.append(route)
 	level.set_meta(&"obsidian_pressure_crossings", crossings)

@@ -11,16 +11,19 @@ var redirected_outlet := -1
 var _regulator := -1
 var _press := 0.0
 var _opening_bonus := false
+var _slipped_under := false
 
 
 func reset_encounter() -> void:
 	_reset_regulators()
 	_opening_bonus = false
+	_slipped_under = false
 	super.reset_encounter()
 
 
 func _next_attack() -> void:
 	_opening_bonus = false
+	_slipped_under = false
 	super._next_attack()
 
 
@@ -38,7 +41,7 @@ func _reset_regulators() -> void:
 
 
 func _opening_time() -> float:
-	return super._opening_time() + (0.65 if _opening_bonus else 0.0)
+	return super._opening_time() + (0.65 if _opening_bonus or _slipped_under else 0.0)
 
 
 func _physics_process(delta: float) -> void:
@@ -53,7 +56,16 @@ func _physics_process(delta: float) -> void:
 				redirected_outlet = handle
 				_opening_bonus = true
 				warning_started.emit("Desviado: el respiradero unido a esa tubería no soltará vapor. Prepara el lanzamiento.")
+	if state == State.ATTACK and attack == "wave" and overhead_steam and not _slipped_under and is_instance_valid(hero):
+		if not hero.dead and hero.is_on_floor() and hero.crouching and absf(hero.position.x - traveling_x) < 28.0:
+			_slipped_under = true
 	super._physics_process(delta)
+
+
+func _finish_attack() -> void:
+	super._finish_attack()
+	if state == State.OPEN and _slipped_under and not _opening_bonus:
+		warning_started.emit("Has pasado bajo el vapor. El corazón de basalto tarda más en quedar cubierto.")
 
 
 func _handle_at_hero() -> int:

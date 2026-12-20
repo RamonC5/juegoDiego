@@ -14,7 +14,7 @@ func _build_ui() -> void:
 	var guide_box: Node = _key_hint.get_parent()
 	guide_box.get_child(0).queue_free()
 	var help := Label.new()
-	help.text = "CORAZÁN · CÁMARA SUMERGIDA\nUsa la dirección para nadar y apuntar, Salto para la brazada y la acción de recoger o lanzar. Nada por encima o por debajo de la pinza. Si la campana anuncia una onda profunda y ves el remanso marcado tras una roca, también puedes refugiarte allí. Lanza a la perla cuando se abra el caparazón. Los objetos se reponen y no hay límite de aire."
+	help.text = "CORAZÁN · CÁMARA SUMERGIDA\nUsa la dirección para nadar y apuntar, Salto para la brazada y la acción de recoger o lanzar. Nada por encima o por debajo de la pinza. Si la campana anuncia una onda profunda y ves el remanso marcado tras una roca, también puedes refugiarte allí. Tras pasar la pinza, nada a la derecha por las flechas de la estela para que el caparazón quede abierto más tiempo. Lanza a la perla cuando se abra el caparazón. Los objetos se reponen y no hay límite de aire."
 	help.text += "\n\n" + _boss_arsenal_help()
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	guide_box.add_child(help)
@@ -60,11 +60,14 @@ func _boss_health(remaining: int, maximum: int) -> void:
 func _corazan_state(state: CorazanBoss.State) -> void:
 	match state:
 		CorazanBoss.State.CLAW_WARNING:
-			_show_hint("Embiste con la pinza · Nada por encima o por debajo de la franja.")
+			_show_hint("Pinza · Sal de la franja. Tras pasar el cangrejo, sigue las flechas de la estela hacia la derecha.")
 		CorazanBoss.State.BELL_WARNING:
 			_show_hint("Onda de presión · Cambia de altura o busca el remanso detrás de la roca.")
 		CorazanBoss.State.OPEN:
-			_show_hint("Perla expuesta · Apunta nadando y lanza. Si sigue abierta, prueba otro objeto.")
+			if (stage as CoralBossStage).boss.flanked:
+				_show_hint("¡Flanco ganado! La perla queda a la vista más tiempo. Apunta nadando y lanza.")
+			else:
+				_show_hint("Perla expuesta · Apunta nadando y lanza. Si sigue abierta, prueba otro objeto.")
 
 
 func _process(delta: float) -> void:

@@ -3,6 +3,7 @@ extends "res://game/boot/practice.gd"
 
 const OBJECTIVES := preload("res://game/features/story/campaign_objectives.gd")
 const STORY := preload("res://game/features/story/campaign_story.gd")
+const REPLAY := preload("res://game/features/replay/replay_challenge.gd")
 
 @export var level_definition: ForestLevelDefinition = preload("res://game/data/worlds/world_01/level_01.tres")
 
@@ -32,6 +33,7 @@ var _pause_objective: Label
 var _next_level_button: Button
 var _arsenal_result: HBoxContainer
 var _arsenal_result_text: Label
+var _replay: REPLAY
 
 
 func _ready() -> void:
@@ -60,6 +62,8 @@ func _ready() -> void:
 	_music = LevelMusic.new()
 	add_child(_music)
 	_music.play_track(level_definition.music_stream)
+	if level_definition.level_id.ends_with("_boss"):
+		_music.add_encounter_pulse(int(level_definition.world_id.get_slice("_", 1)))
 	_camera = Camera2D.new()
 	_camera.position = Vector2(640, 360)
 	_camera.position_smoothing_enabled = false
@@ -69,6 +73,10 @@ func _ready() -> void:
 	_camera.limit_bottom = 1550
 	add_child(_camera)
 	_build_ui()
+	var trial := REPLAY.take_request(get_tree(), stage.DEFINITION.level_id, progress)
+	if REPLAY.PROFILE.is_adventure(stage.DEFINITION.level_id):
+		_replay = REPLAY.new()
+		_replay.setup(stage, trial, _hud_title, _menu_title.get_parent() as VBoxContainer)
 	collection_progress.changed.connect(_apply_collection)
 	collection_progress.reward_unlocked.connect(_on_reward_unlocked)
 	collection_progress.save_failed.connect(func(_error: Error):
@@ -90,7 +98,7 @@ func _ready() -> void:
 	_layout_hud()
 	_update_counts(stage.leaves, stage.crystals)
 	_update_keys(0, KeyExitDoor.REQUIRED_KEYS)
-	_show_hint("%s · %s. Encuentra las tres llaves para seguir el rastro de Tuti. Dirección para moverte, Salto para despegar y Acción para recoger o lanzar. Puedes invertir los lados en pausa." % [_level_label(), level_definition.subtitle])
+	_show_hint("%s · %s. %s. Las llaves abren el paso, pero lo que buscas es el rastro de Tuti. Puedes invertir los lados en pausa." % [_level_label(), level_definition.subtitle, OBJECTIVES.headline(level_definition.level_id)])
 	STORY.install(self)
 
 
@@ -136,6 +144,10 @@ func _horizontal_framing(half_width: float) -> float:
 	var intent := player.controls.swim_direction().x if player.controls.swimming else player.controls.horizontal()
 	var basis := intent if absf(intent) > 0.32 else clampf(player.velocity.x / 330.0, -1.0, 1.0)
 	var ahead := signf(basis) * smoothstep(0.13, 1.0, absf(basis)) * minf(170.0, half_width * 0.30)
+	# A velocidad alta el escenario se lee antes, con el mismo zoom y sin
+	# mover el centro cuando solo se toca brevemente el otro lado.
+	if not settings.menu_reduced_motion and player.velocity.x * basis > 0.0:
+		ahead += signf(basis) * smoothstep(325.0, 685.0, absf(player.velocity.x)) * minf(108.0, half_width * 0.17)
 	if player.controls.swimming:
 		ahead *= 0.72
 	# Mantener visible el mecanismo y su punto de acción en los puentes.
@@ -186,7 +198,7 @@ func _update_keys(collected: int, required: int) -> void:
 func _update_objective(ready_for_exit: bool) -> void:
 	if not is_instance_valid(_objective):
 		return
-	var headline := OBJECTIVES.headline(stage.DEFINITION.level_id, ready_for_exit)
+	var headline := OBJECTIVES.step(stage.DEFINITION.level_id, stage.collected_keys.size())
 	_objective.text = headline
 	_objective.visible = not headline.is_empty()
 	_objective.accessibility_name = "Rescatar a la abuela Tuti. " + headline
@@ -266,7 +278,7 @@ func _build_ui() -> void:
 	_health = _health_counter.value_label
 	_update_health(player.health)
 	_keys_card = HudCounter.new()
-	_keys_card.configure(stage.DEFINITION.key_definition.icon_for(0), "Llaves")
+	_keys_card.configure(stage.DEFINITION.key_definition.icon_for(0), "Llaves de paso")
 	_keys_card.icon.material = stage.DEFINITION.key_definition.sprite_material()
 	row.add_child(_keys_card)
 	_key_counter = _keys_card.value_label
@@ -488,7 +500,7 @@ func _layout_hud() -> void:
 		var inverse: Transform2D = get_viewport().get_screen_transform().affine_inverse()
 		safe = inverse * Rect2(physical)
 	_top_panel.position = safe.position + Vector2(16, 12)
-	_hud_title.visible = safe.size.x >= 1100
+	_hud_title.visible = safe.size.x >= 1100 or (is_instance_valid(_replay) and _replay.trial)
 	_top_panel.size = Vector2(safe.size.x - 32, 82)
 	_message.position = _top_panel.position + Vector2(0, _top_panel.size.y + 10)
 	_message.size = Vector2(minf(760, safe.size.x - 32), 0)
@@ -523,6 +535,12 @@ func _open_menu(title: String, allow_resume: bool = true) -> void:
 	_refresh_arsenal_result()
 	super._open_menu(title, allow_resume)
 	_resume_button.text = "Volver al farol" if player.dead else "Continuar"
+
+
+func _restart() -> void:
+	if is_instance_valid(_replay) and _replay.trial:
+		REPLAY.request_tree(get_tree(), stage.DEFINITION.level_id)
+	super._restart()
 
 
 func _resume() -> void:
@@ -588,10 +606,14 @@ func _notification(what: int) -> void:
 
 func _on_level_completed(level_id: String, result: Dictionary) -> void:
 	_result = result
-	_result["saved"] = progress.record_completion(level_id, result) == OK
+	if is_instance_valid(_replay):
+		_replay.finish(result)
+	var trial := is_instance_valid(_replay) and _replay.trial
+	# El reloj de práctica no reescribe los tiempos del viaje de Tuti.
+	_result["saved"] = progress.is_completed(level_id) if trial else progress.record_completion(level_id, result) == OK
 	if level_id.ends_with("_boss") and _result.get("saved", false):
 		STORY.guardian_victory(self)
-	_next_level_button.visible = not ForestAdventureCatalog.next_after(level_id, progress, WorldCatalog.preview_routes()).is_empty()
+	_next_level_button.visible = not trial and not ForestAdventureCatalog.next_after(level_id, progress, WorldCatalog.preview_routes()).is_empty()
 	if _next_level_button.visible:
 		if level_id.ends_with("_boss"):
 			var chapter := STORY.milestone_for(stage.DEFINITION.world_id)
@@ -615,13 +637,16 @@ func _on_level_completed(level_id: String, result: Dictionary) -> void:
 
 func _completion_text() -> String:
 	var elapsed: int = int(_result.get("seconds", 0.0))
-	return "¡%s completado!\nLlaves %d / 3 · %s %d / %d · Cristales %d / %d\nTiempo %d:%02d · %s" % [
+	var base := "¡%s completado!\nLlaves %d / 3 · %s %d / %d · Cristales %d / %d\nTiempo %d:%02d · %s" % [
 		_level_label(),
 		int(_result.get("keys", 0)), BiomeCollectionArt.label_for(level_definition.world_id),
 		int(_result.get("leaves", 0)), stage.total_leaves, int(_result.get("crystals", 0)), stage.total_crystals,
 		elapsed / 60, elapsed % 60,
 		"Resultado guardado. ¡Puedes rejugar!" if _result.get("saved", false) else "No se pudo guardar este resultado.",
 	]
+	if is_instance_valid(_replay) and not _replay.result_line.is_empty():
+		base += "\n" + _replay.result_line
+	return base
 
 
 

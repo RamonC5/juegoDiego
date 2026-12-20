@@ -20,6 +20,13 @@ var stage: ForestStage
 var arena_boss: CampaignBoss
 var hero: DiegoPlayer
 var crossings: Array[Vector2] = []
+var crossing_ordinals: Array[int] = []
+var soaring_lanes := {}
+var _thermal_charge := 0.0
+var _dive_seconds := 0.0
+var _dive_heading := 0.0
+var _surge_seconds := 0.0
+var _energy_region := -1
 var jets: Array[Array] = []
 var obstructions: Array[Array] = []
 var relays := {}
@@ -60,11 +67,13 @@ func _ready() -> void:
 		var winds: Array[Rect2] = []
 		var blocks: Array[Rect2] = []
 		var phase := stage.DEFINITION.level_number
+		var ordinal := crossing_ordinals[i] if not crossing_ordinals.is_empty() else i
+		var long_crossing := soaring_lanes.has(i)
 		var lesson := i == 0
-		var needs_sail := phase == 2 and i in [2, 6, 11] and span >= 1180.0
+		var needs_sail := phase == 2 and ordinal in [2, 6, 11] and span >= 1180.0
 		if needs_sail:
 			_add_sail_relay(i, pair)
-		var is_front := phase == 3 and i in [2, 5, 8, 12, 14] and span >= 1320.0
+		var is_front := phase == 3 and ordinal in [2, 5, 8, 12, 14] and span >= 1320.0
 		# La primera travesía es legible y grande en cada fase; las siguientes
 		# enlazan pasos distintos a escala de cámara, nunca aire sin indicios.
 		var count := maxi(2, roundi(span / (500.0 if phase == 1 else 430.0)))
@@ -73,11 +82,17 @@ func _ready() -> void:
 			var high: float = [313.0, 284.0, 315.0][phase - 1] + (36.0 if posmod(j + i, 3) == 1 else 0.0)
 			var width := minf(297.0, span / count * 0.63)
 			winds.append(Rect2(x - width * 0.5, high, width, 780.0 - high))
-		if phase >= 2 and not needs_sail and not lesson and span >= 1320.0:
+		if long_crossing:
+			var pivot: float = soaring_lanes[i]
+			# La térmica profunda recupera desde la cubierta; la segunda
+			# cambia de lado entre niveles para que el picado no sea un guion.
+			winds.append(Rect2(pivot - 182.0, [233.0, 201.0, 242.0][phase - 1], 380.0, 600.0))
+			winds.append(Rect2(pivot + 355.0, [282.0, 242.0, 198.0][phase - 1], 334.0, 550.0))
+		if phase >= 2 and not needs_sail and not lesson and not long_crossing and span >= 1320.0:
 			# Una aguja auténtica deja salida por arriba; un techo de caliza
 			# tallado deja espacio abajo para pasar erguido antes de reabrir.
 			var x := lerpf(pair.x, pair.y, 0.46)
-			var high_crossing := phase == 2 and i % 2 == 1
+			var high_crossing := phase == 2 and ordinal % 2 == 1
 			if high_crossing:
 				blocks.append(Rect2(x - 64, 403, 128, 480))
 			else:
@@ -187,7 +202,7 @@ func _physics_process(delta: float) -> void:
 		if not is_instance_valid(stage.player):
 			return
 		hero = stage.player
-		hero.controls.virtual_reset.connect(_fold)
+		hero.controls.virtual_reset.connect(_reset_controls)
 	if hero.dead or hero.celebrating or hero.controls.swimming:
 		_fold()
 		return
@@ -204,11 +219,25 @@ func _physics_process(delta: float) -> void:
 		_animate_region(at)
 	active = _zone_at(at.x, APPROACH)
 	if active < 0 or hero.is_on_floor():
+		_reset_impulse()
 		_fold()
 		airborne_age = 0.0
 		return
 	airborne_age += delta
-	if not hero.controls.jump_hold() or hero.motion_state == &"hurt":
+	if hero.motion_state == &"hurt" or not hero.controls.enabled:
+		_reset_impulse()
+		_fold()
+		return
+	if _energy_region != active:
+		_reset_impulse()
+		_energy_region = active
+	if not hero.controls.jump_hold():
+		if soaring_lanes.has(active) and _thermal_charge >= 0.12:
+			if opened and absf(hero.controls.horizontal()) >= 0.55:
+				_dive_heading = signf(hero.controls.horizontal())
+				_dive_seconds = 0.0
+			if _dive_heading != 0.0:
+				_dive_seconds += delta
 		_fold()
 		return
 	if airborne_age < 0.085:
@@ -230,6 +259,9 @@ func _animate_region(at: Vector2) -> void:
 			if relays.has(_near):
 				_encounter_advice[_near] = true
 				stage.hint_requested.emit("ENLACE DE VELA · Suelta Salto sobre la cubierta móvil. Desde ella abrirás las cintas centrales hacia las dos orillas.")
+			elif soaring_lanes.has(_near):
+				_encounter_advice[_near] = true
+				stage.hint_requested.emit("TRAVESÍA LARGA · Gana altura en la térmica. Suelta un instante y reabre con el mismo rumbo para llevar el impulso. La cubierta de abajo permite volver a salir.")
 			elif fronts.has(_near):
 				_encounter_advice[_near] = true
 				stage.hint_requested.emit("FRENTE DE VIENTO · Mantén la dirección para avanzar. Suelta Salto si necesitas bajar a las cintas bajo la roca.")
@@ -259,6 +291,7 @@ func _glide(at: Vector2, delta: float) -> void:
 		if stone.position.y < 340.0 and stone.position.x - 124.0 < at.x \
 				and at.x < stone.end.x + 124.0 and at.y > stone.end.y + 79.0:
 			equilibrium = maxf(equilibrium, stone.end.y + 128.0)
+	_apply_soaring_impulse(at, delta)
 	var limit := SINK_SPEED
 	if lift > 0.0:
 		var rise := clampf((equilibrium - at.y) * 4.7, -LIFT_SPEED, SINK_SPEED)
@@ -267,7 +300,7 @@ func _glide(at: Vector2, delta: float) -> void:
 	# conserva el viento lateral, pero no puede anular la orden sostenida.
 	# Plegar el parapente sigue siendo la manera de bajar a sotavento.
 	if fronts.has(active) and fronts[active].has_point(at):
-		var gale := 1.0 if active % 2 == 0 else -1.0
+		var gale := front_direction(active)
 		var steering := hero.controls.horizontal()
 		var lateral := hero.tuning.air_acceleration + 460.0
 		if steering * gale < 0.0:
@@ -286,6 +319,51 @@ func _glide(at: Vector2, delta: float) -> void:
 	canopy.queue_redraw()
 
 
+func front_direction(index: int) -> float:
+	var ordinal := crossing_ordinals[index] if not crossing_ordinals.is_empty() else index
+	return 1.0 if ordinal % 2 == 0 else -1.0
+
+
+func _apply_soaring_impulse(at: Vector2, delta: float) -> void:
+	if not soaring_lanes.has(active):
+		return
+	var steering := hero.controls.horizontal()
+	var direction := signf(steering)
+	var possible_dive := at.y <= 490.0 and hero.velocity.y > 105.0
+	if _dive_heading != 0.0:
+		if possible_dive and direction == _dive_heading and absf(steering) >= 0.55 \
+				and _dive_seconds >= 0.16 and _dive_seconds <= 0.52:
+			_surge_seconds = 0.44 + minf(_thermal_charge, 0.32)
+			_thermal_charge = 0.0
+			var mastery := stage.get_node_or_null("Dominio")
+			if mastery != null:
+				mastery.call("mark_segment", StringName("picado_reabierto_%d" % active))
+		_dive_heading = 0.0
+		_dive_seconds = 0.0
+	if lift > 0.48 and at.y <= 410.0 and hero.velocity.y < -34.0:
+		_thermal_charge = minf(0.35, _thermal_charge + delta)
+	if _surge_seconds <= 0.0:
+		return
+	_surge_seconds = maxf(0.0, _surge_seconds - delta)
+	if absf(steering) < 0.55 or signf(hero.velocity.x) != direction:
+		_surge_seconds = 0.0
+		return
+	# Compensa la aproximación de la física del jugador al tope de carrera;
+	# la pérdida de cuerda/roce no puede cambiar la dirección del mando.
+	var speed := absf(hero.velocity.x)
+	var cap := hero.tuning.run_speed + lerpf(56.0, 156.0, minf(_surge_seconds * 2.0, 1.0))
+	var throttle := minf(maxf(0.0, cap - speed), (hero.tuning.air_acceleration + 460.0) * delta)
+	hero.velocity.x += direction * throttle
+
+
+func _reset_impulse() -> void:
+	_thermal_charge = 0.0
+	_dive_seconds = 0.0
+	_dive_heading = 0.0
+	_surge_seconds = 0.0
+	_energy_region = -1
+
+
 func _fold() -> void:
 	if not opened:
 		return
@@ -297,8 +375,13 @@ func _fold() -> void:
 	canopy.queue_redraw()
 
 
-func _reset_after_respawn(at: Vector2) -> void:
+func _reset_controls() -> void:
+	_reset_impulse()
 	_fold()
+
+
+func _reset_after_respawn(at: Vector2) -> void:
+	_reset_controls()
 	airborne_age = 0.0
 	active = -1
 	for index: int in relays:
@@ -320,6 +403,10 @@ func _paint(surface: Node2D, index: int) -> void:
 	_windsock(surface, Vector2(pair.y + 42.0, 600), 1.0)
 	if index == 0:
 		_guide_board(surface, Vector2(pair.x - 267.0, 600.0))
+	if soaring_lanes.has(index):
+		var pivot: float = soaring_lanes[index]
+		_windsock(surface, Vector2(pivot - 108.0, 615.0), -1.0)
+		_windsock(surface, Vector2(pivot + 108.0, 615.0), 1.0)
 	if relays.has(index):
 		var relay: ForestMovingPlatform = relays[index]
 		var left := relay.definition.start_position - Vector2(103.0, 147.0)

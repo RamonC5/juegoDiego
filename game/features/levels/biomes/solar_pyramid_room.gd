@@ -15,6 +15,7 @@ const WALL_X := 510.0
 const HOLD := 0.17
 const FLIP := 0.20
 const SOURCE := Vector2(57, 245)
+const RELIEF := Vector2(317, 337)
 const RISERS := [
 	Rect2(134, 526, 190, 33),
 	Rect2(235, 452, 185, 33),
@@ -105,7 +106,7 @@ func _physics_process(delta: float) -> void:
 	if not hint_seen and at.x > -145.0 and at.x < 140.0:
 		hint_seen = true
 		if room_number == 0:
-			stage.hint_requested.emit("Agáchate en el espejo de la entrada. Sigue el haz por la escalera de piedra que despliega.")
+			stage.hint_requested.emit("Agáchate en el espejo de la entrada. El relieve recoge el haz y revela la escalera de piedra.")
 		elif room_number == 1 and phase > 1:
 			stage.hint_requested.emit("Arriba, el disco redondo abre la galería. El rombo recoge la escalera y abre un paso que se cruza agachado.")
 		elif holds_key:
@@ -113,9 +114,12 @@ func _physics_process(delta: float) -> void:
 	var stair_goal := float(lit > 0 and passage != OPEN_LOW)
 	if not is_equal_approx(_deploy, stair_goal):
 		_deploy = move_toward(_deploy, stair_goal, delta / FLIP)
-		if _deploy >= 1.0 or (_deploy <= 0.0 and passage == OPEN_LOW):
-			for step in _stairs:
-				step.set_deferred("disabled", passage == OPEN_LOW)
+		# La luz revela las losas de abajo arriba. La colisión avanza con
+		# cada apoyo visible, sin presentar un escalón invisible.
+		for i in _stairs.size():
+			var enable := _stair_reveal(i) >= 1.0
+			if _stairs[i].disabled == enable:
+				_stairs[i].set_deferred("disabled", not enable)
 	if passage != 0 and _shutter_progress < 1.0:
 		_shutter_progress = minf(1.0, _shutter_progress + delta / FLIP)
 		if _shutter_progress >= 1.0:
@@ -127,6 +131,11 @@ func _physics_process(delta: float) -> void:
 	if _redraw != draw_state:
 		_redraw = draw_state
 		queue_redraw()
+
+
+func _stair_reveal(index: int) -> float:
+	var delay := float(index) * 0.19
+	return smoothstep(delay, delay + 0.59, _deploy)
 
 
 func _read_mirror(hero: DiegoPlayer, at: Vector2, delta: float) -> void:
@@ -211,6 +220,9 @@ func _draw() -> void:
 		lit_chain.append(_plate_data[lit] - Vector2(0, 32))
 	for i in range(1, lit_chain.size()):
 		_beam(lit_chain[i - 1], lit_chain[i], i == lit_chain.size() - 1 and passage == 0)
+	if lit > 0 and passage != OPEN_LOW:
+		_beam(_plate_data[0] - Vector2(0, 32), RELIEF, false)
+	_draw_relief()
 	if passage == 0 and _selector_start == lit and (not holds_key or allows_low):
 		var origin: Vector2 = lit_chain[-2]
 		_beam(origin, _plate_data[-1] - Vector2(0, 32), true)
@@ -219,12 +231,27 @@ func _draw() -> void:
 	ART.rivet(self, SOURCE, 19.0, Color("e3b57d"))
 	draw_arc(SOURCE, 12.0, 0.0, TAU, 22, GOLD, 2.6, true)
 	if _deploy > 0:
-		var motion := smoothstep(0.0, 1.0, _deploy)
-		for step: Rect2 in RISERS:
+		for i in RISERS.size():
+			var step: Rect2 = RISERS[i]
+			var motion := _stair_reveal(i)
+			if motion <= 0.0:
+				continue
 			var part := Rect2(Vector2(step.end.x - step.size.x * motion, step.position.y), Vector2(step.size.x * motion, step.size.y))
 			_draw_step(self, part, Color("efd0ac"))
+			draw_line(Vector2(part.position.x, part.position.y + 9), Vector2(part.end.x, part.position.y + 9),
+				Color(GOLD, motion * 0.55), 1.7, true)
 	_draw_shutter(OPEN_HIGH, HIGH_TOP, CREST)
 	_draw_shutter(OPEN_LOW, LOW_TOP, BASE)
+
+
+func _draw_relief() -> void:
+	var light := Color("ceb09b").lerp(GOLD, _deploy)
+	_stone(self, Rect2(RELIEF - Vector2(27, 38), Vector2(54, 70)), Color("9b7a70"), 0.31)
+	draw_arc(RELIEF - Vector2(0, 13), 12, 0, TAU, 22, light, 2.2, true)
+	for i in 3:
+		var step := RELIEF + Vector2(-14 + 8 * i, 19 - 8 * i)
+		draw_line(step, step + Vector2(8, 0), light, 2.6, true)
+		draw_line(step + Vector2(8, 0), step + Vector2(8, -8), light, 2.6, true)
 
 
 func _beam(from: Vector2, to: Vector2, preview: bool) -> void:

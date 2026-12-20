@@ -30,6 +30,9 @@ func record_completion(level_id: String, result: Dictionary) -> Error:
 		"best_keys": maxi(int(previous.get("best_keys", 0)), int(result.get("keys", 0))),
 		"best_seconds": minf(float(previous.get("best_seconds", INF)), float(result.get("seconds", 0.0))),
 	}
+	# Campo aditivo en v1: no afirmar que un guardado antiguo perdió el secreto.
+	if previous.get("secret_discovered", false) or result.get("secret_discovered", false):
+		record["secret_discovered"] = true
 	var updated: Dictionary = levels.duplicate(true)
 	updated[level_id] = record
 	var temporary: String = path + ".tmp"

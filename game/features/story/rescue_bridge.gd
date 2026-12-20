@@ -22,25 +22,25 @@ func _ready() -> void:
 
 
 func _draw() -> void:
-	var magma := Rect2(637, FLOOR + 16.0, 532, 228)
+	var magma := Rect2(637, FLOOR + 16.0, 1024, 228)
 	draw_texture_rect_region(VIEW, magma, MAGMA_CROP, Color("ffc19d"), false, true)
-	for bank: Rect2 in [Rect2(-80, FLOOR, 770, 98), Rect2(1124, FLOOR, 612, 98)]:
+	for bank: Rect2 in [Rect2(-80, FLOOR, 770, 98), Rect2(1630, FLOOR, 610, 98)]:
 		_draw_basalt(bank)
-	for pillar_x in [697.0,841.0,975.0,1115.0]:
+	for pillar_x in range(697, 1630, 103):
 		draw_line(Vector2(pillar_x, FLOOR + 34), Vector2(pillar_x, FLOOR - 52), Color("392622"), 10, true)
 		draw_line(Vector2(pillar_x, FLOOR + 34), Vector2(pillar_x, FLOOR - 52), Color("7e5b42"), 5, true)
-	var rail := PackedVector2Array([Vector2(697,FLOOR-41),Vector2(767,FLOOR-30),Vector2(841,FLOOR-39),
-		Vector2(912,FLOOR-30),Vector2(975,FLOOR-39),Vector2(1045,FLOOR-30),Vector2(1115,FLOOR-41)])
+	var rail := PackedVector2Array()
+	for i in range(10):
+		rail.append(Vector2(697.0 + i * 103.0, FLOOR - 38.0 + (7.0 if i % 2 else -3.0)))
 	draw_polyline(rail, Color("372821"), 6, true)
 	draw_polyline(rail, Color("b18a57"), 3, true)
-	for index in range(11):
-		var x := 683.0 + index * 41.0
-		ART.slab(self, Rect2(x, FLOOR, minf(39.0,1130.0-x), 14), ART.MANGROVE, Color("d3a579"))
+	for x in range(683, 1630, 41):
+		ART.slab(self, Rect2(x, FLOOR, minf(39.0,1631.0-x), 14), ART.MANGROVE, Color("d3a579"))
 		draw_circle(Vector2(x + 5.0, FLOOR + 4.0), 2.0, Color("777068"), true, -1.0, true)
-	draw_line(Vector2(682,FLOOR + 16),Vector2(1130,FLOOR + 16),Color("503830"),5,true)
+	draw_line(Vector2(682,FLOOR + 16),Vector2(1630,FLOOR + 16),Color("503830"),5,true)
 	_draw_gate()
 	if marker != null:
-		draw_texture_rect(marker, Rect2(1210,FLOOR-156,122,158), false, Color("ffe6bc"))
+		draw_texture_rect(marker, Rect2(1740,FLOOR-156,122,158), false, Color("ffe6bc"))
 
 
 func _draw_basalt(bank: Rect2) -> void:

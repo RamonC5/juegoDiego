@@ -31,10 +31,13 @@ func _run() -> void:
 			await _cross_icicle(run.alcoves[1], -1.0, true, false, true)
 			await _cross_icicle(run.alcoves[0], 1.0, true, true, false)
 			await _ride_debris(run.alcoves[0])
+			await _try_debris_vault(run.alcoves[0])
 			await _reset_from_real_checkpoint(run.alcoves[3])
 		if number == 3:
 			await _travel_high(run, 0, 1.0, false, true)
 			await _travel_high(run, 2, -1.0, true, true)
+			await _try_cornice_launch(run.cornices[0], 1.0, false)
+			await _try_cornice_launch(run.cornices[1], -1.0, true)
 			await _collapse_and_recover(run.cornices[0])
 		main.queue_free()
 		paused = false
@@ -223,3 +226,49 @@ func _collapse_and_recover(cornice: CORNICE) -> void:
 		await step(1)
 	_end_touch()
 	check(jumped and saw_floor and not hero.dead, "4-3: regreso desde abajo con salto existente, sin recolocar")
+
+
+func _try_debris_vault(alcove: ALCOVE) -> void:
+	hero.respawn(Vector2(alcove.position.x - 104.0, 598.0))
+	await step(6)
+	_start_touch(1.0, true, true)
+	var jumped := false
+	var swift := false
+	var on_upper := false
+	for i in 145:
+		var local := alcove.to_local(hero.global_position)
+		if not jumped and hero.is_on_floor() and local.x >= 6.0 and local.x <= 41.0 and local.y < -11.0:
+			_tap(_jump_button)
+			jumped = true
+			await step(1)
+			swift = hero.velocity.x > hero.tuning.run_speed + 48.0
+		else:
+			await step(1)
+		if hero.is_on_floor() and absf(hero.position.y - (alcove.position.y + ALCOVE.UPPER_RUN.position.y)) < 4.0:
+			on_upper = true
+			break
+	_end_touch()
+	check(jumped and swift and on_upper and not hero.dead,
+		"4-2: toca la cresta para ganar impulso y llega al balcón físico (%s/%s/%s)" % [jumped, swift, on_upper])
+
+
+func _try_cornice_launch(cornice: CORNICE, direction: float, mirrored: bool) -> void:
+	cornice.reset_for_respawn(Vector2.ZERO)
+	hero.respawn(cornice.position + Vector2(direction * -55.0, cornice.high.position.y - 3.0))
+	await step(8)
+	_start_touch(direction, mirrored, true)
+	var jumped := false
+	var swift := false
+	for i in 38:
+		var local := cornice.to_local(hero.global_position)
+		if cornice.state == CORNICE.State.CRACKING and hero.is_on_floor() and local.x * direction > 9.0 \
+				and direction * hero.velocity.x > 160.0:
+			var before := absf(hero.velocity.x)
+			_tap(_jump_button)
+			await step(1)
+			swift = direction * hero.velocity.x > before + 85.0
+			jumped = true
+			break
+		await step(1)
+	_end_touch()
+	check(jumped and swift and not hero.dead, "4-3: el salto en el borde agrietado aprovecha la trazada (rumbo %s)" % direction)

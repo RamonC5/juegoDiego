@@ -16,6 +16,8 @@ const SIGNS := [
 
 var crossings: Array[Vector2] = []
 var flight: Node2D
+var soaring_lanes := {}
+var crossing_ordinals: Array[int] = []
 
 
 func apply_route_pacing() -> void:
@@ -48,6 +50,8 @@ func apply_route_pacing() -> void:
 	var ground: Array[Rect2] = []
 	var ledges: Array[Rect2] = []
 	var hints := {}
+	var ordinal := 0
+	var keep : Array = [[], [2, 6, 11], [2, 5, 8, 12, 14]][layout.level_number - 1]
 	for i in islands.size():
 		var bank := islands[i]
 		ground.append(Rect2(bank.x, AIRPORT_Y, bank.y - bank.x, 262.0))
@@ -60,14 +64,29 @@ func apply_route_pacing() -> void:
 		var legs := maxi(1, ceili((distance + 220.0) / 2800.0))
 		var span := (distance - 220.0 * (legs - 1)) / legs
 		var left := bank.y
-		for leg in legs:
+		var leg := 0
+		while leg < legs:
 			var right := left + span
+			var index := crossings.size()
+			var combined := soaring_lanes.is_empty() and leg < legs - 1 and ordinal >= 3 \
+					and ordinal not in keep and ordinal + 1 not in keep
+			if combined:
+				# El puerto deja de cortar el vuelo: queda como cubierta baja
+				# atravesable de recuperación, no como una pared a media travesía.
+				var deck_y := 615.0
+				ledges.append(Rect2(right - 35.0, deck_y, 290.0, 32.0))
+				soaring_lanes[index] = right + 110.0
+				right += span + 220.0
 			crossings.append(Vector2(left, right))
-			if crossings.size() in [1, 3, 7]:
-				hints[snappedf(left - 128, 1)] = SIGNS[layout.level_number - 1] if crossings.size() > 1 else STAGE_TIP
-			if leg < legs - 1:
+			crossing_ordinals.append(ordinal)
+			if ordinal in [0, 2, 6]:
+				hints[snappedf(left - 128, 1)] = SIGNS[layout.level_number - 1] if ordinal > 0 else STAGE_TIP
+			var consumed := 2 if combined else 1
+			if leg + consumed < legs:
 				ground.append(Rect2(right, AIRPORT_Y, 220.0, 166.0))
 			left = right + 220.0
+			leg += consumed
+			ordinal += consumed
 	# Llaves y cristales conservan el orbe original y su ID. La escalera
 	# corta de una isla de llave es un descanso, no otro recorrido de suelo.
 	for at in layout.key_positions:
@@ -102,6 +121,8 @@ func _install_route_dynamics() -> void:
 	flight.name = "SkyFlightCourse"
 	flight.stage = self
 	flight.crossings.assign(crossings)
+	flight.crossing_ordinals.assign(crossing_ordinals)
+	flight.soaring_lanes = soaring_lanes
 	add_child(flight)
 	set_meta(&"main_rhythm_sites", [flight])
 	PRACTICE.ensure_practice(self, "world_07")

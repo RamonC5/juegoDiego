@@ -53,6 +53,8 @@ func _check_wave(echo: ECHO, number: int) -> void:
 		label + ": resolver las losas no crea un puente permanente")
 	check(await move_along(left - 74.0) and echo.wave_direction == 1 and not echo.decks[0].disabled and echo.decks[-1].disabled,
 		label + ": la onda sale primero de la orilla que se pisa")
+	if echo.crossing == ECHO.Crossing.WAVE:
+		check(echo._teaching_pulse > 0.0, label + ": el destello de iniciación sale de la placa al apoyo")
 	paused = true
 	var before := echo.wave_age
 	await step(32)
@@ -62,6 +64,8 @@ func _check_wave(echo: ECHO, number: int) -> void:
 		await step(43)
 		check(echo.decks[2].get_parent().position.y < -54.0 and echo.decks[0].get_parent().position.y == 0.0,
 			label + ": la cresta sube apoyos físicos a cotas diferentes")
+		check(absf(echo._shape_offsets[1] - echo._shape_offsets[3]) > 25.0,
+			label + ": las dos cornisas alternan físicamente, no oscilan a la vez")
 	check(await cross_crystal(echo, 1, right + 176.0) and absf(hero.position.y - 600.0) < 3.0,
 		label + ": cruza toda la cresta sin caer ni saltarse las losas")
 	await step(448)
@@ -78,7 +82,7 @@ func _check_wave(echo: ECHO, number: int) -> void:
 		label + ": el guardado solo restaura el desbloqueo, no una ola antigua")
 	echo.reset_closed()
 	await step(4)
-	check(echo.state == RootBridge.State.CLOSED and not _has_support(echo), label + ": el rearme deja el foso cerrado")
+	check(echo.state == RootBridge.State.CLOSED and not _has_support(echo) and not echo._relay_lit, label + ": el rearme deja el foso cerrado")
 
 
 func _use_upper_branch(echo: ECHO, label: String, left: float, right: float) -> void:
@@ -110,7 +114,7 @@ func _use_upper_branch(echo: ECHO, label: String, left: float, right: float) -> 
 		event.position = point
 		event.pressed = false
 		root.push_input(event, true)
-		if not check(echo.upper_branch and echo.wave_direction == direction,
+		if not check(echo.upper_branch and echo._relay_lit and echo.wave_direction == direction,
 				label + ": agacharse dirige el eco al arco alto desde ambas orillas"):
 			return
 		var exit := right + 170.0 if direction == 1 else left - 161.0

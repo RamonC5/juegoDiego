@@ -39,6 +39,14 @@ var _sluice_vines: Array[ForestSwingingVine] = []
 var _grip_latch: ForestSwingingVine
 var _sluice_hint := false
 var _installed_vines := false
+var refuge_kind := 0 # 1: remanso central; 2: desembarco del raudal.
+var refuge_rect := Rect2()
+var refuge: StaticBody2D
+var _root_announced := false
+var _launch_charge := 0.0
+var _was_carrying := false
+var _departure_speed := 0.0
+var _aimed_for_refuge := false
 
 
 static func install(target: ForestStage) -> void:
@@ -131,6 +139,11 @@ static func _add_crossing(target: ForestStage, moving: ForestMovingPlatform) -> 
 	crossing.fork_count = 2 if target.DEFINITION.level_number == 3 or crossing.far_bank.x - crossing.near_bank.x > 1000.0 else 1
 	crossing.has_sluice = target._authored_campaign and target.DEFINITION.level_number == 3 \
 		and String(moving.definition.platform_id).contains("_long_")
+	# Solo un tramo destacado por etapa: no convertir la raíz en otro trámite.
+	if target._authored_campaign and not target.has_meta(&"mangrove_refuge"):
+		if target.DEFINITION.level_number == 1 or crossing.has_sluice:
+			crossing.refuge_kind = 1 if target.DEFINITION.level_number == 1 else 2
+			target.set_meta(&"mangrove_refuge", crossing)
 	target.add_child(crossing)
 	target._platform_hints_shown.append(moving.definition.platform_id)
 	if not target.has_meta("biome_view"):
@@ -158,7 +171,32 @@ func _ready() -> void:
 			vine.z_index = 3
 			add_child(vine)
 			_sluice_vines.append(vine)
+	if refuge_kind > 0:
+		_install_refuge()
 	queue_redraw()
+
+
+func _install_refuge() -> void:
+	var span := far_bank.x - near_bank.x
+	# Siempre existe un acceso lateral y el tronco puede pasar por debajo.
+	refuge_rect = Rect2(span * 0.50 - 76.0, -89.0, 152.0, 26.0) if refuge_kind == 1 		else Rect2(span - 286.0, -96.0, 167.0, 28.0)
+	refuge = StaticBody2D.new()
+	refuge.name = &"RaizDelRemanso" if refuge_kind == 1 else &"RaizDelRaudal"
+	refuge.position = refuge_rect.get_center()
+	refuge.collision_layer = 1
+	refuge.collision_mask = 0
+	var collider := CollisionShape2D.new()
+	var shape := RectangleShape2D.new()
+	shape.size = refuge_rect.size
+	collider.shape = shape
+	collider.one_way_collision = true
+	collider.one_way_collision_margin = 8.0
+	refuge.add_child(collider)
+	add_child(refuge)
+
+
+func _standing_on_refuge(hero: DiegoPlayer) -> bool:
+	return is_instance_valid(refuge) and hero.is_on_floor() and absf(hero.position.y - position.y - refuge_rect.position.y) < 6.0 		and Rect2(refuge_rect.position - Vector2(6, 8), refuge_rect.size + Vector2(12, 8)).has_point(hero.position - position)
 
 
 func _physics_process(delta: float) -> void:
@@ -177,6 +215,11 @@ func _physics_process(delta: float) -> void:
 		stage.hint_requested.emit("Salta al tronco y camina hacia una punta para navegar. Vuelve al centro para frenar.")
 	var loaded := raft.carries(hero)
 	var lean := clampf((hero.position.x - raft.position.x) / (raft.definition.width * 0.5), -1.0, 1.0) if loaded else 0.0
+	if refuge_kind > 0:
+		_read_launch(hero, loaded, delta)
+	if refuge_kind > 0 and not _root_announced and hero.position.x > near_bank.x - 145.0 and hero.position.x < far_bank.x + 145.0:
+		_root_announced = true
+		stage.hint_requested.emit("REMANSO · Salta a la raíz si quieres mirar el cauce. Agáchate encima para acercar el tronco." if refuge_kind == 1 			else "RAUDAL · Carga la punta, toma la vía rápida y salta hacia la raíz antes del giro. Puedes seguir hasta el amarre si no saltas.")
 	var old_depth := depth
 	var old_rocking := rocking
 	var old_speed := speed
@@ -236,6 +279,36 @@ func _physics_process(delta: float) -> void:
 		_braid.queue_redraw()
 
 
+func _read_launch(hero: DiegoPlayer, loaded: bool, delta: float) -> void:
+	if _aimed_for_refuge and hero.is_on_floor():
+		_aimed_for_refuge = false
+		if _standing_on_refuge(hero):
+			# Misma clave que el cruce original: el atajo acredita el tronco,
+			# pero no vale dos veces si vuelves luego al amarre.
+			var mastery := stage.get_node_or_null("Dominio")
+			if mastery != null:
+				mastery.call("mark_segment", StringName(name))
+	if loaded:
+		_aimed_for_refuge = false
+		_launch_charge = move_toward(_launch_charge, 1.0 if fork == 2 and absf(speed) >= 222.0 else 0.0, delta * 4.5)
+		_departure_speed = speed
+	elif _was_carrying and hero.velocity.y < -80.0:
+		var close_enough := absf(hero.position.x - position.x - refuge_rect.get_center().x) < 280.0
+		_aimed_for_refuge = close_enough and (refuge_kind == 1 or _launch_charge > 0.55)
+		if refuge_kind == 2 and _launch_charge > 0.55:
+			# La velocidad heredada se limita a este salto; corregir rumbo
+			# tiene prioridad. Nada compra un turbo en tierra ni sobre otro tronco.
+			var direction := signf(_departure_speed)
+			var heading_input := hero.controls.horizontal()
+			if direction * heading_input > 0.32:
+				var push := minf(105.0, absf(_departure_speed) * _launch_charge * 0.31)
+				hero.velocity.x += direction * push
+		_launch_charge = 0.0
+	else:
+		_launch_charge = 0.0
+	_was_carrying = loaded
+
+
 func _update_sluice(hero: DiegoPlayer) -> void:
 	var near_shore := absf(hero.position.x - near_bank.x + 92.0) < 215.0 \
 		or absf(hero.position.x - far_bank.x - 92.0) < 215.0
@@ -256,6 +329,10 @@ func _update_sluice(hero: DiegoPlayer) -> void:
 
 
 func _called_dock(hero: DiegoPlayer) -> float:
+	if _standing_on_refuge(hero) and hero.controls.held(&"crouch"):
+		var center := refuge_rect.get_center().x - DOCK_PULL
+		var goal := clampf(center / raft.definition.start_position.distance_to(raft.definition.end_position), 0.0, 1.0)
+		return goal if absf(travel - goal) > 0.028 else -1.0
 	if not hero.is_on_floor() or absf(hero.position.y - 600.0) > 18.0:
 		return -1.0
 	if hero.position.x <= near_bank.x + 8.0 and hero.position.x >= near_bank.x - 190.0 and travel > 0.045:
@@ -313,6 +390,11 @@ func _on_respawn(at: Vector2) -> void:
 	fork = 0
 	_hold = 0.0
 	_recall = -1.0
+	_was_carrying = false
+	_aimed_for_refuge = false
+	_launch_charge = 0.0
+	_departure_speed = 0.0
+	_root_announced = false
 	raft.reset_cycle()
 	_braid.queue_redraw()
 
@@ -328,6 +410,12 @@ func _draw_braid(overlay: Node2D) -> void:
 		var loaded := smoothstep(0.15, 0.66, rocking * side)
 		overlay.draw_arc(station, 10.0, PI * 0.12, PI * 0.88, 14,
 			Color("9a865c").lerp(Color("fff3c1"), loaded), lerpf(2.0, 4.5, loaded), true)
+	if refuge_kind == 2 and _launch_charge > 0.05:
+		var front := Vector2(signf(speed) * width * 0.38, 6)
+		for i in 3:
+			var fade := _launch_charge * (0.7 - float(i) * 0.16)
+			overlay.draw_arc(front + Vector2(-signf(speed) * (9.0 + i * 7.0), 0.0),
+				12.0 + i * 3.0, PI * 0.13, PI * 0.87, 12, Color(0.82, 0.96, 0.64, fade), 2.4, true)
 	if absf(speed) > 9.0:
 		var tail := Vector2(-signf(speed) * width * 0.60, maxf(19.0, 42.0 - depth))
 		for row in 2:
@@ -369,6 +457,8 @@ func _draw() -> void:
 			draw_line(stalk, stalk + Vector2((i - 1) * 8, -39.0 + i * 6), Color("9bba79"), 3.0, true)
 	if has_sluice:
 		_draw_sluice(length)
+	if refuge_kind > 0:
+		_draw_refuge()
 	for i in fork_count:
 		var x := lerpf(DOCK_PULL, length - DOCK_PULL, 0.50 if fork_count == 1 else 0.32 + i * 0.36)
 		for side in [-1.0, 1.0]:
@@ -386,6 +476,20 @@ func _draw() -> void:
 			var shift := 8.0 * cos(float(strand) * 2.11 + float(i))
 			draw_polyline(PackedVector2Array([Vector2(x - 99 + shift, y - 2), Vector2(x - 48, y + 3),
 				Vector2(x + 27 + shift, y + 8), Vector2(x + 92, y)]), Color("9bb9a268"), 1.6, true)
+
+
+func _draw_refuge() -> void:
+	var a := refuge_rect.position
+	var b := Vector2(refuge_rect.end.x, a.y)
+	var bounds := Rect2(a, Vector2(refuge_rect.size.x, MUD_LINE - a.y + 44.0))
+	var stem := b.x + 36.0 if refuge_kind == 2 else refuge_rect.get_center().x
+	var silhouette := PackedVector2Array([a, b, b + Vector2(-8, 15), Vector2(stem + 14, MUD_LINE + 42),
+		Vector2(stem - 17, MUD_LINE + 35), a + Vector2(20, 25)])
+	ART.facet(self, silhouette, bounds.grow(40.0), ART.MANGROVE, Color("c5be88"), Color("314b38"))
+	draw_line(a + Vector2(1, 0), b - Vector2(1, 0), Color("dfd39b"), 3.1, true)
+	for i in 4:
+		var x := lerpf(a.x + 20.0, b.x - 20.0, float(i) / 3.0)
+		draw_line(Vector2(x, a.y + 4), Vector2(lerpf(x, stem, 0.57), MUD_LINE + 9.0), Color("7b8063"), 1.5, true)
 
 
 func _draw_sluice(length: float) -> void:

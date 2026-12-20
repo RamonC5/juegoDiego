@@ -9,6 +9,7 @@ const IMPACT_TIME := 0.42
 const RESET_DISTANCE := 790.0
 const FALL_HEIGHT := 280.0
 const LENGTH := 104.0
+const UPPER_RUN := Rect2(121.0, -117.0, 208.0, 22.0)
 const RAMP := [Vector2(-87, 0), Vector2(-33, -10), Vector2(17, -34), Vector2(42, -26), Vector2(85, 0)]
 enum State {HANGING, WARNING, FALLING, IMPACT, REST}
 
@@ -22,6 +23,9 @@ var _root: StaticBody2D
 var _struck := false
 var _debris_live := false
 var _is_briefing := false
+var _rider: DiegoPlayer
+var _debris_briefed := false
+var _vaulted_from_ramp := false
 
 
 func configure(target: ForestStage, at: float, ramp: bool, number: int) -> void:
@@ -51,6 +55,21 @@ func _ready() -> void:
 			edge.one_way_collision = true
 			edge.one_way_collision_margin = 8.0
 			_root.add_child(edge)
+		if variant == 0:
+			# El balcón es un estrato natural pegado al lado de salida.
+			# No convierte el desvío en requisito: la pista pasa debajo.
+			var balcony := StaticBody2D.new()
+			balcony.name = "BalconNatural"
+			balcony.collision_layer = 1
+			balcony.collision_mask = 0
+			add_child(balcony)
+			var shape := RectangleShape2D.new()
+			shape.size = UPPER_RUN.size
+			var slab := CollisionShape2D.new()
+			slab.shape = shape
+			slab.position = UPPER_RUN.get_center()
+			slab.one_way_collision = true
+			balcony.add_child(slab)
 	stage.biome_respawned.connect(reset_for_respawn)
 	queue_redraw()
 
@@ -59,8 +78,20 @@ func _physics_process(delta: float) -> void:
 	var hero := stage.player
 	if not is_instance_valid(hero) or hero.dead or hero.celebrating:
 		return
+	if keep_ramp and _rider != hero:
+		_rider = hero
+		hero.jumped.connect(_on_ramp_jump)
 	var feet := to_local(hero.global_position)
 	var distance := absf(feet.x)
+	if _vaulted_from_ramp and hero.is_on_floor():
+		if variant == 0 and feet.x >= UPPER_RUN.position.x and feet.x <= UPPER_RUN.end.x \
+				and absf(feet.y - UPPER_RUN.position.y) <= 7.0:
+			var mastery := stage.get_node_or_null("Dominio")
+			if mastery != null:
+				mastery.call("mark_segment", &"balcon_tras_desprendimiento")
+		# El mismo fotograma del salto conserva is_on_floor hasta mover el cuerpo.
+		if absf(feet.x) > 85.0:
+			_vaulted_from_ramp = false
 	if distance > RESET_DISTANCE:
 		if state != State.HANGING:
 			_reset()
@@ -83,6 +114,9 @@ func _physics_process(delta: float) -> void:
 		if keep_ramp and not _debris_live and (absf(feet.x) > 109.0 or feet.y < -41.0):
 			_debris_live = true
 			_root.set_deferred("collision_layer", 1)
+			if not _debris_briefed and variant == 0:
+				_debris_briefed = true
+				stage.hint_requested.emit("La esquirla ha formado un peralte: puedes saltar de su cresta hacia el balcón o seguir por la pista baja.")
 			queue_redraw()
 		return
 	var previous := elapsed
@@ -133,16 +167,36 @@ func reset_for_respawn(_at: Vector2) -> void:
 
 func _reset() -> void:
 	_debris_live = false
+	_vaulted_from_ramp = false
 	_struck = false
 	if is_instance_valid(_root):
 		_root.set_deferred("collision_layer", 0)
 	_transition(State.HANGING)
 
 
+func _on_ramp_jump() -> void:
+	if not _debris_live or not is_instance_valid(_rider) or _rider.jumps_used != 1 or not _rider.is_on_floor():
+		return
+	var here := to_local(_rider.global_position)
+	var direction := signf(_rider.velocity.x)
+	if absf(_rider.velocity.x) < 144.0 or absf(here.x - 12.0) > 39.0 or here.y > -11.0:
+		return
+	for index in _rider.get_slide_collision_count():
+		if _rider.get_slide_collision(index).get_collider() == _root:
+			var impulse := minf(560.0, absf(_rider.velocity.x) + 188.0)
+			_rider.velocity.x = direction * impulse
+			_rider.velocity.y = minf(_rider.velocity.y, -754.0)
+			_vaulted_from_ramp = true
+			return
+
+
 func supports(feet: Vector2) -> bool:
+	var at := to_local(feet)
+	if variant == 0 and at.x >= UPPER_RUN.position.x and at.x <= UPPER_RUN.end.x \
+			and absf(at.y - UPPER_RUN.position.y) <= 7.0:
+		return true
 	if not _debris_live:
 		return false
-	var at := to_local(feet)
 	for i in range(RAMP.size() - 1):
 		var left: Vector2 = RAMP[i]
 		var right: Vector2 = RAMP[i + 1]
@@ -200,6 +254,13 @@ func _draw() -> void:
 			var h := float(i - 4)
 			var p := Vector2(h * (5.0 + t * 9.0), -t * (1.0 - t) * (100.0 - absf(h) * 9.0))
 			_draw_icicle(p, 3.0 + float(i % 3) * 1.4, 9.0 + float(i % 4) * 3.0, Color(0.7, 0.89, 0.98, 1.0 - t * 0.6))
+	if variant == 0:
+		var a := UPPER_RUN.position
+		var b := Vector2(UPPER_RUN.end.x, a.y)
+		var rock := PackedVector2Array([a, b, b + Vector2(-24, 15), a.lerp(b, 0.63) + Vector2(0, 29),
+			a.lerp(b, 0.30) + Vector2(0, 34), a + Vector2(11, 12)])
+		ART.facet(self, rock, UPPER_RUN.grow(15), ART.GLACIER, Color("a4dded"), Color("526d96"))
+		draw_line(a, b, Color("c7f5ff"), 2.0, true)
 	if state == State.REST and _debris_live:
 		var heap := PackedVector2Array(RAMP)
 		heap.append(Vector2(-87, 9))

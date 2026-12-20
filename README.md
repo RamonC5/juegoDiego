@@ -1,5 +1,13 @@
 # Super Diego · Juego Diego
 
+## Impulso, sorpresas y rescate · 0.41
+
+Las 24 fases cambian qué decisión toma Diego: abre el pecio bajo el agua,
+encadena peraltes en el hielo y elige una línea larga en parapente. Los
+ocho guardianes reaccionan a tácticas del mundo, y el rescate se juega
+también tras Calderón. Medallas y contrarreloj locales son opcionales.
+[Diseño de campaña y límites de las pruebas](docs/worlds/ritmo-rutas-y-rescate-041.md).
+
 ## Una fase no se juega igual que la siguiente · 0.40
 
 Las fases de cada mundo alternan decisiones, no solo decorados: cruza la

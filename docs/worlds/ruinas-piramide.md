@@ -27,6 +27,20 @@ Los mecanismos se pausan con el juego. Tras reaparecer, se restauran las
 cámaras posteriores al farol sin volver a cerrar lo cruzado antes. Los antiguos
 miradores mantienen su cristal opcional y el paso libre por debajo.
 
+## Lectura y acción sin repetir salas
+
+- **3-1:** el espejo incide en un relieve solar tallado y revela la
+  escalera físicamente de abajo arriba. No hay peldaños invisibles: la
+  forma y el borde de un escalón aparecen antes de que pueda apoyarse el pie.
+- **3-2:** la palanca central desvía un canal visible a los respiraderos.
+  Antes de moverla, el paso bajo permite cruzar y volver. Al moverla, la
+  arena construye la ruta elevada y entierra el túnel si está libre.
+  Una cornisa fija permite volver a la segunda duna tras fallar un salto,
+  sin volver a activar la palanca ni cambiar los faroles de guardado.
+- **3-3:** primero se aprende el peso; luego se pasa el relevo sobre una
+  losa que sube. La cámara final añade un soporte que se traslada en
+  diagonal por su carril y abre la galería al encajar, no al empezar a subir.
+
 ## Verificación
 
 `test_solar_pyramid_routes.gd` comprueba las escenas del selector, la colisión

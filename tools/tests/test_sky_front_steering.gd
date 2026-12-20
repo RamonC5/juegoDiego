@@ -40,7 +40,7 @@ func _run() -> void:
 
 func _against(course: Node, direction: float) -> int:
 	for index: int in course.fronts:
-		if (1.0 if index % 2 == 0 else -1.0) == -direction:
+		if course.front_direction(index) == -direction:
 			return index
 	return -1
 

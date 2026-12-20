@@ -10,9 +10,12 @@ var pocket_vine: ForestSwingingVine
 var ramon_target: ForestThrowTarget
 var ramon_bridge: RootBridge
 var _ramon_released := false
+var high_fruit: Node2D
+var fruit_branch: RootBridge
 var bypass_vines: Array[ForestSwingingVine] = []
 var _hero_attached := false
 var _lesson_shown := false
+var _landing_trials: Dictionary = {}
 
 
 static func install(target: ForestStage) -> bool:
@@ -45,7 +48,11 @@ func _build(phase: int) -> void:
 			right = left + 435.0
 			_tree(Vector2(left + 3.0, 600.0), 398.0)
 			_branch(Vector2(left + 107.0, 518.0))
-			_crown(Rect2(left + 233.0, 367.0, 172.0, 28.0))
+			if stage.original_definition != null and EnemyEncounters.is_authored_adventure(stage.original_definition):
+				_branch(Vector2(left + 310.0, 367.0), 1.0, false)
+				_crown(Rect2(left + 423.0, 407.0, 137.0, 26.0))
+			else:
+				_crown(Rect2(left + 233.0, 367.0, 172.0, 28.0))
 			rewards[Vector2(left + 345.0, 317.0)] = "copa"
 		2:
 			# Sobre la bancada previa al Bananeco de x=8040, lejos del secreto
@@ -89,12 +96,79 @@ func _build(phase: int) -> void:
 
 func _add_phase_signature() -> void:
 	match stage.DEFINITION.level_number:
+		1:
+			_build_rebound_chain()
 		2:
 			_build_ramon_shortcut()
+			_build_fruit_branch()
 		3:
 			for i in stage.vine_crossings.size():
 				stage.vine_crossings[i].enable_gusts(0.45 + float(i) * 0.79)
 			_build_wind_shortcuts()
+
+
+func _build_rebound_chain() -> void:
+	# Sube desde la segunda rama existente; la copa baja aún permite
+	# recuperar un salto tardío en vez de volver al principio del nivel.
+	var start := _x(18415.0)
+	_tree(Vector2(start + 509, 600), 562)
+	var climb := ForestSwingingVine.new()
+	climb.position = Vector2(start + 409, 38)
+	climb.length = 175.0
+	climb.swing_amplitude = 0.21
+	climb.deliberate_grip = false
+	climb.z_index = -2
+	add_child(climb)
+	bypass_vines.append(climb)
+	if is_instance_valid(stage.player):
+		stage.player.swinging_vines.append(climb)
+	var crown := _crown(Rect2(start + 501, 292, 201, 28))
+	stage.set_meta(&"return_canopy_vine", climb)
+	_landing_trials[crown] = &"bosque_doble_impulso"
+
+
+func _build_fruit_branch() -> void:
+	# Distinto de la diana baja: el fruto está fuera del alcance desde el
+	# suelo. La rama elástica existente permite saltar montado y tirar.
+	var start := _x(7210.0)
+	var design := RootBridgeDefinition.new()
+	design.mechanism_id = &"ramon_high_fruit"
+	design.display_name = "Rama del fruto"
+	design.target_position = Vector2(start + 267, 371)
+	design.bridge_rect = Rect2(start + 245, 384, 218, 29)
+	fruit_branch = RootBridge.new()
+	fruit_branch.name = "RamonFruitBranch"
+	fruit_branch.definition = design
+	add_child(fruit_branch)
+	high_fruit = preload("res://game/features/levels/biomes/forest_latch_fruit.gd").new()
+	high_fruit.name = "RamonHighFruit"
+	high_fruit.position = design.target_position
+	add_child(high_fruit)
+	high_fruit.plucked.connect(func():
+		fruit_branch.activate()
+		stage.hint_requested.emit("La rama se inclina hacia la copa. Ramón puede seguir por arriba."))
+	stage.set_meta(&"ramon_high_fruit", high_fruit)
+	stage.set_meta(&"ramon_fruit_branch", fruit_branch)
+	_landing_trials[fruit_branch] = &"bosque_rama_de_ramon"
+
+
+func _check_landing_trial() -> void:
+	var hero := stage.player
+	if not hero.is_on_floor() or _landing_trials.is_empty():
+		return
+	for i in hero.get_slide_collision_count():
+		var contact := hero.get_slide_collision(i)
+		var deck := contact.get_collider()
+		if contact.get_normal().y > -0.75 or not _landing_trials.has(deck):
+			continue
+		var key: StringName = _landing_trials[deck]
+		if key == &"bosque_rama_de_ramon" and (not is_instance_valid(stage.forest_ride_mount)
+				or stage.forest_ride_mount.rider != hero):
+			continue
+		var tracker := stage.get_node_or_null("Dominio")
+		if is_instance_valid(tracker):
+			tracker.call("mark_segment", key)
+			_landing_trials.erase(deck)
 
 
 func _build_wind_shortcuts() -> void:
@@ -136,6 +210,15 @@ func _build_wind_shortcuts() -> void:
 		if is_instance_valid(stage.player):
 			stage.player.swinging_vines.append(vine)
 		shortcuts.append({"gate": gate, "vine": vine})
+	# La altura del sotavento no es idéntica en los tres barrancos.
+	# La última salida ofrece un apoyo intermedio unido al árbol: permite
+	# elegir el momento del último salto cuando la liana se aleja.
+	if not shortcuts.is_empty():
+		var final_vine: ForestSwingingVine = shortcuts.back().vine
+		var perch_x := final_vine.position.x + 113.0
+		var perch := _crown(Rect2(perch_x, 379.0, 149.0, 27.0))
+		stage.set_meta(&"wind_return_perch", Vector2(perch_x + 60.0, 379.0))
+		_landing_trials[perch] = &"bosque_sotavento"
 	stage.set_meta(&"wind_canopy_shortcuts", shortcuts)
 
 
@@ -193,16 +276,20 @@ func _attach_hero() -> void:
 func _physics_process(_delta: float) -> void:
 	if not _hero_attached:
 		_attach_hero()
-	if _lesson_shown or not _hero_attached or stage.player.dead or stage.completed:
+	if not _hero_attached or stage.player.dead or stage.completed:
+		return
+	_check_landing_trial()
+	if _lesson_shown:
+		if _landing_trials.is_empty():
+			set_physics_process(false)
 		return
 	var near_x := branches[0].rest_position.x - (117.0 if stage.DEFINITION.level_number == 2 else 0.0)
 	if absf(stage.player.position.x - near_x) >= 145.0:
 		return
 	_lesson_shown = true
-	set_physics_process(false)
 	var text := "Rama elástica · Sube de un salto; vuelve a pulsar al ver enderezarse la rama."
 	if stage.DEFINITION.level_number == 2:
-		text = "Sobre las copas · Con Ramón, toca Acción cerca de la diana para soltar una pasarela. Sin él puedes usar la rama y la liana."
+		text = "Sobre las copas · Con Ramón, salta hacia el fruto y toca Acción en el aire. La diana baja aún abre su pasarela; a pie, usa la liana."
 	elif stage.DEFINITION.level_number == 3:
 		text = "Barranco ventoso · Mira las hojas: los soplos acercan las lianas por parejas. Suéltate cuando la siguiente venga hacia ti."
 	stage.hint_requested.emit(text)
@@ -217,6 +304,9 @@ func _reset_after(at: Vector2) -> void:
 	for vine in bypass_vines:
 		if vine.global_position.x + 185.0 >= at.x:
 			vine.reset_cycle()
+	if is_instance_valid(high_fruit) and fruit_branch.position.x + fruit_branch.definition.bridge_rect.size.x >= at.x:
+		high_fruit.reset_fruit()
+		fruit_branch.reset_closed()
 	if is_instance_valid(ramon_target):
 		if ramon_bridge.position.x + ramon_bridge.definition.bridge_rect.size.x >= at.x:
 			_ramon_released = false
@@ -243,13 +333,14 @@ func _branch(at: Vector2, side: float = -1.0, fork := true) -> void:
 	branches.append(branch)
 
 
-func _crown(rect: Rect2) -> void:
+func _crown(rect: Rect2) -> ForestCanopyBranch:
 	var branch := ForestCanopyBranch.new()
 	branch.position = rect.position
 	branch.dimensions = rect.size
 	branch.z_index = -2
 	stage.add_child(branch)
 	branch.add_to_group("route_choice_support")
+	return branch
 
 
 func _tree(at: Vector2, height: float) -> void:

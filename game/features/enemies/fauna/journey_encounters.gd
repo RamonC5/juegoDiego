@@ -17,6 +17,20 @@ const PLANS := {
 }
 
 
+# Vincular al cruce un ataque que haga tomar una decisión distinta según
+# fase. Las especies nuevas siguen entrando donde ya estaban autorizadas:
+# se eligen plazas físicas existentes, no se crean reemplazos.
+const CROSSING_FOCUS := {
+	"world_01": ["bananeco", "avellanin", "trompiz"],
+	"world_03": ["tablizo", "pilastron", "arcilon"],
+	"world_04": ["copalud", "patifilo", "copalud"],
+	"world_05": ["geodin", "prismaleta", "resonajo"],
+	"world_06": ["nenuflig", "raizanco", "cascarisco"],
+	"world_07": ["cometin", "giravela", "trompaviento"],
+	"world_08": ["obsidionte", "forjillo", "cenizal"],
+}
+
+
 static func prepare(stage: ForestStage) -> void:
 	_prepare_lessons(stage)
 	load("res://game/features/enemies/fauna/fauna_entrance_plan.gd").prepare(stage)
@@ -37,7 +51,9 @@ static func _prepare_lessons(stage: ForestStage) -> void:
 		str(plan[0]), 1400.0, -1, true, true)
 	if candidate == -1:
 		candidate = _closest(definition, definition.spawn.x + span * 0.12, "", 2000, -1, true, true)
-	var crossing := _closest(definition, feature.x, str(plan[1]), 3500.0 if definition.world_id == "world_01" else 1540.0, candidate, false, false)
+	var focus: Array = CROSSING_FOCUS.get(definition.world_id, [])
+	var target_kind: String = str(plan[1]) if focus.is_empty() else str(focus[definition.level_number - 1])
+	var crossing := _closest(definition, feature.x, target_kind, 3500.0 if definition.world_id == "world_01" else 1540.0, candidate, false, false)
 	if crossing == -1:
 		crossing = _closest(definition, feature.x, "", 2400, candidate, false, false)
 	var reserved_swim_x := feature.x

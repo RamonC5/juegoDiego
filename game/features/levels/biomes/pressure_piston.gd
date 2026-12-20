@@ -7,6 +7,7 @@ const COPPER := Color("bd8a61")
 const IRON := Color("806e6c")
 
 var deck_home: Vector2
+var deck_width := DECK_WIDTH
 var travel: float
 var gauge: float
 var capped := false
@@ -20,7 +21,7 @@ func _ready() -> void:
 	position = deck_home
 	var hit := CollisionShape2D.new()
 	var shape := RectangleShape2D.new()
-	shape.size = Vector2(DECK_WIDTH, 19.0)
+	shape.size = Vector2(deck_width, 19.0)
 	hit.shape = shape
 	hit.position.y = 9.5
 	hit.one_way_collision = true
@@ -38,10 +39,11 @@ func read_chamber(charge: float, extension: float, sealed: bool) -> void:
 
 func _draw() -> void:
 	var stroke := travel * lift
-	var lip := PackedVector2Array([Vector2(-56, 0), Vector2(56, 0), Vector2(51, 15),
-		Vector2(33, 22), Vector2(-40, 22), Vector2(-54, 13)])
-	ART.facet(self, lip, Rect2(-57, 0, 114, 22), ART.OBSIDIAN, Color("d0b8a6"), Color("947b84"))
-	draw_line(Vector2(-51, -0.5), Vector2(51, -0.5), Color("c2ab9a"), 2.4, true)
+	var half := deck_width * 0.5
+	var lip := PackedVector2Array([Vector2(-half, 0), Vector2(half, 0), Vector2(half - 5, 15),
+		Vector2(half - 23, 22), Vector2(16 - half, 22), Vector2(2 - half, 13)])
+	ART.facet(self, lip, Rect2(-half - 1, 0, deck_width + 2, 22), ART.OBSIDIAN, Color("d0b8a6"), Color("947b84"))
+	draw_line(Vector2(5 - half, -0.5), Vector2(half - 5, -0.5), Color("c2ab9a"), 2.4, true)
 	ART.slab(self, Rect2(-11, 19, 22, stroke + 27), ART.IRON, Color("d2c3b4"))
 	draw_line(Vector2(-5, 23), Vector2(-5, stroke + 44), Color("e6c6a9"), 2.0, true)
 	ART.slab(self, Rect2(-27, stroke + 31, 54, 42), ART.IRON, IRON)

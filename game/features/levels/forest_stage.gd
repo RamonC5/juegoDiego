@@ -814,7 +814,12 @@ func _on_goal(body: Node2D) -> void:
 		"enemies": defeated_enemies, "total_leaves": total_leaves,
 		"keys": collected_keys.size(),
 		"secret_life": _secret_life_taken(),
+		"secret_discovered": secret_discovered(),
 	})
+
+
+func secret_discovered() -> bool:
+	return _secret_life_taken()
 
 
 func _secret_life_taken() -> bool:

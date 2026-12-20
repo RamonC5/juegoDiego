@@ -174,15 +174,36 @@ func _ending() -> void:
 	drag.position = moved_finger
 	root.push_input(drag, true)
 	var ticks := 0
-	while ending.phase < 3 and ticks < 600:
+	var action_count := 0
+	while ending.phase < 3 and ticks < 900:
 		await _step(1)
 		ticks += 1
 		if ticks == 150:
 			await _capture("03-puente")
+		if action_count == 0 and ending.hero.position.x >= 817.0:
+			_touch(moved_finger, false)
+			await _step(36)
+			_check(ending.escape.opened == 0 and ending.phase == 2 and ending.hero.position.x < 930.0
+				and not profile.is_completed(STORY.RESCUE_ID), "Llegar al vapor no completa la fuga ni acciona la válvula")
+			await _valve_tap()
+			_check(ending.escape.opened == 1, "Acción clásica acciona de verdad la primera válvula del puente")
+			_touch(finger, true)
+			root.push_input(drag, true)
+			action_count += 1
+		elif action_count == 1 and ending.hero.position.x >= 1213.0:
+			_touch(moved_finger, false)
+			await _step(12)
+			_check(ending.tuti.position.x < 1295.1 and ending.escape.opened == 1,
+				"Tuti espera protegida detrás del segundo chorro")
+			await _valve_tap()
+			_check(ending.escape.opened == 2, "La segunda válvula despeja el camino físico a los dos")
+			_touch(finger, true)
+			root.push_input(drag, true)
+			action_count += 1
 	_touch(moved_finger, false)
 	_check(ending.phase == 3 and ending.crossing_ticks > 20 and ending.gate.collision_layer == 0,
 		"Tuti abre el portón y Diego pisa el puente de vuelta")
-	_check(ending.tuti.position.x >= 1232.0 and ending.hero.position.x >= 1322.0,
+	_check(ending.tuti.position.x >= ending.OUTSIDE - 90.0 and ending.hero.position.x >= ending.OUTSIDE,
 		"Tuti acompaña el cruce físicamente hasta tierra firme")
 	await _step(12)
 	await _capture("04-reencuentro")
@@ -218,6 +239,13 @@ func _capture(name: String) -> void:
 	await RenderingServer.frame_post_draw
 	var image := root.get_texture().get_image()
 	image.save_png(captured.path_join(name + ".png"))
+
+
+func _valve_tap() -> void:
+	_touch(Vector2(968.0, 495.0), true)
+	await _step(4)
+	_touch(Vector2(968.0, 495.0), false)
+	await _step(7)
 
 
 func _touch(at: Vector2, down: bool) -> void:

@@ -60,6 +60,13 @@ func _run() -> void:
 					and voice.stream == stream and voice.volume_db > -10.0, id + ": mismo reproductor al continuar")
 			else:
 				_check(stream == tracks.get(id), route_id + ": suena el tema de su mundo")
+			if ending == "boss":
+				_check(is_instance_valid(voice.pulse) and voice.pulse.stream is AudioStreamWAV
+					and voice.pulse.playing and voice.pulse.bus == &"Music", route_id + ": arreglo de percusión independiente")
+				voice.set_music_volume(0.0)
+				_check(voice.pulse.volume_db <= -79.0, route_id + ": la variación respeta volumen cero")
+			else:
+				_check(voice.pulse == null, route_id + ": una sola voz durante la aventura")
 			game.queue_free()
 			await process_frame
 			_check(not is_instance_valid(voice), route_id + ": salir no deja música duplicada")

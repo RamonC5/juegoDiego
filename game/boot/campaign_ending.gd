@@ -11,8 +11,11 @@ const BRIDGE := preload("res://game/features/story/rescue_bridge.gd")
 const UI := preload("res://game/features/story/story_banner.gd")
 const STORY := preload("res://game/features/story/campaign_story.gd")
 const FLOOR_Y := 581.0
-const OUTSIDE := 1322.0
-const BOUNDS := 1664.0
+const OUTSIDE := 1860.0
+const BOUNDS := 2180.0
+const BRIDGE_END := 1630.0
+const FLOW := preload("res://game/features/story/rescue_escape.gd")
+const VOLCANO_THEME := preload("res://game/assets/audio/music/world_08.ogg")
 
 enum Beat {WAIT, OPEN, CROSS, REUNION, CREDITS}
 
@@ -34,6 +37,10 @@ var _scenery: Node2D
 var _banner: CanvasLayer
 var _scene_time := 0.0
 var _returning := false
+var escape: Node2D
+var _already_rescued := false
+var _cross_instruction := -1
+var _score: LevelMusic
 
 
 func _ready() -> void:
@@ -45,6 +52,8 @@ func _ready() -> void:
 		set_physics_process(false)
 		_return_to_map.call_deferred()
 		return
+	_already_rescued = progress.is_completed(STORY.RESCUE_ID)
+	process_physics_priority = -9
 	_build_playable_bridge()
 
 
@@ -69,8 +78,8 @@ func _build_playable_bridge() -> void:
 	_scenery = BRIDGE.new()
 	_world.add_child(_scenery)
 	_solid(Rect2(-80, FLOOR_Y, 767, 150))
-	_solid(Rect2(684, FLOOR_Y, 447, 14))
-	_solid(Rect2(1128, FLOOR_Y, 610, 150))
+	_solid(Rect2(684, FLOOR_Y, BRIDGE_END - 684.0 + 1.0, 14))
+	_solid(Rect2(BRIDGE_END, FLOOR_Y, BOUNDS - BRIDGE_END + 45.0, 150))
 	_solid(Rect2(-44, -170, 45, 896))
 	_solid(Rect2(BOUNDS, -170, 45, 896))
 	gate = _solid(Rect2(579,FLOOR_Y-170.0,17.0,170.0))
@@ -78,7 +87,17 @@ func _build_playable_bridge() -> void:
 	hero.position = Vector2(180, FLOOR_Y)
 	hero.fall_limit_y = 760.0
 	_world.add_child(hero)
-	hero.defeated.connect(func(): hero.respawn(Vector2(180, FLOOR_Y)))
+	hero.defeated.connect(_recover_escape)
+	escape = FLOW.new()
+	escape.host = self
+	_world.add_child(escape)
+	var score := LevelMusic.new()
+	add_child(score)
+	score.play_track(VOLCANO_THEME)
+	score.pitch_scale = 1.04
+	score.volume_db = -3.0
+	tree_exiting.connect(score.stop)
+	_score = score
 	tuti = TUTI.new()
 	tuti.position = Vector2(666, FLOOR_Y)
 	_world.add_child(tuti)
@@ -98,7 +117,7 @@ func _build_playable_bridge() -> void:
 	_banner.controls = touch
 	add_child(_banner)
 	_banner.display("La salida de Tuti", "Acércate al portón. Tuti puede abrirlo desde dentro.", -1.0)
-	_banner.enable_skip("Saltar escena", _show_credits)
+	_banner.enable_skip("Saltar escena" if _already_rescued else "Volver al mapa", _leave_escape)
 	skip_button = _banner.skip_button
 	# También visible y enfocable con teclado/mando. No ocupa un pulgar.
 	skip_button.focus_mode = Control.FOCUS_ALL
@@ -139,13 +158,24 @@ func _physics_process(delta: float) -> void:
 			if _scene_time >= span:
 				gate.set_deferred("collision_layer", 0)
 				phase = Beat.CROSS
-				_banner.display("Cruza el puente con Tuti", "El camino está libre. Volved juntos a casa.", -1.0)
+				escape.begin()
+				_score.add_encounter_pulse(8, -5.0)
+				_banner.display("La fuga del volcán", "Acércate a la primera válvula. Acción desvía el vapor.", -1.0)
 		Beat.CROSS:
-			if hero.position.x > 685.0 and hero.position.x < 1129.0 and hero.is_on_floor():
+			escape.step(delta, hero, _settings.menu_reduced_motion)
+			var opened: int = escape.opened
+			if _cross_instruction != opened:
+				_cross_instruction = opened
+				match opened:
+					0: _banner.display("La fuga del volcán", "Acércate a la primera válvula. Acción desvía el vapor.", -1.0)
+					1: _banner.display("Abuela Tuti", "¡Bien! Queda otra válvula. Yo voy detrás de ti.", -1.0)
+					2: _banner.display("Cruza con Tuti", "Ya no sale vapor. Alcanzad juntos la orilla.", -1.0)
+			if hero.position.x > 685.0 and hero.position.x < BRIDGE_END and hero.is_on_floor():
 				crossing_ticks += 1
-			var at: float = clampf(hero.position.x + (72.0 if hero.position.x < 988.0 else -46.0), 650.0, OUTSIDE)
-			tuti.walk_to(at, 286.0, delta, _settings.menu_reduced_motion)
-			if hero.position.x >= OUTSIDE and tuti.position.x >= OUTSIDE - 90.0:
+			var ceiling: float = escape.safe_tuti_end()
+			var at: float = clampf(hero.position.x + (62.0 if hero.position.x < 798.0 else -48.0), 650.0, ceiling)
+			tuti.walk_to(at, 328.0, delta, _settings.menu_reduced_motion)
+			if opened == 2 and hero.position.x >= OUTSIDE and tuti.position.x >= OUTSIDE - 90.0:
 				_scene_time = 0.0
 				phase = Beat.REUNION
 				hero.controls.clear_virtual()
@@ -162,6 +192,19 @@ func _physics_process(delta: float) -> void:
 			tuti.show_pose(3, true)
 			if _scene_time >= 2.0:
 				_show_credits()
+
+
+func _recover_escape() -> void:
+	var respawn_x: float = escape.recovery_x() if phase == Beat.CROSS else 180.0
+	hero.respawn(Vector2(respawn_x, FLOOR_Y))
+	tuti.position.x = minf(tuti.position.x, maxf(650.0, respawn_x - 54.0))
+
+
+func _leave_escape() -> void:
+	if _already_rescued or phase == Beat.REUNION:
+		_show_credits()
+	else:
+		_return_to_map()
 
 
 func _apply_settings() -> void:
@@ -188,6 +231,9 @@ func _show_credits() -> void:
 		hero.controls.enabled = false
 	if is_instance_valid(_camera):
 		_camera.enabled = false
+	if is_instance_valid(_score):
+		_score.stop_encounter_pulse()
+		_score.stop()
 	_world.queue_free()
 	_background.get_parent().queue_free()
 	_banner.queue_free()
@@ -236,7 +282,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if phase == Beat.CREDITS:
 			_return_to_map()
 		else:
-			_show_credits()
+			_leave_escape()
 		get_viewport().set_input_as_handled()
 
 
@@ -245,7 +291,7 @@ func _notification(what: int) -> void:
 		if phase == Beat.CREDITS:
 			_return_to_map()
 		else:
-			_show_credits()
+			_leave_escape()
 
 
 func _return_to_map() -> void:

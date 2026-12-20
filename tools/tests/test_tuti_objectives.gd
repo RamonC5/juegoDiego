@@ -41,8 +41,10 @@ func _run() -> void:
 			_check(main._pause_objective.text.contains("Rescata a la abuela Tuti") and main._pause_objective.text.contains(initial), entry.id + ": la misión también se lee en pausa")
 			_check(main._objective.mouse_filter == Control.MOUSE_FILTER_IGNORE and not stage.exit_door.is_open,
 				entry.id + ": anuncio compatible con el tacto y puerta cerrada")
-			for key in stage.level_keys:
-				key._on_body_entered(main.player)
+			for index in stage.level_keys.size():
+				stage.level_keys[index]._on_body_entered(main.player)
+				_check(main._objective.text == OBJECTIVES.step(entry.id, index + 1),
+					entry.id + ": la pista avanza al recuperar una llave real")
 			_check(stage.collected_keys.size() == 3 and stage.exit_door.is_open
 				and main._objective.text == OBJECTIVES.headline(entry.id, true) and main._objective.text != initial,
 				entry.id + ": la tercera llave anuncia exactamente hacia dónde seguir")

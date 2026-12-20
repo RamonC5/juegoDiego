@@ -120,7 +120,8 @@ func _solve_room(room: ROOM, low: bool, test_dark: bool) -> bool:
 	if not await _walk(x + room._plate_data[0].x):
 		return false
 	await _crouch_touch()
-	if not check(room.lit == 1 and not room._stairs[0].disabled, "Espejo táctil despliega el apoyo físico"):
+	if not check(room.lit == 1 and not room._stairs[0].disabled and room._stair_reveal(0) == 1.0,
+		"El espejo táctil enciende el relieve y despliega físicamente la escalera"):
 		return false
 	if not await jump_to(x + 187.0, 526.0) or not await jump_to(x + 283.0, 452.0):
 		return false
@@ -182,7 +183,14 @@ func _solve_sand_room(room: SAND_ROOM) -> bool:
 		if not check(room._fill >= 0.99 and room._low_buried and not room._lower.disabled
 			and room._upper.disabled, "La duna física enterró el paso bajo y liberó la galería alta"):
 			return false
-		if not await jump_to(x + 185.0, 535.0) or not await jump_to(x + 283.0, 454.0) 			or not await jump_to(x + 395.0, ROOM.CREST):
+		if room.variant == 1:
+			var shelf := room.STONE_REFUGE
+			var shelf_landed := await jump_to(x + shelf.get_center().x, shelf.position.y)
+			check(shelf_landed and room._started and room.passage == room.OPEN_HIGH,
+				"La cornisa seca recupera la ruta sin reiniciar la descarga")
+		elif not await jump_to(x + 185.0, 535.0):
+			return false
+		if not await jump_to(x + 283.0, 454.0) or not await jump_to(x + 395.0, ROOM.CREST):
 			return false
 	else:
 		if not await _walk(x + SAND_ROOM.LEVER_X):
@@ -198,7 +206,13 @@ func _solve_sand_room(room: SAND_ROOM) -> bool:
 			check(not room._second and not room._upper.disabled, "La siguiente cesta no se activa sin alcanzar la losa")
 			if not await _walk(x + SAND_ROOM.LEFT_X + 19.0):
 				return false
+			var previous_x := room._right.position.x
 			await _crouch_touch()
+			if room.variant == 2:
+				await step(21)
+				check(room._right.position.x > previous_x + 2.0 and room._right.position.x < room.RIGHT_X
+					and room._right.position.y < room._right_pos.y,
+					"La última losa recorre una diagonal física antes de encajar")
 		await step(94)
 		if not check(room._second and room._right_charge > 0.98 and room._upper.disabled,
 			"La segunda cesta abre el paso cuando su losa alcanza la galería"):

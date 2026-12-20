@@ -8,6 +8,15 @@ const ICE_REGION := Rect2(371, 583, 354, 28)
 const STONE := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const LIGHT := Color("ffe6a4")
 const FROST := Color("bde6f3")
+# La curva está en el borde de la pista. Los pies deben estar aquí
+# cuando se fija la carga; después el aviso jamás sigue a Diego.
+const ICE_BEND := Rect2(371, 584, 76, 20)
+const ICE_BEND_END := 370.0
+const ICE_BEND_BONUS := 0.95
+var bent_charge := false
+var bend_opening := false
+var double_reflection := false
+var _last_reflector := -1
 
 var reflection_active := false
 var reflection_plate := -1
@@ -23,6 +32,10 @@ func prepare_arena(_arena: CampaignBossStage) -> void:
 
 
 func reset_encounter() -> void:
+	bent_charge = false
+	bend_opening = false
+	double_reflection = false
+	_last_reflector = -1
 	reflection_active = false
 	reflection_plate = -1
 	_reflected_this_chain = false
@@ -34,6 +47,9 @@ func reset_encounter() -> void:
 
 func _next_attack() -> void:
 	_reflected_this_chain = false
+	bend_opening = false
+	double_reflection = false
+	_last_reflector = -1
 	super._next_attack()
 
 
@@ -42,11 +58,34 @@ func _warn(pattern: String) -> void:
 	reflection_plate = -1
 	_crouch_plate = -1
 	_crouch_hold = 0.0
+	bent_charge = _art_id == "ventisquin" and pattern == "charge" and hero.is_on_floor() and ICE_BEND.has_point(hero.position)
 	super._warn(pattern)
+	if _art_id == "ventisquin" and pattern == "charge":
+		if bent_charge:
+			warning_started.emit("¡Ventisquín va a la curva! Salta el borde marcado; chocará contra el talud.")
+		else:
+			warning_started.emit("Carga baja. Salta a la repisa, o atráelo a la curva de hielo en la siguiente carga.")
 
 
 func _opening_time() -> float:
-	return super._opening_time() + (0.90 if _reflected_this_chain else 0.0)
+	return super._opening_time() + (0.90 if _reflected_this_chain else 0.0) + (ICE_BEND_BONUS if bend_opening else 0.0) \
+		+ (0.50 if double_reflection else 0.0)
+
+
+func travel_end_x() -> float:
+	return ICE_BEND_END if attack == "charge" and bent_charge else super.travel_end_x()
+
+
+func _finish_attack() -> void:
+	if attack == "charge" and bent_charge and not _already_hit:
+		bend_opening = true
+	super._finish_attack()
+	if state == State.OPEN:
+		if bend_opening:
+			warning_started.emit("Ventisquín pierde el apoyo en la curva. El medallón tarda más en cerrarse.")
+		elif _reflected_this_chain:
+			warning_started.emit("Los dos reflejos desestabilizan el escudo. Aprovecha la abertura larga."
+				if double_reflection else "El reflejo desestabiliza el escudo. Aprovecha para lanzar al sello.")
 
 
 func _physics_process(delta: float) -> void:
@@ -85,11 +124,15 @@ func _redirect_reflector() -> void:
 	var at := _reflector_near_hero()
 	if at < 0:
 		return
+	if _last_reflector >= 0 and _last_reflector != at:
+		double_reflection = true
+	_last_reflector = at
 	reflection_plate = at
 	reflection_active = true
 	_reflected_this_chain = true
 	focal_x = 825.0 if at == 0 else 192.0
-	warning_started.emit("Espejo girado · El haz se aparta y el escudo tardará más en cerrarse.")
+	warning_started.emit("Los dos espejos quedaron orientados: abertura más larga."
+		if double_reflection else "Espejo girado · El haz se aparta. Si repite el haz, prueba el otro pedal.")
 
 
 func _reflector_near_hero() -> int:
@@ -121,7 +164,7 @@ func _draw_solar() -> void:
 		var plate := to_local(SOLAR_PLATES[i])
 		var box := Rect2(plate - Vector2(36, 12), Vector2(72, 12))
 		STONE.slab(self, box, STONE.BRONZE, Color("d7ac63"))
-		draw_line(box.position, Vector2(box.end.x, box.position.y), LIGHT, 2.4, true)
+		draw_line(box.position, Vector2(box.end.x, box.position.y), LIGHT if _last_reflector != i else Color("fff7cf"), 2.4, true)
 		draw_arc(plate - Vector2(0, 8), 13, PI, TAU, 15, LIGHT, 2.2, true)
 		if reflection_plate == i:
 			draw_line(plate - Vector2(10, 7), plate + Vector2(10, -7), Color.WHITE, 2.4, true)
@@ -176,8 +219,17 @@ func _draw_ice() -> void:
 		draw_colored_polygon(PackedVector2Array([edge, edge + Vector2(sign_x * 20.0, -9.0),
 			edge + Vector2(sign_x * 43.0, -13.0), edge + Vector2(sign_x * 88.0, -7.0),
 			edge + Vector2(sign_x * 117.0, 0.0)]), FROST)
+	var bend := to_local(Vector2(ICE_BEND.get_center().x, 599.0))
+	var rim := PackedVector2Array([bend + Vector2(-61, -2), bend + Vector2(-39, -18),
+		bend + Vector2(-15, -24), bend + Vector2(18, -20), bend + Vector2(38, -7)])
+	draw_polyline(rim, Color("29495d"), 8.0, true)
+	draw_polyline(rim, Color("f3cf96") if bent_charge and state == State.WARNING else FROST, 3.8, true)
 	if state == State.WARNING and attack == "charge":
+		var end := to_local(Vector2(travel_end_x(), 552.0))
+		draw_line(end, end + Vector2(0, 40), Color("ffedc5"), 3.2, true)
 		for i in 8:
+			if 192.0 + i * 95.0 < travel_end_x():
+				continue
 			var at := to_local(Vector2(192 + i * 95, 562))
 			draw_polyline(PackedVector2Array([at + Vector2(14, -8), at, at + Vector2(14, 8)]),
 				Color("edfaff"), 2.7, true)

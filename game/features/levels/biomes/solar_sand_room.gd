@@ -17,6 +17,8 @@ const LEVER_X := 102.0
 const LEFT_X := 239.0
 const RIGHT_X := 403.0
 const CHIP_Y := 205.0
+const STONE_REFUGE := Rect2(26.0, 502.0, 125.0, 24.0)
+const SLIDE_OFFSET := 84.0
 const CLOSED := 0
 const OPEN_HIGH := 1
 const RETURN_LEDGES := [
@@ -76,8 +78,14 @@ func _ready() -> void:
 		_dune = _moving(Vector2(0, 241))
 		for ledge: Rect2 in DUNE_LEDGES:
 			_block(_dune, ledge, true)
+		if variant == 1:
+			# Cornisa seca y fija: un salto fallado no obliga a buscar
+			# otra vez la palanca ni a esperar una segunda descarga.
+			_block(_rock, STONE_REFUGE, true)
 	else:
 		_block(_rock, Rect2(85, 548, 89, 26), true)
+		if variant == 2:
+			_right_pos.x -= SLIDE_OFFSET
 		_left = _moving(_left_pos)
 		_right = _moving(_right_pos)
 		_block(_left, Rect2(-72, 0, 146, 26), true)
@@ -121,7 +129,7 @@ func _physics_process(delta: float) -> void:
 		_hint = true
 		if phase == 2:
 			stage.hint_requested.emit("LLUVIA DE ARENA · Pisa la duna para subir. Cuando se entierra el paso bajo, la galería alta queda libre."
-				if variant != 1 else "COMPUERTA · Detente y agáchate ante la palanca para soltar la arena. También puedes cruzar agachado por el paso bajo antes de llenarlo.")
+				if variant != 1 else "COMPUERTA · Agáchate ante la palanca para cargar la duna. Cruza por abajo antes de llenarse o usa la cornisa de piedra para saltar sobre la arena.")
 		else:
 			stage.hint_requested.emit("CÁMARA DE PESOS · Agáchate ante la palanca. La arena baja la cesta y sube la primera losa.")
 	if phase == 2:
@@ -182,7 +190,10 @@ func _counterweights(hero: DiegoPlayer, at: Vector2, delta: float) -> void:
 	if _second:
 		_right_charge = move_toward(_right_charge, 1.0, delta / (1.36 if variant != 2 else 0.94))
 		var rise := smoothstep(0.0, 1.0, _right_charge)
-		_right.position = Vector2(RIGHT_X, lerpf(_right_pos.y, CREST, rise))
+		# El último peso sube en diagonal: la losa se aparta de la
+		# primera y encaja en el marco, en vez de repetir dos ascensores.
+		var slide := smoothstep(0.24, 0.86, _right_charge) if variant == 2 else 1.0
+		_right.position = Vector2(lerpf(_right_pos.x, RIGHT_X, slide), lerpf(_right_pos.y, CREST, rise))
 		if _right_charge >= 0.995:
 			_open()
 
@@ -246,8 +257,14 @@ func _draw_stonework() -> void:
 		_stone(_landing, Rect2(WALL_X, y, 40, 29), Color("967b75"))
 	for y in range(int(CREST), int(LOW_TOP), 28):
 		_stone(_landing, Rect2(WALL_X, y, 40, minf(27.5, LOW_TOP - y)), Color("ad8d76"))
+	if phase == 2 and variant == 1:
+		_stone(_landing, STONE_REFUGE, Color("c6a381"))
+		_landing.draw_line(STONE_REFUGE.position, Vector2(STONE_REFUGE.end.x, STONE_REFUGE.position.y), GOLD, 2.0, true)
 	if phase == 3:
 		_stone(_landing, Rect2(85, 548, 89, 26), Color("c6a381"))
+		if variant == 2:
+			_landing.draw_line(_right_pos + Vector2(0, 23), Vector2(RIGHT_X, CREST + 23), Color("6c4a4b"), 7.0, true)
+			_landing.draw_line(_right_pos + Vector2(0, 20), Vector2(RIGHT_X, CREST + 20), BRONZE, 2.0, true)
 		for col: float in [LEFT_X, RIGHT_X]:
 			for y in range(228, 582, 44):
 				_stone(_landing, Rect2(col - 12, y, 24, 42), Color("87717c"))
@@ -261,6 +278,7 @@ func _draw() -> void:
 	if phase == 2:
 		if variant == 1:
 			_lever(Vector2(LEVER_X, BASE), _started)
+			_draw_diverter()
 		for index in DUNE_LEDGES.size():
 			var ledge: Rect2 = DUNE_LEDGES[index]
 			var outlet := Vector2(246.0 + index * 91.0, 182.0 - index * 19.0)
@@ -277,7 +295,7 @@ func _draw() -> void:
 		if variant != 0:
 			_lever(_left.position + Vector2(19, 0), _second)
 		_weight(LEFT_X, _left.position.y, _left_charge, _started, 0.0, 146.0, 0.0)
-		_weight(RIGHT_X, _right.position.y, _right_charge, _second, 0.45, 173.0, 24.0)
+		_weight(_right.position.x, _right.position.y, _right_charge, _second, 0.45, 173.0, 24.0)
 		if not _low_buried:
 			_stone(self, Rect2(WALL_X, LOW_TOP, 40, BASE - LOW_TOP), Color("a4877d"))
 	if passage == CLOSED:
@@ -288,6 +306,18 @@ func _draw() -> void:
 		draw_line(Vector2(WALL_X, HIGH_TOP + amount), Vector2(WALL_X + 40, HIGH_TOP + amount), GOLD, 2.0, true)
 	else:
 		draw_line(Vector2(WALL_X, CREST - 4.0), Vector2(WALL_X + 40, CREST - 4.0), GOLD, 2.1, true)
+
+
+func _draw_diverter() -> void:
+	var hub := Vector2(134, 181)
+	var end := Vector2(241, 180) if _started else Vector2(190, 150)
+	var feed := PackedVector2Array([hub - Vector2(24, 83), hub, end])
+	draw_polyline(feed, Color("6c4a4b"), 13.0, true)
+	draw_polyline(feed, Color("f5cc8d") if _started else BRONZE, 3.2, true)
+	ART.rivet(self, hub, 12.0, BRONZE)
+	if _started and passage == CLOSED:
+		var grain := hub.lerp(end, fposmod(_t * 2.7, 1.0))
+		draw_line(grain - Vector2(6, 0), grain + Vector2(3, 0), GOLD, 2.3, true)
 
 
 func _sandbank(ledge: Rect2, y: float) -> void:

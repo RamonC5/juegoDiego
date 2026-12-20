@@ -6,6 +6,7 @@ signal swallowed(count: int, tier: int)
 
 const LEVEL := "world_01_level_02"
 const TERRAIN_MASK := 1
+const LATCH_FRUIT := preload("res://game/features/levels/biomes/forest_latch_fruit.gd")
 const REACH := 176.0
 const AIM_HEIGHT := 62.0
 const AIM_BELOW := 94.0
@@ -116,6 +117,8 @@ func tick(delta: float, mouth: Vector2) -> void:
 			if contact.is_finite() and _tip.distance_squared_to(contact) < 1.0:
 				if _target is ForestThrowTarget:
 					_target.receive_tongue_hit(_tip)
+				elif _target is LATCH_FRUIT:
+					_target.receive_tongue_hit(_tip)
 				elif _target is ForestEnemy and _target.defeat_by_mount(_mouth):
 					eaten_count += 1
 					belly_tier = 2 if eaten_count >= 5 else (1 if eaten_count >= 2 else 0)
@@ -181,6 +184,11 @@ func _find_target(stage: ForestStage) -> Node2D:
 		if point.is_finite() and point.distance_squared_to(_mouth) < distance:
 			distance = point.distance_squared_to(_mouth)
 			best = target
+	var fruit: Node2D = stage.get_meta(&"ramon_high_fruit", null)
+	if is_instance_valid(fruit):
+		var point := _aim_point(fruit)
+		if point.is_finite() and point.distance_squared_to(_mouth) < distance:
+			best = fruit
 	return best
 
 
@@ -192,6 +200,13 @@ func _aim_point(target: Node2D) -> Vector2:
 		if target.active and absf(target.global_position.x - _mouth.x) <= REACH \
 				and _can_touch(point, AIM_HEIGHT + crouch_drop * attack_crouch()):
 			return point
+	elif target is LATCH_FRUIT and target.active:
+		# El fruto es pequeño y cuelga alto: apuntar hacia arriba, no
+		# aplicar el radio generoso de las dianas de cristal.
+		var fruit_center := target.global_position
+		var fruit_edge := fruit_center.move_toward(_mouth, 13.0)
+		if _can_touch(fruit_edge, 133.0):
+			return fruit_edge
 	elif target is ForestThrowTarget and target.active:
 		# La diana grande admite contacto en el círculo visible. No hay
 		# que acertar a un único píxel central ni se alarga la lengua.

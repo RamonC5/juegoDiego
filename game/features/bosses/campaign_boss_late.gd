@@ -10,6 +10,12 @@ const WAVE_START := 904.0
 const WAVE_END := 112.0
 const ECHO_PADS := [218.0, 504.0, 797.0]
 const STEAM_PADS := [232.0, 511.0, 875.0]
+const ECHO_DISCHARGE := Rect2(423, 582, 112, 22)
+const ECHO_DISCHARGE_TIME := 0.26
+var echo_discharged := false
+var wind_flank := false
+var _wave_balanced := false
+var _hold_echo := 0.0
 
 var elements: Node2D
 var overhead_steam := false
@@ -31,6 +37,10 @@ func reset_encounter() -> void:
 	echo_lead = 0
 	active_beat = -1
 	_weighted_window = false
+	_wave_balanced = false
+	wind_flank = false
+	echo_discharged = false
+	_hold_echo = 0.0
 	if is_instance_valid(elements):
 		elements.reset_elements()
 
@@ -41,6 +51,7 @@ func _warn(pattern: String) -> void:
 		and combat_phase() >= 2 and (cycle + rhythm.warning_index()) % 2 == 1
 	echo_lead = (cycle + rhythm.warning_index()) % ECHO_PADS.size()
 	active_beat = -1
+	_hold_echo = 0.0
 	super._warn(pattern)
 	traveling_x = WAVE_START
 	if overhead_steam:
@@ -49,8 +60,10 @@ func _warn(pattern: String) -> void:
 		warning_started.emit("Los respiraderos cargan presión. Muévete a uno de los huecos sin vapor.")
 	elif _art_id == "manglon" and pattern == "wave" and combat_phase() == 2:
 		warning_started.emit("Dos crestas de barro. Sube al tronco o espera la pausa y salta cada una.")
-	elif _art_id == "amatista" and pattern == "pillars" and combat_phase() == 2:
-		warning_started.emit("Eco de vuelta: brilla el siguiente cristal antes de pulsar. Los huecos siguen libres.")
+	elif _art_id == "amatista" and pattern == "pillars":
+		warning_started.emit("Lee el cristal que brilla, o agáchate en la geoda baja antes de que salga el eco.")
+	elif _art_id == "alisol" and pattern == "wave":
+		warning_started.emit("Pasa la ráfaga tras una roca o toma altura en una corriente para que Alisol baje cansado.")
 
 
 func warning_seconds() -> float:
@@ -63,7 +76,8 @@ func warning_seconds() -> float:
 
 func _opening_time() -> float:
 	# El peso es una ventaja visible y opcional, jamás la llave de la arena.
-	return super._opening_time() + (0.85 if _weighted_window else 0.0)
+	var bonus := _weighted_window or echo_discharged or wind_flank
+	return super._opening_time() + (0.85 if bonus else 0.0) + (0.30 if _wave_balanced else 0.0)
 
 
 func _finish_attack() -> void:
@@ -77,11 +91,21 @@ func _finish_attack() -> void:
 			"alisol": "Alisol aterriza y pliega las alas. Lanza ahora.",
 			"calderon": "Cae la presión: el corazón de basalto queda al descubierto. Lanza ahora.",
 		}
+		if echo_discharged:
+			cue["amatista"] = "La geoda absorbe parte del eco. Amatista tarda más en cerrar las alas."
+		elif wind_flank:
+			cue["alisol"] = "Lo has rebasado por arriba. Alisol necesita más tiempo para volver al vuelo."
+		elif _weighted_window:
+			cue["manglon"] = ("El tronco desvía la cresta hacia las raíces. La cola queda bien trabada."
+				if _wave_balanced else "El tronco inclinado tensa las raíces. Manglón tarda más en liberar la cola.")
 		warning_started.emit(cue.get(_art_id, "¡Lanza al punto débil!"))
 
 
 func _next_attack() -> void:
 	_weighted_window = false
+	_wave_balanced = false
+	wind_flank = false
+	echo_discharged = false
 	if is_instance_valid(elements):
 		elements.loaded_charge = 0.0
 	super._next_attack()
@@ -92,6 +116,9 @@ func _physics_process(delta: float) -> void:
 		return
 	if is_instance_valid(elements):
 		elements.tick(delta)
+		if _art_id == "alisol" and elements.reached_top_in_lift:
+			wind_flank = true
+	_tick_echo_discharge(delta)
 	if state not in [State.WARNING, State.ATTACK]:
 		super._physics_process(delta)
 		return
@@ -116,12 +143,32 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
+func _tick_echo_discharge(delta: float) -> void:
+	if _art_id != "amatista" or state != State.WARNING or attack != "pillars" or echo_discharged:
+		return
+	# Antes del primer pulso, nunca desaparece ni cambia de sitio una
+	# amenaza que el jugador ya tenía encima.
+	if elapsed > warning_seconds() - 0.36:
+		return
+	if hero.is_on_floor() and hero.crouching and ECHO_DISCHARGE.has_point(hero.position):
+		_hold_echo += delta
+		if _hold_echo >= ECHO_DISCHARGE_TIME:
+			echo_discharged = true
+			warning_started.emit("La geoda guardó el eco. Evita las marcas; las alas quedarán abiertas más tiempo.")
+	else:
+		_hold_echo = 0.0
+
+
 func advance_pattern() -> void:
 	match attack:
 		"wave":
 			var speed := 415.0 if _art_id != "manglon" else 370.0
 			speed += (combat_phase() - 1) * 55.0
 			traveling_x = WAVE_START - speed * elapsed
+			if (_art_id == "manglon" and is_instance_valid(elements) and elements.loaded_charge >= 0.32
+					and absf(elements.tilt) >= 0.11 and absf(traveling_x - hero.global_position.x) <= 25.0
+					and elements.is_on_trunk()):
+				_wave_balanced = true
 			var tail := 252.0 if _art_id == "manglon" and combat_phase() == 2 else 0.0
 			if traveling_x + tail <= WAVE_END:
 				_finish_attack()
@@ -203,6 +250,14 @@ func attack_boxes() -> Array[Rect2]:
 
 
 func _draw() -> void:
+	if _art_id == "amatista" and state != State.DEFEATED:
+		var at := to_local(Vector2(ECHO_DISCHARGE.get_center().x, 596))
+		var core := PackedVector2Array([at + Vector2(-40, 1), at + Vector2(-21, -11), at + Vector2(22, -11), at + Vector2(40, 1)])
+		draw_colored_polygon(core, Color("87669f"))
+		draw_polyline(core, Color("ffedcc") if echo_discharged else Color("d6ade0"), 3.2, true)
+		if _hold_echo > 0.0:
+			draw_line(at + Vector2(-27, -13), at + Vector2(lerpf(-27, 27, minf(1.0, _hold_echo / ECHO_DISCHARGE_TIME)), -13),
+				Color("ffe8a6"), 3.0, true)
 	if state == State.WARNING:
 		FX.warnings(self, warning_boxes(), clampf(elapsed / warning_seconds(), 0.0, 1.0))
 	elif state == State.ATTACK:

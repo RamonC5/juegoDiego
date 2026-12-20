@@ -44,7 +44,7 @@ func _ready() -> void:
 	_show_hint("NUDOR · Salta el barrido bajo, apártate de la grieta y lanza a la bellota cuando la raíz se atasque.")
 	# El consejo completo también se lee en el área desplazable de pausa.
 	var instructions := Label.new()
-	instructions.text = "CÓMO VENCER A NUDOR\nSalta por encima del barrido bajo. Puedes impulsarte desde la rama del claro. Cuando el suelo se agriete, sal del ancho marcado: la raíz ya no te sigue. Cuando se atasque y abra el pecho, salta y lanza a la bellota. Si sigue abierta, prueba otro objeto. Saltarle encima no le hace daño. La derrota reinicia solo el combate."
+	instructions.text = "CÓMO VENCER A NUDOR\nSalta por encima del barrido bajo. Puedes impulsarte desde la rama del claro. Cuando el suelo se agriete, sal del ancho marcado: la raíz ya no te sigue. Si haces que la raíz golpee las raíces cruzadas y sales a tiempo, se atascará más. Cuando abra el pecho, salta y lanza a la bellota. Si sigue abierta, prueba otro objeto. Saltarle encima no le hace daño. La derrota reinicia solo el combate."
 	instructions.text += "\n\n" + _boss_arsenal_help()
 	instructions.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var instructions_box: Node = _key_hint.get_parent()
@@ -89,6 +89,9 @@ func _nudor_state(next: NudorBoss.State) -> void:
 		NudorBoss.State.SWEEP_WARNING:
 			_show_hint("Barrido bajo · Salta o impúlsate sobre la rama del claro.")
 		NudorBoss.State.SLAM_WARNING:
-			_show_hint("Raíz bajo la tierra · Sal del ancho entre las marcas.")
+			_show_hint("Raíz bajo la tierra · Sal del ancho de las marcas. Las raíces cruzadas pueden atascarla.")
 		NudorBoss.State.OPEN:
-			_show_hint("Raíz atascada · Salta y lanza una piña a la bellota.")
+			if (stage as ForestBossStage).boss.bound_by_seam:
+				_show_hint("La raíz se enganchó entre las otras. Tendrás más tiempo para lanzar a la bellota.")
+			else:
+				_show_hint("Raíz atascada · Salta y lanza una piña a la bellota.")

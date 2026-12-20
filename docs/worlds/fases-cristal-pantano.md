@@ -30,6 +30,18 @@ y derrotas no se cuentan como tiempo de recorrido.
   farol quedó antes. Las olas de cristal se vuelven a lanzar desde una
   orilla cada vez; lo que se conserva es la apertura de las losas.
 
+## Tres lecturas distintas del mismo cristal
+
+En **5-1**, un destello de iniciación sale de la placa al primer apoyo: se
+aprende dónde empieza la onda sin introducir un temporizador adicional.
+En **5-2**, las dos cornisas intermedias alternan altura en oposición; desde
+la otra orilla, la secuencia se refleja. Las vetas anticipan el orden y
+los bordes de las dos orillas permanecen enrasados.
+En **5-3**, la primera placa activa la garganta; agacharse en la orilla enlaza
+una segunda placa tallada, que abre el arco y alimenta los últimos apoyos.
+El enlace se puede iniciar en ambos sentidos, no cambia al soltar durante
+el vuelo y se rearma al fallar, sin afectar a llaves o guardados históricos.
+
 ## Evidencia y límites
 
 Las verificaciones de Godot 4.7.2 usan las escenas de campaña reales:

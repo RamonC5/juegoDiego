@@ -96,6 +96,8 @@ func _install_route_dynamics() -> void:
 		wreck.pulsed = spec[4]
 		wreck.boarded = spec[5]
 		wreck.controllable = number == 2 and _authored_campaign
+		# Una bodega de carga especial, no tres copias de la red.
+		wreck.cargo_rigged = wreck.controllable and is_equal_approx(original_x, 9840.0)
 		wreck.stage_color = [Color("acc9b1"), Color("a6c8be"), Color("a4c4cb")][number - 1]
 		add_child(wreck)
 		water.wrecks.append(wreck)
@@ -401,12 +403,14 @@ func _physics_process(delta: float) -> void:
 				for wreck in water.wrecks:
 					if absf(player.position.x - wreck.position.x) < 465.0:
 						_wreck_hint_shown = true
-						if wreck.controllable:
+						if wreck.cargo_rigged:
+							hint_requested.emit("BODEGA · Gira la rueda para izar la red. Cruza por la escotilla al verla subir o descansa a sotavento del ancla y pasa por debajo.")
+						elif wreck.controllable:
 							hint_requested.emit("PECIO · Gira la rueda de la escotilla con Acción para desviar el chorro. El casco queda abierto por debajo en los dos sentidos.")
 						elif wreck.boarded:
 							hint_requested.emit("PECIO · Usa una brazada a favor del flujo para subir por la escotilla; el paso inferior sigue abierto.")
 						else:
-							hint_requested.emit("PECIO · Mira hacia dónde se inclinan las burbujas. Tras las costillas rotas el agua se calma; el paso por abajo está despejado.")
+							hint_requested.emit("PECIO · Mira hacia dónde se inclinan las burbujas. Da una brazada a favor para enganchar la corriente. Tras las costillas rotas el agua se calma.")
 						break
 
 
