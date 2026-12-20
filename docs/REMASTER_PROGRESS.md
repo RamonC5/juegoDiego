@@ -25,3 +25,7 @@ En la base, seis suites fallaron al ejecutar los bloqueos con revisión activa. 
 ## Instrumentación
 
 Los seis casos que fallaban en la base pasan en Godot 4.7.2. Nuevo guion de 168 puntos de cámara de campaña y 57 estados de arena de autoría. El guion no concede victorias. Se distingue de las pruebas con física de la CI estándar. En mediciones se separan diez fotogramas de calentamiento de 90 intervalos de reloj real por mundo. Los monitores del motor no representan por sí solos la memoria residente del proceso.
+
+## Producción del paisaje
+
+Ocho atlas WebP con transparencia de 1152 × 1152, divididos en tres filas de tres motivos a 384 px. Total de 72 ilustraciones. Registros de generación en art/levels/remaster. Horizonte original conservado por su amplitud y detalle, corroborado en las 24 vistas anteriores. En el atlas de Cristal se ajustó el umbral de alfa durante la preparación para evitar el halo rectangular alrededor de las luces.
