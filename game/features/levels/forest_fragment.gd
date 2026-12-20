@@ -4,9 +4,10 @@ extends ForestCollectible
 
 func _draw() -> void:
 	var bob := Vector2(0, sin(_time * 2.0) * 3.0)
-	draw_circle(bob, 28, Color(0.95, 0.80, 0.35, 0.10))
-	draw_arc(bob, 23, -2.2, 2.2, 22, Color("ffe0a0"), 3.0, true)
-	var leaf := PackedVector2Array([bob + Vector2(-9, 18), bob + Vector2(-15, -4),
-		bob + Vector2(4, -23), bob + Vector2(14, -3), bob + Vector2(7, 12)])
-	draw_colored_polygon(leaf, Color("e6b452"))
-	draw_line(bob + Vector2(-7, 14), bob + Vector2(5, -18), Color("fff4cb"), 3.0, true)
+	PAINT.glow(self, bob, Vector2(40, 40), Color("ffb64387"))
+	draw_arc(bob, 23, -2.2, 2.2, 30, Color("492036"), 5.0, true)
+	draw_arc(bob, 23, -2.2, 2.2, 30, Color("e99c33"), 3.0, true)
+	draw_arc(bob, 22, -2.2, 0.32, 20, Color("fff3bc"), 1.7, true)
+	var leaf := Rect2(bob - Vector2(22, 23), Vector2(44, 46))
+	draw_texture_rect(LEAF, leaf, false)
+	PAINT.glint(self, bob + Vector2(20, -12), 8.0 + 2.0 * sin(_time * 2.0), Color("fffbd8"))

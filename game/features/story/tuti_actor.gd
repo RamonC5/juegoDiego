@@ -6,6 +6,8 @@ const ATLAS := preload("res://game/assets/textures/characters/tuti/poses_v002.pn
 const CELL := Vector2(256, 256)
 const ROOT := Vector2(128, 241)
 const HEIGHT_FACTOR := 0.55
+const PAINT := preload("res://game/features/player/painted_light.gd")
+
 var _actor: Sprite2D
 var _walking_phase := 0.0
 var _pose := -1
@@ -27,9 +29,7 @@ func _ready() -> void:
 
 
 func _draw() -> void:
-	draw_set_transform(Vector2(0, -2.0), 0.0, Vector2(1.0, 0.25))
-	draw_circle(Vector2.ZERO, 24.0, Color("17233053"))
-	draw_set_transform(Vector2.ZERO)
+	PAINT.contact(self, 24.0)
 
 
 func show_pose(number: int, faces_right: bool) -> void:

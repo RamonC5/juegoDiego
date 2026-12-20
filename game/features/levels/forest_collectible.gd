@@ -10,6 +10,9 @@ var taken: bool = false
 var route_icon: Texture2D
 var route_glow := Color.WHITE
 var _time: float = 0.0
+const PAINT := preload("res://game/features/player/painted_light.gd")
+const GEM := preload("res://game/assets/ui/hud_crystal.svg")
+const LEAF := preload("res://game/assets/ui/hud_leaf.svg")
 
 
 func _ready() -> void:
@@ -40,32 +43,24 @@ func mark_taken() -> void:
 
 
 func _process(delta: float) -> void:
+	var stage := get_parent() as ForestStage
+	if stage != null and is_instance_valid(stage.player) and stage.player.reduced_actor_motion:
+		if _time != 0.0:
+			_time = 0.0
+			queue_redraw()
+		return
 	_time += delta
 	queue_redraw()
 
 
 func _draw() -> void:
 	var bob := Vector2(0, sin(_time * 2.0) * 3.0)
-	if crystal:
-		draw_circle(bob, 30, Color(0.1, 0.9, 0.65, 0.12))
-		var outline := PackedVector2Array([Vector2(0, -27), Vector2(18, -6), Vector2(12, 17), Vector2(0, 29), Vector2(-15, 12), Vector2(-18, -6)])
-		for index in outline.size():
-			outline[index] += bob
-		draw_colored_polygon(outline, Color("2abb96"))
-		draw_colored_polygon(PackedVector2Array([bob + Vector2(0, -27), bob + Vector2(-18, -6), bob + Vector2(0, 7)]), Color("c7ffe5"))
-		draw_colored_polygon(PackedVector2Array([bob + Vector2(0, -27), bob + Vector2(18, -6), bob + Vector2(0, 7)]), Color("69eab2"))
-		draw_colored_polygon(PackedVector2Array([bob + Vector2(18, -6), bob + Vector2(0, 29), bob + Vector2(0, 7)]), Color("14806c"))
-		draw_polyline(outline + PackedVector2Array([outline[0]]), Color("e7fff0"), 2.0, true)
-	elif route_icon != null:
-		# La silueta se comparte con el HUD. La luz tenue no añade área de contacto.
-		draw_circle(bob, 19.0, Color(route_glow, 0.13), true, -1.0, true)
-		draw_texture_rect(route_icon, Rect2(bob - Vector2(20, 20), Vector2(40, 40)), false)
-	else:
-		draw_circle(bob, 21, Color(1.0, 0.8, 0.32, 0.10))
-		var points := PackedVector2Array([Vector2(-12, 10), Vector2(-12, -3), Vector2(-5, -14), Vector2(14, -17), Vector2(14, -2), Vector2(5, 11)])
-		for index in points.size():
-			points[index] += bob
-		draw_colored_polygon(points, Color("f4c85e"))
-		draw_line(bob + Vector2(-12, 13), bob + Vector2(11, -13), Color("fff4b7"), 2.5, true)
-
-
+	var icon: Texture2D = GEM if crystal else (route_icon if route_icon != null else LEAF)
+	var tint := Color("58f7ce") if crystal else route_glow
+	var width := 58.0 if crystal else 40.0
+	var rect := Rect2(bob - Vector2.ONE * width * 0.5, Vector2.ONE * width)
+	PAINT.glow(self, bob, Vector2.ONE * width * 0.77, Color(tint, 0.38))
+	draw_texture_rect(icon, Rect2(rect.position + Vector2(1, 2), rect.size), false, Color("171728ba"))
+	draw_texture_rect(icon, rect, false)
+	var sheen := smoothstep(0.69, 1.0, cos(_time * 2.4 + position.x * 0.027))
+	PAINT.glint(self, bob - Vector2(0.21, 0.23) * width, width * (0.07 + 0.16 * sheen), Color("ffffec"))
