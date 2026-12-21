@@ -53,3 +53,7 @@ Se ha importado fx.webp, con 16 imágenes transparentes. PaintedFX selecciona un
 ## Regreso en el emulador
 
 [Validación 315](https://github.com/RamonC5/juegoDiego/actions/runs/50694454789) ya no muestra errores de Java ni vuelve a la portada. El mapa reaparece y después se registra OnGodotTerminating. Estaba activa la salida automática del motor al pulsar Atrás además de los controladores de cada pantalla. Desactivar la salida automática permite que cada pantalla gestione Atrás. Se agrega una comprobación de configuración y se mantiene el recorrido de Android con el mismo evento físico.
+
+## Materiales de mecanismos compartidos
+
+Dos atlas transparentes con piezas individuales de espejo, pedales, contrapesos, poleas, cierres y símbolos de resonancia. El material de mecanismos contiene también una esfera de presión con aguja dinámica. Sirve tanto a los puzles como a las arenas y el reencuentro. Los componentes ilustrados se superponen a los cuerpos físicos originales.
