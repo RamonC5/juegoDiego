@@ -1,6 +1,7 @@
 extends Control
 ## Entrada -> mapa -> aventura. El nivel no se carga hasta una selección válida.
 
+const MARK := preload("res://game/ui/menus/phase_picker_icon.gd")
 const PAPER_ART := preload("res://game/ui/menus/adventure_paper.gd")
 const FILM := preload("res://game/boot/entrance_film.gd")
 const STORY := preload("res://game/features/story/campaign_story.gd")
@@ -66,6 +67,7 @@ func _ready() -> void:
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	play_button = _button("Jugar ahora", show_map)
 	play_button.name = "PlayNow"
+	MARK.on_button(play_button, MARK.Kind.PLAY, 48)
 	play_button.accessibility_name = "Jugar ahora. Abrir mapa de mundos"
 	play_button.add_theme_font_size_override("font_size", 30)
 	var primary := _style(Color("edbb60"), Color("ffe3a3"))
@@ -88,6 +90,7 @@ func _ready() -> void:
 	motion_button = _button("", _toggle_motion)
 	motion_button.name = "ReducedMotion"
 	_replay_button = _button("Ver historia de Tuti", _play_film)
+	MARK.on_button(_replay_button, MARK.Kind.FILM, 34)
 	_replay_button.accessibility_name = "Ver la película de Diego y Tuti subtitulada"
 	_build_prologue_button()
 	_map_final_button = _button("Rescatar a Tuti", _open_mission_final)
@@ -380,7 +383,7 @@ func _layout() -> void:
 		play_button.position = _subtitle.position + Vector2(0, 88)
 		play_button.size = Vector2(330, 72)
 		_replay_button.position = play_button.position + Vector2(0, 87)
-		_replay_button.size = Vector2(255, 54)
+		_replay_button.size = Vector2(292, 54)
 		intro.position = _safe.position
 		intro.size = _safe.size
 
@@ -428,8 +431,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_instance_valid(back_button):
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_instance_valid(back_button) and not _loading:
 		if page == &"map":
 			show_intro()
+		elif page == &"intro" and OS.has_feature("android"):
+			get_tree().quit()
 
 

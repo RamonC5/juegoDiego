@@ -79,6 +79,7 @@ func _ready() -> void:
 		button.accessibility_name = "%s. %s" % [level.name, state]
 		if available and REPLAY.PROFILE.is_adventure(level.id) and replay_profile.medal(level.id):
 			button.accessibility_description = "Medalla de dominio"
+			_badge(button, PICKER_ICON.Kind.MEDAL, 1)
 		options.add_child(button)
 		level_buttons.append(button)
 		if available and REPLAY.PROFILE.is_adventure(level.id) and progress.is_completed(level.id):
@@ -91,6 +92,7 @@ func _ready() -> void:
 	column.add_child(status)
 	var back := Button.new()
 	back.text = "Volver al mapa"
+	PICKER_ICON.on_button(back, PICKER_ICON.Kind.COMPASS, 35)
 	back.custom_minimum_size.y = 54
 	back.add_theme_stylebox_override("normal", PAPER_ART.ink_plate(Color("d9b477"), PAPER_ART.EDGE, 5))
 	back.pressed.connect(_return_to_map)
@@ -165,17 +167,31 @@ func _make_card(level: Dictionary, index: int, available: bool) -> Button:
 	if not available:
 		art.modulate = Color("b4a997")
 	button.add_child(art)
+	var symbol := PICKER_ICON.Kind.FLAG
 	if not available:
-		var lock := PICKER_ICON.new()
-		lock.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		lock.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-		lock.offset_left = -44
-		lock.offset_right = -10
-		lock.offset_top = 10
-		lock.offset_bottom = 44
-		button.add_child(lock)
+		symbol = PICKER_ICON.Kind.LOCK
+	elif progress.is_completed(level.id):
+		symbol = PICKER_ICON.Kind.COMPLETE
+	elif level.id.ends_with("_boss"):
+		symbol = PICKER_ICON.Kind.CROWN
+	_badge(button, symbol)
+	# Solo se desplaza la impresión. El rectángulo de toque conserva su sitio.
+	button.button_down.connect(func(): art.position.y = 10)
+	button.button_up.connect(func(): art.position.y = 7)
 	button.pressed.connect(_request_level.bind(level.id))
 	return button
+
+
+func _badge(button: Button, slot: int, column: int = 0) -> void:
+	var stamp := PICKER_ICON.new()
+	stamp.kind = slot
+	stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stamp.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	stamp.offset_left = -57 - column * 44
+	stamp.offset_right = -13 - column * 44
+	stamp.offset_top = 11
+	stamp.offset_bottom = 55
+	button.add_child(stamp)
 
 
 func _make_trial(level_id: String, replay_profile: RefCounted) -> Button:

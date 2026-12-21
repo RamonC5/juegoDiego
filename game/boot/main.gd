@@ -297,7 +297,7 @@ func _build_ui() -> void:
 	_hud_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	title_column.add_child(_hud_title)
 	_health_counter = HudCounter.new()
-	_health_counter.configure(preload("res://game/assets/ui/hud_heart.svg"), "Energía")
+	_health_counter.configure(MARK.texture_for(MARK.Kind.HEART), "Energía")
 	row.add_child(_health_counter)
 	_health = _health_counter.value_label
 	_update_health(player.health)
@@ -314,13 +314,13 @@ func _build_ui() -> void:
 	_crystals_counter.configure(preload("res://game/assets/ui/hud_crystal.svg"), "Cristales")
 	row.add_child(_crystals_counter)
 	_wardrobe_button = _button("", _open_wardrobe)
-	_wardrobe_button.icon = preload("res://game/assets/ui/hud_wardrobe.svg")
-	_wardrobe_button.expand_icon = true
-	_wardrobe_button.add_theme_constant_override("icon_max_width", 30)
+	MARK.on_button(_wardrobe_button, MARK.Kind.VEST, 33)
 	_wardrobe_button.custom_minimum_size = Vector2(100, 54)
 	_wardrobe_button.accessibility_name = "Colección y vestuario"
 	row.add_child(_wardrobe_button)
-	var pause_button := _button("Ⅱ", _toggle_pause)
+	var pause_button := _button("", _toggle_pause)
+	MARK.on_button(pause_button, MARK.Kind.PAUSE, 38)
+	pause_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	pause_button.tooltip_text = "Pausa y opciones"
 	pause_button.accessibility_name = "Pausa y opciones"
 	pause_button.custom_minimum_size = Vector2(60, 54)
@@ -385,6 +385,7 @@ func _build_ui() -> void:
 	_build_arsenal_result(menu_column)
 	var buttons: Container = _resume_button.get_parent()
 	var collection_button := _button("Colección", _open_wardrobe)
+	MARK.on_button(collection_button, MARK.Kind.BOOK)
 	buttons.add_child(collection_button)
 	buttons.move_child(collection_button, 1)
 	_collection_menu = CollectionMenu.new()
@@ -410,8 +411,11 @@ func _build_ui() -> void:
 	var map_button := _button("Mapa de mundos", _return_to_map)
 	map_button.accessibility_description = "Salir del intento y volver al mapa. La colección y los mejores resultados se conservan; el recorrido comienza de nuevo al entrar."
 	map_button.tooltip_text = map_button.accessibility_description
+	MARK.on_button(map_button, MARK.Kind.ROSE)
 	buttons.add_child(map_button)
 	_next_level_button = _button("Siguiente aventura", _play_next_level)
+	MARK.on_button(_next_level_button, MARK.Kind.ARROW)
+	_next_level_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_next_level_button.hide()
 	buttons.add_child(_next_level_button)
 	var actions := GridContainer.new()
@@ -564,6 +568,7 @@ func _open_menu(title: String, allow_resume: bool = true) -> void:
 	_refresh_arsenal_result()
 	super._open_menu(title, allow_resume)
 	_resume_button.text = "Volver al farol" if player.dead else "Continuar"
+	MARK.on_button(_resume_button, MARK.Kind.LANTERN if player.dead else MARK.Kind.PLAY)
 
 
 func _restart() -> void:
@@ -590,7 +595,7 @@ func _apply_collection() -> void:
 	var next: Dictionary = collection_progress.next_reward()
 	_wardrobe_button.text = "%d/%d" % [collection_progress.unlocked_outfits().size(), CollectionRewards.OUTFITS.size()]
 	var equipped: Dictionary = CollectionRewards.outfit(collection_progress.equipped)
-	_wardrobe_button.add_theme_color_override("icon_normal_color", Color(equipped.accent))
+	_wardrobe_button.add_theme_color_override("icon_normal_color", Color.WHITE.lerp(Color(equipped.accent), 0.24))
 	_wardrobe_button.tooltip_text = "Equipado: %s · Próximo: %s" % [equipped.name, next.name]
 	_wardrobe_button.accessibility_description = "%d equipaciones desbloqueadas de %d. Equipado: %s. %d coleccionables permanentes. Próxima recompensa: %s" % [collection_progress.unlocked_outfits().size(), CollectionRewards.OUTFITS.size(), equipped.name, collection_progress.count("leaf"), next.name]
 

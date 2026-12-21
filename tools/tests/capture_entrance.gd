@@ -12,10 +12,13 @@ func _initialize() -> void:
 func frames(count: int = 4) -> void:
 	for index in count:
 		await process_frame
-	await RenderingServer.frame_post_draw
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
 
 
 func save(name: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
 	var error: Error = root.get_texture().get_image().save_png(DIRECTORY + "/" + name + ".png")
 	if error != OK:
 		push_error("No se pudo capturar " + name)
@@ -33,6 +36,26 @@ func _capture() -> void:
 	entrance.show_map()
 	await frames(8)
 	save("map_preview")
+	# Perfil efímero independiente, sin conceder una victoria al jugador.
+	var sample := LevelProgress.new("user://muestra-%d.json" % Time.get_ticks_usec())
+	sample.levels = {"world_01_level_01": {"completed": true, "secret_discovered": true},
+		"world_01_level_02": {"completed": true}, "world_01_level_03": {"completed": true},
+		"world_01_boss": {"completed": true}, "world_02_level_02": {"completed": true}}
+	var map := AdventureWorldMap.new()
+	map.progress = sample
+	map.position = entrance.world_map.position
+	map.size = entrance.world_map.size
+	entrance.world_map.hide()
+	entrance.add_child(map)
+	map.world_buttons[1].grab_focus()
+	await frames()
+	save("map_progress")
+	var selector := ForestAdventureMenu.new()
+	selector.progress = sample
+	root.add_child(selector)
+	await frames(6)
+	save("selector_progress")
+	selector.queue_free()
 	entrance.queue_free()
 	await frames()
 	ProjectSettings.set_setting("super_diego/preview_routes", false)
@@ -75,6 +98,34 @@ func _capture() -> void:
 	save("intro_tablet_reduced_motion")
 	entrance.queue_free()
 	await frames()
+	root.size = Vector2i(1280, 720)
+	root.content_scale_size = root.size
+	var game := (load("res://game/boot/main.tscn") as PackedScene).instantiate() as Node2D
+	game.collection_progress = CollectionProgress.new("user://ui-%d.json" % Time.get_ticks_usec())
+	root.add_child(game)
+	game.settings.classic_touch = false
+	game.settings.show_touch = true
+	game.touch.refresh()
+	await frames(8)
+	save("touch_direct")
+	game._toggle_pause()
+	await frames()
+	save("pause")
+	game.player.dead = true
+	game._open_menu("¡Otra oportunidad!", true)
+	await frames()
+	save("retry")
+	# Vista de autoría. Se evita el manejador de final de fase que guarda el resultado.
+	game.player.dead = false
+	game.stage.completed = true
+	game._result = {"keys": 3, "leaves": 36, "crystals": 2, "seconds": 415, "saved": true}
+	game._next_level_button.show()
+	game._open_menu("", false)
+	await frames()
+	save("victory")
+	game.queue_free()
+	paused = false
+	await preload("res://tools/tests/audio_cleanup.gd").flush(self)
 	quit()
 
 

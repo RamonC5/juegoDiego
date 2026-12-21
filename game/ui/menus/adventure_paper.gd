@@ -1,6 +1,7 @@
 extends Control
 ## Capa dibujada sin ratón ni texto. El pergamino se recompone solo al cambiar de tamaño.
 
+const MARK := preload("res://game/ui/menus/phase_picker_icon.gd")
 const INK := Color("39281f")
 const MUTED_INK := Color("564336")
 const PAPER := Color("f5e6bf")
@@ -116,6 +117,9 @@ static func style_buttons(theme: Theme, margin: int = 9) -> void:
 func _draw() -> void:
 	if size.x < 32 or size.y < 32:
 		return
+	if kind == &"pause":
+		MARK.corners(self, Rect2(Vector2.ZERO, size).grow(4), 29)
+		return
 	if kind == &"map_edge":
 		_draw_frame()
 		return
@@ -131,6 +135,7 @@ func _draw() -> void:
 		var dot: Vector2 = point
 		_diamond(dot, 2.4, pen)
 	if kind == &"spread":
+		MARK.corners(self, Rect2(Vector2.ZERO, size).grow(3), 29)
 		var fold := maxf(148.0, minf(288.0, size.x * 0.255)) + 23.0
 		draw_line(Vector2(fold, 146), Vector2(fold, size.y - 47), edge, 2.0, true)
 		draw_line(Vector2(fold + 2.0, 146), Vector2(fold + 2.0, size.y - 47), Color("fff4d1"), 2.0, true)
@@ -143,13 +148,14 @@ func _draw_frame() -> void:
 	draw_rect(Rect2(Vector2(12, 12), size - Vector2(24, 24)), ink, false, 1.0, true)
 	for x in [24.0, size.x - 24.0]:
 		var north := Vector2(x, center.y)
-		_diamond(north, 7.0, amber)
+		MARK.paint(self, MARK.Kind.KNOT, north, 32, amber)
 		draw_line(north - Vector2(0, 68), north - Vector2(0, 12), ink, 1.0, true)
 		draw_line(north + Vector2(0, 12), north + Vector2(0, 68), ink, 1.0, true)
 
 
 func _draw_cover() -> void:
 	var corner := Color("a57946")
+	MARK.corners(self, Rect2(Vector2.ZERO, size).grow(-2), 34)
 	for idx in 4:
 		var sx := -1.0 if idx % 2 == 0 else 1.0
 		var sy := -1.0 if idx < 2 else 1.0

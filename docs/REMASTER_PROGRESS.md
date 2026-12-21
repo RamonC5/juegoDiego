@@ -73,3 +73,7 @@ Dos atlas transparentes con piezas individuales de espejo, pedales, contrapesos,
 ## Segunda revisión del encuadre
 
 La [comparativa 2](https://github.com/RamonC5/juegoDiego/actions/runs/50694454824) mostró uniones simétricas de palmeras, montañas y rocas a mitad del recorrido. El horizonte de campaña pasa a un único panorama de escala uniforme, con avance gradual y acotado. Se alternan estructuras intermedias y se atenúa el horno de Obsidiana. El agua de Coral incorpora ruina, pecio y templo, tres jardines y tres grupos de fauna acuática detrás de las rutas. Se corrigió el alfa del fondo de la hoja antes de importarla. Las burbujas de las salidas y los destellos ambientales usan el atlas compartido.
+
+## Interfaz, mapa y navegación
+
+[Revisión de pantallas](remaster/interfaz.md). Veinticinco ilustraciones de acciones y marcos, itinerario entre islas, hitos de aventuras, secretos, selección, emblemas y controles táctiles. El mapa respeta el perfil y la revisión permite probar las 24 rutas. Se mantiene la salida desde la portada en Android. Pasan 14 suites seleccionadas. La siguiente tanda incluye seis vistas adicionales de progreso, controles, pausa, derrota y victoria.

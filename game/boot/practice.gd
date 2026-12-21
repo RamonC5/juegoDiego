@@ -1,6 +1,7 @@
 extends Node2D
 ## Composición de la prueba del protagonista. No define mundos ni progreso.
 
+const MARK := preload("res://game/ui/menus/phase_picker_icon.gd")
 const MENU_ART := preload("res://game/ui/menus/adventure_paper.gd")
 const PLAYER_SCENE: PackedScene = preload("res://game/features/player/diego.tscn")
 const STAGE_SCRIPT = preload("res://game/features/player/practice_stage.gd")
@@ -153,11 +154,13 @@ func _build_ui() -> void:
 	title.add_theme_font_size_override("font_size", 25)
 	row.add_child(title)
 	_health_counter = HudCounter.new()
-	_health_counter.configure(preload("res://game/assets/ui/hud_heart.svg"), "Energía")
+	_health_counter.configure(MARK.texture_for(MARK.Kind.HEART), "Energía")
 	row.add_child(_health_counter)
 	_health = _health_counter.value_label
 	_update_health(player.health)
-	var pause_button := _button("Ⅱ", func(): _toggle_pause())
+	var pause_button := _button("", func(): _toggle_pause())
+	MARK.on_button(pause_button, MARK.Kind.PAUSE, 38)
+	pause_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	pause_button.accessibility_name = "Pausa y opciones"
 	pause_button.custom_minimum_size = Vector2(60, 58)
 	row.add_child(pause_button)
@@ -189,6 +192,7 @@ func _build_menu() -> void:
 	panel_style.shadow_size = 10
 	_panel.add_theme_stylebox_override("panel", panel_style)
 	_menu.add_child(_panel)
+	MENU_ART.decorate(_panel, &"pause")
 	var margin := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_"+side, 20)
@@ -204,9 +208,11 @@ func _build_menu() -> void:
 	buttons.add_theme_constant_override("separation", 12)
 	column.add_child(buttons)
 	_resume_button = _button("Continuar", _resume)
+	MARK.on_button(_resume_button, MARK.Kind.PLAY, 30)
 	_resume_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	buttons.add_child(_resume_button)
 	var restart_button := _button("Volver a empezar", _restart)
+	MARK.on_button(restart_button, MARK.Kind.FLAG, 30)
 	restart_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	buttons.add_child(restart_button)
 	if get_script().resource_path == "res://game/boot/practice.gd":
@@ -268,6 +274,7 @@ func _build_menu() -> void:
 	slider.step = 0.1
 	slider.value = settings.gesture_scale
 	slider.custom_minimum_size.y = 48
+	slider.accessibility_name = size_label.text
 	slider.tooltip_text = "Ajusta con las flechas o arrastrando"
 	box.add_child(slider)
 	slider.value_changed.connect(func(value: float):
@@ -291,6 +298,7 @@ func _build_menu() -> void:
 			_waiting_action = action
 			_key_hint.text = "Pulsa la nueva tecla para %s. Escape cancela." % ACTION_LABELS[action]
 		)
+		button.accessibility_description = "Cambiar la tecla de " + label.text
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		grid.add_child(button)
 		_remap_buttons[action] = button
