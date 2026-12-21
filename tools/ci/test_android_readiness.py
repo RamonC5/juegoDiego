@@ -1,5 +1,6 @@
 """Regresión del falso fallo Android por mantener el recuento del bosque largo."""
 
+import re
 import unittest
 import xml.etree.ElementTree as ET
 from unittest.mock import patch
@@ -8,7 +9,7 @@ from test_android_apk import (EXPECTED_ENEMIES, FOREST_LEVEL,
                               enemy_count_from_level, forest_art_ready, platform_stand_ready,
                               exercise_platform_posture, visible_pad, ClassicGestures,
                               play_prologue_from_map, PROLOGUE_READY, MAP_READY, PROLOGUE_TILE, PROLOGUE_VOICE)
-from test_android_apk import verify_installed_identity, exercise_updated_biome_from_map
+from test_android_apk import verify_installed_identity, exercise_updated_biome_from_map, await_screen
 
 
 VISIBLE_PAD_LOG = (
@@ -148,6 +149,17 @@ class ForestReadinessTests(unittest.TestCase):
         self.assertEqual(waits.call_args_list[2].args[0], PROLOGUE_VOICE)
         self.assertEqual(waits.call_args_list[-1].args[-1], 1)
         self.assertEqual(capture.call_count, 2)
+
+    def test_rhythm_waits_for_island_of_map_just_opened(self):
+        map_line = ("SUPER_DIEGO_MAP_READY worlds=8 unlocked=world_01,world_02,world_03,"
+                    "world_04,world_05,world_06,world_07,world_08 forest=0.21,0.44 ruins=0.61,0.48")
+        island = re.compile(r"RHYTHM_ISLAND world=world_04 center=([0-9.]+),([0-9.]+)")
+        short = f"{map_line}\nRHYTHM_ISLAND world=world_04 center=0.36,0.42\n{map_line}\n"
+        with patch("test_android_apk.logs", side_effect=[short, short+"RHYTHM_ISLAND world=world_04 center=0.56,0.62"]), \
+                patch("test_android_apk.time.sleep") as wait:
+            match, _ = await_screen(island, "la isla del mapa actual", after_latest=MAP_READY)
+        self.assertEqual(match.groups(), ("0.56", "0.62"))
+        wait.assert_called_once()
 
     def test_rhythm_smoke_requires_a_fresh_scene_jump_and_map(self):
         level = "world_04_level_02"

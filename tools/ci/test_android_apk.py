@@ -329,13 +329,18 @@ MAP_READY = re.compile(r"SUPER_DIEGO_MAP_READY worlds=8 unlocked=world_01,world_
                        r"forest=([0-9.]+),([0-9.]+) ruins=([0-9.]+),([0-9.]+)")
 
 
-def await_screen(marker: re.Pattern, label: str, previous: int = 0, timeout: float = 30) -> tuple[re.Match, str]:
+def await_screen(marker: re.Pattern, label: str, previous: int = 0, timeout: float = 30,
+                 *, after_latest: re.Pattern | None = None) -> tuple[re.Match, str]:
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         record = logs()
         events = list(marker.finditer(record))
         if len(events) > previous:
-            return events[-1], record
+            if after_latest is None:
+                return events[-1], record
+            anchors = list(after_latest.finditer(record))
+            if anchors and events[-1].start() >= anchors[-1].end():
+                return events[-1], record
         time.sleep(.65)
     raise RuntimeError(f"No se confirmó {label} en el APK instalado.")
 
@@ -384,7 +389,7 @@ def exercise_updated_biome_from_map(level: str, prefix: str, width: int, height:
     jump = re.compile(r"SUPER_DIEGO_JUMP in_air=")
     pause = re.compile(rf"SUPER_DIEGO_RHYTHM_PAUSE level={re.escape(level)} map={coordinates}")
 
-    tile, record = await_screen(island, f"el acceso a {world}")
+    tile, record = await_screen(island, f"el acceso a {world}", after_latest=MAP_READY)
     previous_cards = len(card.findall(record))
     previous_scenes = len(ready.findall(record))
     previous_layouts = len(GESTURE_PATTERN.findall(record))
