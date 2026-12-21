@@ -280,7 +280,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 .agents/skills/crear-dinamicas-salto-heroes/scripts/validar_dinamicas.py --actual \
-            docs/dinamicas/{puentes_basculantes_obsidiana,descenso_basaltico_resguardo,prensa_de_embarque,cornisa_sobre_cauce_seco}.json \
+            docs/dinamicas/{puentes_basculantes_obsidiana,descenso_basaltico_resguardo,prensa_de_embarque,cornisa_sobre_cauce_seco,doble_exhalacion_obsidiana}.json \
             docs/niveles/world_08_level_0{1,2,3}.json
           for fps in 30 60; do
             for suite in test_volcan_tilting_bridges test_world_08 test_volcan_rhythm test_tactical_fauna; do

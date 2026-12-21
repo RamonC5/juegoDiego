@@ -21,8 +21,8 @@ Se mantienen las llaves, faroles y piezas de colección con sus IDs originales.
 | 4-2 | Cruza otra de las mismas gargantas con un salto. | Mantiene impulso arriba o baja a un refugio y usa la pasarela que cae tras el aviso. El acceso a la recuperación se ve antes de elegir en viewport compacto. |
 | 4-3 | Repite una hilera de losas que se rompen. | Cambia de cota entre dos grupos de losas o recupera el rumbo por abajo. Conserva el transbordador de la primera garganta. |
 | 8-1 | Repite la misma válvula de enfriamiento. | Lee el descenso frío y decide si enlaza los apoyos de arriba o baja a la repisa de rescate. |
-| 8-2 | Gira otra válvula antes de saltar por el mismo patrón. | Pisa una prensa que sube con su peso, o pasa por la ruta baja sin levantarla. El Carbonujo grande queda en su corredor anterior, sin competir con el vapor. |
-| 8-3 | Entra a nuevos cauces con la misma operación de ruedas. | Elige cornisa alta o hueco bajo roca en el tramo del aliviadero; más adelante el Obsidionte enseña a esperar o cambiar de cota en la pasarela. |
+| 8-2 | Gira otra válvula para saltar por el mismo patrón; al volver, dos ruedas respondían al mismo gesto. | Pisa una prensa que sube con su peso o pasa sin levantarla. Las cuatro válvulas del banco intermedio se accionan por separado y pueden usarse en ambos sentidos. |
+| 8-3 | Los dos primeros cauces podían abrirse simultáneamente al agacharse en el banco común. | Dos respiraderos alternan sus avisos: enlaza ambos saltos o para en la roca central. Después elige entre cornisa y paso agachado; el Obsidionte cambia la lectura del puente final. |
 
 [Pruebas y recorrido de Bosque](BOSQUE.md) · [Pruebas y recorrido de Hielo](hielo/README.md) ·
 [Pruebas y recorrido de Volcán](volcan.md) · [Encuentros de fauna grande](fauna.md).
@@ -45,4 +45,5 @@ registran las pruebas y el SHA de la versión que realmente las ejecutó.
 Las cifras a 30 y 60 se refieren a simulación, no a la velocidad en Android.
 Las medidas del renderer Linux por software sirven para comparar, no para
 certificar fluidez en móviles. Quedan aparte la primera partida humana,
-la lectura con distintos jugadores y una prueba en dispositivo físico.
+la lectura con distintos jugadores y una prueba en dispositivo físico. El [primer perfil con reloj real](perfil-intermedio.md)
+documenta su propio SHA, antes de la segunda pasada de Volcán y el ajuste final del aviso glaciar.
