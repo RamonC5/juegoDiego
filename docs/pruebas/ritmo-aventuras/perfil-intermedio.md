@@ -40,3 +40,26 @@ La FPS media y el p95 se calculan sobre cuadros reales y no equivalen a 30/60 de
 | 8-1 | 33.62 / 35.75 / 34.02 | 38.07 / 34.66 / 38.44 | 1.97 / 1.98 / 1.97 | 265.30 / 229.90 / 264.40 |
 | 8-2 | 33.35 / 30.90 / 30.65 | 38.51 / 40.54 / 39.48 | 1.98 / 1.98 / 2.00 | 253.00 / 193.00 / 252.30 |
 | 8-3 | 33.93 / 33.48 / 32.78 | 38.27 / 37.96 / 37.54 | 1.93 / 1.92 / 1.92 | 397.50 / 302.80 / 396.80 |
+
+## Diagnóstico local de presentación DOSSEL (solo 1-3)
+
+Mismo punto estático y escenario; el cambio visible/oculto de B alterna un solo CanvasItem con su recuperación. Sus cuerpos siguen activos en ambos estados. No es una prueba de calidad visual ni de un dispositivo físico.
+
+| Pase | Variante | p50 ms | p95 ms | Drawcalls media | FPS media |
+|---|---|---:|---:|---:|---:|
+| A1 | referencia-01 | 35.14 | 44.23 | 121.0 | 27.35 |
+| A1 | referencia-02 | 33.83 | 52.33 | 121.0 | 26.67 |
+| B | visible-01 | 33.30 | 42.73 | 123.0 | 28.76 |
+| B | oculto-02 | 31.47 | 45.71 | 121.0 | 29.22 |
+| B | visible-03 | 33.97 | 43.75 | 123.0 | 28.14 |
+| B | oculto-04 | 32.69 | 44.23 | 121.0 | 27.95 |
+| B | visible-05 | 32.25 | 42.49 | 123.0 | 29.14 |
+| A2 | referencia-01 | 32.81 | 45.45 | 121.0 | 28.46 |
+| A2 | referencia-02 | 32.62 | 45.42 | 121.0 | 27.86 |
+
+Medianas descriptivas de subpases para comparar, no intervalos de confianza:
+- referencia: p50 33.32 ms; p95 45.44 ms.
+- visible: p50 33.30 ms; p95 42.73 ms.
+- oculto: p50 32.08 ms; p95 44.97 ms.
+
+El p95 alto del primer perfil de 1-3 no se reprodujo al aislar el punto. Ocultar el dosel reduce el p50 de esta muestra, pero no mejora la cola. No se suprime el arte ni se atribuye la diferencia anterior al dosel. La prueba mantiene el estado físico en ambos modos.
