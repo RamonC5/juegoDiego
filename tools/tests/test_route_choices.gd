@@ -95,6 +95,13 @@ func _run() -> void:
 			if item is ForestVineTarget or item is ForestMovingPlatform:
 				candidate = item
 				break
+		if candidate == null and id.begins_with("world_01"):
+			# Este ensayo usa un salto normal desde suelo dentro de bounds;
+			# las copas altas de aprendizaje tienen su propia prueba de impulso.
+			for item in supports:
+				if item is ForestSpringBranch and bounds.has_point(item.position):
+					candidate = item
+					break
 		if candidate == null:
 			candidate = supports[0]
 		var at: Vector2 = candidate.position
