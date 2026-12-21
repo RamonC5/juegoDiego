@@ -29,7 +29,8 @@ func _ready() -> void:
 	if key_definition != null:
 		material = key_definition.sprite_material()
 	_panel = Node2D.new()
-	_panel.z_index = -1
+	# El tablero siempre queda tras la ornamentación. Los números conservan la capa de la puerta.
+	_panel.z_index = -4 - z_index
 	_panel.position = Vector2(0, 4)
 	add_child(_panel)
 	if panel_texture != null:
@@ -121,5 +122,7 @@ func _draw() -> void:
 			draw_arc(at, 14.0, 0.0, TAU, 32, Color("ebce91"), 2.0, true)
 			draw_texture_rect(_icons[index], Rect2(at - Vector2(12, 12), Vector2(24, 24)), false)
 		else:
+			draw_circle(at, 15, Color("2c1622"), true, -1.0, true)
 			ART.prop(self, ART.LOCK, at, 33)
+			draw_arc(at, 14.5, 0, TAU, 28, Color("ffda91"), 1.7, true)
 

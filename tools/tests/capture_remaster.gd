@@ -128,21 +128,29 @@ func _arena(scene: Node2D, id: String) -> void:
 	boss._enter(6 if early else 4)
 	await _tick(12)
 	await _shot(id + "-04-apertura")
+	_show_health(boss, boss.maximum_health - 1)
 	boss._enter(7 if early else 5)
 	await _tick(4)
 	await _shot(id + "-05-impacto")
-	boss.health = 5 if id == "world_08_boss" else 1
+	_show_health(boss, 5 if id == "world_08_boss" else 1)
 	_attack(boss)
 	await _tick(27)
 	await _shot(id + "-06-fase2")
 	if id == "world_08_boss":
-		boss.health = 1
+		_show_health(boss, 1)
 		_attack(boss)
 		await _tick(27)
 		await _shot(id + "-07-fase3")
+	_show_health(boss, 0)
 	boss._enter(8 if early else 6)
 	await _tick(9)
 	await _shot(id + "-08-retirada")
+
+
+func _show_health(boss: Node2D, remaining: int) -> void:
+	# Actualiza el marcador como en un impacto, sin producir la señal de victoria.
+	boss.health = remaining
+	boss.health_changed.emit(remaining, boss.maximum_health)
 
 
 func _attack(boss: Node2D) -> void:

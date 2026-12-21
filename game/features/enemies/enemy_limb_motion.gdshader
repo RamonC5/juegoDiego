@@ -13,6 +13,7 @@ uniform vec2 region_extent = vec2(1.0);
 // La luz sigue el mundo, incluso al voltear la malla en un giro.
 uniform vec4 bounce : source_color = vec4(1.0, 0.88, 0.62, 1.0);
 uniform vec3 combat_light = vec3(0.0); // preparación, fase, impacto
+uniform float rim_width = 1.0;
 uniform vec4 near_eye = vec4(0.0);
 uniform vec4 far_eye = vec4(0.0);
 uniform float blink = 0.0;
@@ -26,7 +27,7 @@ float lid_shift(vec2 position, vec4 eye) {
 
 void vertex() {
 	tint = COLOR;
-	incident = region_extent * vec2(0.021 * sign(MODEL_MATRIX[0].x), 0.034);
+	incident = region_extent * rim_width * vec2(0.021 * sign(MODEL_MATRIX[0].x), 0.034);
 	vec2 rest = UV;
 	UV = region_origin + rest * region_extent;
 	vec2 displacement = vec2(0.0);

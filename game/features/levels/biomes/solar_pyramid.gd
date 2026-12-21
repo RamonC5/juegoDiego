@@ -42,7 +42,7 @@ static func install(target: ForestStage) -> void:
 		panel.z_index = -6
 		pyramid.add_child(panel)
 		var width := minf(SPAN, margin_end - x)
-		panel.draw.connect(pyramid._draw_gallery.bind(panel, width, x == int(ENTRY), phase))
+		panel.draw.connect(pyramid._draw_gallery.bind(panel, width, x == int(ENTRY), phase, x + SPAN >= margin_end))
 	var rooms: Array[Node2D] = []
 	var mirrors: Array[Node2D] = []
 	var sand_rooms: Array[Node2D] = []
@@ -85,9 +85,10 @@ static func key_positions(phase: int) -> Array[Vector2]:
 	return positions
 
 
-func _draw_gallery(panel: Node2D, width: float, is_entrance: bool, phase: int) -> void:
+func _draw_gallery(panel: Node2D, width: float, is_entrance: bool, phase: int, last: bool) -> void:
 	var h := Color("534755").lerp(Color("4a3647"), (phase - 1) * 0.35)
-	var panel_rect := Rect2(0, -690, width, 1290)
+	# Mantener el interior detrás de los fosos y las plataformas de recuperación.
+	var panel_rect := Rect2(0, -690, width, 1960)
 	if is_entrance:
 		# La cara exterior asciende desde la propia arena; al cruzar el
 		# umbral se ve el corte interior y no una pared pintada en primer plano.
@@ -127,11 +128,17 @@ func _draw_gallery(panel: Node2D, width: float, is_entrance: bool, phase: int) -
 		var cell := Vector2(motif % 2, floori(motif / 2.0)) * Vector2(768, 512)
 		var sampled := Rect2(cell, Vector2(768, 512)).grow(-1.0)
 		sampled.size.x *= width / SPAN
-		panel.draw_rect(panel_rect, h.darkened(0.35))
+		panel.draw_rect(panel_rect, h.darkened(0.57))
 		var ink: Color = [Color("ad9eb0"), Color("b79b9f"), Color("a99abb")][phase - 1]
 		if motif == 0:
 			ink = ink.darkened(0.19)
+		if phase == 3:
+			ink = ink.lerp(Color("626687"), 0.53)
 		panel.draw_texture_rect_region(_mural, Rect2(0, -40, width, 640), sampled, ink)
+		if last:
+			# Rematar el último fresco recortado con la jamba tallada del mismo atlas.
+			panel.draw_texture_rect_region(_mural, Rect2(width - 90, -40, 90, 640),
+				Rect2(cell + Vector2(695, 1), Vector2(72, 510)), Color("e6c6a9"))
 		if panel_id % 2 != 0 and width > 620.0:
 			_carved_stele(panel, Vector2(170 if panel_id % 4 == 1 else width - 165, 517), phase)
 

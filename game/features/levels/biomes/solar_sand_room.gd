@@ -373,7 +373,7 @@ func _weight(x: float, deck_y: float, charge: float, live: bool, seed: float, wi
 	var rope := PackedVector2Array([Vector2(x - 38, deck_y + 3), Vector2(x, CHIP_Y + 4),
 		Vector2(bucket_x, CHIP_Y + 4), Vector2(bucket_x, bucket_y - 4)])
 	draw_polyline(rope, Color("4c3738"), 6.6, true)
-	draw_polyline(rope, Color("b2855d"), 2.3, true)
+	draw_polyline(rope, Color("edc886"), 2.5, true)
 	ART.prop(self, ART.PULLEY, Vector2(x, CHIP_Y + 4), 51)
 	ART.prop(self, ART.WINCH, Vector2(bucket_x, CHIP_Y + 4), 36)
 	_stone(self, deck, Color("bd9676"))
@@ -385,7 +385,7 @@ func _weight(x: float, deck_y: float, charge: float, live: bool, seed: float, wi
 	var lip := Vector2(bucket_x, bucket_y - 7)
 	for side in [-1, 1]:
 		draw_line(lip - Vector2(0, 17), lip + Vector2(side * 16, 2), Color("daae7b"), 2.6, true)
-	ART.prop(self, ART.BASKET, lip + Vector2(0, 15), 50)
+	ART.prop(self, ART.BASKET, lip + Vector2(1, 16), 56)
 	if live and charge > 0.0:
 		draw_arc(lip + Vector2(0, 5), 13, PI, TAU, 15, SAND, 3.0 + 5.0 * charge, true)
 	_hopper(Vector2(bucket_x, CHIP_Y - 29), live, seed, bucket_y - 8.0)

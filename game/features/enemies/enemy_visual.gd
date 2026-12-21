@@ -21,6 +21,9 @@ var _role: Array = []
 var _cue_sheet: Texture2D
 var _cue_rect: Rect2
 var _cue_zoom := 1.0
+var _cue_ratio := Vector2.ONE
+var _cue_weight := 0.0
+var _underlight := 0.0
 var _cue_joints: Dictionary
 var _show_cue := false
 var _breath_hz := 0.38
@@ -72,6 +75,8 @@ func configure(id: String, source: Texture2D, custom: Dictionary = {}) -> void:
 	_motion_material.shader = MOTION_SHADER
 	_mesh.material = _motion_material
 	_motion_material.set_shader_parameter("bounce", _reflected_light(id))
+	if id in ["trompiz", "obsidionte"]:
+		_underlight = .48
 	if _natural and not profile.flying:
 		_attach_shadow(rect.size)
 	add_child(_mesh)
@@ -82,6 +87,7 @@ func configure(id: String, source: Texture2D, custom: Dictionary = {}) -> void:
 		_cue_sheet = ACTING.texture_for(_role)
 		_cue_rect = ACTING.pose_region(_role)
 		_cue_zoom = ACTING.relative_size(id, rect.size, _cue_rect.size)
+		_cue_ratio = _cue_rect.size * _cue_zoom / rect.size
 		_cue_joints = ACTING.REACH.get(id, {})
 		_breath_hz = _role[3]
 		if profile.flying:
@@ -122,7 +128,11 @@ func _bind_raster(sheet: Texture2D, area: Rect2, zoom: float) -> void:
 
 
 func _act() -> void:
-	var wants_cue := _notice_blend >= .54 if _role[0] >= 40 else maxf(action_tell, action_strike) >= .42
+	var gallery: bool = _role[0] >= 40
+	# Al soltar el ataque decae la carga mientras sube el impulso.
+	# Mantener la extensión de las alas durante ese cruce.
+	var effort := clampf(action_tell + action_strike, 0.0, 1.0)
+	var wants_cue := _notice_blend >= .54 if gallery else effort >= .42
 	if wants_cue != _show_cue:
 		_show_cue = wants_cue
 		if _show_cue:
@@ -130,6 +140,14 @@ func _act() -> void:
 		else:
 			var atlas := texture as AtlasTexture
 			_bind_raster(atlas.atlas, atlas.region, 1.0)
+	if not gallery and effort != _cue_weight:
+		_cue_weight = effort
+		# La silueta se repliega antes del cambio de lámina y termina
+		# después. Ambas poses comparten extensión y apoyo en el cruce.
+		var span := Vector2.ONE.lerp(_cue_ratio, effort)
+		if _show_cue:
+			span = span / _cue_ratio * _cue_zoom
+		_motion_material.set_shader_parameter("source_size", _mesh.texture.get_size() * span)
 	if _blink_period > 0.0:
 		var lid := 0.0
 		if not _show_cue and not reduced_motion and _blink_clock < .17:
@@ -282,7 +300,7 @@ func _apply_pose() -> void:
 		_contact_shadow.modulate.a = 1.0 - smoothstep(0.0, 0.48, _air_blend)
 	if _natural:
 		var windup := maxf(action_tell, _notice_blend * 0.55)
-		set_combat_light(Vector3(windup, 0.0, action_strike * (0.25 if reduced_motion else 0.62)))
+		set_combat_light(Vector3(windup, _underlight, action_strike * (0.25 if reduced_motion else 0.62)))
 	var strength := 0.45 if reduced_motion else 1.0
 	var airborne_scale := 1.0 - _air_blend * 0.68
 	var limb_drive := _gait * airborne_scale
@@ -386,6 +404,9 @@ func _action_joint(item: Dictionary) -> Vector3:
 			if mode in ["soft", "tail", "limb"]:
 				return Vector3(0.032 * swing, 0.020 * wind - 0.045 * swing, 0.15 * swing)
 		"stomp", "slam", "volley", "puff":
+			if label.begins_with("placa "):
+				var flex := (.86 + float(item.phase) * .28) * (swing - wind)
+				return Vector3(.016 * flex, .049 * flex, .24 * flex)
 			if mode == "hand" or mode == "limb":
 				var weight := 1.0 if mode == "hand" else 0.62
 				return Vector3(.012 * swing, -.026 * wind + .034 * swing, -.10 * wind + .15 * swing) * weight
@@ -395,6 +416,10 @@ func _action_joint(item: Dictionary) -> Vector3:
 			if mode in ["wing", "tip", "tail", "tuck", "soft", "head"]:
 				return Vector3(.021 * swing, -.014 * wind, -.11 * wind + .19 * swing)
 		"charge", "beam":
+			if label == "corona del disco":
+				return Vector3(.022 * swing, -.015 * wind, .27 * swing - .18 * wind)
+			if label == "aguja de cobre":
+				return Vector3(.052 * swing, .031 * wind - .024 * swing, .22 * wind - .26 * swing)
 			if mode == "head" or "cuerno" in label:
 				return Vector3(0.030 * swing, 0.030 * wind, 0.15 * wind - 0.12 * swing)
 	return Vector3.ZERO

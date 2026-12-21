@@ -64,6 +64,8 @@ func _rig(sheet: Texture2D, region: Rect2, joints: Array) -> EnemyVisual:
 	add_child(visual)
 	visual.configure(_id, sheet, {"region": region, "joints": joints, "frequency": 1.0,
 		"natural": false, "flying": false, "gait": Vector4(60, 0.60, 0.04, 0.05)})
+	# En celdas de 384 px, el ribete ocupa unos cuatro píxeles de la ilustración.
+	visual._motion_material.set_shader_parameter("rim_width", 0.35)
 	visual.hide()
 	return visual
 

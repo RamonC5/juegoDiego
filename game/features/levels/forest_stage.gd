@@ -333,6 +333,9 @@ func _build_root_gates() -> void:
 		if gate == null:
 			gate = ForestRootGate.new()
 		gate.definition = definition
+		# La última raíz puede cruzar la puerta. Se ve ante el tablero y detrás de las tres ranuras.
+		if DEFINITION.world_id == "world_01" and absf(definition.position.x - DEFINITION.goal.x) < 160.0:
+			gate.z_index = -2
 		add_child(gate)
 		root_gates.append(gate)
 		for station in definition.stations:
@@ -749,7 +752,7 @@ func _build_markers() -> void:
 	exit_door.key_definition = DEFINITION.key_definition
 	exit_door.set_biome(DEFINITION.world_id)
 	exit_door.position = DEFINITION.goal
-	exit_door.z_index = -3
+	exit_door.z_index = -1 if DEFINITION.world_id == "world_01" else -3
 	exit_door.entry_requested.connect(_on_goal)
 	add_child(exit_door)
 

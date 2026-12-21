@@ -8,6 +8,7 @@ const SOLAR_REFLECTOR := Vector2(608, 398)
 const ICE_REGION := Rect2(371, 583, 354, 28)
 const STONE := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const LIGHT := Color("ffe6a4")
+const INK := Color("292035df")
 const FROST := Color("bde6f3")
 # La curva está en el borde de la pista. Los pies deben estar aquí
 # cuando se fija la carga; después el aviso jamás sigue a Diego.
@@ -189,19 +190,28 @@ func _draw_solar() -> void:
 	var beam := Color("ffcd77") if reflection_active else Color("f6dc91")
 	var bounds: Rect2 = attack_boxes()[0]
 	var mark := Rect2(to_local(bounds.position), bounds.size)
-	draw_line(mark.position, Vector2(mark.position.x, mark.end.y), Color(beam, 0.48), 2.7, true)
-	draw_line(Vector2(mark.end.x, mark.position.y), mark.end, Color(beam, 0.48), 2.7, true)
+	for x in [mark.position.x, mark.end.x]:
+		var top := Vector2(x, mark.position.y)
+		var foot_mark := Vector2(x, mark.end.y)
+		draw_line(top, foot_mark, INK, 5.0, true)
+		draw_line(top, foot_mark, beam, 2.5, true)
 	if state == State.WARNING:
+		draw_line(Vector2(mark.position.x, mark.end.y - 8), mark.end - Vector2(0, 8), INK, 6.5, true)
 		draw_line(Vector2(mark.position.x, mark.end.y - 8), mark.end - Vector2(0, 8), LIGHT, 3.0, true)
 		for i in range(10):
 			var a := float(i) / 10.0
-			draw_line(mirror.lerp(end, a), mirror.lerp(end, a + 0.052), Color(beam, 0.83), 2.7, true)
+			var start := mirror.lerp(end, a)
+			var finish := mirror.lerp(end, a + 0.052)
+			draw_line(start, finish, INK, 6.0, true)
+			draw_line(start, finish, LIGHT, 3.0, true)
+		draw_arc(end - Vector2(0, 6), 13, PI, TAU, 14, INK, 6.4, true)
 		draw_arc(end - Vector2(0, 6), 13, PI, TAU, 14, beam, 3.2, true)
 	else:
 		draw_rect(mark, Color(beam, 0.20))
 		draw_line(Vector2(end.x, mark.position.y), end, Color(beam, 0.70), 8.0, true)
 		draw_line(mirror, end, Color(beam, 0.12), 34.0, true)
-		draw_line(mirror, end, Color(beam, 0.78), 5.0, true)
+		draw_line(mirror, end, INK, 8.5, true)
+		draw_line(mirror, end, beam, 5.0, true)
 
 
 func _draw_mirror(at: Vector2, turned: bool) -> void:
@@ -241,10 +251,12 @@ func _draw_ice() -> void:
 		PAINT.stamp(self, PAINT.SHARDS, to_local(Vector2(traveling_x + 102, 573)), 63.0)
 	if state == State.WARNING and attack == "charge":
 		var end := to_local(Vector2(travel_end_x(), 552.0))
+		draw_line(end, end + Vector2(0, 40), INK, 7.0, true)
 		draw_line(end, end + Vector2(0, 40), Color("ffedc5"), 3.2, true)
 		for i in 8:
 			if 192.0 + i * 95.0 < travel_end_x():
 				continue
 			var at := to_local(Vector2(192 + i * 95, 562))
-			draw_polyline(PackedVector2Array([at + Vector2(14, -8), at, at + Vector2(14, 8)]),
-				Color("edfaff"), 2.7, true)
+			var arrow := PackedVector2Array([at + Vector2(14, -8), at, at + Vector2(14, 8)])
+			draw_polyline(arrow, INK, 7.0, true)
+			draw_polyline(arrow, Color("edfaff"), 3.2, true)

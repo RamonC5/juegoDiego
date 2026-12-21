@@ -12,7 +12,7 @@ const HEIGHTS := [
 	Vector3(270, 308, 165), Vector3(417, 436, 136),
 ]
 const ROOTS := [
-	Vector3(531, 647, 638), Vector3(405, 508, 642), Vector3(488, 632, 625),
+	Vector3(531, 647, 638), Vector3(405, 508, 642), Vector3(608, 632, 625),
 	Vector3(510, 652, 641), Vector3(532, 624, 632), Vector3(496, 615, 637),
 	Vector3(330, 511, 742), Vector3(539, 632, 634),
 ]
@@ -87,6 +87,9 @@ func _compose(depth: int) -> void:
 		if _world == 6:
 			anchor += (variation - 0.5) * 112.0
 		var x: float = OFFSETS[depth] + step * index + (variation - 0.5) * 143.0
+		# Reservar la portada del templo. Los santuarios lejanos nacen sobre la duna exterior.
+		if _world == 2 and depth == 0:
+			x -= 300.0
 		if x + extent * 0.5 < -step or x - extent * 0.5 > span + step:
 			continue
 		var box := Rect2(x - extent * 0.5, anchor - extent, extent, extent)
