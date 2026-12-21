@@ -34,6 +34,7 @@ var _depth_material: ShaderMaterial
 
 var background: Texture2D = BACKGROUND
 var camera_x: float = 640.0
+var _mote_elapsed := 0.0
 var _time: float = 0.0
 var _tiles: Node2D
 var _motes: Node2D
@@ -83,7 +84,11 @@ func _process(delta: float) -> void:
 	_sync_tiles()
 	if not reduced_motion and not get_tree().paused:
 		_time += delta
-		_motes.queue_redraw()
+		# Solo las partículas ambientales se actualizan a 30 Hz.
+		_mote_elapsed += delta
+		if _mote_elapsed >= 1.0 / 30.0:
+			_mote_elapsed = fmod(_mote_elapsed, 1.0 / 30.0)
+			_motes.queue_redraw()
 
 
 func _sync_tiles() -> void:

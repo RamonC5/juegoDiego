@@ -24,7 +24,7 @@ RemasterTools="*res://game/boot/remaster_tools.gd"
 
 [super_diego]
 
-preview_routes=true
+preview_routes=false
 
 [display]
 

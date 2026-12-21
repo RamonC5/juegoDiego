@@ -63,7 +63,8 @@ func follow(view: Vector2, camera: Vector2, still: bool, clock: float) -> void:
 		var drift := 0.0
 		if not still and (_world == 6 or (_world == 5 and depth == 1)):
 			drift = sin(clock * (0.42 + depth * 0.2) + depth) * (2.0 + depth)
-		band.scale = Vector2.ONE * unit
+		if view != _size:
+			band.scale = Vector2.ONE * unit
 		band.position = Vector2(-fposmod(travel, step) * unit,
 			drift - clampf(offset.y, -450, 470) * [0.045, 0.16, 0.54][depth])
 		if first != _first[depth] or view != _size:
@@ -90,7 +91,8 @@ func _compose(depth: int) -> void:
 		# Reservar la portada del templo. Los santuarios lejanos nacen sobre la duna exterior.
 		if _world == 2 and depth == 0:
 			x -= 300.0
-		if x + extent * 0.5 < -step or x - extent * 0.5 > span + step:
+		# La banda se desplaza entre -step y 0 hasta el siguiente redibujo.
+		if x + extent * 0.5 < 0.0 or x - extent * 0.5 > span + step:
 			continue
 		var box := Rect2(x - extent * 0.5, anchor - extent, extent, extent)
 		var source := Rect2(slot * 384, depth * 384, 384, 384).grow(-2.0)
