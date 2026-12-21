@@ -43,6 +43,8 @@ func setup(world: int, chapter: int, arena: bool) -> void:
 		paint.set_shader_parameter("floating", world == 7)
 		band.material = paint
 		band.modulate.a = (0.65 if arena else 1.0) * [0.81, 0.89, 0.88][depth]
+		if world == 8 and depth == 1:
+			band.modulate.a *= 0.69
 		band.draw.connect(_compose.bind(depth))
 		add_child(band)
 		_bands.append(band)
@@ -78,8 +80,8 @@ func _compose(depth: int) -> void:
 		var place: int = _first[depth] + index
 		var variation := posmod(place * 73 + _world * 31 + depth * 41, 101) / 100.0
 		var slot := _chapter
-		if depth == 2 or posmod(place, 3) == 1:
-			slot = posmod(_chapter + place + depth, 3)
+		if depth == 2 or place != 0:
+			slot = posmod(_chapter + place + (2 if depth == 2 else 0), 3)
 		var extent: float = HEIGHTS[_world][depth] * (0.89 + variation * 0.21)
 		var anchor: float = ROOTS[_world][depth]
 		if _world == 6:

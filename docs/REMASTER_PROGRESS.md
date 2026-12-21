@@ -69,3 +69,7 @@ Dos atlas transparentes con piezas individuales de espejo, pedales, contrapesos,
 ## Actuación de la fauna
 
 [Registro de las 50 criaturas](remaster/fauna.md). Se integraron 40 anticipaciones de bioma, 10 gestos de galería, 12 proyectiles y cuatro ondas en seis atlas. Se verificaron los márgenes transparentes de las 50 poses y 12 suites locales con 8.750 comprobaciones, incluida la suspensión de actualizaciones fuera de cámara. Pendiente cotejar los fotogramas de movimiento y detección con render.
+
+## Segunda revisión del encuadre
+
+La [comparativa 2](https://github.com/RamonC5/juegoDiego/actions/runs/50694454824) mostró uniones simétricas de palmeras, montañas y rocas a mitad del recorrido. El horizonte de campaña pasa a un único panorama de escala uniforme, con avance gradual y acotado. Se alternan estructuras intermedias y se atenúa el horno de Obsidiana. El agua de Coral incorpora ruina, pecio y templo, tres jardines y tres grupos de fauna acuática detrás de las rutas. Se corrigió el alfa del fondo de la hoja antes de importarla. Las burbujas de las salidas y los destellos ambientales usan el atlas compartido.

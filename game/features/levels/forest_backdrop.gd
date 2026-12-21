@@ -10,6 +10,8 @@ const ATMOSPHERES := [
 	[Color("95b7c9"), 0.16], [Color("714848"), 0.34],
 ]
 # Luz filtrada, partículas y corriente vertical en píxeles por segundo.
+const FX := preload("res://game/core/components/painted_fx.gd")
+const MOTIFS := [FX.LEAF, FX.BUBBLE, FX.SPARKS, FX.SNOW, FX.STAR, FX.BUTTERFLY, FX.DASH, FX.CINDER]
 const WEATHER := [
 	[Color("ffea99"), Color("dfff82"), 8.0],
 	[Color("b6faff"), Color("deffff"), -19.0],
@@ -92,7 +94,18 @@ func _sync_tiles() -> void:
 	var view_x := 640.0 if reduced_motion else camera_x
 	if scenery:
 		scenery.follow(size, Vector2(camera_x, camera_y), reduced_motion, _time)
-	var travel := view_x * (0.045 if scenery else 0.17) + width * (adventure - 1) * 0.31
+	# El horizonte de campaña es una sola panorámica. Se recorre con
+	# desaceleración en los extremos, sin empalmar copias simétricas.
+	var travel := view_x * 0.17
+	var height := size.y
+	if scenery:
+		var factor := maxf(1.0, size.x * 1.21 / width)
+		width *= factor
+		height *= factor
+		var margin := width - size.x
+		var progress := (view_x - 9750.0 + (adventure - 2) * 3100.0) * 0.09 / margin
+		travel = margin * (0.5 + atan(progress) / PI)
+		_tiles.position.y = (size.y - height) * 0.44
 	var light_offset := view_x * 0.055 + adventure * 234.0
 	if _depth_material != null and light_offset != _last_light_offset:
 		# La luz recorre el fondo a menor velocidad que la pintura.
@@ -109,7 +122,7 @@ func _sync_tiles() -> void:
 		if _depth_material != null and size != _screen_size:
 			_depth_material.set_shader_parameter("screen_height", size.y)
 		_screen_size = size
-		_tile_size = Vector2(width, size.y)
+		_tile_size = Vector2(width, height)
 		_active_background = background
 		_tiles.queue_redraw()
 
@@ -117,6 +130,9 @@ func _sync_tiles() -> void:
 func _draw_tiles() -> void:
 	var width := _tile_size.x
 	if width <= 0.0:
+		return
+	if scenery:
+		_tiles.draw_texture_rect(_active_background, Rect2(Vector2.ZERO, _tile_size), false)
 		return
 	for index in range(-1, int(ceil(_screen_size.x / width)) + 3):
 		var x := index * width
@@ -147,4 +163,14 @@ func _draw_motes() -> void:
 		if campaign_world == 8 or campaign_world == 4:
 			halo.y *= 1.48
 		var opacity := (0.65 if near else 0.42) + 0.17 * sin(age * 1.3 + phase)
+		if near and campaign_world in [1, 3, 4, 5, 6, 7, 8] and index % 2 == 0:
+			var slot: int = MOTIFS[campaign_world - 1]
+			if campaign_world == 1 and index % 12 == 0:
+				slot = FX.BUTTERFLY
+			var span := 24.0 if slot == FX.BUTTERFLY else 15.0
+			if slot == FX.BUTTERFLY:
+				y += 22.0 * sin(age * 1.95 + phase)
+				x += 17.0 * cos(age * 1.22 + phase)
+			FX.stamp(_motes, slot, Vector2(x, y), span, Color(1, 1, 1, opacity))
+			continue
 		_motes.draw_texture_rect(_halo, Rect2(Vector2(x, y) - halo * 0.5, halo), false, Color(tint, opacity))
