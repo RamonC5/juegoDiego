@@ -44,8 +44,15 @@ jobs:
             /usr/bin/time -v xvfb-run -a ./godot --path "$rev" --audio-driver Dummy --rendering-method gl_compatibility \
               --fixed-fps 30 --script tools/tests/capture_remaster.gd 2>&1 | tee "evidencia/$rev-capturas.log"
             mv "$rev/art/revision" "evidencia/$rev"
-            test "$(find "evidencia/$rev" -name '*.webp' | wc -l)" -eq 225
+            test "$(find "evidencia/$rev" -name '*.webp' | wc -l)" -eq 233
           done
+          for suite in capture_fauna_acting test_actor_gestures; do
+            xvfb-run -a ./godot --path propuesta --audio-driver Dummy --rendering-method gl_compatibility \
+              --fixed-fps 60 --script "tools/tests/$suite.gd" 2>&1 | tee "evidencia/$suite.log"
+          done
+          mv propuesta/builds/{fauna-actuacion,actor-gestures} evidencia/
+          test "$(find evidencia/fauna-actuacion -name '*.png' | wc -l)" -eq 20
+          test "$(find evidencia/actor-gestures -name '*.png' | wc -l)" -eq 2
           if grep -E '(SCRIPT ERROR|ERROR|Parse Error):' evidencia/*.log; then exit 1; fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()

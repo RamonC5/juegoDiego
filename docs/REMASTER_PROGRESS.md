@@ -89,3 +89,7 @@ El desplazamiento usa polvo, hielo o salpicaduras según el contacto. La recogid
 ## Ruinas del Sol
 
 El espejo dispone de marco de bronce con cristal independiente, reflejo en movimiento, presión indicada por el pedal y engranaje ligado a la activación. Se ha trabajado también el emisor, la cámara de arena, los contrapesos y las compuertas. Los primeros ensayos de pirámide completaron 71 comprobaciones. Pendiente lectura de las salas y del contraste del haz en las comparativas.
+
+## Comparativa reproducible
+
+[Guía del visor accesible](remaster/galeria.md). Se eliminó el halo artificial en los puntos de cámara de campaña. Se toma el apoyo más cercano a los tercios en lugar de atravesar el relieve con una recta. Se distinguen el mecanismo y la segunda llave si el agua y el mecanismo coinciden. En la arena se separan espera y aparición. El total pasa a 233 pares más una secuencia de veinte cuadros de fauna y dos láminas de vestuario y actuación. Las capturas son de autoría y las pruebas de recorrido se ejecutan por separado. Faltan contrastar los resultados del render más reciente, validar la instalación Android y comprobar exportación Windows.
