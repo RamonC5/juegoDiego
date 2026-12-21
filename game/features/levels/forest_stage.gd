@@ -329,6 +329,11 @@ func _new_transport(visual_only: bool = false) -> ForestMovingPlatform:
 func _build_root_gates() -> void:
 	for definition in DEFINITION.root_gates:
 		var script_name: String = {"world_03": "sun_gate", "world_05": "crystal_gate"}.get(DEFINITION.world_id, "")
+		var natural_passage := _authored_campaign and DEFINITION.world_id == "world_01" 				and definition.gate_id in [&"raices_04", &"raices_06",
+					&"copas_porton_01", &"copas_porton_07", &"copas_porton_11",
+					&"raices_porton_02", &"raices_porton_07", &"raices_porton_12"]
+		if natural_passage:
+			script_name = "forest_rhythm_passage"
 		var gate := _native_node(script_name) as ForestRootGate
 		if gate == null:
 			gate = ForestRootGate.new()
@@ -338,6 +343,10 @@ func _build_root_gates() -> void:
 			gate.z_index = -2
 		add_child(gate)
 		root_gates.append(gate)
+		# La definición y los identificadores siguen en su tramo de autoría.
+		# Una bifurcación física no crea dianas ni puestos de piña invisibles.
+		if natural_passage and gate.has_meta(&"forest_rhythm_passage"):
+			continue
 		for station in definition.stations:
 			_build_mechanism_station(station, false)
 
@@ -456,7 +465,7 @@ func _on_vine_fall(crossing: ForestVineCrossing) -> void:
 		hint_requested.emit("Salta hasta una liana móvil, balancéate y vuelve a saltar para alcanzar la siguiente.")
 
 
-func _on_mechanism_activated(mechanism_id: StringName) -> void:
+func _on_mechanism_activated(mechanism_id: StringName, explanation := "") -> void:
 	if completed or activated_mechanisms.has(mechanism_id):
 		return
 	for bridge in bridges:
@@ -470,7 +479,7 @@ func _on_mechanism_activated(mechanism_id: StringName) -> void:
 				"world_05": "La resonancia ha formado un puente de cristal.",
 				"world_06": "El contrapeso ha soltado la pasarela de raíces.",
 			}.get(DEFINITION.world_id, "¡Diana activada! Las raíces están abriendo el paso.")
-			hint_requested.emit(line)
+			hint_requested.emit(line if explanation.is_empty() else explanation)
 			return
 
 	for gate in root_gates:

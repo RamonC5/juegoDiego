@@ -90,7 +90,8 @@ func _traverse(number: int) -> bool:
 	var key_legs: Array = [3, 6, 9] if number == 1 else [3, 8, 14]
 	for gate in stage.root_gates:
 		var leg := int(str(gate.definition.gate_id).get_slice("_", 1 if number == 1 else 2))
-		if not check(await throw_station(gate.definition.stations[0]), "1-%d tramo %d: abre la primera diana con lanzamiento" % [number, leg]):
+		var natural := gate.has_meta(&"forest_rhythm_passage")
+		if not natural and not check(await throw_station(gate.definition.stations[0]), "1-%d tramo %d: abre la primera diana con lanzamiento" % [number, leg]):
 			return false
 		if crossing_legs.has(leg):
 			if not check(await cross_vine_ravine(vine_index, false), "1-%d tramo %d: cruza lianas por sus agarres" % [number, leg]):
@@ -99,9 +100,13 @@ func _traverse(number: int) -> bool:
 		var search_start := gate.definition.stations[0].pine_position.x if number == 1 else stage.route_pacing.project(leg * 4800.0)
 		for bridge in stage.bridges:
 			if bridge.state == RootBridge.State.CLOSED and bridge.definition.pine_position.x > search_start and bridge.definition.pine_position.x < gate.position.x:
-				if not check(await throw_station(bridge.definition), "1-%d tramo %d: despliega puente con lanzamiento" % [number, leg]):
+				var via_vine: bool = natural and gate.get("tension_bridge") == bridge
+				var opened: bool = await pull_natural_bridge(gate, bridge) if via_vine else await throw_station(bridge.definition)
+				if not check(opened, "1-%d tramo %d: despliega puente con lanzamiento" % [number, leg]):
 					return false
-		if gate.definition.stations.size() > 1:
+		if natural and not check(await cross_natural_pass(gate), "1-%d tramo %d: atraviesa el nuevo paso por contacto" % [number, leg]):
+			return false
+		if not natural and gate.definition.stations.size() > 1:
 			if not check(await throw_station(gate.definition.stations[1]), "1-%d tramo %d: abre segunda diana" % [number, leg]):
 				return false
 		if not check(gate.is_open and await walk_to(gate.position.x + (105.0 if number == 1 else 110.0)), "1-%d tramo %d: cruza raíces que abrió" % [number, leg]):
@@ -210,24 +215,6 @@ func reach_canopy_key(slot: int) -> bool:
 		return false
 	await step(48)
 	return not hero.dead and hero.is_on_floor()
-
-
-func _rope_intercept(current: ForestSwingingVine, following: ForestSwingingVine) -> bool:
-	var origin := hero.position + DiegoPlayer.VINE_HAND_OFFSET
-	var grip_velocity := current.velocity_at(hero.vine_climb_distance)
-	var takeoff := Vector2(clampf(320.0 + grip_velocity.x * 0.75, -510.0, 510.0),
-		-510.0 + minf(grip_velocity.y * 0.35, 0.0))
-	var boost_time := maxf(hero.tuning.run_speed - takeoff.x, 0.0) / hero.tuning.air_acceleration
-	for i in range(12, 49):
-		var t := float(i) / 60.0
-		var b := minf(t, boost_time)
-		var dx := takeoff.x * t + hero.tuning.air_acceleration * b * (t - b * 0.5)
-		var hand_at := origin + Vector2(dx, takeoff.y * t + (hero.tuning.gravity * 0.5) * t * t)
-		var tilt := following.angle_at(following.elapsed + t)
-		var knot := following.global_position + Vector2(sin(tilt), cos(tilt)) * following.length
-		if hand_at.distance_to(knot) < 20.0:
-			return true
-	return false
 
 
 func _isolate_combat() -> void:

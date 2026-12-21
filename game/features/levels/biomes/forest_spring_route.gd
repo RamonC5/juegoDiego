@@ -217,14 +217,17 @@ func _build_wind_shortcuts() -> void:
 		if id not in ["raices_porton_03", "raices_porton_07", "raices_porton_10"]:
 			continue
 		var stage_x := gate.position.x
-		var shape := gate._shape.shape as RectangleShape2D
-		shape.size.y = 172.0
-		gate._shape.position.y = -86.0
-		var first := gate._roots.get_child(0) as Sprite2D
-		first.scale.x *= 172.0 / 350.0
-		first.position.y = -86.0
-		for i in range(1, gate._roots.get_child_count()):
-			(gate._roots.get_child(i) as Sprite2D).hide()
+		# La liana y sus apoyos datan de la revisión del dosel. En el
+		# tramo del Trompiz ya no hay barrera de dianas debajo de ellos.
+		if not gate.has_meta(&"forest_rhythm_passage"):
+			var shape := gate._shape.shape as RectangleShape2D
+			shape.size.y = 172.0
+			gate._shape.position.y = -86.0
+			var first := gate._roots.get_child(0) as Sprite2D
+			first.scale.x *= 172.0 / 350.0
+			first.position.y = -86.0
+			for i in range(1, gate._roots.get_child_count()):
+				(gate._roots.get_child(i) as Sprite2D).hide()
 		for side in [-1.0, 1.0]:
 			var ledge := ForestCanopyBranch.new()
 			ledge.position = Vector2(stage_x + side * 177.0 - 70.0, 516.0)

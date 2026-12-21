@@ -34,6 +34,11 @@
       "ruta": "game/data/worlds/world_01/level_02.tres",
       "revision": "28ba148aa5666289ef3a6dcdd239f46e9fa4a77d",
       "observacion": "Recurso de autoría de partida; la escena compacta posiciones, no identificadores."
+    },
+    {
+      "ruta": "docs/pruebas/ritmo-aventuras/ENCARGO.md",
+      "revision": "2026-12-21",
+      "observacion": "Interrumpir la repetición de portones sin cambiar las tres llaves, faroles, claros ni secretos."
     }
   ],
   "mundo_id": "world_01",
@@ -72,9 +77,10 @@
       "dinamicas": [
         "puente_diana",
         "saltos_plataformas",
-        "fruta_tensada_bosque"
+        "fruta_tensada_bosque",
+        "cobertura_contrapeso_bosque"
       ],
-      "proposito": "Explorar una primera altura, activar dos marcas, resolver el cruce y avanzar con recuperación segura. Terrón y Moflete alternan patrullas. Desde Ramón, usar la lengua sobre el fruto para liberar el apoyo. Elegir un salto inmediato al atajo o esperar sobre un tronco seguro a que pase la patrulla."
+      "proposito": "Resolver la pasarela previa. Bajo Bananeco, agacharse por la abertura o pasar por arriba; a pie también es posible. Ramón conserva el fruto, el atajo y el tronco de espera."
     },
     {
       "id": "copas_02",
@@ -171,9 +177,10 @@
       ],
       "dinamicas": [
         "puente_diana",
-        "saltos_plataformas"
+        "saltos_plataformas",
+        "cobertura_contrapeso_bosque"
       ],
-      "proposito": "Explorar una primera altura, activar dos marcas, resolver el cruce y avanzar con recuperación segura. Terrón y Moflete alternan patrullas."
+      "proposito": "El peso en la liana tensa el puente original con guarda espacial, o se puede usar su diana. Las dos marcas del portón final ya no repiten la misma acción."
     },
     {
       "id": "copas_08",
@@ -228,9 +235,9 @@
       ],
       "dinamicas": [
         "plataforma_movil",
-        "lanzamiento_objetos"
+        "cobertura_contrapeso_bosque"
       ],
-      "proposito": "Explorar una primera altura, activar dos marcas, resolver el cruce y avanzar con recuperación segura. Terrón y Moflete alternan patrullas."
+      "proposito": "Conservar plataformas y patrullas hasta el farol sin agregar otra espera ni un portón de dos marcas."
     },
     {
       "id": "copas_12",
@@ -396,7 +403,8 @@
       "CI 192: https://github.com/RamonC5/juegoDiego/actions/runs/39202228898 — ruta principal 79/79, secreto previo al acabado 28/28, datos APK 17/17 e instalación/gestos Android correctos.",
       "docs/worlds/bosque-rebote-montura-copa.md",
       "tools/tests/test_forest_mechanics_acceptance.gd: 47 comprobaciones sin fallo en cada tasa (30 y 60 FPS, Godot 4.7.2 Linux).",
-      "tools/tests/test_forest_campaign_acceptance.gd: 184/184 a 30 FPS, 184/184 a 60 FPS (Godot Linux); fase 1-2: 424,30 s a 30 y 424,30 s a 60, combate aislado. Tres llaves, dos faroles con reintento, pausa y perfil releído."
+      "tools/tests/test_forest_campaign_acceptance.gd: 184/184 a 30 FPS, 184/184 a 60 FPS (Godot Linux); fase 1-2: 424,30 s a 30 y 424,30 s a 60, combate aislado. Tres llaves, dos faroles con reintento, pausa y perfil releído.",
+      "docs/pruebas/ritmo-aventuras/BOSQUE.md: contraste de la rama de ritmo con su referencia sin alterar el presupuesto estimado."
     ]
   },
   "zonas_secretas": [

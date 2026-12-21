@@ -44,6 +44,11 @@
       "ruta": "game/data/worlds/world_01/level_01.tres",
       "revision": "28ba148aa5666289ef3a6dcdd239f46e9fa4a77d",
       "observacion": "Recurso de autoría de partida; la escena compacta posiciones, no identificadores."
+    },
+    {
+      "ruta": "docs/pruebas/ritmo-aventuras/ENCARGO.md",
+      "revision": "2026-12-21",
+      "observacion": "Interrumpir la repetición de portones sin cambiar las tres llaves, faroles, claros ni secretos."
     }
   ],
   "mundo_id": "world_01",
@@ -139,11 +144,11 @@
         0.93
       ],
       "dinamicas": [
-        "raices_dobles",
         "persecucion_bosque",
-        "salto_terrazas"
+        "salto_terrazas",
+        "enlazar_alturas_bosque"
       ],
-      "proposito": "Tramo condensado con exploración vertical, persecución y acceso a las estaciones de raíces. Se eliminan las composiciones repetidas del recorrido anterior."
+      "proposito": "Elegir el salto normal sobre una raíz baja o la rama que se recupera hacia la copa. Las dianas del portón 04 ya no se requieren; ambos caminos vuelven al mismo sendero."
     },
     {
       "id": "tramo_05",
@@ -168,11 +173,11 @@
         0.93
       ],
       "dinamicas": [
-        "raices_dobles",
         "persecucion_bosque",
-        "troncos_viajeros"
+        "troncos_viajeros",
+        "enlazar_alturas_bosque"
       ],
-      "proposito": "Tramo condensado con exploración vertical, persecución y acceso a las estaciones de raíces. Se eliminan las composiciones repetidas del recorrido anterior."
+      "proposito": "La segunda llave permanece en su copa: la ascensión es el reto principal, sin añadir el doble lanzamiento anterior. Los claros físicos no cambian."
     },
     {
       "id": "tramo_07",
@@ -330,7 +335,8 @@
       "game/features/levels/mechanisms/swinging_vine.gd",
       "docs/worlds/bosque-rebote-montura-copa.md",
       "tools/tests/test_forest_mechanics_acceptance.gd: 47 comprobaciones sin fallo en cada tasa (30 y 60 FPS, Godot 4.7.2 Linux).",
-      "tools/tests/test_forest_campaign_acceptance.gd: 184/184 a 30 FPS, 184/184 a 60 FPS (Godot Linux); fase 1-1: 260,48 s a 30 y 260,48 s a 60, combate aislado. Tres llaves, dos faroles con reintento, pausa y perfil releído."
+      "tools/tests/test_forest_campaign_acceptance.gd: 184/184 a 30 FPS, 184/184 a 60 FPS (Godot Linux); fase 1-1: 260,48 s a 30 y 260,48 s a 60, combate aislado. Tres llaves, dos faroles con reintento, pausa y perfil releído.",
+      "docs/pruebas/ritmo-aventuras/BOSQUE.md: contraste de la rama de ritmo con su referencia sin alterar el presupuesto estimado."
     ]
   },
   "escena_jugable": "res://game/boot/main.tscn",

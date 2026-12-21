@@ -1,0 +1,83 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "id": "cobertura_contrapeso_bosque",
+  "nombre": "Cobertura de Bananeco y liana de contrapeso",
+  "estado": "implementada",
+  "fuentes": [
+    {
+      "ruta": "docs/pruebas/ritmo-aventuras/ENCARGO.md",
+      "revision": "2026-12-21",
+      "observacion": "Contraste por fase y sustitución de dobles dianas de la ruta habitual."
+    },
+    {
+      "ruta": "game/features/levels/biomes/forest_rhythm_passage.gd",
+      "revision": "3ba37222d58ad880b1bc4e6bffd726f70719c8a5",
+      "observacion": "El acabado anterior se conserva como base de comparación. La versión de ritmo sustituye un cierre por altura, cobertura o cruce físico."
+    }
+  ],
+  "objetivo": "Leer la altura o la patrulla en el primer tramo y, más adelante, decidir cómo extender el puente real sin exigir la montura.",
+  "dependencias": [
+    {
+      "id": "fruta_tensada_bosque",
+      "estado": "implementada",
+      "detalle": "Mantiene la opción de Ramón, el fruto y el refugio de copa."
+    },
+    {
+      "id": "lianas_oscilantes",
+      "estado": "implementada",
+      "detalle": "El mismo agarre manual se usa para tensar el puente de autoría; la piña original sigue disponible."
+    }
+  ],
+  "aprendizaje": {
+    "presentacion": "El claro bajo Bananeco muestra una abertura transitada sin disimular el techo sólido.",
+    "practica": "Agacharse y caminar o entrar en la copa después del patrullero. La montura y el fruto dan otra entrada, no una llave.",
+    "combinacion": "Al otro lado del primer farol, decidir entre colgarse de la liana que carga el puente o acertar a la diana del propio puente."
+  },
+  "reglas": {
+    "activacion": "Agacharse bajo el tronco o alcanzar su superficie; en el cruce posterior la liana requiere 0,21 s de peso real, no un botón nuevo.",
+    "exito": "Cruzar el tronco a una de las dos cotas; luego consolidar con la liana o su diana el puente existente.",
+    "fallo": "La cápsula de pie no cabe bajo el techo; una soltada precoz no abre la pasarela.",
+    "recuperacion": "Volver a suelo firme, repetir o usar la otra opción. Un farol previo rearma el puente; uno posterior conserva lo resuelto."
+  },
+  "feedback": [
+    "El hueco físico se lee debajo de la corteza. La liana tiene una horquilla de madera y el puente crece desde su orilla al recibir el peso."
+  ],
+  "recompensa": "El cruce y la salida libre tras el descanso. Sin otra hoja, llave ni premio persistente.",
+  "minutos_estimados": [
+    0.25,
+    0.9
+  ],
+  "dificultad": "La abertura deja 73 px: se cruza agachado sin mover tamaños. El salto alto a pie y la piña evitan depender de Ramón.",
+  "accesibilidad": {
+    "senales_no_solo_color": "La diferencia entre techo, refugio y salida es de altura y silueta, no de color.",
+    "equivalencia_visual_sonora": "El puente se abre de forma visible y sostiene físicamente. El sonido no es requisito.",
+    "legibilidad_movil": "Orientaciones inequívocas en la cámara normal. El techo no oculta completamente a Diego ni su salida.",
+    "ajustes_control": "Entradas clásicas y espejo. No se asigna Acción a agacharse, moverse o trepar."
+  },
+  "controles": {
+    "tactil": "Salto y dirección, con Arriba/Abajo actuales. Acción sigue independiente y permite el lanzamiento donde corresponde. Sin botones nuevos; espejo conservado.",
+    "teclado": "Movimiento, salto, agacharse y trepar con las asignaciones existentes.",
+    "mando": "Ejes y botones ya configurados, incluida la corrección del salto en el aire."
+  },
+  "persistencia": {
+    "al_morir": "Los faroles respetan la frontera anterior o posterior a cada soporte, las llaves recogidas y la colección permanente.",
+    "al_cerrar": "Se guardan colección, equipo y resultados; no se guarda la posición ni las llaves del intento en curso.",
+    "al_rejugar": "Cada ruta se puede repetir sin tocar los ID de colección ni volver a conceder piezas previas.",
+    "al_activar_punto_control": "Dos faroles dentro de tres claros; no curan ni abren la salida."
+  },
+  "validacion": {
+    "funcional": [
+      "Entrar desde el catálogo real, comprobar apoyo por colisión, reintento sin saltarse llaves y salida. Simular a 30 y 60 FPS.",
+      "Comprobar el patrón del tramo con los mandos normales y espejados, separado de un ensayo representativo humano."
+    ],
+    "jugando": [
+      "Pendiente validar lectura, dificultad y duración de primera partida y controles en un teléfono físico."
+    ],
+    "evidencias": [
+      "tools/tests/test_forest_rhythm_passes.gd",
+      "tools/tests/test_forest_campaign_acceptance.gd",
+      "docs/pruebas/ritmo-aventuras/BOSQUE.md"
+    ]
+  }
+}

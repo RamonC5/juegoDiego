@@ -136,7 +136,7 @@ func _physics_process(delta: float) -> void:
 		var step := Vector2(106, 518)
 		if _visible(step):
 			_route_briefed = true
-			stage.hint_requested.emit("La rama baja lleva al dosel. También puedes seguir por el sendero.")
+			stage.hint_requested.emit("La rama baja lleva al dosel. Salta a la red si prefieres cruzar por debajo de Plumín.")
 	if not _grip_briefed and feet.x > 240.0 and feet.x < 470.0 and feet.y < 440.0 			and _warning_surface_readable(0.0):
 		_grip_briefed = true
 		stage.hint_requested.emit("Espera a que pase la sombra. Mantén Arriba para agarrar la liana. La red te recoge si sueltas pronto.")
