@@ -37,3 +37,15 @@ Desde (4398.1, 619.9), 3 vueltas locales de 6.40s, salud [3, 3].
 - La marcha 8-1 llegó al mismo punto y mantuvo la salud en los nueve intentos. Dos intentos B caen dentro de la banda conjunta de referencias y uno empeora hasta 48,78 ms de p95. La mediana B conserva la señal de 5–6,5 % en esa orilla observada en el ensayo anterior, pese a menos drawcalls. No basta para atribuir origen ni decir que el mundo entero empeoró; sí para mantener 8-1 como primera prueba de tirones en móvil físico.
 - 8-3, orilla: posiciones reales de Diego y cámara iguales, con los modos/boquillas indicados. El p95 total B no supera a A1 o A2 en ese encuadre. Las geometrías y duraciones de las vueltas no son equivalentes, por lo que no se le atribuye ese resultado al coste propio de una segunda boca.
 - 8-3, refugio: Diego llega desde x3990 con saltos físicos y se mantiene con tres corazones. 26,65 ms es el peor p95 por grupo (vuelo de la primera boca), frente a 23,26 ms en reposo. 294/1.012 intervalos fueron ≤16,67 ms; no se sostiene ese objetivo en esta CPU de software. A no tiene este refugio, así que no hay delta de rendimiento del refugio.
+
+### Optimización descartada tras invertir el orden
+
+Se ensayó en una copia (no se integra) reutilizar la cota calculada por
+paso y dejar sin callback las repisas estáticas. En recorridos, gestos y
+colisiones, la copia produjo las mismas posiciones y sucesos que el
+candidato. En la marcha 8-1, la primera serie desfavoreció a la copia;
+la segunda, con el orden inverso, cambió ese resultado. Al reunir nueve
+marchas por variante, el p95 mediano fue 32,51 ms sin el cambio y
+33,35 ms con él (bandas solapadas). No compensa cambiar la lógica de lava
+sin una mejora reproducible. Se conserva el comportamiento validado y
+la comprobación en dispositivo físico sigue pendiente.
