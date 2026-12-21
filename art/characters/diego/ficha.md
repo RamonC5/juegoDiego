@@ -62,3 +62,11 @@ Ocho poses raster adicionales en `game/assets/textures/characters/diego/intro_ru
 
 ![Ocho poses de Diego corriendo con chaleco verde, pañuelo amarillo, gafas y botas de explorador.](../../../game/assets/textures/characters/diego/intro_run_v001.png)
 
+
+## Expresiones de la revisión 0.45
+
+El gesto de enfocar las gafas entra después de dos respiraciones. Al celebrar, Diego saluda con dos posiciones de mano. Durante la trepa articula codos, piernas y botas sin soltar el nudo.
+
+![Diego levanta la mano, se arregla las gafas y saluda.](../../../game/assets/textures/remaster/diego.webp)
+
+[Encargo de ilustración](../../levels/remaster/diego.txt) · [Pivotes y pruebas](character.json) · [Revisión de los actores](../../../docs/remaster/actores.md)

@@ -5,6 +5,8 @@ signal cue(title: String, line: String)
 signal finished
 
 const ALPHA := preload("res://game/features/bosses/corazan_alpha.gdshader")
+const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
+const TUTI := preload("res://game/features/story/tuti_actor.gd")
 const PIECES := {
 	"Escaral": preload("res://game/assets/textures/characters/escaral/parts_v001.png"),
 	"Ventisquín": preload("res://game/assets/textures/characters/ventisquin/parts_v001.png"),
@@ -225,7 +227,7 @@ func _apply(delta: float) -> void:
 		_tuti.global_position = Vector2(_tuti.global_position.x, goal.y)
 	else:
 		_tuti.global_position = cage.to_global(Vector2(-6, -21))
-		_tuti.show_pose(3 if elapsed >= float(TALK[2][0]) else 0, false)
+		_tuti.show_pose(TUTI.Pose.HUG if elapsed >= float(TALK[2][0]) else TUTI.Pose.WORRIED, false)
 	for i in guardians.size():
 		_guardian_motion(i, delta)
 	_cage_front.queue_redraw()
@@ -324,8 +326,9 @@ func _draw_front() -> void:
 	var lock_pos := edge + Vector2(-9.0, 60.0)
 	_bar(front, lock_pos - Vector2(6.0,0.0), lock_pos + Vector2(8.0,0.0), 6.0, Color("bb9358"))
 	if _door_closed:
-		front.draw_circle(lock_pos + Vector2(7.5,6.0), 4.0, Color("dbbb75"), true, -1.0, true)
-		front.draw_circle(lock_pos + Vector2(7.5,6.0), 1.35, Color("392b25"), true, -1.0, true)
+		ART.prop(front, ART.LOCK, lock_pos + Vector2(6, 6), 32.0)
+	for x in [-111.0, 111.0]:
+		ART.prop(front, ART.ROPE_KNOT, Vector2(x, -18), 30.0)
 
 
 func _draw_cords() -> void:

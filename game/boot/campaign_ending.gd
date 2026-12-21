@@ -70,10 +70,10 @@ func _build_playable_bridge() -> void:
 	region.filter_clip = true
 	_background = ForestBackdrop.new()
 	_background.campaign_world = 8
+	_background.adventure = 3
+	_background.reduced_motion = _settings.menu_reduced_motion
 	_background.background = region
 	background_layer.add_child(_background)
-	if _settings.menu_reduced_motion:
-		_background.set_process(false)
 	_world = Node2D.new()
 	add_child(_world)
 	_scenery = BRIDGE.new()
@@ -88,6 +88,8 @@ func _build_playable_bridge() -> void:
 	hero.position = Vector2(180, FLOOR_Y)
 	hero.fall_limit_y = 760.0
 	_world.add_child(hero)
+	# Consultar la prenda ya equipada no escribe ni desbloquea el perfil.
+	hero.sprite.material = PlayerWardrobe.material_for(CollectionProgress.new().equipped)
 	hero.defeated.connect(_recover_escape)
 	escape = FLOW.new()
 	escape.host = self
@@ -102,7 +104,7 @@ func _build_playable_bridge() -> void:
 	tuti = TUTI.new()
 	tuti.position = Vector2(666, FLOOR_Y)
 	_world.add_child(tuti)
-	tuti.show_pose(0, false)
+	tuti.show_pose(TUTI.Pose.WORRIED, false)
 	_camera = Camera2D.new()
 	_camera.position.y = 360.0
 	_world.add_child(_camera)
@@ -184,13 +186,19 @@ func _physics_process(delta: float) -> void:
 				hero.facing = -1.0
 				hero.facing_node.scale.x = -1.0
 				touch.hide()
-				tuti.show_pose(3, tuti.position.x <= hero.position.x)
+				tuti.show_pose(TUTI.Pose.CHEER, tuti.position.x <= hero.position.x)
 				_banner.display("¡Tuti está a salvo!", "«Gracias, Diego. Ahora todos podrán volver a casa».", -1.0)
 				skip_button.text = "Ver créditos"
 		Beat.REUNION:
 			_scene_time += delta
 			tuti.walk_to(hero.position.x - 31.0, 130.0, delta, _settings.menu_reduced_motion)
-			tuti.show_pose(3, true)
+			var reaction := TUTI.Pose.HUG
+			if not _settings.menu_reduced_motion:
+				if _scene_time < 0.40:
+					reaction = TUTI.Pose.CHEER
+				elif _scene_time < 0.83:
+					reaction = TUTI.Pose.RELIEF
+			tuti.show_pose(reaction, true)
 			if _scene_time >= 2.0:
 				_show_credits()
 
@@ -209,6 +217,8 @@ func _leave_escape() -> void:
 
 
 func _apply_settings() -> void:
+	hero.reduced_actor_motion = _settings.menu_reduced_motion
+	_background.reduced_motion = _settings.menu_reduced_motion
 	hero.controls.automatic_run = _settings.automatic_run
 	hero.controls.full_jump = _settings.full_jump
 	hero.controls.block_current_physical()
@@ -217,7 +227,14 @@ func _apply_settings() -> void:
 func _update_camera() -> void:
 	var half := get_viewport_rect().size.x * 0.5
 	_camera.position.x = clampf(hero.position.x + 113.0, half, maxf(half, BOUNDS - half))
+	if phase == Beat.REUNION and not _settings.menu_reduced_motion:
+		var ease := smoothstep(0.0, 1.45, _scene_time)
+		_camera.zoom = Vector2.ONE * (1.0 + ease * 0.46)
+		var focus := Vector2((hero.position.x + tuti.position.x) * 0.5, FLOOR_Y - 95.0)
+		focus.x = minf(focus.x, BOUNDS - half / _camera.zoom.x)
+		_camera.position = Vector2(_camera.position.x, 360.0).lerp(focus, ease)
 	_background.camera_x = _camera.position.x
+	_background.camera_y = _camera.position.y
 
 
 func _show_credits() -> void:
@@ -257,9 +274,18 @@ func _show_credits() -> void:
 	add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var content := VBoxContainer.new()
-	content.custom_minimum_size.x = 340
-	content.add_theme_constant_override("separation", 20)
+	content.custom_minimum_size.x = clampf(get_viewport_rect().size.x - 56, 320, 570)
+	content.add_theme_constant_override("separation", 12)
 	center.add_child(content)
+	var cast := HBoxContainer.new()
+	cast.alignment = BoxContainer.ALIGNMENT_CENTER
+	cast.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_child(cast)
+	_credit_actor(cast, DiegoPlayer.GESTURES, false, "Diego saluda con la mano", hero.sprite.material)
+	_credit_actor(cast, TUTI.EXPRESSIONS, true, "Tuti levanta los brazos de alegría")
+	if not _settings.menu_reduced_motion:
+		cover.color.a = 1.0
+		cover.create_tween().tween_property(cover, "color:a", 0.74, 0.52)
 	_add_label(content, "SUPER DIEGO", 22, Color("f5c982"))
 	_add_label(content, "¡Tuti está a salvo!", 42, Color("fff3dc"))
 	_add_label(content, "Los faroles vuelven a iluminar los caminos.
@@ -270,6 +296,23 @@ Gracias por jugar", 18, Color("c5dcdb"))
 	content.add_child(return_button)
 	return_button.pressed.connect(_return_to_map)
 	return_button.grab_focus()
+
+
+func _credit_actor(parent: Node, sheet: Texture2D, mirrored: bool, words: String, outfit: Material = null) -> void:
+	var pose := AtlasTexture.new()
+	pose.atlas = sheet
+	pose.region = Rect2(Vector2(0, 384), Vector2(320, 384))
+	pose.filter_clip = true
+	var picture := TextureRect.new()
+	picture.texture = pose
+	picture.material = outfit
+	picture.flip_h = mirrored
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	picture.custom_minimum_size = Vector2(114, clampf(get_viewport_rect().size.y * 0.18, 68, 136))
+	picture.accessibility_name = words
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(picture)
 
 
 func _add_label(parent: Node, words: String, size: int, color: Color) -> void:

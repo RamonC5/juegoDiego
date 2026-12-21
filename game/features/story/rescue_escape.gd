@@ -3,6 +3,7 @@ extends Node2D
 ## físico y deja a Tuti detrás de Diego, nunca atrapada por la corriente.
 
 const MATERIAL := preload("res://game/features/levels/biomes/mechanism_material.gd")
+const PAINT := preload("res://game/features/player/painted_light.gd")
 const FLOOR := 581.0
 const VALVES := [820.0, 1216.0]
 const JETS := [940.0, 1337.0]
@@ -50,12 +51,12 @@ func step(delta: float, hero: DiegoPlayer, reduced: bool) -> void:
 		_bars[opened].set_deferred("collision_layer", 0)
 		opened += 1
 		_near = false
+	var last := _close[opened - 1] if opened > 0 else 0.0
 	for i in opened:
 		_close[i] = move_toward(_close[i], 1.0, delta * 3.8)
 	var new_frame := floori(_clock * 18.0)
-	if new_frame != _frame and (not reduced or _close[0] < 1.0 or (_close[1] > 0.0 and _close[1] < 1.0)):
-		queue_redraw()
-	elif _near != had_near:
+	var turning := opened > 0 and last != _close[opened - 1]
+	if _near != had_near or turning or (not reduced and opened < VALVES.size() and new_frame != _frame):
 		queue_redraw()
 	_frame = new_frame
 
@@ -69,13 +70,15 @@ func _draw() -> void:
 			Color("412b20"), 12.0, true)
 		draw_line(Vector2(wheel.x, FLOOR + 20), Vector2(vent.x, FLOOR + 20), Color("a96d44"), 6, true)
 		var focus := _near and i == opened
-		var bronze := Color("ffe6a1") if focus else (Color("90c3a7") if i < opened else Color("c48961"))
-		draw_circle(wheel, 28.0, Color("392420"), true, -1.0, true)
-		draw_arc(wheel, 24.0, 0, TAU, 28, bronze, 4.0, true)
-		for spoke in 4:
-			var at := TAU * spoke / 4.0 + _close[i] * 1.07
-			draw_line(wheel, wheel + Vector2.from_angle(at) * 21.0, bronze.darkened(0.13), 4, true)
-		MATERIAL.rivet(self, wheel, 6, bronze)
+		if focus:
+			PAINT.glow(self, wheel, Vector2.ONE * 57, Color("fff3a2aa"))
+		draw_set_transform(wheel, _close[i] * 1.21)
+		MATERIAL.prop(self, MATERIAL.VALVE, Vector2.ZERO, 67, Color("a6c2b9") if i < opened else Color.WHITE)
+		draw_set_transform(Vector2.ZERO)
+		if i < opened:
+			var check := PackedVector2Array([wheel + Vector2(-11, 0), wheel + Vector2(-3, 8), wheel + Vector2(12, -9)])
+			draw_polyline(check, Color("12352b"), 8, true)
+			draw_polyline(check, Color("cbffe4"), 4, true)
 		MATERIAL.slab(self, Rect2(vent.x - 37, FLOOR - 8, 74, 20), MATERIAL.IRON, Color("c69c7d"))
 		var pressure := 1.0 - _close[i]
 		var rise := 0.5 if _reduced else (0.5 + 0.5 * sin(_clock * 4.4 + i * 1.8))
@@ -88,15 +91,14 @@ func _draw() -> void:
 		if pressure > 0.02 and _run:
 			draw_polyline(fracture, Color(0.99,0.42,0.18,(0.28 + rise*0.42)*pressure), 1.6, true)
 		if pressure > 0.02:
-			var plume := Vector2(vent.x - 8.0, FLOOR - HEIGHT * (0.89 + 0.11 * rise))
-			var shape := PackedVector2Array([vent + Vector2(-17, 0), plume + Vector2(-22, 0),
-				plume + Vector2(30, 0), vent + Vector2(17, 0)])
-			draw_colored_polygon(shape, Color(0.91,0.72,0.52,0.22 * pressure))
-			for j in 6:
-				var p := fmod((0.31 if _reduced else _clock * 0.39) + j / 6.0, 1.0)
-				var drift := 0.0 if _reduced else sin(p * 8.0 + j) * 11.0
-				draw_circle(vent + Vector2(drift, -p * HEIGHT), 11 + p * 19,
-					Color(1.0,0.83,0.59,(1.0-p) * 0.40 * pressure), true, -1.0, true)
+			PAINT.glow(self, vent - Vector2(0, HEIGHT / 2.0), Vector2(26, HEIGHT * 0.58),
+				Color(1.0, 0.82, 0.54, 0.36 * pressure))
+			for j in 9:
+				var p := fmod((0.31 if _reduced else _clock * 0.39) + j / 9.0, 1.0)
+				var drift := 0.0 if _reduced else sin(p * 8.0 + j) * 8.0
+				var puff := vent + Vector2(drift, -p * HEIGHT)
+				var fade := smoothstep(0.0, 0.10, p) * (1.0 - smoothstep(0.74, 1.0, p))
+				MATERIAL.steam(self, puff, Vector2.ONE * (53.0 + 30.0 * p), fade * 0.88 * pressure)
 		if _run and i == opened:
 			for j in 3:
 				var arrow := wheel + Vector2(float(j-1) * 11.0, -37)

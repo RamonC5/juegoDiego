@@ -7,7 +7,7 @@ signal opening_finished
 const ACTOR := preload("res://game/features/story/tuti_actor.gd")
 const BANNER := preload("res://game/features/story/story_banner.gd")
 const MARKER := preload("res://game/features/levels/mechanisms/biome_marker_art.gd")
-const CALDERON := preload("res://game/assets/textures/characters/calderon/parts_v001.png")
+const PAINT := preload("res://game/features/player/painted_light.gd")
 
 var stage: ForestStage
 var hero: DiegoPlayer
@@ -48,16 +48,16 @@ func _install_opening() -> void:
 	_tuti = ACTOR.new()
 	_tuti.position = Vector2(_lamp_x + 84.0, _ground)
 	add_child(_tuti)
-	_tuti.show_pose(0, false)
+	_tuti.show_pose(ACTOR.Pose.WAVE, false)
 	_banner.display("Abuela Tuti", "Acércate al farol, Diego. Su luz enseña el camino a casa.", -1.0)
 	_banner.enable_skip("Omitir historia", skip_opening)
 	_calderon = Sprite2D.new()
-	_calderon.texture = CALDERON
+	_calderon.texture = load("res://game/assets/textures/remaster/bosses.webp")
 	_calderon.region_enabled = true
 	_calderon.region_filter_clip_enabled = true
-	_calderon.region_rect = Rect2(0, 0, 680, 680)
-	_calderon.offset = Vector2(0.0, -180.0)
-	_calderon.scale = Vector2.ONE * 0.35
+	_calderon.region_rect = Rect2(1152, 384, 384, 384)
+	_calderon.offset = Vector2(0.0, -184.0)
+	_calderon.scale = Vector2.ONE * 0.79
 	_calderon.position = Vector2(_lamp_x + 720.0, _ground)
 	_calderon.modulate = Color("cbb9aa")
 	_calderon.hide()
@@ -97,12 +97,14 @@ func _play_opening(delta: float) -> void:
 		lit = true
 		_elapsed = 0.0
 		_lamp.modulate = Color(1.18, 1.05, 0.80)
-		_tuti.show_pose(3, false)
+		_tuti.show_pose(ACTOR.Pose.CHEER, false)
 		_banner.display("Abuela Tuti", "¡Muy bien! Aunque se apague uno, sigue siempre la próxima luz.", -1.0)
 		queue_redraw()
 	_elapsed += delta
 	if _elapsed >= 0.72:
 		_calderon.show()
+		if _elapsed < 1.29 or settings.menu_reduced_motion:
+			_tuti.show_pose(ACTOR.Pose.WORRIED, true)
 		if not settings.menu_reduced_motion:
 			var arrive := smoothstep(0.72, 1.24, _elapsed)
 			var leave := smoothstep(1.28, 2.5, _elapsed)
@@ -143,5 +145,6 @@ func _finish() -> void:
 
 func _draw() -> void:
 	if lit:
-		draw_circle(Vector2(_lamp_x, _ground - 76.0), 26.0, Color(1.0, 0.74, 0.28, 0.14), true, -1.0, true)
-		draw_circle(Vector2(_lamp_x, _ground - 76.0), 42.0, Color(1.0, 0.70, 0.20, 0.08), true, -1.0, true)
+		var at := Vector2(_lamp_x, _ground - 76.0)
+		PAINT.glow(self, at, Vector2(57, 64), Color("ffbf6179"))
+		PAINT.glint(self, at, 13, Color("fff7bc"))

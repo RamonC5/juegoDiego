@@ -61,3 +61,7 @@ Dos atlas transparentes con piezas individuales de espejo, pedales, contrapesos,
 ## Guardianes y arenas
 
 [Poses y señales de los ocho combates](remaster/guardianes.md). Diecinueve ilustraciones nuevas, incluidos ocho repliegues y tres ataques propios de Calderón. Las pruebas aisladas de pose y las otras ocho suites de combate suman 834 verificaciones. Quedan la lectura en secuencia con render y el contraste en dispositivo.
+
+## Reparto e historia
+
+[Actuación y compatibilidad](remaster/actores.md). Diego y Tuti disponen de ocho poses nuevas. Se añadió trepa articulada y se revisaron las intervenciones de Luci, la montura, los diálogos de ruta, el prólogo y el rescate. Pasan 13 suites aisladas, con 824 comprobaciones numeradas. La verificación de píxeles en todas las prendas necesita el trabajo con render.

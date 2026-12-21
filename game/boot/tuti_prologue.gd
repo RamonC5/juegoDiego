@@ -3,6 +3,7 @@ extends Node2D
 ## Tuti abre el camino; el niño controla a Diego de principio a fin.
 const PLAYER := preload("res://game/features/player/diego.tscn")
 const TUTI := preload("res://game/features/story/prologue_tuti_walk.gd")
+const REACTIONS := preload("res://game/features/story/tuti_actor.gd")
 const CAPTURE := preload("res://game/features/story/prologue_capture.gd")
 const DIALOGUE := preload("res://game/features/story/prologue_dialogue.gd")
 const STORY := preload("res://game/features/story/campaign_story.gd")
@@ -53,6 +54,8 @@ func _ready() -> void:
 	parallax.layer = -12
 	add_child(parallax)
 	_background = ForestBackdrop.new()
+	_background.campaign_world = 1
+	_background.reduced_motion = _settings.menu_reduced_motion
 	parallax.add_child(_background)
 	_route = ROUTE.new()
 	_route.name = "SenderoDeLosFaroles"
@@ -61,6 +64,8 @@ func _ready() -> void:
 	hero.position = Vector2(ROUTE.START_X, ROUTE.height_at(ROUTE.START_X))
 	hero.fall_limit_y = 1400.0
 	add_child(hero)
+	# Consultar la prenda ya equipada no escribe ni desbloquea el perfil.
+	hero.sprite.material = PlayerWardrobe.material_for(CollectionProgress.new().equipped)
 	# Seguridad ante geometría fuera de la escena, no respawn de la campaña.
 	hero.defeated.connect(func(): hero.respawn(Vector2(ROUTE.START_X, ROUTE.height_at(ROUTE.START_X))))
 	tuti = TUTI.new()
@@ -198,7 +203,8 @@ func _apply_settings() -> void:
 	hero.controls.automatic_run = _settings.automatic_run
 	hero.controls.full_jump = _settings.full_jump
 	hero.controls.block_current_physical()
-	_background.set_process(not _settings.menu_reduced_motion)
+	hero.reduced_actor_motion = _settings.menu_reduced_motion
+	_background.reduced_motion = _settings.menu_reduced_motion
 	_update_music()
 
 
@@ -257,6 +263,8 @@ func _walk(delta: float) -> void:
 		_tuti_facing_right = hero.position.x > tuti.position.x
 	var slope := (ROUTE.height_at(tuti.position.x + 10.0) - ROUTE.height_at(tuti.position.x - 10.0)) / 20.0
 	tuti.update_walk(_tuti_distance, walking, _tuti_facing_right, slope, _settings.menu_reduced_motion)
+	if not walking and _dialogue.active_speaker == DIALOGUE.TUTI:
+		tuti.show_pose(REACTIONS.Pose.WAVE if lit_count == 0 else REACTIONS.Pose.RELIEF, _tuti_facing_right)
 	if lit_count == ROUTE.FAROLES.size() and hero.position.x >= ROUTE.CLEARING_X and hero.is_on_floor():
 		phase = Beat.CALDERON
 		hero.controls.enabled = false
@@ -277,7 +285,7 @@ func _update_camera() -> void:
 	var half := get_viewport_rect().size.x * 0.5
 	var ahead := 209.0
 	if phase != Beat.WALK:
-		ahead = 340.0
+		ahead = 340.0 if _settings.menu_reduced_motion else lerpf(209.0, 340.0, smoothstep(0.0, 0.72, _capture.elapsed))
 	_camera.position = Vector2(clampf(hero.position.x + ahead, half, maxf(half, ROUTE.WIDTH - half)), 356.0)
 	_background.camera_x = _camera.position.x
 

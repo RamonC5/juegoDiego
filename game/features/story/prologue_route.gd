@@ -32,7 +32,7 @@ const TREE_ROOT_Y := 1120.0
 const GRASS_OPAQUE_Y := 322.0
 const BRIDGE_DECK_UV := 270.0 / 724.0
 const OPTIONAL_LEDGES := [3180.0, 5210.0, 8080.0, 10810.0, 11790.0]
-const GLOW := Color("ffcb73")
+const PAINT := preload("res://game/features/player/painted_light.gd")
 var _lamps: Array[Sprite2D] = []
 var _glows: Array[Node2D] = []
 
@@ -249,13 +249,8 @@ func _place_lamp(x: float) -> void:
 
 
 func _draw_glow(glow: Node2D) -> void:
-	for i in range(10, 0, -1):
-		var radius := 5.8 * float(i)
-		var color := GLOW
-		color.a = 0.020 if i > 5 else 0.035
-		glow.draw_circle(Vector2.ZERO, radius, color, true, -1.0, true)
-	glow.draw_line(Vector2(-4.5, 0), Vector2(4.5, 0), Color("fff7bc"), 2.0, true)
-	glow.draw_line(Vector2(0, -5.0), Vector2(0, 5.0), Color("fff7bc"), 2.0, true)
+	PAINT.glow(glow, Vector2.ZERO, Vector2(60, 67), Color("ffbc6182"))
+	PAINT.glint(glow, Vector2.ZERO, 15, Color("fff7bc"))
 
 
 func light(index: int) -> void:

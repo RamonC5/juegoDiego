@@ -4,7 +4,6 @@ extends Node2D
 const BODY := preload("res://game/assets/textures/characters/forest_rider/idle_v001.png")
 const SEATED := preload("res://game/assets/textures/characters/forest_rider/diego_seated_v001.png")
 const MOTION := preload("res://game/features/companions/forest_mount_motion.gdshader")
-const ALPHA := preload("res://game/features/player/sprite_alpha.gdshader")
 const SCALE := 0.112
 const BODY_PIVOT := Vector2(555, 1258)
 const SEAT := Vector2(-35.0, -91.0)
@@ -45,9 +44,6 @@ func _ready() -> void:
 	_seated.offset = -RIDER_PIVOT
 	_seated.scale = Vector2.ONE * 0.087
 	_seated.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	var rider_material := ShaderMaterial.new()
-	rider_material.shader = ALPHA
-	_seated.material = rider_material
 	_seated.position = SEAT
 	add_child(_seated)
 	_seated.hide()
@@ -88,6 +84,11 @@ func _process(delta: float) -> void:
 			_old_visibility = _hero.sprite.visible
 			_hero.sprite.hide()
 		_seated.visible = is_instance_valid(_hero)
+	# La imagen sentada usa el material activo de Diego, incluso cuando se
+	# cambia el vestuario desde la pausa sin desmontar.
+	if is_instance_valid(_hero) and _seated.material != _hero.sprite.material:
+		_seated.material = _hero.sprite.material
+	var reduced := is_instance_valid(candidate) and candidate.reduced_actor_motion
 	var speed: float = mount.gait_speed
 	var pose: StringName = mount.pose
 	var grounded := pose in [&"idle", &"run"]
@@ -104,7 +105,9 @@ func _process(delta: float) -> void:
 		back = Vector2(12.0 + flutter * 10.0, -12.0 - flutter * 5.0)
 		front = Vector2(-11.0 - flutter * 11.0, -19.0 + flutter * 7.0)
 	var cadence := sin(phase * TAU + 0.30)
-	var bob := -2.0 * absf(cadence) * _walk_blend
+	var breathing := sin(_air_clock * 0.24) * (1.0 - _walk_blend) if grounded else 0.0
+	# El pecho y los brazos respiran. El asiento solo rebota durante la marcha.
+	var bob := 0.0 if reduced else -2.0 * absf(cadence) * _walk_blend
 	var volume := (float(feeding.belly_scale) - 1.0) if is_instance_valid(feeding) else 0.0
 	var crouch := Vector2.ZERO
 	if is_instance_valid(feeding):
@@ -112,13 +115,14 @@ func _process(delta: float) -> void:
 	for material: ShaderMaterial in _material:
 		material.set_shader_parameter("left_step", back / SCALE)
 		material.set_shader_parameter("right_step", front / SCALE)
-		material.set_shader_parameter("run_swing", cadence * 0.21 * _walk_blend)
+		material.set_shader_parameter("run_swing", cadence * 0.21 * _walk_blend + (0.0 if reduced else breathing * 0.036))
 		material.set_shader_parameter("bounce", bob / SCALE)
 		material.set_shader_parameter("belly", volume)
 		material.set_shader_parameter("crouch", crouch / SCALE)
 		material.set_shader_parameter("jaw", maxf(_jaw, _chew * absf(sin(_air_clock * 3.0)) * 0.60))
 	_seated.position = SEAT + crouch + Vector2(0.0, bob)
-	_seated.rotation = cadence * 0.045 * _walk_blend
+	var seat_balance := sin(phase * TAU - 0.34) * 0.053 * _walk_blend if grounded else -0.07
+	_seated.rotation = 0.0 if reduced else seat_balance + _jaw * 0.055
 
 
 static func _leg(phase: float) -> Vector2:

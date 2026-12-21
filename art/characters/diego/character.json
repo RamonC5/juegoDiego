@@ -504,5 +504,81 @@
     "integration": "player in Costa de Coral adventures and Corazán arena",
     "validation": "docs/BRAZADAS_DE_DIEGO.md",
     "physical_devices": "pending"
+  },
+  "remaster_045": {
+    "atlas": "game/assets/textures/remaster/diego.webp",
+    "frame_size": [
+      320,
+      384
+    ],
+    "layout": "2x2",
+    "reference": [
+      "idle_v001.png",
+      "run_v001.png"
+    ],
+    "display_scale": 0.3085399449035813,
+    "pivot_px": [
+      [
+        160,
+        375
+      ],
+      [
+        160,
+        375
+      ],
+      [
+        146,
+        375
+      ],
+      [
+        151,
+        375
+      ]
+    ],
+    "generation": {
+      "tool": "image_gen",
+      "prompt": "art/levels/remaster/diego.txt"
+    },
+    "motion": {
+      "actions": [
+        "levantar la mano",
+        "ajustar las gafas",
+        "saludar arriba",
+        "saludar abajo"
+      ],
+      "idle": {
+        "fps": 6,
+        "extra_frames": [
+          0,
+          1,
+          0
+        ]
+      },
+      "victory": {
+        "fps": 8,
+        "extra_frames": [
+          2,
+          3,
+          2,
+          3,
+          2
+        ]
+      },
+      "climb": {
+        "technique": "malla por distancia",
+        "steps": 16,
+        "stride_px": 86,
+        "grip_px": [
+          697,
+          149
+        ]
+      }
+    },
+    "validation": {
+      "alpha": "4 celdas, margen mínimo de 8 px en copia RGBA del WebP",
+      "automated": "tools/tests/test_actor_gestures.gd",
+      "report": "docs/remaster/actores.md",
+      "devices": "pending"
+    }
   }
 }

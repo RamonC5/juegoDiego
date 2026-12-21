@@ -1,11 +1,16 @@
 extends Node2D
 ## Tuti es actor de historia, nunca área de daño, enemigo o guardado.
-## Las cuatro poses originales tienen una raíz fija en los apoyos.
+## Marcha y abrazo conservan su hoja original. Las reacciones se alinean
+## por las botas, no por el centro de los brazos extendidos.
 
 const ATLAS := preload("res://game/assets/textures/characters/tuti/poses_v002.png")
 const CELL := Vector2(256, 256)
 const ROOT := Vector2(128, 241)
 const HEIGHT_FACTOR := 0.55
+const EXPRESSIONS := preload("res://game/assets/textures/remaster/tuti.webp")
+const EXPRESSION_CELL := Vector2(320, 384)
+const FEET := [Vector2(171, 375), Vector2(168, 375), Vector2(168, 375), Vector2(156, 375)]
+enum Pose { REST, STEP_L, STEP_R, HUG, WORRIED, RELIEF, CHEER, WAVE }
 const PAINT := preload("res://game/features/player/painted_light.gd")
 
 var _actor: Sprite2D
@@ -37,9 +42,14 @@ func show_pose(number: int, faces_right: bool) -> void:
 		return
 	_pose = number
 	_faces_right = faces_right
-	_actor.region_rect = Rect2(Vector2(number % 2, number >> 1) * CELL, CELL)
-	_actor.offset = -ROOT
-	_actor.scale = Vector2(HEIGHT_FACTOR if faces_right else -HEIGHT_FACTOR, HEIGHT_FACTOR)
+	var reaction := number >= Pose.WORRIED
+	var index := number % 4
+	var cell := EXPRESSION_CELL if reaction else CELL
+	var ratio := 124.0 / 363.0 if reaction else HEIGHT_FACTOR
+	_actor.texture = EXPRESSIONS if reaction else ATLAS
+	_actor.region_rect = Rect2(Vector2(index % 2, index >> 1) * cell, cell)
+	_actor.offset = -FEET[index] if reaction else -ROOT
+	_actor.scale = Vector2(ratio if faces_right else -ratio, ratio)
 
 
 func walk_to(target: float, speed: float, delta: float, reduced: bool = false) -> bool:
@@ -47,8 +57,11 @@ func walk_to(target: float, speed: float, delta: float, reduced: bool = false) -
 	position.x = move_toward(position.x, target, speed * delta)
 	var travel := position.x - old_x
 	if absf(travel) > 0.01:
-		_walking_phase = fposmod(_walking_phase + absf(travel) / 53.0, 1.0)
-		show_pose(0 if reduced else (1 if _walking_phase < 0.5 else 2), travel > 0.0)
+		_walking_phase = fposmod(_walking_phase + absf(travel) / 105.0, 1.0)
+		var beat := floori(_walking_phase * 4.0)
+		# Intercalar apoyo entre los dos extremos evita el salto de tijera.
+		var step: int = [Pose.STEP_L, Pose.REST, Pose.STEP_R, Pose.REST][beat]
+		show_pose(Pose.REST if reduced else step, travel > 0.0)
 	else:
 		show_pose(0, _faces_right)
 	return is_equal_approx(position.x, target)
