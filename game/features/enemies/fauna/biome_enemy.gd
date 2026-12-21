@@ -403,6 +403,8 @@ func _begin_tell() -> void:
 			_locked_lateral_origin + _attack_ray(_locked_lateral_origin) * float(design.reach))
 	if design.attack == "banana":
 		_guide_banana_arc(_source() + Vector2(_turn * 15.0, -4.0))
+	if _big_tactic == &"contrapeso":
+		_bridge_tell_path = _bridge_quill_path(float(design.reach))
 	_trace.clear()
 
 

@@ -24,7 +24,7 @@ func _step(count: int) -> void:
 
 
 func _run() -> void:
-	root.size = Vector2i(1280,720)
+	root.size = Vector2i(960, 540) if OS.has_environment("SUPER_DIEGO_TACTICAL_COMPACT") else Vector2i(1280, 720)
 	root.content_scale_size = root.size
 	var scratch := "user://guardian-fauna-%d" % OS.get_process_id()
 	for world in range(1,9):
@@ -36,6 +36,9 @@ func _run() -> void:
 			var game: Node2D = (load(entry.scene) as PackedScene).instantiate()
 			game.collection_progress = CollectionProgress.new(scratch)
 			root.add_child(game)
+			if OS.has_environment("SUPER_DIEGO_TACTICAL_REDUCED"):
+				game.settings.menu_reduced_motion = true
+				game._apply_settings()
 			await _step(3)
 			var stage: ForestStage = game.stage
 			var idx: int = stage.get_meta(&"big_fauna_index", -1)
@@ -216,6 +219,54 @@ func _bridge_weight_passage(game: Node2D, stage: ForestStage, big: BiomeEnemy) -
 	_check(tell and along_board, "8-3: aviso visible y golpe físico alineado con el tablero inclinado")
 	if along_board:
 		await _capture_rhythm(game, "volcan-placas-tablero")
+	_check(await _take_one_quill_hit(hero, big, deck),
+		"8-3: quedarse en la franja provoca un golpe; el aviso no hace daño")
+
+
+func _take_one_quill_hit(hero: DiegoPlayer, big: BiomeEnemy, deck: AnimatableBody2D) -> bool:
+	# La muestra se coloca sobre el apoyo para separar el golpe de una
+	# caída al magma o de tocar la silueta. No altera el reloj del enemigo.
+	hero.respawn(deck.to_global(Vector2(-145.0, -104.0)))
+	var offset := -30.0
+	var settled := false
+	for i in 330:
+		var enemy_x := deck.to_local(big.global_position).x
+		if _on_support(big, deck) and big.action == BiomeEnemy.Action.ROAM and enemy_x >= offset + 65.0 and enemy_x <= offset + 121.0:
+			settled = true
+			break
+		await physics_frame
+	if not settled:
+		return false
+	hero.respawn(deck.to_global(Vector2(offset, -8.0)))
+	hero.health = 3
+	var seen_tell := false
+	for i in 240:
+		var enemy_x := deck.to_local(big.global_position).x
+		var feet := deck.to_local(hero.global_position).x
+		var aim := clampf(enemy_x - 84.0, -144.0, 144.0)
+		var upper := _on_support(hero, deck)
+		hero.controls.set_virtual_axis(clampf((aim - feet) / 38.0, -0.74, 0.74) if upper else 0.0)
+		await physics_frame
+		if big.action == BiomeEnemy.Action.TELL:
+			seen_tell = true
+			if hero.health != 3:
+				hero.controls.clear_virtual()
+				return false
+		if hero.health < 3:
+			hero.controls.clear_virtual()
+			return seen_tell and hero.health == 2 and big.action == BiomeEnemy.Action.STRIKE \
+				and big._struck and upper and absf(feet - enemy_x) > 62.0
+	hero.controls.clear_virtual()
+	return false
+
+
+func _on_support(body: CharacterBody2D, support: AnimatableBody2D) -> bool:
+	if not body.is_on_floor():
+		return false
+	for i in body.get_slide_collision_count():
+		if body.get_slide_collision(i).get_collider() == support:
+			return true
+	return false
 
 
 func _run_to(hero: DiegoPlayer, target: Vector2, ticks: int) -> bool:

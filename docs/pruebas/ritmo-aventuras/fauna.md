@@ -24,8 +24,9 @@ de cuerpo dañino antes de drenar, el efecto del peso y la llegada al apoyo infe
 Las entradas usan posiciones de inspección para aislar cada encuentro, no prueban una
 partida humana ni sustituyen los recorridos completos.
 
-Verificación focal sobre la base exacta más este cambio: **61/61 a 30 y 60 FPS simulados**.
+Verificación focal sobre la base exacta más este cambio: **62/62 a 30 y 60 FPS simulados**.
 En 8-3 se comprueba la alternativa inferior con la punta en alto y el golpe de placas
-paralelo a la pasarela inclinada después de un aviso de 1,18 s. En una pasada intermedia,
+paralelo a la pasarela inclinada después de un aviso de 1,18 s. Permanecer en la franja
+durante el golpe descuenta una vida; durante el aviso no descuenta ninguna. En una pasada intermedia,
 marchar hacia el hueco con la punta baja llevaba al tablero y no a la repisa; la
 elección del momento es parte de esta ruta, no una caída incondicional.
