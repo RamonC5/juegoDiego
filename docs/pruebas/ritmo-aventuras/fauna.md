@@ -31,6 +31,7 @@ durante el golpe descuenta una vida; durante el aviso no descuenta ninguna. En u
 marchar hacia el hueco con la punta baja llevaba al tablero y no a la repisa; la
 elección del momento es parte de esta ruta, no una caída incondicional.
 
-[Lectura de los encuentros a 960 × 540 con movimiento reducido](fauna-grande.webp).
-Son tomas de la sonda de fauna para aislar las dos decisiones (no una pasada completa).
+[Lectura de los encuentros a 960 × 540](fauna-grande.webp). Trompiz se ve en el Bosque integrado,
+sin que queden las dos dianas del portón anterior junto a su aviso. Las dos tomas de
+Obsidionte usan movimiento reducido. Son encuadres de la sonda, no una partida completa.
 La ampliación y los avisos se comprueban además en la batería de ritmo con los demás cambios.
