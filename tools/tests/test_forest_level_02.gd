@@ -36,11 +36,11 @@ func _run() -> void:
 	var storage: String = "user://forest02-%d-%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]
 	var progression := LevelProgress.new(storage + ".progress")
 	var collection := CollectionProgress.new(storage)
-	check(ForestAdventureCatalog.scene_for("world_01_level_02", progression).is_empty(), "El segundo nivel exige completar el primero")
+	check(not ForestAdventureCatalog.scene_for("world_01_level_02", progression).is_empty(), "La aventura está disponible en una partida nueva")
 	check(ForestAdventureCatalog.scene_for("invalid", progression).is_empty(), "Rechazar rutas desconocidas")
 	check(progression.record_completion("world_01_level_01", {"seconds": 100, "keys": 3}) == OK, "Guardar victoria anterior")
 	progression = LevelProgress.new(storage + ".progress")
-	check(not ForestAdventureCatalog.scene_for("world_01_level_02", progression).is_empty(), "Guardado v1 desbloquea Bosque 1-2")
+	check(not ForestAdventureCatalog.scene_for("world_01_level_02", progression).is_empty(), "Guardado v1 conserva el acceso a Bosque 1-2")
 	var menu := ForestAdventureMenu.new()
 	menu.progress = progression
 	root.add_child(menu)

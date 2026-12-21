@@ -8,8 +8,10 @@ automáticamente. Una vez en la portada, **Jugar ahora** abre directamente el
 mapa y **Ver historia de Tuti** repite la película bajo demanda. El Mundo 0
 jugable y las partidas guardadas se conservan.
 
-Cada tarjeta de fase destaca su ilustración y nombre, sin sinopsis. Los
-candados siguen distinguiendo las aventuras aún no disponibles.
+Cada tarjeta de fase destaca su ilustración y nombre, sin sinopsis. Los ocho
+mundos, sus 24 aventuras y sus ocho jefes se pueden elegir desde el principio.
+Elegir una fase no la marca como superada ni activa su contrarreloj. El desenlace
+de Tuti se abre al vencer a Calderón.
 [Fuentes de la película](tools/authoring/intro_tuti/RENDER.md).
 
 ## Controles separados y lava más alta · 0.43

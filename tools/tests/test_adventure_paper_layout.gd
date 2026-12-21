@@ -96,8 +96,8 @@ func _check_atlas_and_map() -> void:
 			"Una sola aventura superada sin inventar el resto")
 		_check("Secretos encontrados: 1" in map.world_buttons[0].accessibility_description
 			and "Guardián vencido" in map.world_buttons[1].accessibility_description, "Estado leído sin color")
-		_check(map._unlocked[2] and map._unlocked[3] == review and map._wins[3] == 0,
-			"El acceso de prueba no enciende una gema")
+		_check(map._unlocked.count(true) == 8 and map._wins[3] == 0,
+			"El acceso libre a los ocho mundos no enciende una gema")
 		await _close(map)
 	ProjectSettings.set_setting("super_diego/preview_routes", previous)
 	_check(snapshot == profile.levels and not FileAccess.file_exists(profile.path), "Mapa sin escritura")

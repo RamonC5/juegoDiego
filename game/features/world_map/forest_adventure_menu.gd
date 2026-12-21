@@ -70,7 +70,7 @@ func _ready() -> void:
 		var available: bool = not ForestAdventureCatalog.scene_for(level.id, progress, WorldCatalog.preview_routes()).is_empty()
 		var state: String = "Completado · Rejugar" if progress.is_completed(level.id) else "Disponible"
 		if not available:
-			state = "Bloqueado · Completa las tres aventuras" if level.id.ends_with("_boss") else "Bloqueado · Completa %s" % _adventure_number(level.requires)
+			state = "No disponible"
 		var options := HBoxContainer.new()
 		options.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		options.add_theme_constant_override("separation", 6)
@@ -102,7 +102,7 @@ func _ready() -> void:
 	_layout.call_deferred()
 	var focus_index: int = 0
 	# Respetar también perfiles antiguos con victorias no consecutivas.
-	# La revisión permite abrir las tres pero no cambia la etapa recomendada.
+	# El acceso libre no cambia la etapa recomendada.
 	for index in range(1, level_buttons.size()):
 		if not level_buttons[index].disabled and progress.is_completed(catalog[index - 1].id):
 			focus_index = index
@@ -229,7 +229,7 @@ func _log_ready() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var point: Vector2 = level_buttons[0].get_global_rect().get_center() / get_viewport_rect().size
-	print("SUPER_DIEGO_LEVELS_READY first=%.4f,%.4f" % [point.x, point.y])
+	print("SUPER_DIEGO_LEVELS_READY first=%.4f,%.4f world=%s" % [point.x, point.y, world_id])
 
 
 func _adventure_number(id: String) -> String:
@@ -248,7 +248,7 @@ func _request_level(id: String, trial := false) -> void:
 	var target: String = ForestAdventureCatalog.scene_for(id, progress, WorldCatalog.preview_routes())
 	if target.is_empty():
 		status.show()
-		status.text = "Nudor requiere las tres aventuras del bosque." if id == "world_01_boss" else "Completa la aventura anterior."
+		status.text = "Esta aventura no está disponible."
 		return
 	_loading = true
 	status.show()

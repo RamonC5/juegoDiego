@@ -25,16 +25,13 @@ func _run() -> void:
 	root.content_scale_size = root.size
 	var scratch := "user://all-guardians-%s" % Time.get_ticks_usec()
 	var progress := LevelProgress.new(scratch + ".json")
-	progress.record_completion("world_01_boss", {})
-	progress.record_completion("world_02_boss", {})
 	ProjectSettings.set_setting("super_diego/preview_routes", false)
 	for w in range(3, 9):
 		var id := "world_%02d" % w
 		var boss_id := id + "_boss"
-		check(not WorldCatalog.scene_for(id, progress).is_empty(), "%s abre tras el jefe anterior" % id)
-		check(ForestAdventureCatalog.scene_for(boss_id, progress).is_empty(), "%s no abre sin tres victorias" % boss_id)
-		for n in range(1, 4):
-			progress.record_completion("%s_level_%02d" % [id, n], {"seconds": 300, "keys": 3})
+		check(not WorldCatalog.scene_for(id, progress).is_empty(), "%s está disponible sin requisitos previos" % id)
+		check(not progress.is_completed(id + "_level_03") and not progress.is_completed(boss_id),
+			"%s puede probarse sin victorias previas en su mundo" % boss_id)
 		var path := ForestAdventureCatalog.scene_for(boss_id, progress)
 		if not check(not path.is_empty(), "%s desbloqueado" % boss_id):
 			quit(1)

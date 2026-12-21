@@ -24,13 +24,14 @@ func wait_state(target: NudorBoss.State, maximum: int = 1100, after_cycle: int =
 func _run() -> void:
 	var storage: String = "user://nudor-%d-%d" % [OS.get_process_id(), Time.get_ticks_usec()]
 	var progress := LevelProgress.new(storage + ".json")
-	check(ForestAdventureCatalog.scene_for("world_01_boss", progress).is_empty(), "Nudor bloqueado en un perfil nuevo")
+	check(not ForestAdventureCatalog.scene_for("world_01_boss", progress).is_empty(), "Nudor disponible con perfil nuevo")
 	progress.record_completion("world_01_level_03", {})
-	check(ForestAdventureCatalog.scene_for("world_01_boss", progress).is_empty(), "Un registro aislado de 1-3 no omite las otras aventuras")
+	check(progress.is_completed("world_01_level_03") and not progress.is_completed("world_01_level_01")
+		and not progress.is_completed("world_01_boss"), "Tener acceso no inventa victorias en el perfil")
 	progress.record_completion("world_01_level_01", {})
 	progress.record_completion("world_01_level_02", {})
 	progress = LevelProgress.new(storage + ".json")
-	check(not ForestAdventureCatalog.scene_for("world_01_boss", progress).is_empty(), "Tres aventuras en guardado v1 desbloquean el encuentro")
+	check(not ForestAdventureCatalog.scene_for("world_01_boss", progress).is_empty(), "El guardado v1 conserva el acceso al encuentro")
 	check(ForestAdventureCatalog.next_after("world_01_level_02", progress).ends_with("forest_level_03.tscn"), "Continuar desde 1-2 abre 1-3")
 	check(ForestAdventureCatalog.next_after("world_01_level_03", progress).ends_with("forest_boss.tscn"), "Continuar desde 1-3 abre Nudor")
 	var menu := ForestAdventureMenu.new()

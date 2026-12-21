@@ -24,12 +24,13 @@ func _run() -> void:
 	root.content_scale_size = root.size
 	var path := "user://corazan-%d-%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]
 	var progress := LevelProgress.new(path)
-	check(ForestAdventureCatalog.scene_for(ID, progress).is_empty(), "Corazán bloqueado con perfil nuevo")
+	check(not ForestAdventureCatalog.scene_for(ID, progress).is_empty(), "Corazán disponible con perfil nuevo")
 	progress.record_completion("world_02_level_03", {})
-	check(ForestAdventureCatalog.scene_for(ID, progress).is_empty(), "No basta con victoria aislada de 2-3")
+	check(not progress.is_completed(ID) and not progress.is_completed("world_02_level_01"),
+		"El acceso a Corazán no registra victorias")
 	progress.record_completion("world_02_level_01", {})
 	progress.record_completion("world_02_level_02", {})
-	check(ForestAdventureCatalog.next_after("world_02_level_03", progress) == SCENE.resource_path, "Tres aventuras abren el jefe")
+	check(ForestAdventureCatalog.next_after("world_02_level_03", progress) == SCENE.resource_path, "Continuar desde la tercera fase lleva a Corazán")
 	var menu: ForestAdventureMenu = MENU.instantiate()
 	menu.progress = progress
 	root.add_child(menu)

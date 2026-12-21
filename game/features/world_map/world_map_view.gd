@@ -1,6 +1,6 @@
 class_name AdventureWorldMap
 extends Control
-## Ilustración raster, hitos numerados y candados independientes del color.
+## Ilustración raster, hitos numerados y progreso visible sin depender del color.
 
 signal world_requested(world_id: String)
 
@@ -56,7 +56,7 @@ func _ready() -> void:
 		if earned:
 			button.accessibility_name += ". " + str(clue.get("title", ""))
 		var done := (wins & 1) + ((wins >> 1) & 1) + ((wins >> 2) & 1)
-		var state := "Guardián vencido" if earned else ("Guardián disponible" if done == 3 and unlocked else "Guardián pendiente")
+		var state := "Guardián vencido" if earned else ("Guardián disponible" if unlocked else "Guardián no disponible")
 		var detail := "%d de 3 aventuras superadas. %s." % [done, state]
 		if secrets:
 			detail += " Secretos encontrados: %d." % secrets

@@ -129,7 +129,7 @@ class ForestReadinessTests(unittest.TestCase):
         self.assertEqual(moves.count("input swipe 108 552 540 552 670"), 2)
 
     def test_prologue_uses_real_tap_drag_and_return_to_map(self):
-        map_line = "SUPER_DIEGO_MAP_READY worlds=8 unlocked=world_01,world_02 forest=0.2100,0.44 locked=0.6100,0.48"
+        map_line = "SUPER_DIEGO_MAP_READY worlds=8 unlocked=world_01,world_02,world_03,world_04,world_05,world_06,world_07,world_08 forest=0.2100,0.44 ruins=0.6100,0.48"
         frames = [
             (PROLOGUE_TILE.search("SUPER_DIEGO_PROLOGUE_TILE center=0.3000,0.2400"), map_line),
             (PROLOGUE_READY.search("SUPER_DIEGO_PROLOGUE_READY back=0.0700,0.0640"), ""),

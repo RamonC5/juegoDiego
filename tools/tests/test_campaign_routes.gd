@@ -1,5 +1,5 @@
 extends SceneTree
-## Verifica el catálogo y carga las 18 escenas por el mismo destino que usa el selector.
+## Verifica el progreso y carga las 18 escenas por el mismo destino que usa el selector.
 
 var checks: int
 var failures: int
@@ -26,17 +26,11 @@ func _run() -> void:
 	check(not WorldCatalog.scene_for("world_02", progress).is_empty(), "Compatibilidad: Costa sigue accesible")
 	for w in range(3, 9):
 		var id := "world_%02d" % w
-		var previous := "world_%02d_boss" % (w - 1)
 		var entries := ForestAdventureCatalog.levels_for(id)
 		check(entries.size() >= 3, "%s tiene tres aventuras" % id)
-		check(WorldCatalog.scene_for(id, progress).is_empty(), "%s bloqueado antes del jefe anterior" % id)
-		check(ForestAdventureCatalog.scene_for(id + "_level_01", progress, true).is_empty(), "El modo normal no permite atajos")
-		if w == 3:
-			progress.record_completion(previous, {})
-			check(not WorldCatalog.scene_for(id, progress).is_empty(), "Victoria sobre Corazán abre Ruinas")
-			check(ForestAdventureCatalog.next_after(previous, progress).ends_with("/world_03/menu.tscn"), "Desde la victoria abre el selector de Ruinas")
-		ProjectSettings.set_setting("super_diego/preview_routes", true)
-		var menu_path := WorldCatalog.scene_for(id, progress, true)
+		check(not progress.is_completed(id + "_boss"), "%s no registra una victoria al estar abierto" % id)
+		check(not ForestAdventureCatalog.scene_for(id + "_level_03", progress).is_empty(), "%s permite entrar a la tercera fase de inicio" % id)
+		var menu_path := WorldCatalog.scene_for(id, progress)
 		if menu_path.is_empty():
 			check(false, "%s selector disponible en pruebas" % id)
 			continue
@@ -45,13 +39,13 @@ func _run() -> void:
 		root.add_child(menu)
 		current_scene = menu
 		await process_frame
-		check(menu.level_buttons.size() == 4 and not menu.level_buttons[2].disabled and menu.level_buttons[3].disabled,
-			"%s tiene tres aventuras de prueba y un jefe que exige las tres victorias" % id)
+		check(menu.level_buttons.size() == 4 and menu.level_buttons.all(func(button: Button): return not button.disabled),
+			"%s ofrece tres aventuras y su jefe en un perfil nuevo" % id)
 		menu.queue_free()
 		await process_frame
 		for n in range(1, 4):
 			var level_id := "%s_level_%02d" % [id, n]
-			var destination := ForestAdventureCatalog.scene_for(level_id, progress, true)
+			var destination := ForestAdventureCatalog.scene_for(level_id, progress)
 			if not ResourceLoader.exists(destination, "PackedScene"):
 				check(false, "Ruta de %s cargable" % level_id)
 				continue
@@ -69,8 +63,7 @@ func _run() -> void:
 			check(stage.enemies.size() == stage.DEFINITION.enemy_spawns.size(), "%s crea sus enemigos" % level_id)
 			main.queue_free()
 			await process_frame
-		ProjectSettings.set_setting("super_diego/preview_routes", false)
-	DirAccess.remove_absolute(scratch + ".json")
+	check(progress.levels.is_empty() and not FileAccess.file_exists(progress.path), "Abrir escenas no escribe victorias")
 	await preload("res://tools/tests/audio_cleanup.gd").flush(self)
 	print("CAMPAÑA: %d comprobaciones, %d fallos" % [checks, failures])
 	quit(0 if failures == 0 else 1)

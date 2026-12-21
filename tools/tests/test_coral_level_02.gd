@@ -7,7 +7,7 @@ var _storage: String
 
 
 func _run() -> void:
-	# Este guion comprueba expresamente los bloqueos de la campaña normal.
+	# Comprueba el acceso libre y que se mantiene el foco tras jugar.
 	ProjectSettings.set_setting("super_diego/preview_routes", false)
 	root.size = Vector2i(1280, 720)
 	root.content_scale_size = Vector2i(1280, 720)
@@ -19,9 +19,8 @@ func _run() -> void:
 	current_scene = menu
 	await step(3)
 	check(menu.level_buttons.size() == 4 and not menu.level_buttons[0].disabled
-		and menu.level_buttons[1].disabled, "Perfil nuevo: 2-1 disponible y 2-2 bloqueada")
-	menu._request_level(LEVEL)
-	check(current_scene == menu and not menu._loading, "El selector rechaza un acceso bloqueado")
+		and not menu.level_buttons[1].disabled, "Perfil nuevo: 2-1 y 2-2 disponibles")
+	check(progress.levels.is_empty() and not FileAccess.file_exists(_storage), "El selector abierto no guarda victorias")
 	check(progress.record_completion("world_02_level_01", {"seconds": 250, "keys": 3}) == OK,
 		"Guardar 2-1 con el esquema existente")
 	menu.queue_free()

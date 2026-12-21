@@ -21,21 +21,24 @@ func _run() -> void:
 			menu.progress = progress
 			root.add_child(menu)
 			await process_frame
+			if menu.level_buttons.size() != 4:
+				push_error("Faltan tarjetas en " + id)
+				quit(1)
+				return
 			for i in 4:
-				var available := i < 3 if preview else (index < 2 and i == 0)
-				if menu.level_buttons[i].disabled == available:
+				if menu.level_buttons[i].disabled or not "Disponible" in menu.level_buttons[i].accessibility_name:
 					push_error("Disponibilidad incorrecta en %s · %d" % [id, i])
 					quit(1)
 					return
-			if preview and not menu.level_buttons[0].has_focus():
+			if not menu.level_buttons[0].has_focus():
 				push_error("Foco inicial incorrecto en " + id)
 				quit(1)
 				return
 			menu.queue_free()
 			await process_frame
-	if FileAccess.file_exists(path):
+	if not progress.levels.is_empty() or FileAccess.file_exists(path):
 		push_error("El mapa ha escrito progreso")
 		quit(1)
 		return
-	print("REVISIÓN · 64 accesos, 8 focos de inicio, sin escritura en el perfil")
+	print("REVISIÓN · 64 accesos, 16 focos de inicio, sin escritura en el perfil")
 	quit()
