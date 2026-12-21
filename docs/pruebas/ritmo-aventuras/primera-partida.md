@@ -11,7 +11,15 @@ La ruta automatizada confirma colisiones y mandos, no qué entiende de un vistaz
 | 4-2 nicho x11900 | ¿Se ve el primer apoyo seguro antes de bajar? ¿Se entiende que la pasarela no es el carámbano que golpea? | Si se confunden, separar a fondo alcoba, pieza y peligro o anticipar la cámara, sin instaurar espera obligatoria. |
 | 4-3 arista x18140 | ¿Se distinguen los dos grupos de apoyo y el intervalo entre ellos? ¿Se ve el carril de rescate al saltar? | Diferencia de silhouette y grieta; no sustituir por dos plataformas sin fractura. |
 | 8-1 roca x14934 | ¿Se lee dónde cae Diego sin buscar volver a la rueda del cruce anterior? | Priorizar escalón y canto frío en aproximación; preservar la válvula reversible anterior. |
+| 8-2 banco x6288–6608 | ¿Puedes elegir uno de los cuatro mandos sin activar otro, también con la cruceta invertida? Prueba el banco al volver, sin explicarlo antes. | Dar más margen táctil o separar rueda y palanca por silueta; no cambiar el gesto de los demás mandos. |
 | 8-2 prensa x19772 | ¿Se ve qué bandeja se mueve y que el peso la inicia? ¿Se puede elegir el recorrido bajo sin prestar atención a un contador? | Señal discreta de contacto, vapor y vástago; evitar texto en cada aparición. |
+| 8-3 dos respiraderos x4042–4797 | ¿Se ve la roca central antes del primer salto? ¿Se distingue de qué boca viene el próximo aviso con el pulgar ya sobre Salto? Probar enlazar o esperar desde la roca. | Mejorar el contraste y dirección del aviso, sin introducir cuenta atrás ni acortar el refugio. |
 | 8-3 techo x23895, gigante x26695 | ¿Alguien identifica que cabe agachado sin confundirse con pilares dibujados? ¿Lee anuncio del gigante y elige esperar o roca fría? | Conservar aviso por forma y sintonizar lectura del hueco; no hacer daño inevitable ni retirar puentes con peso. |
 
 Medir por intento: primera decisión, primera caída, motivo expresado sin sugerir respuesta, reintento desde farol, si descubrió o usó segundo camino, confort del pulgar izquierdo y acción derecha. Anotar dispositivo, escala real y movimiento reducido/normal. Por separado mirar tiempos de fotograma en frío y tras varias fases: un enlace rápido que conlleva caída incontrolable no se compensa con más FPS.
+
+Para valorarlo sin confundir dificultad y monotonía, repetir un tramo corto de cada
+uno de estos tres mundos, alternando el orden entre partidas. Anotar por separado:
+«no vi el apoyo», «entendí y fallé» y «hice lo mismo que antes». Solo la tercera
+respuesta señala repetición de la decisión; la primera orienta cámara o arte y la
+segunda solo pide ajuste si el reto sigue siendo injusto tras ver el aviso.
