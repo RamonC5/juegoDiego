@@ -81,8 +81,18 @@ func _check_playable_checkpoints(stage: ForestStage, faroles: Array[Vector2], id
 	_check(safe, id + ": solo dos claros de guardado dentro del recorrido")
 	if stage.DEFINITION.world_id == "world_04":
 		var rink := stage.get_node_or_null("IcePeaksRuns") as IcePeaksRuns
-		_check(rink != null and rink.snow_bays.size() == 4 and rink.snow_at(rest[1]),
-			id + ": cuatro puntos de nieve, el intermedio sin guardado")
+		var snow_ok := rink != null and rink.snow_bays.size() == 4 \
+			and faroles.all(func(at: Vector2): return rink.snow_at(at)) and rink.snow_at(stage.DEFINITION.goal)
+		if snow_ok and stage.DEFINITION.level_number in [1, 2]:
+			var middle := stage.to_global(rest[1])
+			var ray := PhysicsRayQueryParameters2D.create(middle - Vector2(0, 7), middle + Vector2(0, 10), 1)
+			var floor := stage.get_world_2d().direct_space_state.intersect_ray(ray)
+			# The spare braking bank moved to the new teaching/decision beat;
+			# the original third physical clearing remains independently.
+			snow_ok = not floor.is_empty() and not rink.snow_at(rest[1])
+		elif snow_ok:
+			snow_ok = rink.snow_at(rest[1])
+		_check(snow_ok, id + ": cuatro zonas de nieve y los tres claros físicos, con dos faroles")
 	return safe
 
 
