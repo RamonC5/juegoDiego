@@ -24,6 +24,11 @@
       "ruta": "docs/specs/gameplay/08-volcan.md",
       "revision": "d68cad0",
       "observacion": "Intervención en la ruta real de los puentes; los secretos y sus tótems no se modifican."
+    },
+    {
+      "ruta": "docs/pruebas/ritmo-aventuras/volcan.md",
+      "revision": "codex/ritmo-aventuras desde 3ba37222d5",
+      "observacion": "Un relevo intermedio con prueba en ruta; las estimaciones del documento no son tiempos simulados ni de primera partida."
     }
   ],
   "mundo_id": "world_08",
@@ -33,8 +38,8 @@
     "world_08_level_01"
   ],
   "dinamicas_nuevas_obligatorias": [
-    "basalto_termico_obsidiana",
-    "puentes_basculantes_obsidiana"
+    "puentes_basculantes_obsidiana",
+    "prensa_de_embarque"
   ],
   "segmentos": [
     {
@@ -150,9 +155,10 @@
         1.57
       ],
       "dinamicas": [
-        "basalto_termico_obsidiana"
+        "basalto_termico_obsidiana",
+        "prensa_de_embarque"
       ],
-      "proposito": "Leer el ciclo de calor en las placas y saltar a un refugio de roca negra antes del siguiente tramo."
+      "proposito": "Tras el segundo farol, cruzar x19772–20532 subiendo por una prensa que espera contacto, o pasar por el salto bajo sin esperar un ciclo. El puente final con vapor periódico permanece intacto."
     },
     {
       "id": "obsidiana_10",
@@ -307,7 +313,8 @@
     ],
     "evidencias": [
       "tools/tests/test_world_08.gd",
-      "Godot 4.7.2: test_biome_wind_heat.gd verifica los tramos renovados en la escena real, sin interferencia enemiga."
+      "Godot 4.7.2: test_biome_wind_heat.gd verifica los tramos renovados en la escena real, sin interferencia enemiga.",
+      "docs/pruebas/ritmo-aventuras/volcan.md"
     ]
   },
   "zonas_secretas": [

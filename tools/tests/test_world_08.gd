@@ -106,10 +106,20 @@ func _run_route(d: ForestLevelDefinition) -> bool:
 		for crossing in crossings:
 			if crossing.left_bank < start or crossing.right_bank >= end:
 				continue
-			var route_mode := 2 if d.level_number > 1 and crossings_seen % 2 == 0 else 1
-			if not check(await _cross_pressure(crossing, route_mode),
-					"Cruce activado por válvula: %.0f → %.0f; circuito %d" % [crossing.left_bank, crossing.right_bank, route_mode]):
-				return false
+			if crossing.has_method("quiet_lava_vent"):
+				var alternative := OS.get_environment("SUPER_DIEGO_VOLCAN_ROUTE") == "alt"
+				if not check(await _cross_rhythm(crossing, alternative),
+						"Sustitución 8-%d %.0f → %.0f con entradas normales%s" % [
+							d.level_number, crossing.left_bank, crossing.right_bank, " (alternativa)" if alternative else ""]):
+					return false
+			else:
+				var route_mode := 2 if d.level_number > 1 and crossings_seen % 2 == 0 else 1
+				var finale_bridge: bool = is_instance_valid(crossing.get("bridge_route"))
+				var pass_description := "Cruce principal: %.0f → %.0f; circuito %d" % [crossing.left_bank, crossing.right_bank, route_mode]
+				if finale_bridge:
+					pass_description = "Puente principal %.0f → %.0f" % [crossing.left_bank, crossing.right_bank]
+				if not check(await _cross_pressure(crossing, route_mode), pass_description):
+					return false
 			crossings_seen += 1
 		# La losa cerrada mantiene el paso recto; agacharse para entrar es optativo.
 		var secret: CampaignSecret = (stage as CampaignStage).campaign_secret
@@ -167,6 +177,89 @@ func _cross_pressure(crossing: ObsidianVolcano, route_mode: int) -> bool:
 			print("fallo apoyo ", deck, " real ", hero.position)
 			return false
 	return await _jump_landing(Vector2(crossing.right_bank + 70, 600)) and hero.health == 2
+
+
+func _cross_rhythm(crossing: ObsidianVolcano, alternative: bool) -> bool:
+	var left := crossing.left_bank
+	var right := crossing.right_bank
+	var high: Array[Rect2] = crossing.call("supports_for", 2)
+	var low: Array[Rect2] = crossing.call("supports_for", 1)
+	if not await _move_to(left - 38.0):
+		return false
+	var stage_health := hero.health
+	match stage.DEFINITION.level_number:
+		1:
+			if alternative:
+				if not await _over_ridge(high):
+					return false
+			else:
+				if not await _move_to(left + 352.0):
+					return false
+				if not check(hero.is_on_floor() and absf(hero.position.y - low[1].position.y) < 4.0,
+						"8-1: caída voluntaria a la repisa, sin válvula ni daño"):
+					return false
+				if not await _move_to(low[2].end.x - 26.0):
+					return false
+		2:
+			var approach := low[0].end.x - (12.0 if alternative else 29.0)
+			if not await _move_to(approach):
+				return false
+			if alternative:
+				# Un salto alto de más toma el balcón: para seguir por el
+				# paso bajo se cruza sobre la bandeja con un solo salto.
+				if not await _jump_landing(Vector2(low[1].position.x + 28.0, low[1].position.y), null, false):
+					return false
+				if not check(is_zero_approx(float(crossing.get("ride"))), "8-2: itinerario bajo sin pisar ni esperar la prensa"):
+					return false
+				if not await _move_to(low[1].end.x - 26.0):
+					return false
+			else:
+				var tray := crossing.get("lift_body") as AnimatableBody2D
+				var dock: Vector2 = crossing.get("lift_dock")
+				if not await _jump_landing(dock, tray):
+					return false
+				for tick in 95:
+					await physics_frame
+					if _floor_is(tray) and hero.position.y <= high[0].position.y + 3.0:
+						break
+				if not check(_floor_is(tray) and hero.position.y <= high[0].position.y + 3.0,
+						"8-2: la prensa parte de abajo y asciende con los pies en contacto"):
+					return false
+				if not await _jump_landing(Vector2(high[1].position.x + 46.0, high[1].position.y)):
+					return false
+				if not await _move_to(high[1].end.x - 33.0):
+					return false
+		3:
+			if alternative:
+				if not await _move_to(left + 179.0):
+					return false
+				var crossed := false
+				hero.controls.set_virtual_action(&"crouch", true)
+				hero.controls.set_virtual_axis(1.0)
+				for tick in 285:
+					await physics_frame
+					if hero.position.x > high[1].end.x + 27.0:
+						crossed = hero.crouching and hero.is_on_floor() and absf(hero.position.y - low[1].position.y) < 4.0
+						break
+				hero.controls.clear_virtual()
+				await step(6)
+				if not check(crossed and not hero.crouching, "8-3: paso agachado y recuperación de postura al salir"):
+					return false
+				if not await _move_to(low[2].end.x - 23.0):
+					return false
+			else:
+				if not await _over_ridge(high):
+					return false
+	return await _jump_landing(Vector2(right + 58.0, 600.0)) and hero.health == stage_health
+
+
+func _over_ridge(decks: Array[Rect2]) -> bool:
+	for deck: Rect2 in decks:
+		if not await _jump_landing(Vector2(deck.position.x + minf(deck.size.x * 0.53, 56.0), deck.position.y)):
+			return false
+		if not await _move_to(deck.end.x - 31.0):
+			return false
+	return true
 
 
 func _lift_steam(crossing: ObsidianVolcano, index: int, upper: Rect2) -> bool:
@@ -276,7 +369,7 @@ func _advance_on_bridge(deck: AnimatableBody2D, x: float) -> bool:
 	return false
 
 
-func _jump_landing(at: Vector2, deck: AnimatableBody2D = null) -> bool:
+func _jump_landing(at: Vector2, deck: AnimatableBody2D = null, allow_double := true) -> bool:
 	hero.controls.set_virtual_action(&"jump", false)
 	await physics_frame
 	hero.controls.set_virtual_action(&"jump", true)
@@ -287,7 +380,7 @@ func _jump_landing(at: Vector2, deck: AnimatableBody2D = null) -> bool:
 		await physics_frame
 		if hero.dead or hero.health < health_at_takeoff:
 			break
-		if i == 30 and absf(diff) > 85.0 and not hero.is_on_floor():
+		if allow_double and i == 30 and absf(diff) > 85.0 and not hero.is_on_floor():
 			hero.controls.set_virtual_action(&"jump", false)
 			await physics_frame
 			hero.controls.set_virtual_action(&"jump", true)

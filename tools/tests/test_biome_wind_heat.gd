@@ -135,7 +135,7 @@ func _return_via_sail(course: Node) -> void:
 func _check_heat(id: String) -> void:
 	var crossings: Array = stage.get_meta(&"obsidian_pressure_crossings", [])
 	var number := stage.DEFINITION.level_number
-	check(crossings.size() == [4, 6, 7][number - 1], id + ": todas las lenguas de lava y cadenas de roca tienen válvulas")
+	check(crossings.size() == [4, 6, 7][number - 1], id + ": se mantienen todos los tramos físicos de lava")
 	for mover in stage.moving_platforms:
 		if mover.has_meta(&"heat_crossing"):
 			check(not mover.visible and mover.collision_layer == 0, id + ": no queda un transporte automático por lava")

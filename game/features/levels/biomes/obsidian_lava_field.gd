@@ -95,7 +95,11 @@ func surface(pool: Dictionary) -> float:
 func vents_open(pool: Dictionary) -> bool:
 	var crossing = pool.cross
 	# El lecho drenado es la alternativa que evita las erupciones.
-	return pool.vented and not (is_instance_valid(crossing) and crossing.phase_number == 3
+	if not pool.vented:
+		return false
+	if is_instance_valid(crossing) and crossing.has_method("quiet_lava_vent") and crossing.quiet_lava_vent():
+		return false
+	return not (is_instance_valid(crossing) and crossing.phase_number == 3
 		and crossing.mode == 1 and crossing.lava_surface() > 766.0)
 
 
