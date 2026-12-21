@@ -4,6 +4,7 @@ extends "res://game/boot/practice.gd"
 const OBJECTIVES := preload("res://game/features/story/campaign_objectives.gd")
 const STORY := preload("res://game/features/story/campaign_story.gd")
 const REPLAY := preload("res://game/features/replay/replay_challenge.gd")
+const REVIEW_HUD_WORLDS := ["world_01", "world_04", "world_08"]
 
 @export var level_definition: ForestLevelDefinition = preload("res://game/data/worlds/world_01/level_01.tres")
 
@@ -16,6 +17,10 @@ var _wardrobe_button: Button
 var _reward_toast: Button
 var _toast_seconds: float = 0.0
 var _reward_queue: Array[String] = []
+var _story_notice_visible := false
+var _intro_toast := false
+var _story_trail: Node2D
+var _compact_review_hud := false
 var _applied_outfit: String = ""
 var backdrop: ForestBackdrop
 var _leaves_counter: HudCounter
@@ -29,6 +34,8 @@ var _top_panel: PanelContainer
 var _key_counter: Label
 var _look_ahead: float = 0.0
 var _lava_framing := 0.0
+var _ice_framing := 0.0
+var _ice_course: Node2D
 var _objective: Label
 var _pause_objective: Label
 var _next_level_button: Button
@@ -60,6 +67,8 @@ func _ready() -> void:
 	stage.collection_progress = collection_progress
 	stage.name = level_definition.display_name.replace(" ", "")
 	add_child(stage)
+	if level_definition.world_id == "world_04" and level_definition.level_number == 3:
+		_ice_course = stage.get_node_or_null("IcePeaksRuns") as Node2D
 	player = PLAYER_SCENE.instantiate()
 	stage.add_child(player)
 	stage.start(player)
@@ -89,7 +98,7 @@ func _ready() -> void:
 	)
 	_apply_collection()
 	if collection_progress.count("leaf") == 0:
-		_show_reward_toast("Reúne 12 coleccionables para desbloquear tu primer pañuelo · Colección")
+		_show_reward_toast("Reúne 12 coleccionables para desbloquear tu primer pañuelo · Colección", true)
 	settings.changed.connect(_apply_settings)
 	_apply_settings()
 	player.health_changed.connect(_update_health)
@@ -105,6 +114,13 @@ func _ready() -> void:
 	_update_keys(0, KeyExitDoor.REQUIRED_KEYS)
 	_show_hint("%s · %s. %s. Las llaves abren el paso, pero lo que buscas es el rastro de Tuti. Puedes invertir los lados en pausa." % [_level_label(), level_definition.subtitle, OBJECTIVES.headline(level_definition.level_id)])
 	STORY.install(self)
+	# Limit the shared presentation change to the worlds being reviewed.
+	if level_definition.world_id in REVIEW_HUD_WORLDS:
+		_story_trail = stage.get_node_or_null("TutiStoryTrail") as Node2D
+		if is_instance_valid(_story_trail):
+			_story_trail.connect("notice_visibility_changed", _on_story_notice_visibility)
+			_story_trail.connect("notice_layout_changed", _layout_reward_toast, CONNECT_DEFERRED)
+			_on_story_notice_visibility(_story_trail.call("notice_visible"))
 
 
 func _process(delta: float) -> void:
@@ -117,7 +133,7 @@ func _process(delta: float) -> void:
 	if not get_tree().paused:
 		_tip_seconds = maxf(0.0, _tip_seconds - delta)
 		_message.visible = false
-		if _toast_seconds > 0.0:
+		if _toast_seconds > 0.0 and not (_story_notice_visible and _intro_toast):
 			_toast_seconds = maxf(0.0, _toast_seconds - delta)
 			if is_zero_approx(_toast_seconds):
 				_reward_toast.hide()
@@ -153,6 +169,13 @@ func _update_camera(delta: float) -> void:
 			var offset := clampf(lower_edge - half_height - at_y, 0.0, 212.0)
 			_lava_framing = move_toward(_lava_framing, offset, delta * 580.0)
 			at_y += _lava_framing
+		if is_instance_valid(_ice_course) and _ice_course.has_method("camera_floor"):
+			var half_height := get_viewport_rect().size.y * 0.5
+			var lower: float = _ice_course.call("camera_floor", player.position)
+			var limit := 151.0 + maxf(0.0, 360.0 - half_height)
+			var target := clampf(lower - half_height - at_y, 0.0, limit)
+			_ice_framing = move_toward(_ice_framing, target, delta * 520.0)
+			at_y += _ice_framing
 		_camera.position.y = clampf(at_y, -170.0, 1020.0)
 
 
@@ -219,7 +242,7 @@ func _update_objective(ready_for_exit: bool) -> void:
 		return
 	var headline := OBJECTIVES.step(stage.DEFINITION.level_id, stage.collected_keys.size())
 	_objective.text = headline
-	_objective.visible = not headline.is_empty()
+	_objective.visible = not _compact_review_hud and not headline.is_empty()
 	_objective.accessibility_name = "Rescatar a la abuela Tuti. " + headline
 	if is_instance_valid(_pause_objective):
 		var gate: String
@@ -533,13 +556,41 @@ func _layout_hud() -> void:
 		var inverse: Transform2D = get_viewport().get_screen_transform().affine_inverse()
 		safe = inverse * Rect2(physical)
 	_top_panel.position = safe.position + Vector2(16, 12)
-	_hud_title.visible = safe.size.x >= 1100 or (is_instance_valid(_replay) and _replay.trial)
+	var revised := level_definition.world_id in REVIEW_HUD_WORLDS
+	_compact_review_hud = revised and safe.size.x < 1100
+	_hud_title.visible = revised or safe.size.x >= 1100 or (is_instance_valid(_replay) and _replay.trial)
+	if revised and is_instance_valid(_objective):
+		# Keep the short phase identity, not a cropped mission sentence.
+		# The full objective remains on the pause screen and accessible.
+		_objective.visible = not _compact_review_hud and not _objective.text.is_empty()
 	_top_panel.size = Vector2(safe.size.x - 32, 70)
 	_message.position = _top_panel.position + Vector2(0, _top_panel.size.y + 10)
 	_message.size = Vector2(minf(760, safe.size.x - 32), 0)
-	if is_instance_valid(_reward_toast):
-		_reward_toast.position = _top_panel.position + Vector2(0, _top_panel.size.y + 12)
-		_reward_toast.size = Vector2(minf(650, safe.size.x - 32), 72)
+	_layout_reward_toast()
+	if is_instance_valid(_story_trail):
+		_layout_reward_toast.call_deferred()
+
+
+func _layout_reward_toast() -> void:
+	if not is_instance_valid(_reward_toast) or not is_instance_valid(_top_panel):
+		return
+	var edge := _top_panel.position + Vector2(0, _top_panel.size.y + 12)
+	var width := minf(650, _top_panel.size.x)
+	if _story_notice_visible and not _intro_toast and is_instance_valid(_story_trail):
+		var story: Rect2 = _story_trail.call("notice_rect")
+		if story.has_area():
+			# Actual unlocks remain actionable; put the compact confirmation in
+			# the right gutter, or below the story when the gutter is too narrow.
+			var right := _top_panel.position.x + _top_panel.size.x
+			var gutter := right - story.end.x - 12.0
+			width = minf(350.0, _top_panel.size.x)
+			if gutter >= 252.0:
+				width = minf(width, gutter)
+			else:
+				edge.y = story.end.y + 10.0
+			edge.x = right - width
+	_reward_toast.position = edge
+	_reward_toast.size = Vector2(width, 72)
 
 
 func _toggle_pause() -> void:
@@ -584,7 +635,7 @@ func _resume() -> void:
 		stage.respawn_player()
 	_collection_menu.hide()
 	super._resume()
-	if _toast_seconds > 0.0:
+	if _toast_seconds > 0.0 and not (_story_notice_visible and _intro_toast):
 		_reward_toast.show()
 
 
@@ -604,17 +655,30 @@ func _on_reward_unlocked(id: String) -> void:
 	var name: String = "Luci despierta" if id == "luci" else CollectionRewards.outfit(id).name
 	var rarity: String = "" if id == "luci" else str(CollectionRewards.outfit(id).get("rarity", ""))
 	var message: String = ("¡Traje %s desbloqueado! %s · Ver colección" % [rarity, name]) if not rarity.is_empty() else "¡%s! · Toca para ver tu colección" % name
-	if _toast_seconds > 0.0:
+	if _toast_seconds > 0.0 and not (_intro_toast and is_instance_valid(_story_trail)):
 		_reward_queue.append(message)
 	else:
 		_show_reward_toast(message)
 
 
-func _show_reward_toast(text: String) -> void:
+func _on_story_notice_visibility(visible: bool) -> void:
+	_story_notice_visible = visible
+	if not is_instance_valid(_reward_toast) or not is_instance_valid(player) or not is_instance_valid(stage):
+		return
+	# Keep the onboarding message and its remaining time. An earned
+	# reward uses the other slot without covering the story or the action.
+	_layout_reward_toast()
+	_reward_toast.visible = not (visible and _intro_toast) and _toast_seconds > 0.0 and not get_tree().paused \
+		and not player.dead and not stage.completed
+
+
+func _show_reward_toast(text: String, introduction := false) -> void:
+	_intro_toast = introduction
 	_reward_toast.text = text
 	_reward_toast.accessibility_name = text
-	_reward_toast.show()
 	_toast_seconds = 6.0
+	_layout_reward_toast()
+	_reward_toast.visible = not (_story_notice_visible and _intro_toast)
 
 
 func _open_wardrobe() -> void:

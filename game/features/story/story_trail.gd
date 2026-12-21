@@ -3,6 +3,8 @@ extends Node2D
 ## Se enciende al acercarse con el control normal, incluso si Diego salta.
 
 signal opening_finished
+signal notice_visibility_changed(visible: bool)
+signal notice_layout_changed
 
 const ACTOR := preload("res://game/features/story/tuti_actor.gd")
 const BANNER := preload("res://game/features/story/story_banner.gd")
@@ -35,12 +37,24 @@ func _ready() -> void:
 	_banner = BANNER.new()
 	_banner.controls = controls
 	add_child(_banner)
+	_banner.panel.visibility_changed.connect(func(): notice_visibility_changed.emit(notice_visible()))
+	_banner.panel.item_rect_changed.connect(func(): notice_layout_changed.emit())
 	if opening:
 		_install_opening()
 		return
 	# El Bosque ya jugado conserva un inicio rápido. Cada mundo nuevo deja
 	# su propia señal en el camino, sin cuarto coleccionable ni colisión.
 	_add_waymark(false)
+
+
+
+func notice_visible() -> bool:
+	return is_instance_valid(_banner) and _banner.panel.is_visible_in_tree()
+
+
+
+func notice_rect() -> Rect2:
+	return _banner.panel.get_global_rect() if notice_visible() else Rect2()
 
 
 func _install_opening() -> void:

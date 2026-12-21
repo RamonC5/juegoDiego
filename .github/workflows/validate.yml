@@ -243,7 +243,7 @@ jobs:
             docs/dinamicas/{ramas_elasticas,fruta_tensada_bosque,cruce_copas_ave_bosque}.json \
             docs/niveles/world_01_level_0{1,2,3}.json
           for fps in 30 60; do
-            for suite in test_forest_mechanics_acceptance test_forest_campaign_acceptance; do
+            for suite in test_forest_mechanics_acceptance test_forest_campaign_acceptance test_revision_notice_priority; do
               export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/forest-tests.XXXXXX")"
               log=".godot-logs/$suite-$fps.log"
               timeout 230s "$GODOT_BIN" --headless --path . --fixed-fps "$fps" \
@@ -539,6 +539,13 @@ jobs:
                   "game/assets/audio/mount/shoo.ogg",
               ]
               assets.extend(mount)
+              forest = Path("game/assets/textures/environments/bosque_esmeralda/mechanisms")
+              assets.extend((forest / f"canopy_{part}_v003.webp").as_posix()
+                            for part in ("anchor", "brace", "bud", "knot", "limb"))
+              assets.append("game/assets/textures/characters/plumin/canopy_flight_v003.webp")
+              ice = Path("game/assets/textures/environments/cumbres_de_hielo")
+              assets.extend((ice / f"{part}_v002.webp").as_posix()
+                            for part in ("carambano", "gruta_glaciar", "pilar_transbordador", "transbordador"))
               volcano = Path("game/assets/textures/environments/volcan_de_obsidiana")
               assets.extend((volcano / f"{part}.webp").as_posix()
                             for part in ("chain", "deck", "piston", "pivot", "shelf"))
@@ -689,7 +696,10 @@ jobs:
           if ($env:GITHUB_REF_NAME -eq 'codex/gameplay-hielo' -or $env:GITHUB_HEAD_REF -eq 'codex/gameplay-hielo') {
             $suites = @('test_ice_mechanics_acceptance', 'test_ice_campaign_acceptance')
           } elseif ($env:GITHUB_REF_NAME -eq 'codex/gameplay-bosque' -or $env:GITHUB_HEAD_REF -eq 'codex/gameplay-bosque') {
-            $suites = @('test_forest_mechanics_acceptance', 'test_forest_campaign_acceptance')
+            $suites = @(
+              'test_forest_mechanics_acceptance', 'test_forest_campaign_acceptance',
+              'test_ice_mechanics_acceptance', 'test_ice_campaign_acceptance',
+              'test_volcan_tilting_bridges', 'test_world_08', 'test_revision_notice_priority')
           }
           foreach ($fps in @(30, 60)) {
             foreach ($suite in $suites) {
