@@ -52,6 +52,7 @@ func _run() -> void:
 			_check(await _until(sword, "attack"), "Se puede observar la carga desde el refugio")
 			await _until(sword, "recover")
 			_check(hero.health == hero.maximum_health, "Sin daño dentro del refugio")
+			await _offscreen(game._camera, sword)
 			var key := stage.level_keys[0]
 			var guard := stage.hunters.filter(func(a): return a.water.has_key)[0] as HUNTER
 			await _place(guard,key.position)
@@ -173,3 +174,12 @@ func _round_trip() -> void:
 		_check(adverse, "Nada contra corriente")
 		return
 	_check(false, "Falta el canal de prueba")
+
+
+func _offscreen(camera: Camera2D, sword: HUNTER) -> void:
+	await _place(sword, sword.home - Vector2(175,0))
+	_check(await _until(sword, "attack"), "Comienza una carga visible")
+	camera.offset = Vector2(1600,0)
+	await _until(sword, "recover")
+	_check(hero.health == hero.maximum_health, "Una carga fuera del encuadre no daña")
+	camera.offset = Vector2.ZERO

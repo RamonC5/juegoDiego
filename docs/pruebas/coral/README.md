@@ -49,7 +49,7 @@ python3 -m unittest discover -s .agents/skills/crear-dinamicas-salto-heroes/scri
 python3 -m unittest discover -s tools/ci -p 'test_android_readiness.py'
 ```
 
-Por tasa se superaron las 119 comprobaciones de travesía y las 80 de encuentros. La prueba localizada sitúa a Diego en cada zona y aísla a los depredadores de la fauna anterior. Para comprobar el impacto lo mantiene quieto. Para esquivar, vuelve a activar la física y envía dirección de nado. Comprueba los cuatro daños y esquivas, rumbo fijo, vuelta con llave, alternancia de ventanas, protección, retirada al salir del agua, choque y regreso contra corriente. Las capturas son de encuentros preparados en las escenas reales con Mesa llvmpipe y Compatibility. El entorno Wayland virtual registró avisos de señal 11 al inicializar el renderizado aunque se guardaron las tres imágenes. Las pruebas sin pantalla finalizaron sin esos avisos.
+Por tasa se superaron las 119 comprobaciones de travesía y las 83 de encuentros. La prueba localizada sitúa a Diego en cada zona y aísla a los depredadores de la fauna anterior. Para comprobar el impacto lo mantiene quieto. Para esquivar, vuelve a activar la física y envía dirección de nado. Comprueba los cuatro daños y esquivas, rumbo fijo, carga fuera de cámara, vuelta con llave, alternancia de ventanas, protección, retirada al salir del agua, choque y regreso contra corriente. Las capturas son de encuentros preparados en las escenas reales con Mesa llvmpipe y Compatibility. El entorno Wayland virtual registró avisos de señal 11 al inicializar el renderizado aunque se guardaron las tres imágenes. Las pruebas sin pantalla finalizaron sin esos avisos.
 
 Las 15 suites siguientes sumaron 1638 comprobaciones sin fallos a 60 FPS.
 
