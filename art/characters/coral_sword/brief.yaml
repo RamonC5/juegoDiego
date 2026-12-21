@@ -1,0 +1,14 @@
+schema_version: 1
+project: Super Diego
+character_id: coral_sword
+role: enemy
+request_scope: integration
+world_ids: [world_02]
+design_status: proposed
+confirmed_user_requirements: [Ataques submarinos, Movimiento local, Aviso legible]
+proposed_design_choices: [Pez azul con vela amarilla y estoque recto]
+visual_direction: {medium: raster_2d_hd, view: side, facing: right, lighting: superior, option_a_reference: null}
+proposed_technical_defaults: {frame_size: [380, 204], pivot_px: [190, 102], format: PNG_RGBA, transparent_background: true}
+motion_requirements: {technique: raster_mesh, amplitudes_and_phase_offsets: ["La cola oscila 6 px a 7 rad/s con fase 5u. La vela se abate hacia la cola hasta 12 px en horizontal y 14 px en vertical. Las aletas inferiores retroceden 7 px y suben 9 px."]}
+animations_requested: [idle, warn, attack, recover]
+gameplay_readability: {non_color_cues: ["Repliega la vela y las aletas"]}

@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "character_id": "coral_sword",
+  "role": "enemy",
+  "world_ids": [
+    "world_02"
+  ],
+  "design_status": "proposed",
+  "visual_reference": "game/assets/textures/characters/coral_sword/idle_v001.png",
+  "frame_size": [
+    380,
+    204
+  ],
+  "pivot_px": [
+    190,
+    102
+  ],
+  "display_scale": [
+    0.2789,
+    0.2794
+  ],
+  "animations": {
+    "base": {
+      "path": "game/assets/textures/characters/coral_sword/idle_v001.png",
+      "grid": [
+        1,
+        1
+      ],
+      "frames": 1,
+      "fps": 0,
+      "loop": false
+    }
+  },
+  "motion": {
+    "technique": "raster_mesh",
+    "resource": "game/features/levels/coral/coral_predator_art.gd",
+    "profile": "sword",
+    "actions": [
+      "idle",
+      "warn",
+      "attack",
+      "recover"
+    ],
+    "description": "La cola oscila 6 px a 7 rad/s con fase 5u. La vela se abate hacia la cola hasta 12 px en horizontal y 14 px en vertical. Las aletas inferiores retroceden 7 px y suben 9 px."
+  },
+  "generation": {
+    "tool": "image_gen",
+    "prompt": "art/characters/coral_predators/prompts.md",
+    "references": []
+  },
+  "validation": {
+    "report": {
+      "path": "game/assets/textures/characters/coral_sword/idle_v001.png",
+      "ok": true,
+      "errors": [],
+      "frames": [
+        {
+          "index": 0,
+          "alpha_bounds": [
+            9,
+            6,
+            374,
+            190
+          ],
+          "minimum_padding": 6
+        }
+      ],
+      "size": [
+        380,
+        204
+      ],
+      "mode": "RGBA",
+      "grid": [
+        1,
+        1
+      ],
+      "frame_size": [
+        380,
+        204
+      ],
+      "active_frames": 1
+    },
+    "changed_pixels": 832,
+    "qa": "art/characters/coral_predators/qa.md",
+    "pending": [
+      "Android",
+      "Windows"
+    ]
+  },
+  "integration_status": "godot_checked"
+}

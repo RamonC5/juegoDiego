@@ -190,3 +190,14 @@ y puede comerse a malvados normales sin alterar colisiones al crecer.
 ## Actuación de la revisión 0.45
 
 [Diego y Tuti](remaster/actores.md) · [Fauna de biomas y galería](remaster/fauna.md) · [Guardianes y fases](remaster/guardianes.md)
+
+## Depredadores de Costa de Coral
+
+[Animación y pruebas de lectura](../art/characters/coral_predators/qa.md) · [Encargo visual común](../art/characters/coral_predators/prompts.md)
+
+| Enemigo | ID | Señal de ataque | Arte |
+| --- | --- | --- | --- |
+| [Pez espada](../art/characters/coral_sword/ficha.md) | `coral_sword` | Repliega la vela y las aletas | [Pez azul con vela amarilla y estoque recto](../game/assets/textures/characters/coral_sword/idle_v001.png) |
+| [Morena](../art/characters/coral_eel/ficha.md) | `coral_eel` | Asoma la cabeza y abre las fauces | [Morena verde moteada con cresta violeta](../game/assets/textures/characters/coral_eel/idle_v001.png) |
+| [Medusa](../art/characters/coral_jelly/ficha.md) | `coral_jelly` | Ensancha la campana | [Medusa rosa con manchas turquesa y tentáculos ondulados](../game/assets/textures/characters/coral_jelly/idle_v001.png) |
+| [Tiburón](../art/characters/coral_shark/ficha.md) | `coral_shark` | Baja el morro y amplía el coletazo | [Tiburón índigo con rayas coral y cola turquesa](../game/assets/textures/characters/coral_shark/idle_v001.png) |

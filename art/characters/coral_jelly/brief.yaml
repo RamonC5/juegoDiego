@@ -1,0 +1,14 @@
+schema_version: 1
+project: Super Diego
+character_id: coral_jelly
+role: enemy
+request_scope: integration
+world_ids: [world_02]
+design_status: proposed
+confirmed_user_requirements: [Ataques submarinos, Movimiento local, Aviso legible]
+proposed_design_choices: [Medusa rosa con manchas turquesa y tentáculos ondulados]
+visual_direction: {medium: raster_2d_hd, view: side, facing: right, lighting: superior, option_a_reference: null}
+proposed_technical_defaults: {frame_size: [244, 254], pivot_px: [122, 127], format: PNG_RGBA, transparent_background: true}
+motion_requirements: {technique: raster_mesh, amplitudes_and_phase_offsets: ["El borde de la campana se expande un 32 % en v = 0,4 con pulsación del 6 % a 4 rad/s. Las puntas de los tentáculos oscilan 6 px a 5 rad/s con fase 8u − 4v."]}
+animations_requested: [idle, warn, attack, recover]
+gameplay_readability: {non_color_cues: ["Ensancha la campana"]}
