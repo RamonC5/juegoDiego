@@ -47,3 +47,12 @@ Las medidas del renderer Linux por software sirven para comparar, no para
 certificar fluidez en móviles. Quedan aparte la primera partida humana,
 la lectura con distintos jugadores y una prueba en dispositivo físico. El [primer perfil con reloj real](perfil-intermedio.md)
 documenta su propio SHA, antes de la segunda pasada de Volcán y el ajuste final del aviso glaciar.
+
+### Comprobación adicional del APK
+
+La prueba del APK abre Hielo 4-2 y Volcán 8-3 mediante sus tarjetas reales
+antes de volver al ensayo de Bosque 1-1. En cada una comprueba la escena y
+su fauna importada, toca el botón Salto y vuelve al mapa por Pausa. Solo la
+compilación Android de prueba registra coordenadas de esos controles. Esta
+comprobación distingue un problema al exportar o entrar de un fallo de ruta;
+no afirma que el emulador haya jugado las dos aventuras de principio a fin.

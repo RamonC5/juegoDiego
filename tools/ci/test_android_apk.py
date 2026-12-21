@@ -329,8 +329,8 @@ MAP_READY = re.compile(r"SUPER_DIEGO_MAP_READY worlds=8 unlocked=world_01,world_
                        r"forest=([0-9.]+),([0-9.]+) ruins=([0-9.]+),([0-9.]+)")
 
 
-def await_screen(marker: re.Pattern, label: str, previous: int = 0) -> tuple[re.Match, str]:
-    deadline = time.monotonic() + 30
+def await_screen(marker: re.Pattern, label: str, previous: int = 0, timeout: float = 30) -> tuple[re.Match, str]:
+    deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         record = logs()
         events = list(marker.finditer(record))
@@ -374,7 +374,49 @@ def play_prologue_from_map(prefix: str, width: int, height: int) -> str:
     return record
 
 
-def enter_forest_from_map(prefix: str) -> str:
+def exercise_updated_biome_from_map(level: str, prefix: str, width: int, height: int) -> tuple[dict, str]:
+    """Abre una fase real en el APK, salta con el pulgar y vuelve por Pausa."""
+    world = level.split("_level_", 1)[0]
+    coordinates = r"([0-9.]+),([0-9.]+)"
+    island = re.compile(rf"SUPER_DIEGO_RHYTHM_ISLAND world={re.escape(world)} center={coordinates}")
+    card = re.compile(rf"SUPER_DIEGO_RHYTHM_CARD level={re.escape(level)} center={coordinates}")
+    ready = re.compile(rf"SALTO_FOREST_READY level={re.escape(level)} enemies=(\d+) art=(\d+)")
+    jump = re.compile(r"SUPER_DIEGO_JUMP in_air=")
+    pause = re.compile(rf"SUPER_DIEGO_RHYTHM_PAUSE level={re.escape(level)} map={coordinates}")
+
+    tile, record = await_screen(island, f"el acceso a {world}")
+    previous_cards = len(card.findall(record))
+    previous_scenes = len(ready.findall(record))
+    previous_layouts = len(GESTURE_PATTERN.findall(record))
+    tap_coordinates(tile, width, height)
+    button, opened = await_screen(card, f"la tarjeta de {level}", previous_cards)
+    tap_coordinates(button, width, height)
+    scene, playing = await_screen(ready, f"la escena jugable de {level}", previous_scenes, timeout=90)
+    if int(scene[1]) <= 0 or int(scene[2]) <= 0:
+        raise RuntimeError(f"No se cargó fauna ilustrada al abrir {level}.")
+    layout, playing = await_screen(GESTURE_PATTERN, f"la zona Salto de {level}", previous_layouts)
+    jump_x, jump_y = float(layout[1]), float(layout[2])
+    if not (.60 < jump_x < .98 and .72 < jump_y < .98):
+        raise RuntimeError(f"Salto queda fuera de su lado en {level}.")
+    previous_jumps = len(jump.findall(playing))
+    ClassicGestures(width, height, (jump_x, jump_y)).jump()
+    _, jumped = await_screen(jump, f"un salto táctil en {level}", previous_jumps)
+    image = f"{prefix}_{level}_salto.png"
+    screenshot(image)
+
+    previous_pauses = len(pause.findall(jumped))
+    old_maps = len(MAP_READY.findall(jumped))
+    adb("shell", "input", "keyevent", "4")
+    back, paused = await_screen(pause, f"Pausa y Mapa de mundos en {level}", previous_pauses)
+    tap_coordinates(back, width, height)
+    _, back_at_map = await_screen(MAP_READY, f"volver de {level} al mapa", old_maps)
+    return {
+        "level": level, "art_enemies": int(scene[2]), "jump_verified": True,
+        "pause_map_return_verified": True, "screenshot": image,
+    }, opened + playing + jumped + paused + back_at_map
+
+
+def enter_forest_from_map(prefix: str, rhythm_out: list[dict] | None = None) -> str:
     """Recorrer entrada, mapa abierto y selector mediante toques reales en el APK."""
     dismiss_fullscreen_hint()
     film, collected = await_screen(FILM_READY, "la película decodificada durante el arranque")
@@ -405,6 +447,13 @@ def enter_forest_from_map(prefix: str) -> str:
     adb("shell", "input", "keyevent", "4")
     match, returned = await_screen(MAP_READY, "volver de Ruinas al mapa", previous)
     collected += opened + returned
+    if rhythm_out is not None:
+        for level in ("world_04_level_02", "world_08_level_03"):
+            result, record = exercise_updated_biome_from_map(level, prefix, width, height)
+            rhythm_out.append(result)
+            collected += record
+        match, returned = await_screen(MAP_READY, "el mapa antes de volver al Bosque")
+        collected += returned
     selectors_before = len(re.findall(r"SUPER_DIEGO_LEVELS_READY first=", logs()))
     adb("shell", "input", "tap", str(int(width * float(match[1]))), str(int(height * float(match[2]))))
     deadline = time.monotonic() + 30
@@ -434,9 +483,10 @@ def exercise(apk: Path, prefix: str, require_marker: bool) -> dict:
     adb("logcat", "-c")
     adb("shell", "monkey", "-p", PACKAGE, "-c", "android.intent.category.LAUNCHER", "1")
     collected = ""
+    rhythm_worlds = []
     try:
         if require_marker:
-            collected += enter_forest_from_map(prefix)
+            collected += enter_forest_from_map(prefix, rhythm_worlds)
         deadline = time.monotonic() + 180
         ready = False
         while time.monotonic() < deadline:
@@ -520,6 +570,7 @@ def exercise(apk: Path, prefix: str, require_marker: bool) -> dict:
             "tuti_intro_video_decoded_and_skipped": require_marker,
             "tuti_intro_before_entrance_verified": require_marker,
             "world_00_first_lamp_verified": require_marker,
+            "rhythm_worlds_verified": rhythm_worlds,
             "compact_route_goal_px": int(pace[1]) if pace else None,
             "platform_posture": posture,
             "visible_touch_pad": False if require_marker else None,

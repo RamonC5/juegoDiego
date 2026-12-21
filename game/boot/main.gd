@@ -39,6 +39,7 @@ var _ice_course: Node2D
 var _objective: Label
 var _pause_objective: Label
 var _next_level_button: Button
+var _audit_map_button: Button
 var _arsenal_result: HBoxContainer
 var _arsenal_result_text: Label
 var _replay: REPLAY
@@ -441,6 +442,8 @@ func _build_ui() -> void:
 	map_button.tooltip_text = map_button.accessibility_description
 	MARK.on_button(map_button, MARK.Kind.ROSE)
 	buttons.add_child(map_button)
+	if OS.has_feature("android") and OS.is_debug_build():
+		_audit_map_button = map_button
 	_next_level_button = _button("Siguiente aventura", _play_next_level)
 	MARK.on_button(_next_level_button, MARK.Kind.ARROW)
 	_next_level_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -625,6 +628,17 @@ func _open_menu(title: String, allow_resume: bool = true) -> void:
 	super._open_menu(title, allow_resume)
 	_resume_button.text = "Volver al farol" if player.dead else "Continuar"
 	MARK.on_button(_resume_button, MARK.Kind.LANTERN if player.dead else MARK.Kind.PLAY)
+	if is_instance_valid(_audit_map_button) and stage.DEFINITION.level_id in ["world_04_level_02", "world_08_level_03"]:
+		_log_rhythm_pause.call_deferred()
+
+
+func _log_rhythm_pause() -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not is_instance_valid(_audit_map_button) or not _audit_map_button.is_visible_in_tree():
+		return
+	var point := _audit_map_button.get_global_rect().get_center() / get_viewport_rect().size
+	print("SUPER_DIEGO_RHYTHM_PAUSE level=%s map=%.4f,%.4f" % [stage.DEFINITION.level_id, point.x, point.y])
 
 
 func _restart() -> void:

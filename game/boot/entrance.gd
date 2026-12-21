@@ -269,6 +269,14 @@ func _log_map_ready() -> void:
 		if not WorldCatalog.scene_for(world.id, world_map.progress, WorldCatalog.preview_routes()).is_empty():
 			available.append(world.id)
 	print("SUPER_DIEGO_MAP_READY worlds=8 unlocked=%s forest=%.4f,%.4f ruins=%.4f,%.4f" % [",".join(available), point.x, point.y, ruins.x, ruins.y])
+	if OS.has_feature("android") and OS.is_debug_build():
+		for index: int in [3, 7]:
+			var island: Button = world_map.world_buttons[index]
+			if island.disabled:
+				continue
+			var audit_point := island.get_global_rect().get_center() / get_viewport_rect().size
+			print("SUPER_DIEGO_RHYTHM_ISLAND world=%s center=%.4f,%.4f" % [
+				WorldCatalog.WORLDS[index].id, audit_point.x, audit_point.y])
 	if _prologue_button.is_visible_in_tree():
 		var prologue: Vector2 = _prologue_button.get_global_rect().get_center() / get_viewport_rect().size
 		print("SUPER_DIEGO_PROLOGUE_TILE center=%.4f,%.4f" % [prologue.x, prologue.y])
