@@ -36,6 +36,12 @@ const CHANNELS := {
 		[46380.0, 47070.0, 53.0, 27.0], [47400.0, 48100.0, -62.0, -19.0]],
 }
 
+const ENCOUNTERS := preload("res://game/features/levels/coral/coral_encounters.gd")
+const PREDATOR := preload("res://game/features/levels/coral/coral_predator.gd")
+const SHELL := preload("res://game/assets/textures/environments/costa_de_coral/concha_v002.webp")
+var hunters: Array[PREDATOR] = []
+var shelters: Array[Vector2] = []
+
 var dive_waters: Array[CoralWater] = []
 var ocean_paths: Array[CoralWater] = []
 ## Aberturas reales en el arrecife, en orden de x; sus luces están en la escena.
@@ -71,6 +77,42 @@ func _ready() -> void:
 		_adjust_offshore_definition()
 	super._ready()
 	_install_ocean_passages()
+	if _authored_campaign and DEFINITION.world_id == "world_02":
+		var layout := ENCOUNTERS.build(self)
+		shelters.assign(layout.shelters)
+		for point in shelters:
+			var nook := Node2D.new()
+			nook.position = point
+			nook.z_index = -1
+			nook.draw.connect(_draw_shelter.bind(nook))
+			add_child(nook)
+		for spec in layout.hunters:
+			var hunter := PREDATOR.new()
+			add_child(hunter)
+			hunter.setup(spec)
+			hunters.append(hunter)
+			biome_respawned.connect(hunter.reset_route)
+
+
+func sheltered(center: Vector2) -> bool:
+	for point in shelters:
+		var offset := (point - center).abs()
+		if offset.x <= 78.0 and offset.y <= 65.0:
+			return true
+	return false
+
+
+func _draw_shelter(nook: Node2D) -> void:
+	# Dos conchas y un arco de burbujas, visible también sin distinguir el color.
+	for i in 25:
+		var theta := lerpf(0.82 * PI, 2.18 * PI, i / 24.0)
+		var bubble := Vector2(90.0 * cos(theta), 82.0 * sin(theta))
+		var radius := 3.2 + 1.8 * cos(i * 2.3)
+		nook.draw_circle(bubble, radius + 1.6, Color("315b7370"))
+		nook.draw_arc(bubble, radius, 0, TAU, 12, Color("beffef"), 1.7, true)
+		nook.draw_circle(bubble - Vector2.ONE * radius * 0.4, 1.2, Color.WHITE)
+	for side in [-1, 1]:
+		nook.draw_texture_rect(SHELL, Rect2(side * 67 - 18, 38, 36, 36), false)
 
 
 
@@ -385,6 +427,9 @@ func start(hero: DiegoPlayer) -> void:
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	if is_instance_valid(player):
+		var safe := sheltered(player.global_position - PREDATOR.CENTER)
+		for hunter in hunters:
+			hunter.advance(delta, player, safe, seconds)
 		var water := water_at(player.position.x)
 		if water != null and water.sealed:
 			player.fall_limit_y = water.floor_y() + 80.0
@@ -419,9 +464,9 @@ func _on_swimming_changed(underwater: bool) -> void:
 		if not _ocean_hint_shown:
 			_ocean_hint_shown = true
 			hint_requested.emit([
-				"ARRECIFE · Busca el agua tranquila detrás del coral: las burbujas rectas marcan los refugios entre las corrientes.",
-				"CORRIENTES · Cambia de profundidad si el agua te frena. Las burbujas del pecio te muestran el rumbo.",
-				"FARO SUMERGIDO · Los focos ámbar anuncian el chorro. Cruza cuando se apague o baja hasta el siguiente refugio.",
+				"REFUGIO · Entre dos conchas estás a salvo. Cuando el pez pliegue las aletas, nada por encima o por debajo de la estela.",
+				"PECIO · La morena asoma y la medusa se abre antes de atacar. Descansa entre las conchas de cada rueda.",
+				"ZANJA · Lleva al tiburón hacia la roca agrietada. Sube con el chorro o vuelve al refugio de conchas.",
 			][DEFINITION.level_number - 1])
 		return
 	if underwater and not _dive_hint_shown:

@@ -71,6 +71,11 @@ func _needs_same_water() -> bool:
 	return is_instance_valid(water) and (kind != "brincamar" or deep_ambush)
 
 
+func _inside_sanctuary(at: Vector2) -> bool:
+	var coast := get_parent() as CoralStage
+	return super._inside_sanctuary(at) or (coast != null and coast.sheltered(at - Vector2(0, 49)))
+
+
 func _eligible() -> bool:
 	if not is_instance_valid(player) or player.dead or player.celebrating 			or _inside_sanctuary(player.global_position):
 		return false
