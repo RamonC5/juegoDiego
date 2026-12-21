@@ -27,10 +27,11 @@ Se mantienen las llaves, faroles y piezas de colección con sus IDs originales.
 [Pruebas y recorrido de Bosque](BOSQUE.md) · [Pruebas y recorrido de Hielo](hielo/README.md) ·
 [Pruebas y recorrido de Volcán](volcan.md) · [Encuentros de fauna grande](fauna.md).
 
-El Bosque conserva parte de sus portones; el máximo de portones sucesivos
-baja de 9/15/15 a 4/4/4 al intercalar estos cambios. Se retiran 16 dianas
-que repetían el cierre, sin quitar las de los puentes que siguen en uso.
-No se interpreta este recuento como porcentaje de diversión ni de variedad.
+El Bosque pasa de 9/15/15 a 7/12/12 portones. Los relevos nuevos dividen
+el inventario en tramos con hasta cuatro cierres; entre ellos también hay
+acciones antiguas como los barrancos. Se retiran 16 dianas que repetían
+la misma apertura, sin quitar las de los puentes que siguen en uso.
+El recuento por sí solo no mide la variedad percibida.
 
 ## Cómo se comprueba
 

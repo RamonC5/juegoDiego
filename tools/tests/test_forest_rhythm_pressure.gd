@@ -22,6 +22,7 @@ func _run() -> void:
 		await _start(2)
 		await _vine_pressure(false, 0)
 		await _end()
+		await preload("res://tools/tests/audio_cleanup.gd").flush(self)
 		_finish()
 		return
 	for running in [false, true]:
@@ -43,7 +44,9 @@ func _run() -> void:
 
 func _finish() -> void:
 	for suffix in [".p", ".c", ".c.bak", ".c.tmp"]:
-		DirAccess.remove_absolute(_scratch + suffix)
+		var path := _scratch + suffix
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(path)
 	print("BOSQUE CON FAUNA ACTIVA: %d comprobaciones; %d fallos." % [checks,failures])
 	quit(int(failures > 0))
 
@@ -67,7 +70,12 @@ func _start(phase: int) -> void:
 	await step(6)
 
 func _end() -> void:
-	main.queue_free()
+	var leaving := main
+	current_scene = null
+	stage = null
+	hero = null
+	main = null
+	leaving.queue_free()
 	await process_frame
 	await step(2)
 
