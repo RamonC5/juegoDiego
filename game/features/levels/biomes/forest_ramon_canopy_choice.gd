@@ -80,6 +80,9 @@ func _find_patrol() -> void:
 	if is_instance_valid(_patrol):
 		return
 	for enemy: ForestEnemy in stage.enemies:
+		# La lista conserva la plaza de un enemigo derrotado hasta el farol.
+		if not is_instance_valid(enemy):
+			continue
 		var watcher := enemy as BiomeEnemy
 		if not is_instance_valid(watcher) or watcher.kind != "bananeco":
 			continue

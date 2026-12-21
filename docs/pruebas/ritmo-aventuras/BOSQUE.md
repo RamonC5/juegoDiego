@@ -36,6 +36,8 @@ La aceptación de campaña pasó 176/176 en las dos tasas; la suite focal de cob
 
 La sonda con fauna local **activa** y sin invulnerabilidad de prueba pasó 24/24 a 30 y 60 FPS. Cruza el techo bajo Bananeco y sujeta la liana junto a Avellanín en marcha y en carrera, con tres desfases de entrada. En seis ensayos bajos se ve el aviso de Trompiz, se salta por delante y se cruza antes de su siguiente ataque sin matarlo. También se pisa el puente de contrapeso en ambos sentidos, conservando el receptor desactivado; la sonda de farol anterior y posterior es independiente. No se toca el reloj ni la vida de la fauna para conseguir los cruces.
 
+Con Ramón montado, el doble salto desde el suelo también alcanza el apoyo superior; la otra vía sigue pasando por la lengua, la rama desplegada, el refugio visible y la copa. El ensayo específico (22/22 a 30 y 60 FPS) comprueba ambas rutas en mando normal y espejo, sin daño ni desmontar. En las llegadas desde abajo se pisa y derrota de verdad a Bananeco; la plaza liberada no interrumpe el refugio y al reintentar desde antes vuelve a detectarse la patrulla repuesta. No se alteró la altura de la cubierta ni el balance del encuentro para resolverlo.
+
 Estos tiempos son **simulados**, no una primera partida humana y no certifican el presupuesto de 9,2–10,94 minutos de 1-1 ni los 18–22 estimados de 1-2/1-3. Sigue pendiente medir duración, lectura y fatiga de los controles en un teléfono físico con el público objetivo. El contraste de peajes tampoco equivale a declarar que el 80 % de la experiencia es distinto.
 
 ```bash
@@ -43,7 +45,7 @@ python3 .agents/skills/crear-dinamicas-salto-heroes/scripts/validar_dinamicas.py
   docs/niveles/world_01_level_0{1,2,3}.json \
   docs/dinamicas/{enlazar_alturas_bosque,cobertura_contrapeso_bosque,paso_red_bosque}.json
 for fps in 30 60; do
-  for suite in test_forest_rhythm_passes test_forest_rhythm_pressure test_forest_mechanics_acceptance test_forest_campaign_acceptance; do
+  for suite in test_forest_rhythm_passes test_forest_rhythm_pressure test_forest_ramon_passage test_forest_mechanics_acceptance test_forest_campaign_acceptance; do
     godot --headless --path . --fixed-fps "$fps" --script "tools/tests/$suite.gd"
   done
 done
