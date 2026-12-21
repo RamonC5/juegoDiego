@@ -11,6 +11,9 @@ const CABLE_OFFSET := 54.0
 const BREAK_TIME := 0.59
 const REARM_DISTANCE := 760.0
 const SLAB_COUNT := 6
+const RELAY_GROUP_SIZE := 3
+const RELAY_GAP := 74.0
+const RELAY_RISE := 38.0
 const WAVE_STEP := 0.125
 const DROP_TIME := 0.72
 const SHUTTLE_WIDTH := 126.0
@@ -36,11 +39,18 @@ var _recovery: StaticBody2D
 var _introduced := false
 var _rider: DiegoPlayer
 var _descent: Node2D
+var _settings: ControlSettings
+var relay := false
+var relay_access: Array[Rect2] = []
+var _relay_start := PackedFloat32Array([-1.0, -1.0])
+var _relay_direction := PackedInt32Array([1, 1])
 
 
-func configure(target: ForestStage, at: Vector2, gap: Vector2, with_shuttle := false, descent: Node2D = null) -> void:
+func configure(target: ForestStage, at: Vector2, gap: Vector2, with_shuttle := false,
+		descent: Node2D = null, with_relay := false) -> void:
 	stage = target
 	_descent = descent
+	relay = with_relay
 	var center := (gap.x + gap.y) * 0.5
 	position = at + Vector2(center, 0)
 	var span := gap.y - gap.x
@@ -52,6 +62,14 @@ func configure(target: ForestStage, at: Vector2, gap: Vector2, with_shuttle := f
 		Rect2(-span * 0.29, 151.0, span * 0.58, 38.0),
 		Rect2(span * 0.21, 94.0, span * 0.49, 29.0),
 	]
+	if relay:
+		# El peldaño firme de acceso deja elegir la altura antes de
+		# poner peso sobre la primera cornisa. El de salida recibe el
+		# encadenado sin alargar la ventana de los desprendimientos.
+		relay_access = [
+			Rect2(high.position.x - 156.0, -57.0, 149.0, 31.0),
+			Rect2(high.end.x + 14.0, -94.0, 147.0, 33.0),
+		]
 	if with_shuttle:
 		# Visible above the departure side. The dock opens directly over
 		# the right-hand ice curve, well inside the normal jump envelope.
@@ -64,6 +82,9 @@ func configure(target: ForestStage, at: Vector2, gap: Vector2, with_shuttle := f
 func _ready() -> void:
 	z_index = -1
 	process_physics_priority = -3
+	var session := stage.get_parent()
+	if session != null:
+		_settings = session.get("settings") as ControlSettings
 	_recovery = StaticBody2D.new()
 	_recovery.name = "PeldañosDeHielo"
 	_recovery.collision_layer = 1
@@ -71,6 +92,14 @@ func _ready() -> void:
 	add_child(_recovery)
 	for ledge: Rect2 in ledges:
 		_add_support(_recovery, ledge)
+	for access: Rect2 in relay_access:
+		_add_support(_recovery, access)
+	if relay:
+		var shoulders := Node2D.new()
+		shoulders.name = "EstribosPintadosDelRelevo"
+		shoulders.z_index = -1
+		shoulders.draw.connect(_draw_relay_shoulders.bind(shoulders))
+		add_child(shoulders)
 	var landing_art := Node2D.new()
 	landing_art.name = "RepisasDeRescatePintadas"
 	landing_art.draw.connect(_draw_recovery.bind(landing_art))
@@ -82,12 +111,13 @@ func _ready() -> void:
 		slab.collision_layer = 1
 		slab.collision_mask = 0
 		add_child(slab)
-		var width := high.size.x / SLAB_COUNT
-		var area := Rect2(high.position + Vector2(width * i, 0), Vector2(width, high.size.y))
+		var area := _slab_area(i)
 		_slab_rects.append(area)
 		_slab_drop.append(0)
-		_add_support(slab, area.grow_individual(0.65 if i > 0 else 0.0, 0,
-			0.65 if i < SLAB_COUNT - 1 else 0.0, 0))
+		var left_join := i > 0 and (not relay or i != RELAY_GROUP_SIZE)
+		var right_join := i < SLAB_COUNT - 1 and (not relay or i != RELAY_GROUP_SIZE - 1)
+		_add_support(slab, area.grow_individual(0.65 if left_join else 0.0, 0,
+			0.65 if right_join else 0.0, 0))
 		slabs.append(slab)
 	if not shuttle_docks.is_empty():
 		shuttle = AnimatableBody2D.new()
@@ -119,6 +149,16 @@ func _ready() -> void:
 		shuttle.add_child(edge)
 	stage.biome_respawned.connect(reset_for_respawn)
 	queue_redraw()
+
+
+func _slab_area(index: int) -> Rect2:
+	if relay:
+		var width := (high.size.x - RELAY_GAP) / SLAB_COUNT
+		var shifted := index >= RELAY_GROUP_SIZE
+		return Rect2(high.position + Vector2(width * index + (RELAY_GAP if shifted else 0.0),
+			-RELAY_RISE if shifted else 0.0), Vector2(width, high.size.y))
+	var width := high.size.x / SLAB_COUNT
+	return Rect2(high.position + Vector2(width * index, 0), Vector2(width, high.size.y))
 
 
 func _add_support(body: PhysicsBody2D, area: Rect2) -> void:
@@ -153,8 +193,12 @@ func _physics_process(delta: float) -> void:
 		return
 	if not _introduced and absf(feet.x) < 585.0 and feet.y >= high.position.y - 120.0:
 		_introduced = true
-		stage.hint_requested.emit("La arista del hielo · Los crujidos corren detrás. Salta al transbordador o usa las repisas de abajo." if shuttle != null else
-			"La arista del hielo · Los crujidos corren detrás. Salta al otro lado o usa las repisas de abajo.")
+		if not relay:
+			stage.hint_requested.emit("La arista del hielo · Los crujidos corren detrás. Salta al transbordador o usa las repisas de abajo." if shuttle != null else
+				"La arista del hielo · Los crujidos corren detrás. Salta al otro lado o usa las repisas de abajo.")
+	if relay:
+		_advance_relay(hero, feet, delta)
+		return
 	if state == State.FIRM:
 		var index := _slab_under(hero)
 		if index < 0:
@@ -186,14 +230,65 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
+func _advance_relay(hero: DiegoPlayer, feet: Vector2, delta: float) -> void:
+	if state == State.EMPTY:
+		return
+	var backed := _slab_under(hero)
+	if backed >= 0:
+		var group := 0 if backed < RELAY_GROUP_SIZE else 1
+		if _relay_start[group] < 0:
+			_relay_start[group] = elapsed
+			var right_of_center := feet.x >= _slab_rects[group * RELAY_GROUP_SIZE + 1].get_center().x
+			_relay_direction[group] = -1 if hero.velocity.x < -25.0 or (
+				absf(hero.velocity.x) <= 25.0 and right_of_center) else 1
+			if state == State.FIRM:
+				state = State.CRACKING
+				queue_redraw()
+				return
+	if state == State.FIRM:
+		return
+	elapsed += delta
+	var gone := 0
+	var live := false
+	for i in SLAB_COUNT:
+		var from := _relay_start[0 if i < RELAY_GROUP_SIZE else 1]
+		if from < 0.0:
+			continue
+		var previous := _slab_drop[i]
+		var since := elapsed - from - BREAK_TIME - float(_wave_slot(i)) * WAVE_STEP
+		if since > 0.0 and previous < DROP_TIME:
+			state = State.FALLING
+			_slab_drop[i] = minf(DROP_TIME, since)
+			var body := slabs[i]
+			body.position.y = minf(265.0, 510.0 * _slab_drop[i] * _slab_drop[i])
+			if slab_broken(i):
+				body.set_deferred("collision_layer", 0)
+			live = true
+		elif not slab_broken(i):
+			live = true
+		if slab_broken(i):
+			gone += 1
+	if gone == SLAB_COUNT:
+		state = State.EMPTY
+	if live:
+		queue_redraw()
+
+
 func _wave_slot(index: int) -> int:
+	if relay:
+		var slot := index % RELAY_GROUP_SIZE
+		var group := 0 if index < RELAY_GROUP_SIZE else 1
+		return slot if _relay_direction[group] > 0 else RELAY_GROUP_SIZE - 1 - slot
 	return index if _wave_direction > 0 else SLAB_COUNT - 1 - index
 
 
 func slab_warning(index: int) -> float:
 	if state == State.FIRM:
 		return 0.0
-	return clampf((elapsed - float(_wave_slot(index)) * WAVE_STEP) / BREAK_TIME, 0.0, 1.0)
+	var from := _relay_start[0 if index < RELAY_GROUP_SIZE else 1] if relay else 0.0
+	if from < 0.0:
+		return 0.0
+	return clampf((elapsed - from - float(_wave_slot(index)) * WAVE_STEP) / BREAK_TIME, 0.0, 1.0)
 
 
 func slab_broken(index: int) -> bool:
@@ -238,6 +333,9 @@ func supports(feet: Vector2) -> bool:
 				return true
 	for ledge in ledges:
 		if at.x >= ledge.position.x and at.x <= ledge.end.x and absf(at.y - ledge.position.y) <= 8.0:
+			return true
+	for access: Rect2 in relay_access:
+		if at.x >= access.position.x and at.x <= access.end.x and absf(at.y - access.position.y) <= 8.0:
 			return true
 	return false
 
@@ -288,6 +386,10 @@ func reset_for_respawn(_at: Vector2) -> void:
 func _reset_slabs() -> void:
 	state = State.FIRM
 	elapsed = 0.0
+	_relay_start[0] = -1.0
+	_relay_start[1] = -1.0
+	_relay_direction[0] = 1
+	_relay_direction[1] = 1
 	for i in SLAB_COUNT:
 		_slab_drop[i] = 0.0
 		slabs[i].position = Vector2.ZERO
@@ -295,12 +397,26 @@ func _reset_slabs() -> void:
 	queue_redraw()
 
 
+func _draw_relay_shoulders(canvas: Node2D) -> void:
+	# La repisa firme nace de cada ladera. Los estribos se pintan detrás
+	# de la pista de rescate, así no dibujan muros inexistentes.
+	for i in relay_access.size():
+		var bounds := relay_access[i]
+		var a := bounds.position + Vector2(5.0, 8.0)
+		var b := Vector2(bounds.end.x - 5.0, a.y)
+		var foot := PackedFloat32Array([85.0, 88.0, 53.0, 11.0] if i == 0 else [16.0, 48.0, 81.0, 94.0])
+		SURFACE.glacier(canvas, PackedVector2Array([a, a.lerp(b, 0.24), a.lerp(b, 0.66), b]), foot, 5.8 + i, 0.37)
+
+
 func _draw_recovery(landing_art: Node2D) -> void:
 	for i in ledges.size():
 		SURFACE.ledge(landing_art, ledges[i], 4.0 + float(i) * 2.0, 0.82)
+	for i in relay_access.size():
+		SURFACE.ledge(landing_art, relay_access[i], 3.2 + float(i) * 2.0, 0.88)
 
 
 func _draw() -> void:
+	var reduced := _settings != null and _settings.menu_reduced_motion
 	for i in SLAB_COUNT:
 		if slab_broken(i):
 			continue
@@ -313,12 +429,19 @@ func _draw() -> void:
 		SURFACE.glacier(self, PackedVector2Array([a, a.lerp(b, 0.19), a.lerp(b, 0.61), b]),
 			PackedFloat32Array([16.0 + 1.9 * sin(float(i) * 1.25), step.y + 2.0, step.y + 6.0,
 				16.0 + 1.9 * sin(float(i + 1) * 1.25)]), 0.6 + float(i) * 1.23)
+		if relay and i in [RELAY_GROUP_SIZE - 1, RELAY_GROUP_SIZE]:
+			# Dos labios del otro lado de una muesca real, el dibujo no
+			# cruza el vacío ni confunde el apoyo roto con uno sano.
+			var lip := b if i < RELAY_GROUP_SIZE else a
+			var direction := -1.0 if i < RELAY_GROUP_SIZE else 1.0
+			draw_line(lip + Vector2(direction * 15.0, 7.0), lip + Vector2(direction * 2.0, 2.0),
+				Color("ecf2e7"), 2.4, true)
 		if pulse <= 0.01:
 			continue
 		# Antes de romperse, el borde permanece donde está el collider.
 		# Solo se mueven y se ensanchan la fisura y sus partículas.
 		var middle := a.lerp(b, 0.52 + 0.13 * sin(float(i) * 3.62))
-		var shiver := sin(elapsed * 49.0 + i) * pulse * 1.2 if _slab_drop[i] == 0.0 else 0.0
+		var shiver := sin(elapsed * 49.0 + i) * pulse * 1.2 if _slab_drop[i] == 0.0 and not reduced else 0.0
 		var fork := middle + Vector2(shiver + 2.0, 5.5 + 2.3 * sin(float(i) * 2.71))
 		var branch := PackedVector2Array([middle + Vector2(-2, -2.0), fork,
 			fork + Vector2(-4.0, 7.0), fork + Vector2(5.5, minf(step.y, 13.0) * pulse)])
@@ -328,7 +451,7 @@ func _draw() -> void:
 			var split := PackedVector2Array([fork, fork + Vector2(9.0, 2.5), fork + Vector2(15.0, 8.0) * pulse])
 			draw_polyline(split, Color("24405a"), 3.5, true)
 			draw_polyline(split, Color(0.90, 0.98, 1.0, pulse * 0.84), 1.95, true)
-			for j in 2:
+			for j in (0 if reduced else 2):
 				var fall := fmod(pulse * 0.77 + (elapsed + float(j) * 0.28) * 2.1, 1.0)
 				var bit := middle + Vector2(-6.0 + float(j) * 14.0 + shiver, 24.0 + fall * 45.0)
 				SURFACE.chip(self, bit, 9.0 + float(j) * 3.0, fall * 2.35 + j, (1.0 - fall) * pulse)

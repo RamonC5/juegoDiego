@@ -2,6 +2,8 @@ extends "res://tools/tests/test_forest_route.gd"
 ## Las seis escenas de aventura reales, con gestos/entradas virtuales dirigidos
 ## a la mecánica local. No mide duración ni prueba toda la ruta desde el menú.
 
+const ICE_INPUTS := preload("res://tools/tests/ice_route_inputs.gd")
+
 var scratch: String
 
 
@@ -237,30 +239,36 @@ func _touch(index: int, at: Vector2, down: bool) -> void:
 func _ice_key(number: int, slot: int) -> bool:
 	var run := stage.get_node("IcePeaksRuns") as IcePeaksRuns
 	var key := stage.level_keys[slot]
-	var lift := _lift_for_key(key.position)
-	if not check(is_instance_valid(lift), "4-%d conserva el acceso a la ladera de la llave %d" % [number, slot + 1]):
-		return false
-	var stand_x := lift.definition.start_position.x
-	hero.respawn(Vector2(stand_x, 600.0))
-	await step(10)
-	var boarded := false
-	for frame in 640:
-		if lift.carries(hero):
-			boarded = true
-			break
-		if hero.is_on_floor() and lift.position.y >= 558.0:
-			hero.controls.request_tap_jump()
-		await step(1)
-	var raised := false
-	for frame in (460 if boarded else 0):
-		if lift.carries(hero) and lift.position.y <= lift.definition.end_position.y + 6.0:
-			raised = true
-			break
-		await step(1)
-	var shelf := lift.definition.end_position.y - 39.0
-	var landed := raised and await jump_to(stand_x + 205.0, shelf)
-	if not check(landed, "4-%d sube físicamente y salta a la cresta %d" % [number, slot + 1]):
-		return false
+	if number == 1 and slot == 1 and run.choice_crest != null:
+		hero.respawn(run.choice_crest.position - Vector2(164.0, 0.0))
+		await step(10)
+		if not check(await ICE_INPUTS.climb_crest(self, run), "4-1: un salto en la cresta de hielo sustituye al montacargas de la segunda llave"):
+			return false
+	else:
+		var lift := _lift_for_key(key.position)
+		if not check(is_instance_valid(lift), "4-%d conserva el acceso a la ladera de la llave %d" % [number, slot + 1]):
+			return false
+		var stand_x := lift.definition.start_position.x
+		hero.respawn(Vector2(stand_x, 600.0))
+		await step(10)
+		var boarded := false
+		for frame in 640:
+			if lift.carries(hero):
+				boarded = true
+				break
+			if hero.is_on_floor() and lift.position.y >= 558.0:
+				hero.controls.request_tap_jump()
+			await step(1)
+		var raised := false
+		for frame in (460 if boarded else 0):
+			if lift.carries(hero) and lift.position.y <= lift.definition.end_position.y + 6.0:
+				raised = true
+				break
+			await step(1)
+		var shelf := lift.definition.end_position.y - 39.0
+		var landed := raised and await jump_to(stand_x + 205.0, shelf)
+		if not check(landed, "4-%d sube físicamente y salta a la cresta %d" % [number, slot + 1]):
+			return false
 	hero.controls.set_virtual_axis(1.0)
 	var gathered_sliding := false
 	for frame in 160:

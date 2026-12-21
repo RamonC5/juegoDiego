@@ -1,0 +1,92 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "id": "cresta_doble_trazada_hielo",
+  "nombre": "La cresta de la segunda llave",
+  "estado": "implementada",
+  "fuentes": [
+    {
+      "ruta": "docs/pruebas/ritmo-aventuras/ENCARGO.md",
+      "revision": "3ba37222d58ad880b1bc4e6bffd726f70719c8a5",
+      "observacion": "Encargo de sustituir un trecho repetido por fase sin cambiar el contrato de campaña."
+    },
+    {
+      "ruta": "docs/specs/gameplay/04-hielo.md",
+      "revision": "3ba37222d58ad880b1bc4e6bffd726f70719c8a5",
+      "observacion": "Aprendizaje, decisión o desafío según la fase."
+    },
+    {
+      "ruta": "game/features/levels/biomes/ice_choice_crest.gd",
+      "revision": "codex/ritmo-aventuras",
+      "observacion": "Composición y apoyos en la escena real."
+    },
+    {
+      "ruta": "game/features/levels/biomes/ice_peaks.gd",
+      "revision": "codex/ritmo-aventuras",
+      "observacion": "Composición y apoyos en la escena real."
+    }
+  ],
+  "objetivo": "Sustituir la espera del montacargas de ida por la elección entre conservar velocidad y subir sin prisa a la misma llave.",
+  "dependencias": [
+    {
+      "id": "curvas_peraltadas_hielo",
+      "estado": "implementada",
+      "detalle": "El primer peralte enseña a leer el borde antes de combinarlo con una llave."
+    },
+    {
+      "id": "salto",
+      "estado": "implementada",
+      "detalle": "La roca se alcanza con saltos normales y conserva el doble salto."
+    }
+  ],
+  "controles": {
+    "tactil": "Cruceta o arrastre clásico, con Salto y espejo habituales. Acción sigue independiente.",
+    "teclado": "Dirección y salto habituales; soltar dirección para frenar sobre piedra.",
+    "mando": "Dirección y Salto sin botones nuevos."
+  },
+  "aprendizaje": {
+    "presentacion": "El pie de la montaña muestra hielo curvo y tres superficies de piedra mate.",
+    "practica": "Saltar desde la última parte del peralte o buscar la primera repisa firme.",
+    "combinacion": "Completar la subida, tocar la llave original y bajar por la salida anterior."
+  },
+  "reglas": {
+    "activacion": "Un salto de suelo en el labio, con velocidad real suficiente hacia la montaña, produce el impulso; las tres repisas mates ofrecen agarre sin añadir nieve.",
+    "exito": "Llegar a la misma meseta x13590/y364 y recoger la segunda llave en x14045/y314.",
+    "fallo": "Fuera del labio, el salto es normal. Un salto corto vuelve a la base transitable y permite otra aproximación.",
+    "recuperacion": "La ruta de piedra no exige el impulso; la salida de vuelta conserva su montacargas original."
+  },
+  "feedback": [
+    "Los surcos siguen el borde del apoyo físico.",
+    "Roca mate escalonada y hielo con veta deslizante tienen siluetas y acabados distintos."
+  ],
+  "recompensa": "La segunda llave original, sin alterar sus coordenadas, su ranura, el secreto o la puerta.",
+  "minutos_estimados": [
+    0.07,
+    0.22
+  ],
+  "dificultad": "Una ejecución rápida, o tres saltos cortos con agarre; no se exige hacerlo sin parar.",
+  "persistencia": {
+    "al_morir": "El terreno no depende del intento. El farol conserva las llaves recogidas.",
+    "al_cerrar": "Se reinicia el intento, no las marcas ni los objetos guardados.",
+    "al_rejugar": "La escena recompone sus mecanismos sin cambiar IDs ni añadir colección."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "El peralte termina en un labio y la alternativa asciende en tres repisas rectas; no hay código por color.",
+    "equivalencia_visual_sonora": "No es necesario oír música o efectos para leer el avance ni la salida.",
+    "legibilidad_movil": "El inicio de piedra y el frente de la montaña se distinguen antes de apretar Salto.",
+    "ajustes_control": "Dirección y salto existentes, con pausas y espejo. No se exige carrera automática."
+  },
+  "validacion": {
+    "funcional": [
+      "Colisión real en ambos accesos y retirada de la plataforma ascendente anterior.",
+      "Llegar y recoger la segunda llave en ambas trazadas; sin atajo para la puerta."
+    ],
+    "jugando": [
+      "Pendiente una primera partida en dispositivo físico con el público objetivo."
+    ],
+    "evidencias": [
+      "tools/tests/test_ice_rhythm_replacements.gd: 30/30 comprobaciones desde el selector y escenas reales a 30 y 60 FPS con Godot 4.7.2.",
+      "tools/tests/test_ice_campaign_acceptance.gd: 106/106 a ambas tasas; recorrido desde inicio, llaves, faroles y llegada real a meta."
+    ]
+  }
+}

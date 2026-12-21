@@ -1,6 +1,7 @@
 extends "res://tools/tests/test_coral_level_02.gd"
 ## Evasión, saltos y llaves reales de los tres recorridos. Se aísla el combate.
 
+const ICE_INPUTS := preload("res://tools/tests/ice_route_inputs.gd")
 const ICE := [
 	preload("res://game/data/worlds/world_04/level_01.tres"),
 	preload("res://game/data/worlds/world_04/level_02.tres"),
@@ -76,13 +77,27 @@ func _ice_run(index: int) -> bool:
 					return false
 				platform_index += 1
 			"llave":
-				var up: ForestMovingPlatform = stage.moving_platforms[platform_index]
-				var down: ForestMovingPlatform = stage.moving_platforms[platform_index + 1]
-				var before: int = stage.collected_keys.size()
-				if not check(await _ride_ice_ridge(up, down) and stage.collected_keys.size() == before + 1,
-						"Ascensor, llave y descenso: %s" % def.region_names[i]):
-					return false
-				platform_index += 2
+				if index == 0 and i == 6:
+					var run := stage.get_node("IcePeaksRuns") as IcePeaksRuns
+					var count := stage.collected_keys.size()
+					var available := run.choice_crest != null and await _move_to(run.choice_crest.position.x - 164.0)
+					if not check(available and await ICE_INPUTS.climb_crest(self, run)
+							and await _move_to(stage.level_keys[1].position.x + 17.0)
+							and stage.collected_keys.size() == count + 1,
+							"4-1: la cresta con impulso sustituye al ascensor de ida y recoge su misma llave"):
+						return false
+					if not check(await _move_to(14977.0) and await _wait_floor() and absf(hero.position.y - 600.0) < 4.0,
+							"4-1: la salida de la meseta vuelve físicamente a la pista"):
+						return false
+					platform_index += 1 # Se conserva el montacargas de vuelta.
+				else:
+					var up: ForestMovingPlatform = stage.moving_platforms[platform_index]
+					var down: ForestMovingPlatform = stage.moving_platforms[platform_index + 1]
+					var before: int = stage.collected_keys.size()
+					if not check(await _ride_ice_ridge(up, down) and stage.collected_keys.size() == before + 1,
+							"Ascensor, llave y descenso: %s" % def.region_names[i]):
+						return false
+					platform_index += 2
 			"canal", "isla", "relevo":
 				if not check(await _cross_descent(x + 730.0), "Descenso físico: %s" % def.region_names[i]):
 					return false
@@ -147,6 +162,10 @@ func _ride_ice_ridge(up: ForestMovingPlatform, down: ForestMovingPlatform) -> bo
 
 func _cross_descent(left: float) -> bool:
 	var run := stage.get_node("IcePeaksRuns") as IcePeaksRuns
+	if run.shelter_crossing != null and is_equal_approx(left, run.shelter_crossing.LEFT):
+		return await _move_to(left - 120.0) and await ICE_INPUTS.cross_under_shelter(self, run)
+	if run.cornices.size() == 2 and run.cornices[1].relay and is_equal_approx(left, 17720.0):
+		return await _move_to(left + 86.0) and await ICE_INPUTS.approach_high_relay(self, run) 			and await ICE_INPUTS.cross_high_relay(self, run)
 	for descent in run.descents:
 		if absf(descent.position.x - left) > 2.0:
 			continue

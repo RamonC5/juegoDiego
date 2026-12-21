@@ -1,0 +1,92 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "id": "pasarela_del_nicho_hielo",
+  "nombre": "La pasarela del nicho",
+  "estado": "implementada",
+  "fuentes": [
+    {
+      "ruta": "docs/pruebas/ritmo-aventuras/ENCARGO.md",
+      "revision": "3ba37222d58ad880b1bc4e6bffd726f70719c8a5",
+      "observacion": "Encargo de sustituir un trecho repetido por fase sin cambiar el contrato de campaña."
+    },
+    {
+      "ruta": "docs/specs/gameplay/04-hielo.md",
+      "revision": "3ba37222d58ad880b1bc4e6bffd726f70719c8a5",
+      "observacion": "Aprendizaje, decisión o desafío según la fase."
+    },
+    {
+      "ruta": "game/features/levels/biomes/ice_sheltered_crossing.gd",
+      "revision": "codex/ritmo-aventuras",
+      "observacion": "Composición y apoyos en la escena real."
+    },
+    {
+      "ruta": "game/features/levels/biomes/ice_peaks.gd",
+      "revision": "codex/ritmo-aventuras",
+      "observacion": "Composición y apoyos en la escena real."
+    }
+  ],
+  "objetivo": "Transformar una garganta repetida: seguir por arriba sin activar nada o detenerse en el nicho para que la pieza caída se vuelva un apoyo por abajo.",
+  "dependencias": [
+    {
+      "id": "impulso_hielo",
+      "estado": "implementada",
+      "detalle": "El salto del borde superior conserva el impulso del recorrido existente."
+    },
+    {
+      "id": "carambanos_cumbres",
+      "estado": "implementada",
+      "detalle": "Los avisos de hielo se han presentado antes; aquí la caída cambia una salida, no añade un proyectil."
+    }
+  ],
+  "controles": {
+    "tactil": "Cruceta o arrastre clásico, con Salto y espejo habituales. Acción sigue independiente.",
+    "teclado": "Dirección y salto habituales; soltar dirección para frenar sobre piedra.",
+    "mando": "Dirección y Salto sin botones nuevos."
+  },
+  "aprendizaje": {
+    "presentacion": "La primera garganta enseña a saltar con el impulso del borde.",
+    "practica": "En la segunda, cruzar por arriba o dejar caer los pies al nicho seco señalado por la bóveda.",
+    "combinacion": "Soltar en piedra, leer la unión que cede y caminar sobre la misma pieza cuando se asienta."
+  },
+  "reglas": {
+    "activacion": "El peso de Diego sobre la repisa izquierda inferior inicia un aviso de 0,57 s; la pasarela termina de descender en 0,33 s y solo entonces ofrece colisión.",
+    "exito": "Subir a la orilla derecha por arriba de un salto o por la pasarela y la rampa de salida inferior.",
+    "fallo": "Si no suelta el mando a tiempo en el nicho, el canal inferior tiene un apoyo de rescate y un peldaño para recuperar altura.",
+    "recuperacion": "El peso del jugador solo activa en la zona protegida. Reaparecer antes del barranco repone la pieza suspendida; desde después conserva el paso ya formado."
+  },
+  "feedback": [
+    "Polea, grieta y pieza suspendida muestran el estado sin símbolos flotantes.",
+    "Al caer se apoya en una calle inferior con borde real; la versión reducida mantiene la grieta sin partículas ornamentales."
+  ],
+  "recompensa": "Cruce principal entre x11900 y x12740, sin objetos nuevos ni atajos de llave.",
+  "minutos_estimados": [
+    0.07,
+    0.23
+  ],
+  "dificultad": "La espera es opcional; se hace sobre roca sin patrulla ni daño inevitable. El salto rápido no exige esperar.",
+  "persistencia": {
+    "al_morir": "Se rearma al reaparecer antes del nicho. Llaves, colección, faroles y cuatro regiones de nieve no cambian.",
+    "al_cerrar": "Se reinicia el intento, no las marcas ni los objetos guardados.",
+    "al_rejugar": "La escena recompone sus mecanismos sin cambiar IDs ni añadir colección."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "El puente pasa de inclinado y suspendido a horizontal; la grieta se ve con movimiento reducido.",
+    "equivalencia_visual_sonora": "No es necesario oír música o efectos para leer el avance ni la salida.",
+    "legibilidad_movil": "La altura de la repisa y la otra orilla se leen por silueta incluso sin color.",
+    "ajustes_control": "Dirección y salto existentes, con pausas y espejo. No se exige carrera automática."
+  },
+  "validacion": {
+    "funcional": [
+      "Cruce alto sin activar la pasarela, caída normal al nicho, pausa, apoyo físico tras el asentamiento y retorno a la otra orilla.",
+      "Rearme desde el farol previo sin mover la nieve ni la puerta."
+    ],
+    "jugando": [
+      "Pendiente una primera partida en dispositivo físico con el público objetivo."
+    ],
+    "evidencias": [
+      "tools/tests/test_ice_rhythm_replacements.gd: 30/30 comprobaciones desde el selector y escenas reales a 30 y 60 FPS con Godot 4.7.2.",
+      "tools/tests/test_ice_campaign_acceptance.gd: 106/106 a ambas tasas; recorrido desde inicio, llaves, faroles y llegada real a meta."
+    ]
+  }
+}

@@ -8,6 +8,8 @@ const DESCENT := preload("res://game/features/levels/biomes/ice_descent.gd")
 const ICE_BANK := preload("res://game/features/levels/biomes/ice_banked_route.gd")
 const ALCOVE := preload("res://game/features/levels/biomes/ice_icicle_alcove.gd")
 const CORNICE := preload("res://game/features/levels/biomes/ice_cracking_cornice.gd")
+const CHOICE_CREST := preload("res://game/features/levels/biomes/ice_choice_crest.gd")
+const SHELTER_CROSSING := preload("res://game/features/levels/biomes/ice_sheltered_crossing.gd")
 const GLAZE_SEGMENT := 410.0
 const GLAZE_SECTOR := 1024.0
 # Coordenadas de autoría, no del mapa después de compactar. Los seis
@@ -26,6 +28,8 @@ var bank: ICE_BANK
 var descents: Array[DESCENT] = []
 var alcoves: Array[ALCOVE] = []
 var cornices: Array[CORNICE] = []
+var choice_crest: CHOICE_CREST
+var shelter_crossing: SHELTER_CROSSING
 var _hero: DiegoPlayer
 var _seen := false
 var _bank_seen := false
@@ -128,7 +132,15 @@ func _build_descents() -> void:
 
 
 func _build_phase_features(number: int) -> void:
-	if number == 2:
+	if number == 1:
+		_install_choice_crest()
+	elif number == 2:
+		if descents.any(func(descend: DESCENT):
+				return is_equal_approx(descend.position.x, SHELTER_CROSSING.LEFT)):
+			shelter_crossing = SHELTER_CROSSING.new()
+			shelter_crossing.name = "PasarelaDelNicho"
+			shelter_crossing.stage = stage
+			add_child(shelter_crossing)
 		for i in ICICLE_SITES.size():
 			var x: float = ICICLE_SITES[i]
 			if stage.route_pacing != null:
@@ -153,9 +165,31 @@ func _build_phase_features(number: int) -> void:
 			var descent := descents[index]
 			var cornice := CORNICE.new()
 			cornice.name = "AristaQuebradiza%d" % (cornices.size() + 1)
-			cornice.configure(stage, descent.position, descent.jump_gaps[0], index == 0, descent)
+			cornice.configure(stage, descent.position, descent.jump_gaps[0], index == 0, descent, index == 2)
 			add_child(cornice)
 			cornices.append(cornice)
+
+
+func _install_choice_crest() -> void:
+	# La definición se encarga de la llave, su ID y la montaña.
+	# Solo se sustituye el montacargas de ida de esta cresta concreta.
+	for i in range(stage.moving_platforms.size() - 1, -1, -1):
+		var old := stage.moving_platforms[i]
+		if not is_equal_approx(old.definition.start_position.x, CHOICE_CREST.REPLACES):
+			continue
+		var rail := stage.get_child(old.get_index() - 1) as Line2D
+		if rail != null:
+			stage.remove_child(rail)
+			rail.queue_free()
+		stage.moving_platforms.remove_at(i)
+		stage.remove_child(old)
+		old.queue_free()
+		stage._route_hints.erase(13105)
+		stage._route_hints.erase(13105.0)
+		choice_crest = CHOICE_CREST.new()
+		choice_crest.name = "CrestaDeLaLlave"
+		add_child(choice_crest)
+		return
 
 
 func camera_floor(feet: Vector2) -> float:
@@ -172,6 +206,8 @@ func camera_floor(feet: Vector2) -> float:
 
 func _boost_descent_jump() -> void:
 	if is_instance_valid(_hero):
+		if choice_crest != null:
+			choice_crest.boost_jump(_hero)
 		for descent in descents:
 			descent.boost_jump(_hero)
 
@@ -223,6 +259,10 @@ func _physics_process(delta: float) -> void:
 	player.ice_rink_active = sliding
 	if sliding and player.controls.enabled:
 		bank.accelerate_descent(player, delta)
+		if choice_crest != null:
+			var grade := choice_crest.slope_at(player.global_position)
+			if grade != Vector2.INF:
+				choice_crest.push_downhill(player, grade.y, delta)
 		for descent in descents:
 			var surface := descent.touched(player.global_position)
 			if surface != Vector2.INF:
@@ -248,6 +288,17 @@ func _region_at(feet: Vector2) -> bool:
 	# bench built directly onto the sloping practice track in 4-1.
 	if snow_at(feet):
 		return false
+	var world_feet := stage.to_global(feet)
+	if choice_crest != null:
+		if choice_crest.rough_at(world_feet):
+			return false
+		if choice_crest.slope_at(world_feet) != Vector2.INF:
+			return true
+	if shelter_crossing != null:
+		if shelter_crossing.rough_at(world_feet):
+			return false
+		if shelter_crossing.supports(world_feet):
+			return true
 	for alcove in alcoves:
 		if alcove.supports(stage.to_global(feet)):
 			return true

@@ -19,6 +19,11 @@
       "ruta": "docs/specs/gameplay/04-hielo.md",
       "revision": "c6fa91357e8cb39fba18ce07db6a7dccc16c5acd",
       "observacion": "Contrato de las tres intervenciones, comprobado contra origin/main antes de modificar el recorrido."
+    },
+    {
+      "ruta": "docs/pruebas/ritmo-aventuras/ENCARGO.md",
+      "revision": "3ba37222d58ad880b1bc4e6bffd726f70719c8a5",
+      "observacion": "Comparación de ritmo y sustitución de un trecho repetido en las escenas reales."
     }
   ],
   "mundo_id": "world_04",
@@ -30,7 +35,8 @@
   "acceso_jugable_requiere": [],
   "nota_orden_autoria": "El validador v2 exige conservar en desbloqueo_requiere la secuencia de diseño original. En el juego se puede elegir esta fase al empezar una partida, sin acreditar victorias.",
   "dinamicas_nuevas_obligatorias": [
-    "cornisa_fractura_progresiva_hielo"
+    "cornisa_fractura_progresiva_hielo",
+    "relevo_de_losas_hielo"
   ],
   "segmentos": [
     {
@@ -134,10 +140,10 @@
         1.8
       ],
       "dinamicas": [
-        "cornisa_fractura_progresiva_hielo",
+        "relevo_de_losas_hielo",
         "impulso_hielo"
       ],
-      "proposito": "En x≈18140 se repite la fractura en otra garganta, sin transbordador adicional. La curva y los peldaños bajos mantienen el regreso."
+      "proposito": "Alcanzar dos bandas a distinta altura y activar su fractura por separado al tocarlas. La vía de rescate inferior sigue abierta."
     },
     {
       "id": "hielo_08",
@@ -273,20 +279,23 @@
     "funcional": [
       "Tres llaves distintas, dos faroles jugables sin curación, tres claros físicos de autoría y salida con tres llaves.",
       "Enlazar rampas y saltar a un transporte visible. La fractura avanza detrás de Diego; si falta distancia, el carril inferior ofrece regreso.",
-      "Comprobar pausa en el mecanismo, reaparición desde ambos faroles, persistencia al recargar y acceso a Ventisquín."
+      "Comprobar pausa en el mecanismo, reaparición desde ambos faroles, persistencia al recargar y acceso a Ventisquín.",
+      "Alcanzar dos bandas a distinta altura y activar su fractura por separado al tocarlas. La vía de rescate inferior sigue abierta."
     ],
     "jugando": [
       "Pendiente medir una primera partida en público objetivo. El presupuesto de autoría de esta ficha no es una duración observada."
     ],
     "evidencias": [
       "tools/tests/test_world_04.gd",
-      "tools/tests/test_ice_campaign_acceptance.gd: 105/105 comprobaciones del mundo a cada tasa (30 y 60 FPS); esta fase registra 91.43 s y 90.80 s del cronómetro simulado."
+      "tools/tests/test_ice_campaign_acceptance.gd: 105/105 comprobaciones del mundo a cada tasa (30 y 60 FPS); esta fase registra 91.43 s y 90.80 s del cronómetro simulado.",
+      "tools/tests/test_ice_rhythm_replacements.gd: 30/30 comprobaciones desde el selector y escenas reales a 30 y 60 FPS con Godot 4.7.2.",
+      "tools/tests/test_ice_campaign_acceptance.gd: 106/106; esta fase registra 93.40 s y 92.62 s simulados (relevo alto elegido)."
     ],
     "medicion_automatizada": {
-      "segundos_30_fps": 91.43,
-      "segundos_60_fps": 90.8,
+      "segundos_30_fps": 93.4,
+      "segundos_60_fps": 92.62,
       "pico_velocidad_pista_px_s": 620.0,
-      "condiciones": "Godot 4.7.2, carrera con controles virtuales, combate aislado, reintento desde ambos faroles; no es una muestra de primera partida."
+      "condiciones": "Godot 4.7.2, controles virtuales, combate aislado, reintento desde ambos faroles y relevo alto elegido. No es una muestra de primera partida."
     }
   },
   "zonas_secretas": [
