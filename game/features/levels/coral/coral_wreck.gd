@@ -347,7 +347,7 @@ func _draw_cargo() -> void:
 		top + Vector2(-9.0, 1.0)]), Color("b69a73"), 6.2)
 	_draw_rope(PackedVector2Array([tackle, top + Vector2(9.0, 1.0)]), Color("b69a73"), 5.5)
 	MATERIAL.rivet(self, tackle, 11.0, Color("6b5b40"))
-	draw_arc(tackle + Vector2(-1, -1), 8.5, 2.9, 6.1, 16, Color("bbac82"), 2.0, true)
+	MATERIAL.prop(self, MATERIAL.WINCH, tackle, 35, Color("e4cdaf"))
 	# Las redes cerradas cargan bultos. Permite distinguir el volumen
 	# sólido de los aparejos del fondo; no agranda la caja física.
 	var width := 32.0
@@ -437,12 +437,7 @@ func _draw_hatch_crank() -> void:
 	var flap := pivot + (Vector2(direction, 0.0) if hatch_routed_low else Vector2(0.25 * direction, -0.97)) * 55.0
 	_grained_beam(pivot, flap, 11.0)
 	draw_line(pivot, wheel, Color("8ba69f"), 3.5, true)
-	draw_circle(wheel + Vector2(2.0, 3.0), 25.0, Color("233c3c"), true, -1.0, true)
-	draw_circle(wheel, 23.8, Color("3c5650"), true, -1.0, true)
-	draw_arc(wheel + Vector2(-1, -1), 24.0, 2.6, 5.55, 24, Color("887c58"), 2.6, true)
-	draw_arc(wheel, 21.0, 0.0, TAU, 28, Color("d8b484"), 3.8, true)
-	for i in 4:
-		var tip := wheel + Vector2.from_angle(float(i) * PI * 0.5 + _crank + 0.24) * 23.0
-		draw_line(wheel, tip, Color("b0a384"), 3.0, true)
-		draw_circle(tip, 4.1, Color("d3c5a6"), true, -1.0, true)
-	draw_circle(wheel, 6.0, Color("b9a477"), true, -1.0, true)
+	draw_set_transform(wheel, _crank)
+	MATERIAL.prop(self, MATERIAL.WINCH, Vector2.ZERO, 59, Color("e6e5bb"))
+	draw_set_transform(Vector2.ZERO)
+	MATERIAL.prop(self, MATERIAL.SHELL, wheel, 31)

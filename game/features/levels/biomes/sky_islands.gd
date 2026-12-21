@@ -141,6 +141,7 @@ func _draw() -> void:
 		draw_line(Vector2(x - 4, y1 + 6), Vector2(x, y1 + 1), Color("455968"), 2.6, true)
 	draw_line(Vector2(base_c - 33.0, y1 - 3.5), Vector2(base_c + 33.0, y1 - 3.5),
 		Color("effaffc4"), 1.9, true)
+	ART.prop(self, ART.WING, Vector2(base_c - 40, y1 - 4), 46, Color.WHITE if engaged else Color("b6bfd5"))
 	for strand in 4:
 		var pts := PackedVector2Array()
 		for step in 19:

@@ -108,11 +108,10 @@ func _draw_coast(w: float) -> void:
 	if submerged:
 		support.y = clampf(minf(support.y, CoralWater.SURFACE - global_position.y - 78.0), -245.0, -106.0)
 	var eye := Vector2(0.0, -86.0)
-	draw_circle(support, 8.0, Color("576754") if submerged else Color("62482f"), true, -1.0, true)
-	draw_arc(support, 6.5, 3.14, 6.28, 12, Color("adc3a8") if submerged else Color("d8b27f"), 1.6, true)
 	draw_line(support, eye, Color("425d51") if submerged else Color("695336"), 6.0, true)
 	draw_line(support - Vector2(1.0, 0.0), eye - Vector2(1.0, 0.0),
 		Color("9eb2a1") if submerged else Color("c2a778"), 1.6, true)
+	ART.prop(self, ART.WINCH, support, 38, tint)
 	draw_texture_rect(CAGE, Rect2(-w, -90.0, w * 2.0, 108.0), false, tint)
 
 
@@ -126,11 +125,9 @@ func _draw_sun(w: float) -> void:
 		draw_line(Vector2(side * 28, 17), Vector2(side * (w - 14), 17), Color("d99a62"), 3, true)
 		draw_line(Vector2(side * 40, 27), Vector2(side * (w - 26), 27), Color("603f3f"), 4, true)
 	var at := Vector2(0, 24)
-	ART.rivet(self, at, 16.8, Color("946547"))
-	draw_arc(at, 16, 0.0, TAU, 22, Color("e2b47a"), 2.5)
-	for ray in 8:
-		var wheel := float(ray) * TAU / 8.0 + elapsed * 1.4
-		draw_line(at + Vector2.from_angle(wheel) * 5.0, at + Vector2.from_angle(wheel) * 14.0, Color("f7ce7f"), 2.0, true)
+	draw_set_transform(at, position.x * 0.033 + position.y * 0.035)
+	ART.prop(self, ART.GEAR, Vector2.ZERO, 44)
+	draw_set_transform(Vector2.ZERO)
 	if _braked:
 		draw_line(Vector2(-w + 9, 0), Vector2(-w + 22, 24), Color("fff0b0"), 6.0, true)
 		draw_line(Vector2(w - 9, 0), Vector2(w - 22, 24), Color("fff0b0"), 6.0, true)
@@ -150,7 +147,7 @@ func _draw_quartz(w: float) -> void:
 	for i in 3:
 		var x := 22.0 * float(i - 1)
 		var beam := Color("bd92dc").lerp(Color("d3fff2"), float(_charge >= float(i + 1) * 0.30))
-		draw_colored_polygon(PackedVector2Array([Vector2(x, 1), Vector2(x + 7, 9), Vector2(x, 18), Vector2(x - 7, 9)]), beam)
+		ART.prop(self, ART.DIAMOND, Vector2(x, 10), 23, beam)
 	if _charge > 0.7:
 		draw_arc(Vector2.ZERO, 44 + 12.0 * _charge, PI * 0.12, PI * 0.88, 30, Color(0.64, 0.96, 0.93, 0.63), 2, true)
 
@@ -178,7 +175,7 @@ func _draw_roots(w: float) -> void:
 		var cord := PackedVector2Array([Vector2(x - 8, 1), Vector2(x + 2, 14), Vector2(x - 2, 33)])
 		draw_polyline(cord, Color("433f32"), 6.2, true)
 		draw_polyline(cord, Color("b19567"), 3.5, true)
-	draw_arc(Vector2(0, 5), 13, PI * 0.08, PI * 0.92, 18, Color("c3ce93"), 2.4, true)
+	ART.prop(self, ART.ROPE_KNOT, Vector2(0, 16), 31)
 
 
 func _deck(rim: PackedVector2Array, fill: Color, edge: Color) -> void:

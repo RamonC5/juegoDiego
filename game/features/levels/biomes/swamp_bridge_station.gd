@@ -80,10 +80,9 @@ func _draw() -> void:
 		Vector2(lerpf(pivot.x, pulley.x, 0.52), -26.0 - 12.0 * pressure),
 		pulley, Vector2(edge + 6, 0)]), Color("c9a06b"), 3, true)
 	for wheel in [pivot, pulley]:
-		ART.rivet(self, wheel, 9.0, Color("ad8561"))
-		draw_arc(wheel, 8.0, -PI * 0.8, PI * 0.65, 16, Color("d6af7c"), 2, true)
-		draw_line(wheel - Vector2.from_angle(pressure * TAU) * 7.0,
-			wheel + Vector2.from_angle(pressure * TAU) * 7.0, Color("4d473f"), 2, true)
+		ART.prop(self, ART.WINCH, wheel, 39)
+		draw_line(wheel - Vector2.from_angle(pressure * TAU) * 9.0,
+			wheel + Vector2.from_angle(pressure * TAU) * 9.0, Color("fff5ac"), 2.3, true)
 	var float_board := PackedVector2Array([deck + Vector2(-51, -4), deck + Vector2(48, -4),
 		deck + Vector2(42, 9), deck + Vector2(-36, 12)])
 	ART.facet(self, float_board, Rect2(deck - Vector2(51, 4), Vector2(100, 17)), ART.MANGROVE,

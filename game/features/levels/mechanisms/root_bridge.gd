@@ -7,6 +7,7 @@ signal opened(mechanism_id: StringName)
 enum State { CLOSED, OPENING, OPEN }
 
 const TEXTURE: Texture2D = preload("res://game/assets/textures/environments/bosque_esmeralda/mechanisms/root_bridge_v001.png")
+const ROOT_ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const OPEN_SECONDS: float = 0.6
 
 var definition: RootBridgeDefinition
@@ -86,7 +87,7 @@ func _draw() -> void:
 	var source := Rect2(size * Vector2(0.007, 0.26), size * Vector2(0.987, 0.52))
 	if state == State.CLOSED:
 		# Un brote recogido y la unión de ambas orillas anuncian el paso pendiente.
-		draw_texture_rect_region(TEXTURE, Rect2(-8, 7, 68, dimensions.y), source, Color(0.8, 0.83, 0.68))
+		ROOT_ART.prop(self, ROOT_ART.BELL, Vector2(18, 19), 55, Color("cac898"))
 		for x in range(80, int(dimensions.x) - 20, 36):
 			draw_line(Vector2(x, 10), Vector2(x + 14, 10), Color(0.77, 0.72, 0.48, 0.42), 2.0, true)
 		return

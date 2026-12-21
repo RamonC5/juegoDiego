@@ -180,13 +180,16 @@ func _build_grille() -> void:
 	shape.shape = rectangle
 	shape.position = Vector2(0, -92.5)
 	_grille.add_child(shape)
-	for x in [-8.0, 0.0, 8.0]:
-		var bar := Line2D.new()
-		bar.points = PackedVector2Array([Vector2(x, -184), Vector2(x, 0)])
-		bar.width = 3.0
-		bar.default_color = Color("e6ad68")
-		_grille.add_child(bar)
+	_grille.draw.connect(_draw_grille)
 	add_child(_grille)
+
+
+func _draw_grille() -> void:
+	for x in [-8.0, 0.0, 8.0]:
+		ART.slab(_grille, Rect2(x - 3.0, -185, 6, 185), ART.BRONZE)
+	for y in [-178, -106, -22]:
+		ART.slab(_grille, Rect2(-13, y, 26, 13), ART.IRON)
+	ART.prop(_grille, ART.LOCK, Vector2(0, -100), 37)
 
 
 func _ramp(from: Vector2, to: Vector2, thickness: float, overpass := false) -> void:
@@ -436,6 +439,8 @@ func _draw() -> void:
 		var marker := Rect2(plates[i] - Vector2(35, 10), Vector2(70, 10))
 		var glow: Color = Color("9bd7a9") if i in placed else world_palette[1]
 		ART.slab(self, marker, ART.BRONZE, glow)
+		ART.prop(self, ART.PEDAL, marker.get_center() + Vector2(0, -6 if i in placed else -12), 42,
+			Color("8dceaa") if i in placed else Color.WHITE)
 		draw_line(marker.position + Vector2(3.0, 0), Vector2(marker.end.x - 3.0, marker.position.y), glow, 1.8, true)
 
 	if mode == "crystal_echo":
@@ -505,11 +510,6 @@ func _draw_echo_plates() -> void:
 
 
 func _draw_echo_glyph(at: Vector2, symbol: int, tint: Color, lit: bool) -> void:
-	var shape := PackedVector2Array()
-	var sides := 3 if symbol == 0 else 4
-	for corner in sides:
-		var angle := float(corner) * TAU / sides - PI / 2.0
-		shape.append(at + Vector2.from_angle(angle) * 13.0)
-	draw_colored_polygon(shape, tint.darkened(0.39 if lit else 0.72))
-	shape.append(shape[0])
-	draw_polyline(shape, tint, 3.0, true)
+	ART.resonance(self, at, symbol, tint, 12.0, lit, solved)
+	if _echo_failed > 0.0 and _echo_contact == symbol:
+		ART.fractured_note(self, at)

@@ -5,6 +5,7 @@ extends Node2D
 signal entry_requested(body: Node2D)
 
 const REQUIRED_KEYS: int = 3
+const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 
 @export var key_definition: LevelKeyDefinition
 @export var panel_texture: Texture2D
@@ -18,12 +19,18 @@ var _sensor: Area2D
 var _panel: Node2D
 
 
+func set_biome(world_id: String) -> void:
+	var index := clampi(int(world_id.right(2)) - 1, 0, 7)
+	panel_texture = load("res://game/assets/textures/remaster/portals.webp")
+	panel_region = Rect2((index % 4) * 0.25, floori(index / 4.0) * 0.5, 0.25, 0.5)
+
+
 func _ready() -> void:
 	if key_definition != null:
 		material = key_definition.sprite_material()
 	_panel = Node2D.new()
 	_panel.z_index = -1
-	_panel.position = Vector2(-58, -199)
+	_panel.position = Vector2(0, 4)
 	add_child(_panel)
 	if panel_texture != null:
 		var atlas := AtlasTexture.new()
@@ -33,7 +40,9 @@ func _ready() -> void:
 		sprite.texture = atlas
 		sprite.material = key_definition.sprite_material() if key_definition != null else null
 		sprite.centered = false
-		sprite.scale = Vector2(116, 199) / atlas.get_size()
+		# El marco queda fuera de las hojas. El pie y el centro son comunes a los ocho arcos.
+		sprite.offset = -atlas.get_size() * Vector2(0.5, 1.0)
+		sprite.scale = Vector2.ONE * (204.0 / atlas.get_height())
 		_panel.add_child(sprite)
 	var body := StaticBody2D.new()
 	body.collision_layer = 1
@@ -87,10 +96,10 @@ func _refresh(animate: bool) -> void:
 	if is_open and not was_open and animate:
 		var tween := create_tween()
 		tween.set_parallel(true)
-		tween.tween_property(_panel, "scale:x", 0.04, 0.4)
+		tween.tween_property(_panel, "position:y", -104.0, 0.4)
 		tween.tween_property(_panel, "modulate:a", 0.0, 0.4)
 	else:
-		_panel.scale.x = 0.04 if is_open else 1.0
+		_panel.position.y = -104.0 if is_open else 4.0
 		_panel.modulate.a = 0.0 if is_open else 1.0
 	queue_redraw()
 
@@ -107,11 +116,10 @@ func _physics_process(_delta: float) -> void:
 func _draw() -> void:
 	for index in REQUIRED_KEYS:
 		var at := Vector2((index - 1) * 31, -112)
-		draw_circle(at, 14.0, Color("15352c"))
-		draw_arc(at, 14.0, 0.0, TAU, 32, Color("ebce91"), 2.0, true)
 		if _found.has(index) and index < _icons.size() and _icons[index] != null:
-			draw_texture_rect(_icons[index], Rect2(at - Vector2(11, 11), Vector2(22, 22)), false)
+			draw_circle(at, 14.0, Color("15352c"))
+			draw_arc(at, 14.0, 0.0, TAU, 32, Color("ebce91"), 2.0, true)
+			draw_texture_rect(_icons[index], Rect2(at - Vector2(12, 12), Vector2(24, 24)), false)
 		else:
-			draw_circle(at + Vector2(0, -3), 3.0, Color("ebce91"))
-			draw_line(at + Vector2(0, -1), at + Vector2(0, 7), Color("ebce91"), 3.0, true)
+			ART.prop(self, ART.LOCK, at, 33)
 

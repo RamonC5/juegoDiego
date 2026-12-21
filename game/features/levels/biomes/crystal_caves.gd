@@ -223,6 +223,7 @@ func _draw() -> void:
 		ART.facet(self, face, bounds, ART.AMETHYST, Color("a991bf") if not open else Color("8e759e"), Color("625175"))
 		draw_line(root, tip, Color("ad90c7a2"), 2.1, true)
 		draw_line(tip, face[2], Color("ba9bc9"), 2.0, true)
+		ART.prop(self, ART.QUARTZ, root - Vector2(0, 23), 53, Color("d2c8e8"))
 	if _opened_visual < 1.0:
 		var tint := Color("c29cf0")
 		tint.a = 1.0 - _opened_visual

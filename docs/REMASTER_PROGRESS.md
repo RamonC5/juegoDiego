@@ -93,3 +93,7 @@ El espejo dispone de marco de bronce con cristal independiente, reflejo en movim
 ## Comparativa reproducible
 
 [Guía del visor accesible](remaster/galeria.md). Se eliminó el halo artificial en los puntos de cámara de campaña. Se toma el apoyo más cercano a los tercios en lugar de atravesar el relieve con una recta. Se distinguen el mecanismo y la segunda llave si el agua y el mecanismo coinciden. En la arena se separan espera y aparición. El total pasa a 233 pares más una secuencia de veinte cuadros de fauna y dos láminas de vestuario y actuación. Las capturas son de autoría y las pruebas de recorrido se ejecutan por separado. Faltan contrastar los resultados del render más reciente, validar la instalación Android y comprobar exportación Windows.
+
+## Interiores y mecanismos por mundo
+
+21 de diciembre de 2026. Nueva sincronización de main y de la rama de partida sin cambios de SHA. El atlas mural añade cuatro fondos de cámara para Ruinas y portals incorpora ocho portadas de salida. Se actualizan el pestillo de fruta, el pecio, la resonancia, los contrapesos, la vela, las válvulas, los pistones y los accesos secretos. Las primeras pruebas detectaron una constante heredada duplicada en RootBridge. Se corrigió y las tres pruebas afectadas pasaron al repetirse. Los seis agentes pudieron reanudar las tareas y aportar los cambios de fauna, guardianes, reparto, mecanismos, interfaz y galería. Pendiente comprobar la integración del conjunto en Android y revisar las nuevas imágenes.

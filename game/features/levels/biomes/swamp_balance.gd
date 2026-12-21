@@ -258,7 +258,7 @@ func _draw() -> void:
 	for x in [-145.0, -62.0, 62.0, 145.0]:
 		ART.rivet(self, Vector2(x, 14), 3.1, BARK)
 	draw_set_transform(Vector2.ZERO)
-	ART.rivet(self, pivot + Vector2(0, 15), 9, Color("b18c5a"))
+	ART.prop(self, ART.WINCH, pivot + Vector2(0, 15), 39)
 	if number == 3:
 		_draw_basket(pivot)
 
@@ -271,20 +271,12 @@ func _draw_basket(pivot: Vector2) -> void:
 		mast + Vector2(-37, 0 if locked else 8), mast, BASKET])
 	draw_polyline(cable, BARK, 4.0, true)
 	draw_polyline(cable, ROPE, 1.9, true)
-	ART.rivet(self, mast, 6, Color("d2b88c"))
-	var shell := PackedVector2Array([BASKET + Vector2(-35, 3), BASKET + Vector2(36, 3),
-		BASKET + Vector2(23, 36), BASKET + Vector2(-23, 36)])
-	ART.facet(self, shell, Rect2(BASKET + Vector2(-35, 2), Vector2(71, 34)), ART.MANGROVE, Color("d4b68c"), Color("8c6441"))
-	draw_line(shell[0], shell[1], ROPE, 4, true)
-	for i in 7:
-		var s := float(i + 1) / 8.0
-		draw_line(shell[0].lerp(shell[1], s), shell[3].lerp(shell[2], s), ROPE.darkened(0.17), 1.4, true)
-	for row in 3:
-		var ratio := float(row + 1) * 0.24
-		var start := shell[0].lerp(shell[3], ratio)
-		var end := shell[1].lerp(shell[2], ratio)
-		draw_line(start, end, BARK.darkened(0.36), 4, true)
-		draw_line(start, end, ROPE.lightened(0.18), 1.8, true)
+	ART.prop(self, ART.WINCH, mast, 39)
+	# El asa alcanza la polea. El hueco coincide con el centro del sensor del barril.
+	var rim := BASKET + Vector2(0, 2)
+	for side in [-1, 1]:
+		draw_line(mast, rim + Vector2(side * 28, 0), ROPE, 2.8, true)
+	ART.prop(self, ART.BASKET, BASKET + Vector2(0, 20), 72)
 	if locked:
 		var clasp := BASKET + Vector2(0, 18)
 		ART.rivet(self, clasp, 10, ROPE)
@@ -312,4 +304,4 @@ func _draw_basket(pivot: Vector2) -> void:
 		draw_line(Vector2(x, 2), Vector2(x + 4, 17), Color("8a7554"), 2.1, true)
 		ART.rivet(self, Vector2(x + 3, 10), 2.8, ROPE)
 	draw_set_transform(Vector2.ZERO)
-	ART.rivet(self, hinge + Vector2(2, 8), 6.7, ROPE)
+	ART.prop(self, ART.WINCH, hinge + Vector2(2, 8), 42)

@@ -747,8 +747,7 @@ func _build_markers() -> void:
 		_marker(at + Vector2(0, -80), Vector2(115, 190), _on_checkpoint.bind(index))
 	exit_door = KeyExitDoor.new()
 	exit_door.key_definition = DEFINITION.key_definition
-	exit_door.panel_texture = preload("res://game/assets/textures/keys/puerta_bosque_v001.png")
-	exit_door.panel_region = Rect2(0.16894531, 0.02604167, 0.66210938, 0.93815104)
+	exit_door.set_biome(DEFINITION.world_id)
 	exit_door.position = DEFINITION.goal
 	exit_door.z_index = -3
 	exit_door.entry_requested.connect(_on_goal)
