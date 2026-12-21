@@ -192,9 +192,15 @@ func _install_choice_crest() -> void:
 		return
 
 
-func camera_floor(feet: Vector2) -> float:
-	# La cámara solo encuadra el primer apoyo de la salida inferior al
-	# acercarse a una arista. No altera controles, colisiones ni el zoom.
+func camera_floor(feet: Vector2, viewport_height := 720.0) -> float:
+	# En 4-2 la altura normal ya muestra el nicho. Solo un lienzo
+	# compacto necesita ver su apoyo antes de decidir si bajar.
+	var weight := _shelter_camera_weight(feet)
+	if weight > 0.0 and viewport_height < 700.0:
+		var normal_edge := feet.y - 240.0 + viewport_height * 0.5
+		var advised_edge := shelter_crossing.position.y + SHELTER_CROSSING.RESTS[0].position.y + 27.0
+		return lerpf(normal_edge, maxf(normal_edge, advised_edge), weight)
+	# En 4-3 se conserva el encuadre anterior de los rescates.
 	for cornice in cornices:
 		var at := to_local(cornice.global_position)
 		if absf(feet.x - at.x) < 510.0:
@@ -202,6 +208,28 @@ func camera_floor(feet: Vector2) -> float:
 			var last := cornice.ledges[-1].position.y
 			return at.y + maxf(first, last) + 35.0
 	return -INF
+
+
+func camera_preview_x(feet: Vector2, viewport_width: float) -> float:
+	var weight := _shelter_camera_weight(feet)
+	if weight <= 0.0 or viewport_width >= 1280.0:
+		return -INF
+	# En ancho reducido, el soporte derecho de la pasarela quedaría
+	# tras Acción sin un pequeño vistazo horizontal. No cambia el zoom
+	# ni sustituye la anticipación por movimiento del controlador.
+	# El tope proporcional deja a Diego cerca del centro en 640 px;
+	# allí importa el primer apoyo, no mostrar simultáneamente toda la salida.
+	return minf(viewport_width * 0.10, (1280.0 - viewport_width) * 0.30) * weight
+
+
+func _shelter_camera_weight(feet: Vector2) -> float:
+	if shelter_crossing == null:
+		return 0.0
+	var offset := feet.x - shelter_crossing.position.x
+	var entering := smoothstep(-240.0, -55.0, offset)
+	var leaving := 1.0 - smoothstep(545.0, 725.0, offset)
+	# Durante un salto alto la cámara vuelve progresivamente a Diego.
+	return entering * leaving * smoothstep(555.0, 581.0, feet.y)
 
 
 func _boost_descent_jump() -> void:

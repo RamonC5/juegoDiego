@@ -67,7 +67,7 @@ func _ready() -> void:
 	stage.collection_progress = collection_progress
 	stage.name = level_definition.display_name.replace(" ", "")
 	add_child(stage)
-	if level_definition.world_id == "world_04" and level_definition.level_number == 3:
+	if level_definition.world_id == "world_04" and level_definition.level_number in [2, 3]:
 		_ice_course = stage.get_node_or_null("IcePeaksRuns") as Node2D
 	player = PLAYER_SCENE.instantiate()
 	stage.add_child(player)
@@ -171,7 +171,7 @@ func _update_camera(delta: float) -> void:
 			at_y += _lava_framing
 		if is_instance_valid(_ice_course) and _ice_course.has_method("camera_floor"):
 			var half_height := get_viewport_rect().size.y * 0.5
-			var lower: float = _ice_course.call("camera_floor", player.position)
+			var lower: float = _ice_course.call("camera_floor", player.position, half_height * 2.0)
 			var limit := 151.0 + maxf(0.0, 360.0 - half_height)
 			var target := clampf(lower - half_height - at_y, 0.0, limit)
 			_ice_framing = move_toward(_ice_framing, target, delta * 520.0)
@@ -192,6 +192,11 @@ func _horizontal_framing(half_width: float) -> float:
 		ahead += signf(basis) * smoothstep(325.0, 685.0, absf(player.velocity.x)) * minf(108.0, half_width * 0.17)
 	if player.controls.swimming:
 		ahead *= 0.72
+	# Solo un tramo de Hielo pide anticipar su salida en pantallas estrechas;
+	# la cámara sigue amortiguada y nunca empuja contra el retroceso.
+	if basis >= -0.13 and is_instance_valid(_ice_course) and _ice_course.has_method("camera_preview_x"):
+		var preview: float = _ice_course.call("camera_preview_x", player.position, half_width * 2.0)
+		ahead = maxf(ahead, preview)
 	# Mantener visible el mecanismo y su punto de acción en los puentes.
 	if basis >= -0.13:
 		for bridge in stage.bridges:

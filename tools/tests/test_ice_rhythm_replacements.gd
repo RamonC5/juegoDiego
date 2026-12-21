@@ -43,6 +43,7 @@ func _run() -> void:
 		elif number == 2:
 			await _shelter(run)
 			await _touch_shelter(run)
+			await _shelter_framing(run)
 		else:
 			await _relay(run)
 		current_scene = null
@@ -258,6 +259,73 @@ func _touch_shelter(run: IcePeaksRuns) -> void:
 			and absf(hero.velocity.x) < 6.0 and is_zero_approx(hero.controls.horizontal())
 			and not hero.controls.consume(&"grab_throw"),
 		"4-2: a carrera automática y con manos invertidas, soltar el arrastre en el nicho frena sin disparar Acción")
+
+
+func _shelter_framing(run: IcePeaksRuns) -> void:
+	var site := run.shelter_crossing
+	if site == null:
+		return
+	var before := root.size
+	var previous_scale := root.content_scale_size
+	var previous_reduced: bool = main.settings.menu_reduced_motion
+	var previous_mirror: bool = main.settings.left_handed
+	var y := site.position.y + site.RESTS[0].position.y
+	var pocket := Vector2(site.LEFT + 395.0, y)
+	var landing := Vector2(site.LEFT + 635.0, y)
+	var point := Vector2(site.LEFT + 255.0, 600.0)
+	var from := Vector2(site.LEFT - 239.0, 600.0)
+	var gone := Vector2(site.LEFT + 740.0, 600.0)
+	check(run.camera_preview_x(from, 960.0) < 1.0 and run.camera_preview_x(point, 960.0) >= 92.0
+		and is_inf(run.camera_preview_x(gone, 960.0)) and is_inf(run.camera_preview_x(point, 1280.0)),
+		"4-2: el vistazo entra/sale gradualmente y queda desactivado sin lienzo compacto")
+	stage.respawn_position = stage.checkpoint_positions()[0]
+	stage.respawn_player()
+	await step(5)
+	for layout in [0, 1, 2, 3]:
+		var logical: Vector2i = [Vector2i(1280, 720), Vector2i(960, 540), Vector2i(960, 540), Vector2i(640, 360)][layout]
+		root.size = logical
+		root.content_scale_size = logical
+		main.settings.menu_reduced_motion = layout >= 2
+		_set_classic(layout >= 2)
+		hero.respawn(point)
+		await step(33)
+		var a := root.get_canvas_transform() * pocket
+		var b := root.get_canvas_transform() * landing
+		var pos: Vector2 = root.get_camera_2d().position
+		var expected := hero.position.y - 240.0
+		if layout == 3:
+			var diego_screen := root.get_canvas_transform() * (hero.global_position - Vector2(0, 42.0))
+			check(_visible_around_hud(a) and _visible_around_hud(diego_screen)
+				and absf(pos.x - hero.position.x) <= 64.01 and is_equal_approx(root.get_camera_2d().zoom.x, 1.0),
+				"4-2: a 640 × 360 lógico se prioriza el apoyo inicial y Diego no se mete en los botones (Diego %v; apoyo %v)" %
+					[diego_screen.round(), a.round()])
+			continue
+		check(_visible_around_hud(a) and _visible_around_hud(b) and is_equal_approx(root.get_camera_2d().zoom.x, 1.0)
+			and (absf(pos.y - expected) < 1.0 if layout == 0 else pos.y > expected + 47.0),
+			"4-2: antes de bajar se ven nicho y salida fuera de HUD en %v (nicho %v; salida %v; reducido %s)" %
+				[logical, a.round(), b.round(), str(main.settings.menu_reduced_motion)])
+		if layout != 1:
+			continue
+		var saw_descent := false
+		var cover_in_view := false
+		hero.controls.set_virtual_axis(1.0)
+		for j in 122:
+			await step(1)
+			if not hero.is_on_floor() and hero.position.y > 635.0 and hero.position.y < y - 11.0:
+				saw_descent = true
+				cover_in_view = _visible_around_hud(root.get_canvas_transform() * pocket) and 					_visible_around_hud(root.get_canvas_transform() * landing)
+				break
+		hero.controls.clear_virtual()
+		check(saw_descent and cover_in_view, "4-2: en una bajada real al nicho compacto se siguen viendo el apoyo y la salida")
+	root.size = before
+	root.content_scale_size = previous_scale
+	main.settings.menu_reduced_motion = previous_reduced
+	main.settings.left_handed = previous_mirror
+	main._apply_settings()
+
+
+func _visible_around_hud(view_at: Vector2) -> bool:
+	return root.get_visible_rect().grow(-8.0).has_point(view_at) and 		not main.touch.control_rect(&"action").grow(7.0).has_point(view_at) and 		not main.touch.control_rect(&"jump").grow(7.0).has_point(view_at)
 
 
 func _relay(run: IcePeaksRuns) -> void:

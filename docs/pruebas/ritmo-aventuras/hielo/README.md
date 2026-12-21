@@ -20,7 +20,7 @@ Las tres aventuras mantienen sus dos faroles jugables sin curación y tres claro
 
 | Fase | Base 30 / 60 FPS | Revisión 30 / 60 FPS | Regla ejercitada en la revisión |
 |---|---:|---:|---|
-| 4-1 | 84,50 / 83,82 s | 80,80 / 80,17 s | Impulso hacia la segunda llave sin montacargas de ida. |
+| 4-1 | 84,50 / 83,82 s | 80,77 / 80,15 s | Impulso hacia la segunda llave sin montacargas de ida. |
 | 4-2 | 87,47 / 86,80 s | 90,50 / 89,85 s | Esperar voluntariamente y cruzar el apoyo bajo. |
 | 4-3 | 91,43 / 90,80 s | 93,40 / 92,62 s | Alcanzar el relevo alto en vez del cruce normal de la garganta. |
 
@@ -38,5 +38,11 @@ python3 .agents/skills/crear-dinamicas-salto-heroes/scripts/validar_dinamicas.py
   docs/niveles/world_04_level_0{1,2,3}.json \
   docs/dinamicas/{cresta_doble_trazada_hielo,pasarela_del_nicho_hielo,relevo_de_losas_hielo}.json
 ```
+
+### Compatibilidad de la colección de 4-1
+
+En el primer candidato, el margen de seguridad del nuevo segundo peldaño excluía la posición anterior del copo x13410/y450; al sustituir ese candidato, el repartidor reasignaba también otras cuatro posiciones sin cambiar los IDs. Ajustar la cota del peldaño de y471 a y474 deja el copo a 24 px del apoyo y evita el rechazo. La comparación de las escenas de base y revisión obtiene **las mismas 74 parejas de ID y posición**, sin lista fija de premios ni cambios en el repartidor. La ruta recoge físicamente el copo original sin volver a instalar el montacargas anterior.
+
+En una copia de prueba se recogieron tres copos con sus sensores en la compilación base: **17/17** verificaciones. Abierto ese perfil en la compilación revisada, los tres siguieron ocultos y sin recuento doble; otros dos se recogieron físicamente y el archivo retuvo 5 copos, sin conceder llaves ni victorias (**22/22**). El ensayo usa un perfil temporal generado para la prueba, nunca una partida de una persona.
 
 Quedan pendientes la primera partida con el público objetivo, el ritmo del combate con la fauna activa en manos de un jugador y la respuesta táctil en un teléfono físico.
