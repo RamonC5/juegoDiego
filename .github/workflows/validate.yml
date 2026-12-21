@@ -244,7 +244,7 @@ jobs:
             docs/dinamicas/{enlazar_alturas_bosque,cobertura_contrapeso_bosque,paso_red_bosque}.json \
             docs/niveles/world_01_level_0{1,2,3}.json
           for fps in 30 60; do
-            for suite in test_forest_mechanics_acceptance test_forest_campaign_acceptance test_forest_rhythm_passes test_forest_rhythm_pressure test_revision_notice_priority; do
+            for suite in test_forest_mechanics_acceptance test_forest_campaign_acceptance test_forest_rhythm_passes test_forest_rhythm_pressure test_forest_ramon_passage test_revision_notice_priority; do
               export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/forest-tests.XXXXXX")"
               log=".godot-logs/$suite-$fps.log"
               timeout 230s "$GODOT_BIN" --headless --path . --fixed-fps "$fps" \
@@ -704,7 +704,8 @@ jobs:
               'test_forest_mechanics_acceptance', 'test_forest_campaign_acceptance',
               'test_ice_mechanics_acceptance', 'test_ice_campaign_acceptance',
               'test_volcan_tilting_bridges', 'test_world_08', 'test_revision_notice_priority',
-              'test_forest_rhythm_passes', 'test_forest_rhythm_pressure', 'test_ice_rhythm_replacements',
+              'test_forest_rhythm_passes', 'test_forest_rhythm_pressure', 'test_forest_ramon_passage',
+              'test_ice_rhythm_replacements',
               'test_volcan_rhythm', 'test_tactical_fauna')
           }
           foreach ($fps in @(30, 60)) {
