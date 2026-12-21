@@ -66,6 +66,8 @@ func _run() -> void:
 				var baseline := _verify_route(stage, main.level_definition)
 				var allowed := _phase_roster(world, level, expected, id)
 				var newcomer := _verify_nesting(allowed, previous, id, level)
+				if id == "world_08_level_03":
+					await _drain_volcanic_patrol(stage)
 				var counts := _verify_enemies(stage, baseline, expected, seen)
 				_verify_progression(stage, counts, allowed, previous, newcomer)
 				_verify_authored_sites(stage, baseline, allowed, newcomer)
@@ -282,6 +284,34 @@ func _verify_progression(stage: ForestStage, counts: Dictionary, allowed: Dictio
 	_check(has_old_before and has_old_after, label + ": las especies conocidas reaparecen antes y después de la presentación")
 	var percentage := 100.0 * (earliest - spec.spawn.x) / maxf(1.0, spec.goal.x - spec.spawn.x)
 	print("CURVA %s: %s; %s desde %.1f%%" % [label, counts, newcomer, percentage])
+
+
+func _drain_volcanic_patrol(stage: ForestStage) -> void:
+	# The obsidionte patrols a real deck that only becomes solid once the
+	# chamber drains. Exercise the player's valve and keep the floor rays.
+	var bridges: Array = stage.get_meta(&"obsidian_tilting_bridges", [])
+	if not _check(bridges.size() == 2, "8-3: dos puentes para la ruta de la patrulla"):
+		return
+	var route: Node2D = bridges[0].get_meta(&"volcan_route")
+	var crossing: Node2D = route.get("crossing")
+	var deck: AnimatableBody2D = bridges[0].get("deck_body")
+	_check(deck.collision_layer == 0, "8-3: la patrulla no tiene puente sólido antes del drenaje")
+	var hero := stage.player
+	var start := hero.position
+	hero.respawn(crossing.call("valve_position", 1))
+	for tick in 6:
+		await physics_frame
+	hero.controls.set_virtual_action(&"crouch", true)
+	for tick in 100:
+		await physics_frame
+		if crossing.call("settled") and deck.collision_layer == 1:
+			break
+	hero.controls.clear_virtual()
+	hero.respawn(start)
+	# Give the physics server a frame to see the new collision layer.
+	await physics_frame
+	_check(int(crossing.get("mode")) == 1 and crossing.call("settled") and deck.collision_layer == 1,
+		"8-3: la válvula abre el puente físico antes de validar todo el recorrido de la patrulla")
 
 
 func _influence_reach(design: Dictionary) -> float:
