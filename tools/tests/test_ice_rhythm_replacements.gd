@@ -60,6 +60,18 @@ func _crest(run: IcePeaksRuns) -> void:
 			return not is_equal_approx(lift.definition.start_position.x, crest.REPLACES)),
 			"4-1: la subida reemplaza el ascensor de ida, no se superpone a él"):
 		return
+	var historical := {
+		"12550/551": Vector2(13410, 450), "15710/551": Vector2(16019, 457),
+		"16346/401": Vector2(16149, 457), "16476/401": Vector2(16346, 401),
+		"16660/551": Vector2(23590, 450)
+	}
+	var old_pieces := {}
+	for item in stage.collectibles:
+		var id: String = item.persistent_id.trim_prefix(stage.DEFINITION.level_id + "/leaf/")
+		if historical.has(id) and item.position.is_equal_approx(historical[id]):
+			old_pieces[id] = item
+	check(old_pieces.size() == historical.size(),
+		"4-1: la repisa da holgura al copo x13410/y450 sin redistribuir los otros cuatro IDs")
 	var launch := [Vector2.ZERO]
 	crest.launched.connect(func(impulse: Vector2): launch[0] = impulse)
 	var key := stage.level_keys[1]
@@ -91,6 +103,9 @@ func _crest(run: IcePeaksRuns) -> void:
 			"4-1: el itinerario de piedra alcanza la misma llave sin daño ni atajo")
 	else:
 		check(false, "4-1: el itinerario de piedra debía alcanzar la llave")
+	var crest_item := old_pieces.get("12550/551") as ForestCollectible
+	check(crest_item != null and crest_item.taken and stage.collection_progress.has_item(crest_item.persistent_id),
+		"4-1: el recorrido recoge físicamente el copo original sin crear otro identificador")
 
 
 func _shelter(run: IcePeaksRuns) -> void:

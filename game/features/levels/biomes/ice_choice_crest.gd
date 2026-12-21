@@ -10,7 +10,7 @@ const CREST := Vector2(13590.0, 364.0)
 const RAMP := [Vector2(0, -0.5), Vector2(41, -11), Vector2(85, -22),
 	Vector2(115, -12), Vector2(157, -19), Vector2(206, -49),
 	Vector2(249, -70), Vector2(271, -75)]
-const STONE := [Rect2(44, -58, 158, 31), Rect2(210, -129, 131, 36),
+const STONE := [Rect2(44, -58, 158, 31), Rect2(210, -126, 131, 36),
 	Rect2(320, -195, 154, 43)]
 const TAKEOFF := Vector2(207.0, 274.0)
 

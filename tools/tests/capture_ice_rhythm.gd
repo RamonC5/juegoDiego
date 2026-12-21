@@ -121,35 +121,25 @@ func _shelter(hero: DiegoPlayer, site: Node2D) -> void:
 
 func _relay(course: Node2D) -> void:
 	var edge := course.get_node("AristaQuebradiza2") as Node2D
-	var inputs: Script = load("res://tools/tests/ice_route_inputs.gd")
-	var access: Rect2 = edge.get("relay_access")[0]
 	var rects: Array = edge.get("_slab_rects")
 	var left: Rect2 = rects[1]
 	var right: Rect2 = rects[3]
-	var west := edge.to_global(Vector2(left.get_center().x, left.position.y))
-	var east := edge.to_global(Vector2(right.get_center().x, right.position.y))
 	for take in 2:
+		# Distintos contactos para leer cada aviso por separado. La
+		# ejecución continua del relevo se comprueba en la prueba de juego.
+		hero.respawn(edge.global_position - Vector2(454.0, 0.0))
+		await _ticks(8)
 		edge.call("reset_for_respawn", Vector2.ZERO)
-		hero.respawn(edge.to_global(Vector2(access.position.x - 19.0, 0.0)))
-		hero.controls.automatic_run = false
-		hero.controls.full_jump = true
-		await step(19)
-		var arrived: bool = hero.is_on_floor() and await inputs.approach_high_relay(self, course)
-		hero.controls.automatic_run = false
-		var first: bool = arrived and await inputs.guided_jump(self, west, 33.0)
-		await step(4)
-		if not first:
-			_error("No se abordó la primera banda, posición %s." % [hero.position])
-			continue
-		if take == 0:
-			await _save("4-3-aviso-primera-banda")
+		var deck := left if take == 0 else right
+		hero.respawn(edge.to_global(Vector2(deck.get_center().x, deck.position.y - 39.0)))
+		await _ticks(26)
+		var clocks: PackedFloat32Array = edge.get("_relay_start")
+		if hero.is_on_floor() and clocks[take] >= 0.0 and clocks[1 - take] < 0.0:
+			await _save("4-3-aviso-primera-banda" if take == 0 else "4-3-aviso-segunda-banda")
 		else:
-			var second: bool = await inputs.guided_jump(self, east, 36.0)
-			await step(6)
-			if second:
-				await _save("4-3-aviso-segunda-banda")
-			else:
-				_error("No se completó el relevo de la segunda arista, posición %s." % [hero.position])
+			_error("No se capturó el aviso aislado de la banda %d, posición %s." % [take + 1, hero.position])
+	hero.respawn(edge.global_position - Vector2(454.0, 0.0))
+	await _ticks(8)
 	edge.call("reset_for_respawn", Vector2.ZERO)
 	hero.respawn(edge.to_global(Vector2(left.get_center().x, left.position.y - 2.0)))
 	await _ticks(97)
@@ -157,12 +147,6 @@ func _relay(course: Node2D) -> void:
 		await _save("4-3-rescate")
 	else:
 		_error("No se observó el carril de rescate.")
-
-
-func step(count: int) -> void:
-	for i in count:
-		await physics_frame
-		await process_frame
 
 
 func _ticks(count: int) -> void:
