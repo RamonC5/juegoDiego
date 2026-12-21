@@ -103,4 +103,3 @@ Horizonte de lava muy brillante y simétrico.
 |8-1|world_08_level_01.png|Conos y coladas|
 |8-2|world_08_level_02.png|Fábrica y pistón|
 |8-3|world_08_level_03.png|Caldera y horno|
-

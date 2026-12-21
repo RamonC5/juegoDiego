@@ -101,3 +101,11 @@ El espejo dispone de marco de bronce con cristal independiente, reflejo en movim
 ## Comprobación de los heliostatos
 
 [Registro de mecanismos](remaster/mecanismos.md). La prueba de Ruinas exigía que el heliostato no tuviera ningún hijo y omitía los saltos al encontrar la nueva lente. Se comprueba ahora que su único hijo es la lente ilustrada, sin objetos ni formas de colisión, y que las dos máscaras físicas son cero. El ensayo conserva los aterrizajes, activaciones, controles de guardado y victoria originales. Pasaron 107 comprobaciones en Godot 4.7.2.
+
+## Revisión de resultados del 21 de diciembre de 2026
+
+La [PR 8](https://github.com/RamonC5/juegoDiego/pull/8) se mantiene abierta contra main. Se verificaron de nuevo b6f491f y 26b718f. En a0c69e1 pasaron las 121 ejecuciones locales de Godot 4.7.2, las 17 comprobaciones de preparación Android, música y ritmo de rutas. Las 276 celdas de los 29 atlas contenían imagen y se revisaron sus márgenes. La exportación Windows x64 se cargó en Linux. Se añade al flujo de comparación el arranque del ejecutable en Windows sin pantalla.
+
+[Comparativa de a0c69e1](https://github.com/RamonC5/juegoDiego/actions/runs/50788500566) con 233 parejas en coordenadas coincidentes, 20 fotogramas de fauna y dos láminas de actores. Las pruebas sin reloj fijo de las ocho aventuras centrales a 1280 × 720 con llvmpipe dieron 84,4 FPS de media entre mundos en la base y 65,1 en esta revisión. Bosque y Cumbres bajan de 60. Se traslada la proyección de haces al vértice y se agrupan los coeficientes del color. Pendiente medir de nuevo. No extrapolar a GPU móvil.
+
+Los ensayos Android 314 y 315 revelaron un problema al invocar la interfaz Java y dos rutas de retorno. Se conserva la captura nativa y se procesa una sola vez la vuelta en Android. Falta certificar la instalación y la navegación de la última revisión. Los resultados y enlaces de cada compilación se registran en la PR para evitar invalidar el SHA medido con otro cambio de documentación.

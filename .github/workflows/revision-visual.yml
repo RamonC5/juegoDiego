@@ -61,3 +61,36 @@ jobs:
           path: evidencia
           retention-days: 30
           if-no-files-found: error
+      - name: Exportar ejecutable de prueba con paquete incrustado
+        run: |
+          set -euo pipefail
+          v="$(tr -d '\r\n' < propuesta/.godot-version)"
+          archive="Godot_v${v}-stable_export_templates.tpz"
+          curl -fsSL --retry 3 "https://downloads.godotengine.org/?version=${v}&flavor=stable&slug=export_templates.tpz" -o "$archive"
+          sha256sum --check propuesta/tools/godot-export-templates.sha256
+          target="$HOME/.local/share/godot/export_templates/${v}.stable"
+          mkdir -p "$target" propuesta/builds/windows
+          unzip -qj "$archive" 'templates/windows_debug_x86_64*.exe' templates/version.txt -d "$target"
+          ./godot --headless --path propuesta --export-debug Windows builds/windows/super-diego.exe
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: windows-x64
+          path: propuesta/builds/windows/super-diego.exe
+          retention-days: 7
+          if-no-files-found: error
+  windows:
+    needs: comparativa
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: windows-x64
+      - name: Arrancar el juego exportado en Windows x64 sin pantalla
+        shell: pwsh
+        run: |
+          $game = Start-Process -FilePath .\super-diego.exe -ArgumentList '--headless --log-file arranque.log --quit-after 120' -Wait -PassThru
+          if ($game.ExitCode -ne 0) { throw "Código de salida $($game.ExitCode)" }
+          $log = Get-Content -Raw arranque.log
+          Write-Host $log
+          if ($log -notmatch 'Godot Engine' -or $log -match 'ERROR:|Parse Error:') { throw 'Fallo en el arranque de Windows' }
