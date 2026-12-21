@@ -54,6 +54,15 @@ La carga en el extremo obliga a elegir el momento del salto. Si se pierde el
 equilibrio, la repisa inferior da una segunda oportunidad. El aprendizaje
 progresa del eje al pistón de vapor y a los anclajes bajo carga.
 
+## Variación del recorrido principal · Bosque, Cumbres de Hielo y Volcán
+
+La [matriz de las 24 aventuras](pruebas/ritmo-aventuras/matriz-base.md) separa las acciones que se repiten de los cambios puramente visuales. La intervención mantiene los tres retos de llave, dos faroles sin curación y los secretos ya aprobados. Se sustituye un tramo que repetía decisiones en cada fase; no se añaden peajes ni botones.
+
+- **Bosque:** [enlazar cotas](dinamicas/enlazar_alturas_bosque.json), [cobertura y contrapeso](dinamicas/cobertura_contrapeso_bosque.json), [red y elección de cota](dinamicas/paso_red_bosque.json). [Recorrido y pruebas](pruebas/ritmo-aventuras/BOSQUE.md).
+- **Cumbres de Hielo:** [peralte con dos trazadas](dinamicas/cresta_doble_trazada_hielo.json), [pasarela desde el nicho](dinamicas/pasarela_del_nicho_hielo.json), [relevo de losas](dinamicas/relevo_de_losas_hielo.json). [Recorrido y pruebas](pruebas/ritmo-aventuras/hielo/README.md).
+- **Volcán:** [descenso basáltico](dinamicas/descenso_basaltico_resguardo.json), [prensa de embarque](dinamicas/prensa_de_embarque.json), [cornisa y túnel](dinamicas/cornisa_sobre_cauce_seco.json). [Recorrido y pruebas](pruebas/ritmo-aventuras/volcan.md).
+- **Fauna de gran formato:** [protección, ataque anunciado y rutas alternativas](pruebas/ritmo-aventuras/fauna.md). Se modifica una plaza donde cambia la maniobra, no el tamaño de toda la especie.
+
 ## Costa de Coral 2-3 · El faro de las mareas
 
 [Recorrido y secreto aprobado](niveles/world_02_level_03.json) · [Relevo de balsas](dinamicas/relevo_de_balsas.json) · [Plan de campaña](PLAN_CAMPAÑA.md). [Corazán](jefes/corazan.md) cierra el mundo tras las tres victorias.
