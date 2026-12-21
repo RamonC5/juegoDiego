@@ -32,9 +32,9 @@ static func install(level: ForestStage) -> void:
 		return
 	var controlled := load("res://game/features/levels/biomes/obsidian_valve_crossing.gd") as GDScript
 	var help: String = [
-		"Volcán de Obsidiana · Agáchate en la rueda de cobre para abrir el paso refrigerado.",
-		"Volcán de Obsidiana · Abre la palanca, salta a la bandeja y déjate subir por el vapor.",
-		"Volcán de Obsidiana · Desvía la lava con la rueda para descubrir el vado, o toma la galería alta con la palanca.",
+		"Volcán de Obsidiana · Aprende a equilibrarte en el puente de ensayo. Agáchate sobre el cobre para enfriar otros pasos.",
+		"Volcán de Obsidiana · Espera cerca del eje del puente y salta cuando el pistón de vapor empiece a subir.",
+		"Volcán de Obsidiana · Desvía el magma con la válvula. No esperes en el extremo de un puente que cruje.",
 	][number - 1]
 	level.set_meta(&"biome_help", help)
 	var count := 0
@@ -49,6 +49,13 @@ static func install(level: ForestStage) -> void:
 		sample.training_surface = true
 		level.add_child(sample)
 		level.set_meta(&"biome_view", Vector2(1255.0, SAFE_Y))
+		if level._authored_campaign:
+			var bridge_practice := load("res://game/features/levels/biomes/volcan_bridge_route.gd").new() as Node2D
+			bridge_practice.name = "PuenteDeEnsayo"
+			bridge_practice.set("stage", level)
+			bridge_practice.set("phase", 0)
+			bridge_practice.set("start_x", 1710.0)
+			level.add_child(bridge_practice)
 	for mover in level.moving_platforms:
 		var data := mover.definition
 		if number == 1 and data.platform_id == &"obsidiana_01_losa_01":
@@ -128,6 +135,12 @@ static func _add_controlled_crossing(level: ForestStage, script: GDScript,
 	var crossings: Array = level.get_meta(&"obsidian_pressure_crossings", [])
 	crossings.append(route)
 	level.set_meta(&"obsidian_pressure_crossings", crossings)
+	if finale:
+		var sites: Dictionary = level.get_meta(&"route_feature_pickups", {})
+		var recovery: Array = route.get("bridge_route").get("rescue_decks")
+		var shelf: Rect2 = recovery[-1]
+		sites[Vector2(shelf.get_center().x, shelf.position.y - 42.0)] = "repisa de rescate"
+		level.set_meta(&"route_feature_pickups", sites)
 	# Conservar el tipo de reto de colección sin recuperar una roca que el
 	# jugador pueda usar cuando la válvula está cerrada. Se reasigna un ID
 	# histórico y nunca aumenta el número de premios.

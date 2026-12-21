@@ -34,6 +34,7 @@ var _steam_stops: Array[int] = []
 var _steam_ratios := {}
 var _basalt_decks: Array[StaticBody2D] = []
 var _steam_art_clock := 0.0
+var bridge_route: Node2D
 
 
 func _ready() -> void:
@@ -41,6 +42,9 @@ func _ready() -> void:
 	process_physics_priority = 12
 	z_index = -1
 	var span := right_bank - left_bank
+	if finale:
+		_install_bridge_finale()
+		return
 	if practice:
 		_add_valve(left_bank - 62.0, COOL)
 		surfaces.append(Rect2(left_bank + 98.0, 526.0, 112.0, 19.0))
@@ -85,6 +89,24 @@ func _ready() -> void:
 		for index in _steam_stops:
 			_steam_ratios[index] = 0.0
 	_build_coils(_drive_surfaces, _drive_pistons, true)
+	stage.biome_respawned.connect(_on_respawn)
+	queue_redraw()
+
+
+func _install_bridge_finale() -> void:
+	# Cooling is still needed for the third crossing; the first two are real
+	# mechanical crossings and no longer require a repeated valve puzzle.
+	if phase_number == 3:
+		_add_valve(left_bank - 100.0, COOL)
+		_add_valve(right_bank + 100.0, COOL)
+	var route := load("res://game/features/levels/biomes/volcan_bridge_route.gd").new() as Node2D
+	route.set("stage", stage)
+	route.set("crossing", self)
+	route.set("phase", phase_number)
+	route.set("start_x", left_bank)
+	add_child(route)
+	bridge_route = route
+	surfaces.assign(route.call("supports"))
 	stage.biome_respawned.connect(_on_respawn)
 	queue_redraw()
 
@@ -185,17 +207,10 @@ func _physics_process(delta: float) -> void:
 	if not _visible_near:
 		_visible_near = true
 		queue_redraw()
-	if not _hint_sent and hero.position.x >= left_bank - 340.0 and hero.position.x <= right_bank + 340.0:
+	if not finale and not _hint_sent and hero.position.x >= left_bank - 340.0 and hero.position.x <= right_bank + 340.0:
 		_hint_sent = true
 		if practice:
 			stage.hint_requested.emit("VÁLVULA DE ENSAYO · Agáchate sobre la base de cobre. Tú pones el vapor en marcha.")
-		elif finale:
-			var finale_hint: String = [
-				"FRAGUA ESCALONADA · Abre el agua en la rueda. Las mesas centrales forman una loma amplia: salta a la primera y sube por tramos.",
-				"DOBLE CHIMENEA · Pisa una bandeja para subir y enlaza la pasarela alta. La rueda de refrigeración mantiene otra ruta.",
-				"ALIVIADERO FINAL · Desvía la lava y baja al lecho hundido, o acciona el vapor y toma la chimenea sobre el cauce."
-			][phase_number - 1]
-			stage.hint_requested.emit(finale_hint)
 		elif _drive_surfaces.is_empty():
 			stage.hint_requested.emit("TUBERÍA DE REFRIGERACIÓN · Agáchate sobre la válvula de cobre para levantar el paso bajo.")
 		elif phase_number == 3:
@@ -351,7 +366,7 @@ func _draw_diversion(span: float) -> void:
 		ART.slab(self, sluice, ART.IRON, Color("956b54"))
 		draw_line(sluice.get_center() - Vector2(0, sluice.size.y * 0.5), Vector2(sluice.get_center().x, surface),
 			Color("de653baf"), 7.0, true)
-		for i in surfaces.size():
+		for i in _basalt_decks.size():
 			var deck := surfaces[i]
 			if _basalt_decks[i].collision_layer == 0:
 				continue
