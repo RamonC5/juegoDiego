@@ -12,6 +12,7 @@ var ramon_bridge: RootBridge
 var _ramon_released := false
 var high_fruit: Node2D
 var fruit_branch: RootBridge
+var _ramon_choice: Node2D
 var bypass_vines: Array[ForestSwingingVine] = []
 var _hero_attached := false
 var _lesson_shown := false
@@ -43,12 +44,21 @@ func _build(phase: int) -> void:
 			var start := _x(438.0)
 			_tree(Vector2(start - 139.0, 600.0), 354.0)
 			_branch(Vector2(start, 526.0), -1.0, false)
-			rewards[Vector2(start + 27.0, 303.0)] = "rama elástica"
+			var authored := stage.original_definition != null and EnemyEncounters.is_authored_adventure(stage.original_definition)
+			if authored:
+				branches[0].teaches_recovery = true
+				branches[0].queue_redraw()
+				var lesson_crown := _crown(Rect2(start - 31.0, 346.0, 178.0, 27.0))
+				lesson_crown.name = "CopaDelRebote"
+				stage.set_meta(&"forest_recovery_lesson_crown", lesson_crown)
+				rewards[Vector2(start + 27.0, 293.0)] = "rama elástica"
+			else:
+				rewards[Vector2(start + 27.0, 303.0)] = "rama elástica"
 			left = _x(18415.0)
 			right = left + 435.0
 			_tree(Vector2(left + 3.0, 600.0), 398.0)
 			_branch(Vector2(left + 107.0, 518.0))
-			if stage.original_definition != null and EnemyEncounters.is_authored_adventure(stage.original_definition):
+			if authored:
 				_branch(Vector2(left + 310.0, 367.0), 1.0, false)
 				_crown(Rect2(left + 423.0, 407.0, 137.0, 26.0))
 			else:
@@ -82,7 +92,7 @@ func _build(phase: int) -> void:
 			_branch(Vector2(left + 106.0, 518.0))
 			_branch(Vector2(left + 351.0, 354.0), 1.0)
 			_crown(Rect2(left + 557.0, 193.0, 216.0, 31.0))
-			rewards[Vector2(left + 322.0, 298.0)] = "segunda rama"
+			rewards[Vector2(left + 483.0, 265.0)] = "nudo de la liana del dosel"
 			rewards[Vector2(left + 610.0, 143.0)] = "copa alta"
 			rewards[Vector2(left + 705.0, 143.0)] = "copa alta"
 	stage.set_meta("route_choice_bounds", Rect2(left, 190.0, right - left, 410.0))
@@ -102,6 +112,7 @@ func _add_phase_signature() -> void:
 			_build_ramon_shortcut()
 			_build_fruit_branch()
 		3:
+			load("res://game/features/levels/biomes/forest_canopy_crossing.gd").install(stage, _x(11580.0))
 			for i in stage.vine_crossings.size():
 				stage.vine_crossings[i].enable_gusts(0.45 + float(i) * 0.79)
 			_build_wind_shortcuts()
@@ -136,7 +147,7 @@ func _build_fruit_branch() -> void:
 	design.display_name = "Rama del fruto"
 	design.target_position = Vector2(start + 267, 371)
 	design.bridge_rect = Rect2(start + 245, 384, 218, 29)
-	fruit_branch = RootBridge.new()
+	fruit_branch = preload("res://game/features/levels/biomes/forest_tension_branch.gd").new()
 	fruit_branch.name = "RamonFruitBranch"
 	fruit_branch.definition = design
 	add_child(fruit_branch)
@@ -144,9 +155,26 @@ func _build_fruit_branch() -> void:
 	high_fruit.name = "RamonHighFruit"
 	high_fruit.position = design.target_position
 	add_child(high_fruit)
-	high_fruit.plucked.connect(func():
-		fruit_branch.activate()
-		stage.hint_requested.emit("La rama se inclina hacia la copa. Ramón puede seguir por arriba."))
+	high_fruit.plucked.connect(fruit_branch.activate)
+	_ramon_choice = preload("res://game/features/levels/biomes/forest_ramon_canopy_choice.gd").new()
+	_ramon_choice.position.x = start
+	_ramon_choice.name = "CruceDelFruto"
+	_ramon_choice.stage = stage
+	_ramon_choice.fruit = high_fruit
+	_ramon_choice.branch = fruit_branch
+	_ramon_choice.patrol_home_x = _x(8040.0)
+	add_child(_ramon_choice)
+	# El mismo premio sobre la patrulla señala la salida opcional, sin
+	# crear una clave nueva ni alterar el perfil de quienes lo recogieron.
+	for prize: ForestCollectible in stage.collectibles:
+		if prize.get_meta(&"route_pickup", "") == "salto sobre Bananeco":
+			var sites: Dictionary = stage.get_meta(&"route_feature_pickups")
+			sites.erase(prize.position)
+			prize.position = Vector2(start + 792.0, 282.0)
+			sites[prize.position] = "salto sobre Bananeco"
+			stage.set_meta(&"route_feature_pickups", sites)
+			break
+	stage.set_meta(&"ramon_canopy_choice", _ramon_choice)
 	stage.set_meta(&"ramon_high_fruit", high_fruit)
 	stage.set_meta(&"ramon_fruit_branch", fruit_branch)
 	_landing_trials[fruit_branch] = &"bosque_rama_de_ramon"
@@ -288,7 +316,9 @@ func _physics_process(_delta: float) -> void:
 		return
 	_lesson_shown = true
 	var text := "Rama elástica · Sube de un salto; vuelve a pulsar al ver enderezarse la rama."
-	if stage.DEFINITION.level_number == 2:
+	if branches[0].teaches_recovery:
+		text = "Rama elástica · Cuando la rama se enderece y abra las hojas, salta hacia la copa. Si fallas, sigue por abajo o vuelve a probar."
+	elif stage.DEFINITION.level_number == 2:
 		text = "Sobre las copas · Con Ramón, salta hacia el fruto y toca Acción en el aire. La diana baja aún abre su pasarela; a pie, usa la liana."
 	elif stage.DEFINITION.level_number == 3:
 		text = "Barranco ventoso · Mira las hojas: los soplos acercan las lianas por parejas. Suéltate cuando la siguiente venga hacia ti."
@@ -304,9 +334,8 @@ func _reset_after(at: Vector2) -> void:
 	for vine in bypass_vines:
 		if vine.global_position.x + 185.0 >= at.x:
 			vine.reset_cycle()
-	if is_instance_valid(high_fruit) and fruit_branch.position.x + fruit_branch.definition.bridge_rect.size.x >= at.x:
-		high_fruit.reset_fruit()
-		fruit_branch.reset_closed()
+	if is_instance_valid(_ramon_choice) and _ramon_choice.position.x + 651.0 >= at.x:
+		_ramon_choice.reset_attempt()
 	if is_instance_valid(ramon_target):
 		if ramon_bridge.position.x + ramon_bridge.definition.bridge_rect.size.x >= at.x:
 			_ramon_released = false

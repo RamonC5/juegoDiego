@@ -11,6 +11,8 @@ const SUPPORT_WIDTH := 154.0
 
 const _SOURCE := Rect2(0.007, 0.26, 0.987, 0.52)
 var stage: ForestStage
+var teaches_recovery := false
+var _used_landing := false
 var anchor_side := -1.0
 var rest_position: Vector2
 var _load_time := 0.0
@@ -49,11 +51,22 @@ func carries(hero: DiegoPlayer) -> bool:
 	return false
 
 
+func recovery_open() -> bool:
+	return not _used_landing and _load_time >= BEST_START and _load_time <= BEST_END
+
+
 func rebound() -> float:
-	var timed := _load_time >= BEST_START and _load_time <= BEST_END
+	if _used_landing:
+		return 0.0
+	var timed := recovery_open()
+	if teaches_recovery:
+		_used_landing = true
 	_boosted = timed
 	_release = 0.34
 	queue_redraw()
+	# Zero leaves the player's ordinary jump, including short-jump release.
+	if teaches_recovery and not timed:
+		return 0.0
 	return TIMED_IMPULSE if timed else EASY_IMPULSE
 
 
@@ -65,6 +78,8 @@ func _physics_process(delta: float) -> void:
 	if not loaded and not was_loaded and not was_releasing and absf(_dip) < 0.01:
 		return
 	_load_time = minf(_load_time + delta, 1.0) if loaded else 0.0
+	if not loaded:
+		_used_landing = false
 	_release = maxf(0.0, _release - delta)
 	var target := 0.0
 	if _release > 0.0:
@@ -81,6 +96,7 @@ func _physics_process(delta: float) -> void:
 
 
 func reset_motion() -> void:
+	_used_landing = false
 	_load_time = 0.0
 	_release = 0.0
 	_dip = 0.0
@@ -96,7 +112,7 @@ func _draw() -> void:
 	# Dibujar por tramos de UV continuos: no se reescala una tabla plana ni
 	# se anima todo el árbol. El verde sobre los brotes acompaña al movimiento.
 	const STRIPS := 12
-	var bright := _boosted and _release > 0.0 or (_load_time >= BEST_START and _load_time <= BEST_END)
+	var bright := _boosted and _release > 0.0 or recovery_open()
 	var tint := Color(1.11, 1.09, 0.88) if bright else Color.WHITE
 	var colors := PackedColorArray([tint, tint, tint, tint])
 	for i in STRIPS:
@@ -111,7 +127,25 @@ func _draw() -> void:
 		draw_polygon(PackedVector2Array([a, b, b + Vector2(0.0, h1), a + Vector2(0.0, h0)]),
 			colors, PackedVector2Array([Vector2(x0, _SOURCE.position.y), Vector2(x1, _SOURCE.position.y),
 				Vector2(x1, _SOURCE.end.y), Vector2(x0, _SOURCE.end.y)]), RootBridge.TEXTURE)
+	if teaches_recovery:
+		_draw_recovery_leaves()
 	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_recovery_leaves() -> void:
+	# Two shoots open with the branch: their silhouette, not only their hue,
+	# distinguishes the timing window without a UI counter or extra input.
+	var opening := 1.0 if recovery_open() else 0.18
+	var stalk := Vector2(63.0, -6.0)
+	var stem := stalk + Vector2(3.0, -14.0 - 4.0 * opening)
+	draw_line(stalk, stem, Color("7eab36"), 3.2, true)
+	for side in [-1.0, 1.0]:
+		var leaf_tip := stem + Vector2(side * lerpf(3.0, 17.0, opening), -11.0 + opening * 4.5)
+		var rib := stem.lerp(leaf_tip, 0.56)
+		var pane := PackedVector2Array([stem, rib + Vector2(side * 3.0, -4.0), leaf_tip,
+			rib + Vector2(-side * 2.5, 3.5)])
+		draw_colored_polygon(pane, Color("e9ee9e") if recovery_open() else Color("8ba94c"))
+		draw_line(stem, leaf_tip, Color("525d2a"), 1.2, true)
 
 
 func _strand(t: float) -> Vector2:
