@@ -186,3 +186,7 @@ y puede comerse a malvados normales sin alterar colisiones al crecer.
 [Montura y pruebas](worlds/bosque-1-2-montura.md) ·
 [Ficha y rig](../art/characters/forest_rider/character.json) ·
 [Ilustración integrada](../game/assets/textures/characters/forest_rider/idle_v001.png).
+
+## Actuación de la revisión 0.45
+
+[Diego y Tuti](remaster/actores.md) · [Fauna de biomas y galería](remaster/fauna.md) · [Guardianes y fases](remaster/guardianes.md)

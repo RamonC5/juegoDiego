@@ -78,7 +78,12 @@ func _run() -> void:
 					if at.definition.mechanism_id == definition.mechanism_id:
 						station = at
 						break
-				if not check(station != null and station.collision_layer == 0 and station.get_child_count() == 0,
+				if not check(station != null and station.collision_layer == 0 and station.collision_mask == 0
+						and station.get_child_count() == 1
+						and station.get_child(0).get_script() == preload("res://game/features/levels/biomes/solar_lens.gd")
+						and station.find_children("*", "CollisionObject2D", true, false).is_empty()
+						and station.find_children("*", "CollisionShape2D", true, false).is_empty()
+						and station.find_children("*", "CollisionPolygon2D", true, false).is_empty(),
 						"Heliostato, sin diana ni cuerpo para proyectiles"):
 					continue
 				hero.respawn(station.position)

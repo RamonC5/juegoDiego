@@ -97,3 +97,7 @@ El espejo dispone de marco de bronce con cristal independiente, reflejo en movim
 ## Interiores y mecanismos por mundo
 
 21 de diciembre de 2026. Nueva sincronización de main y de la rama de partida sin cambios de SHA. El atlas mural añade cuatro fondos de cámara para Ruinas y portals incorpora ocho portadas de salida. Se actualizan el pestillo de fruta, el pecio, la resonancia, los contrapesos, la vela, las válvulas, los pistones y los accesos secretos. Las primeras pruebas detectaron una constante heredada duplicada en RootBridge. Se corrigió y las tres pruebas afectadas pasaron al repetirse. Los seis agentes pudieron reanudar las tareas y aportar los cambios de fauna, guardianes, reparto, mecanismos, interfaz y galería. Pendiente comprobar la integración del conjunto en Android y revisar las nuevas imágenes.
+
+## Comprobación de los heliostatos
+
+[Registro de mecanismos](remaster/mecanismos.md). La prueba de Ruinas exigía que el heliostato no tuviera ningún hijo y omitía los saltos al encontrar la nueva lente. Se comprueba ahora que su único hijo es la lente ilustrada, sin objetos ni formas de colisión, y que las dos máscaras físicas son cero. El ensayo conserva los aterrizajes, activaciones, controles de guardado y victoria originales. Pasaron 107 comprobaciones en Godot 4.7.2.
