@@ -153,3 +153,14 @@ El banco conserva dos ruedas interiores y dos palancas exteriores separadas; cad
 vuelve a la cámara que gobierna. La sonda independiente de tacto normal y espejo pasó
 80/80 a ambas cadencias simuladas. El aviso y el refugio se ven sin quedar bajo los
 mandos en el encuadre probado. No equivale al juego en móvil físico.
+
+### Lectura en otros lienzos
+
+La misma sonda jugada de mandos, avisos y refugio pasa **19/19** también en
+1200 × 540, 1600 × 720 y 1280 × 960 lógicos en Godot Compatibility. Son
+lienzos directos de escritorio: se ensaya lo que se ve antes de elegir,
+no la latencia táctil ni el recorte de una muesca de teléfono.
+
+```bash
+./tools/qa/ritmo/comparacion/renderer.sh "$PWD" /tmp/volcan-1200 volcan-lectura 1200x540
+```
