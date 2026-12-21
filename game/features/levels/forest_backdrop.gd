@@ -34,6 +34,7 @@ var _depth_material: ShaderMaterial
 
 var background: Texture2D = BACKGROUND
 var camera_x: float = 640.0
+var _slow_frames := 0
 var _mote_elapsed := 0.0
 var _time: float = 0.0
 var _tiles: Node2D
@@ -83,6 +84,15 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_sync_tiles()
 	if not reduced_motion and not get_tree().paused:
+		# Evitar que una carga aislada rebaje la calidad. Tras varios fotogramas
+		# lentos se conserva la tinta del horizonte sin calcular rayos por píxel.
+		if _depth_material != null:
+			_slow_frames = clampi(_slow_frames + (1 if delta > 0.0185 else -2), 0, 18)
+			if _slow_frames == 18:
+				_tiles.material = null
+				_depth_material = null
+				var ink: Color = ATMOSPHERES[campaign_world - 1][0]
+				_tiles.self_modulate = Color.WHITE.lerp(ink, 0.12)
 		_time += delta
 		# Solo las partículas ambientales se actualizan a 30 Hz.
 		_mote_elapsed += delta
