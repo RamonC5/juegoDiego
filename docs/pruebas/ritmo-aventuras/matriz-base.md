@@ -64,6 +64,19 @@ El conteo es de familias y geometría instanciada, no de todo lo que el código 
 
 El baseline ya preparaba **Trompiz en 1-3, Balumba en 4-2 y Carbonujo en 8-2** (una plaza por mundo en esas fases), de modo que no se cuentan como novedades por aparecer en capturas. 8-3 ya tiene Obsidionte que carga el puente; tampoco es un segundo añadido a buscar por catálogo. Aceptación: que un enemigo escalado o reposicionado provoque al menos dos respuestas claras (cota, espera, retirada o desvío), que cuerpo/ataque/pisotón coincidan con lo que muestra la pose, que el peligro no active daño antes de anunciarse o fuera de cámara, y que volver o reaparecer no mate por sorpresa. Medir color y forma por separado y comprobar el relieve con colisión; una IA más agresiva sola no cumple.
 
+## Qué priorizar después de esta rama
+
+La auditoría localiza candidatos, no da por arregladas las otras quince
+aventuras. El siguiente paso con más retorno es **Cielo 7-1**: los once vuelos
+básicos del último tramo conviene medirlos jugados. Sustituir solo uno o dos
+por lectura de sotavento o una isla de ensayo que permita relanzar sin ganar
+otro botón; conservar el control horizontal bajo el chorro. En **Cristal 5-3**,
+comprobar si el paso reversible alto/bajo puede ocupar el lugar de una placa
+repetida antes de añadir otro cristal. En **Coral 2-1**, antes de cambiar fauna,
+separar exposición, persecución y descanso: trece ubicaciones de pez espada
+no prueban trece esquivas obligatorias. Se probaría cada modificación con el
+mismo protocolo de contacto, vuelta y captura desde antes de elegir.
+
 ## Reproducir el recuento
 
 La sonda de inventario se ejecuta en cada copia del proyecto con un perfil de prueba aislado:
