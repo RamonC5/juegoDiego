@@ -39,8 +39,11 @@ func _draw_facet_column() -> void:
 		_roots.draw_line(face[2], face[3], Color(0.88, 0.95, 1.0, 0.63), 2.4, true)
 
 
+	ART.prop(_roots, ART.QUARTZ, Vector2(0, -99), 88)
+
+
 func _draw() -> void:
 	for i in definition.stations.size():
 		var x := float(i) * 27.0 - float(definition.stations.size() - 1) * 13.5
 		var tint := Color("d7fcf5") if activated.has(definition.stations[i].mechanism_id) else Color("756594")
-		draw_colored_polygon(PackedVector2Array([Vector2(x, -47), Vector2(x + 13, -31), Vector2(x, -16), Vector2(x - 13, -31)]), tint)
+		ART.prop(self, ART.DIAMOND, Vector2(x, -31), 36, tint)

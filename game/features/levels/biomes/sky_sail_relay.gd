@@ -50,6 +50,7 @@ func _draw() -> void:
 		CORD, 3.2, true)
 	draw_line(Vector2(-14, 11), fabric[1], WOOD, 5.2, true)
 	draw_line(fabric[1], fabric[1] + Vector2(26.0 if linked else 16.0, 14), Color("c36a49"), 4.1, true)
+	ART.prop(self, ART.WING, Vector2(-9, -64), 57, Color.WHITE if linked else Color("aba4ad"))
 	var deck := PackedVector2Array([Vector2(-w, 0), Vector2(w, 0), Vector2(w, 8), Vector2(w - 13, 20),
 		Vector2(w - 49, 32), Vector2(-w + 42, 32), Vector2(-w + 16, 20), Vector2(-w, 8)])
 	ART.facet(self, deck, Rect2(-w, 0.0, 2.0 * w, 34), ART.IRON, Color("ebc29c"), Color("575467"))

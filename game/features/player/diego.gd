@@ -22,8 +22,16 @@ signal swimming_changed(underwater: bool)
 @onready var foot_sensor: Area2D = $FootSensor
 @onready var body_collision: CollisionShape2D = $CollisionShape2D
 
+const PAINT := preload("res://game/features/player/painted_light.gd")
+const VINE_RIG := preload("res://game/features/player/vine_rig.gd")
+var _vine_rig: VINE_RIG
+const GESTURES := preload("res://game/assets/textures/remaster/diego.webp")
+const GESTURE_CELL := Vector2(320, 384)
+const GESTURE_PIVOTS := [Vector2(160, 375), Vector2(160, 375), Vector2(146, 375), Vector2(151, 375)]
+
 var reduced_actor_motion := false
 var _art_lean := 0.0
+var _travel := preload("res://game/features/player/travel_effects.gd").new()
 
 var health: int = 3
 var facing: float = 1.0
@@ -110,8 +118,50 @@ func _ready() -> void:
 	_standing_pickup_position = pickup_sensor.position
 	_visual_scales = JSON.parse_string(FileAccess.get_file_as_string(
 		"res://game/features/player/animation_scales.json"))
+	_add_gestures()
+	sprite.frame_changed.connect(_fit_gesture)
 	sprite.frame_changed.connect(_animation_marker)
 	_play(&"idle")
+
+
+func _add_gestures() -> void:
+	# Solo se amplía la copia del jugador. La portada, las miniaturas y los
+	# marcadores de recogida y suelta conservan la secuencia de autoría.
+	var frames := sprite.sprite_frames.duplicate() as SpriteFrames
+	var drawings: Array[AtlasTexture] = []
+	for i in 4:
+		var drawing := AtlasTexture.new()
+		drawing.atlas = GESTURES
+		drawing.region = Rect2(Vector2(i % 2, i >> 1) * GESTURE_CELL, GESTURE_CELL)
+		drawing.filter_clip = true
+		drawings.append(drawing)
+	# Tras dos respiraciones levanta la mano y ajusta las gafas al parpadear.
+	var idle := &"idle"
+	frames.set_frame(idle, 0, frames.get_frame_texture(idle, 0), 4.0)
+	frames.set_frame(idle, 3, frames.get_frame_texture(idle, 3), 2.5)
+	for index in [0, 1, 3, 0]:
+		frames.add_frame(idle, frames.get_frame_texture(idle, index), 1.8)
+	frames.add_frame(idle, drawings[0], 0.9)
+	frames.add_frame(idle, drawings[1], 0.95)
+	frames.add_frame(idle, drawings[0], 1.35)
+	# Tras el puño y los brazos alzados, saluda sin repetir el salto.
+	for index in [2, 3, 2, 3, 2]:
+		frames.add_frame(&"victory", drawings[index], 1.65)
+	sprite.sprite_frames = frames
+
+
+func _fit_gesture() -> void:
+	var action := sprite.animation
+	if action != &"idle" and action != &"victory":
+		return
+	var frame := sprite.sprite_frames.get_frame_texture(action, sprite.frame) as AtlasTexture
+	if frame != null and frame.atlas == GESTURES:
+		var index := int(frame.region.position.x / GESTURE_CELL.x) + 2 * int(frame.region.position.y / GESTURE_CELL.y)
+		sprite.scale = Vector2.ONE * (112.0 / 363.0)
+		sprite.offset = -GESTURE_PIVOTS[index]
+	else:
+		sprite.scale = Vector2.ONE * float(_visual_scales[String(action)])
+		sprite.offset = Vector2(-512, -900)
 
 
 func _physics_process(delta: float) -> void:
@@ -121,6 +171,11 @@ func _physics_process(delta: float) -> void:
 	# El giro gráfico no mueve el pivote del cuerpo, mano ni cápsula.
 	# Solo inclinamos la hoja de dibujo y nunca mientras lleva un objeto.
 	_tick_art_pose(delta)
+	if reduced_actor_motion:
+		_travel.clear()
+	else:
+		var running := is_on_floor() and not controls.swimming and not _riding() and not dead and not celebrating
+		_travel.advance(delta, global_position, velocity.x if running else 0.0, _wade_depth > 0.0, ice_rink_active)
 	queue_redraw()
 	if celebrating:
 		if crouching and can_stand():
@@ -260,6 +315,8 @@ func _physics_process(delta: float) -> void:
 		_try_grab_swinging_vine(previous_feet + VINE_HAND_OFFSET)
 	if is_on_floor() and not _bounce_airborne and not was_grounded and falling_speed > 160.0:
 		_landing = 0.10
+		if not reduced_actor_motion and not _riding():
+			_travel.landing(global_position, _wade_depth > 0.0, ice_rink_active)
 	if is_on_floor() and not _bounce_airborne:
 		jumps_used = 0
 		_air_jump_pose = 0.0
@@ -319,6 +376,10 @@ func _try_swim(delta: float) -> bool:
 		_leave_water()
 		return false
 	if swim_water != water:
+		if not reduced_actor_motion and velocity.y > 105.0 and not water.sealed:
+			var surface := water.play_surface_y(global_position.x)
+			if absf(global_position.y - surface) < 80.0:
+				_travel.landing(Vector2(global_position.x, surface), true, false)
 		swim_water = water
 		controls.aquatic_items = water.allow_items
 		controls.swimming = true
@@ -452,7 +513,7 @@ func set_paraglider_pose(enabled: bool, delta: float = 0.0) -> void:
 	var target := 1.42 + clampf(velocity.y / 900.0, -0.12, 0.17)
 	_paraglider_pitch = move_toward(_paraglider_pitch, target, delta * 5.2)
 	_paraglider_orientation()
-	swim_rig.show_paraglider_pose(_paraglider_cycle, controls.horizontal() * facing, sprite.material)
+	swim_rig.show_paraglider_pose(_paraglider_cycle, controls.horizontal() * facing, sprite.material, reduced_actor_motion)
 	sprite.hide()
 
 
@@ -503,7 +564,7 @@ func _update_swim_pose(heading: Vector2, delta: float) -> void:
 		if is_instance_valid(swim_water):
 			var depth := global_position.y - 54.0 - swim_water.play_surface_y(global_position.x)
 			immersion = smoothstep(0.0, 490.0, depth)
-		swim_rig.show_pose(_swim_stroke, _swim_effort, carrying, sprite.material, immersion)
+		swim_rig.show_pose(_swim_stroke, _swim_effort, carrying, sprite.material, immersion, reduced_actor_motion)
 		hand.position = swim_rig.grip_position if carrying else _standing_hand_position
 	else:
 		hand.position = _standing_hand_position
@@ -668,8 +729,27 @@ func _swing_on_vine(delta: float) -> void:
 
 func _update_vine_pose(vine: ForestSwingingVine) -> void:
 	# Girar alrededor de las manos, nunca alrededor de los pies: el contacto no deriva.
+	sprite.rotation = 0.0
+	if not reduced_actor_motion and vine_climb_distance > 0.0:
+		if _vine_rig == null:
+			_vine_rig = VINE_RIG.new()
+			_vine_rig.name = "Trepa"
+			facing_node.add_child(_vine_rig)
+		_vine_rig.scale = sprite.scale
+		_vine_rig.position = sprite.offset * sprite.scale
+		_vine_rig.fit(vine_climb_distance, sprite.material)
+		_vine_rig.show()
+		sprite.hide()
+	else:
+		_end_climb_pose()
 	facing_node.rotation = -vine.angle * 0.35
 	facing_node.position = VINE_HAND_OFFSET - VINE_HAND_OFFSET.rotated(facing_node.rotation) - _vine_attach_offset
+
+
+func _end_climb_pose() -> void:
+	if _vine_rig != null and _vine_rig.visible:
+		_vine_rig.hide()
+		sprite.show()
 
 
 func vine_hand_global_position() -> Vector2:
@@ -677,6 +757,7 @@ func vine_hand_global_position() -> Vector2:
 
 
 func release_vine_on_failure() -> void:
+	_end_climb_pose()
 	attached_vine = null
 	vine_climb_distance = 0.0
 	_recent_vine = null
@@ -848,20 +929,33 @@ func _update_animation() -> void:
 	if sprite.animation in [&"walk", &"run", &"carry_run"]:
 		var reference_speed: float = tuning.run_speed if sprite.animation == &"run" else tuning.walk_speed
 		sprite.speed_scale = clampf(absf(velocity.x) / reference_speed, 0.55, 1.25)
+	elif sprite.animation == &"idle" and (reduced_actor_motion or ice_rink_active or not controls.enabled):
+		sprite.speed_scale = 0.0
+		if sprite.frame != 0:
+			sprite.set_frame_and_progress(0, 0.0)
 	else:
 		sprite.speed_scale = 1.0
 
 
 func _play(animation: StringName) -> void:
+	if sprite.animation == &"vine_hang" and animation != &"vine_hang":
+		_end_climb_pose()
 	if sprite.animation == animation and sprite.is_playing():
 		return
 	# No reiniciar acciones de un solo uso una vez terminadas.
 	if sprite.animation == animation and not sprite.sprite_frames.get_animation_loop(animation):
 		return
+	# Marcha y carrera tienen el mismo orden de apoyo. Mantener el pie al
+	# acelerar evita volver a la primera zancada al cruzar el umbral.
+	var carry_step := sprite.animation in [&"walk", &"run"] and animation in [&"walk", &"run"]
+	var step := sprite.frame
+	var progress := sprite.frame_progress
 	sprite.scale = Vector2.ONE * float(_visual_scales.get(String(animation), 0.19))
 	sprite.offset = -VINE_SPRITE_PIVOT if animation == &"vine_hang" else Vector2(-512, -900)
 	sprite.speed_scale = 1.0
 	sprite.play(animation)
+	if carry_step:
+		sprite.set_frame_and_progress(step, progress)
 	if motion_state != animation:
 		motion_state = animation
 		state_changed.emit(animation)
@@ -908,12 +1002,18 @@ func _die() -> void:
 	health_changed.emit(health)
 
 
+func reward_glints(at: Vector2, tint: Color, major: bool) -> void:
+	if not reduced_actor_motion:
+		_travel.reward(at, tint, major)
+
+
 func celebrate() -> void:
 	if dead or celebrating:
 		return
 	_leave_ride()
 	_leave_water()
 	celebrating = true
+	reward_glints(global_position + Vector2(0, -89), Color("ffce69"), true)
 	set_paraglider_pose(false)
 	release_vine_on_failure()
 	_drop_object()
@@ -949,6 +1049,7 @@ func _leave_ride() -> void:
 
 
 func respawn(at: Vector2, remaining_health := -1) -> void:
+	_travel.clear()
 	set_paraglider_pose(false)
 	_leave_ride()
 	_reset_stride()
@@ -990,24 +1091,30 @@ func suspend_controls() -> void:
 func _tick_art_pose(delta: float) -> void:
 	var pose := 0.0
 	var intent := controls.horizontal()
-	if not reduced_actor_motion and not dead and not celebrating and _action.is_empty() 			and not controls.swimming and not paraglider_pose_active and not is_instance_valid(attached_vine) 			and not is_instance_valid(held_object) and not _riding() and not crouching:
+	if not reduced_actor_motion and not dead and not celebrating and _action.is_empty() \
+			and not controls.swimming and not paraglider_pose_active and not is_instance_valid(attached_vine) \
+			and not is_instance_valid(held_object) and not _riding() and not crouching:
 		if is_on_floor():
-			var braking := absf(velocity.x) > 85.0 and absf(intent) > 0.28 and velocity.x * intent < 0.0
-			pose = -signf(velocity.x) * (0.084 if braking else 0.035 * smoothstep(86.0, 330.0, absf(velocity.x)))
+			var braking := absf(velocity.x) > 85.0 and (absf(intent) < 0.12 or velocity.x * intent < 0.0)
+			var drive := intent * (1.0 - smoothstep(40.0, 285.0, absf(velocity.x)))
+			pose = -signf(velocity.x) * 0.083 if braking else 0.060 * drive
 			if _landing > 0.0:
-				pose = -signf(velocity.x) * _landing * 0.39
+				pose = signf(velocity.x) * _landing * 0.39
+		elif _air_jump_pose > 0.0:
+			pose = -facing * 0.14 * sin(PI * _air_jump_pose / 0.18)
+		else:
+			pose = facing * 0.055 * clampf(velocity.y / 480.0, -1.0, 1.0)
 	else:
 		_art_lean = 0.0
-	_art_lean = move_toward(_art_lean, pose, delta * 0.86)
+	_art_lean = move_toward(_art_lean, pose, delta * 1.8)
 	sprite.rotation = _art_lean * facing
 
 
 func _draw() -> void:
+	if not reduced_actor_motion:
+		_travel.paint(self)
 	if is_on_floor() and not controls.swimming and not _riding():
-		draw_set_transform(Vector2(0, -2.0), 0.0, Vector2(1.0, 0.24))
-		draw_circle(Vector2.ZERO, 23.0, Color("17233050"))
-		draw_circle(Vector2.ZERO, 17.0, Color("15212d3d"))
-		draw_set_transform(Vector2.ZERO)
+		PAINT.contact(self, 23.0)
 	if ice_rink_active and is_on_floor() and absf(velocity.x) >= ICE_MIN_SPEED - 0.1:
 		var tail := -signf(velocity.x)
 		var spray := clampf(absf(velocity.x) / tuning.run_speed, 0.42, 1.0)
@@ -1015,7 +1122,13 @@ func _draw() -> void:
 		draw_line(Vector2(25 * tail, -6), Vector2((31 + 34 * spray) * tail, -3), Color("a8e7ffad"), 2.0, true)
 	# Protección continua y visible: sin parpadeos ni destellos.
 	if invulnerability > 0.0:
-		draw_arc(Vector2(0, -52), 62.0, 0.0, TAU, 48, Color("ffe4a8"), 3.0, true)
+		var center := Vector2(0, -52)
+		PAINT.glow(self, center, Vector2(72, 72), Color("86e5ed33"))
+		draw_arc(center, 62.0, 0.0, TAU, 64, Color("28365492"), 5.0, true)
+		draw_arc(center, 62.0, 0.0, TAU, 64, Color("ffe4a8"), 2.4, true)
+		draw_arc(center, 57.0, 3.52, 4.12, 14, Color("fffdeee6"), 3.2, true)
+		draw_arc(center, 58.0, 0.24, 1.15, 16, Color("99edffba"), 2.0, true)
+		PAINT.glint(self, center + Vector2(-32, -53), 10.0, Color("fffde8"))
 
 
 

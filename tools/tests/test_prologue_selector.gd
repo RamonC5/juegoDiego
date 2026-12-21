@@ -85,6 +85,8 @@ func _fresh_map() -> Control:
 
 
 func _run() -> void:
+	# Este guion comprueba expresamente los bloqueos de la campaña normal.
+	ProjectSettings.set_setting("super_diego/preview_routes", false)
 	root.content_scale_size = Vector2i(1280, 720)
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND

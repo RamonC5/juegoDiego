@@ -125,14 +125,18 @@ func _physics_process(delta: float) -> void:
 				break
 	if _touch != note:
 		_touch = note
+		queue_redraw()
 		_hold = 0.0
 		_pressed = false
 	if note < 0 or _pressed:
 		return
 	if absf(hero.velocity.x) > 55.0:
+		if _hold > 0.0:
+			queue_redraw()
 		_hold = 0.0
 		return
 	_hold += delta
+	queue_redraw()
 	if _hold >= STAND_SECONDS:
 		_pressed = true
 		_play_note(note)
@@ -190,7 +194,7 @@ func _draw() -> void:
 	for i in sequence.size():
 		var ink: Color = NOTE_COLORS[sequence[i]] if i < progress else Color("a58eb2")
 		var at := Vector2(panel.position.x + 44.0 + float(i) * 47.0, -165.5)
-		_draw_glyph(at, sequence[i], ink, 12.0, i < progress)
+		ART.resonance(self, at, sequence[i], ink, 12.0, i < progress, i < progress)
 	for i in (2 if sequence.size() == 2 else PAD_X.size()):
 		var glow: bool = i == _last_note and _flash_seconds > 0 and not _wrong
 		var point := Vector2(PAD_X[i], -15.0)
@@ -202,7 +206,14 @@ func _draw() -> void:
 			deck.end + Vector2(-5, 0), Vector2(deck.position.x + 5.0, deck.end.y)])
 		ART.facet(self, tile, deck, ART.AMETHYST, outline if glow else Color("8d789c"), Color("554468"))
 		draw_line(deck.position + Vector2(3, 0), Vector2(deck.end.x - 3, deck.position.y), outline, 2.6, true)
-		_draw_glyph(point + Vector2(0, -17), i, outline, 15.0, glow)
+		var emblem := point + Vector2(0, -17)
+		ART.resonance(self, emblem, i, outline, 15.0, glow)
+		if _wrong and _last_note == i and _flash_seconds > 0.0:
+			ART.fractured_note(self, emblem)
+		if _touch == i and _hold > 0.0 and not _pressed and not open:
+			var width := (PAD_HALF - 3.0) * minf(_hold / STAND_SECONDS, 1.0)
+			var rail := point + Vector2(0, 6)
+			draw_line(rail - Vector2(width, 0), rail + Vector2(width, 0), Color("ffffdf"), 4.0, true)
 	var apart: float = 30.0 * _opened_visual
 	for side in [-1, 1]:
 		var root := Vector2(float(side) * (CHAMBER_HALF - 9.0 + apart), 0.0)
@@ -212,6 +223,7 @@ func _draw() -> void:
 		ART.facet(self, face, bounds, ART.AMETHYST, Color("a991bf") if not open else Color("8e759e"), Color("625175"))
 		draw_line(root, tip, Color("ad90c7a2"), 2.1, true)
 		draw_line(tip, face[2], Color("ba9bc9"), 2.0, true)
+		ART.prop(self, ART.QUARTZ, root - Vector2(0, 23), 53, Color("d2c8e8"))
 	if _opened_visual < 1.0:
 		var tint := Color("c29cf0")
 		tint.a = 1.0 - _opened_visual
@@ -221,17 +233,11 @@ func _draw() -> void:
 		tint.a *= 0.24
 		var glass := PackedVector2Array([inside.position, Vector2(inside.end.x, inside.position.y),
 			inside.end, Vector2(inside.position.x, inside.end.y)])
+		var sheen := Color("e6faff")
+		sheen.a = tint.a * 0.89
+		var corner := inside.position
+		draw_colored_polygon(PackedVector2Array([corner + Vector2(36, 0), corner + Vector2(57, 0),
+			corner + Vector2(0, 84), corner + Vector2(0, 53)]), sheen)
+		draw_line(corner + Vector2(64, 0), corner + Vector2(0, 94), sheen, 3.4, true)
 		draw_polygon(glass, PackedColorArray([tint, Color(tint, tint.a * 0.32), Color(tint, tint.a * 0.58), Color(tint, tint.a * 0.16)]))
 	ART.slab(self, Rect2(-CHAMBER_HALF - 12, -1, (CHAMBER_HALF + 12) * 2, 7), ART.AMETHYST, Color("bdabdf"))
-
-
-func _draw_glyph(at: Vector2, symbol: int, color: Color, radius: float, lit: bool) -> void:
-	var sides: int = [3, 4, 6][symbol]
-	var points := PackedVector2Array()
-	for i in sides:
-		var angle := (float(i) / float(sides)) * TAU - PI / 2.0
-		points.append(at + Vector2.from_angle(angle) * radius)
-	var fill := color.darkened(0.40 if lit else 0.73)
-	draw_colored_polygon(points, fill)
-	points.append(points[0])
-	draw_polyline(points, color, 3.0, true)

@@ -7,6 +7,36 @@ signal collected(key: LevelKey)
 @export var definition: LevelKeyDefinition
 @export_range(0, 2) var slot: int = 0
 var taken: bool = false
+const FX := preload("res://game/core/components/painted_fx.gd")
+var _sprite: Sprite2D
+var _phase := 0.0
+const PAINT := preload("res://game/features/player/painted_light.gd")
+
+
+func _process(delta: float) -> void:
+	if taken:
+		set_process(false)
+		return
+	var stage := get_parent() as ForestStage
+	if stage == null or not is_instance_valid(stage.player):
+		return
+	if absf(stage.player.global_position.x - global_position.x) > 1400:
+		return
+	if stage.player.reduced_actor_motion:
+		if _phase == 0.0:
+			return
+		_phase = 0.0
+	else:
+		_phase = fposmod(_phase + delta * 2.0, TAU)
+	_sprite.position.y = 2.5 * sin(_phase)
+	_sprite.rotation = 0.055 * sin(_phase)
+	queue_redraw()
+
+
+func _draw() -> void:
+	PAINT.glow(self, Vector2.ZERO, Vector2(52, 52), Color("ffcf5484"))
+	FX.stamp(self, FX.STAR, Vector2(-24, -18), 19.0 + 6.0 * cos(_phase + slot))
+	PAINT.glint(self, Vector2(22, 16), 6.0, Color("fffad7"))
 
 
 func _ready() -> void:
@@ -23,6 +53,7 @@ func _ready() -> void:
 	sprite.material = definition.sprite_material()
 	if sprite.texture != null:
 		sprite.scale = Vector2.ONE * 74.0 / maxf(sprite.texture.get_width(), sprite.texture.get_height())
+	_sprite = sprite
 	add_child(sprite)
 	var number := Label.new()
 	number.text = str(slot + 1)
@@ -33,6 +64,9 @@ func _ready() -> void:
 	number.add_theme_color_override("font_color", Color("fff2c9"))
 	var background := StyleBoxFlat.new()
 	background.bg_color = Color("163c30")
+	background.shadow_color = Color("151331ba")
+	background.shadow_size = 3
+	background.shadow_offset = Vector2(0, 2)
 	background.set_corner_radius_all(10)
 	background.set_border_width_all(2)
 	background.border_color = Color("ebce91")
@@ -47,4 +81,5 @@ func _on_body_entered(body: Node2D) -> void:
 	taken = true
 	visible = false
 	set_deferred("monitoring", false)
+	body.reward_glints(global_position, Color("ffe698"), true)
 	collected.emit(self)

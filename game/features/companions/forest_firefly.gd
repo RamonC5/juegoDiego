@@ -3,6 +3,7 @@ extends Node2D
 ## Ayudante opcional sin colisión, daño ni acciones nuevas.
 
 const TEXTURE: Texture2D = preload("res://game/assets/textures/characters/luci/flutter_v001.png")
+const PAINT := preload("res://game/features/player/painted_light.gd")
 const EYE_PIVOTS: Array[Vector2] = [Vector2(470, 342), Vector2(460, 342), Vector2(470, 309), Vector2(461, 326)]
 var hero: DiegoPlayer
 var progress: CollectionProgress
@@ -82,14 +83,16 @@ func _process(delta: float) -> void:
 		return
 	_phase += delta
 	_celebration = maxf(0.0, _celebration - delta)
-	_set_frame(int(_phase * 12.0) % 4)
+	var reduced := hero.reduced_actor_motion
+	_set_frame(1 if reduced else int(_phase * 12.0) % 4)
 	var target: Vector2 = hero.position + Vector2(-hero.facing * 75.0, -135.0)
 	hinting = not secret_found and secret_position.x >= 0.0 and hero.position.distance_to(secret_position) < 430.0
 	if hinting:
 		target = hero.position.lerp(secret_position + Vector2(0, -80), 0.35)
-	if _celebration > 0.0:
+	if _celebration > 0.0 and not reduced:
 		target += Vector2(sin(_phase * 5.0) * 28.0, -20.0)
-	target.y += sin(_phase * 2.4) * 7.0
+	if not reduced:
+		target.y += sin(_phase * 2.4) * 7.0
 	position = target if position.distance_to(target) > 650.0 else position.lerp(target, 1.0 - exp(-delta * 6.0))
 	_sprite.scale.x = absf(_sprite.scale.x) * hero.facing
 	# Resplandor lento, sin destellos rápidos ni dependencia del sonido.
@@ -114,7 +117,13 @@ func _try_nearby_leaf() -> void:
 
 
 func _draw() -> void:
-	if awake and hinting:
-		var strength: float = 0.07 + (sin(_phase * 2.0) + 1.0) * 0.025
-		draw_circle(Vector2(-20 * hero.facing, 3), 34, Color(1.0, 0.85, 0.40, strength))
+	if not awake or not is_instance_valid(hero):
+		return
+	var bulb := Vector2(-24 * hero.facing, 8)
+	var pulse := 0.0 if hero.reduced_actor_motion else sin(_phase * 2.4)
+	var emphasis := 1.0 if hinting else smoothstep(0.0, 1.6, _celebration)
+	var radius := 20.0 + emphasis * 18.0 + pulse * 2.0
+	PAINT.glow(self, bulb, Vector2.ONE * radius, Color(1.0, 0.81, 0.32, 0.44 + emphasis * 0.22))
+	if hinting or _celebration > 0.0:
+		PAINT.glint(self, bulb, radius * 0.53, Color(1.0, 0.91, 0.54, emphasis * 0.7))
 

@@ -80,10 +80,9 @@ func _draw() -> void:
 		Vector2(lerpf(pivot.x, pulley.x, 0.52), -26.0 - 12.0 * pressure),
 		pulley, Vector2(edge + 6, 0)]), Color("c9a06b"), 3, true)
 	for wheel in [pivot, pulley]:
-		ART.rivet(self, wheel, 9.0, Color("ad8561"))
-		draw_arc(wheel, 8.0, -PI * 0.8, PI * 0.65, 16, Color("d6af7c"), 2, true)
-		draw_line(wheel - Vector2.from_angle(pressure * TAU) * 7.0,
-			wheel + Vector2.from_angle(pressure * TAU) * 7.0, Color("4d473f"), 2, true)
+		ART.prop(self, ART.WINCH, wheel, 39)
+		draw_line(wheel - Vector2.from_angle(pressure * TAU) * 9.0,
+			wheel + Vector2.from_angle(pressure * TAU) * 9.0, Color("fff5ac"), 2.3, true)
 	var float_board := PackedVector2Array([deck + Vector2(-51, -4), deck + Vector2(48, -4),
 		deck + Vector2(42, 9), deck + Vector2(-36, 12)])
 	ART.facet(self, float_board, Rect2(deck - Vector2(51, 4), Vector2(100, 17)), ART.MANGROVE,
@@ -95,6 +94,13 @@ func _draw() -> void:
 			Color("bc986aa2"), 2.0, true)
 	for x in [-29.0, 29.0]:
 		draw_line(deck + Vector2(x, -6), deck + Vector2(x, 10), Color("e9cf92"), 3, true)
+	# Al tensar el cabo, las dos lazadas se cierran hasta tocar la clavija central.
+	for side: int in [-1, 1]:
+		var knot := deck + Vector2(side * lerpf(23, 8, pressure), 3)
+		var loop := PackedVector2Array([knot + Vector2(side * 4, -5), knot, knot + Vector2(side * 4, 5)])
+		draw_polyline(loop, Color("452e29"), 6.0, true)
+		draw_polyline(loop, Color("ffe5a7"), 3.0, true)
+	ART.rivet(self, deck + Vector2(0, 3), 4.7, Color("e3b46e") if active else Color("adffca"))
 	if pressure > 0.02:
 		var y := 8.0 - pressure * 2.0
 		draw_arc(Vector2(-36, y), 15.0 + 8.0 * pressure, 0.1, PI - 0.1, 16, Color("a4ddab"), 2.0, true)

@@ -2,6 +2,7 @@ class_name ForestSecretTotem
 extends Node2D
 ## Señal tallada propia de cada bioma. Solo arte: no intercepta el recorrido.
 
+const FX := preload("res://game/core/components/painted_fx.gd")
 const ART := preload("res://game/features/levels/mechanisms/biome_marker_art.gd")
 const ANIMATION_RADIUS: float = 390.0
 
@@ -28,6 +29,8 @@ func _process(delta: float) -> void:
 			_nearby = false
 			queue_redraw()
 		return
+	if _nearby and hero.reduced_actor_motion:
+		return
 	_nearby = true
 	_phase = fposmod(_phase + delta, TAU * 100.0)
 	queue_redraw()
@@ -40,4 +43,4 @@ func _draw() -> void:
 	if _nearby:
 		# Un reflejo sutil al acercarse. Sin icono de llave ni señal flotante.
 		var pulse := 0.06 + 0.025 * sin(_phase * 1.5)
-		draw_circle(Vector2(0, -height * 0.65), 13.0, Color(ART.hue_for(world_id), pulse))
+		FX.stamp(self, FX.STAR, Vector2(0, -height * 0.65), 31.0, Color(ART.hue_for(world_id), pulse * 8))

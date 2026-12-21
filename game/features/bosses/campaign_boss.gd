@@ -26,6 +26,8 @@ const MOTION := {
 	"alisol": Vector4(0.052, 6.0, 5.7, 0.55),
 	"calderon": Vector4(0.088, 2.4, 4.0, 0.46),
 }
+const ACTION := preload("res://game/features/bosses/guardian_action.gd")
+const CUES := ["idle", "intro", "warn", "attack", "open", "hurt", "defeated"]
 const READABILITY := preload("res://game/features/bosses/guardian_readability.gd")
 # Cambio de silueta por biome y por pose: carga, golpe, apertura. Sin desplazamiento físico.
 const POSTURE := {
@@ -67,6 +69,7 @@ var _tracks: Array[float] = []
 var _art_id: String
 var _limb_at: Vector2
 var _swing: float
+var _action: ACTION
 var _clarity: READABILITY
 
 
@@ -98,6 +101,8 @@ func _ready() -> void:
 	if _art_id in ["manglon", "calderon"]:
 		move_child(_limb, _closed.get_index())
 
+	_action = ACTION.new(_art_id)
+	add_child(_action)
 	_clarity = READABILITY.new()
 	add_child(_clarity)
 	reset_encounter()
@@ -343,6 +348,19 @@ func _apply_pose(delta: float) -> void:
 	_limb.rotation = (_pose - release + trailing * secondary) * _swing
 	if state == State.OPEN:
 		_limb.position.x += absf(_limb_at.x) * 0.14 * signf(_limb_at.x) * _mix
+	var charge := prepare if state == State.WARNING else 0.0
+	var light := READABILITY.light_for(combat_phase(), charge, state == State.HURT or _open_recoil > 0.0,
+		0.32 - _open_recoil if _open_recoil > 0.0 else elapsed, reduced_motion)
+	# La malla de ataque sigue al cuerpo viajero. El núcleo vulnerable conserva
+	# su ancla y el controlador decide si se puede dar por válido un lanzamiento.
+	var cue: String = "hurt" if state == State.OPEN and _open_recoil > 0.0 else CUES[state]
+	var time := 0.32 - _open_recoil if state == State.OPEN and _open_recoil > 0.0 else elapsed
+	var travel := Vector2(_closed.position.x, rooted_y - _body_home) if not showing else Vector2.ZERO
+	var alternate := _action.perform(cue, attack, combat_phase(), time, charge, reduced_motion, travel)
+	_closed.visible = not alternate and _mix < 1.0
+	_open.visible = not alternate and _mix > 0.0
+	_limb.visible = not alternate
+	_clarity.illuminate(_closed, _open, _limb, light)
 	_clarity.paint(_open, _art_id, _mix if state == State.OPEN else 0.0)
 	_limb.modulate.a = lerpf(1.0, 0.83, _mix)
 	if absf(_closed_x) > 65.0 and showing:

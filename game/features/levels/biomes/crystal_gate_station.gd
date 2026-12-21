@@ -122,7 +122,7 @@ func _draw() -> void:
 		if i == progress and _strike > 0.0 and _error:
 			ink = Color("ffc19b")
 		var at := Vector2((i - (sequence.size() - 1) * 0.5) * spacing, -65)
-		_glyph(at, sequence[i], ink, 10.0, i < progress)
+		ART.resonance(self, at, sequence[i], ink, 10.0, i < progress, i < progress)
 	for i in NOTE_X.size():
 		var offset := float(NOTE_X[i])
 		var lit := not active or sequence[progress] == i
@@ -134,18 +134,9 @@ func _draw() -> void:
 		ART.facet(self, tile, Rect2(offset - NOTE_HALF, -10, NOTE_HALF * 2, 13), ART.AMETHYST,
 			tint.lightened(0.12), Color("8c759e"))
 		draw_line(tile[0], tile[1], tint, 2.9, true)
-		_glyph(Vector2(offset, -25), i, tint, 12.0, lit)
+		ART.resonance(self, Vector2(offset, -25), i, tint, 12.0, lit)
+		if _previous == i and _error and _strike > 0.0:
+			ART.fractured_note(self, Vector2(offset, -25))
 		if _previous == i and not _error and _strike > 0.0:
 			draw_arc(Vector2(offset, -22), 18.0 + (0.38 - _strike) * 55.0, -PI, 0.0,
 				15, Color(tint, _strike / 0.38), 3.0, true)
-
-
-func _glyph(at: Vector2, symbol: int, color: Color, radius: float, lit: bool) -> void:
-	var shape := PackedVector2Array()
-	var sides := 3 if symbol == 0 else 4
-	for i in sides:
-		var angle := float(i) * TAU / sides - PI / 2.0
-		shape.append(at + Vector2.from_angle(angle) * radius)
-	draw_colored_polygon(shape, color.darkened(0.35 if lit else 0.71))
-	shape.append(shape[0])
-	draw_polyline(shape, color, 3.0, true)

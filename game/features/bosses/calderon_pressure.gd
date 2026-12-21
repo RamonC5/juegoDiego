@@ -106,11 +106,10 @@ func _draw() -> void:
 		draw_polyline(line, Color("432e37"), 8.0, true)
 		draw_polyline(line, metal.darkened(0.26), 3.2, true)
 		PIPE_ART.slab(self, Rect2(wheel.x - 26, 592.0 - position.y, 52.0, 8.0), PIPE_ART.BRONZE, copper)
-		draw_circle(wheel, 16.0, Color("402d32"), true, -1.0, true)
-		draw_arc(wheel, 14.0, 0.0, TAU, 30, copper, 3.1, true)
-		for spoke in 4:
-			var angle := TAU * float(spoke) / 4.0 + fill * 0.88
-			draw_line(wheel, wheel + Vector2.from_angle(angle) * 13.0, metal, 2.8, true)
-		PIPE_ART.rivet(self, wheel, 4.0, copper)
+		draw_set_transform(wheel, fill * 0.88)
+		PIPE_ART.prop(self, PIPE_ART.VALVE, Vector2.ZERO, 45, Color("bbebec") if active else Color.WHITE)
+		draw_set_transform(Vector2.ZERO)
+		if active:
+			PIPE_ART.prop(self, PIPE_ART.LOCK, vent - Vector2(0, 22), 39.0)
 		if fill > 0.0:
-			draw_arc(wheel, 20.0, -PI / 2.0, -PI / 2.0 + TAU * fill, 25, metal, 2.1, true)
+			draw_arc(wheel, 23.0, -PI / 2.0, -PI / 2.0 + TAU * fill, 25, metal, 2.1, true)

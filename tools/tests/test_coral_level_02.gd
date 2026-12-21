@@ -7,6 +7,8 @@ var _storage: String
 
 
 func _run() -> void:
+	# Este guion comprueba expresamente los bloqueos de la campaña normal.
+	ProjectSettings.set_setting("super_diego/preview_routes", false)
 	root.size = Vector2i(1280, 720)
 	root.content_scale_size = Vector2i(1280, 720)
 	_storage = "user://coral02-%d-%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]

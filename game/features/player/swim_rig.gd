@@ -59,6 +59,7 @@ var _carrying: bool
 var _paraglider_gripping := false
 var _scull: float
 var _head_pitch: float
+var _wind := Vector2.ZERO
 var _body_width: float = 1.0
 var _source_gear: Material
 var _water_light := Color.WHITE
@@ -81,8 +82,11 @@ func _apply_gear(gear: Material) -> void:
 			(material as ShaderMaterial).set_shader_parameter("use_raster_light", true)
 
 
-func show_paraglider_pose(cycle: float, lean: float, gear: Material) -> void:
+func show_paraglider_pose(cycle: float, lean: float, gear: Material, reduced: bool = false) -> void:
 	_apply_gear(gear)
+	_wind = Vector2.ZERO if reduced else Vector2(sin(cycle * 2.0) * 7.0 - 5.0, sin(cycle * 2.0 - 0.6) * 8.0)
+	if reduced:
+		cycle = 0.0
 	_carrying = false
 	_paraglider_gripping = true
 	_water_light = Color.WHITE
@@ -101,7 +105,8 @@ func show_paraglider_pose(cycle: float, lean: float, gear: Material) -> void:
 	queue_redraw()
 
 
-func show_pose(cycle: float, effort: float, carrying: bool, gear: Material, immersion: float = 0.0) -> void:
+func show_pose(cycle: float, effort: float, carrying: bool, gear: Material,
+		immersion: float = 0.0, reduced: bool = false) -> void:
 	# La ropa conserva sus máscaras originales; la luz se mezcla después.
 	# Solo se duplica al cambiar equipo, no en cada cuadro.
 	_apply_gear(gear)
@@ -111,6 +116,7 @@ func show_pose(cycle: float, effort: float, carrying: bool, gear: Material, imme
 	_carrying = carrying
 	var glide := smoothstep(0.025, 0.37, effort)
 	var power := smoothstep(0.22, 0.94, effort)
+	_wind = Vector2.ZERO if reduced else Vector2(sin(cycle - 0.27) * 4.5, sin(cycle - 0.82) * 7.0 - 4.0) * (0.65 + power)
 	# El cuello tiene apoyo propio. La cara no es la foto de pie girada con
 	# el torso: levanta la mirada en el planeo y estabiliza el recobro.
 	_head_pitch = lerpf(-0.09, -0.61, glide) + sin(cycle) * power * 0.022
@@ -205,7 +211,8 @@ func _local(at: Vector2) -> Vector2:
 func _head_local(at: Vector2) -> Vector2:
 	# Rostro rígido y cuello bajo el pañuelo: no estirar gafas ni ojos
 	# para compensar el giro y no deformar las tiras de la silueta.
-	return _local(NECK + (at - NECK).rotated(_head_pitch))
+	var hair := 1.0 - smoothstep(26.0, 100.0, at.y)
+	return _local(NECK + (at - NECK + Vector2(_wind.x, _wind.y * 0.35) * hair).rotated(_head_pitch))
 
 
 func _skin(at: Vector2, joint1: Vector2, joint2: Vector2, joint3: Vector2, angles: Vector3) -> Vector2:
@@ -271,7 +278,9 @@ func _torso(points: Array) -> void:
 	var shape := PackedVector2Array()
 	var uv := PackedVector2Array()
 	for point: Vector2 in points:
-		shape.append(_local(point))
+		# La cola del pañuelo da un segundo golpe después de la coronilla.
+		var tip := (1.0 - smoothstep(240.0, 283.0, point.x)) * smoothstep(239.0, 260.0, point.y)
+		shape.append(_local(point + _wind * tip))
 		uv.append(point / ATLAS.get_size())
 	draw_polygon(shape, PackedColorArray([_water_light]), uv, ATLAS)
 

@@ -1,6 +1,7 @@
 class_name CollectionMenu
 extends Control
 ## Cuaderno de tapa fija, páginas desplazables y vista previa que comparte el material del juego.
+const MARK := preload("res://game/ui/menus/phase_picker_icon.gd")
 const PAPER_ART := preload("res://game/ui/menus/adventure_paper.gd")
 
 signal closed
@@ -11,6 +12,7 @@ var total_leaves: int = 0
 var total_crystals: int = 3
 var _panel: Panel
 var _header: HBoxContainer
+var _book: MARK
 var _title: Label
 var _body: HBoxContainer
 var _portrait: PanelContainer
@@ -83,12 +85,18 @@ func _ready() -> void:
 	_header = HBoxContainer.new()
 	_header.add_theme_constant_override("separation", 12)
 	_panel.add_child(_header)
+	_book = MARK.new()
+	_book.kind = MARK.Kind.SCROLL
+	_book.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_book.custom_minimum_size = Vector2(42, 42)
+	_header.add_child(_book)
 	_title = _label("Cuaderno de aventuras", 30, PAPER_ART.INK)
 	_title.add_theme_font_override("font", PAPER_ART.title_font())
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_header.add_child(_title)
 	_play_button = _button("Seguir jugando", func(): play_requested.emit())
-	_play_button.custom_minimum_size.x = 170
+	MARK.on_button(_play_button, MARK.Kind.PLAY, 29)
+	_play_button.custom_minimum_size.x = 193
 	_play_button.add_theme_stylebox_override("normal", _style(Color("d6a858"), PAPER_ART.EDGE, 9))
 	_header.add_child(_play_button)
 	_close_button = _button("‹  Volver", func(): closed.emit())
@@ -305,7 +313,8 @@ func _layout() -> void:
 		safe = get_viewport().get_screen_transform().affine_inverse() * Rect2(physical)
 	_panel.size = Vector2(minf(1140, safe.size.x - 24), minf(680, safe.size.y - 24))
 	_panel.position = safe.position + (safe.size - _panel.size) / 2.0
-	_title.add_theme_font_size_override("font_size", 22 if _panel.size.x < 700.0 else 30)
+	_book.visible = _panel.size.x >= 850
+	_title.add_theme_font_size_override("font_size", 22 if _panel.size.x < 850.0 else 30)
 	_header.position = Vector2(20, 16)
 	_header.size = Vector2(_panel.size.x - 40, 56)
 	_summary.position = Vector2(20, 84)

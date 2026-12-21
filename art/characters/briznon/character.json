@@ -127,5 +127,23 @@
       "prueba en móvil físico"
     ]
   },
-  "integration_status": "sprite_checked"
+  "integration_status": "sprite_checked",
+  "remaster_pose": {
+    "pose": "notice",
+    "source": "game/assets/textures/characters/briznon/idle_v002.webp",
+    "atlas": "game/assets/textures/remaster/tellGallery.webp",
+    "cell_index": 9,
+    "frame_size": [
+      192,
+      192
+    ],
+    "pivot_px": [
+      96,
+      184
+    ],
+    "profile": "game/features/enemies/enemy_acting.gd",
+    "prompt": "art/levels/remaster/tellGallery.txt",
+    "review": "docs/remaster/fauna.md",
+    "test": "tools/tests/test_fauna_acting.gd"
+  }
 }

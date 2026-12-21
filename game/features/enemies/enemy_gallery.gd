@@ -3,6 +3,7 @@ extends Node2D
 
 var visuals: Array[EnemyVisual] = []
 var playing: bool = true
+var _clock := 0.0
 var _status: Label
 
 
@@ -60,5 +61,9 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if playing:
+		_clock = fposmod(_clock + delta, 4.0)
+		var notice := _clock >= 2.2 and _clock < 3.0
+		var chase := _clock >= 3.0
 		for visual in visuals:
-			visual.advance(delta, 65.0, not visual.profile.flying)
+			visual.advance(delta, 0.0 if notice else (130.0 if chase else 65.0),
+				not visual.profile.flying, notice or chase, notice)

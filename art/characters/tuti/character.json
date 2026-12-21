@@ -72,5 +72,54 @@
     ],
     "basis": "distancia de marcha",
     "scope": "prólogo y desenlace"
+  },
+  "remaster_045": {
+    "atlas": "game/assets/textures/remaster/tuti.webp",
+    "frame_size": [
+      320,
+      384
+    ],
+    "layout": "2x2",
+    "reference": [
+      "poses_v002.png"
+    ],
+    "display_scale": 0.3415977961432507,
+    "pivot_px": [
+      [
+        171,
+        375
+      ],
+      [
+        168,
+        375
+      ],
+      [
+        168,
+        375
+      ],
+      [
+        156,
+        375
+      ]
+    ],
+    "generation": {
+      "tool": "image_gen",
+      "prompt": "art/levels/remaster/tuti.txt"
+    },
+    "motion": {
+      "actions": [
+        "preocupación",
+        "alivio",
+        "alegría",
+        "saludo"
+      ],
+      "basis": "eventos de diálogo, captura y reencuentro"
+    },
+    "validation": {
+      "alpha": "4 celdas, margen mínimo de 8 px en copia RGBA del WebP",
+      "automated": "tools/tests/test_actor_gestures.gd",
+      "report": "docs/remaster/actores.md",
+      "devices": "pending"
+    }
   }
 }

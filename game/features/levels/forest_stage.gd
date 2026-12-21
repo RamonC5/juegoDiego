@@ -333,6 +333,9 @@ func _build_root_gates() -> void:
 		if gate == null:
 			gate = ForestRootGate.new()
 		gate.definition = definition
+		# La última raíz puede cruzar la puerta. Se ve ante el tablero y detrás de las tres ranuras.
+		if DEFINITION.world_id == "world_01" and absf(definition.position.x - DEFINITION.goal.x) < 160.0:
+			gate.z_index = -2
 		add_child(gate)
 		root_gates.append(gate)
 		for station in definition.stations:
@@ -638,7 +641,9 @@ func _request_collection(item: ForestCollectible) -> bool:
 	return collection_progress.collect_item(DEFINITION.level_id, item.persistent_id, kind)
 
 
-func _on_fragment_collected(_item: ForestCollectible) -> void:
+func _on_fragment_collected(item: ForestCollectible) -> void:
+	if is_instance_valid(player):
+		player.reward_glints(item.global_position, Color("ffda83"), true)
 	hint_requested.emit("Fragmento de luz recogido. Reúne los tres para despertar a Luci; consulta tu colección en pausa.")
 
 
@@ -745,15 +750,17 @@ func _build_markers() -> void:
 		_marker(at + Vector2(0, -80), Vector2(115, 190), _on_checkpoint.bind(index))
 	exit_door = KeyExitDoor.new()
 	exit_door.key_definition = DEFINITION.key_definition
-	exit_door.panel_texture = preload("res://game/assets/textures/keys/puerta_bosque_v001.png")
-	exit_door.panel_region = Rect2(0.16894531, 0.02604167, 0.66210938, 0.93815104)
+	exit_door.set_biome(DEFINITION.world_id)
 	exit_door.position = DEFINITION.goal
-	exit_door.z_index = -3
+	exit_door.z_index = -1 if DEFINITION.world_id == "world_01" else -3
 	exit_door.entry_requested.connect(_on_goal)
 	add_child(exit_door)
 
 
 func _on_collected(collectible: ForestCollectible) -> void:
+	if is_instance_valid(player):
+		var tint := Color("69ffcf") if collectible.crystal else collectible.route_glow
+		player.reward_glints(collectible.global_position, tint, collectible.crystal)
 	if collectible.crystal:
 		crystals += 1
 		hint_requested.emit("Cristal %d / 3. ¡Sigue explorando!" % crystals)

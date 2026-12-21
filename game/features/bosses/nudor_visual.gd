@@ -1,7 +1,9 @@
 class_name NudorVisual
 extends Node2D
-## Dos poses raster con mallas y articulaciones independientes de la colisión.
+## Cuatro poses raster con mallas y articulaciones independientes de la colisión.
 
+const ACTION := preload("res://game/features/bosses/guardian_action.gd")
+const CUES := ["idle", "intro", "warn", "attack", "warn", "attack", "open", "hurt", "defeated"]
 const READABILITY := preload("res://game/features/bosses/guardian_readability.gd")
 const ART: Texture2D = preload("res://game/assets/textures/characters/nudor/poses_v001.png")
 var closed: EnemyVisual
@@ -11,6 +13,7 @@ var _pose: float = 0.0
 var _wrists: float = 0.0
 var _load: float = 0.0
 var reduced_motion: bool = false
+var _action: ACTION
 var _clarity: READABILITY
 
 
@@ -26,6 +29,8 @@ func _ready() -> void:
 			closed = actor
 		else:
 			opened = actor
+	_action = ACTION.new("nudor")
+	add_child(_action)
 	_clarity = READABILITY.new()
 	add_child(_clarity)
 	reset_pose()
@@ -45,7 +50,7 @@ func reset_pose() -> void:
 		advance_pose(0.0, NudorBoss.State.WAITING, 0.0, 1.0)
 
 
-func advance_pose(delta: float, state: int, elapsed: float, warning: float) -> void:
+func advance_pose(delta: float, state: int, elapsed: float, warning: float, phase: int = 1) -> void:
 	var exposing: bool = state in [NudorBoss.State.OPEN, NudorBoss.State.HURT, NudorBoss.State.DEFEATED]
 	_opening = move_toward(_opening, 1.0 if exposing else 0.0, delta * 5.0)
 	opened.modulate.a = _opening
@@ -62,7 +67,10 @@ func advance_pose(delta: float, state: int, elapsed: float, warning: float) -> v
 	_load = BossBodyMotion.follow(_load, _pose, 3.8, delta)
 	var accent := float(not reduced_motion)
 	var compress := _load * 0.052 * accent
+	var charge := target if state in [NudorBoss.State.SLAM_WARNING, NudorBoss.State.SWEEP_WARNING] else 0.0
+	var light := READABILITY.light_for(phase, charge, state == NudorBoss.State.HURT, elapsed, reduced_motion)
 	for actor in [closed, opened]:
+		actor.set_combat_light(light)
 		actor.reduced_motion = reduced_motion
 		actor.advance(delta, 0.0, true, target != 0.0)
 		var angles: PackedFloat32Array = actor.pose_angles.duplicate()
@@ -81,8 +89,11 @@ func advance_pose(delta: float, state: int, elapsed: float, warning: float) -> v
 	if state == NudorBoss.State.HURT:
 		rotation = BossBodyMotion.recoil(elapsed, 0.92) * 0.06 * accent
 	elif state == NudorBoss.State.DEFEATED:
-		scale.y = move_toward(scale.y, 0.68, delta * 0.4)
-		rotation = move_toward(rotation, -0.08, delta * 0.15)
+		rotation = 0.0
 	else:
 		rotation = BossBodyMotion.follow(rotation, _load * 0.052 * accent, 5.0, delta)
+	var pattern := "slam" if state in [NudorBoss.State.SLAM_WARNING, NudorBoss.State.SLAM] else "sweep"
+	var alternate := _action.perform(CUES[state], pattern, phase, elapsed, charge, reduced_motion)
+	closed.visible = not alternate and _opening < 1.0
+	opened.visible = not alternate and _opening > 0.0
 	_clarity.paint(opened, "nudor", _opening if state == NudorBoss.State.OPEN else 0.0)

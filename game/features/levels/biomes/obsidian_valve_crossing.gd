@@ -312,20 +312,16 @@ func _draw() -> void:
 		ART.slab(self, Rect2(at.x - 39.0, at.y - 7.0, 78.0, 8.0), ART.IRON, COPPER)
 		draw_line(at + Vector2(-36, -7), at + Vector2(36, -7), lip.darkened(0.25), 2.2, true)
 		ART.slab(self, Rect2(tap.x - 10.0, tap.y, 20.0, 23.0), ART.BRONZE, COPPER)
-		draw_circle(tap, 18.0, DARK_PIPE, true, -1.0, true)
-		draw_arc(tap, 15.0, 0, TAU, 30, COPPER.lightened(0.2), 3.8, true)
 		var turn := 0.35 + fill * 0.7 + (0.8 if active else 0.0)
+		var enamel := Color.WHITE if active or fill > 0.0 else Color("dbbdac")
 		if coolant:
-			for spoke in 4:
-				draw_line(tap, tap + Vector2.from_angle(turn + spoke * TAU / 4.0) * 13.0,
-					lip if active else COPPER, 2.7, true)
+			draw_set_transform(tap, turn)
+			ART.prop(self, ART.VALVE, Vector2.ZERO, 56, enamel)
+			draw_set_transform(Vector2.ZERO)
 		else:
-			var lever := Vector2.from_angle(-2.2 + turn) * 23.0
-			draw_line(tap, tap + lever, lip if active else COPPER, 4.8, true)
-			draw_circle(tap + lever, 5.0, COPPER.lightened(0.39), true, -1.0, true)
-		ART.rivet(self, tap, 4.4, lip if active else COPPER)
+			ART.lever(self, at, turn - 0.78, 60, enamel)
 		if active or fill > 0.0:
-			draw_arc(tap, 22.0, -PI / 2.0, -PI / 2.0 + TAU * (_pressure if active else fill),
+			draw_arc(tap, 29.0, -PI / 2.0, -PI / 2.0 + TAU * (_pressure if active else fill),
 				24, lip, 2.0, true)
 
 

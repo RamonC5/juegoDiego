@@ -3,6 +3,7 @@ extends Node2D
 ## Canal de superficie abierta: medio de nado, corriente y representación visual.
 ## Sin cronómetro de aire; una corriente jamás supera el empuje del jugador.
 
+const FX := preload("res://game/core/components/painted_fx.gd")
 const SURFACE := 618.0
 const FLOOR := 970.0
 const WATER_LAYERS := 12
@@ -11,6 +12,7 @@ const PAINTED_REEF := preload("res://game/assets/textures/environments/costa_de_
 # Sólo color de escena: el volumen y sus dos componentes de corriente
 # se calculan antes y no conocen este perfil visual.
 var painted_ocean := false
+var _gardens: Texture2D
 var visual_profile := 0
 const FAR_SURFACE := [Color("e4f4f4"), Color("d2eef0"), Color("b4d9e7"), Color("83afdb")]
 const FAR_HAZE := [Color("e4f4f4"), Color("a6cfdc"), Color("829eb5"), Color("637aa7")]
@@ -315,6 +317,7 @@ func _draw_painted_water(view: Vector2) -> void:
 	# camera-dependent displacement of the surface at y=618. The painting
 	# already supplies soft natural light and silhouettes in the distance.
 	_draw_abyss(view, true, PAINTED_REEF)
+	_draw_gardens(view)
 	_draw_painted_surface(view)
 	if shore_width > 0.0:
 		if shore_banks.x == 0.0:
@@ -488,8 +491,7 @@ func _draw_vents(viewport: Vector2) -> void:
 			var spread := sin(bubble * 17.13) * vent.z * (0.25 + phase * 0.55)
 			var at := base + Vector2(spread + sin(phase * TAU + bubble) * 9.0,
 				-phase * lerpf(47.0, 225.0, strength))
-			draw_arc(at, 2.5 + float(bubble % 5), -1.4, PI * 1.65, 12,
-				Color(0.73, 1.0, 0.95, (1.0 - phase) * 0.75), 1.7, true)
+			FX.stamp(self, FX.BUBBLE, at, 9.0 + float(bubble % 5) * 2.2, Color(1, 1, 1, 1.0 - phase))
 
 
 func _draw_outlets(viewport: Vector2) -> void:
@@ -502,5 +504,41 @@ func _draw_outlets(viewport: Vector2) -> void:
 			var phase := fposmod(_time * lerpf(0.7, 1.15, strength) + float(bubble) * 0.163, 1.0)
 			var at := base + Vector2(outlet.z * (8.0 + phase * lerpf(35.0, 221.0, strength)),
 				sin(bubble * 13.41) * (9.0 + phase * 31.0) - phase * 8.0)
-			draw_arc(at, 3.0 + float(bubble % 4), -2.0, PI * 1.35, 10,
-				Color(0.73, 1.0, 0.95, (1.0 - phase) * 0.8), 1.6, true)
+			FX.stamp(self, FX.BUBBLE, at, 11.0 + float(bubble % 4) * 2.2, Color(1, 1, 1, 1.0 - phase))
+
+# Jardines del fondo marino. El naufragio y los canales de nado conservan
+# sus límites y señales por encima de esta capa del lecho.
+func _draw_gardens(view: Vector2) -> void:
+	if _gardens == null:
+		_gardens = load("res://game/assets/textures/remaster/oceans.webp")
+	var scene := clampi(visual_profile - 1, 0, 2)
+	var still: bool = watcher is DiegoPlayer and watcher.reduced_actor_motion
+	var clock := 0.0 if still else _time
+	var offset := 0.0 if still else (view.x + view.y) * 0.5
+	# Una ruina de referencia por canal. Las siluetas y los peces se
+	# mantienen siempre detrás de la ruta, incluso al volver hacia la playa.
+	var step := 1220.0
+	var slide := offset * 0.48
+	for n in range(floori((view.x - slide) / step) - 1, ceili((view.y - slide) / step) + 1):
+		var x := slide + (n + 0.55) * step
+		var side := minf(516.0, depth * 0.79)
+		var y := minf(depth - side * 0.44, 58.0 + side * 0.5)
+		_marine(scene, Vector2(x, y), side, Color(0.42, 0.78, 0.89, 0.45))
+	for n in range(floori(view.x / 437.0) - 1, ceili(view.y / 437.0) + 1):
+		var x := 204.0 + n * 437.0
+		var side := 182.0 + float(posmod(n, 4)) * 37.0
+		var col := posmod(scene + n, 3)
+		_marine(3 + col, Vector2(x, depth - side * 0.46), side, Color(0.65, 0.9, 0.97, 0.86))
+		if posmod(n, 2) == 0:
+			var drift := Vector2(sin(clock * 0.29 + n) * 79.0, sin(clock * 0.65 + n) * 31.0)
+			var at := Vector2(x, minf(depth * 0.46, 159 + posmod(n, 5) * 52)) + drift
+			_marine(6 + scene, at, 157.0, Color(0.85, 0.99, 1, 0.65))
+
+
+func _marine(slot: int, center: Vector2, side: float, tint: Color) -> void:
+	var shore := minf(center.x, width - center.x) - side * 0.5
+	if shore <= 0.0 or _coast_alpha(center.x) < 0.6:
+		return
+	tint.a *= smoothstep(0, 164, shore)
+	var image := Rect2((slot % 3) * 384, floori(slot / 3.0) * 384, 384, 384).grow(-2.0)
+	draw_texture_rect_region(_gardens, Rect2(center - Vector2.ONE * side * 0.5, Vector2.ONE * side), image, tint)

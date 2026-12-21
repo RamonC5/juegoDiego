@@ -44,15 +44,7 @@ func _ready() -> void:
 func _build_screen() -> void:
 	var palette := Theme.new()
 	palette.default_font_size = 19
-	for state in ["normal", "hover", "pressed", "focus"]:
-		var panel := StyleBoxFlat.new()
-		panel.bg_color = Color("173640") if state == "normal" else Color("23525a")
-		if state == "focus":
-			panel.bg_color = Color.TRANSPARENT
-		panel.border_color = Color("ffe4a0") if state != "normal" else Color("85a6a4")
-		panel.set_border_width_all(3 if state == "focus" else 2)
-		panel.set_corner_radius_all(14)
-		palette.set_stylebox(state, "Button", panel)
+	preload("res://game/ui/menus/adventure_paper.gd").style_enamel(palette)
 	theme = palette
 	var matte := ColorRect.new()
 	matte.color = Color("101b26")

@@ -12,6 +12,12 @@ const BODY_STRIKES := ["charge", "dive", "leap", "breach", "torpedo", "drop"]
 const RANGED := ["banana", "nut", "volley", "shards", "gust", "puff"]
 const HORIZONTAL := ["tongue", "beam", "claw"]
 const PULSE := ["ink", "spikes", "stomp", "slam"]
+const AMMO: Texture2D = preload("res://game/assets/textures/remaster/faunashots.webp")
+const AMMO_CELLS := {
+	"bananeco": 0, "avellanin": 1, "arcilon": 2, "patifilo": 3,
+	"copalud": 4, "balumba": 5, "resonajo": 6, "nenuflig": 7,
+	"cascarisco": 8, "trompaviento": 9, "forjillo": 10, "cenizal": 11,
+}
 const TERRAIN_MASK := 1
 const WARNING := Color(1.0, 0.88, 0.50)
 const ATTACK_DURATIONS := {
@@ -236,6 +242,9 @@ func reset_awareness() -> void:
 	_locked_banana_arc.clear()
 	_visual.position = _visual_home
 	_visual.scale = Vector2.ONE * _scale
+	_visual.action_tell = 0.0
+	_visual.action_strike = 0.0
+	_visual.advance(0.0, 0.0, not is_flyer(), false, false, _pose_enters_view())
 	if not entrance_ready:
 		_paint_entrance()
 	_update_attack_drawing()
@@ -689,6 +698,8 @@ func _advance_projectiles(delta: float) -> void:
 
 
 func _animate(delta: float) -> void:
+	if is_instance_valid(player):
+		_visual.reduced_motion = player.reduced_actor_motion
 	var face := _direction
 	if action in [Action.TELL, Action.STRIKE]:
 		face = _turn
@@ -758,8 +769,18 @@ func _draw() -> void:
 			var radius := _trace[1].distance_to(_trace[2])
 			if attack in ["stomp", "slam"]:
 				draw_line(_trace[0], _trace[2], color.lightened(0.35), 8, true)
+				if radius > 21.0:
+					var spray := 15 if kind == "carbonujo" else (4 if kind == "venton" else 13)
+					for end in [_trace[0], _trace[2]]:
+						_draw_ammo(spray, end, 16.0)
 			else:
 				draw_arc(_trace[1], radius, 0, TAU, 28, color.lightened(0.26), 5, true)
+				if radius > 21.0:
+					# Acentos sobre el radio real. El límite se mantiene visible.
+					var cell := 12 if kind == "tintapop" else 14
+					for i in 6:
+						var ray := Vector2.from_angle(i * TAU / 6.0)
+						_draw_ammo(cell, _trace[1] + ray * (radius - 6.0), 15.0, ray.angle())
 	if action == Action.STRIKE and _big_tactic == &"rodar":
 		var radius := _height * 0.44
 		draw_arc(Vector2(0, -radius), radius, clock * 12.0, clock * 12.0 + PI * 0.72,
@@ -769,22 +790,26 @@ func _draw() -> void:
 	for shot: Dictionary in _attacks:
 		var point := to_local(Vector2(shot.point))
 		var radius := float(shot.radius)
-		match attack:
-			"banana":
-				var tail := Vector2(-signf(shot.velocity.x) * 4.0, -2.0)
-				draw_arc(point + tail, radius, 0.15, PI - 0.12, 14, Color(0.20, 0.13, 0.035), 10, true)
-				draw_arc(point + tail, radius, 0.15, PI - 0.12, 14, Color(1.0, 0.81, 0.20), 6, true)
-			"shards":
-				var tip := point + Vector2(0, -radius)
-				var end := point + Vector2(0, radius)
-				draw_colored_polygon(PackedVector2Array([tip, end, point - Vector2(radius, 0)]), color.lightened(0.35))
-				draw_colored_polygon(PackedVector2Array([tip, point + Vector2(radius, 0), end]), color.darkened(0.24))
-				draw_line(tip.lerp(end, 0.16), end.lerp(tip, 0.22), Color("e3cbff"), 1.6, true)
-			"gust":
-				for n in 3:
-					draw_arc(point, radius + n * 3, -PI * 0.5, PI * 0.5, 12, color.lightened(0.35), 2.0, true)
-			_:
-				_painted_orb(point, radius, color, 0.94)
+		if AMMO_CELLS.has(kind):
+			var speed: Vector2 = shot.velocity
+			var turn := 0.0
+			var mirror := Vector2.ONE
+			if attack == "gust":
+				mirror.x = -1.0 if speed.x > 0 else 1.0
+			elif attack == "shards" or kind == "resonajo":
+				turn = speed.angle()
+			elif not _visual.reduced_motion:
+				turn = (clock * 6.0 if attack == "nut" else .55 * sin(clock * 5.0)) * signf(speed.x)
+			_draw_ammo(AMMO_CELLS[kind], point, radius * 2.48, turn, mirror)
+		else:
+			_painted_orb(point, radius, color, 0.94)
+
+
+func _draw_ammo(index: int, point: Vector2, width: float, turn: float = 0.0, mirror: Vector2 = Vector2.ONE) -> void:
+	var source := Rect2((index % 4) * 80, floori(index / 4.0) * 80, 80, 80).grow(-1.0)
+	draw_set_transform(point, turn, mirror)
+	draw_texture_rect_region(AMMO, Rect2(Vector2.ONE * (-width * .5), Vector2.ONE * width), source)
+	draw_set_transform(Vector2.ZERO, 0.0)
 
 
 func _draw_large_tell(attack: String, progress: float) -> void:
@@ -867,12 +892,10 @@ func _draw_warning(attack: String, progress: float) -> void:
 
 
 func _draw_banana_warning(progress: float, ghost: Color) -> void:
-	var origin := _source() + Vector2(_turn * 15.0, -4.0)
 	for at in _locked_banana_arc:
 		_painted_orb(to_local(at), 3.3 + progress * 0.9, ghost, 0.85)
-	var hand := to_local(origin) + Vector2(_turn * 3.0, -12.0 * progress)
-	draw_arc(hand, 9.0, 0.2, PI - 0.12, 14, Color("443221"), 7.1, true)
-	draw_arc(hand, 9.0, 0.2, PI - 0.12, 14, Color("ffc65c"), 4.7, true)
+	# Bananeco ya levanta la fruta en sus dos poses. Solo se traza
+	# la trayectoria fijada y el objeto sale en el instante de disparo.
 
 
 func _draw_surface_bubbles(progress: float, ghost: Color) -> void:

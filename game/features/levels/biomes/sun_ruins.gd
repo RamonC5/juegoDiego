@@ -3,6 +3,7 @@ extends Node2D
 ## El sol alinea espejos pisando sus discos. No comparte dianas ni munición con el Bosque.
 
 const PYRAMID := preload("res://game/features/levels/biomes/solar_pyramid.gd")
+const LENS := preload("res://game/features/levels/biomes/solar_lens.gd")
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 
 const ROUTES := {
@@ -18,6 +19,7 @@ const DOOR_TOP := 125.0
 const SAND_SIDE := Color("8f6261")
 const GOLD := Color("ffe6a2")
 
+var _lenses: Array[LENS] = []
 var stage: ForestStage
 var shutter_x: float
 var discs: Array[float] = []
@@ -58,6 +60,10 @@ func _ready() -> void:
 	_barrier.shape = shape
 	_barrier.position.y = (DOOR_TOP + FLOOR_Y) * 0.5
 	stone.add_child(_barrier)
+	for i in discs.size():
+		var lens := LENS.new(stage, Vector2(discs[i] - shutter_x, FLOOR_Y - LENS.HEIGHT), i)
+		_lenses.append(lens)
+		add_child(lens)
 	stage.biome_respawned.connect(_on_respawn)
 	queue_redraw()
 
@@ -119,14 +125,12 @@ func _draw() -> void:
 		Vector2(source.x + 14, FLOOR_Y), Vector2(source.x - 19, FLOOR_Y)])
 	ART.sandstone(self, shaft, Rect2(source.x - 19.0, source.y + 16, 33, FLOOR_Y - source.y - 16),
 		0.15, Color("e6c499"), Color("a77e68"))
-	ART.rivet(self, source, 24.0, Color("b08560"))
-	draw_circle(source - Vector2(2, 1), 16.0, Color("f4d38b"), true, -1.0, true)
-	draw_arc(source - Vector2(1.5, 1), 13.4, 3.35, 5.38, 13, Color("fff4cc"), 2.4, true)
+	ART.prop(self, ART.SCARAB, source, 86)
 	for i in discs.size():
 		if i >= aligned and is_open:
 			break
 		var disc := Vector2(discs[i] - shutter_x, FLOOR_Y)
-		var center := disc - Vector2(0, 26)
+		var center := disc - Vector2(0, LENS.HEIGHT)
 		if i <= aligned:
 			draw_line(mirror_last, center, Color(1.0, 0.75, 0.33, 0.22), 18.0, true)
 			draw_line(mirror_last, center, GOLD, 2.9, true)
@@ -151,13 +155,12 @@ func _draw_shutter() -> void:
 		_masonry(gate.position.x + 1.0, joint - 1.0, y, thick, 0.06 + fmod(row * 0.23, 0.52))
 		_masonry(joint + 1.0, gate.end.x - 1.0, y, thick, 0.15 + fmod(row * 0.19, 0.50))
 	_masonry(-58, 58, top - 12, 19, 0.46)
-	if depth > 315.0:
-		var seal := Vector2(0, top + 290.0)
-		ART.rivet(self, seal, 20.0, SAND_SIDE)
-		draw_arc(seal, 14.0, 0.0, TAU, 28, Color("e6c594"), 2.8, true)
-		for j in 8:
-			var ray := Vector2.from_angle(j * TAU / 8.0)
-			draw_line(seal + ray * 7.0, seal + ray * 11.6, Color("f1d0a6"), 1.4, true)
+	if depth > 60.0:
+		var seal := Vector2(0, minf(top + 290, gate.end.y - 30))
+		ART.prop(self, ART.LOCK, seal, 63, Color.WHITE if not is_open else GOLD)
+		if not aligned:
+			return
+		draw_arc(seal, 30, -PI * 0.5, TAU * float(aligned) / discs.size() - PI * 0.5, 48, GOLD, 3.5, true)
 
 
 func _masonry(left: float, right: float, top: float, depth: float, offset: float) -> void:
@@ -173,25 +176,14 @@ func _masonry(left: float, right: float, top: float, depth: float, offset: float
 
 func _draw_disc(center: Vector2, id: int, active: bool) -> void:
 	var glow := GOLD if id <= aligned else Color("b59478")
-	var deck := Rect2(center + Vector2(-PLATE_HALF, 16), Vector2(PLATE_HALF * 2.0, 11))
+	var press := _hold / ALIGN_SECONDS if active else float(id < aligned)
+	var foot := center + Vector2(0, LENS.HEIGHT)
+	var deck := Rect2(foot + Vector2(-PLATE_HALF, -10), Vector2(PLATE_HALF * 2.0, 11))
 	var tread := PackedVector2Array([deck.position + Vector2(4, 0), Vector2(deck.end.x - 4.0, deck.position.y),
 		deck.end + Vector2(-7, 0), Vector2(deck.position.x + 7, deck.end.y)])
 	ART.facet(self, tread, deck, ART.BRONZE, glow.lightened(0.23), Color("866047"))
 	draw_line(deck.position + Vector2(9, 2), Vector2(deck.end.x - 9, deck.position.y + 2),
 		Color(glow, 0.8), 1.8, true)
-	ART.rivet(self, center, 20.0 if active else 18.0, Color("956a53"))
-	draw_circle(center, 13.7, Color("604b52"), true, -1.0, true)
-	if id == 0:
-		draw_arc(center, 10.0, 0.0, TAU, 20, glow, 3.0, true)
-	elif id == 1:
-		draw_polyline(PackedVector2Array([center + Vector2(0, -11), center + Vector2(10, 8),
-			center + Vector2(-10, 8), center + Vector2(0, -11)]), glow, 3.0, true)
-	else:
-		draw_polyline(PackedVector2Array([center + Vector2(0, -11), center + Vector2(10, 0),
-			center + Vector2(0, 11), center + Vector2(-10, 0), center + Vector2(0, -11)]),
-			glow, 3.0, true)
-	if active:
-		draw_arc(center, 24.0, 0.0, TAU, 24, GOLD, 2.0, true)
-		if _hold > 0.0:
-			draw_arc(center, 29.0, -PI * 0.5, -PI * 0.5 + TAU * _hold / ALIGN_SECONDS,
-				20, GOLD, 5.0, true)
+	ART.prop(self, ART.PEDAL, foot + Vector2(0, -16 + 4.0 * press), 39,
+		Color.WHITE if active else Color("ad938c"))
+	_lenses[id].indicate(active, id < aligned, _hold / ALIGN_SECONDS if active else 0.0)

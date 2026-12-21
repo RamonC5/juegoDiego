@@ -4,15 +4,32 @@ extends Sprite2D
 ## derrota y suspensión lejana. Cada instancia tiene material propio y comparte malla.
 
 const MOTION_SHADER: Shader = preload("res://game/features/enemies/enemy_limb_motion.gdshader")
+const ACTING := preload("res://game/features/enemies/enemy_acting.gd")
 const GRID: int = 40
 static var _meshes: Dictionary = {}
+static var _penumbra: GradientTexture2D
+var _contact_shadow: Sprite2D
+var _lighting := Vector3.ZERO
 
 var profile: Dictionary
 var pose_angles := PackedFloat32Array()
 var pose_offsets := PackedVector2Array()
 var phase: float = 0.0
 var reduced_motion: bool = false
-# Solo fauna de biomas: los perfiles anteriores siguen sin recibir poses de ataque.
+# La galería usa la pose para la detección. La fauna la sincroniza con su aviso.
+var _role: Array = []
+var _cue_sheet: Texture2D
+var _cue_rect: Rect2
+var _cue_zoom := 1.0
+var _cue_ratio := Vector2.ONE
+var _cue_weight := 0.0
+var _underlight := 0.0
+var _cue_joints: Dictionary
+var _show_cue := false
+var _breath_hz := 0.38
+var _blink_period := 0.0
+var _blink_clock := 0.0
+var _blink := 0.0
 var action_tag := ""
 var action_tell := 0.0
 var action_strike := 0.0
@@ -52,41 +69,148 @@ func configure(id: String, source: Texture2D, custom: Dictionary = {}) -> void:
 	_mesh.name = "ArticulatedRaster"
 	var key: String = source.resource_path + str(rect)
 	if not _meshes.has(key):
-		_meshes[key] = _build_mesh(rect, source_size)
+		_meshes[key] = _build_mesh(rect.size)
 	_mesh.mesh = _meshes[key]
-	_mesh.texture = source
 	_motion_material = ShaderMaterial.new()
 	_motion_material.shader = MOTION_SHADER
 	_mesh.material = _motion_material
+	_motion_material.set_shader_parameter("bounce", _reflected_light(id))
+	if id in ["trompiz", "obsidionte"]:
+		_underlight = .48
+	if _natural and not profile.flying:
+		_attach_shadow(rect.size)
 	add_child(_mesh)
-	var pivots := PackedVector2Array()
-	var zones := PackedVector4Array()
 	pose_angles.resize(8)
 	pose_offsets.resize(8)
+	_role = ACTING.CAST.get(id, [])
+	if not _role.is_empty():
+		_cue_sheet = ACTING.texture_for(_role)
+		_cue_rect = ACTING.pose_region(_role)
+		_cue_zoom = ACTING.relative_size(id, rect.size, _cue_rect.size)
+		_cue_ratio = _cue_rect.size * _cue_zoom / rect.size
+		_cue_joints = ACTING.REACH.get(id, {})
+		_breath_hz = _role[3]
+		if profile.flying:
+			profile.frequency = _role[4]
+		else:
+			_stride.x = _role[4]
+		if _role.size() > 5:
+			_blink_period = 2.8 + fposmod(_role[0] * 1.47, 2.3)
+			_blink_clock = .32 + fposmod(_role[0] * .53, 1.85)
+			_motion_material.set_shader_parameter("near_eye", _role[5])
+			if _role.size() > 6:
+				_motion_material.set_shader_parameter("far_eye", _role[6])
+	_bind_raster(source, rect, 1.0)
+	_apply_pose()
+
+
+func _bind_raster(sheet: Texture2D, area: Rect2, zoom: float) -> void:
+	# La malla conserva UV locales. El shader asigna el recorte después
+	# de mover los miembros y mantiene la raíz en el centro inferior.
+	_mesh.texture = sheet
+	var extent := sheet.get_size()
+	_motion_material.set_shader_parameter("source_size", extent * zoom)
+	_motion_material.set_shader_parameter("region_origin", area.position / extent)
+	_motion_material.set_shader_parameter("region_extent", area.size / extent)
+	var pivots := PackedVector2Array()
+	var zones := PackedVector4Array()
 	for index in 8:
+		if _show_cue and _cue_joints.has(index):
+			pivots.append(_cue_joints[index][0])
+			zones.append(_cue_joints[index][1])
+			continue
 		var enabled: bool = index < profile.joints.size()
 		pivots.append(profile.joints[index].pivot if enabled else Vector2.ZERO)
 		zones.append(profile.joints[index].zone if enabled else Vector4(0, 0, 1, 1))
 	_motion_material.set_shader_parameter("joint_count", profile.joints.size())
 	_motion_material.set_shader_parameter("pivots", pivots)
 	_motion_material.set_shader_parameter("zones", zones)
-	_motion_material.set_shader_parameter("source_size", source_size)
-	# Los perfiles usan UV locales del recorte, no del atlas completo.
-	_motion_material.set_shader_parameter("region_origin", region.position)
-	_motion_material.set_shader_parameter("region_extent", region.size)
-	_apply_pose()
 
 
-static func _build_mesh(rect: Rect2, source_size: Vector2) -> ArrayMesh:
+func _act() -> void:
+	var gallery: bool = _role[0] >= 40
+	# Al soltar el ataque decae la carga mientras sube el impulso.
+	# Mantener la extensión de las alas durante ese cruce.
+	var effort := clampf(action_tell + action_strike, 0.0, 1.0)
+	var wants_cue := _notice_blend >= .54 if gallery else effort >= .42
+	if wants_cue != _show_cue:
+		_show_cue = wants_cue
+		if _show_cue:
+			_bind_raster(_cue_sheet, _cue_rect, _cue_zoom)
+		else:
+			var atlas := texture as AtlasTexture
+			_bind_raster(atlas.atlas, atlas.region, 1.0)
+	if not gallery and effort != _cue_weight:
+		_cue_weight = effort
+		# La silueta se repliega antes del cambio de lámina y termina
+		# después. Ambas poses comparten extensión y apoyo en el cruce.
+		var span := Vector2.ONE.lerp(_cue_ratio, effort)
+		if _show_cue:
+			span = span / _cue_ratio * _cue_zoom
+		_motion_material.set_shader_parameter("source_size", _mesh.texture.get_size() * span)
+	if _blink_period > 0.0:
+		var lid := 0.0
+		if not _show_cue and not reduced_motion and _blink_clock < .17:
+			lid = smoothstep(0, .068, _blink_clock) * (1.0 - smoothstep(.08, .17, _blink_clock))
+		if lid != _blink:
+			_blink = lid
+			_motion_material.set_shader_parameter("blink", lid)
+
+
+static func _reflected_light(id: String) -> Color:
+	match id:
+		"brincamar", "pinzamarea", "tintapop", "rayaleta", "erifaro", "goteron", "pinzote":
+			return Color("60efee")
+		"arcilon", "tablizo", "dunizco", "pilastron", "solrueda":
+			return Color("ffaf48")
+		"patifilo", "copalud", "balumba", "estalino", "venton":
+			return Color("9cdcff")
+		"geodin", "pulsarra", "prismaleta", "resonajo", "esquirlin":
+			return Color("e084ff")
+		"lodolapo", "raizanco", "nenuflig", "turbiona", "cascarisco":
+			return Color("86e4ae")
+		"cometin", "nubalto", "giravela", "trompaviento", "paracaidita":
+			return Color("ffd2c5")
+		"carbonujo", "forjillo", "obsidionte", "magmalandra", "cenizal", "chispero":
+			return Color("ff692c")
+	return Color("d2e675")
+
+
+func _attach_shadow(size_px: Vector2) -> void:
+	if _penumbra == null:
+		var ramp := Gradient.new()
+		ramp.offsets = PackedFloat32Array([0.0, 0.31, 0.67, 1.0])
+		ramp.colors = PackedColorArray([Color("180e27b0"), Color("2011278e"), Color("271c382e"), Color("271c3800")])
+		_penumbra = GradientTexture2D.new()
+		_penumbra.width = 96
+		_penumbra.height = 24
+		_penumbra.gradient = ramp
+		_penumbra.fill = GradientTexture2D.FILL_RADIAL
+		_penumbra.fill_from = Vector2(0.5, 0.5)
+		_penumbra.fill_to = Vector2(1.0, 0.5)
+	_contact_shadow = Sprite2D.new()
+	_contact_shadow.texture = _penumbra
+	_contact_shadow.position = size_px * Vector2(0.035, -0.024)
+	_contact_shadow.scale = size_px * Vector2(0.89, 0.17) / _penumbra.get_size()
+	add_child(_contact_shadow)
+
+
+func set_combat_light(value: Vector3) -> void:
+	if value != _lighting:
+		_lighting = value
+		_motion_material.set_shader_parameter("combat_light", value)
+
+
+static func _build_mesh(size_px: Vector2) -> ArrayMesh:
 	var vertices := PackedVector3Array()
 	var uvs := PackedVector2Array()
 	var indices := PackedInt32Array()
 	for row in GRID + 1:
 		for column in GRID + 1:
-			var point := Vector2(float(column) / GRID, float(row) / GRID) * rect.size
-			var local := point - Vector2(rect.size.x / 2.0, rect.size.y)
+			var uv := Vector2(float(column) / GRID, float(row) / GRID)
+			var local := (uv - Vector2(.5, 1)) * size_px
 			vertices.append(Vector3(local.x, local.y, 0))
-			uvs.append((rect.position + point) / source_size)
+			uvs.append(uv)
 	for row in GRID:
 		for column in GRID:
 			var a: int = row * (GRID + 1) + column
@@ -113,7 +237,9 @@ func advance(delta: float, horizontal_speed: float, grounded: bool, alert: bool 
 	_alert_blend = move_toward(_alert_blend, 1.0 if alert else 0.0, delta * 4.0)
 	_notice_blend = move_toward(_notice_blend, 1.0 if noticing else 0.0, delta * (8.0 if noticing else 5.0))
 	_update_turn(delta, paint_pose)
-	_breath_phase = fposmod(_breath_phase + delta * TAU * 0.38, TAU)
+	_breath_phase = fposmod(_breath_phase + delta * TAU * _breath_hz, TAU)
+	if _blink_period > 0.0:
+		_blink_clock = fposmod(_blink_clock + delta, _blink_period)
 	# El reloj de las patas lo mueve la distancia recorrida, no el estado de patrulla.
 	# La zancada efectiva se acorta a baja velocidad, sin saltar de fase.
 	var length_px := _stride.x * lerpf(0.65, 1.0, _gait)
@@ -168,6 +294,13 @@ func _support_pose(cycle: float, item: Dictionary) -> Vector3:
 
 
 func _apply_pose() -> void:
+	if not _role.is_empty():
+		_act()
+	if _contact_shadow != null:
+		_contact_shadow.modulate.a = 1.0 - smoothstep(0.0, 0.48, _air_blend)
+	if _natural:
+		var windup := maxf(action_tell, _notice_blend * 0.55)
+		set_combat_light(Vector3(windup, _underlight, action_strike * (0.25 if reduced_motion else 0.62)))
 	var strength := 0.45 if reduced_motion else 1.0
 	var airborne_scale := 1.0 - _air_blend * 0.68
 	var limb_drive := _gait * airborne_scale
@@ -270,7 +403,23 @@ func _action_joint(item: Dictionary) -> Vector3:
 		"spikes", "ink":
 			if mode in ["soft", "tail", "limb"]:
 				return Vector3(0.032 * swing, 0.020 * wind - 0.045 * swing, 0.15 * swing)
-		"charge", "slam", "beam":
+		"stomp", "slam", "volley", "puff":
+			if label.begins_with("placa "):
+				var flex := (.86 + float(item.phase) * .28) * (swing - wind)
+				return Vector3(.016 * flex, .049 * flex, .24 * flex)
+			if mode == "hand" or mode == "limb":
+				var weight := 1.0 if mode == "hand" else 0.62
+				return Vector3(.012 * swing, -.026 * wind + .034 * swing, -.10 * wind + .15 * swing) * weight
+			if mode == "tail" or mode == "head":
+				return Vector3(.024 * swing, .015 * wind, .09 * wind - .11 * swing)
+		"leap", "gust", "shards":
+			if mode in ["wing", "tip", "tail", "tuck", "soft", "head"]:
+				return Vector3(.021 * swing, -.014 * wind, -.11 * wind + .19 * swing)
+		"charge", "beam":
+			if label == "corona del disco":
+				return Vector3(.022 * swing, -.015 * wind, .27 * swing - .18 * wind)
+			if label == "aguja de cobre":
+				return Vector3(.052 * swing, .031 * wind - .024 * swing, .22 * wind - .26 * swing)
 			if mode == "head" or "cuerno" in label:
 				return Vector3(0.030 * swing, 0.030 * wind, 0.15 * wind - 0.12 * swing)
 	return Vector3.ZERO

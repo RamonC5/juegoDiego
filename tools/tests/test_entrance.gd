@@ -33,6 +33,8 @@ func tap(control: Control) -> void:
 
 
 func _run() -> void:
+	# Este guion comprueba expresamente los bloqueos de la campaña normal.
+	ProjectSettings.set_setting("super_diego/preview_routes", false)
 	root.size = Vector2i(1280, 720)
 	root.content_scale_size = Vector2i(1280, 720)
 	check(ProjectSettings.get_setting("application/run/main_scene") == "res://game/boot/startup.tscn", "La aplicación arranca en la carga de la portada")

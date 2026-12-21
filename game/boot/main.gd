@@ -49,6 +49,9 @@ func _ready() -> void:
 	add_child(background_layer)
 	backdrop = _create_backdrop()
 	backdrop.campaign_world = int(level_definition.world_id.get_slice("_", 1))
+	backdrop.arena = level_definition.level_id.ends_with("_boss")
+	backdrop.adventure = clampi(level_definition.level_number, 1, 3)
+	backdrop.reduced_motion = settings.menu_reduced_motion
 	background_layer.add_child(backdrop)
 	stage = _create_stage()
 	stage.DEFINITION = level_definition
@@ -109,6 +112,7 @@ func _process(delta: float) -> void:
 		return
 	_update_camera(delta)
 	backdrop.camera_x = _camera.position.x
+	backdrop.camera_y = _camera.position.y
 	_distance.value = clampf(player.position.x / stage.DEFINITION.goal.x * 100.0, 0.0, 100.0)
 	if not get_tree().paused:
 		_tip_seconds = maxf(0.0, _tip_seconds - delta)
@@ -128,7 +132,7 @@ func _process(delta: float) -> void:
 
 func _apply_settings() -> void:
 	super._apply_settings()
-	player.reduced_actor_motion = settings.menu_reduced_motion
+	backdrop.reduced_motion = settings.menu_reduced_motion
 
 
 func _update_camera(delta: float) -> void:
@@ -241,7 +245,7 @@ func _build_ui() -> void:
 	focus.bg_color = Color(0, 0, 0, 0)
 	focus.set_border_width_all(3)
 	focus.border_color = Color("ffd27d")
-	theme.set_stylebox("focus", "Button", focus)
+	MENU_ART.style_enamel(theme)
 	theme.set_stylebox("focus", "CheckBox", focus)
 	theme.set_icon("checked", "CheckBox", preload("res://game/assets/ui/checkbox_on.svg"))
 	theme.set_icon("unchecked", "CheckBox", preload("res://game/assets/ui/checkbox_off.svg"))
@@ -249,10 +253,10 @@ func _build_ui() -> void:
 	_top_panel = PanelContainer.new()
 	_top_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var panel_style := StyleBoxFlat.new()
-	panel_style.bg_color = Color("172c39d9")
+	panel_style.bg_color = Color("12243bec")
 	panel_style.set_corner_radius_all(18)
 	panel_style.set_border_width_all(1)
-	panel_style.border_color = Color("cda76b90")
+	panel_style.border_color = Color("eac987bf")
 	panel_style.shadow_color = Color("111d2b88")
 	panel_style.shadow_size = 4
 	panel_style.shadow_offset = Vector2(0, 2)
@@ -293,7 +297,7 @@ func _build_ui() -> void:
 	_hud_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	title_column.add_child(_hud_title)
 	_health_counter = HudCounter.new()
-	_health_counter.configure(preload("res://game/assets/ui/hud_heart.svg"), "Energía")
+	_health_counter.configure(MARK.texture_for(MARK.Kind.HEART), "Energía")
 	row.add_child(_health_counter)
 	_health = _health_counter.value_label
 	_update_health(player.health)
@@ -307,16 +311,16 @@ func _build_ui() -> void:
 		BiomeCollectionArt.label_for(level_definition.world_id))
 	row.add_child(_leaves_counter)
 	_crystals_counter = HudCounter.new()
-	_crystals_counter.configure(preload("res://game/assets/ui/hud_crystal.svg"), "Cristales")
+	_crystals_counter.configure(BiomeCollectionArt.item(BiomeCollectionArt.GEM), "Cristales")
 	row.add_child(_crystals_counter)
 	_wardrobe_button = _button("", _open_wardrobe)
-	_wardrobe_button.icon = preload("res://game/assets/ui/hud_wardrobe.svg")
-	_wardrobe_button.expand_icon = true
-	_wardrobe_button.add_theme_constant_override("icon_max_width", 30)
+	MARK.on_button(_wardrobe_button, MARK.Kind.VEST, 33)
 	_wardrobe_button.custom_minimum_size = Vector2(100, 54)
 	_wardrobe_button.accessibility_name = "Colección y vestuario"
 	row.add_child(_wardrobe_button)
-	var pause_button := _button("Ⅱ", _toggle_pause)
+	var pause_button := _button("", _toggle_pause)
+	MARK.on_button(pause_button, MARK.Kind.PAUSE, 38)
+	pause_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	pause_button.tooltip_text = "Pausa y opciones"
 	pause_button.accessibility_name = "Pausa y opciones"
 	pause_button.custom_minimum_size = Vector2(60, 54)
@@ -337,7 +341,12 @@ func _build_ui() -> void:
 	_message.add_theme_color_override("font_color", Color("fff3d0"))
 	var hint_style := StyleBoxFlat.new()
 	hint_style.bg_color = Color(0.025, 0.12, 0.10, 0.91)
-	hint_style.set_corner_radius_all(10)
+	hint_style.set_corner_radius_all(15)
+	hint_style.set_border_width_all(2)
+	hint_style.border_color = Color("7fc7b2")
+	hint_style.shadow_color = Color("0d142c98")
+	hint_style.shadow_size = 3
+	hint_style.shadow_offset = Vector2(1, 2)
 	hint_style.content_margin_left = 16
 	hint_style.content_margin_right = 16
 	hint_style.content_margin_top = 10
@@ -376,6 +385,7 @@ func _build_ui() -> void:
 	_build_arsenal_result(menu_column)
 	var buttons: Container = _resume_button.get_parent()
 	var collection_button := _button("Colección", _open_wardrobe)
+	MARK.on_button(collection_button, MARK.Kind.BOOK)
 	buttons.add_child(collection_button)
 	buttons.move_child(collection_button, 1)
 	_collection_menu = CollectionMenu.new()
@@ -401,8 +411,11 @@ func _build_ui() -> void:
 	var map_button := _button("Mapa de mundos", _return_to_map)
 	map_button.accessibility_description = "Salir del intento y volver al mapa. La colección y los mejores resultados se conservan; el recorrido comienza de nuevo al entrar."
 	map_button.tooltip_text = map_button.accessibility_description
+	MARK.on_button(map_button, MARK.Kind.ROSE)
 	buttons.add_child(map_button)
 	_next_level_button = _button("Siguiente aventura", _play_next_level)
+	MARK.on_button(_next_level_button, MARK.Kind.ARROW)
+	_next_level_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_next_level_button.hide()
 	buttons.add_child(_next_level_button)
 	var actions := GridContainer.new()
@@ -555,6 +568,7 @@ func _open_menu(title: String, allow_resume: bool = true) -> void:
 	_refresh_arsenal_result()
 	super._open_menu(title, allow_resume)
 	_resume_button.text = "Volver al farol" if player.dead else "Continuar"
+	MARK.on_button(_resume_button, MARK.Kind.LANTERN if player.dead else MARK.Kind.PLAY)
 
 
 func _restart() -> void:
@@ -581,7 +595,7 @@ func _apply_collection() -> void:
 	var next: Dictionary = collection_progress.next_reward()
 	_wardrobe_button.text = "%d/%d" % [collection_progress.unlocked_outfits().size(), CollectionRewards.OUTFITS.size()]
 	var equipped: Dictionary = CollectionRewards.outfit(collection_progress.equipped)
-	_wardrobe_button.add_theme_color_override("icon_normal_color", Color(equipped.accent))
+	_wardrobe_button.add_theme_color_override("icon_normal_color", Color.WHITE.lerp(Color(equipped.accent), 0.24))
 	_wardrobe_button.tooltip_text = "Equipado: %s · Próximo: %s" % [equipped.name, next.name]
 	_wardrobe_button.accessibility_description = "%d equipaciones desbloqueadas de %d. Equipado: %s. %d coleccionables permanentes. Próxima recompensa: %s" % [collection_progress.unlocked_outfits().size(), CollectionRewards.OUTFITS.size(), equipped.name, collection_progress.count("leaf"), next.name]
 

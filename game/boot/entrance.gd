@@ -1,6 +1,7 @@
 extends Control
 ## Entrada -> mapa -> aventura. El nivel no se carga hasta una selección válida.
 
+const MARK := preload("res://game/ui/menus/phase_picker_icon.gd")
 const PAPER_ART := preload("res://game/ui/menus/adventure_paper.gd")
 const FILM := preload("res://game/boot/entrance_film.gd")
 const STORY := preload("res://game/features/story/campaign_story.gd")
@@ -66,6 +67,7 @@ func _ready() -> void:
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	play_button = _button("Jugar ahora", show_map)
 	play_button.name = "PlayNow"
+	MARK.on_button(play_button, MARK.Kind.PLAY, 48)
 	play_button.accessibility_name = "Jugar ahora. Abrir mapa de mundos"
 	play_button.add_theme_font_size_override("font_size", 30)
 	var primary := _style(Color("edbb60"), Color("ffe3a3"))
@@ -75,11 +77,20 @@ func _ready() -> void:
 	play_button.add_theme_color_override("font_focus_color", Color("173d37"))
 	play_button.add_theme_color_override("font_pressed_color", Color("173d37"))
 	play_button.add_theme_stylebox_override("hover", _style(Color("ffdb8c"), Color("fff1c7")))
+	var down := PAPER_ART.enamel(Color("e8a94b"), Color("ffecaf"), true)
+	for state in ["pressed", "hover_pressed"]:
+		play_button.add_theme_stylebox_override(state, down)
+	play_button.add_theme_color_override("font_hover_pressed_color", Color("173d37"))
+	var ring := PAPER_ART.enamel(Color.TRANSPARENT, Color("142445"), true)
+	ring.set_border_width_all(4)
+	ring.set_expand_margin_all(2)
+	play_button.add_theme_stylebox_override("focus", ring)
 	back_button = _button("‹  Inicio", show_intro)
 	back_button.name = "BackToIntro"
 	motion_button = _button("", _toggle_motion)
 	motion_button.name = "ReducedMotion"
 	_replay_button = _button("Ver historia de Tuti", _play_film)
+	MARK.on_button(_replay_button, MARK.Kind.FILM, 34)
 	_replay_button.accessibility_name = "Ver la película de Diego y Tuti subtitulada"
 	_build_prologue_button()
 	_map_final_button = _button("Rescatar a Tuti", _open_mission_final)
@@ -154,11 +165,7 @@ func _draw_prologue_action() -> void:
 
 
 func _style(fill: Color, border: Color) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = fill
-	style.set_corner_radius_all(14)
-	style.set_border_width_all(2)
-	style.border_color = border
+	var style := PAPER_ART.enamel(fill, border)
 	style.content_margin_left = 12
 	style.content_margin_right = 12
 	return style
@@ -167,14 +174,7 @@ func _style(fill: Color, border: Color) -> StyleBoxFlat:
 func _build_theme() -> void:
 	var palette := Theme.new()
 	palette.default_font_size = 19
-	palette.set_stylebox("normal", "Button", _style(Color(0.025, 0.12, 0.14, 0.96), Color("638d88")))
-	palette.set_stylebox("hover", "Button", _style(Color("245456"), Color("ffe3a3")))
-	palette.set_stylebox("pressed", "Button", _style(Color("346563"), Color("fff2cd")))
-	var focus := _style(Color(0, 0, 0, 0), Color("ffe49a"))
-	focus.set_border_width_all(4)
-	palette.set_stylebox("focus", "Button", focus)
-	palette.set_color("font_color", "Button", Color("fff2cd"))
-	palette.set_color("font_hover_color", "Button", Color("ffffff"))
+	PAPER_ART.style_enamel(palette)
 	theme = palette
 
 
@@ -230,7 +230,7 @@ func show_map() -> void:
 	_title.text = "Elige tu mundo"
 	_eyebrow.text = "LAS AVENTURAS DE DIEGO"
 	_subtitle.text = ""
-	_status.text = "Recorridos de prueba · Los jefes pendientes no están incluidos." if WorldCatalog.preview_routes() else STORY.objective_for_map(world_map.progress)
+	_status.text = "Revisión gráfica · 24 aventuras abiertas. Completa las tres de cada mundo para ver a su guardián." if WorldCatalog.preview_routes() else STORY.objective_for_map(world_map.progress)
 	_layout()
 	_link_map_focus()
 	_prologue_button.grab_focus()
@@ -264,7 +264,11 @@ func _log_intro_ready() -> void:
 func _log_map_ready() -> void:
 	var point: Vector2 = world_map.world_buttons[0].get_global_rect().get_center() / get_viewport_rect().size
 	var locked: Vector2 = world_map.world_buttons[2].get_global_rect().get_center() / get_viewport_rect().size
-	print("SUPER_DIEGO_MAP_READY worlds=8 unlocked=world_01,world_02 forest=%.4f,%.4f locked=%.4f,%.4f" % [point.x, point.y, locked.x, locked.y])
+	var available := PackedStringArray()
+	for world: Dictionary in WorldCatalog.WORLDS:
+		if not WorldCatalog.scene_for(world.id, world_map.progress, WorldCatalog.preview_routes()).is_empty():
+			available.append(world.id)
+	print("SUPER_DIEGO_MAP_READY worlds=8 unlocked=%s forest=%.4f,%.4f ruins=%.4f,%.4f" % [",".join(available), point.x, point.y, locked.x, locked.y])
 	if _prologue_button.is_visible_in_tree():
 		var prologue: Vector2 = _prologue_button.get_global_rect().get_center() / get_viewport_rect().size
 		print("SUPER_DIEGO_PROLOGUE_TILE center=%.4f,%.4f" % [prologue.x, prologue.y])
@@ -379,7 +383,7 @@ func _layout() -> void:
 		play_button.position = _subtitle.position + Vector2(0, 88)
 		play_button.size = Vector2(330, 72)
 		_replay_button.position = play_button.position + Vector2(0, 87)
-		_replay_button.size = Vector2(255, 54)
+		_replay_button.size = Vector2(292, 54)
 		intro.position = _safe.position
 		intro.size = _safe.size
 
@@ -427,8 +431,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_instance_valid(back_button):
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_instance_valid(back_button) and not _loading:
 		if page == &"map":
 			show_intro()
+		elif page == &"intro" and OS.has_feature("android"):
+			get_tree().quit()
 
 

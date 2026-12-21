@@ -10,12 +10,21 @@ config/icon="res://game/assets/branding/super_diego_icon.png"
 config/windows_native_icon="res://game/assets/branding/super_diego.ico"
 config/description="Super Diego: aventura de plataformas 2D HD para Android y Windows. Ocho mundos, 24 aventuras y ocho guardianes."
 config/version="0.45.0"
+config/quit_on_go_back=false
 run/main_scene="res://game/boot/startup.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/use_custom_user_dir=true
 ; Identificador de datos estable para conservar progreso y ajustes anteriores.
 config/custom_user_dir_name="SaltoHeroes"
 boot_splash/show_image=false
+
+[autoload]
+
+RemasterTools="*res://game/boot/remaster_tools.gd"
+
+[super_diego]
+
+preview_routes=false
 
 [display]
 

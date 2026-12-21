@@ -2,6 +2,7 @@ class_name ForestPlatform
 extends StaticBody2D
 ## Colisión independiente del recorte de terreno raster.
 
+const LEDGE := preload("res://game/features/levels/painted_ledge.gd")
 const BIOME_ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const TERRAIN: Texture2D = preload("res://game/assets/textures/environments/bosque_esmeralda/forest_terrain_v001.png")
 var dimensions: Vector2 = Vector2(240, 64)
@@ -13,6 +14,7 @@ var biome_cell: Rect2
 var biome_underlayer := Color("242023")
 var biome_edge_profile := 0
 
+var _paint_world := 0
 var _forest_profile := 0
 
 const _FOREST_MOSS := [Color.WHITE, Color("f6f1db"), Color("f5edbd"), Color("dce5d2")]
@@ -21,7 +23,9 @@ const _FOREST_SOIL := [Color.WHITE, Color("d5bea1"), Color("cbb08d"), Color("afb
 
 func _ready() -> void:
 	var stage := get_parent() as ForestStage
-	if is_instance_valid(stage) and stage.DEFINITION.world_id == "world_01" and stage._authored_campaign:
+	if is_instance_valid(stage) and stage._authored_campaign:
+		_paint_world = int(stage.DEFINITION.world_id.right(2))
+	if _paint_world == 1:
 		_forest_profile = clampi(stage.DEFINITION.level_number, 1, 3)
 	collision_layer = 1
 	collision_mask = 0
@@ -37,6 +41,16 @@ func _ready() -> void:
 
 
 func _draw() -> void:
+	if _paint_world and not is_ground and dimensions.x >= 40:
+		LEDGE.paint(self, _paint_world, Vector2.ZERO, dimensions.x, clampf(dimensions.y, 27, 46))
+		return
+	_draw_body()
+	# Las paredes y los tramos enterrados mantienen el material estratificado.
+	if _paint_world and is_ground and dimensions.x >= 102 and dimensions.y >= 50:
+		LEDGE.paint(self, _paint_world, Vector2.ZERO, dimensions.x, 38)
+
+
+func _draw_body() -> void:
 	if sand_texture != null:
 		_draw_sand()
 		return
@@ -56,7 +70,10 @@ func _draw() -> void:
 	while x < dimensions.x:
 		var width: float = minf(image_size.x * ratio, dimensions.x - x)
 		var the_cap := Rect2(x, -surface_offset, width, cap_height)
-		var sampled := Rect2(0, source_y, width / ratio, cap_height / ratio)
+		# Desplazar el recorte de las repisas cortas sin estirar la hierba.
+		var spare := maxf(0.0, image_size.x - width / ratio)
+		var offset := fposmod(position.x * 0.71 + position.y * 0.33, 1.0) * spare if _forest_profile > 0 else 0.0
+		var sampled := Rect2(offset, source_y, width / ratio, cap_height / ratio)
 		if _forest_profile == 0:
 			draw_texture_rect_region(TERRAIN, the_cap, sampled)
 		else:
@@ -157,7 +174,10 @@ func _draw_biome_terrain() -> void:
 		var lower_shade := _stratum_tint(low)
 		var x := 0.0
 		while x < dimensions.x:
-			var first := (position.x + x) / tile_width
+			# Continuidad en los límites de tramos. Desfasar la veta de
+			# los estratos profundos rompe columnas idénticas del atlas.
+			var drift := smoothstep(0.0, 3.0, float(row)) * 0.41
+			var first := (position.x + x) / tile_width + drift
 			var index := floori(first + 0.00001)
 			var u := clampf(first - index, 0.0, 1.0)
 			var right := minf(dimensions.x, x + maxf(0.01, (1.0 - u) * tile_width))
@@ -173,10 +193,16 @@ func _draw_biome_terrain() -> void:
 			var b := Vector2(right - (top_bevel if right >= dimensions.x else 0.0), y)
 			var c := Vector2(right - (lower_bevel if right >= dimensions.x else 0.0), low)
 			var d := Vector2(x + (lower_bevel if is_zero_approx(x) else 0.0), low)
+			# La luz varía en coordenadas mundiales y coincide a ambos
+			# lados de la junta, incluso si hay dos cuerpos adyacentes.
+			var left_light := 0.94 + 0.06 * cos((position.x + x) * 0.013)
+			var right_light := 0.94 + 0.06 * cos((position.x + right) * 0.013)
 			var uv := PackedVector2Array()
 			for coord: Vector2 in [Vector2(u, v), Vector2(other_u, v), Vector2(other_u, bottom_v), Vector2(u, bottom_v)]:
 				uv.append((cell.position + coord * cell.size) / atlas_size)
-			draw_polygon(PackedVector2Array([a, b, c, d]), PackedColorArray([shade, shade, lower_shade, lower_shade]), uv, biome_terrain)
+			draw_polygon(PackedVector2Array([a, b, c, d]), PackedColorArray([
+				shade.darkened(1.0 - left_light), shade.darkened(1.0 - right_light),
+				lower_shade.darkened(1.0 - right_light), lower_shade.darkened(1.0 - left_light)]), uv, biome_terrain)
 			x = right
 		y = low
 		row += 1

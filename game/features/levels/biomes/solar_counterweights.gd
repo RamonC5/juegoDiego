@@ -153,23 +153,37 @@ func _draw() -> void:
 		draw_line(cord[2], cord[3], Color("624939"), 5.0, true)
 		draw_line(cord[0] - Vector2(1, 0), cord[1] - Vector2(1, 0), Color("dcb687"), 1.5, true)
 		draw_line(cord[2] + Vector2(1, 0), cord[3] + Vector2(1, 0), Color("dcb687"), 1.5, true)
-		ART.rivet(self, axle, 16, SAND.darkened(0.19))
-		draw_arc(axle, 11, ease(lift, 0.62) * TAU, ease(lift, 0.62) * TAU + PI * 0.85, 16, SUN, 2.0, true)
+		draw_set_transform(axle, eased * PI * (1 if i == 0 else -1))
+		ART.prop(self, ART.GEAR, Vector2.ZERO, 61)
+		draw_set_transform(Vector2.ZERO)
+		ART.prop(self, ART.WEIGHT, hanging + Vector2(0, 39), 41)
 	var beam_to := a if high_route else b
 	draw_line(SOURCE, beam_to, Color(1.0, 0.72, 0.30, 0.23), 17.0, true)
 	draw_line(SOURCE, beam_to, SUN, 2.8, true)
 	ART.rivet(self, beam_to, 8.5, Color("fbc36b"))
 	var shaft := Rect2(SOURCE.x - 8, SOURCE.y + 8, 17, 107)
 	_stone(shaft, 0.47, Color("a9886e"))
-	var blade := Vector2.from_angle(0.53 if high_route else 0.88) * 23.0
-	draw_line(SOURCE - blade, SOURCE + blade, Color("694337"), 13.0, true)
-	draw_line(SOURCE - blade, SOURCE + blade, Color("acbdb1"), 8.0, true)
-	draw_line(SOURCE - blade * 0.78 - Vector2(0, 2), SOURCE + blade * 0.58 - Vector2(0, 2), SUN, 2.6, true)
-	var tread := Rect2(PEDAL - Vector2(45, 10), Vector2(90, 8))
+	ART.slab(self, Rect2(SOURCE + Vector2(-14, 14), Vector2(28, 12)), ART.BRONZE, SAND)
+	ART.slab(self, Rect2(SOURCE + Vector2(-15, 91), Vector2(30, 13)), ART.BRONZE, SAND)
+	var host: Node = stage.get_parent() if is_instance_valid(stage) else null
+	var reduced: bool = is_instance_valid(host) and "settings" in host and is_instance_valid(host.settings) and host.settings.menu_reduced_motion
+	_profile_mirror(float(high_route) if reduced else eased)
+	var press := 0.0 if reduced else 4.0 * eased * (1.0 - eased)
+	var tread := Rect2(PEDAL - Vector2(45, 10 - press * 3.0), Vector2(90, 8))
 	ART.slab(self, tread, ART.BRONZE, SAND)
 	draw_line(tread.position + Vector2(6, 1), Vector2(tread.end.x - 6, tread.position.y + 1), SUN, 2.6, true)
-	for x in [-23, 0, 23]:
-		ART.rivet(self, PEDAL + Vector2(x, -6), 2.5, SAND)
+	for x in [-32, 32]:
+		ART.rivet(self, tread.get_center() + Vector2(x, 0), 3.0, SAND)
+	ART.prop(self, ART.PEDAL, tread.get_center() - Vector2(0, 12), 45)
+
+
+func _profile_mirror(eased: float) -> void:
+	# La cara mantiene su silueta. La orientación del haz y el reflejo siguen al torno.
+	draw_set_transform(SOURCE, lerpf(-0.19, 0.19, eased))
+	ART.prop(self, ART.MIRROR, Vector2.ZERO, 81)
+	var streak := lerpf(-8, 8, eased)
+	draw_line(Vector2(streak - 5, 9), Vector2(streak + 5, -9), Color("faffffd8"), 3.2, true)
+	draw_set_transform(Vector2.ZERO)
 
 
 func _stone(rect: Rect2, offset: float, tint: Color) -> void:

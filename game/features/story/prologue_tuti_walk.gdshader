@@ -29,5 +29,12 @@ void fragment() {
 		discard;
 	}
 	vec2 safe_uv = clamp(UV, TEXTURE_PIXEL_SIZE * 0.5, vec2(0.5) - TEXTURE_PIXEL_SIZE * 0.5);
-	COLOR = texture(TEXTURE, safe_uv) * actor_tint;
+	vec4 pose = texture(TEXTURE, safe_uv);
+	// Un píxel de pantalla sobre el borde interior, incluso en poses reflejadas.
+	vec2 key_step = dFdx(safe_uv) * 0.85 + dFdy(safe_uv) * 1.15;
+	float key_edge = max(0.0, pose.a - texture(TEXTURE, safe_uv - key_step).a);
+	float fill_edge = max(0.0, pose.a - texture(TEXTURE, safe_uv + key_step).a);
+	pose.rgb = mix(pose.rgb, vec3(1.0, 0.86, 0.58), key_edge * 0.32);
+	pose.rgb = mix(pose.rgb, vec3(0.18, 0.16, 0.32), fill_edge * 0.25);
+	COLOR = pose * actor_tint;
 }

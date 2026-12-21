@@ -6,6 +6,7 @@ signal health_changed(remaining: int, maximum: int)
 signal state_changed(next: State)
 signal defeated
 
+const PAINT := preload("res://game/core/components/painted_fx.gd")
 enum State { WAITING, INTRO, SLAM_WARNING, SLAM, SWEEP_WARNING, SWEEP, OPEN, HURT, DEFEATED }
 
 @export var maximum_health: int = BossRhythm.HEALTH["nudor"]
@@ -191,7 +192,7 @@ func _physics_process(delta: float) -> void:
 	_open_recoil = maxf(0.0, _open_recoil - delta)
 	var showing_hit := state == State.OPEN and _open_recoil > 0.0
 	visual.advance_pose(delta, State.HURT if showing_hit else state,
-		0.32 - _open_recoil if showing_hit else state_seconds, _warning_time())
+		0.32 - _open_recoil if showing_hit else state_seconds, _warning_time(), combat_phase())
 	var bounds := attack_bounds()
 	var warning := state in [State.SLAM_WARNING, State.SWEEP_WARNING]
 	_attack_art.visible = bounds.has_area() or root_jammed
@@ -237,7 +238,8 @@ func _draw() -> void:
 			for i in 4:
 				var age := fposmod(state_seconds * 1.8 + i * 0.235, 1.0)
 				var at := Vector2(x + i * 32 - 51, -11.0 - age * 32.0)
-				draw_circle(at, 2.8 - age, Color(0.88, 0.68, 0.40, 0.75 * (1.0 - age)), true, -1.0, true)
+				PAINT.stamp(self, PAINT.DUST if i % 2 == 0 else PAINT.LEAF, at, 21.0 + age * 10,
+					Color(1, 1, 1, 0.84 * (1.0 - age)))
 	elif state == State.SWEEP_WARNING:
 		var left := arena_left + 40.0 - global_position.x
 		for i in 6:

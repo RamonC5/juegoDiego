@@ -6,6 +6,7 @@ signal health_changed(remaining: int, maximum: int)
 signal state_changed(next: State)
 signal defeated
 
+const PAINT := preload("res://game/core/components/painted_fx.gd")
 enum State { WAITING, INTRO, CLAW_WARNING, CLAW, BELL_WARNING, WAVE, OPEN, HURT, DEFEATED }
 
 const LANE_LEFT := 58.0
@@ -242,7 +243,7 @@ func _physics_process(delta: float) -> void:
 	_open_recoil = maxf(0.0, _open_recoil - delta)
 	var showing_hit := state == State.OPEN and _open_recoil > 0.0
 	visual.advance_pose(delta, State.HURT if showing_hit else state,
-		0.32 - _open_recoil if showing_hit else elapsed, _warning_time(), bell_beats)
+		0.32 - _open_recoil if showing_hit else elapsed, _warning_time(), bell_beats, combat_phase())
 	queue_redraw()
 
 
@@ -387,4 +388,4 @@ func _draw_swim_trail(at: Vector2) -> void:
 	for i in 5:
 		var x := 92.0 + i * 19.0
 		var point := at + Vector2(x, sin(elapsed * 4.2 + i * 1.9) * 31.0)
-		draw_arc(point, 5.0 + i, -PI, PI * 0.65, 16, Color(0.80, 0.94, 1.0, 0.52 - i * 0.07), 2.0, true)
+		PAINT.stamp(self, PAINT.BUBBLE, point, 18.0 + 2.0 * i, Color(0.85, 0.95, 1.0, 0.85 - i * 0.11))

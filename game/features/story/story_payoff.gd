@@ -2,6 +2,9 @@ extends Node2D
 ## Escena breve en la arena ya segura. El resultado del mundo y su apertura
 ## permanecen en la ruta normal; solo se activa tras una victoria auténtica.
 
+const LEDGE := preload("res://game/features/levels/painted_ledge.gd")
+const LIGHT := preload("res://game/features/player/painted_light.gd")
+const FX := preload("res://game/core/components/painted_fx.gd")
 const MATERIAL := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const MARKER := preload("res://game/features/levels/mechanisms/biome_marker_art.gd")
 var world_number: int
@@ -37,10 +40,8 @@ func _draw() -> void:
 			# Puente y embarcadero: tablones articulados y raíces que se apartan.
 			var anchor := Vector2(-204, -20)
 			draw_set_transform(anchor, -1.26 * (1.0 - t))
-			MATERIAL.slab(self, Rect2(0, -10, 335, 24), MATERIAL.MANGROVE, Color("bea876"))
-			draw_line(Vector2.ZERO, Vector2(334, 0), Color("9b784b"), 3, true)
-			for i in range(10):
-				draw_line(Vector2(33.0 * i, -8), Vector2(33.0 * i, 12), Color("57432f"), 2, true)
+			LEDGE.paint(self, world_number, Vector2(0, -10), 335, 36)
+			MATERIAL.prop(self, MATERIAL.GEAR if world_number == 1 else MATERIAL.ROPE_KNOT, Vector2.ZERO, 36)
 			draw_set_transform(Vector2.ZERO)
 			for side: int in [-1, 1]:
 				var root_x: float = -42.0 + side * lerpf(14.0, 143.0, t)
@@ -48,36 +49,40 @@ func _draw() -> void:
 		2:
 			MATERIAL.slab(self, Rect2(-72, -155, 64, 164), MATERIAL.BRONZE, Color("a6bb9b"))
 			draw_triangle(Vector2(-40, -146), Vector2(175, -233), Vector2(175, -104), Color(1.0, 0.87, 0.55, 0.31 * t))
-			draw_circle(Vector2(-40, -145), 12, Color(1.0, 0.90, 0.67, t), true, -1.0, true)
+			MATERIAL.prop(self, MATERIAL.SHELL, Vector2(-40, -145), 81)
+			LIGHT.glint(self, Vector2(-40, -145), 20, Color(1.0, 0.90, 0.67, t))
 		3:
 			MATERIAL.slab(self, Rect2(-58,-91,28,101), MATERIAL.BRONZE, Color.WHITE)
 			draw_set_transform(Vector2(-45,-90), lerpf(-1.0, 0.38, t))
-			MATERIAL.slab(self, Rect2(-45,-8,90,16), MATERIAL.BRONZE, Color("ffdaa2"))
-			draw_line(Vector2(-41, -7), Vector2(41,-7), Color("fff3c9"), 3, true)
+			MATERIAL.prop(self, MATERIAL.MIRROR, Vector2.ZERO, 102)
 			draw_set_transform(Vector2.ZERO)
 			draw_line(Vector2(-45,-92), Vector2(149,-196), Color(1.0,0.84,0.48,t), 4, true)
 		4:
 			for i in range(4):
 				var x := lerpf(-120.0 + 29.0 * i, 14.0 + 36.0 * i, t)
 				var peak := Vector2(x, -138.0 + i * 18.0 + t * 80.0)
-				var face := PackedVector2Array([peak, peak + Vector2(22,120), peak + Vector2(-28,123)])
-				MATERIAL.facet(self, face, Rect2(peak - Vector2(29,0), Vector2(52,127)), MATERIAL.GLACIER, Color("dfebff"), Color("89b2d7"))
+				MATERIAL.prop(self, MATERIAL.FROST, peak + Vector2(0, 47), 113)
+				FX.stamp(self, FX.SHARDS, peak, 83, Color(1, 1, 1, sin(t * PI) * 0.85))
 		5:
-			var peak := Vector2(-32,-142)
-			MATERIAL.facet(self, PackedVector2Array([peak, peak + Vector2(57,66), peak + Vector2(17,145), peak + Vector2(-45,98)]), Rect2(-78,-143,103,145), MATERIAL.AMETHYST, Color("e9beff"), Color("8c679e"))
+			MATERIAL.prop(self, MATERIAL.QUARTZ, Vector2(-32, -76), 169)
+			LIGHT.glint(self, Vector2(-31, -116), 16, Color(1, 0.86, 1, t))
 			for i in range(3):
 				var radius := 23.0 + 18.0 * i + t * 31.0
 				draw_arc(Vector2(-22,-104), radius, -0.75, 0.75, 20, Color(0.96,0.82,1.0,t * 0.8), 3, true)
 		7:
 			var y := lerpf(-53, -146, t)
-			MATERIAL.slab(self, Rect2(-138, y + 100, 207, 18), MATERIAL.SAILCLOTH, Color("e3cb98"))
+			LEDGE.paint(self, 7, Vector2(-138, y + 100), 207, 34)
 			draw_line(Vector2(-62, y + 101), Vector2(-62, y - 25), Color("7a6146"), 6, true)
 			MATERIAL.facet(self, PackedVector2Array([Vector2(-59,y-24),Vector2(-59,y+76),Vector2(59,y+76)]), Rect2(-63,y-25,124,102), MATERIAL.SAILCLOTH, Color("fff6d8"),Color("e2d29e"))
 		8:
 			MATERIAL.slab(self, Rect2(-142,-122,36,128), MATERIAL.OBSIDIAN)
 			MATERIAL.slab(self, Rect2(28,-122,36,128), MATERIAL.OBSIDIAN)
 			MATERIAL.slab(self, Rect2(-143,-151,210,29), MATERIAL.OBSIDIAN)
-			draw_circle(Vector2(-38,-128), 13, Color(1.0,0.66,0.24,t), true, -1.0, true)
+			draw_set_transform(Vector2(-38, -134), PI * t)
+			MATERIAL.prop(self, MATERIAL.GEAR, Vector2.ZERO, 65)
+			draw_set_transform(Vector2.ZERO)
+			FX.stamp(self, FX.SPARKS, Vector2(-36, -119), 91, Color(1, 1, 1, sin(t * PI)))
+	LIGHT.glow(self, Vector2(104, -82), Vector2(59, 70), Color(1.0, 0.74, 0.35, 0.52 * t))
 	var lamp := _lamps[0]
 	draw_texture_rect(lamp, Rect2(66,-104,77,104), false, Color(0.9 + 0.15 * t, 0.9 + 0.08 * t, 0.8, 1.0))
 

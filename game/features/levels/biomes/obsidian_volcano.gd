@@ -389,7 +389,9 @@ func _draw_feed_pipes() -> void:
 		# El registro angular se cierra cuando cesa el chorro y deja pasar la
 		# presión al émbolo; tiene forma y movimiento, no depende solo del color.
 		var valve := center + Vector2(11, 10)
-		ART.rivet(self, valve, 8.0, Color("e5c4a4"))
+		draw_set_transform(valve, lerpf(-1.3, 0.0, charged))
+		ART.prop(self, ART.VALVE, Vector2.ZERO, 35)
+		draw_set_transform(Vector2.ZERO)
 		var regulator := Vector2.from_angle(lerpf(-1.3, 0.0, charged)) * 11.0
 		draw_line(valve - regulator, valve + regulator, Color("c4976c"), 3.0, true)
 		if state == WARNING:

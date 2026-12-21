@@ -14,7 +14,7 @@ func _draw() -> void:
 		var post := PackedVector2Array([Vector2(edge - 8, 54), Vector2(edge - 9, 3),
 			Vector2(edge - 5, -6), Vector2(edge + 6, -6), Vector2(edge + 9, 3), Vector2(edge + 7, 54)])
 		ART.facet(self, post, Rect2(edge - 9, -6, 18, 60), ART.MANGROVE, Color("e2be94"), Color("a28968"))
-		draw_arc(Vector2(edge, 8), 11.0, -PI, PI * 0.45, 14, Color("cdb28b"), 3, true)
+		ART.prop(self, ART.ROPE_KNOT, Vector2(edge, 11), 34)
 	var boards := maxi(2, ceili(span / 34.0))
 	for index in boards:
 		var a := hinge.lerp(tip, float(index) / float(boards))

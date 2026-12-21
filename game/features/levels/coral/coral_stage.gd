@@ -5,7 +5,7 @@ extends ForestStage
 const SAND: Texture2D = preload("res://game/assets/textures/environments/costa_de_coral/sandbank_v001.webp")
 # Corazán conserva sus conchas decorativas, independientes de los tótems de aventura.
 const SHELL_TOTEM: Texture2D = preload("res://game/assets/textures/environments/costa_de_coral/shell_totem_v001.webp")
-const HEART: Texture2D = preload("res://game/assets/ui/hud_heart.svg")
+var _heart := BiomeCollectionArt.item(BiomeCollectionArt.HEART)
 const OCEAN := preload("res://game/features/levels/coral/coral_ocean_layout.gd")
 const REEF := preload("res://game/features/levels/coral/coral_reef.gd")
 const GROTTO_WIDTH: float = 1540.0
@@ -895,8 +895,8 @@ func _draw_pier(timber: Node2D, deck: Rect2) -> void:
 
 func _place_bonus(reward: Vector2) -> void:
 	_bonus_sprite = Sprite2D.new()
-	_bonus_sprite.texture = HEART
-	_bonus_sprite.scale = Vector2.ONE * 52.0 / HEART.get_height()
+	_bonus_sprite.texture = _heart
+	_bonus_sprite.scale = Vector2.ONE * 52.0 / _heart.get_height()
 	_bonus_sprite.position = reward
 	_bonus_sprite.z_index = 1
 	add_child(_bonus_sprite)

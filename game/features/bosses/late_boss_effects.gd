@@ -2,6 +2,7 @@ extends RefCounted
 ## Señales de forma y posición legibles incluso sin color o sonido.
 
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
+const PAINT := preload("res://game/core/components/painted_fx.gd")
 const CUE := Color("fff3cd")
 const SHADOW := Color("211c36")
 
@@ -68,8 +69,7 @@ static func _steam(boss: CampaignBoss, r: Rect2) -> void:
 		var x := r.get_center().x + sin(float(i) * 3.6 + time * 8.0) * (18.0 + p * 12.0)
 		var y := lerpf(r.end.y - 11.0, r.position.y + 17.0, p)
 		var shade := Color(0.99, 0.87, 0.77, 0.58 - p * 0.24)
-		boss.draw_circle(Vector2(x, y), 16.0 + p * 15.0, shade, true, -1, true)
-		boss.draw_arc(Vector2(x, y), 15.0 + p * 15.0, 3.2, 5.9, 14, Color("fff2e4"), 1.6, true)
+		PAINT.stamp(boss, PAINT.STEAM, Vector2(x, y), 51 + p * 30, Color(shade, 0.95 - p * 0.23))
 
 
 static func _wave(boss: CampaignBoss, r: Rect2) -> void:
@@ -81,14 +81,14 @@ static func _wave(boss: CampaignBoss, r: Rect2) -> void:
 				for i in 6:
 					var p := float(i) / 5.0
 					var at := r.position + Vector2(10 + p * 87.0, 9 + sin(p * 8.0 + age * 10) * 3.0)
-					boss.draw_circle(at, 8.0 + p * 4.0, Color("fff0dccf"), true, -1.0, true)
-					boss.draw_arc(at, 11.0, 2.0, 4.7, 12, Color("d38563"), 1.8, true)
+					PAINT.stamp(boss, PAINT.STEAM, at, 29, Color("fff0dc"))
 			else:
 				var at := Vector2(r.get_center().x, r.end.y - 22.0)
-				boss.draw_circle(at + Vector2(6, 1), 23.0, Color("673344"), true, -1.0, true)
-				boss.draw_circle(at, 21.0, Color("ef8654"), true, -1.0, true)
-				boss.draw_arc(at, 17.0, age * 9.0, age * 9.0 + 4.3, 19, Color("fbe49e"), 3.0, true)
+				PAINT.stamp(boss, PAINT.SPARKS, at + Vector2(38, -1), 43)
+				PAINT.stamp(boss, PAINT.FIRE, at, 53 + 2 * sin(age * 8.0))
+				PAINT.stamp(boss, PAINT.SPARKS, at - Vector2(38, 0), 39)
 		"alisol":
+			PAINT.stamp(boss, PAINT.DASH, r.get_center(), 105, Color("c2d7f0cc"))
 			for j in 3:
 				var path := PackedVector2Array()
 				for i in 11:
@@ -105,3 +105,4 @@ static func _wave(boss: CampaignBoss, r: Rect2) -> void:
 				foot + Vector2(w * 0.48, -h), foot + Vector2(w * 0.82, -h * 0.44), foot + Vector2(w, 0)])
 			ART.facet(boss, band, r, ART.MANGROVE, Color("deb08b"), Color("805244"))
 			boss.draw_polyline(band, Color("ffdab4"), 2.8, true)
+			PAINT.stamp(boss, PAINT.LEAF, r.get_center(), 41.0)

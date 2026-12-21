@@ -46,14 +46,11 @@ func _draw() -> void:
 	ART.physical_edge(self, Vector2(-half, 0.0), Vector2(half, 0.0), Color("403039"), Color("e2cab0"))
 	ART.slab(self, Rect2(-11, 19, 22, stroke + 27), ART.IRON, Color("d2c3b4"))
 	draw_line(Vector2(-5, 23), Vector2(-5, stroke + 44), Color("e6c6a9"), 2.0, true)
-	ART.slab(self, Rect2(-27, stroke + 31, 54, 42), ART.IRON, IRON)
-	ART.slab(self, Rect2(-31, stroke + 33, 62, 8), ART.BRONZE, COPPER)
-	ART.slab(self, Rect2(-32, stroke + 65, 64, 10), ART.OBSIDIAN, Color("b5998d"))
-	for x in [-22.0, 22.0]:
-		ART.rivet(self, Vector2(x, stroke + 38), 3.3, COPPER)
+	ART.prop(self, ART.PISTON, Vector2(0, stroke + 52), 79)
 	var dial := Vector2(0, stroke + 53)
-	draw_circle(dial, 12, Color("402d31"), true, -1.0, true)
-	draw_arc(dial, 9.0, PI * 0.83, PI * 2.17, 15, Color("e8bb98"), 1.8, true)
-	draw_line(dial, dial + Vector2.from_angle(lerpf(PI * 0.84, PI * 2.16, gauge)) * 8,
-		Color("ffd791") if capped else Color("cbb7a4"), 2.4, true)
-	ART.rivet(self, dial, 2.4, COPPER)
+	ART.gauge(self, dial, gauge, 46)
+	for side in [-1, 1]:
+		var start := Vector2(side * 20, stroke + 46)
+		draw_line(start, start + Vector2(0, 14), Color("342232"), 6.0, true)
+		draw_line(start + Vector2(0, 14), start + Vector2(0, 14 - 14 * gauge),
+			Color("fff1a1") if capped else Color("ea8c55"), 3.0, true)

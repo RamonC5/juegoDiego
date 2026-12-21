@@ -3,6 +3,8 @@ extends Control
 ## Gestos analógicos y mando visible; la dirección nunca se convierte en Acción.
 ## Cada contacto conserva su función aunque se arrastre fuera de su botón.
 
+const MARK := preload("res://game/ui/menus/phase_picker_icon.gd")
+const DIRECTIONS := {&"right": 0.0, &"left": PI, &"up": -PI / 2.0, &"down": PI / 2.0}
 const NO_POINTER: int = -2
 const TAP_SECONDS: float = 0.4
 const GUIDE_SECONDS: float = 10.0
@@ -43,8 +45,8 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_pad_style = _key_style(Color("12232fbc"), Color("e1e4d590"))
-	_pad_active_style = _key_style(Color("72501eef"), Color("ffdb83"))
+	_pad_style = _key_style(Color("12232fde"), Color("e1e4d590"))
+	_pad_active_style = _key_style(Color("553918f9"), Color("ffdb83"))
 	_move_hint = _hint_label("←  ●  →")
 	_action_hint = _hint_label("Salta · Salta otra vez")
 	_move_hint.accessibility_name = "Arrastra para moverte, mantén arriba para trepar y abajo para agacharte. Toca el lado opuesto para coger o lanzar."
@@ -518,12 +520,12 @@ func _draw() -> void:
 			draw_arc(origin, _travel, 0, TAU, 48, Color(0.08, 0.27, 0.33, 0.72), 5, true)
 			draw_arc(origin, _travel, 0, TAU, 48, Color(0.68, 0.94, 1.0, 0.76), 1.6, true)
 			draw_line(origin, tip, Color(0.75, 0.95, 1.0, 0.76), 2.5, true)
-			draw_circle(tip, 8, Color("ffdc90"))
+			MARK.paint(self, MARK.Kind.SET, tip, 23)
 		elif pointer.mode in [&"move", &"climb"]:
 			var origin: Vector2 = pointer.origin
 			draw_line(origin-Vector2(_travel, 0), origin+Vector2(_travel, 0), Color("142e37"), 14, true)
 			draw_line(origin-Vector2(_travel, 0), origin+Vector2(_travel, 0), Color("d5e6df"), 2, true)
-			draw_circle(origin+Vector2(clampf(point.x-origin.x, -_travel, _travel), 0), 11, Color("ffdc90"))
+			MARK.paint(self, MARK.Kind.SET, origin + Vector2(clampf(point.x - origin.x, -_travel, _travel), 0), 26)
 			if pointer.mode == &"climb":
 				var tip: Vector2 = origin - Vector2(0, _travel)
 				draw_line(origin, tip, Color("ffdc90"), 4, true)
@@ -601,6 +603,7 @@ func _key_style(fill: Color, outline: Color) -> StyleBoxFlat:
 	visual.bg_color = fill
 	visual.border_color = outline
 	visual.set_border_width_all(2)
+	visual.border_width_bottom = 4
 	visual.set_corner_radius_all(14)
 	return visual
 
@@ -665,12 +668,12 @@ func _draw_direct() -> void:
 			var end := _pad_center + radius * direction
 			draw_line(end - direction * 11.0, end - direction * 5.0, Color("c2e6e9ce"), 2.0, true)
 		var tip := _pad_center + _pad_direct.limit_length() * radius * 0.67
-		draw_circle(tip, radius * 0.255, Color("fff1c8b3"), true, -1.0, true)
+		MARK.paint(self, MARK.Kind.SET, tip, radius * 0.55)
 	else:
-		_draw_key(&"left", "←", _pad_direct.x <= -0.44, 0.48)
-		_draw_key(&"right", "→", _pad_direct.x >= 0.44, 0.48)
-		_draw_key(&"up", "↑", _pad_direct.y <= -0.59, 0.48)
-		_draw_key(&"down", "↓", _pad_direct.y >= 0.59, 0.48)
+		_draw_key(&"left", "", _pad_direct.x <= -0.44, 0.0)
+		_draw_key(&"right", "", _pad_direct.x >= 0.44, 0.0)
+		_draw_key(&"up", "", _pad_direct.y <= -0.59, 0.0)
+		_draw_key(&"down", "", _pad_direct.y >= 0.59, 0.0)
 	var action_held := false
 	for pointer: Dictionary in _pointers.values():
 		action_held = action_held or pointer.mode == &"action"
@@ -688,9 +691,19 @@ func _draw_key(key: StringName, label: String, pressed: bool, relative_type: flo
 	if not rect.has_area():
 		return
 	draw_style_box(_pad_active_style if pressed else _pad_style, rect)
+	var center := rect.get_center()
+	if pressed:
+		center.y += 2.0
+	if DIRECTIONS.has(key):
+		draw_set_transform(center, DIRECTIONS[key])
+		MARK.paint(self, MARK.Kind.ARROW, Vector2.ZERO, rect.size.x * (0.56 if pressed else 0.64))
+		draw_set_transform(Vector2.ZERO)
+		return
+	var symbol := MARK.Kind.ACTION if key == &"action" else (MARK.Kind.WAVE if input_source.swimming else MARK.Kind.BOOT)
+	MARK.paint(self, symbol, center - Vector2(0, rect.size.y * 0.159), rect.size.x * (0.46 if pressed else 0.52))
 	var font := ThemeDB.fallback_font
 	var font_size := maxi(13, roundi(rect.size.x * relative_type))
-	var text_size := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
-	var baseline := rect.get_center() + Vector2(-text_size.x * 0.5,
-		(font.get_ascent(font_size) - font.get_descent(font_size)) * 0.5)
-	draw_string(font, baseline, label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color("fff4df"))
+	while font_size > 11 and font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > rect.size.x - 6:
+		font_size -= 1
+	var baseline := center.y + rect.size.y * 0.204 + (font.get_ascent(font_size) - font.get_descent(font_size)) * 0.5
+	draw_string(font, Vector2(rect.position.x, baseline), label, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, font_size, Color("fff4df"))

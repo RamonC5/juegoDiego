@@ -1,0 +1,117 @@
+# Super Diego 0.45.0 · Seguimiento de la remasterización
+
+## Base y alcance
+
+20 de diciembre de 2026. Se ejecutó `git fetch origin` en RamonC5/juegoDiego. Rama `codex/remaster-definitiva-045` creada desde el último main verificado `b6f491f827f37d059a883136f55d663a8b955ec3`. Integración por avance rápido hasta `26b718fe48158c44fc192b5feaf7efb5e69b6235`. La [PR 7](https://github.com/RamonC5/juegoDiego/pull/7) seguía abierta. El árbol de juego incorpora la primera revisión de `e69e8d3`, el modo de inspección de `26e4bdd` y los [26 apartados](PROMPT_REMASTER_DEFINITIVA.md).
+
+Permanece activo `super_diego/preview_routes` para los ocho mundos y 24 aventuras. Los guardianes requieren las victorias reales de sus tres aventuras. F12 y captura nativa de Android permanecen habilitadas. Las pruebas usan directorios temporales. Nunca se prepara el perfil del jugador.
+
+## Auditoría inicial
+
+Se verificó SHA-512 del motor 4.7.2 y se importó y arrancó la base en Linux. El entorno de ejecución carece de pantalla y no admite el socket de Xvfb. Para la inspección previa se recuperaron los PNG de [Actions 308](https://github.com/RamonC5/juegoDiego/actions/runs/50646023363) de la primera pasada, con las mismas ilustraciones. Los dos commits posteriores solo agregan la herramienta de capturas, el ajuste de revisión y el encargo. El modo de prueba altera el foco. [Actions 311](https://github.com/RamonC5/juegoDiego/actions/runs/50653958180) se detuvo en la selección de la montura de 1-2. Se debe contrastar el foco con y sin desbloqueo.
+
+Los cinco agentes solicitados en paralelo devolvieron límite de uso antes de aportar cambios. Se continúa con integración directa, capturas, importaciones y pruebas por lotes. La escritura remota utiliza el conector de GitHub con cotejo de árboles, por falta de autenticación de escritura en la consola.
+
+[Inventario por archivo](remaster/inventario.md) · [Aventuras y dirección de arte](remaster/escenarios.md). Cada estado se refiere únicamente al trabajo descrito. Las pruebas de puntos aislados no equivalen a completar una partida. Hasta contar con evidencias posteriores, la aceptación visual, las mediciones y las plataformas quedan pendientes.
+
+## Dirección de arte
+
+Se registran las 24 composiciones previstas, paletas, legibilidad de apoyos, raíces de animación y jerarquía. El inventario inicial contiene 189 scripts, 48 escenas y 15 shaders.
+
+## Regresión de selección y capturas previas
+
+En la base, seis suites fallaron al ejecutar los bloqueos con revisión activa. El selector saltaba a la última opción abierta. Ahora empieza en la primera pendiente, conserva el acceso a las tres y no altera datos. Se han aislado los casos que requieren progresión normal, añadido una captura del mapa abierto y adaptado el recorrido Android para comprobar que Ruinas se abre y permite volver. El registro del mapa ya consulta el catálogo. La comprobación local test_graphics_preview.gd valida 64 combinaciones de acceso y ocho focos de inicio sin crear guardado.
+
+## Instrumentación
+
+Los seis casos que fallaban en la base pasan en Godot 4.7.2. Nuevo guion de 168 puntos de cámara de campaña y 57 estados de arena de autoría. El guion no concede victorias. Se distingue de las pruebas con física de la CI estándar. En mediciones se separan diez fotogramas de calentamiento de 90 intervalos de reloj real por mundo. Los monitores del motor no representan por sí solos la memoria residente del proceso.
+
+## Producción del paisaje
+
+Ocho atlas WebP con transparencia de 1152 × 1152, divididos en tres filas de tres motivos a 384 px. Total de 72 ilustraciones. Registros de generación en art/levels/remaster. Horizonte original conservado por su amplitud y detalle, corroborado en las 24 vistas anteriores. En el atlas de Cristal se ajustó el umbral de alfa durante la preparación para evitar el halo rectangular alrededor de las luces.
+
+## Composición en Godot
+
+ForestBackdrop y PaintedScenery cargan el atlas del mundo actual. El horizonte y las tres filas ilustradas se desplazan a 0,045, 0,105, 0,255 y 0,52 por píxel horizontal. El plano de juego conserva la cámara física. La bruma atenúa los apoyos falsos, las islas flotan y el lecho marino añade jardines en Coral. El modo reducido y la pausa fijan el movimiento. Las arenas reducen la presencia de las capas. Pendiente comprobar composición y costuras en las vistas nuevas.
+
+## Comprobación adicional del selector
+
+La ejecución 313 detectó que un perfil antiguo con 1-2 superada y sin 1-1 enfocaba la primera pendiente. Se recomienda ahora la aventura siguiente a la victoria más avanzada. Las tres siguen abiertas en revisión. Se añaden los perfiles discontinuos a la verificación.
+
+## Android y evidencia de la primera tanda
+
+[Comparativa 1](https://github.com/RamonC5/juegoDiego/actions/runs/50656481700) generó 225 pares en 1280 × 720 con Godot 4.7.2. Se han revisado los 24 encuadres de mecanismos. Resaltan la costa poco poblada en profundidad y los marcos solares pequeños. El render por software llvmpipe quedó por debajo de 60 FPS. [Validación 314](https://github.com/RamonC5/juegoDiego/actions/runs/50656481668) compiló, instaló y capturó en Android, luego falló. El registro muestra una conversión imposible de Callable a JavaObject y que Atrás en Ruinas abrió mapa y portada simultáneamente. Se conserva la ventana capturable por defecto, sin la llamada Java, y se difiere la nueva escena hasta finalizar la notificación nativa. Se mantienen F12 y la comprobación real con Atrás. Pendiente repetir la prueba en el emulador.
+
+## Apoyos y terreno
+
+Ocho cornisas ilustradas en terrain.webp. El atlas aporta extremos de raíz, coral, arenisca, hielo, amatista, madera atada, piedra alada y basalto remachado. Se alinea por la mediana del primer píxel opaco (25, 25, 19, 21, 24, 23, 19, 24). Las juntas de tramos anchos solapan los extremos y las piezas estrechas conservan el ornamento central. Se mantienen bases y estratos, los avisos del hielo y la onda de cristal. Sin cambios en dimensiones ni tiempos de colisión. Prueba local de troncos móviles, 27 comprobaciones correctas. Faltan vistas posteriores de continuidad, cantos y sombras.
+
+## Pinceladas compartidas
+
+Se ha importado fx.webp, con 16 imágenes transparentes. PaintedFX selecciona una región de 160 px por referencia. Se comparte entre escena, desplazamiento y combate, sin emitir nodos. Se retoman en paralelo fauna, guardianes, actores, mecanismos, menús y galería. Las importaciones locales incluyen los atlas de galería, retirada, piezas móviles e interfaz.
+
+## Regreso en el emulador
+
+[Validación 315](https://github.com/RamonC5/juegoDiego/actions/runs/50694454789) ya no muestra errores de Java ni vuelve a la portada. El mapa reaparece y después se registra OnGodotTerminating. Estaba activa la salida automática del motor al pulsar Atrás además de los controladores de cada pantalla. Desactivar la salida automática permite que cada pantalla gestione Atrás. Se agrega una comprobación de configuración y se mantiene el recorrido de Android con el mismo evento físico.
+
+## Materiales de mecanismos compartidos
+
+Dos atlas transparentes con piezas individuales de espejo, pedales, contrapesos, poleas, cierres y símbolos de resonancia. El material de mecanismos contiene también una esfera de presión con aguja dinámica. Sirve tanto a los puzles como a las arenas y el reencuentro. Los componentes ilustrados se superponen a los cuerpos físicos originales.
+
+## Guardianes y arenas
+
+[Poses y señales de los ocho combates](remaster/guardianes.md). Diecinueve ilustraciones nuevas, incluidos ocho repliegues y tres ataques propios de Calderón. Las pruebas aisladas de pose y las otras ocho suites de combate suman 834 verificaciones. Quedan la lectura en secuencia con render y el contraste en dispositivo.
+
+## Reparto e historia
+
+[Actuación y compatibilidad](remaster/actores.md). Diego y Tuti disponen de ocho poses nuevas. Se añadió trepa articulada y se revisaron las intervenciones de Luci, la montura, los diálogos de ruta, el prólogo y el rescate. Pasan 13 suites aisladas, con 824 comprobaciones numeradas. La verificación de píxeles en todas las prendas necesita el trabajo con render.
+
+## Actuación de la fauna
+
+[Registro de las 50 criaturas](remaster/fauna.md). Se integraron 40 anticipaciones de bioma, 10 gestos de galería, 12 proyectiles y cuatro ondas en seis atlas. Se verificaron los márgenes transparentes de las 50 poses y 12 suites locales con 8.750 comprobaciones, incluida la suspensión de actualizaciones fuera de cámara. Pendiente cotejar los fotogramas de movimiento y detección con render.
+
+## Segunda revisión del encuadre
+
+La [comparativa 2](https://github.com/RamonC5/juegoDiego/actions/runs/50694454824) mostró uniones simétricas de palmeras, montañas y rocas a mitad del recorrido. El horizonte de campaña pasa a un único panorama de escala uniforme, con avance gradual y acotado. Se alternan estructuras intermedias y se atenúa el horno de Obsidiana. El agua de Coral incorpora ruina, pecio y templo, tres jardines y tres grupos de fauna acuática detrás de las rutas. Se corrigió el alfa del fondo de la hoja antes de importarla. Las burbujas de las salidas y los destellos ambientales usan el atlas compartido.
+
+## Interfaz, mapa y navegación
+
+[Revisión de pantallas](remaster/interfaz.md). Veinticinco ilustraciones de acciones y marcos, itinerario entre islas, hitos de aventuras, secretos, selección, emblemas y controles táctiles. El mapa respeta el perfil y la revisión permite probar las 24 rutas. Se mantiene la salida desde la portada en Android. Pasan 14 suites seleccionadas. La siguiente tanda incluye seis vistas adicionales de progreso, controles, pausa, derrota y victoria.
+
+## Objetos y recompensas
+
+La hoja treasure.webp incluye dieciséis celdas. Se asignan las primeras ocho al recorrido y al contador del mundo, con la misma referencia por objeto. Las siguientes tres aportan cristal, corazón acuático y amuleto incompleto. Las cinco de premio y regalo quedan disponibles para composiciones de interfaz. Se conservan las ilustraciones de las llaves numeradas, los faroles y los tótems propios de cada mundo por sus siluetas diferenciables. Se añade gesto de llave, lectura de farol encendido y destello de proximidad. Se mantienen el nombre interno leaf, los identificadores y los requisitos de desbloqueo. Pruebas de identidad, recompensas, objetos acuáticos y señales correctas en perfil aislado.
+
+## Efectos de movimiento
+
+El desplazamiento usa polvo, hielo o salpicaduras según el contacto. La recogida mayor añade una onda, las estelas secas tienen chispas y las sumergidas burbujas. Se mantiene la cola de 18 marcas por jugador y el control de movimiento reducido. Pasan las pruebas de lanzamientos, movimiento, retención de dibujo, natación y recorrido oceánico.
+
+## Ruinas del Sol
+
+El espejo dispone de marco de bronce con cristal independiente, reflejo en movimiento, presión indicada por el pedal y engranaje ligado a la activación. Se ha trabajado también el emisor, la cámara de arena, los contrapesos y las compuertas. Los primeros ensayos de pirámide completaron 71 comprobaciones. Pendiente lectura de las salas y del contraste del haz en las comparativas.
+
+## Comparativa reproducible
+
+[Guía del visor accesible](remaster/galeria.md). Se eliminó el halo artificial en los puntos de cámara de campaña. Se toma el apoyo más cercano a los tercios en lugar de atravesar el relieve con una recta. Se distinguen el mecanismo y la segunda llave si el agua y el mecanismo coinciden. En la arena se separan espera y aparición. El total pasa a 233 pares más una secuencia de veinte cuadros de fauna y dos láminas de vestuario y actuación. Las capturas son de autoría y las pruebas de recorrido se ejecutan por separado. Faltan contrastar los resultados del render más reciente, validar la instalación Android y comprobar exportación Windows.
+
+## Interiores y mecanismos por mundo
+
+21 de diciembre de 2026. Nueva sincronización de main y de la rama de partida sin cambios de SHA. El atlas mural añade cuatro fondos de cámara para Ruinas y portals incorpora ocho portadas de salida. Se actualizan el pestillo de fruta, el pecio, la resonancia, los contrapesos, la vela, las válvulas, los pistones y los accesos secretos. Las primeras pruebas detectaron una constante heredada duplicada en RootBridge. Se corrigió y las tres pruebas afectadas pasaron al repetirse. Los seis agentes pudieron reanudar las tareas y aportar los cambios de fauna, guardianes, reparto, mecanismos, interfaz y galería. Pendiente comprobar la integración del conjunto en Android y revisar las nuevas imágenes.
+
+## Comprobación de los heliostatos
+
+[Registro de mecanismos](remaster/mecanismos.md). La prueba de Ruinas exigía que el heliostato no tuviera ningún hijo y omitía los saltos al encontrar la nueva lente. Se comprueba ahora que su único hijo es la lente ilustrada, sin objetos ni formas de colisión, y que las dos máscaras físicas son cero. El ensayo conserva los aterrizajes, activaciones, controles de guardado y victoria originales. Pasaron 107 comprobaciones en Godot 4.7.2.
+
+## Revisión de resultados del 21 de diciembre de 2026
+
+La [PR 8](https://github.com/RamonC5/juegoDiego/pull/8) se mantiene abierta contra main. Se verificaron de nuevo b6f491f y 26b718f. En a0c69e1 pasaron las 121 ejecuciones locales de Godot 4.7.2, las 17 comprobaciones de preparación Android, música y ritmo de rutas. Las 276 celdas de los 29 atlas contenían imagen y se revisaron sus márgenes. La exportación Windows x64 se cargó en Linux. Se añade al flujo de comparación el arranque del ejecutable en Windows sin pantalla.
+
+[Comparativa de a0c69e1](https://github.com/RamonC5/juegoDiego/actions/runs/50788500566) con 233 parejas en coordenadas coincidentes, 20 fotogramas de fauna y dos láminas de actores. Las pruebas sin reloj fijo de las ocho aventuras centrales a 1280 × 720 con llvmpipe dieron 84,4 FPS de media entre mundos en la base y 65,1 en esta revisión. Bosque y Cumbres bajan de 60. Se traslada la proyección de haces al vértice y se agrupan los coeficientes del color. Pendiente medir de nuevo. No extrapolar a GPU móvil.
+
+Los ensayos Android 314 y 315 revelaron un problema al invocar la interfaz Java y dos rutas de retorno. Se conserva la captura nativa y se procesa una sola vez la vuelta en Android. Falta certificar la instalación y la navegación de la última revisión. Los resultados y enlaces de cada compilación se registran en la PR para evitar invalidar el SHA medido con otro cambio de documentación.
+
+## Segunda revisión visual independiente
+
+Tras revisar las 65 parejas de guardianes, los escenarios y las secuencias de fauna se corrigen las superposiciones de raíces en las tres salidas del Bosque y el corte vertical y la vista de arena bajo las cámaras de Ruinas. Se separan las cestas del fondo. La placa de Carbonujo y el disco de Solrueda se articulan durante el golpe. La extensión de la pose se interpola al cambiar de dibujo para suavizar los saltos de Prismaleta y Turbiona. Se refuerzan la luz inferior de Trompiz y Obsidionte y las señales de Escaral y Ventisquín. El ribete de los guardianes se atenúa.
+
+Las fotos de impacto, cambios de fase y retirada ahora notifican la salud al HUD en ambas revisiones sin conceder una victoria. Las pruebas específicas pasan con 224 comprobaciones de escenarios, 193 de guardianes y 621 de fauna. La prueba de roles tempranos requiere los 60 Hz de la CI. Con 30 Hz se reproducen cuatro fallos de tiempo tanto aquí como en la base. La comparación visual usa 30 Hz solo para fijar las poses, nunca para medir fluidez. Pendientes las pruebas completas sobre este árbol, la inspección de la nueva serie y la estabilidad a 60 FPS en hardware físico.

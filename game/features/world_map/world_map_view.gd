@@ -4,6 +4,7 @@ extends Control
 
 signal world_requested(world_id: String)
 
+const MARK := preload("res://game/ui/menus/phase_picker_icon.gd")
 const PAINTING: Texture2D = preload("res://game/assets/textures/world_map/adventure_islands_v001.webp")
 const PAPER_ART := preload("res://game/ui/menus/adventure_paper.gd")
 const STORY := preload("res://game/features/story/campaign_story.gd")
@@ -12,19 +13,21 @@ const LABEL_MIN_SIZE := 15
 var map_rect := Rect2()
 var world_buttons: Array[Button] = []
 var _world_labels: Array[Label] = []
-var reduced_motion: bool = false
+var reduced_motion: bool = false:
+	set(value):
+		reduced_motion = value
+		queue_redraw()
 var _clock: float = 0.0
 var progress: LevelProgress
 var _unlocked: Array[bool] = []
 var _earned: Array[bool] = []
-var _shackle: StyleBoxFlat
+var _wins: Array[int] = []
+var _secrets: Array[int] = []
 var _trim: StyleBoxFlat
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_shackle = PAPER_ART.ink_plate(Color("ecd4a0"), Color("ecd4a0"), 0, 3)
-	_shackle.set_border_width_all(0)
 	_trim = PAPER_ART.ink_plate(Color("173431"), Color("a67d4e"), 0, 0)
 	_trim.set_border_width_all(2)
 	if progress == null:
@@ -38,11 +41,27 @@ func _ready() -> void:
 		button.accessibility_name = "%s. %s" % [world.name, "Disponible, entrar" if unlocked else WorldCatalog.unavailable_reason(world.id, progress)]
 		var earned := progress.is_completed(world.id + "_boss")
 		_earned.append(earned)
+		var wins := 0
+		var secrets := 0
+		for number in 3:
+			var id := "%s_level_%02d" % [world.id, number + 1]
+			if progress.is_completed(id):
+				wins |= 1 << number
+				if progress.levels[id].get("secret_discovered", false):
+					secrets += 1
+		_wins.append(wins)
+		_secrets.append(secrets)
 		var clue: Dictionary = STORY.milestone_for(world.id) if earned else {}
 		button.accessibility_description = clue.get("line", world.detail)
 		if earned:
 			button.accessibility_name += ". " + str(clue.get("title", ""))
-		button.tooltip_text = button.accessibility_name
+		var done := (wins & 1) + ((wins >> 1) & 1) + ((wins >> 2) & 1)
+		var state := "Guardián vencido" if earned else ("Guardián disponible" if done == 3 and unlocked else "Guardián pendiente")
+		var detail := "%d de 3 aventuras superadas. %s." % [done, state]
+		if secrets:
+			detail += " Secretos encontrados: %d." % secrets
+		button.accessibility_description += ". " + detail
+		button.tooltip_text = button.accessibility_name + "\n" + detail
 		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		button.add_theme_font_size_override("font_size", 19)
 		# Un único botón abarca toda la isla, incluida la ilustración y su rótulo.
@@ -50,10 +69,13 @@ func _ready() -> void:
 		button.add_theme_stylebox_override("hover", StyleBoxEmpty.new())
 		button.add_theme_stylebox_override("pressed", StyleBoxEmpty.new())
 		button.pressed.connect(func(): world_requested.emit(world.id))
+		for change: Signal in [button.focus_entered, button.focus_exited, button.mouse_entered,
+				button.mouse_exited, button.button_down, button.button_up]:
+			change.connect(queue_redraw)
 		add_child(button)
 		world_buttons.append(button)
 		var label := Label.new()
-		label.text = "%d · %s\n%s" % [index + 1, world.name, ("PISTA ENCONTRADA" if earned else "ENTRAR") if unlocked else "BLOQUEADO"]
+		label.text = "%d · %s\n%s" % [index + 1, world.name, ("PISTA ENCONTRADA" if earned else "ENTRAR · %d/3" % done) if unlocked else "BLOQUEADO"]
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		label.add_theme_font_size_override("font_size", LABEL_SIZE)
@@ -97,9 +119,13 @@ func _layout() -> void:
 
 
 func _process(delta: float) -> void:
-	if is_visible_in_tree() and not reduced_motion:
-		_clock += delta
-		queue_redraw()
+	if not is_visible_in_tree() or reduced_motion:
+		return
+	_clock += delta
+	for button in world_buttons:
+		if button.has_focus() or button.is_hovered():
+			queue_redraw()
+			return
 
 
 func _draw() -> void:
@@ -107,29 +133,54 @@ func _draw() -> void:
 		return
 	draw_style_box(_trim, map_rect.grow(5.0))
 	draw_texture_rect(PAINTING, map_rect, false)
-	draw_rect(map_rect, Color(0.98, 0.71, 0.35, 0.05), true)
 	var cell_size := map_rect.size / Vector2(4, 2)
-	for index in WorldCatalog.WORLDS.size():
-		var world: Dictionary = WorldCatalog.WORLDS[index]
-		var cell: Vector2 = Vector2(world.cell)
-		var center := map_rect.position + (cell + Vector2(0.5, 0.31)) * cell_size
-		var unlocked: bool = _unlocked[index]
-		var earned: bool = _earned[index]
-		if unlocked:
-			var pulse: float = 0.0 if reduced_motion else sin(_clock * 2.2) * 2.0
-			draw_circle(center, 23 + pulse, Color(1, 0.81, 0.46, 0.22), true, -1.0, true)
-			draw_circle(center + Vector2(0, 2), 20.0, Color("694326"), true, -1.0, true)
-			draw_circle(center, 19.0, Color("e6bd77"), true, -1.0, true)
-			draw_arc(center, 15.0, 0, TAU, 28, Color("fff0bc"), 1.0, true)
-			if earned:
-				draw_polyline(PackedVector2Array([center + Vector2(-7, 0), center + Vector2(-2, 5),
-					center + Vector2(7, -6)]), Color("294435"), 3.0, true)
-			else:
-				draw_colored_polygon(PackedVector2Array([center + Vector2(-4, -8),
-					center + Vector2(8, 0), center + Vector2(-4, 8)]), Color("57361d"))
-		else:
-			draw_circle(center, 19.5, Color(0.064, 0.10, 0.10, 0.95), true, -1.0, true)
-			draw_arc(center, 18.0, 0, TAU, 28, Color("bd9564"), 1.2, true)
-			draw_arc(center + Vector2(0, -4), 6.0, PI, TAU, 16, Color("ecd4a0"), 2.5, true)
-			draw_style_box(_shackle, Rect2(center + Vector2(-8, -4), Vector2(16, 13)))
-			draw_circle(center + Vector2(0, 2), 2.0, Color("30281e"), true, -1.0, true)
+	_draw_route(cell_size)
+	for i in world_buttons.size():
+		var button := world_buttons[i]
+		var tracked := button.has_focus() or button.is_hovered()
+		var lift := sin(_clock * 2.4) * 3.0 if tracked and not reduced_motion else 0.0
+		var center := button.position + Vector2(button.size.x * 0.5, (button.size.y - 62) * 0.47)
+		var side := clampf(cell_size.x * 0.23, 36, 57)
+		var icon := MARK.Kind.LOCK
+		if _unlocked[i]:
+			icon = MARK.Kind.COMPLETE if _earned[i] else MARK.Kind.PLAY
+		if button.button_pressed:
+			side *= 0.87
+		elif tracked:
+			side *= 1.12
+		MARK.paint(self, icon, center + Vector2(0, lift), side)
+		if _unlocked[i]:
+			var rail := Vector2(center.x, button.position.y + button.size.y - 80)
+			_draw_progress(i, rail)
+		if tracked:
+			MARK.corners(self, Rect2(button.position, button.size - Vector2(0, 62)), 34)
+	MARK.corners(self, map_rect.grow(10), 30)
+
+
+func _draw_progress(index: int, at: Vector2) -> void:
+	# La posición de cada engaste identifica la aventura, incluso en perfiles discontinuos.
+	var start := at - Vector2(37, 0)
+	draw_line(start - Vector2(5, 0), at + Vector2(42, 0), Color("102235d9"), 18, true)
+	for number in 3:
+		var won := (_wins[index] & (1 << number)) != 0
+		MARK.paint(self, MARK.Kind.SET if won else MARK.Kind.EMPTY, start + Vector2(23 * number, 0), 22)
+	var badge := MARK.Kind.CROWN if _earned[index] or _wins[index] == 7 else MARK.Kind.LOCK
+	MARK.paint(self, badge, at + Vector2(36, -1), 28)
+	if _secrets[index]:
+		MARK.paint(self, MARK.Kind.CHEST, at + Vector2(67, -1), 29)
+
+
+func _draw_route(cell: Vector2) -> void:
+	# Pasos en el agua entre islas contiguas. Un nudo conserva el giro del 4 al 5.
+	for i in range(1, world_buttons.size()):
+		var previous := Vector2(WorldCatalog.WORLDS[i - 1].cell)
+		var next := Vector2(WorldCatalog.WORLDS[i].cell)
+		var gap := map_rect.position + (previous + next + Vector2(1, 0.67)) * cell * 0.5
+		if previous.y != next.y:
+			var shore := Vector2(map_rect.end.x, map_rect.get_center().y)
+			MARK.paint(self, MARK.Kind.KNOT, shore, 34)
+			continue
+		var active := _unlocked[i]
+		for step in [-2, -1, 0, 1, 2]:
+			var at := gap + Vector2(step * 14, step * step * 2 - 4)
+			MARK.paint(self, MARK.Kind.SET if active else MARK.Kind.EMPTY, at, 11)

@@ -248,6 +248,7 @@ func _sled(edge: float) -> void:
 	ART.slab(self, Rect2(-45, -9 + press, 90, 8), ART.IRON, Color("d6eef5"))
 	draw_rect(Rect2(-42, -7 + press, 84.0 * charge, 4), Color("87d9e8"))
 	ART.slab(self, Rect2(-24, 23 + press, 48, 12), ART.IRON, Color("829ba9"))
+	ART.prop(self, ART.FROST, Vector2(0, 17 + press), 34)
 	for x in [-17.0, 17.0]:
 		ART.rivet(self, Vector2(x, 28 + press), 2.6, Color("b0cbd9"))
 
@@ -265,6 +266,7 @@ func _aerolite(edge: float) -> void:
 	sail.append(sail[0])
 	draw_polyline(sail, Color("a18169"), 2.4, true)
 	draw_line(Vector2(mast_x, 49), Vector2(mast_x - 30 - trim, 77), Color("a18d7bad"), 1.8, true)
+	ART.prop(self, ART.WING, Vector2(0, 19), 43)
 	# Banderín inferior fuera de los pies; varía físicamente con el trim.
 	draw_colored_polygon(PackedVector2Array([Vector2(mast_x + 2, 94), Vector2(mast_x + 43 + trim * 0.3, 92),
 		Vector2(mast_x + 34, 102), Vector2(mast_x + 2, 109)]), Color("dd9869"))
@@ -283,11 +285,10 @@ func _piston(edge: float) -> void:
 			var end := Vector2(x + direction * phase * (17.0 + pressure * 69.0),
 				44.0 + phase * (18.0 + pressure * 51.0))
 			var fog := Color(0.96, 0.81, 0.69, (1.0 - phase) * (0.32 + pressure * 0.47))
-			draw_arc(end, 3.0 + phase * 7.0, 0.2, 5.4, 10, fog, 2.5, true)
+			ART.steam(self, end, Vector2.ONE * (17.0 + phase * 27.0), fog.a)
 	ART.slab(self, Rect2(-25.0, -8.0 + 5.0 * charge, 50, 7), ART.BRONZE, Color("c0a08d"))
 	draw_line(Vector2(-17, -7.0 + 5.0 * charge), Vector2(17, -7.0 + 5.0 * charge), EMBER, 2, true)
-	draw_arc(Vector2(0, 20), 8, 0, TAU, 22, Color("20232b"), 5.5, true)
-	draw_arc(Vector2(0, 20), 8, -PI * 0.5, -PI * 0.5 + maxf(0.02, pressure) * TAU, 18, EMBER, 3, true)
+	ART.gauge(self, Vector2(0, 22), pressure, 46)
 
 
 func _hull(edge: float, depth: float, top: Color, shade: Color) -> void:
