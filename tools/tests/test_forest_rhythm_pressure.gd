@@ -2,6 +2,8 @@ extends "res://tools/tests/test_forest_route.gd"
 ## Sondas reproducibles con la fauna local activa. La colocación se hace
 ## antes del encuentro; ningún salto, agarre ni ataque se simula a mano.
 
+const CLEANUP := preload("res://tools/tests/audio_cleanup.gd")
+
 var _scratch: String
 var _captures: String
 var _captured_contact := false
@@ -22,7 +24,7 @@ func _run() -> void:
 		await _start(2)
 		await _vine_pressure(false, 0)
 		await _end()
-		await preload("res://tools/tests/audio_cleanup.gd").flush(self)
+		await CLEANUP.flush(self)
 		_finish()
 		return
 	for running in [false, true]:
@@ -38,7 +40,7 @@ func _run() -> void:
 			await _start(3)
 			await _trompiz(running, delay)
 			await _end()
-	await preload("res://tools/tests/audio_cleanup.gd").flush(self)
+	await CLEANUP.flush(self)
 	_finish()
 
 
@@ -71,6 +73,12 @@ func _start(phase: int) -> void:
 
 func _end() -> void:
 	var leaving := main
+	# El mezclador puede conservar voces durante varios bloques. Detener
+	# primero el mapa aún vivo; al terminar las 18 escenas ya es tarde.
+	leaving.process_mode = Node.PROCESS_MODE_DISABLED
+	paused = false
+	_stop_positional_audio(leaving)
+	await CLEANUP.flush(self)
 	current_scene = null
 	stage = null
 	hero = null
@@ -78,6 +86,15 @@ func _end() -> void:
 	leaving.queue_free()
 	await process_frame
 	await step(2)
+
+func _stop_positional_audio(node: Node) -> void:
+	if node is AudioStreamPlayer2D:
+		(node as AudioStreamPlayer2D).stop()
+	elif node is AudioStreamPlayer3D:
+		(node as AudioStreamPlayer3D).stop()
+	for child in node.get_children():
+		_stop_positional_audio(child)
+
 
 func _isolate(foes: Array) -> void:
 	for enemy in stage.enemies:
