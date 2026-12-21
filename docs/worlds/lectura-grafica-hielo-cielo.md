@@ -4,6 +4,8 @@ Revisión de las seis aventuras sobre la campaña 0.41.1: la capa de arte
 ayuda a leer los apoyos, el hielo, la nieve y el viento sin cambiar sus
 colisiones, regiones de efecto, tiempos, inputs ni progresión.
 
+La revisión posterior de Cumbres sobre la 0.45 sustituye las barras bajo el carámbano por la sombra y el goteo del estrato, y documenta los nuevos acabados y el encuadre del rescate de 4-3 en [Cumbres de Hielo · elegir dónde frenar](hielo-fases-carambanos-cornisas.md#corrección-de-diseño). La descripción siguiente conserva la referencia histórica 0.41.1.
+
 - **Cumbres 4-1–4-3:** el hielo pisable tiene un borde fino y brillante
   en la cota real y una cara azul oscura con vetas; las cuatro zonas de
   frenado muestran polvo mate más cálido y granulado por debajo del plano,

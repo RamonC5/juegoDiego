@@ -115,3 +115,9 @@ Los ensayos Android 314 y 315 revelaron un problema al invocar la interfaz Java 
 Tras revisar las 65 parejas de guardianes, los escenarios y las secuencias de fauna se corrigen las superposiciones de raíces en las tres salidas del Bosque y el corte vertical y la vista de arena bajo las cámaras de Ruinas. Se separan las cestas del fondo. La placa de Carbonujo y el disco de Solrueda se articulan durante el golpe. La extensión de la pose se interpola al cambiar de dibujo para suavizar los saltos de Prismaleta y Turbiona. Se refuerzan la luz inferior de Trompiz y Obsidionte y las señales de Escaral y Ventisquín. El ribete de los guardianes se atenúa.
 
 Las fotos de impacto, cambios de fase y retirada ahora notifican la salud al HUD en ambas revisiones sin conceder una victoria. Las pruebas específicas pasan con 224 comprobaciones de escenarios, 193 de guardianes y 621 de fauna. La prueba de roles tempranos requiere los 60 Hz de la CI. Con 30 Hz se reproducen cuatro fallos de tiempo tanto aquí como en la base. La comparación visual usa 30 Hz solo para fijar las poses, nunca para medir fluidez. Pendientes las pruebas completas sobre este árbol, la inspección de la nueva serie y la estabilidad a 60 FPS en hardware físico.
+
+## Revisión comparativa · Bosque, Hielo y Volcán
+
+Consulta la [auditoría de las últimas tres PR](pruebas/revision-diseno/README.md).
+La matriz separa problemas visibles, física, capturas comparables y rendimiento medido.
+El estado histórico anterior de los candados no describe la versión actual: los ocho mundos, 24 fases y sus jefes permanecen disponibles desde el selector.
