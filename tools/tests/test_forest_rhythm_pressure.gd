@@ -43,7 +43,7 @@ func _run() -> void:
 
 
 func _finish() -> void:
-	for suffix in [".p", ".c", ".c.bak", ".c.tmp"]:
+	for suffix: String in [".p", ".c", ".c.bak", ".c.tmp"]:
 		var path := _scratch + suffix
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(path)
