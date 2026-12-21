@@ -221,6 +221,7 @@ func _physics_process(delta: float) -> void:
 		# Mantener abajo no acumula saltos para cuando se suelte el gesto.
 		_buffer = 0.0
 		controls.discard_jumps()
+	var before_ground_input := velocity.x
 	var axis: float = controls.horizontal()
 	_update_stride(axis, was_grounded, delta)
 	var action_was_running: bool = not _action.is_empty()
@@ -284,6 +285,16 @@ func _physics_process(delta: float) -> void:
 	if _jump_cut_allowed and velocity.y < 0.0 and not controls.held(&"jump") and not controls.full_jump:
 		velocity.y *= tuning.short_jump_factor
 		_jump_cut_allowed = false
+	if was_grounded and velocity.y >= 0.0 and controls.enabled and _action != &"hurt":
+		for index in get_slide_collision_count():
+			var contact := get_slide_collision(index)
+			var floor_collider := contact.get_collider()
+			if (contact.get_normal().dot(Vector2.UP) > 0.6 and is_instance_valid(floor_collider)
+					and floor_collider.has_meta(&"volcan_tilt_surface")):
+				var slope: Node = floor_collider.get_meta(&"volcan_tilt_surface")
+				if is_instance_valid(slope):
+					velocity.x = slope.slope_target(before_ground_input, velocity.x, axis, delta)
+					break
 	_apply_gravity(delta)
 	if is_instance_valid(forest_ride_mount) and forest_ride_mount.rider == self:
 		velocity.y = forest_ride_mount.support_fall(self, velocity.y, delta, was_grounded)

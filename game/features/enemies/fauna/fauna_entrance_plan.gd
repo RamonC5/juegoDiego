@@ -24,13 +24,16 @@ static func prepare(stage: ForestStage) -> void:
 	if world < 1 or world > BIOMES.size() or phase not in [1, 2, 3]:
 		return
 	var sites := route.enemy_spawns
+	# El adversario que carga el puente real no puede emerger de una
+	# grieta de terreno fijo. Elegir otra plaza del mismo reparto.
+	var bridge_load := int(stage.get_meta(&"volcan_bridge_enemy_index", -1))
 	var plan: Dictionary = {}
 	var newcomer := ""
 	if phase > 1:
 		newcomer = str(BiomeFauna.active_roster(world, phase).back().id)
 		var first := -1
 		for i in sites.size():
-			if route.enemy_kinds[i] == newcomer and _safe_site(stage, sites[i], true) \
+			if i != bridge_load and route.enemy_kinds[i] == newcomer and _safe_site(stage, sites[i], true) \
 					and (first < 0 or sites[i].x < sites[first].x):
 				first = i
 		if first >= 0:
@@ -40,7 +43,7 @@ static func prepare(stage: ForestStage) -> void:
 		var candidate := -1
 		var target := lerpf(route.spawn.x, route.goal.x, beat)
 		for i in sites.size():
-			if not _safe_site(stage, sites[i]) or plan.has(i):
+			if i == bridge_load or not _safe_site(stage, sites[i]) or plan.has(i):
 				continue
 			var x := sites[i].x
 			if absf(x - target) > (route.goal.x - route.spawn.x) * 0.16:

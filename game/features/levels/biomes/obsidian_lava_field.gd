@@ -64,6 +64,10 @@ func _add_pool(left: float, right: float, crossing: Node2D) -> void:
 		if decks.size() >= 3:
 			var at := mini(decks.size() - 2, floori((decks.size() - 2) / 2.0) + slot % 2)
 			vent = (decks[at].end.x + decks[at + 1].position.x) * 0.5
+	if is_instance_valid(crossing) and is_instance_valid(crossing.get("bridge_route")):
+		# La pausa cerca del eje siempre es un refugio y el géiser nunca
+		# nace bajo la bandeja del pistón. Castiga el salto de desembarco.
+		vent = right - (252.0 if crossing.phase_number == 1 else 224.0)
 	var phase := stage.DEFINITION.level_number - 1
 	var period: float = [4.55, 4.12, 3.75][phase]
 	var lift: float = BASE_LIFT[phase]

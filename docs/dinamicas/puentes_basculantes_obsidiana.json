@@ -1,0 +1,84 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "id": "puentes_basculantes_obsidiana",
+  "nombre": "Puentes basculantes sobre lava",
+  "estado": "implementada",
+  "fuentes": [
+    {
+      "ruta": "docs/specs/gameplay/08-volcan.md",
+      "revision": "d68cad0d97270d28cd43a792654fa6fb2aa6c0f4",
+      "observacion": "Contrato de las tres intervenciones, contrastado con el origin/main del 21 de diciembre de 2026."
+    },
+    {
+      "ruta": "game/features/levels/biomes/volcan_bridge_route.gd",
+      "revision": "codex/gameplay-volcan (base d68cad0)",
+      "observacion": "Instalación física comprobada en las escenas reales; 8-1 también contiene un ensayo."
+    },
+    {
+      "ruta": "game/features/levels/biomes/volcan_tilting_bridge.gd",
+      "revision": "codex/gameplay-volcan (base d68cad0)",
+      "observacion": "Par, superficie de contacto, material y respuesta visual y sonora del puente basculante."
+    }
+  ],
+  "objetivo": "Leer la postura del tablero, elegir el momento del salto y disponer de un rescate inferior si se pierde el equilibrio.",
+  "dependencias": [
+    {
+      "id": "movimiento_y_salto",
+      "estado": "implementada",
+      "detalle": "Movimiento horizontal y doble salto de Diego sin nuevas entradas."
+    }
+  ],
+  "controles": {
+    "tactil": "Deslizar horizontalmente en la zona de movimiento; la zona habitual de salto permanece activa.",
+    "teclado": "Usar las acciones habituales Mover izquierda/derecha y Saltar.",
+    "mando": "Dirección horizontal y acción Saltar, con la asignación del juego."
+  },
+  "aprendizaje": {
+    "presentacion": "Observar el eje central y las dos salidas desde la repisa fría de 8-1.",
+    "practica": "Cruzar por arriba al saltar pronto o usar el apoyo inferior visible si el tablero resbala.",
+    "combinacion": "En 8-2, esperar cerca del eje y alcanzar el pistón de vapor. En 8-3, desviar el magma, compensar a un enemigo y cruzar el segundo puente antes del vuelco."
+  },
+  "reglas": {
+    "activacion": "El contacto con el tablero transmite un par según carga y distancia al eje; el giro tiene retorno, amortiguación y topes.",
+    "exito": "Llegar al apoyo superior con un salto temprano o reincorporarse desde la repisa inferior sin saltarse ninguna llave.",
+    "fallo": "Al aumentar la pendiente se pierde apoyo y puede producirse una caída. El anclaje final cede solo tras avisar. La lava conserva la regla de daño existente.",
+    "recuperacion": "El apoyo inferior visible permite un segundo intento sin depender del farol. Al reintentar se rearma el tramo posterior al punto de reaparición."
+  },
+  "feedback": [
+    "La cadena se estira, el tablero vibra y cruje antes de deslizar o romper el anclaje.",
+    "Las siluetas de la repisa inferior, el eje y el pistón señalan los puntos de decisión sin instrucciones flotantes."
+  ],
+  "recompensa": "Acceder al siguiente tramo del recorrido. No requiere gastar hojas ni recoger premios opcionales.",
+  "minutos_estimados": [
+    0.15,
+    0.5
+  ],
+  "dificultad": "Enseñanza sobre suelo frío, combinación con vapor y refugio visible, y dos puentes tras una válvula. No requiere saltos ciegos.",
+  "persistencia": {
+    "al_cerrar": "El intento se reinicia; colección, equipo y logros siguen en sus guardados independientes.",
+    "al_rejugar": "Volver a recoger las tres llaves; se conserva el equipo, no el estado puntual de estos obstáculos.",
+    "al_morir": "Se reproducen en frío los cruces posteriores al farol; los anteriores no cambian de fase al reaparecer."
+  },
+  "accesibilidad": {
+    "equivalencia_visual_sonora": "La dirección o la temperatura se pueden leer sin sonido.",
+    "ajustes_control": "Usa las mismas acciones y permite invertir mitades, ajustar sensibilidad y usar los perfiles de salto.",
+    "senales_no_solo_color": "El vapor es distinto de las llamas por postura, altura y silueta, no solo por el color.",
+    "legibilidad_movil": "Superficies anchas y bordes de apoyo claros; no depende de parpadeos, audio o texto."
+  },
+  "validacion": {
+    "funcional": [
+      "Medir ángulo y contacto en centro y extremos, observar salto temprano, tardío y rescate inferior.",
+      "Comprobar que tablero y colisión giran juntos; no atravesar, duplicar impulso ni arrastrar después de despegar.",
+      "Probar pausa, rearme de cadenas y válvulas, recorridos reales con las tres llaves, ambos faroles, meta, persistencia y acceso a Calderón a 30 y 60 FPS."
+    ],
+    "jugando": [
+      "Comprobar que el apoyo y los avisos se leen en pantalla pequeña. Probar Android y Windows donde estén disponibles y distinguir pruebas automatizadas de dispositivos físicos."
+    ],
+    "evidencias": [
+      "tools/tests/test_act_finales_swamp_volcano.gd: 39 comprobaciones sin fallos, incluye instalación, repisas, pistón y drenaje.",
+      "tools/tests/test_volcano_lava.gd: 71 comprobaciones sin fallos.",
+      "docs/pruebas/volcan/README.md: coordenadas verificadas en la composición de las tres escenas reales."
+    ]
+  }
+}

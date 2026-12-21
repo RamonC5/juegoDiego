@@ -8,19 +8,29 @@ const ADVENTURES: Array[PackedScene] = [
 ]
 
 
+func step(count: int) -> void:
+	# El mando de prueba cambia a la frecuencia de física en ambas pasadas.
+	# No duplicar pulsos ni esperas con el reloj de dibujo a 30 FPS.
+	for tick in count:
+		await physics_frame
+
+
 func _run() -> void:
 	root.size = Vector2i(1280, 720)
 	root.content_scale_size = root.size
 	var only_level: int = int(OS.get_environment("SUPER_DIEGO_TEST_LEVEL_08"))
+	var save := "user://world08-%d-%d" % [OS.get_process_id(), Time.get_ticks_usec()]
+	var progress := LevelProgress.new(save + ".json")
+	for previous in range(1, 8):
+		progress.record_completion("world_%02d_boss" % previous, {})
 	for i in ADVENTURES.size():
 		if only_level > 0 and i + 1 != only_level:
 			continue
 		main = ADVENTURES[i].instantiate()
-		var save := "user://world08-%d-%d-%d" % [OS.get_process_id(), Time.get_ticks_usec(), i + 1]
 		main.collection_progress = CollectionProgress.new(save + ".collection")
 		root.add_child(main)
 		current_scene = main
-		main.progress = LevelProgress.new(save + ".json")
+		main.progress = progress
 		stage = main.stage
 		hero = main.player
 		var d := stage.DEFINITION
@@ -47,14 +57,41 @@ func _run() -> void:
 		main.queue_free()
 		paused = false
 		await step(4)
-		for suffix in [".json", ".json.bak", ".collection", ".collection.bak"]:
-			DirAccess.remove_absolute(save + suffix)
+		var reloaded := CollectionProgress.new(save + ".collection")
+		check(reloaded.count("leaf", d.level_id) > 0, "Colección de la fase persiste al recargar")
+		await _verify_lamp_recovery(ADVENTURES[i], progress, save)
+	if only_level == 0:
+		var boss_path := ForestAdventureCatalog.scene_for("world_08_boss", LevelProgress.new(save + ".json"))
+		if check(not boss_path.is_empty(), "Calderón abre tras las tres victorias reales recargadas"):
+			var boss: Node = load(boss_path).instantiate()
+			root.add_child(boss)
+			await step(3)
+			check(is_instance_valid(boss.stage), "La arena final de Calderón carga")
+			boss.queue_free()
+			await step(3)
+	for suffix in [".json", ".json.bak", ".json.tmp", ".collection", ".collection.bak", ".collection.tmp"]:
+		DirAccess.remove_absolute(save + suffix)
 	print("VOLCÁN: %d comprobaciones, %d fallos" % [checks, failures])
 	await preload("res://tools/tests/audio_cleanup.gd").flush(self)
 	quit(0 if failures == 0 else 1)
 
 
 func _run_route(d: ForestLevelDefinition) -> bool:
+	if d.level_number == 1:
+		var training: Node2D = stage.get_node("PuenteDeEnsayo")
+		var shelves: Array = training.get("fixed_decks")
+		var bridge: Node2D = training.get("bridges")[0]
+		var deck: AnimatableBody2D = bridge.get("deck_body")
+		if not await _move_to(shelves[0].position.x + 45.0):
+			return false
+		var board: Vector2 = bridge.call("surface_point", -48.0)
+		if not check(await _jump_landing(board, deck), "Puente de ensayo desde el comienzo de 8-1"):
+			return false
+		if not await _advance_on_bridge(deck, bridge.position.x + 105.0):
+			return false
+		var exit: Rect2 = shelves[1]
+		if not await _jump_landing(Vector2(exit.get_center().x, exit.position.y)):
+			return false
 	var crossings_seen := 0
 	var keys_seen := 0
 	for i in d.region_starts.size():
@@ -104,6 +141,9 @@ func _run_route(d: ForestLevelDefinition) -> bool:
 
 
 func _cross_pressure(crossing: ObsidianVolcano, route_mode: int) -> bool:
+	var bridge_route := crossing.get("bridge_route") as Node2D
+	if is_instance_valid(bridge_route):
+		return await _cross_bridge_finale(crossing, bridge_route)
 	var valve: Vector2 = crossing.call("valve_position", route_mode)
 	if not await _move_to(valve.x):
 		return false
@@ -126,7 +166,7 @@ func _cross_pressure(crossing: ObsidianVolcano, route_mode: int) -> bool:
 		if not await jump_to(deck.get_center().x, deck.position.y):
 			print("fallo apoyo ", deck, " real ", hero.position)
 			return false
-	return await jump_to(crossing.right_bank + 70, 600) and hero.health == 2
+	return await _jump_landing(Vector2(crossing.right_bank + 70, 600)) and hero.health == 2
 
 
 func _lift_steam(crossing: ObsidianVolcano, index: int, upper: Rect2) -> bool:
@@ -165,3 +205,119 @@ func _reach_high_key(d: ForestLevelDefinition, start: float, key: Vector2) -> bo
 		if not check(await jump_to(shelf.position.x + 82, shelf.position.y), "Repisas a la llave: y %.0f" % shelf.position.y):
 			return false
 	return await _move_to(key.x) and await _move_to(steps[-1].end.x + 95)
+
+
+func _cross_bridge_finale(crossing: ObsidianVolcano, route: Node2D) -> bool:
+	var phase := int(route.get("phase"))
+	if phase == 3:
+		var valve: Vector2 = crossing.call("valve_position", 1)
+		if not await _move_to(valve.x):
+			return false
+		hero.controls.set_virtual_action(&"crouch", true)
+		await step(59)
+		hero.controls.clear_virtual()
+		if int(crossing.get("mode")) != 1 or not bool(crossing.call("settled")):
+			return false
+	if not await _move_to(crossing.left_bank - 27.0):
+		return false
+	var shelves: Array = route.get("fixed_decks")
+	var bridges: Array = route.get("bridges")
+	var first_shelf: Rect2 = shelves[0]
+	if not await _jump_landing(Vector2(first_shelf.get_center().x, first_shelf.position.y)):
+		return false
+	for index in bridges.size():
+		var bridge: Node2D = bridges[index]
+		var deck: AnimatableBody2D = bridge.get("deck_body")
+		var board: Vector2 = bridge.call("surface_point", -48.0)
+		if not check(await _jump_landing(board, deck), "Contacto físico con puente %d, 8-%d" % [index + 1, phase]):
+			return false
+		# Caminar por el eje y saltar desde el lado de salida antes de la pendiente.
+		if not await _advance_on_bridge(deck, bridge.position.x + (70.0 if phase == 2 else 105.0)):
+			return false
+		if phase == 2:
+			var piston: AnimatableBody2D = route.get("piston")
+			var dock: Vector2 = route.get("piston_dock")
+			var lifted_y := dock.y - float(route.get("piston_travel"))
+			if not await _jump_landing(dock, piston):
+				return false
+			for tick in 255:
+				await physics_frame
+				if _floor_is(piston) and hero.position.y <= lifted_y + 7.0:
+					break
+			if not check(_floor_is(piston) and hero.position.y <= lifted_y + 7.0, "Pistón cíclico eleva a Diego en contacto real"):
+				return false
+		var shelf: Rect2 = shelves[index + 1]
+		if not await _jump_landing(Vector2(shelf.get_center().x, shelf.position.y)):
+			return false
+	if shelves.size() > bridges.size() + 1:
+		var last: Rect2 = shelves.back()
+		if not await _jump_landing(Vector2(last.get_center().x, last.position.y)):
+			return false
+	return await _jump_landing(Vector2(crossing.right_bank + 70.0, 600.0)) and hero.health == 2
+
+
+func _floor_is(body: Node2D) -> bool:
+	if not hero.is_on_floor():
+		return false
+	for index in hero.get_slide_collision_count():
+		if hero.get_slide_collision(index).get_collider() == body:
+			return true
+	return false
+
+
+func _advance_on_bridge(deck: AnimatableBody2D, x: float) -> bool:
+	for tick in 80:
+		if hero.position.x >= x - 5.0 and _floor_is(deck):
+			return true
+		hero.controls.set_virtual_axis(1.0)
+		await physics_frame
+	hero.controls.clear_virtual()
+	print("No se alcanzó el punto de salto sobre puente: ", hero.position, " destino ", x)
+	return false
+
+
+func _jump_landing(at: Vector2, deck: AnimatableBody2D = null) -> bool:
+	hero.controls.set_virtual_action(&"jump", false)
+	await physics_frame
+	hero.controls.set_virtual_action(&"jump", true)
+	var health_at_takeoff := hero.health
+	for i in 108:
+		var diff := at.x - hero.position.x
+		hero.controls.set_virtual_axis(clampf(diff / 37.0, -1.0, 1.0))
+		await physics_frame
+		if hero.dead or hero.health < health_at_takeoff:
+			break
+		if i == 30 and absf(diff) > 85.0 and not hero.is_on_floor():
+			hero.controls.set_virtual_action(&"jump", false)
+			await physics_frame
+			hero.controls.set_virtual_action(&"jump", true)
+		if i > 5 and hero.is_on_floor() and absf(hero.position.x - at.x) < 70.0 and (
+				_floor_is(deck) if deck != null else absf(hero.position.y - at.y) < 5.0):
+			hero.controls.clear_virtual()
+			return true
+	hero.controls.clear_virtual()
+	print("Fallo de aterrizaje ", at, " · posición ", hero.position, " · salud ", hero.health)
+	return false
+
+
+func _verify_lamp_recovery(scene: PackedScene, progress: LevelProgress, save: String) -> void:
+	main = scene.instantiate()
+	main.collection_progress = CollectionProgress.new(save + ".collection")
+	root.add_child(main)
+	current_scene = main
+	main.progress = progress
+	stage = main.stage
+	hero = main.player
+	await step(3)
+	for i in stage.checkpoint_positions().size():
+		var lamp: Vector2 = stage.checkpoint_positions()[i]
+		hero.respawn(lamp - Vector2(90.0, 0), 2)
+		await step(4)
+		if check(await _move_to(lamp.x + 82.0, 160) and stage.active_checkpoint_index == i and hero.health == 2,
+				"Farol %d alcanzado sin curación en escena recargada" % (i + 1)):
+			var from_farol := stage.respawn_position
+			stage.respawn_player()
+			check(hero.position.distance_to(from_farol) < 1.0, "Reintento por el farol %d" % (i + 1))
+	main.queue_free()
+	paused = false
+	await step(4)
