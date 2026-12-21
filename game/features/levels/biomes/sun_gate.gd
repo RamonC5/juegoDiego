@@ -64,6 +64,7 @@ func _draw_stone() -> void:
 				Color("fff3dc"), Color("a18774"))
 			_roots.draw_line(Vector2(x0 + 5.0, y + 4.0), Vector2(x1 - 3.0, y + 2.8),
 				Color(0.99, 0.86, 0.63, 0.52), 1.7, true)
+	ART.prop(_roots, ART.LOCK, Vector2(0, -72), 58)
 	var beam := _stone_face(-45.0, 45.0, -28.0, 21.0)
 	ART.sandstone(_roots, beam, Rect2(-45, -28, 90, 21), 0.28, Color.WHITE, Color("b18b67"))
 
@@ -90,13 +91,7 @@ func _draw() -> void:
 	ART.sandstone(self, _stone_face(-58, 58, -259, 17), Rect2(-58, -259, 116, 17), 0.45,
 		Color("fff2d6"), Color("ad8760"))
 	var glow := SUN if not activated.is_empty() else Color("af8056")
-	draw_circle(SOCKET, 21.5, Color("513930"))
-	var medallion := PackedVector2Array([SOCKET + Vector2(0, -21), SOCKET + Vector2(21, 0),
-		SOCKET + Vector2(0, 21), SOCKET + Vector2(-21, 0)])
-	ART.facet(self, medallion, Rect2(SOCKET - Vector2(21, 21), Vector2(42, 42)), ART.BRONZE,
-		Color("ffe2aa"), Color("ae7950"))
-	draw_circle(SOCKET, 11.0, glow.darkened(0.25), true, -1.0, true)
-	draw_circle(SOCKET - Vector2(2.5, 2.0), 6.0, glow, true, -1.0, true)
+	ART.prop(self, ART.SCARAB, SOCKET, 59, Color.WHITE if not activated.is_empty() else glow)
 	if is_open:
 		return
 	for i in definition.stations.size():

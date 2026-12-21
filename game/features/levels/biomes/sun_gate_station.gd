@@ -8,7 +8,9 @@ const GATE := preload("res://game/features/levels/biomes/sun_gate.gd")
 const EDGE := Color("74483b")
 const BRASS := Color("d6954b")
 const SUN := Color("ffe6a0")
-const GLASS := Color("b8e4de")
+const LENS := preload("res://game/features/levels/biomes/solar_lens.gd")
+const CENTER := Vector2(25, -77)
+var _face: LENS
 
 var stage: ForestStage
 var _receiver := Vector2.ZERO
@@ -22,6 +24,8 @@ func _ready() -> void:
 	collision_layer = 0
 	collision_mask = 0
 	process_mode = Node.PROCESS_MODE_PAUSABLE
+	_face = LENS.new(stage, CENTER, 0)
+	add_child(_face)
 	for gate in stage.DEFINITION.root_gates:
 		for station in gate.stations:
 			if station.mechanism_id == definition.mechanism_id:
@@ -84,7 +88,7 @@ func restore_activated() -> void:
 
 func _draw() -> void:
 	var pedal_y := -10.0 + 8.0 * _mirror
-	var lens := Vector2(25, -77)
+	var lens := CENTER
 	# Pieza baja, con remaches legibles sobre arena, y espejo engastado en latón.
 	var stalk := PackedVector2Array([Vector2(12, pedal_y + 4), Vector2(20, -70),
 		Vector2(31, -71), Vector2(35, pedal_y + 4)])
@@ -95,23 +99,9 @@ func _draw() -> void:
 	ART.facet(self, tread, Rect2(-HALF + 5, pedal_y - 10, (HALF - 5) * 2.0, 10.0),
 		ART.BRONZE, Color("fff3ca"), Color("ad6d43"))
 	draw_line(Vector2(-HALF + 12.0, pedal_y - 8), Vector2(HALF - 12.0, pedal_y - 8), SUN, 1.7, true)
-	for x in [-23, 0, 23]:
-		ART.rivet(self, Vector2(x, pedal_y - 4.0), 2.0, BRASS)
-	var angle := lerpf(-0.88, 0.70, _mirror)
-	var width := Vector2.from_angle(angle) * 29.0
-	var thickness := Vector2.from_angle(angle + PI * 0.5) * 9.0
-	var frame := PackedVector2Array([lens - width * 0.86 - thickness, lens + width * 0.86 - thickness,
-		lens + width + thickness * 0.32, lens + width * 0.84 + thickness,
-		lens - width * 0.84 + thickness, lens - width - thickness * 0.16])
-	ART.facet(self, frame, Rect2(lens - Vector2(32, 29), Vector2(64, 58)), ART.BRONZE,
-		Color("fff1b6"), Color("916047"))
-	var gleam := GLASS.lerp(SUN, _mirror)
-	draw_line(lens - width * 0.87, lens + width * 0.87, Color("3c5958"), 12.0, true)
-	draw_line(lens - width * 0.82, lens + width * 0.82, gleam.darkened(0.12), 8.0, true)
-	draw_line(lens - width * 0.62 - thickness * 0.27, lens + width * 0.37 - thickness * 0.27,
-		gleam.lightened(0.45), 2.3, true)
-	ART.rivet(self, lens + width * 0.91, 2.4, BRASS)
-	ART.rivet(self, lens - width * 0.91, 2.4, BRASS)
+	ART.prop(self, ART.PEDAL, Vector2(-15, pedal_y - 10), 42,
+		Color.WHITE if active else Color("c0a08c"))
+	_face.indicate(active, not active, 0.0)
 	if not active and _receiver != Vector2.ZERO:
 		var lit := lens.lerp(_receiver, _mirror)
 		if _mirror > 0.02:

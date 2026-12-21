@@ -86,7 +86,7 @@ func _ready() -> void:
 	add_child(_furniture)
 	for i in _plate_data.size():
 		var diamond := _selector_start >= 0 and i > _selector_start
-		var lens := LENS.new(stage, _plate_data[i] - Vector2(0, 32), 2 if diamond else 0)
+		var lens := LENS.new(stage, _plate_data[i] - Vector2(0, LENS.HEIGHT), 2 if diamond else 0)
 		_lenses.append(lens)
 		add_child(lens)
 	stage.biome_respawned.connect(_on_respawn)
@@ -208,9 +208,8 @@ func _draw_stonework() -> void:
 		var rect: Rect2 = RISERS[i]
 		_stone(base, Rect2(rect.position.x + rect.size.x - 34.0, rect.position.y + 3.0, 32, 27),
 			Color("9c7d72"), 0.10 + i * 0.11)
-	for x: float in [105, 650, 811]:
-		base.draw_line(Vector2(x, 596), Vector2(x, 567), Color("9b7055"), 6, true)
-		ART.rivet(base, Vector2(x, 568), 9, Color("c58b58"))
+	ART.prop(base, ART.TORCH, Vector2(572, 163), 79, Color("edbeb1"))
+	ART.prop(base, ART.TORCH, Vector2(574, 463), 63, Color("d9b8a6"))
 
 
 func _draw() -> void:
@@ -219,25 +218,24 @@ func _draw() -> void:
 	var final := Vector2(WALL_X + 20, HIGH_TOP - 12) if passage <= OPEN_HIGH else Vector2(WALL_X + 20, LOW_TOP - 12)
 	var lit_chain := [SOURCE]
 	for i in lit:
-		lit_chain.append(_plate_data[i] - Vector2(0, 32))
+		lit_chain.append(_plate_data[i] - Vector2(0, LENS.HEIGHT))
 	if passage != 0:
 		if _selector_start >= 0:
-			lit_chain[-1] = _plate_data[_selector_start + int(passage == OPEN_LOW)] - Vector2(0, 32)
+			lit_chain[-1] = _plate_data[_selector_start + int(passage == OPEN_LOW)] - Vector2(0, LENS.HEIGHT)
 		lit_chain.append(final)
 	else:
-		lit_chain.append(_plate_data[lit] - Vector2(0, 32))
+		lit_chain.append(_plate_data[lit] - Vector2(0, LENS.HEIGHT))
 	for i in range(1, lit_chain.size()):
 		_beam(lit_chain[i - 1], lit_chain[i], i == lit_chain.size() - 1 and passage == 0)
 	if lit > 0 and passage != OPEN_LOW:
-		_beam(_plate_data[0] - Vector2(0, 32), RELIEF, false)
+		_beam(_plate_data[0] - Vector2(0, LENS.HEIGHT), RELIEF, false)
 	_draw_relief()
 	if passage == 0 and _selector_start == lit and (not holds_key or allows_low):
 		var origin: Vector2 = lit_chain[-2]
-		_beam(origin, _plate_data[-1] - Vector2(0, 32), true)
+		_beam(origin, _plate_data[-1] - Vector2(0, LENS.HEIGHT), true)
 	for i in _plate_data.size():
 		_draw_mirror(i)
-	ART.rivet(self, SOURCE, 19.0, Color("e3b57d"))
-	draw_arc(SOURCE, 12.0, 0.0, TAU, 22, GOLD, 2.6, true)
+	ART.prop(self, ART.SCARAB, SOURCE, 75)
 	if _deploy > 0:
 		for i in RISERS.size():
 			var step: Rect2 = RISERS[i]
@@ -255,7 +253,9 @@ func _draw() -> void:
 func _draw_relief() -> void:
 	var light := Color("ceb09b").lerp(GOLD, _deploy)
 	_stone(self, Rect2(RELIEF - Vector2(27, 38), Vector2(54, 70)), Color("9b7a70"), 0.31)
-	draw_arc(RELIEF - Vector2(0, 13), 12, 0, TAU, 22, light, 2.2, true)
+	draw_set_transform(RELIEF - Vector2(0, 16), _deploy * PI * 0.5)
+	ART.prop(self, ART.GEAR, Vector2.ZERO, 44, Color("88706e").lerp(Color.WHITE, _deploy))
+	draw_set_transform(Vector2.ZERO)
 	for i in 3:
 		var step := RELIEF + Vector2(-14 + 8 * i, 19 - 8 * i)
 		draw_line(step, step + Vector2(8, 0), light, 2.6, true)
@@ -269,14 +269,19 @@ func _beam(from: Vector2, to: Vector2, preview: bool) -> void:
 
 func _draw_mirror(i: int) -> void:
 	var spot := _plate_data[i]
-	var center := spot - Vector2(0, 32)
+	var center := spot - Vector2(0, LENS.HEIGHT)
 	var active := i == lit or (_selector_start == lit and i == lit + 1 and (not holds_key or allows_low))
 	var tint := Color("f6dc93") if active and passage == 0 else Color("ad805d")
-	var is_selected := (i < lit and (_selector_start < 0 or i < _selector_start
-		or i == _selector_start + int(passage == OPEN_LOW)))
+	# Al escoger el rombo, lit solo avanza un paso. El contador no identifica el lado elegido.
+	var is_selected := i < lit
+	if _selector_start >= 0 and i >= _selector_start:
+		is_selected = passage != 0 and i == _selector_start + int(passage == OPEN_LOW)
 	var plinth := Rect2(spot - Vector2(27, 8), Vector2(54, 7))
 	ART.slab(self, plinth, ART.BRONZE, tint)
 	draw_line(center, spot - Vector2(0, 7), Color("ae795e"), 9, true)
+	var pressure := hold / HOLD if i == _target else float(is_selected)
+	ART.prop(self, ART.PEDAL, spot + Vector2(0, -15.0 + 4.0 * pressure), 38,
+		Color.WHITE if active and passage == 0 else Color("ac8a77"))
 	_lenses[i].indicate(active and passage == 0, is_selected, hold / HOLD if i == _target else 0.0)
 
 
@@ -287,6 +292,8 @@ func _draw_shutter(which: int, from: float, to: float) -> void:
 	for y in range(0, ceili(size), 29):
 		_stone(self, Rect2(WALL_X, from + y, 40, minf(27.5, size - y)),
 			Color("a08070"), 0.16 + 0.06 * (y % 5))
+	if size >= 42:
+		ART.prop(self, ART.LOCK, Vector2(WALL_X + 20, from + size * 0.5), 43)
 
 
 func _draw_step(canvas: Node2D, rect: Rect2, color: Color) -> void:

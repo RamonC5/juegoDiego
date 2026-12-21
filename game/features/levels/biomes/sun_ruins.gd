@@ -61,7 +61,7 @@ func _ready() -> void:
 	_barrier.position.y = (DOOR_TOP + FLOOR_Y) * 0.5
 	stone.add_child(_barrier)
 	for i in discs.size():
-		var lens := LENS.new(stage, Vector2(discs[i] - shutter_x, FLOOR_Y - 26), i)
+		var lens := LENS.new(stage, Vector2(discs[i] - shutter_x, FLOOR_Y - LENS.HEIGHT), i)
 		_lenses.append(lens)
 		add_child(lens)
 	stage.biome_respawned.connect(_on_respawn)
@@ -125,14 +125,12 @@ func _draw() -> void:
 		Vector2(source.x + 14, FLOOR_Y), Vector2(source.x - 19, FLOOR_Y)])
 	ART.sandstone(self, shaft, Rect2(source.x - 19.0, source.y + 16, 33, FLOOR_Y - source.y - 16),
 		0.15, Color("e6c499"), Color("a77e68"))
-	ART.rivet(self, source, 24.0, Color("b08560"))
-	draw_circle(source - Vector2(2, 1), 16.0, Color("f4d38b"), true, -1.0, true)
-	draw_arc(source - Vector2(1.5, 1), 13.4, 3.35, 5.38, 13, Color("fff4cc"), 2.4, true)
+	ART.prop(self, ART.SCARAB, source, 86)
 	for i in discs.size():
 		if i >= aligned and is_open:
 			break
 		var disc := Vector2(discs[i] - shutter_x, FLOOR_Y)
-		var center := disc - Vector2(0, 26)
+		var center := disc - Vector2(0, LENS.HEIGHT)
 		if i <= aligned:
 			draw_line(mirror_last, center, Color(1.0, 0.75, 0.33, 0.22), 18.0, true)
 			draw_line(mirror_last, center, GOLD, 2.9, true)
@@ -157,13 +155,12 @@ func _draw_shutter() -> void:
 		_masonry(gate.position.x + 1.0, joint - 1.0, y, thick, 0.06 + fmod(row * 0.23, 0.52))
 		_masonry(joint + 1.0, gate.end.x - 1.0, y, thick, 0.15 + fmod(row * 0.19, 0.50))
 	_masonry(-58, 58, top - 12, 19, 0.46)
-	if depth > 315.0:
-		var seal := Vector2(0, top + 290.0)
-		ART.rivet(self, seal, 20.0, SAND_SIDE)
-		draw_arc(seal, 14.0, 0.0, TAU, 28, Color("e6c594"), 2.8, true)
-		for j in 8:
-			var ray := Vector2.from_angle(j * TAU / 8.0)
-			draw_line(seal + ray * 7.0, seal + ray * 11.6, Color("f1d0a6"), 1.4, true)
+	if depth > 60.0:
+		var seal := Vector2(0, minf(top + 290, gate.end.y - 30))
+		ART.prop(self, ART.LOCK, seal, 63, Color.WHITE if not is_open else GOLD)
+		if not aligned:
+			return
+		draw_arc(seal, 30, -PI * 0.5, TAU * float(aligned) / discs.size() - PI * 0.5, 48, GOLD, 3.5, true)
 
 
 func _masonry(left: float, right: float, top: float, depth: float, offset: float) -> void:
@@ -179,10 +176,14 @@ func _masonry(left: float, right: float, top: float, depth: float, offset: float
 
 func _draw_disc(center: Vector2, id: int, active: bool) -> void:
 	var glow := GOLD if id <= aligned else Color("b59478")
-	var deck := Rect2(center + Vector2(-PLATE_HALF, 16), Vector2(PLATE_HALF * 2.0, 11))
+	var press := _hold / ALIGN_SECONDS if active else float(id < aligned)
+	var foot := center + Vector2(0, LENS.HEIGHT)
+	var deck := Rect2(foot + Vector2(-PLATE_HALF, -10), Vector2(PLATE_HALF * 2.0, 11))
 	var tread := PackedVector2Array([deck.position + Vector2(4, 0), Vector2(deck.end.x - 4.0, deck.position.y),
 		deck.end + Vector2(-7, 0), Vector2(deck.position.x + 7, deck.end.y)])
 	ART.facet(self, tread, deck, ART.BRONZE, glow.lightened(0.23), Color("866047"))
 	draw_line(deck.position + Vector2(9, 2), Vector2(deck.end.x - 9, deck.position.y + 2),
 		Color(glow, 0.8), 1.8, true)
+	ART.prop(self, ART.PEDAL, foot + Vector2(0, -16 + 4.0 * press), 39,
+		Color.WHITE if active else Color("ad938c"))
 	_lenses[id].indicate(active, id < aligned, _hold / ALIGN_SECONDS if active else 0.0)

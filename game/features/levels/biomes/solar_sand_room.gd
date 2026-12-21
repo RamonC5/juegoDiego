@@ -270,7 +270,7 @@ func _draw_stonework() -> void:
 			for y in range(228, 582, 44):
 				_stone(_landing, Rect2(col - 12, y, 24, 42), Color("87717c"))
 			_stone(_landing, Rect2(col - 51, CHIP_Y - 15, 102, 27), Color("aa877d"))
-			ART.rivet(_landing, Vector2(col, CHIP_Y), 16, BRONZE)
+			ART.prop(_landing, ART.GEAR, Vector2(col, CHIP_Y), 48, Color("b4937e"))
 
 
 func _draw() -> void:
@@ -304,6 +304,8 @@ func _draw() -> void:
 		var amount := (CREST - HIGH_TOP) * (1.0 - smoothstep(0.66, 1.0, ratio))
 		for y in range(0, ceili(amount), 27):
 			_stone(self, Rect2(WALL_X, HIGH_TOP + y, 40, minf(26.0, amount - y)), Color("bf9e83"))
+		if amount > 42.0:
+			ART.prop(self, ART.LOCK, Vector2(WALL_X + 20, HIGH_TOP + amount * 0.5), 43)
 		draw_line(Vector2(WALL_X, HIGH_TOP + amount), Vector2(WALL_X + 40, HIGH_TOP + amount), GOLD, 2.0, true)
 	else:
 		draw_line(Vector2(WALL_X, CREST - 4.0), Vector2(WALL_X + 40, CREST - 4.0), GOLD, 2.1, true)
@@ -315,7 +317,7 @@ func _draw_diverter() -> void:
 	var feed := PackedVector2Array([hub - Vector2(24, 83), hub, end])
 	draw_polyline(feed, Color("6c4a4b"), 13.0, true)
 	draw_polyline(feed, Color("f5cc8d") if _started else BRONZE, 3.2, true)
-	ART.rivet(self, hub, 12.0, BRONZE)
+	ART.prop(self, ART.GEAR, hub, 40)
 	if _started and passage == CLOSED:
 		var grain := hub.lerp(end, fposmod(_t * 2.7, 1.0))
 		draw_line(grain - Vector2(6, 0), grain + Vector2(3, 0), GOLD, 2.3, true)
@@ -372,29 +374,25 @@ func _weight(x: float, deck_y: float, charge: float, live: bool, seed: float, wi
 		Vector2(bucket_x, CHIP_Y + 4), Vector2(bucket_x, bucket_y - 4)])
 	draw_polyline(rope, Color("4c3738"), 6.6, true)
 	draw_polyline(rope, Color("b2855d"), 2.3, true)
-	ART.rivet(self, Vector2(x, CHIP_Y + 4), 12, Color("b37c55"))
-	draw_arc(Vector2(x, CHIP_Y + 4), 6.0, 0, TAU, 14, Color("715244"), 2.0, true)
+	ART.prop(self, ART.PULLEY, Vector2(x, CHIP_Y + 4), 51)
+	ART.prop(self, ART.WINCH, Vector2(bucket_x, CHIP_Y + 4), 36)
 	_stone(self, deck, Color("bd9676"))
 	draw_line(deck.position, Vector2(deck.end.x, deck_y), Color("ebc8a9"), 2.3, true)
 	var band := Rect2(deck.position + Vector2(4, 16), Vector2(deck.size.x - 8, 6))
 	ART.slab(self, band, ART.BRONZE, Color("c08c69"))
 	for joint in [0.20, 0.80]:
 		ART.rivet(self, band.position + Vector2(band.size.x * joint, 2.0), 3.5, Color("765b61"))
-	var bucket := PackedVector2Array([Vector2(bucket_x - 17, bucket_y - 5), Vector2(bucket_x + 17, bucket_y - 5),
-		Vector2(bucket_x + 12, bucket_y + 23), Vector2(bucket_x - 12, bucket_y + 23)])
-	ART.facet(self, bucket, Rect2(bucket_x - 17, bucket_y - 5, 34, 28), ART.BRONZE, BRONZE, Color("6c4a4b"))
-	if live:
-		draw_arc(Vector2(bucket_x, bucket_y - 5), 12, PI, TAU, 15, SAND, 3.0, true)
+	var lip := Vector2(bucket_x, bucket_y - 7)
+	for side in [-1, 1]:
+		draw_line(lip - Vector2(0, 17), lip + Vector2(side * 16, 2), Color("daae7b"), 2.6, true)
+	ART.prop(self, ART.BASKET, lip + Vector2(0, 15), 50)
+	if live and charge > 0.0:
+		draw_arc(lip + Vector2(0, 5), 13, PI, TAU, 15, SAND, 3.0 + 5.0 * charge, true)
 	_hopper(Vector2(bucket_x, CHIP_Y - 29), live, seed, bucket_y - 8.0)
 
 
 func _lever(at: Vector2, used: bool) -> void:
-	var joint := at - Vector2(0, 25.0)
-	var blade := joint + Vector2(16.0 if used else -16.0, -21.0)
-	ART.slab(self, Rect2(at - Vector2(22, 8), Vector2(44, 8)), ART.BRONZE, BRONZE)
-	draw_line(at - Vector2(0, 7), joint, BRONZE, 6, true)
-	draw_line(joint, blade, SAND if not used else BRONZE, 5, true)
-	ART.rivet(self, blade, 6, GOLD if not used else BRONZE)
+	ART.lever(self, at, 0.51 if used else -0.51, 58, Color("cead8d") if used else Color.WHITE)
 
 
 func _stone(canvas: Node2D, rect: Rect2, tint: Color) -> void:

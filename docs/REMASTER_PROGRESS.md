@@ -85,3 +85,7 @@ La hoja treasure.webp incluye dieciséis celdas. Se asignan las primeras ocho al
 ## Efectos de movimiento
 
 El desplazamiento usa polvo, hielo o salpicaduras según el contacto. La recogida mayor añade una onda, las estelas secas tienen chispas y las sumergidas burbujas. Se mantiene la cola de 18 marcas por jugador y el control de movimiento reducido. Pasan las pruebas de lanzamientos, movimiento, retención de dibujo, natación y recorrido oceánico.
+
+## Ruinas del Sol
+
+El espejo dispone de marco de bronce con cristal independiente, reflejo en movimiento, presión indicada por el pedal y engranaje ligado a la activación. Se ha trabajado también el emisor, la cámara de arena, los contrapesos y las compuertas. Los primeros ensayos de pirámide completaron 71 comprobaciones. Pendiente lectura de las salas y del contraste del haz en las comparativas.

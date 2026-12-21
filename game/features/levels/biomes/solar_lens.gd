@@ -1,6 +1,9 @@
 extends Node2D
 ## Presentation only. The room still owns alignment, timers and collision.
-const LENS := preload("res://game/assets/textures/mechanisms/solar_lens.png")
+const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
+const FX := preload("res://game/core/components/painted_fx.gd")
+const SIZE := 76.0
+const HEIGHT := 53.0
 const GLASS := preload("res://game/features/levels/biomes/solar_lens.gdshader")
 var _glass := ShaderMaterial.new()
 var _mark := PackedVector2Array()
@@ -19,16 +22,20 @@ func _init(stage: ForestStage, at: Vector2, symbol: int) -> void:
 	position = at
 	_glass.shader = GLASS
 	_face.material = _glass
-	_face.texture = LENS
-	_face.scale = Vector2.ONE * (56.0 / LENS.get_width())
+	_face.texture = ART.PARTS
+	_face.region_enabled = true
+	_face.region_rect = ART.part_region(ART.MIRROR)
+	_face.scale = Vector2.ONE * (SIZE / _face.region_rect.size.x)
 	_face.show_behind_parent = true
 	add_child(_face)
 	var count := 32 if symbol == 0 else (3 if symbol == 1 else 4)
 	for i in count + 1:
-		_mark.append(Vector2.UP.rotated(TAU * i / count) * (7.5 if symbol == 0 else 9.5))
+		_mark.append(Vector2.UP.rotated(TAU * i / count) * (9.0 if symbol == 0 else 12.5))
 
 
 func indicate(available: bool, selected: bool, amount: float) -> void:
+	if selected == _lit and available == _ready_for_input and is_equal_approx(amount, _progress):
+		return
 	if selected != _lit:
 		_pulse = 1.0
 	_lit = selected
@@ -75,15 +82,14 @@ func _draw() -> void:
 	if _lit:
 		draw_polyline(PackedVector2Array([Vector2(-5, 0), Vector2(-1, 4), Vector2(6, -4)]), Color("362342"), 2.6, true)
 	if _progress > 0.0:
-		draw_arc(Vector2.ZERO, 29, -PI / 2, TAU * _progress - PI / 2, 36, Color("fff5b4"), 3.5, true)
+		draw_arc(Vector2.ZERO, 38, -PI / 2, TAU * _progress - PI / 2, 40, Color("fff5b4"), 3.5, true)
+	elif _ready_for_input:
+		draw_arc(Vector2.ZERO, 38, -2.52, -0.62, 18, Color("fff4c4"), 2.4, true)
 	if not _ready_for_input and _pulse <= 0.0:
 		return
 	for i in 3:
 		var angle := -2.7 + 1.11 * i + 0.14 * sin(_time * 2.0 + i)
 		var ray := Vector2.from_angle(angle)
-		var point := ray * (30.0 + 9.0 * _pulse + 2.0 * sin(_time * 3.0 + i))
+		var point := ray * (40.0 + 9.0 * _pulse + 2.0 * sin(_time * 3.0 + i))
 		var size := 2.9 + 1.3 * cos(_time * 3.0 + i) + 2.0 * _pulse
-		var star := PackedVector2Array()
-		for j in 8:
-			star.append(point + Vector2.UP.rotated(j * PI / 4) * size * (1.0 if j % 2 == 0 else 0.27))
-		draw_colored_polygon(star, Color("fff6bd"))
+		FX.stamp(self, FX.STAR, point, size * 2.65)
