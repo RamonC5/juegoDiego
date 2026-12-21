@@ -16,9 +16,17 @@ func _run() -> void:
 	root.size = Vector2i(1280,720)
 	root.content_scale_size = root.size
 	_scratch = "user://bosque-presion-%d" % OS.get_process_id()
+	var scenario := ""
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--capturas-contrapeso="):
 			_captures = arg.trim_prefix("--capturas-contrapeso=")
+		elif arg.begins_with("--escenario="):
+			scenario = arg.trim_prefix("--escenario=")
+	const EXPECTED := {"": 24, "techo": 6, "liana": 12, "trompiz": 6}
+	if not EXPECTED.has(scenario) or (not scenario.is_empty() and not _captures.is_empty()):
+		push_error("Escenario de presión inválido: " + scenario)
+		quit(1)
+		return
 	if not _captures.is_empty():
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(_captures))
 		await _start(2)
@@ -28,18 +36,24 @@ func _run() -> void:
 		_finish()
 		return
 	for running in [false, true]:
-		for delay in [0, 29, 73]:
-			await _start(2)
-			await _roof_pressure(running, delay)
-			await _end()
-		for delay in [0, 33, 75]:
-			await _start(2)
-			await _vine_pressure(running, delay)
-			await _end()
-		for delay in [0, 57, 110]:
-			await _start(3)
-			await _trompiz(running, delay)
-			await _end()
+		if scenario in ["", "techo"]:
+			for delay in [0, 29, 73]:
+				await _start(2)
+				await _roof_pressure(running, delay)
+				await _end()
+		if scenario in ["", "liana"]:
+			for delay in [0, 33, 75]:
+				await _start(2)
+				await _vine_pressure(running, delay)
+				await _end()
+		if scenario in ["", "trompiz"]:
+			for delay in [0, 57, 110]:
+				await _start(3)
+				await _trompiz(running, delay)
+				await _end()
+	if checks != EXPECTED[scenario]:
+		failures += 1
+		push_error("Se esperaban %d comprobaciones; se ejecutaron %d." % [EXPECTED[scenario], checks])
 	await CLEANUP.flush(self)
 	_finish()
 

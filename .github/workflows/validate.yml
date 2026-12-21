@@ -715,6 +715,15 @@ jobs:
           }
           foreach ($fps in @(30, 60)) {
             foreach ($suite in $suites) {
-              Invoke-Godot "$env:RUNNER_TEMP\$suite-$fps.log" @('--headless', '--audio-driver', 'Dummy', '--path', '.', '--fixed-fps', "$fps", '--script', "tools/tests/$suite.gd")
+              $options = @('--headless', '--audio-driver', 'Dummy', '--path', '.', '--fixed-fps', "$fps", '--script', "tools/tests/$suite.gd")
+              if ($suite -eq 'test_forest_rhythm_pressure') {
+                # Cada proceso comprueba un encuentro completo. Linux conserva también
+                # las 18 recreaciones seguidas; no ignoramos fallos al salir de Godot.
+                foreach ($scenario in @('techo', 'liana', 'trompiz')) {
+                  Invoke-Godot "$env:RUNNER_TEMP\$suite-$scenario-$fps.log" ($options + @('--', "--escenario=$scenario"))
+                }
+              } else {
+                Invoke-Godot "$env:RUNNER_TEMP\$suite-$fps.log" $options
+              }
             }
           }
