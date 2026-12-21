@@ -1,12 +1,22 @@
 {
   "schema_version": 2,
   "tipo": "dinamica",
-  "estado": "ampliacion",
+  "estado": "implementada",
   "fuentes": [
     {
       "ruta": "docs/worlds/recorridos-campana-8020.md",
       "revision": "c4e95adaeefb1c9793d0f29ce7ff0f51942ba037",
       "observacion": "Base comprobada de geometría, controles y persistencia 0.39."
+    },
+    {
+      "ruta": "docs/specs/gameplay/04-hielo.md",
+      "revision": "c6fa91357e8cb39fba18ce07db6a7dccc16c5acd",
+      "observacion": "Contrato de las tres intervenciones, comprobado contra origin/main antes de modificar el recorrido."
+    },
+    {
+      "ruta": "game/features/levels/biomes/ice_icicle_alcove.gd",
+      "revision": "codex/gameplay-hielo",
+      "observacion": "Elección por inercia o espera desde nieve, colisión de caída real y daño condicionado a visibilidad de la zona de impacto."
     }
   ],
   "controles": {
@@ -41,15 +51,15 @@
     }
   ],
   "aprendizaje": {
-    "presentacion": "Observar fracturas y sombra desde un tramo libre.",
-    "practica": "Cambiar de trayectoria antes de un carámbano aislado.",
-    "combinacion": "Saltar entre ventanas claras y aprovechar el nuevo apoyo cuando se asiente."
+    "presentacion": "El goteo y el temblor anuncian el carámbano antes de que su colisión cause daño.",
+    "practica": "Hacer caer el carámbano desde nieve fuera de la patrulla y cruzar cuando su trayectoria se despeja.",
+    "combinacion": "Mantener el impulso y cruzar de una vez durante el aviso si la trayectoria está clara."
   },
   "reglas": {
-    "activacion": "Fractura en una posición prevista al acercarse.",
+    "activacion": "Al acercarse al carámbano, el goteo y el temblor anuncian su caída. En el refugio de 4-2, soltar o frenar activa el aviso de forma segura; mantener impulso permite un aviso más tardío y cruzar de una vez.",
     "exito": "Cruzar por la trayectoria libre o por el apoyo asentado.",
-    "fallo": "Contacto con el hielo mientras cae, nunca con el aviso.",
-    "recuperacion": "No bloquear ambos carriles y permitir reintentar desde el farol."
+    "fallo": "No daña durante el aviso ni si la caída está fuera de cámara.",
+    "recuperacion": "La zona de espera está fuera de la patrulla. Reintentar desde el farol sin perder llaves."
   },
   "feedback": [
     "Grieta, escarcha y sombra antes del impacto",
@@ -65,6 +75,9 @@
       "Cruzar con gesto clásico en ambos lados",
       "Hacer un primer intento en móvil con sonido desactivado"
     ],
-    "evidencias": []
+    "evidencias": [
+      "tools/tests/test_ice_phase_variation.gd: 28 comprobaciones sin fallos a 60 FPS con Godot 4.7.2; cubre aviso, caída, esquiva, rearme y apoyos.",
+      "tools/tests/test_ice_mechanics_acceptance.gd: 26 comprobaciones sin fallos a 30 y 60 FPS con Godot 4.7.2."
+    ]
   }
 }

@@ -14,6 +14,11 @@
       "ruta": "game/features/levels/biomes/ice_banked_route.gd",
       "revision": "implementación de diciembre de 2026",
       "observacion": "Las curvas usan soportes unidireccionales, aceleración por la pendiente e impulso acotado al borde."
+    },
+    {
+      "ruta": "docs/specs/gameplay/04-hielo.md",
+      "revision": "c6fa91357e8cb39fba18ce07db6a7dccc16c5acd",
+      "observacion": "Contrato de las tres intervenciones, comprobado contra origin/main antes de modificar el recorrido."
     }
   ],
   "objetivo": "Leer una trayectoria en hielo y aprovechar su velocidad para alcanzar una cornisa sin interrumpir la marcha.",
@@ -35,22 +40,25 @@
     "mando": "Guiar con el eje horizontal y pulsar el botón de salto existente."
   },
   "aprendizaje": {
-    "presentacion": "4-1: la curva baja nace a ras de suelo y permite ensayar en una superficie continua.",
+    "presentacion": "4-1: la alternancia de superficie azul y nieve mate se enseña antes del salto. La estela responde a la velocidad real.",
     "practica": "4-2: saltar a la galería alta y usar la pendiente para llegar a la cornisa o seguir por el suelo.",
     "combinacion": "4-3: encadenar la cornisa inicial y el cuenco más pronunciado para salvar el vano largo del atajo."
   },
   "reglas": {
     "activacion": "El impulso exige avance suficiente, estar de pie y saltar desde el contacto de la curva dentro del último tramo.",
     "exito": "El salto lleva a la terraza alta y permite recoger copos sin que el atajo abra la puerta.",
-    "fallo": "Saltar pronto o no saltar en el borde no activa el impulso; la nieve no interviene en la recuperación de la maniobra.",
-    "recuperacion": "El terreno inferior se mantiene continuo y recibe al personaje. Si llega una derrota independiente, reaparece en el farol normal."
+    "fallo": "Saltar fuera del labio no activa el impulso. Un salto corto o una frenada llevan a una segunda trazada, no a un vacío inevitable.",
+    "recuperacion": "La curva inferior protegida recoge un salto corto o la elección de viajar con menos impulso. La nieve no cura ni cambia el guardado."
   },
   "feedback": [
     "La forma del cuenco y la veta azul pintada describen apoyo, bajada y labio.",
     "Tres surcos en la superficie señalan la zona de despegue sin iconos flotantes ni ruido obligatorio."
   ],
   "recompensa": "Copos del reparto existente, con los mismos IDs históricos, sin añadir piezas ni cambiar requisitos de llaves.",
-  "minutos_estimados": [0.05, 0.15],
+  "minutos_estimados": [
+    0.05,
+    0.15
+  ],
   "dificultad": "Guiada al comienzo y opcional hasta el final. El salto temprano no se castiga con un vacío.",
   "persistencia": {
     "al_morir": "El terreno y los guardados no cambian; los copos ya recogidos se mantienen por identidad histórica.",
@@ -66,7 +74,8 @@
   "validacion": {
     "funcional": [
       "Verificar contacto real sobre la curva, aceleración, un impulso por salto, apoyo y vuelta al suelo.",
-      "Confirmar 4 zonas de nieve, 2 faroles, 3 llaves y retorno inferior con salto temprano."
+      "Confirmar 4 zonas de nieve, 2 faroles, 3 llaves y retorno inferior con salto temprano.",
+      "4-1: verificar frenado en nieve antes del borde y aterrizaje alto real; probar con los dos perfiles de carrera."
     ],
     "jugando": [
       "Mover y saltar con eventos táctiles, con ambos lados y con carrera automática activada y desactivada.",
@@ -74,8 +83,8 @@
     ],
     "evidencias": [
       "tools/tests/test_ice_banked_routes.gd: 37 comprobaciones, 0 fallos en escenas reales con Godot 4.7.2.",
-      "test_world_04 (75), test_biome_solhielo (113), test_route_choices (225), test_route_pacing (549), test_campaign_pickup_routes (209): cero fallos.",
-      "Tres capturas del juego con render Compatibility."
+      "tools/tests/test_ice_descents.gd: 19 comprobaciones sin fallos.",
+      "tools/tests/test_ice_mechanics_acceptance.gd: 26 comprobaciones sin fallos a 30 y 60 FPS con Godot 4.7.2."
     ]
   }
 }

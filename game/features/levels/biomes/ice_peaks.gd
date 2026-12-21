@@ -12,8 +12,8 @@ const CORNICE := preload("res://game/features/levels/biomes/ice_cracking_cornice
 # enclaves están entre repisas, fuera de faroles/secretos y del aterrizaje.
 const ICICLE_SITES := [1600.0, 3695.0, 5860.0, 18670.0, 23470.0, 27010.0]
 const PHASE_HELP := [
-	"Cumbres de Hielo · La pista no frena. Usa los surcos blancos para saltar con impulso y cruza las curvas en ambos sentidos. Solo puedes parar en la nieve blanca.",
-	"La gruta de carámbanos · La sombra marca dónde cae el hielo. Salta por encima de las esquirlas al tocar el suelo. Algunos trozos quedan como rampas.",
+	"Cumbres de Hielo · La bajada de hielo da impulso. En nieve blanca puedes soltar el mando para frenar; al final elige la repisa alta o la curva de abajo.",
+	"La gruta de carámbanos · Gotas, temblor y sombra te avisan. En la nieve protegida puedes esperar; si ya llevas velocidad puedes cruzar antes de la caída.",
 	"Las aristas quebradizas · Toma altura y salta de la cornisa antes de que se desprenda. Puedes cruzar por las curvas bajas o recuperar la altura desde los peldaños."
 ]
 
@@ -37,10 +37,19 @@ static func install(target: ForestStage) -> void:
 	var course := IcePeaksRuns.new()
 	course.name = "IcePeaksRuns"
 	course.stage = target
-	# Los tres claros nevados y la meta suman cuatro frenos; solo dos
-	# de esos claros tienen guardado. Usar coordenadas ya compactadas.
+	# Los dos faroles y la meta siguen teniendo nieve. El freno que no
+	# guarda se sitúa donde enseña la mecánica de cada una de las fases.
 	for at: Vector2 in target.authored_rest_positions():
-		course._make_snow_bay(at, 146.0, 270.0)
+		if not target.checkpoint_positions().has(at) and layout.level_number == 1:
+			course.snow_bays.append(ICE_BANK.LEARNING_SNOW)
+		elif not target.checkpoint_positions().has(at) and layout.level_number == 2:
+			var icicle_x: float = ICICLE_SITES[ALCOVE.DECISION_VARIANT]
+			if target.route_pacing != null:
+				icicle_x = target.route_pacing.project(icicle_x)
+			course.snow_bays.append(Rect2(Vector2(icicle_x, 600.0) + ALCOVE.DECISION_SNOW.position,
+				ALCOVE.DECISION_SNOW.size))
+		else:
+			course._make_snow_bay(at, 146.0, 270.0)
 	course._make_snow_bay(layout.goal, 254.0, 166.0)
 	for child in target.get_children():
 		var tile := child as ForestPlatform
@@ -58,6 +67,11 @@ static func install(target: ForestStage) -> void:
 	target.set_meta(&"biome_help", PHASE_HELP[layout.level_number - 1])
 	target.set_meta("biome_view", [Vector2(1390, 600), Vector2(1500, 600), Vector2(2950, 600)][layout.level_number - 1])
 	target.add_child(course)
+	var speed_art := preload("res://game/features/levels/biomes/ice_speed_art.gd").new()
+	speed_art.name = "IceSpeedArt"
+	speed_art.stage = target
+	speed_art.piste = course
+	course.add_child(speed_art)
 	course.bank = ICE_BANK.new()
 	course.bank.name = "BankedRoute"
 	course.bank.configure(layout.level_number, target)
@@ -124,6 +138,10 @@ func _build_phase_features(number: int) -> void:
 			alcove.configure(stage, x, i in [0, 3], i)
 			add_child(alcove)
 			alcoves.append(alcove)
+			if i == ALCOVE.DECISION_VARIANT:
+				var prizes: Dictionary = stage.get_meta(&"route_feature_pickups", {})
+				prizes[Vector2(x - 118.0, 451.0)] = "refugio de carámbano"
+				stage.set_meta(&"route_feature_pickups", prizes)
 	elif number == 3:
 		# Solo dos gargantas con una sola grieta y en suelo no reservado.
 		# La repisa de llaves y el acercamiento al secreto conservan la ruta.
@@ -133,7 +151,7 @@ func _build_phase_features(number: int) -> void:
 			var descent := descents[index]
 			var cornice := CORNICE.new()
 			cornice.name = "AristaQuebradiza%d" % (cornices.size() + 1)
-			cornice.configure(stage, descent.position, descent.jump_gaps[0])
+			cornice.configure(stage, descent.position, descent.jump_gaps[0], index == 0)
 			add_child(cornice)
 			cornices.append(cornice)
 
@@ -204,10 +222,15 @@ func _physics_process(delta: float) -> void:
 
 	if not _bank_seen and feet.x > bank.position.x - 295.0 and feet.x < bank.position.x + bank.profile[-1].x:
 		_bank_seen = true
-		stage.hint_requested.emit("Aprovecha la velocidad: salta en el borde alto de la curva. La pista de abajo sigue abierta.")
+		stage.hint_requested.emit("Suelta en la nieve para frenar, o mantén el impulso y salta en el último surco hasta la repisa alta." \
+			if stage.DEFINITION.level_number == 1 else "Aprovecha la velocidad: salta en el borde alto de la curva. La pista de abajo sigue abierta.")
 
 
 func _region_at(feet: Vector2) -> bool:
+	# Dynamic colliders also need to obey authored snow, including a snow
+	# bench built directly onto the sloping practice track in 4-1.
+	if snow_at(feet):
+		return false
 	for alcove in alcoves:
 		if alcove.supports(stage.to_global(feet)):
 			return true

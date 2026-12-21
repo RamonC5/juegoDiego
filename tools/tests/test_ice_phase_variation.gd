@@ -80,7 +80,7 @@ func _cross_icicle(alcove: ALCOVE, direction: float, evade: bool, running: bool,
 	alcove.reset_for_respawn(Vector2.ZERO)
 	await step(6)
 	_start_touch(direction, mirrored, running)
-	var warned := 0
+	var warned := 0.0
 	var attacked := false
 	var jumped := false
 	var arrived := false
@@ -89,7 +89,7 @@ func _cross_icicle(alcove: ALCOVE, direction: float, evade: bool, running: bool,
 	for i in 300:
 		var ahead := (alcove.position.x - hero.position.x) * direction
 		if alcove.state == ALCOVE.State.WARNING:
-			warned += 1
+			warned = maxf(warned, alcove.elapsed)
 		attacked = attacked or alcove.state == ALCOVE.State.FALLING
 		if evade and not jumped and ahead < 94.0 and ahead > 37.0 and alcove.state == ALCOVE.State.IMPACT and hero.is_on_floor():
 			_tap(_jump_button)
@@ -102,7 +102,7 @@ func _cross_icicle(alcove: ALCOVE, direction: float, evade: bool, running: bool,
 			arrived = true
 			break
 	_end_touch()
-	check(warned >= 30 and attacked and on_ice, "4-2: grieta visible antes de la caída y derrape erguido (%s)" % alcove.name)
+	check(warned >= ALCOVE.WARNING_TIME - 0.075 and attacked and on_ice, "4-2: grieta visible antes de la caída y derrape erguido (%s)" % alcove.name)
 	check((arrived and jumped and hero.health == health) if evade else hero.health == health - 1,
 		"4-2: %s (%s, carrera %s)" % [
 			"salta las esquirlas sin daño" if evade else "la trayectoria sin reacción sí recibe un impacto",

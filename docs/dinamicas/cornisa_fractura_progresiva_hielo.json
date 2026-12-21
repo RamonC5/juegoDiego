@@ -1,0 +1,76 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "id": "cornisa_fractura_progresiva_hielo",
+  "nombre": "Cornisa de fractura progresiva",
+  "estado": "implementada",
+  "fuentes": [
+    {
+      "ruta": "docs/specs/gameplay/04-hielo.md",
+      "revision": "c6fa91357e8cb39fba18ce07db6a7dccc16c5acd",
+      "observacion": "Contrato de las tres intervenciones, comprobado contra origin/main antes de modificar el recorrido."
+    },
+    {
+      "ruta": "game/features/levels/biomes/ice_cracking_cornice.gd",
+      "revision": "codex/gameplay-hielo",
+      "observacion": "Seis losas físicas por cornisa, fractura direccional, transbordador de retorno y repisas de recuperación."
+    }
+  ],
+  "objetivo": "Leer una fractura que avanza por la cornisa, enlazar rampas y usar un transporte visible antes del salto, con retorno por debajo.",
+  "dependencias": [
+    {
+      "id": "impulso_hielo",
+      "estado": "implementada",
+      "detalle": "Aceleración y salto con los controles existentes."
+    }
+  ],
+  "controles": {
+    "tactil": "Dirección y salto habituales, con el espejo opcional.",
+    "teclado": "Acciones habituales de dirección y salto.",
+    "mando": "Dirección y salto sin comandos adicionales."
+  },
+  "aprendizaje": {
+    "presentacion": "Observar desde la aproximación el recorrido del transporte y el borde de despegue.",
+    "practica": "Enlazar las rampas y saltar al transporte o tomar el carril inferior.",
+    "combinacion": "La fractura avanza detrás de Diego; un salto corto cae a una ruta de recuperación antes de reincorporarse."
+  },
+  "reglas": {
+    "activacion": "El contacto de pie con la cornisa inicia la fractura en el sentido de entrada. La primera de seis losas cae tras 0,59 s y las siguientes se desprenden cada 0,125 s.",
+    "exito": "Cruzar hacia el transporte o regresar desde el carril inferior sin saltarse las llaves.",
+    "fallo": "Un salto corto no alcanza la ruta alta; la pérdida del apoyo lleva al carril inferior cuando se está sobre él.",
+    "recuperacion": "Al embarcar, el transbordador sale, se detiene y vuelve solo. Al reintentar el tramo, la cornisa recupera colisión y el transporte vuelve al inicio."
+  },
+  "feedback": [
+    "Los trazos de fractura anuncian en qué lado se pierde apoyo.",
+    "La forma y el movimiento del transporte indican dónde se embarca sin un salto ciego."
+  ],
+  "recompensa": "Acceder al siguiente tramo, sin exigir coleccionables opcionales ni modificar las llaves.",
+  "minutos_estimados": [
+    0.1,
+    0.5
+  ],
+  "dificultad": "Aproximación visible, altura opcional y reparación al reintentar; sin botones nuevos ni necesidad de saltar a ciegas.",
+  "persistencia": {
+    "al_morir": "Regresa al farol sin perder llaves; se reconstruye la cornisa que queda por delante.",
+    "al_cerrar": "Se reinicia el intento, no el progreso permanente.",
+    "al_rejugar": "Mantiene colección y marcas guardadas; la cornisa empieza entera."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "La fractura se ensancha y los tramos se separan físicamente.",
+    "equivalencia_visual_sonora": "Los avisos y los apoyos se perciben con sonido desactivado.",
+    "legibilidad_movil": "Se distinguen la ruta alta y la plataforma de recuperación.",
+    "ajustes_control": "Dirección y salto existentes en modo clásico, espejo, teclado y mando."
+  },
+  "validacion": {
+    "funcional": [
+      "Verificar avance y colisión de las piezas, regreso del transporte, aterrizaje corto arriba y abajo, pausa y reconstrucción."
+    ],
+    "jugando": [
+      "Pendiente de primera partida en dispositivo físico y público de diez años."
+    ],
+    "evidencias": [
+      "tools/tests/test_ice_phase_variation.gd: 28 comprobaciones sin fallos a 60 FPS con Godot 4.7.2; cubre cruce bidireccional, desprendimiento y recuperación.",
+      "tools/tests/test_ice_mechanics_acceptance.gd: 26 comprobaciones sin fallos a 30 y 60 FPS con Godot 4.7.2."
+    ]
+  }
+}

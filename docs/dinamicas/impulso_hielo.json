@@ -17,6 +17,16 @@
       "ruta": "Confirmación de Ramón, 19-12-2026",
       "revision": "respuesta en chat",
       "observacion": "Pista en Cumbres de Hielo, con exactamente cuatro zonas de nieve por fase."
+    },
+    {
+      "ruta": "docs/specs/gameplay/04-hielo.md",
+      "revision": "c6fa91357e8cb39fba18ce07db6a7dccc16c5acd",
+      "observacion": "Contrato de las tres intervenciones, comprobado contra origin/main antes de modificar el recorrido."
+    },
+    {
+      "ruta": "game/features/levels/biomes/ice_speed_art.gd",
+      "revision": "codex/gameplay-hielo",
+      "observacion": "Efecto local, sin colisión; se congela con la pausa y se limpia al reaparecer."
     }
   ],
   "dependencias": [
@@ -32,9 +42,9 @@
       "Pendiente primera partida en un dispositivo real; las simulaciones no miden duración ni diversión."
     ],
     "evidencias": [
-      "tools/tests/test_biome_solhielo.gd",
-      "tools/tests/test_world_04.gd",
-      "tools/tests/test_highland_transport.gd"
+      "tools/tests/test_biome_solhielo.gd: 113 comprobaciones sin fallos, cubre nieve, pistas, llaves y reaparición.",
+      "tools/tests/test_ice_banked_routes.gd: 37 comprobaciones sin fallos.",
+      "tools/tests/test_ice_mechanics_acceptance.gd: 26 comprobaciones sin fallos a 30 y 60 FPS con Godot 4.7.2."
     ],
     "funcional": [
       "Comprobar físicamente doce zonas de nieve, el gesto táctil en las tres fases, salida y victoria persistente con las tres llaves."
@@ -50,7 +60,7 @@
   "aprendizaje": {
     "presentacion": "Entrada llana de hielo con margen para aprender antes del primer ascensor.",
     "practica": "Suelta el arrastre en hielo para sentir la inercia; el siguiente farol está rodeado por nieve que frena.",
-    "combinacion": "Alterna hielo, saltos y embarques disponibles. Cada una de las tres fases tiene solo cuatro zonas de nieve: los tres faroles y la meta."
+    "combinacion": "Alternar hielo, saltos y embarques disponibles. Cada fase conserva cuatro zonas de nieve; 4-1 y 4-2 reutilizan la nieve del claro sin sensor para enseñar frenada segura."
   },
   "reglas": {
     "activacion": "Al tomar impulso sobre hielo, conserva el movimiento mientras los pies se apoyen en la pista. Soltar o empujar al revés reduce la velocidad, pero no ofrece frenada completa.",
@@ -59,7 +69,8 @@
     "recuperacion": "Reaparecer conserva las llaves según las reglas previas y limpia el impulso. Las plataformas mantienen el embarque disponible."
   },
   "feedback": [
-    "Ribete del hielo, montículos blancos de nieve y estela de las suelas al deslizarse."
+    "Ribete del hielo, montículos blancos de nieve y estela de las suelas al deslizarse.",
+    "La estela responde al contacto y a la velocidad en hielo; la nube mate identifica el polvo de nieve. La estela respeta movimiento reducido."
   ],
   "recompensa": "Las mismas llaves de las crestas existentes. No añade un sistema de premios.",
   "minutos_estimados": [
