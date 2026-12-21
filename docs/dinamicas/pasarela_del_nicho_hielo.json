@@ -57,7 +57,7 @@
   },
   "feedback": [
     "Polea, grieta y pieza suspendida muestran el estado sin símbolos flotantes.",
-    "Al caer se apoya en una calle inferior con borde real; la versión reducida mantiene la grieta sin partículas ornamentales."
+    "Al caer se apoya en una calle inferior con borde real; la grieta permanece sin parpadeos en modo normal y reducido."
   ],
   "recompensa": "Cruce principal entre x11900 y x12740, sin objetos nuevos ni atajos de llave.",
   "minutos_estimados": [
@@ -85,8 +85,9 @@
       "Pendiente una primera partida en dispositivo físico con el público objetivo."
     ],
     "evidencias": [
-      "tools/tests/test_ice_rhythm_replacements.gd: 32/32 comprobaciones desde el selector y escenas reales a 30 y 60 FPS con Godot 4.7.2.",
-      "tools/tests/test_ice_campaign_acceptance.gd: 106/106 a ambas tasas; recorrido desde inicio, llaves, faroles y llegada real a meta."
+      "tools/tests/test_ice_rhythm_replacements.gd: 38/38 comprobaciones desde el selector y escenas reales a 30 y 60 FPS con Godot 4.7.2.",
+      "tools/tests/test_ice_campaign_acceptance.gd: 106/106 a ambas tasas; recorrido desde inicio, llaves, faroles y llegada real a meta.",
+      "tools/tests/capture_ice_rhythm.gd --aviso --telefono: cuatro fotogramas por modo y un único redibujo al abrirse la grieta."
     ]
   }
 }

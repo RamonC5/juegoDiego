@@ -289,7 +289,7 @@
     "evidencias": [
       "tools/tests/test_world_04.gd",
       "tools/tests/test_ice_campaign_acceptance.gd: 105/105 comprobaciones del mundo a cada tasa (30 y 60 FPS); esta fase registra 84.50 s y 83.82 s del cronómetro simulado.",
-      "tools/tests/test_ice_rhythm_replacements.gd: 32/32 comprobaciones desde el selector y escenas reales a 30 y 60 FPS con Godot 4.7.2.",
+      "tools/tests/test_ice_rhythm_replacements.gd: 38/38 comprobaciones desde el selector y escenas reales a 30 y 60 FPS con Godot 4.7.2.",
       "tools/tests/test_ice_campaign_acceptance.gd: 106/106; esta fase registra 80.77 s y 80.15 s simulados (ascenso rápido a la segunda llave)."
     ],
     "medicion_automatizada": {

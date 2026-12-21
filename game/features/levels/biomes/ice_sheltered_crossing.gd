@@ -24,7 +24,6 @@ var elapsed := 0.0
 var _rock: StaticBody2D
 var _exit_ramp: StaticBody2D
 var _bridge: StaticBody2D
-var _settings: ControlSettings
 
 
 func _ready() -> void:
@@ -48,9 +47,6 @@ func _ready() -> void:
 	static_art.name = "RocaYCanalPintados"
 	static_art.draw.connect(_draw_bank.bind(static_art))
 	add_child(static_art)
-	var session := stage.get_parent()
-	if session != null:
-		_settings = session.get("settings") as ControlSettings
 	_rock = StaticBody2D.new()
 	_rock.name = "NichoYRescate"
 	_rock.collision_mask = 0
@@ -104,6 +100,9 @@ func _physics_process(delta: float) -> void:
 				if hit.get_collider() == _rock and hit.get_normal().y < -0.7:
 					state = State.LOOSENING
 					elapsed = 0.0
+					# El lienzo conserva dibujos hasta invalidarlo: mostrar el aviso
+					# ya, sin animar partículas a cada paso ni esperar a la caída.
+					queue_redraw()
 					break
 	match state:
 		State.LOOSENING:
@@ -111,7 +110,7 @@ func _physics_process(delta: float) -> void:
 			if elapsed >= WARNING:
 				state = State.FALLING
 				elapsed = 0.0
-			queue_redraw()
+				queue_redraw()
 		State.FALLING:
 			elapsed += delta
 			if elapsed >= DROP_TIME:
@@ -162,7 +161,9 @@ func _draw_bank(canvas: Node2D) -> void:
 func _draw() -> void:
 	var fraction := clampf(elapsed / DROP_TIME, 0.0, 1.0) if state == State.FALLING else (1.0 if state == State.SEATED else 0.0)
 	var pivot := HOME.lerp(SEATED, fraction * fraction)
-	var angle := lerpf(-0.57, 0.0, smoothstep(0.0, 1.0, fraction))
+	# El cambio de silueta perdura durante todo el aviso y arranca la
+	# caída desde la misma postura, también con movimiento reducido.
+	var angle := -0.57 if state == State.HUNG else lerpf(-0.49, 0.0, smoothstep(0.0, 1.0, fraction))
 	if state < State.FALLING:
 		var cleat := HOME + Vector2(-72.0, -43.0)
 		var brace := HOME + Vector2(119.0, 5.0).rotated(angle)
@@ -173,17 +174,14 @@ func _draw() -> void:
 		ART.prop(self, ART.PULLEY, HOME - Vector2(6.0, 2.0), 30.0)
 		ART.prop(self, ART.WINCH, cleat, 25.0, Color("bec3c5"))
 	if state == State.LOOSENING:
-		var progress := clampf(elapsed / WARNING, 0.0, 1.0)
-		var strain := PackedVector2Array([HOME + Vector2(-20.0, -8.0), HOME + Vector2(-15.0, -3.0),
-			HOME + Vector2(-9.0, -6.0), HOME + Vector2(2.0 + 7.0 * progress, 1.0)])
-		draw_polyline(strain, Color("263447"), 4.0, true)
-		draw_polyline(strain, Color("f0eddd"), 2.5, true)
-		if _settings == null or not _settings.menu_reduced_motion:
-			angle += sin(progress * TAU * 2.1) * progress * 0.055
-			for i in 3:
-				var drop := fmod(progress * 2.1 + float(i) * 0.29, 1.0)
-				var bit := HOME + Vector2(-8.0 + float(i) * 13.0, 5.0 + drop * drop * 74.0)
-				SURFACE.chip(self, bit, 9.0 + 5.0 * float(i % 2), 0.8 - drop * 2.2, 0.94 - drop * 0.63)
+		var strain := PackedVector2Array([HOME + Vector2(-37.0, -11.0), HOME + Vector2(-28.0, -1.0),
+			HOME + Vector2(-20.0, -9.0), HOME + Vector2(-9.0, 6.0), HOME + Vector2(-1.0, 1.0),
+			HOME + Vector2(9.0, 15.0)])
+		draw_polyline(strain, Color("243044"), 7.0, true)
+		draw_polyline(strain, Color("f6f1d8"), 3.3, true)
+		# Dos escamas permanecen junto al perno durante todo el aviso.
+		SURFACE.chip(self, HOME + Vector2(2.0, 23.0), 10.0, 0.22, 0.90)
+		SURFACE.chip(self, HOME + Vector2(20.0, 31.0), 8.0, -0.28, 0.76)
 	draw_set_transform(pivot, angle)
 	SURFACE.ledge(self, Rect2(0.0, 0.0, LENGTH, 31.0), 2.0 + fraction)
 	draw_set_transform(Vector2.ZERO)

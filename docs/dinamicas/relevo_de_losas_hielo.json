@@ -85,7 +85,7 @@
       "Pendiente una primera partida en dispositivo físico con el público objetivo."
     ],
     "evidencias": [
-      "tools/tests/test_ice_rhythm_replacements.gd: 32/32 comprobaciones desde el selector y escenas reales a 30 y 60 FPS con Godot 4.7.2.",
+      "tools/tests/test_ice_rhythm_replacements.gd: 38/38 comprobaciones desde el selector y escenas reales a 30 y 60 FPS con Godot 4.7.2.",
       "tools/tests/test_ice_campaign_acceptance.gd: 106/106 a ambas tasas; recorrido desde inicio, llaves, faroles y llegada real a meta."
     ]
   }

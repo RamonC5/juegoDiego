@@ -12,9 +12,21 @@ Base jugada: PR #12 corregida, `3ba37222d58ad880b1bc4e6bffd726f70719c8a5`, Godot
 
 Las tres aventuras mantienen sus dos faroles jugables sin curación y tres claros físicos, las tres llaves, los cuatro tramos de nieve, el secreto/tótem, los identificadores, el contrarreloj y Ventisquín. Ni la artesa de piedra ni el nicho añaden nieve, recursos coleccionables, peaje de espera obligatorio o controles. El puente que cae forma suelo; el carámbano ya existente sigue siendo el peligro que quita vida si se entra durante su caída.
 
+### Ver el nicho antes de bajar
+
+En el [primer candidato, antes del ajuste de encuadre](encuadre-4-2-960.webp), al llegar al borde a x12155 con un lienzo lógico 960 × 540, el primer apoyo de y677 quedaba 47 px por debajo de la vista. Todavía faltaban 7 px a media caída. En esta única garganta se anticipa el objetivo inferior con entrada y salida suavizadas por posición, y solo si el lienzo es bajo. El vistazo horizontal en ancho compacto mantiene la salida fuera de Acción y Salto en lugar de taparla con el HUD. Se desactiva al retroceder y no modifica zoom, contacto, controles ni las otras gargantas.
+
+- 1280 × 720: desde el borde se conservan el encuadre y los dos apoyos (Y≈671).
+- 960 × 540: nicho (524, 513) y salida (764, 513) visibles desde el borde; también a media caída y en espejo con movimiento reducido.
+- 640 × 360 lógico: el objetivo es ver el primer apoyo (396, 333) y a Diego (256, 220), no perseguir toda la salida para meterlo bajo los botones.
+
+### Señal de la pasarela
+
+El peso real en la roca abre una grieta en zigzag junto al perno durante unos 0,57 s; la pieza solo cae después. La señal es estable, también con movimiento reducido, y su forma no depende del color. La escena dibuja la fase de aviso una vez, no por cada paso de física. En [cuatro fotogramas de Godot Compatibility a 640 × 360](aviso-4-2-640-gris.webp), con movimiento reducido y el encuadre fijo solo para esta comparación, la región del anclaje cambia en 293 píxeles al avisar, en 0 entre los instantes de 0,167 y 0,450 s y en 478 al caer. En el modo normal la misma secuencia también se mantuvo estable (301, 0 y 498 píxeles respectivamente). La entrada a la repisa se hizo con el control normal, no adelantando su reloj ni su colisión.
+
 ## Evidencia jugada
 
-`test_ice_rhythm_replacements.gd` abre las tres aventuras desde el selector y prepara cada situación dentro de su escena real. Luego usa pisadas y saltos del controlador, no estados de colisión inyectados. Se contrastan las dos opciones del peralte y la pasarela, el relevo por contacto con cada grupo, las recuperaciones, la pausa y el retorno desde farol. Se aísla el combate para poder atribuir el resultado al mecanismo.
+`test_ice_rhythm_replacements.gd` abre las tres aventuras desde el selector y prepara cada situación dentro de su escena real. Luego usa pisadas y saltos del controlador, no estados de colisión inyectados. Se contrastan las dos opciones del peralte y la pasarela, el relevo por contacto con cada grupo, las recuperaciones, la pausa y el retorno desde farol. También se usa un toque real de Salto y el gesto invertido para frenar, sin disparar Acción. Pasa **38/38 a 30 y 60 FPS**. Se aísla el combate para poder atribuir el resultado al mecanismo.
 
 `test_ice_campaign_acceptance.gd` recorre las tres aventuras completas desde su punto de salida, recoge las tres llaves, reintenta ambos faroles sin curación, pausa en ruta y verifica la llegada y la persistencia tras recargar. En la revisión toma el impulso de la cresta en 4-1, la vía baja con espera en 4-2 y el relevo alto desde la ladera en 4-3. La línea base conserva su itinerario anterior; no se presenta la diferencia como una medida de facilidad de primera partida.
 
@@ -25,6 +37,19 @@ Las tres aventuras mantienen sus dos faroles jugables sin curación y tres claro
 | 4-3 | 91,43 / 90,80 s | 93,40 / 92,62 s | Alcanzar el relevo alto en vez del cruce normal de la garganta. |
 
 Son segundos simulados, con fauna inactiva y reintentos controlados. La espera de 4-2 no se añade a la alternativa alta. Las fichas v2 conservan el presupuesto de autoría como **estimado**, no como partida cronometrada.
+
+### Margen de entrada y regreso
+
+- **4-1:** en 28 ensayos discretos por tasa de simulación, se probaron siete momentos de Salto a dos inclinaciones de mando, con y sin carrera automática. A tope y con carrera se alcanzó la meseta en 5/7 a 30 FPS y 6/7 a 60 FPS; al 73 % del eje, en 2/7 a ambas tasas. Sin carrera se conserva la opción de las repisas en vez de regalar la salida rápida. Ninguno de los 56 intentos de este barrido causó daño.
+- **4-2:** se soltó el mando en cinco momentos tras pisar piedra, a dos intensidades y ambas tasas. Los 20 ensayos evitaron daño. A carrera completa, soltar pronto conserva la repisa de espera; si se sigue de largo, el fondo de rescate sostiene a Diego. Probamos tres caídas distintas por tasa: acercarse al peldaño y dar un Salto normal vuelve a la orilla, sin daño ni reposicionar (6/6 ida y vuelta; si se cae muy a la derecha, antes se corrige un poco hacia atrás sobre piedra).
+- **4-3:** cada una de las tres losas derechas activa su propia banda sin adelantar la izquierda (3/3 por tasa). `test_ice_phase_variation.gd` confirma el regreso alto a ambas tasas con arrastre clásico espejado y Salto en pantalla: orilla derecha, estribo, banda derecha, banda izquierda y suelo izquierdo sin daño. También conserva el impulso de salida en los dos sentidos y la recuperación posterior (28/28 comprobaciones a 30 y 60 FPS).
+
+Son ensayos de sensibilidad con condiciones iniciales iguales, no tasas de éxito de jugadores.
+
+### Capturas
+
+- [El mismo tramo antes y después](antes-despues.webp): vista comparable de las tres sustituciones.
+- [Opciones y apoyos en escala de grises](jugando-640-gris.webp): seis fotogramas de juego en salida 640 × 360. Los dos avisos de 4-3 son pisadas aisladas para que se lea cada grupo; la prueba con mandos verifica el encadenado continuo.
 
 ### Reproducción
 
@@ -37,6 +62,10 @@ done
 python3 .agents/skills/crear-dinamicas-salto-heroes/scripts/validar_dinamicas.py --actual \
   docs/niveles/world_04_level_0{1,2,3}.json \
   docs/dinamicas/{cresta_doble_trazada_hielo,pasarela_del_nicho_hielo,relevo_de_losas_hielo}.json
+# Con servidor gráfico, no en modo headless:
+godot --rendering-method gl_compatibility --fixed-fps 60 --path . \
+  --script tools/tests/capture_ice_rhythm.gd -- /tmp/hielo-aviso --aviso --telefono
+# Añadir --normal junto a --aviso para repetir con movimiento normal.
 ```
 
 ### Compatibilidad de la colección de 4-1
