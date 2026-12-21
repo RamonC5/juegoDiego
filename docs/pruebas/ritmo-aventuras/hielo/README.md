@@ -20,6 +20,9 @@ En el [primer candidato, antes del ajuste de encuadre](encuadre-4-2-960.webp), a
 - 960 × 540: nicho (524, 513) y salida (764, 513) visibles desde el borde; también a media caída y en espejo con movimiento reducido.
 - 640 × 360 lógico: el objetivo es ver el primer apoyo (396, 333) y a Diego (256, 220), no perseguir toda la salida para meterlo bajo los botones.
 
+El [contraste 20:9 y 4:3](aspectos.md) verifica también la vuelta con el mismo
+pulgar y que la inercia de Diego no haya cambiado.
+
 ### Señal de la pasarela
 
 El peso real en la roca abre una grieta en zigzag junto al perno durante unos 0,57 s; la pieza solo cae después. La señal es estable, también con movimiento reducido, y su forma no depende del color. La escena dibuja la fase de aviso una vez, no por cada paso de física. En [cuatro fotogramas de Godot Compatibility a 640 × 360](aviso-4-2-640-gris.webp), con movimiento reducido y el encuadre fijo solo para esta comparación, la región del anclaje cambia en 293 píxeles al avisar, en 0 entre los instantes de 0,167 y 0,450 s y en 478 al caer. En el modo normal la misma secuencia también se mantuvo estable (301, 0 y 498 píxeles respectivamente). La entrada a la repisa se hizo con el control normal, no adelantando su reloj ni su colisión.

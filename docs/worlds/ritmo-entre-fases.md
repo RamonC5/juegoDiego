@@ -35,6 +35,10 @@ para Diego, no la cantidad de rutas ni la cantidad de gráficos.
 
 ## Detalle y comprobaciones
 
+- [Segunda revisión de ritmo y acabado 0.45](../pruebas/ritmo-aventuras/README.md):
+  auditoría de las 24 aventuras y sustituciones jugables en Bosque, Cumbres y Volcán.
+  Distingue los casos observados, las comparativas y la primera partida aún no probada.
+
 - [Rebote, montura y copa del Bosque](bosque-rebote-montura-copa.md),
   [antecedentes de Bosque y Coral](bosque-coral-variedad-por-fase.md),
   [pirámide de Ruinas](ruinas-piramide.md) y
