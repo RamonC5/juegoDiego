@@ -22,6 +22,12 @@ Diseño para un niño de 10 años: ocho mundos, cada uno con tres aventuras y un
 
 [Combates finales y arrojadizos por hojas](jefes/COMBATES_Y_ARSENAL.md).
 
+[Depredadores de Costa de Coral](dinamicas/depredadores_coral.json) y
+[recorridos, capturas y resultados](pruebas/coral/README.md).
+Las conchas del refugio protegen durante la embestida. En el pecio se alternan
+mordida y descarga. En la zanja, una brazada a tiempo permite atraer al tiburón
+hacia un arrecife quebradizo.
+
 [Costa de Coral bajo el mar: arrecifes, corrientes y zanjas del faro](worlds/costa-de-coral-sumergida.md).
 
 [Rediseño de Costa de Coral: patrullas, vuelos y rutas altas](worlds/costa-de-coral-ritmo.md).

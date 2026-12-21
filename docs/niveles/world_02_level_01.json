@@ -14,6 +14,11 @@
       "ruta": "Encargo de Costa de Coral",
       "revision": "2026-11-06",
       "observacion": "Primera fase del Mundo 2 con un enemigo normal nuevo en los niveles."
+    },
+    {
+      "ruta": "docs/dinamicas/depredadores_coral.json",
+      "revision": "codex/gameplay-coral sobre a28a9dd",
+      "observacion": "Encuentros de nado en la ruta principal. Los tres puntos de autoría representan claros físicos. Solo el primero y el tercero tienen farol y sensor."
     }
   ],
   "mundo_id": "world_02",
@@ -33,9 +38,11 @@
         1.375
       ],
       "dinamicas": [
-        "patrulla_de_goteron"
+        "patrulla_de_goteron",
+        "buceo_de_coral",
+        "depredadores_coral"
       ],
-      "proposito": "Reconocer el ritmo de Goterón y elegir entre esquivar, pisar o lanzar un objeto."
+      "proposito": "Desde el primer refugio, observar cómo el pez espada pliega las aletas y embiste en línea recta. Cambiar de profundidad y cruzar mientras se recupera."
     },
     {
       "id": "costa_01",
@@ -60,9 +67,10 @@
       ],
       "dinamicas": [
         "balsas_de_marea",
-        "buceo_de_coral"
+        "buceo_de_coral",
+        "depredadores_coral"
       ],
-      "proposito": "Entrar desde la orilla o la balsa, bucear en agua calma hasta la primera llave y volver a tierra."
+      "proposito": "Bucear desde la orilla o la balsa hasta la primera llave. Esquivar de nuevo la embestida al regresar."
     },
     {
       "id": "costa_03",
@@ -278,20 +286,23 @@
     {
       "id": "farol_coral_1",
       "despues_de_segmento_id": "costa_03",
-      "restaura_vidas": false
+      "restaura_vidas": false,
+      "guardado_activo": true
     },
     {
       "id": "farol_coral_2",
       "despues_de_segmento_id": "costa_07",
-      "restaura_vidas": false
+      "restaura_vidas": false,
+      "guardado_activo": false
     },
     {
       "id": "farol_coral_3",
       "despues_de_segmento_id": "costa_11",
-      "restaura_vidas": false
+      "restaura_vidas": false,
+      "guardado_activo": true
     }
   ],
-  "intervalo_maximo_faroles_minutos": 5.5,
+  "intervalo_maximo_faroles_minutos": 11.0,
   "duracion": {
     "minimo_primera_partida_minutos": 15,
     "objetivo_minutos": [
@@ -367,14 +378,18 @@
   },
   "validacion": {
     "funcional": [
-      "Ruta completa con entradas físicas, cinco balsas, dos cruces de rocas, tres llaves y tres faroles sin recarga.",
+      "Ruta completa con entradas físicas, cinco balsas, dos cruces de rocas, tres llaves y dos faroles sin recarga.",
       "Patrulla, daño lateral y pisotón de Goterón; acceso, premio único y regreso desde la gruta.",
-      "Primera llave bajo la superficie, movimiento con toque real, pausa y vuelta al farol sin borrar la llave."
+      "Primera llave bajo la superficie, movimiento con toque real, pausa y vuelta al farol sin borrar la llave.",
+      "Verificar que el pez espada mantiene el rumbo fijado al cambiar Diego de profundidad y que el refugio protege durante la embestida."
     ],
     "jugando": [
       "La ruta completa se comprueba con el combate aislado, no mide la primera partida ni acredita uso en un teléfono físico."
     ],
     "evidencias": [
+      "docs/pruebas/coral/README.md",
+      "tools/tests/test_coral_predators.gd",
+      "tools/tests/test_coral_crossing.gd",
       "tools/tests/test_coral_level_01.gd",
       "tools/tests/test_coral_swim.gd"
     ]

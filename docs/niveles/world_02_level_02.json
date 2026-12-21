@@ -14,6 +14,11 @@
       "ruta": "Encargo de Costa de Coral 2-2",
       "revision": "2026-11-06",
       "observacion": "Segunda fase y aprobación del desvío bajo el muelle."
+    },
+    {
+      "ruta": "docs/dinamicas/depredadores_coral.json",
+      "revision": "codex/gameplay-coral sobre a28a9dd",
+      "observacion": "Encuentros de nado en la ruta principal. Los tres puntos de autoría representan claros físicos. Solo el primero y el tercero tienen farol y sensor."
     }
   ],
   "mundo_id": "world_02",
@@ -62,9 +67,11 @@
         1.6
       ],
       "dinamicas": [
-        "elevadores_de_muelle"
+        "elevadores_de_muelle",
+        "buceo_de_coral",
+        "depredadores_coral"
       ],
-      "proposito": "Subir al mirador con el elevador y bajar por la otra orilla; las llaves elevadas están en los dos muelles posteriores."
+      "proposito": "Esperar junto al mando del primer pecio, observar la mordida de la morena y salir del alcance de la medusa antes de la descarga."
     },
     {
       "id": "muelle_03",
@@ -102,9 +109,11 @@
         1.25
       ],
       "dinamicas": [
-        "saltos_plataformas"
+        "saltos_plataformas",
+        "buceo_de_coral",
+        "depredadores_coral"
       ],
-      "proposito": "Elegir la arena o las terrazas patrulladas."
+      "proposito": "Cambiar de profundidad al pasar la segunda rueda. El hueco protegido permite elegir entre la escotilla y el paso inferior."
     },
     {
       "id": "muelle_06",
@@ -143,7 +152,7 @@
       "dinamicas": [
         "doble_salto"
       ],
-      "proposito": "Pasar el segundo farol y cruzar la cubierta de madera por arriba."
+      "proposito": "Pasar el claro central sin sensor y cruzar la cubierta de madera por arriba."
     },
     {
       "id": "muelle_09",
@@ -194,9 +203,11 @@
         1.25
       ],
       "dinamicas": [
-        "patrulla_de_goteron"
+        "patrulla_de_goteron",
+        "buceo_de_coral",
+        "depredadores_coral"
       ],
-      "proposito": "Elegir entre la arena y las repisas elevadas tras el tercer farol."
+      "proposito": "Tras el segundo farol, acercarse al último mando desde el lado contrario a la corriente. Conservar la salida por debajo del pecio."
     },
     {
       "id": "muelle_13",
@@ -278,20 +289,23 @@
     {
       "id": "farol_muelles_1",
       "despues_de_segmento_id": "muelle_03",
-      "restaura_vidas": false
+      "restaura_vidas": false,
+      "guardado_activo": true
     },
     {
       "id": "farol_muelles_2",
       "despues_de_segmento_id": "muelle_07",
-      "restaura_vidas": false
+      "restaura_vidas": false,
+      "guardado_activo": false
     },
     {
       "id": "farol_muelles_3",
       "despues_de_segmento_id": "muelle_11",
-      "restaura_vidas": false
+      "restaura_vidas": false,
+      "guardado_activo": true
     }
   ],
-  "intervalo_maximo_faroles_minutos": 5.5,
+  "intervalo_maximo_faroles_minutos": 10.75,
   "duracion": {
     "minimo_primera_partida_minutos": 15,
     "objetivo_minutos": [
@@ -317,12 +331,16 @@
     "funcional": [
       "Navegación física desde el inicio a la puerta, incluyendo elevadores en ambos sentidos, faroles sin curación y desvío bajo el muelle.",
       "Bloqueo y desbloqueo con guardado v1, continuación tras 2-1 y persistencia de la victoria.",
-      "Primera llave bajo la superficie, movimiento con toque real, pausa y vuelta al farol sin borrar la llave."
+      "Primera llave bajo la superficie, movimiento con toque real, pausa y vuelta al farol sin borrar la llave.",
+      "Verificar que mordida y descarga se alternan y que los tres mandos tienen espacio protegido y salida hacia la superficie."
     ],
     "jugando": [
       "La ruta completa se comprueba con el combate aislado, no mide la primera partida ni acredita uso en un teléfono físico."
     ],
     "evidencias": [
+      "docs/pruebas/coral/README.md",
+      "tools/tests/test_coral_predators.gd",
+      "tools/tests/test_coral_crossing.gd",
       "tools/tests/test_coral_level_02.gd",
       "tools/tests/test_coral_level_01.gd",
       "tools/tests/test_coral_swim.gd"
