@@ -47,6 +47,8 @@ Las medidas del renderer Linux por software sirven para comparar, no para
 certificar fluidez en móviles. Quedan aparte la primera partida humana,
 la lectura con distintos jugadores y una prueba en dispositivo físico. El [primer perfil con reloj real](perfil-intermedio.md)
 documenta su propio SHA, antes de la segunda pasada de Volcán y el ajuste final del aviso glaciar.
+Consulta también el [perfil focal de Volcán](perfil-volcan.md) y las
+[herramientas para reproducir los perfiles y recorridos](../../../tools/qa/ritmo/comparacion/README.md).
 
 ### Comprobación adicional del APK
 
