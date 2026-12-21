@@ -549,6 +549,7 @@ jobs:
               volcano = Path("game/assets/textures/environments/volcan_de_obsidiana")
               assets.extend((volcano / f"{part}.webp").as_posix()
                             for part in ("chain", "deck", "piston", "pivot", "shelf"))
+              assets.extend((volcano / f"fundicion_bake_{phase}.webp").as_posix() for phase in range(1, 4))
               for source in assets:
                   metadata = f"assets/{source}.import"
                   assert metadata in names, f"Falta la importación de {source}"

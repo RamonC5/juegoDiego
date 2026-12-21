@@ -56,6 +56,8 @@ func _run() -> void:
 		if phase == 3 and not bridges.is_empty():
 			var route: Node2D = bridges[0].get_meta(&"volcan_route")
 			var crossing: Node2D = route.get("crossing")
+			_check(_supports_visible(route, false),
+				"8-3: el tramo cerrado no muestra apoyos sin colisión")
 			var valve: Vector2 = crossing.call("valve_position", 1)
 			hero.respawn(valve)
 			await _step(6)
@@ -64,6 +66,8 @@ func _run() -> void:
 			hero.controls.clear_virtual()
 			_check(int(crossing.get("mode")) == 1 and bool(crossing.call("settled")),
 				"8-3: la válvula física habilita el par de puentes")
+			_check(_supports_visible(route, true),
+				"8-3: la vista y los sólidos vuelven al mismo tiempo")
 			await _enemy_weight(hero, bridges[0], route)
 		for bridge in bridges:
 			await _probe(hero, bridge, phase)
@@ -124,7 +128,7 @@ func _probe(hero: DiegoPlayer, bridge: Node2D, phase: int) -> void:
 		await _step(8)
 		_check(is_equal_approx(before_pause, float(bridge.call("angle_degrees"))), label + ": pausa congela el mecanismo")
 		paused = false
-	if phase == 1:
+	if phase in [1, 2]:
 		await _neutral_slide(hero, bridge, deck, label)
 	if bool(bridge.get("breakable")):
 		await _stress_anchor(hero, bridge, deck, label)
@@ -143,6 +147,8 @@ func _neutral_slide(hero: DiegoPlayer, bridge: Node2D, deck: AnimatableBody2D, l
 		return
 	var from_local: float = deck.to_local(hero.global_position).x
 	var downhill := 0.0
+	var looked_at := -1
+	var slipped_at := -1
 	var hit_slope := false
 	var lower: Rect2 = bridge.get_meta(&"recovery_surface")
 	var rescue_test := int(bridge.get_meta(&"volcan_phase")) == 1
@@ -152,6 +158,10 @@ func _neutral_slide(hero: DiegoPlayer, bridge: Node2D, deck: AnimatableBody2D, l
 		await physics_frame
 		var tilt: float = bridge.call("angle_degrees")
 		hit_slope = hit_slope or tilt > 17.0
+		if slipped_at < 0 and tilt >= rad_to_deg(float(bridge.get("SLIP"))):
+			slipped_at = frame
+		if looked_at < 0 and float(bridge.get("warning_progress")) >= 0.26:
+			looked_at = frame
 		if _contact(hero, deck):
 			downhill = maxf(downhill, deck.to_local(hero.global_position).x - from_local)
 		if rescue_test and hit_slope and hero.is_on_floor() and absf(hero.position.y - lower.position.y) < 3.0 \
@@ -159,6 +169,8 @@ func _neutral_slide(hero: DiegoPlayer, bridge: Node2D, deck: AnimatableBody2D, l
 			on_lower = true
 			break
 	_check(hit_slope and downhill > 9.0, label + ": deriva cuesta abajo sin pulsar (%.1f px)" % downhill)
+	_check(looked_at >= 0 and slipped_at - looked_at >= 11,
+		label + ": margen visible antes de resbalar (%.0f ms)" % ((slipped_at - looked_at) * 1000.0 / Engine.physics_ticks_per_second))
 	if not rescue_test:
 		return
 	_check(on_lower and hero.health == hit_points, label + ": deslizamiento hasta la repisa inferior sin daño, " + str(hero.position))
@@ -167,6 +179,11 @@ func _neutral_slide(hero: DiegoPlayer, bridge: Node2D, deck: AnimatableBody2D, l
 	var route: Node2D = bridge.get_meta(&"volcan_route")
 	var shelves: Array = route.get("fixed_decks")
 	var upper: Rect2 = shelves[1]
+	_check(await _exit_recovery(hero, upper) and hero.health == hit_points,
+		label + ": salto desde el rescate a la salida alta sin daño, " + str(hero.position))
+
+
+func _exit_recovery(hero: DiegoPlayer, upper: Rect2) -> bool:
 	hero.controls.full_jump = true
 	hero.controls.automatic_run = true
 	hero.controls.set_virtual_action(&"jump", true)
@@ -184,7 +201,7 @@ func _neutral_slide(hero: DiegoPlayer, bridge: Node2D, deck: AnimatableBody2D, l
 			recovered = true
 			break
 	hero.controls.clear_virtual()
-	_check(recovered and hero.health == hit_points, label + ": salto desde el rescate a la salida alta sin daño, " + str(hero.position))
+	return recovered
 
 
 func _stress_anchor(hero: DiegoPlayer, bridge: Node2D, deck: AnimatableBody2D, label: String) -> void:
@@ -196,6 +213,7 @@ func _stress_anchor(hero: DiegoPlayer, bridge: Node2D, deck: AnimatableBody2D, l
 		_check(false, label + ": asiento de la prueba de anclaje")
 		return
 	var warning_observed := false
+	var hit_points := hero.health
 	for frame in 200:
 		var here := deck.to_local(hero.global_position).x
 		# Contrapeso con el mando normal, no toca carga, posición ni reloj internos.
@@ -207,7 +225,35 @@ func _stress_anchor(hero: DiegoPlayer, bridge: Node2D, deck: AnimatableBody2D, l
 		warning_observed = warning_observed or (warning >= 0.25 and warning <= 0.85)
 	hero.controls.clear_virtual()
 	_check(warning_observed, label + ": aviso progresivo antes de romper el anclaje")
-	_check(bool(bridge.get("anchor_broken")), label + ": el anclaje cede tras carga sostenida")
+	var broke := bool(bridge.get("anchor_broken"))
+	_check(broke, label + ": el anclaje cede tras carga sostenida")
+	if not broke:
+		return
+	var lower: Rect2 = bridge.get_meta(&"recovery_surface")
+	var on_rescue := false
+	for frame in 120:
+		await physics_frame
+		if hero.is_on_floor() and absf(hero.position.y - lower.position.y) < 3.0 \
+				and hero.position.x > lower.position.x - 12.0 and hero.position.x < lower.end.x + 12.0:
+			on_rescue = true
+			break
+	_check(on_rescue and hero.health == hit_points, label + ": repisa inferior accesible tras la rotura, " + str(hero.position))
+	if not on_rescue:
+		return
+	var route: Node2D = bridge.get_meta(&"volcan_route")
+	var exit: Rect2 = route.get("fixed_decks").back()
+	_check(await _exit_recovery(hero, exit) and hero.health == hit_points,
+		label + ": desde el apoyo inferior se vuelve a la ruta tras la rotura, " + str(hero.position))
+
+
+func _supports_visible(route: Node2D, expected: bool) -> bool:
+	var decks: Array = route.get("_decks").duplicate()
+	for bridge: Node2D in route.get("bridges"):
+		decks.append(bridge.get("deck_body"))
+	for body: PhysicsBody2D in decks:
+		if body.is_visible_in_tree() != expected or (body.collision_layer == 1) != expected:
+			return false
+	return not decks.is_empty()
 
 
 func _enemy_weight(hero: DiegoPlayer, bridge: Node2D, route: Node2D) -> void:

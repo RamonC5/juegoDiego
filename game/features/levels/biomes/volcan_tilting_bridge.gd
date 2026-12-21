@@ -1,6 +1,9 @@
 extends Node2D
 ## Single rigid deck with an angular spring at its pivot. The visible deck and its
 ## walkable face share the AnimatableBody2D transform; only the chains flex.
+const FORGE := preload("res://game/features/levels/biomes/volcan_foundry_art.gd")
+const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
+
 signal anchor_failed
 signal tension_started
 
@@ -17,6 +20,12 @@ var enemy: Node2D
 var deck_body: AnimatableBody2D
 var warning_progress := 0.0
 var anchor_broken := false
+var pier_depth := 178.0
+var foundry_profile := 0
+var foundry_texture: Texture2D
+var reduced_motion := false
+var _rig := Node2D.new()
+var _live := true
 
 const STOP := 0.54
 const FAILED_STOP := 0.89
@@ -26,6 +35,8 @@ var _angle := 0.0
 var _omega := 0.0
 var _phase := 0.0
 var _failure_side := 1.0
+var _warning_side := 1
+var _snap_age := 1.0
 var _strain_latched := false
 var _anchor_committed := false
 var _audio: AudioStreamPlayer2D
@@ -34,6 +45,12 @@ var _snap: AudioStreamWAV
 
 
 func _ready() -> void:
+	# La estructura es un plano propio, detrás del tablero y de su colisión.
+	# Sus pilares alcanzan la roca o el cauce y no tienen borde transitable.
+	_rig.name = "BastidorCimentado"
+	_rig.z_index = -1
+	_rig.draw.connect(_draw_frame)
+	add_child(_rig)
 	deck_body = AnimatableBody2D.new()
 	deck_body.name = "Deck"
 	deck_body.collision_layer = ground_layer
@@ -60,6 +77,24 @@ func _ready() -> void:
 	_snap = _sound(true)
 
 
+func set_route_live(value: bool) -> void:
+	_live = value
+	deck_body.collision_layer = ground_layer if value else 0
+	deck_body.visible = value
+	set_physics_process(value)
+	if not value:
+		reset_bridge()
+	queue_redraw()
+
+
+func show_foundation_to(depth: float, settled := false) -> void:
+	var tolerance := 0.001 if settled else 1.0
+	if absf(depth - pier_depth) < tolerance:
+		return
+	pier_depth = depth
+	_rig.queue_redraw()
+
+
 func angle_degrees() -> float:
 	return rad_to_deg(_angle)
 
@@ -74,6 +109,8 @@ func reset_bridge() -> void:
 	warning_progress = 0.0
 	anchor_broken = false
 	_failure_side = 1.0
+	_warning_side = 1
+	_snap_age = 1.0
 	_strain_latched = false
 	_anchor_committed = false
 	if is_instance_valid(deck_body):
@@ -125,6 +162,8 @@ func _physics_process(delta: float) -> void:
 	if is_instance_valid(player) and absf(player.global_position.x - global_position.x) > 1050.0:
 		return
 	var before := _angle
+	var animate_snap := _snap_age < 0.26
+	_snap_age = minf(1.0, _snap_age + delta)
 	var before_warning := warning_progress
 	var supported := _supported(player)
 	var load_torque := _enemy_lever() * enemy_mass
@@ -136,6 +175,7 @@ func _physics_process(delta: float) -> void:
 		if _anchor_committed or (supported and stress > 0.0 and absf(_angle) > 0.14):
 			if not _anchor_committed:
 				_failure_side = signf(load_torque)
+				_warning_side = int(_failure_side)
 			warning_progress = minf(1.0, warning_progress + delta * (1.14 + stress * 0.55))
 			_anchor_committed = warning_progress >= 0.42
 			if not _strain_latched:
@@ -144,6 +184,7 @@ func _physics_process(delta: float) -> void:
 				_play(_creak)
 			if warning_progress >= 1.0:
 				anchor_broken = true
+				_snap_age = 0.0
 				anchor_failed.emit()
 				_play(_snap)
 		else:
@@ -151,11 +192,21 @@ func _physics_process(delta: float) -> void:
 			if warning_progress <= 0.0:
 				_strain_latched = false
 	elif not breakable:
-		var old := warning_progress
-		warning_progress = move_toward(old, clampf((absf(_angle) - 0.12) / 0.38, 0.0, 1.0), delta * 2.8)
-		if old < 0.38 and warning_progress >= 0.38:
+		var load := absf(load_torque)
+		var lean := absf(_angle)
+		if load > 0.26:
+			_warning_side = 1 if load_torque > 0.0 else -1
+		# La carga abre primero la abrazadera de aviso. No se espera a la
+		# pendiente de pérdida de agarre para mostrar qué lado se hunde.
+		var prestrain := smoothstep(0.32, 0.74, load) * smoothstep(0.015, 0.10, lean) * 0.82
+		var strain := maxf(prestrain, smoothstep(0.12, STOP, lean))
+		warning_progress = move_toward(warning_progress, strain, delta * (5.0 if strain > warning_progress else 2.5))
+		if warning_progress >= 0.26 and not _strain_latched:
+			_strain_latched = true
 			tension_started.emit()
 			_play(_creak)
+		elif warning_progress < 0.15:
+			_strain_latched = false
 	var limit := FAILED_STOP if anchor_broken else STOP
 	var fail_torque := _failure_side * 6.9 if anchor_broken else 0.0
 	_omega += (load_torque * 12.4 + fail_torque - _angle * 8.1 - _omega * 5.2) * delta
@@ -166,73 +217,164 @@ func _physics_process(delta: float) -> void:
 	deck_body.rotation = _angle
 
 	_phase += delta
-	if absf(_angle - before) > 0.00005 or absf(warning_progress - before_warning) > 0.001 			or (warning_progress > 0.0 and not anchor_broken):
+	if (absf(_angle - before) > 0.00005 or absf(warning_progress - before_warning) > 0.001
+			or (warning_progress > 0.0 and not anchor_broken) or animate_snap):
 		queue_redraw()
 
 
 func _draw_deck(canvas: Node2D) -> void:
 	var half := span * 0.5
 	if deck_texture != null:
-		canvas.draw_texture_rect(deck_texture, Rect2(-half, 0, span, 18), false)
+		var depth := span * deck_texture.get_height() / deck_texture.get_width()
+		canvas.draw_texture_rect(deck_texture, Rect2(-half, 0, span, depth), false, Color("f0decf"))
 	else:
-		canvas.draw_rect(Rect2(-half, 0, span, 13), Color("#302520"))
-		canvas.draw_line(Vector2(-half, 1), Vector2(half, 1), Color("#ffb56e"), 2.0, true)
-		var count := maxi(2, int(span / 17.0))
-		for index in count:
-			var x := lerpf(-half + 6, half - 6, float(index) / float(count - 1))
-			canvas.draw_line(Vector2(x, 3), Vector2(x, 12), Color("#6a4b3b"), 2.0)
-			canvas.draw_circle(Vector2(x + 4, 8), 1.6, Color("#ead2a2"))
+		ART.slab(canvas, Rect2(-half, 0, span, 14), ART.IRON, Color("a99d95"))
+	FORGE.platform_edge(canvas, -half, half, 0.0, false)
+	for side: int in [-1, 1]:
+		var clip := Vector2(side * span * CABLE_X, 6)
+		ART.rivet(canvas, clip, 5.3, Color("8c7064"))
+	# El eje seguro es una moldura integrada en el apoyo, no otra plataforma.
+	ART.slab(canvas, Rect2(-24.0, 1.0, 48.0, 7.0), ART.BRONZE, Color("b19b7c"))
+	for at in [-15.0, 15.0]:
+		ART.rivet(canvas, Vector2(at, 4), 2.2, Color("d1b596"))
+
+
+func _top_pin(side: int) -> Vector2:
+	var elevation: float = [-87.0, -114.0, -135.0, -125.0][foundry_profile]
+	return Vector2(side * span * 0.389, elevation)
+
+
+func _draw_frame() -> void:
+	if not FORGE.stamp(_rig, foundry_texture, FORGE.bridge_key(foundry_profile, global_position.x, pier_depth)):
+		# Mientras baja el magma se dibuja la profundidad exacta. La
+		# fase cerrada y la fase asentada ya están horneadas por separado.
+		_draw_frame_on(_rig, pier_depth)
+
+
+func _draw_frame_on(canvas: Node2D, foundation_depth: float) -> void:
+	var center := Vector2(0, 8)
+	var left_pin := _top_pin(-1)
+	var crown := Vector2(0, left_pin.y - (24.0 if foundry_profile == 1 else 18.0))
+	var head := Vector2(0, crown.y + (35.0 if foundry_profile == 0 else 62.0))
+	var pier_width: float = [66.0, 101.0, 88.0, 112.0][foundry_profile]
+	var metal: Color = [Color("7d6968"), Color("776768"), Color("777987"), Color("766978")][foundry_profile]
+	FORGE.base(canvas, center, foundation_depth, pier_width, 0.73, foundry_profile <= 1)
+	if foundry_profile >= 2:
+		# La chimenea se atornilla a dos costillas reforzadas y en el
+		# aliviadero los contrafuertes llegan al lecho cuando baja el magma.
+		var foot := maxf(31.0, foundation_depth - (14.0 if foundry_profile == 2 else 35.0))
+		for side: int in [-1, 1]:
+			var shoulder := Vector2(side * 13.0, -45.0)
+			var bottom := Vector2(side * pier_width * 0.35, foot)
+			FORGE.girder(canvas, shoulder, bottom, 11.0, metal.darkened(0.13))
+			ART.rivet(canvas, bottom - Vector2(0, 4), 4.0, metal.lightened(0.30))
+	FORGE.girder(canvas, crown, center + Vector2(0, 16), 19.0 if foundry_profile == 0 else 23.0, metal)
+	FORGE.girder(canvas, Vector2(-17, -45), Vector2(17, -45), 10.0, Color("735753"))
+	for side: int in [-1, 1]:
+		var pin := _top_pin(side)
+		var shoulder := Vector2(side * span * (0.25 if foundry_profile == 0 else 0.28), crown.y)
+		# Pórtico con ménsulas: la carga se transmite a un pilar completo,
+		# no a una raya que flota por encima de las cadenas.
+		FORGE.girder(canvas, crown, shoulder, 13.0 if foundry_profile == 0 else 18.0, metal.lightened(0.12))
+		FORGE.girder(canvas, shoulder, pin + Vector2(side * 21, 0), 16.0, metal.lightened(0.17))
+		FORGE.girder(canvas, head, shoulder, 12.0, metal)
+		ART.rivet(canvas, shoulder, 4.2, Color("946956"))
+		var yoke := Rect2(pin.x - 12, pin.y - 8, 24, 13)
+		ART.slab(canvas, yoke, ART.IRON, Color("947b72"))
+	# La carcasa del cojinete no rota con el tablero. Su perno está en (0,0).
 	if pivot_texture != null:
-		canvas.draw_texture_rect(pivot_texture, Rect2(-14, 1, 28, 22), false)
+		var size := Vector2(42.0, 42.0 * pivot_texture.get_height() / pivot_texture.get_width())
+		canvas.draw_texture_rect(pivot_texture, Rect2(Vector2(-21.0, -size.y * 0.40), size), false, Color("e4c4a6"))
 	else:
-		canvas.draw_circle(Vector2(0, 7), 7, Color("#181219"))
-		canvas.draw_circle(Vector2(0, 7), 4, Color("#c58c56"))
+		ART.rivet(canvas, Vector2.ZERO, 9.0, Color("b28871"))
 
 
 func _draw() -> void:
 	if not is_instance_valid(deck_body):
 		return
-	# Un bastidor fijo distingue el anclaje del tablero que sí gira.
-	var saddle := PackedVector2Array([Vector2(-span * 0.47, -111), Vector2(-span * 0.30, -148),
-		Vector2(span * 0.30, -148), Vector2(span * 0.47, -111)])
-	draw_polyline(saddle, Color("#281e2a"), 12.0, true)
-	draw_polyline(saddle, Color("#785d57"), 4.0, true)
-	draw_line(Vector2(0, 5), Vector2(0, 106), Color("#302330"), 28.0, true)
-	draw_line(Vector2(-4, 17), Vector2(-4, 92), Color("#89756e"), 3.0, true)
-	for side: int in [-1, 1]:
-		var pin := Vector2(side * span * 0.37, -127.0)
-		var end := to_local(deck_body.to_global(Vector2(side * span * CABLE_X, 6.0)))
-		var broken := anchor_broken and side == int(_failure_side)
-		var tint := Color("#d3ae7e").lerp(Color("#ff723f"), warning_progress)
-		if broken:
-			_chain(pin, pin + Vector2(-4 * side, 14), tint)
-			_chain(end, end + Vector2(side * 9, 15), tint.darkened(0.28))
-		else:
-			var slack := (1.0 - warning_progress) * 7.0 * float(side)
-			var wobble := Vector2(slack + sin(_phase * 53.0) * warning_progress * 3.2, 0)
-			var mid := pin.lerp(end, 0.48) + wobble
-			_chain(pin, mid, tint)
-			_chain(mid, end, tint)
-		draw_circle(pin, 7.0, Color("#21161b"))
-		draw_arc(pin, 5.2, 0.0, TAU, 12, tint, 2.0, true)
-		if warning_progress > 0.35:
-			var size := lerpf(3.0, 7.0, warning_progress)
-			draw_polyline(PackedVector2Array([pin + Vector2(-size, -3), pin + Vector2(1, -8), pin + Vector2(size, -3)]), tint, 2.0, true)
-
-
-func _chain(a: Vector2, b: Vector2, tint: Color) -> void:
-	draw_line(a, b, Color("#221a21"), 4.0, true)
-	if chain_texture != null:
-		var length := a.distance_to(b)
-		var width := clampf(length * 0.22, 4.0, 9.0)
-		draw_set_transform(a, (b - a).angle() - PI * 0.5)
-		draw_texture_rect(chain_texture, Rect2(-width * 0.5, 0, width, length), false, tint.lightened(0.60))
-		draw_set_transform(Vector2.ZERO)
+	if not _live:
+		# Un conjunto enclavado no parece un apoyo activo: no se insinúa
+		# ninguna línea horizontal donde todavía no hay colisión.
+		var seal := Vector2(0.0, -31.0)
+		ART.rivet(self, seal, 15.0, Color("77616c"))
+		ART.prop(self, ART.LOCK, seal, 42.0, Color("f1e1d3"))
+		for side: int in [-1, 1]:
+			var pin := _top_pin(side)
+			_chain(pin, pin + Vector2(-float(side) * 17.0, 26.0), 0.0, 3.0)
 		return
-	var links := maxi(1, roundi(a.distance_to(b) / 6.0))
-	for index in links:
-		var pos := a.lerp(b, (float(index) + 0.5) / float(links))
-		draw_arc(pos, 2.2, 0.0, TAU, 8, tint, 1.6, true)
+	for side: int in [-1, 1]:
+		var pin := _top_pin(side)
+		var end := to_local(deck_body.to_global(Vector2(side * span * CABLE_X, 6.0)))
+		var is_loaded := side == _warning_side
+		var stress := warning_progress if is_loaded else 0.0
+		var broken := anchor_broken and side == int(_failure_side)
+		if broken:
+			_chain(pin, pin + Vector2(-12.0 * side, 22.0), 0.13, 3.0)
+			_chain(end, end + Vector2(12.0 * side, 18.0), 0.10, 4.0)
+			_draw_snap(pin, side)
+		else:
+			var vibration := 0.0 if reduced_motion else sin(_phase * 53.0) * stress * 2.2
+			var slack := (1.0 - stress) * (4.0 if side == int(signf(_angle)) else 12.0) * float(side)
+			_chain(pin, end, stress, slack + vibration)
+		_draw_anchor(pin, side, stress, broken)
+
+
+func _draw_anchor(pin: Vector2, side: int, stress: float, broken: bool) -> void:
+	var facing := float(side)
+	var release := stress * stress * 8.5 + stress * 4.1
+	var hole := pin + Vector2(facing * release * 0.69, release)
+	var rim := Color("bd9780").lerp(Color("f3bb84"), stress)
+	ART.rivet(self, pin, 6.6, Color("6b555a"))
+	if broken:
+		# Pasador ausente y metal dentado: la rotura se distingue en grises.
+		draw_polyline(PackedVector2Array([pin + Vector2(-7, -3), pin + Vector2(-2, 5),
+			pin + Vector2(2, 1), pin + Vector2(7, 7)]), Color("dcc2a2"), 2.5, true)
+		return
+	ART.rivet(self, hole, 5.1, rim)
+	if stress > 0.10:
+		var step := 2.0 + 8.0 * stress
+		var outside := pin + Vector2(facing * (9.0 + step), release * 0.52)
+		# Dos piezas se separan físicamente: el hueco y la forma de
+		# la lengüeta se distinguen en grises y con movimiento reducido.
+		var fork := PackedVector2Array([outside + Vector2(-5.0 * facing, -8.0), outside,
+			outside + Vector2(-5.0 * facing, 7.0)])
+		draw_polyline(fork, Color("3c3037"), 4.7, true)
+		draw_polyline(fork, Color("f1d8b8"), 2.1, true)
+
+
+func _draw_snap(pin: Vector2, side: int) -> void:
+	if reduced_motion or _snap_age >= 0.26:
+		return
+	var t := _snap_age / 0.26
+	for i in 5:
+		var drift := Vector2(float(side) * (6.0 + i * 3.0), -11.0 + i * 3.4)
+		var at := pin + drift * (0.25 + 2.8 * t) + Vector2.DOWN * t * t * 38.0
+		draw_line(at - drift.normalized() * 5.5, at, Color(1.0, 0.75, 0.45, 0.86 * (1.0 - t)), 1.9, true)
+
+
+func _chain(a: Vector2, b: Vector2, stress: float, bow: float) -> void:
+	var length := a.distance_to(b)
+	var normal := (b - a).normalized().orthogonal()
+	# Cada eslabón usa la misma escala. La tensión quita holgura de la
+	# curva, no estira dos copias de una textura hasta formar una costura.
+	var links := maxi(2, roundi(length / 10.3))
+	var tint := Color("d5bdad").lerp(Color("ffdab0"), stress * 0.86)
+	var rim := Color("241d27")
+	var ratio := 0.315
+	for i in links:
+		var t := float(i + 0.5) / float(links)
+		var center := a.lerp(b, t) + normal * (sin(t * PI) * bow)
+		var tangent := b - a + normal * (cos(t * PI) * bow * PI)
+		var slim := 0.69 if i % 2 == 1 else 1.0
+		draw_set_transform(center, tangent.angle() - PI * 0.5, Vector2(slim, 1.0))
+		if chain_texture != null:
+			var crop := Rect2(Vector2.ZERO, Vector2(chain_texture.get_width(), chain_texture.get_height() * ratio))
+			draw_texture_rect_region(chain_texture, Rect2(-4.4, -6.75, 8.8, 13.5), crop, tint, false, true)
+		else:
+			draw_arc(Vector2.ZERO, 4.4, 0.0, TAU, 11, rim, 3.1, true)
+			draw_arc(Vector2.ZERO, 4.1, -2.80, 0.30, 8, tint, 1.4, true)
+	draw_set_transform(Vector2.ZERO)
+
 
 func _play(stream: AudioStreamWAV) -> void:
 	_audio.stream = stream

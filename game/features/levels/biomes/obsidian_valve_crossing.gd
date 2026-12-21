@@ -8,6 +8,7 @@ const PRESS_SECONDS := 0.23
 const FILL_SECONDS := 0.68
 const COOL_FINISH := Color("acd1ca")
 const DRIVE_FINISH := Color("ffd597")
+const FOUNDRY := preload("res://game/features/levels/biomes/volcan_foundry_art.gd")
 const COPPER := Color("c48c5c")
 const DARK_PIPE := Color("382830")
 
@@ -362,16 +363,39 @@ func _draw_diversion(span: float) -> void:
 	# El cauce y su contacto se dibujan en el campo común de lava.
 	# Solo se conservan aquí las piezas de la compuerta del aliviadero.
 	if mode == COOL:
-		var sluice := Rect2(left_bank + span * 0.5 - 45, 668, 90, surface - 641.0)
-		ART.slab(self, sluice, ART.IRON, Color("956b54"))
-		draw_line(sluice.get_center() - Vector2(0, sluice.size.y * 0.5), Vector2(sluice.get_center().x, surface),
-			Color("de653baf"), 7.0, true)
+		if finale:
+			# El desagüe entra en la pared de salida. No hay un panel plano
+			# atravesando el camino inferior ni una arista falsa para saltar.
+			_draw_final_sluice(surface)
+		else:
+			var sluice := Rect2(left_bank + span * 0.5 - 45, 668, 90, surface - 641.0)
+			ART.slab(self, sluice, ART.IRON, Color("956b54"))
+			draw_line(sluice.get_center() - Vector2(0, sluice.size.y * 0.5), Vector2(sluice.get_center().x, surface),
+				Color("de653baf"), 7.0, true)
 		for i in _basalt_decks.size():
 			var deck := surfaces[i]
 			if _basalt_decks[i].collision_layer == 0:
 				continue
 			ART.slab(self, deck, ART.OBSIDIAN, Color("b4a094"))
 			ART.physical_edge(self, deck.position, Vector2(deck.end.x, deck.position.y), Color("423139"), Color("d9b8a5"))
+
+
+func _draw_final_sluice(surface: float) -> void:
+	var at := Vector2(right_bank - 48.0, 704.0)
+	var depth := maxf(surface - at.y, 13.0)
+	var face := PackedVector2Array([at + Vector2(-39, 19), at + Vector2(-9, 0), at + Vector2(49, 0),
+		at + Vector2(49, depth + 5.0), at + Vector2(-39, depth)])
+	var area := Rect2(at.x - 39.0, at.y, 88.0, depth + 6.0)
+	ART.facet(self, face, area, ART.OBSIDIAN, Color("67535e"), Color("a45a49"))
+	var intake := at + Vector2(3.0, 25.0)
+	draw_line(intake, Vector2(intake.x, surface - 1.0), Color("3c2b36"), 28.0, true)
+	var glow := sin(_pressure * PI) * 0.38 + 0.35
+	draw_line(intake, Vector2(intake.x, surface - 1.0), Color(0.83, 0.41, 0.20, glow), 12.0, true)
+	for x in [-12.0, 0.0, 12.0]:
+		var a := intake + Vector2(x, -6.0)
+		FOUNDRY.girder(self, a, a + Vector2(0, 27.0), 6.0, Color("7e645b"))
+	ART.rivet(self, intake + Vector2(-25.0, 0.0), 4.0, Color("9a7766"))
+	ART.rivet(self, intake + Vector2(25.0, 0.0), 4.0, Color("9a7766"))
 
 
 func _pipe(points: PackedVector2Array, active: bool, buried: bool = false) -> void:
