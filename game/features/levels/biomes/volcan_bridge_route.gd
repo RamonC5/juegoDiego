@@ -168,6 +168,7 @@ func _place_existing_enemy() -> void:
 			nearest = distance
 			enemy_index = i
 	if enemy_index >= 0:
+		stage.set_meta(&"volcan_bridge_enemy_index", enemy_index)
 		stage.DEFINITION.enemy_spawns[enemy_index] = Vector4(at.x, at.y, at.x - 104.0, at.x + 42.0)
 
 

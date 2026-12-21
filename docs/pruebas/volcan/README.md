@@ -78,6 +78,7 @@ Godot 4.7.2, pruebas locales en Linux. Reproducir desde la raíz con
 | `test_act_finales_swamp_volcano` | 39 | 0 |
 | `test_campaign_dynamics_contract` | 171 | 0 |
 | `test_campaign_pickup_routes` | 209 | 0 |
+| `test_fauna_entrances` | 389 | 0 |
 | `test_swamp_volcanic_machines` | 50 | 0 |
 | `test_volcano_lava` | 71 | 0 |
 | `test_world_transport_identity` | 189 | 0 |
