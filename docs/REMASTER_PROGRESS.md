@@ -81,3 +81,7 @@ La [comparativa 2](https://github.com/RamonC5/juegoDiego/actions/runs/5069445482
 ## Objetos y recompensas
 
 La hoja treasure.webp incluye dieciséis celdas. Se asignan las primeras ocho al recorrido y al contador del mundo, con la misma referencia por objeto. Las siguientes tres aportan cristal, corazón acuático y amuleto incompleto. Las cinco de premio y regalo quedan disponibles para composiciones de interfaz. Se conservan las ilustraciones de las llaves numeradas, los faroles y los tótems propios de cada mundo por sus siluetas diferenciables. Se añade gesto de llave, lectura de farol encendido y destello de proximidad. Se mantienen el nombre interno leaf, los identificadores y los requisitos de desbloqueo. Pruebas de identidad, recompensas, objetos acuáticos y señales correctas en perfil aislado.
+
+## Efectos de movimiento
+
+El desplazamiento usa polvo, hielo o salpicaduras según el contacto. La recogida mayor añade una onda, las estelas secas tienen chispas y las sumergidas burbujas. Se mantiene la cola de 18 marcas por jugador y el control de movimiento reducido. Pasan las pruebas de lanzamientos, movimiento, retención de dibujo, natación y recorrido oceánico.

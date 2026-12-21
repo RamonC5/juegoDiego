@@ -34,6 +34,7 @@ var _thrown_wet: bool = false
 var _visual: Sprite2D
 var _base_scale: float = 1.0
 var _squash: float = 0.0
+const FX := preload("res://game/core/components/painted_fx.gd")
 const PAINT := preload("res://game/features/player/painted_light.gd")
 var _trail := PackedVector2Array()
 var _thrower: DiegoPlayer
@@ -54,7 +55,10 @@ func _draw() -> void:
 		var at := to_local(_trail[i])
 		var radius := definition.collision_radius * (0.25 + 0.84 * amount)
 		PAINT.glow(self, at, Vector2.ONE * radius, Color(tint, amount * 0.48))
-		PAINT.glow(self, at, Vector2.ONE * radius * 0.43, Color(1, 1, 0.91, amount * 0.66))
+		if _thrown_wet:
+			FX.stamp(self, FX.BUBBLE, at, radius, Color(1, 1, 1, amount * 0.77))
+		elif i % 2 == 0:
+			FX.stamp(self, FX.SPARKS, at, radius * 1.65, Color(1, 1, 1, amount))
 
 
 func _ready() -> void:
