@@ -1,5 +1,7 @@
 # Cumbres de Hielo · Mundo 4
 
+> Ficha histórica. Para el hielo físico, los dos faroles jugables y las rutas actuales, véase [Cumbres de Hielo · tres tramos](hielo-fases-carambanos-cornisas.md).
+
 Tres rutas principales creadas con los controles, el guardado y la colección de Super Diego. El mundo conserva tres llaves de hielo por aventura, tres faroles sin curación y cristales opcionales. El terreno no modifica la adherencia ni los controles: «hielo» describe el lugar y la lectura de las repisas, no una física nueva.
 
 ## Recorridos

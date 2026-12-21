@@ -7,13 +7,18 @@
   "fuentes": [
     {
       "ruta": "AGENTS.md",
-      "revision": "5b5b4b4",
-      "observacion": "Tres llaves, tres faroles sin curación y secretos opcionales sujetos a aprobación."
+      "revision": "c6fa91357e8cb39fba18ce07db6a7dccc16c5acd",
+      "observacion": "Tres llaves, dos faroles jugables sin curación y un tercer claro físico sin sensor. Mantener el secreto opcional ya aprobado."
     },
     {
       "ruta": "docs/worlds/world_04.md",
       "revision": "2026-12-12",
       "observacion": "El usuario aprobó ubicación y actividad: «Apruebo los secretos de los seis mundos»."
+    },
+    {
+      "ruta": "docs/specs/gameplay/04-hielo.md",
+      "revision": "c6fa91357e8cb39fba18ce07db6a7dccc16c5acd",
+      "observacion": "Contrato de las tres intervenciones, comprobado contra origin/main antes de modificar el recorrido."
     }
   ],
   "mundo_id": "world_04",
@@ -22,7 +27,11 @@
   "desbloqueo_requiere": [
     "world_03_boss"
   ],
-  "dinamicas_nuevas_obligatorias": [],
+  "acceso_jugable_requiere": [],
+  "nota_orden_autoria": "El validador v2 exige conservar en desbloqueo_requiere la secuencia de diseño original. En el juego se puede elegir esta fase al empezar una partida, sin acreditar victorias.",
+  "dinamicas_nuevas_obligatorias": [
+    "curvas_peraltadas_hielo"
+  ],
   "segmentos": [
     {
       "id": "hielo_00",
@@ -33,9 +42,10 @@
         1.8
       ],
       "dinamicas": [
+        "curvas_peraltadas_hielo",
         "saltos_plataformas"
       ],
-      "proposito": "Cruzar un puesto de montaña por suelo o repisas anchas."
+      "proposito": "Cruzar un puesto de montaña por suelo o repisas anchas. Conservar impulso para saltar a la repisa alta, o usar la nieve para frenar y elegir la curva inferior protegida."
     },
     {
       "id": "hielo_01",
@@ -85,9 +95,10 @@
         1.8
       ],
       "dinamicas": [
-        "balsas_de_marea"
+        "impulso_hielo",
+        "doble_salto"
       ],
-      "proposito": "Cruzar de orilla a orilla, con paradas en ambos extremos."
+      "proposito": "Cruzar de orilla a orilla enlazando rampas de hielo en lugar de esperar un transporte."
     },
     {
       "id": "hielo_05",
@@ -213,24 +224,27 @@
   ],
   "salida": {
     "condicion": "tres_llaves",
-    "descripcion": "Salida al final del refugio. Ascensores y transportes regresan para permitir recuperar llaves.",
+    "descripcion": "Tres llaves abren la salida. Los retornos por abajo y los transportes que regresan permiten recuperar llaves omitidas.",
     "retorno_objetivos_pendientes": true
   },
   "puntos_control": [
     {
       "id": "farol_hielo_1",
       "despues_de_segmento_id": "hielo_02",
-      "restaura_vidas": false
+      "restaura_vidas": false,
+      "es_guardado_jugable": true
     },
     {
       "id": "farol_hielo_2",
       "despues_de_segmento_id": "hielo_05",
-      "restaura_vidas": false
+      "restaura_vidas": false,
+      "es_guardado_jugable": false
     },
     {
       "id": "farol_hielo_3",
       "despues_de_segmento_id": "hielo_08",
-      "restaura_vidas": false
+      "restaura_vidas": false,
+      "es_guardado_jugable": true
     }
   ],
   "intervalo_maximo_faroles_minutos": 5.4,
@@ -247,24 +261,33 @@
     "al_morir": "Conservar llaves y colección; reponer ciclos posteriores al farol.",
     "al_cerrar": "Conservar equipo, cristales, hojas y mejores marcas; abandonar la posición del intento.",
     "al_rejugar": "Reaparecen las llaves, pero la colección no se duplica.",
-    "al_activar_punto_control": "Guardar reaparición y progreso anterior sin cambiar las vidas actuales ni su máximo; tres puntos por nivel."
+    "al_activar_punto_control": "Solo los dos faroles activos cambian la reaparición. El claro intermedio sigue siendo descanso físico aunque su nieve se traslada; ningún farol recupera vidas."
   },
   "accesibilidad": {
-    "senales_no_solo_color": "Silueta amplia de repisas, dirección y paradas visibles de las plataformas.",
-    "equivalencia_visual_sonora": "Indicaciones en pausa y geometría visible sin sonido.",
+    "senales_no_solo_color": "Se distinguen la superficie mate de nieve, la estela, los bordes de apoyo y los avisos por forma y movimiento.",
+    "equivalencia_visual_sonora": "La trayectoria, el estado del hielo y la salida se entienden con el sonido desactivado; la pausa conserva los ajustes existentes.",
     "legibilidad_movil": "HUD y controles táctiles existentes; tamaño y contraste físicos pendientes.",
     "ajustes_control": "Movimiento, sensibilidad, teclado y mando conservan los ajustes de Super Diego."
   },
   "validacion": {
     "funcional": [
-      "Tres llaves, tres faroles y navegación automatizada con colisión y controles reales."
+      "Tres llaves distintas, dos faroles jugables sin curación, tres claros físicos de autoría y salida con tres llaves.",
+      "Conservar impulso para saltar a la repisa alta, o usar la nieve para frenar y elegir la curva inferior protegida.",
+      "Comprobar pausa en el mecanismo, reaparición desde ambos faroles, persistencia al recargar y acceso a Ventisquín."
     ],
     "jugando": [
-      "Pendiente medir una primera partida en público objetivo; los tiempos son estimaciones, no medidas."
+      "Pendiente medir una primera partida en público objetivo. El presupuesto de autoría de esta ficha no es una duración observada."
     ],
     "evidencias": [
-      "tools/tests/test_world_04.gd"
-    ]
+      "tools/tests/test_world_04.gd",
+      "tools/tests/test_ice_campaign_acceptance.gd: 105/105 comprobaciones del mundo a cada tasa (30 y 60 FPS); esta fase registra 84.50 s y 83.82 s del cronómetro simulado."
+    ],
+    "medicion_automatizada": {
+      "segundos_30_fps": 84.5,
+      "segundos_60_fps": 83.82,
+      "pico_velocidad_pista_px_s": 636.5,
+      "condiciones": "Godot 4.7.2, carrera con controles virtuales, combate aislado, reintento desde ambos faroles; no es una muestra de primera partida."
+    }
   },
   "zonas_secretas": [
     {
@@ -318,5 +341,9 @@
       "recompensa": "Cristal de colección; no exige gastarlo ni condiciona la puerta.",
       "persistencia": "Registro permanente por posición e ID del nivel."
     }
-  ]
+  ],
+  "intervencion_principal": {
+    "mecanismo": "curvas_peraltadas_hielo",
+    "posiciones_escena": "Bajada x≈1450; nieve x=1558–1607, y=571; repisa alta x=1975–2190, y=448; retorno bajo x≈1824–2144."
+  }
 }

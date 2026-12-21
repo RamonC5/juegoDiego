@@ -32,6 +32,14 @@ hacia un arrecife quebradizo.
 
 [Rediseño de Costa de Coral: patrullas, vuelos y rutas altas](worlds/costa-de-coral-ritmo.md).
 
+## Cumbres de Hielo · Una decisión por fase
+
+[Bajada y frenada](dinamicas/curvas_peraltadas_hielo.json) ·
+[Carámbanos avisados](dinamicas/carambanos_cumbres.json) ·
+[Cornisa progresiva](dinamicas/cornisa_fractura_progresiva_hielo.json) ·
+[Recorridos y verificación](worlds/hielo-fases-carambanos-cornisas.md).
+La velocidad abre una ruta alta, pero la frenada y la recuperación inferior son alternativas jugables. Se conservan llaves, faroles, secretos y colección.
+
 ## Volcán de Obsidiana · Puentes basculantes
 
 [Ficha de la dinámica](dinamicas/puentes_basculantes_obsidiana.json) ·
