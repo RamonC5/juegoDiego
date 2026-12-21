@@ -25,6 +25,9 @@ var _shelf_art: Texture2D
 var _piston_art: Texture2D
 var _enemy_submerged := false
 var _last_enemy_instance := 0
+var loose_deck: AnimatableBody2D
+var loose_home := Vector2.ZERO
+var _loose_load := 0.0
 
 
 func _ready() -> void:
@@ -53,7 +56,7 @@ func _ready() -> void:
 			_shelf(917, 482, 183)
 			_shelf(1145, 550, 143)
 			_shelf(232, 651, 204, true)
-			_shelf(471, 662, 212, true)
+			_shelf(471, 644, 212, true, true)
 			_shelf(722, 658, 174, true)
 			_shelf(927, 609, 163, true)
 			_bridge(422, 544, 374, false, 0)
@@ -76,9 +79,17 @@ func _ready() -> void:
 	queue_redraw()
 
 
-func _shelf(dx: float, y: float, width: float, recovery := false) -> void:
+func _shelf(dx: float, y: float, width: float, recovery := false, loose := false) -> void:
 	var deck := Rect2(start_x + dx, y, width, 18)
-	var body := StaticBody2D.new()
+	var body: StaticBody2D
+	if loose:
+		loose_deck = AnimatableBody2D.new()
+		loose_deck.name = "RepisaDeFundicionInestable"
+		loose_deck.sync_to_physics = true
+		loose_home = deck.get_center()
+		body = loose_deck
+	else:
+		body = StaticBody2D.new()
 	body.position = deck.get_center()
 	body.collision_layer = 1
 	body.collision_mask = 0
@@ -166,9 +177,12 @@ func _bind_actors() -> void:
 	if enemy_index >= 0 and enemy_index < stage.enemies.size():
 		var foe := stage.enemies[enemy_index]
 		var bridge := bridges[0]
-		bridge.enemy = foe
-		foe.platform_guard = true
-		foe.movement_bounds = Vector2(bridge.position.x - 113.0, bridge.position.x + 113.0)
+		if is_instance_valid(foe):
+			bridge.enemy = foe
+			foe.platform_guard = true
+			foe.movement_bounds = Vector2(bridge.position.x - 113.0, bridge.position.x + 113.0)
+		else:
+			bridge.enemy = null
 	_ready_for_load = true
 
 
@@ -192,8 +206,13 @@ func _set_active(value: bool) -> void:
 func _reset(at: Vector2) -> void:
 	if at.x <= start_x + 1340.0:
 		steam_clock = 0.0
+		if is_instance_valid(piston):
+			piston.call("read_chamber", 0.0, 0.0, false)
 		_intro = false
 		_ready_for_load = false
+		_loose_load = 0.0
+		if is_instance_valid(loose_deck):
+			loose_deck.transform = Transform2D(0.0, loose_home)
 		for bridge in bridges:
 			bridge.reset_bridge()
 
@@ -238,6 +257,19 @@ func _physics_process(delta: float) -> void:
 			"ALIVIADERO · Gira la válvula para bajar el magma. Un obsidionte mueve el primer puente. Si cruje la cadena del segundo, salta a la roca.",
 		]
 		stage.hint_requested.emit(tips[phase])
+	if is_instance_valid(loose_deck):
+		var supported := false
+		if hero.is_on_floor():
+			for i in hero.get_slide_collision_count():
+				if hero.get_slide_collision(i).get_collider() == loose_deck:
+					supported = true
+					break
+		# La repisa de rescate no se desploma ni lastima: cede unos
+		# centímetros y da una segunda oportunidad aunque se espere.
+		_loose_load = move_toward(_loose_load, 1.0 if supported else 0.0, delta * (2.1 if supported else 1.35))
+		var bend := 0.065 * sin(_loose_load * PI * 0.86)
+		# La sincronización física aplica una única transformación por paso.
+		loose_deck.transform = Transform2D(bend, loose_home + Vector2(0, _loose_load * 18.0))
 	if is_instance_valid(piston):
 		steam_clock = fposmod(steam_clock + delta, 4.65)
 		var charge := smoothstep(0.65, 1.65, steam_clock)

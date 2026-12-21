@@ -111,6 +111,8 @@ func _lever(at: Vector2) -> float:
 
 
 func _enemy_lever() -> float:
+	if not is_instance_valid(enemy):
+		return 0.0
 	var body := enemy as CharacterBody2D
 	if not _supported(body) or not body.is_visible_in_tree():
 		return 0.0
