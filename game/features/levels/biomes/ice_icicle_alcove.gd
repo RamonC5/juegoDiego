@@ -4,6 +4,9 @@ extends Node2D
 ## se apagan o quedan apoyados en la pista como rampa física.
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const WARNING_TIME := 0.62
+const DECISION_VARIANT := 2
+const DECISION_SNOW := Rect2(-290.0, 0.0, 150.0, 12.0)
+const QUICK_PASS_SPEED := 278.0
 const DROP_TIME := 0.39
 const IMPACT_TIME := 0.42
 const RESET_DISTANCE := 790.0
@@ -25,6 +28,7 @@ var _debris_live := false
 var _is_briefing := false
 var _rider: DiegoPlayer
 var _debris_briefed := false
+var _decision_briefed := false
 var _vaulted_from_ramp := false
 
 
@@ -97,6 +101,9 @@ func _physics_process(delta: float) -> void:
 			_reset()
 		return
 	if state == State.HANGING:
+		if variant == DECISION_VARIANT and feet.x < 0.0 and absf(feet.y) <= 70.0:
+			_offer_decision(hero, feet)
+			return
 		var approach := -signf(feet.x) * hero.velocity.x
 		var reference := hero.tuning.run_speed if hero.controls.automatic_run or hero.controls.held(&"run") else hero.tuning.walk_speed
 		var desired := lerpf(128.0, reference * 1.08, absf(hero.controls.horizontal()))
@@ -109,6 +116,8 @@ func _physics_process(delta: float) -> void:
 			if _is_briefing:
 				_is_briefing = false
 				stage.hint_requested.emit("La gruta de carámbanos · Mira la sombra. Cuando el hielo toque el suelo, salta por encima de las esquirlas.")
+		return
+	if state == State.WARNING and not _impact_visible():
 		return
 	if state == State.REST:
 		if keep_ramp and not _debris_live and (absf(feet.x) > 109.0 or feet.y < -41.0):
@@ -140,8 +149,30 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
+func _offer_decision(hero: DiegoPlayer, feet: Vector2) -> void:
+	if not _decision_briefed and feet.x > DECISION_SNOW.position.x - 110.0:
+		_decision_briefed = true
+		stage.hint_requested.emit("Refugio de nieve · Suelta el mando y espera a que caiga el carámbano. Con carrera firme, cruza sin parar.")
+	if not hero.is_on_floor() or not _impact_visible():
+		return
+	var in_snow := feet.x >= DECISION_SNOW.position.x and feet.x <= DECISION_SNOW.end.x and absf(feet.y) <= 6.0
+	var wants_run := hero.controls.automatic_run or hero.controls.held(&"run")
+	var choosing_wait := in_snow and (absf(hero.controls.horizontal()) < 0.28 		or (not wants_run and hero.velocity.x < QUICK_PASS_SPEED))
+	# A quick left-to-right run is past the shadow before the ice reaches
+	# head height. A late release remains recoverable with the normal jump.
+	var starting_crossing := feet.x < -72.0 and feet.x > -194.0 and hero.velocity.x > 62.0
+	if choosing_wait or starting_crossing:
+		_transition(State.WARNING)
+
+
+func _impact_visible() -> bool:
+	# Ask the camera displaying this canvas, not an arbitrary distance
+	# from Diego. A late camera pan or a menu cannot cause an unseen hit.
+	return get_viewport_rect().grow(5.0).has_point(get_global_transform_with_canvas() * Vector2(0.0, -15.0))
+
+
 func _strike(hero: DiegoPlayer, feet: Vector2, danger: Rect2) -> void:
-	if _struck:
+	if _struck or not _impact_visible():
 		return
 	# Tronco y pies de la cápsula; el espray decorativo no golpea.
 	var profile := Rect2(feet - Vector2(13.0, 64.0 if hero.crouching else 90.0),
@@ -243,8 +274,25 @@ func _draw() -> void:
 			draw_line(Vector2(-5, -388), Vector2(2, -408), Color("ffe8c9"), 2.5, true)
 			for i in 7:
 				var p := fmod(tension * 3.4 + float(i) * 0.193, 1.0)
-				var dot := Vector2(sin(float(i) * 2.4) * (9.0 + 26.0 * p), -383.0 + p * p * 135.0)
-				draw_circle(dot, 1.2 + float(i % 3) * 0.55, Color(0.90, 0.97, 1.0, 1.0 - p * 0.74), true, -1.0, true)
+				var drop := Vector2(wiggle + sin(float(i) * 2.4) * (1.3 + p * 13.0), -277 + p * p * 220.0)
+				var ink := Color(0.66, 0.88, 1.0, 1.0 - p * 0.74)
+				draw_line(drop - Vector2(0, 2.3 + p * 6.0), drop, ink, 2.6, true)
+				draw_circle(drop, 1.5 + float(i % 3) * 0.37, Color(0.91, 0.98, 1.0, ink.a), true, -1.0, true)
+	if variant == DECISION_VARIANT:
+		# A small stone overhang is outside the impact/patrol volume. It
+		# marks the optional stopping bay without adding a wall or input.
+		var brow := PackedVector2Array([Vector2(-414, -626), Vector2(-251, -608), Vector2(-154, -534),
+			Vector2(-186, -439), Vector2(-214, -351), Vector2(-200, -274), Vector2(-147, -194),
+			Vector2(-168, -158), Vector2(-235, -148), Vector2(-311, -139), Vector2(-342, -152),
+			Vector2(-355, -177), Vector2(-366, -289), Vector2(-394, -404)])
+		ART.facet(self, brow, Rect2(-414, -626, 269, 487), ART.GLACIER, Color("82a8c3"), Color("344967"))
+		draw_polyline(PackedVector2Array([Vector2(-359, -539), Vector2(-337, -438), Vector2(-313, -380),
+			Vector2(-304, -276), Vector2(-274, -223), Vector2(-266, -179), Vector2(-253, -151)]),
+			Color("b3d3e48c"), 2.4, true)
+		draw_polyline(PackedVector2Array([Vector2(-362, -287), Vector2(-343, -268), Vector2(-349, -215),
+			Vector2(-341, -184), Vector2(-315, -158), Vector2(-289, -143)]), Color("597b9aa8"), 2.0, true)
+		draw_polyline(PackedVector2Array([Vector2(-342, -152), Vector2(-311, -139), Vector2(-235, -148),
+			Vector2(-168, -158)]), Color("a6cde0a8"), 2.0, true)
 	if state in [State.WARNING, State.FALLING, State.IMPACT]:
 		_draw_impact_warning()
 	if state == State.FALLING:

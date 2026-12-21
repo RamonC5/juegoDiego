@@ -4,11 +4,15 @@ extends Node2D
 ## La galería inferior sigue abierta; no se teletransporta ni se arrastra a Diego.
 
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
+# First curved track shares its first trough with a real, flat braking bed.
+const LEARNING_SNOW := Rect2(1558.0, 571.0, 49.0, 12.0)
+const LEARNING_RETURN := [Vector2(374, 11), Vector2(414, -44), Vector2(473, -47),
+	Vector2(543, -38), Vector2(608, -17), Vector2(676, 0), Vector2(694, 1)]
 const SITES := [
 	# rect de recepción vacío = reutilizar la cornisa original a x=9530.
-	{"at": Vector2(1450, 600), "profile": [Vector2(0, 0), Vector2(50, 0), Vector2(99, -4),
-		Vector2(150, -18), Vector2(206, -43), Vector2(261, -78), Vector2(315, -112), Vector2(366, -121)],
-		"lip": 109.0, "speed": 127.0, "launch": Vector2(490, -720),
+	{"at": Vector2(1450, 600), "profile": [Vector2(0, -1), Vector2(48, -28), Vector2(76, -41), Vector2(108, -29),
+		Vector2(157, -29), Vector2(210, -51), Vector2(261, -81), Vector2(316, -112), Vector2(366, -121)],
+		"lip": 117.0, "speed": 151.0, "launch": Vector2(515, -760),
 		"tray": Rect2(1975, 448, 215, 30), "pickups": [Vector2(2050, 398)], "preview": Vector2(1780, 485)},
 	{"at": Vector2(8910, 540), "profile": [Vector2(0, 0), Vector2(38, 1), Vector2(82, 8),
 		Vector2(131, 14), Vector2(183, 4), Vector2(235, -22), Vector2(282, -53), Vector2(339, -62)],
@@ -46,6 +50,10 @@ func configure(number: int, stage: ForestStage) -> void:
 	var pickups: Dictionary = stage.get_meta(&"route_feature_pickups", {})
 	for at: Vector2 in layout.pickups:
 		pickups[at] = "derrape en la curva"
+	if _phase == 1:
+		# Reuse a ranked legacy slot for the safe return lane; no new
+		# collectible ID or increase to the number of rewards.
+		pickups[Vector2(2120.0, 478.0)] = "retorno de la bajada"
 	stage.set_meta(&"route_feature_pickups", pickups)
 	stage.set_meta(&"route_feature_preview", layout.preview)
 
@@ -56,16 +64,9 @@ func _ready() -> void:
 	_bank.collision_layer = 1
 	_bank.collision_mask = 0
 	add_child(_bank)
-	for i in range(profile.size() - 1):
-		# Segmentos contiguos sin paredes entre facetas de la curva.
-		var edge := SegmentShape2D.new()
-		edge.a = profile[i]
-		edge.b = profile[i + 1]
-		var solid := CollisionShape2D.new()
-		solid.shape = edge
-		solid.one_way_collision = true
-		solid.one_way_collision_margin = 8.0
-		_bank.add_child(solid)
+	_add_physical_profile(profile)
+	if _phase == 1:
+		_add_physical_profile(PackedVector2Array(LEARNING_RETURN))
 	if tray.has_area():
 		var landing := StaticBody2D.new()
 		landing.name = "ReceivingLedge"
@@ -82,6 +83,19 @@ func _ready() -> void:
 		landing.add_child(deck)
 
 
+func _add_physical_profile(path: PackedVector2Array) -> void:
+	for i in range(path.size() - 1):
+		# Segmentos contiguos sin paredes entre facetas de la curva.
+		var edge := SegmentShape2D.new()
+		edge.a = path[i]
+		edge.b = path[i + 1]
+		var solid := CollisionShape2D.new()
+		solid.shape = edge
+		solid.one_way_collision = true
+		solid.one_way_collision_margin = 8.0
+		_bank.add_child(solid)
+
+
 func attach(hero: DiegoPlayer) -> void:
 	if _player == hero:
 		return
@@ -93,6 +107,13 @@ func attach(hero: DiegoPlayer) -> void:
 
 func supports(feet: Vector2) -> bool:
 	var local := to_local(feet)
+	if _phase == 1:
+		for i in range(LEARNING_RETURN.size() - 1):
+			var a: Vector2 = LEARNING_RETURN[i]
+			var b: Vector2 = LEARNING_RETURN[i + 1]
+			if local.x >= a.x and local.x <= b.x \
+					and absf(local.y - lerpf(a.y, b.y, inverse_lerp(a.x, b.x, local.x))) <= 8.0:
+				return true
 	if tray.has_area() and local.x >= tray.position.x and local.x < tray.end.x 			and absf(local.y - tray.position.y) <= 6.0:
 		return true
 	var top := surface_y(local.x)
@@ -127,8 +148,10 @@ func accelerate_descent(hero: DiegoPlayer, delta: float) -> void:
 		if feet.x >= a.x and feet.x < b.x:
 			var grade := (b.y - a.y) / (b.x - a.x)
 			if grade * direction > 0.0:
+				var cap := 490.0 if _phase == 1 else 440.0
+				var slope_power := 1.15 if _phase == 1 else 0.88
 				var descent := maxf(absf(hero.velocity.x),
-					minf(440.0, absf(hero.velocity.x) + absf(grade) * hero.tuning.gravity * 0.88 * delta))
+					minf(cap, absf(hero.velocity.x) + absf(grade) * hero.tuning.gravity * slope_power * delta))
 				hero.velocity.x = direction * descent
 			return
 
@@ -181,6 +204,23 @@ func _draw() -> void:
 		var x: float = profile[-1].x - [71.0, 44.0, 26.0][j]
 		var y := surface_y(x)
 		draw_line(Vector2(x - 5, y + 2.3), Vector2(x + 2, y + 6.5), Color("efffff"), 2.0, true)
+	if _phase == 1:
+		var low := PackedVector2Array(LEARNING_RETURN)
+		for i in range(low.size() - 1):
+			var a := low[i]
+			var b := low[i + 1]
+			var face := PackedVector2Array([a, b, b + Vector2(0, 19.0), a.lerp(b, 0.54) + Vector2(0, 32.0), a + Vector2(0, 20.0)])
+			ART.facet(self, face, Rect2(a.x, minf(a.y, b.y), b.x - a.x, absf(a.y - b.y) + 32.0),
+				ART.GLACIER, Color("a6cde2"), Color("344f73"))
+			draw_line(a, b, Color("bbdfed"), 2.4, true)
+		var snow := Rect2(LEARNING_SNOW.position - position, LEARNING_SNOW.size)
+		var edge := PackedVector2Array([snow.position, Vector2(snow.end.x, snow.position.y),
+			snow.end + Vector2(-4, 2), snow.position + Vector2(13, 16), snow.position + Vector2(2, 9)])
+		ART.facet(self, edge, snow.grow(4), ART.POWDER, Color("fff7e6"), Color("9ab7c9"))
+		draw_line(snow.position, Vector2(snow.end.x, snow.position.y), Color("ece4d9"), 3.2, true)
+		for n in 9:
+			draw_circle(snow.position + Vector2(3.0 + n * 4.8, 4.2 + sin(n * 2.85) * 2.2), 0.95,
+				Color("adc9d9a8") if n % 2 == 0 else Color("ffffffcc"))
 	if tray.has_area():
 		var a := tray.position
 		var b := Vector2(tray.end.x, a.y)

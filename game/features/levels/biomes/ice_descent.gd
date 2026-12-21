@@ -8,9 +8,11 @@ var paths: Array[PackedVector2Array] = []
 var jump_gaps: Array[Vector2] = []
 var _surface: StaticBody2D
 var _briefed := false
+var _phase := 0
 
 
 func configure(left: float, right: float, phase: int, central: Rect2) -> void:
+	_phase = phase
 	position = Vector2(left, 600.0)
 	var span := right - left
 	if central.has_area():
@@ -83,7 +85,9 @@ func push_downhill(hero: DiegoPlayer, grade: float, delta: float) -> void:
 	if grade * hero.velocity.x <= 0.0:
 		return
 	var current := absf(hero.velocity.x)
-	var speed := maxf(current, minf(465.0, current + absf(grade) * hero.tuning.gravity * 0.90 * delta))
+	var cap := 525.0 if _phase <= 2 else 465.0
+	var gain := 1.16 if _phase <= 2 else 0.90
+	var speed := maxf(current, minf(cap, current + absf(grade) * hero.tuning.gravity * gain * delta))
 	hero.velocity.x = signf(hero.velocity.x) * speed
 
 
@@ -103,8 +107,9 @@ func boost_jump(hero: DiegoPlayer) -> void:
 		var on_middle := jump_gaps.size() == 2 and here.x >= jump_gaps[0].y - 3.0 			and here.x <= jump_gaps[1].x + 3.0 and absf(here.y + 98.0) < 6.0
 		if not riding and not on_middle:
 			continue
-		hero.velocity.x = maxf(absf(hero.velocity.x), 620.0) * toward
-		hero.velocity.y = minf(hero.velocity.y, -825.0)
+		var earned := smoothstep(285.0, 500.0, absf(hero.velocity.x)) if _phase <= 2 else 0.0
+		hero.velocity.x = maxf(absf(hero.velocity.x), 620.0 + earned * 64.0) * toward
+		hero.velocity.y = minf(hero.velocity.y, -825.0 - earned * 24.0)
 		return
 
 
