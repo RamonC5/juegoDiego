@@ -80,6 +80,11 @@ Las láminas muestran las tres fases por mundo: arriba la entrega anterior y aba
 [Comparación Bosque](comparativa-01.jpg) · [Comparación Hielo](comparativa-04.jpg) ·
 [Comparación Volcán](comparativa-08.jpg) · [Avisos en gris](avisos-gris.jpg).
 
+[Referencia en tres tiempos: 0.45, entrega anterior y revisión](referencia-045.jpg).
+En los tres puntos de la lámina coinciden coordenadas de Diego, cámara y resolución en los tres árboles.
+La referencia histórica sirve para contrastar composición y material, no para exigir el mismo terreno
+cuando las nuevas mecánicas necesitan bordes y apoyos distintos.
+
 Se revisaron 63 encuadres por versión y 18 tomas de avisos; 61 encuadres conservan la misma posición
 de cámara, y los otros dos muestran el cambio deliberado de 4-3. Las posiciones de inspección y sus
 estados físicos se mantienen. En 8-3, el encuadre general fija una coordenada y no representa
