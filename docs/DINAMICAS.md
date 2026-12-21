@@ -32,6 +32,14 @@ hacia un arrecife quebradizo.
 
 [Rediseño de Costa de Coral: patrullas, vuelos y rutas altas](worlds/costa-de-coral-ritmo.md).
 
+## Volcán de Obsidiana · Puentes basculantes
+
+[Ficha de la dinámica](dinamicas/puentes_basculantes_obsidiana.json) ·
+[Criterios y evidencias](pruebas/volcan/README.md).
+La carga en el extremo obliga a elegir el momento del salto. Si se pierde el
+equilibrio, la repisa inferior da una segunda oportunidad. El aprendizaje
+progresa del eje al pistón de vapor y a los anclajes bajo carga.
+
 ## Costa de Coral 2-3 · El faro de las mareas
 
 [Recorrido y secreto aprobado](niveles/world_02_level_03.json) · [Relevo de balsas](dinamicas/relevo_de_balsas.json) · [Plan de campaña](PLAN_CAMPAÑA.md). [Corazán](jefes/corazan.md) cierra el mundo tras las tres victorias.

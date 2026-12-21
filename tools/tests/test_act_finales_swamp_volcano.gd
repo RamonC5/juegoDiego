@@ -127,23 +127,37 @@ func _check_forge(number: int) -> void:
 	var forge: ObsidianVolcano = stage.get_meta(&"obsidian_act_finale", null)
 	if not check(is_instance_valid(forge) and forge.get("finale"), "8-%d: gran fragua en el recorrido real" % number):
 		return
-	var basic: Array[Rect2] = forge.call("supports_for", 1)
+	var route: Node2D = forge.get("bridge_route")
+	if not check(is_instance_valid(route), "8-%d: el acto final usa la ruta basculante real" % number):
+		return
+	var bridges: Array = route.get("bridges")
+	var rescue: Array = route.get("rescue_decks")
+	check(bridges.size() == (2 if number == 3 else 1) and not rescue.is_empty(),
+		"8-%d: puentes con repisas inferiores físicas" % number)
 	if number == 1:
-		check(basic.size() == 6 and basic[2].size.x > 166.0 and basic[2].position.y < basic[0].position.y - 60.0,
-			"8-1: cámara de refrigeración escalonada con descansillo ancho")
+		var all: Array = stage.get_meta(&"obsidian_tilting_bridges")
+		check(all.size() > 1 and int(all[0].get_meta(&"volcan_phase")) == 0,
+			"8-1: el primer puente se enseña sobre suelo seco")
 	elif number == 2:
-		check(forge.call("steam_indices") == [1, 4], "8-2: dos chimeneas activadas por peso abrazan la pasarela")
+		var piston: AnimatableBody2D = route.get("piston")
+		if not check(is_instance_valid(piston), "8-2: pistón físico junto al puente"):
+			return
+		stage.respawn_position = Vector2(forge.left_bank - 48.0, 600.0)
+		stage.respawn_player()
+		await step(72)
+		check(piston.get("gauge") > 0.1 and piston.get("lift") < 0.05, "8-2: se ve la presión antes de moverse")
+		await step(90)
+		check(piston.get("lift") > 0.94, "8-2: la bandeja sube tras el aviso")
 	else:
-		check(forge.call("steam_indices") == [2] and basic[2].position.y > basic[0].position.y + 45.0,
-			"8-3: el desagüe revela un cauce hundido y la otra válvula alimenta una chimenea")
-	var circuit := 2 if number == 2 else 1
-	var handle: Vector2 = forge.call("valve_position", circuit)
-	stage.respawn_position = handle
-	stage.respawn_player()
-	await step(8)
-	_vertical(1)
-	await step(58)
-	touch(11, MOVE, false)
-	check(forge.call("settled") and forge.get("mode") == circuit, "8-%d: se abre desde tierra con el gesto original" % number)
-	if number == 3:
-		check(forge.call("lava_surface") >= 880.0, "8-3: la lava que se ve deja el nuevo fondo físicamente descubierto")
+		var handle: Vector2 = forge.call("valve_position", 1)
+		stage.respawn_position = handle
+		stage.respawn_player()
+		await step(8)
+		check(bridges.back().deck_body.collision_layer == 0, "8-3: no se cruza antes de desviar el cauce")
+		_vertical(1)
+		await step(58)
+		touch(11, MOVE, false)
+		check(forge.call("settled") and forge.call("lava_surface") >= 880.0,
+			"8-3: el gesto clásico drena el cauce volcánico")
+		check(bridges.back().deck_body.collision_layer == 1 and bridges.back().breakable,
+			"8-3: emerge el puente con un anclaje que avisa antes de ceder")
