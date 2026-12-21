@@ -17,9 +17,12 @@ func _check(ok: bool, label: String) -> void:
 
 
 func _step(count: int) -> void:
+	# La simulación del cauce va a 60 pasos físicos por segundo incluso
+	# si el render va a 30. Esperar una imagen en cada vuelta saltaría
+	# uno de cada dos pasos y mediría otra ventana de la bola.
 	for i in count:
 		await physics_frame
-		await process_frame
+	await process_frame
 
 
 func _run() -> void:

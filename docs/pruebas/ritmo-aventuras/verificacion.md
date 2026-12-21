@@ -34,6 +34,11 @@
   ambas cámaras dio **80/80** por tasa con la segunda pasada, con controles
   normales y espejo. En Hielo el refugio de 4-2 se proyecta antes del salto
   en 960 × 540, sin que la salida quede bajo Acción o Salto.
+- La sonda de lava esperaba un cuadro renderizado tras cada paso de física:
+  a 30 imágenes saltaba un paso en cada vuelta y daba cinco falsos fallos
+  de temporización, presentes también sin las últimas correcciones. Ahora
+  cuenta pasos físicos y verifica el cauce y un impacto real: **66/66**
+  a cada tasa. No cambia la física del juego.
 - [Perfil intermedio reproducido con reloj real](perfil-intermedio.md).
   Los datos no equivalen a FPS estables en un dispositivo de juego.
 
