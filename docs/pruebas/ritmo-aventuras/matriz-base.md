@@ -77,3 +77,11 @@ XDG_DATA_HOME="$profile" godot --headless --path . \
 Para comparar con la base, usa el mismo script en una copia de `3ba3722`.
 El inventario etiqueta los pasos naturales que conservan ID de portón y no montan dianas;
 no cuenta las fichas antiguas de diana como mecanismos todavía activos.
+
+También se puede contrastar la entrada real desde la película y el selector:
+```bash
+profile=$(mktemp -d)
+XDG_DATA_HOME="$profile" godot --headless --path . --script tools/qa/ritmo/ruta_desde_portada.gd
+```
+Comprueba eventos de puntero en navegación de escritorio y gestos táctiles inyectados en partida,
+incluidas pausa y vuelta al mapa. No sustituye a la [primera partida en móvil físico](primera-partida.md).
