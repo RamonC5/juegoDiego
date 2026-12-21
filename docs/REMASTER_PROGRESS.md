@@ -65,3 +65,7 @@ Dos atlas transparentes con piezas individuales de espejo, pedales, contrapesos,
 ## Reparto e historia
 
 [Actuación y compatibilidad](remaster/actores.md). Diego y Tuti disponen de ocho poses nuevas. Se añadió trepa articulada y se revisaron las intervenciones de Luci, la montura, los diálogos de ruta, el prólogo y el rescate. Pasan 13 suites aisladas, con 824 comprobaciones numeradas. La verificación de píxeles en todas las prendas necesita el trabajo con render.
+
+## Actuación de la fauna
+
+[Registro de las 50 criaturas](remaster/fauna.md). Se integraron 40 anticipaciones de bioma, 10 gestos de galería, 12 proyectiles y cuatro ondas en seis atlas. Se verificaron los márgenes transparentes de las 50 poses y 12 suites locales con 8.750 comprobaciones, incluida la suspensión de actualizaciones fuera de cámara. Pendiente cotejar los fotogramas de movimiento y detección con render.

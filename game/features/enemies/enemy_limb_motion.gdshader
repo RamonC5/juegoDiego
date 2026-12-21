@@ -13,13 +13,22 @@ uniform vec2 region_extent = vec2(1.0);
 // La luz sigue el mundo, incluso al voltear la malla en un giro.
 uniform vec4 bounce : source_color = vec4(1.0, 0.88, 0.62, 1.0);
 uniform vec3 combat_light = vec3(0.0); // preparación, fase, impacto
+uniform vec4 near_eye = vec4(0.0);
+uniform vec4 far_eye = vec4(0.0);
+uniform float blink = 0.0;
 varying vec2 incident;
 varying vec4 tint;
+
+float lid_shift(vec2 position, vec4 eye) {
+	vec2 dist = (position - eye.xy) / max(eye.zw, vec2(0.0001));
+	return (eye.y - position.y) * (1.0 - smoothstep(0.65, 1.5, length(dist)));
+}
 
 void vertex() {
 	tint = COLOR;
 	incident = region_extent * vec2(0.021 * sign(MODEL_MATRIX[0].x), 0.034);
-	vec2 rest = (UV - region_origin) / max(region_extent, vec2(0.00001));
+	vec2 rest = UV;
+	UV = region_origin + rest * region_extent;
 	vec2 displacement = vec2(0.0);
 	// Recuento constante: más compatible con los controladores OpenGL ES de Android.
 	for (int i = 0; i < 8; i++) {
@@ -36,7 +45,10 @@ void vertex() {
 		vec2 rotated = vec2(c * relative.x - s * relative.y, s * relative.x + c * relative.y);
 		displacement += ((rotated - relative) / region_pixels + translations[i]) * weight;
 	}
-	VERTEX += displacement * region_extent * source_size;
+	if (blink > 0.0) {
+		displacement.y += 0.87 * blink * (lid_shift(rest, near_eye) + lid_shift(rest, far_eye));
+	}
+	VERTEX = (rest - vec2(0.5, 1.0) + displacement) * region_extent * source_size;
 }
 
 void fragment() {

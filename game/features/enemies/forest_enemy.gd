@@ -152,6 +152,8 @@ func has_visible_art() -> bool:
 func _physics_process(delta: float) -> void:
 	if not active:
 		return
+	if is_instance_valid(player):
+		_visual.reduced_motion = player.reduced_actor_motion
 	# Los enemigos lejanos suspenden rayos, sensores de control y animación.
 	if is_instance_valid(player) and absf(player.global_position.x - global_position.x) > SIMULATION_RANGE:
 		if behaviour == Behaviour.NOTICE or behaviour == Behaviour.CHASE:
@@ -470,8 +472,26 @@ func defeat(by_throw: bool) -> void:
 		tween.tween_property(_visual, "modulate:a", 0.0, 0.12)
 		tween.chain().tween_callback(queue_free)
 		return
-	tween.tween_property(_visual, "scale", Vector2(1.35, 0.2) * _scale, 0.14)
-	tween.tween_interval(0.22)
+	# El reloj de las articulaciones ya está detenido. El centro de masa
+	# se eleva con el lanzamiento y baja en el pisotón, sin mover sensores.
+	var rest := _visual.position
+	var direction := 1.0 if _visual.flip_h else -1.0
+	if _visual.reduced_motion:
+		tween.tween_property(_visual, "scale", Vector2(1.04, 0.27) * _scale, 0.14)
+		tween.tween_interval(0.22)
+	elif by_throw:
+		var shove := Vector2(direction * 13.0, -minf(24, _height * .38))
+		tween.tween_property(_visual, "position", rest + shove, .14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tween.parallel().tween_property(_visual, "rotation", direction * .39, .14)
+		tween.parallel().tween_property(_visual, "scale", Vector2(.88, 1.06) * _scale, .14)
+		tween.tween_property(_visual, "position", rest + Vector2(shove.x * 1.4, 0), .22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tween.parallel().tween_property(_visual, "rotation", direction * .75, .22)
+		tween.parallel().tween_property(_visual, "scale", Vector2.ONE * _scale * .62, .22)
+	else:
+		var breadth := 1.19 if _half_width > 28.0 else 1.35
+		tween.tween_property(_visual, "scale", Vector2(breadth, .18) * _scale, .14).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tween.tween_property(_visual, "scale", Vector2(1.14, .26) * _scale, .09)
+		tween.tween_property(_visual, "scale", Vector2(1.24, .20) * _scale, .13)
 	tween.tween_property(_visual, "modulate:a", 0.0, 0.25)
 	tween.tween_callback(queue_free)
 

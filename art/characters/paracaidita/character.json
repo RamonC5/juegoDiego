@@ -83,5 +83,23 @@
     "habitat": "air",
     "movement": "swing",
     "attack": "drop"
+  },
+  "remaster_pose": {
+    "pose": "anticipation",
+    "source": "game/assets/textures/characters/paracaidita/idle_v002.webp",
+    "atlas": "game/assets/textures/remaster/tell07_08.webp",
+    "cell_index": 4,
+    "frame_size": [
+      192,
+      192
+    ],
+    "pivot_px": [
+      96,
+      184
+    ],
+    "profile": "game/features/enemies/enemy_acting.gd",
+    "prompt": "art/levels/remaster/tell07_08.txt",
+    "review": "docs/remaster/fauna.md",
+    "test": "tools/tests/test_fauna_acting.gd"
   }
 }

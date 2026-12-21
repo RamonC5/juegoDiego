@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "character_id": "pinzamarea",
+  "display_name": "Pinzamarea",
+  "role": "enemy",
+  "world_ids": [
+    "world_02"
+  ],
+  "design_status": "proposed",
+  "visual_reference": "game/assets/textures/characters/pinzamarea/idle_v002.webp",
+  "frame_size": [
+    192,
+    192
+  ],
+  "pivot_px": [
+    96,
+    184
+  ],
+  "display_scale": "EnemyVisual.ACTING.relative_size",
+  "animations": [
+    "idle",
+    "patrol",
+    "anticipation",
+    "strike",
+    "recover",
+    "defeated"
+  ],
+  "motion": {
+    "technique": "raster_mesh",
+    "profile": "game/features/enemies/fauna/fauna_01_02.gd"
+  },
+  "generation": {
+    "tool": "image_gen",
+    "transparent_background": true,
+    "prompts": "art/levels/remaster/tell01_02.txt"
+  },
+  "validation": {
+    "alpha_and_padding": "passed",
+    "headless": "passed",
+    "physical_android": "pending"
+  },
+  "integration_status": "godot_checked",
+  "remaster_pose": {
+    "pose": "anticipation",
+    "source": "game/assets/textures/characters/pinzamarea/idle_v002.webp",
+    "atlas": "game/assets/textures/remaster/tell01_02.webp",
+    "cell_index": 6,
+    "frame_size": [
+      192,
+      192
+    ],
+    "pivot_px": [
+      96,
+      184
+    ],
+    "profile": "game/features/enemies/enemy_acting.gd",
+    "prompt": "art/levels/remaster/tell01_02.txt",
+    "review": "docs/remaster/fauna.md",
+    "test": "tools/tests/test_fauna_acting.gd"
+  }
+}
