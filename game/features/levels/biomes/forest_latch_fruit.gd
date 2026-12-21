@@ -5,6 +5,7 @@ extends Node2D
 signal plucked
 
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
+const FINISH := preload("res://game/features/levels/biomes/forest_mechanism_finish.gd")
 
 var active := true
 
@@ -23,11 +24,9 @@ func reset_fruit() -> void:
 
 
 func _draw() -> void:
-	draw_polyline(PackedVector2Array([Vector2(7, -15), Vector2(15, -48), Vector2(55, -66),
-		Vector2(111, -54), Vector2(177, -33)]), Color("4a4931"), 8.0, true)
-	draw_polyline(PackedVector2Array([Vector2(7, -15), Vector2(15, -48), Vector2(55, -67),
-		Vector2(111, -55), Vector2(177, -34)]), Color("b49762"), 3.0, true)
-	if not active:
-		draw_line(Vector2(7, -15), Vector2(15, -48), Color("879855"), 3.5, true)
-		return
-	ART.prop(self, ART.FRUIT, Vector2(0, -5), 56)
+	var branch_tie := Vector2(24, -98)
+	FINISH.woven_tether(self, branch_tie, Vector2(57, -61),
+		Vector2(7, -13) if active else Vector2(31, -48), 19, Color("e4c28e"))
+	FINISH.stamp(self, FINISH.KNOT, branch_tie - Vector2(17, 18), 35, Color("e2d5a5"))
+	if active:
+		ART.prop(self, ART.FRUIT, Vector2(0, -5), 56)

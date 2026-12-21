@@ -2,6 +2,8 @@ extends Node2D
 ## Ensaya sobre suelo firme antes de las tres ascensiones obligatorias
 ## a las copas con llave. Los secretos siguen independientes.
 
+const FINISH := preload("res://game/features/levels/biomes/forest_mechanism_finish.gd")
+const LANDING := preload("res://game/features/levels/biomes/forest_canopy_landing.gd")
 const TREE := preload("res://game/assets/textures/environments/bosque_esmeralda/canopy_tree_v001.png")
 
 var stage: ForestStage
@@ -47,8 +49,9 @@ func _build(phase: int) -> void:
 			var authored := stage.original_definition != null and EnemyEncounters.is_authored_adventure(stage.original_definition)
 			if authored:
 				branches[0].teaches_recovery = true
+				branches[0].illustrated_limb = true
 				branches[0].queue_redraw()
-				var lesson_crown := _crown(Rect2(start - 31.0, 346.0, 178.0, 27.0))
+				var lesson_crown := _crown(Rect2(start - 31.0, 346.0, 178.0, 27.0), true)
 				lesson_crown.name = "CopaDelRebote"
 				stage.set_meta(&"forest_recovery_lesson_crown", lesson_crown)
 				rewards[Vector2(start + 27.0, 293.0)] = "rama elástica"
@@ -71,7 +74,7 @@ func _build(phase: int) -> void:
 			right = left + 1000.0
 			_tree(Vector2(left + 3.0, 600.0), 388.0)
 			_tree(Vector2(left + 366.0, 600.0), 615.0)
-			_branch(Vector2(left + 116.0, 534.0))
+			_branch(Vector2(left + 116.0, 534.0), -1.0, true, true)
 			pocket_vine = ForestSwingingVine.new()
 			pocket_vine.position = Vector2(left + 338.0, 37.0)
 			pocket_vine.length = 145.0
@@ -80,7 +83,8 @@ func _build(phase: int) -> void:
 			pocket_vine.z_index = -2
 			pocket_vine.modulate = Color(1.25, 1.16, 0.96)
 			add_child(pocket_vine)
-			_crown(Rect2(left + 453.0, 319.0, 190.0, 28.0))
+			FINISH.hanging_anchor(self, pocket_vine.position, 194.0, 1.0, Color("d6cf9e"))
+			_crown(Rect2(left + 453.0, 319.0, 190.0, 28.0), true)
 			rewards[Vector2(left + 225.0, 325.0)] = "impulso hacia la liana"
 			rewards[Vector2(left + 545.0, 273.0)] = "copa tras la liana"
 			rewards[Vector2(left + 779.0, 274.0)] = "salto sobre Bananeco"
@@ -89,9 +93,11 @@ func _build(phase: int) -> void:
 			right = left + 813.0
 			_tree(Vector2(left + 27.0, 600.0), 420.0)
 			_tree(Vector2(left + 487.0, 600.0), 532.0)
-			_branch(Vector2(left + 106.0, 518.0))
-			_branch(Vector2(left + 351.0, 354.0), 1.0)
-			_crown(Rect2(left + 557.0, 193.0, 216.0, 31.0))
+			_branch(Vector2(left + 106.0, 518.0), -1.0, true, true)
+			_branch(Vector2(left + 351.0, 354.0), 1.0, true, true)
+			var upper := _crown(Rect2(left + 557.0, 193.0, 216.0, 31.0), true)
+			upper.name = "CopaDelDosel"
+			stage.set_meta(&"forest_canopy_upper_deck", upper)
 			rewards[Vector2(left + 483.0, 265.0)] = "nudo de la liana del dosel"
 			rewards[Vector2(left + 610.0, 143.0)] = "copa alta"
 			rewards[Vector2(left + 705.0, 143.0)] = "copa alta"
@@ -112,7 +118,8 @@ func _add_phase_signature() -> void:
 			_build_ramon_shortcut()
 			_build_fruit_branch()
 		3:
-			load("res://game/features/levels/biomes/forest_canopy_crossing.gd").install(stage, _x(11580.0))
+			load("res://game/features/levels/biomes/forest_canopy_crossing.gd").install(stage, _x(11580.0), branches[1],
+				stage.get_meta(&"forest_canopy_upper_deck"))
 			for i in stage.vine_crossings.size():
 				stage.vine_crossings[i].enable_gusts(0.45 + float(i) * 0.79)
 			_build_wind_shortcuts()
@@ -130,6 +137,7 @@ func _build_rebound_chain() -> void:
 	climb.deliberate_grip = false
 	climb.z_index = -2
 	add_child(climb)
+	FINISH.hanging_anchor(self, climb.position, 235.0, 1.0, Color("d6cf9e"))
 	bypass_vines.append(climb)
 	if is_instance_valid(stage.player):
 		stage.player.swinging_vines.append(climb)
@@ -251,18 +259,7 @@ func _build_wind_shortcuts() -> void:
 
 
 func _wind_anchor(x: float) -> void:
-	var atlas := AtlasTexture.new()
-	atlas.atlas = RootBridge.TEXTURE
-	atlas.region = Rect2(atlas.atlas.get_size() * Vector2(0.007, 0.26),
-		atlas.atlas.get_size() * Vector2(0.987, 0.52))
-	var branch := Sprite2D.new()
-	branch.texture = atlas
-	branch.position = Vector2(x, 68.0)
-	branch.scale = Vector2(462.0, 46.0) / atlas.region.size
-	branch.rotation = -0.035
-	branch.modulate = Color("d7d9bb")
-	branch.z_index = -4
-	add_child(branch)
+	FINISH.hanging_anchor(self, Vector2(x, 72.0), 252.0, 1.0, Color("c8c9a8"))
 
 
 func _build_ramon_shortcut() -> void:
@@ -351,19 +348,20 @@ func _x(authored_x: float) -> float:
 	return stage.route_pacing.project(authored_x)
 
 
-func _branch(at: Vector2, side: float = -1.0, fork := true) -> void:
+func _branch(at: Vector2, side: float = -1.0, fork := true, painted := false) -> void:
 	var branch := ForestSpringBranch.new()
 	branch.stage = stage
 	branch.position = at
 	branch.anchor_side = side
+	branch.illustrated_limb = painted
 	stage.add_child(branch)
 	if fork:
 		branch.add_to_group("route_choice_support")
 	branches.append(branch)
 
 
-func _crown(rect: Rect2) -> ForestCanopyBranch:
-	var branch := ForestCanopyBranch.new()
+func _crown(rect: Rect2, painted := false) -> ForestCanopyBranch:
+	var branch: ForestCanopyBranch = LANDING.new() if painted else ForestCanopyBranch.new()
 	branch.position = rect.position
 	branch.dimensions = rect.size
 	branch.z_index = -2

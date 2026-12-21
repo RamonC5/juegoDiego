@@ -9,9 +9,11 @@ const BEST_START := 0.13
 const BEST_END := 0.53
 const SUPPORT_WIDTH := 154.0
 
+const FINISH := preload("res://game/features/levels/biomes/forest_mechanism_finish.gd")
 const _SOURCE := Rect2(0.007, 0.26, 0.987, 0.52)
 var stage: ForestStage
 var teaches_recovery := false
+var illustrated_limb := false
 var _used_landing := false
 var anchor_side := -1.0
 var rest_position: Vector2
@@ -114,6 +116,10 @@ func _draw() -> void:
 	const STRIPS := 12
 	var bright := _boosted and _release > 0.0 or recovery_open()
 	var tint := Color(1.11, 1.09, 0.88) if bright else Color.WHITE
+	if illustrated_limb:
+		_draw_illustrated_limb(tint)
+		draw_set_transform(Vector2.ZERO)
+		return
 	var colors := PackedColorArray([tint, tint, tint, tint])
 	for i in STRIPS:
 		var t0 := float(i) / STRIPS
@@ -129,6 +135,40 @@ func _draw() -> void:
 				Vector2(x1, _SOURCE.end.y), Vector2(x0, _SOURCE.end.y)]), RootBridge.TEXTURE)
 	if teaches_recovery:
 		_draw_recovery_leaves()
+	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_illustrated_limb(tint: Color) -> void:
+	const STRIPS := 12
+	# El borde opaco del musgo coincide con el apoyo. La madera del extremo
+	# rígido anula el desplazamiento del cuerpo; el extremo sí cede con él.
+	var height := 94.0
+	var art := Rect2(-159.0, -height * FINISH.RIM, 246.0, height)
+	for i in STRIPS:
+		var a := float(i) / STRIPS
+		var b := float(i + 1) / STRIPS
+		FINISH.branch_ribbon(self, art, a, b,
+			-_dip * (1.0 - smoothstep(0.0, 0.43, a)),
+			-_dip * (1.0 - smoothstep(0.0, 0.43, b)), tint)
+	if teaches_recovery:
+		_draw_recovery_shoots()
+
+
+func _draw_recovery_shoots() -> void:
+	# Dos brotes de la rama se abren cuando la madera recupera altura.
+	# La silueta cambia también en gris; no es un contador ni una chispa.
+	var outside := clampf(_load_time / BEST_START, 0.0, 1.0) * 0.18
+	var opening := 1.0 if recovery_open() else outside
+	var origin := Vector2(58.0, 0.0)
+	var source := Rect2(31, 0, 109, 87)
+	for side: float in [-1.0, 1.0]:
+		draw_set_transform(Vector2(-anchor_side * origin.x, origin.y),
+			-anchor_side * (side * lerpf(0.50, 1.04, opening) + 0.22),
+			Vector2(-anchor_side * side, 1.0))
+		var size := lerpf(18.0, 31.0, opening)
+		draw_texture_rect_region(preload("res://game/assets/textures/environments/bosque_esmeralda/mechanisms/canopy_bud_v003.webp"),
+			Rect2(-size * 0.67, -size, size, size * 0.86), source,
+			Color("bcaf75").lerp(Color("f6f7c8"), opening), false, true)
 	draw_set_transform(Vector2.ZERO)
 
 

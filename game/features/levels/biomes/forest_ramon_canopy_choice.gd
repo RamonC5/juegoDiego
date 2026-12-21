@@ -1,6 +1,8 @@
 extends Node2D
 ## Ruta opcional de 1-2. El rearme es local al salto; no toca el guardado.
 
+const FINISH := preload("res://game/features/levels/biomes/forest_mechanism_finish.gd")
+const LANDING := preload("res://game/features/levels/biomes/forest_canopy_landing.gd")
 const WAIT_RECT := Rect2(477, 408, 148, 29)
 const RETRY_DELAY := 0.25
 const UPPER_EXIT_X := 651.0
@@ -21,7 +23,8 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	process_physics_priority = 12
 	z_index = -2
-	wait_deck = ForestCanopyBranch.new()
+	wait_deck = LANDING.new()
+	wait_deck.set("timber_light", Color("e4d6a5"))
 	wait_deck.name = "TroncoSeguro"
 	wait_deck.position = WAIT_RECT.position
 	wait_deck.dimensions = WAIT_RECT.size
@@ -92,11 +95,6 @@ func _find_patrol() -> void:
 
 
 func _draw() -> void:
-	var source := RootBridge.TEXTURE.get_size()
-	var bark := Rect2(source * Vector2(0.007, 0.26), source * Vector2(0.987, 0.52))
-	# Raíz de contrafuerte anclada hacia el árbol de la izquierda. Los huecos
-	# permanecen abiertos; no simula un obstáculo que aprisione al jugador.
-	draw_set_transform(Vector2(482, 426), -2.37)
-	draw_texture_rect_region(RootBridge.TEXTURE, Rect2(0, -18, 185, 42), bark, Color("a6a688"))
-	draw_set_transform(Vector2.ZERO)
-	draw_line(Vector2(491, 413), Vector2(608, 413), Color("dccb92ae"), 2.5, true)
+	# Contrafuerte arraigado en el pie del árbol. El extremo superior
+	# se apoya justo bajo la copa de espera que tiene la colisión real.
+	FINISH.stamp(self, FINISH.BRACE, Vector2(306, 411), 284, Color("c3bd98"))

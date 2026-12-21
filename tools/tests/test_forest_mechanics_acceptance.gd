@@ -233,12 +233,51 @@ func _canopy_choice() -> void:
 	var x := crossing.position.x
 	var vine: ForestSwingingVine = crossing.vine
 	var branch: ForestSpringBranch = stage.get_node("ForestSpringRoute").branches[1]
-	hero.respawn(Vector2(x + 106.0, 600.0))
+	hero.respawn(Vector2(x - 180.0, 600.0))
 	hero.controls.full_jump = true
+	var lower_hint := [false]
+	stage.hint_requested.connect(func(text: String):
+		if text.begins_with("La rama baja lleva"):
+			lower_hint[0] = true)
 	await _step(6)
+	hero.controls.set_virtual_axis(1.0)
+	for tick in 100:
+		await _step(1)
+		if hero.position.x >= x + 87.0:
+			break
+	hero.controls.set_virtual_axis(0.0)
+	await _step(8)
+	_check(lower_hint[0] and hero.is_on_floor(),
+		"1-3: la bifurcación se anuncia con la cámara normal desde el sendero, sin atascarlo")
 	await _guided_jump(Vector2(x + 106.0, 518.0))
 	await _guided_jump(branch.rest_position)
 	_check(_on_floor_with(branch), "1-3: dos saltos llevan a la rama del cruce por contacto real")
+	# Cámara de juego real, no el encuadre forzado de una captura. El ahuecado
+	# descolgaba la sombra al fondo pantalla; este apoyo es donde se decide.
+	var seen := false
+	for tick in 250:
+		await _step(1)
+		if crossing.state != CANOPY.State.WARNING:
+			continue
+		var t: float = crossing.elapsed / CANOPY.WARNING_TIME
+		var point: Vector2 = crossing.warning_contact_points(t)[0]
+		var screen_point: Vector2 = crossing.get_global_transform_with_canvas() * point
+		var viewport := Rect2(Vector2.ZERO, Vector2(1280, 720)).grow(-32.0)
+		var below := crossing.to_local(branch.global_position).y
+		var net_offscreen: bool = not crossing._visible(Vector2(650, crossing.net_y(650)))
+		if viewport.has_point(screen_point) and absf(point.y - below - 13.0) < 0.1 and net_offscreen:
+			seen = true
+			break
+	_check(seen, "1-3: la sombra cae en la rama visible al llegar desde abajo, incluso con la red fuera de cámara")
+	if seen:
+		var frame_time: float = crossing.elapsed
+		var perch: Vector2 = crossing._bird.position
+		paused = true
+		await _step(12)
+		_check(crossing.elapsed == frame_time and crossing._bird.position == perch,
+			"1-3: pausar congela el aviso y la pose del ave")
+		paused = false
+
 	await _grip(vine, false)
 	_check(hero.attached_vine == vine, "1-3: llega al agarre real desde la rama usando Arriba")
 	hero.controls.set_virtual_action(&"climb_up", false)

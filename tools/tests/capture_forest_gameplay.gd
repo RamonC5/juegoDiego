@@ -2,6 +2,7 @@ extends SceneTree
 ## Frames from the real scenes with local staging near each mechanic.
 ## These captures do not certify a complete traversal.
 
+const STORY := preload("res://game/features/story/campaign_story.gd")
 const CLEANUP := preload("res://tools/tests/audio_cleanup.gd")
 var output_dir: String
 var failed := 0
@@ -17,6 +18,8 @@ func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	output_dir = "user://forest-gameplay" if args.is_empty() else args[0]
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(output_dir))
+	# Se comparan los mecanismos en una sesión que ya vio el prólogo.
+	STORY.introduction_seen = true
 	var collections := CollectionProgress.new("user://forest-gameplay-preview-%d" % OS.get_process_id())
 	var progress := LevelProgress.new("user://forest-gameplay-progress-%d" % OS.get_process_id())
 	for phase in range(1, 4):
@@ -57,6 +60,10 @@ func _run() -> void:
 
 
 func _branch(hero: DiegoPlayer, branch: ForestSpringBranch) -> void:
+	# La cámara conserva sus parámetros de juego. Dejamos expirar la señal
+	# de historia antes de encuadrar el ejercicio de timing.
+	hero.respawn(Vector2(branch.rest_position.x - 143.0, 600.0))
+	await _ticks(296)
 	hero.respawn(Vector2(branch.rest_position.x, 600.0))
 	await _ticks(7)
 	await _press(hero, &"jump")
@@ -95,6 +102,7 @@ func _fruit(hero: DiegoPlayer, stage: ForestStage, approach: ForestSpringBranch)
 	main.settings.classic_touch = true
 	main.settings.left_handed = true
 	main.touch.refresh()
+	_save("1-2-fruto-tensado")
 	var jump: Vector2 = main.touch.control_rect(&"jump").get_center()
 	_touch(jump, true)
 	await _ticks(4)
@@ -120,7 +128,7 @@ func _bird(hero: DiegoPlayer, stage: ForestStage, branch: ForestSpringBranch) ->
 	for i in 145:
 		await physics_frame
 		if int(cross.get("state")) == 1 and float(cross.get("elapsed")) > 0.45:
-			await _save("1-3-sombra-y-red")
+			await _save("1-3-sombra")
 			break
 		if i == 144:
 			_miss("aviso 1-3")
