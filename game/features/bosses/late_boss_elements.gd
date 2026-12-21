@@ -3,6 +3,7 @@ extends Node2D
 ## al escenario, no a la ventana. Los apoyos laterales dejan el suelo transitable.
 
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
+const LEDGE := preload("res://game/features/levels/painted_ledge.gd")
 const LOG_CENTER := Vector2(476.0, 486.0)
 const WIND_POCKETS := [Rect2(278.0, 364.0, 112.0, 231.0), Rect2(596.0, 356.0, 118.0, 240.0)]
 const C := Color("75563d")
@@ -102,9 +103,10 @@ func _draw() -> void:
 			draw_set_transform(LOG_CENTER, tilt)
 			ART.facet(self, PackedVector2Array([Vector2(-82, 0), Vector2(80, 0), Vector2(76, 15), Vector2(-74, 19)]),
 				Rect2(-82, 0, 164, 19), ART.MANGROVE, Color("f0c897"), Color("81614b"))
+			LEDGE.paint(self, 6, Vector2(-82, 0), 164, 24)
 			draw_line(Vector2(-80, 1), Vector2(77, 1), Color("fee0b3"), 2.5, true)
 			for x in [-65.0, 65.0]:
-				draw_line(Vector2(x, 2), Vector2(x, 17), Color("cba679"), 5.0, true)
+				ART.prop(self, ART.ROPE_KNOT, Vector2(x, 11), 24)
 			draw_set_transform(Vector2.ZERO)
 			ART.rivet(self, LOG_CENTER + Vector2(0, 9), 9, Color("d3c080"))
 			if loaded_charge >= 0.32:
@@ -115,14 +117,13 @@ func _draw() -> void:
 				ART.slab(self, Rect2(x - 25.0, 594.0, 50.0, 9.0), ART.BRONZE, Color("d9c2a3"))
 				for side in [-16.0, 0.0, 16.0]:
 					draw_line(Vector2(x + side, 597), Vector2(x + side + 5.0, 593), Color("463e5d"), 2.2, true)
+				ART.prop(self, ART.WING, Vector2(x, 590), 40, Color.WHITE if air_lift else Color("afa6ad"))
 				if air_lift:
 					_draw_wind(jet)
 		"amatista":
 			for at in [218.0, 504.0, 797.0]:
 				var foot := Vector2(at, 593)
-				ART.facet(self, PackedVector2Array([foot + Vector2(-26, 6), foot + Vector2(-16, -12),
-					foot + Vector2(6, -21), foot + Vector2(26, 6)]), Rect2(foot.x - 26.0, foot.y - 21.0, 52.0, 27.0),
-					ART.AMETHYST, Color("e4bafa"), Color("704b97"))
+				ART.prop(self, ART.QUARTZ, foot - Vector2(0, 8), 42)
 		"calderon":
 			var charge := clampf(boss.elapsed / boss.warning_seconds(), 0.0, 1.0) if boss.state == CampaignBoss.State.WARNING \
 				else float(boss.state == CampaignBoss.State.ATTACK)
@@ -132,9 +133,7 @@ func _draw() -> void:
 				for off in [-23.0, 0.0, 23.0]:
 					draw_line(at + Vector2(off, 4), at + Vector2(off + 7, 0), Color("3c2829"), 3, true)
 				var dial := at + Vector2(36, -22)
-				draw_circle(dial, 13, Color("432b2e"), true, -1, true)
-				draw_arc(dial, 10.0, PI, TAU, 15, Color("edc49f"), 2, true)
-				draw_line(dial, dial + Vector2.from_angle(lerpf(PI, TAU, charge)) * 8.0, Color("fff3d4"), 2.4, true)
+				ART.gauge(self, dial, charge, 43)
 			for x in [376.0, 686.0]:
 				ART.slab(self, Rect2(x - 27.0, 592.0, 54.0, 8.0), ART.IRON, Color("8c8586"))
 				draw_line(Vector2(x - 20, 591), Vector2(x + 20, 591), Color("c9e8e4"), 2.1, true)

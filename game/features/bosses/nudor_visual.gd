@@ -1,7 +1,9 @@
 class_name NudorVisual
 extends Node2D
-## Dos poses raster con mallas y articulaciones independientes de la colisión.
+## Cuatro poses raster con mallas y articulaciones independientes de la colisión.
 
+const ACTION := preload("res://game/features/bosses/guardian_action.gd")
+const CUES := ["idle", "intro", "warn", "attack", "warn", "attack", "open", "hurt", "defeated"]
 const READABILITY := preload("res://game/features/bosses/guardian_readability.gd")
 const ART: Texture2D = preload("res://game/assets/textures/characters/nudor/poses_v001.png")
 var closed: EnemyVisual
@@ -11,6 +13,7 @@ var _pose: float = 0.0
 var _wrists: float = 0.0
 var _load: float = 0.0
 var reduced_motion: bool = false
+var _action: ACTION
 var _clarity: READABILITY
 
 
@@ -26,6 +29,8 @@ func _ready() -> void:
 			closed = actor
 		else:
 			opened = actor
+	_action = ACTION.new("nudor")
+	add_child(_action)
 	_clarity = READABILITY.new()
 	add_child(_clarity)
 	reset_pose()
@@ -84,8 +89,11 @@ func advance_pose(delta: float, state: int, elapsed: float, warning: float, phas
 	if state == NudorBoss.State.HURT:
 		rotation = BossBodyMotion.recoil(elapsed, 0.92) * 0.06 * accent
 	elif state == NudorBoss.State.DEFEATED:
-		scale.y = move_toward(scale.y, 0.68, delta * 0.4)
-		rotation = move_toward(rotation, -0.08, delta * 0.15)
+		rotation = 0.0
 	else:
 		rotation = BossBodyMotion.follow(rotation, _load * 0.052 * accent, 5.0, delta)
+	var pattern := "slam" if state in [NudorBoss.State.SLAM_WARNING, NudorBoss.State.SLAM] else "sweep"
+	var alternate := _action.perform(CUES[state], pattern, phase, elapsed, charge, reduced_motion)
+	closed.visible = not alternate and _opening < 1.0
+	opened.visible = not alternate and _opening > 0.0
 	_clarity.paint(opened, "nudor", _opening if state == NudorBoss.State.OPEN else 0.0)

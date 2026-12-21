@@ -57,3 +57,7 @@ Se ha importado fx.webp, con 16 imágenes transparentes. PaintedFX selecciona un
 ## Materiales de mecanismos compartidos
 
 Dos atlas transparentes con piezas individuales de espejo, pedales, contrapesos, poleas, cierres y símbolos de resonancia. El material de mecanismos contiene también una esfera de presión con aguja dinámica. Sirve tanto a los puzles como a las arenas y el reencuentro. Los componentes ilustrados se superponen a los cuerpos físicos originales.
+
+## Guardianes y arenas
+
+[Poses y señales de los ocho combates](remaster/guardianes.md). Diecinueve ilustraciones nuevas, incluidos ocho repliegues y tres ataques propios de Calderón. Las pruebas aisladas de pose y las otras ocho suites de combate suman 834 verificaciones. Quedan la lectura en secuencia con render y el contraste en dispositivo.

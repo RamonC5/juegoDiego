@@ -2,6 +2,7 @@ extends CampaignBoss
 ## Los retos de Ruinas y Cumbres usan el suelo de su mundo, no botones nuevos:
 ## agacharse o aterrizar orienta el espejo; la nieve devuelve la tracción.
 
+const PAINT := preload("res://game/core/components/painted_fx.gd")
 const SOLAR_PLATES: Array[Vector2] = [Vector2(465, 600), Vector2(702, 600)]
 const SOLAR_REFLECTOR := Vector2(608, 398)
 const ICE_REGION := Rect2(371, 583, 354, 28)
@@ -165,9 +166,16 @@ func _draw_solar() -> void:
 		var box := Rect2(plate - Vector2(36, 12), Vector2(72, 12))
 		STONE.slab(self, box, STONE.BRONZE, Color("d7ac63"))
 		draw_line(box.position, Vector2(box.end.x, box.position.y), LIGHT if _last_reflector != i else Color("fff7cf"), 2.4, true)
-		draw_arc(plate - Vector2(0, 8), 13, PI, TAU, 15, LIGHT, 2.2, true)
+		var pressed := reflection_plate == i
+		var pedal := plate - Vector2(0, 8 if pressed else 17)
+		STONE.prop(self, STONE.PEDAL, pedal, 49.0, Color.WHITE if pressed else Color("f6daaf"))
+		if _crouch_plate == i and _crouch_hold > 0.0:
+			var progress := clampf(_crouch_hold / 0.17, 0.0, 1.0)
+			draw_arc(pedal, 24.0, -PI * 0.5, TAU * progress - PI * 0.5, 24, LIGHT, 2.4, true)
 		if reflection_plate == i:
-			draw_line(plate - Vector2(10, 7), plate + Vector2(10, -7), Color.WHITE, 2.4, true)
+			var tick := PackedVector2Array([pedal + Vector2(-9, -5), pedal + Vector2(-2, 1), pedal + Vector2(11, -11)])
+			draw_polyline(tick, Color("422a23"), 6.0, true)
+			draw_polyline(tick, Color.WHITE, 2.6, true)
 	var mirror := to_local(SOLAR_REFLECTOR)
 	var foot := to_local(Vector2(SOLAR_REFLECTOR.x, 530.0))
 	var stand := Rect2(mirror + Vector2(-14, 8), Vector2(28, foot.y - mirror.y - 8))
@@ -197,14 +205,19 @@ func _draw_solar() -> void:
 
 
 func _draw_mirror(at: Vector2, turned: bool) -> void:
-	var tilt := 14.0 if turned else -14.0
-	var disc := PackedVector2Array([at + Vector2(-32, tilt - 9), at + Vector2(25, -tilt - 9),
-		at + Vector2(32, -tilt + 8), at + Vector2(-24, tilt + 8)])
-	STONE.facet(self, disc, Rect2(at - Vector2(34, 24), Vector2(68, 48)),
-		STONE.BRONZE, Color("e7c780"), Color("976842"))
-	draw_polyline(PackedVector2Array([disc[0], disc[1], disc[2], disc[3], disc[0]]), Color("ffebaa"), 2.8, true)
-	draw_circle(at, 5, Color("4d3827"), true, -1.0, true)
-	draw_circle(at, 2.3, LIGHT, true, -1.0, true)
+	var armed := state == State.WARNING and attack == "strike"
+	var charge := clampf(elapsed / warning_seconds(), 0.0, 1.0) if armed else 0.0
+	var tilt := -0.32 if not turned else (0.50 if reflection_plate == 0 else -0.65)
+	draw_set_transform(at, tilt)
+	STONE.prop(self, STONE.MIRROR, Vector2.ZERO, 94.0, Color.WHITE if armed or turned else Color("dfd0c0"))
+	if armed or turned:
+		var shine := Vector2(7.0 if reduced_motion else lerpf(-14, 14, charge), -10)
+		PAINT.stamp(self, PAINT.STAR, shine, 16.0 + 11.0 * charge)
+	draw_set_transform(Vector2.ZERO)
+	if armed:
+		draw_arc(at, 45, -PI * 0.5, TAU * charge - PI * 0.5, 36, LIGHT, 2.5, true)
+	if turned:
+		STONE.prop(self, STONE.SCARAB, at + Vector2(0, 51), 39.0)
 
 
 func _draw_ice() -> void:
@@ -224,6 +237,8 @@ func _draw_ice() -> void:
 		bend + Vector2(-15, -24), bend + Vector2(18, -20), bend + Vector2(38, -7)])
 	draw_polyline(rim, Color("29495d"), 8.0, true)
 	draw_polyline(rim, Color("f3cf96") if bent_charge and state == State.WARNING else FROST, 3.8, true)
+	if state == State.ATTACK and attack == "charge" and not reduced_motion:
+		PAINT.stamp(self, PAINT.SHARDS, to_local(Vector2(traveling_x + 102, 573)), 63.0)
 	if state == State.WARNING and attack == "charge":
 		var end := to_local(Vector2(travel_end_x(), 552.0))
 		draw_line(end, end + Vector2(0, 40), Color("ffedc5"), 3.2, true)
