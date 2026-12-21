@@ -145,3 +145,11 @@ cruce rápido. Además, a 60 FPS fijos: cauce **66/66**, viento y calor
 `--actual`. No es un cronometraje de una persona ni una prueba de Android
 físico, y las mediciones de rendimiento del primer candidato no se
 atribuyen a esta revisión.
+
+### Lectura independiente a 960 × 540
+
+[Cuatro mandos y dos respiraderos en color y gris](volcan-lectura-960.webp).
+El banco conserva dos ruedas interiores y dos palancas exteriores separadas; cada tubo
+vuelve a la cámara que gobierna. La sonda independiente de tacto normal y espejo pasó
+80/80 a ambas cadencias simuladas. El aviso y el refugio se ven sin quedar bajo los
+mandos en el encuadre probado. No equivale al juego en móvil físico.
