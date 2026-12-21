@@ -16,15 +16,25 @@ En total no se recrean **16 dianas de portón** y sus puestos de piña; las defi
 
 La cobertura deja 73 px reales entre techo y suelo, frente a la cápsula de 98 px de pie y 58 px agachado; no modifica el personaje. Las ramas, corteza, nudos y copa reutilizan las ilustraciones de la revisión del Bosque. Plumín conserva su aviso sobre la rama visible y no ataca a Diego desde fuera de cámara. El contrapeso solo contabiliza estar agarrado a esa liana; el mero acercamiento o soltar antes no abre el puente.
 
+## Capturas desde la cámara de juego
+
+- 1-1: [ventana de la rama](bosque/1-1-rama-timing.jpg) y [contacto en la copa](bosque/1-1-copa-alta.jpg).
+- 1-2: [cruzar agachado bajo el tronco](bosque/1-2-bajo-el-tronco.jpg) y [el puente abierto por la liana](bosque/1-2-puente-tensado.jpg). Contrapeso en tres momentos: [antes](bosque/1-2-contrapeso-reposo.jpg), [agarre](bosque/1-2-contrapeso-agarrado.jpg) y [pisada](bosque/1-2-contrapeso-paso.jpg).
+- 1-3: [contacto con la red al llegar desde abajo](bosque/1-3-cruce-por-la-red.jpg).
+
+Las tomas empiezan cerca del encuentro para ver la decisión; todos los apoyos se alcanzan jugando. La toma de la cubierta incluye la estela visual del gesto táctil activo.
+
 ## Verificación y límites
 
-| Aventura | Base 30/60 | Candidato, recorrido desde el inicio (60 FPS) |
+| Aventura | Base 30/60 | Candidato, recorrido desde el inicio (30/60 FPS) |
 |---|---:|---:|
 | 1-1 | 260,48 s | 236,92 s |
 | 1-2 | 424,30 s | 391,97 s |
 | 1-3 | 460,23 s | 427,25 s |
 
-El ensayo conduce a Diego con controles, aísla combate y prueba cada farol provocando una derrota controlada **después** del contacto. Registra tres llaves reales, no curación, pausa en salto, perfil recargado y llegada a la arena de Nudor sin escribir una victoria. Algunas pruebas focales colocan al personaje antes de la bifurcación y comprueban con colisión los pasos alto y bajo, el modo espejo, el aviso y la carga del puente. El guion del barranco predice el salto desde la fase real de las cuerdas y, si falla, solo usa su recuperación normal; no toca velocidades, colisiones ni el reloj de las lianas reales.
+La aceptación de campaña pasó 176/176 en las dos tasas; la suite focal de cobertura, rama, red y contrapeso pasó 51/51. El ensayo conduce a Diego con controles, aísla combate y prueba cada farol provocando una derrota controlada **después** del contacto. Registra tres llaves reales, no curación, pausa en salto, perfil recargado y llegada a la arena de Nudor sin escribir una victoria. Algunas pruebas focales colocan al personaje antes de la bifurcación y comprueban con colisión los pasos alto y bajo, el modo espejo, el aviso y la carga del puente. El guion del barranco predice el salto desde la fase real de las cuerdas y, si falla, solo usa su recuperación normal; no toca velocidades, colisiones ni el reloj de las lianas reales.
+
+La sonda con fauna local **activa** y sin invulnerabilidad de prueba pasó 24/24 a 30 y 60 FPS. Cruza el techo bajo Bananeco y sujeta la liana junto a Avellanín en marcha y en carrera, con tres desfases de entrada. En seis ensayos bajos se ve el aviso de Trompiz, se salta por delante y se cruza antes de su siguiente ataque sin matarlo. También se pisa el puente de contrapeso en ambos sentidos, conservando el receptor desactivado; la sonda de farol anterior y posterior es independiente. No se toca el reloj ni la vida de la fauna para conseguir los cruces.
 
 Estos tiempos son **simulados**, no una primera partida humana y no certifican el presupuesto de 9,2–10,94 minutos de 1-1 ni los 18–22 estimados de 1-2/1-3. Sigue pendiente medir duración, lectura y fatiga de los controles en un teléfono físico con el público objetivo. El contraste de peajes tampoco equivale a declarar que el 80 % de la experiencia es distinto.
 
@@ -33,10 +43,12 @@ python3 .agents/skills/crear-dinamicas-salto-heroes/scripts/validar_dinamicas.py
   docs/niveles/world_01_level_0{1,2,3}.json \
   docs/dinamicas/{enlazar_alturas_bosque,cobertura_contrapeso_bosque,paso_red_bosque}.json
 for fps in 30 60; do
-  for suite in test_forest_rhythm_passes test_forest_mechanics_acceptance test_forest_campaign_acceptance; do
+  for suite in test_forest_rhythm_passes test_forest_rhythm_pressure test_forest_mechanics_acceptance test_forest_campaign_acceptance; do
     godot --headless --path . --fixed-fps "$fps" --script "tools/tests/$suite.gd"
   done
 done
 godot --path . --rendering-method gl_compatibility --resolution 1280x720 --fixed-fps 60 \
   --script tools/tests/test_forest_rhythm_passes.gd -- --capturas=/tmp/bosque-ritmo
+godot --path . --rendering-method gl_compatibility --resolution 1280x720 --fixed-fps 60 \
+  --script tools/tests/test_forest_rhythm_pressure.gd -- --capturas-contrapeso=/tmp/bosque-contrapeso
 ```

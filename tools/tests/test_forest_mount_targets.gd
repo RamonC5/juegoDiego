@@ -113,7 +113,12 @@ func _run() -> void:
 	await _step(80)
 	_check(is_instance_valid(opened) and opened.state == RootBridge.State.OPEN and not opened._shape.disabled,
 		"El puente despliega su apoyo físico normal")
-	var high := _target(&"copas01a")
+	# El tramo anterior de la fruta ya no tiene su doble diana; la
+	# repisa de Brotes del amanecer conserva un ensayo elevado equivalente.
+	var high := _target(&"copas04a")
+	if not _check(is_instance_valid(high), "La siguiente diana elevada sigue existiendo"):
+		await _finish_target_test()
+		return
 	main.settings.classic_touch = true
 	main.settings.left_handed = true
 	pad.refresh()

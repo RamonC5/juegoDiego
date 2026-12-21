@@ -79,7 +79,7 @@ func restore_state(_previous: Array[StringName]) -> void:
 
 
 func activate_station(_id: StringName) -> void:
-	# No hay receptor de lanzamiento en estos tres tramos.
+	# Los ID documentan el tramo; aquí no queda receptor de portón.
 	pass
 
 
@@ -150,7 +150,9 @@ func _tension_vine() -> void:
 
 
 func _attach_tension() -> void:
-	if is_instance_valid(counterweight) and is_instance_valid(stage.player) 			and not stage.player.swinging_vines.has(counterweight):
+	if not is_instance_valid(counterweight) or not is_instance_valid(stage.player):
+		return
+	if not stage.player.swinging_vines.has(counterweight):
 		stage.player.swinging_vines.append(counterweight)
 
 
@@ -210,7 +212,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _update_tension(hero: DiegoPlayer, delta: float) -> void:
-	if not is_instance_valid(tension_bridge) or not is_instance_valid(counterweight) 			or tension_bridge.state != RootBridge.State.CLOSED:
+	if not is_instance_valid(tension_bridge) or not is_instance_valid(counterweight):
+		return
+	if tension_bridge.state != RootBridge.State.CLOSED:
 		return
 	if hero.attached_vine != counterweight:
 		tension_seconds = 0.0

@@ -329,9 +329,12 @@ func _new_transport(visual_only: bool = false) -> ForestMovingPlatform:
 func _build_root_gates() -> void:
 	for definition in DEFINITION.root_gates:
 		var script_name: String = {"world_03": "sun_gate", "world_05": "crystal_gate"}.get(DEFINITION.world_id, "")
-		var natural_passage := _authored_campaign and DEFINITION.world_id == "world_01" 				and definition.gate_id in [&"raices_04", &"raices_06",
-					&"copas_porton_01", &"copas_porton_07", &"copas_porton_11",
-					&"raices_porton_02", &"raices_porton_07", &"raices_porton_12"]
+		var natural_passage := (
+			_authored_campaign and DEFINITION.world_id == "world_01"
+			and definition.gate_id in [&"raices_04", &"raices_06",
+				&"copas_porton_01", &"copas_porton_07", &"copas_porton_11",
+				&"raices_porton_02", &"raices_porton_07", &"raices_porton_12"]
+		)
 		if natural_passage:
 			script_name = "forest_rhythm_passage"
 		var gate := _native_node(script_name) as ForestRootGate
