@@ -49,3 +49,7 @@ Ocho cornisas ilustradas en terrain.webp. El atlas aporta extremos de raíz, cor
 ## Pinceladas compartidas
 
 Se ha importado fx.webp, con 16 imágenes transparentes. PaintedFX selecciona una región de 160 px por referencia. Se comparte entre escena, desplazamiento y combate, sin emitir nodos. Se retoman en paralelo fauna, guardianes, actores, mecanismos, menús y galería. Las importaciones locales incluyen los atlas de galería, retirada, piezas móviles e interfaz.
+
+## Regreso en el emulador
+
+[Validación 315](https://github.com/RamonC5/juegoDiego/actions/runs/50694454789) ya no muestra errores de Java ni vuelve a la portada. El mapa reaparece y después se registra OnGodotTerminating. Estaba activa la salida automática del motor al pulsar Atrás además de los controladores de cada pantalla. Desactivar la salida automática permite que cada pantalla gestione Atrás. Se agrega una comprobación de configuración y se mantiene el recorrido de Android con el mismo evento físico.

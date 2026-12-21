@@ -6,6 +6,10 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	if ProjectSettings.get_setting("application/config/quit_on_go_back", true):
+		push_error("Atrás debe dejar que cada pantalla gestione la navegación en Android")
+		quit(1)
+		return
 	var path := "user://preview-spec-%d.json" % Time.get_ticks_usec()
 	var progress := LevelProgress.new(path)
 	for preview: bool in [true, false]:
