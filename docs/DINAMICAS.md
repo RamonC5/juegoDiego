@@ -32,6 +32,12 @@ hacia un arrecife quebradizo.
 
 [Rediseño de Costa de Coral: patrullas, vuelos y rutas altas](worlds/costa-de-coral-ritmo.md).
 
+## Bosque Esmeralda · rebotes, lianas y copas
+
+El ensayo del rebote en 1-1 enseña a ganar altura sin cerrar el camino bajo. En 1-2 la fruta, la montura y el tronco introducen una elección de ritmo. En 1-3 la sombra del ave anticipa el cruce de liana y la red de hojas permite recuperarse. No cambian el acceso libre a las fases, los claros, las tres llaves ni los secretos existentes.
+
+[Fichas de 1-1](niveles/world_01_level_01.json), [1-2](niveles/world_01_level_02.json) y [1-3](niveles/world_01_level_03.json) · [Rama elástica](dinamicas/ramas_elasticas.json), [fruta tensada](dinamicas/fruta_tensada_bosque.json) y [cruce de copas](dinamicas/cruce_copas_ave_bosque.json) · [Diseño y verificación](worlds/bosque-rebote-montura-copa.md).
+
 ## Cumbres de Hielo · Una decisión por fase
 
 [Bajada y frenada](dinamicas/curvas_peraltadas_hielo.json) ·

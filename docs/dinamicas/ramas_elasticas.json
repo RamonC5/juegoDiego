@@ -14,12 +14,30 @@
       "ruta": "game/features/levels/biomes/forest_spring_route.gd",
       "revision": "ramas elásticas",
       "observacion": "Desvíos de altura visibles, sustituyen plataformas opcionales genéricas."
+    },
+    {
+      "ruta": "docs/specs/gameplay/01-bosque.md",
+      "revision": "28ba148aa5666289ef3a6dcdd239f46e9fa4a77d",
+      "observacion": "Revisión de la lección de 1-1 sobre suelo firme."
+    },
+    {
+      "ruta": "game/features/levels/biomes/forest_spring_branch.gd",
+      "revision": "28ba148aa5666289ef3a6dcdd239f46e9fa4a77d",
+      "observacion": "Apoyo real, flexión visible y ventana única; las variantes de copas conservan los mandos."
     }
   ],
-  "objetivo": "Elegir el instante del salto para ganar altura en las ramas, usar una liana corta y enlazar copas sin cambiar el camino principal.",
+  "objetivo": "Leer el enderezamiento, saltar una sola vez con impulso adicional y llegar a la copa; conservar un sendero inferior seguro si se salta sin sincronizar.",
   "dependencias": [
-    { "id": "doble_salto", "estado": "implementada", "detalle": "Un salto aéreo normal queda disponible tras el impulso." },
-    { "id": "lianas_oscilantes", "estado": "implementada", "detalle": "El agarre sigue el barrido mano-nudo; no hay botón nuevo." }
+    {
+      "id": "doble_salto",
+      "estado": "implementada",
+      "detalle": "Un salto aéreo normal queda disponible tras el impulso."
+    },
+    {
+      "id": "lianas_oscilantes",
+      "estado": "implementada",
+      "detalle": "El agarre sigue el barrido mano-nudo; no hay botón nuevo."
+    }
   ],
   "controles": {
     "tactil": "El toque de salto existente primero sube a la rama y después impulsa. Arrastrar orienta; al colgar, otro toque suelta la liana.",
@@ -27,23 +45,26 @@
     "mando": "Eje y botón habitual de salto."
   },
   "aprendizaje": {
-    "presentacion": "Una rama baja sobre suelo firme antes del primer Bananeco en Bosque 1-1.",
-    "practica": "Un apoyo de salto y una copa a plena vista sobre la ruta de 1-1.",
-    "combinacion": "En 1-2, rama, liana corta y copa junto al Bananeco; en 1-3, encadenar dos ramas para recoger las hojas altas."
+    "presentacion": "La primera rama de 1-1 se arquea tras un aterrizaje sobre una superficie firme.",
+    "practica": "Saltar antes, durante o después de la recuperación. Solo la recuperación gana la altura de la primera copa; el sendero bajo no depende de la sincronización.",
+    "combinacion": "Encadenar rebotes hacia una liana y una copa del árbol en el tramo posterior, sin perder el camino inferior."
   },
   "reglas": {
     "activacion": "Solo el salto existente con contacto de suelo comprobado en la rama; aterrizar en ella no lanza automáticamente.",
-    "exito": "Impulso de 900 px/s, 1070 entre 0,13 y 0,53 s tras cargarla. Velocidad horizontal y segundo salto conservados.",
-    "fallo": "La rama no cae ni consume nada. Si no alcanza el siguiente apoyo, Diego vuelve al sendero abierto, sin perder una llave.",
+    "exito": "En la lección de 1-1, un salto con apoyo real entre 0,13 y 0,53 s tras aterrizar obtiene 1070 px/s. Fuera de la ventana es un salto normal (≈680 px/s con salto completo), sin impulso duplicado.",
+    "fallo": "Si se salta fuera de la ventana, se vuelve al suelo firme y se puede intentar de nuevo. No acertar el ritmo no cuesta una llave.",
     "recuperacion": "La pausa congela la flexión. Tras reaparecer se rearma el tramo posterior al punto."
   },
   "feedback": [
-    "La raíz no se mueve al ceder el tramo de musgo; los brotes aclaran levemente al enderezarse.",
-    "Hay suelo visible debajo, hojas altas que sugieren el arco y un nudo raster legible para el agarre."
+    "La corteza se arquea al recibir el peso y dos hojas dibujan la ventana al enderezarse. Copa y suelo de recuperación a la vista.",
+    "El borde de madera y musgo coincide con el apoyo físico. La rama no expulsa al aterrizar."
   ],
-  "recompensa": "Hojas opcionales recolocadas con su identidad histórica. Sin premio obligatorio, nueva llave ni secreto añadido.",
-  "minutos_estimados": [0.2, 0.75],
-  "dificultad": "Desvío opcional. La ventana amplia deja margen; incluso fuera de ella se recibe más impulso que en el suelo.",
+  "recompensa": "Hoja existente world_01_level_01/leaf/2115/470, ahora en (465, 293), sin llave o secreto añadido.",
+  "minutos_estimados": [
+    0.2,
+    0.75
+  ],
+  "dificultad": "Una ventana de aprendizaje con ruta inferior inmediata, antes de encadenar la rama con copas y lianas.",
   "persistencia": {
     "al_morir": "Mantiene colección permanente y llaves del intento. Las ramas posteriores vuelven al reposo.",
     "al_cerrar": "No se guarda la posición ni la oscilación. Se mantienen colección, ropa y resultados.",
@@ -58,10 +79,17 @@
   "validacion": {
     "funcional": [
       "Las tres escenas de aventura del selector: dos guardados, tres llaves, presupuesto de 74/80/86 piezas y entrada por el toque habitual.",
-      "Flexión sin expulsión, impulso sincronizado, pausa, reaparición, hoja recogida, cadena de dos ramas de 1-3 y cadena con liana y ataque de Bananeco en 1-2.",
+      "Comprobar el salto antes, durante y después del retorno, y que solo hay un impulso por apoyo real.",
       "El desvío se cruza por debajo tanto andando como corriendo."
     ],
-    "jugando": ["Las pruebas de tacto son inyección de eventos en Godot; falta observación en Android físico y duración humana."],
-    "evidencias": ["tools/tests/test_forest_spring_route.gd", "tools/tests/test_route_choices.gd"]
+    "jugando": [
+      "Las pruebas de tacto son inyección de eventos en Godot; falta observación en Android físico y duración humana."
+    ],
+    "evidencias": [
+      "tools/tests/test_forest_spring_route.gd",
+      "tools/tests/test_route_choices.gd",
+      "docs/worlds/bosque-rebote-montura-copa.md",
+      "Sonda física de Godot 4.7.2 Linux a 30 y 60 FPS: 4/4 en cada tasa. Prematuro y tardío, v_y≈−652 px/s; sincronizado, v_y≈−1067 px/s, copa alcanzada y consulta repetida igual a 0."
+    ]
   }
 }

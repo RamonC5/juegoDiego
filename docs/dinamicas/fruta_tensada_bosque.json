@@ -1,0 +1,91 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "id": "fruta_tensada_bosque",
+  "nombre": "Fruta y rama tensadas",
+  "estado": "implementada",
+  "fuentes": [
+    {
+      "ruta": "docs/specs/gameplay/01-bosque.md",
+      "revision": "28ba148aa5666289ef3a6dcdd239f46e9fa4a77d",
+      "observacion": "Intervención de Bosque 1-2."
+    },
+    {
+      "ruta": "game/features/levels/biomes/forest_latch_fruit.gd",
+      "revision": "28ba148aa5666289ef3a6dcdd239f46e9fa4a77d",
+      "observacion": "Punto de integración con las escenas existentes."
+    },
+    {
+      "ruta": "game/features/levels/biomes/forest_tension_branch.gd",
+      "revision": "Encargo 2026-12-21",
+      "observacion": "Despliegue de 0,60 s y apoyo físico unilateral."
+    },
+    {
+      "ruta": "game/features/levels/biomes/forest_ramon_canopy_choice.gd",
+      "revision": "Encargo 2026-12-21",
+      "observacion": "Tronco, espera segura y rearme si baja al suelo."
+    }
+  ],
+  "objetivo": "Desde Ramón, usar la lengua sobre el fruto para liberar el apoyo. Elegir un salto inmediato al atajo o esperar sobre un tronco seguro a que pase la patrulla.",
+  "dependencias": [
+    {
+      "id": "doble_salto",
+      "estado": "implementada",
+      "detalle": "Mantiene el salto existente y una corrección en el aire."
+    },
+    {
+      "id": "montura_ramon",
+      "estado": "implementada",
+      "detalle": "Usar la montura y la lengua existentes."
+    }
+  ],
+  "controles": {
+    "tactil": "Usar movimiento, salto o Acción actuales, incluidos los mandos espejados; sin gestos nuevos.",
+    "teclado": "Ejes y acciones configurados, sin teclas nuevas.",
+    "mando": "Ejes y acciones configurados, sin botones nuevos."
+  },
+  "aprendizaje": {
+    "presentacion": "Entrada desde suelo firme con la alternativa inferior visible.",
+    "practica": "Leer el fruto amarrado y ensayar la lengua; la espera no exige combatir.",
+    "combinacion": "Desde Ramón, usar la lengua sobre el fruto para liberar el apoyo. Elegir un salto inmediato al atajo o esperar sobre un tronco seguro a que pase la patrulla."
+  },
+  "reglas": {
+    "activacion": "La lengua de Ramón toca el fruto al alcance. No es diana de piña ni una presa.",
+    "exito": "Llegar a la copa por el paso desplegado o seguir la alternativa inferior.",
+    "fallo": "Acertar demasiado tarde o no acertar no pierde una llave ni desmonta. El intento se puede repetir.",
+    "recuperacion": "La rama y la fruta pueden rearmarse tras fallar el salto; el regreso por el suelo sigue libre."
+  },
+  "feedback": [
+    "Fruto, amarre tenso y giro de la rama dejan leer el cambio. Desde el tronco se ve pasar al patrullero sin necesidad de audio."
+  ],
+  "recompensa": "Hoja existente world_01_level_02/leaf/7550/551 desplazada de (7989, 274) a (8002, 282) para señalar la salida del salto sobre Bananeco; la plaza de la copa permanece.",
+  "minutos_estimados": [
+    0.2,
+    0.75
+  ],
+  "dificultad": "Una decisión legible y repetible, sin esperar obligatoriamente para abrir la puerta.",
+  "persistencia": {
+    "al_morir": "Mantener llaves del intento y colección; conservar el progreso anterior a la reaparición y restaurar los mecanismos posteriores.",
+    "al_cerrar": "Conservar colección, equipo y resultados. El siguiente intento no recupera posición, llaves ni ciclos transitorios.",
+    "al_rejugar": "Los apoyos y los retos vuelven al estado inicial. Las piezas ya recogidas conservan su ID y no se duplican.",
+    "al_activar_punto_control": "Los dos faroles guardan la reaparición del intento sin curar ni ampliar vidas. El claro intermedio sigue sin sensor."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Fruto, amarre tenso y giro de la rama dejan leer el cambio. Desde el tronco se ve pasar al patrullero sin necesidad de audio.",
+    "equivalencia_visual_sonora": "La señal se lee sin audio.",
+    "legibilidad_movil": "Sin nuevas zonas de control ni texto flotante.",
+    "ajustes_control": "Mismos controles y espejo; ajustes existentes intactos."
+  },
+  "validacion": {
+    "funcional": [
+      "Comprobar el fallo de lengua, espera segura y salto inmediato, rearmado por salto perdido y una nueva oportunidad sin reiniciar."
+    ],
+    "jugando": [
+      "Falta observación humana en dispositivo físico."
+    ],
+    "evidencias": [
+      "docs/worlds/bosque-rebote-montura-copa.md",
+      "tools/tests/test_forest_mount_targets.gd: 30/30 a 30 y 60 FPS; golpe real de lengua, apoyo abierto, salto directo, espera en tronco y rearme desde la ruta inferior."
+    ]
+  }
+}

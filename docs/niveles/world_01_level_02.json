@@ -24,6 +24,16 @@
       "ruta": "Instrucción del usuario en esta conversación",
       "revision": "2026-10-19 · ampliación 0.14.0",
       "observacion": "Murciélagos con rutas fijas entre lianas, sin persecución; un poco más de complejidad."
+    },
+    {
+      "ruta": "docs/specs/gameplay/01-bosque.md",
+      "revision": "28ba148aa5666289ef3a6dcdd239f46e9fa4a77d",
+      "observacion": "Encargo para la fase 2: Fruta y rama tensadas. Se preservan el selector y los datos del juego."
+    },
+    {
+      "ruta": "game/data/worlds/world_01/level_02.tres",
+      "revision": "28ba148aa5666289ef3a6dcdd239f46e9fa4a77d",
+      "observacion": "Recurso de autoría de partida; la escena compacta posiciones, no identificadores."
     }
   ],
   "mundo_id": "world_01",
@@ -61,9 +71,10 @@
       ],
       "dinamicas": [
         "puente_diana",
-        "saltos_plataformas"
+        "saltos_plataformas",
+        "fruta_tensada_bosque"
       ],
-      "proposito": "Explorar una primera altura, activar dos marcas, resolver el cruce y avanzar con recuperación segura. Terrón y Moflete alternan patrullas."
+      "proposito": "Explorar una primera altura, activar dos marcas, resolver el cruce y avanzar con recuperación segura. Terrón y Moflete alternan patrullas. Desde Ramón, usar la lengua sobre el fruto para liberar el apoyo. Elegir un salto inmediato al atajo o esperar sobre un tronco seguro a que pase la patrulla."
     },
     {
       "id": "copas_02",
@@ -298,7 +309,7 @@
   ],
   "salida": {
     "condicion": "tres_llaves",
-    "descripcion": "Puerta en (76620,600), solo exige las tres llaves del intento. Portones resueltos permanecen abiertos para volver.",
+    "descripcion": "La puerta solo exige las tres llaves del intento. Portones resueltos permiten volver. No exige fruta, cristal ni secreto.",
     "retorno_objetivos_pendientes": true
   },
   "puntos_control": [
@@ -309,7 +320,12 @@
       "posicion": [
         19320,
         600
-      ]
+      ],
+      "posicion_escena": [
+        19320,
+        600
+      ],
+      "es_guardado_jugable": true
     },
     {
       "id": "farol_2",
@@ -318,7 +334,12 @@
       "posicion": [
         38520,
         600
-      ]
+      ],
+      "posicion_escena": [
+        33810,
+        600
+      ],
+      "es_guardado_jugable": false
     },
     {
       "id": "farol_3",
@@ -327,7 +348,12 @@
       "posicion": [
         57720,
         600
-      ]
+      ],
+      "posicion_escena": [
+        53010,
+        600
+      ],
+      "es_guardado_jugable": true
     }
   ],
   "intervalo_maximo_faroles_minutos": 5.5,
@@ -341,35 +367,36 @@
     "muestras": []
   },
   "persistencia": {
-    "al_morir": "Mantener llaves y colección; reconstruir mecanismos resueltos anteriores al farol y rearmar los posteriores, sus herramientas y enemigos.",
-    "al_cerrar": "Conservar colección, equipo y resultados. Reiniciar posición, llaves y mecanismos; no guarda el intento.",
-    "al_rejugar": "Nuevo intento con las tres llaves y mecanismos. Mantener colección por ID sin duplicados y la ropa obtenida.",
-    "al_activar_punto_control": "Guardar reaparición y progreso anterior sin cambiar las vidas actuales ni su máximo; tres puntos por nivel."
+    "al_morir": "Mantener llaves del intento y colección; conservar el progreso anterior a la reaparición y restaurar los mecanismos posteriores.",
+    "al_cerrar": "Conservar colección, equipo y resultados. El siguiente intento no recupera posición, llaves ni ciclos transitorios.",
+    "al_rejugar": "Los apoyos y los retos vuelven al estado inicial. Las piezas ya recogidas conservan su ID y no se duplican.",
+    "al_activar_punto_control": "Los dos faroles guardan la reaparición del intento sin curar ni ampliar vidas. El claro intermedio sigue sin sensor."
   },
   "accesibilidad": {
-    "senales_no_solo_color": "Setas de silueta ancha que se comprimen al aterrizar; destinos visibles y suelo de recuperación. Tótem previsto con madera y musgo.",
-    "equivalencia_visual_sonora": "Objetivos y ayudas no dependen del audio; instrucciones en pausa, HUD con nombres accesibles e iconos con cantidades.",
+    "senales_no_solo_color": "Fruto, amarre tenso y giro de la rama dejan leer el cambio. Desde el tronco se ve pasar al patrullero sin necesidad de audio. Dos faroles y un claro de descanso sin sensor.",
+    "equivalencia_visual_sonora": "La forma y el movimiento transmiten el momento de actuar, aunque estén en silencio. Ayuda en pausa y HUD existentes.",
     "legibilidad_movil": "Selector adaptable al área segura, foco visible y botones mayores de 48 px. Sin nuevos rótulos flotantes en el escenario.",
-    "ajustes_control": "Mismos toques, doble salto, trepa manual, lanzamiento aéreo, teclado y mando. Movimiento reducido y volumen conservados."
+    "ajustes_control": "Se conservan los mandos clásicos y el espejo, el doble salto, el agarre manual y los ajustes de movimiento reducido."
   },
   "validacion": {
     "funcional": [
-      "Recorrido completo con entradas reales y combate aislado: setas, troncos, puentes, lianas, tres llaves y cristales.",
-      "Exactamente tres faroles; contacto conserva salud parcial. Desbloqueo y guardado v1 entre niveles.",
-      "Secreto elegido por el usuario el 19-10-2026: liana, sendero sobre los árboles, tótem, premio y retorno físicos.",
-      "Conservar IDs previos y añadir 21 hojas del dosel al manifiesto; no mover llaves, cristales ni faroles."
+      "Comprobar el fallo de lengua, espera segura y salto inmediato, rearmado por salto perdido y una nueva oportunidad sin reiniciar.",
+      "La ruta normal mantiene tres llaves, dos faroles sin curación y los tres claros. El atajo no reemplaza ninguna llave.",
+      "El secreto de las copas está separado del atajo de la fruta, conserva el tótem y su liana."
     ],
     "jugando": [
-      "Medir primeras partidas con el público objetivo, sin pausas, secretos ni repeticiones por derrota.",
-      "Comprobar tacto, cámara y rendimiento en Android y Windows físicos.",
-      "29 comprobaciones locales de test_canopy_secret.gd correctas, incluida entrada con enemigos activos sin invulnerabilidad, trepa, pausa, cinco copas, vida única, descenso y persistencia. Capturas Compatibility revisadas. Pendiente: dispositivo físico."
+      "Medir además una primera partida del público objetivo. El presupuesto de autoría no es una duración observada.",
+      "Las pruebas automatizadas no sustituyen una partida en dispositivo físico."
     ],
     "evidencias": [
       "tools/tests/test_forest_level_02.gd",
       "docs/pruebas/bosque-1-2.md",
       "2026-10-19: test_canopy_secret.gd, 29 comprobaciones locales, 0 fallos; Godot 4.7.2 oficial.",
       "2026-10-19: capturas Compatibility de entrada, trepa, copas, brote y descenso revisadas.",
-      "CI 192: https://github.com/RamonC5/juegoDiego/actions/runs/39202228898 — ruta principal 79/79, secreto previo al acabado 28/28, datos APK 17/17 e instalación/gestos Android correctos."
+      "CI 192: https://github.com/RamonC5/juegoDiego/actions/runs/39202228898 — ruta principal 79/79, secreto previo al acabado 28/28, datos APK 17/17 e instalación/gestos Android correctos.",
+      "docs/worlds/bosque-rebote-montura-copa.md",
+      "tools/tests/test_forest_mechanics_acceptance.gd: 47 comprobaciones sin fallo en cada tasa (30 y 60 FPS, Godot 4.7.2 Linux).",
+      "tools/tests/test_forest_campaign_acceptance.gd: 184/184 a 30 FPS, 184/184 a 60 FPS (Godot Linux); fase 1-2: 424,30 s a 30 y 424,30 s a 60, combate aislado. Tres llaves, dos faroles con reintento, pausa y perfil releído."
     ]
   },
   "zonas_secretas": [
@@ -415,7 +442,7 @@
       "opcional": true,
       "obtencion": "Dos saltos desde la terraza a una rama lateral de dos alturas, con suelo de recuperación y retorno por la misma ruta.",
       "recompensa": "Completa la colección de cristales de este nivel; no abre la salida ni bloquea ropa.",
-      "persistencia": "ID permanente del manifiesto de Bosque 1-2, independiente del nivel 1, guardado seguro sin duplicados.",
+      "persistencia": "Conserva el ID estable de origen: la ruta actual compacta o reubica la plaza sin duplicar la recogida.",
       "id_persistente": "world_01_level_02/crystal/18490/145"
     },
     {
@@ -425,7 +452,7 @@
       "opcional": true,
       "obtencion": "Dos saltos desde la terraza a una rama lateral de dos alturas, con suelo de recuperación y retorno por la misma ruta.",
       "recompensa": "Completa la colección de cristales de este nivel; no abre la salida ni bloquea ropa.",
-      "persistencia": "ID permanente del manifiesto de Bosque 1-2, independiente del nivel 1, guardado seguro sin duplicados.",
+      "persistencia": "Conserva el ID estable de origen: la ruta actual compacta o reubica la plaza sin duplicar la recogida.",
       "id_persistente": "world_01_level_02/crystal/42490/145"
     },
     {
@@ -435,7 +462,7 @@
       "opcional": true,
       "obtencion": "Dos saltos desde la terraza a una rama lateral de dos alturas, con suelo de recuperación y retorno por la misma ruta.",
       "recompensa": "Completa la colección de cristales de este nivel; no abre la salida ni bloquea ropa.",
-      "persistencia": "ID permanente del manifiesto de Bosque 1-2, independiente del nivel 1, guardado seguro sin duplicados.",
+      "persistencia": "Conserva el ID estable de origen: la ruta actual compacta o reubica la plaza sin duplicar la recogida.",
       "id_persistente": "world_01_level_02/crystal/71290/145"
     },
     {
@@ -447,6 +474,23 @@
       "recompensa": "Hojas acumuladas para ropa, con los umbrales existentes y sin gasto.",
       "persistencia": "IDs nuevos por coordenadas en collection.json; los IDs anteriores permanecen intactos.",
       "id_persistente": "world_01_level_02/leaf/19660/380"
+    },
+    {
+      "id": "world_01_level_02_leaf_7550_551",
+      "dificultad": "comun",
+      "segmento_id": "copas_01",
+      "opcional": true,
+      "obtencion": "Hoja que orienta la salida del salto sobre Bananeco: paso de (7989, 274) a (8002, 282).",
+      "recompensa": "Hoja para la colección permanente; ni esta ni la rama de Ramón sustituyen ninguna llave.",
+      "persistencia": "Conserva el ID anterior aunque cambie la posición, sin duplicados.",
+      "id_persistente": "world_01_level_02/leaf/7550/551"
     }
-  ]
+  ],
+  "escena_jugable": "res://game/boot/forest_level_02.tscn",
+  "acceso_jugable": "Disponible desde una partida nueva. desbloqueo_requiere conserva el orden de autoría exigido por el esquema v2 y no controla el selector.",
+  "presupuesto_coleccionables_opcionales": {
+    "total": 80,
+    "limite": 100,
+    "incluye": "Hojas, cristales y fragmentos; no incluye llaves ni vidas."
+  }
 }

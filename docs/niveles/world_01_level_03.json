@@ -19,6 +19,16 @@
       "ruta": "game/data/worlds/world_01/level_03.tres",
       "revision": "feat/forest-level-3-nudor",
       "observacion": "Recorrido integrado; secreto pendiente de validación y no construido. El jefe es el encuentro posterior de cierre."
+    },
+    {
+      "ruta": "docs/specs/gameplay/01-bosque.md",
+      "revision": "28ba148aa5666289ef3a6dcdd239f46e9fa4a77d",
+      "observacion": "Encargo para la fase 3: Rama, liana y copa. Se preservan el selector y los datos del juego."
+    },
+    {
+      "ruta": "game/data/worlds/world_01/level_03.tres",
+      "revision": "28ba148aa5666289ef3a6dcdd239f46e9fa4a77d",
+      "observacion": "Recurso de autoría de partida; la escena compacta posiciones, no identificadores."
     }
   ],
   "mundo_id": "world_01",
@@ -67,9 +77,10 @@
       ],
       "dinamicas": [
         "setas_elasticas",
-        "lanzamiento_objetos"
+        "lanzamiento_objetos",
+        "cruce_copas_ave_bosque"
       ],
-      "proposito": "Combinar acciones aprendidas con dos dianas, ascensos y recuperación segura; alternar tramos terrestres, vuelos y copas. No se introduce una capacidad de control adicional."
+      "proposito": "Combinar acciones aprendidas con dos dianas, ascensos y recuperación segura; alternar tramos terrestres, vuelos y copas. No se introduce una capacidad de control adicional. Encadenar rama, liana y copa tras leer la sombra del ave. Una red de hojas recoge una suelta temprana y permite retomar la variante desde el pie del árbol."
     },
     {
       "id": "raices_03",
@@ -289,7 +300,7 @@
   ],
   "salida": {
     "condicion": "tres_llaves",
-    "descripcion": "Puerta en (76620,600), requiere solo tres llaves. Completar guarda 1-3 y ofrece entrar al claro de Nudor; no exige cristales, secreto ni eliminar patrullas.",
+    "descripcion": "La puerta solo exige las tres llaves del intento. El claro de Nudor está disponible también desde el selector, sin cristal, secreto ni combate opcional.",
     "retorno_objetivos_pendientes": true
   },
   "puntos_control": [
@@ -300,7 +311,12 @@
       "posicion": [
         19320,
         600
-      ]
+      ],
+      "posicion_escena": [
+        19320,
+        600
+      ],
+      "es_guardado_jugable": true
     },
     {
       "id": "farol_2",
@@ -309,7 +325,12 @@
       "posicion": [
         38520,
         600
-      ]
+      ],
+      "posicion_escena": [
+        33810,
+        600
+      ],
+      "es_guardado_jugable": false
     },
     {
       "id": "farol_3",
@@ -318,7 +339,12 @@
       "posicion": [
         57720,
         600
-      ]
+      ],
+      "posicion_escena": [
+        53010,
+        600
+      ],
+      "es_guardado_jugable": true
     }
   ],
   "intervalo_maximo_faroles_minutos": 5.5,
@@ -332,30 +358,33 @@
     "muestras": []
   },
   "persistencia": {
-    "al_morir": "Mantener llaves y colección; reconstruir mecanismos resueltos anteriores al farol y rearmar los posteriores, sus herramientas y enemigos.",
-    "al_cerrar": "Conservar colección, equipo y resultados. Reiniciar posición, llaves y mecanismos; no guarda el intento.",
-    "al_rejugar": "Nuevo intento con las tres llaves y mecanismos. Mantener colección por ID sin duplicados y la ropa obtenida.",
-    "al_activar_punto_control": "Guardar reaparición y progreso anterior sin cambiar las vidas actuales ni su máximo; tres puntos por nivel."
+    "al_morir": "Mantener llaves del intento y colección; conservar el progreso anterior a la reaparición y restaurar los mecanismos posteriores.",
+    "al_cerrar": "Conservar colección, equipo y resultados. El siguiente intento no recupera posición, llaves ni ciclos transitorios.",
+    "al_rejugar": "Los apoyos y los retos vuelven al estado inicial. Las piezas ya recogidas conservan su ID y no se duplican.",
+    "al_activar_punto_control": "Los dos faroles guardan la reaparición del intento sin curar ni ampliar vidas. El claro intermedio sigue sin sensor."
   },
   "accesibilidad": {
-    "senales_no_solo_color": "Siluetas de lianas, setas y dianas; destinos visibles, suelo de recuperación y tres faroles reconocibles. El tótem del secreto sigue como propuesta.",
-    "equivalencia_visual_sonora": "Objetivos y ayudas no dependen del audio; instrucciones en pausa, HUD con nombres accesibles e iconos con cantidades.",
+    "senales_no_solo_color": "La sombra del ave presenta su recorrido antes del cruce. Las hojas de la red muestran su forma transitable y la bajada de retorno. Dos faroles y un claro de descanso sin sensor.",
+    "equivalencia_visual_sonora": "La forma y el movimiento transmiten el momento de actuar, aunque estén en silencio. Ayuda en pausa y HUD existentes.",
     "legibilidad_movil": "Selector adaptable al área segura, foco visible y botones mayores de 48 px. Sin nuevos rótulos flotantes en el escenario.",
-    "ajustes_control": "Mismos toques, doble salto, trepa manual, lanzamiento aéreo, teclado y mando. Movimiento reducido y volumen conservados."
+    "ajustes_control": "Se conservan los mandos clásicos y el espejo, el doble salto, el agarre manual y los ajustes de movimiento reducido."
   },
   "validacion": {
     "funcional": [
-      "Ruta física completa con controles y lanzamientos reales, tres llaves, cristales opcionales y tres faroles sin curación.",
-      "Desbloqueo desde 1-2 y continuidad hacia Nudor sin alterar guardados previos.",
-      "Secreto desactivado en el recurso: no atribuir una validación no recibida."
+      "Comprobar el agarre, suelta temprana y vuelta física; proteger la aparición y evitar daño por cruce fuera de cámara.",
+      "La ruta normal mantiene tres llaves, dos faroles sin curación y los tres claros. El atajo no reemplaza ninguna llave.",
+      "La propuesta de gruta propia sigue sin validación y no se ha construido. El cruce de copas se integra en la ruta visible."
     ],
     "jugando": [
-      "Pendiente medir primera partida humana del público objetivo; 18–22 minutos es un presupuesto.",
-      "Pendientes dispositivos Android y Windows físicos y dificultad observada."
+      "Medir además una primera partida del público objetivo. El presupuesto de autoría no es una duración observada.",
+      "Las pruebas automatizadas no sustituyen una partida en dispositivo físico."
     ],
     "evidencias": [
       "2026-10-20 · Godot 4.7.2 oficial: tools/tests/test_forest_level_03.gd, 80 comprobaciones sin fallos; 518,3 segundos de ruta automática protegida.",
-      "docs/pruebas/bosque-1-3-nudor.md"
+      "docs/pruebas/bosque-1-3-nudor.md",
+      "docs/worlds/bosque-rebote-montura-copa.md",
+      "tools/tests/test_forest_mechanics_acceptance.gd: 47 comprobaciones sin fallo en cada tasa (30 y 60 FPS, Godot 4.7.2 Linux).",
+      "tools/tests/test_forest_campaign_acceptance.gd: 184/184 a 30 FPS, 184/184 a 60 FPS (Godot Linux); fase 1-3: 460,23 s a 30 y 460,23 s a 60, combate aislado. Tres llaves, dos faroles con reintento, pausa y perfil releído."
     ]
   },
   "zonas_secretas": [
@@ -399,7 +428,7 @@
       "opcional": true,
       "obtencion": "Tres saltos escalonados desde la terraza a alturas 215,85,-45, hasta (18845,-90). Plataformas de 170 px y suelo de recuperación; no se exige derrotar un enemigo.",
       "recompensa": "Colección de cristales del tercer nivel; no bloquea ropa ni el jefe.",
-      "persistencia": "ID independiente permanente con guardado seguro.",
+      "persistencia": "Conserva el ID estable de origen: la ruta actual compacta o reubica la plaza sin duplicar la recogida.",
       "id_persistente": "world_01_level_03/crystal/18845/-90"
     },
     {
@@ -409,7 +438,7 @@
       "opcional": true,
       "obtencion": "Tres saltos escalonados desde la terraza a alturas 215,85,-45, hasta (42845,-90). Plataformas de 170 px y suelo de recuperación; no se exige derrotar un enemigo.",
       "recompensa": "Colección de cristales del tercer nivel; no bloquea ropa ni el jefe.",
-      "persistencia": "ID independiente permanente con guardado seguro.",
+      "persistencia": "Conserva el ID estable de origen: la ruta actual compacta o reubica la plaza sin duplicar la recogida.",
       "id_persistente": "world_01_level_03/crystal/42845/-90"
     },
     {
@@ -419,8 +448,25 @@
       "opcional": true,
       "obtencion": "Tres saltos escalonados desde la terraza a alturas 215,85,-45, hasta (71645,-90). Plataformas de 170 px y suelo de recuperación; no se exige derrotar un enemigo.",
       "recompensa": "Colección de cristales del tercer nivel; no bloquea ropa ni el jefe.",
-      "persistencia": "ID independiente permanente con guardado seguro.",
+      "persistencia": "Conserva el ID estable de origen: la ruta actual compacta o reubica la plaza sin duplicar la recogida.",
       "id_persistente": "world_01_level_03/crystal/71645/-90"
+    },
+    {
+      "id": "world_01_level_03_leaf_12785_385",
+      "dificultad": "comun",
+      "segmento_id": "raices_02",
+      "opcional": true,
+      "obtencion": "Hoja que orienta hacia el nudo de la liana: reubicada a (12063, 265).",
+      "recompensa": "Hoja para la colección permanente; ni esta ni la red de retorno sustituyen ninguna llave.",
+      "persistencia": "Conserva el ID anterior aunque cambie la posición, sin duplicados.",
+      "id_persistente": "world_01_level_03/leaf/12785/385"
     }
-  ]
+  ],
+  "escena_jugable": "res://game/boot/forest_level_03.tscn",
+  "acceso_jugable": "Disponible desde una partida nueva. desbloqueo_requiere conserva el orden de autoría exigido por el esquema v2 y no controla el selector.",
+  "presupuesto_coleccionables_opcionales": {
+    "total": 86,
+    "limite": 100,
+    "incluye": "Hojas, cristales y fragmentos; no incluye llaves ni vidas."
+  }
 }

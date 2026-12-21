@@ -1,0 +1,86 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "id": "cruce_copas_ave_bosque",
+  "nombre": "Rama, liana y copa",
+  "estado": "implementada",
+  "fuentes": [
+    {
+      "ruta": "docs/specs/gameplay/01-bosque.md",
+      "revision": "28ba148aa5666289ef3a6dcdd239f46e9fa4a77d",
+      "observacion": "Intervención de Bosque 1-3."
+    },
+    {
+      "ruta": "game/features/levels/biomes/forest_spring_route.gd",
+      "revision": "28ba148aa5666289ef3a6dcdd239f46e9fa4a77d",
+      "observacion": "Punto de integración con las escenas existentes."
+    },
+    {
+      "ruta": "game/features/levels/biomes/forest_canopy_crossing.gd",
+      "revision": "Encargo 2026-12-21",
+      "observacion": "Liana real, red unidireccional y cruce visible de Plumín. El aviso precede al vuelo y la reaparición restaura el estado seguro."
+    }
+  ],
+  "objetivo": "Encadenar rama, liana y copa tras leer la sombra del ave. Una red de hojas recoge una suelta temprana y permite retomar la variante desde el pie del árbol.",
+  "dependencias": [
+    {
+      "id": "doble_salto",
+      "estado": "implementada",
+      "detalle": "Mantiene el salto existente y una corrección en el aire."
+    },
+    {
+      "id": "lianas_oscilantes",
+      "estado": "implementada",
+      "detalle": "Agarre y suelta con los mismos mandos, sin cambiar las restantes lianas."
+    }
+  ],
+  "controles": {
+    "tactil": "Usar movimiento, salto o Acción actuales, incluidos los mandos espejados; sin gestos nuevos.",
+    "teclado": "Ejes y acciones configurados, sin teclas nuevas.",
+    "mando": "Ejes y acciones configurados, sin botones nuevos."
+  },
+  "aprendizaje": {
+    "presentacion": "Entrada desde suelo firme con la alternativa inferior visible.",
+    "practica": "Observar la sombra desde un apoyo antes de cruzar el hueco.",
+    "combinacion": "Encadenar rama, liana y copa tras leer la sombra del ave. Una red de hojas recoge una suelta temprana y permite retomar la variante desde el pie del árbol."
+  },
+  "reglas": {
+    "activacion": "Después de la rama, agarrarse a la liana desde el aire y soltar con el salto normal.",
+    "exito": "Pasar entre el aviso y el cruce, soltarse para alcanzar la copa y reunirse con el sendero.",
+    "fallo": "Una suelta temprana deposita a Diego en las hojas, sin teletransportarlo.",
+    "recuperacion": "La red deja volver al pie del árbol y volver a intentar el cruce; la pausa congela la situación."
+  },
+  "feedback": [
+    "La sombra del ave presenta su recorrido antes del cruce. Las hojas de la red muestran su forma transitable y la bajada de retorno."
+  ],
+  "recompensa": "Hoja existente world_01_level_03/leaf/12785/385 desplazada a (12063, 265) para señalar el nudo; sin sumar ninguna pieza.",
+  "minutos_estimados": [
+    0.2,
+    0.75
+  ],
+  "dificultad": "Una decisión legible y repetible, sin esperar obligatoriamente para abrir la puerta.",
+  "persistencia": {
+    "al_morir": "Mantener llaves del intento y colección; conservar el progreso anterior a la reaparición y restaurar los mecanismos posteriores.",
+    "al_cerrar": "Conservar colección, equipo y resultados. El siguiente intento no recupera posición, llaves ni ciclos transitorios.",
+    "al_rejugar": "Los apoyos y los retos vuelven al estado inicial. Las piezas ya recogidas conservan su ID y no se duplican.",
+    "al_activar_punto_control": "Los dos faroles guardan la reaparición del intento sin curar ni ampliar vidas. El claro intermedio sigue sin sensor."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "La sombra del ave presenta su recorrido antes del cruce. Las hojas de la red muestran su forma transitable y la bajada de retorno.",
+    "equivalencia_visual_sonora": "La señal se lee sin audio.",
+    "legibilidad_movil": "Sin nuevas zonas de control ni texto flotante.",
+    "ajustes_control": "Mismos controles y espejo; ajustes existentes intactos."
+  },
+  "validacion": {
+    "funcional": [
+      "Comprobar el agarre, suelta temprana y vuelta física; proteger la aparición y evitar daño por cruce fuera de cámara."
+    ],
+    "jugando": [
+      "Falta observación humana en dispositivo físico."
+    ],
+    "evidencias": [
+      "docs/worlds/bosque-rebote-montura-copa.md",
+      "Sonda física en Godot 4.7.2 Linux: 9/9 a 30 y 60 FPS (ramas, liana real, red y salida a pie, repetición hasta la copa, sombra, contacto fuera de cámara y restauración)."
+    ]
+  }
+}
