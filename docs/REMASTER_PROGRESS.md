@@ -77,3 +77,7 @@ La [comparativa 2](https://github.com/RamonC5/juegoDiego/actions/runs/5069445482
 ## Interfaz, mapa y navegación
 
 [Revisión de pantallas](remaster/interfaz.md). Veinticinco ilustraciones de acciones y marcos, itinerario entre islas, hitos de aventuras, secretos, selección, emblemas y controles táctiles. El mapa respeta el perfil y la revisión permite probar las 24 rutas. Se mantiene la salida desde la portada en Android. Pasan 14 suites seleccionadas. La siguiente tanda incluye seis vistas adicionales de progreso, controles, pausa, derrota y victoria.
+
+## Objetos y recompensas
+
+La hoja treasure.webp incluye dieciséis celdas. Se asignan las primeras ocho al recorrido y al contador del mundo, con la misma referencia por objeto. Las siguientes tres aportan cristal, corazón acuático y amuleto incompleto. Las cinco de premio y regalo quedan disponibles para composiciones de interfaz. Se conservan las ilustraciones de las llaves numeradas, los faroles y los tótems propios de cada mundo por sus siluetas diferenciables. Se añade gesto de llave, lectura de farol encendido y destello de proximidad. Se mantienen el nombre interno leaf, los identificadores y los requisitos de desbloqueo. Pruebas de identidad, recompensas, objetos acuáticos y señales correctas en perfil aislado.

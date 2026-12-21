@@ -7,12 +7,35 @@ signal collected(key: LevelKey)
 @export var definition: LevelKeyDefinition
 @export_range(0, 2) var slot: int = 0
 var taken: bool = false
+const FX := preload("res://game/core/components/painted_fx.gd")
+var _sprite: Sprite2D
+var _phase := 0.0
 const PAINT := preload("res://game/features/player/painted_light.gd")
+
+
+func _process(delta: float) -> void:
+	if taken:
+		set_process(false)
+		return
+	var stage := get_parent() as ForestStage
+	if stage == null or not is_instance_valid(stage.player):
+		return
+	if absf(stage.player.global_position.x - global_position.x) > 1400:
+		return
+	if stage.player.reduced_actor_motion:
+		if _phase == 0.0:
+			return
+		_phase = 0.0
+	else:
+		_phase = fposmod(_phase + delta * 2.0, TAU)
+	_sprite.position.y = 2.5 * sin(_phase)
+	_sprite.rotation = 0.055 * sin(_phase)
+	queue_redraw()
 
 
 func _draw() -> void:
 	PAINT.glow(self, Vector2.ZERO, Vector2(52, 52), Color("ffcf5484"))
-	PAINT.glint(self, Vector2(-24, -18), 11.0, Color("fffad7"))
+	FX.stamp(self, FX.STAR, Vector2(-24, -18), 19.0 + 6.0 * cos(_phase + slot))
 	PAINT.glint(self, Vector2(22, 16), 6.0, Color("fffad7"))
 
 
@@ -30,6 +53,7 @@ func _ready() -> void:
 	sprite.material = definition.sprite_material()
 	if sprite.texture != null:
 		sprite.scale = Vector2.ONE * 74.0 / maxf(sprite.texture.get_width(), sprite.texture.get_height())
+	_sprite = sprite
 	add_child(sprite)
 	var number := Label.new()
 	number.text = str(slot + 1)

@@ -11,8 +11,7 @@ var route_icon: Texture2D
 var route_glow := Color.WHITE
 var _time: float = 0.0
 const PAINT := preload("res://game/features/player/painted_light.gd")
-const GEM := preload("res://game/assets/ui/hud_crystal.svg")
-const LEAF := preload("res://game/assets/ui/hud_leaf.svg")
+const FX := preload("res://game/core/components/painted_fx.gd")
 
 
 func _ready() -> void:
@@ -55,12 +54,16 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var bob := Vector2(0, sin(_time * 2.0) * 3.0)
-	var icon: Texture2D = GEM if crystal else (route_icon if route_icon != null else LEAF)
+	var icon: Texture2D = route_icon
+	if icon == null:
+		icon = BiomeCollectionArt.item(BiomeCollectionArt.GEM if crystal else 0)
 	var tint := Color("58f7ce") if crystal else route_glow
 	var width := 58.0 if crystal else 40.0
-	var rect := Rect2(bob - Vector2.ONE * width * 0.5, Vector2.ONE * width)
+	var turn := sin(_time * 2.3 + position.x * 0.026) if _time > 0 else 0.0
+	var size := Vector2(width * (1.0 - 0.21 * turn * turn), width)
+	var rect := Rect2(bob - size * 0.5, size)
 	PAINT.glow(self, bob, Vector2.ONE * width * 0.77, Color(tint, 0.38))
 	draw_texture_rect(icon, Rect2(rect.position + Vector2(1, 2), rect.size), false, Color("171728ba"))
 	draw_texture_rect(icon, rect, false)
 	var sheen := smoothstep(0.69, 1.0, cos(_time * 2.4 + position.x * 0.027))
-	PAINT.glint(self, bob - Vector2(0.21, 0.23) * width, width * (0.07 + 0.16 * sheen), Color("ffffec"))
+	FX.stamp(self, FX.STAR, bob + Vector2(-0.2 + turn * 0.16, -0.27) * width, width * (0.18 + 0.26 * sheen))

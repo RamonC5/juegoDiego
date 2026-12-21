@@ -311,7 +311,7 @@ func _build_ui() -> void:
 		BiomeCollectionArt.label_for(level_definition.world_id))
 	row.add_child(_leaves_counter)
 	_crystals_counter = HudCounter.new()
-	_crystals_counter.configure(preload("res://game/assets/ui/hud_crystal.svg"), "Cristales")
+	_crystals_counter.configure(BiomeCollectionArt.item(BiomeCollectionArt.GEM), "Cristales")
 	row.add_child(_crystals_counter)
 	_wardrobe_button = _button("", _open_wardrobe)
 	MARK.on_button(_wardrobe_button, MARK.Kind.VEST, 33)

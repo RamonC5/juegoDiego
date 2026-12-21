@@ -2,9 +2,9 @@ class_name BiomeCollectionArt
 extends RefCounted
 ## Nombres y siluetas de la colección visible. El guardado sigue usando "leaf".
 
-const OLD_LEAF: Texture2D = preload("res://game/assets/ui/hud_leaf.svg")
-const ATLAS: Texture2D = preload("res://game/assets/textures/environments/campaign/coleccionables_v001.webp")
-const CELL := Vector2(128.0, 128.0)
+enum { GEM = 8, HEART, FRAGMENT, MEDAL, COIN, CHEST, LAMP, GIFT }
+const ATLAS: Texture2D = preload("res://game/assets/textures/remaster/treasure.webp")
+const CELL := Vector2(160.0, 160.0)
 const NAMES := ["hojas", "conchas", "soles de arenisca", "copos", "esquirlas de geoda",
 	"semillas de manglar", "plumas", "brasas"]
 const GLOW := [Color("ffcc62"), Color("ffd2a9"), Color("ffc471"), Color("c9f3ff"),
@@ -25,9 +25,10 @@ static func glow_for(world_or_level_id: String) -> Color:
 
 
 static func icon_for(world_or_level_id: String) -> Texture2D:
-	var i := world_index(world_or_level_id)
-	if i == 0:
-		return OLD_LEAF
+	return item(world_index(world_or_level_id))
+
+
+static func item(i: int) -> Texture2D:
 	if not _icons.has(i):
 		var icon := AtlasTexture.new()
 		icon.atlas = ATLAS
