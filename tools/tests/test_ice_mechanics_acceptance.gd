@@ -39,6 +39,7 @@ func _run() -> void:
 			await _warning_and_camera(run.alcoves[1])
 			await _protected_choice(run, run.alcoves[2])
 		else:
+			await _camera_cornice(run)
 			await _crack_wave(run.cornices[0])
 			await _shuttle_cycle(run.cornices[0])
 		main.queue_free()
@@ -85,6 +86,22 @@ func _speed_art(run: IcePeaksRuns) -> void:
 	await step(2)
 	check((art.get("_grains") as Array).is_empty() and is_zero_approx(float(art.get("_strength"))),
 		"4-1: reaparecer no arrastra partículas del tramo anterior")
+	main.settings.menu_reduced_motion = true
+	hero.respawn(Vector2(190.0, 600.0))
+	hero.controls.automatic_run = true
+	await step(8)
+	hero.controls.set_virtual_axis(1.0)
+	await step(64)
+	check(hero.ice_rink_active and hero.velocity.x > 300.0 and float(art.get("_compact_direction")) > 0.0
+		and (art.get("_wake") as PackedVector2Array).is_empty() and (art.get("_grains") as Array).is_empty(),
+		"4-1: el ajuste reducido deja una huella direccional de impulso sin estela acumulada ni partículas")
+	var mark: Vector2 = art.get("_compact_wake")
+	paused = true
+	await step(12)
+	check(art.get("_compact_wake") == mark, "4-1: la indicación reducida también congela su punto de contacto al pausar")
+	paused = false
+	main.settings.menu_reduced_motion = false
+	hero.controls.clear_virtual()
 
 
 func _learning_snow(run: IcePeaksRuns) -> void:
@@ -94,15 +111,24 @@ func _learning_snow(run: IcePeaksRuns) -> void:
 	await step(8)
 	var contact := false
 	var arrival := 0.0
+	var crest := 0.0
+	var speed_down := 0.0
 	hero.controls.set_virtual_axis(0.65)
 	for tick in 160:
 		await step(1)
+		var x := hero.position.x - run.bank.position.x
+		if x > 62.0 and x < 82.0 and hero.is_on_floor():
+			crest = maxf(crest, hero.velocity.x)
+		if x > 90.0 and x < 108.0 and hero.is_on_floor():
+			speed_down = maxf(speed_down, hero.velocity.x)
 		if hero.is_on_floor() and run.snow_at(hero.position) and shelf.grow(4.0).has_point(hero.position + Vector2(0, 2)):
 			contact = true
 			arrival = absf(hero.velocity.x)
 			break
 	hero.controls.clear_virtual()
 	await step(32)
+	check(crest > 100.0 and speed_down > crest + 5.0,
+		"4-1: la bajada aporta inercia antes del banco de nieve con la misma entrada (%.1f→%.1f px/s)" % [crest, speed_down])
 	check(contact and arrival > 48.0 and absf(hero.velocity.x) < 12.0 and
 		hero.is_on_floor() and hero.position.x < shelf.end.x,
 		"4-1: la entrada suave frena antes del borde al soltar en nieve (entra %.1f px/s)" % arrival)
@@ -175,21 +201,31 @@ func _warning_and_camera(alcove: ALCOVE) -> void:
 	hero.controls.set_virtual_axis(1.0)
 	var warning_ticks := 0
 	var warning_pos := Vector2.ZERO
+	var camera := root.get_camera_2d()
+	var old_offset := camera.offset
+	var recovered_warning := false
 	for tick in 200:
 		await step(1)
 		if alcove.state == ALCOVE.State.WARNING:
 			warning_ticks += 1
 			warning_pos = hero.position
+			if warning_ticks == 13 and not recovered_warning:
+				camera.offset = Vector2(2200.0, 0)
+				camera.force_update_scroll()
+				await step(8)
+				recovered_warning = alcove.state == ALCOVE.State.WARNING and is_zero_approx(alcove.elapsed)
+				check(recovered_warning, "4-2: ocultar la zona reinicia el tiempo visible; no reaparece a punto de caer")
+				camera.offset = old_offset
+				camera.force_update_scroll()
+				warning_ticks = 0
 		elif alcove.state == ALCOVE.State.FALLING:
 			break
 	check(warning_ticks >= 31 and alcove.state == ALCOVE.State.FALLING
-		and absf(warning_pos.x - alcove.position.x) > 110.0,
+		and warning_pos.x < alcove.position.x - 26.0,
 		"4-2: aviso de al menos medio segundo antes de la caída (%d ticks)" % warning_ticks)
 	hero.controls.clear_virtual()
 	# Simular un encuadre desplazado mientras el collider de Diego sí
 	# ocupa la zona del impacto. Si desaparece la guarda de cámara, pierde vida.
-	var camera := root.get_camera_2d()
-	var old_offset := camera.offset
 	camera.offset = Vector2(2200.0, 0)
 	camera.force_update_scroll()
 	hero.respawn(alcove.position)
@@ -201,6 +237,48 @@ func _warning_and_camera(alcove: ALCOVE) -> void:
 		"4-2: el área se solapa con Diego, pero la caída fuera de encuadre no causa daño")
 	camera.offset = old_offset
 	camera.force_update_scroll()
+	# El mismo mecanismo sí resta una vida y solo una con contacto
+	# visible y avisado. No basta con que las rutas seguras no pierdan vida.
+	alcove.reset_for_respawn(hero.position)
+	hero.respawn(alcove.position - Vector2(585, 0), 3)
+	await step(8)
+	hero.controls.set_virtual_axis(1.0)
+	var released := false
+	for i in 200:
+		await step(1)
+		if alcove.state == ALCOVE.State.FALLING:
+			hero.controls.clear_virtual()
+			hero.respawn(alcove.position, 3)
+			released = true
+			break
+	await step(62)
+	check(released and alcove._struck and hero.health == 2,
+		"4-2: exponerse a la caída después de la alerta sí cuesta exactamente una vida")
+
+
+func _camera_cornice(run: IcePeaksRuns) -> void:
+	var cornice := run.cornices[0]
+	var before := root.size
+	var previous_scale := root.content_scale_size
+	for dims: Vector2i in [Vector2i(1280, 720), Vector2i(1536, 720), Vector2i(960, 540)]:
+		root.size = dims
+		root.content_scale_size = Vector2i(mini(dims.x, 1280), dims.y)
+		cornice.reset_for_respawn(Vector2.ZERO)
+		hero.respawn(cornice.position + Vector2(cornice.high.end.x - 132.0, cornice.high.position.y - 2.0))
+		await step(31)
+		var lower := cornice.ledges[0].position + Vector2(35.0, 5.0)
+		var lower_screen := cornice.get_global_transform_with_canvas() * lower
+		var shuttle_screen := cornice.shuttle.get_global_transform_with_canvas().origin
+		var roof := cornice.shuttle.get_node("CestaPintada") as Sprite2D
+		var roof_screen := roof.get_global_transform_with_canvas().origin
+		var bounds := root.get_visible_rect().grow(-9.0)
+		check(bounds.has_point(lower_screen) and bounds.has_point(shuttle_screen) and bounds.has_point(roof_screen),
+			"4-3: antes de saltar se ven la cesta y una primera repisa de rescate (lienzo %v; repisa Y %.0f, cesta Y %.0f)" %
+				[root.get_visible_rect().size, lower_screen.y, shuttle_screen.y])
+		check(is_inf(run.camera_floor(hero.position + Vector2(1000.0, 0.0))),
+			"4-3: el encuadre del rescate no afecta al resto del recorrido")
+	root.size = before
+	root.content_scale_size = previous_scale
 
 
 func _crack_wave(cornice: CORNICE) -> void:

@@ -2,8 +2,12 @@ extends Node2D
 ## La costra alta es un atajo frágil, el canal inferior queda abierto.
 ## Caer con la cornisa no pierde una vida: el fondo tiene peldaños de hielo
 ## de salida a ambos lados, compatibles con el salto normal.
-const LEDGE := preload("res://game/features/levels/painted_ledge.gd")
-const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
+const SURFACE := preload("res://game/features/levels/biomes/ice_surface_art.gd")
+const SLED := preload("res://game/assets/textures/environments/cumbres_de_hielo/transbordador_v002.webp")
+const PYLON := preload("res://game/assets/textures/environments/cumbres_de_hielo/pilar_transbordador_v002.webp")
+const SLED_SPRITE_SIZE := Vector2(144.0, 79.0)
+const SLED_DECK_Y := 62.5
+const CABLE_OFFSET := 54.0
 const BREAK_TIME := 0.59
 const REARM_DISTANCE := 760.0
 const SLAB_COUNT := 6
@@ -31,10 +35,12 @@ var _shuttle_cycle := 0.0
 var _recovery: StaticBody2D
 var _introduced := false
 var _rider: DiegoPlayer
+var _descent: Node2D
 
 
-func configure(target: ForestStage, at: Vector2, gap: Vector2, with_shuttle := false) -> void:
+func configure(target: ForestStage, at: Vector2, gap: Vector2, with_shuttle := false, descent: Node2D = null) -> void:
 	stage = target
+	_descent = descent
 	var center := (gap.x + gap.y) * 0.5
 	position = at + Vector2(center, 0)
 	var span := gap.y - gap.x
@@ -65,6 +71,10 @@ func _ready() -> void:
 	add_child(_recovery)
 	for ledge: Rect2 in ledges:
 		_add_support(_recovery, ledge)
+	var landing_art := Node2D.new()
+	landing_art.name = "RepisasDeRescatePintadas"
+	landing_art.draw.connect(_draw_recovery.bind(landing_art))
+	add_child(landing_art)
 	for i in SLAB_COUNT:
 		var slab := AnimatableBody2D.new()
 		slab.name = "LosaGlaciar%d" % (i + 1)
@@ -88,6 +98,25 @@ func _ready() -> void:
 		shuttle.sync_to_physics = true
 		add_child(shuttle)
 		_add_support(shuttle, Rect2(-SHUTTLE_WIDTH * 0.5, 0, SHUTTLE_WIDTH, 21))
+		var tracks := Node2D.new()
+		tracks.name = "AnclajesDeLaLinea"
+		tracks.z_index = -1
+		tracks.draw.connect(_draw_shuttle_supports.bind(tracks))
+		add_child(tracks)
+		var cart := Sprite2D.new()
+		cart.name = "CestaPintada"
+		cart.texture = SLED
+		cart.centered = false
+		cart.position = Vector2(-SLED_SPRITE_SIZE.x * 0.5, -SLED_DECK_Y)
+		cart.scale = SLED_SPRITE_SIZE / SLED.get_size()
+		shuttle.add_child(cart)
+		var edge := Line2D.new()
+		edge.name = "BordeDeCubierta"
+		edge.points = PackedVector2Array([Vector2(-SHUTTLE_WIDTH * 0.5 + 2.0, 0.8), Vector2(SHUTTLE_WIDTH * 0.5 - 2.0, 0.8)])
+		edge.width = 2.9
+		edge.antialiased = true
+		edge.default_color = Color("eee3cb")
+		shuttle.add_child(edge)
 	stage.biome_respawned.connect(reset_for_respawn)
 	queue_redraw()
 
@@ -243,7 +272,6 @@ func _update_shuttle(hero: DiegoPlayer, delta: float) -> void:
 		_moving_deck = false
 		_must_leave_shuttle = true
 		_shuttle_cycle = 0.0
-	queue_redraw()
 
 
 func reset_for_respawn(_at: Vector2) -> void:
@@ -267,73 +295,68 @@ func _reset_slabs() -> void:
 	queue_redraw()
 
 
+func _draw_recovery(landing_art: Node2D) -> void:
+	for i in ledges.size():
+		SURFACE.ledge(landing_art, ledges[i], 4.0 + float(i) * 2.0, 0.82)
+
+
 func _draw() -> void:
-	for ledge: Rect2 in ledges:
-		_draw_slab(ledge, false)
-	_draw_shuttle()
 	for i in SLAB_COUNT:
 		if slab_broken(i):
 			continue
 		var area := _slab_rects[i]
 		area.position += slabs[i].position
 		var pulse := slab_warning(i)
-		var shiver := sin(elapsed * 55.0 + i) * pulse * 1.85 if _slab_drop[i] == 0.0 else 0.0
-		area.position.y += shiver
-		_draw_slab(area, true)
-		var middle := area.position + Vector2(area.size.x * 0.56, 1.0)
-		var branch := PackedVector2Array([middle + Vector2(-7, 0), middle + Vector2(2, 6),
-			middle + Vector2(-2, 12), middle + Vector2(8, 21)])
-		draw_polyline(branch, Color("284f6a"), 3.2 + pulse * 2.8, true)
-		draw_polyline(branch, Color("7ea9c2").lerp(Color("fff4df"), pulse), 1.0 + pulse * 1.7, true)
-		if pulse > 0.12:
-			var fork := PackedVector2Array([middle + Vector2(2, 6), middle + Vector2(11, 9.0),
-				middle + Vector2(15 + pulse * 6.0, 15)])
-			draw_polyline(fork, Color("fff4df"), pulse + 1.2, true)
-			for j in 3:
-				var fall := fmod(pulse * 1.1 + (elapsed + float(j) * 0.13) * 2.6, 1.0)
-				var bit := middle + Vector2(-8.0 + float(j) * 7.0 + shiver, 24.0 + fall * 44.0)
-				draw_colored_polygon(PackedVector2Array([bit, bit + Vector2(-3, 5), bit + Vector2(3, 4)]),
-					Color(0.83, 0.95, 1.0, (1.0 - fall) * pulse))
+		var a := area.position
+		var b := Vector2(area.end.x, a.y)
+		var step := Vector2(0.0, 18.0 + 2.1 * (sin(float(i + 1) * 1.42) + 1.0))
+		SURFACE.glacier(self, PackedVector2Array([a, a.lerp(b, 0.19), a.lerp(b, 0.61), b]),
+			PackedFloat32Array([16.0 + 1.9 * sin(float(i) * 1.25), step.y + 2.0, step.y + 6.0,
+				16.0 + 1.9 * sin(float(i + 1) * 1.25)]), 0.6 + float(i) * 1.23)
+		if pulse <= 0.01:
+			continue
+		# Antes de romperse, el borde permanece donde está el collider.
+		# Solo se mueven y se ensanchan la fisura y sus partículas.
+		var middle := a.lerp(b, 0.52 + 0.13 * sin(float(i) * 3.62))
+		var shiver := sin(elapsed * 49.0 + i) * pulse * 1.2 if _slab_drop[i] == 0.0 else 0.0
+		var fork := middle + Vector2(shiver + 2.0, 5.5 + 2.3 * sin(float(i) * 2.71))
+		var branch := PackedVector2Array([middle + Vector2(-2, -2.0), fork,
+			fork + Vector2(-4.0, 7.0), fork + Vector2(5.5, minf(step.y, 13.0) * pulse)])
+		draw_polyline(branch, Color("1d304b"), 3.5 + 4.2 * pulse, true)
+		draw_polyline(branch, Color("baccdb").lerp(Color("f4f1dc"), pulse), 1.75 + 1.2 * pulse, true)
+		if pulse > 0.27:
+			var split := PackedVector2Array([fork, fork + Vector2(9.0, 2.5), fork + Vector2(15.0, 8.0) * pulse])
+			draw_polyline(split, Color("24405a"), 3.5, true)
+			draw_polyline(split, Color(0.90, 0.98, 1.0, pulse * 0.84), 1.95, true)
+			for j in 2:
+				var fall := fmod(pulse * 0.77 + (elapsed + float(j) * 0.28) * 2.1, 1.0)
+				var bit := middle + Vector2(-6.0 + float(j) * 14.0 + shiver, 24.0 + fall * 45.0)
+				SURFACE.chip(self, bit, 9.0 + float(j) * 3.0, fall * 2.35 + j, (1.0 - fall) * pulse)
 
 
-func _draw_shuttle() -> void:
-	if shuttle == null:
-		return
-	var rail_start := shuttle_docks[0] - Vector2(24, 66)
-	var rail_end := shuttle_docks[1] + Vector2(24, -66)
-	draw_line(rail_start, rail_end, Color("223c56"), 8.0, true)
-	draw_line(rail_start - Vector2(0, 2), rail_end - Vector2(0, 2), Color("d2eef5"), 2.4, true)
-	for i in shuttle_docks.size():
-		var dock := shuttle_docks[i]
-		var mast := dock + Vector2(-24.0 if i == 0 else 24.0, -66.0)
-		var rock := Vector2(mast.x + (-8.0 if i == 0 else 8.0), 33.0)
-		# The cable's pylons continue to the real flanks of the gorge.
-		draw_line(mast, rock, Color("2c4a61"), 10.0, true)
-		draw_line(mast + Vector2(-3, 0), rock + Vector2(-3, 0), Color("7397a8"), 2.0, true)
-		for y in range(int(mast.y + 43.0), int(rock.y), 48):
-			var beam := mast.lerp(rock, (float(y) - mast.y) / (rock.y - mast.y))
-			draw_line(beam + Vector2(-11, 0), beam + Vector2(11, 0), Color("587887"), 4.0, true)
-		draw_circle(mast, 6.5, Color("fff4ce"), true, -1.0, true)
-	var at := shuttle.position
-	for side in [-1, 1]:
-		draw_line(at + Vector2(side * 40, -2), at + Vector2(side * 13, -60), Color("29495c"), 5.0, true)
-		draw_line(at + Vector2(side * 39, -3), at + Vector2(side * 13, -61), Color("c4eaf3"), 1.9, true)
-	var bottom := Rect2(at + Vector2(-SHUTTLE_WIDTH * 0.5, 0), Vector2(SHUTTLE_WIDTH, 24))
-	_draw_slab(bottom, false)
-	draw_line(bottom.position, Vector2(bottom.end.x, bottom.position.y), Color("fff4ce"), 3.0, true)
-	for i in 5:
-		draw_circle(at + Vector2(-46.0 + i * 23.0, 11.0), 2.4, Color("c9f8ff"), true, -1, true)
+func _draw_shuttle_supports(tracks: Node2D) -> void:
+	var left := shuttle_docks[0] - Vector2(0.0, CABLE_OFFSET)
+	var right := shuttle_docks[1] - Vector2(0.0, CABLE_OFFSET)
+	var trace := (right - left).normalized()
+	var start := left - trace * 43.0
+	var end := right + trace * 43.0
+	for pole in [start + trace * 8.0, end - trace * 6.0]:
+		var pin := pole as Vector2
+		var depth := _flank_y(pin.x) - pin.y
+		var height := depth + 22.0
+		var size := Vector2(clampf(height * 0.32, 99.0, 136.0), height)
+		tracks.draw_texture_rect(PYLON, Rect2(pin - Vector2(size.x * 0.5, 17.0), size), false)
+	# El cable coincide con el eje de los rodillos en todo el viaje,
+	# también durante la aceleración y el retorno automático.
+	tracks.draw_line(start, end, Color("263142"), 6.4, true)
+	tracks.draw_line(start - Vector2(0, 1.4), end - Vector2(0, 1.4), Color("a3bcc9"), 2.35, true)
 
 
-func _draw_slab(rect: Rect2, brittle: bool) -> void:
-	var a := rect.position
-	var b := Vector2(rect.end.x, a.y)
-	var depth := rect.size.y
-	var face := PackedVector2Array([a, b, b + Vector2(-7, depth * 0.41),
-		a.lerp(b, 0.68) + Vector2(0, depth * 0.84), a.lerp(b, 0.43) + Vector2(0, depth),
-		a.lerp(b, 0.17) + Vector2(0, depth * 0.78), a + Vector2(8, depth * 0.53)])
-	ART.facet(self, face, rect, ART.GLACIER, Color("d8f6f7") if brittle else Color("94d9ee"), Color("506e9b"))
-	LEDGE.paint(self, 4, a, rect.size.x, minf(depth, 43), Color.WHITE if brittle else Color("c9e6f4"))
-	draw_line(a + Vector2(0, 3.0), b + Vector2(0, 3.0), Color("274a65"), 4.4, true)
-	draw_line(a + Vector2(0, 0.4), b + Vector2(0, 0.4),
-		Color("faedce") if brittle else Color("b2e8fb"), 2.4, true)
+func _flank_y(local_x: float) -> float:
+	if _descent != null:
+		var x := local_x + position.x - _descent.position.x
+		for path: PackedVector2Array in _descent.paths:
+			for i in range(path.size() - 1):
+				if x >= path[i].x and x <= path[i + 1].x:
+					return lerpf(path[i].y, path[i + 1].y, inverse_lerp(path[i].x, path[i + 1].x, x))
+	return 0.0

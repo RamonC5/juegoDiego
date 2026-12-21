@@ -23,6 +23,8 @@ var _prev_speed := 0.0
 var _was_snow := false
 var _strength := 0.0
 var _settings: ControlSettings
+var _compact_wake := Vector2.ZERO
+var _compact_direction := 0.0
 
 
 func _ready() -> void:
@@ -39,21 +41,38 @@ func _physics_process(delta: float) -> void:
 	var hero := stage.player
 	if not is_instance_valid(hero):
 		return
-	if hero.dead or hero.celebrating or (_settings != null and _settings.menu_reduced_motion):
-		if not _grains.is_empty() or not _wake.is_empty():
+	if hero.dead or hero.celebrating:
+		if not _grains.is_empty() or not _wake.is_empty() or not is_zero_approx(_compact_direction):
 			_reset(Vector2.ZERO)
 		return
 
+	var reduced := _settings != null and _settings.menu_reduced_motion
 	var speed := absf(hero.velocity.x)
 	var direction := signf(hero.velocity.x)
 	var contact := hero.is_on_floor()
 	var snow: bool = contact and piste.snow_at(hero.position)
 	_strength = smoothstep(GLASS_SPEED, GLASS_FAST, speed) if contact and piste.sliding else 0.0
+	var had_compact := not is_zero_approx(_compact_direction)
+	_compact_direction = direction if reduced and _strength > 0.21 else 0.0
+	if reduced:
+		# La regla de impulso no desaparece. Una marca breve queda pegada
+		# al pie sin partículas, historia de movimiento ni destellos.
+		_compact_wake = to_local(hero.global_position) + Vector2(0, -3.0)
+		if had_compact or not is_zero_approx(_compact_direction) or not _grains.is_empty() or not _wake.is_empty():
+			_wake.clear()
+			_grains.clear()
+			queue_redraw()
+		_cadence = 0.0
+		_prev_speed = speed
+		_was_snow = snow
+		return
+	if had_compact:
+		queue_redraw()
 	var had_wake := _wake.size() > 1
 	# Keep a short record of the real contact path to avoid painting a flat
 	# stripe across open air or clipping through an upturned ice face.
 	if _strength > 0.21:
-		var foot := to_local(hero.global_position) + Vector2(0, -2.0)
+		var foot := to_local(hero.global_position) + Vector2(0, -2.8)
 		if not _wake.is_empty() and (absf(foot.x - _wake[-1].x) > 24.0 or (foot.x - _wake[-1].x) * direction < -1.0):
 			_wake.clear()
 		_wake.append(foot)
@@ -114,15 +133,27 @@ func _reset(_at: Vector2) -> void:
 	_prev_speed = 0.0
 	_was_snow = false
 	_strength = 0.0
+	_compact_direction = 0.0
 	queue_redraw()
 
 
 func _draw() -> void:
+	if not is_zero_approx(_compact_direction):
+		# Breve y de alto contraste incluso a 640 × 360.
+		var tail := _compact_wake - Vector2(_compact_direction * lerpf(19.0, 32.0, _strength), 0.0)
+		draw_line(tail, _compact_wake, Color("293e59"), 6.6, true)
+		draw_line(tail + Vector2(2.5 * _compact_direction, -1.0), _compact_wake + Vector2(0, -1.0),
+			Color("e0f7ff"), 3.8, true)
 	for i in range(1, _wake.size()):
-		var amount := float(i) / float(_wake.size() - 1) * _strength
-		draw_line(_wake[i - 1], _wake[i], Color(0.10, 0.36, 0.57, amount * 0.83), 4.5, true)
-		draw_line(_wake[i - 1] + Vector2(0, -0.5), _wake[i] + Vector2(0, -0.5),
-			Color(0.81, 0.99, 1.0, amount), 2.2, true)
+		var weight := float(i) / float(_wake.size() - 1)
+		var amount := weight * _strength
+		var thick := 4.8 + amount * 4.7
+		draw_line(_wake[i - 1], _wake[i], Color(0.10, 0.26, 0.42, amount * 0.96), thick, true)
+		draw_line(_wake[i - 1] + Vector2(0, -1.5), _wake[i] + Vector2(0, -1.5),
+			Color(0.87, 0.98, 1.0, minf(amount * 1.27, 0.95)), thick * 0.51, true)
+		if amount > 0.34 and i < _wake.size() - 1:
+			draw_line(_wake[i - 1] + Vector2(0, -9.0), _wake[i] + Vector2(0, -7.0),
+				Color(0.89, 0.98, 1.0, amount * 0.68), 2.0, true)
 	for grain in _grains:
 		var t := grain.age / grain.lifetime
 		if grain.powder:

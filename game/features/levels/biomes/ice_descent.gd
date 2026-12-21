@@ -1,7 +1,7 @@
 extends Node2D
 ## Pista física entre dos orillas, con un labio de salto en cada sentido.
 ## Solo el contacto de pie recibe aceleración de pendiente o impulso.
-const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
+const SURFACE := preload("res://game/features/levels/biomes/ice_surface_art.gd")
 
 var stage: ForestStage
 var paths: Array[PackedVector2Array] = []
@@ -122,18 +122,11 @@ func hint_at(feet: Vector2) -> void:
 
 func _draw() -> void:
 	for path in paths:
-		for i in range(path.size() - 1):
+		var depths := PackedFloat32Array([17, 26, 38, 42, 34, 26, 16])
+		SURFACE.glacier(self, path, depths, 3.0 + float(paths.find(path)))
+		for i in [3, 5]:
 			var a := path[i]
 			var b := path[i + 1]
-			var face := PackedVector2Array([a, b, b + Vector2(0, 24), a.lerp(b, 0.49) + Vector2(0, 41), a + Vector2(0, 27)])
-			var rect := Rect2(a.x, minf(a.y, b.y), b.x - a.x, absf(a.y - b.y) + 43.0)
-			ART.facet(self, face, rect, ART.GLACIER, Color("d7fafd"), Color("528bac"))
-			draw_line(a + Vector2(0, 3.1), b + Vector2(0, 3.1), Color("25475e"), 4.5, true)
-			draw_line(a + Vector2(0, 0.45), b + Vector2(0, 0.45), Color("c5eeff"), 2.35, true)
-		for edge in [0, path.size() - 2]:
-			var a := path[edge]
-			var b := path[edge + 1]
-			for i in range(3):
-				var at := a.lerp(b, 0.20 + i * 0.25)
-				var offset := Vector2(7.0, (b.y - a.y) * 0.10)
-				draw_line(at + Vector2(0.0, 6.0), at + offset + Vector2(0.0, 9.0), Color("f5ffff"), 2.0, true)
+			var streak_a := a.lerp(b, 0.39) + Vector2(0.0, 10.0)
+			var streak_b := a.lerp(b, 0.77) + Vector2(0.0, 10.0)
+			draw_line(streak_a, streak_b, Color("ebf6f1ad"), 2.4, true)
