@@ -1,0 +1,82 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "id": "depredadores_coral",
+  "nombre": "Esquivas y refugios bajo el agua en Costa de Coral",
+  "estado": "implementada",
+  "fuentes": [
+    {
+      "ruta": "docs/specs/gameplay/02-coral.md",
+      "revision": "a28a9dd13e999b5662a91a8b0ad5725c68e942b4",
+      "observacion": "Base de codex/gameplay-coral. Sustituir cruces repetidos en las tres aventuras sin ampliar el tiempo de ruta previsto."
+    },
+    {
+      "ruta": "game/features/levels/forest_stage.gd",
+      "revision": "a28a9dd",
+      "observacion": "El prototipo antiguo contemplaba tres faroles. En la campaña actual, los claros primero y tercero de Coral guardan sin curar. El central conserva el terreno y el resguardo."
+    }
+  ],
+  "objetivo": "Cambiar la profundidad de nado para salir de la línea de ataque y alcanzar el próximo refugio. El camino de vuelta permite recuperar cualquier llave pendiente.",
+  "dependencias": [
+    {
+      "id": "buceo_de_coral",
+      "estado": "implementada",
+      "detalle": "Nado en dos ejes y corrientes locales de los canales y corredores."
+    },
+    {
+      "id": "remansos_pecios_coral",
+      "estado": "implementada",
+      "detalle": "Ruedas, escotillas y paso inferior del casco en ambos sentidos."
+    }
+  ],
+  "controles": {
+    "tactil": "Arrastrar el pulgar de movimiento en cualquier dirección. Tocar el otro lado para subir de una brazada. Usar Acción junto al mando del pecio con las manos libres.",
+    "teclado": "Nadar con las direcciones, subir con salto y accionar la rueda con la acción habitual.",
+    "mando": "Usar la palanca o la cruceta para cambiar de profundidad, salto para la brazada y Acción para la rueda."
+  },
+  "aprendizaje": {
+    "presentacion": "En 2-1, observar desde el refugio cómo el pez espada pliega las aletas. Subir o bajar tras fijar el rumbo y pasar mientras se recupera. Repetir al volver con la llave.",
+    "practica": "En 2-2, esperar junto al mando mientras asoma la morena. Pasar tras la mordida y alejarse de la campana abierta antes de la descarga de la medusa.",
+    "combinacion": "En 2-3, escapar del tiburón en dos tramos con un refugio entre ambos. Aprovechar el pulso para cambiar de cota y dejar el arrecife quebradizo en su trayectoria."
+  },
+  "reglas": {
+    "activacion": "Al sumergirse en el área de un encuentro, leer la postura de aviso antes del ataque. El refugio protege mientras se observa la maniobra.",
+    "exito": "Cruzar el encuentro y volver a nadar libremente. Se conservan las tres llaves distintas como único requisito de salida.",
+    "fallo": "La embestida, la mordida y la descarga pueden dañar a Diego dentro del agua. Fallar el choque del tiburón deja libre el regreso.",
+    "recuperacion": "Volver al refugio o salir del agua para cortar la persecución. Tras morir, reintentar desde el último farol activo o el inicio."
+  },
+  "feedback": [
+    "La postura y el movimiento de las aletas anuncian la trayectoria del pez espada.",
+    "La cabeza de la morena sale antes de morder y la campana de la medusa crece antes de descargar.",
+    "Las burbujas muestran la dirección de la corriente y el cambio de profundidad disponible."
+  ],
+  "recompensa": "Conchas existentes señalan rutas de nado. Se conservan sus identificadores y el máximo de 100 opcionales por aventura, incluidos cristales y fragmentos.",
+  "minutos_estimados": [0.1, 0.5],
+  "dificultad": "Una trayectoria fija, luego dos amenazas alternas y por último una persecución con descanso. El presupuesto por cruce está incluido en el del segmento.",
+  "persistencia": {
+    "al_morir": "Mantener las llaves del intento, la colección y el premio secreto. Rearmar los encuentros posteriores al farol.",
+    "al_cerrar": "Conservar la colección y los resultados. El siguiente intento vuelve al inicio.",
+    "al_rejugar": "Reponer los encuentros y las llaves. Evitar duplicar las conchas ya recogidas."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Aletas, mandíbula, campana y desplazamiento anticipan el peligro por su forma.",
+    "equivalencia_visual_sonora": "Seguir las posturas y las burbujas permite escoger dirección sin oír el juego.",
+    "legibilidad_movil": "Comprobar en pantalla pequeña que el aviso y el hueco de salida se ven antes de recibir daño.",
+    "ajustes_control": "Conservar las mitades táctiles intercambiables y las acciones reasignables."
+  },
+  "validacion": {
+    "funcional": [
+      "En las tres escenas, demostrar daño bajo el agua, esquiva limpia, seguridad del refugio y retorno con la corriente en contra.",
+      "Comprobar rumbo fijo del pez, turnos de morena y medusa, choque del tiburón y retirada al salir del agua.",
+      "Probar pausa durante el ataque, ausencia de daño al aparecer o desde fuera de cámara, dos reapariciones y paso a la meta con las tres llaves."
+    ],
+    "jugando": [
+      "Contrastar a 30 y 60 FPS. Observar si un jugador de 10 años reconoce el descanso y la salida sin instrucciones adicionales en Android y Windows."
+    ],
+    "evidencias": [
+      "tools/tests/test_coral_predators.gd",
+      "tools/tests/test_coral_crossing.gd",
+      "docs/pruebas/coral/README.md"
+    ]
+  }
+}

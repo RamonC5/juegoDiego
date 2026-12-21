@@ -14,6 +14,11 @@
       "ruta": "Conversación Super Diego 2-3",
       "revision": "2026-12-12",
       "observacion": "Ramón eligió «Sí, la cueva de marea»."
+    },
+    {
+      "ruta": "docs/dinamicas/depredadores_coral.json",
+      "revision": "codex/gameplay-coral sobre a28a9dd",
+      "observacion": "Encuentros de nado en la ruta principal. Los tres puntos de autoría representan claros físicos. Solo el primero y el tercero tienen farol y sensor."
     }
   ],
   "mundo_id": "world_02",
@@ -115,9 +120,11 @@
         1.375
       ],
       "dinamicas": [
-        "elevadores_de_muelle"
+        "elevadores_de_muelle",
+        "buceo_de_coral",
+        "depredadores_coral"
       ],
-      "proposito": "Combinar elevación y doble salto; el cristal alto es opcional."
+      "proposito": "Atraer al tiburón por la zanja, cambiar de profundidad con el pulso y dejar el arrecife quebradizo en su camino. Descansar en el refugio entre las dos persecuciones."
     },
     {
       "id": "faro_07",
@@ -194,9 +201,11 @@
         1.375
       ],
       "dinamicas": [
-        "elevadores_de_muelle"
+        "elevadores_de_muelle",
+        "buceo_de_coral",
+        "depredadores_coral"
       ],
-      "proposito": "Usar elevador, recoger una llave y bajar por el lado opuesto."
+      "proposito": "Esquivar al tiburón en la zanja del arrecife. Volver a por la llave aunque el tiburón no choque."
     },
     {
       "id": "faro_13",
@@ -279,20 +288,23 @@
     {
       "id": "farol_faro_1",
       "despues_de_segmento_id": "faro_03",
-      "restaura_vidas": false
+      "restaura_vidas": false,
+      "guardado_activo": true
     },
     {
       "id": "farol_faro_2",
       "despues_de_segmento_id": "faro_07",
-      "restaura_vidas": false
+      "restaura_vidas": false,
+      "guardado_activo": false
     },
     {
       "id": "farol_faro_3",
       "despues_de_segmento_id": "faro_11",
-      "restaura_vidas": false
+      "restaura_vidas": false,
+      "guardado_activo": true
     }
   ],
-  "intervalo_maximo_faroles_minutos": 5.5,
+  "intervalo_maximo_faroles_minutos": 11.0,
   "duracion": {
     "minimo_primera_partida_minutos": 15,
     "objetivo_minutos": [
@@ -316,14 +328,18 @@
   },
   "validacion": {
     "funcional": [
-      "Verificar en Godot la ruta principal, tres llaves, tres faroles sin curación y guardado v1.",
+      "Verificar en Godot la ruta principal, tres llaves, dos faroles sin curación y guardado v1.",
       "Verificar descenso, balsas, cristal, rampa y ruta superior independiente.",
-      "Primera llave bajo la superficie, movimiento con toque real, pausa y vuelta al farol sin borrar la llave."
+      "Primera llave bajo la superficie, movimiento con toque real, pausa y vuelta al farol sin borrar la llave.",
+      "Verificar dos persecuciones separadas por un refugio, choque contra el arrecife y regreso sin necesidad de romperlo."
     ],
     "jugando": [
       "La ruta completa se comprueba con el combate aislado, no mide la primera partida ni acredita uso en un teléfono físico."
     ],
     "evidencias": [
+      "docs/pruebas/coral/README.md",
+      "tools/tests/test_coral_predators.gd",
+      "tools/tests/test_coral_crossing.gd",
       "tools/tests/test_coral_level_03.gd",
       "tools/tests/test_coral_swim.gd"
     ]

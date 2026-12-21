@@ -1,0 +1,14 @@
+schema_version: 1
+project: Super Diego
+character_id: coral_shark
+role: enemy
+request_scope: integration
+world_ids: [world_02]
+design_status: proposed
+confirmed_user_requirements: [Ataques submarinos, Movimiento local, Aviso legible]
+proposed_design_choices: [Tiburón índigo con rayas coral y cola turquesa]
+visual_direction: {medium: raster_2d_hd, view: side, facing: right, lighting: superior, option_a_reference: null}
+proposed_technical_defaults: {frame_size: [388, 226], pivot_px: [194, 113], format: PNG_RGBA, transparent_background: true}
+motion_requirements: {technique: raster_mesh, amplitudes_and_phase_offsets: ["La cola oscila entre 9 y 13 px a 7 rad/s con fase 5u. La aleta ventral oscila 5 px a 6 rad/s. El hocico baja 8 px antes de cerrar las fauces."]}
+animations_requested: [idle, warn, attack, recover]
+gameplay_readability: {non_color_cues: ["Baja el morro y amplía el coletazo"]}

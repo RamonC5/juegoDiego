@@ -1,0 +1,14 @@
+schema_version: 1
+project: Super Diego
+character_id: coral_eel
+role: enemy
+request_scope: integration
+world_ids: [world_02]
+design_status: proposed
+confirmed_user_requirements: [Ataques submarinos, Movimiento local, Aviso legible]
+proposed_design_choices: [Morena verde moteada con cresta violeta]
+visual_direction: {medium: raster_2d_hd, view: side, facing: right, lighting: superior, option_a_reference: null}
+proposed_technical_defaults: {frame_size: [386, 164], pivot_px: [193, 82], format: PNG_RGBA, transparent_background: true}
+motion_requirements: {technique: raster_mesh, amplitudes_and_phase_offsets: ["La cola ondula 6 px a 5,5 rad/s con fase 9u. La cabeza se adelanta 32 px y la mandíbula inferior se cierra hasta 10 px desde u = 0,72."]}
+animations_requested: [idle, warn, attack, recover]
+gameplay_readability: {non_color_cues: ["Asoma la cabeza y abre las fauces"]}

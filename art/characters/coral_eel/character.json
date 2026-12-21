@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "character_id": "coral_eel",
+  "role": "enemy",
+  "world_ids": [
+    "world_02"
+  ],
+  "design_status": "proposed",
+  "visual_reference": "game/assets/textures/characters/coral_eel/idle_v001.png",
+  "frame_size": [
+    386,
+    164
+  ],
+  "pivot_px": [
+    193,
+    82
+  ],
+  "display_scale": [
+    0.2617,
+    0.311
+  ],
+  "animations": {
+    "base": {
+      "path": "game/assets/textures/characters/coral_eel/idle_v001.png",
+      "grid": [
+        1,
+        1
+      ],
+      "frames": 1,
+      "fps": 0,
+      "loop": false
+    }
+  },
+  "motion": {
+    "technique": "raster_mesh",
+    "resource": "game/features/levels/coral/coral_predator_art.gd",
+    "profile": "eel",
+    "actions": [
+      "idle",
+      "warn",
+      "attack",
+      "recover"
+    ],
+    "description": "La cola ondula 6 px a 5,5 rad/s con fase 9u. La cabeza se adelanta 32 px y la mandíbula inferior se cierra hasta 10 px desde u = 0,72."
+  },
+  "generation": {
+    "tool": "image_gen",
+    "prompt": "art/characters/coral_predators/prompts.md",
+    "references": []
+  },
+  "validation": {
+    "report": {
+      "path": "game/assets/textures/characters/coral_eel/idle_v001.png",
+      "ok": true,
+      "errors": [],
+      "frames": [
+        {
+          "index": 0,
+          "alpha_bounds": [
+            6,
+            15,
+            376,
+            158
+          ],
+          "minimum_padding": 6
+        }
+      ],
+      "size": [
+        386,
+        164
+      ],
+      "mode": "RGBA",
+      "grid": [
+        1,
+        1
+      ],
+      "frame_size": [
+        386,
+        164
+      ],
+      "active_frames": 1
+    },
+    "changed_pixels": 1938,
+    "qa": "art/characters/coral_predators/qa.md",
+    "pending": [
+      "Android",
+      "Windows"
+    ]
+  },
+  "integration_status": "godot_checked"
+}
