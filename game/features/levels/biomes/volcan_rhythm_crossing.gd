@@ -1,9 +1,10 @@
 extends "res://game/features/levels/biomes/obsidian_valve_crossing.gd"
-## Tres sustituciones de válvulas repetidas; los puentes principales usan su
+## Pasos alternativos a las válvulas repetidas; los puentes principales usan su
 ## implementación original. Una rama accesible y una decisión visible por sala.
 const VAPOR_PISTON := preload("res://game/features/levels/biomes/volcan_foundry_piston.gd")
 const ROCK: Texture2D = preload("res://game/assets/textures/environments/volcan_de_obsidiana/shelf.webp")
 const RISE := 169.0
+const DOUBLE_EXHALATION := 4
 const BUILD_UP := 0.34
 const LIFT_UP := 0.72
 const LIFT_DOWN := 0.90
@@ -26,7 +27,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	process_physics_priority = 12
 	z_index = -1
-	mode = COOL
+	mode = DRIVE if rhythm_profile == DOUBLE_EXHALATION else COOL
 	_pressure = 1.0
 	match rhythm_profile:
 		1:
@@ -53,6 +54,12 @@ func _ready() -> void:
 			_ledge(47, 547, 134)
 			_build_arch(219, 519, 282, 91)
 			_ledge(537, 554, 166)
+		DOUBLE_EXHALATION:
+			# Ambos bancos y la plataforma de pausa existen desde el inicio;
+			# los dos surtidores alternan en los huecos, nunca en un apoyo.
+			_ledge(58, 600, 140, true)
+			_ledge(288, 620, 160, true)
+			_ledge(543, 595, 150, true)
 	surfaces.assign(low_decks)
 	_drive_surfaces.assign(ridge_decks)
 	stage.biome_respawned.connect(_on_respawn)
@@ -61,12 +68,19 @@ func _ready() -> void:
 func quiet_lava_vent() -> bool:
 	# La superficie de lava y el coste de una caída se conservan; no se
 	# coloca otro surtidor bajo el único asentamiento seguro de la sala.
-	return true
+	return rhythm_profile != DOUBLE_EXHALATION
+
+
+func alternate_nozzles() -> Array[float]:
+	if rhythm_profile == DOUBLE_EXHALATION:
+		return [left_bank + 243.0, left_bank + 496.0]
+	return []
 
 
 func retained_pickup_position() -> Vector2:
-	# Conserva la posición del bono existente entre ambos bordes altos.
-	return Vector2((left_bank + right_bank) * 0.5, 447.0)
+	# Conserva el mismo bono histórico, accesible con salto desde el
+	# centro, tanto en las cornisas de 8-1 como antes del aliviadero.
+	return Vector2((left_bank + right_bank) * 0.5, 494.0 if rhythm_profile == DOUBLE_EXHALATION else 447.0)
 
 
 func _on_respawn(at: Vector2) -> void:
@@ -180,7 +194,7 @@ func _build_arch(dx: float, y: float, width: float, depth: float) -> void:
 
 func _draw_ledge(canvas: Node2D, deck: Rect2, low: bool) -> void:
 	var half := deck.size.x * 0.5
-	var bed := (866.0 if rhythm_profile == 3 else 714.0) - deck.get_center().y
+	var bed := (866.0 if rhythm_profile == 3 else (724.0 if rhythm_profile == DOUBLE_EXHALATION else 714.0)) - deck.get_center().y
 	var color := Color("bdc9c4") if low else Color("cdc3bd")
 	# Las entradas se apoyan en masas más anchas. El puente natural bajo
 	# deja respirar el hueco; una junta no parece otro canto transitable.

@@ -53,9 +53,9 @@ func _ready() -> void:
 		var dual := phase_number > 1
 		for side in [-1, 1]:
 			var bank := left_bank if side < 0 else right_bank
-			_add_valve(bank + float(side) * (157.0 if dual else 73.0), COOL)
+			_add_valve(bank + float(side) * _valve_offset(side, COOL, dual), COOL)
 			if dual:
-				_add_valve(bank + float(side) * 65.0, DRIVE)
+				_add_valve(bank + float(side) * _valve_offset(side, DRIVE, true), DRIVE)
 		var fractions := [0.18, 0.5, 0.82] if chamber_index % 2 == 0 else [0.22, 0.5, 0.78]
 		if span > 1000.0:
 			fractions = [0.125, 0.275, 0.425, 0.575, 0.725, 0.875]
@@ -92,6 +92,19 @@ func _ready() -> void:
 	_build_coils(_drive_surfaces, _drive_pistons, true)
 	stage.biome_respawned.connect(_on_respawn)
 	queue_redraw()
+
+
+func _valve_offset(side: int, valve_mode: int, dual: bool) -> float:
+	# El banco x6288–6608 une dos cámaras de 8-2. Cuatro peanas
+	# explícitas a 80 px: el mismo arrastre no puede alcanzar dos radios
+	# de 38 px. Los centros exteriores conservan 40 px de banco firme.
+	if stage._authored_campaign and phase_number == 2 and (
+			(side == 1 and is_equal_approx(right_bank, 6288.0))
+			or (side == -1 and is_equal_approx(left_bank, 6608.0))):
+		return 40.0 if valve_mode == DRIVE else 120.0
+	if valve_mode == DRIVE:
+		return 65.0
+	return 157.0 if dual else 73.0
 
 
 func _install_bridge_finale() -> void:

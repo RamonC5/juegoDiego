@@ -64,9 +64,10 @@
         1.57
       ],
       "dinamicas": [
-        "basalto_termico_obsidiana"
+        "basalto_termico_obsidiana",
+        "doble_exhalacion_obsidiana"
       ],
-      "proposito": "Leer el ciclo de calor en las placas y saltar a un refugio de roca negra antes del siguiente tramo."
+      "proposito": "Accionar el primer cauce si hace falta. En x4042–4797 hay apoyos permanentes: leer dos respiraderos alternos, elegir enlazar o esperar bajo control en el basalto del medio."
     },
     {
       "id": "obsidiana_03",

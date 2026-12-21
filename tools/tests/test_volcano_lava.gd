@@ -144,6 +144,9 @@ func _check_eruption_reach(field: Node2D, phase: int) -> void:
 	for pool: Dictionary in field.pools:
 		if not field.vents_open(pool):
 			continue
+		if pool.schedule.size() > 1:
+			_check_alternating_reach(field, pool)
+			continue
 		var launch: float = pool.period - pool.offset
 		var apex: float = pool.velocity / field.GRAVITY
 		var surface: float = field.surface(pool)
@@ -162,3 +165,19 @@ func _check_eruption_reach(field: Node2D, phase: int) -> void:
 		_check(not at_launch.is_finite() and not at_return.is_finite()
 			and launch - field.WARNING >= 2.3 and 2.0 * apex < 1.55,
 			"8-%d: aviso y más de dos segundos de paso libre en x=%.0f" % [phase, pool.vent])
+
+
+func _check_alternating_reach(field: Node2D, pool: Dictionary) -> void:
+	var schedule: Array[Vector2] = pool.schedule
+	var y: float = field.surface(pool)
+	var apex: float = pool.velocity / field.GRAVITY
+	var reset_ok := true
+	for nozzle: Vector2 in schedule:
+		var top: Vector2 = field.ball_at(pool, nozzle.y + apex)
+		_check(top.is_finite() and is_equal_approx(top.x, nozzle.x) and top.y < y - 305.0,
+			"8-3: la boca alterna en x=%.0f mantiene el alcance y nace en su propia garganta" % nozzle.x)
+		reset_ok = reset_ok and not field.ball_at(pool, nozzle.y - 0.02).is_finite()
+	_check(schedule.size() == 2 and reset_ok
+		and schedule[0].y + 2.0 * apex < schedule[1].y - field.WARNING
+		and schedule[1].y + 2.0 * apex < float(pool.cycle) + schedule[0].y - field.WARNING,
+		"8-3: las dos exhalaciones nunca solapan aviso, vuelo ni retorno")

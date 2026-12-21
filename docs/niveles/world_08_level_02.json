@@ -79,7 +79,7 @@
       "dinamicas": [
         "basalto_termico_obsidiana"
       ],
-      "proposito": "Leer el ciclo de calor en las placas y saltar a un refugio de roca negra antes del siguiente tramo."
+      "proposito": "Leer el ciclo de calor en las placas y saltar a un refugio de roca negra antes del siguiente tramo. En el banco x6288–6608, las peanas de ida y vuelta de las dos cámaras se separan físicamente: cada pulsación abajo actúa sobre su propio circuito."
     },
     {
       "id": "obsidiana_04",

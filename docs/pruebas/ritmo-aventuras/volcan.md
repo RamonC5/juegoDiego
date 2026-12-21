@@ -103,3 +103,45 @@ táctil normal e invertida atraviesa la boca de 8-3 con un dedo y sigue
 agachada aunque se suelte abajo; al salir, Diego recupera la postura.
 `--actual` devuelve **7/7** fichas sin errores. La lámina y esta tabla no
 certifican rendimiento, dificultad humana ni APK en teléfono.
+
+## Segunda pasada: dos cámaras, dos decisiones distintas
+
+En el candidato anterior, un solo toque en el banco intermedio podía
+bajar **dos cauces** en 8-2 (centros x=6445 y 6451, radios ±38) y al comienzo
+de 8-3 (x=3879 y 3885). El recorrido base activó ambas cámaras de 8-3 en
+el mismo paso de física (t=14,15 s; Diego en x≈3898). No era solo un
+problema de ritmo: las ruedas sugerían un control por cámara que no se
+cumplía al jugar.
+
+- **8-2, x6288–6608**: las cuatro ruedas o palancas quedan en
+  x6328, x6408, x6488 y x6568. Cada par mira a su propio cauce; el hueco
+  central no activa ninguno, y no cambió el área de interacción global.
+  Se puede avanzar y volver por las dos cámaras.
+- **8-3, x4042–4797, La doble exhalación**: se sustituye la segunda
+  rueda por dos respiraderos alternos, con vapor previo y una repisa
+  fría y firme en medio. Es posible encadenar la entrada y ambos saltos
+  sin esperar, o parar a salvo entre los chorros y seguir. La rueda
+  anterior sigue siendo reversible y solo regula su propio cauce.
+  La brasa conserva el ID `world_08_level_03/leaf/4162/525`: caminar por
+  debajo no la recoge; se alcanza saltando desde la repisa.
+
+[Cuatro capturas de la segunda pasada](volcan-segunda-pasada.webp):
+los mandos de 8-2, la entrada de 8-3 y las dos bolas en vuelo mientras
+Diego ocupa el refugio. Son escenas ejecutadas en Godot 4.7.2
+Compatibility, con la cámara y los mandos de la partida; no hay
+carteles de instrucciones superpuestos al escenario.
+
+| Recorrido simulado, sin fauna activa | 8-1 | 8-2 | 8-3 |
+| --- | ---: | ---: | ---: |
+| Principal a 30 y 60 FPS fijos | 112,0 s | 124,5 s | 131,6 s |
+| Alternativo a 30 y 60 FPS fijos | 112,9 s | 122,8 s | 133,0 s |
+
+A **cada** frecuencia, recorrido completo **110/110**,
+alternativo **111/111** y sondas de interacción **62/62**. Las sondas
+verifican cada mando en ambos lados del control táctil, el hueco neutro,
+el regreso sin daño, la pausa durante las dos bolas, la brasa y el
+cruce rápido. Además, a 60 FPS fijos: cauce **66/66**, viento y calor
+**74/74**, puentes físicos **86/86**. Las tres fichas modificadas pasan
+`--actual`. No es un cronometraje de una persona ni una prueba de Android
+físico, y las mediciones de rendimiento del primer candidato no se
+atribuyen a esta revisión.

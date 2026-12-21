@@ -121,16 +121,20 @@ static func _is_forged_span(ground: Array[Rect2], i: int) -> bool:
 
 static func _add_controlled_crossing(level: ForestStage, script: GDScript,
 		left: float, right: float, index: int, finale: bool = false) -> ObsidianVolcano:
-	# Un solo relevo intermedio por fase, manteniendo el índice de los
+	# Relevos de recorrido sin añadir otro peaje, conservando el índice de los
 	# canales preexistentes y el examen final intactos.
 	var phase := level.DEFINITION.level_number
-	var rhythm := level._authored_campaign and not finale and is_equal_approx(left,
-		float([14934.0, 19772.0, 23895.0][phase - 1]))
+	var profile := 0
+	if level._authored_campaign and not finale:
+		if phase == 3 and is_equal_approx(left, 4042.0):
+			profile = 4
+		elif is_equal_approx(left, float([14934.0, 19772.0, 23895.0][phase - 1])):
+			profile = phase
 	var route: ObsidianVolcano
-	if rhythm:
+	if profile > 0:
 		var variant := load("res://game/features/levels/biomes/volcan_rhythm_crossing.gd") as GDScript
 		route = variant.new()
-		route.set("rhythm_profile", phase)
+		route.set("rhythm_profile", profile)
 	else:
 		route = script.new()
 	route.name = "ObsidianValveCrossing%d" % (index + 1)
@@ -159,7 +163,7 @@ static func _add_controlled_crossing(level: ForestStage, script: GDScript,
 		var bonus: Dictionary = level.get_meta(&"route_feature_pickups", {})
 		var landing := route.surfaces[1]
 		var at := Vector2(landing.get_center().x, landing.position.y - 152.0)
-		if rhythm:
+		if profile > 0:
 			at = route.call("retained_pickup_position")
 		bonus[at] = "salto entre refugios"
 		level.set_meta(&"route_feature_pickups", bonus)

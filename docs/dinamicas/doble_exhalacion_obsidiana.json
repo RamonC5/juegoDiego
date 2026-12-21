@@ -1,0 +1,85 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "id": "doble_exhalacion_obsidiana",
+  "nombre": "La doble exhalación de la caldera",
+  "estado": "implementada",
+  "fuentes": [
+    {
+      "ruta": "docs/pruebas/ritmo-aventuras/ENCARGO.md",
+      "revision": "codex/ritmo-aventuras",
+      "observacion": "Alternar la decisión de cada cámara sin alargar la ruta ni poner otra válvula."
+    },
+    {
+      "ruta": "docs/specs/gameplay/08-volcan.md",
+      "revision": "3ba37222d5",
+      "observacion": "La intervención complementaria deja intactos el aliviadero y los dos puentes del examen final."
+    },
+    {
+      "ruta": "game/features/levels/biomes/volcan_rhythm_crossing.gd",
+      "revision": "segunda iteración de ritmo",
+      "observacion": "Sustituye el segundo tramo x4042–4797 de 8-3 por apoyos permanentes y un refugio visible."
+    }
+  ],
+  "objetivo": "Leer qué respiradero se prepara, enlazar los saltos en la ventana temprana o detenerse en el basalto firme entre ambas exhalaciones.",
+  "dependencias": [
+    {
+      "id": "basalto_termico_obsidiana",
+      "estado": "implementada",
+      "detalle": "Variación de las bolas, avisos y caída al cauce existentes. Un único reloj elige el orificio activo."
+    }
+  ],
+  "controles": {
+    "tactil": "Mover y saltar en sus regiones ya asignadas; no se necesita tocar una rueda.",
+    "teclado": "Mover y saltar; se conserva el doble salto.",
+    "mando": "Dirección y acción Saltar, con las asignaciones del juego."
+  },
+  "aprendizaje": {
+    "presentacion": "En el banco anterior se distinguen dos bocas separadas, apoyos permanentes y una repisa ancha intermedia.",
+    "practica": "Leer el burbujeo y el vapor local en el mismo lenguaje del cauce previo, cruzar y elegir cuándo seguir.",
+    "combinacion": "El encuentro posterior de válvula, peso y anclaje permanece; no se aprende otro gesto aquí."
+  },
+  "reglas": {
+    "activacion": "La cámara cercana pone en marcha un ciclo de exhalaciones alternas. Los apoyos son sólidos en ambas direcciones.",
+    "exito": "Cruzar los dos huecos con dos saltos seguidos en una ventana suficiente, o detenerse sin daño en el refugio central.",
+    "fallo": "Acercarse a un chorro activo puede dañar. La caída en lava conserva el corazón y retorno previos.",
+    "recuperacion": "Aterrizar entre las dos bocas permite retomar la marcha sin volver al farol. La rueda del canal precedente sigue operativa al regresar."
+  },
+  "feedback": [
+    "La boca que se prepara anuncia su posición durante algo más de un segundo. Las dos señales no se superponen.",
+    "La forma de la repisa, el perfil de roca fría y dos orificios en los huecos permiten elegir sin texto ni rueda."
+  ],
+  "recompensa": "Continuidad hasta el siguiente tramo. Se mantiene la brasa histórica sobre el refugio; no hace falta recogerla.",
+  "minutos_estimados": [
+    0.06,
+    0.28
+  ],
+  "dificultad": "Ensayo inicial con banco firme y apoyos intermedios sin surtidores encima. No exige detenerse en el refugio si se enlaza en buena fase.",
+  "persistencia": {
+    "al_morir": "Se conserva el estado de campaña previsto; las exhalaciones reinician su aviso al volver al tramo.",
+    "al_cerrar": "El intento se reinicia sin borrar colección, equipo ni victorias.",
+    "al_rejugar": "Mismo patrón y posiciones; no se almacena el tiempo de la exhalación."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Ubicación de cada boca, pluma blanca, altura del chorro y claros de descanso visibles.",
+    "equivalencia_visual_sonora": "La pluma y la silueta del respiradero no requieren audio.",
+    "legibilidad_movil": "Huecos y refugio de ancho generoso; quedan por observar en móvil físico.",
+    "ajustes_control": "Mismos controles y espejo. La pausa congela el estado del patrón."
+  },
+  "validacion": {
+    "funcional": [
+      "Medir alcance de ambas bocas y que no solapan aviso ni vuelo.",
+      "Cruzar en ambas direcciones, esperar un ciclo sin daño en centro y verificar el enlace de los dos saltos.",
+      "Accionar por tacto la válvula anterior sin mover la cámara nueva y comprobar las llaves, faroles y rescate."
+    ],
+    "jugando": [
+      "Medir avance y lectura en capturas; contrastar comportamiento en teléfono físico pendiente."
+    ],
+    "evidencias": [
+      "tools/tests/test_volcan_rhythm.gd",
+      "tools/tests/test_world_08.gd",
+      "tools/tests/test_volcano_lava.gd",
+      "docs/pruebas/ritmo-aventuras/volcan.md"
+    ]
+  }
+}
