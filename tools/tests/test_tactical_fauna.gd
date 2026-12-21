@@ -39,9 +39,12 @@ func _run() -> void:
 			await _step(3)
 			var stage: ForestStage = game.stage
 			var idx: int = stage.get_meta(&"big_fauna_index", -1)
+			var bridge_variant := world == 8 and index == 2
 			var giants := stage.enemies.filter(func(e): return e is BiomeEnemy and e._big_tactic != &"")
-			_check(giants.size() == int(index + 1 == phase) and stage.level_keys.size() == 3 and
+			_check(giants.size() == int(index + 1 == phase or bridge_variant) and stage.level_keys.size() == 3 and
 				stage.checkpoint_positions().size() == 2, entry.id + ": encuentro único y tres llaves/dos faroles")
+			if bridge_variant and idx >= 0 and giants.size() == 1:
+				await _bridge_weight_passage(game, stage, stage.enemies[idx])
 			if index + 1 == phase and idx >= 0 and giants.size() == 1:
 				var big := stage.enemies[idx] as BiomeEnemy
 				var stock := BiomeFauna.profile(big.kind)
@@ -61,6 +64,8 @@ func _run() -> void:
 						absf(big._home.x - float(p.vent)) >= 370.0), "Carbonujo rueda fuera de los surtidores")
 				if world in [1,2,8]:
 					await _read_and_evade(game, stage, big, world)
+				if world == 1:
+					await _canopy_upper_passage(game, big)
 			await CLEAN.flush(self)
 			game.queue_free()
 			await _step(3)
@@ -135,3 +140,138 @@ func _read_and_evade(game: Node2D, stage: ForestStage, big: BiomeEnemy, world: i
 	if world == 2:
 		_check(big._locked_lateral_tip.is_equal_approx(tip) and hero.controls.swimming,
 			"La pinza mantiene su trayectoria y Diego encuentra espacio arriba sin salir del agua")
+
+
+# La variante no es un jefe: sigue siendo la misma plaza de fauna y combate
+# habitual. La ruta inferior debe quedar elegible cuando amenaza arriba.
+func _bridge_weight_passage(game: Node2D, stage: ForestStage, big: BiomeEnemy) -> void:
+	var hero := game.player as DiegoPlayer
+	var bridge: Node2D = stage.get_meta(&"obsidian_tilting_bridges")[0]
+	var route: Node2D = bridge.get_meta(&"volcan_route")
+	var crossing: Node2D = route.get("crossing")
+	var deck: AnimatableBody2D = bridge.get("deck_body")
+	_check(big.kind == "obsidionte" and big.spawn_index == stage.get_meta(&"volcan_bridge_enemy_index")
+		and big._height >= 84.0 and big._stomp.half_width >= 42.0 and big.design.attack == "spikes",
+		"8-3: cuerpo, pisotón y comportamiento del mismo obsidionte de carga")
+	_check(not big.is_visible_in_tree() and big.collision_layer == 0 and deck.collision_layer == 0,
+		"8-3: ni el guardián ni el tablero colisionan antes de drenar")
+	var valve: Vector2 = crossing.call("valve_position", 1)
+	hero.respawn(valve)
+	await _step(6)
+	hero.controls.set_virtual_action(&"crouch", true)
+	await _step(64)
+	hero.controls.clear_virtual()
+	_check(int(crossing.get("mode")) == 1 and bool(crossing.call("settled")) and big.is_visible_in_tree(),
+		"8-3: drenar con el control abre la entrada sin duplicar la criatura")
+	var cold: Rect2 = route.get("rescue_decks")[1]
+	_check(cold.position.y > big._home.y + 110.0 and cold.size.x >= 190.0 and
+		is_equal_approx(float(bridge.get("enemy_mass")), 1.15),
+		"8-3: repisa fría fuera de su cota y masa de equilibrio sin inflar")
+	var starting_life := hero.health
+	var observed_load := false
+	for i in 145:
+		await physics_frame
+		if absf(float(bridge.call("angle_degrees"))) > 4.5:
+			observed_load = true
+			break
+	_check(observed_load and hero.health == starting_life,
+		"8-3: se puede leer cómo carga la pasarela desde fuera, sin daño")
+	await _capture_rhythm(game, "volcan-obsidionte")
+	var first_cold: Rect2 = route.get("rescue_decks")[0]
+	var approach: Rect2 = route.get("fixed_decks")[0]
+	hero.respawn(Vector2(approach.end.x - 19.0, approach.position.y - 3.0))
+	await _step(4)
+	# Mirar a qué lado se va el peso. Si baja la punta de entrada, queda
+	# al nivel de Diego y andando subiría al tablero en lugar de bajar.
+	var low_entry_visible := false
+	for i in 245:
+		await physics_frame
+		if float(bridge.call("angle_degrees")) > 7.0:
+			low_entry_visible = true
+			break
+	var on_cold := false
+	if low_entry_visible:
+		on_cold = await _run_to(hero, Vector2(first_cold.get_center().x + 15.0, first_cold.position.y), 165)
+	_check(on_cold and hero.health == starting_life and big.active,
+		"8-3: con la punta arriba se baja a la repisa fría sin vencer al contrapeso")
+	if on_cold:
+		await _capture_rhythm(game, "volcan-ruta-baja")
+
+	# Sonda de colisión, separada de la entrada anterior: cae sobre la
+	# pasarela cerca del enemigo y deja que su ataque se ejecute.
+	var close := deck.to_global(Vector2(-110.0, -8.0))
+	hero.respawn(close)
+	await _step(3)
+	var tell := false
+	var along_board := false
+	for i in 260:
+		await physics_frame
+		if big.action == BiomeEnemy.Action.TELL and big.duration >= 1.15:
+			tell = true
+		if tell and big.action == BiomeEnemy.Action.STRIKE and big._trace.size() == 3:
+			var segment := big._trace[2] - big._trace[0]
+			if segment.length() > 44.0:
+				along_board = absf(segment.normalized().dot(deck.global_transform.x.normalized())) > 0.97
+				break
+	_check(tell and along_board, "8-3: aviso visible y golpe físico alineado con el tablero inclinado")
+	if along_board:
+		await _capture_rhythm(game, "volcan-placas-tablero")
+
+
+func _run_to(hero: DiegoPlayer, target: Vector2, ticks: int) -> bool:
+	for i in ticks:
+		var offset := target.x - hero.position.x
+		hero.controls.set_virtual_axis(clampf(offset / 28.0, -1.0, 1.0))
+		await physics_frame
+		if hero.is_on_floor() and absf(hero.position.y - target.y) < 5.0 and absf(offset) < 7.0:
+			hero.controls.clear_virtual()
+			return true
+	hero.controls.clear_virtual()
+	return false
+
+
+func _canopy_upper_passage(game: Node2D, big: BiomeEnemy) -> void:
+	var hero := game.player as DiegoPlayer
+	hero.respawn(Vector2(32200, 600))
+	hero.health = 3
+	await _step(4)
+	_check(await _jump_to(hero, Vector2(32200, 430)), "1-3: se puede salir del suelo al primer apoyo alto")
+	_check(await _jump_to(hero, Vector2(32420, 345)), "1-3: el primer apoyo permite alcanzar la copa")
+	for i in 150:
+		hero.controls.set_virtual_axis(1.0)
+		await physics_frame
+		if hero.position.x > big._home.x + 95.0:
+			break
+	hero.controls.clear_virtual()
+	_check(hero.position.x > big._home.x + 95.0 and hero.position.y < 350.0 and hero.health == 3,
+		"1-3: gana altura y pasa por la copa sin derrotar a Trompiz")
+	await _capture_rhythm(game, "bosque-trompiz-copa")
+
+
+func _jump_to(hero: DiegoPlayer, target: Vector2) -> bool:
+	hero.controls.request_tap_jump()
+	var second := false
+	for i in 120:
+		var offset := target.x - hero.position.x
+		hero.controls.set_virtual_axis(clampf(offset / 25.0, -1.0, 1.0))
+		await physics_frame
+		if not second and hero.jumps_used == 1 and not hero.is_on_floor() and hero.velocity.y > -100.0 \
+				and hero.position.y > target.y - 20.0:
+			hero.controls.request_tap_jump()
+			second = true
+		if i >= 6 and absf(hero.position.y - target.y) < 5.0 and hero.is_on_floor():
+			hero.controls.clear_virtual()
+			return true
+	hero.controls.clear_virtual()
+	return false
+
+
+func _capture_rhythm(game: Node2D, id: String) -> void:
+	var path := OS.get_environment("SUPER_DIEGO_TACTICAL_CAPTURE")
+	if path.is_empty() or DisplayServer.get_name() == "headless":
+		return
+	if is_instance_valid(game._reward_toast):
+		game._reward_toast.hide()
+	await RenderingServer.frame_post_draw
+	var image := root.get_texture().get_image()
+	_check(image.save_jpg(path.path_join(id + ".jpg"), 0.9) == OK, "Captura de contraste: " + id)

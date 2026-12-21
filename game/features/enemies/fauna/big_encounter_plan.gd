@@ -1,5 +1,5 @@
 extends RefCounted
-## Una sola presencia grande por mundo, nunca cambia el censo 3–4–5.
+## El tamaño táctico se reserva a plazas de paso concretas; no cambia el censo 3–4–5.
 ## Usa plazas existentes y prioriza un suelo estable y lejos de los faroles.
 const PICKS := [
 	[3, "trompiz", &"embestida", 106.0, 49.0, "Rasca la tierra; gana altura o espera a que pase."],
@@ -12,6 +12,13 @@ const PICKS := [
 	[2, "carbonujo", &"rodar", 108.0, 54.0, "Se enrolla y rueda sin girar; lánzale al salir del caparazón."],
 ]
 
+# No es otro enemigo ni se inventa una aparición: usa el obsidionte que
+# ya pisa el puente de 8-3. En 8-2 el Carbonujo se mantiene como encuentro
+# de rodar en suelo firme, lejos de la maquinaria.
+const BRIDGE_OBSIDIONTE := [3, "obsidionte", &"contrapeso", 86.0, 42.0,
+	"Cuando eriza las placas, deja que cargue el puente y espera o baja a la repisa fría."]
+const CANOPY_DUAL_ROUTE := Vector2(32695.0, 600.0)
+
 
 static func prepare(stage: ForestStage) -> void:
 	var world := int(stage.DEFINITION.world_id.right(2))
@@ -19,9 +26,18 @@ static func prepare(stage: ForestStage) -> void:
 		return
 	var plan: Array = PICKS[world - 1]
 	var layout := stage.DEFINITION
+	if world == 8 and layout.level_number == 3:
+		var bridge_enemy := int(stage.get_meta(&"volcan_bridge_enemy_index", -1))
+		if bridge_enemy >= 0 and bridge_enemy < layout.enemy_kinds.size() \
+				and layout.enemy_kinds[bridge_enemy] == BRIDGE_OBSIDIONTE[1]:
+			stage.set_meta(&"big_fauna_index", bridge_enemy)
+			stage.set_meta(&"big_fauna_plan", BRIDGE_OBSIDIONTE)
+		return
 	if layout.level_number != int(plan[0]):
 		return
 	var target := lerpf(layout.spawn.x, layout.goal.x, 0.39)
+	if world == 1:
+		target = CANOPY_DUAL_ROUTE.x
 	if world == 2:
 		var passages: Array = stage.get("ocean_passages")
 		for item: Dictionary in passages:
@@ -67,12 +83,39 @@ static func prepare(stage: ForestStage) -> void:
 			best = score
 			candidate = i
 	if candidate >= 0:
+		if world == 1:
+			_set_canopy_station(stage, candidate)
 		if world == 2:
 			# Pinza guardiana en el mismo claro sumergido, detrás del
 			# ancla, sobre la calle inferior grande. No invade la escotilla.
 			_set_coral_station(stage, candidate, target + 40.0)
 		stage.set_meta(&"big_fauna_index", candidate)
 		stage.set_meta(&"big_fauna_plan", plan)
+
+
+static func _set_canopy_station(stage: ForestStage, index: int) -> void:
+	var layout := stage.DEFINITION
+	var previous := layout.enemy_spawns[index]
+	# Bajo la copa existe un paso alto y puede esquivarse al guardián por
+	# encima. No cambiar una plaza que dejara de ser válida si cambia el mapa.
+	if absf(previous.x - CANOPY_DUAL_ROUTE.x) > 250.0 or absf(previous.y - CANOPY_DUAL_ROUTE.y) > 2.0:
+		return
+	var post := CANOPY_DUAL_ROUTE
+	var patrol := Vector2(post.x - 100.0, post.x + 98.0)
+	if not layout.ground_sections.any(func(ground: Rect2):
+		return absf(ground.position.y - post.y) < 2.0 and ground.position.x + 140.0 < patrol.x \
+			and patrol.y < ground.end.x - 140.0):
+		return
+	if stage.authored_rest_positions().any(func(clear: Vector2): return absf(post.x - clear.x) < 460.0):
+		return
+	var placements: Array[Vector4] = layout.enemy_spawns.duplicate()
+	for i in placements.size():
+		if i != index and absf(placements[i].x - post.x) < 265.0 and absf(placements[i].y - post.y) < 95.0:
+			return
+	var updated := layout.duplicate() as ForestLevelDefinition
+	placements[index] = Vector4(post.x, post.y, patrol.x, patrol.y)
+	updated.enemy_spawns = placements
+	stage.DEFINITION = updated
 
 
 static func _set_coral_station(stage: ForestStage, index: int, x: float) -> void:
@@ -104,6 +147,12 @@ static func profile(stage: ForestStage, index: int, design: Dictionary) -> Dicti
 	var plan: Array = stage.get_meta(&"big_fauna_plan", [])
 	if plan.is_empty():
 		return design
+	if plan[2] == &"contrapeso":
+		# La altura cambia cómo se atraviesa el tablero, no cuánto daño hace.
+		# Golpe breve sobre el tablero y descanso largo: el carril inferior
+		# queda fuera de su alcance y se conserva la masa física anterior.
+		return design.merged({"tactical_size": plan[2], "height": plan[3], "half_width": plan[4],
+			"counter": plan[5], "windup": 1.18, "recovery": 2.7}, true)
 	return design.merged({
 		"tactical_size": plan[2], "height": plan[3], "half_width": plan[4], "counter": plan[5],
 		"windup": maxf(float(design.windup), 1.0), "recovery": maxf(float(design.recovery), 2.05),
