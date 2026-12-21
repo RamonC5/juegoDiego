@@ -30,3 +30,7 @@ paralelo a la pasarela inclinada después de un aviso de 1,18 s. Permanecer en l
 durante el golpe descuenta una vida; durante el aviso no descuenta ninguna. En una pasada intermedia,
 marchar hacia el hueco con la punta baja llevaba al tablero y no a la repisa; la
 elección del momento es parte de esta ruta, no una caída incondicional.
+
+[Lectura de los encuentros a 960 × 540 con movimiento reducido](fauna-grande.webp).
+Son tomas de la sonda de fauna para aislar las dos decisiones (no una pasada completa).
+La ampliación y los avisos se comprueban además en la batería de ritmo con los demás cambios.
