@@ -1,0 +1,47 @@
+# Ritmo de las aventuras · revisión de Super Diego 0.45
+
+[Encargo escrito antes de cambiar el juego](ENCARGO.md) ·
+[Matriz de referencia de las 24 aventuras](matriz-base.md) ·
+[Guion de primera partida en móvil físico](primera-partida.md).
+
+La base es la revisión de diseño de la PR #12 (`3ba3722`). La comparación
+abarca los ocho mundos; los cambios jugables de esta entrega se concentran
+en Bosque Esmeralda, Cumbres de Hielo y Volcán de Obsidiana, nueve aventuras.
+No se cambian botones, acceso libre, prólogo, jefes o secretos aprobados.
+Se mantienen las llaves, faroles y piezas de colección con sus IDs originales.
+
+## Qué hace diferente cada tramo
+
+| Fase | Lo que se repetía | Qué decide Diego ahora |
+| --- | --- | --- |
+| 1-1 | Lanza otra vez para abrir la raíz. | Saltar a un apoyo firme o ganar altura con la rama y la copa. |
+| 1-2 | Repite el portón de dos marcas que usó en 1-1. | Agacharse bajo cobertura o pasar por arriba, con o sin Ramón. Más adelante la liana tensa el puente original; la piña sigue como alternativa. |
+| 1-3 | Tras embarcar en otra liana, vuelve al mismo tiro doble. | Lee la sombra de Plumín y cambia de cota o baja a la red. Luego puede esquivar a Trompiz desde el suelo o enlazar los apoyos de copa. |
+| 4-1 | Toma otro elevador del mismo tipo para alcanzar la llave. | Gana velocidad antes de saltar o asciende por apoyos de roca hasta la misma meseta. |
+| 4-2 | Cruza otra de las mismas gargantas con un salto. | Mantiene impulso arriba o baja a un refugio y usa la pasarela que cae tras el aviso. El acceso a la recuperación se ve antes de elegir en viewport compacto. |
+| 4-3 | Repite una hilera de losas que se rompen. | Cambia de cota entre dos grupos de losas o recupera el rumbo por abajo. Conserva el transbordador de la primera garganta. |
+| 8-1 | Repite la misma válvula de enfriamiento. | Lee el descenso frío y decide si enlaza los apoyos de arriba o baja a la repisa de rescate. |
+| 8-2 | Gira otra válvula antes de saltar por el mismo patrón. | Pisa una prensa que sube con su peso, o pasa por la ruta baja sin levantarla. El Carbonujo grande queda en su corredor anterior, sin competir con el vapor. |
+| 8-3 | Entra a nuevos cauces con la misma operación de ruedas. | Elige cornisa alta o hueco bajo roca en el tramo del aliviadero; más adelante el Obsidionte enseña a esperar o cambiar de cota en la pasarela. |
+
+[Pruebas y recorrido de Bosque](BOSQUE.md) · [Pruebas y recorrido de Hielo](hielo/README.md) ·
+[Pruebas y recorrido de Volcán](volcan.md) · [Encuentros de fauna grande](fauna.md).
+
+El Bosque conserva parte de sus portones; el máximo de portones sucesivos
+baja de 9/15/15 a 4/4/4 al intercalar estos cambios. Se retiran 16 dianas
+que repetían el cierre, sin quitar las de los puentes que siguen en uso.
+No se interpreta este recuento como porcentaje de diversión ni de variedad.
+
+## Cómo se comprueba
+
+Se separan los recorridos con controles virtuales, los casos de tacto explícito
+y las composiciones de cámara. Una captura posada informa de la posición de las
+piezas, no demuestra que se alcancen con el mando. Las pruebas situadas antes
+de una maniobra registran contacto y salida; las rutas desde el selector y
+desde el inicio verifican accesos, guardados y meta. En cada entrega se
+registran las pruebas y el SHA de la versión que realmente las ejecutó.
+
+Las cifras a 30 y 60 se refieren a simulación, no a la velocidad en Android.
+Las medidas del renderer Linux por software sirven para comparar, no para
+certificar fluidez en móviles. Quedan aparte la primera partida humana,
+la lectura con distintos jugadores y una prueba en dispositivo físico.

@@ -121,3 +121,18 @@ Las fotos de impacto, cambios de fase y retirada ahora notifican la salud al HUD
 Consulta la [auditoría de las últimas tres PR](pruebas/revision-diseno/README.md).
 La matriz separa problemas visibles, física, capturas comparables y rendimiento medido.
 El estado histórico anterior de los candados no describe la versión actual: los ocho mundos, 24 fases y sus jefes permanecen disponibles desde el selector.
+
+## Ritmo dentro de cada aventura · Bosque, Cumbres de Hielo y Volcán
+
+La [matriz previa](pruebas/ritmo-aventuras/matriz-base.md) compara los encuentros
+instanciados de las 24 aventuras con la ficha de cada mundo. La [revisión de ritmo](pruebas/ritmo-aventuras/README.md)
+sustituye repeticiones de la ruta habitual de nueve fases. No añade coleccionables,
+secretos ni un segundo requisito para salir. Se revisan controles normales y espejo,
+espacio visible antes de elegir, apoyos reales, avisos por forma, recuperación y retorno.
+
+La lectura compacta encontró un refugio de 4-2 que solo aparecía al caer; el encuadre
+local anticipa la entrada sin cambiar el lienzo ancho ni los controles. La comprobación
+del Bosque con Ramón también encontró una referencia a fauna ya liberada, corregida
+y verificada al reaparecer. Son problemas que no se detectan contando únicamente pasos
+completos, dianas o metros. El APK en emulador y el juego en dispositivo físico se
+distinguen de las comprobaciones a 30 y 60 imágenes simuladas.
