@@ -40,3 +40,5 @@ Comando reproducible:
 godot --headless --path . --fixed-fps 30 --script tools/tests/test_ruins_imperfect_touch.gd
 godot --headless --path . --fixed-fps 60 --script tools/tests/test_ruins_imperfect_touch.gd
 ```
+
+Repetido además con la cámara final 66b77b5: **29/29 a 30 y 60 imágenes/s**, mismos resultados de tolerancia. El agrupado posterior del render no modifica mandos ni cuerpos.

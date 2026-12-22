@@ -542,7 +542,9 @@ IDs no se reescriben. `SunRuinsStation` en 3-1 enseña el primer giro y la
 apertura física. `solar_optics.gd` calcula la reflexión a partir de la
 normal del espejo y comprueba la intersección óptica con receptores,
 polígonos de arena y el entorno de física capa 1. La posición prevista
-se representa separada del haz activo y nunca concede progreso.
+se representa separada del haz activo y nunca concede progreso. Las cuatro
+galerías de 3-1 mantienen sus relés de una pulsación y apertura alta/baja,
+pero ahora la iluminación real gobierna cada apoyo y el paso elegido.
 
 `solar_optical_room.gd` sustituye la segunda sala de arena de 3-2 y la última
 sala de contrapeso de 3-3. En 3-2 el reloj físico anuncia los derrames, el

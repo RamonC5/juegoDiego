@@ -1,6 +1,6 @@
 # Ruinas del Sol · exploración, luz y mecanismos antiguos
 
-[Encargo de revisión](ENCARGO.md) · [Especificación 03](../../specs/gameplay/03-ruinas.md) · [Matriz de aceptación](aceptacion.md) · [Óptica y física](optica.md) · [Fauna](fauna.md) · [Tolerancia táctil](tolerancia-tactil.md) · [Ocho capturas de maniobras](recorridos.md). Base exacta `37de1a9b0786ac1c31ff861bfd52c5fd540f4552`, árbol `f1e18d715fc1bf948ea59166101a5276a334185c` (origin/main). Motor Godot 4.7.2 oficial con el SHA-512 del repositorio. La PR se entrega sin fusionar y no cambia versión ni desbloqueos.
+[Encargo de revisión](ENCARGO.md) · [Especificación 03](../../specs/gameplay/03-ruinas.md) · [Matriz de aceptación](aceptacion.md) · [Óptica y física](optica.md) · [Fauna](fauna.md) · [Tolerancia táctil](tolerancia-tactil.md) · [Ocho capturas de maniobras](recorridos.md) · [Cámara y mandos](camara.md) · [Arte y rendimiento](arte.md). Base exacta `37de1a9b0786ac1c31ff861bfd52c5fd540f4552`, árbol `f1e18d715fc1bf948ea59166101a5276a334185c` (origin/main). Motor Godot 4.7.2 oficial con el SHA-512 del repositorio. La PR se entrega sin fusionar y no cambia versión ni desbloqueos.
 
 ## Tres aventuras diferenciadas
 
@@ -49,6 +49,9 @@ Las pruebas de cada especialidad se ejecutaron sobre el árbol integrado de prod
 | Alcance 32 escenas, geometría ajena y guardado v1 | 407/407 | 407/407 |
 | Contrato de dinámica y colección de campaña | 173/173 | 173/173 |
 | Regreso al mapa con giro, derrame y lente activos | 130/130 | 130/130 |
+| Cámara, controles y retorno, normal/compacto | 263/263 | 263/263 |
+| Cámara, controles y retorno en lienzo real 640×360 | 188/188 | 188/188 |
+| Redimensionado, pausa, botones y ajustes | 36/36 | 36/36 |
 | Escarabajo normal y compacto, aviso/contrajuego | 35 + 35 | 35 + 35 |
 | Gestos reales normal y espejo del escarabajo | 12 + 12 | 12 + 12 |
 | Gestos imprecisos, toque corto, rectificación y salto fallido | 29/29 | 29/29 |
@@ -61,3 +64,16 @@ Los tiempos sintéticos no son tiempos de primera partida humana. La ruta princi
 El ensayo de tolerancia introduce desviaciones físicas de aproximadamente 20–27 px en el punto de apoyo, arrastres breves, salto fallido, giro demasiado temprano y contrapeso soltado antes de enclavar. Puede recuperar la entrada o reorientar el reflejo sin perder el progreso; una criatura puede alcanzar a Diego si se ignora su aviso. Las pruebas de apariencia conservan fuente, receptor, símbolos y apoyos en el encuadre.
 
 Los seis documentos v2 pasan `--actual` y los 24 tests unitarios del comprobador. Las 21 comprobaciones Python de preparación Android también pasan. La exportación **local de recursos** Android (no APK instalable) contiene los nuevos scripts, raster de espejo/arena/relieve/fresco y los datos de las escenas: 123/123 en extracción. La instalación con firma y el juego dentro del emulador Android, y la ejecución Windows nativa, se verifican en Actions.
+
+La cámara de Ruinas conserva el seguimiento horizontal compartido y el zoom 1.0 en 1280×720. En lienzos bajos, usa una escala fija según tamaño (0.88 en 1200×540 y 0.52 en 640×360), sin pulsos al acercarse/girar ni modificar mandos. El nicho es el punto de lectura: los centros ópticos quedan visibles al aterrizar y la placa alta completa se asienta en hasta 0,033 s medidos. Los avisos temporales cambian a banda lateral cuando podrían cubrir el actor o la fuente. En pausa confirmada, centro efectivo, posición, zoom, paisaje y estado físico permanecen exactamente congelados. La descarga de escena deja cero nodos huérfanos.
+
+La optimización final de anclajes agrupó las formas de los conductos y ménsulas: en el foco wide 3-2 la revisión preliminar de 365 llamadas de dibujo baja a 271, frente a 250 del foco antiguo con una mecánica distinta (+8,4%). No se extrapola esto a FPS de un móvil. En GL la memoria de texturas de Ruinas activa fue 260,87 MiB frente a 258,83 MiB de base; al salir, 236,81 MiB frente a 240,33 MiB, sin fresco/relieve/lente retenidos ni huérfanos.
+
+Comprobación de las rutas completas con eventos reales del HUD táctil separado (no eje/acciones virtuales; fauna y daño activos; control automatizado por tick):
+
+```bash
+RUINAS_TOUCH_MIRROR=0 RUINAS_ALTERNATE=0 RUINAS_LIVE=1 godot --headless --audio-driver Dummy --path . --fixed-fps 60 --script tools/tests/test_ruins_touch_journeys.gd
+RUINAS_TOUCH_MIRROR=1 RUINAS_ALTERNATE=1 RUINAS_LIVE=1 godot --headless --audio-driver Dummy --path . --fixed-fps 30 --script tools/tests/test_ruins_touch_journeys.gd
+```
+
+El recorrido táctil principal en la producción final be3a694 pasó 99/99 a60, con 184,50/233,77/266,17 s simulados, un impacto natural y dos corazones en cada aventura, y victorias persistidas. La ruta alternativa táctil en la revisión integrada anterior al agrupado de dibujo pasó 103/103, conservó tres victorias y acceso real a Escaral, con un impacto natural y dos corazones en cada aventura. Las entradas virtuales se comprobaron vacías cada tick. La nueva ejecución en CI contrasta el árbol final a ambas configuraciones. El estrés independiente, además de 101/101 a ambas cadencias headless, pasó 101/101 en una ventana GL Compatibility (llvmpipe) con los mecanismos y reintentos reales, sin error de script ni triangulación durante la partida.
