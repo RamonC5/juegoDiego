@@ -3,9 +3,15 @@ extends Node2D
 
 const ROOM := preload("res://game/features/levels/biomes/solar_pyramid_room.gd")
 const SAND_ROOM := preload("res://game/features/levels/biomes/solar_sand_room.gd")
-const RELIEF := preload("res://game/assets/textures/mechanisms/sun_relief.webp")
+const OPTICAL_ROOM_PATH := "res://game/features/levels/biomes/solar_optical_room.gd"
+const RELIEF_PATH := "res://game/assets/textures/mechanisms/sun_relief.webp"
 const STONE := preload("res://game/features/levels/biomes/campaign_stone_edges.gd")
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
+# Paletas por cámara: el primer plano conserva la luz dorada de interacción;
+# el fresco distante recibe bruma de arena y oclusión violeta.
+const GALLERY_INKS := [Color("c4ac9f"), Color("c29b82"), Color("9695ab")]
+const GALLERY_SHADE := [Color("5a4553"), Color("61474d"), Color("443b57")]
+const GALLERY_SCENES := [[1, 0, 1, 1], [2, 1, 2, 0], [3, 0, 3, 1]]
 # Runtime positions clear of the old elevators, heliostats, crystals,
 # rest points and the approved secret.
 const CHAMBERS := [
@@ -18,13 +24,15 @@ const ENTRY := 2140.0
 const SPAN := 960.0
 const MIRROR_ROOMS: Array[int] = [0, 2, 6, 9]
 const HELP := [
-	"Ruinas del Sol · Agáchate en los espejos del pedestal. Sigue el haz hasta las galerías de las llaves.",
-	"Ruinas del Sol · El techo suelta arena. Busca el paso bajo antes de que se llene, o sube por la duna hasta la galería.",
-	"Ruinas del Sol · Desvía la arena a las cestas. Los contrapesos levantan losas de piedra para alcanzar la galería.",
+	"Ruinas del Sol · Agáchate, suelta y vuelve a agacharte para orientar el primer espejo. Sigue el polvo iluminado hasta el receptor con su misma figura. En las galerías, la luz revela los escalones.",
+	"Ruinas del Sol · Las dunas enseñan el ritmo de la arena. En la sala central sube al nicho seco, observa qué lado queda libre y gira el reflector. La galería exterior vuelve a la misma llave.",
+	"Ruinas del Sol · Practica con las cestas y losas. En la última cámara orienta dos haces, agáchate sin moverte sobre el contrapeso y espera a que la lente encaje. Solo entonces sube a la llave.",
 ]
 
-# Solo las galerías de Ruinas retienen los cuatro frescos de arenisca.
+# Las ilustraciones exclusivas de Ruinas viven en las instancias de
+# pirámide. Carga perezosa y liberación al salir, nunca preload global.
 var _mural: Texture2D
+var _relief: Texture2D
 
 
 static func install(target: ForestStage) -> void:
@@ -33,6 +41,7 @@ static func install(target: ForestStage) -> void:
 		return
 	var pyramid := new()
 	pyramid._mural = load("res://game/assets/textures/remaster/mural.webp")
+	pyramid._relief = load(RELIEF_PATH)
 	pyramid.name = "SolarPyramid"
 	target.add_child(pyramid)
 	var margin_end := target.DEFINITION.goal.x - 280.0
@@ -46,6 +55,7 @@ static func install(target: ForestStage) -> void:
 	var rooms: Array[Node2D] = []
 	var mirrors: Array[Node2D] = []
 	var sand_rooms: Array[Node2D] = []
+	var optical_rooms: Array[Node2D] = []
 	if phase == 1:
 		for i: int in MIRROR_ROOMS:
 			var mirror := ROOM.new()
@@ -62,18 +72,34 @@ static func install(target: ForestStage) -> void:
 	else:
 		for i in KEY_ROOMS.size():
 			var index: int = KEY_ROOMS[i]
-			var sand := SAND_ROOM.new()
-			sand.name = "%s%02d" % ["LluviaDeArena" if phase == 2 else "ContrapesosDeArena", i + 1]
-			sand.stage = target
-			sand.phase = phase
-			sand.variant = i
-			sand.position.x = CHAMBERS[phase - 1][index]
-			pyramid.add_child(sand)
-			rooms.append(sand)
-			sand_rooms.append(sand)
+			# Sustituir, no duplicar, una cámara histórica. 3-2 conserva
+			# la duna de aprendizaje y la descarga final; la central
+			# cambia la decisión. 3-3 termina con la óptica y el ascenso
+			# tras aprender las cestas en sus dos primeras salas.
+			var featured := (phase == 2 and i == 1) or (phase == 3 and i == 2)
+			var chamber: Node2D
+			if featured:
+				chamber = load(OPTICAL_ROOM_PATH).new()
+			else:
+				chamber = SAND_ROOM.new()
+			chamber.name = "%s%02d" % ["LluviaDeArena" if phase == 2 else "ContrapesosDeArena", i + 1]
+			chamber.stage = target
+			chamber.phase = phase
+			chamber.variant = i
+			chamber.position.x = CHAMBERS[phase - 1][index]
+			pyramid.add_child(chamber)
+			rooms.append(chamber)
+			if featured:
+				optical_rooms.append(chamber)
+				target.set_meta(&"ruins_sand_decision" if phase == 2 else &"ruins_weight_ascent", chamber)
+			else:
+				sand_rooms.append(chamber)
 	target.set_meta("pyramid_chambers", rooms)
 	target.set_meta("pyramid_mirrors", mirrors)
 	target.set_meta("pyramid_sand_rooms", sand_rooms)
+	target.set_meta("pyramid_optical_rooms", optical_rooms)
+	if phase == 1:
+		target.set_meta(&"ruins_first_reflection", target.get_node("SunRuinsStation"))
 	target.set_meta("pyramid_bounds", Vector2(ENTRY, margin_end))
 	target.set_meta("biome_help", str(HELP[phase - 1]))
 
@@ -85,10 +111,17 @@ static func key_positions(phase: int) -> Array[Vector2]:
 	return positions
 
 
+static func gallery_motif(phase: int, panel_id: int) -> int:
+	# Los tres interiores se distinguen incluso en escala de grises:
+	# 3-1 escarabeo alado/ventana, 3-2 relojes de arena, 3-3 engranajes.
+	var profile: Array = GALLERY_SCENES[clampi(phase - 1, 0, 2)]
+	return int(profile[posmod(panel_id, profile.size())])
+
+
 func _draw_gallery(panel: Node2D, width: float, is_entrance: bool, phase: int, last: bool) -> void:
-	var h := Color("534755").lerp(Color("4a3647"), (phase - 1) * 0.35)
+	var chapter := clampi(phase - 1, 0, 2)
+	var h: Color = GALLERY_SHADE[chapter]
 	# Mantener el interior detrás de los fosos y las plataformas de recuperación.
-	var panel_rect := Rect2(0, -690, width, 1960)
 	if is_entrance:
 		# La cara exterior asciende desde la propia arena; al cruzar el
 		# umbral se ve el corte interior y no una pared pintada en primer plano.
@@ -99,104 +132,144 @@ func _draw_gallery(panel: Node2D, width: float, is_entrance: bool, phase: int, l
 			slope.append(previous + Vector2(0, rise.y))
 			slope.append(previous + rise + Vector2(41, 0))
 		_draw_facade(panel, slope, width, phase)
-		var entry_x := float([800.0, 860.0, 520.0][phase - 1])
-		var portal := PackedVector2Array([Vector2(entry_x - 79, 594), Vector2(entry_x - 79, 190),
-			Vector2(entry_x - 57, 146), Vector2(entry_x + 57, 146), Vector2(entry_x + 79, 190),
-			Vector2(entry_x + 79, 594)])
-		panel.draw_polygon(portal, PackedColorArray([Color("594153"), Color("241b30"),
-			Color("181425"), Color("181425"), Color("302439"), Color("7d5851")]))
-		panel.draw_polyline(portal, Color("34202c"), 23.0, true)
-		panel.draw_polyline(portal, Color("8b6956"), 16.0, true)
-		panel.draw_polyline(portal, Color("dfb884"), 4.0, true)
-		for side in [-1, 1]:
-			var column_x := entry_x + float(side) * 80.0
-			for i in 6:
-				_masonry(panel, Rect2(column_x - 14, 201 + i * 64, 28, 62), Color("cead86"), i * 0.12)
-			for y in [186, 562, 579]:
-				_masonry(panel, Rect2(column_x - 21, y, 42, 15), Color("f3cf92"), y * 0.03)
-		ART.prop(panel, ART.SCARAB, Vector2(entry_x, 146), 96, Color("f0c998"))
-		for side in [-1, 1]:
-			ART.prop(panel, ART.TORCH, Vector2(entry_x + side * 85, 328), 82, Color("e9b181"))
+		var entry_x := float([800.0, 860.0, 520.0][chapter])
+		_draw_entry_portal(panel, entry_x, chapter)
 	else:
 		var panel_id := floori((panel.position.x - ENTRY) / SPAN)
-		# Ventanas en los descansos e iconografía propia en salas de luz, arena y poleas.
-		var motif := phase
-		if panel_id % 3 == 2:
-			motif = 0
-		elif panel_id % 3 == 1:
-			motif = 1 + (phase + floori(panel_id / 3.0)) % 3
+		var motif := gallery_motif(phase, panel_id)
 		var cell := Vector2(motif % 2, floori(motif / 2.0)) * Vector2(768, 512)
 		var sampled := Rect2(cell, Vector2(768, 512)).grow(-1.0)
-		sampled.size.x *= width / SPAN
-		panel.draw_rect(panel_rect, h.darkened(0.57))
-		var ink: Color = [Color("ad9eb0"), Color("b79b9f"), Color("a99abb")][phase - 1]
+		var ink: Color = GALLERY_INKS[chapter]
 		if motif == 0:
-			ink = ink.darkened(0.19)
-		if phase == 3:
-			ink = ink.lerp(Color("626687"), 0.53)
+			ink = ink.darkened(0.16)
+		# Material original a escala constante de 1.25, incluyendo el
+		# último panel estrecho. No estirar un arco para llenar el hueco.
+		sampled.size.x *= width / SPAN
+		panel.draw_rect(Rect2(0, -690, width, 1960), h.darkened(0.43))
+		_wall_course(panel, Rect2(0, -690, width, 650), h.lightened(0.19), cell, true)
 		panel.draw_texture_rect_region(_mural, Rect2(0, -40, width, 640), sampled, ink)
+		_wall_course(panel, Rect2(0, 600, width, 670), h, cell, false)
+		# Oclusión junto a pies y relieves de fondo: evita que un borde
+		# de piedra pintado parezca la repisa que se pisa. Gradación
+		# suave en una única malla, sin barras de luz horizontales.
+		var ground_veil := PackedVector2Array([Vector2(0, 400),Vector2(width,400),
+			Vector2(width,642),Vector2(0,642)])
+		panel.draw_polygon(ground_veil, PackedColorArray([Color(h,0.0),Color(h,0.0),
+			Color(h.darkened(0.26),0.49),Color(h.darkened(0.26),0.49)]))
 		if last:
-			# Rematar el último fresco recortado con la jamba tallada del mismo atlas.
+			# Rematar en el mismo módulo de jamba, misma proporción
+			# (72 px de textura se representan con unos 90 px).
 			panel.draw_texture_rect_region(_mural, Rect2(width - 90, -40, 90, 640),
-				Rect2(cell + Vector2(695, 1), Vector2(72, 510)), Color("e6c6a9"))
-		if panel_id % 2 != 0 and width > 620.0:
-			_carved_stele(panel, Vector2(170 if panel_id % 4 == 1 else width - 165, 517), phase)
+				Rect2(cell + Vector2(695, 1), Vector2(72, 510)), ink)
 
-	panel.draw_line(Vector2(0, 593), Vector2(width, 593), Color("b18c7252"), 5.0)
 
+func _wall_course(panel: Node2D, area: Rect2, tint: Color, cell: Vector2, above: bool) -> void:
+	# Continuación de los muros: muestrea hiladas inferiores pintadas
+	# del fresco (sin abertura/engranaje ni recortar una figura). Los
+	# bordes se alinean con su textura a escala uniforme, coste 1 malla.
+	var texture := _mural
+	var tile := Rect2(cell + Vector2(13, 409), Vector2(742, 92))
+	var scale_factor := 1.25
+	var size := tile.size * scale_factor
+	var points := PackedVector2Array()
+	var colors := PackedColorArray()
+	var indices := PackedInt32Array()
+	var uv := PackedVector2Array()
+	var y := area.position.y
+	var row := 0
+	while y < area.end.y - 0.05:
+		var step_y := minf(size.y,area.end.y-y)
+		var x := area.position.x
+		var col := 0
+		while x < area.end.x - 0.05:
+			var step_x := minf(size.x, area.end.x-x)
+			var a := Vector2(x,y)
+			var b := a+Vector2(step_x,step_y)
+			var base := points.size()
+			points.append_array(PackedVector2Array([a,Vector2(b.x,a.y),b,Vector2(a.x,b.y)]))
+			var fade := smoothstep(area.position.y,area.end.y,y) if above else 1.0 - smoothstep(area.position.y,area.end.y,y)
+			var end_fade := smoothstep(area.position.y,area.end.y,b.y) if above else 1.0 - smoothstep(area.position.y,area.end.y,b.y)
+			var top_tint := tint.darkened(0.35 - fade * 0.24)
+			var bottom_tint := tint.darkened(0.35 - end_fade * 0.24)
+			colors.append_array(PackedColorArray([top_tint,top_tint,bottom_tint,bottom_tint]))
+			indices.append_array(PackedInt32Array([base,base+1,base+2,base,base+2,base+3]))
+			var u0 := tile.position.x
+			var u1 := u0 + step_x / scale_factor
+			if posmod(row + col, 2) != 0:
+				u0 = tile.end.x
+				u1 = u0 - step_x / scale_factor
+			var v0 := tile.position.y
+			var v1 := v0 + step_y / scale_factor
+			uv.append_array(PackedVector2Array([Vector2(u0,v0),Vector2(u1,v0),Vector2(u1,v1),Vector2(u0,v1)]))
+			x += step_x
+			col += 1
+		y += step_y
+		row += 1
+	if not indices.is_empty():
+		var tex_size := texture.get_size()
+		for i in uv.size():
+			uv[i] /= tex_size
+		RenderingServer.canvas_item_add_triangle_array(panel.get_canvas_item(),indices,points,colors,
+			uv,PackedInt32Array(),PackedFloat32Array(),texture.get_rid())
+
+
+func _draw_entry_portal(panel: Node2D, x: float, chapter: int) -> void:
+	# Umbral vertical esculpido: la abertura se pierde dentro de la
+	# pirámide, no es un plano negro con tres rayas de borde.
+	var top := 155.0
+	var bottom := 600.0
+	var color: Color = [Color("deb689"),Color("c9a07c"),Color("d4b29a")][chapter]
+	var arch := PackedVector2Array([Vector2(x-105,bottom),Vector2(x-105,223),
+		Vector2(x-83,top+14),Vector2(x-37,top),Vector2(x+37,top),
+		Vector2(x+83,top+14),Vector2(x+105,223),Vector2(x+105,bottom)])
+	ART._textured(panel,arch,Rect2(x-105,top,210,bottom-top),_relief,Rect2(84,412,210,445),
+		color,color.darkened(0.24))
+	var inner := PackedVector2Array([Vector2(x-74,bottom),Vector2(x-74,231),
+		Vector2(x-53,top+43),Vector2(x-25,top+34),Vector2(x+25,top+34),
+		Vector2(x+53,top+43),Vector2(x+74,231),Vector2(x+74,bottom)])
+	panel.draw_polygon(inner,PackedColorArray([Color("59404c"),Color("35273b"),
+		Color("241d33"),Color("1c182f"),Color("1c182f"),Color("241d33"),
+		Color("35273b"),Color("59404c")]))
+	for side: int in [-1,1]:
+		var px := x+side*90.0
+		# La columna de fresco original tiene su proporción de talla;
+		# recortamos una sección en vez de fabricar una pila de rectángulos.
+		var jamb := Rect2(px-17,215,34,385)
+		var src := Rect2(17,21,45,489)
+		panel.draw_texture_rect_region(_mural,jamb,src,Color("d9b795"),false,true)
+		for y in [208.0,563.0,583.0]:
+			_masonry(panel,Rect2(px-26,y,52,16),color,0.32)
+	# Dintel escarabeo y antorchas sobre jambas, a escala de la puerta.
+	ART.prop(panel,ART.SCARAB,Vector2(x,top+4),86,Color("eac58c"))
+	for side: int in [-1,1]:
+		ART.prop(panel,ART.TORCH,Vector2(x+side*94,329),72,Color("d9ab82"))
 
 
 func _draw_facade(panel: Node2D, slope: PackedVector2Array, width: float, phase: int) -> void:
-	# Un relieve continuo sigue la silueta escalonada. La mitad superior
-	# se comprime fuera del plano jugable para no estirar el sol.
+	# Un relieve continuo sigue la silueta escalonada a escala de hilada;
+	# las zonas superiores conservan proporción, sin comprimir el motivo.
 	var ink: Color = [Color("cdd2ee"), Color("d3c4dd"), Color("bcc9ed")][phase - 1]
-	var size := RELIEF.get_size()
+	var size := _relief.get_size()
 	for tier in 13:
 		var step := slope[2 * tier + 1]
 		var span := width - step.x
 		var area := Rect2(step, Vector2(span, 94))
-		var top := 0.0
-		var height := 94.0
-		if tier < 7:
-			top = 128.0 + (6 - tier) * 94.0
-		else:
-			height = 128.0 / 6.0
-			top = (12 - tier) * height
-		var source := Rect2(step.x * size.x / width, top, span * size.x / width, height)
+		# Una hilada (94 px) de textura por otra de piedra, sin
+		# comprimir los relieves superiores. Más allá de la lámina
+		# se repite la zona alta de bloques sin el disco solar.
+		var top := size.y - float(tier + 1) * 94.0
+		if top < 0:
+			top = 5.0 + float(tier - 10) * 94.0
+		var source := Rect2(step.x * size.x / width, top, span * size.x / width, 94.0)
 		var upper := ink.darkened(0.26 * clampf(step.y / 600.0, 0.0, 1.0))
 		var lower := ink.darkened(0.26 * clampf(area.end.y / 600.0, 0.0, 1.0))
 		ART._textured(panel, PackedVector2Array([step, Vector2(width, step.y),
-			area.end, Vector2(step.x, area.end.y)]), area, RELIEF, source, upper, lower)
+			area.end, Vector2(step.x, area.end.y)]), area, _relief, source, upper, lower)
 		panel.draw_line(step + Vector2(1, 0), step + Vector2(1, 94), Color("ffdb9270"), 3.0, true)
 		# Cornisa corta de piedra clara en cada peldaño, sin extender el
 		# perfil luminoso sobre los espejos del primer plano.
 		_masonry(panel, Rect2(step - Vector2(2, 1), Vector2(76, 14)), Color("ffdfa0"), tier * 0.17)
 		panel.draw_line(step + Vector2(1, 1), step + Vector2(70, 1), Color("ffe5b6"), 3.0, true)
-
-
-func _carved_stele(panel: Node2D, foot: Vector2, phase: int) -> void:
-	var plaque := Rect2(foot - Vector2(49, 201), Vector2(98, 193))
-	_masonry(panel, plaque.grow(6.0), Color("473846"), 0.19)
-	_masonry(panel, plaque, Color("7d6865"), 0.27)
-	var centre := plaque.get_center() - Vector2(0, 20)
-	var incised := Color("534352")
-	if phase == 1:
-		panel.draw_arc(centre, 24.0, 0.0, TAU, 22, incised, 3.2, true)
-		for ray in 8:
-			var axis := Vector2.from_angle(float(ray) * TAU / 8.0)
-			panel.draw_line(centre + axis * 30.0, centre + axis * 37.0, incised, 3.1, true)
-	elif phase == 2:
-		for i in 3:
-			var top := centre + Vector2(-30, i * 14)
-			panel.draw_polyline(PackedVector2Array([top, top + Vector2(27, -16), top + Vector2(62, 0)]), incised, 3.2, true)
-	else:
-		panel.draw_line(centre - Vector2(30, 0), centre + Vector2(30, 0), incised, 4.0, true)
-		panel.draw_line(centre + Vector2(0, -18), centre + Vector2(0, 35), incised, 4.0, true)
-		for sign_value: float in [-1, 1]:
-			var bowl := centre + Vector2(26 * sign_value, 22)
-			panel.draw_arc(bowl, 12.0, 0.0, PI, 12, incised, 3.0, true)
-	for y in [plaque.end.y - 36, plaque.end.y - 24]:
-		panel.draw_line(Vector2(plaque.position.x + 19, y), Vector2(plaque.end.x - 20, y), incised, 2.0, true)
 
 
 func _masonry(panel: Node2D, stone: Rect2, tint: Color, grain: float) -> void:

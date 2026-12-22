@@ -3,6 +3,7 @@ extends ForestThrowTarget
 ## munición ni colisión de proyectil; solo se conserva el ID de la estación.
 
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
+const VIS := preload("res://game/features/levels/biomes/solar_ruins_art.gd")
 const HALF := 45.0
 const GATE := preload("res://game/features/levels/biomes/sun_gate.gd")
 const EDGE := Color("74483b")
@@ -26,12 +27,29 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	_face = LENS.new(stage, CENTER, 0)
 	add_child(_face)
+	# La práctica conserva la lente histórica. En las aventuras reales
+	# mostramos el mismo espejo raster que en las cámaras ópticas.
+	if _ruins_finish():
+		_face.hide()
+		_face.set_process(false)
 	for gate in stage.DEFINITION.root_gates:
 		for station in gate.stations:
 			if station.mechanism_id == definition.mechanism_id:
 				_receiver = gate.position + GATE.SOCKET - position
 				break
 	queue_redraw()
+
+
+func _ruins_finish() -> bool:
+	return is_instance_valid(stage) and stage._authored_campaign \
+		and stage.DEFINITION.world_id == "world_03" and stage.DEFINITION.level_number in [1,2,3]
+
+
+func _reduced_finish() -> bool:
+	var hero := stage.player
+	var host := stage.get_parent()
+	return (is_instance_valid(hero) and hero.reduced_actor_motion) or \
+		(is_instance_valid(host) and "settings" in host and is_instance_valid(host.settings) and host.settings.menu_reduced_motion)
 
 
 func _physics_process(delta: float) -> void:
@@ -102,8 +120,14 @@ func _draw() -> void:
 	ART.prop(self, ART.PEDAL, Vector2(-15, pedal_y - 10), 42,
 		Color.WHITE if active else Color("c0a08c"))
 	_face.indicate(active, not active, 0.0)
+	if _ruins_finish():
+		var normal := (_receiver-lens).angle() - (1.0-_mirror)*0.38 if _receiver != Vector2.ZERO else -PI/2.0
+		VIS.mirror(self,lens,normal,0,not active,0.0,active,lens.y)
 	if not active and _receiver != Vector2.ZERO:
 		var lit := lens.lerp(_receiver, _mirror)
 		if _mirror > 0.02:
-			draw_line(lens, lit, Color(1.0, 0.74, 0.33, 0.30), 14.0, true)
-			draw_line(lens, lit, SUN, 3.0, true)
+			if _ruins_finish():
+				VIS.beam(self,lens,lit,0.0 if _reduced_finish() else _mirror*2.0,true,1.0,false,false)
+			else:
+				draw_line(lens, lit, Color(1.0, 0.74, 0.33, 0.30), 14.0, true)
+				draw_line(lens, lit, SUN, 3.0, true)

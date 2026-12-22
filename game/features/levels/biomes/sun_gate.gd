@@ -3,6 +3,7 @@ extends ForestRootGate
 ## Conserva el contrato del portón para guardar por farol, no su madera ni arte.
 
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
+const VIS := preload("res://game/features/levels/biomes/solar_ruins_art.gd")
 const HEIGHT := 1280.0
 const WIDTH := 76.0
 const SOCKET := Vector2(-48, -151)
@@ -50,7 +51,16 @@ func restore_state(stations: Array[StringName]) -> void:
 		_roots.scale = Vector2.ONE
 
 
+func _ruins_finish() -> bool:
+	var stage := get_parent() as ForestStage
+	return is_instance_valid(stage) and stage._authored_campaign \
+		and stage.DEFINITION.world_id == "world_03" and stage.DEFINITION.level_number in [1,2,3]
+
+
 func _draw_stone() -> void:
+	if _ruins_finish():
+		VIS.door_leaf(_roots,Rect2(-WIDTH*0.5,-HEIGHT,WIDTH,HEIGHT),0.0,0,false,72.0)
+		return
 	_roots.draw_rect(Rect2(-WIDTH * 0.5, -HEIGHT, WIDTH, HEIGHT), EDGE.darkened(0.30))
 	for row in 20:
 		var y := -HEIGHT + row * 64.0
@@ -91,7 +101,10 @@ func _draw() -> void:
 	ART.sandstone(self, _stone_face(-58, 58, -259, 17), Rect2(-58, -259, 116, 17), 0.45,
 		Color("fff2d6"), Color("ad8760"))
 	var glow := SUN if not activated.is_empty() else Color("af8056")
-	ART.prop(self, ART.SCARAB, SOCKET, 59, Color.WHITE if not activated.is_empty() else glow)
+	if _ruins_finish():
+		VIS.receiver(self,SOCKET,0,not activated.is_empty(),float(activated.size())/maxf(1.0,definition.stations.size()))
+	else:
+		ART.prop(self, ART.SCARAB, SOCKET, 59, Color.WHITE if not activated.is_empty() else glow)
 	if is_open:
 		return
 	for i in definition.stations.size():

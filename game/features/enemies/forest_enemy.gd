@@ -91,7 +91,7 @@ func _ready() -> void:
 	body.position.y = -anatomy.z / 2.0 - (4.0 if _airborne else 0.0)
 	add_child(body)
 	_visual = EnemyVisual.new()
-	_visual.configure(kind, _sprite_texture(), _visual_spec())
+	_visual.configure(_visual_id(), _sprite_texture(), _visual_spec())
 	var atlas := _visual.texture as AtlasTexture
 	_scale = (_height + 8.0) / atlas.region.size.y
 	_visual.scale = Vector2.ONE * _scale
@@ -128,6 +128,11 @@ func _body_spec() -> Vector4:
 
 func _sprite_texture() -> Texture2D:
 	return SPRITES[kind]
+
+
+## Las variantes locales pueden usar el aspecto de otro raster sin cambiar el ID lógico.
+func _visual_id() -> String:
+	return kind
 
 
 func _visual_spec() -> Dictionary:
