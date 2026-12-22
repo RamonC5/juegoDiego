@@ -921,8 +921,8 @@ jobs:
   windows-biomas:
     name: Comprobar física del bioma en Windows x64
     if: >-
-      contains(fromJSON('["codex/gameplay-volcan","codex/gameplay-hielo","codex/gameplay-bosque","codex/ritmo-aventuras","codex/bosque-fauna-mecanismos","codex/gameplay-cielo","codex/gameplay-pantano","codex/gameplay-ruinas"]'), github.ref_name)
-      || contains(fromJSON('["codex/gameplay-volcan","codex/gameplay-hielo","codex/gameplay-bosque","codex/ritmo-aventuras","codex/bosque-fauna-mecanismos","codex/gameplay-cielo","codex/gameplay-pantano","codex/gameplay-ruinas"]'), github.head_ref)
+      contains(fromJSON('["codex/gameplay-volcan","codex/gameplay-hielo","codex/gameplay-bosque","codex/ritmo-aventuras","codex/bosque-fauna-mecanismos","codex/gameplay-cielo","codex/gameplay-pantano","codex/gameplay-ruinas","codex/fix-ruinas-audio-teardown"]'), github.ref_name)
+      || contains(fromJSON('["codex/gameplay-volcan","codex/gameplay-hielo","codex/gameplay-bosque","codex/ritmo-aventuras","codex/bosque-fauna-mecanismos","codex/gameplay-cielo","codex/gameplay-pantano","codex/gameplay-ruinas","codex/fix-ruinas-audio-teardown"]'), github.head_ref)
     runs-on: windows-2022
     timeout-minutes: 35
     steps:
@@ -976,7 +976,7 @@ jobs:
           $suites = @('test_volcan_tilting_bridges', 'test_world_08')
           if ($env:GITHUB_REF_NAME -eq 'codex/gameplay-pantano' -or $env:GITHUB_HEAD_REF -eq 'codex/gameplay-pantano') {
             $suites = @('test_swamp_touch_maneuvers', 'test_swamp_compact_controls', 'test_swamp_resize_compact', 'test_swamp_camera_preview', 'test_swamp_navigation', 'test_swamp_dynamic_physics', 'test_swamp_waterline', 'test_swamp_rescue_landing', 'test_swamp_mirrored_sluice', 'test_swamp_fauna', 'test_swamp_presentation', 'test_swamp_active_switches', 'test_swamp_journey_routes', 'test_swamp_route_with_fauna', 'test_swamp_live_maneuvers', 'test_swamp_full_fauna', 'test_swamp_manual_stress', 'test_world_06_routes')
-          } elseif ($env:GITHUB_REF_NAME -eq 'codex/gameplay-ruinas' -or $env:GITHUB_HEAD_REF -eq 'codex/gameplay-ruinas') {
+          } elseif (@('codex/gameplay-ruinas', 'codex/fix-ruinas-audio-teardown') -contains $env:GITHUB_REF_NAME -or @('codex/gameplay-ruinas', 'codex/fix-ruinas-audio-teardown') -contains $env:GITHUB_HEAD_REF) {
             $suites = @('test_ruins_optical_physics', 'test_ruins_optical_stress', 'test_ruins_fauna', 'test_ruins_scarab_touch', 'test_ruins_imperfect_touch', 'test_ruins_presentation', 'test_ruins_camera_controls', 'test_ruins_resize_compact', 'test_ruins_active_switches', 'test_ruins_journey_routes', 'test_ruins_touch_journeys', 'test_world_03_routes', 'test_solar_pyramid_routes', 'test_solar_crystal_forks', 'test_ruins_revision_scope')
           } elseif ($env:GITHUB_REF_NAME -eq 'codex/gameplay-cielo' -or $env:GITHUB_HEAD_REF -eq 'codex/gameplay-cielo') {
             $suites = @('test_sky_gusts', 'test_sky_route_shelters', 'test_sky_front_steering', 'test_sky_camera_preview', 'test_sky_fauna_crossings', 'test_sky_presentation', 'test_world_07_routes')

@@ -299,14 +299,8 @@ func _open_gate(gate: ForestRootGate, origin: float) -> bool:
 
 
 func _finish() -> void:
-	if paused:
-		paused = false
-	await preload("res://tools/tests/audio_cleanup.gd").flush(self)
 	if is_instance_valid(main):
-		main.process_mode = Node.PROCESS_MODE_DISABLED
-		current_scene = null
-		main.queue_free()
-		await process_frame
-		await step(3)
+		await preload("res://tools/tests/audio_cleanup.gd").retire_scene(self, main)
+	await preload("res://tools/tests/audio_cleanup.gd").flush(self)
 	print("RESULTADO RUTA AMPLIADA: %d comprobaciones, %d fallos" % [checks, failures])
 	quit(0 if failures == 0 else 1)

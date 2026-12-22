@@ -122,11 +122,7 @@ func _run() -> void:
 		check(stage.collected_keys.size() == 3 and stage.exit_door.is_open, "Las tres llaves se recogen al cruzar sus galerías reales")
 		check(await _checkpoint_test(rooms), "3-%d: guarda lo anterior y rearma lo posterior sin cerrar a Diego" % n)
 		progress.record_completion(stage.DEFINITION.level_id, {})
-		await FLUSH.flush(self)
-		main.queue_free()
-		paused = false
-		await step(5)
-		await FLUSH.flush(self)
+		await FLUSH.retire_scene(self, main)
 	_cleanup()
 	await _finish_suite()
 
@@ -336,10 +332,8 @@ func _cleanup() -> void:
 
 
 func _finish_suite() -> void:
-	await FLUSH.flush(self)
 	if is_instance_valid(main):
-		main.queue_free()
-		await step(5)
-		await FLUSH.flush(self)
+		await FLUSH.retire_scene(self, main)
+	await FLUSH.flush(self)
 	print("PIRÁMIDE SOLAR: %d comprobaciones, %d fallos." % [checks, failures])
 	quit(0 if failures == 0 else 1)

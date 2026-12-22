@@ -75,10 +75,7 @@ func _run() -> void:
 			var idx := int(stage.get_meta(PLAN.SCARAB, -1))
 			if _check(idx == 5, "3-2: existe la única plaza de escarabajo reutilizada"):
 				await _test_gallery(stage.enemies[idx])
-		await CLEAN.flush(self)
-		current_scene = null
-		main.queue_free()
-		await _step(4)
+		await CLEAN.retire_scene(self, main)
 	for world in [2,3,4]:
 		var id := "world_%02d_%s" % [world, "boss" if world == 3 else "level_01"]
 		var path := ForestAdventureCatalog.scene_for(id, progress)
@@ -88,9 +85,7 @@ func _run() -> void:
 		for enemy in scene.stage.enemies:
 			untouched = untouched and not enemy.get_script().resource_path.ends_with("ruins_enemy.gd")
 		_check(untouched, path + ": ningún controlador de Ruinas en arena u otro bioma")
-		await CLEAN.flush(self)
-		scene.queue_free()
-		await _step(3)
+		await CLEAN.retire_scene(self, scene)
 	for suffix in ["", ".bak", ".tmp", ".collection", ".collection.bak", ".collection.tmp"]:
 		DirAccess.remove_absolute(scratch + suffix)
 	await CLEAN.flush(self)

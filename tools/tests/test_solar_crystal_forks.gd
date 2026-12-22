@@ -80,9 +80,7 @@ func _run() -> void:
 				var echo := stage.get_node_or_null("CrystalEchoFork") as ECHO
 				if check(echo != null and stage.has_node("CrystalResonance"), _label + " cámara de geoda original y nuevo desvío por compás"):
 					await _crystal(echo, prizes)
-			main.queue_free()
-			paused = false
-			await step(4)
+			await preload("res://tools/tests/audio_cleanup.gd").retire_scene(self, main)
 	for path in [_progress_path, _progress_path + ".progress"]:
 		for suffix in ["", ".bak", ".tmp"]:
 			DirAccess.remove_absolute(path + suffix)
