@@ -94,8 +94,17 @@ func _run() -> void:
 		else:
 			_check(bg.background.resource_path != STORM and not bg.scenery._sky_adventure,
 				suffix + ": Alisol conserva el cielo y sus ornamentos anteriores")
+		# Una simulación --fixed-fps puede recrear el siguiente escenario antes
+		# del siguiente bloque real de audio. Detener voces mientras sus
+		# recursos y nodos aún existen; no omitir el código de salida nativo.
+		scene.process_mode = Node.PROCESS_MODE_DISABLED
+		_stop_positional_audio(scene)
+		await AUDIO.flush(self)
+		current_scene = null
 		scene.queue_free()
 		await process_frame
+		await physics_frame
+		await physics_frame
 	for world in [1,2,3,4,5,6,8]:
 		var bg := ForestBackdrop.new()
 		bg.campaign_world = world
@@ -114,3 +123,12 @@ func _run() -> void:
 	await AUDIO.flush(self)
 	print("PRESENTACIÓN CIELO: %d comprobaciones, %d fallos" % [checks,failures])
 	quit(0 if failures == 0 else 1)
+
+
+func _stop_positional_audio(node: Node) -> void:
+	if node is AudioStreamPlayer2D:
+		(node as AudioStreamPlayer2D).stop()
+	elif node is AudioStreamPlayer3D:
+		(node as AudioStreamPlayer3D).stop()
+	for child in node.get_children():
+		_stop_positional_audio(child)

@@ -47,13 +47,24 @@ IMPORTED_ASSETS += (
     "game/assets/textures/environments/costa_de_coral/campana_v002.webp",
     "game/assets/textures/environments/costa_de_coral/concha_v002.webp",
     "game/assets/textures/environments/costa_de_coral/barca_v002.webp",
+    "game/assets/textures/environments/islas_del_cielo/sea_of_clouds_storm_v001.webp",
 )
 
 # Cargados por ruta en ejecución, no solo por dependencia directa de una escena.
 BIOME_SCRIPTS = tuple(
     f"game/features/levels/biomes/{name}.gd"
     for name in ("sun_ruins", "ice_peaks", "crystal_caves", "root_swamp", "sky_islands", "obsidian_volcano")
-) + ("game/features/levels/coral/coral_water.gd",)
+) + (
+    "game/features/levels/coral/coral_water.gd",
+    "game/features/levels/biomes/sky_atmosphere.gdshader",
+    "game/features/levels/biomes/sky_camera_preview.gd",
+    "game/features/levels/biomes/sky_flight_course.gd",
+    "game/features/levels/biomes/sky_flight_stage.gd",
+    "game/features/levels/biomes/sky_sail_relay.gd",
+    "game/features/levels/biomes/sky_stone_finish.gd",
+    "game/features/enemies/fauna/sky_enemy.gd",
+    "game/features/enemies/fauna/sky_fauna_plan.gd",
+)
 
 LEVELS = {
     "level_01": "world_01/level_01",

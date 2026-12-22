@@ -34,3 +34,15 @@ La prueba focal integrada final obtuvo **215/215 a 30 y 60 FPS en 1280×720**, *
 Capturas del juego real: [Cometín avisa su diagonal](fauna/cometin-aviso.webp), [Cometín mediano en la segunda vela](fauna/vela-cometin-avisado-05.webp) y [Paracaidita sobre el carril de descenso](fauna/paracaidita-aviso.webp). Las capturas de la suite se guardan usando `SUPER_DIEGO_SKY_FAUNA_CAPTURE=<directorio>` y Godot Compatibility con pantalla normal, sin `--headless`. El aviso y la carga son el instante real; los encuentros ajenos se aíslan para medir el evento.
 
 No se ha certificado aún teléfono físico ni rendimiento de primer jugador real.
+
+### Regresión del compositor histórico
+
+Sobre el commit `3bf22bebc`, `test_enemy_encounters.gd` dio 3 errores porque su excepción de geometría de Cielo solo contemplaba patrullas terrestres. Seguía exigiendo a las aéreas la coordenada anterior, aunque ya no fuera el carril publicado. No se modificaron los 64 orígenes históricos ni sus verificaciones de suelo, orden, llaves o faroles. El inventario intermedio de `BiomeFauna.populate` se compara con el inventario final por índice y especie, y la nueva posición se comprueba sobre el cuerpo físico de cada plaza adicional, con apoyo comprobado por rayos o 17 muestras de vuelo y 12 segmentos de cada posible ataque. Para la vela se exige el enlace por el mismo índice al `AnimatableBody2D` real. El resto de los mundos sigue usando igualdad exacta de posición y sus pruebas anteriores.
+
+| Plaza histórica | Índice | Posición real actual | Contrato |
+| --- | ---: | --- | --- |
+| 7-1, x25470 | 18 | (8116,5; 348) | caída anunciada en la cuarta travesía |
+| 7-2, x20150 | 15 | (17923,4; 403) | cruce avisado por la sexta travesía (vela física) |
+| 7-3, x19330 | 19 | (19625,3; 420) | planeo en la sexta travesía |
+
+La prueba ampliada tiene 333 comprobaciones (300 anteriores más 33), todas superadas a 30 y 60 FPS con Godot 4.7.2. No se cambió la posición de las nuevas patrullas ni su código de combate para hacer pasar esta suite; se verificaron sus trayectorias reales en el mapa actual.
