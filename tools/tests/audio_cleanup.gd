@@ -27,6 +27,19 @@ static func retire_scene(tree: SceneTree, scene: Node) -> void:
 	scene.process_mode = Node.PROCESS_MODE_DISABLED
 	if tree.paused:
 		tree.paused = false
+	await quiesce_audio(tree, scene)
+	if is_instance_valid(scene):
+		if tree.current_scene == scene:
+			tree.current_scene = null
+		scene.queue_free()
+	await _settle(tree)
+
+
+static func quiesce_audio(tree: SceneTree, scene: Node) -> void:
+	# La salida real al mapa conserva su pulsación y su pausa; solo
+	# se retiran sus voces. retire_scene usa la misma secuencia.
+	if not is_instance_valid(scene):
+		return
 	var players: Array[Node] = []
 	_collect_audio(scene, players)
 	if OS.has_environment("SUPER_DIEGO_TEST_AUDIO_TRACE"):
@@ -44,12 +57,6 @@ static func retire_scene(tree: SceneTree, scene: Node) -> void:
 			player.stop()
 			player.stream = null
 	await _settle(tree)
-	if is_instance_valid(scene):
-		if tree.current_scene == scene:
-			tree.current_scene = null
-		scene.queue_free()
-	await _settle(tree)
-
 
 static func _collect_audio(node: Node, result: Array[Node]) -> void:
 	if node is AudioStreamPlayer or node is AudioStreamPlayer2D or node is AudioStreamPlayer3D:

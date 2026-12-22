@@ -99,7 +99,7 @@ func _exercise(number: int, index: int) -> bool:
 			break
 	if not _check(is_instance_valid(map_button), label + ": botón Mapa en pausa"):
 		return false
-	await CLEANUP.flush(self)
+	await CLEANUP.quiesce_audio(self, game)
 	map_button.pressed.emit()
 	await _ticks(12)
 	await process_frame

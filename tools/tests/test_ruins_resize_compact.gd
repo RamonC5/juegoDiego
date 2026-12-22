@@ -128,13 +128,7 @@ func _run() -> void:
 		_check(not game._menu.visible, "3-%d: Continuar funciona también tras restituir el menú normal" % phase)
 		await _resize(Vector2i(1280,720))
 		_check(_geometry() == frames and _hud_fits() and game._camera.zoom == Vector2.ONE, "3-%d: restituye HUD y zoom inicial de 1280×720" % phase)
-		game.process_mode = Node.PROCESS_MODE_DISABLED
-		_stop_positional_audio(game)
-		await CLEANUP.flush(self)
-		current_scene = null
-		game.queue_free()
-		await physics_frame
-		await physics_frame
+		await CLEANUP.retire_scene(self, game)
 	for suffix in ["", ".bak", ".tmp", ".collection", ".collection.bak", ".collection.tmp"]:
 		if FileAccess.file_exists(scratch + suffix):
 			DirAccess.remove_absolute(scratch + suffix)

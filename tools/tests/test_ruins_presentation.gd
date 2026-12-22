@@ -150,12 +150,7 @@ func _ticks(frames: int) -> void:
 
 
 func _release(scene: Node) -> void:
-	scene.process_mode = Node.PROCESS_MODE_DISABLED
-	_stop_positional(scene)
-	await AUDIO.flush(self)
-	current_scene = null
-	scene.queue_free()
-	await _ticks(4)
+	await AUDIO.retire_scene(self, scene)
 
 
 func _stop_positional(node: Node) -> void:
