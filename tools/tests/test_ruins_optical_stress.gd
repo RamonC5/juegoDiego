@@ -77,13 +77,9 @@ func _open(phase: int) -> void:
 
 func _close() -> void:
 	_stop()
-	if paused:
-		paused = false
-	main.process_mode = Node.PROCESS_MODE_DISABLED
-	await preload("res://tools/tests/audio_cleanup.gd").flush(self)
-	current_scene = null
-	main.queue_free()
-	await step(4)
+	# El tacto imperfecto hereda este cierre. Drenar audio con la
+	# escena aún viva, sin reducir checks ni ignorar excepciones.
+	await preload("res://tools/tests/audio_cleanup.gd").retire_scene(self, main)
 
 
 func _place(at: Vector2) -> void:

@@ -314,7 +314,8 @@ func _physics_process(delta: float) -> void:
 			stage.hint_requested.emit("Primero gira los dos espejos con sus pedales. Luego mantén agachado el contrapeso hasta fijar los dos haces a distinta altura.")
 	var host := stage.get_parent()
 	_reduced = hero.reduced_actor_motion or (is_instance_valid(host) and "settings" in host and is_instance_valid(host.settings) and host.settings.menu_reduced_motion)
-	if not _reduced:
+	var animate_ornament := not _reduced and OPTICS.room_ornament_visible(self)
+	if animate_ornament:
 		_clock = fmod(_clock + delta, 120.0)
 	_read_controls(hero, at, delta)
 	preview_control = _near_control(hero, at)
@@ -354,9 +355,9 @@ func _physics_process(delta: float) -> void:
 		_opening = minf(1.0, _opening + delta / OPEN_SECONDS)
 		_set_door_depth((CREST - HIGH_TOP) * (1.0 - smoothstep(0.0, 1.0, _opening)))
 	_redraw_clock -= delta
-	# Retén el decorado inmóvil en modo reducido; nunca congeles
-	# una etapa del vuelco, presión, apertura o aviso. El resto del
-	# polvo se actualiza a 18 Hz y tiene un ámbito por sala.
+	# Retén las motas en modo reducido y fuera del encuadre. El hash
+	# sigue los apoyos, haz, aviso, presión y puertas aunque Diego
+	# no vea la cámara; no se congela ninguna etapa física.
 	var support_heights: Array[int] = []
 	for point in support_targets():
 		support_heights.append(roundi(point.y * 2.0))
@@ -366,8 +367,8 @@ func _physics_process(delta: float) -> void:
 		warning_remaining > 0.0, falling, int(_press * 25.0), _control,
 		int(_light_hold * 20.0), int(_lock_hold * 20.0), locked, receiver_hits,
 		preview_control, preview_route, preview_mirror, preview_clear, _upper_alignment_preview, support_heights,
-		OPTICS.presentation_signature(beam_paths)])
-	if state != _draw_state or (not _reduced and _redraw_clock <= 0.0):
+		OPTICS.presentation_signature(beam_paths), animate_ornament, _reduced])
+	if state != _draw_state or (animate_ornament and _redraw_clock <= 0.0):
 		_draw_state = state
 		_redraw_clock = 0.055
 		queue_redraw()

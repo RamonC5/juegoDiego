@@ -60,6 +60,50 @@ func _install_route_dynamics() -> void:
 	PENDULUM.install(self)
 
 
+# Cinco recompensas históricas quedaron dentro de los haces que ahora
+# se dibujan realmente. Datos de autoría local, auditados con el barrido
+# de todas las orientaciones y alturas físicas; no reasignar el roster.
+const OPTICAL_REWARD_ADJUSTMENTS := {
+	1: [
+		["leaf/2590/551", Vector2(2674, 435), Vector2(2605, 440)],
+		["leaf/3840/551", Vector2(3337, 477), Vector2(3360, 486)],
+	],
+	2: [
+		["leaf/27790/551", Vector2(28108, 453), Vector2(28063, 430)],
+	],
+	3: [
+		["leaf/43840/551", Vector2(40730, 499), Vector2(40730, 440)],
+		["leaf/44160/490", Vector2(41035, 329), Vector2(41235, 245)],
+	],
+}
+
+
+func _build_campaign_collectibles() -> void:
+	super._build_campaign_collectibles()
+	# Mover AL MISMO objeto después de la distribución preserva también
+	# qué ID se asignó a cada premio vecino y el estado de guardados previos.
+	# La nueva coordenada se declara para las capturas/documentación.
+	if not _authored_campaign or DEFINITION.world_id != "world_03":
+		return
+	var sites: Dictionary = get_meta(&"route_feature_pickups", {})
+	for planned: Array in OPTICAL_REWARD_ADJUSTMENTS.get(DEFINITION.level_number, []):
+		var id := DEFINITION.level_id + "/" + String(planned[0])
+		var item: ForestCollectible
+		for candidate in collectibles:
+			if candidate.persistent_id == id:
+				item = candidate
+				break
+		if not is_instance_valid(item) or item.position != planned[1] or item.crystal:
+			push_error("Ruinas: cambió el premio óptico histórico " + id)
+			continue
+		item.position = planned[2]
+		if sites.has(planned[1]):
+			var label: String = sites[planned[1]]
+			sites.erase(planned[1])
+			sites[planned[2]] = label
+	set_meta(&"route_feature_pickups", sites)
+
+
 func _route_collectible(legacy: Vector2, crystal: bool = false) -> void:
 	# Solo se traslada la coordenada física del cristal indicado, una vez
 	# por aventura. El recurso histórico y el identificador de colección

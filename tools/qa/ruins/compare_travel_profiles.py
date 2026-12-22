@@ -18,7 +18,7 @@ from pathlib import Path
 METRICS = (
     "draw_calls", "render_objects", "total_objects", "resources", "nodes",
     "static_MiB", "texture_MiB", "video_MiB", "frame_ms", "process_ms", "physics_ms",
-    "physics_active", "physics_pairs", "physics_islands",
+    "physics_active", "physics_pairs", "physics_islands", "zoom_x",
 )
 TEXT = {"mechanism", "site"}
 
@@ -30,19 +30,37 @@ def percentile(values, p):
     return ordered[max(0, min(len(ordered) - 1, math.ceil(len(ordered) * p) - 1))]
 
 
-def read(path):
-    with Path(path).open(newline="", encoding="utf-8") as source:
-        raw = csv.DictReader(source)
-        rows = []
-        for raw_row in raw:
-            # Accept a partially written final line only when examining a
-            # running profile; it is not included in the measurements.
-            if None in raw_row.values():
-                continue
-            try:
-                rows.append({k: v if k in TEXT else float(v) for k, v in raw_row.items()})
-            except (TypeError, ValueError):
-                continue
+def read(path, allow_partial=False):
+    # Strict by default: a corrupted row in a delivered measurement must
+    # not silently vanish from a p95, frame count or comparison. During a
+    # live examination permit only the incomplete *last* line.
+    content = Path(path).read_text(encoding="utf-8")
+    lines = content.splitlines(keepends=True)
+    if allow_partial and lines and not lines[-1].endswith(("\n", "\r")):
+        lines.pop()
+    raw = csv.DictReader(lines)
+    needed = set(METRICS) | TEXT | {"phase", "frame", "x", "y", "vx", "floor", "paused", "warning", "orphans",
+                                   "support_x", "support_y", "support_w", "support_h"}
+    if not raw.fieldnames or not needed.issubset(raw.fieldnames):
+        raise ValueError(f"Missing telemetry columns in {path}: {sorted(needed - set(raw.fieldnames or ())) }")
+    rows = []
+    frames_by_phase = defaultdict(int)
+    for number, raw_row in enumerate(raw, 2):
+        try:
+            if None in raw_row or None in raw_row.values():
+                raise ValueError("incomplete/extra CSV fields")
+            row = {k: v if k in TEXT else float(v) for k, v in raw_row.items()}
+            if not all(math.isfinite(v) for k, v in row.items() if k not in TEXT):
+                raise ValueError("non-finite sample")
+            phase = int(row["phase"])
+            if phase not in (1, 2, 3) or row["phase"] != phase:
+                raise ValueError("invalid adventure index")
+            frames_by_phase[phase] += 1
+            if row["frame"] != frames_by_phase[phase]:
+                raise ValueError("missing or repeated rendered-frame index")
+        except (TypeError, ValueError) as error:
+            raise ValueError(f"Invalid telemetry {path}:{number}: {error}") from error
+        rows.append(row)
     if not rows:
         raise ValueError(f"No rendered frame samples in {path}")
     return rows
@@ -83,8 +101,9 @@ def main():
     parser.add_argument("baseline")
     parser.add_argument("candidate")
     parser.add_argument("--min-cell-frames", type=int, default=5)
+    parser.add_argument("--allow-partial", action="store_true", help="Ignore only an incomplete final line of a live profile")
     args = parser.parse_args()
-    base, candidate = read(args.baseline), read(args.candidate)
+    base, candidate = read(args.baseline, args.allow_partial), read(args.candidate, args.allow_partial)
     print("\n### Moving gameplay samples (median/p95/peak)")
     for label, rows in (("baseline", base), ("candidate", candidate)):
         for phase in sorted({int(r["phase"]) for r in rows}):

@@ -74,11 +74,23 @@ func _configure_controls()->void:
 	main.touch.refresh()
 	await process_frame
 	_move_at=Vector2(float(_dim.x)*(0.75 if _reduced_capture else 0.25),float(_dim.y)*0.58)
-	_jump_at=main.touch.control_rect(&"jump").get_center()
+	var jump_rect:Rect2=main.touch.control_rect(&"jump")
+	var action_rect:Rect2=main.touch.control_rect(&"action")
+	_jump_at=jump_rect.get_center()
+	# El log heredado muestra sólo RUINAS_TOUCH_MIRROR; esta sonda
+	# configura directamente los ajustes reales de la escena.
+	var halves_ok:=_move_at.x>_dim.x*0.5 and _jump_at.x<_dim.x*0.5 if _reduced_capture else _move_at.x<_dim.x*0.5 and _jump_at.x>_dim.x*0.5
+	var action_side_ok:=action_rect.get_center().x<_dim.x*0.5 if _reduced_capture else action_rect.get_center().x>_dim.x*0.5
+	check(main.settings.left_handed==_reduced_capture and main.settings.menu_reduced_motion==_reduced_capture and halves_ok
+		and action_side_ok and action_rect.has_area() and jump_rect.has_area()
+		and not action_rect.intersects(jump_rect),"Movimiento, acción y salto separados y reducción configurada según ventana")
+	print("AJUSTES ESTACIÓN ",_dim," espejo_real=",main.settings.left_handed," reducido=",main.settings.menu_reduced_motion,
+		" movimiento=",_move_at," salto=",_jump_at," acción=",action_rect.get_center())
 
 
 func _minimum_touch_events()->int:
-	return 5
+	# La sala histórica de arena sólo exige tocar, arrastrar y soltar.
+	return 2 if _focus=="legacy" else 5
 
 
 func _pause_optics(_room:Node2D)->bool:

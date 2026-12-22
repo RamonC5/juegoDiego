@@ -121,3 +121,11 @@ static func presentation_signature(paths: Array[Dictionary]) -> int:
 		signature.append([Vector2i(roundi(a.x), roundi(a.y)), Vector2i(roundi(b.x), roundi(b.y)),
 			path.kind, int(path.hit), bool(path.preview)])
 	return hash(signature)
+
+
+static func room_ornament_visible(owner: Node2D) -> bool:
+	# Recinto de haces, espejos, tolvas, arena y contrapesos de las
+	# cámaras ópticas. Los muros/retornos más alejados son estáticos;
+	# su visibilidad no obliga a animar motas que quedan fuera.
+	var bounds := Rect2(-72.0, 40.0, 704.0, 640.0)
+	return (owner.get_global_transform_with_canvas() * bounds).intersects(owner.get_viewport_rect())

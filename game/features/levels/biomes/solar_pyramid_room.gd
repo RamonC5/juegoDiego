@@ -388,12 +388,16 @@ func _update_optics(hero: DiegoPlayer, delta: float) -> void:
 		_pending = -1
 	var host := stage.get_parent()
 	var reduced: bool = hero.reduced_actor_motion or (is_instance_valid(host) and "settings" in host and is_instance_valid(host.settings) and host.settings.menu_reduced_motion)
-	if not reduced:
+	# Congelar sólo el reloj de las motas fuera de cámara o con
+	# movimiento reducido. Los relés, ángulos y cortes físicos de la
+	# luz se calculan cada tick y siguen invalidando si cambian.
+	var animate_ornament := not reduced and OPTICS.room_ornament_visible(self)
+	if animate_ornament:
 		_light_clock = fmod(_light_clock + delta, 120.0)
 	var signature := hash([_angles, receiver_hits, _pending, _latched, preview_slot, preview_clear,
-		OPTICS.presentation_signature(beam_paths)])
+		OPTICS.presentation_signature(beam_paths), animate_ornament, reduced])
 	_light_redraw -= delta
-	if signature != _light_signature or (not reduced and _light_redraw <= 0.0):
+	if signature != _light_signature or (animate_ornament and _light_redraw <= 0.0):
 		_light_redraw = 0.06
 		_light_signature = signature
 		queue_redraw()
