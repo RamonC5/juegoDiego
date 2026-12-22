@@ -35,3 +35,37 @@ y no hay cambio de cámara al resolver. El pie de Diego fue (1220,437)
 antes y después; tras aterrizar, (1220,436,9339), mismo centro efectivo
 de cámara (1220,196,9339). La comparación de color no es prueba de FPS
 físicos ni de primera partida humana.
+
+## Cinco relés de entrada de 3-2 y 3-3
+
+Otra comparación real mostró que el espejo bajo de `SunRuinsStation`
+quedaba casi totalmente detrás del torso de Diego mientras se preparaba
+para agacharse. Se elevan juntos emisor, espejo y receptor **100 px**;
+la ruta física de Diego, los cinco discos, ángulos, tiempos de carga,
+la puerta y los apoyos permanecen iguales. La fuente y el receptor
+conservan postes apoyados en el mismo suelo y el espejo su montura
+original. La reserva de premios conserva tanto el corredor de luz elevado
+como la franja inferior de aproximación, para no repartir de nuevo el
+roster ya establecido. El manifiesto de las tres aventuras fue idéntico
+antes y después de elevarlos; la única variación posterior fue la
+posición ya auditada del sol de nicho de otra cámara.
+
+Sonda por los cinco relés, variantes 0/65/75/85/95/100 px: las parejas
+de rayos siguen llegando a destino en la pose inicial y, a 100 px, los
+cinco volúmenes del raster (32/46/32 px) están libres de roca. La losa
+vertical de 3-2 puede todavía cortar el rayo al pasar; la consulta física
+sigue cada tick y la puerta ya enclavada no vuelve a cerrarse. La prueba
+reforzada de óptica y retención verificó 68/68 en cuatro configuraciones
+(30 y 60 imágenes/s, normal y espejo compacto), incluyendo los márgenes
+del espejo frente al cuerpo de Diego y la losa en ambos sentidos durante
+su ciclo completo.
+
+`capture_ruins_v2_relays.gd` con contactos reales de agacharse en cada
+pedal: **30 capturas / 0 fallos**, 1280×720, 1200×540 y 640×360,
+salud 3/3, todas las recepciones correctas, ambos portones abiertos.
+La secuencia de pies y encuadre se mantiene; el espejo y las marcas
+se leen incluso con Diego de pie. Comparativas sin recortar el juego:
+[3-2 normal](heliostatos/altura-entrada-1280x720-3-2-rele-01-listo.webp),
+[3-2 compacto](heliostatos/altura-entrada-640x360-3-2-rele-01-listo.webp),
+[3-3 normal](heliostatos/altura-entrada-1280x720-3-3-rele-03-cargado.webp),
+[3-3 compacto](heliostatos/altura-entrada-640x360-3-3-rele-03-cargado.webp).

@@ -213,3 +213,41 @@ RUINS_ROUTE_VIEW_PHASE=2` y `-- --capturas=/directorio`. Para reproducir
 sólo los seis sitios exteriores del aviso y los arranques:
 `RUINS_NOTICE_OUTSIDE_ONLY=1`. No se ha comprobado el lector de pantalla
 en dispositivo físico ni una partida humana de la edad objetivo.
+
+## Comprobación sobre producción congelada
+
+Árbol de `game/` **4c02b98b6e9336b177a382d6794d7c631ddfc4fa**
+(`9783722`, copia de ensayo `d1a6251`; los commits posteriores de
+pruebas y documentación no cambian ese árbol).
+
+| Ensayo | 30 imágenes/s | 60 imágenes/s |
+| --- | ---: | ---: |
+| Rutas, heliostatos y apoyos de retorno, matriz completa de 27 combinaciones | 1405/1405 | 1405/1405 |
+| Suelo firme, subida y bajada de losa, borde y salto sobre hueco real | 211/211 | 211/211 |
+| Lectura y controles, pausa, incógnitas ópticas, escenas reales | 793/793 | 793/793 |
+| Sonda independiente de visibilidad de los cinco premios reubicados | 180/180 | 180/180 |
+
+**4.818 aserciones oficiales**, más 360 observaciones focales
+independientes; sin errores, avisos de ejecución ni huérfanos en los
+ocho registros. Se prueban las tres resoluciones y controles clásicos
+normales/espejo y teclado. La sonda de premios localiza la forma
+visible completa (centro ±15 px) antes del salto y verifica que no se
+tapa con HUD/botones; los otros ensayos prueban el contacto real.
+En 3-3 se abre la cámara de dos haces, toma llave y camina sobre
+la repisa y378 para comprobar el nuevo premio (41235,245). El
+nicho definitivo (28051,395) permanece visible en ambas ventanas.
+Esta sonda focal no sustituye el ensayo de cobro de los cinco IDs ni
+la partida continua.
+
+```bash
+for fps in 30 60; do
+  RUINS_ROUTE_CAMERA_ALL=1 godot --headless --audio-driver Dummy --path . --fixed-fps "$fps" --script tools/tests/test_ruins_route_camera_v2.gd
+  godot --headless --audio-driver Dummy --path . --fixed-fps "$fps" --script tools/tests/test_ruins_ground_jump_camera_v2.gd
+  godot --headless --audio-driver Dummy --path . --fixed-fps "$fps" --script tools/tests/test_ruins_readability_v2.gd
+done
+```
+
+La validación de cambios de cámara anterior, `6d9744e`, superó
+6.748 verificaciones de un conjunto más amplio (aviso/tacto, resize,
+pausa, giro y controles históricos incluidos); no se computan como
+pruebas de esta congelación ni como FPS de teléfono.

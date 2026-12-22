@@ -44,3 +44,48 @@ RUINAS_COARSE_TICKS=8 RUINAS_SUITE=2 godot --headless --audio-driver Dummy --pat
 
 Esto mide un conductor sintético que mantiene más tiempo sus gestos,
 no una persona, un promedio humano ni FPS en hardware real.
+
+## Revisión sobre producción congelada, ventana más gruesa
+
+El guion bruto de cinco ticks en espejo del checkpoint `b8155d4`
+recibió tres golpes naturales al avanzar sin leer los avisos de 3-2
+(hizo las 3 llaves y 2 faroles, pero perdió el último corazón; 130
+aserciones, 3 rojas). No suprimimos aquel registro ni rebajamos las
+exigencias: se comprueba por separado la estrategia que aprovecha las
+señales de combate del propio juego. La dificultad no cambia.
+También se detectó una reacción del conductor que volvía hacia atrás
+después de esquivar al escarabajo; el contacto de su cuerpo es real.
+El nuevo guion lee el aviso y continúa al refugio, evitando retomar un
+punto intermedio ya cruzado. Las esquivas no dependen de invulnerabilidad
+añadida, teletransporte ni entradas virtuales.
+
+Producción exacta `9783722`, árbol de `game/`
+`4c02b98b6e9336b177a382d6794d7c631ddfc4fa`, ensayo conjunto
+`22bdf89` con conductor de contrajuego **ocho ticks físicos**.
+
+| Aventura y modo | Tiempo simulado | Salud/golpes | Evaluaciones/reposiciones | Saltos descentrados |
+| --- | ---: | --- | --- | ---: |
+| 3-1 normal 60 | 194,28 s | 3/0 | 9635/377 | 49 |
+| 3-2 normal 60 | 234,03 s | 3/0 | 9604/410 | 59 |
+| 3-3 normal 60 | 257,15 s | 3/0 | 10008/465 | 63 |
+| 3-1 espejo alternativo 30 | 197,55 s | 3/0 | 9294/324 | 44 |
+| 3-2 espejo alternativo 30 | 230,85 s | 3/0 | 9517/371 | 54 |
+| 3-3 espejo alternativo 30 | 259,98 s | 3/0 | 10138/487 | 62 |
+
+**140/140 normal + 144/144 espejo, 284/284**. Cada pasada continua
+incluye las tres victorias, nueve llaves, seis faroles, pausa y premios
+por contacto, persistencia al recargar y entrada al Escaral real
+sin simular su victoria. No hubo golpes ni inmunidad en ninguna de las
+seis aventuras. La elección alternativa puede omitir el cristal nuevo
+y aun así obtiene los tres objetivos necesarios. Tras el ascenso de 3-3
+se practica el salto deliberado al sol voluntario y el retorno al apoyo.
+Las correcciones de prueba se explican con trazas de contacto y suelo,
+no con cambios en la física.
+
+```bash
+RUINAS_CAUTIOUS=1 RUINAS_COARSE_TICKS=8 RUINAS_TOUCH_MIRROR=0 RUINAS_ALTERNATE=0 godot --headless --audio-driver Dummy --path . --fixed-fps 60 --script tools/tests/test_ruins_coarse_touch_journeys.gd
+RUINAS_CAUTIOUS=1 RUINAS_COARSE_TICKS=8 RUINAS_TOUCH_MIRROR=1 RUINAS_ALTERNATE=1 godot --headless --audio-driver Dummy --path . --fixed-fps 30 --script tools/tests/test_ruins_coarse_touch_journeys.gd
+```
+
+Esto contrasta la posibilidad de reconocer un reto justo y practicarlo
+con movimientos menos frecuentes, no una partida de una persona.

@@ -9,7 +9,7 @@ var _observation: Dictionary = {}
 
 func _run() -> void:
 	_compact = OS.get_environment("RUINAS_OPTICS_COMPACT") == "1"
-	root.size = Vector2i(640,360) if _compact else Vector2i(1200,540)
+	root.size = Vector2i(640,360) if _compact else (Vector2i(1280,720) if OS.get_environment("RUINAS_OPTICS_WIDE")=="1" else Vector2i(1200,540))
 	root.content_scale_size = root.size
 	_profile = "user://ruinas-optics-retention-" + str(OS.get_process_id()) + "-" + str(Time.get_ticks_usec())
 	for phase in [1,2,3]:
@@ -143,7 +143,7 @@ func _visual_clip(station: SunRuinsStation, mover: ForestMovingPlatform, a: Vect
 	return nearest
 
 
-func _collect_interval(station: SunRuinsStation,duration: float) -> Vector2i:
+func _collect_interval(station: SunRuinsStation,duration: float, watched: ForestMovingPlatform = null) -> Vector2i:
 	var draws := [0]
 	var listener := func(): draws[0] += 1
 	station.draw.connect(listener)
@@ -160,6 +160,11 @@ func _collect_interval(station: SunRuinsStation,duration: float) -> Vector2i:
 	var max_server_lead := 0.0
 	var penetrations := 0
 	var previous_endpoint := Vector2.INF
+	var watched_min := INF
+	var watched_max := -INF
+	var watched_hits := 0
+	var watched_up := false
+	var watched_down := false
 	var start := stage.seconds
 	while stage.seconds-start<duration:
 		var tick_start := stage.seconds
@@ -167,7 +172,12 @@ func _collect_interval(station: SunRuinsStation,duration: float) -> Vector2i:
 		var old_draws: int = draws[0]
 		var old_signature: int = station._beam_signature
 		var previous_active: bool = station._beam_has_stone or station._transport_busy
+		var prior_y := watched.position.y if is_instance_valid(watched) else 0.0
 		await step(1)
+		var movement := watched.position.y-prior_y if is_instance_valid(watched) else 0.0
+		if is_instance_valid(watched):
+			watched_min=minf(watched_min,watched.position.y)
+			watched_max=maxf(watched_max,watched.position.y)
 		var active: bool = station._beam_has_stone or station._transport_busy
 		var elapsed := stage.seconds-tick_start
 		if active and previous_active:
@@ -195,6 +205,10 @@ func _collect_interval(station: SunRuinsStation,duration: float) -> Vector2i:
 					penetrations += 1
 				if path.kind==&"stone" and contact.distance_to(b)<.8:
 					natural_hits += 1
+					if mover==watched:
+						watched_hits += 1
+						watched_up = watched_up or movement<-.01
+						watched_down = watched_down or movement>.01
 					max_visual_error = maxf(max_visual_error,contact.distance_to(b))
 					if previous_endpoint.is_finite():
 						natural_motion=maxf(natural_motion,previous_endpoint.distance_to(b))
@@ -206,7 +220,8 @@ func _collect_interval(station: SunRuinsStation,duration: float) -> Vector2i:
 	station.draw.disconnect(listener)
 	_observation={"quiet_time":quiet_time,"quiet_reads":quiet_reads,"quiet_draws":quiet_draws,"active_time":active_time,
 		"active_reads":active_reads,"transitions":transitions,"natural_hits":natural_hits,"max_visual_error":max_visual_error,
-		"penetrations":penetrations,"natural_motion":natural_motion,"server_next_tick_lead":max_server_lead}
+		"penetrations":penetrations,"natural_motion":natural_motion,"server_next_tick_lead":max_server_lead,
+		"watched_min":watched_min,"watched_max":watched_max,"watched_hits":watched_hits,"watched_up":watched_up,"watched_down":watched_down}
 	return Vector2i(station._trace_samples-before,draws[0])
 
 
@@ -273,11 +288,46 @@ func _idle_station(station: SunRuinsStation) -> void:
 		"Vuelve a mostrar rayos físicamente comprobados al regresar sin perder puerta")
 
 
+func _relay_readable(station: SunRuinsStation, index: int) -> void:
+	# Antes de pulsar, Diego está realmente de pie sobre el disco.
+	# Medir los tres rasters enteros, no sólo sus centros ópticos, y
+	# la cápsula que usa el protagonista. El cuello del espejo asoma
+	# hasta radio46; la placa original conserva sus 76px y rotación.
+	var source := station.relay_source(index)
+	var mirror := station.relay_mirror(index)
+	var receiver := station.relay_receiver(index)
+	var angle := station.relay_angles[index]
+	var mirror_rect := (Transform2D(angle+PI*.5,mirror) * Rect2(-38,-38,76,76)).expand(mirror + Vector2.from_angle(angle)*46.0)
+	var screen := station.get_global_transform_with_canvas()
+	var mirror_screen := screen*mirror_rect
+	var shape := hero.body_collision.shape as CapsuleShape2D
+	var hero_screen := hero.body_collision.get_global_transform_with_canvas()*Rect2(-shape.radius,-shape.height*.5,shape.radius*2.0,shape.height)
+	var separation := hero_screen.position.y-mirror_screen.end.y
+	# Incluso la circunferencia circunscrita de toda la placa cuadrada
+	# (38√2 ≈ 53.74) se conserva por encima de la cápsula de pie en
+	# TODOS los ángulos intermedios del giro; cuello radio46 incluido.
+	var rotational_screen := screen*Rect2(mirror-Vector2(54,54),Vector2(108,108))
+	var rotation_clearance := hero_screen.position.y-rotational_screen.end.y
+	var glyphs: Array[Rect2]=[screen*Rect2(source-Vector2(28,28),Vector2(56,56)),mirror_screen,
+		screen*Rect2(receiver-Vector2(27,27),Vector2(54,54))]
+	var visible := root.get_visible_rect().grow(-4.0)
+	var hud: Rect2=main._top_panel.get_global_rect()
+	var toast: Rect2=main._reward_toast.get_global_rect() if main._reward_toast.visible else Rect2()
+	var story: Rect2=main._story_trail.notice_rect() if is_instance_valid(main._story_trail) else Rect2()
+	var all_visible := glyphs.all(func(rect: Rect2):return visible.encloses(rect) and not hud.intersects(rect) and (not toast.has_area() or not toast.intersects(rect)) and (not story.has_area() or not story.intersects(rect)))
+	var pedal := screen*station.control_points()[index]
+	print("RELÉ LECTURA 3-",stage.DEFINITION.level_number,"/",index+1," separación espejo-cápsula pantalla ",separation," reserva todo giro ",rotation_clearance," rasters ",glyphs," HUD ",hud," aviso ",story)
+	check(all_visible and visible.has_point(pedal) and hero.is_on_floor(),"Relé 3-%d %d: emisor, espejo y receptor íntegros fuera de HUD/aviso en %s"%[stage.DEFINITION.level_number,index+1,str(root.size)])
+	check(not mirror_screen.intersects(hero_screen) and separation>0.0 and rotation_clearance>0.0,
+		"Relé 3-%d %d: placa entera por encima de la cápsula de Diego de pie, sin ocultar el símbolo"%[stage.DEFINITION.level_number,index+1])
+
+
 func _idle_relay_station(station: SunRuinsStation) -> void:
 	# Cada control se prepara en su apoyo real, luego sólo recibe el
 	# gesto abajo. La ruta continua de relés se prueba en otra suite.
 	for i in station.discs.size():
 		await _place(station.to_global(station.control_points()[i]))
+		_relay_readable(station,i)
 		await _press(.38)
 		if not check(await _until(func(): return station.aligned==i+1,1.8),
 			"Relé 3-%d %d recibe luz tras un gesto deliberado"%[stage.DEFINITION.level_number,i+1]):
@@ -290,18 +340,38 @@ func _idle_relay_station(station: SunRuinsStation) -> void:
 	var first := station.control_points()[0]
 	await _place(station.to_global(first-Vector2(145,0)))
 	await _wait(.18)
-	var visible := await _collect_interval(station,3.0)
-	print("TRACE relés3-",stage.DEFINITION.level_number," visible reducido /3s ",visible," observación ",_observation)
+	# En 3-2 la losa vertical puede cortar el haz de forma natural.
+	# No escoger tres segundos que quizá eviten su viaje por simple
+	# fase inicial: observar un ciclo real completo (subida Y bajada).
+	var watched: ForestMovingPlatform
+	var interval := 3.0
+	if stage.DEFINITION.level_number==2:
+		for mover in station._near_transports:
+			if mover.definition.platform_id==&"ruinas_02_00_1":
+				watched=mover
+				break
+		if not check(is_instance_valid(watched),"Relé 3-2 conserva losa solar original que puede cruzar la luz"):
+			return
+		interval=2.0*(watched.definition.stop_seconds+watched.definition.travel_seconds)+.12
+	var visible := await _collect_interval(station,interval,watched)
+	print("TRACE relés3-",stage.DEFINITION.level_number," visible reducido /",interval,"s ",visible," observación ",_observation)
 	var quiet_time: float = _observation.quiet_time
 	var active_time: float = _observation.active_time
 	var boundaries: int = _observation.transitions
 	check(quiet_time>1.0 and absf(float(_observation.quiet_reads)-quiet_time*10.0)<=boundaries+3
 		and int(_observation.quiet_draws)<=1 and station.is_open,
 		"Relés enclavados quietos sondean a 10Hz y retienen el dibujo reducido")
-	check(float(_observation.active_reads)>=active_time*58.0-boundaries-2 and int(_observation.penetrations)==0 and float(_observation.max_visual_error)<.8
+	check(float(_observation.active_reads)>=active_time*58.0-boundaries-2 and float(_observation.active_reads)<=active_time*62.0+boundaries+2 and int(_observation.penetrations)==0 and float(_observation.max_visual_error)<.8
 		and (int(_observation.natural_hits)==0 or (visible.y>0 and float(_observation.natural_motion)>0.0))
 		and station.is_open and station._barrier.disabled,
 		"Si una losa de la escena se acerca/corta luz, consulta por tick y conserva puerta; no se exige reposo ficticio")
+	if is_instance_valid(watched):
+		var top := minf(watched.definition.start_position.y,watched.definition.end_position.y)
+		var bottom := maxf(watched.definition.start_position.y,watched.definition.end_position.y)
+		check(float(_observation.watched_min)<=top+2.0 and float(_observation.watched_max)>=bottom-2.0
+			and int(_observation.watched_hits)>0 and bool(_observation.watched_up) and bool(_observation.watched_down)
+			and int(_observation.penetrations)==0 and float(_observation.max_visual_error)<.8,
+			"La misma losa recorre ambas cotas reales y corta el haz al subir y bajar en un ciclo, sin penetración")
 	# Seguir dentro del antiguo rango de 1600px, pero fuera de cámara.
 	# Buscar un suelo real evitando cualquier columna próxima.
 	var off := Vector2.ZERO

@@ -69,7 +69,7 @@ const OPTICAL_REWARD_ADJUSTMENTS := {
 		["leaf/3840/551", Vector2(3337, 477), Vector2(3360, 486)],
 	],
 	2: [
-		["leaf/27790/551", Vector2(28108, 453), Vector2(28063, 430)],
+		["leaf/27790/551", Vector2(28108, 453), Vector2(28051, 395)],
 	],
 	3: [
 		["leaf/43840/551", Vector2(40730, 499), Vector2(40730, 440)],

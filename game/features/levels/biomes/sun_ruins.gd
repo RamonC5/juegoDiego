@@ -43,6 +43,7 @@ var _relay_pending := -1
 var _relay_charge := 0.0
 var relay_blocked_time := 0.0
 var _relay_blocked_hint := false
+const RELAY_ELEVATION := 100.0
 const RELAY_TURN_SPEED := 3.8
 const RELAY_STABLE := 0.08
 var preview_control := -1
@@ -185,7 +186,14 @@ func control_points() -> Array[Vector2]:
 
 
 func relay_mirror(index: int) -> Vector2:
-	return Vector2(discs[index] - shutter_x, FLOOR_Y - LENS.HEIGHT)
+	# Los cinco relés de entrada son mandos de suelo. Elevar el
+	# conjunto óptico, no sólo el raster, permite leer el símbolo
+	# por encima de Diego mientras se prepara para agacharse.
+	return Vector2(discs[index] - shutter_x, FLOOR_Y - LENS.HEIGHT - RELAY_ELEVATION)
+
+
+func relay_support_clearance_offset() -> Vector2:
+	return Vector2(0, RELAY_ELEVATION)
 
 
 func relay_source(index: int) -> Vector2:
@@ -307,7 +315,8 @@ func _relay_angle(index: int) -> float:
 
 func _relay_bounds(index: int) -> Rect2:
 	var mirror := relay_mirror(index)
-	return Rect2(mirror.x - 125.0, 370.0, 250.0, FLOOR_Y - 370.0)
+	var top := 370.0 - RELAY_ELEVATION
+	return Rect2(mirror.x - 125.0, top, 250.0, FLOOR_Y - top)
 
 
 func _relay_process(delta: float) -> void:

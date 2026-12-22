@@ -238,6 +238,14 @@ func _prepare_relay_exclusions() -> void:
 		var source: Vector2 = sun.call("relay_source", i)
 		var mirror: Vector2 = sun.call("relay_mirror", i)
 		var receiver: Vector2 = sun.call("relay_receiver", i)
+		# La montura alta conserva su zona de aproximación inferior
+		# despejada. El jugador debe distinguir pedal, postes y luz;
+		# conservar esa franja evita reasignar todo el roster histórico.
+		var lower: Vector2 = sun.call("relay_support_clearance_offset")
+		for mark: Vector2 in [source + lower, mirror + lower, receiver + lower]:
+			_relay_exclusions.append(_stage.to_local(sun.to_global(mark)))
+		_relay_segments.append(PackedVector2Array([_stage.to_local(sun.to_global(source + lower)), _stage.to_local(sun.to_global(mirror + lower))]))
+		_relay_segments.append(PackedVector2Array([_stage.to_local(sun.to_global(mirror + lower)), _stage.to_local(sun.to_global(receiver + lower))]))
 		for mark: Vector2 in [source, mirror, receiver]:
 			_relay_exclusions.append(_stage.to_local(sun.to_global(mark)))
 		# Reservar los corredores que el jugador debe leer: tramo de
@@ -262,6 +270,16 @@ func _prepare_relay_exclusions() -> void:
 				length = minf(length, ((bounds.end.y if outgoing.y > 0.0 else bounds.position.y) - mirror.y) / outgoing.y)
 			var end := mirror + outgoing * maxf(0.0, length)
 			_relay_segments.append(PackedVector2Array([_stage.to_local(sun.to_global(mirror)), _stage.to_local(sun.to_global(end))]))
+			# Mantener libre el tramo inferior de acceso que ya se
+			# reservaba antes de elevar la montura.
+			var lower_bounds := Rect2(bounds.position + lower, Vector2(bounds.size.x, bounds.size.y - lower.y))
+			var low_length := 230.0
+			var low_mirror := mirror + lower
+			for axis in 2:
+				if absf(outgoing[axis]) > 0.001:
+					low_length = minf(low_length, ((lower_bounds.end[axis] if outgoing[axis] > 0.0 else lower_bounds.position[axis]) - low_mirror[axis]) / outgoing[axis])
+			var low_end := low_mirror + outgoing * maxf(0.0, low_length)
+			_relay_segments.append(PackedVector2Array([_stage.to_local(sun.to_global(low_mirror)), _stage.to_local(sun.to_global(low_end))]))
 
 
 func _offer_relay_jump(x: float) -> void:

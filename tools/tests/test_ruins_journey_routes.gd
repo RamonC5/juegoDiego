@@ -20,6 +20,7 @@ var _max_immunity := 0.0
 var _damage := 0
 var _last_health := 0
 var _jumps_avoiding := 0
+var _corner_recoveries := 0
 var _farols_visited := 0
 
 
@@ -68,6 +69,7 @@ func _run() -> void:
 		_max_immunity = 0.0
 		_damage = 0
 		_jumps_avoiding = 0
+		_corner_recoveries = 0
 		_cues_read.clear()
 		_gallery_safe_crossed = false
 		_last_health = hero.health
@@ -99,10 +101,10 @@ func _run() -> void:
 			if _cautious and phase in [1,2]:
 				check(not _cues_read.is_empty() and hero.health >= 2 and not hero.dead,
 					"Ruta de contrajuego visible: espera/retirada de avisos y margen de al menos dos corazones")
-		print("MEDIDA RUINAS %s %s %s: %.2fs simulados, %d salas, %d llaves, %d faroles, salud=%d/%d, impactos naturales=%s, inmunidad máxima=%.3fs, esquivas=%d"
+		print("MEDIDA RUINAS %s %s %s: %.2fs simulados, %d salas, %d llaves, %d faroles, salud=%d/%d, impactos naturales=%s, inmunidad máxima=%.3fs, esquivas=%d, saltos de borde=%d"
 			% [id, "viva" if live else "geometría", "alternativa" if ruins_alternate else "principal",
 				stage.seconds, cleared_rooms, stage.collected_keys.size(), _farols_visited, hero.health,
-				hero.maximum_health, str(_damage) if live else "no se mide (dos derrotas deliberadas)", _max_immunity, _jumps_avoiding])
+				hero.maximum_health, str(_damage) if live else "no se mide (dos derrotas deliberadas)", _max_immunity, _jumps_avoiding, _corner_recoveries])
 		_observe = false
 		if paused:
 			paused = false
@@ -366,6 +368,7 @@ func _settle() -> bool:
 
 
 func _travel_to(x: float, limit: int = 1800) -> bool:
+	var corner_ticks:=0
 	for frame in limit:
 		if stage.completed:
 			return true
@@ -385,6 +388,17 @@ func _travel_to(x: float, limit: int = 1800) -> bool:
 		if absf(distance) <= 8.0 and absf(hero.velocity.x) <= 35.0:
 			_input_clear()
 			return await _settle()
+		# Llegar desde un pisotón a la esquina superior de una repisa
+		# puede dejar suelo y pared a la vez. Un jugador no insiste
+		# treinta segundos con el pulgar: da otro salto desde el apoyo.
+		# Sólo hacemos esto si el contacto es con una repisa real, no
+		# una compuerta cerrada ni una pared sin apoyo de llegada.
+		corner_ticks = corner_ticks+1 if absf(distance)>55.0 and _raised_corner(x) else 0
+		if corner_ticks>=10:
+			_input_jump()
+			_corner_recoveries+=1
+			corner_ticks=0
+			print("APOYO DE ESQUINA: salto real de recuperación · pie=",hero.position," destino=",x)
 		_guide(x)
 		if live and absf(distance) > 160.0:
 			for enemy in stage.enemies:
@@ -407,6 +421,23 @@ func _travel_to(x: float, limit: int = 1800) -> bool:
 	_input_clear()
 	return false
 
+
+func _raised_corner(goal_x: float) -> bool:
+	if not hero.is_on_floor() or not hero.is_on_wall() or hero.jumps_used!=0 or absf(hero.velocity.x)>12.0:
+		return false
+	var direction:=signf(goal_x-hero.position.x)
+	for index in hero.get_slide_collision_count():
+		var hit:=hero.get_slide_collision(index)
+		var normal:=hit.get_normal()
+		if normal.x*direction>-.3 or normal.y>-.25:
+			continue
+		var at:=stage.to_local(hit.get_position())
+		for rect:Rect2 in stage.DEFINITION.raised_platforms:
+			var edge:=rect.position.x if direction>0.0 else rect.end.x
+			if absf(at.x-edge)<=4.0 and absf(at.y-rect.position.y)<=4.0 \
+				and hero.position.y>=rect.position.y-2.0 and hero.position.y<=rect.position.y+26.0:
+				return true
+	return false
 
 func _read_visible_ruins_cue(destination: float) -> bool:
 	# Solo se reacciona al estado de AVISO que ya dibuja la trayectoria.
@@ -497,6 +528,30 @@ func _escape_gallery(foe: BiomeEnemy) -> bool:
 	_input_clear()
 	print("Refugio de galería no alcanzado por gesto real · pie=",hero.position)
 	return false
+
+func _solve_optical_chamber(room: Node2D) -> bool:
+	if not await super._solve_optical_chamber(room):
+		return false
+	if room.phase!=3 or stage.DEFINITION.level_number!=3:
+		return true
+	# El sol del ascenso ya no debe tocarse andando junto a un rayo.
+	# Tras abrir ambos haces y cruzar físicamente a la repisa de
+	# retorno, practicar el salto voluntario y volver al mismo apoyo.
+	var rewards:=stage.collectibles.filter(func(item):return str(item.get_meta(&"route_pickup",""))=="ascenso de la lente sellada")
+	if not check(rewards.size()==1,"Premio del ascenso original presente"):
+		return false
+	var reward:ForestCollectible=rewards[0]
+	if reward.taken:
+		return true
+	var x:=reward.position.x-10.0
+	if not check(room.locked and room._upper.disabled and stage.collected_keys.has(2) and absf(hero.position.y-378.0)<5.0
+		and x>room.position.x+545.0 and x<room.position.x+680.0,"Premio sobre retorno real ya abierto, sin atajo a llave"):
+		return false
+	if not await _walk_on(x,378.0):
+		return false
+	_input_jump()
+	await step(60)
+	return check(reward.taken and await _route_floor(x,378.0,40.0),"Salto deliberado al sol del ascenso y regreso al apoyo")
 
 func _route_edge_jump(from: Rect2, to: Rect2, target := INF) -> bool:
 	if live and _cautious and stage.DEFINITION.level_number == 1 and absf(from.position.x-17080.0)<1.0 and absf(to.position.x-17580.0)<1.0:
