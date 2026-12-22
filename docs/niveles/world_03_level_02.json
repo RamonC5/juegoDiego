@@ -14,6 +14,21 @@
       "ruta": "tools/authoring/build_world_03.py",
       "revision": "2026-12-12",
       "observacion": "Autoría reproducible; posiciones y salas."
+    },
+    {
+      "ruta": "docs/specs/gameplay/03-ruinas.md",
+      "revision": "37de1a9b0786ac1c31ff861bfd52c5fd540f4552",
+      "observacion": "Intervención de esta aventura; preservar llaves, faroles, secretos y colección de campaña."
+    },
+    {
+      "ruta": "docs/pruebas/ruinas/aceptacion.md",
+      "revision": "codex/gameplay-ruinas",
+      "observacion": "Matriz y diagnóstico independiente; resultados jugables se registran aparte."
+    },
+    {
+      "ruta": "game/features/levels/biomes/solar_pyramid.gd",
+      "revision": "fa162f3",
+      "observacion": "Composición integrada y manifest de piezas contrastado con la base; solo dos premios señalados por aventura, sin IDs nuevos."
     }
   ],
   "mundo_id": "world_03",
@@ -24,7 +39,7 @@
   ],
   "dinamicas_nuevas_obligatorias": [
     "losa_horizontal",
-    "porton_solar_doble"
+    "desvio_arena_reflectores"
   ],
   "segmentos": [
     {
@@ -62,9 +77,10 @@
         1.578
       ],
       "dinamicas": [
-        "losa_vertical"
+        "losa_vertical",
+        "lluvia_arena_ruinas"
       ],
-      "proposito": "Viajar en losa al mirador, recoger la llave y bajar por el lado opuesto; cristal opcional."
+      "proposito": "Subir las dunas que descubre la descarga de arena existente, cruzar por la galería y recoger la llave; bajar por el lado opuesto. El cristal antiguo es opcional."
     },
     {
       "id": "sala_04",
@@ -133,16 +149,17 @@
     },
     {
       "id": "sala_09",
-      "nombre": "La llave de la bóveda",
+      "nombre": "La bóveda de los dos reflectores",
       "principal": true,
       "minutos_estimados": [
         1.199,
         1.465
       ],
       "dinamicas": [
+        "desvio_arena_reflectores",
         "terrazas"
       ],
-      "proposito": "Subir tres terrazas, recoger la llave de arenisca y volver al suelo; cristal opcional."
+      "proposito": "En torno a x28005, leer los derrames alternos, esperar en nicho seguro y seleccionar el reflector libre. Cruzar por la galería física hasta la llave x28618; mando de retorno para rectificar desde salida."
     },
     {
       "id": "sala_10",
@@ -155,7 +172,7 @@
       "dinamicas": [
         "pedales_heliostato"
       ],
-      "proposito": "Subir una terraza y aterrizar sobre el pedal del heliostato."
+      "proposito": "Completar la galería alta que sigue al desvío de arena; la segunda llave real queda en x28618. La antigua terraza no constituye una llave nueva."
     },
     {
       "id": "sala_11",
@@ -218,9 +235,10 @@
         1.578
       ],
       "dinamicas": [
-        "losa_vertical"
+        "losa_vertical",
+        "lluvia_arena_ruinas"
       ],
-      "proposito": "Viajar en losa al mirador, recoger la llave y bajar por el lado opuesto; cristal opcional."
+      "proposito": "Subir las dunas que descubre la descarga de arena existente, cruzar por la galería y recoger la llave; bajar por el lado opuesto. El cristal antiguo es opcional."
     },
     {
       "id": "sala_16",
@@ -253,17 +271,29 @@
     {
       "ranura": 1,
       "segmento_id": "sala_03",
-      "obtencion": "Viajar en losa al mirador, recoger la llave y bajar por el lado opuesto; cristal opcional."
+      "obtencion": "Subir las dunas que descubre la descarga de arena existente, cruzar por la galería y recoger la llave; bajar por el lado opuesto.",
+      "posicion_runtime": [
+        9473,
+        335
+      ]
     },
     {
       "ranura": 2,
       "segmento_id": "sala_09",
-      "obtencion": "Subir tres terrazas, recoger la llave de arenisca y volver al suelo; cristal opcional."
+      "obtencion": "Elegir el haz libre, abrir la galería y alcanzar la segunda llave de arenisca por el paso alto.",
+      "posicion_runtime": [
+        28618,
+        335
+      ]
     },
     {
       "ranura": 3,
       "segmento_id": "sala_15",
-      "obtencion": "Viajar en losa al mirador, recoger la llave y bajar por el lado opuesto; cristal opcional."
+      "obtencion": "Subir las dunas que descubre la descarga de arena existente, cruzar por la galería y recoger la llave; bajar por el lado opuesto.",
+      "posicion_runtime": [
+        41038,
+        335
+      ]
     }
   ],
   "salida": {
@@ -275,17 +305,44 @@
     {
       "id": "farol_ruinas_02_1",
       "despues_de_segmento_id": "sala_04",
-      "restaura_vidas": false
+      "restaura_vidas": false,
+      "posicion": [
+        12760,
+        600
+      ],
+      "posicion_runtime": [
+        12760,
+        600
+      ],
+      "jugable": true
     },
     {
       "id": "farol_ruinas_02_2",
       "despues_de_segmento_id": "sala_08",
-      "restaura_vidas": false
+      "restaura_vidas": false,
+      "posicion": [
+        25360,
+        600
+      ],
+      "posicion_runtime": [
+        25360,
+        600
+      ],
+      "jugable": false
     },
     {
       "id": "farol_ruinas_02_3",
       "despues_de_segmento_id": "sala_12",
-      "restaura_vidas": false
+      "restaura_vidas": false,
+      "posicion": [
+        37960,
+        600
+      ],
+      "posicion_runtime": [
+        34885,
+        600
+      ],
+      "jugable": true
     }
   ],
   "intervalo_maximo_faroles_minutos": 5.975,
@@ -302,7 +359,7 @@
     "al_morir": "Conservar llaves y colección. Rearmar mecanismos espaciales tras el farol vigente.",
     "al_cerrar": "Conservar resultados, colección y equipamiento; iniciar otro intento.",
     "al_rejugar": "Reponer llaves y mecanismos de intento sin duplicar la colección.",
-    "al_activar_punto_control": "Guardar reaparición sin cambiar vidas actuales o máximas."
+    "al_activar_punto_control": "Solo los dos faroles jugables guardan reaparición y progreso anterior sin cambiar vidas ni máximo; el claro central no tiene sensor."
   },
   "accesibilidad": {
     "senales_no_solo_color": "Aberturas y alturas físicas; los espejos girados y el portón abierto cambian la silueta.",
@@ -312,16 +369,19 @@
   },
   "validacion": {
     "funcional": [
-      "Carga Godot, tres llaves automáticas, tres contactos de farol sin curación y victoria guardada."
+      "Comprobar tres llaves automáticas, dos contactos de farol sin curación y tres claros físicos, salida y victoria persistida.",
+      "Pruebas de maniobras con mandos y colisiones reales, a 30/60 imágenes; recuperar desde ambos faroles y mantener secreto, IDs de colección y acceso al jefe."
     ],
     "jugando": [
-      "Sin medición de primera partida. Las pruebas localizadas aíslan combate y no sustituyen al público objetivo.",
-      "Prueba geométrica continua con controles reales y el combate aislado; ninguna muestra de primera partida del público objetivo."
+      "Pendiente primera partida del público objetivo en móvil y Windows físicos. Mantener el presupuesto histórico estimado, no deducirlo de la ruta automatizada."
     ],
     "evidencias": [
       "tools/tests/test_world_03_routes.gd",
       "tools/tests/test_world_03_traverse.gd",
-      "game/data/worlds/world_03/secret_02.json"
+      "game/data/worlds/world_03/secret_02.json",
+      "docs/pruebas/ruinas/aceptacion.md",
+      "tools/tests/test_ruins_optical_stress.gd · 76/76 a 30 y 60 imágenes; ensayos focales desde suelo firme con mandos clásicos/espejo y teclado, fauna aislada.",
+      "tools/tests/test_ruins_journey_routes.gd · recorrido integrado a verificar en CI final."
     ]
   },
   "zonas_secretas": [
@@ -356,7 +416,12 @@
       "opcional": true,
       "obtencion": "Alcanzar desvío opcional sobre el acceso a la llave.",
       "recompensa": "Cristal de arenisca permanente.",
-      "persistencia": "ID estable por nivel y coordenadas; no se pierde al morir ni al rejugar."
+      "persistencia": "ID estable por nivel y coordenadas; no se pierde al morir ni al rejugar.",
+      "id_runtime": "world_03_level_02/crystal/8115/65",
+      "posicion_runtime_base": [
+        8115,
+        65
+      ]
     },
     {
       "id": "cristal_2",
@@ -365,7 +430,12 @@
       "opcional": true,
       "obtencion": "Alcanzar desvío opcional sobre el acceso a la llave.",
       "recompensa": "Cristal de arenisca permanente.",
-      "persistencia": "ID estable por nivel y coordenadas; no se pierde al morir ni al rejugar."
+      "persistencia": "ID estable por nivel y coordenadas; no se pierde al morir ni al rejugar.",
+      "id_runtime": "world_03_level_02/crystal/27076/209",
+      "posicion_runtime_base": [
+        27076,
+        209
+      ]
     },
     {
       "id": "cristal_3",
@@ -374,7 +444,12 @@
       "opcional": true,
       "obtencion": "Alcanzar desvío opcional sobre el acceso a la llave.",
       "recompensa": "Cristal de arenisca permanente.",
-      "persistencia": "ID estable por nivel y coordenadas; no se pierde al morir ni al rejugar."
+      "persistencia": "ID estable por nivel y coordenadas; no se pierde al morir ni al rejugar.",
+      "id_runtime": "world_03_level_02/crystal/45915/65",
+      "posicion_runtime_base": [
+        42840,
+        65
+      ]
     },
     {
       "id": "cristal_secreto_propuesto",
@@ -383,7 +458,50 @@
       "opcional": true,
       "obtencion": "Dejar piedras sobre dos placas para alzar una reja y recoger un cristal intermedio.",
       "recompensa": "Cristal intermedio de colección.",
-      "persistencia": "Propuesta: ID permanente independiente. Aún no disponible."
+      "persistencia": "Cristal de secreto ya existente, ID permanente independiente; no se pierde al morir ni al rejugar.",
+      "id_runtime": "world_03_level_02/crystal/26467/259",
+      "posicion_runtime_base": [
+        26467,
+        259
+      ]
+    },
+    {
+      "id": "sol_pista_nicho_3_2",
+      "segmento_id": "sala_09",
+      "opcional": true,
+      "dificultad": "comun",
+      "id_runtime": "world_03_level_02/leaf/27790/551",
+      "posicion_runtime": [
+        28108,
+        453
+      ],
+      "obtencion": "Saltar al nicho real de observación de los dos reflejos.",
+      "recompensa": "Pieza de arenisca de colección ya presupuestada, no añade contador de llaves.",
+      "persistencia": "Mismo ID histórico de colección, la nueva posición no duplica el premio en perfiles anteriores."
+    },
+    {
+      "id": "sol_pista_exterior_3_2",
+      "segmento_id": "sala_10",
+      "opcional": true,
+      "dificultad": "comun",
+      "id_runtime": "world_03_level_02/leaf/29040/551",
+      "posicion_runtime": [
+        28718,
+        404
+      ],
+      "obtencion": "Descender por las repisas de retorno de la galería abierta.",
+      "recompensa": "Pieza de arenisca de colección ya presupuestada, no añade contador de llaves.",
+      "persistencia": "Mismo ID histórico de colección, la nueva posición no duplica el premio en perfiles anteriores."
     }
-  ]
+  ],
+  "nota_control": "El comprobador de fichas v2 aún exige los tres cortes históricos de autoría. En la escena real únicamente los marcados jugable:true son faroles interactivos; el central es un claro físico sin sensor ni curación.",
+  "seleccion_jugable": "Todas las fases y guardianes están disponibles desde partida nueva por decisión posterior de Ramón. desbloqueo_requiere conserva la secuencia de diseño histórica que exige el comprobador, no una restricción jugable.",
+  "presupuesto_coleccion_runtime": {
+    "opcionales": 80,
+    "comunes": 76,
+    "cristales": 4,
+    "fragmentos": 0,
+    "limite": 100,
+    "nota": "Inventario contrastado en escena de campaña integrada; dos piezas comunes señalan la nueva decisión conservando sus IDs. El total no aumenta."
+  }
 }

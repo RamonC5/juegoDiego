@@ -1,0 +1,91 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "estado": "implementada",
+  "fuentes": [
+    {
+      "ruta": "docs/specs/gameplay/03-ruinas.md",
+      "revision": "37de1a9b0786ac1c31ff861bfd52c5fd540f4552",
+      "observacion": "Encargo integral de Ruinas del Sol; las tres decisiones, recuperación física y ámbito exclusivo del mundo."
+    },
+    {
+      "ruta": "docs/PROMPT_REMASTER_DEFINITIVA.md",
+      "revision": "37de1a9b0786ac1c31ff861bfd52c5fd540f4552",
+      "observacion": "Trazado coincidente con colisión, señales legibles por forma, rendimiento y comparativa antes/después."
+    },
+    {
+      "ruta": "game/features/levels/biomes/sun_ruins.gd",
+      "revision": "fa162f3",
+      "observacion": "Mecanismo real integrado y ensayado por la revisión independiente; traza, collider, avance y retorno."
+    },
+    {
+      "ruta": "game/features/levels/biomes/solar_pyramid_room.gd",
+      "revision": "f235664",
+      "observacion": "Relés interiores, recortes físicos de escalera/portón, ruta baja reversible y puntos de encuadre declarados."
+    }
+  ],
+  "dependencias": [
+    {
+      "id": "controles_existentes",
+      "estado": "implementada",
+      "detalle": "Movimiento clásico normal/espejo, dirección, Salto, agacharse y Acción separada. No modifica asignaciones."
+    }
+  ],
+  "controles": {
+    "tactil": "Desplazar con la zona de dirección, pulsar Salto y mantener abajo sobre el mando de piedra; Acción permanece separada.",
+    "teclado": "Dirección y Salto; agacharse en el mando físico, sin acción nueva.",
+    "mando": "Dirección, Salto y abajo, sin asignaciones nuevas."
+  },
+  "dificultad": "Una acción se presenta desde apoyo seguro antes de combinarse con otra. Se puede fallar, observar y corregir sin gastar una herramienta ni exigir precisión extrema. Para público objetivo de diez años.",
+  "persistencia": {
+    "al_morir": "Mantener las llaves recogidas del intento y la colección por ID. Los mecanismos posteriores al farol se rearman y los resueltos anteriores no bloquean la vuelta.",
+    "al_cerrar": "Nuevo intento al cargar: no se añade campo al perfil; conservar colección, equipo y resultados.",
+    "al_rejugar": "Restablecer mecanismos y llaves de intento, sin duplicar la colección ya obtenida."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Formas gemelas talladas, trayectoria, silueta y postura del mecanismo; no depender solo de amarillo/rojo.",
+    "equivalencia_visual_sonora": "El aviso, giro, sombra y estado de la apertura se leen en silencio.",
+    "legibilidad_movil": "Vigilar ambos extremos del rayo, suelo firme y salida en el encuadre; señales legibles también en escala de grises.",
+    "ajustes_control": "Mismo mando clásico y espejo, teclado, mando, salto corto/completo y pausa; en movimiento reducido conservar señales funcionales."
+  },
+  "validacion": {
+    "funcional": [
+      "Probar todas las orientaciones y gesto incompleto con mandos reales; comparar el punto de recepción con la traza visible.",
+      "Comprobar el hueco físico durante apertura, regreso desde la otra orilla, pausa y rearme por farol.",
+      "Probar el relé bajo desde la galería real: despliegue y recogida parcial, postura bajo arco, cruce inverso y segunda llave obtenida desde el retorno."
+    ],
+    "jugando": [
+      "Pendiente primera partida de público objetivo en teléfono físico y Windows físico. No atribuir diversión o duración humana a recorridos sintéticos."
+    ],
+    "evidencias": [
+      "docs/pruebas/ruinas/aceptacion.md",
+      "tools/tests/test_ruins_optical_stress.gd · 76/76 a 30 y 60 imágenes en fa162f3 (Godot 4.7.2; fauna aislada en esta prueba de geometría).",
+      "docs/pruebas/ruinas/aceptacion.md#resultado-independiente",
+      "tools/tests/test_ruins_optical_stress.gd · ampliación de relés interiores 101/101 a 30/60 imágenes en f235664, incluida cámara, descenso y llave alcanzada por el paso bajo."
+    ]
+  },
+  "id": "reflejo_simbolos_gemelos",
+  "nombre": "Reflejo de símbolos gemelos",
+  "objetivo": "Abrir el primer paso de piedra con la orientación correcta del espejo, siguiendo la luz y reconociendo el símbolo que comparte con su receptor.",
+  "aprendizaje": {
+    "presentacion": "En suelo firme a la entrada de la pirámide, ver polvo iluminado desde una fuente anclada y una lente con símbolo gemelo al receptor.",
+    "practica": "Cada presión de abajo gira una posición; se anticipa el tramo siguiente sin iluminar todavía el receptor. Soltar y volver a actuar permite comparar las tres orientaciones.",
+    "combinacion": "Tras las tres orientaciones del umbral, las cuatro galerías reales no repiten el mismo puzzle: un giro deliberado ilumina el relieve y despliega escalones; una galería de llave aplica el aprendizaje; la siguiente permite elegir entre círculo alto o rombo bajo; la final enlaza espejos a dos alturas. El retorno sigue abierto por la vía elegida."
+  },
+  "reglas": {
+    "activacion": "Contactar en firme con el mando, agacharse deliberadamente al menos 0,26 s y soltar entre giros. Tres orientaciones; el receptor no cuenta durante una transición incompleta.",
+    "exito": "En el umbral, el segmento reflejado llega al receptor de símbolo gemelo en la orientación correcta y permanece estable 0,38 s: obturador asciende 0,58 s. En los relés interiores, la alineación exige un haz real al receptor montado en piedra; se descubren escalones o se abre la hoja elegida con la misma silueta y collider.",
+    "fallo": "Una orientación errónea no activa el receptor ni quita colisión. Se puede soltar el gesto antes de completarlo o esperar a que el giro se asiente.",
+    "recuperacion": "Mismo mando accesible y control desde la otra orilla tras resolver el umbral; el paso enclavado conserva la vuelta. Si se elige rombo bajo, la fuente se desvía, la escalera se recoge dejando suelo firme y el arco atravesable agachado permite volver; desde el otro lado se asciende a la llave. Rearme según farol anterior."
+  },
+  "feedback": [
+    "Rayo y polvo por el trayecto real, símbolo gemelo grabado y giro de la lente sobre su apoyo.",
+    "Vista previa del siguiente tramo diferenciada del haz válido; anclaje y abertura física de la puerta.",
+    "Los relés dibujan solo el rayo del trayecto activo; al elegir rombo bajo, el receptor de escalera se apaga mientras esta se recoge. Fuente, espejo y receptor de la elección están dentro del campo útil antes de activar."
+  ],
+  "recompensa": "Paso obligatorio abierto hacia la primera llave; ningún objeto nuevo.",
+  "minutos_estimados": [
+    0.15,
+    0.65
+  ]
+}
