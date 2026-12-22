@@ -56,6 +56,7 @@ func _run() -> void:
 					var rooms: Array = stage.get_meta(&"pyramid_chambers", [])
 					var mirrors: Array = stage.get_meta(&"pyramid_mirrors", [])
 					var sand: Array = stage.get_meta(&"pyramid_sand_rooms", [])
+					var optical: Array = stage.get_meta(&"pyramid_optical_rooms", [])
 					var lock_rooms := rooms.filter(func(room: Node2D): return bool(room.get("holds_key")))
 					same_keys = lock_rooms.size() == 3 and stage.level_keys.size() == 3
 					var previous_key_x := 0.0
@@ -68,8 +69,15 @@ func _run() -> void:
 							and key.position.x < room.position.x + 940.0 and key.position.y < 400.0
 						previous_key_x = key.position.x
 					_check(rooms.size() == [4, 3, 3][index] and mirrors.size() == [4, 0, 0][index]
-						and sand.size() == [0, 3, 3][index],
+						and sand.size() == [0, 2, 2][index] and optical.size() == [0,1,1][index],
 						"%s cambia la mecánica en vez de repetir cámaras de espejos" % entry.id)
+					# La cámara óptica reemplaza una sala ya existente y porta una
+					# de las llaves, nunca añade una cuarta o un atajo.
+					if index > 0:
+						var expected: StringName = &"ruins_sand_decision" if index == 1 else &"ruins_weight_ascent"
+						_check(optical.size() == 1 and optical[0] == stage.get_meta(expected, null)
+							and optical[0] in lock_rooms and bool(optical[0].get("holds_key")) and optical[0] not in sand
+							and optical[0] not in mirrors, "%s conserva tres puertas de llave con dinámica óptica propia" % entry.id)
 				_check(same_keys and snapshot.keys.size() == 3 and not stage.exit_door.is_open,
 					"%s conserva las tres llaves y no abre la puerta antes de tiempo" % entry.id)
 				_check(snapshot.checkpoints == previous.checkpoints and snapshot.checkpoints.size() == 2,

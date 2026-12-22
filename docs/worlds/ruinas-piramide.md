@@ -1,5 +1,11 @@
 # Ruinas del Sol · Tres aventuras dentro de la pirámide
 
+## Revisión actual de la especificación 03
+
+Véase [Ruinas · exploración, luz y mecanismos antiguos](../pruebas/ruinas/README.md). La primera puerta y las cuatro galerías de 3-1 leen la reflexión real y anticipan el tramo antes de desplegar sus apoyos. La cámara central de 3-2 sustituye la duna repetida por dos reflectores, derrame alterno, nicho y galería exterior; la cámara final de 3-3 sustituye el segundo relevo repetido por una lente elevada mediante contrapeso, dos haces y fijación antes del ascenso. Se mantienen los otros dos encuentros de arena y los otros dos de peso como aprendizaje y práctica. No cambian llaves, faroles, secretos ni controles.
+
+## Antecedente de la versión anterior
+
 La entrada sigue en la arena. Dentro, seguir avanzando ya no pide resolver once
 versiones de la misma cámara. Las galerías usan el trazado de 0.39: se conservan
 los tres huecos de llave, los dos faroles, los secretos, las estaciones históricas

@@ -48,6 +48,10 @@ IMPORTED_ASSETS += (
     "game/assets/textures/environments/costa_de_coral/concha_v002.webp",
     "game/assets/textures/environments/costa_de_coral/barca_v002.webp",
     "game/assets/textures/environments/islas_del_cielo/sea_of_clouds_storm_v001.webp",
+    "game/assets/textures/mechanisms/solar_lens.png",
+    "game/assets/textures/mechanisms/sun_relief.webp",
+    "game/assets/textures/remaster/mural.webp",
+    "game/assets/textures/entrance/adventure_scenes_v001.png",
 )
 
 # Cargados por ruta en ejecución, no solo por dependencia directa de una escena.
@@ -74,6 +78,14 @@ BIOME_SCRIPTS = tuple(
     "game/features/enemies/fauna/swamp_enemy.gd",
     "game/features/enemies/fauna/swamp_fauna_plan.gd",
     "game/boot/campaign/world_06/swamp_level.gd",
+    "game/features/levels/biomes/solar_optics.gd",
+    "game/features/levels/biomes/solar_optical_room.gd",
+    "game/features/levels/biomes/solar_ruins_art.gd",
+    "game/features/levels/biomes/solar_pyramid.gd",
+    "game/features/levels/biomes/solar_pyramid_stage.gd",
+    "game/features/enemies/fauna/ruins_enemy.gd",
+    "game/features/enemies/fauna/ruins_fauna_plan.gd",
+    "game/boot/campaign/world_03/solar_pyramid_level.gd",
 )
 
 LEVELS = {

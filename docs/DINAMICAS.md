@@ -49,6 +49,12 @@ El ensayo del rebote en 1-1 enseña a ganar altura sin cerrar el camino bajo. En
 
 [Fichas de 1-1](niveles/world_01_level_01.json), [1-2](niveles/world_01_level_02.json) y [1-3](niveles/world_01_level_03.json) · [Rama elástica](dinamicas/ramas_elasticas.json), [fruta tensada](dinamicas/fruta_tensada_bosque.json) y [cruce de copas](dinamicas/cruce_copas_ave_bosque.json) · [Diseño y verificación](worlds/bosque-rebote-montura-copa.md).
 
+## Ruinas del Sol · Leer la luz, esperar la arena, fijar el peso
+
+La intervención de `docs/specs/gameplay/03-ruinas.md` separa las tres decisiones: 3-1 prueba tres orientaciones y empareja símbolo con receptor en el umbral; las galerías siguientes reutilizan relés reales de aprendizaje, elección por círculo/rombo y dos alturas sin repetir el puzzle de tres giros; 3-2 cambia el trayecto según qué lente cubra la arena y usa un nicho firme; 3-3 exige elevar la lente, alinear los dos haces y fijar el contrapeso antes de subir. Conserva los otros retos, tres llaves, dos faroles jugables y tres claros de autoría. No introduce botones, premios obligatorios ni nuevos secretos.
+
+[Fichas de 3-1](niveles/world_03_level_01.json), [3-2](niveles/world_03_level_02.json) y [3-3](niveles/world_03_level_03.json) · [Reflejo de símbolos gemelos](dinamicas/reflejo_simbolos_gemelos.json), [desvío por arena](dinamicas/desvio_arena_reflectores.json), [doble alineación con contrapeso](dinamicas/alineacion_doble_contrapeso.json) · [Matriz de aceptación independiente](pruebas/ruinas/aceptacion.md).
+
 ## Cumbres de Hielo · Una decisión por fase
 
 [Bajada y frenada](dinamicas/curvas_peraltadas_hielo.json) ·

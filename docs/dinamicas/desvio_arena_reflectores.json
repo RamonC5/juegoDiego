@@ -1,0 +1,84 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "estado": "implementada",
+  "fuentes": [
+    {
+      "ruta": "docs/specs/gameplay/03-ruinas.md",
+      "revision": "37de1a9b0786ac1c31ff861bfd52c5fd540f4552",
+      "observacion": "Encargo integral de Ruinas del Sol; las tres decisiones, recuperación física y ámbito exclusivo del mundo."
+    },
+    {
+      "ruta": "docs/PROMPT_REMASTER_DEFINITIVA.md",
+      "revision": "37de1a9b0786ac1c31ff861bfd52c5fd540f4552",
+      "observacion": "Trazado coincidente con colisión, señales legibles por forma, rendimiento y comparativa antes/después."
+    },
+    {
+      "ruta": "game/features/levels/biomes/solar_optical_room.gd",
+      "revision": "fa162f3",
+      "observacion": "Mecanismo real integrado y ensayado por la revisión independiente; traza, collider, avance y retorno."
+    }
+  ],
+  "dependencias": [
+    {
+      "id": "controles_existentes",
+      "estado": "implementada",
+      "detalle": "Movimiento clásico normal/espejo, dirección, Salto, agacharse y Acción separada. No modifica asignaciones."
+    }
+  ],
+  "controles": {
+    "tactil": "Desplazar con la zona de dirección, pulsar Salto y mantener abajo sobre el mando de piedra; Acción permanece separada.",
+    "teclado": "Dirección y Salto; agacharse en el mando físico, sin acción nueva.",
+    "mando": "Dirección, Salto y abajo, sin asignaciones nuevas."
+  },
+  "dificultad": "Una acción se presenta desde apoyo seguro antes de combinarse con otra. Se puede fallar, observar y corregir sin gastar una herramienta ni exigir precisión extrema. Para público objetivo de diez años.",
+  "persistencia": {
+    "al_morir": "Mantener las llaves recogidas del intento y la colección por ID. Los mecanismos posteriores al farol se rearman y los resueltos anteriores no bloquean la vuelta.",
+    "al_cerrar": "Nuevo intento al cargar: no se añade campo al perfil; conservar colección, equipo y resultados.",
+    "al_rejugar": "Restablecer mecanismos y llaves de intento, sin duplicar la colección ya obtenida."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Formas gemelas talladas, trayectoria, silueta y postura del mecanismo; no depender solo de amarillo/rojo.",
+    "equivalencia_visual_sonora": "El aviso, giro, sombra y estado de la apertura se leen en silencio.",
+    "legibilidad_movil": "Vigilar ambos extremos del rayo, suelo firme y salida en el encuadre; señales legibles también en escala de grises.",
+    "ajustes_control": "Mismo mando clásico y espejo, teclado, mando, salto corto/completo y pausa; en movimiento reducido conservar señales funcionales."
+  },
+  "validacion": {
+    "funcional": [
+      "Esperar un ciclo completo en nicho; dirigir haz a ambos reflectores en distintos estados de arena; verificar que el obstruido no abre.",
+      "Cambiar por el lado libre y rectificar desde ambos lados del mecanismo sin aplastamiento; esquivar patrulla exterior con daño activo."
+    ],
+    "jugando": [
+      "Pendiente primera partida de público objetivo en teléfono físico y Windows físico. No atribuir diversión o duración humana a recorridos sintéticos."
+    ],
+    "evidencias": [
+      "docs/pruebas/ruinas/aceptacion.md",
+      "tools/tests/test_ruins_optical_stress.gd · 76/76 a 30 y 60 imágenes en fa162f3 (Godot 4.7.2; fauna aislada en esta prueba de geometría).",
+      "docs/pruebas/ruinas/aceptacion.md#resultado-independiente",
+      "docs/pruebas/ruinas/fauna.md · evidencia de la patrulla y refugio, independiente de esta prueba geométrica."
+    ]
+  },
+  "id": "desvio_arena_reflectores",
+  "nombre": "Desvío de luz entre reflectores de arena",
+  "objetivo": "Leer el próximo derrame, esperar en el nicho y orientar la luz hacia el reflector libre; abrir la galería de la segunda llave sin depender de un cronómetro perfecto.",
+  "aprendizaje": {
+    "presentacion": "La sombra del canal y los respiraderos anticipan cuál de los dos reflectores quedará cubierto. El nicho es repisa física fuera de la patrulla y permite observar un ciclo.",
+    "practica": "Cambiar el selector a un reflector despejado; reconocer que un rayo que termina en arena no puede activar la puerta.",
+    "combinacion": "Probar el cambio tardío, rectificar la ruta desde el mando de suelo o el nicho y volver desde la repisa de salida. La patrulla exterior se esquiva con avisos legibles."
+  },
+  "reglas": {
+    "activacion": "Ciclo físico alternante de 5,85 s por reflector, aviso 1,4 s previo al derrame de 1,25 s; abajo sostenido y soltado sobre el selector alterna trayectos.",
+    "exito": "El haz libre y estable alcanza el receptor durante 1,35 s; la apertura queda enclavada para subir a la galería y recoger la llave histórica.",
+    "fallo": "Una orientación cubierta no activa el receptor. Una elección tardía puede encenderlo unos instantes, pero si cae arena antes de 1,35 s la carga se interrumpe; esperar o cambiar de lado. Sin daño súbito al emerger el escarabajo.",
+    "recuperacion": "Nicho alcanzable, segunda elección y mando de retorno tras cruzar. La arena no cierra un paso que sostiene a Diego ni borra una llave."
+  },
+  "feedback": [
+    "Sombra previa y caída de granos que cubren la lente real; el tramo queda interrumpido en el punto obstruido.",
+    "Siluetas distintas de los dos trayectos y receptor; repisa de refugio con apoyo físico separado de la patrulla exterior."
+  ],
+  "recompensa": "Elección de recorrido hacia llave existente; se señalan rutas con piezas presupuestadas de IDs históricos, sin nuevo bloqueo.",
+  "minutos_estimados": [
+    0.25,
+    1.0
+  ]
+}

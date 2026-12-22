@@ -21,3 +21,31 @@ func apply_route_pacing() -> void:
 		else:
 			solid.append(rect)
 	DEFINITION.recovery_platforms = solid
+
+
+
+func _install_route_dynamics() -> void:
+	super._install_route_dynamics()
+	# Premios del roster histórico, sobre apoyos verdaderos. Señalan la
+	# observación y el ascenso, no un haz que se pueda recoger andando.
+	# La selección de CampaignPickupRoutes conserva los IDs y el límite
+	# vigente; aquí solo reservamos sitios físicos de las nuevas rutas.
+	var prizes: Dictionary = get_meta(&"route_feature_pickups", {})
+	match DEFINITION.level_number:
+		1:
+			var rooms: Array = get_meta(&"pyramid_mirrors", [])
+			if not rooms.is_empty():
+				var lesson := rooms[0] as Node2D
+				prizes[lesson.position + Vector2(187, 477)] = "escalón del primer reflejo"
+				prizes[lesson.position + Vector2(360, 329)] = "galería de luz"
+		2:
+			var decision := get_meta(&"ruins_sand_decision", null) as Node2D
+			if is_instance_valid(decision):
+				prizes[decision.position + Vector2(103, 453)] = "nicho de observación solar"
+				prizes[decision.position + Vector2(713, 404)] = "galería exterior"
+		3:
+			var ascent := get_meta(&"ruins_weight_ascent", null) as Node2D
+			if is_instance_valid(ascent):
+				prizes[ascent.position + Vector2(160, 499)] = "peldaño del contrapeso"
+				prizes[ascent.position + Vector2(465, 329)] = "ascenso de la lente sellada"
+	set_meta(&"route_feature_pickups", prizes)

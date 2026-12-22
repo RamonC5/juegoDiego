@@ -80,6 +80,17 @@ func _ruins(number: int) -> void:
 		await step(19)
 		hero.controls.clear_virtual()
 		await step(4)
+		if station.optical_enabled:
+			# La primera puerta ya no premia haber contado una agachada:
+			# el giro intermedio no ilumina y hay que corregirlo con una
+			# nueva pulsación deliberada.
+			await step(28)
+			check(station.orientation_index == 1 and not station.receiver_lit and station.aligned == 0,
+				"3-1 primera orientación incorrecta no acciona el receptor")
+			hero.controls.set_virtual_action(&"crouch", true)
+			await step(24)
+			hero.controls.clear_virtual()
+			await step(80)
 		check(station.aligned == index + 1, "3-%d gesto de agacharse alinea espejo %d" % [number, index + 1])
 	var crossed := await _pass_shutter(station.shutter_x + 76.0, 1.0)
 	var returned := crossed and await _pass_shutter(station.shutter_x - 76.0, -1.0)

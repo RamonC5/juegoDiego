@@ -1,0 +1,83 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "estado": "implementada",
+  "fuentes": [
+    {
+      "ruta": "docs/specs/gameplay/03-ruinas.md",
+      "revision": "37de1a9b0786ac1c31ff861bfd52c5fd540f4552",
+      "observacion": "Encargo integral de Ruinas del Sol; las tres decisiones, recuperación física y ámbito exclusivo del mundo."
+    },
+    {
+      "ruta": "docs/PROMPT_REMASTER_DEFINITIVA.md",
+      "revision": "37de1a9b0786ac1c31ff861bfd52c5fd540f4552",
+      "observacion": "Trazado coincidente con colisión, señales legibles por forma, rendimiento y comparativa antes/después."
+    },
+    {
+      "ruta": "game/features/levels/biomes/solar_optical_room.gd",
+      "revision": "fa162f3",
+      "observacion": "Mecanismo real integrado y ensayado por la revisión independiente; traza, collider, avance y retorno."
+    }
+  ],
+  "dependencias": [
+    {
+      "id": "controles_existentes",
+      "estado": "implementada",
+      "detalle": "Movimiento clásico normal/espejo, dirección, Salto, agacharse y Acción separada. No modifica asignaciones."
+    }
+  ],
+  "controles": {
+    "tactil": "Desplazar con la zona de dirección, pulsar Salto y mantener abajo sobre el mando de piedra; Acción permanece separada.",
+    "teclado": "Dirección y Salto; agacharse en el mando físico, sin acción nueva.",
+    "mando": "Dirección, Salto y abajo, sin asignaciones nuevas."
+  },
+  "dificultad": "Una acción se presenta desde apoyo seguro antes de combinarse con otra. Se puede fallar, observar y corregir sin gastar una herramienta ni exigir precisión extrema. Para público objetivo de diez años.",
+  "persistencia": {
+    "al_morir": "Mantener las llaves recogidas del intento y la colección por ID. Los mecanismos posteriores al farol se rearman y los resueltos anteriores no bloquean la vuelta.",
+    "al_cerrar": "Nuevo intento al cargar: no se añade campo al perfil; conservar colección, equipo y resultados.",
+    "al_rejugar": "Restablecer mecanismos y llaves de intento, sin duplicar la colección ya obtenida."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Formas gemelas talladas, trayectoria, silueta y postura del mecanismo; no depender solo de amarillo/rojo.",
+    "equivalencia_visual_sonora": "El aviso, giro, sombra y estado de la apertura se leen en silencio.",
+    "legibilidad_movil": "Vigilar ambos extremos del rayo, suelo firme y salida en el encuadre; señales legibles también en escala de grises.",
+    "ajustes_control": "Mismo mando clásico y espejo, teclado, mando, salto corto/completo y pausa; en movimiento reducido conservar señales funcionales."
+  },
+  "validacion": {
+    "funcional": [
+      "Probar ambas lentes en sus orientaciones; soltar peso antes de alinear y después de alinear pero antes de fijar. Ningún haz individual abre la puerta.",
+      "Fijar doble alineación, soltar peso, subir y retornar físicamente, reaparición y llaves/colección preservadas."
+    ],
+    "jugando": [
+      "Pendiente primera partida de público objetivo en teléfono físico y Windows físico. No atribuir diversión o duración humana a recorridos sintéticos."
+    ],
+    "evidencias": [
+      "docs/pruebas/ruinas/aceptacion.md",
+      "tools/tests/test_ruins_optical_stress.gd · 76/76 a 30 y 60 imágenes en fa162f3 (Godot 4.7.2; fauna aislada en esta prueba de geometría).",
+      "docs/pruebas/ruinas/aceptacion.md#resultado-independiente"
+    ]
+  },
+  "id": "alineacion_doble_contrapeso",
+  "nombre": "Doble alineación de luz mediante contrapeso",
+  "objetivo": "Mover el peso que eleva una lente, hacer coincidir simultáneamente dos haces a distinta altura y fijar la alineación mecánica antes de ascender hacia la tercera llave.",
+  "aprendizaje": {
+    "presentacion": "Distinguir dos lentes y receptores por formas, cuerda, rueda y altura. El contrapeso sin fijar vuelve a su origen al liberar la presión.",
+    "practica": "Probar las orientaciones de ambos haces desde suelo firme; iluminar uno no basta. Mantener el peso deliberadamente sobre el mando para elevar la lente.",
+    "combinacion": "Sostener las dos alineaciones correctas durante la fijación; solo entonces el anclaje mantiene cota y puerta. Ascender por la losa física y las repisas hacia la llave."
+  },
+  "reglas": {
+    "activacion": "Cambiar cada orientación mediante abajo y soltar; aplicar abajo deliberadamente con apoyo real sobre el mando del contrapeso. Subida 1,55 s, bajada 1,15 s; fijación requiere ambos haces en cota alta durante 0,48 s.",
+    "exito": "Ambos receptores coinciden en la misma configuración y la fijación concluye; solo entonces se abre el paso alto y la altura permanece bloqueada.",
+    "fallo": "Soltar antes del anclaje o tener uno de los haces mal orientado impide abrir la puerta; la lente retorna. Puede subir a observar la entrada sellada y retroceder por apoyos reales, sin acceso a la llave ni aplastamiento.",
+    "recuperacion": "Repetir las orientaciones y el peso desde apoyos alcanzables. Tras enclavarse, la ruta de ascenso permanece disponible al volver y no retira el apoyo utilizado."
+  },
+  "feedback": [
+    "Dos líneas de luz con trayectorias y símbolos propios; movimiento de lente, cuerda y contrapeso refleja la elevación física.",
+    "Anclaje visible y señal de ambos receptores, con apertura sincronizada al hueco físico."
+  ],
+  "recompensa": "Acceso a la tercera llave histórica y desvío de recompensas opcionales conservadas.",
+  "minutos_estimados": [
+    0.3,
+    1.2
+  ]
+}

@@ -532,3 +532,32 @@ apoyos y cubierta al encuadrar, sin zoom dinámico ni cambiar amortiguación
 horizontal global. El raster de remasterización existente se reutiliza con
 material de agua, raíces y profundidad de escena propio, sin convertir el
 arte en colisión. [Registro y pruebas](pruebas/pantano/README.md).
+
+## Ruinas del Sol · reflejos con oclusión, arena y contrapeso
+
+Las tres aventuras reales mantienen `world_03/solar_pyramid_level.gd` y
+`solar_pyramid_stage.gd`. `SolarPyramid` instala las cámaras sobre el
+itinerario compacto existente; los recursos de autoría y manifiestos de
+IDs no se reescriben. `SunRuinsStation` en 3-1 enseña el primer giro y la
+apertura física. `solar_optics.gd` calcula la reflexión a partir de la
+normal del espejo y comprueba la intersección óptica con receptores,
+polígonos de arena y el entorno de física capa 1. La posición prevista
+se representa separada del haz activo y nunca concede progreso. Las cuatro
+galerías de 3-1 mantienen sus relés de una pulsación y apertura alta/baja,
+pero ahora la iluminación real gobierna cada apoyo y el paso elegido.
+
+`solar_optical_room.gd` sustituye la segunda sala de arena de 3-2 y la última
+sala de contrapeso de 3-3. En 3-2 el reloj físico anuncia los derrames, el
+contorno del montón corta el rayo y la piedra solo abre tras luz estable.
+En 3-3 una losa física sostiene la lente en la cota determinada por el
+peso real; al soltar antes de enclavar puede bajar. Dos haces independientes
+han de iluminar a la vez a la altura correcta antes de fijar la galería.
+Las puertas conservan su paso una vez abierto, retiran gradualmente la
+colisión con la hoja y se restauran por `biome_respawned` si procede.
+
+La presentación óptica y la arena comparten sus cotas con el mecanismo,
+pero no controlan la decisión jugable. `solar_ruins_art.gd` utiliza
+bronce, piedra, arena y frescos raster de la remasterización, con relojes
+de escena pausables y modo reducido. La fauna de Ruinas adapta una plaza
+histórica al escarabajo de la galería, con aviso antes del ataque y
+lectura de cámara; Escaral conserva arena y repertorio. [Registro y pruebas](pruebas/ruinas/README.md).

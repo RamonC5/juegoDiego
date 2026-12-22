@@ -4,6 +4,7 @@ extends Node2D
 
 const STONE := preload("res://game/features/levels/biomes/campaign_stone_edges.gd")
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
+const VIS := preload("res://game/features/levels/biomes/solar_ruins_art.gd")
 const MIRROR := preload("res://game/features/levels/biomes/solar_pyramid_room.gd")
 const WIDTH := MIRROR.WIDTH
 const WALL_X := MIRROR.WALL_X
@@ -290,7 +291,7 @@ func _draw() -> void:
 			_sandbank(ledge, crest_y)
 		if _low_buried:
 			var bank := PackedVector2Array([Vector2(510, LOW_TOP), Vector2(550, LOW_TOP), Vector2(570, BASE), Vector2(491, BASE)])
-			ART.facet(self, bank, Rect2(491, LOW_TOP, 79, BASE - LOW_TOP), ART.POWDER, Color("f3bb84"), Color("9b663e"))
+			VIS.sand_surface(self, bank, Rect2(491, LOW_TOP, 79, BASE - LOW_TOP), Color("ffe7bf"), Color("a86e49"))
 	else:
 		_lever(Vector2(LEVER_X, BASE), _started)
 		if variant != 0:
@@ -331,7 +332,7 @@ func _sandbank(ledge: Rect2, y: float) -> void:
 		a + Vector2(-depth * 0.38, depth)])
 	var frame := Rect2(mound[3], Vector2(mound[2].x - mound[3].x, depth))
 	frame.position.y = y
-	ART.facet(self, mound, frame, ART.POWDER, Color("f8ca90"), Color("9e6142"))
+	VIS.sand_surface(self, mound, frame, Color("ffe8c8"), Color("ad7952"))
 	# Perfil granular y estratos curvos, nunca la hilada recta de una losa.
 	draw_line(a, b, Color("edca8d"), 2.3, true)
 	for wind in 4:
