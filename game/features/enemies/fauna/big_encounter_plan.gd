@@ -1,4 +1,5 @@
 extends RefCounted
+const FOREST_SIZES := preload("res://game/features/enemies/fauna/forest_size_plan.gd")
 ## El tamaño táctico se reserva a plazas de paso concretas; no cambia el censo 3–4–5.
 ## Usa plazas existentes y prioriza un suelo estable y lejos de los faroles.
 const PICKS := [
@@ -143,7 +144,7 @@ static func _set_coral_station(stage: ForestStage, index: int, x: float) -> void
 
 static func profile(stage: ForestStage, index: int, design: Dictionary) -> Dictionary:
 	if index != int(stage.get_meta(&"big_fauna_index", -1)):
-		return design
+		return FOREST_SIZES.profile(stage, index, design)
 	var plan: Array = stage.get_meta(&"big_fauna_plan", [])
 	if plan.is_empty():
 		return design

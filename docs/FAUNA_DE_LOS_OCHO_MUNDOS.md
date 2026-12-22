@@ -16,6 +16,8 @@ Todos los ataques tienen aviso, dirección fijada y recuperación. Los cazadores
 | [Velaluz](../game/assets/textures/characters/velaluz/idle_v001.png) | Aleteo suspendido | Se queda quieta arriba, cierra las alas y señala la diagonal. | Sal de la diagonal y pisa al volver de su picado. |
 | [Trompiz](../game/assets/textures/characters/trompiz/idle_v001.png) | Pasos de patrulla | Rasca el suelo con la pezuña, baja el hocico y marca su carril. | Salta la embestida: no gira durante la carrera. |
 
+[Escalas físicas, ejemplares singulares y pruebas a 30/60 del Bosque](pruebas/bosque/tamanos-fauna/README.md).
+
 ## Costa de Coral
 
 | Malvado (sprite) | Movimiento | Qué anuncia | Cómo esquivarlo |

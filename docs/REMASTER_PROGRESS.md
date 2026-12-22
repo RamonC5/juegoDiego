@@ -1,5 +1,19 @@
 # Super Diego 0.45.0 · Seguimiento de la remasterización
 
+## Bosque · coherencia de tamaño, impacto y apoyo físico
+
+Sobre main 888e87b se conserva el raster 0.45 y se diferencia tamaño de
+cuerpo, contacto y animación de cinco especies con 48 plazas ajustadas.
+Los mecanismos aprovechan los materiales ilustrados existentes: fragmentos
+sin halo de alfa, amarres individuales, puente que asienta su colisión,
+raíces altas que se retiran y bajas que se hunden. No se modifican las
+otras 21 aventuras, la historia, las posiciones y los identificadores
+de premios, las llaves o los faroles. Ver comparativas reales
+[fauna](pruebas/bosque/tamanos-fauna/README.md) y
+[mecanismos](pruebas/revision-bosque-mecanismos/README.md);
+los tamaños y estados se contrastan con las pruebas físicas.
+El rendimiento móvil físico permanece pendiente.
+
 ## Base y alcance
 
 20 de diciembre de 2026. Se ejecutó `git fetch origin` en RamonC5/juegoDiego. Rama `codex/remaster-definitiva-045` creada desde el último main verificado `b6f491f827f37d059a883136f55d663a8b955ec3`. Integración por avance rápido hasta `26b718fe48158c44fc192b5feaf7efb5e69b6235`. La [PR 7](https://github.com/RamonC5/juegoDiego/pull/7) seguía abierta. El árbol de juego incorpora la primera revisión de `e69e8d3`, el modo de inspección de `26e4bdd` y los [26 apartados](PROMPT_REMASTER_DEFINITIVA.md).

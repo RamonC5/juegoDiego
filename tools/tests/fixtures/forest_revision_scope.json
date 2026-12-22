@@ -1,0 +1,194 @@
+{
+	"world_01_level_01": {
+		"bodies_digest": "5514cdd805601a9d43d5a216f7dd5337d4e7454128b28579acf4c51d14477d2b",
+		"fauna_count": 45,
+		"fauna_digest": "65d745ea287da238b81e8b60487b8cca8f80de793688f240e2ea33a7eca09d9a",
+		"optional_count": 74,
+		"optional_digest": "eeea0720045200cc622b5e8f13b01e1fda4c16ace31e8bc4fe12c3616c6aedc4",
+		"route_digest": "f908d301572f5d7b9a6a71aa505ae116071e4724a588553f2a1c8f992f119191"
+	},
+	"world_01_level_02": {
+		"bodies_digest": "deaa285e1d54b760f4300d6d44e5e0a645d6321cb0811efccca1a9396c4ccae4",
+		"fauna_count": 66,
+		"fauna_digest": "349428fac26be29af0f98aa5adb8bdb3070488b6b0c16dc86bf8b76aabd336be",
+		"optional_count": 80,
+		"optional_digest": "7d14d140fc5ce2e76602bbdbf3ea0bf134e13490973a7a77a6962db0cedeca30",
+		"route_digest": "f956980d417fc6ea22c7f435ca65edeb97b8f9ab7c04cb8f7fc685d149b708d2"
+	},
+	"world_01_level_03": {
+		"bodies_digest": "4f8c1eddd35e638bbc0f93685587e45513813aa49a6c8b956e57bccd522366fc",
+		"fauna_count": 66,
+		"fauna_digest": "c3a1694a8e2b7ccf906270dcc40c7f0c08e0c7d7f3e885ccbc4fb5cf026ee4ec",
+		"optional_count": 86,
+		"optional_digest": "3b303c2004001b69bba55cb13404807d853bf9730e77aceb37b4e7b7fe237cb5",
+		"route_digest": "54ba442a3f624b324aded94559fbf43e27fa5ac713e0c4fc09b1b6d051b5a903"
+	},
+	"world_02_level_01": {
+		"bodies_digest": "1c2863431e6bc5dfca2e1f332774edf6d92f7337772fba294d86aac061b0729c",
+		"fauna_count": 49,
+		"fauna_digest": "b0bf2cc62a2a21826c4b3ad7487875dd33f6d4fb0c32a53ed0f88c7f4f14a09a",
+		"optional_count": 74,
+		"optional_digest": "80490ea664a68fc7cb9977bf276129d1bae15e5d75207cc8b38180afc20a0353",
+		"route_digest": "25878912401b5979e158a2a2b5e42ac6257d4cb2a1acf1cb632fdbff5b68785b"
+	},
+	"world_02_level_02": {
+		"bodies_digest": "368c669dfc83b80381c281f73a033a740877b8d96ca03f2377ade1362ec146a0",
+		"fauna_count": 42,
+		"fauna_digest": "648d3f3aad9be88b95ea6cc719ff26c6da09dd32040205933c6671221053ebd7",
+		"optional_count": 80,
+		"optional_digest": "8c90cb49f00214edb9726c8a952dd484e0b12fabe43870277d75b7a792eb8822",
+		"route_digest": "b93788adf6ac4ee4e0a53e1a379f98ae2295169c6428d70d68bfccdc483e9020"
+	},
+	"world_02_level_03": {
+		"bodies_digest": "d94545b735584ce7f884dc9e1f10d2c650fe2f56b80ad62a73ce2a911cd16192",
+		"fauna_count": 39,
+		"fauna_digest": "074209d9b1f68189f296b7bc5cd9ea0e247e8021b52f890e16e0c88b35e71f9c",
+		"optional_count": 86,
+		"optional_digest": "4b8ae05fd9bdbf9b40789b58a2e86834594c58d8b205c56e469d092c91def097",
+		"route_digest": "41bcddc00601c8667334bf7a5547a023d1ef90530e2a1df1f16d51f08a430070"
+	},
+	"world_03_level_01": {
+		"bodies_digest": "20654d5d9cbd9f52e033b6b80630d47249447c2cbe6397024c44f5986b6fe3de",
+		"fauna_count": 25,
+		"fauna_digest": "f29ab8fa4da06e6a779655982f2d4ec1a3cbaceaaeb4a98b0c9045c85bb9ef7a",
+		"optional_count": 74,
+		"optional_digest": "e40ba638435960fbf648c858fe7ae8e054a25f8fa7b50c0007c4d735d0cfc594",
+		"route_digest": "21a7ce07c33d477f1a5b3177a09e67513c14aee05f901b6b1f1e21c8578b60df"
+	},
+	"world_03_level_02": {
+		"bodies_digest": "9a0650d122283137c58091e16bee278785776b7207986fa940da350352e09a69",
+		"fauna_count": 19,
+		"fauna_digest": "459291552fdb757dfc3130c64d901d82dccf01575125f04020b708bd725d71e4",
+		"optional_count": 80,
+		"optional_digest": "46192e8c37cb1601511ce14aaac4d9765f3030fde182b248a4959a82d280ad3c",
+		"route_digest": "04162d3ac4d83db51689256338dfe865e95caad8cfebb62d2dab553dfb247237"
+	},
+	"world_03_level_03": {
+		"bodies_digest": "fbab32964600c9a3edda9168b64ee5d82a4d1a5c8099a03e883f67ddd346bfe0",
+		"fauna_count": 20,
+		"fauna_digest": "9b60aeb295252fba1d72401f59d7db8ebdd877e9ec13dede674df6af34eb426d",
+		"optional_count": 86,
+		"optional_digest": "c03cfaa7d6c9b6e53112215237c2ecb58666fbd0af1b47bf25ebf9e4b68fdf79",
+		"route_digest": "f2bd03624a58f1a14239808aef11815112fb7c2fb96642e3d95fe9d87f6fb1c1"
+	},
+	"world_04_level_01": {
+		"bodies_digest": "653cf16a9cca30bb56dd710eacd0633e16004b34de0e01329d5dd08ad37c16e5",
+		"fauna_count": 12,
+		"fauna_digest": "dd5fed80e39423513d4485bac1f2fc0fe269dca42383d69bfcc49fb9fb81803f",
+		"optional_count": 74,
+		"optional_digest": "58c4ce5056d1d72dd83a314356a2095634d43c3c69c47d9ca9c258b262781c9c",
+		"route_digest": "2fb05d1ce150766bb49a819588c7fd0560faf056ac7095f86e81e41deaeed166"
+	},
+	"world_04_level_02": {
+		"bodies_digest": "28048d945ddae6a11aab1cba72d4fa11b305024f4f4c073fa0368c3f6dbece01",
+		"fauna_count": 15,
+		"fauna_digest": "a0902e56b4c76f3a64e35284a7433cfbf7d43b6997c67a3e76e9f2f135318119",
+		"optional_count": 80,
+		"optional_digest": "97437515b9de4f3dbfa7c37038c5eb21a75c55d2bfba5fee80bb706eb39e1fee",
+		"route_digest": "8847e2c92cf34b2c26a5d2c274dfb2d8b576a9651bf4dfd7093c084e0488fea7"
+	},
+	"world_04_level_03": {
+		"bodies_digest": "fbe308dc82ee4dfa45eaeba60217833e549a5f60852fd5de99292979dd083383",
+		"fauna_count": 16,
+		"fauna_digest": "4888cc31fbc818bd7e49c160511914d1095c80535df8ba81b16986313961b319",
+		"optional_count": 86,
+		"optional_digest": "9ed5a40004525b0376275977e8625e7bf7fe5fbd580de1834afe986202324381",
+		"route_digest": "a7664bbee41631b5aec38ecd7e65821d0a044f43400db80c4ec86bcd0d864133"
+	},
+	"world_05_level_01": {
+		"bodies_digest": "88261e6503c3d0f7d4f9dfa4301e4bdd3e159636b05c8d0adfe5e850e99747f1",
+		"fauna_count": 11,
+		"fauna_digest": "cf55f904ecda03530146de64c1f24470d1d7bafa8f355b22901f1cf1fc75a797",
+		"optional_count": 74,
+		"optional_digest": "a448b8c90c090fd1940d8cfd4bff0cd36d34152c6f0f58e0b1a676fcb366e48b",
+		"route_digest": "78f1cd65bb9d2755494b1dec2ccba8f88f9c564b1b786b630ee7cdcc388afa72"
+	},
+	"world_05_level_02": {
+		"bodies_digest": "04f58f705b1972471504683ddee659f52422258f8869107da9c215ef50fec17d",
+		"fauna_count": 14,
+		"fauna_digest": "283e84a901e38c3d5a42abdee285782331d5f61722005cde1873dda7a27d5c45",
+		"optional_count": 80,
+		"optional_digest": "e5508b881d0035495947c0e5e09fa0833afdf713978f887f18b1496fda7e6409",
+		"route_digest": "b2e227319769d01c4f4952b4904b75c0e70d789c9d083bc7916d6888079b60e8"
+	},
+	"world_05_level_03": {
+		"bodies_digest": "4bf72935727ee38945e61900ebd5439b5b0a8936b7cca1058718bd9c1daf0d95",
+		"fauna_count": 15,
+		"fauna_digest": "97f4c690105c59a63711aaf54ab1726e79fcc65c023fed67606140d784a06577",
+		"optional_count": 86,
+		"optional_digest": "ff541ed3cf1fa6e8d3682721d09683f08254e8c6d7711e9f89fec3c9de4d8894",
+		"route_digest": "92441a35d30394da3858ab5ac0cd570d09d665cbfb7a82c046f8ebc0b7e09182"
+	},
+	"world_06_level_01": {
+		"bodies_digest": "af2089a873e064cda4839d9b531ea43e3e02bbd8eaf054551c784b5a3ade4e14",
+		"fauna_count": 23,
+		"fauna_digest": "7575fca975fe4f58c1e812a545ebb059e8feb66779099dcb257d6d0cd6c62882",
+		"optional_count": 74,
+		"optional_digest": "3f4a7658036f014d0eb9d33a762f3696b49900c0e903263b70eb54879d878f27",
+		"route_digest": "c1a68f57ce3d970096b9a9910b39dc9362c595990687d6e889483cd768a9604a"
+	},
+	"world_06_level_02": {
+		"bodies_digest": "4d1ea61a7ad14077a0be3302a3374d07935b241979f6f7d504cf2bfaeb4b54f1",
+		"fauna_count": 27,
+		"fauna_digest": "88e793739d84222b9e9e5d8b45ab798660652c1f1855eed44ac9a440c3fc5898",
+		"optional_count": 80,
+		"optional_digest": "881f1759e0415f3c698b85b3fffbf4a7ff4298579418c44bf0e310e015c27764",
+		"route_digest": "89d2b7c5803bab71751a06e97793ee902bc771df8c7974451a251efd628dac6b"
+	},
+	"world_06_level_03": {
+		"bodies_digest": "3c9ac01ea14ffe39041cfabfa882ce8a38515f266b209b5ca07dab97acacf95e",
+		"fauna_count": 25,
+		"fauna_digest": "5ffb3b7b99db533c0822478b908528e4b8ed5136d874fae45e9698db85599f91",
+		"optional_count": 86,
+		"optional_digest": "c8e170dfff510777ab3911bfae03e10edaf480ac8a01f4918c275a2a3b03f358",
+		"route_digest": "95d3bf17ceb825623f7c5558422aad2ead8c9b2944b5b6d385fca7b8f593c81f"
+	},
+	"world_07_level_01": {
+		"bodies_digest": "3b087832b12977c0103b790520334be318e4600ad9df4bdf21314117ba9370c8",
+		"fauna_count": 19,
+		"fauna_digest": "645c6a409beb796807a62d0f6e38ff5ab357862f6dd8f60dc2b00a842049838a",
+		"optional_count": 74,
+		"optional_digest": "bd0f279b1b8fac4dff38b80ab19b642d7398f483793e9cf90a8a5b7fa004a02c",
+		"route_digest": "e76b04b8a5bf255c855b67ba13e4347756af7e1847c2d6c1c3339bbf156bccf6"
+	},
+	"world_07_level_02": {
+		"bodies_digest": "9b34ede68ddc878c123fa5d85b17f8d37bae8a3c8c4c703e9ec37de79a739af2",
+		"fauna_count": 17,
+		"fauna_digest": "5dc20b728481a612b59df442cc793c11da696986fe97c4348180b6c9260de018",
+		"optional_count": 80,
+		"optional_digest": "30bb2b5bf478a657719ce55ae1770b9a9c632067eff6adc5abff255b2a84aa10",
+		"route_digest": "c7030d5f720bd16f9cd6cf9373a67609c44cdab8dce9399287313ea03cee0542"
+	},
+	"world_07_level_03": {
+		"bodies_digest": "47c7efcee16543aeed56c1ddea0f7c13d32e4cc3a7ec71aa4a6cd4637a1a6c77",
+		"fauna_count": 21,
+		"fauna_digest": "141b0425cea766bde278403e8f1cb92f9bbf30bb3c545f88c9aa07de38ff64c6",
+		"optional_count": 86,
+		"optional_digest": "d7d604ae074fb5b11000265c9b2e24d465e81a88c72449d2494032a83ddb2bcd",
+		"route_digest": "1557778d7f492d181014b4835938509e42326244989d6269ded9c7ad05488467"
+	},
+	"world_08_level_01": {
+		"bodies_digest": "a9d41b43a3ba4976aaea98ef7511fdcd2f9433293e0da06a404eac12e235acd2",
+		"fauna_count": 13,
+		"fauna_digest": "7bc3af2aca6cc21b5d59e01778651a1918a4203a115fddd833f78e1afd94a81b",
+		"optional_count": 74,
+		"optional_digest": "c61cf1a30a284d8155d8d03a9c691ff4867aee7e20e3b5d5b864e3cce3a13e64",
+		"route_digest": "4442d00adc96631e937542c39f178a9c2a7c765c8bf4de7fac4d6047df0efedb"
+	},
+	"world_08_level_02": {
+		"bodies_digest": "3d2af20630c388395f6263b7ac3f26b49fee7d89d7b1c007febffb8cf090c3a4",
+		"fauna_count": 14,
+		"fauna_digest": "744fe621fa48721042ae4dce64fc8c006dc08cb0eb6150a6d83b954b5a3b8a87",
+		"optional_count": 80,
+		"optional_digest": "3b5dc185233ccf14d485cc2ed94ceb706d6e5dd55e89db585eb36cf565755f7b",
+		"route_digest": "329c8828f06752e93bf775b37d5ae50638dd1a40f182f9c8bfe06a79d80d9f19"
+	},
+	"world_08_level_03": {
+		"bodies_digest": "b4fb2cdd77ba486c4e330fa37e13992a19e25972e1e19230c1f2ac08168556ce",
+		"fauna_count": 12,
+		"fauna_digest": "d5742fc69173cb4fc9cc2b4b89fda9b3ad3ab4239cc1b7234c6bc3eb4d08f75f",
+		"optional_count": 86,
+		"optional_digest": "a82c8d777ba57b92b6350593af3fda8e422a8c62b76e17c343aae526fc3fab17",
+		"route_digest": "5649ea6c087fe66fed6268df91691ce510f2621d590d08180416ef2e874bc0cf"
+	}
+}

@@ -35,6 +35,7 @@ var _key_counter: Label
 var _look_ahead: float = 0.0
 var _lava_framing := 0.0
 var _ice_framing := 0.0
+var _forest_bridge_framing := 0.0
 var _ice_course: Node2D
 var _objective: Label
 var _pause_objective: Label
@@ -177,7 +178,35 @@ func _update_camera(delta: float) -> void:
 			var target := clampf(lower - half_height - at_y, 0.0, limit)
 			_ice_framing = move_toward(_ice_framing, target, delta * 520.0)
 			at_y += _ice_framing
+		if stage.DEFINITION.world_id == "world_01":
+			# En ventanas lógicas muy bajas, dejar ver las raíces plegadas
+			# por debajo de la orilla. No cambiar el zoom ni seguir una
+			# animación: el encuadre se mantiene mientras se abre y se cruza.
+			var half_height := get_viewport_rect().size.y * 0.5
+			var desired := _forest_bridge_preview(at_y, half_height)
+			_forest_bridge_framing = move_toward(_forest_bridge_framing, desired, delta * 400.0)
+			at_y += _forest_bridge_framing
 		_camera.position.y = clampf(at_y, -170.0, 1020.0)
+
+
+func _forest_bridge_preview(at_y: float, half_height: float) -> float:
+	if half_height >= 340.0:
+		return 0.0
+	var result := 0.0
+	for bridge in stage.bridges:
+		if not bridge._forest_finish:
+			continue
+		var rect := bridge.definition.bridge_rect
+		var start := minf(bridge.definition.pine_position.x, rect.position.x) - 240.0
+		var end := rect.end.x + 240.0
+		var x := player.position.x
+		if x <= start or x >= end:
+			continue
+		var vicinity := minf(smoothstep(start, start + 130.0, x), 1.0 - smoothstep(end - 130.0, end, x))
+		var vertical := 1.0 - smoothstep(44.0, 168.0, absf(player.position.y - rect.position.y))
+		var needed := clampf(rect.position.y + 124.0 - half_height - at_y, 0.0, 96.0)
+		result = maxf(result, needed * vicinity * vertical)
+	return result
 
 
 
@@ -628,7 +657,7 @@ func _open_menu(title: String, allow_resume: bool = true) -> void:
 	super._open_menu(title, allow_resume)
 	_resume_button.text = "Volver al farol" if player.dead else "Continuar"
 	MARK.on_button(_resume_button, MARK.Kind.LANTERN if player.dead else MARK.Kind.PLAY)
-	if is_instance_valid(_audit_map_button) and stage.DEFINITION.level_id in ["world_04_level_02", "world_08_level_03"]:
+	if is_instance_valid(_audit_map_button) and stage.DEFINITION.level_id in ["world_01_level_02", "world_01_level_03", "world_04_level_02", "world_08_level_03"]:
 		_log_rhythm_pause.call_deferred()
 
 
