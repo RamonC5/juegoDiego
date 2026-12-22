@@ -292,8 +292,11 @@ func _layout_reward_toast() -> void:
 	if not is_instance_valid(_reward_toast) or not is_instance_valid(_top_panel):
 		return
 	var small := get_viewport_rect().size.y < 440.0
-	var optics_compact := small and _ruins_puzzle_notice
-	_ruins_update_notice_interaction(optics_compact)
+	# Incluso fuera de una óptica, la tarjeta alta podía absorber el
+	# pulgar en cada uno de los seis nuevos recorridos y al empezar.
+	# La navegación compacta completa de Ruinas usa aviso informativo.
+	var compact_play := small
+	_ruins_update_notice_interaction(compact_play)
 	_reward_toast.add_theme_font_size_override("font_size", 17 if small else 20)
 	# El mismo texto completo sigue en accesibilidad y ayuda de ratón.
 	# Solo en la lectura muy compacta se presenta el nombre esencial:
@@ -301,7 +304,7 @@ func _layout_reward_toast() -> void:
 	# podía abrir Colección en la mitad de Acción al invertir manos.
 	var full := _reward_toast.accessibility_name
 	if not full.is_empty():
-		_reward_toast.text = _ruins_short_notice(full) if optics_compact else full
+		_reward_toast.text = _ruins_short_notice(full) if compact_play else full
 		_reward_toast.tooltip_text = full
 	var short_notice := not full.is_empty() and _reward_toast.text != full
 	if _ruins_side_notices():
@@ -330,10 +333,11 @@ func _ruins_update_notice_interaction(passive: bool) -> void:
 	if _ruins_toast_passive == passive or not is_instance_valid(touch):
 		return
 	_ruins_toast_passive = passive
-	# En una pantalla lógica estrecha el aviso es informativo mientras
-	# se lee un espejo. Los dos accesos inequívocos a Colección (arriba
-	# y pausa) siguen presentes. Pasar por él no roba un gesto; al salir
-	# de la sala o ampliar, vuelve a ser el botón original.
+	# En una pantalla lógica estrecha el aviso es informativo durante
+	# las tres aventuras de Ruinas, también en pasillos y cornisas. Los
+	# dos accesos inequívocos a Colección (arriba y pausa) siguen
+	# presentes. Pasar por él no roba un gesto; al ampliar el lienzo
+	# vuelve a ser el botón original.
 	if passive:
 		_reward_toast.release_focus()
 		_reward_toast.focus_mode = Control.FOCUS_NONE

@@ -161,8 +161,6 @@ func _physics_process(delta: float) -> void:
 	_t += delta
 	var host := stage.get_parent()
 	_reduced = hero.reduced_actor_motion or (is_instance_valid(host) and "settings" in host and is_instance_valid(host.settings) and host.settings.menu_reduced_motion)
-	if not _reduced:
-		_visual_clock = fmod(_visual_clock + delta, 120.0)
 	if not _hint and at.x > -175.0 and at.x < 140.0:
 		_hint = true
 		if phase == 2:
@@ -177,16 +175,57 @@ func _physics_process(delta: float) -> void:
 	if passage == OPEN_HIGH and _gate_progress < 1.0:
 		_gate_progress = minf(1.0, _gate_progress + delta / GATE_SECONDS)
 		_set_high_depth((CREST - HIGH_TOP) * (1.0 - smoothstep(0.0, 1.0, _gate_progress)))
-	var heights: Array[int] = []
+	# El reloj de motas es sólo presentación. Las dunas, contrapesos,
+	# avisos y puertas siempre siguen su propio delta y sus colisiones.
+	# Retener los comandos de un ambiente quieto (también durante la
+	# muesca estática de un futuro pulso) en vez de reconstruirlo a 14Hz.
+	var ornament := _ornament_flags()
+	var animate := not _reduced and ornament != 0 and _ornament_visible()
+	if animate:
+		_visual_clock = fmod(_visual_clock + delta, 120.0)
+	var supports: Array[Vector2i] = []
 	for point in support_targets():
-		heights.append(roundi(point.y * 2.0))
-	var draw_state := hash([int(_fill * 40), int(_left_charge * 40), int(_right_charge * 40),
+		supports.append(Vector2i(roundi(point.x * 2.0), roundi(point.y * 2.0)))
+	var draw_state := hash([int(_fill * 40), int(_left_charge * 40), int(_right_charge * 40), _started,
 		passage, int(_gate_progress * 100), int(_low_depth * 2), _low_latched, pulse_warning, pulse_bank, pulse_changing,
-		_first_latched, _second_latched, weight_hold_index, heights, dune_clearance_hold,
-		0 if _reduced else int(_visual_clock * 14.0)])
+		_first_latched, _second_latched, weight_hold_index, supports, dune_clearance_hold,
+		ornament, _reduced, animate, int(_visual_clock * 14.0) if animate else 0])
 	if draw_state != _redraw:
 		_redraw = draw_state
 		queue_redraw()
+
+
+func _sand_hopper_flags(index: int) -> int:
+	# Una sola condición para dibujo y retención: bit 0 advierte,
+	# bit 1 vierte. El recipiente anterior se vuelve a llenar; el que
+	# baja se vacía por la rejilla, conservando el aviso estático.
+	var order := index if variant == 0 else 2 - index
+	var start := float(order) * 0.14
+	var warning := _started and ((_fill <= 0.0 and order == 0) or (_fill > maxf(0.0, start - 0.16) and _fill <= start))
+	var live := _started and _fill > start and _fill < start + 0.72
+	live = live or (pulse_changing and _pulse_elapsed >= PULSE_PERIOD and index == 1 - pulse_bank)
+	if index == 2 and dune_clearance_hold:
+		live = false
+	return int(warning) | (int(live) << 1)
+
+
+func _ornament_flags() -> int:
+	if phase == 3:
+		return 1 if weight_hold_index >= 0 else 0
+	var flags := 0
+	for i in DUNE_LEDGES.size():
+		flags |= _sand_hopper_flags(i) << (i * 2)
+	# Grano del distribuidor y corriente de vaciado de la rejilla.
+	if variant != 0 and _started and passage == CLOSED:
+		flags |= 1 << 6
+	if pulse_changing:
+		flags |= 1 << 7
+	return flags
+
+
+func _ornament_visible() -> bool:
+	var local_view := get_global_transform_with_canvas().affine_inverse() * get_viewport_rect()
+	return local_view.intersects(Rect2(0, -50, WIDTH, BASE + 50).grow(64.0))
 
 
 func control_points() -> Array[Vector2]:
@@ -522,16 +561,8 @@ func _draw() -> void:
 			var ledge: Rect2 = DUNE_LEDGES[index]
 			var outlet := Vector2(246.0 + index * 91.0, 182.0 - index * 19.0)
 			var crest_y := ledge.position.y + _dune_parts[index].position.y
-			var order := index if variant == 0 else 2 - index
-			var start := float(order) * 0.14
-			var warning := _started and ((_fill <= 0.0 and order == 0) or (_fill > maxf(0.0, start - 0.16) and _fill <= start))
-			var live := _started and _fill > start and _fill < start + 0.72
-			# En el ciclo posterior, el recipiente anterior se vuelve a
-			# llenar; el que desciende vacía arena por su desagüe.
-			live = live or (pulse_changing and _pulse_elapsed >= PULSE_PERIOD and index == 1 - pulse_bank)
-			if index == 2 and dune_clearance_hold:
-				live = false
-			_hopper(outlet, warning or live, index * 0.21, minf(BASE, crest_y), warning)
+			var flags := _sand_hopper_flags(index)
+			_hopper(outlet, flags != 0, index * 0.21, minf(BASE, crest_y), bool(flags & 1))
 			if crest_y > BASE - 1.0:
 				continue
 			_sandbank(ledge, crest_y)

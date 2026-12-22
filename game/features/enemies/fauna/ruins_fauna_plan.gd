@@ -153,6 +153,19 @@ static func profile(stage: ForestStage, index: int, design: Dictionary) -> Dicti
 			"speed": 37.0, "windup": 1.26, "recovery": 2.60,
 			"warning": "Afirma los pies y alza los puños: pasa una onda por delante.",
 			"counter": "Salta una vez sobre el frente; detrás de la onda vuelve el paso seguro."}, true)
+	# El zorro terrestre, distinto del escarabajo, anuncia su arco
+	# físico completo y vuelve al mismo apoyo. Mantiene alcance, cuerpo
+	# y plazas ordinarias, incluso las dos repisas de altura nueva.
+	if str(result.id) == "dunizco":
+		return result.merged({"ruins_tactic": &"fixed_leap", "windup": maxf(0.98,float(result.windup)),
+			"warning": "Flexiona las patas y señala la llegada sobre piedra.",
+			"counter": "Espera fuera de su arco o salta antes de que llegue."},true)
+	# La columna histórica (incluida la gigante de 116) conserva su
+	# golpe bilateral, pero el aviso dibuja ambos apoyos verdaderos.
+	if str(result.id) == "pilastron":
+		return result.merged({"ruins_tactic": &"ground_pulse",
+			"warning": "Afirma los pies: dos ondas de polvo se extienden a ras del suelo.",
+			"counter": "Salta el ancho de las dos ondas; puedes pasar al terminar."},true)
 	# Los dos Tablizos que miran los cruces alternativos esperan a que
 	# haya un apoyo real de aterrizaje. No herir al pasajero sobre la losa
 	# móvil sin escape, ni castigarlo nada más tocar tierra.

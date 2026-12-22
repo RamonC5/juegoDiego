@@ -14,12 +14,23 @@ const RETURN_NOTICE := 1.28
 const ROLL_DURATION := 0.80
 const WAVE_DURATION := 0.72
 const WAVE_HEIGHT := 17.0
+const LEAP_LAUNCH := -390.0
+const LEAP_GRAVITY := 1640.0
+const PULSE_HEIGHT := 28.0
 var _scarab := false
 var _scarab_first_hint := false
 var _gallery_end := Vector2.ZERO
 var _gallery_start := Vector2.ZERO
 var _enter_grace := 0.0
 var _tactic: StringName
+var _leap_path := PackedVector2Array()
+var _leap_tick := 0
+var _pulse_origin := Vector2.ZERO
+var _pulse_left := Vector2.ZERO
+var _pulse_right := Vector2.ZERO
+var _pulse_front_left := Vector2.ZERO
+var _pulse_front_right := Vector2.ZERO
+var _pulse_live := false
 var _puff_origin := Vector2.ZERO
 var _puff_launch := Vector2.ZERO
 var _puff_gravity := 0.0
@@ -91,9 +102,9 @@ func _eligible() -> bool:
 		return false
 	if _scarab and not _gallery_player():
 		return false
-	# Los tres ataques terrestres nacen de apoyo real, no de una caída
+	# Los ataques terrestres nacen de apoyo real, no de una caída
 	# al vacío entre dos peldaños. La fauna aérea conserva su contrato.
-	if (_is_puff() or _is_wave() or _is_roll()) and not is_on_floor():
+	if (_is_puff() or _is_wave() or _is_roll() or _is_leap() or _is_ground_pulse()) and not is_on_floor():
 		return false
 	if _tactic == &"landing_guard" and _stable_landing < 0.35:
 		return false
@@ -166,11 +177,15 @@ func _physics_process(delta: float) -> void:
 			unreadable = unreadable or not _point_visible(_wave_end)
 		if _is_roll():
 			unreadable = unreadable or not _point_visible(_roll_end - Vector2(0, _height * 0.53))
+		if _is_leap() and not _leap_path.is_empty():
+			unreadable = unreadable or not _point_visible(_leap_path[-1] - Vector2(0,_height*.53))
+		if _is_ground_pulse():
+			unreadable = unreadable or not _point_visible(_pulse_left) or not _point_visible(_pulse_right)
 		# Saltar eleva la cámara en un lienzo compacto. Una onda cuyo
 		# aviso ya se ha leído no debe esfumarse al salir del plano bajo:
 		# termina físicamente su recorrido. _hit_point exige todavía
 		# que fuente y jugador sean visibles, incluso durante este vuelo.
-		if _is_wave() and (action == Action.STRIKE or duration - remaining >= 0.72):
+		if (_is_wave() or _is_ground_pulse() or _is_leap()) and (action == Action.STRIKE or duration - remaining >= 0.72):
 			unreadable = false
 		if unreadable:
 			_roll_armed = false
@@ -181,7 +196,7 @@ func _physics_process(delta: float) -> void:
 
 func _begin_tell() -> void:
 	super._begin_tell()
-	if _is_puff() or _is_wave() or _is_roll():
+	if _is_puff() or _is_wave() or _is_roll() or _is_leap() or _is_ground_pulse():
 		# La pausa de apoyos antes del ataque fija realmente el origen
 		# de su aviso. No sigue deslizando la parábola durante el gesto.
 		velocity.x = 0.0
@@ -189,6 +204,10 @@ func _begin_tell() -> void:
 			_plan_puff()
 		elif _is_wave():
 			_plan_wave()
+		elif _is_leap():
+			_plan_leap()
+		elif _is_ground_pulse():
+			_plan_ground_pulse()
 		else:
 			_plan_roll()
 		return
@@ -221,6 +240,13 @@ func _begin_strike() -> void:
 		remaining = duration
 		_wave_front = _wave_start
 		_wave_live = true
+	elif _is_leap():
+		_leap_tick = 1
+		velocity.y = LEAP_LAUNCH
+	elif _is_ground_pulse():
+		_pulse_front_left = _pulse_origin
+		_pulse_front_right = _pulse_origin
+		_pulse_live = true
 	elif _is_roll():
 		duration = ROLL_DURATION
 		remaining = duration
@@ -234,6 +260,9 @@ func _gallery_path(u: float) -> Vector2:
 
 
 func _body_strike(attack: String, u: float, delta: float) -> void:
+	if _is_leap() and attack == "leap":
+		_strike_leap(delta)
+		return
 	if _is_roll() and attack == "charge":
 		_strike_roll(u, delta)
 		return
@@ -281,6 +310,13 @@ func _draw_warning(attack: String, progress: float) -> void:
 	if _is_wave():
 		_draw_lane(_wave_start, _wave_end, "wave")
 		return
+	if _is_leap():
+		_draw_leap_warning()
+		return
+	if _is_ground_pulse():
+		_draw_lane(_pulse_origin,_pulse_left,"wave")
+		_draw_lane(_pulse_origin,_pulse_right,"wave")
+		return
 	if _is_roll():
 		var h := Vector2(0.0, _height * 0.53)
 		_draw_lane(_roll_start - h, _roll_end - h, "roll")
@@ -310,6 +346,71 @@ func _is_puff() -> bool:
 
 func _is_wave() -> bool:
 	return _tactic == &"front_wave"
+
+
+func _is_leap() -> bool:
+	return _tactic == &"fixed_leap"
+
+
+func _is_ground_pulse() -> bool:
+	return _tactic == &"ground_pulse"
+
+
+func _plan_leap() -> void:
+	# El salto anterior se trasladaba ~116px con reach=141; conservar
+	# esa distancia, no extender el cuerpo ni la embestida. El apoyo
+	# final debe admitir ambos pies y la cabeza no puede tocar un techo.
+	_leap_path = PATH.leap(self,global_position,_turn,float(design.reach)*0.84,LEAP_LAUNCH,LEAP_GRAVITY)
+	if _leap_path.is_empty():
+		_recover()
+		return
+	for at in _leap_path:
+		if not _point_visible(at - Vector2(0,_height*.53)):
+			_recover()
+			return
+
+
+func _strike_leap(delta: float) -> void:
+	var before := _source()
+	if _leap_tick < _leap_path.size():
+		# Movimiento del CharacterBody2D, con impulso y gravedad reales,
+		# no una interpolación de position ni un rumbo hacia Diego.
+		velocity.x = clampf((_leap_path[_leap_tick].x-global_position.x)/delta,-380.0,380.0)
+		velocity.y += LEAP_GRAVITY * delta
+		move_and_slide()
+		_leap_tick += 1
+		if is_on_wall() or is_on_ceiling():
+			_leap_tick = _leap_path.size()
+	else:
+		velocity.x = 0.0
+		velocity.y = minf(velocity.y + LEAP_GRAVITY*delta,900.0)
+		move_and_slide()
+	# Sólo cuando los cuerpos realmente se cruzan: una cápsula de Diego
+	# separada por su colisión no debe convertir al zorro en fantasma.
+	# El sensor de pisotón conserva precedencia en caídas limpias.
+	if not _struck and _contact.overlaps_body(player) and player.global_position.y > global_position.y - _stomp_height + _stomp.top_tolerance:
+		var hero_shape := player.body_collision.shape as CapsuleShape2D
+		var radius := _half_width + (hero_shape.radius if hero_shape != null else 19.0) + 2.0
+		_struck = _hit_point(before,_source(),radius,_source())
+
+
+func _plan_ground_pulse() -> void:
+	var foot := global_position
+	var rise := Vector2(0,PULSE_HEIGHT)
+	var reach := float(design.reach)
+	_pulse_origin = foot-rise
+	_pulse_left = PATH.lane(self,foot,-1.0,reach,0.0)-rise
+	_pulse_right = PATH.lane(self,foot,1.0,reach,0.0)-rise
+	_pulse_live = false
+	if _pulse_left.distance_to(_pulse_right)<48.0 or not _point_visible(_pulse_left) or not _point_visible(_pulse_right):
+		_recover()
+
+
+func _draw_large_tell(attack: String, progress: float) -> void:
+	# La columna gigante tiene ya dos carreras de aviso verdaderas;
+	# no superponerle además el semiarco ni una raya simbólica pequeña.
+	if not _is_ground_pulse():
+		super._draw_large_tell(attack,progress)
 
 
 func _is_roll() -> bool:
@@ -355,6 +456,17 @@ func _plan_wave() -> void:
 
 
 func _pulse(attack: String, u: float) -> void:
+	if _is_ground_pulse() and attack == "stomp":
+		# Igual duración/radio y daño histórico de la onda a ambos lados;
+		# solamente puede ocupar el apoyo real previamente anunciado.
+		var reach := float(design.reach) * smoothstep(0.0,0.70,u)
+		_pulse_front_left = _clip(_pulse_origin,_pulse_origin.move_toward(_pulse_left,reach))
+		_pulse_front_right = _clip(_pulse_origin,_pulse_origin.move_toward(_pulse_right,reach))
+		if not _struck and u > 0.17:
+			_struck = _hit_point(_pulse_front_left,_pulse_front_right,19.0,_pulse_origin)
+		_pulse_live = true
+		queue_redraw()
+		return
 	if not _is_wave() or attack != "stomp":
 		super._pulse(attack, u)
 		return
@@ -413,6 +525,7 @@ func _recover() -> void:
 		if not _roll_pending:
 			_roll_armed = false
 	_wave_live = false
+	_pulse_live = false
 	super._recover()
 	queue_redraw()
 
@@ -467,6 +580,8 @@ func _animate_roll(delta: float) -> void:
 func reset_awareness() -> void:
 	super.reset_awareness()
 	_puff_path.clear()
+	_leap_path.clear()
+	_pulse_live = false
 	_wave_live = false
 	_roll_armed = false
 	_roll_pending = false
@@ -476,6 +591,22 @@ func reset_awareness() -> void:
 	_stable_landing = 0.0
 	_visual.rotation = 0.0
 	queue_redraw()
+
+
+func _draw_leap_warning() -> void:
+	if _leap_path.size()<3:
+		return
+	var height := Vector2(0,_height*.53)
+	for i in range(0,_leap_path.size()-1,4):
+		var a := to_local(_leap_path[i]-height)
+		var b := to_local(_leap_path[mini(i+2,_leap_path.size()-1)]-height)
+		draw_line(a,b,CUE_SHADOW,6.0,true)
+		draw_line(a,b,CUE_COLOR,2.8,true)
+	var end := to_local(_leap_path[-1])
+	# Pisada fijada: el marcador de llegada toca la piedra bajo el pie.
+	var landing := PackedVector2Array([end+Vector2(-13,-7),end+Vector2(-13,-2),end+Vector2(13,-2),end+Vector2(13,-7)])
+	draw_polyline(landing,CUE_SHADOW,6.0,true)
+	draw_polyline(landing,CUE_COLOR,2.8,true)
 
 
 func _draw_puff_warning() -> void:
@@ -515,6 +646,18 @@ func _draw_lane(from: Vector2, to: Vector2, tag: String) -> void:
 
 func _draw() -> void:
 	super._draw()
+	if _is_ground_pulse() and _pulse_live and action == Action.STRIKE:
+		# Su ancho histórico se lee como tierra levantada, no como polen
+		# coleccionable. El tramo entre ambos frentes sigue activo.
+		var a := to_local(_pulse_front_left)
+		var b := to_local(_pulse_front_right)
+		if a.distance_to(b)>8.0:
+			draw_line(a,b,Color("c8aa8866"),10.0,true)
+			var count := maxi(2,ceili(a.distance_to(b)/54.0))
+			for i in range(count+1):
+				var at := a.lerp(b,float(i)/float(count))
+				var outside := i==0 or i==count
+				PAINT.stamp(self,PAINT.DUST,at,58.0 if outside else 42.0,Color.WHITE if outside else Color(0.85,0.76,0.65,0.82))
 	if _is_wave() and _wave_live and action == Action.STRIKE:
 		var point := to_local(_wave_front)
 		# Polvo terroso del atlas de impactos, no el polen dorado (parecía

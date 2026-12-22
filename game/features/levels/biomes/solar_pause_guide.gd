@@ -18,7 +18,7 @@ static func read(stage: ForestStage, hero: DiegoPlayer, room: Node2D, site: Dict
 		var bounds: Rect2 = site.bounds
 		var at := stage.to_local(hero.global_position)
 		if not is_instance_valid(room) or (at.x >= bounds.position.x - 25.0 and at.x <= bounds.end.x + 25.0):
-			return _route(site.id)
+			return _route(site.id, at)
 	if is_instance_valid(room):
 		var script_path: String = room.get_script().resource_path
 		if room is SunRuinsStation:
@@ -121,18 +121,30 @@ static func _enemy_clue(stage: ForestStage, hero: DiegoPlayer) -> String:
 	return clue
 
 
-static func _route(id: StringName) -> String:
+static func _route(id: StringName, at: Vector2) -> String:
 	match id:
 		&"vigia":
 			return "Cruza agachado bajo el pórtico o sube hasta la piedra de arriba; ambos caminos vuelven al patio."
 		&"patio_hundido":
+			if at.y > 635.0:
+				return "Estás en el patio. Salta a los peldaños bajos para volver a cualquiera de las orillas."
 			return "Salta por las cornisas. Si bajas al patio, hay peldaños para volver a cualquiera de las orillas."
 		&"cantera_doble":
+			if at.y > 620.0:
+				return "Desde la ménsula baja puedes volver a embarcar en la losa o subir a la próxima repisa."
 			return "Cruza por las repisas altas o espera la losa de abajo. Las ménsulas bajas permiten volver a embarcar."
 		&"contrafuerte":
+			if at.x >= 39980.0 and at.y <= 465.0:
+				return "La repisa es opcional. Puedes volver por el contrafuerte o seguir por abajo."
 			return "Salta sobre el contrafuerte. La repisa de arriba es opcional; por abajo puedes seguir."
 		&"gradas_del_templo":
+			if at.y <= 370.0:
+				return "Baja de la última grada por los peldaños de salida. Si caes, puedes volver por el pasillo."
 			return "Sube una grada cada vez. Si caes entre pilares, usa el peldaño bajo y vuelve a intentar."
 		&"losa_ascendente":
+			if at.y < 300.0:
+				return "Repisa del cristal opcional. Baja al desembarco o al peldaño de salida; puedes regresar."
+			if at.x >= 39975.0 and at.y <= 550.0:
+				return "Has llegado al desembarco. La repisa de cristal es opcional; si quieres subir, da dos saltos."
 			return "Sube a la losa. Agáchate encima para frenar y suelta para seguir; desembarca cuando llegue al mirador."
 	return ""

@@ -49,3 +49,28 @@ static func lane(actor: BiomeEnemy, start: Vector2, direction: float, distance: 
 			break
 		chosen = at
 	return chosen
+
+
+static func leap(actor: BiomeEnemy, start: Vector2, direction: float, distance: float, launch: float, gravity: float) -> PackedVector2Array:
+	# Un salto ordinario elige una llegada sobre su mismo apoyo. No
+	# persigue en el aire ni anuncia un destino al otro lado de un muro.
+	var landing := lane(actor,start,direction,distance,actor._half_width + 10.0)
+	if absf(landing.x-start.x) < 38.0:
+		return PackedVector2Array()
+	var dt := 1.0 / float(Engine.physics_ticks_per_second)
+	var ticks := maxi(2, ceili(-2.0 * launch / (gravity * dt) - 1.0))
+	var points := PackedVector2Array([start])
+	var transform := actor.global_transform
+	var collision := KinematicCollision2D.new()
+	for i in range(1,ticks+1):
+		var time := dt * float(i)
+		var at := Vector2(lerpf(start.x,landing.x,float(i)/float(ticks)),
+			start.y + minf(0.0,launch*time + gravity*0.5*time*(time+dt)))
+		# Comprobar la caja entera del animal en poses futuras, incluidos
+		# techos y escalones. No reutilizar un rayito que ignora la cabeza.
+		transform.origin = points[-1]
+		if actor.test_move(transform,at-points[-1],collision,actor.safe_margin,false):
+			if i < ticks or collision.get_normal().y > -0.65:
+				return PackedVector2Array()
+		points.append(at)
+	return points

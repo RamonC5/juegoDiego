@@ -108,3 +108,48 @@ polen amarillo del atlas podía parecer una ficha coleccionable.
 Se reutiliza la nube de tierra del atlas `fx.webp`, con una pequeña
 estela terrosa y cresta opaca en el centro físico; no cambia el
 collider, reloj o alcance. No se añaden procesos ni partículeros.
+
+## Segunda pasada: las cinco especies y sus apoyos
+
+Se revisaron las tres especies restantes en escenas reales partiendo
+del árbol integrado `b82553e` (incluye las repisas y los cristales de
+las nuevas rutas). No se aumentan censo, alturas, daño ni alcance de
+las columnas, ni se cambian plazas de fauna. Escaral permanece intacto.
+
+| Especie | Comprobación y decisión | Respuesta accesible |
+| --- | --- | --- |
+| Dunizco terrestre | El anterior aviso era un semiarco radio29 alrededor del cuerpo, pero el animal viajaba 116,5px y subía 43,17px. Ahora señala un arco comprometido de 118,44px (mismo alcance del salto), ápice43,17 y pie en el apoyo. Comprueba la caja entera ante dinteles, conserva margen de ambos pies y no corrige rumbo ni se teletransporta en el aire. El aviso ordinario dura ≥0,98s. Contacto comprobado con el cuerpo real, sin agrandar su collider ni el sensor de pisotón. | Retroceder fuera de la curva hasta que aterrice, pasar durante descanso o pisarlo desde arriba. |
+| Tablizo | Se verificaron #5/#9/#11 de 3-1 a ambos lados: rayo de 19–20 muestras, desviación 0,00px; un corazón al ignorar y ninguno al salir. Ya detiene vuelo y fija el rayo, por ello no se altera su ataque ni arte. Los dos guardias de losas siguen esperando el desembarco. | Salir de la línea fijada antes del destello; esperar su pausa o buscar apoyo estable. |
+| Pilastrón | El gigante histórico #3 de 3-2 ya golpeaba los 282px de suelo bilateral, pero avisaba con gran arco superior y mostraba polen amarillo. Ahora gigante y ordinario dibujan dos franjas reales, recortadas por apoyos, con polvo de tierra del atlas; mantienen alcance, tiempo (0,45s), cuerpo, pisotón y daño del original. El mediano #11 conserva su distinta onda frontal, con pisotón de 66px y cuerpo de 60×74px; el raster y el collider crecen juntos. | Saltar ambas ondas de suelo, no confundir con el frontal que deja atrás una franja segura. |
+| Arcilón | Parábolas alta/rasante comprometidas y contrajuego táctil comprobado. | Salir del sitio de caída del polvo alto; un salto sobre el raso. |
+| Solrueda | Rueda y regreso sobre carril real, parada y segundo aviso. | Esperar fuera del carril o saltar; no persigue durante la vuelta. |
+
+`test_ruins_remaining_fauna.gd` carga las escenas del selector y aísla
+otras faunas sólo en bancos de medida; incluye además el Dunizco #8 de
+la cornisa (25 plazas activas y colisiones originales). **34/34** a
+30/60 normal y compacto, y las mismas 34/34 en compacto con movimiento
+reducido (`SUPER_DIEGO_RUINS_FAUNA_REDUCED=1`). El salto real tiene 41 muestras, 0,00
+px de error respecto al aviso, aterriza antes de recuperarse y la sombra
+de contacto se apaga en el ápice (alfa0,00). Permanecer en el contacto
+real cuesta un corazón; retirarse al ver la curva conserva 3. En la
+cornisa se comprueban tres rayos debajo del cuerpo y se retrocede
+17725→17641,7px sin caer; el animal vuelve a tocar piedra a ≤2px de la
+llegada fijada. El gigante conserva ambos frentes comprometidos (28
+muestras, 0,00px de desviación) y exactamente un corazón al ignorarlo;
+salto clásico evita la onda. La pausa congela tanto el aviso como el
+vuelo real y los dos frentes activos. Si se retira la cámara antes de
+leer el aviso completo no nace un salto ni un rayo; si ya se leyó, el
+salto aterriza y la onda concluye físicamente, pero no hacen daño con
+la fuente fuera de cámara. El
+Pilastrón normal de la repisa muestra ambos extremos sobre piedra.
+
+La menor separación del cristal de estas especies es 640,5px con la
+variante escarabajo (el nicho sigue fuera de su jurisdicción); Tablizo
+≥1218px, zorro común y columna a más de 2000px del
+cristal. No invade los premios nuevos.
+
+Para reducir repeticiones de la pista, el escarabajo explica en una
+frase sólo su primer anuncio legible por escena; las reapariciones en
+farol conservan el aviso visual de ≥1,25s sin repetir texto. La guía
+contextual en pausa sigue disponible. `test_ruins_fauna` ahora 38/38
+a30/60 normal+compacto, incorpora las tres comprobaciones de esa pista.

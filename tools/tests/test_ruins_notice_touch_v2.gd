@@ -32,6 +32,101 @@ func _gesture_at(at: Vector2, move_contact: bool, label: String) -> void:
 	await _ticks(3)
 
 
+const OUTSIDE := {
+	1: [["arranque",Vector2(400,600)],["vigía",Vector2(17470,370)],["patio",Vector2(32908,600)]],
+	2: [["arranque",Vector2(400,600)],["cantera",Vector2(17505,418)],["contrafuerte",Vector2(39945,600)]],
+	3: [["arranque",Vector2(400,600)],["gradas",Vector2(23810,355)],["losa",Vector2(40080,440)]]
+}
+
+
+func _outside_six(scratch: String, progress: LevelProgress) -> void:
+	root.size = Vector2i(640,360)
+	root.content_scale_size = root.size
+	for phase: int in [1,2,3]:
+		for mode: String in ["normal","espejo"]:
+			game = (load(ForestAdventureCatalog.scene_for("world_03_level_%02d" % phase,progress)) as PackedScene).instantiate()
+			game.collection_progress = CollectionProgress.new(scratch+"-outside-%d-%s.collection" % [phase,mode])
+			root.add_child(game)
+			current_scene = game
+			stage = game.stage
+			hero = stage.player
+			pad = game.touch
+			game.settings.classic_touch = true
+			game.settings.legacy_touch_zones = false
+			game.settings.left_handed = mode == "espejo"
+			game.settings.show_touch = true
+			game._apply_settings()
+			pad.refresh()
+			hero.collision_mask = 1
+			hero.foot_sensor.collision_mask = 0
+			for enemy in stage.enemies:
+				enemy.set_physics_process(false)
+				enemy.collision_layer = 0
+				enemy._contact.monitoring = false
+			await _ticks(8)
+			for case: Array in OUTSIDE[phase]:
+				var point: Vector2 = case[1]
+				_tag = "3-%d %s %s" % [phase,mode,case[0]]
+				_take_capture = phase == 2 and mode == "normal" and case[0] == "cantera"
+				await _place(point)
+				_check(hero.is_on_floor() and absf(hero.position.y-point.y) < 6.0,
+					"banco fuera de óptica sobre apoyo físico")
+				for i in 420:
+					if not game._story_notice_visible:
+						break
+					await _ticks(1)
+				game._show_reward_toast(NOTICE,true)
+				await _ticks(5)
+				var card: Rect2 = game._reward_toast.get_global_rect()
+				var move_at := pad._play_area.position + pad._play_area.size * Vector2(0.74 if mode == "espejo" else 0.26,0.48)
+				var act_at := pad._play_area.position + pad._play_area.size * Vector2(0.26 if mode == "espejo" else 0.74,0.48)
+				print("FUERA ÓPTICA ",_tag," ",card," puzzle=",game._ruins_puzzle_notice," pasivo=",game._ruins_toast_passive," visible=",game._reward_toast.visible)
+				_check(game._reward_toast.visible and game._reward_toast.accessibility_name == NOTICE
+					and game._ruins_toast_passive and not pad.excluded_controls.has(game._reward_toast),
+					"aviso informativo completo también fuera de la cámara")
+				_check(not card.has_point(move_at) and not card.has_point(act_at),"ambos pulgares libres")
+				await _capture("cantera-aviso-fuera")
+				await _gesture_at(move_at,true,"gesto fuera de óptica")
+				await _gesture_at(act_at,false,"Acción fuera de óptica")
+				var over: Vector2 = game._reward_toast.get_global_rect().get_center()
+				await _gesture_at(over,pad._is_classic_movement_side(over),"gesto que empieza en el aviso exterior")
+			# Resizing the actual view (not modifying touch settings) restores
+			# the historical, clickable notice and full visual text.
+			root.size = Vector2i(1200,540)
+			root.content_scale_size = root.size
+			await _ticks(9)
+			game._show_reward_toast(NOTICE,true)
+			await _ticks(4)
+			_check(not game._ruins_toast_passive and pad.excluded_controls.has(game._reward_toast)
+				and game._reward_toast.mouse_filter != Control.MOUSE_FILTER_IGNORE and game._reward_toast.accessibility_live == AccessibilityServer.LIVE_OFF
+				and game._reward_toast.text == NOTICE,
+				"al ampliar vuelve la tarjeta original interactiva")
+			var tap: Vector2 = game._reward_toast.get_global_rect().get_center()
+			_touch(75,tap,true)
+			await _ticks(1)
+			_touch(75,tap,false)
+			await _ticks(5)
+			_check(paused and game._collection_menu.visible,"toque intencionado de tarjeta ampliada abre Colección")
+			if paused:
+				game._resume()
+			_stop_input()
+			game.process_mode = Node.PROCESS_MODE_DISABLED
+			_stop_positional_audio(game)
+			await CLEANUP.flush(self)
+			current_scene = null
+			game.queue_free()
+			await physics_frame
+			await physics_frame
+			root.size = Vector2i(640,360)
+			root.content_scale_size = root.size
+	for phase in [1,2,3]:
+		for mode in ["normal","espejo"]:
+			for suffix in [".collection",".collection.bak",".collection.tmp"]:
+				var path: String = scratch+"-outside-%d-%s" % [phase,mode] + suffix
+				if FileAccess.file_exists(path):
+					DirAccess.remove_absolute(path)
+
+
 func _run() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--capturas="):
@@ -42,8 +137,9 @@ func _run() -> void:
 	var progress := LevelProgress.new(scratch)
 	var orphan_start := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
 	var only_size := int(OS.get_environment("RUINS_NOTICE_HEIGHT"))
+	var only_outside := OS.get_environment("RUINS_NOTICE_OUTSIDE_ONLY") == "1"
 	for size in [Vector2i(640,360),Vector2i(1200,540)]:
-		if only_size > 0 and size.y != only_size:
+		if only_outside or (only_size > 0 and size.y != only_size):
 			continue
 		root.size = size
 		root.content_scale_size = size
@@ -136,11 +232,11 @@ func _run() -> void:
 				await _place(Vector2(400,600))
 				game._show_reward_toast(NOTICE,true)
 				await _ticks(4)
-				_check(not game._ruins_toast_passive and pad.excluded_controls.has(game._reward_toast)
-					and game._reward_toast.mouse_filter != Control.MOUSE_FILTER_IGNORE
-					and game._reward_toast.accessibility_live == AccessibilityServer.LIVE_OFF
-					and game._reward_toast.text == NOTICE,
-					"fuera de cámara óptica vuelve exactamente la tarjeta normal")
+				_check(game._ruins_toast_passive and not pad.excluded_controls.has(game._reward_toast)
+					and game._reward_toast.mouse_filter == Control.MOUSE_FILTER_IGNORE
+					and game._reward_toast.accessibility_live == AccessibilityServer.LIVE_POLITE
+					and game._reward_toast.accessibility_name == NOTICE,
+					"fuera de cámara óptica también se conserva el gesto en el lienzo compacto")
 			_stop_input()
 			await _ticks(4)
 			game.process_mode = Node.PROCESS_MODE_DISABLED
@@ -150,6 +246,8 @@ func _run() -> void:
 			game.queue_free()
 			await physics_frame
 			await physics_frame
+	if only_size == 0 or only_size == 360 or only_outside:
+		await _outside_six(scratch,progress)
 	for height in [360,540]:
 		for mode in ["normal","espejo"]:
 			for suffix in [".collection",".collection.bak",".collection.tmp"]:

@@ -123,6 +123,34 @@ func _run() -> void:
 				only_draw=only_draw and decoration is Node2D and not decoration is CollisionObject2D \
 					and decoration.get_child_count()==0 and not decoration.get_signal_connection_list("draw").is_empty()
 		_check(only_draw and decorations==2,"3-%d: dos recorridos con acabado anclado, ningún collider decorativo"%phase)
+		var guides:=scene.stage.get_node_or_null("SolarHistoricGuides") as Node2D
+		var guide_ok:=is_instance_valid(guides) and guides.z_index==-3
+		var guide_count:=0
+		if guide_ok:
+			for guide in guides.get_children():
+				var plan:Dictionary=guide.get_meta(&"ruins_historic_guide",{})
+				var mover:Variant = null
+				for candidate in scene.stage.moving_platforms:
+					if candidate.definition.platform_id==plan.get("id",&""):
+						mover=candidate
+				guide_count+=1
+				guide_ok=guide_ok and is_instance_valid(mover) and guide.get_child_count()==0 \
+					and not guide is CollisionObject2D and not guide.get_signal_connection_list("draw").is_empty()
+				if is_instance_valid(mover):
+					guide_ok=guide_ok and plan.a==mover.definition.start_position+Vector2(0,24) \
+						and plan.b==mover.definition.end_position+Vector2(0,24)
+					var old_visible:=true
+					for line in scene.stage.get_children():
+						if line is Line2D and line.points.size()==2 and \
+							line.points[0]==mover.definition.start_position+Vector2(0,38) \
+							and line.points[1]==mover.definition.end_position+Vector2(0,38):
+							old_visible=line.visible
+					guide_ok=guide_ok and not old_visible
+				for anchor:Dictionary in plan.get("anchors",[]):
+					guide_ok=guide_ok and (anchor.body in scene.stage.DEFINITION.ground_sections \
+						or anchor.body in scene.stage.DEFINITION.recovery_platforms) and anchor.body.has_point(anchor.point)
+		_check(guide_ok and guide_count==[2,8,9][phase-1],
+			"3-%d: %d guías históricas en eje real, ancladas en terreno y sin duplicar la raya antigua"%[phase,guide_count])
 		var material_count:=0
 		var correct_surface:=true
 		var sites:Array=scene.stage.get_meta(&"ruins_route_variation",[])
@@ -212,6 +240,7 @@ func _run() -> void:
 			for child in secret.get_children():
 				no_ramp=no_ramp and not child.has_meta(&"ruins_ramp_finish")
 		_check(no_ramp,"sin acabado de rampa ajeno: "+path.get_file())
+		_check(scene.stage.get_node_or_null("SolarHistoricGuides")==null,"sin guías Ruinas en mundo ajeno: "+path.get_file())
 		await _release(scene)
 	print("PRESENTACIÓN RUINAS: %d comprobaciones, %d fallos." % [checks,failures])
 	quit(0 if failures == 0 else 1)

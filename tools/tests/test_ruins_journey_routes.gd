@@ -8,6 +8,10 @@ extends "res://tools/tests/test_world_03_traverse.gd"
 const CLEANUP := preload("res://tools/tests/audio_cleanup.gd")
 
 var live := OS.get_environment("RUINAS_LIVE") == "1"
+# Una pasada opcional lee el aviso visible en tres encuentros de 3-2.
+# Las rutas habituales no cambian ni se modifica el combate.
+var _cautious := OS.get_environment("RUINAS_CAUTIOUS") == "1"
+var _cues_read: Dictionary = {}
 var _paused_optics := false
 var _observe := false
 var _masks_intact := true
@@ -63,6 +67,7 @@ func _run() -> void:
 		_max_immunity = 0.0
 		_damage = 0
 		_jumps_avoiding = 0
+		_cues_read.clear()
 		_last_health = hero.health
 		hero.health_changed.connect(_health_change)
 		_observe = live
@@ -89,6 +94,9 @@ func _run() -> void:
 		if live:
 			check(_masks_intact and _max_immunity <= hero.tuning.invulnerability_seconds + 0.01,
 				id + ": máscaras conservadas durante cada paso, sin inmunidad añadida")
+			if _cautious and phase == 2:
+				check(not _cues_read.is_empty() and hero.health >= 2 and not hero.dead,
+					"Ruta de contrajuego visible: espera/retirada de avisos y margen de al menos dos corazones")
 		print("MEDIDA RUINAS %s %s %s: %.2fs simulados, %d salas, %d llaves, %d faroles, salud=%d/%d, impactos naturales=%s, inmunidad máxima=%.3fs, esquivas=%d"
 			% [id, "viva" if live else "geometría", "alternativa" if ruins_alternate else "principal",
 				stage.seconds, cleared_rooms, stage.collected_keys.size(), _farols_visited, hero.health,
@@ -357,6 +365,8 @@ func _travel_to(x: float, limit: int = 1800) -> bool:
 			return true
 		if hero.dead:
 			break
+		if live and _cautious and stage.DEFINITION.level_number == 2 and await _read_visible_ruins_cue(x):
+			continue
 		var distance := x - hero.position.x
 		if absf(distance) <= 8.0 and absf(hero.velocity.x) <= 35.0:
 			_input_clear()
@@ -381,6 +391,66 @@ func _travel_to(x: float, limit: int = 1800) -> bool:
 					break
 		await step(1)
 	_input_clear()
+	return false
+
+
+func _read_visible_ruins_cue(destination: float) -> bool:
+	# Solo se reacciona al estado de AVISO que ya dibuja la trayectoria.
+	# Ninguna invulnerabilidad, posición, reloj o ataque del enemigo se
+	# altera. El espejo táctil hereda los mismos gestos de desplazamiento.
+	for candidate in stage.enemies:
+		# Una derrota normal libera su nodo sin sacar inmediatamente
+		# la referencia del registro histórico de spawns.
+		if not is_instance_valid(candidate):
+			continue
+		var foe := candidate as BiomeEnemy
+		if not is_instance_valid(foe) or not foe.active or foe.action != BiomeEnemy.Action.TELL or _cues_read.has(foe.spawn_index):
+			continue
+		var arcilon := foe.kind == "arcilon" and str(foe.design.get("ruins_tactic", "")) == "sand_loft" and foe.spawn_index == 16
+		var scarab := str(foe.design.get("ruins_variant", "")) == "scarab" and destination > hero.position.x
+		var tablizo := foe.kind == "tablizo" and foe.spawn_index == 12 and destination > hero.position.x
+		if not arcilon and not scarab and not tablizo:
+			continue
+		if absf(foe.position.x - hero.position.x) > 370.0:
+			continue
+		var index := foe.spawn_index
+		var label := "Arcilón de la entrada" if arcilon else ("Tablizo del balcón" if tablizo else "escarabajo de la galería")
+		var threshold := 0.18 if arcilon else (0.25 if tablizo else 0.21)
+		_input_clear()
+		for tick in 110:
+			if not is_instance_valid(foe) or foe.action != BiomeEnemy.Action.TELL or foe.remaining <= threshold or hero.dead:
+				break
+			await step(1)
+		if not is_instance_valid(foe) or foe.action != BiomeEnemy.Action.TELL or hero.dead:
+			return false
+		var life := hero.health
+		if arcilon or tablizo:
+			# Retirarse al lado de origen mientras la parábola o el rayo
+			# mantiene su dirección. Volver sólo después del ataque real.
+			var start := hero.position.x
+			var retreat := 130.0 if tablizo else 150.0
+			_input_axis(-0.86)
+			for tick in 75:
+				if hero.position.x <= start - retreat or hero.dead:
+					break
+				await step(1)
+			_input_clear()
+			for tick in 125:
+				if not is_instance_valid(foe) or (foe.action == BiomeEnemy.Action.RECOVER and foe._attacks.is_empty()):
+					break
+				if hero.dead:
+					break
+				await step(1)
+		else:
+			# La curva del escarabajo ya está fijada; un salto con avance
+			# hacia el nicho abandona su punto de caída.
+			_input_jump()
+			_input_axis(1.0)
+			await step(34)
+			_input_clear()
+		_cues_read[index] = true
+		print("AVISO LEÍDO ", label, " salud ", life, "→", hero.health, " pie=", hero.position)
+		return true
 	return false
 
 

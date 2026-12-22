@@ -18,6 +18,7 @@ var _candidates: Array[Dictionary] = []
 var _used: Array[Vector2] = []
 var _legacy: Array[Vector2] = []
 var _relay_exclusions: Array[Vector2] = []
+var _relay_segments: Array[PackedVector2Array] = []
 
 
 static func build(stage: ForestStage, reserved: int) -> void:
@@ -223,8 +224,33 @@ func _prepare_relay_exclusions() -> void:
 	if not is_instance_valid(sun) or not bool(sun.get("relay_enabled")):
 		return
 	for i in (sun.get("discs") as Array).size():
-		for mark: Vector2 in [sun.call("relay_source", i), sun.call("relay_mirror", i), sun.call("relay_receiver", i)]:
+		var source: Vector2 = sun.call("relay_source", i)
+		var mirror: Vector2 = sun.call("relay_mirror", i)
+		var receiver: Vector2 = sun.call("relay_receiver", i)
+		for mark: Vector2 in [source, mirror, receiver]:
 			_relay_exclusions.append(_stage.to_local(sun.to_global(mark)))
+		# Reservar los corredores que el jugador debe leer: tramo de
+		# incidencia, reflexión válida e inicial incorrecta (que se
+		# disipa). El sol no puede confundirse con un receptor activo.
+		_relay_segments.append(PackedVector2Array([_stage.to_local(sun.to_global(source)), _stage.to_local(sun.to_global(mirror))]))
+		_relay_segments.append(PackedVector2Array([_stage.to_local(sun.to_global(mirror)), _stage.to_local(sun.to_global(receiver))]))
+		var direction := (mirror - source).normalized()
+		var bounds: Rect2 = sun.call("_relay_bounds", i)
+		# Reservar también el arco barrido al girar. Paso angular de .04:
+		# a 230 px, dos muestras separan como máximo 18.4 px (el haz
+		# reflejado gira el doble); el margen cubre todo el movimiento.
+		for sample in 9:
+			var normal := Vector2.from_angle(float(sun.call("_relay_angle", i)) - 0.32 + float(sample) * 0.04)
+			var outgoing := direction - 2.0 * direction.dot(normal) * normal
+			var length := 230.0
+			# Igual límite geométrico del relé, sin asumir que una raya
+			# decorativa atraviesa el suelo o continúa en otra cámara.
+			if absf(outgoing.x) > 0.001:
+				length = minf(length, ((bounds.end.x if outgoing.x > 0.0 else bounds.position.x) - mirror.x) / outgoing.x)
+			if absf(outgoing.y) > 0.001:
+				length = minf(length, ((bounds.end.y if outgoing.y > 0.0 else bounds.position.y) - mirror.y) / outgoing.y)
+			var end := mirror + outgoing * maxf(0.0, length)
+			_relay_segments.append(PackedVector2Array([_stage.to_local(sun.to_global(mirror)), _stage.to_local(sun.to_global(end))]))
 
 
 func _offer_relay_jump(x: float) -> void:
@@ -265,6 +291,9 @@ func _offer(at: Vector2, label: String, priority: int) -> void:
 		return
 	if _relay_exclusions.any(func(mark: Vector2): return mark.distance_squared_to(at) < 62.0 * 62.0):
 		return
+	for beam: PackedVector2Array in _relay_segments:
+		if Geometry2D.get_closest_point_to_segment(at, beam[0], beam[1]).distance_squared_to(at) < 44.0 * 44.0:
+			return
 	for rect in _terrain:
 		if rect.grow(20.0).has_point(at):
 			return

@@ -10,6 +10,28 @@ const STONE_CROPS: Array[Rect2]=[
 ]
 
 
+class SurfaceBatch:
+	var points:=PackedVector2Array()
+	var uvs:=PackedVector2Array()
+	var colors:=PackedColorArray()
+	var indices:=PackedInt32Array()
+
+	func tile(area:Rect2,src:Rect2,tint:Color,tex:Texture2D)->void:
+		if not area.has_area():
+			return
+		var n:=points.size()
+		points.append_array(PackedVector2Array([area.position,Vector2(area.end.x,area.position.y),area.end,Vector2(area.position.x,area.end.y)]))
+		for p in [src.position,Vector2(src.end.x,src.position.y),src.end,Vector2(src.position.x,src.end.y)]:
+			uvs.append(p/tex.get_size())
+			colors.append(tint)
+		indices.append_array(PackedInt32Array([n,n+1,n+2,n,n+2,n+3]))
+
+	func submit(canvas:CanvasItem,tex:Texture2D)->void:
+		if not indices.is_empty():
+			RenderingServer.canvas_item_add_triangle_array(canvas.get_canvas_item(),indices,points,colors,uvs,
+				PackedInt32Array(),PackedFloat32Array(),tex.get_rid())
+
+
 static func profile(site:StringName)->int:
 	if site in [&"vigia",&"patio_hundido"]:
 		return 1
@@ -56,19 +78,30 @@ static func paint(canvas:Node2D,size:Vector2,site:StringName,ground:bool)->void:
 		RenderingServer.canvas_item_add_triangle_array(canvas.get_canvas_item(),indices,points,colors,uv,
 			PackedInt32Array(),PackedFloat32Array(),rock.get_rid())
 	if family==3:
-		# Una placa de travesaño con esmalte propio de las salas de
-		# engranajes; la tira queda debajo de la cota de pisada.
+		# Traviesa de bronce con vetas proporcionadas de la misma
+		# textura. No estirar una tesela para vestir toda la repisa.
 		var inset:=minf(9.0,size.x*0.13)
-		ART.slab(canvas,Rect2(inset,11.0,size.x-inset*2.0,minf(11.0,depth-12.0)),
-			ART.BRONZE,Color("c49a6c"))
+		var area:=Rect2(inset,11.0,size.x-inset*2.0,minf(11.0,depth-12.0))
+		var entries:Array=[]
+		var count:=maxi(1,ceili(area.size.x/72.0))
+		for i in count:
+			var w:=area.size.x/float(count)
+			var rect:=Rect2(area.position+Vector2(i*w,0),Vector2(w,area.size.y))
+			entries.append([PackedVector2Array([rect.position,Vector2(rect.end.x,rect.position.y),
+				rect.end,Vector2(rect.position.x,rect.end.y)]),Color("c49a6c"),Color("85624a")])
+		VIS._bronze_batch(canvas,entries)
+		var p:=PackedVector2Array()
+		var c:=PackedColorArray()
+		var tr:=PackedInt32Array()
+		VIS._stroke(p,c,tr,PackedVector2Array([area.position,Vector2(area.end.x,area.position.y)]),
+			1.3,Color("d8b27f"))
+		VIS._stroke(p,c,tr,PackedVector2Array([Vector2(area.position.x,area.end.y),area.end]),
+			1.6,Color("493541"))
 		if size.x>76.0:
-			var p:=PackedVector2Array()
-			var c:=PackedColorArray()
-			var tr:=PackedInt32Array()
 			for x in [inset+6.0,size.x-inset-6.0]:
 				VIS._ellipse(p,c,tr,Vector2(x,16.0),Vector2(3.0,3.0),Color("704c3e"),10)
 				VIS._ellipse(p,c,tr,Vector2(x-0.8,15.2),Vector2(1.7,1.7),Color("d5bd90"),10)
-			RenderingServer.canvas_item_add_triangle_array(canvas.get_canvas_item(),tr,p,c)
+		RenderingServer.canvas_item_add_triangle_array(canvas.get_canvas_item(),tr,p,c)
 	# Canto original de arenisca, continuo en y=0. A una resolución
 	# pequeña mantiene contraste y cota, tanto en rescate como cimera.
 	# La cantera muestra la piedra recién partida, no el mismo friso.
@@ -91,17 +124,19 @@ static func _carved(canvas:Node2D,size:Vector2,depth:float)->void:
 	var left:=Rect2(8,146,ends/scale_factor,90)
 	var right:=Rect2(505-ends/scale_factor,146,ends/scale_factor,90)
 	var tint:=Color("f7dfb9")
-	canvas.draw_texture_rect_region(sheet,Rect2(0,0,ends,depth),left,tint,false,true)
+	var batch:=SurfaceBatch.new()
+	batch.tile(Rect2(0,0,ends,depth),left,tint,sheet)
 	var x:=ends
 	var i:=0
 	while x<size.x-ends-0.05:
 		var w:=minf(137.0*scale_factor,size.x-ends-x)
 		var src_x:=72.0 if i%2==0 else 310.0
 		var src:=Rect2(src_x,146,w/scale_factor,90)
-		canvas.draw_texture_rect_region(sheet,Rect2(x,0,w,depth),src,tint,false,true)
+		batch.tile(Rect2(x,0,w,depth),src,tint,sheet)
 		x+=w
 		i+=1
-	canvas.draw_texture_rect_region(sheet,Rect2(size.x-ends,0,ends,depth),right,tint,false,true)
+	batch.tile(Rect2(size.x-ends,0,ends,depth),right,tint,sheet)
+	batch.submit(canvas,sheet)
 	canvas.draw_line(Vector2(0,0.6),Vector2(size.x,0.6),Color("ffe8c8"),1.7,true)
 
 
@@ -135,13 +170,14 @@ static func _band(canvas:CanvasItem,tex:Texture2D,area:Rect2,source:Rect2,scale_
 		return
 	var width:=source.size.x*scale_factor
 	var x:=0.0
+	var batch:=SurfaceBatch.new()
 	while x<area.size.x-0.05:
 		var part:=minf(width,area.size.x-x)
 		var origin:=area.position+Vector2(x,0)
 		var src:=Rect2(source.position,Vector2(part,area.size.y)/scale_factor)
-		canvas.draw_texture_rect_region(tex,Rect2(origin,Vector2(part,area.size.y)),src,tint,false,true)
+		batch.tile(Rect2(origin,Vector2(part,area.size.y)),src,tint,tex)
 		x+=part
-
+	batch.submit(canvas,tex)
 
 
 static func ramp(canvas:Node2D,from:Vector2,to:Vector2,profile:PackedVector2Array) -> void:

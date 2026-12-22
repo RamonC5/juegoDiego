@@ -236,6 +236,7 @@ static func install(stage: ForestStage) -> void:
 	container.z_index=-2
 	container.add_to_group(&"ruins_route_decoration")
 	stage.add_child(container)
+	var done:Array[StringName]=[]
 	for data: Dictionary in variations:
 		var panel := Node2D.new()
 		panel.name=String(data.get("id",&"stone_route"))
@@ -243,7 +244,9 @@ static func install(stage: ForestStage) -> void:
 		var moving := _find_moving(stage,data.get("moving_id",&""))
 		if is_instance_valid(moving):
 			_hide_old_track(stage,moving)
+			done.append(moving.definition.platform_id)
 		panel.draw.connect(_draw_route.bind(panel,data,moving))
+	_install_historic_tracks(stage,done)
 
 
 static func _find_moving(stage: ForestStage, id: StringName) -> ForestMovingPlatform:
@@ -255,7 +258,7 @@ static func _find_moving(stage: ForestStage, id: StringName) -> ForestMovingPlat
 	return null
 
 
-static func _hide_old_track(stage: ForestStage, mover: ForestMovingPlatform) -> void:
+static func _hide_old_track(stage: ForestStage, mover: ForestMovingPlatform) -> bool:
 	# Únicamente la guía decorativa histórica de ESTA losa/ferry,
 	# nunca un trazo de óptica o un obstáculo real.
 	var a:=mover.definition.start_position+Vector2(0,38)
@@ -266,6 +269,135 @@ static func _hide_old_track(stage: ForestStage, mover: ForestMovingPlatform) -> 
 			and ((line.points[0].is_equal_approx(a) and line.points[1].is_equal_approx(b)) \
 			or (line.points[1].is_equal_approx(a) and line.points[0].is_equal_approx(b))):
 			line.hide()
+			return true
+	return false
+
+
+static func _install_historic_tracks(stage:ForestStage,done:Array[StringName])->void:
+	# Los dos recorridos nuevos ya tienen su propia vía. Los demás
+	# elevadores históricos sólo se revisten si encontramos el
+	# punto real de anclaje en suelo/muro de autoría. Ningún ID,
+	# tiempo, recorrido ni colisión del transporte cambia.
+	var group:=Node2D.new()
+	group.name="SolarHistoricGuides"
+	group.z_index=-3
+	stage.add_child(group)
+	for mover in stage.moving_platforms:
+		if not is_instance_valid(mover) or done.has(mover.definition.platform_id):
+			continue
+		var plan:=historic_track_plan(stage,mover)
+		if plan.is_empty() or not _hide_old_track(stage,mover):
+			continue
+		var guide:=Node2D.new()
+		guide.name=String(mover.definition.platform_id)
+		guide.set_meta(&"ruins_historic_guide",plan)
+		group.add_child(guide)
+		guide.draw.connect(_draw_historic_track.bind(guide,plan))
+
+
+static func historic_track_plan(stage:ForestStage,mover:ForestMovingPlatform)->Dictionary:
+	# No reutilizar esta capa en práctica, jefe u otro mundo ni
+	# interpretar una raya antigua como si fuera suelo físico.
+	if not is_instance_valid(stage) or not stage._authored_campaign \
+		or stage.DEFINITION.world_id!="world_03" or stage.DEFINITION.level_number not in [1,2,3] \
+		or not is_instance_valid(mover) or not String(mover.definition.platform_id).begins_with("ruinas_"):
+		return {}
+	var d:=mover.definition
+	var a:=d.start_position+Vector2(0,24)
+	var b:=d.end_position+Vector2(0,24)
+	if a.distance_squared_to(b)<4.0:
+		return {}
+	if is_equal_approx(a.x,b.x):
+		var low:=d.start_position if a.y>b.y else d.end_position
+		var ground:=_ground_anchor(stage,low,9.0)
+		if ground.is_empty():
+			return {}
+		return {"id":d.platform_id,"vertical":true,"a":a,"b":b,"anchors":[ground]}
+	# Para el itinerario sobre barranco, el extremo de la cubierta
+	# se aproxima en realidad al banco de piedra. El anclaje lateral
+	# termina dentro de ese banco y NO prolonga la vía jugable.
+	var first:=_ground_anchor(stage,d.start_position,178.0)
+	var last:=_ground_anchor(stage,d.end_position,178.0)
+	if first.is_empty() or last.is_empty():
+		return {}
+	return {"id":d.platform_id,"vertical":false,"a":a,"b":b,"anchors":[first,last]}
+
+
+static func _ground_anchor(stage:ForestStage,deck:Vector2,reach:float)->Dictionary:
+	var chosen:Dictionary={}
+	var cost:=INF
+	for list in [stage.DEFINITION.ground_sections,stage.DEFINITION.recovery_platforms]:
+		for rect:Rect2 in list:
+			if rect.size.x<32.0 or rect.size.y<20.0:
+				continue
+			var side_x:=maxf(maxf(rect.position.x-deck.x,deck.x-rect.end.x),0.0)
+			var dy:=rect.position.y-deck.y
+			if side_x>reach or dy< -26.0 or dy>230.0:
+				continue
+			var at:=Vector2(clampf(deck.x,rect.position.x+9.0,rect.end.x-9.0),
+				clampf(deck.y+(84.0 if side_x>9.0 else 37.0),rect.position.y+9.0,rect.end.y-9.0))
+			var rank:=side_x+absf(dy)*0.36
+			if rank<cost and rect.has_point(at):
+				chosen={"point":at,"body":rect,"gap":side_x}
+				cost=rank
+	return chosen
+
+
+static func _metal_strut(entries:Array,a:Vector2,b:Vector2,half:float,light:Color,dark:Color)->void:
+	var d:=b-a
+	if d.length_squared()<2.0:
+		return
+	var n:=d.normalized().orthogonal()*half
+	entries.append([PackedVector2Array([a-n,a+n,b+n,b-n]),light,dark])
+
+
+static func _draw_historic_track(canvas:Node2D,plan:Dictionary)->void:
+	var a:Vector2=plan.a
+	var b:Vector2=plan.b
+	var bronze:Array=[]
+	var supports:Array=[]
+	var dark:=Color("59464a")
+	if bool(plan.vertical):
+		var top:=a if a.y<b.y else b
+		var base:=b if a.y<b.y else a
+		var anchor:Vector2=plan.anchors[0].point
+		# Columna de torno: sale de la piedra real a y600 y tiene
+		# cabeza de polea, sin un rayo que asciende al cielo.
+		_pier(supports,top.x,top.y-20.0,anchor.y,37.0,0.82)
+		var count:=maxi(1,ceili(top.distance_to(base)/71.0))
+		for i in count:
+			var p:=top.lerp(base,float(i)/float(count))
+			var q:=top.lerp(base,float(i+1)/float(count))
+			for side:float in [-1.0,1.0]:
+				var offset:=Vector2(side*6.2,0)
+				_metal_strut(bronze,p+offset,q+offset,2.4,Color("bf966b"),dark)
+			# Cremallera central y abrazadera: detalle de metal real.
+			_metal_strut(bronze,p-Vector2(6.6,0),p+Vector2(6.6,0),2.5,Color("987c6b"),dark)
+		_metal_strut(bronze,base,anchor,7.0,Color("937660"),dark)
+		_backstone_batch(canvas,supports)
+		VIS._bronze_batch(canvas,bronze)
+		ART.prop(canvas,ART.PULLEY,top,32.0,Color("ae947c"))
+	else:
+		var under:=Vector2(0,24.0)
+		var count:=maxi(2,ceili(a.distance_to(b)/79.0))
+		for i in count:
+			var p:=a.lerp(b,float(i)/float(count))
+			var q:=a.lerp(b,float(i+1)/float(count))
+			_metal_strut(bronze,p,q,4.0,Color("b38b62"),dark)
+			_metal_strut(bronze,p+under,q+under,3.8,Color("94765d"),dark)
+			_metal_strut(bronze,p,p+under,2.3,Color("997c6a"),dark)
+			_metal_strut(bronze,p+under,q,2.2,Color("9b7c63"),dark)
+		for index in 2:
+			var axle:=a if index==0 else b
+			var bank:Vector2=plan.anchors[index].point
+			# Los dos tirantes desembocan en el banco real, más
+			# abajo del eje. No son prolongaciones horizontales del
+			# recorrido ni vigas en el vacío sin cimiento.
+			_metal_strut(bronze,axle+under,bank,8.0,Color("a08168"),dark)
+			_metal_strut(bronze,axle+Vector2(0,5),bank+Vector2(0,-11),4.0,Color("8a7064"),dark)
+		VIS._bronze_batch(canvas,bronze)
+		for at:Vector2 in [a,b]:
+			ART.prop(canvas,ART.GEAR,at,23.0,Color("9e836f"))
 
 
 static func _draw_route(canvas: Node2D, data: Dictionary, moving: ForestMovingPlatform) -> void:
@@ -421,21 +553,17 @@ static func _draw_transport_track(canvas:Node2D,mover:ForestMovingPlatform,_boun
 	var down:=Vector2(0,19)
 	var rails:=PackedVector2Array([a-half,a+half,b+half,b-half])
 	var lower:=PackedVector2Array([a+down-half*0.76,a+down+half*0.76,b+down+half*0.76,b+down-half*0.76])
-	# Travesaños entre dos raíles, rueda de la losa en el primero.
-	# La pieza queda por debajo de la superficie física, no sirve
-	# de puente. No hay línea dorada atravesando el horizonte.
-	VIS._bronze_batch(canvas,[[rails,Color("94765e"),Color("59464a")],
-		[lower,Color("806756"),Color("59454a")]])
-	var p:=PackedVector2Array()
-	var c:=PackedColorArray()
-	var tris:=PackedInt32Array()
+	# Metal pintado en ambas hojas de la celosía, sin las
+	# líneas rectas grises de una visualización de colisiones.
+	var bronze:Array=[[rails,Color("94765e"),Color("59464a")],
+		[lower,Color("806756"),Color("59454a")]]
 	var segments:=clampi(ceili(a.distance_to(b)/100.0),3,14)
 	for i in segments:
 		var head:=a.lerp(b,float(i)/float(segments))
 		var next:=a.lerp(b,float(i+1)/float(segments))
-		VIS._stroke(p,c,tris,PackedVector2Array([head,head+down]),3.0,Color("6b554d"))
-		VIS._stroke(p,c,tris,PackedVector2Array([head+down,next]),3.2,Color("776052"))
-	RenderingServer.canvas_item_add_triangle_array(canvas.get_canvas_item(),tris,p,c)
+		_metal_strut(bronze,head,head+down,2.0,Color("876b56"),Color("5d4947"))
+		_metal_strut(bronze,head+down,next,2.0,Color("947659"),Color("5d4947"))
+	VIS._bronze_batch(canvas,bronze)
 	var supports:Array=[]
 	# Tres apoyos estructurales hasta los rellanos reales o la
 	# mampostería profunda fuera del plano de juego, nunca truncos.

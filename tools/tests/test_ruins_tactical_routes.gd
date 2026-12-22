@@ -164,8 +164,15 @@ func _puff_pair() -> void:
 func _wave() -> void:
 	var actor := stage.enemies[11] as BiomeEnemy
 	var giant := stage.enemies[3] as BiomeEnemy
-	_check(actor.kind == "pilastron" and actor.design.ruins_tactic == &"front_wave" and actor._height == 82.0 		and giant._height == 116.0 and giant._big_tactic == &"columna",
-		"3-2: onda frontal del mediano y gigante original preservado")
+	var body := actor.get_child(0) as CollisionShape2D
+	var foot := actor._stomp.get_child(0) as CollisionShape2D
+	var atlas := actor._visual.texture as AtlasTexture
+	_check(actor.kind == "pilastron" and actor.design.ruins_tactic == &"front_wave" and actor._height == 82.0
+		and body.shape.size == Vector2(60.0,74.0) and actor._stomp.half_width == 32.0
+		and foot.shape.size.x == 66.0 and actor._stomp.position.y == -75.0
+		and is_equal_approx(actor._scale * atlas.region.size.y,90.0)
+		and giant._height == 116.0 and giant._big_tactic == &"columna",
+		"3-2: onda frontal mediana con malla, cuerpo y pisotón coherentes; gigante original preservado")
 	await _isolated_start(actor,115.0)
 	if not _check(await _wait_tell(actor), "3-2: el puño y carril fijo anuncian la onda"):
 		return

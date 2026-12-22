@@ -327,7 +327,7 @@ func _approaching_landing(hero: DiegoPlayer, room: Node2D, site: Dictionary, at:
 		var point := Vector2(x, rect.position.y)
 		var drop := point.y - at.y
 		var advance := (point.x - at.x) * _landing_heading
-		var max_drop := 270.0 if route else 185.0
+		var max_drop := 320.0 if route else 185.0
 		var min_drop := -135.0 if route and hero.is_on_floor() else (18.0 if hero.is_on_floor() else -8.0)
 		if drop < min_drop or drop > max_drop or advance < -12.0 or advance > 295.0:
 			continue
@@ -348,17 +348,27 @@ func _approaching_landing(hero: DiegoPlayer, room: Node2D, site: Dictionary, at:
 
 
 func _route_recovery(site: Dictionary, at: Vector2, primary: Vector2) -> Vector2:
-	if site.is_empty() or not primary.is_finite():
+	if site.is_empty():
 		return Vector2.INF
-	# Cuando se salta entre cornisas, el fondo o ménsula inferior también
-	# debe verse antes del fallo: consultar solo las superficies de
-	# rescate declaradas que tienen su colisión rectangular real.
+	# El fondo de la cantera/patio ya debe leerse al llegar a la cornisa,
+	# incluso con el pulgar suelto. Así no se exige correr más despacio
+	# con cámara reducida para que alcance una repisa profunda.
+	var perch: bool = site.id == &"losa_ascendente" and at.y < 300.0
+	var observe: bool = site.id in [&"cantera_doble", &"patio_hundido"] or perch
+	if not primary.is_finite() and not observe:
+		return Vector2.INF
+	# Solo superficies declaradas y que tienen colisión real. Desde la
+	# percha alta también son destinos físicos sus dos escalones de
+	# retorno, no una indicación para recoger el cristal obligatorio.
 	var targets: Array = site.get("rescue", []).duplicate()
 	targets.append_array(site.get("ground", []))
+	if perch:
+		targets.append_array(site.get("raised", []))
 	var best := Vector2.INF
 	var distance := INF
+	var lower_than := primary.y + 18.0 if primary.is_finite() else at.y + 32.0
 	for rect: Rect2 in _physical_supports(site.id):
-		if not targets.has(rect) or rect.position.y < primary.y + 18.0 or rect.position.y - at.y > 270.0:
+		if not targets.has(rect) or rect.position.y < lower_than or rect.position.y - at.y > (320.0 if perch else 270.0):
 			continue
 		var inset := minf(30.0, rect.size.x * 0.25)
 		var x := clampf(at.x + _landing_heading * 110.0, rect.position.x + inset, rect.end.x - inset)
@@ -429,10 +439,10 @@ func update(hero: DiegoPlayer, view: Vector2, camera_x: float, base_y: float, sc
 	var landing_targets: Array[Vector2] = []
 	if landing_point.is_finite():
 		landing_targets.append(landing_point)
-		if _site_has_player(active_site, at):
-			var recovery := _route_recovery(active_site, at, landing_point)
-			if recovery.is_finite():
-				landing_targets.append(recovery)
+	if _site_has_player(active_site, at):
+		var recovery := _route_recovery(active_site, at, landing_point)
+		if recovery.is_finite():
+			landing_targets.append(recovery)
 	for target: Vector2 in landing_targets:
 		if absf(target.x - camera_x) > half_world.x - 18.0:
 			continue

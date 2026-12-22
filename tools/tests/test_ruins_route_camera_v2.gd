@@ -20,10 +20,25 @@ const SITES := {
 }
 
 
-func _real_surface(point: Vector2) -> bool:
+func _surface_at(point: Vector2) -> Dictionary:
 	var ray := PhysicsRayQueryParameters2D.create(stage.to_global(point - Vector2(0,7)),stage.to_global(point + Vector2(0,8)),1)
-	var hit := stage.get_world_2d().direct_space_state.intersect_ray(ray)
+	return stage.get_world_2d().direct_space_state.intersect_ray(ray)
+
+
+func _real_surface(point: Vector2) -> bool:
+	var hit := _surface_at(point)
 	return not hit.is_empty() and absf(stage.to_local(hit.position).y - point.y) < 3.0
+
+
+func _landed_on(point: Vector2) -> bool:
+	var hit := _surface_at(point)
+	if hit.is_empty() or not hero.is_on_floor() or absf(hero.position.y - point.y) >= 6.0:
+		return false
+	for i in hero.get_slide_collision_count():
+		var contact := hero.get_slide_collision(i)
+		if contact.get_collider() == hit.collider and contact.get_normal().dot(Vector2.UP) > 0.6:
+			return true
+	return false
 
 
 func _free_point(point: Vector2) -> bool:
@@ -81,7 +96,7 @@ func _jump_read(target: Vector2, label: String, steer: bool, relay: Node2D = nul
 				break
 			await _ticks(1)
 		return hero.is_on_floor() and not bool(relay.get("active")) and hero.health == health and not hero.dead
-	return hero.is_on_floor() and absf(hero.position.y-target.y) < 6.0 and absf(hero.position.x-target.x) <= 68.0 and hero.health == health and not hero.dead
+	return _landed_on(target) and hero.health == health and not hero.dead
 
 
 func _trap_before_optional_jump() -> bool:
@@ -145,11 +160,19 @@ func _site_case(plan: Dictionary) -> void:
 				break
 		if not _check(arrived,"Diego embarca y alcanza cota alta con losa real"):
 			return
+		await _pause_guide(["losa","frenar"],"pista de la losa todavía a bordo")
 		_axis(0.70)
 		await _ticks(5)
 		_check(_free_point(target) and _real_surface(target),"desembarco visible desde la losa antes de saltar")
 		await _capture("losa-desembarco")
 		_check(await _jump_read(target,"losa-desembarco",true),"desembarco físico sin daño")
+		var crystal: ForestCollectible
+		for pickup in stage.collectibles:
+			if is_instance_valid(pickup) and pickup.crystal and pickup.position == site.get("crystal_reward", Vector2.INF):
+				crystal = pickup
+				break
+		_check(is_instance_valid(crystal) and _free_point(crystal.position) and _free_point(Vector2(40190,235)),
+			"cristal opcional real y su apoyo alto visibles desde el desembarco")
 	else:
 		var start: Vector2 = plan.start
 		var edge: Vector2 = plan.edge
@@ -174,11 +197,43 @@ func _site_case(plan: Dictionary) -> void:
 			if safe:
 				_check(await _jump_read(target,str(plan.id),true),"salto al contrafuerte y repisa real")
 	var clue: Array[String] = []
-	for word in plan.clue:
-		clue.append(str(word))
+	if bool(plan.get("moving",false)):
+		clue.assign(["desembarco","repisa"])
+	elif plan.id == &"contrafuerte" and hero.position.y <= 465.0:
+		clue.assign(["repisa","contrafuerte"])
+	else:
+		clue.assign(plan.clue)
 	await _pause_guide(clue,"pista "+str(plan.id))
 	if plan.id == &"contrafuerte":
 		await _trap_low_route()
+
+
+func _perch_descents() -> void:
+	var site := {}
+	for entry: Dictionary in stage.get_meta(&"ruins_route_variation", []):
+		if entry.id == &"losa_ascendente":
+			site = entry
+			break
+	if not _check(not site.is_empty() and Rect2(40110,235,155,32) in site.raised,"percha opcional real de cristal"):
+		return
+	for side: int in [-1,1]:
+		var start := Vector2(40190,235)
+		await _place(start)
+		var edge := Vector2(40127,235) if side < 0 else Vector2(40248,235)
+		var target := Vector2(40033,440) if side < 0 else Vector2(40342,523)
+		if not _check(_landed_on(start),"banco sobre la cara física de percha"):
+			continue
+		var reached := await _walk(edge.x,16.0)
+		var readable := _real_surface(target) and _free_point(target)
+		print("PERCHA LECTURA ",_tag," lado=",side," pies=",hero.position," destino=",_screen(target)," cámara=",game._camera.get_screen_center_position())
+		_check(reached and _landed_on(start) and readable,
+			"percha: destino de retorno visible antes de dejar borde (%s)" % _screen(target))
+		await _capture("percha-" + ("izquierda" if side < 0 else "derecha"))
+		await _pause_guide(["repisa","desembarco"],"pista del cristal opcional")
+		var health := hero.health
+		var arrived := await _walk(target.x,18.0)
+		_check(arrived and _landed_on(target) and hero.health == health and not hero.dead,
+			"descenso real desde percha hacia " + ("desembarco" if side < 0 else "peldaño de salida"))
 
 
 func _relay_case(phase: int) -> void:
@@ -283,6 +338,8 @@ func _run() -> void:
 				await _legacy_clues(phase)
 				for plan: Dictionary in SITES[phase]:
 					await _site_case(plan)
+				if phase == 3:
+					await _perch_descents()
 				_stop_input()
 				await _ticks(5)
 				var h := float(size.x) * 0.5

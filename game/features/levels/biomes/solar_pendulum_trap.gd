@@ -11,13 +11,19 @@ const DECK := Rect2(40005, 446, 210, 44)
 const PIVOT := Vector2(40110, 300)
 const ARM := 110.0
 const ANGLE := 0.235
-const MASS_OFFSET := Vector2(0, 15)
-const MASS_RADIUS := 18.0
+# Círculo conservador dentro del alfa del peso (celda 160×160,
+# ilustración a 70px). No alcanza la sombra ni el borde transparente.
+const MASS_OFFSET := Vector2(0, 14)
+const MASS_RADIUS := 17.5
 const WARNING_TIME := 1.35
 const SWING_TIME := 1.05
 const REARM_DISTANCE := 630.0
 const WARNING_DISTANCE := 245.0
 const APPROACH_FEET_Y := 550.0
+# Cubre el elemento móvil completo (raster 70×70 girado), el arco
+# del aviso, la cuerda y la marca del peligro sobre la repisa.
+# El soporte mural es estático y no cambia al rearmar.
+const CYCLE_BOUNDS := Rect2(-80.0, -32.0, 160.0, 194.0)
 
 enum State { IDLE, WARNING, SWING, REST }
 
@@ -120,13 +126,21 @@ func _warning_visible() -> bool:
 	return _visible(Vector2.ZERO) and _visible(Vector2(-55, 144)) and _visible(Vector2(55, 144))
 
 
+func _cycle_visible() -> bool:
+	return (get_global_transform_with_canvas() * CYCLE_BOUNDS).intersects(get_viewport_rect())
+
+
 func _physics_process(delta: float) -> void:
 	var hero := stage.player
 	if not is_instance_valid(hero) or hero.dead or stage.completed:
 		return
 	var here := to_local(hero.global_position)
 	var distance := absf(here.x)
-	if distance > REARM_DISTANCE:
+	# Un recorrido lento puede dejar la masa en el borde de 1200×540
+	# aunque Diego ya esté a 630px. Nunca saltar de un extremo del
+	# péndulo al otro en pantalla: si aún se ve, terminar su ciclo
+	# normal o conservar REST. Sólo rearmar lejos y fuera de cuadro.
+	if distance > REARM_DISTANCE and not _cycle_visible():
 		if state != State.IDLE:
 			_reset()
 		return

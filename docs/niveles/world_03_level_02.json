@@ -29,6 +29,11 @@
       "ruta": "game/features/levels/biomes/solar_pyramid.gd",
       "revision": "fa162f3",
       "observacion": "Composición integrada y manifest de piezas contrastado con la base; solo dos premios señalados por aventura, sin IDs nuevos."
+    },
+    {
+      "ruta": "game/features/levels/biomes/ruins_route_variation.gd",
+      "revision": "base f2a25b494c92c7a5039e77f40be47e929ac3af1d",
+      "observacion": "Segunda pasada de recorrido; dos sustituciones físicas y un cristal histórico trasladado. Sin variar autoría de origen, longitud, faroles, claros, llaves o secreto."
     }
   ],
   "mundo_id": "world_03",
@@ -44,16 +49,17 @@
   "segmentos": [
     {
       "id": "sala_01",
-      "nombre": "El patio de las losas",
+      "nombre": "El patio de las losas · relés",
       "principal": true,
       "minutos_estimados": [
         1.06,
         1.296
       ],
       "dinamicas": [
-        "losa_vertical"
+        "losa_vertical",
+        "pedales_heliostato"
       ],
-      "proposito": "Probar la losa sobre suelo firme antes de subir al primer mirador."
+      "proposito": "Probar la losa vertical y dirigir el reflejo en los relés reales de entrada antes de abrir la puerta; los soles no tapan sus emisores."
     },
     {
       "id": "sala_02",
@@ -80,7 +86,7 @@
         "losa_vertical",
         "lluvia_arena_ruinas"
       ],
-      "proposito": "Subir las dunas que descubre la descarga de arena existente, cruzar por la galería y recoger la llave; bajar por el lado opuesto. El cristal antiguo es opcional."
+      "proposito": "Leer el derrame anunciado: elegir antes de que cierre el paso bajo y recoger la llave desde las gradas del otro lado, o esperar la formación de dunas y cruzarlas físicamente. El retorno queda libre cuando se eligió a tiempo."
     },
     {
       "id": "sala_04",
@@ -110,16 +116,17 @@
     },
     {
       "id": "sala_06",
-      "nombre": "El hueco de la cantera",
+      "nombre": "La cantera · dos alturas",
       "principal": true,
       "minutos_estimados": [
         1.153,
         1.409
       ],
       "dinamicas": [
-        "losa_horizontal"
+        "losa_horizontal",
+        "salto_sobre_losas_fijas"
       ],
-      "proposito": "Cruzar una losa móvil y esperar en la orilla segura si no está en su sitio."
+      "proposito": "Entre x16870–17950, optar por repisas altas y550/472/418/500 sin esperar o por la losa histórica inferior. Refugios en y650/668 permiten bajar y volver a embarcar; nunca saltar a un vacío ciego. El sol de arriba es opcional."
     },
     {
       "id": "sala_07",
@@ -159,7 +166,7 @@
         "desvio_arena_reflectores",
         "terrazas"
       ],
-      "proposito": "En torno a x28005, leer los derrames alternos, esperar en nicho seguro y seleccionar el reflector libre. Cruzar por la galería física hasta la llave x28618; mando de retorno para rectificar desde salida."
+      "proposito": "Cámara x28005: leer sombra del siguiente derrame desde nicho seguro, orientar al reflector libre y abrir con iluminación real. Las dos bandejas suben y bajan con la misma arena; elegir una recepción o la otra, y volver desde el mando de retorno. Llave x28618."
     },
     {
       "id": "sala_10",
@@ -189,7 +196,7 @@
     },
     {
       "id": "sala_12",
-      "nombre": "El patio de las estatuas",
+      "nombre": "El patio de las estatuas · enlace",
       "principal": true,
       "minutos_estimados": [
         0.922,
@@ -198,7 +205,7 @@
       "dinamicas": [
         "terrazas"
       ],
-      "proposito": "Cruzar por escalones bajos y elegir sortear la patrulla desde arriba o desde el suelo."
+      "proposito": "La compactación precedente conserva un enlace de unos 315 px; no reintroducir la terraza que se había eliminado por repetitiva."
     },
     {
       "id": "sala_13",
@@ -215,16 +222,18 @@
     },
     {
       "id": "sala_14",
-      "nombre": "La arcada quebrada",
+      "nombre": "La arcada quebrada · contrafuerte y pesa",
       "principal": true,
       "minutos_estimados": [
         1.107,
         1.352
       ],
       "dinamicas": [
-        "arco_bajo"
+        "arco_bajo",
+        "terrazas",
+        "pesa_solar_contrafuerte"
       ],
-      "proposito": "Pasar dos arcos sólidos con una zona donde volver a ponerse de pie entre ellos."
+      "proposito": "Cruzar el primer arco agachado, incorporarse y saltar el contrafuerte x39725/y508. El suelo principal y el descanso hacia la sala x40425 siguen libres; subir a la repisa x40005–40215/y446 es opcional. Esperar la advertencia y una oscilación real de la pesa desde x40035; en reposo avanzar al sol x40180/y397 y saltar al cristal x40185/y320. No hay llave, farol ni elemento de secreto condicionado a la pesa."
     },
     {
       "id": "sala_15",
@@ -238,7 +247,7 @@
         "losa_vertical",
         "lluvia_arena_ruinas"
       ],
-      "proposito": "Subir las dunas que descubre la descarga de arena existente, cruzar por la galería y recoger la llave; bajar por el lado opuesto. El cristal antiguo es opcional."
+      "proposito": "Elegir activar la descarga manual y subir las dunas físicas móviles o cruzar por abajo y ascender por el retorno. El cristal del mirador anterior se trasladó al contrafuerte opcional; la tercera llave conserva su sitio."
     },
     {
       "id": "sala_16",
@@ -370,7 +379,8 @@
   "validacion": {
     "funcional": [
       "Comprobar tres llaves automáticas, dos contactos de farol sin curación y tres claros físicos, salida y victoria persistida.",
-      "Pruebas de maniobras con mandos y colisiones reales, a 30/60 imágenes; recuperar desde ambos faroles y mantener secreto, IDs de colección y acceso al jefe."
+      "Pruebas de maniobras con mandos y colisiones reales, a 30/60 imágenes; recuperar desde ambos faroles y mantener secreto, IDs de colección y acceso al jefe.",
+      "Cruzar y retornar por ambas alturas, probar rescates y recogida del cristal histórico (también perfil recargado), preservando ID/contador y paso principal si se omite."
     ],
     "jugando": [
       "Pendiente primera partida del público objetivo en móvil y Windows físicos. Mantener el presupuesto histórico estimado, no deducirlo de la ruta automatizada."
@@ -381,7 +391,10 @@
       "game/data/worlds/world_03/secret_02.json",
       "docs/pruebas/ruinas/aceptacion.md",
       "tools/tests/test_ruins_optical_stress.gd · 76/76 a 30 y 60 imágenes; ensayos focales desde suelo firme con mandos clásicos/espejo y teclado, fauna aislada.",
-      "tools/tests/test_ruins_journey_routes.gd · recorrido integrado a verificar en CI final."
+      "tools/tests/test_ruins_journey_routes.gd · recorrido integrado a verificar en CI final.",
+      "tools/tests/test_ruins_route_variation.gd · sonda de apoyo y retorno con contactos táctiles reales normal/espejo, fauna aislada para medir geometría; rutas completas vivas comprobadas aparte.",
+      "docs/pruebas/ruinas-v2/recorridos.md · auditoría de repetición, posición de premios y pruebas reproducibles; no es una partida humana.",
+      "Pasada espacial candidata eda8dac: 135/135 geometría principal60; 139/139 alternativa30; táctil vivo normal60 132/132 y espejo30 136/136; idas y retornos focales 130/130 a ambas cadencias. Ver informe de revisión para límites y revisión posterior."
     ]
   },
   "zonas_secretas": [
@@ -440,15 +453,19 @@
     {
       "id": "cristal_3",
       "dificultad": "intermedia",
-      "segmento_id": "sala_15",
+      "segmento_id": "sala_14",
       "opcional": true,
-      "obtencion": "Alcanzar desvío opcional sobre el acceso a la llave.",
+      "obtencion": "Saltar a la repisa opcional, esperar el reposo de la pesa desde borde seguro, caminar al extremo derecho y realizar un salto voluntario corto o completo. Volver a suelo sin bloquear el camino de llave.",
       "recompensa": "Cristal de arenisca permanente.",
-      "persistencia": "ID estable por nivel y coordenadas; no se pierde al morir ni al rejugar.",
+      "persistencia": "Misma ID histórica por nivel/coordenadas de origen, independiente de la posición física nueva. La recogida anterior sigue válida; no se pierde al morir ni al rejugar.",
       "id_runtime": "world_03_level_02/crystal/45915/65",
       "posicion_runtime_base": [
         42840,
         65
+      ],
+      "posicion_runtime": [
+        40185,
+        320
       ]
     },
     {
@@ -492,6 +509,34 @@
       "obtencion": "Descender por las repisas de retorno de la galería abierta.",
       "recompensa": "Pieza de arenisca de colección ya presupuestada, no añade contador de llaves.",
       "persistencia": "Mismo ID histórico de colección, la nueva posición no duplica el premio en perfiles anteriores."
+    },
+    {
+      "id": "sol_cantera_3_2",
+      "segmento_id": "sala_06",
+      "opcional": true,
+      "dificultad": "comun",
+      "id_runtime": "world_03_level_02/leaf/18260/551",
+      "posicion_runtime": [
+        17500,
+        369
+      ],
+      "obtencion": "Alcanzar la cornisa superior de la cantera; la losa inferior permite omitirla.",
+      "recompensa": "Sol de arenisca ya presupuestado, no concede ni consume llaves.",
+      "persistencia": "Mismo roster histórico e ID permanente; posición nueva sin duplicar la colección del perfil."
+    },
+    {
+      "id": "sol_contrafuerte_3_2",
+      "segmento_id": "sala_14",
+      "opcional": true,
+      "dificultad": "comun",
+      "id_runtime": "world_03_level_02/leaf/43350/551",
+      "posicion_runtime": [
+        40180,
+        397
+      ],
+      "obtencion": "Esperar el reposo de la pesa y alcanzar la salida alta fuera de su barrido.",
+      "recompensa": "Sol de arenisca ya presupuestado, no concede ni consume llaves.",
+      "persistencia": "Mismo roster histórico e ID permanente; posición nueva sin duplicar la colección del perfil."
     }
   ],
   "nota_control": "El comprobador de fichas v2 aún exige los tres cortes históricos de autoría. En la escena real únicamente los marcados jugable:true son faroles interactivos; el central es un claro físico sin sensor ni curación.",
@@ -502,6 +547,6 @@
     "cristales": 4,
     "fragmentos": 0,
     "limite": 100,
-    "nota": "Inventario contrastado en escena de campaña integrada; dos piezas comunes señalan la nueva decisión conservando sus IDs. El total no aumenta."
+    "nota": "Inventario contrastado en escena real: dos soles ópticos anteriores y dos de las nuevas decisiones espaciales, más un cristal histórico reubicado. El total y todos los IDs activos se conservan; ningún premio condiciona la salida."
   }
 }
