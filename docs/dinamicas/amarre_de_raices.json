@@ -1,0 +1,79 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "estado": "implementada",
+  "dependencias": [
+    {
+      "id": "controles_existentes",
+      "estado": "implementada",
+      "detalle": "Movimiento clásico y espejo, salto doble, agacharse, Acción separada y pausa; sin botón nuevo."
+    }
+  ],
+  "minutos_estimados": [
+    0.2,
+    0.85
+  ],
+  "dificultad": "Se aprende en seguro, luego se combina. No se exige acertar a la primera. Presupuesto de autoría, no duración humana verificada.",
+  "persistencia": {
+    "al_morir": "Conserva llaves del intento y colección; rearma el tramo posterior al farol sin curación al activarlo.",
+    "al_cerrar": "Reinicia la posición y mecanismos del intento, conserva colección y resultados.",
+    "al_rejugar": "Restablece ciclos de la aventura; no duplica IDs recogidos."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Formas de la cubierta, raíz física, dirección de estela y movimiento del nivel del agua.",
+    "equivalencia_visual_sonora": "No exige sonido; aviso por movimiento y silueta.",
+    "legibilidad_movil": "Cámara anticipa apoyos y agua en pantalla compacta; no zoom dinámico.",
+    "ajustes_control": "Gestos y cruceta actuales, espejo, teclado, mando, pausa y movimiento reducido."
+  },
+  "controles": {
+    "tactil": "Desplaza el peso con la zona de dirección, pulsa Salto para embarcar o apearte; Acción queda separada.",
+    "teclado": "Dirección y Salto, agacharse cuando procede.",
+    "mando": "Dirección, Salto y abajo, sin asignaciones nuevas."
+  },
+  "id": "amarre_de_raices",
+  "nombre": "El amarre de la llave",
+  "objetivo": "Aprender a gobernar el tronco por peso, frenar y atracar a la raíz auténtica para alcanzar la segunda llave de 6-1.",
+  "aprendizaje": {
+    "presentacion": "Canal de ensayo sin techo; estela y centro reconocibles.",
+    "practica": "Caminar hacia proa, retroceder al centro para frenar y carga de popa para volver.",
+    "combinacion": "Tras el claro central, nuevo canal y raíz real y562 antes de la escalera hacia la segunda llave."
+  },
+  "reglas": {
+    "activacion": "El contacto real de pie desplaza el equilibrio del cuerpo animable. El peso cambia la aceleración, inmersión y cabeceo.",
+    "exito": "Atracar y saltar a la raíz de la orilla, continuar al ascenso ya existente.",
+    "fallo": "Saltar antes del amarre puede alcanzar las raíces bajas laterales; caer a fango profundo conserva la pérdida de vida y farol.",
+    "recuperacion": "Desde ambos márgenes la balsa vacía acude; el jugador puede saltar desde los apoyos bajos reales."
+  },
+  "feedback": [
+    "Estela proporcional a velocidad, amarre y cuerda conectados, borde de raíz visible.",
+    "Premios opcionales históricos señalan la llegada sin llave adicional."
+  ],
+  "recompensa": "Paso físico hacia llave existente; no altera su ID ni el inventario.",
+  "fuentes": [
+    {
+      "ruta": "docs/specs/gameplay/06-pantano.md",
+      "revision": "d51c74f7b87c44179d32bb4a8e9e74c7994a12ff",
+      "observacion": "Encargo de las tres aventuras."
+    },
+    {
+      "ruta": "game/features/levels/biomes/root_swamp.gd",
+      "revision": "codex/gameplay-pantano",
+      "observacion": "Componente físico de la escena real."
+    }
+  ],
+  "validacion": {
+    "funcional": [
+      "Embarcar, frenar, invertir, esperar en proa sin mantener arrastre, desembarcar y regresar.",
+      "Cámara revela raíz de rescate y descanso con los mandos normales/espejados."
+    ],
+    "jugando": [
+      "Pendiente primera partida de público objetivo en teléfono físico y Windows físico."
+    ],
+    "evidencias": [
+      "tools/tests/test_swamp_touch_maneuvers.gd",
+      "tools/tests/test_swamp_journey_routes.gd",
+      "tools/tests/test_swamp_camera_preview.gd",
+      "tools/tests/test_swamp_dynamic_physics.gd"
+    ]
+  }
+}

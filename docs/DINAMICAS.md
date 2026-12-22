@@ -277,3 +277,15 @@ en aprendizaje de [manga y balcón](dinamicas/manga_balcon_cielo.json),
 [descenso a sotavento con rescate](dinamicas/frente_sotavento_cielo.json).
 Conserva parapente, llaves, faroles, secretos y controles de la campaña;
 la cámara anticipa aterrizajes en este mundo. [Integración y pruebas](pruebas/cielo/README.md).
+
+## Pantano de Raíces · revisión de navegación viva
+
+[Spec 06](specs/gameplay/06-pantano.md): tres decisiones diferenciadas:
+[amarre físico por peso hacia la llave](dinamicas/amarre_de_raices.json),
+[marea autónoma con desembarco al vado](dinamicas/marea_viva_del_muelle.json) y
+[compuerta de contrapeso con raudal bajo rama/remanso](dinamicas/compuerta_del_raudal.json).
+Se conserva la [balsa bajo carga](dinamicas/balsa_manglar_cargada.json) y
+se diferencia la oportunidad de las tres aventuras sin añadir nuevos mandos.
+La fauna local anuncia el barro y el agua; el jugador puede evitar el ataque.
+No se cambia el secreto, el premio, la llave, el guardado o el jefe de otro mundo.
+[Integración y pruebas](pruebas/pantano/README.md).

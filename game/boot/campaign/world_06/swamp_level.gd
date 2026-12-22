@@ -182,6 +182,8 @@ func _swamp_story_below_hud() -> void:
 	var title: Label = banner.get("title_label")
 	var line: Label = banner.get("line_label")
 	if is_instance_valid(title) and is_instance_valid(line):
+		panel.size.x = _swamp_notice_width()
+		panel.position.x = _swamp_notice_x(panel.size.x)
 		var text_width := panel.size.x - 34.0
 		title.add_theme_font_size_override("font_size", 19)
 		line.add_theme_font_size_override("font_size", 17)
@@ -199,3 +201,31 @@ func _swamp_story_below_hud() -> void:
 func _swamp_refresh_story_slot() -> void:
 	if is_instance_valid(_story_trail):
 		_on_story_notice_visibility(bool(_story_trail.call("notice_visible")))
+
+
+
+func _layout_reward_toast() -> void:
+	super._layout_reward_toast()
+	if not is_instance_valid(_reward_toast) or not is_instance_valid(_top_panel):
+		return
+	var small := get_viewport_rect().size.y < 440.0
+	_reward_toast.add_theme_font_size_override("font_size", 17 if small else 20)
+	if small:
+		# La banda de ancho completo tapa la cabeza en un lienzo de 360px.
+		# El mismo mensaje sigue siendo un botón de colección; usar una
+		# banda lateral lejos de Diego y conservar el centro jugable.
+		var width := _swamp_notice_width()
+		_reward_toast.position = Vector2(_swamp_notice_x(width), _top_panel.get_global_rect().end.y + 12.0)
+		_reward_toast.size = Vector2(width, 72.0)
+
+
+func _swamp_notice_width() -> float:
+	return minf(320.0, get_viewport_rect().size.x * 0.42)
+
+
+func _swamp_notice_x(width: float) -> float:
+	var view := get_viewport_rect()
+	var at := view.get_center().x
+	if is_instance_valid(player):
+		at = player.get_global_transform_with_canvas().origin.x
+	return view.position.x + 16.0 if at > view.get_center().x else view.end.x - width - 16.0

@@ -1,0 +1,79 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "estado": "implementada",
+  "dependencias": [
+    {
+      "id": "controles_existentes",
+      "estado": "implementada",
+      "detalle": "Movimiento clásico y espejo, salto doble, agacharse, Acción separada y pausa; sin botón nuevo."
+    }
+  ],
+  "minutos_estimados": [
+    0.2,
+    0.85
+  ],
+  "dificultad": "Se aprende en seguro, luego se combina. No se exige acertar a la primera. Presupuesto de autoría, no duración humana verificada.",
+  "persistencia": {
+    "al_morir": "Conserva llaves del intento y colección; rearma el tramo posterior al farol sin curación al activarlo.",
+    "al_cerrar": "Reinicia la posición y mecanismos del intento, conserva colección y resultados.",
+    "al_rejugar": "Restablece ciclos de la aventura; no duplica IDs recogidos."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Formas de la cubierta, raíz física, dirección de estela y movimiento del nivel del agua.",
+    "equivalencia_visual_sonora": "No exige sonido; aviso por movimiento y silueta.",
+    "legibilidad_movil": "Cámara anticipa apoyos y agua en pantalla compacta; no zoom dinámico.",
+    "ajustes_control": "Gestos y cruceta actuales, espejo, teclado, mando, pausa y movimiento reducido."
+  },
+  "controles": {
+    "tactil": "Desplaza el peso con la zona de dirección, pulsa Salto para embarcar o apearte; Acción queda separada.",
+    "teclado": "Dirección y Salto, agacharse cuando procede.",
+    "mando": "Dirección, Salto y abajo, sin asignaciones nuevas."
+  },
+  "id": "marea_viva_del_muelle",
+  "nombre": "Marea viva del muelle",
+  "objetivo": "Decidir cuándo abandonar la balsa y cruzar el lecho de raíces que descubre el agua, o subir por raíces altas.",
+  "aprendizaje": {
+    "presentacion": "El horizonte del agua cambia lentamente; raíces secas o sumergidas y burbujas anticipan el paso.",
+    "practica": "En pleamar embarcar; al bajar, saltar de verdad al vado o elegir raíces altas desde la orilla.",
+    "combinacion": "Una entrada de Lodolapo en el vado, avisada antes de contacto, obliga a leer cuándo saltar o remontar la raíz."
+  },
+  "reglas": {
+    "activacion": "Ciclo de marea en tiempo físico; el mando de agacharse sobre la raíz de orilla permite anticipar el ciclo.",
+    "exito": "El lecho emerge con colisión; salir por un extremo o por las raíces altas.",
+    "fallo": "La pleamar no retira el apoyo utilizado ni atrapa al jugador; no hay daño súbito al emerger el monstruo.",
+    "recuperacion": "Al subir el nivel, el tronco vuelve a la orilla accesible. Puede recorrer el camino inverso; la balsa encallada espera a flotar."
+  },
+  "feedback": [
+    "Nivel y estela en la misma cota física que la cubierta; el agua no es una pared vertical.",
+    "Burbujas y salida gradual del depredador sin daño inmediato."
+  ],
+  "recompensa": "Dos maneras de continuar hacia las tres llaves, colección original.",
+  "fuentes": [
+    {
+      "ruta": "docs/specs/gameplay/06-pantano.md",
+      "revision": "d51c74f7b87c44179d32bb4a8e9e74c7994a12ff",
+      "observacion": "Encargo de las tres aventuras."
+    },
+    {
+      "ruta": "game/features/levels/biomes/swamp_tide_crossing.gd",
+      "revision": "codex/gameplay-pantano",
+      "observacion": "Componente físico de la escena real."
+    }
+  ],
+  "validacion": {
+    "funcional": [
+      "Esperar un ciclo completo, reembarcar desde ambas orillas, pausa y retorno tras perder balsa.",
+      "Verificar que la subida conserva el vado ocupado y comprobar el ataque avisado."
+    ],
+    "jugando": [
+      "Pendiente primera partida de público objetivo en teléfono físico y Windows físico."
+    ],
+    "evidencias": [
+      "tools/tests/test_swamp_dynamic_physics.gd",
+      "tools/tests/test_swamp_fauna.gd",
+      "tools/tests/test_swamp_journey_routes.gd",
+      "tools/tests/test_swamp_camera_preview.gd"
+    ]
+  }
+}

@@ -19,6 +19,16 @@
       "ruta": "game/data/worlds/world_06/secret_02.json",
       "revision": "2026-12-12",
       "observacion": "Ubicación y actividad aprobadas; datos del ramal opcional."
+    },
+    {
+      "ruta": "docs/specs/gameplay/06-pantano.md",
+      "revision": "d51c74f7b87c44179d32bb4a8e9e74c7994a12ff",
+      "observacion": "Encargo de las tres aventuras; mantener llaves, faroles, secretos y colección."
+    },
+    {
+      "ruta": "game/features/levels/biomes/swamp_journey_stage.gd",
+      "revision": "codex/gameplay-pantano",
+      "observacion": "Composición de las aventuras reales, ámbito exclusivo Pantano."
     }
   ],
   "mundo_id": "world_06",
@@ -27,7 +37,9 @@
   "desbloqueo_requiere": [
     "world_06_level_01"
   ],
-  "dinamicas_nuevas_obligatorias": [],
+  "dinamicas_nuevas_obligatorias": [
+    "marea_viva_del_muelle"
+  ],
   "segmentos": [
     {
       "id": "pantano_00",
@@ -38,9 +50,9 @@
         1.69
       ],
       "dinamicas": [
-        "troncos_viajeros"
+        "balsa_manglar_cargada"
       ],
-      "proposito": "Subir al tronco cuando se detiene y cruzar el cauce sin exigir carrera."
+      "proposito": "Reconocer rumbo y estela; viajar en tronco."
     },
     {
       "id": "pantano_01",
@@ -51,7 +63,7 @@
         1.64
       ],
       "dinamicas": [
-        "patrulla_de_terron",
+        "fauna_del_manglar",
         "doble_salto"
       ],
       "proposito": "Cruzar el tramo entre apoyos separados o evitar guardianes por la arena."
@@ -84,17 +96,17 @@
     },
     {
       "id": "pantano_04",
-      "nombre": "Los troncos viajeros",
+      "nombre": "El muelle de marea viva",
       "principal": true,
       "minutos_estimados": [
         1.5,
         1.74
       ],
       "dinamicas": [
-        "saltos_plataformas",
-        "doble_salto"
+        "marea_viva_del_muelle",
+        "fauna_del_manglar"
       ],
-      "proposito": "Cruzar con tres saltos cortos y recuperables entre raíces."
+      "proposito": "Esperar, desembarcar a las raíces al bajar el agua, elegir camino alto o salir del vado cuando burbujee el barro."
     },
     {
       "id": "pantano_05",
@@ -124,14 +136,14 @@
     },
     {
       "id": "pantano_07",
-      "nombre": "El remanso de los Nóctilos",
+      "nombre": "El remanso de los Nenúflig",
       "principal": true,
       "minutos_estimados": [
         1.45,
         1.64
       ],
       "dinamicas": [
-        "patrulla_de_terron",
+        "fauna_del_manglar",
         "doble_salto"
       ],
       "proposito": "Cruzar el tramo entre apoyos separados o evitar guardianes por la arena."
@@ -145,9 +157,9 @@
         2.04
       ],
       "dinamicas": [
-        "lianas_oscilantes"
+        "balsa_manglar_cargada"
       ],
-      "proposito": "Balancear y soltar entre lianas para cruzar; orillas visibles y accesibles al volver."
+      "proposito": "El canal largo de retorno conserva el tronco y los apoyos físicos."
     },
     {
       "id": "pantano_09",
@@ -158,9 +170,9 @@
         1.69
       ],
       "dinamicas": [
-        "troncos_viajeros"
+        "balsa_manglar_cargada"
       ],
-      "proposito": "Subir al tronco cuando se detiene y cruzar el cauce sin exigir carrera."
+      "proposito": "Volver a gobernar el tronco en el canal de la dársena."
     },
     {
       "id": "pantano_10",
@@ -221,7 +233,7 @@
   ],
   "salida": {
     "condicion": "tres_llaves",
-    "descripcion": "Portón del manglar en (39660,600), sin requisito de cristales o secretos.",
+    "descripcion": "Portón del manglar en x=37535, y=600 (ruta compactada real), sin requisito de cristales o secretos.",
     "retorno_objetivos_pendientes": true
   },
   "puntos_control": [
@@ -232,7 +244,12 @@
       "posicion": [
         9415,
         600
-      ]
+      ],
+      "posicion_runtime": [
+        9415,
+        600
+      ],
+      "jugable": true
     },
     {
       "id": "farol_2",
@@ -241,7 +258,12 @@
       "posicion": [
         20065,
         600
-      ]
+      ],
+      "posicion_runtime": [
+        17940,
+        600
+      ],
+      "jugable": false
     },
     {
       "id": "farol_3",
@@ -250,7 +272,12 @@
       "posicion": [
         29635,
         600
-      ]
+      ],
+      "posicion_runtime": [
+        27510,
+        600
+      ],
+      "jugable": true
     }
   ],
   "intervalo_maximo_faroles_minutos": 6.2,
@@ -267,24 +294,30 @@
     "al_morir": "Mantener llaves y colección; reconstruir mecanismos resueltos anteriores al farol y rearmar los posteriores, sus herramientas y enemigos.",
     "al_cerrar": "Conservar colección, equipo y resultados. Reiniciar posición, llaves y mecanismos; no guarda el intento.",
     "al_rejugar": "Nuevo intento con las tres llaves y mecanismos. Mantener colección por ID sin duplicados y la ropa obtenida.",
-    "al_activar_punto_control": "Guardar reaparición y progreso anterior sin cambiar las vidas actuales ni su máximo; tres puntos por nivel."
+    "al_activar_punto_control": "Solo los dos faroles jugables guardan reaparición y progreso anterior sin cambiar las vidas actuales ni su máximo; el claro central solo es refugio físico."
   },
   "accesibilidad": {
     "senales_no_solo_color": "Lianas, pilares visibles, raíz de aterrizaje y ayudas en pausa; faroles sobre tierra firme.",
     "equivalencia_visual_sonora": "Objetivos y ayudas no dependen del audio; instrucciones en pausa, HUD con nombres accesibles e iconos con cantidades.",
     "legibilidad_movil": "Selector adaptable al área segura, foco visible y botones mayores de 48 px. Sin nuevos rótulos flotantes en el escenario.",
-    "ajustes_control": "Mismos toques, doble salto, trepa manual, lanzamiento aéreo, teclado y mando. Movimiento reducido y volumen conservados."
+    "ajustes_control": "Gestos clásicos, Acción separada, espejo, cruceta, doble salto, teclado y mando; sin botón nuevo. Movimiento reducido y volumen conservados."
   },
   "validacion": {
     "funcional": [
-      "La prueba comprueba las llaves, faroles y salida reales; aísla combate y reposiciona entre retos."
+      "La prueba comprueba las llaves, faroles y salida reales; aísla combate y reposiciona entre retos.",
+      "Recorrido integrado de inicio a meta a 30/60, nueve llaves, dos faroles jugables por aventura, pausa y reintento; ambas rutas y guardado v1."
     ],
     "jugando": [
       "Pendiente primera partida de público objetivo y dispositivos físicos."
     ],
     "evidencias": [
       "Godot 4.7.2: 47 comprobaciones de tres escenas, 0 fallos; tools/tests/test_world_06_routes.gd.",
-      "docs/worlds/world_06.md"
+      "docs/worlds/world_06.md",
+      "tools/tests/test_swamp_journey_routes.gd",
+      "tools/tests/test_swamp_revision_scope.gd",
+      "tools/tests/test_swamp_dynamic_physics.gd",
+      "tools/tests/test_swamp_touch_maneuvers.gd",
+      "tools/tests/test_swamp_camera_preview.gd"
     ]
   },
   "zonas_secretas": [
@@ -351,5 +384,6 @@
       "persistencia": "Colección local por ID, sin duplicados.",
       "id_persistente": "world_06_level_02/crystal/35083/167"
     }
-  ]
+  ],
+  "nota_vigente": "Los tres claros de autoría siguen en el esquema v2 y conservan sus posiciones físicas; solo los dos extremos son faroles interactivos, el central no guarda ni cura. Las posiciones runtime son compactadas; las de autoría se conservan. El mapa de main permite elegir las 24 aventuras y los ocho jefes desde una partida nueva. Los requisitos enumeran secuencia narrativa histórica, no bloqueo actual. El presupuesto 18–22 min es una estimación histórica, no duración humana verificada."
 }

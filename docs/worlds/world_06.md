@@ -1,5 +1,11 @@
 # Pantano de Raíces
 
+## Revisión actual de la navegación (0.45)
+
+La campaña actual permite elegir las 24 aventuras y los ocho guardianes desde una partida nueva. Los secretos de Pantano continúan aprobados (sin alterar su ubicación ni actividad) y las nueve llaves conservan sus posiciones. Cada aventura tiene dos faroles jugables no curativos y tres claros físicos de autoría. La revisión de 6-1/2/3 añade un amarre de raíz antes de la llave, una marea autónoma con elección raíz/balsa, y un contrapeso del raudal con rama sólida baja y remanso alto. [Pruebas, detalles y alcance de esta revisión](../pruebas/pantano/README.md).
+
+## Antecedentes de campaña (descripción histórica)
+
 Tres rutas principales construidas con la física y los controles existentes. La entrada normal a 6-1 depende de vencer al jefe del mundo 5. Cada victoria abre la aventura siguiente. Los tres secretos y el jefe Manglón fueron aprobados por Ramón el 12 de diciembre de 2026 y tienen datos propios. Los secretos no son requisito de las llaves.
 
 | Aventura | Recorrido principal | Secreto opcional aprobado |
