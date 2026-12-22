@@ -5,6 +5,7 @@ extends Node2D
 
 const OPTICS := preload("res://game/features/levels/biomes/solar_optics.gd")
 const VIS := preload("res://game/features/levels/biomes/solar_ruins_art.gd")
+const V2_ART := preload("res://game/features/levels/biomes/solar_ruins_v2_art.gd")
 const STONE := preload("res://game/features/levels/biomes/campaign_stone_edges.gd")
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const WIDTH := 870.0
@@ -55,6 +56,16 @@ const RETURN_LEDGES := [
 	Rect2(740, 526, 130, 30),
 ]
 const LIFT_DECK := Rect2(-73, 0, 146, 26)
+# Las dos bandejas conservan su cota de apoyo en vacío; la primera
+# empieza justo al final del nicho, sin dos superficies coplanares.
+const TRAY_BASES := [Rect2(151, 535, 158, 26), Rect2(221, 454, 183, 26)]
+const TRAY_RISES := [32.0, 34.0]
+const COUNTER_X := 455.0
+const COUNTER_TOP := 415.0
+const COUNTER_BOTTOM := 478.0
+const COUNTER_DECK := Rect2(-30, 0, 60, 18)
+const PREVIEW_X := 57.0
+const PREVIEW_Y := 7.0
 
 var stage: ForestStage
 var phase: int
@@ -65,6 +76,8 @@ var _rock: StaticBody2D
 var _upper: CollisionShape2D
 var _lower: CollisionShape2D
 var _lift: AnimatableBody2D
+var _counterweight: AnimatableBody2D
+var _sand_trays: Array[AnimatableBody2D] = []
 var _furniture: Node2D
 var _opening := 0.0
 var _hint := false
@@ -98,6 +111,14 @@ var _upper_angle := 0.0
 var lift_fraction := 0.0
 var locked := false
 var weight_held := false
+# Anticipación de un giro que todavía no se ha accionado. Su traza
+# es puramente de lectura, jamás entra en el cómputo de los receptores.
+var preview_control := -1
+var preview_route := -1
+var preview_mirror := -1
+var preview_normal := 0.0
+var preview_clear := false
+var _upper_alignment_preview := false
 
 
 func _ready() -> void:
@@ -115,19 +136,21 @@ func _ready() -> void:
 	for ledge: Rect2 in RETURN_LEDGES:
 		_block(_rock, ledge, true)
 	if phase == 2:
-		for ledge: Rect2 in SAND_LEDGES:
-			_block(_rock, ledge, true)
+		_block(_rock, SAND_LEDGES[2], true)
 		_block(_rock, NICHE, true)
+		for index in TRAY_BASES.size():
+			var base: Rect2 = TRAY_BASES[index]
+			var support := _moving_deck(Vector2(base.get_center().x, base.position.y - float(TRAY_RISES[index]) * sand_cover[index]),
+				Rect2(-base.size.x * 0.5, 0.0, base.size.x, base.size.y))
+			_sand_trays.append(support)
 		_selector_angle = _selector_angle_for(-1)
 	else:
 		for ledge: Rect2 in WEIGHT_LEDGES:
 			_block(_rock, ledge, true)
-		_lift = AnimatableBody2D.new()
-		_lift.collision_layer = 1
-		_lift.collision_mask = 0
-		_lift.position = Vector2(WEIGHT_HIGH_X, LIFT_FLOOR)
-		add_child(_lift)
-		_block(_lift, LIFT_DECK, true)
+		_lift = _moving_deck(Vector2(WEIGHT_HIGH_X, LIFT_FLOOR), LIFT_DECK)
+		# Torno reductor: carrera invertida de 63px. El apoyo no cruza
+		# la repisa superior y deja libre la cápsula en el pedal.
+		_counterweight = _moving_deck(Vector2(COUNTER_X, COUNTER_TOP), COUNTER_DECK)
 		_lower_angle = _weight_angle_for(0, 0)
 		_upper_angle = _weight_angle_for(1, 0)
 	_furniture = Node2D.new()
@@ -148,6 +171,56 @@ func _block(body: PhysicsBody2D, rect: Rect2, step := false) -> CollisionShape2D
 	piece.one_way_collision_margin = 8.0
 	body.add_child(piece)
 	return piece
+
+
+func _moving_deck(at: Vector2, deck: Rect2) -> AnimatableBody2D:
+	var body := AnimatableBody2D.new()
+	body.collision_layer = 1
+	body.collision_mask = 0
+	body.position = at
+	add_child(body)
+	_block(body, deck, true)
+	return body
+
+
+func _reset_deck(body: AnimatableBody2D, at: Vector2) -> void:
+	body.sync_to_physics = false
+	body.position = at
+	body.reset_physics_interpolation()
+	body.sync_to_physics = true
+
+
+func sand_tray_rect(index: int) -> Rect2:
+	var base: Rect2 = TRAY_BASES[index]
+	return Rect2(Vector2(base.position.x, _sand_trays[index].position.y), base.size)
+
+
+func counterweight_rect() -> Rect2:
+	return Rect2(_counterweight.position + COUNTER_DECK.position, COUNTER_DECK.size) if is_instance_valid(_counterweight) else Rect2()
+
+
+func support_targets() -> Array[Vector2]:
+	var points: Array[Vector2] = []
+	if phase == 2:
+		points.append(Vector2(NICHE.get_center().x, NICHE.position.y))
+		for tray in _sand_trays:
+			points.append(tray.position)
+		points.append(Vector2(SAND_LEDGES[2].get_center().x, CREST))
+	else:
+		for ledge: Rect2 in WEIGHT_LEDGES:
+			points.append(Vector2(ledge.get_center().x, ledge.position.y))
+		if is_instance_valid(_lift):
+			points.append(_lift.position)
+		if is_instance_valid(_counterweight):
+			points.append(_counterweight.position)
+	if passage != CLOSED:
+		for ledge: Rect2 in RETURN_LEDGES:
+			points.append(Vector2(ledge.get_center().x, ledge.position.y))
+	return points
+
+
+func upper_alignment_preview() -> bool:
+	return _upper_alignment_preview
 
 
 func control_points() -> Array[Vector2]:
@@ -172,11 +245,15 @@ func receiver_positions() -> Array[Vector2]:
 
 
 func camera_preview_points() -> Array[Vector2]:
+	var points: Array[Vector2]
 	if phase == 2:
-		return [SAND_SOURCE, SELECTOR, SAND_MIRRORS[0], SAND_MIRRORS[1],
+		points = [SAND_SOURCE, SELECTOR, SAND_MIRRORS[0], SAND_MIRRORS[1],
 			SAND_RECEIVER, NICHE.get_center(), Vector2(295, BASE), _sand_outlet(0), _sand_outlet(1)]
-	return [WEIGHT_SOURCE_LOW, WEIGHT_SOURCE_HIGH, WEIGHT_MIRROR_LOW,
-		mirror_positions()[1], WEIGHT_RECEIVERS[0], WEIGHT_RECEIVERS[1], control_points()[2]]
+	else:
+		points = [WEIGHT_SOURCE_LOW, WEIGHT_SOURCE_HIGH, WEIGHT_MIRROR_LOW,
+			mirror_positions()[1], WEIGHT_RECEIVERS[0], WEIGHT_RECEIVERS[1], control_points()[2]]
+	points.append_array(support_targets())
+	return points
 
 
 func orientation(index: int) -> int:
@@ -240,8 +317,13 @@ func _physics_process(delta: float) -> void:
 	if not _reduced:
 		_clock = fmod(_clock + delta, 120.0)
 	_read_controls(hero, at, delta)
+	preview_control = _near_control(hero, at)
+	preview_route = -1
+	preview_mirror = -1
+	preview_clear = false
 	if phase == 2:
 		_update_sand(at, delta)
+		_move_sand_trays()
 		_selector_angle = move_toward(_selector_angle, _selector_angle_for(selected_route), delta * TURN_SPEED)
 		_read_sand_beams()
 		if passage == CLOSED:
@@ -259,7 +341,7 @@ func _physics_process(delta: float) -> void:
 		if not locked:
 			# Dos fuentes independientes deben acertar físicamente a la vez,
 			# incluida la cota REAL de la losa (sin adelantar al servidor).
-			var at_top := absf(_lift.position.y - CREST) <= 1.0 and lift_fraction >= 0.999
+			var at_top := absf(_lift.position.y - CREST) <= 1.0 and absf(_counterweight.position.y - COUNTER_BOTTOM) <= 1.0 and lift_fraction >= 0.999
 			var steady := absf(_lower_angle - _weight_angle_for(0, lower_orientation)) < 0.01 and absf(_upper_angle - _weight_angle_for(1, upper_orientation)) < 0.01
 			if weight_held and at_top and steady and receiver_hits[0] and receiver_hits[1]:
 				_lock_hold = minf(LOCK_HOLD, _lock_hold + delta)
@@ -275,11 +357,15 @@ func _physics_process(delta: float) -> void:
 	# Retén el decorado inmóvil en modo reducido; nunca congeles
 	# una etapa del vuelco, presión, apertura o aviso. El resto del
 	# polvo se actualiza a 18 Hz y tiene un ámbito por sala.
+	var support_heights: Array[int] = []
+	for point in support_targets():
+		support_heights.append(roundi(point.y * 2.0))
 	var state := hash([int(_selector_angle * 40), int(_lower_angle * 40),
 		int(_upper_angle * 40), int(lift_fraction * 100), int(_opening * 100),
 		int(sand_cover[0] * 100), int(sand_cover[1] * 100), next_spill,
 		warning_remaining > 0.0, falling, int(_press * 25.0), _control,
-		int(_light_hold * 20.0), int(_lock_hold * 20.0), locked, receiver_hits])
+		int(_light_hold * 20.0), int(_lock_hold * 20.0), locked, receiver_hits,
+		preview_control, preview_route, preview_mirror, preview_clear, _upper_alignment_preview, support_heights])
 	if state != _draw_state or (not _reduced and _redraw_clock <= 0.0):
 		_draw_state = state
 		_redraw_clock = 0.055
@@ -288,6 +374,25 @@ func _physics_process(delta: float) -> void:
 
 func _on_control(hero: DiegoPlayer, at: Vector2, point: Vector2) -> bool:
 	return hero.is_on_floor() and hero.crouching and hero.controls.held(&"crouch") and absf(hero.controls.horizontal()) < 0.22 and absf(at.x - point.x) <= 33.0 and absf(at.y - point.y) <= 5.5
+
+
+func _near_control(hero: DiegoPlayer, at: Vector2) -> int:
+	if (phase == 3 and locked) or not hero.is_on_floor() or absf(hero.controls.horizontal()) > 0.40:
+		return -1
+	var points := control_points()
+	var closest := -1
+	var distance := PREVIEW_X + 1.0
+	for i in points.size():
+		if phase == 3 and i == 2:
+			continue
+		if phase == 2 and i == 2 and passage == CLOSED:
+			continue
+		var point := points[i]
+		var dx := absf(at.x - point.x)
+		if absf(at.y - point.y) <= PREVIEW_Y and dx <= PREVIEW_X and dx < distance:
+			distance = dx
+			closest = i
+	return closest
 
 
 func _read_controls(hero: DiegoPlayer, at: Vector2, delta: float) -> void:
@@ -344,6 +449,14 @@ func _update_sand(at: Vector2, delta: float) -> void:
 	sand_elapsed += delta
 
 
+func _move_sand_trays() -> void:
+	for i in _sand_trays.size():
+		var base: Rect2 = TRAY_BASES[i]
+		# La cota del montón cambia con la MISMA arena que tapa los
+		# reflectores. Los cuerpos son animables y transportan el pie real.
+		_sand_trays[i].position = Vector2(base.get_center().x, base.position.y - float(TRAY_RISES[i]) * sand_cover[i])
+
+
 func _read_sand_beams() -> void:
 	var blockers: Array[PackedVector2Array] = [_sand_poly(0), _sand_poly(1)]
 	var incoming := OPTICS.aim(self, SAND_SOURCE, SELECTOR, blockers)
@@ -360,17 +473,31 @@ func _read_sand_beams() -> void:
 	# borde parcial de su montura siga asomando por la arena.
 	var hit := int(outgoing.hit)
 	if hit >= 0 and not is_blocked(hit):
-		var mirror: Vector2 = SAND_MIRRORS[hit]
-		var normal := OPTICS.normal_angle(SELECTOR, mirror, SAND_RECEIVER)
+		var mirror: Vector2 = outgoing.to
+		var normal := OPTICS.normal_angle(SELECTOR, SAND_MIRRORS[hit], SAND_RECEIVER)
 		var reflected_ray := OPTICS.trace(self, mirror, OPTICS.reflected((mirror - SELECTOR).normalized(), normal),
 			PackedVector2Array([SAND_RECEIVER]), blockers, 430.0, OPTICS.RECEIVER_RADIUS, LIGHT_BOUNDS)
 		beam_paths.append(reflected_ray)
 		receiver_lit = int(reflected_ray.hit) == 0
 		receiver_hits[hit] = receiver_lit
-	if selected_route >= 0 and absf(_selector_angle - _selector_angle_for(selected_route)) > 0.01:
-		var anticipated := OPTICS.trace(self, SELECTOR, OPTICS.reflected(incident, _selector_angle_for(selected_route)),
+	var turning := selected_route >= 0 and absf(_selector_angle - _selector_angle_for(selected_route)) > 0.01
+	# El siguiente detente se ve ANTES de pulsar, inclusive cuando la
+	# arena de la rama prevista le corta la luz. Mantener pulsado tras
+	# girar no anuncia otro giro hasta soltar.
+	if turning or (preview_control >= 0 and not _press_latched and (not receiver_lit or _press > 0.0 or passage != CLOSED)):
+		preview_route = selected_route if turning else (selected_route + 1) % 2
+		preview_normal = _selector_angle_for(preview_route)
+		var anticipated := OPTICS.trace(self, SELECTOR, OPTICS.reflected(incident, preview_normal),
 			PackedVector2Array(SAND_MIRRORS), blockers, 480.0, OPTICS.RECEIVER_RADIUS, LIGHT_BOUNDS)
 		beam_paths.append(OPTICS.preview(anticipated))
+		var next_hit := int(anticipated.hit)
+		if next_hit >= 0 and not is_blocked(next_hit):
+			var next_mirror: Vector2 = anticipated.to
+			var reflected_ray := OPTICS.trace(self, next_mirror,
+				OPTICS.reflected((next_mirror - SELECTOR).normalized(), OPTICS.normal_angle(SELECTOR, SAND_MIRRORS[next_hit], SAND_RECEIVER)),
+				PackedVector2Array([SAND_RECEIVER]), blockers, 430.0, OPTICS.RECEIVER_RADIUS, LIGHT_BOUNDS)
+			beam_paths.append(OPTICS.preview(reflected_ray))
+			preview_clear = int(reflected_ray.hit) == 0
 
 
 func _update_lift(hero: DiegoPlayer, at: Vector2, delta: float) -> void:
@@ -381,8 +508,10 @@ func _update_lift(hero: DiegoPlayer, at: Vector2, delta: float) -> void:
 	lift_fraction = move_toward(lift_fraction, goal, delta / (LIFT_SECONDS if weight_held else LOWER_SECONDS))
 	# Cambio monotónico y reversible de cota en la misma losa sólida.
 	# La palanca queda fuera de su proyección, el soporte es unilateral.
-	var y := lerpf(LIFT_FLOOR, CREST, smoothstep(0.0, 1.0, lift_fraction))
+	var ease_value := smoothstep(0.0, 1.0, lift_fraction)
+	var y := lerpf(LIFT_FLOOR, CREST, ease_value)
 	_lift.position = Vector2(WEIGHT_HIGH_X, y)
+	_counterweight.position = Vector2(COUNTER_X, lerpf(COUNTER_TOP, COUNTER_BOTTOM, ease_value))
 
 
 func _read_weight_beams() -> void:
@@ -404,20 +533,50 @@ func _read_weight_beams() -> void:
 		beam_paths.append(outgoing)
 		receiver_hits[i] = int(outgoing.hit) == 0
 		var chosen := _weight_angle_for(i, orientation(i))
-		if absf(mirror_angle - chosen) > 0.01:
-			var anticipated := OPTICS.trace(self, mirror, OPTICS.reflected(incident, chosen),
-				PackedVector2Array([WEIGHT_RECEIVERS[i]]), no_sand, 430.0, OPTICS.RECEIVER_RADIUS, LIGHT_BOUNDS)
+		var turning := absf(mirror_angle - chosen) > 0.01
+		# En el pedal bajo se anticipa la próxima orientación errada o
+		# acertada antes de presionar. Si ya hay luz, no invita a deshacerla
+		# hasta que Diego decida volver a presionar.
+		if i == 0 and not locked and (turning or (preview_control == 0 and not _press_latched and (not receiver_hits[0] or _press > 0.0))):
+			preview_route = orientation(0) if turning else (orientation(0) + 1) % 3
+			preview_mirror = 0
+			preview_normal = _weight_angle_for(0, preview_route)
+			var anticipated := OPTICS.trace(self, mirror, OPTICS.reflected(incident, preview_normal),
+				PackedVector2Array([WEIGHT_RECEIVERS[0]]), no_sand, 430.0, OPTICS.RECEIVER_RADIUS, LIGHT_BOUNDS)
 			beam_paths.append(OPTICS.preview(anticipated))
-	# Las marcas tenues del carril de altura enseñan qué orientación se
-	# está eligiendo ANTES de subir la losa. Nunca cuentan como haz.
-	if not locked and lift_fraction < 0.90:
-		var raised := Vector2(WEIGHT_HIGH_X, CREST - LENS_RISE)
-		var upper_in := OPTICS.aim(self, WEIGHT_SOURCE_HIGH, raised, no_sand)
-		beam_paths.append(OPTICS.preview(upper_in))
-		if int(upper_in.hit) == 0:
-			var upper_direction := OPTICS.reflected((raised - WEIGHT_SOURCE_HIGH).normalized(), _weight_angle_for(1, upper_orientation))
-			var upper_out := OPTICS.trace(self, raised, upper_direction, PackedVector2Array([WEIGHT_RECEIVERS[1]]), no_sand, 430.0, OPTICS.RECEIVER_RADIUS, LIGHT_BOUNDS)
-			beam_paths.append(OPTICS.preview(upper_out))
+			preview_clear = int(anticipated.hit) == 0
+	# Diagnóstico de altura físicamente trazado: responde sobre el
+	# estado actual del espejo sin revelar un índice de solución.
+	var raised := Vector2(WEIGHT_HIGH_X, CREST - LENS_RISE)
+	var upper_in := OPTICS.aim(self, WEIGHT_SOURCE_HIGH, raised, no_sand)
+	var upper_direction := (raised - WEIGHT_SOURCE_HIGH).normalized()
+	var upper_now := OPTICS.trace(self, raised, OPTICS.reflected(upper_direction, _weight_angle_for(1, upper_orientation)),
+		PackedVector2Array([WEIGHT_RECEIVERS[1]]), no_sand, 430.0, OPTICS.RECEIVER_RADIUS, LIGHT_BOUNDS)
+	_upper_alignment_preview = int(upper_in.hit) == 0 and int(upper_now.hit) == 0
+	# No superponga dos trayectorias fantasma contradictorias: cerca
+	# del segundo pedal puede previsualizar el próximo detente en la
+	# cota de trabajo; lejos se conserva la guía de altura elegida.
+	if not locked:
+		var turning := absf(_upper_angle - _weight_angle_for(1, upper_orientation)) > 0.01
+		var anticipate := preview_control == 1 and not _press_latched and (not _upper_alignment_preview or _press > 0.0)
+		if turning or anticipate or lift_fraction < 0.90:
+			beam_paths.append(OPTICS.preview(upper_in))
+			if int(upper_in.hit) == 0:
+				if anticipate:
+					preview_route = (upper_orientation + 1) % 3
+					preview_mirror = 1
+					preview_normal = _weight_angle_for(1, preview_route)
+					var upper_next := OPTICS.trace(self, raised, OPTICS.reflected(upper_direction, preview_normal),
+						PackedVector2Array([WEIGHT_RECEIVERS[1]]), no_sand, 430.0, OPTICS.RECEIVER_RADIUS, LIGHT_BOUNDS)
+					beam_paths.append(OPTICS.preview(upper_next))
+					preview_clear = int(upper_next.hit) == 0
+				else:
+					beam_paths.append(OPTICS.preview(upper_now))
+					if turning and preview_control == 1:
+						preview_route = upper_orientation
+						preview_mirror = 1
+						preview_normal = _weight_angle_for(1, upper_orientation)
+						preview_clear = _upper_alignment_preview
 	receiver_lit = receiver_hits[0] and receiver_hits[1]
 
 
@@ -433,7 +592,7 @@ func _open() -> void:
 	if passage != CLOSED:
 		return
 	passage = OPEN_HIGH
-	stage.hint_requested.emit("Los dos haces quedan fijados. Sube por la losa y recoge la llave." if phase == 3 else "El reflector libre ha abierto la galería. La piedra queda enclavada; puedes volver sin peligro.")
+	stage.hint_requested.emit("Los dos haces quedan fijados. Salta al contrapeso descendido o sube por las losas; ambos llevan a la llave." if phase == 3 else "El reflector libre abre la galería. Pisa las bandejas de arena y aprovecha cómo cambian de altura.")
 
 
 func _on_respawn(at: Vector2) -> void:
@@ -456,6 +615,11 @@ func _on_respawn(at: Vector2) -> void:
 	receiver_lit = false
 	receiver_hits = [false, false]
 	beam_paths.clear()
+	preview_control = -1
+	preview_route = -1
+	preview_mirror = -1
+	preview_clear = false
+	_upper_alignment_preview = false
 	if phase == 2:
 		selected_route = -1
 		_selector_angle = _selector_angle_for(-1)
@@ -465,6 +629,9 @@ func _on_respawn(at: Vector2) -> void:
 		falling = false
 		sand_elapsed = 0.0
 		sand_started = false
+		for i in _sand_trays.size():
+			var base: Rect2 = TRAY_BASES[i]
+			_reset_deck(_sand_trays[i], Vector2(base.get_center().x, base.position.y - float(TRAY_RISES[i]) * sand_cover[i]))
 	else:
 		locked = false
 		weight_held = false
@@ -473,10 +640,8 @@ func _on_respawn(at: Vector2) -> void:
 		upper_orientation = 0
 		_lower_angle = _weight_angle_for(0, 0)
 		_upper_angle = _weight_angle_for(1, 0)
-		_lift.sync_to_physics = false
-		_lift.position = Vector2(WEIGHT_HIGH_X, LIFT_FLOOR)
-		_lift.reset_physics_interpolation()
-		_lift.sync_to_physics = true
+		_reset_deck(_lift, Vector2(WEIGHT_HIGH_X, LIFT_FLOOR))
+		_reset_deck(_counterweight, Vector2(COUNTER_X, COUNTER_TOP))
 	queue_redraw()
 
 
@@ -485,7 +650,7 @@ func _draw_stonework() -> void:
 	var masonry: Array = []
 	for ledge: Rect2 in RETURN_LEDGES:
 		masonry.append([ledge, Color("c49f82"), 0.28])
-	for ledge: Rect2 in SAND_LEDGES if phase == 2 else WEIGHT_LEDGES:
+	for ledge: Rect2 in [SAND_LEDGES[2]] if phase == 2 else WEIGHT_LEDGES:
 		masonry.append([ledge, Color("d3b493"), 0.31])
 	for region: Rect2 in [Rect2(WALL_X, -20.0, 40, HIGH_TOP + 20.0), Rect2(WALL_X, CREST, 40, BASE - CREST)]:
 		for y in range(int(region.position.y), int(region.end.y), 36):
@@ -519,8 +684,17 @@ func _draw() -> void:
 		VIS.beam(self, segment.from, segment.to, _clock, not bool(segment.preview), 0.68 if segment.kind == &"miss" else 1.0, bool(segment.preview), segment.kind == &"miss")
 	var points := control_points()
 	if phase == 2:
+		for i in _sand_trays.size():
+			var tray := sand_tray_rect(i)
+			var base: Rect2 = TRAY_BASES[i]
+			var cover := clampf((base.position.y - tray.position.y) / float(TRAY_RISES[i]), 0.0, 1.0)
+			V2_ART.sand_tray(self, base, tray.position.y, cover, _sand_impact(i) + Vector2(0, 14),
+				falling and i != next_spill and cover < 0.999 and cover > 0.001, _clock, _reduced,
+				falling and i == next_spill and cover < 0.999)
 		VIS.source(self, SAND_SOURCE, 0)
 		VIS.mirror(self, SELECTOR, _selector_angle, 0, selected_route >= 0, 0.0, true, SELECTOR.y)
+		if preview_route >= 0:
+			V2_ART.next_detent(self, SELECTOR, preview_normal, preview_clear)
 		for i in 2:
 			VIS.mirror(self, SAND_MIRRORS[i], OPTICS.normal_angle(SELECTOR, SAND_MIRRORS[i], SAND_RECEIVER), 0,
 				receiver_hits[i], 0.0, selected_route == i, SAND_MIRRORS[i].y)
@@ -534,12 +708,16 @@ func _draw() -> void:
 		var positions := mirror_positions()
 		VIS.source(self, WEIGHT_SOURCE_LOW, 1)
 		VIS.source(self, WEIGHT_SOURCE_HIGH, 2)
-		VIS.lens_lift(self, positions[1], Vector2(WEIGHT_HIGH_X, 132), Vector2(438, lerpf(295.0, 452.0, smoothstep(0.0, 1.0, lift_fraction))),
-			locked, lift_fraction)
+		var counter_deck := counterweight_rect()
+		VIS.lens_lift(self, positions[1], Vector2(WEIGHT_HIGH_X, 132), Vector2(counter_deck.get_center().x, counter_deck.position.y - 14.0),
+			locked, lift_fraction, 28.0)
+		V2_ART.counterweight_step(self, counter_deck, Vector2(COUNTER_X, 132), locked, lift_fraction)
 		VIS.stone(self, Rect2(_lift.position + LIFT_DECK.position, LIFT_DECK.size), Color("c49f82"), 0.29)
 		for i in 2:
 			VIS.mirror(self, positions[i], _lower_angle if i == 0 else _upper_angle, i + 1, receiver_hits[i], 0.0, not locked,
 				BASE if i == 0 else _lift.position.y)
 			VIS.receiver(self, WEIGHT_RECEIVERS[i], i + 1, receiver_hits[i], _lock_hold / LOCK_HOLD)
 			VIS.plate(self, points[i], 33.0, _press / HOLD if _control == i else 0.0, not locked, i + 1)
-		VIS.plate(self, points[2], 33.0, lift_fraction if weight_held or locked else 0.0, not locked, 2)
+		if preview_route >= 0 and preview_mirror >= 0:
+			V2_ART.next_detent(self, positions[preview_mirror], preview_normal, preview_clear)
+		VIS.plate(self, points[2], 33.0, lift_fraction if weight_held or locked else 0.0, not locked, 2, &"hold")

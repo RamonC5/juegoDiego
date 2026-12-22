@@ -71,7 +71,7 @@ static func trace(owner: Node2D, origin: Vector2, direction: Vector2,
 	# Comprueba los obstáculos hasta el plano del centro, no solo el
 	# borde de la tolerancia circular de la montura.
 	if target_index >= 0:
-		distance = ray.dot(targets[target_index] - origin)
+		distance = minf(reach, ray.dot(targets[target_index] - origin))
 	for polygon: PackedVector2Array in blockers:
 		var entry := _ray_polygon(origin, ray, polygon, reach)
 		if entry <= distance:
@@ -93,8 +93,9 @@ static func trace(owner: Node2D, origin: Vector2, direction: Vector2,
 			end = owner.to_local(obstruction.position)
 			target_index = -1
 			kind = &"stone"
-	if target_index >= 0:
-		end = targets[target_index]
+	# El receptor tiene una apertura, no obliga a doblar el haz hacia
+	# su centro. Se devuelve EXACTAMENTE el punto de la recta comprobada;
+	# así un pequeño acierto lateral no puede dibujar luz tras una piedra.
 	return {"from": origin, "to": end, "hit": target_index, "kind": kind, "preview": false}
 
 

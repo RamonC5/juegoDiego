@@ -7,6 +7,7 @@ const LENS := preload("res://game/features/levels/biomes/solar_lens.gd")
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const OPTICS := preload("res://game/features/levels/biomes/solar_optics.gd")
 const OPTICAL_ART := preload("res://game/features/levels/biomes/solar_ruins_art.gd")
+const V2_ART := preload("res://game/features/levels/biomes/solar_ruins_v2_art.gd")
 
 const ROUTES := {
 	"world_03_level_01": [2940.0, [2750.0]],
@@ -33,6 +34,21 @@ var _seen: bool = false
 var _barrier: CollisionShape2D
 # Solo la primera aventura sustituye el contador anterior por óptica real.
 var optical_enabled := false
+# Las otras dos entradas conservan su número/orden de pedales pero
+# cada uno es un relé óptico local real, no un contador de pulsaciones.
+var relay_enabled := false
+var relay_angles: Array[float] = []
+var relay_hits: Array[bool] = []
+var _relay_pending := -1
+var _relay_charge := 0.0
+var relay_blocked_time := 0.0
+var _relay_blocked_hint := false
+const RELAY_TURN_SPEED := 3.8
+const RELAY_STABLE := 0.08
+var preview_control := -1
+var preview_normal := 0.0
+var preview_clear := false
+var preview_active := false
 const REQUIRED_ORIENTATION := 2
 const TURN_HOLD := 0.26
 const TURN_SPEED := 2.8
@@ -59,6 +75,7 @@ static func install(target: ForestStage) -> void:
 	station.name = "SunRuinsStation"
 	station.stage = target
 	station.optical_enabled = target._authored_campaign and target.DEFINITION.level_number == 1
+	station.relay_enabled = target._authored_campaign and target.DEFINITION.level_number > 1
 	var pacing := target.route_pacing
 	station.shutter_x = pacing.project(float(route[0])) if pacing != null else float(route[0])
 	for x: float in route[1]:
@@ -84,6 +101,10 @@ func _ready() -> void:
 	stone.add_child(_barrier)
 	if optical_enabled:
 		angle = _angle_for(orientation_index)
+	elif relay_enabled:
+		for i in discs.size():
+			relay_angles.append(_relay_angle(i) - 0.32)
+			relay_hits.append(false)
 	else:
 		for i in discs.size():
 			var lens := LENS.new(stage, Vector2(discs[i] - shutter_x, FLOOR_Y - LENS.HEIGHT), i)
@@ -97,9 +118,13 @@ func _physics_process(delta: float) -> void:
 	if optical_enabled:
 		_optical_process(delta)
 		return
+	if relay_enabled:
+		_relay_process(delta)
+		return
 	if is_open:
 		if _opening < 1.0:
 			_opening = minf(1.0, _opening + delta * 3.2)
+			_set_door_depth((FLOOR_Y - DOOR_TOP) * (1.0 - smoothstep(0.0, 1.0, _opening)))
 			queue_redraw()
 		return
 	var hero := stage.player
@@ -118,7 +143,6 @@ func _physics_process(delta: float) -> void:
 			_hold = 0.0
 			if aligned == discs.size():
 				is_open = true
-				_barrier.set_deferred("disabled", true)
 				stage.hint_requested.emit("La luz ha abierto el paso de piedra.")
 		queue_redraw()
 	elif _hold > 0.0:
@@ -140,10 +164,30 @@ func receiver_center() -> Vector2:
 
 
 func control_points() -> Array[Vector2]:
+	if relay_enabled:
+		var points: Array[Vector2] = []
+		for x in discs:
+			points.append(Vector2(x - shutter_x, FLOOR_Y))
+		return points
 	return [mirror_center() + Vector2(0, LENS.HEIGHT), Vector2(RIGHT_CONTROL, FLOOR_Y)]
 
 
+func relay_mirror(index: int) -> Vector2:
+	return Vector2(discs[index] - shutter_x, FLOOR_Y - LENS.HEIGHT)
+
+
+func relay_source(index: int) -> Vector2:
+	return relay_mirror(index) + Vector2(-60, -102)
+
+
+func relay_receiver(index: int) -> Vector2:
+	return relay_mirror(index) + Vector2(70, -48)
+
+
 func camera_preview_points() -> Array[Vector2]:
+	if relay_enabled:
+		var index := mini(aligned, discs.size() - 1)
+		return [relay_source(index), relay_mirror(index), relay_receiver(index), control_points()[index], Vector2(0, FLOOR_Y)]
 	return [source_center(), mirror_center(), receiver_center(), control_points()[0]]
 
 
@@ -190,6 +234,9 @@ func _optical_process(delta: float) -> void:
 	elif not _turn_latched:
 		_hold = 0.0
 		_turn_contact = -1
+	preview_control = _near_pedal(hero, at)
+	preview_active = false
+	preview_clear = false
 	angle = move_toward(angle, _angle_for(orientation_index), delta * TURN_SPEED)
 	_read_beams()
 	if not is_open:
@@ -209,11 +256,162 @@ func _optical_process(delta: float) -> void:
 	if not reduced:
 		_light_clock = fmod(_light_clock + delta, 120.0)
 	_redraw_clock -= delta
-	var draw_state := hash([int(angle * 40), int(_opening * 100), int(_hold * 40), int(_light_hold * 20), orientation_index, _turn_contact, receiver_lit])
+	var draw_state := hash([int(angle * 40), int(_opening * 100), int(_hold * 40), int(_light_hold * 20), orientation_index, _turn_contact, receiver_lit, preview_control, preview_active, preview_clear])
 	if draw_state != _optical_draw_state or (not reduced and _redraw_clock <= 0.0):
 		_optical_draw_state = draw_state
 		_redraw_clock = 0.055
 		queue_redraw()
+
+
+func _near_pedal(hero: DiegoPlayer, at: Vector2) -> int:
+	if not hero.is_on_floor() or absf(hero.controls.horizontal()) > 0.40:
+		return -1
+	var points := control_points()
+	for i in points.size():
+		if relay_enabled and i != aligned:
+			continue
+		if not relay_enabled and i == 1 and not is_open:
+			continue
+		if absf(at.x - points[i].x) <= PLATE_HALF + 12.0 and absf(at.y - points[i].y) <= 7.0:
+			return i
+	return -1
+
+
+func _relay_angle(index: int) -> float:
+	var normal := OPTICS.normal_angle(relay_source(index), relay_mirror(index), relay_receiver(index))
+	return fposmod(normal + PI * 0.5, PI) - PI * 0.5
+
+
+func _relay_bounds(index: int) -> Rect2:
+	var mirror := relay_mirror(index)
+	return Rect2(mirror.x - 125.0, 370.0, 250.0, FLOOR_Y - 370.0)
+
+
+func _relay_process(delta: float) -> void:
+	var hero := stage.player
+	if not is_instance_valid(hero) or hero.dead or stage.completed:
+		return
+	var at := to_local(hero.global_position)
+	if absf(at.x) > 1600.0 and not (is_open and _opening < 1.0):
+		return
+	if not _seen and absf(hero.position.x - _leftmost()) < 305.0:
+		_seen = true
+		stage.hint_requested.emit("Agáchate en el relé iluminado. Cada giro dirige luz a su medalla; la puerta sube cuando todos reciben luz.")
+	preview_control = _near_pedal(hero, at)
+	preview_active = false
+	preview_clear = false
+	var holding := hero.controls.held(&"crouch")
+	if not holding:
+		_turn_latched = false
+		_hold = 0.0
+		_turn_contact = -1
+	elif not is_open and not _turn_latched and (_relay_pending < 0 or relay_blocked_time >= 0.65) and preview_control == aligned and hero.crouching and absf(at.x - control_points()[aligned].x) <= PLATE_HALF:
+		if _turn_contact != aligned:
+			_turn_contact = aligned
+			_hold = 0.0
+		_hold += delta
+		if _hold >= ALIGN_SECONDS:
+			# Si la luz está realmente impedida, repetir permite
+			# volver al detente neutro y elegir de nuevo. Nunca suma
+			# un relé por tiempo o por número de pulsaciones.
+			_relay_pending = -1 if _relay_pending >= 0 else aligned
+			_relay_charge = 0.0
+			relay_blocked_time = 0.0
+			_relay_blocked_hint = false
+			_turn_latched = true
+			_hold = 0.0
+	elif not _turn_latched:
+		_hold = 0.0
+		_turn_contact = -1
+	_read_relays(delta)
+	if is_open and _opening < 1.0:
+		_opening = minf(1.0, _opening + delta / 0.58)
+		_set_door_depth((FLOOR_Y - DOOR_TOP) * (1.0 - smoothstep(0.0, 1.0, _opening)))
+	var host := stage.get_parent()
+	var reduced: bool = hero.reduced_actor_motion or (is_instance_valid(host) and "settings" in host and is_instance_valid(host.settings) and host.settings.menu_reduced_motion)
+	if not reduced:
+		_light_clock = fmod(_light_clock + delta, 120.0)
+	_redraw_clock -= delta
+	var draw_state := hash([relay_angles, relay_hits, aligned, _relay_pending, int(_hold * 40), int(_opening * 100), preview_active, preview_clear])
+	if draw_state != _optical_draw_state or (not reduced and _redraw_clock <= 0.0):
+		_optical_draw_state = draw_state
+		_redraw_clock = 0.055
+		queue_redraw()
+
+
+func _read_relays(delta: float) -> void:
+	beam_paths.clear()
+	var no_sand: Array[PackedVector2Array] = []
+	for i in discs.size():
+		relay_hits[i] = false
+		if i > aligned and i != _relay_pending:
+			continue
+		var expected := _relay_angle(i) if i < aligned or i == _relay_pending else _relay_angle(i) - 0.32
+		relay_angles[i] = move_toward(relay_angles[i], expected, delta * RELAY_TURN_SPEED)
+		var src := relay_source(i)
+		var mirror := relay_mirror(i)
+		var incoming := OPTICS.aim(self, src, mirror, no_sand)
+		beam_paths.append(incoming)
+		if int(incoming.hit) != 0:
+			continue
+		var incident := (mirror - src).normalized()
+		var outgoing := OPTICS.trace(self, mirror, OPTICS.reflected(incident, relay_angles[i]), PackedVector2Array([relay_receiver(i)]),
+			no_sand, 230.0, OPTICS.RECEIVER_RADIUS, _relay_bounds(i))
+		beam_paths.append(outgoing)
+		relay_hits[i] = int(outgoing.hit) == 0
+		if i == _relay_pending or (i == preview_control and i == aligned and not _turn_latched and not is_open):
+			if absf(relay_angles[i] - _relay_angle(i)) > 0.01:
+				preview_active = true
+				preview_normal = _relay_angle(i)
+				var anticipated := OPTICS.trace(self, mirror, OPTICS.reflected(incident, preview_normal),
+					PackedVector2Array([relay_receiver(i)]), no_sand, 230.0, OPTICS.RECEIVER_RADIUS, _relay_bounds(i))
+				beam_paths.append(OPTICS.preview(anticipated))
+				preview_clear = int(anticipated.hit) == 0
+	if _relay_pending >= 0 and relay_hits[_relay_pending] and absf(relay_angles[_relay_pending] - _relay_angle(_relay_pending)) < 0.01:
+		_relay_charge = minf(RELAY_STABLE, _relay_charge + delta)
+		if _relay_charge >= RELAY_STABLE:
+			aligned += 1
+			_relay_pending = -1
+			_relay_charge = 0.0
+			relay_blocked_time = 0.0
+			_relay_blocked_hint = false
+			if aligned == discs.size():
+				is_open = true
+				stage.hint_requested.emit("Los relés han recibido luz. La piedra asciende y queda enclavada.")
+	else:
+		_relay_charge = 0.0
+		if _relay_pending >= 0 and absf(relay_angles[_relay_pending] - _relay_angle(_relay_pending)) < 0.01 and not relay_hits[_relay_pending]:
+			relay_blocked_time += delta
+			if relay_blocked_time >= 0.65 and not _relay_blocked_hint:
+				_relay_blocked_hint = true
+				stage.hint_requested.emit("La piedra corta el haz. Puedes esperar a que quede libre o soltar y volver a girar el relé.")
+		else:
+			relay_blocked_time = 0.0
+	receiver_lit = relay_hits.all(func(hit: bool): return hit) if is_open else (_relay_pending >= 0 and relay_hits[_relay_pending])
+
+
+func _draw_relays() -> void:
+	var rect := Rect2(-DOOR_WIDTH * 0.5, DOOR_TOP, DOOR_WIDTH, FLOOR_Y - DOOR_TOP)
+	OPTICAL_ART.gate(self, rect, smoothstep(0.0, 1.0, _opening), 0, is_open)
+	for segment in beam_paths:
+		OPTICAL_ART.beam(self, segment.from, segment.to, _light_clock, not bool(segment.preview),
+			0.68 if segment.kind == &"miss" else 1.0, bool(segment.preview), segment.kind == &"miss")
+	for i in discs.size():
+		var active := i <= aligned and not is_open
+		OPTICAL_ART.local_source(self, relay_source(i), i, active or relay_hits[i], FLOOR_Y)
+		OPTICAL_ART.mirror(self, relay_mirror(i), relay_angles[i], i, relay_hits[i], 0.0, active, FLOOR_Y)
+		OPTICAL_ART.local_receiver(self, relay_receiver(i), i, relay_hits[i], float(i < aligned), FLOOR_Y)
+		OPTICAL_ART.plate(self, control_points()[i], PLATE_HALF, _hold / ALIGN_SECONDS if _turn_contact == i else float(i < aligned), active, i)
+		if preview_active and i == aligned:
+			V2_ART.next_detent(self, relay_mirror(i), preview_normal, preview_clear)
+	# Indicadores empotrados en la jamba: la luz de cada relé carga
+	# su pestillo interno, no existe un rayo largo atravesando el muro.
+	for i in discs.size():
+		var socket := Vector2(-DOOR_WIDTH * 0.5 - 16.0, 315.0 + float(i) * 34.0)
+		ART.rivet(self, socket, 9.0, Color("b49776"))
+		var symbol := OPTICAL_ART.symbol_outline(socket, i, 5.2)
+		draw_polyline(symbol, Color("473537"), 3.2, true)
+		draw_polyline(symbol, GOLD if i < aligned else Color("bdac90"), 1.65, true)
 
 
 func _light_bounds() -> Rect2:
@@ -231,9 +429,13 @@ func _read_beams() -> void:
 	var outgoing := OPTICS.trace(self, mirror_center(), OPTICS.reflected(incident, angle), PackedVector2Array([receiver_center()]), no_sand, 590.0, OPTICS.RECEIVER_RADIUS, _light_bounds())
 	beam_paths.append(outgoing)
 	receiver_lit = int(outgoing.hit) == 0
-	if absf(angle - _angle_for(orientation_index)) > 0.01:
-		var anticipated := OPTICS.trace(self, mirror_center(), OPTICS.reflected(incident, _angle_for(orientation_index)), PackedVector2Array([receiver_center()]), no_sand, 590.0, OPTICS.RECEIVER_RADIUS, _light_bounds())
+	var turning := absf(angle - _angle_for(orientation_index)) > 0.01
+	if turning or (preview_control >= 0 and not _turn_latched and (not receiver_lit or _hold > 0.0 or is_open)):
+		preview_active = true
+		preview_normal = _angle_for(orientation_index if turning else (orientation_index + 1) % 3)
+		var anticipated := OPTICS.trace(self, mirror_center(), OPTICS.reflected(incident, preview_normal), PackedVector2Array([receiver_center()]), no_sand, 590.0, OPTICS.RECEIVER_RADIUS, _light_bounds())
 		beam_paths.append(OPTICS.preview(anticipated))
+		preview_clear = int(anticipated.hit) == 0
 
 
 func _set_door_depth(amount: float) -> void:
@@ -254,6 +456,8 @@ func _draw_optical() -> void:
 	for segment in beam_paths:
 		OPTICAL_ART.beam(self, segment.from, segment.to, _light_clock, not bool(segment.preview), 0.68 if segment.kind == &"miss" else 1.0, bool(segment.preview), segment.kind == &"miss")
 	OPTICAL_ART.mirror(self, mirror_center(), angle, 0, receiver_lit, 0.0, true, FLOOR_Y)
+	if preview_active:
+		V2_ART.next_detent(self, mirror_center(), preview_normal, preview_clear)
 	OPTICAL_ART.receiver(self, receiver_center(), 0, receiver_lit, 1.0 if is_open else _light_hold / STABLE_LIGHT)
 	var points := control_points()
 	for i in points.size():
@@ -272,10 +476,10 @@ func _leftmost() -> float:
 func _on_respawn(at: Vector2) -> void:
 	if at.x > shutter_x + DOOR_WIDTH * 0.5:
 		return
+	# La hoja jamás se restablece alrededor de un cuerpo.
+	if is_open and absf(at.x - shutter_x) < DOOR_WIDTH * 0.5 + 35.0:
+		return
 	if optical_enabled:
-		# La cámara no baja una piedra sobre un cuerpo al restablecerse.
-		if is_open and absf(at.x - shutter_x) < DOOR_WIDTH * 0.5 + 35.0:
-			return
 		orientation_index = 0
 		angle = _angle_for(orientation_index)
 		receiver_lit = false
@@ -283,7 +487,22 @@ func _on_respawn(at: Vector2) -> void:
 		_turn_latched = false
 		_turn_contact = -1
 		beam_paths.clear()
-		_set_door_depth(FLOOR_Y - DOOR_TOP)
+	elif relay_enabled:
+		for i in discs.size():
+			relay_angles[i] = _relay_angle(i) - 0.32
+			relay_hits[i] = false
+		_relay_pending = -1
+		_relay_charge = 0.0
+		relay_blocked_time = 0.0
+		_relay_blocked_hint = false
+		_turn_latched = false
+		_turn_contact = -1
+		receiver_lit = false
+		beam_paths.clear()
+	preview_control = -1
+	preview_active = false
+	preview_clear = false
+	_set_door_depth(FLOOR_Y - DOOR_TOP)
 	aligned = 0
 	is_open = false
 	_hold = 0.0
@@ -296,6 +515,9 @@ func _on_respawn(at: Vector2) -> void:
 func _draw() -> void:
 	if optical_enabled:
 		_draw_optical()
+		return
+	if relay_enabled:
+		_draw_relays()
 		return
 	_draw_shutter()
 	var source := Vector2(_leftmost() - shutter_x - 76.0, 388.0)
@@ -322,7 +544,7 @@ func _draw() -> void:
 
 func _draw_shutter() -> void:
 	var top := DOOR_TOP
-	var depth := (FLOOR_Y - top) * (1.0 - ease(_opening, 0.45))
+	var depth := (FLOOR_Y - top) * (1.0 - smoothstep(0.0, 1.0, _opening))
 	var gate := Rect2(-DOOR_WIDTH * 0.5, top, DOOR_WIDTH, maxf(6.0, depth))
 	draw_rect(gate, SAND_SIDE.darkened(0.39))
 	for row in ceili(depth / 53.0):

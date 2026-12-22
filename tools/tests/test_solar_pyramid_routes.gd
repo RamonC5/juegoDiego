@@ -213,55 +213,110 @@ func _solve_room(room: ROOM, low: bool, test_dark: bool) -> bool:
 	return check(hero.position.x > x + 570.0 and not hero.dead, "Salida física y retorno sin consumir recursos")
 
 
+func _wait_legacy(condition: Callable, frames := 360) -> bool:
+	for i in frames:
+		if condition.call():
+			return true
+		if hero.dead:
+			break
+		await step(1)
+	return bool(condition.call())
+
+
+func _dune_jump(room: SAND_ROOM, index: int, x: float) -> bool:
+	var body := room._dune_parts[index]
+	var rect: Rect2 = room.DUNE_LEDGES[index]
+	hero.controls.clear_virtual()
+	hero.controls.request_tap_jump()
+	var second := false
+	for i in 145:
+		var y := rect.position.y + body.position.y
+		var error := x - hero.position.x - hero.velocity.x * 0.075
+		hero.controls.set_virtual_axis(clampf(error / 35.0, -0.95, 0.95) if absf(error) > 5.0 else 0.0)
+		if i > 10 and not second and not hero.is_on_floor() and hero.velocity.y > -35.0 and hero.position.y > y + 2.0:
+			hero.controls.request_tap_jump()
+			second = true
+		await step(1)
+		if i > 12 and rides_floor(body) and absf(hero.position.x - x) < 27.0:
+			hero.controls.clear_virtual()
+			await step(4)
+			return rides_floor(body) and absf(hero.position.y - rect.position.y - body.position.y) < 4.0
+	hero.controls.clear_virtual()
+	return false
+
+
+func _hold_legacy(room: SAND_ROOM, first: bool) -> bool:
+	# La pausa y el mando son reales; no se asigna la carga del torno.
+	_set_down(true)
+	var latched := await _wait_legacy(func(): return room._first_latched if first else room._second_latched, 165)
+	_set_down(false)
+	await step(8)
+	return latched
+
+
 func _solve_sand_room(room: SAND_ROOM) -> bool:
 	var x := room.position.x
 	if room.phase == 2:
-		if room.variant == 1:
+		if room.variant != 0:
 			check(not room._started and room._lower.disabled, "Antes de soltar arena el paso bajo está realmente abierto")
 			if not await _walk(x + 607.0, true) or not await _walk(x + 95.0, true):
 				return false
-			check(not room._started, "El cruce temprano puede ir y volver sin activar la compuerta")
+			if not check(not room._started and room._low_latched and room.passage == room.OPEN_LOW and room._lower.disabled,
+				"Elegir el pasaje temprano permite ida y retorno sin accionar la descarga"):
+				return false
 			await _crouch_touch()
 		elif not await _walk(x + 98.0):
 			return false
 		check(room._started and not room._upper.disabled, "El movimiento avisa antes de abrir la galería alta")
-		await step(146)
-		if not check(room._fill >= 0.99 and room._low_buried and not room._lower.disabled
-			and room._upper.disabled, "La duna física enterró el paso bajo y liberó la galería alta"):
+		if not check(await _wait_legacy(func(): return room._fill >= 0.99 and room._upper.disabled and (room._low_latched or room._low_buried), 430),
+			"La duna escalonada llena, revela los apoyos y libera la galería alta"):
 			return false
-		if room.variant == 1:
-			var shelf := room.STONE_REFUGE
-			var shelf_landed := await jump_to(x + shelf.get_center().x, shelf.position.y)
-			check(shelf_landed and room._started and room.passage == room.OPEN_HIGH,
-				"La cornisa seca recupera la ruta sin reiniciar la descarga")
-		elif not await jump_to(x + 185.0, 535.0):
-			return false
-		if not await jump_to(x + 283.0, 454.0) or not await jump_to(x + 395.0, ROOM.CREST):
+		if room.variant != 0:
+			check(room._low_latched and not room._low_buried and room._lower.disabled,
+				"Tras elegir abajo la descarga permite ahora ambas rutas, sin cerrar el retorno")
+		else:
+			check(room._low_buried and not room._lower.disabled,
+				"Si se espera en seguro, la arena ocupa físicamente el paso bajo")
+		if not await _dune_jump(room, 0, x + 185.0) or not await _dune_jump(room, 1, x + 283.0) or not await _dune_jump(room, 2, x + 395.0):
 			return false
 	else:
 		if not await _walk(x + SAND_ROOM.LEVER_X):
 			return false
-		await _crouch_touch()
-		await step(100)
-		if not check(room._left_charge > 0.98 and absf(room._left.position.y - 454.0) < 1.0,
-			"El peso de la arena eleva la primera losa física"):
+		# La primera prueba de peso es breve: al soltar antes de fijar,
+		# el cuerpo vuelve físicamente a su cota de partida.
+		_set_down(true)
+		await step(30)
+		check(room._left_charge > 0.05 and room._left_charge < 0.99 and not room._first_latched,
+			"Una presión breve inicia la elevación, no concede un enclavamiento automático")
+		_set_down(false)
+		if not check(await _wait_legacy(func(): return room._left_charge < 0.001 and absf(room._left.position.y - room._left_pos.y) < 1.0, 130)
+			and not room._first_latched and not room._upper.disabled,
+			"Soltar el primer peso antes de tiempo devuelve el apoyo real"):
+			return false
+		if not await _hold_legacy(room, true):
+			return false
+		if not check(room._first_latched and room._left_charge > 0.98 and absf(room._left.position.y - 454.0) < 1.0,
+			"El peso mantenido fija la primera losa física"):
 			return false
 		if not await jump_to(x + 140.0, 548.0) or not await jump_to(x + 258.0, 454.0):
 			return false
 		if room.variant != 0:
-			check(not room._second and not room._upper.disabled, "La siguiente cesta no se activa sin alcanzar la losa")
+			check(not room._second_latched and not room._upper.disabled, "La segunda cesta aún no está fijada sin alcanzar la losa")
 			if not await _walk(x + SAND_ROOM.LEFT_X + 19.0):
 				return false
-			var previous_x := room._right.position.x
-			await _crouch_touch()
-			if room.variant == 2:
-				await step(21)
-				check(room._right.position.x > previous_x + 2.0 and room._right.position.x < room.RIGHT_X
-					and room._right.position.y < room._right_pos.y,
-					"La última losa recorre una diagonal física antes de encajar")
-		await step(94)
-		if not check(room._second and room._right_charge > 0.98 and room._upper.disabled,
-			"La segunda cesta abre el paso cuando su losa alcanza la galería"):
+			_set_down(true)
+			await step(32)
+			check(room._right_charge > 0.05 and not room._second_latched and rides_floor(room._left),
+				"La segunda presión ocurre sobre el apoyo real; aún se puede abortar")
+			_set_down(false)
+			if not check(await _wait_legacy(func(): return room._right_charge < 0.001 and absf(room._right.position.y - room._right_pos.y) < 1.0, 140)
+				and room._first_latched and absf(room._left.position.y - 454.0) < 1.0,
+				"Soltar la segunda cesta no arrastra ni deshace el apoyo seguro anterior"):
+				return false
+			if not await _hold_legacy(room, false):
+				return false
+		if not check(await _wait_legacy(func(): return room._upper.disabled, 100) and room._second_latched and room._right_charge > 0.98,
+			"La segunda cesta abre y retira físicamente la puerta cuando alcanza la galería"):
 			return false
 		if not await jump_to(x + 404.0, ROOM.CREST):
 			return false

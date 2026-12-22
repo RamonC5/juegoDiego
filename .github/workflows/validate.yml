@@ -319,10 +319,10 @@ jobs:
         run: |
           set -euo pipefail
           python3 .agents/skills/crear-dinamicas-salto-heroes/scripts/validar_dinamicas.py --actual \
-            docs/dinamicas/{reflejo_simbolos_gemelos,desvio_arena_reflectores,alineacion_doble_contrapeso}.json \
+            docs/dinamicas/{reflejo_simbolos_gemelos,desvio_arena_reflectores,alineacion_doble_contrapeso,lluvia_arena_ruinas,pesa_solar_contrafuerte}.json \
             docs/niveles/world_03_level_0{1,2,3}.json
           for fps in 30 60; do
-            for suite in test_ruins_optical_physics test_ruins_optical_stress test_ruins_heliostat_relays test_ruins_fauna test_ruins_scarab_touch test_ruins_imperfect_touch test_ruins_presentation test_ruins_camera_controls test_ruins_resize_compact test_ruins_active_switches test_world_03_routes test_solar_pyramid_routes test_solar_crystal_forks; do
+            for suite in test_ruins_optical_physics test_ruins_optical_stress test_ruins_heliostat_relays test_ruins_legacy_stress test_ruins_pendulum_trap test_ruins_route_variation test_ruins_tactical_routes test_ruins_landing_guards test_ruins_dust_touch test_ruins_notice_touch_v2 test_ruins_tactical_pause_v2 test_ruins_fauna test_ruins_scarab_touch test_ruins_imperfect_touch test_ruins_presentation test_ruins_camera_controls test_ruins_resize_compact test_ruins_active_switches test_world_03_routes test_solar_pyramid_routes test_solar_crystal_forks; do
               export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/ruins-tests.XXXXXX")"
               log=".godot-logs/$suite-$fps.log"
               timeout 230s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
@@ -331,7 +331,7 @@ jobs:
                 exit 1
               fi
             done
-            for suite in test_ruins_fauna test_ruins_scarab_touch; do
+            for suite in test_ruins_fauna test_ruins_scarab_touch test_ruins_tactical_routes test_ruins_landing_guards test_ruins_dust_touch; do
               export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/ruins-compact-fauna.XXXXXX")"
               log=".godot-logs/$suite-compact-$fps.log"
               SUPER_DIEGO_RUINS_FAUNA_COMPACT=1 timeout 230s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
@@ -342,6 +342,16 @@ jobs:
             log=".godot-logs/test_ruins_heliostat_relays-compact-$fps.log"
             RUINAS_RELAY_COMPACT=1 timeout 230s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
               --script tools/tests/test_ruins_heliostat_relays.gd 2>&1 | tee "$log"
+            if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
+            export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/ruins-compact-trap.XXXXXX")"
+            log=".godot-logs/test_ruins_pendulum_trap-compact-$fps.log"
+            RUINAS_TRAP_COMPACT=1 timeout 230s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
+              --script tools/tests/test_ruins_pendulum_trap.gd 2>&1 | tee "$log"
+            if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
+            export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/ruins-route-v2-mirror.XXXXXX")"
+            log=".godot-logs/test_ruins_route_variation-mirror-$fps.log"
+            RUINAS_TOUCH_MIRROR=1 RUINAS_VARIABLE_CRYSTAL=1 timeout 300s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
+              --script tools/tests/test_ruins_route_variation.gd 2>&1 | tee "$log"
             if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
             export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/ruins-tiny.XXXXXX")"
             log=".godot-logs/test_ruins_camera_controls-tiny-$fps.log"
@@ -356,6 +366,21 @@ jobs:
                   --script tools/tests/test_ruins_journey_routes.gd 2>&1 | tee "$log"
                 if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
               done
+            done
+          done
+
+      - name: Revisar lectura, descenso y aterrizajes de Ruinas a tres tamaños
+        if: github.ref_name == 'codex/gameplay-ruinas' || github.head_ref == 'codex/gameplay-ruinas'
+        shell: bash
+        run: |
+          set -euo pipefail
+          for fps in 30 60; do
+            for suite in test_ruins_readability_v2 test_ruins_route_camera_v2; do
+              export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/ruins-ux-v2.XXXXXX")"
+              log=".godot-logs/$suite-$fps.log"
+              timeout 540s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
+                --script "tools/tests/$suite.gd" 2>&1 | tee "$log"
+              if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
             done
           done
 
@@ -694,6 +719,37 @@ jobs:
             exit 1
           fi
 
+      - name: Capturar los capítulos, relés y recorridos de Ruinas v2
+        if: github.ref_name == 'codex/gameplay-ruinas' || github.head_ref == 'codex/gameplay-ruinas'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ruinas-optica"/{capitulos,relays,heliostato,heliostato-compacto,pesa,retorno-secreto}
+          export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/ruins-visual-v2.XXXXXX")"
+          mkdir -p "$XDG_DATA_HOME/SaltoHeroes"
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 540s xvfb-run -a "$GODOT_BIN" \
+            --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 60 --path . \
+            --script tools/tests/capture_ruins_v2_art.gd -- "$RUNNER_TEMP/ruinas-optica/capitulos" 2>&1 | tee .godot-logs/ruins-v2-chapters.log
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 420s xvfb-run -a "$GODOT_BIN" \
+            --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 60 --path . \
+            --script tools/tests/capture_ruins_v2_relays.gd -- "$RUNNER_TEMP/ruinas-optica/relays" 2>&1 | tee .godot-logs/ruins-v2-relays.log
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 420s xvfb-run -a "$GODOT_BIN" \
+            --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 60 --path . \
+            --script tools/tests/capture_ruins_v2_pendulum.gd -- "$RUNNER_TEMP/ruinas-optica/pesa" 2>&1 | tee .godot-logs/ruins-v2-pendulum.log
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 300s xvfb-run -a "$GODOT_BIN" \
+            --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 60 --path . \
+            --script tools/tests/capture_ruins_v2_secret_return.gd -- "$RUNNER_TEMP/ruinas-optica/retorno-secreto" 2>&1 | tee .godot-logs/ruins-v2-return.log
+          for size in "1280 720 heliostato" "640 360 heliostato-compacto"; do
+            read -r w h directory <<< "$size"
+            LIBGL_ALWAYS_SOFTWARE=1 timeout 180s xvfb-run -a "$GODOT_BIN" \
+              --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 60 --path . \
+              --resolution "${w}x${h}" --script tools/tests/capture_ruins_heliostat_relays.gd \
+              -- "$RUNNER_TEMP/ruinas-optica/$directory" "$w" "$h" 2>&1 | tee ".godot-logs/ruins-v2-$directory.log"
+          done
+          if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' .godot-logs/ruins-v2-*.log; then
+            exit 1
+          fi
+
       - name: Guardar capturas de la óptica y sala antigua
         if: github.ref_name == 'codex/gameplay-ruinas' || github.head_ref == 'codex/gameplay-ruinas'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -982,7 +1038,7 @@ jobs:
           if ($env:GITHUB_REF_NAME -eq 'codex/gameplay-pantano' -or $env:GITHUB_HEAD_REF -eq 'codex/gameplay-pantano') {
             $suites = @('test_swamp_touch_maneuvers', 'test_swamp_compact_controls', 'test_swamp_resize_compact', 'test_swamp_camera_preview', 'test_swamp_navigation', 'test_swamp_dynamic_physics', 'test_swamp_waterline', 'test_swamp_rescue_landing', 'test_swamp_mirrored_sluice', 'test_swamp_fauna', 'test_swamp_presentation', 'test_swamp_active_switches', 'test_swamp_journey_routes', 'test_swamp_route_with_fauna', 'test_swamp_live_maneuvers', 'test_swamp_full_fauna', 'test_swamp_manual_stress', 'test_world_06_routes')
           } elseif ($env:GITHUB_REF_NAME -eq 'codex/gameplay-ruinas' -or $env:GITHUB_HEAD_REF -eq 'codex/gameplay-ruinas') {
-            $suites = @('test_ruins_optical_physics', 'test_ruins_optical_stress', 'test_ruins_heliostat_relays', 'test_ruins_fauna', 'test_ruins_scarab_touch', 'test_ruins_imperfect_touch', 'test_ruins_presentation', 'test_ruins_camera_controls', 'test_ruins_resize_compact', 'test_ruins_active_switches', 'test_ruins_journey_routes', 'test_ruins_touch_journeys', 'test_world_03_routes', 'test_solar_pyramid_routes', 'test_solar_crystal_forks', 'test_ruins_revision_scope')
+            $suites = @('test_ruins_optical_physics', 'test_ruins_optical_stress', 'test_ruins_heliostat_relays', 'test_ruins_legacy_stress', 'test_ruins_pendulum_trap', 'test_ruins_route_variation', 'test_ruins_tactical_routes', 'test_ruins_landing_guards', 'test_ruins_dust_touch', 'test_ruins_notice_touch_v2', 'test_ruins_tactical_pause_v2', 'test_ruins_readability_v2', 'test_ruins_route_camera_v2', 'test_ruins_fauna', 'test_ruins_scarab_touch', 'test_ruins_imperfect_touch', 'test_ruins_presentation', 'test_ruins_camera_controls', 'test_ruins_resize_compact', 'test_ruins_active_switches', 'test_ruins_journey_routes', 'test_ruins_touch_journeys', 'test_world_03_routes', 'test_solar_pyramid_routes', 'test_solar_crystal_forks', 'test_ruins_revision_scope')
           } elseif ($env:GITHUB_REF_NAME -eq 'codex/gameplay-cielo' -or $env:GITHUB_HEAD_REF -eq 'codex/gameplay-cielo') {
             $suites = @('test_sky_gusts', 'test_sky_route_shelters', 'test_sky_front_steering', 'test_sky_camera_preview', 'test_sky_fauna_crossings', 'test_sky_presentation', 'test_world_07_routes')
           } elseif ($env:GITHUB_REF_NAME -eq 'codex/gameplay-hielo' -or $env:GITHUB_HEAD_REF -eq 'codex/gameplay-hielo') {
@@ -1035,7 +1091,7 @@ jobs:
                     }
                   }
                 }
-                if ($suite -in @('test_ruins_fauna', 'test_ruins_scarab_touch')) {
+                if ($suite -in @('test_ruins_fauna', 'test_ruins_scarab_touch', 'test_ruins_tactical_routes', 'test_ruins_landing_guards', 'test_ruins_dust_touch')) {
                   $env:SUPER_DIEGO_RUINS_FAUNA_COMPACT = '1'
                   try { Invoke-Godot "$env:RUNNER_TEMP\$suite-compact-$fps.log" $options }
                   finally { Remove-Item Env:SUPER_DIEGO_RUINS_FAUNA_COMPACT -ErrorAction SilentlyContinue }
@@ -1044,6 +1100,20 @@ jobs:
                   $env:RUINAS_RELAY_COMPACT = '1'
                   try { Invoke-Godot "$env:RUNNER_TEMP\$suite-compact-$fps.log" $options }
                   finally { Remove-Item Env:RUINAS_RELAY_COMPACT -ErrorAction SilentlyContinue }
+                }
+                if ($suite -eq 'test_ruins_pendulum_trap') {
+                  $env:RUINAS_TRAP_COMPACT = '1'
+                  try { Invoke-Godot "$env:RUNNER_TEMP\$suite-compact-$fps.log" $options }
+                  finally { Remove-Item Env:RUINAS_TRAP_COMPACT -ErrorAction SilentlyContinue }
+                }
+                if ($suite -eq 'test_ruins_route_variation') {
+                  $env:RUINAS_TOUCH_MIRROR = '1'
+                  $env:RUINAS_VARIABLE_CRYSTAL = '1'
+                  try { Invoke-Godot "$env:RUNNER_TEMP\$suite-mirror-$fps.log" $options }
+                  finally {
+                    Remove-Item Env:RUINAS_TOUCH_MIRROR -ErrorAction SilentlyContinue
+                    Remove-Item Env:RUINAS_VARIABLE_CRYSTAL -ErrorAction SilentlyContinue
+                  }
                 }
                 if ($suite -eq 'test_ruins_camera_controls') {
                   $env:RUINS_CAMERA_TINY = '1'

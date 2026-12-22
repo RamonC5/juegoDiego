@@ -22,6 +22,11 @@
       "ruta": "game/features/levels/biomes/solar_pyramid_room.gd",
       "revision": "f235664",
       "observacion": "Relés interiores, recortes físicos de escalera/portón, ruta baja reversible y puntos de encuadre declarados."
+    },
+    {
+      "ruta": "docs/pruebas/ruinas/v2-mecanismos.md",
+      "revision": "e461ed0",
+      "observacion": "Segunda revisión de la mecánica existente, con física, anticipación y regresión."
     }
   ],
   "dependencias": [
@@ -61,7 +66,8 @@
       "docs/pruebas/ruinas/aceptacion.md",
       "tools/tests/test_ruins_optical_stress.gd · 76/76 a 30 y 60 imágenes en fa162f3 (Godot 4.7.2; fauna aislada en esta prueba de geometría).",
       "docs/pruebas/ruinas/aceptacion.md#resultado-independiente",
-      "tools/tests/test_ruins_optical_stress.gd · ampliación de relés interiores 101/101 a 30/60 imágenes en f235664, incluida cámara, descenso y llave alcanzada por el paso bajo."
+      "tools/tests/test_ruins_optical_stress.gd · ampliación de relés interiores 101/101 a 30/60 imágenes en f235664, incluida cámara, descenso y llave alcanzada por el paso bajo.",
+      "tools/tests/test_ruins_optical_physics.gd · 148/148 a30/60 imágenes en 339d64b (incluye anticipación previa, 5 relés históricos y su oclusión)."
     ]
   },
   "id": "reflejo_simbolos_gemelos",
@@ -69,7 +75,7 @@
   "objetivo": "Abrir el primer paso de piedra con la orientación correcta del espejo, siguiendo la luz y reconociendo el símbolo que comparte con su receptor.",
   "aprendizaje": {
     "presentacion": "En suelo firme a la entrada de la pirámide, ver polvo iluminado desde una fuente anclada y una lente con símbolo gemelo al receptor.",
-    "practica": "Cada presión de abajo gira una posición; se anticipa el tramo siguiente sin iluminar todavía el receptor. Soltar y volver a actuar permite comparar las tres orientaciones.",
+    "practica": "Cada presión de abajo gira una posición; antes de pulsar, la muesca y traza discontinua anticipan el tramo físicamente consultado. El receptor solo se activa por el rayo real, nunca por la vista previa.",
     "combinacion": "Tras las tres orientaciones del umbral, las cuatro galerías reales no repiten el mismo puzzle: un giro deliberado ilumina el relieve y despliega escalones; una galería de llave aplica el aprendizaje; la siguiente permite elegir entre círculo alto o rombo bajo; la final enlaza espejos a dos alturas. El retorno sigue abierto por la vía elegida."
   },
   "reglas": {
@@ -81,7 +87,8 @@
   "feedback": [
     "Rayo y polvo por el trayecto real, símbolo gemelo grabado y giro de la lente sobre su apoyo.",
     "Vista previa del siguiente tramo diferenciada del haz válido; anclaje y abertura física de la puerta.",
-    "Los relés dibujan solo el rayo del trayecto activo; al elegir rombo bajo, el receptor de escalera se apaga mientras esta se recoge. Fuente, espejo y receptor de la elección están dentro del campo útil antes de activar."
+    "Los relés dibujan solo el rayo del trayecto activo; al elegir rombo bajo, el receptor de escalera se apaga mientras esta se recoge. Fuente, espejo y receptor de la elección están dentro del campo útil antes de activar.",
+    "El punto final permanece en la recta comprobada, incluyendo un impacto lateral dentro de la apertura circular; no se ajusta al centro a través de piedra."
   ],
   "recompensa": "Paso obligatorio abierto hacia la primera llave; ningún objeto nuevo.",
   "minutos_estimados": [

@@ -7,6 +7,7 @@ const OPTICAL_ROOM_PATH := "res://game/features/levels/biomes/solar_optical_room
 const RELIEF_PATH := "res://game/assets/textures/mechanisms/sun_relief.webp"
 const STONE := preload("res://game/features/levels/biomes/campaign_stone_edges.gd")
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
+const GALLERY_V2 := preload("res://game/features/levels/biomes/solar_gallery_v2.gd")
 # Paletas por cámara: el primer plano conserva la luz dorada de interacción;
 # el fresco distante recibe bruma de arena y oclusión violeta.
 const GALLERY_INKS := [Color("c4ac9f"), Color("c29b82"), Color("9695ab")]
@@ -118,6 +119,19 @@ static func gallery_motif(phase: int, panel_id: int) -> int:
 	return int(profile[posmod(panel_id, profile.size())])
 
 
+static func gallery_style(phase: int, panel_id: int) -> int:
+	# La cámara óptica no pierde contraste aunque el exterior esté
+	# iluminado. Conservamos todo el paño que intersecta su huella.
+	var begin := ENTRY+SPAN*panel_id
+	var end := begin+SPAN
+	var chamber_indices := MIRROR_ROOMS if phase==1 else KEY_ROOMS
+	for index in chamber_indices:
+		var chamber_x := float(CHAMBERS[phase-1][index])
+		if end>=chamber_x-90.0 and begin<=chamber_x+950.0:
+			return GALLERY_V2.CLOSED
+	return GALLERY_V2.style(phase,panel_id)
+
+
 func _draw_gallery(panel: Node2D, width: float, is_entrance: bool, phase: int, last: bool) -> void:
 	var chapter := clampi(phase - 1, 0, 2)
 	var h: Color = GALLERY_SHADE[chapter]
@@ -136,18 +150,28 @@ func _draw_gallery(panel: Node2D, width: float, is_entrance: bool, phase: int, l
 		_draw_entry_portal(panel, entry_x, chapter)
 	else:
 		var panel_id := floori((panel.position.x - ENTRY) / SPAN)
+		var style_id := gallery_style(phase,panel_id)
 		var motif := gallery_motif(phase, panel_id)
+		if style_id==GALLERY_V2.WINDOW or style_id==GALLERY_V2.BREACH:
+			motif=0
 		var cell := Vector2(motif % 2, floori(motif / 2.0)) * Vector2(768, 512)
 		var sampled := Rect2(cell, Vector2(768, 512)).grow(-1.0)
 		var ink: Color = GALLERY_INKS[chapter]
 		if motif == 0:
 			ink = ink.darkened(0.16)
-		# Material original a escala constante de 1.25, incluyendo el
-		# último panel estrecho. No estirar un arco para llenar el hueco.
-		sampled.size.x *= width / SPAN
-		panel.draw_rect(Rect2(0, -690, width, 1960), h.darkened(0.43))
-		_wall_course(panel, Rect2(0, -690, width, 650), h.lightened(0.19), cell, true)
-		panel.draw_texture_rect_region(_mural, Rect2(0, -40, width, 640), sampled, ink)
+		# Muros completos en cámaras y alrededor de espejos, pero
+		# patio, ruina quebrada y tiros de luz entre ellos. Las
+		# aberturas revelan el fondo real de parallax.
+		var open_bay := style_id in [GALLERY_V2.COURTYARD,GALLERY_V2.SHAFT,GALLERY_V2.SANCTUARY]
+		if open_bay:
+			GALLERY_V2.open_bay(panel,_mural,width,ink,phase,style_id,last,gallery_style(phase,panel_id+1))
+		else:
+			_wall_course(panel, Rect2(0, -690, width, 650), h.lightened(0.19), cell, true)
+			if style_id==GALLERY_V2.WINDOW or style_id==GALLERY_V2.BREACH:
+				GALLERY_V2.masked_window(panel,_mural,width,ink,style_id==GALLERY_V2.BREACH)
+			else:
+				sampled.size.x *= width / SPAN
+				panel.draw_texture_rect_region(_mural, Rect2(0, -40, width, 640), sampled, ink)
 		_wall_course(panel, Rect2(0, 600, width, 670), h, cell, false)
 		# Oclusión junto a pies y relieves de fondo: evita que un borde
 		# de piedra pintado parezca la repisa que se pisa. Gradación
@@ -156,7 +180,7 @@ func _draw_gallery(panel: Node2D, width: float, is_entrance: bool, phase: int, l
 			Vector2(width,642),Vector2(0,642)])
 		panel.draw_polygon(ground_veil, PackedColorArray([Color(h,0.0),Color(h,0.0),
 			Color(h.darkened(0.26),0.49),Color(h.darkened(0.26),0.49)]))
-		if last:
+		if last and not open_bay:
 			# Rematar en el mismo módulo de jamba, misma proporción
 			# (72 px de textura se representan con unos 90 px).
 			panel.draw_texture_rect_region(_mural, Rect2(width - 90, -40, 90, 640),

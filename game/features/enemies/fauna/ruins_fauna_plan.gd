@@ -15,6 +15,12 @@ static func prepare(stage: ForestStage) -> void:
 	var layout := stage.DEFINITION
 	if layout.world_id != "world_03" or layout.level_number not in [1, 2, 3]:
 		return
+	# La revisión del recorrido conserva las plazas #8 y #14 de 3-1,
+	# pero cambia la cota de sus repisas. Sólo reajustar cuando el nuevo
+	# apoyo esté realmente presente en la definición compuesta.
+	if layout.level_number == 1:
+		_fit_revision_supports(stage)
+		layout = stage.DEFINITION
 	var sites: Array[Vector4] = layout.enemy_spawns
 	if layout.level_number == 2:
 		var gallery := stage.get_node_or_null("SolarPyramid/LluviaDeArena02") as Node2D
@@ -77,7 +83,33 @@ static func prepare(stage: ForestStage) -> void:
 		stage.set_meta(MEDIUM, medium)
 
 
+static func _fit_revision_supports(stage: ForestStage) -> void:
+	var layout := stage.DEFINITION
+	var points: Array[Vector4] = layout.enemy_spawns.duplicate()
+	var moved := {}
+	for item in [[8, 17860.0, 450.0], [14, 33945.0, 520.0]]:
+		var index: int = item[0]
+		var at := points[index]
+		if layout.enemy_kinds[index] != "dunizco" or not is_equal_approx(at.x, float(item[1])):
+			continue
+		var margin := float(BiomeFauna.profile("dunizco").half_width) + 10.0
+		for deck in layout.raised_platforms:
+			if not is_equal_approx(deck.position.y, float(item[2])) or at.x < deck.position.x + margin or at.x > deck.end.x - margin:
+				continue
+			var moved_at := Vector4(at.x, deck.position.y, maxf(at.z, deck.position.x + margin), minf(at.w, deck.end.x - margin))
+			if moved_at.z < moved_at.x and moved_at.w > moved_at.x and moved_at != at:
+				moved[index] = at
+				points[index] = moved_at
+			break
+	if not moved.is_empty():
+		var updated := layout.duplicate() as ForestLevelDefinition
+		updated.enemy_spawns = points
+		stage.DEFINITION = updated
+		stage.set_meta(MOVED, moved)
+
+
 static func profile(stage: ForestStage, index: int, design: Dictionary) -> Dictionary:
+	var phase := stage.DEFINITION.level_number
 	if index == int(stage.get_meta(SCARAB, -1)):
 		# Briznón era un escarabajo del prototipo, no una especie activa
 		# del compositor 3/4/5. Reutiliza su raster, dos alas y pose
@@ -92,10 +124,46 @@ static func profile(stage: ForestStage, index: int, design: Dictionary) -> Dicti
 			"counter": "Salta su vuelo rasante, retrocede o espera en la entrada a la cámara.",
 			"color": Color("e6c88c")
 		}, true)
+	var result := design
 	if index == int(stage.get_meta(MEDIUM, -1)):
 		var h := 58.0 if str(design.id) == "dunizco" else 72.0
-		return design.merged({"ruins_size_rank": &"mediano", "height": h,
+		result = design.merged({"ruins_size_rank": &"mediano", "height": h,
 			"half_width": float(design.half_width) * h / float(design.height),
 			"windup": maxf(1.0, float(design.windup)), "recovery": maxf(2.15, float(design.recovery)),
 			"speed": float(design.speed) * 0.88, "reach": float(design.reach) + 10.0}, true)
-	return design
+	# Enseñar el soplo raso antes de los arcos de polvo. La primera
+	# vasija se afianza donde está: no invade a la segunda práctica.
+	if str(result.id) == "arcilon":
+		var low := (phase == 1 and index in [1,3]) or (phase == 2 and index == 14) or (phase == 3 and index == 15)
+		if low:
+			return result.merged({"ruins_tactic": &"sand_skim", "reach": 132.0,
+				"movement": "anchor" if phase == 1 and index == 1 else result.movement,
+				"windup": maxf(1.12, float(result.windup)), "recovery": maxf(2.05, float(result.recovery)),
+				"warning": "Soplo raso de polvo: una trayectoria corta sale del pico.",
+				"counter": "Salta por encima del soplo bajo o espera a que se disipe."}, true)
+		return result.merged({"ruins_tactic": &"sand_loft", "windup": maxf(0.98, float(result.windup)),
+			"warning": "El pico anuncia la curva fija del polvo antes de soplar.",
+			"counter": "Lee el arco y espera o cambia de lado antes de que caiga."}, true)
+	# Después del gran Pilastrón de alta presencia, un único ejemplar
+	# de tamaño intermedio lanza una onda frontal, no otro golpe doble
+	# a ambos lados. Conserva el cuerpo y el pisotón de la misma plaza.
+	if str(result.id) == "pilastron" and phase == 2 and index == 11:
+		return result.merged({"ruins_tactic": &"front_wave", "ruins_size_rank": &"mediano",
+			"height": 82.0, "half_width": 30.0, "reach": 148.0,
+			"speed": 37.0, "windup": 1.26, "recovery": 2.60,
+			"warning": "Afirma los pies y alza los puños: pasa una onda por delante.",
+			"counter": "Salta una vez sobre el frente; detrás de la onda vuelve el paso seguro."}, true)
+	# Los dos Tablizos que miran los cruces alternativos esperan a que
+	# haya un apoyo real de aterrizaje. No herir al pasajero sobre la losa
+	# móvil sin escape, ni castigarlo nada más tocar tierra.
+	if str(result.id) == "tablizo" and ((phase == 2 and index == 4) or (phase == 3 and index == 12)):
+		return result.merged({"ruins_tactic": &"landing_guard", "windup": maxf(1.15, float(result.windup)),
+			"recovery": maxf(2.40, float(result.recovery))}, true)
+	if str(result.id) == "solrueda":
+		var returning := phase == 3 and index == int(stage.get_meta(MEDIUM, -1))
+		return result.merged({"ruins_tactic": &"return_roll" if returning else &"fixed_roll",
+			"windup": maxf(1.15, float(result.windup)), "recovery": maxf(2.25, float(result.recovery)),
+			"warning": "El disco señala una calle de piedra y frena antes de seguir.",
+			"counter": "Salta el carril fijado. El disco mediano avisa otra vez antes de regresar."
+				if returning else "Salta el carril fijado o pasa durante el descanso."}, true)
+	return result

@@ -158,6 +158,26 @@ func _check_feature_rewards(phase: int, storage: String) -> void:
 	# recoge al menos uno al ejecutar la nueva maniobra, sin exigir todos.
 	check(present == 2 and collected >= 1,
 		"Dos premios históricos señalizan el reto; %d recogidos por contacto y persistentes al recargar" % collected)
+	var route_labels: Array = stage.get_meta(&"ruins_route_variation", []).map(func(site: Dictionary): return str(site.reward_label))
+	var route_items := stage.collectibles.filter(func(item): return str(item.get_meta(&"route_pickup", "")) in route_labels)
+	var route_taken := route_items.filter(func(item): return item.taken)
+	check(route_labels.size() == 2 and route_items.size() == 2
+		and route_taken.all(func(item): return main.collection_progress.has_item(item.persistent_id) and saved.has_item(item.persistent_id))
+		and (ruins_alternate or not route_taken.is_empty()),
+		"Dos soles de recorrido existentes, %d recogidos físicamente y persistentes (opcionales)" % route_taken.size())
+	var crystal_sites: Array = stage.get_meta(&"ruins_route_variation", []).filter(func(site: Dictionary): return site.crystal_reward.is_finite())
+	if not check(crystal_sites.size() == 1, "Un cristal histórico trasladado por aventura, sin tocar el secreto"):
+		return
+	var crystal_site: Dictionary = crystal_sites[0]
+	var legacy: Vector2 = crystal_site.crystal_legacy
+	var persistent_id := "%s/crystal/%d/%d" % [stage.DEFINITION.level_id, int(legacy.x), int(legacy.y)]
+	var special := stage.collectibles.filter(func(item): return item.persistent_id == persistent_id)
+	if not check(special.size() == 1 and special[0].crystal and special[0].position == crystal_site.crystal_reward,
+		"El cristal conserva su ID exacto y ocupa el reto nuevo"):
+		return
+	check((ruins_alternate and not special[0].taken) or (not ruins_alternate and special[0].taken
+		and main.collection_progress.has_item(persistent_id) and saved.has_item(persistent_id)),
+		"Cristal opcional: ruta principal lo recoge y persiste; alternativa puede omitirlo")
 
 
 func _isolate_fauna() -> void:
@@ -190,6 +210,11 @@ func _journey(level_number: int) -> bool:
 			ok = await _solve_sun_gate()
 		if ok:
 			match shape:
+				"vigia", "patio_hundido", "contrafuerte", "gradas_del_templo":
+					ok = await _solve_variation(StringName(shape))
+				"cantera_doble", "losa_ascendente":
+					ok = await _solve_variation(StringName(shape), stage.moving_platforms[next_lift])
+					next_lift += 1
 				"crawl", "crawl_pair":
 					ok = await _crawl_through(origin, shape == "crawl_pair")
 				"single", "double", "single_high", "double_high":

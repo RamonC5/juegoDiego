@@ -17,6 +17,7 @@ var _fixed_obstacles: Array[Rect2] = []
 var _candidates: Array[Dictionary] = []
 var _used: Array[Vector2] = []
 var _legacy: Array[Vector2] = []
+var _relay_exclusions: Array[Vector2] = []
 
 
 static func build(stage: ForestStage, reserved: int) -> void:
@@ -41,6 +42,7 @@ func _arrange(budget: int) -> void:
 	for envelope: Rect2 in _stage.get_meta(&"obsidian_pickup_obstacles", []):
 		_fixed_obstacles.append(envelope)
 	var level := _stage.DEFINITION
+	_prepare_relay_exclusions()
 	_build_lesson(level.spawn.x + 130.0)
 	_build_biome_sites()
 	_build_traverse_sites()
@@ -177,7 +179,10 @@ func _build_biome_sites() -> void:
 		match script.resource_path:
 			SUN:
 				for x: float in child.get("discs"):
-					_try_jump(Vector2(x - 76.0, 435.0), 600.0, "junto al espejo", 3)
+					if not _relay_exclusions.is_empty():
+						_offer_relay_jump(x)
+					else:
+						_try_jump(Vector2(x - 76.0, 435.0), 600.0, "junto al espejo", 3)
 			GEODE:
 				var base := (child as Node2D).position
 				for offset in [-530.0, -356.0, -235.0]:
@@ -209,6 +214,30 @@ func _build_biome_sites() -> void:
 		_offer(at - Vector2(0, 223.0), "rebote", 3)
 
 
+func _prepare_relay_exclusions() -> void:
+	# Solo los relés nuevos de Ruinas 3-2/3-3: no alterar posiciones de
+	# otros biomas, ni del antiguo reflejo de 3-1 ni de entrenamientos.
+	if not _stage._authored_campaign or _stage.DEFINITION.world_id != "world_03":
+		return
+	var sun := _stage.get_node_or_null("SunRuinsStation") as Node2D
+	if not is_instance_valid(sun) or not bool(sun.get("relay_enabled")):
+		return
+	for i in (sun.get("discs") as Array).size():
+		for mark: Vector2 in [sun.call("relay_source", i), sun.call("relay_mirror", i), sun.call("relay_receiver", i)]:
+			_relay_exclusions.append(_stage.to_local(sun.to_global(mark)))
+
+
+func _offer_relay_jump(x: float) -> void:
+	# Un sol señala un salto lateral, nunca tapa la medalla ni el haz.
+	# Ensayar alternativas fuera del conjunto de fuentes/espejos de TODOS
+	# los relés próximos antes de ofrecer el punto al roster histórico.
+	for offset: Vector2 in [Vector2(-120,-190), Vector2(122,-186), Vector2(-150,-162), Vector2(145,-155)]:
+		var before := _candidates.size()
+		_try_jump(Vector2(x, 600.0) + offset, 600.0, "junto al espejo", 3)
+		if _candidates.size() > before:
+			return
+
+
 func _try_jump(at: Vector2, floor_y: float, label: String, priority: int = 0) -> void:
 	for tile in _terrain:
 		if tile.position.x - 16.0 <= at.x and tile.end.x + 16.0 >= at.x 				and tile.position.y < floor_y - 22.0 and tile.end.y > at.y - 40.0:
@@ -233,6 +262,8 @@ func _offer_dive(at: Vector2) -> void:
 func _offer(at: Vector2, label: String, priority: int) -> void:
 	var level := _stage.DEFINITION
 	if at.x < level.spawn.x + 88.0 or at.x > level.goal.x - 160.0:
+		return
+	if _relay_exclusions.any(func(mark: Vector2): return mark.distance_squared_to(at) < 62.0 * 62.0):
 		return
 	for rect in _terrain:
 		if rect.grow(20.0).has_point(at):

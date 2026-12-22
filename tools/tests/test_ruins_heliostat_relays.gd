@@ -61,6 +61,8 @@ func _run() -> void:
 					"El rayo correcto se anticipa, el desviado no alcanza receptor")
 				check(relay._symbol == (stage.root_gates.find(gate) + i) % 3 and relay._incoming.to.distance_to(STATION.CENTER) < 0.02 and relay._preview.to.distance_to(STATION.RECEIVER) < 0.02,
 					"Símbolo original y segmentos locales, no haz que atraviesa la galería")
+				check(_fixture_support(relay, STATION.SOURCE.x) and _fixture_support(relay, STATION.RECEIVER.x),
+					"Los dos postes de bronce pisan el banco físico a cada lado del pedestal")
 				if gate == stage.root_gates[0] and i == 0:
 					await _verify_obstruction(relay, gate)
 				_tap_jump()
@@ -153,7 +155,7 @@ func _verify_obstruction(relay: STATION, gate: ForestRootGate) -> void:
 	obstacle.add_child(shape)
 	obstacle.position = relay.position + STATION.CENTER.lerp(STATION.RECEIVER, 0.72)
 	stage.add_child(obstacle)
-	await step(6)
+	await step(10)
 	check(relay._preview.get("kind") == &"stone" and relay._preview.get("hit", -1) < 0,
 		"Previsión cortada exactamente por una colisión real")
 	_tap_jump()
@@ -161,5 +163,20 @@ func _verify_obstruction(relay: STATION, gate: ForestRootGate) -> void:
 	check(relay.active and not gate.is_open and not gate._shape.disabled and not stage.activated_mechanisms.has(relay.definition.mechanism_id)
 		and is_zero_approx(relay._mirror), "Rayo bloqueado no concede marca y el pedal vuelve a permitir salto")
 	obstacle.queue_free()
-	await step(6)
+	await step(10)
 	check(relay._preview.get("hit", -1) == 0, "Despejar la piedra restaura la ruta de luz sin gastar objetos")
+
+
+
+func _fixture_support(relay: STATION, x: float) -> bool:
+	# Los pies raster tienen dieciocho px de ancho. Comprobar ambos
+	# lados, no solo el centro que sostiene al personaje.
+	for dx in [-8.0, 0.0, 8.0]:
+		var start := relay.to_global(Vector2(x + dx, -12.0))
+		var end := relay.to_global(Vector2(x + dx, 20.0))
+		var query := PhysicsRayQueryParameters2D.create(start, end, 1)
+		query.collide_with_areas = false
+		var hit := relay.get_world_2d().direct_space_state.intersect_ray(query)
+		if hit.is_empty() or absf(relay.to_local(hit.position).y) > 2.0:
+			return false
+	return true

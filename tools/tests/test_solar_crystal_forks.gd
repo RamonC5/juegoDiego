@@ -57,13 +57,17 @@ func _run() -> void:
 			var prize_map: Dictionary = stage.get_meta("route_feature_pickups", {})
 			var prizes: Array[ForestCollectible] = []
 			var new_solar_prizes: Array[ForestCollectible] = []
+			var route_prizes: Array[ForestCollectible] = []
+			var route_labels: Array = stage.get_meta(&"ruins_route_variation", []).map(func(site: Dictionary): return str(site.reward_label))
 			for item in stage.collectibles:
 				if not prize_map.has(item.position):
 					continue
 				# Ruinas reserva también premios de las cámaras principales.
 				# El contrato antiguo es alcanzar las dos piezas del BALCÓN,
 				# no contar todas las piezas señalizadas de la aventura.
-				if world == 3 and str(prize_map[item.position]) not in ["escalones", "junto al espejo"]:
+				if world == 3 and str(prize_map[item.position]) in route_labels:
+					route_prizes.append(item)
+				elif world == 3 and str(prize_map[item.position]) not in ["escalones", "junto al espejo"]:
 					new_solar_prizes.append(item)
 				else:
 					prizes.append(item)
@@ -72,6 +76,8 @@ func _run() -> void:
 			if world == 3:
 				check(new_solar_prizes.size() == 2 and new_solar_prizes.all(func(item: ForestCollectible): return not item.taken and item.has_meta("route_pickup")),
 					_label + " dos piezas reubicadas del mismo roster señalan las cámaras nuevas")
+				check(route_prizes.size() == 2 and route_prizes.all(func(item: ForestCollectible): return not item.taken and item.has_meta("route_pickup")),
+					_label + " dos piezas del mismo roster señalizan las nuevas decisiones espaciales")
 			if world == 3:
 				var station := stage.get_node_or_null("SolarCounterweights") as SOLAR
 				if check(station != null, _label + " sustituye el desvío sin sustituir sus heliostatos"):

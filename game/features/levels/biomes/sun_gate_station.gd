@@ -35,6 +35,9 @@ var _incoming: Dictionary = {}
 var _outgoing: Dictionary = {}
 var _preview: Dictionary = {}
 var _focused := false
+var _ray_poll := 0.0
+var _light_clock := 0.0
+var _light_frame := 0
 
 
 func _ready() -> void:
@@ -63,6 +66,19 @@ func _ready() -> void:
 func _ruins_finish() -> bool:
 	return is_instance_valid(stage) and stage._authored_campaign \
 		and stage.DEFINITION.world_id == "world_03" and stage.DEFINITION.level_number in [1,2,3]
+
+
+
+func camera_preview_points() -> Array[Vector2]:
+	# Coordenadas locales que tienen contraparte visible y física.
+	# La cámara decide cómo anticipar el aterrizaje, sin tocar controles.
+	if not _ruins_finish() or _receiver == Vector2.ZERO:
+		return []
+	return [SOURCE, CENTER, RECEIVER, Vector2.ZERO]
+
+
+func landing_target() -> Vector2:
+	return Vector2.ZERO
 
 
 func _reduced_finish() -> bool:
@@ -101,12 +117,27 @@ func _physics_process(delta: float) -> void:
 	var previous_incoming := _incoming
 	var previous_outgoing := _outgoing
 	var previous_preview := _preview
+	var previous_light_frame := _light_frame
+	# La animación de polvo se limita al mecanismo cercano y se
+	# actualiza discretamente, sin reloj ornamental fuera del cuadro.
+	if _focused and not _reduced_finish():
+		_light_clock = fmod(_light_clock + delta, 30.0)
+		_light_frame = floori(_light_clock * 10.0)
+	else:
+		_light_clock = 0.0
+		_light_frame = 0
 	if _returning:
 		_mirror = maxf(0.0, _mirror - delta / TURN_TIME)
 		_returning = _mirror > 0.0
 	elif _turning:
 		_mirror = minf(1.0, _mirror + delta / TURN_TIME)
-	_trace_paths()
+	# Cada tick físico durante giro/carga; en reposo solo refrescar
+	# geometría estática a 10 Hz. Un cambio de foco fuerza el primer
+	# trazado y ninguna marca se activa por una previsión cacheada.
+	_ray_poll -= delta
+	if _turning or _returning or focus_changed or _ray_poll <= 0.0:
+		_trace_paths()
+		_ray_poll = 0.10
 	if _turning and _mirror >= 0.999:
 		if _incoming.get("hit", -1) == 0 and _outgoing.get("hit", -1) == 0:
 			_charge = minf(CHARGE_TIME, _charge + delta)
@@ -125,7 +156,7 @@ func _physics_process(delta: float) -> void:
 				_blocked_time = 0.0
 	# Los segmentos estáticos se cachean en CanvasItem; una estación
 	# fuera de la zona activa no anima polvo ni invalida el dibujo.
-	if focus_changed or previous_mirror != _mirror or previous_charge != _charge \
+	if focus_changed or previous_mirror != _mirror or previous_charge != _charge or previous_light_frame != _light_frame \
 			or previous_incoming != _incoming or previous_outgoing != _outgoing or previous_preview != _preview:
 		queue_redraw()
 	if not active or _turning or _returning:
@@ -210,6 +241,9 @@ func reset_to_intact() -> void:
 	_charge = 0.0
 	_blocked_time = 0.0
 	_focused = false
+	_ray_poll = 0.0
+	_light_clock = 0.0
+	_light_frame = 0
 	_incoming.clear()
 	_outgoing.clear()
 	_preview.clear()
@@ -250,7 +284,7 @@ func _draw() -> void:
 		VIS._plate_glyph(self, Vector2(-32, pedal_y - 4.0), &"land", active, 7.5)
 		VIS._plate_glyph(self, Vector2(32, pedal_y - 4.0), &"land", active, 7.5)
 		VIS.mirror(self, lens, _normal(_mirror), _symbol, not active, 0.0, _focused and active, lens.y)
-		var clock: float = 0.0 if _reduced_finish() else _mirror * 2.0
+		var clock: float = 0.0 if _reduced_finish() else float(_light_frame) / 10.0
 		if not _incoming.is_empty() and _incoming.from.distance_to(_incoming.to) > 1.0:
 			# Núcleo acotado y borde de contraste sobre el patio soleado.
 			draw_line(_incoming.from, _incoming.to, Color("624535a0"), 5.5, true)

@@ -62,6 +62,39 @@ static func height_of_sand(base_rect: Rect2, surface_y: float) -> float:
 	return maxf(0.0,base_rect.position.y-surface_y)
 
 
+static func dune_drain(canvas:Node2D, ledge:Rect2, surface_y:float, warning:bool,
+	draining:bool, clock:float, still:bool) -> void:
+	# La rejilla comunica qué duna se vaciará, antes de que su apoyo
+	# descienda. Está hundida en el pie exterior del montón, no en
+	# su cresta: no sugiere un suelo o saliente nuevo para Diego.
+	var side := -1.0 if ledge.get_center().x<260.0 else 1.0
+	var depth := clampf(600.0-surface_y,0.0,170.0)
+	var base_x := ledge.position.x-depth*0.27 if side<0.0 else ledge.end.x+depth*0.17
+	var at := Vector2(base_x,587.0)
+	var rim := Rect2(at-Vector2(12,9),Vector2(24,16))
+	var face := PackedVector2Array([rim.position+Vector2(5,0),Vector2(rim.end.x-3,rim.position.y),
+		rim.end-Vector2(4,0),Vector2(rim.position.x+2,rim.end.y)])
+	VIS._bronze_batch(canvas,[[face,Color("d4a976"), Color("765449")]])
+	var points:=PackedVector2Array()
+	var colors:=PackedColorArray()
+	var tris:=PackedInt32Array()
+	# Tres ranuras oscuras y sus relieves. Su patrón no depende
+	# del color, ni necesita animación para advertir.
+	for j in 3:
+		var x := at.x+float(j-1)*6.0
+		VIS._stroke(points,colors,tris,PackedVector2Array([Vector2(x-1,at.y-6),Vector2(x+1.5,at.y+4)]),3.2,INK)
+		VIS._stroke(points,colors,tris,PackedVector2Array([Vector2(x+1,at.y-5),Vector2(x+3.0,at.y+3)]),1.2,Color("d4ad7e"))
+	if warning or draining:
+		var accent:=Color("fff0c1") if warning else Color("d7b681")
+		# Talla descendente en el cuello de la propia rejilla.
+		var path:=PackedVector2Array([at+Vector2(-6,-13),at+Vector2(0,-8),at+Vector2(6,-13)])
+		VIS._stroke(points,colors,tris,path,4.0,INK)
+		VIS._stroke(points,colors,tris,path,2.0,accent)
+	RenderingServer.canvas_item_add_triangle_array(canvas.get_canvas_item(),tris,points,colors)
+	if draining and depth>5.0:
+		_sand_stream(canvas,at-Vector2(side*13,14),at+Vector2(0,4),0.8,0.0 if still else clock)
+
+
 static func counterweight_step(canvas: Node2D, deck_rect: Rect2,
 	pulley: Vector2, locked: bool, tension: float) -> void:
 	# El cuerpo real tiene el canto superior en deck_rect.y, sin otra
@@ -121,6 +154,36 @@ static func _duct(canvas: Node2D, from: Vector2, to: Vector2) -> void:
 		VIS._stroke(points,colors,tris,PackedVector2Array([at-side*1.05,at+side*1.05]),4.0,Color("70564c"))
 		VIS._stroke(points,colors,tris,PackedVector2Array([at-side,at+side]),2.0,Color("c3a183"))
 	RenderingServer.canvas_item_add_triangle_array(canvas.get_canvas_item(),tris,points,colors)
+
+
+static func duct_network(canvas:Node2D,segments:Array) -> void:
+	# La red de distribución de las tolvas nace de la garganta
+	# superior y alcanza cada punto de caída. Batir toda la
+	# instalación en dos comandos, sin rayas/flechas suspendidas.
+	var bronze:Array=[]
+	var p:=PackedVector2Array()
+	var c:=PackedColorArray()
+	var tri:=PackedInt32Array()
+	for pair in segments:
+		var a:Vector2=pair[0]
+		var b:Vector2=pair[1]
+		var d:=b-a
+		if d.length_squared()<4.0:
+			continue
+		var normal:=d.normalized().orthogonal()
+		var rim:=normal*6.4
+		var inner:=normal*2.7
+		bronze.append([PackedVector2Array([a-rim,a+rim,b+rim,b-rim]),
+			Color("9a796a"),Color("66515a")])
+		bronze.append([PackedVector2Array([a-inner,a+inner,b+inner,b-inner]),
+			Color("c0a184"),Color("98745e")])
+		for f:float in ([0.15,0.86] if d.length()>52.0 else [0.48]):
+			var at:=a.lerp(b,f)
+			VIS._stroke(p,c,tri,PackedVector2Array([at-rim*1.08,at+rim*1.08]),4.1,Color("5d4947"))
+			VIS._stroke(p,c,tri,PackedVector2Array([at-rim,at+rim]),1.8,Color("bf9d79"))
+	VIS._bronze_batch(canvas,bronze)
+	if not tri.is_empty():
+		RenderingServer.canvas_item_add_triangle_array(canvas.get_canvas_item(),tri,p,c)
 
 
 static func _sand_stream(canvas: CanvasItem, from: Vector2, to: Vector2,
@@ -208,99 +271,177 @@ static func _hide_old_track(stage: ForestStage, mover: ForestMovingPlatform) -> 
 static func _draw_route(canvas: Node2D, data: Dictionary, moving: ForestMovingPlatform) -> void:
 	var id:=StringName(data.get("id",&""))
 	var bounds:Rect2=data.get("bounds",Rect2())
+	var stage:=canvas.get_parent().get_parent() as ForestStage
+	if not is_instance_valid(stage):
+		return
 	var supports:Array=[]
 	var solid:Array=data.get("solid",[])
 	var raised:Array=data.get("raised",[])
 	var rescue:Array=data.get("rescue",[])
 	for rect:Rect2 in raised:
-		_append_corbel(supports,rect,id)
+		_append_corbel(supports,rect,stage,false)
 	for rect:Rect2 in rescue:
-		_append_corbel(supports,rect,id,true)
+		_append_corbel(supports,rect,stage,true)
 	if id == &"vigia":
 		for rect:Rect2 in solid:
-			_append_portico(supports,rect,600.0)
+			_append_portico(supports,rect,stage)
 	elif id == &"patio_hundido":
 		for rect:Rect2 in data.get("ground",[]):
 			if rect.position.y>600.0:
 				_append_retaining(supports,rect)
-	elif id == &"gradas_del_templo":
-		# Apoyos verticales a distinta altura: son parte del muro de
-		# fondo y hacen visible que las repisas son escalones de piedra.
-		for rect:Rect2 in raised:
-			if rect.position.y<470.0:
-				var pier:=Rect2(rect.get_center().x-12,rect.end.y,24,minf(64.0,600.0-rect.end.y))
-				if pier.has_area():
-					supports.append([pier,Color("886f68a8"),0.48])
 	if not supports.is_empty():
-		VIS.stone_batch(canvas,supports)
+		_backstone_batch(canvas,supports)
 	if is_instance_valid(moving):
-		_draw_transport_track(canvas,moving,bounds,id)
+		_draw_transport_track(canvas,moving,bounds,id,stage)
 
 
-static func _append_corbel(entries:Array,rect:Rect2,id:StringName,rescue:bool=false) -> void:
+static func _base_under(stage:ForestStage,x:float,below:float) -> float:
+	# La cota del siguiente apoyo de autoría (losa, suelo o rescate).
+	# Cuando el tajo no tiene suelo, la pilastra entra en el zócalo
+	# de fondo hasta quedar fuera de la zona de rescate y cámara.
+	var base:=1190.0
+	for section in [stage.DEFINITION.ground_sections,stage.DEFINITION.recovery_platforms,
+			stage.DEFINITION.raised_platforms]:
+		for rect:Rect2 in section:
+			if rect.position.x+4.0<=x and rect.end.x-4.0>=x and rect.position.y>=below:
+				base=minf(base,rect.position.y)
+	return base
+
+
+static func _append_corbel(entries:Array,rect:Rect2,stage:ForestStage,rescue:bool=false) -> void:
 	if rect.size.x<32.0 or rect.size.y<8.0:
 		return
 	var count:=1 if rect.size.x<126.0 else 2
 	for i in count:
 		var x:=rect.get_center().x if count==1 else lerpf(rect.position.x+rect.size.x*0.25,rect.end.x-rect.size.x*0.25,float(i))
-		var h:=21.0 if rescue else (39.0 if id == &"gradas_del_templo" else 31.0)
-		var w:=minf(32.0,rect.size.x*0.30)
-		var stone:=Rect2(x-w*0.5,rect.end.y-2.0,w,h)
-		# Ménsula oscurecida que nace del apoyo, sin brillo superior ni
-		# otro borde transitable. No alarga su superficie de contacto.
-		entries.append([stone,Color("8f756da3"),0.20+i*0.19])
-		entries.append([Rect2(x-w*0.31,stone.position.y+h-6.0,w*0.62,13.0),
-			Color("78605ba8"),0.28])
+		var y:=rect.position.y+minf(19.0,rect.size.y*0.45)
+		var base:=_base_under(stage,x,maxf(y+22.0,rect.end.y+2.0))
+		var width:=minf(38.0,rect.size.x*0.28)
+		# La ménsula nace dentro del espesor visible de la repisa, se
+		# estrecha sobre la pilastra y esta alcanza su cimiento.
+		# Luz de muro lejano, sin el canto brillante del terreno real.
+		_pier(entries,x,y,base,width,0.68 if rescue else 0.78)
 
 
-static func _append_portico(entries:Array,rect:Rect2,ground_y:float) -> void:
+static func _pier(entries:Array,x:float,top:float,base:float,width:float,opacity:float)->void:
+	var height:=base-top
+	if height<6.0:
+		return
+	var head_h:=minf(21.0,height*0.62)
+	var stem:=maxf(15.0,width*0.52)
+	var cap_shape:=PackedVector2Array([Vector2(x-width*0.5,top), Vector2(x+width*0.5,top),
+		Vector2(x+stem*0.5,top+head_h),Vector2(x-stem*0.5,top+head_h)])
+	entries.append([cap_shape,Rect2(3,3,72,48),Color(0.82,0.69,0.63,opacity)])
+	if height<=head_h+5.0:
+		return
+	# Fuste acanalado de la textura de columna, teselas en escala
+	# uniforme hasta cimiento. No estirar un bloque musgoso al aire.
+	var shaft:=Rect2(x-stem*0.5,top+head_h-1.0,stem,height-head_h+1.0)
+	var foot_h:=minf(13.0,shaft.size.y*0.24)
+	var shaft_bottom:=base-foot_h
+	var y:=shaft.position.y
+	while y<shaft_bottom-0.1:
+		var h:=minf(52.0,shaft_bottom-y)
+		entries.append([_rect_shape(Rect2(shaft.position.x,y,shaft.size.x,h)),
+			Rect2(19,60,37,73),Color(0.67,0.57,0.55,opacity)])
+		y+=h
+	# Zócalo oscuro y unido al terreno de apoyo. No añade una
+	# plataforma perceptible encima de otro contacto.
+	entries.append([_rect_shape(Rect2(x-width*0.39,shaft_bottom,width*0.78,foot_h)),
+		Rect2(5,344,69,44),Color(0.62,0.52,0.49,opacity)])
+
+
+static func _append_portico(entries:Array,rect:Rect2,stage:ForestStage) -> void:
 	if not rect.has_area():
 		return
-	var bottom:=maxf(rect.end.y+29.0,ground_y)
-	# Jambas del pórtico al fondo y fuera del vano. No tapar el paso
-	# bajo el dintel físico ni confundir una columna con otro cuerpo.
+	# El dintel sólido se apoya en los costados del pórtico al fondo;
+	# las jambas nunca cambian el paso agachado que hay por delante.
 	for side:int in [-1,1]:
-		var x:=rect.position.x-21.0 if side<0 else rect.end.x+21.0
-		var shaft:=Rect2(x-16.0,rect.position.y-12.0,32.0,bottom-rect.position.y+12.0)
-		entries.append([shaft,Color("998075a8"),0.34])
-		entries.append([Rect2(x-22.0,bottom-13.0,44.0,13.0),Color("886c64ac"),0.43])
-		entries.append([Rect2(x-22.0,rect.position.y-12.0,44.0,13.0),Color("ae8c76a8"),0.12])
+		var x:=rect.position.x-24.0 if side<0 else rect.end.x+24.0
+		var bottom:=_base_under(stage,x,rect.end.y+2.0)
+		_pier(entries,x,rect.position.y+9.0,bottom,52.0,0.86)
 
 
 static func _append_retaining(entries:Array,rect:Rect2) -> void:
 	for side:int in [-1,1]:
 		var x:=rect.position.x if side<0 else rect.end.x-36.0
 		var h:=clampf(rect.position.y-600.0,20.0,180.0)
-		entries.append([Rect2(x,rect.position.y-h,36.0,h+rect.size.y*0.25),Color("967971a8"),0.35])
+		var shape:=PackedVector2Array([Vector2(x,rect.position.y-h),Vector2(x+36.0,rect.position.y-h+8.0),
+			Vector2(x+36.0,rect.position.y+16.0),Vector2(x,rect.position.y+18.0)])
+		entries.append([shape,Rect2(93,408,91,99),Color(0.75,0.63,0.57,0.73)])
 
 
-static func _draw_transport_track(canvas:Node2D,mover:ForestMovingPlatform,bounds:Rect2,id:StringName) -> void:
+static func _rect_shape(rect:Rect2)->PackedVector2Array:
+	return PackedVector2Array([rect.position,Vector2(rect.end.x,rect.position.y),rect.end,Vector2(rect.position.x,rect.end.y)])
+
+
+static func _backstone_batch(canvas:Node2D,entries:Array)->void:
+	var mural:=VIS._texture(canvas,"res://game/assets/textures/remaster/mural.webp",&"_ruins_route_mural")
+	var points:=PackedVector2Array()
+	var colors:=PackedColorArray()
+	var uv:=PackedVector2Array()
+	var indices:=PackedInt32Array()
+	for entry in entries:
+		var shape:PackedVector2Array=entry[0]
+		var src:Rect2=entry[1]
+		var tint:Color=entry[2]
+		var box:=VIS._bounds(shape)
+		if box.size.x<0.5 or box.size.y<0.5:
+			continue
+		var triangles:=Geometry2D.triangulate_polygon(shape)
+		if triangles.is_empty():
+			continue
+		# Muestreo isotrópico, recorte centrado: conserva la talla.
+		var fit:=minf(src.size.x/box.size.x,src.size.y/box.size.y)
+		var crop:=Rect2(src.get_center()-box.size*fit*0.5,box.size*fit)
+		var first:=points.size()
+		for p in shape:
+			var ratio:Vector2=(p-box.position)/box.size
+			points.append(p)
+			uv.append((crop.position+ratio*crop.size)/mural.get_size())
+			var shade:=tint.darkened(0.09+0.12*ratio.y)
+			colors.append(shade)
+		for index in triangles:
+			indices.append(first+index)
+	if not indices.is_empty():
+		RenderingServer.canvas_item_add_triangle_array(canvas.get_canvas_item(),indices,points,colors,uv,
+			PackedInt32Array(),PackedFloat32Array(),mural.get_rid())
+
+
+static func _draw_transport_track(canvas:Node2D,mover:ForestMovingPlatform,_bounds:Rect2,_id:StringName,stage:ForestStage) -> void:
 	var definition:=mover.definition
-	var a:=definition.start_position+Vector2(0,36)
-	var b:=definition.end_position+Vector2(0,36)
+	# Eje del engranaje real de WorkingTransport._draw_sun (y24),
+	# no la posición del antiguo Line2D decorativo a y38.
+	var a:=definition.start_position+Vector2(0,24)
+	var b:=definition.end_position+Vector2(0,24)
 	if a.distance_squared_to(b)<4.0:
 		return
-	# Rail doble de bronce oscurecido, detrás de la cara de engranaje
-	# de la losa. Las fijaciones llegan a las cotas REALES de embarque.
 	var normal:Vector2=(b-a).normalized().orthogonal()
-	var half:=normal*6.5
+	var half:=normal*4.5
+	var down:=Vector2(0,19)
 	var rails:=PackedVector2Array([a-half,a+half,b+half,b-half])
-	VIS._bronze_batch(canvas,[[rails,Color("9b7762"),Color("55434a")]])
+	var lower:=PackedVector2Array([a+down-half*0.76,a+down+half*0.76,b+down+half*0.76,b+down-half*0.76])
+	# Travesaños entre dos raíles, rueda de la losa en el primero.
+	# La pieza queda por debajo de la superficie física, no sirve
+	# de puente. No hay línea dorada atravesando el horizonte.
+	VIS._bronze_batch(canvas,[[rails,Color("94765e"),Color("59464a")],
+		[lower,Color("806756"),Color("59454a")]])
 	var p:=PackedVector2Array()
 	var c:=PackedColorArray()
 	var tris:=PackedInt32Array()
-	VIS._stroke(p,c,tris,PackedVector2Array([a-half*0.72,b-half*0.72]),2.0,Color("c2a781"))
-	VIS._stroke(p,c,tris,PackedVector2Array([a+half*0.72,b+half*0.72]),2.0,Color("73594f"))
-	for i in clampi(ceili(a.distance_to(b)/100.0),3,10):
-		var at:=a.lerp(b,float(i)/float(maxi(1,ceili(a.distance_to(b)/100.0)-1)))
-		VIS._stroke(p,c,tris,PackedVector2Array([at-half*1.12,at+half*1.12]),3.0,Color("735c52"))
+	var segments:=clampi(ceili(a.distance_to(b)/100.0),3,14)
+	for i in segments:
+		var head:=a.lerp(b,float(i)/float(segments))
+		var next:=a.lerp(b,float(i+1)/float(segments))
+		VIS._stroke(p,c,tris,PackedVector2Array([head,head+down]),3.0,Color("6b554d"))
+		VIS._stroke(p,c,tris,PackedVector2Array([head+down,next]),3.2,Color("776052"))
 	RenderingServer.canvas_item_add_triangle_array(canvas.get_canvas_item(),tris,p,c)
 	var supports:Array=[]
-	# Estribos anclados bajo cada llegada, con respaldo hasta el
-	# sustrato real de la ruta; no son plataformas adicionales.
+	# Tres apoyos estructurales hasta los rellanos reales o la
+	# mampostería profunda fuera del plano de juego, nunca truncos.
+	for at:Vector2 in [a,a.lerp(b,0.5),b]:
+		var foot:=_base_under(stage,at.x,at.y+24.0)
+		_pier(supports,at.x,at.y+13.0,foot,41.0,0.80)
 	for at:Vector2 in [a,b]:
-		var lower:=maxf(at.y+28.0,bounds.end.y-6.0)
-		lower=minf(lower,at.y+148.0)
-		supports.append([Rect2(at+Vector2(-13.0,4.0),Vector2(26.0,lower-at.y)),Color("8d756ba8"),0.35])
 		ART.prop(canvas,ART.GEAR,at,29.0,Color("a88a6aaa"))
-	VIS.stone_batch(canvas,supports)
+	_backstone_batch(canvas,supports)

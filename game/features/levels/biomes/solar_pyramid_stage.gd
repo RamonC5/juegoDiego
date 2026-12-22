@@ -3,6 +3,9 @@ extends CampaignStage
 ## The old mirador lifts remain useful for their original optional crystals.
 
 const PYRAMID := preload("res://game/features/levels/biomes/solar_pyramid.gd")
+const VARIATION := preload("res://game/features/levels/biomes/ruins_route_variation.gd")
+const V2_ART_PATH := "res://game/features/levels/biomes/solar_ruins_v2_art.gd"
+const PENDULUM := preload("res://game/features/levels/biomes/solar_pendulum_trap.gd")
 
 
 func apply_route_pacing() -> void:
@@ -21,6 +24,7 @@ func apply_route_pacing() -> void:
 		else:
 			solid.append(rect)
 	DEFINITION.recovery_platforms = solid
+	VARIATION.apply(self)
 
 
 
@@ -48,4 +52,22 @@ func _install_route_dynamics() -> void:
 			if is_instance_valid(ascent):
 				prizes[ascent.position + Vector2(160, 499)] = "peldaño del contrapeso"
 				prizes[ascent.position + Vector2(465, 329)] = "ascenso de la lente sellada"
+	VARIATION.append_rewards(self, prizes)
 	set_meta(&"route_feature_pickups", prizes)
+	# La decoración se monta después de los cuerpos reales; no crea apoyos.
+	if ResourceLoader.exists(V2_ART_PATH):
+		load(V2_ART_PATH).install(self)
+	PENDULUM.install(self)
+
+
+func _route_collectible(legacy: Vector2, crystal: bool = false) -> void:
+	# Solo se traslada la coordenada física del cristal indicado, una vez
+	# por aventura. El recurso histórico y el identificador de colección
+	# permanecen intactos para partidas que ya lo hubieran conseguido.
+	if crystal:
+		var site := VARIATION.crystal_site(self, legacy)
+		if not site.is_empty():
+			_add_collectible(site.crystal_reward, true, legacy)
+			collectibles[-1].set_meta(&"ruins_crystal_route", site.id)
+			return
+	super._route_collectible(legacy, crystal)

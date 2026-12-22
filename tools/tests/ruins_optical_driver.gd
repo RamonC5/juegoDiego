@@ -108,23 +108,86 @@ func _solve_optical_chamber(room: Node2D) -> bool:
 	if room.phase == 2:
 		if not await _solve_sand_optics(room, controls):
 			return false
-		# Desde el nicho de y502 no se exige volver a una grada inferior.
-		if not await _climb_optical_support(x + 185.0, 535.0) \
-			or not await _climb_optical_support(x + 283.0, 454.0) \
-			or not await _climb_optical_support(x + 397.0, 378.0):
+		# Las bandejas son cuerpos móviles a la cota de la arena actual.
+		# El selector del nicho permite saltar directamente a la segunda;
+		# la alternativa prueba también la primera bandeja y su contacto.
+		if ruins_alternate:
+			if not await _jump_to_moving(room._sand_trays[0], -45.0):
+				return false
+			if not check(_on_moving(room._sand_trays[0]), "3-2 la primera bandeja móvil sostiene a Diego"):
+				return false
+		if not await _jump_to_moving(room._sand_trays[1], -20.0) or not check(_on_moving(room._sand_trays[1]), "3-2 la segunda bandeja móvil sostiene el salto hacia la galería"):
+			return false
+		if not await jump_to(x + 397.0, 378.0):
 			return false
 	else:
 		if not await _solve_weight_optics(room, controls):
 			return false
-		# El ascenso final parte del suelo y utiliza las losas después de
-		# encajar el contrapeso y verificar la alineación de los dos haces.
-		if not await _travel_to(x + 160.0) or not await jump_to(x + 160.0, 548.0) \
-			or not await _climb_optical_support(x + 300.0, 454.0) \
-			or not await _climb_optical_support(x + 350.0, 378.0) \
-			or not await _travel_to(x + 470.0):
-			return false
+		if not ruins_alternate:
+			# La vía breve nace en el peso y llega al peldaño opuesto
+			# que ha descendido con la lente. No volver al inicio por rutina.
+			if not await _jump_to_moving(room._counterweight) or not check(_on_moving(room._counterweight), "3-3 el contrapeso descendido sostiene la salida breve"):
+				return false
+			if not await jump_to(x + 470.0, 378.0):
+				return false
+		else:
+			# Mantener la subida histórica por los apoyos y la lente
+			# que ya está alineada, como retorno o ruta alternativa real.
+			if not await _travel_to(x + 160.0) or not await jump_to(x + 160.0, 548.0) \
+				or not await _climb_optical_support(x + 300.0, 454.0) \
+				or not await _climb_optical_support(x + 350.0, 378.0) \
+				or not await _travel_to(x + 470.0):
+				return false
 	return await _travel_to(x + 617.0) and absf(hero.position.y - 378.0) < 5.0 \
 		and int(room.get("passage")) == 1 and not hero.dead
+
+
+func _on_moving(body: PhysicsBody2D) -> bool:
+	if not is_instance_valid(body) or not hero.is_on_floor() or hero.dead:
+		return false
+	for collision_index in hero.get_slide_collision_count():
+		var contact := hero.get_slide_collision(collision_index)
+		if contact.get_collider() == body and contact.get_normal().dot(Vector2.UP) > 0.6:
+			return true
+	return false
+
+
+func _jump_to_moving(body: PhysicsBody2D, offset_x := 0.0, allow_double := false) -> bool:
+	# La altura del cuerpo puede cambiar mientras Diego está en el aire.
+	# Guiar hacia su posición física actual y exigir contacto real, sin
+	# imponer y fija ni mover el reloj, las cestas o al personaje.
+	if not is_instance_valid(body):
+		return false
+	for attempt in 4:
+		if _on_moving(body):
+			_input_clear()
+			return true
+		for tick in 100:
+			if hero.is_on_floor() or hero.dead:
+				break
+			await step(1)
+		if hero.dead or not hero.is_on_floor():
+			return false
+		_input_jump()
+		var was_air := false
+		for tick in 145:
+			var target := body.global_position.x + offset_x
+			var brake := hero.velocity.x * absf(hero.velocity.x) / 4100.0
+			_input_axis(clampf((target - hero.position.x - brake) / 27.0, -1.0, 1.0))
+			await step(1)
+			if _on_moving(body):
+				_input_clear()
+				return true
+			if hero.dead:
+				break
+			was_air = was_air or not hero.is_on_floor()
+			if allow_double and was_air and tick == 16 and not hero.is_on_floor() and hero.jumps_used < 2:
+				_input_jump()
+			if was_air and hero.is_on_floor() and tick > 5:
+				break
+		_input_clear()
+	print("No se alcanzó el apoyo móvil: ", body.global_position, " pie=", hero.position)
+	return false
 
 
 func _climb_optical_support(x: float, y: float) -> bool:

@@ -59,6 +59,25 @@ func _run() -> void:
 			motifs[glyph] = motifs.get(glyph,0) + 1
 		_check(int(motifs.get(phase,0)) >= 4 and motifs.size() >= 2,
 			"galería 3-%d: motivo propio predominante y alternancia" % phase)
+	# Las galerías del nuevo recorrido no encierran las tres
+	# aventuras en el mismo corredor. El mapa de estilos es explícito;
+	# ninguna cámara óptica pierde su sombra en una apertura.
+	for phase in [1,2,3]:
+		var styles: Dictionary = {}
+		for panel in range(1,43):
+			var architecture := PYRAMID.gallery_style(phase,panel)
+			styles[architecture] = styles.get(architecture,0)+1
+		_check(styles.size()>=4 and styles.get(0,0)>=8 and styles.get(1,0)>=4
+			and styles.get(2,0)>=4,"3-%d: patios y ventanas abren tramos de arquitectura distintos"%phase)
+		_check((phase!=2 or styles.get(3,0)>=4) and (phase!=3 or styles.get(4,0)>=4),
+			"3-%d: identidad rota/vertical de sus recorridos"%phase)
+		var room_ids := PYRAMID.MIRROR_ROOMS if phase==1 else PYRAMID.KEY_ROOMS
+		var shadow := true
+		for room_id in room_ids:
+			var x:=float(PYRAMID.CHAMBERS[phase-1][room_id])
+			for test_x in [x, x+540.0, x+870.0]:
+				shadow = shadow and PYRAMID.gallery_style(phase,floori((test_x-PYRAMID.ENTRY)/PYRAMID.SPAN))==0
+		_check(shadow,"3-%d: fondo opaco detrás de cada mecanismo y receptor"%phase)
 	# El raster original de espejo es de carga perezosa por CanvasItem.
 	_check(not ResourceLoader.has_cached(MIRROR_PATH) and not ResourceLoader.has_cached(RELIEF_PATH),
 		"espejo y relieve originales no precargados por script compartido")
@@ -95,6 +114,49 @@ func _run() -> void:
 				continuous = continuous and is_equal_approx(p.position.x,limits.x+i*PYRAMID.SPAN)
 				continuous = continuous and p.get_child_count() == 0 and not p.get_signal_connection_list("draw").is_empty()
 			_check(continuous,"3-%d: fondo continuo, no añade colisiones ni apoyos" % phase)
+		var art_root:Node2D=scene.stage.get_node_or_null("SolarRouteDecoration")
+		var decorations:int=0
+		var only_draw:=is_instance_valid(art_root) and art_root.z_index==-2
+		if only_draw:
+			decorations=art_root.get_child_count()
+			for decoration in art_root.get_children():
+				only_draw=only_draw and decoration is Node2D and not decoration is CollisionObject2D \
+					and decoration.get_child_count()==0 and not decoration.get_signal_connection_list("draw").is_empty()
+		_check(only_draw and decorations==2,"3-%d: dos recorridos con acabado anclado, ningún collider decorativo"%phase)
+		var material_count:=0
+		var correct_surface:=true
+		var sites:Array=scene.stage.get_meta(&"ruins_route_variation",[])
+		for child in scene.stage.get_children():
+			var tile:=child as ForestPlatform
+			if tile==null:
+				continue
+			var rect:=Rect2(tile.position,tile.dimensions)
+			var expected:=&""
+			for site:Dictionary in sites:
+				if rect in site.get("raised",[]) or rect in site.get("solid",[]) or rect in site.get("rescue",[]) \
+					or (rect in site.get("ground",[]) and site.bounds.has_point(Vector2(rect.get_center().x,rect.position.y))):
+					expected=site.id
+			correct_surface=correct_surface and expected==tile._ruins_site
+			if tile._ruins_site!=&"":
+				material_count+=1
+				var shape := tile.get_child(0) as CollisionShape2D
+				correct_surface=correct_surface and tile._ruins_surface!=null and shape!=null \
+					and shape.shape is RectangleShape2D and shape.position==tile.dimensions/2.0 \
+					and (shape.shape as RectangleShape2D).size==tile.dimensions
+		_check(correct_surface and material_count>=6,
+			"3-%d: acabado exclusivo de %d apoyos nuevos, colisiones y cotas intactas"%[phase,material_count])
+		var matching_ramps:=0
+		var correct_ramp:=true
+		var secret:=scene.stage.get("campaign_secret") as CampaignSecret
+		if is_instance_valid(secret):
+			for child in secret.get_children():
+				if child.has_meta(&"ruins_ramp_finish"):
+					matching_ramps+=1
+					var collider:=child.get_child(0) as CollisionPolygon2D
+					correct_ramp=correct_ramp and collider!=null and collider.polygon==child.get_meta(&"ruins_ramp_finish") \
+						and child.get_child_count()==1 and not child.get_signal_connection_list("draw").is_empty()
+		_check(correct_ramp and matching_ramps==int(phase==3),
+			"3-%d: acabado del retorno secreto sólo si existe su polígono real"%phase)
 		var hero: DiegoPlayer = scene.player
 		hero.controls.automatic_run = false
 		scene.settings.menu_reduced_motion = false
@@ -138,6 +200,18 @@ func _run() -> void:
 		await _ticks(3)
 		_check(scene.stage.get_node_or_null("SolarPyramid") == null and not ResourceLoader.has_cached(MURAL_PATH)
 			and not ResourceLoader.has_cached(MIRROR_PATH) and not ResourceLoader.has_cached(RELIEF_PATH),"sin decoración óptica ajena: " + path.get_file())
+		var untouched:=true
+		for child in scene.stage.get_children():
+			var tile:=child as ForestPlatform
+			if tile!=null:
+				untouched=untouched and tile._ruins_site==&"" and tile._ruins_surface==null
+		_check(untouched,"sin acabado Ruinas en terreno ajeno: "+path.get_file())
+		var secret:=scene.stage.get("campaign_secret") as CampaignSecret if "campaign_secret" in scene.stage else null
+		var no_ramp:=true
+		if is_instance_valid(secret):
+			for child in secret.get_children():
+				no_ramp=no_ramp and not child.has_meta(&"ruins_ramp_finish")
+		_check(no_ramp,"sin acabado de rampa ajeno: "+path.get_file())
 		await _release(scene)
 	print("PRESENTACIÓN RUINAS: %d comprobaciones, %d fallos." % [checks,failures])
 	quit(0 if failures == 0 else 1)

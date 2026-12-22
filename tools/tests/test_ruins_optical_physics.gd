@@ -37,9 +37,11 @@ func _run() -> void:
 	await _gallery_relays()
 	await _close()
 	await _load(2)
+	await _legacy_relays(2)
 	await _sand()
 	await _close()
 	await _load(3)
+	await _legacy_relays(3)
 	await _weights()
 	await _close()
 	print("ÓPTICA DE RUINAS: %d comprobaciones, %d fallos" % [checks, failures])
@@ -104,6 +106,26 @@ func _jump(at: Vector2) -> bool:
 	return false
 
 
+func _jump_body(body: AnimatableBody2D, target_x: float, top_offset := 0.0) -> bool:
+	hero.controls.clear_virtual()
+	hero.controls.request_tap_jump()
+	var second := false
+	for tick in 155:
+		var target_y := stage.to_local(body.global_position).y + top_offset
+		var error := target_x - hero.position.x - hero.velocity.x * 0.075
+		hero.controls.set_virtual_axis(clampf(error / 35.0, -1.0, 1.0) if absf(error) > 5.0 else 0.0)
+		if tick > 10 and not second and not hero.is_on_floor() and hero.velocity.y > -35.0 and hero.position.y > target_y + 2.0:
+			hero.controls.request_tap_jump()
+			second = true
+		await step(1)
+		if tick > 12 and rides_floor(body) and absf(hero.position.x - target_x) < 28.0:
+			hero.controls.clear_virtual()
+			await step(4)
+			return rides_floor(body) and absf(hero.position.y - stage.to_local(body.global_position).y - top_offset) < 4.0
+	hero.controls.clear_virtual()
+	return false
+
+
 func _press(seconds: float = 0.36, wait: float = 0.42) -> void:
 	hero.controls.set_virtual_action(&"crouch", true)
 	await _seconds(seconds)
@@ -128,6 +150,9 @@ func _first_door() -> void:
 	check(station.optical_enabled and station.orientation_index == 0 and not station.receiver_lit and not station.is_open,
 		"3-1: la primera orientación existe y no abre la puerta")
 	check(await _walk(point), "3-1: alcanza el pedal de pie desde la izquierda")
+	check(station.preview_active and not station.preview_clear and station.beam_paths.any(func(path: Dictionary) -> bool: return bool(path.preview))
+		and station.orientation_index == 0 and not station.receiver_lit,
+		"3-1: antes de agacharse se anuncia el siguiente giro errado sin avanzar la óptica")
 	hero.controls.set_virtual_action(&"crouch", true)
 	if not check(await _until(func(): return station.orientation_index == 1, 0.5), "3-1: un apoyo/agachada gira una posición"):
 		return
@@ -146,6 +171,8 @@ func _first_door() -> void:
 		"3-1: segunda orientación tropieza con la piedra y mantener pulsado no gira otra vez")
 	hero.controls.clear_virtual()
 	await step(6)
+	check(station.preview_active and station.preview_clear and station.orientation_index == 1 and not station.receiver_lit and not station.is_open,
+		"3-1: al soltar, el pronóstico del siguiente detente acierta sin encender receptor")
 	# Obstáculo de prueba real (capa de escenario) justo en la trayectoria
 	# correcta. La óptica debe consultarlo, no premiar un índice elegido.
 	var wall := StaticBody2D.new()
@@ -221,6 +248,8 @@ func _gallery_relays() -> void:
 			var first := _at(gallery, gallery._plate_data[0])
 			if not check(await _walk(first), "3-1 sala %d: llega físicamente al primer relé" % gallery.room_number):
 				return
+			check(gallery.preview_slot == 0 and gallery.preview_clear and gallery.lit == 0 and not gallery.receiver_hits[0],
+				"3-1 sala %d: anticipación en reposo anuncia el relé sin desplegar la grada" % gallery.room_number)
 			var blocker: StaticBody2D
 			if gallery.room_number == 0:
 				# El mismo servidor físico debe impedir que se desplieguen
@@ -311,6 +340,80 @@ func _crouch_walk(at: Vector2) -> bool:
 	return false
 
 
+func _legacy_relays(number: int) -> void:
+	var station := stage.get_node("SunRuinsStation") as SunRuinsStation
+	if not check(station.relay_enabled and station.discs.size() == number and not station.is_open,
+		"3-%d: los mismos pedales de entrada son relés ópticos locales" % number):
+		return
+	hero.respawn(_at(station, station.control_points()[0] - Vector2(70.0, 0.0)))
+	await step(8)
+	var health := hero.health
+	for i in station.discs.size():
+		var feet := _at(station, station.control_points()[i])
+		var supported := true
+		for source_or_receiver in [station.relay_source(i), station.relay_receiver(i)]:
+			var floor_point := station.to_global(Vector2(source_or_receiver.x, station.FLOOR_Y))
+			var ray := PhysicsRayQueryParameters2D.create(floor_point - Vector2(0, 7), floor_point + Vector2(0, 7), 1)
+			var floor_hit := station.get_world_2d().direct_space_state.intersect_ray(ray)
+			supported = supported and not floor_hit.is_empty() and absf(floor_hit.position.y - floor_point.y) < 1.0
+		check(supported and await _walk(feet),
+			"3-%d relé %d: postes de emisor y receptor sobre terreno real, pedal accesible" % [number, i])
+		check(station.aligned == i and station.preview_active and station.preview_clear and not station.relay_hits[i],
+			"3-%d relé %d: la previsión llega a su propia medalla antes del giro sin abrir" % [number, i])
+		if number == 2 and i == 0:
+			# Un sólido real entre espejo y medalla impide el relevo. Se
+			# comprueba también rectificar el detente sin sumar un índice.
+			var obstruction := StaticBody2D.new()
+			obstruction.collision_layer = 1
+			obstruction.collision_mask = 0
+			obstruction.position = station.relay_mirror(i).lerp(station.relay_receiver(i), 0.5)
+			var shape := CollisionShape2D.new()
+			var square := RectangleShape2D.new()
+			square.size = Vector2(22, 18)
+			shape.shape = square
+			obstruction.add_child(shape)
+			station.add_child(obstruction)
+			await step(4)
+			check(station.preview_active and not station.preview_clear and station.aligned == 0,
+				"3-2: el pronóstico del relé corta el nuevo obstáculo real")
+			await _press()
+			check(await _until(func(): return station.relay_blocked_time > 0.65, 1.2) and station._relay_pending == 0
+				and not station.relay_hits[0] and station.aligned == 0 and not station.is_open,
+				"3-2: giro correcto obstruido no suma progreso, anuncia que puede rectificarse")
+			await _press()
+			check(station._relay_pending == -1 and station.aligned == 0 and not station.relay_hits[0],
+				"3-2: una nueva presión cancela el intento bloqueado sin premiar un contador")
+			obstruction.queue_free()
+			await process_frame
+			await step(5)
+			check(station.aligned == 0 and station.preview_clear,
+				"3-2: sin piedra, la previsión libre invita a volver a girar; todavía no está activado")
+		hero.controls.set_virtual_action(&"crouch", true)
+		await _seconds(0.36)
+		hero.controls.clear_virtual()
+		if not check(await _until(func(): return station.aligned == i + 1, 1.0) and station.relay_hits[i],
+			"3-%d relé %d: el giro real llega al receptor y consolida una única posición" % [number, i]):
+			return
+	if not check(station.is_open and await _until(func(): return station._opening > 0.18, 0.6) and not station._barrier.disabled,
+		"3-%d: la hoja empieza a subir pero la colisión sigue presente" % number):
+		return
+	var depth := (station.FLOOR_Y - station.DOOR_TOP) * (1.0 - smoothstep(0.0, 1.0, station._opening))
+	var shape := station._barrier.shape as RectangleShape2D
+	check(absf(shape.size.y - depth) < 0.05 and absf(station._barrier.position.y + shape.size.y * 0.5 - station.DOOR_TOP - depth) < 0.05,
+		"3-%d: grosor inferior visible y sólido son la misma cota" % number)
+	var progress := station._opening
+	var size := shape.size
+	paused = true
+	await step(35)
+	check(progress == station._opening and size == shape.size and not station._barrier.disabled,
+		"3-%d: pausa detiene piedra y colisión en la apertura intermedia" % number)
+	paused = false
+	check(await _until(func(): return station._barrier.disabled, 1.0),
+		"3-%d: la hoja pierde colisión solo al terminar de retirarse" % number)
+	check(await _walk(_at(station, Vector2(88.0, station.FLOOR_Y))) and await _walk(_at(station, Vector2(-110.0, station.FLOOR_Y))) and hero.health == health,
+		"3-%d: ambos sentidos por el vano físico, sin consumir salud" % number)
+
+
 func _sand() -> void:
 	var room := stage.get_meta(&"ruins_sand_decision") as ROOM
 	var niche := _at(room, room.control_points()[0])
@@ -321,9 +424,13 @@ func _sand() -> void:
 		return
 	check(room.sand_started and room.is_blocked(0) and not room.is_blocked(1) and room.selected_route == -1,
 		"3-2: los reflectores se distinguen, izquierda enterrada, derecha libre")
+	check(room.preview_control == 0 and room.preview_route == 0 and not room.preview_clear and room.selected_route == -1,
+		"3-2: desde el nicho se anticipa la rama cubierta antes de girar")
 	await _press()
 	check(room.selected_route == 0 and room.is_blocked(0) and not room.receiver_lit and room.passage == ROOM.CLOSED and _clipped(room.beam_paths, &"sand"),
 		"3-2: seleccionar el reflector tapado detiene el haz ANTES de la cara")
+	check(room.preview_route == 1 and room.preview_clear and not room.receiver_lit,
+		"3-2: anuncia la alternativa libre sin cargar aún el receptor")
 	if not check(await _until(func(): return room.warning_remaining > 0.0 and room.warning_remaining < 0.8, 6.0) and room.next_spill == 1 and not room.falling,
 		"3-2: sombra previa anuncia que el siguiente derrame es el de la derecha"):
 		return
@@ -357,10 +464,17 @@ func _sand() -> void:
 	if not check(await _until(func(): return room.passage != ROOM.CLOSED and room._upper.disabled, 3.0),
 		"3-2: la luz sostenida activa y retira realmente la puerta alta"):
 		return
-	var middle := _at(room, Vector2(283.0, 454.0))
+	var left_tray := room._sand_trays[0]
+	var right_tray := room._sand_trays[1]
 	var crest := _at(room, Vector2(395.0, ROOM.CREST))
 	var far := _at(room, room.control_points()[2])
-	if not check(await _jump(middle) and await _jump(crest), "3-2: ascenso por apoyos reales desde el nicho"):
+	if not check(await _jump_body(left_tray, _at(room, Vector2(181.0, 0.0)).x),
+		"3-2: desde el nicho aterriza en bandeja de arena física y móvil"):
+		return
+	if not check(await _ride_sand_tray(room, left_tray), "3-2: sobre la bandeja vive dos cambios de altura tras resolver el haz, con pausa y sin perder contacto"):
+		return
+	if not check(await _jump_body(right_tray, _at(room, Vector2(283.0, 0.0)).x) and await _jump(crest),
+		"3-2: ascenso por bandejas móviles reales y cresta fija"):
 		return
 	check(await _walk(far) and stage.level_keys[1].taken, "3-2: cruce físico recoge la segunda llave")
 	await _press()
@@ -377,6 +491,48 @@ func _sand() -> void:
 	await step(8)
 	check(room.passage == ROOM.CLOSED and room.selected_route == -1 and room.is_blocked(0) and not room._upper.disabled,
 		"3-2: farol previo reinicia ciclo, selección y puerta")
+
+
+func _ride_sand_tray(room: ROOM, tray: AnimatableBody2D) -> bool:
+	var start_y := tray.position.y
+	var min_y := start_y
+	var max_y := start_y
+	var previous_y := start_y
+	var rose := false
+	var fell := false
+	var paused_once := false
+	var contacts := 0
+	var samples := 0
+	for tick in 800:
+		await step(1)
+		var dy := tray.position.y - previous_y
+		if dy < -0.02:
+			rose = true
+		elif dy > 0.02:
+			fell = true
+		previous_y = tray.position.y
+		min_y = minf(min_y, previous_y)
+		max_y = maxf(max_y, previous_y)
+		samples += 1
+		if rides_floor(tray) and absf(hero.position.y - stage.to_local(tray.global_position).y) < 5.0:
+			contacts += 1
+		if not paused_once and absf(dy) > 0.05:
+			var before := tray.position
+			var hero_before := hero.position
+			var time_before := room.sand_elapsed
+			paused = true
+			await step(30)
+			var frozen := tray.position == before and hero.position == hero_before and room.sand_elapsed == time_before
+			paused = false
+			if not frozen:
+				return false
+			paused_once = true
+		if rose and fell and max_y - min_y >= 31.0 and paused_once and samples > 100:
+			break
+		if hero.dead or absf(hero.position.x - tray.global_position.x) > ROOM.TRAY_BASES[0].size.x * 0.5 + 6.0:
+			return false
+	print("BANDEJA FÍSICA: %.1f..%.1f, %d/%d contactos" % [min_y, max_y, contacts, samples])
+	return rose and fell and paused_once and max_y - min_y >= 31.0 and contacts >= int(float(samples) * 0.90)
 
 
 func _reject_upper_at_top(room: ROOM, upper: Vector2, weight: Vector2, expected_index: int) -> bool:
@@ -405,6 +561,8 @@ func _weights() -> void:
 	var health := hero.health
 	check(await _walk(lower) and room.orientation(0) == 0 and room.orientation(1) == 0 and not room.receiver_hits[0] and not room.receiver_hits[1],
 		"3-3: dos ópticas independientes empiezan sin alinear")
+	check(room.preview_control == 0 and room.preview_route == 1 and room.preview_clear and not room.receiver_hits[0],
+		"3-3: previsualiza el giro del espejo bajo antes de pulsar")
 	await _press()
 	check(room.orientation(0) == 1 and room.receiver_hits[0] and not room.receiver_hits[1], "3-3: el primer disco recoge luz sin conceder la llave")
 	await _press()
@@ -417,18 +575,22 @@ func _weights() -> void:
 	check(await _reject_upper_at_top(room, upper, weight, 1),
 		"3-3: segunda normal alta falla también en la cota superior; hay que rectificar")
 	await _press()
-	check(room.orientation(1) == 2 and not room.receiver_hits[1] and room.beam_paths.any(func(p: Dictionary) -> bool: return bool(p.preview) and int(p.hit) >= 0),
-		"3-3: previsión alta anuncia la alineación; la lente baja no activa el receptor")
+	check(room.orientation(1) == 2 and not room.receiver_hits[1] and room.upper_alignment_preview() and room.beam_paths.any(func(p: Dictionary) -> bool: return bool(p.preview) and int(p.hit) >= 0),
+		"3-3: previsión alta físicamente trazada anuncia la alineación; la lente baja no activa el receptor")
 	check(await _walk(weight), "3-3: el contrapeso se alcanza por el suelo fuera de la losa móvil")
 	hero.controls.set_virtual_action(&"crouch", true)
 	if not check(await _until(func(): return room.lift_fraction > 0.35, 1.0) and room.weight_held and room._lift.position.y < ROOM.LIFT_FLOOR - 12.0,
 		"3-3: el contacto de peso eleva físicamente la losa y su lente"):
 		return
 	var lift_before := room._lift.position
+	var counter_before := room._counterweight.position
 	var fraction_before := room.lift_fraction
+	check(counter_before.y > ROOM.COUNTER_TOP + 10.0 and lift_before.y < ROOM.LIFT_FLOOR - 12.0,
+		"3-3: la lente sube y su contrapeso desciende en el mismo movimiento físico")
 	paused = true
 	await step(45)
-	check(room._lift.position == lift_before and room.lift_fraction == fraction_before and not room.locked, "3-3: pausa durante la elevación, sin avanzar el contrapeso")
+	check(room._lift.position == lift_before and room._counterweight.position == counter_before and room.lift_fraction == fraction_before and not room.locked,
+		"3-3: pausa durante la elevación, sin avanzar ninguna pieza")
 	paused = false
 	hero.controls.clear_virtual()
 	check(await _until(func(): return room.lift_fraction < 0.002, 2.0) and not room.locked and room.passage == ROOM.CLOSED,
@@ -437,8 +599,9 @@ func _weights() -> void:
 	var shaft_x := room._lift.global_position.x
 	var ray := PhysicsRayQueryParameters2D.create(Vector2(shaft_x, ROOM.LIFT_FLOOR - 12.0), Vector2(shaft_x, ROOM.LIFT_FLOOR + 12.0), 1)
 	var landed := room.get_world_2d().direct_space_state.intersect_ray(ray)
-	check(not landed.is_empty() and landed.collider == room._lift and absf(landed.position.y - ROOM.LIFT_FLOOR) < 2.0,
-		"3-3: tras caer la colisión verdadera vuelve a la altura de origen")
+	check(not landed.is_empty() and landed.collider == room._lift and absf(landed.position.y - ROOM.LIFT_FLOOR) < 2.0
+		and absf(room._counterweight.position.y - ROOM.COUNTER_TOP) < 1.0,
+		"3-3: tras caer, ambos apoyos verdaderos vuelven a su altura de origen")
 	hero.controls.set_virtual_action(&"crouch", true)
 	check(await _until(func(): return room.lift_fraction >= 0.999 and room.receiver_hits[1], 2.0),
 		"3-3: a máxima elevación solo acierta el receptor alto")
@@ -463,13 +626,15 @@ func _weights() -> void:
 		return
 	hero.controls.clear_virtual()
 	await _seconds(1.0)
-	check(room.locked and room.lift_fraction == 1.0 and room._upper.disabled,
-		"3-3: liberado el contrapeso, la fijación queda segura y la puerta termina de abrir")
+	check(room.locked and room.lift_fraction == 1.0 and room._upper.disabled and absf(room._counterweight.position.y - ROOM.COUNTER_BOTTOM) < 1.0,
+		"3-3: liberado el contrapeso, ambos apoyos permanecen fijados y la puerta termina de abrir")
+	check(await _jump_body(room._counterweight, _at(room, Vector2(ROOM.COUNTER_X, 0.0)).x) and await _jump(_at(room, Vector2(470.0, ROOM.CREST))),
+		"3-3: desde el peso se asciende físicamente por el contrapeso descendido sin el paseo de regreso")
 	var ledge := _at(room, Vector2(165.0, 548.0))
 	var middle := _at(room, Vector2(300.0, 454.0))
 	var deck := _at(room, Vector2(350.0, ROOM.CREST))
 	var far := _at(room, Vector2(620.0, ROOM.CREST))
-	if not check(await _walk(_at(room, Vector2(100.0, ROOM.BASE))) and await _jump(ledge) and await _jump(middle) and await _jump(deck) and rides_floor(room._lift),
+	if not check(await _walk(_at(room, Vector2(70.0, ROOM.BASE))) and await _jump(ledge) and await _jump(middle) and await _jump(deck) and rides_floor(room._lift),
 		"3-3: ascenso por las gradas y aterrizaje sobre la losa real fijada"):
 		return
 	check(await _walk(far) and stage.level_keys[2].taken, "3-3: llegada física a la tercera llave a través de la compuerta alta")
@@ -482,5 +647,6 @@ func _weights() -> void:
 	stage.respawn_position = stage.DEFINITION.spawn
 	stage.respawn_player()
 	await step(8)
-	check(not room.locked and room.lift_fraction == 0.0 and absf(room._lift.position.y - ROOM.LIFT_FLOOR) < 1.0 and not room._upper.disabled,
+	check(not room.locked and room.lift_fraction == 0.0 and absf(room._lift.position.y - ROOM.LIFT_FLOOR) < 1.0
+		and absf(room._counterweight.position.y - ROOM.COUNTER_TOP) < 1.0 and not room._upper.disabled,
 		"3-3: reaparición previa devuelve todos los apoyos y rayos al inicio")
