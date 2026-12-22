@@ -153,3 +153,118 @@ frase sólo su primer anuncio legible por escena; las reapariciones en
 farol conservan el aviso visual de ≥1,25s sin repetir texto. La guía
 contextual en pausa sigue disponible. `test_ruins_fauna` ahora 38/38
 a30/60 normal+compacto, incorpora las tres comprobaciones de esa pista.
+
+
+## Lectura en carrera, entradas y tótem
+
+No basta con suspender a Diego en un lugar ideal. La nueva sonda
+`test_ruins_fast_warning_readability.gd` mueve el dedo real del mando
+clásico por los bancos de las escenas de selector. Todos los enemigos
+permanecen activos. Tanto en 640×360 como en 1280×720, y a 30 o 60 FPS
+simulados, **70/70** (mandos normales y su espejo con movimiento
+reducido incluidos en cada ejecución). Exige al menos 280 px/s en el
+inicio de aviso al correr; se midieron 330 px/s. Se comprueba cada
+punto del aviso al empezar y durante ocho pasos físicos de reacción
+antes de invertir el gesto, fuera del rectángulo real de Acción y
+Salto. Las muestras quedan íntegramente visibles: zorro 29/29, rayo
+2/2 (segmento), polvo alto 64/64, polvo raso 43/43, doble onda 3/3
+(origen y extremos), rueda 2/2. Al reaccionar tarde (27–44px de avance)
+y retroceder 116–120px aprox., Diego conserva 3/3 vidas y el rumbo del
+ataque comprometido no cambia.
+
+La primera aparición de zorro y rueda (`arena`) se comprobó aparte:
+se ve la salida a 330 px/s, el cuerpo termina de emerger fuera de
+Diego y se activa su gracia ≥0,25s. Si se detiene contra el cuerpo
+visible antes del aviso de ataque no pierde una vida. Acortar esa
+protección o hacer desaparecer la colisión habría sido incorrecto.
+Retrocediendo con el mismo control y esperando la recuperación real
+(incluida la vuelta de la rueda) se puede entrar otra vez a 330 px/s:
+ambos anuncian entonces con tiempo y se esquivan. No se fuerza el
+estado TELL ni se recoloca ningún enemigo.
+
+El examen de la captura de reaproximación encontró un defecto
+visual del tótem de secreto: `z_index=4` relativo a la sala podía
+ocultar COMPLETAMENTE al héroe y parte de la curva del Dunizco #6.
+Sólo para Ruinas la estela dibuja a profundidad absoluta −1, delante
+del fondo y por detrás de Diego, la fauna y sus avisos. Mismo atlas,
+recorte, altura, coordenadas, premios, sensor y secreto; sin variar
+transparencia, física ni introducir nuevas animaciones. Se verificó
+el solape real del pecho de Diego **y** los puntos de la curva dentro
+del rectángulo de la estela, ahora ambos por delante. El contraste
+GL de esa maniobra pasó 26/26 a 640 y 1280 (incluidas las seis
+capturas de cada sesión) y permite ver el marcador sin perder al
+personaje. `test_ruins_totem_layering.gd` carga las 24 aventuras:
+**42/42** a30/60; los otros siete mundos conservan exactamente su
+capa relativa 4, atlas/recorte y posiciones de los tótems físicos del
+secreto. Se conservan 2/3/3/3/3/3/3/3 marcadores en los ocho mundos. La comparación de alcance de la campaña
+`test_ruins_revision_scope.gd` pasa **407/407** a30/60, y
+`test_campaign_secrets.gd` pasa **147/147** a30/60, incluida la
+obtención y persistencia de recompensas; no cambia un secreto ni un
+ID de misión.
+
+## Evidencia visual curada, no recreaciones
+
+Los paneles contienen fotogramas reales de Godot 4.7.2 Compatibility
+(software Mesa/llvmpipe), con la misma plaza de fauna y posición
+inicial focal; toda la fauna activa. No se han generado imágenes del
+juego con un modelo ni se ha reconstruido la interfaz. Las cabeceras
+quedan **fuera** de las capturas; las comparativas reducen sólo el
+tamaño de visualización cuando se reúnen paneles. Las copias grises
+son conversión diagnóstica de los fotogramas, no un filtro del juego.
+La base es `f2a25b4` (8 capturas reales); las revisiones generales se
+renderizaron en `c3d0104` (13/13), después de la corrección de cámara
+que mantiene suelo firme visible en el salto; el contraste exacto del
+tótem usa `c3d0104` antes y después únicamente `623785f`. La entrada y
+algunos fotogramas reducidos proceden de `292c69d` (13/13 a1280 y
+13/13 a640, 88/88 en la sesión GL de velocidad con capturas); no
+alteran sus ataques las correcciones posteriores. Las dos parábolas
+en carrera del panel gris se capturaron en el candidato con el tótem
+corregido. Las fuentes sin agrupar se conservan en QA local.
+
+| Panel | Fotogramas y criterio |
+| --- | --- |
+| [Arcilón, parábolas](../ruinas-v2/fauna/arcilon-parabolas.webp) | Base frente a revisión, raso arriba y alto abajo. No señalar un círculo ficticio de destino desconectado del proyectil. |
+| [Dunizco, salto](../ruinas-v2/fauna/dunizco-salto.webp) | Base, aviso del recorrido real y salto en el aire (sin sombra pegada al pie). |
+| [Pilastrón, ondas](../ruinas-v2/fauna/pilastron-ondas.webp) | Arco antiguo, aviso bilateral real, doble onda gigante y frente del ejemplar mediano. Suelo operativo visible mientras Diego salta. |
+| [Solrueda, ida y vuelta](../ruinas-v2/fauna/solrueda-carril-retorno.webp) | Base, carril y fin fijo, giro sobre centro y nuevo aviso de retorno. |
+| [Tablizo, rayo](../ruinas-v2/fauna/tablizo-rayo.webp) | Se conserva su aviso oblicuo y se muestra el rayo ejecutado mientras Diego sale de la trayectoria. |
+| [Lectura gris reducida 640](../ruinas-v2/fauna/lectura-640-gris.webp) | Seis fotogramas capturados con mandos espejados y movimiento reducido: dos formas de polvo, salto, franja bilateral, rayo y carril. Se prueba que las formas se distinguen sin depender del color; los controles no cubren la trayectoria medida. |
+| [Entrada desde carrera](../ruinas-v2/fauna/entrada-640-reducido.webp) | Arena del zorro y de la rueda mientras Diego avanza, antes de consolidar el cuerpo. |
+| [Tótem 640 antes/después](../ruinas-v2/fauna/totem-640.webp) | Mismo instante de reaproximación con movimiento reducido y espejo, cuerpo oculto frente a cuerpo visible. |
+| [Tótem 1280 antes/después](../ruinas-v2/fauna/totem-1280.webp) | Contraste a tamaño normal en el mismo sitio/gesto, sin recortar el juego. |
+
+Reproducción desde la raíz del proyecto (Godot oficial, directorio
+`CAPTURAS` existente, sesión gráfica Compatibility):
+
+```sh
+SUPER_DIEGO_RUINS_TACTICS_CAPTURE="$CAPTURAS" godot --path . \
+  --rendering-method gl_compatibility --audio-driver Dummy \
+  --resolution 1280x720 --fixed-fps 60 \
+  -s res://tools/tests/capture_ruins_tactics.gd
+SUPER_DIEGO_RUINS_TACTICS_CAPTURE="$CAPTURAS" \
+SUPER_DIEGO_RUINS_TACTICS_CAPTURE_COMPACT=1 godot --path . \
+  --rendering-method gl_compatibility --audio-driver Dummy \
+  --resolution 640x360 --fixed-fps 60 \
+  -s res://tools/tests/capture_ruins_tactics.gd
+SUPER_DIEGO_RUINS_FAST_CAPTURE="$CAPTURAS" \
+SUPER_DIEGO_RUINS_FAST_CAPTURE_ONSET=1 godot --path . \
+  --rendering-method gl_compatibility --audio-driver Dummy \
+  --resolution 640x360 --fixed-fps 60 \
+  -s res://tools/tests/test_ruins_fast_warning_readability.gd
+```
+
+Para repetir el panel del tótem basta `SUPER_DIEGO_RUINS_FAST_CASE=zorro`
+con la sonda anterior; `SUPER_DIEGO_RUINS_FAST_NORMAL=1` usa el encuadre
+1280×720. El guion de captura táctica funciona también en la copia
+exacta de la base; al ejecutarlo en la base no se cambian actores/arte,
+sólo se copia este archivo diagnóstico. Normalmente se esperan 8
+capturas de base y 13 de revisión. No son pruebas en un teléfono
+físico ni una medición de rendimiento mediante `--fixed-fps`.
+
+Regresión de todas las especies: bioma 6457/6457, reparto 333/333,
+encuentros 155/155 y gran formato 62/62 a ambos ritmos. A60, además,
+combate genérico 207/207, persecución 64/64 y entradas 389/389. A30,
+las suites genéricas de combate/persecución tienen 28 y 7 fallos
+idénticos (diff de todas las líneas de fallo vacío) en la base exacta
+`f2a25b4`; entradas conserva seis fallos históricos de otros mundos.
+No se han cambiado esas aserciones. No se atribuyen al cambio local.

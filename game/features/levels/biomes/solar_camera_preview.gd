@@ -25,6 +25,9 @@ var active_site: Dictionary = {}
 var _pendulum: Node2D
 var hazard_reading := false
 var landing_point := Vector2.INF
+var ground_landing_point := Vector2.INF
+var _firm_floor: CollisionShape2D
+var _firm_sections: Array[Dictionary] = []
 var active_room: Node2D
 var visible_points: Array[Vector2] = []
 var vertical_offset := 0.0
@@ -56,6 +59,19 @@ func setup(level: ForestStage) -> void:
 	active_site = {}
 	_pendulum = stage.get_node_or_null("SolarPendulumTrap") as Node2D
 	hazard_reading = false
+	_firm_floor = null
+	ground_landing_point = Vector2.INF
+	_firm_sections.clear()
+	# Los bancos sólidos de autoría son estáticos. Indexamos sólo su
+	# forma real para continuar el mismo suelo al cruzar una junta,
+	# nunca para suplir un vano o un apoyo que no se ha construido.
+	for child in stage.get_children():
+		if child is ForestPlatform and child.is_ground:
+			for shape in child.get_children():
+				if shape is CollisionShape2D and shape.shape is RectangleShape2D:
+					var rect := _shape_top_rect(shape)
+					if rect.has_area():
+						_firm_sections.append({"shape":shape,"rect":rect})
 	var gate := stage.get_node_or_null("SunRuinsStation") as Node2D
 	if is_instance_valid(gate):
 		_entries.append(gate)
@@ -204,20 +220,92 @@ func _find_support_shapes(node: Node, result: Array[CollisionShape2D], include_s
 			_find_support_shapes(child, result, include_solid)
 
 
+func _shape_top_rect(shape: CollisionShape2D) -> Rect2:
+	if not is_instance_valid(shape) or shape.disabled or not shape.shape is RectangleShape2D:
+		return Rect2()
+	var size: Vector2 = shape.shape.size
+	var a := _stage_point(shape, -size * 0.5)
+	var b := _stage_point(shape, size * 0.5)
+	# La cámara no convierte una pieza inclinada en una supuesta losa.
+	var top_right := _stage_point(shape, Vector2(size.x * 0.5, -size.y * 0.5))
+	if absf(top_right.y - a.y) > 2.0:
+		return Rect2()
+	return Rect2(a, b - a).abs()
+
+
 func _physical_supports(key: Variant) -> Array[Rect2]:
 	var result: Array[Rect2] = []
 	for shape: CollisionShape2D in _support_shapes.get(key, []):
-		if not is_instance_valid(shape) or shape.disabled or not shape.shape is RectangleShape2D:
-			continue
-		var size: Vector2 = shape.shape.size
-		var a := _stage_point(shape, -size * 0.5)
-		var b := _stage_point(shape, size * 0.5)
-		# La cámara no convierte una pieza inclinada en una supuesta losa.
-		var top_right := _stage_point(shape, Vector2(size.x * 0.5, -size.y * 0.5))
-		if absf(top_right.y - a.y) > 2.0:
-			continue
-		result.append(Rect2(a, b - a).abs())
+		var rect := _shape_top_rect(shape)
+		if rect.has_area():
+			result.append(rect)
 	return result
+
+
+func _ground_on_rect(rect: Rect2, at: Vector2) -> bool:
+	return rect.has_area() and at.x >= rect.position.x and at.x <= rect.end.x and at.y <= rect.position.y + 4.0
+
+
+func _ordinary_jump_ground(hero: DiegoPlayer, at: Vector2, reset: bool) -> Vector2:
+	if reset:
+		_firm_floor = null
+	if hero.is_on_floor():
+		# No proyectar una superficie a partir de la altura de Diego:
+		# guardar la forma que realmente le sostiene por su cara superior.
+		_firm_floor = null
+		for i in hero.get_slide_collision_count():
+			var contact := hero.get_slide_collision(i)
+			var body := contact.get_collider()
+			if not is_instance_valid(body) or contact.get_normal().dot(Vector2.UP) <= 0.6:
+				continue
+			if body is ForestPlatform:
+				for child in body.get_children():
+					if child is CollisionShape2D:
+						var rect := _shape_top_rect(child)
+						if _ground_on_rect(rect, at) and absf(rect.position.y - at.y) < 6.0:
+							_firm_floor = child
+							break
+			elif body is ForestMovingPlatform and body.carries(hero):
+				# La cara física de la losa cambia de cota. Se conserva
+				# su referencia, no su posición ni el destino del raíl.
+				var rect := _shape_top_rect(body.support)
+				if _ground_on_rect(rect, at) and absf(rect.position.y - at.y) < 6.0:
+					_firm_floor = body.support
+			if is_instance_valid(_firm_floor):
+				break
+		return Vector2.INF
+	if not is_instance_valid(_firm_floor):
+		return Vector2.INF
+	var rect := _shape_top_rect(_firm_floor)
+	if not rect.has_area() or at.y > rect.position.y + 4.0:
+		return Vector2.INF
+	if not _ground_on_rect(rect, at):
+		# Al cruzar una junta, sólo una sección sólida realmente continua
+		# a la misma cota puede sustituir la forma del despegue. En un
+		# foso no hay objetivo y, si Diego vuelve, puede leerse su orilla.
+		var old_body := _firm_floor.get_parent() as ForestPlatform
+		if not is_instance_valid(old_body) or not old_body.is_ground:
+			return Vector2.INF
+		var continuous := Rect2()
+		for entry: Dictionary in _firm_sections:
+			var next_shape: CollisionShape2D = entry.shape
+			var next_rect: Rect2 = entry.rect
+			if not is_instance_valid(next_shape) or next_shape.disabled or not _ground_on_rect(next_rect, at):
+				continue
+			if absf(next_rect.position.y - rect.position.y) <= 1.0:
+				# La igualdad de cota no basta si hay un vano intermedio.
+				# Sólo formas que tocan la sección que se acaba de dejar.
+				var gap := maxf(next_rect.position.x - rect.end.x, rect.position.x - next_rect.end.x)
+				if gap <= 1.0:
+					continuous = next_rect
+					_firm_floor = next_shape
+					break
+		if not continuous.has_area():
+			return Vector2.INF
+		rect = continuous
+	var inset := minf(12.0, rect.size.x * 0.25)
+	var x := clampf(at.x + clampf(hero.velocity.x * 0.12, -70.0, 70.0), rect.position.x + inset, rect.end.x - inset)
+	return Vector2(x, rect.position.y)
 
 
 func _site_near(at: Vector2) -> Dictionary:
@@ -402,6 +490,7 @@ func _hazard_points(at: Vector2) -> Array[Vector2]:
 func update(hero: DiegoPlayer, view: Vector2, camera_x: float, base_y: float, scale: float,
 		hud_bottom: float, delta: float, reduced_motion: bool, reset: bool) -> float:
 	var at := stage.to_local(hero.global_position)
+	ground_landing_point = _ordinary_jump_ground(hero, at, reset)
 	var half := view * 0.5
 	var half_world := half / scale
 	var top_margin := maxf(hud_bottom + 6.0, 22.0)
@@ -443,6 +532,10 @@ func update(hero: DiegoPlayer, view: Vector2, camera_x: float, base_y: float, sc
 		var recovery := _route_recovery(active_site, at, landing_point)
 		if recovery.is_finite():
 			landing_targets.append(recovery)
+	# No sustituye una repisa prevista de las ópticas o del recorrido.
+	# Es la salida sencilla de los saltos sobre suelo firme del combate.
+	if landing_targets.is_empty() and ground_landing_point.is_finite():
+		landing_targets.append(ground_landing_point)
 	for target: Vector2 in landing_targets:
 		if absf(target.x - camera_x) > half_world.x - 18.0:
 			continue

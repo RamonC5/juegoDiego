@@ -390,7 +390,8 @@ func _update_optics(hero: DiegoPlayer, delta: float) -> void:
 	var reduced: bool = hero.reduced_actor_motion or (is_instance_valid(host) and "settings" in host and is_instance_valid(host.settings) and host.settings.menu_reduced_motion)
 	if not reduced:
 		_light_clock = fmod(_light_clock + delta, 120.0)
-	var signature := hash([_angles, receiver_hits, _pending, _latched, preview_slot, preview_clear])
+	var signature := hash([_angles, receiver_hits, _pending, _latched, preview_slot, preview_clear,
+		OPTICS.presentation_signature(beam_paths)])
 	_light_redraw -= delta
 	if signature != _light_signature or (not reduced and _light_redraw <= 0.0):
 		_light_redraw = 0.06

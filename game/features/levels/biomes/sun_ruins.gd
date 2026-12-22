@@ -54,6 +54,8 @@ const TURN_HOLD := 0.26
 const TURN_SPEED := 2.8
 const STABLE_LIGHT := 0.38
 const RIGHT_CONTROL := 88.0
+const IDLE_TRACE_SECONDS := 0.10
+const ACTIVE_REDRAW_SECONDS := 0.055
 var orientation_index := 0
 var required_orientation := REQUIRED_ORIENTATION
 var angle := 0.0
@@ -64,7 +66,15 @@ var _turn_contact := -1
 var _light_hold := 0.0
 var _light_clock := 0.0
 var _redraw_clock := 0.0
+var _trace_clock := 0.0
+var _beam_signature := 0
+var _beam_has_stone := false
+var _near_transports: Array[ForestMovingPlatform] = []
+var _transport_poses: Dictionary = {}
+var _transport_busy := false
 var _optical_draw_state := -1
+# Lectura de QA: número de evaluaciones físicas completas, no ticks.
+var _trace_samples := 0
 
 
 static func install(target: ForestStage) -> void:
@@ -110,6 +120,8 @@ func _ready() -> void:
 			var lens := LENS.new(stage, Vector2(discs[i] - shutter_x, FLOOR_Y - LENS.HEIGHT), i)
 			_lenses.append(lens)
 			add_child(lens)
+	if optical_enabled or relay_enabled:
+		_cache_near_transports()
 	stage.biome_respawned.connect(_on_respawn)
 	queue_redraw()
 
@@ -202,6 +214,8 @@ func _optical_process(delta: float) -> void:
 		return
 	var at := to_local(hero.global_position)
 	if absf(at.x) > 1330.0 and not (is_open and _opening < 1.0):
+		_trace_clock = 0.0
+		_redraw_clock = 0.0
 		return
 	if not _seen and absf(at.x - mirror_center().x) < 280.0:
 		_seen = true
@@ -234,33 +248,42 @@ func _optical_process(delta: float) -> void:
 	elif not _turn_latched:
 		_hold = 0.0
 		_turn_contact = -1
+	var previous_preview := preview_control
 	preview_control = _near_pedal(hero, at)
-	preview_active = false
-	preview_clear = false
-	angle = move_toward(angle, _angle_for(orientation_index), delta * TURN_SPEED)
-	_read_beams()
-	if not is_open:
-		if receiver_lit and is_equal_approx(angle, _angle_for(orientation_index)):
-			_light_hold = minf(STABLE_LIGHT, _light_hold + delta)
-			if _light_hold >= STABLE_LIGHT:
-				aligned = 1
-				is_open = true
-				stage.hint_requested.emit("El símbolo recibe la luz. La piedra queda abierta para que puedas volver.")
-		else:
-			_light_hold = 0.0
+	var goal := _angle_for(orientation_index)
+	var turning := not is_equal_approx(angle, goal)
+	angle = move_toward(angle, goal, delta * TURN_SPEED)
+	var visible := _optics_visible()
+	_transport_busy = visible and _moving_near_beams()
+	# La posibilidad geométrica de recibir luz (no el índice del
+	# detente) exige una consulta cada tick, incluso si una piedra
+	# impide la recepción en este instante. Nunca cargar luz cacheada.
+	var incident := (mirror_center() - source_center()).normalized()
+	var potential := not is_open and (receiver_lit or _light_hold > 0.0 or is_finite(
+		OPTICS._ray_circle(mirror_center(), OPTICS.reflected(incident, angle), receiver_center(), OPTICS.RECEIVER_RADIUS)))
+	var busy := turning or potential or _transport_busy or preview_control >= 0 or previous_preview != preview_control \
+		or _hold > 0.0 or (is_open and _opening < 1.0)
+	var traced := _trace_due(delta, visible, busy)
+	if traced:
+		preview_active = false
+		preview_clear = false
+		_read_beams()
+		_cache_trace_drawing()
+		if not is_open:
+			if receiver_lit and is_equal_approx(angle, goal):
+				_light_hold = minf(STABLE_LIGHT, _light_hold + delta)
+				if _light_hold >= STABLE_LIGHT:
+					aligned = 1
+					is_open = true
+					stage.hint_requested.emit("El símbolo recibe la luz. La piedra queda abierta para que puedas volver.")
+			else:
+				_light_hold = 0.0
 	if is_open and _opening < 1.0:
 		_opening = minf(1.0, _opening + delta / 0.58)
 		_set_door_depth((FLOOR_Y - DOOR_TOP) * (1.0 - smoothstep(0.0, 1.0, _opening)))
-	var host := stage.get_parent()
-	var reduced: bool = hero.reduced_actor_motion or (is_instance_valid(host) and "settings" in host and is_instance_valid(host.settings) and host.settings.menu_reduced_motion)
-	if not reduced:
-		_light_clock = fmod(_light_clock + delta, 120.0)
-	_redraw_clock -= delta
-	var draw_state := hash([int(angle * 40), int(_opening * 100), int(_hold * 40), int(_light_hold * 20), orientation_index, _turn_contact, receiver_lit, preview_control, preview_active, preview_clear])
-	if draw_state != _optical_draw_state or (not reduced and _redraw_clock <= 0.0):
-		_optical_draw_state = draw_state
-		_redraw_clock = 0.055
-		queue_redraw()
+	var draw_state := hash([int(angle * 40), int(_opening * 100), int(_hold * 40), int(_light_hold * 20), orientation_index, _turn_contact, _turn_latched,
+		receiver_lit, is_open, preview_control, preview_active, preview_clear, _beam_signature])
+	_refresh_optical_drawing(hero, delta, visible, busy, draw_state)
 
 
 func _near_pedal(hero: DiegoPlayer, at: Vector2) -> int:
@@ -293,13 +316,14 @@ func _relay_process(delta: float) -> void:
 		return
 	var at := to_local(hero.global_position)
 	if absf(at.x) > 1600.0 and not (is_open and _opening < 1.0):
+		_trace_clock = 0.0
+		_redraw_clock = 0.0
 		return
 	if not _seen and absf(hero.position.x - _leftmost()) < 305.0:
 		_seen = true
 		stage.hint_requested.emit("Agáchate en el relé iluminado. Cada giro dirige luz a su medalla; la puerta sube cuando todos reciben luz.")
+	var previous_preview := preview_control
 	preview_control = _near_pedal(hero, at)
-	preview_active = false
-	preview_clear = false
 	var holding := hero.controls.held(&"crouch")
 	if not holding:
 		_turn_latched = false
@@ -323,23 +347,146 @@ func _relay_process(delta: float) -> void:
 	elif not _turn_latched:
 		_hold = 0.0
 		_turn_contact = -1
-	_read_relays(delta)
+	var visible := _optics_visible()
+	_transport_busy = visible and _moving_near_beams()
+	var busy := _transport_busy or _relay_pending >= 0 or _relay_charge > 0.0 or _relay_turning() or _hold > 0.0 \
+		or preview_control >= 0 or previous_preview != preview_control or (is_open and _opening < 1.0)
+	if _trace_due(delta, visible, busy):
+		preview_active = false
+		preview_clear = false
+		var before := aligned
+		_read_relays(delta)
+		_cache_trace_drawing()
+		if aligned != before:
+			# En el siguiente tick aparece el próximo relé, incluso
+			# si sus piezas ya estaban en el detente de reposo.
+			_trace_clock = 0.0
 	if is_open and _opening < 1.0:
 		_opening = minf(1.0, _opening + delta / 0.58)
 		_set_door_depth((FLOOR_Y - DOOR_TOP) * (1.0 - smoothstep(0.0, 1.0, _opening)))
+	var draw_state := hash([relay_angles, relay_hits, aligned, _relay_pending, int(_hold * 40), int(_opening * 100), _turn_contact, _turn_latched,
+		is_open, preview_control, preview_active, preview_clear, _beam_signature])
+	_refresh_optical_drawing(hero, delta, visible, busy, draw_state)
+
+
+func _relay_turning() -> bool:
+	for i in relay_angles.size():
+		if i > aligned and i != _relay_pending:
+			continue
+		var goal := _relay_angle(i) if i < aligned or i == _relay_pending else _relay_angle(i) - 0.32
+		if not is_equal_approx(relay_angles[i], goal):
+			return true
+	return false
+
+
+func _optics_visible() -> bool:
+	# Incluye los relés más apartados, el recinto de los haces, la
+	# palanca de retorno y la puerta entera. Es sólo presentación:
+	# no suspende una apertura ni una carga real ya iniciada.
+	var left := _leftmost() - shutter_x - 215.0
+	var right := RIGHT_CONTROL + 130.0
+	var bounds := Rect2(left, DOOR_TOP - 50.0, right - left, FLOOR_Y - DOOR_TOP + 100.0)
+	return (get_global_transform_with_canvas() * bounds).intersects(get_viewport_rect())
+
+
+func _cache_near_transports() -> void:
+	# Sólo las losas de campaña cuyo recorrido puede alcanzar el
+	# volumen óptico de entrada (en 3-2 la losa vertical llega a
+	# la fuente del primer relé). Se filtra una vez al cargar.
+	var volume := _light_bounds() if optical_enabled else _relay_bounds(0)
+	if relay_enabled:
+		for i in discs.size():
+			volume = volume.merge(_relay_bounds(i))
+	for mover in stage.moving_platforms:
+		if not is_instance_valid(mover) or not is_instance_valid(mover.support):
+			continue
+		var shape := mover.support.shape as RectangleShape2D
+		if shape == null:
+			continue
+		var start := to_local(stage.to_global(mover.definition.start_position + mover.support.position))
+		var finish := to_local(stage.to_global(mover.definition.end_position + mover.support.position))
+		var swept := Rect2(start.min(finish) - shape.size * 0.5, (finish - start).abs() + shape.size)
+		if swept.grow(12.0).intersects(volume):
+			_near_transports.append(mover)
+			_transport_poses[mover.get_instance_id()] = mover.support.global_transform
+
+
+func _segment_near_rect(a: Vector2, b: Vector2, rect: Rect2) -> bool:
+	if not rect.intersects(Rect2(a.min(b), (b - a).abs()).grow(0.1)):
+		return false
+	if rect.has_point(a) or rect.has_point(b):
+		return true
+	var corners := [rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)]
+	for i in 4:
+		if Geometry2D.segment_intersects_segment(a, b, corners[i], corners[(i + 1) % 4]) is Vector2:
+			return true
+	return false
+
+
+func _moving_near_beams() -> bool:
+	# No esperar hasta el siguiente sondeo de reposo si una losa
+	# está a punto de entrar en un haz. Consultar el rectángulo real
+	# del apoyo, con margen de un incremento físico, antes del rayo.
+	# No hay query espacial adicional ni se mueve una plataforma.
+	var near := false
+	for mover in _near_transports:
+		if not is_instance_valid(mover) or not is_instance_valid(mover.support) or mover.support.disabled:
+			continue
+		var id := mover.get_instance_id()
+		var pose := mover.support.global_transform
+		var previous: Transform2D = _transport_poses.get(id, pose)
+		_transport_poses[id] = pose
+		if pose.is_equal_approx(previous):
+			continue
+		var shape := mover.support.shape as RectangleShape2D
+		if shape == null:
+			continue
+		var support_rect := (global_transform.affine_inverse() * pose) * Rect2(-shape.size * 0.5, shape.size)
+		var padded := support_rect.grow(6.0 + pose.origin.distance_to(previous.origin))
+		for segment in beam_paths:
+			if _segment_near_rect(Vector2(segment.from), Vector2(segment.to), padded):
+				near = true
+				break
+	return near
+
+
+func _cache_trace_drawing() -> void:
+	# No reconstruir tampoco la firma de los segmentos entre dos
+	# consultas. Una piedra detectada puede desplazarse o retirarse:
+	# mientras sea visible, mantener la consulta por tick aunque el
+	# receptor siga apagado y el ángulo sea estable.
+	_beam_signature = OPTICS.presentation_signature(beam_paths)
+	_beam_has_stone = beam_paths.any(func(segment: Dictionary): return segment.kind == &"stone")
+
+
+func _trace_due(delta: float, visible: bool, busy: bool) -> bool:
+	_trace_clock = maxf(0.0, _trace_clock - delta)
+	if busy or (visible and (_trace_clock <= 0.000001 or _beam_has_stone)):
+		_trace_clock = IDLE_TRACE_SECONDS
+		return true
+	if not visible:
+		# El primer frame visible vuelve a consultar. No se acumula
+		# crédito de luz ni se dibujan motas fuera de cámara.
+		_trace_clock = 0.0
+	return false
+
+
+func _refresh_optical_drawing(hero: DiegoPlayer, delta: float, visible: bool, busy: bool, signature: int) -> void:
 	var host := stage.get_parent()
 	var reduced: bool = hero.reduced_actor_motion or (is_instance_valid(host) and "settings" in host and is_instance_valid(host.settings) and host.settings.menu_reduced_motion)
-	if not reduced:
+	var animate := visible and not reduced and not beam_paths.is_empty()
+	if animate:
 		_light_clock = fmod(_light_clock + delta, 120.0)
 	_redraw_clock -= delta
-	var draw_state := hash([relay_angles, relay_hits, aligned, _relay_pending, int(_hold * 40), int(_opening * 100), preview_active, preview_clear])
-	if draw_state != _optical_draw_state or (not reduced and _redraw_clock <= 0.0):
+	var draw_state := hash([signature, animate, reduced])
+	if draw_state != _optical_draw_state or (animate and _redraw_clock <= 0.000001):
 		_optical_draw_state = draw_state
-		_redraw_clock = 0.055
+		_redraw_clock = ACTIVE_REDRAW_SECONDS if busy or _beam_has_stone else IDLE_TRACE_SECONDS
 		queue_redraw()
 
 
 func _read_relays(delta: float) -> void:
+	_trace_samples += 1
 	beam_paths.clear()
 	var no_sand: Array[PackedVector2Array] = []
 	for i in discs.size():
@@ -419,6 +566,7 @@ func _light_bounds() -> Rect2:
 
 
 func _read_beams() -> void:
+	_trace_samples += 1
 	var no_sand: Array[PackedVector2Array] = []
 	var incoming := OPTICS.aim(self, source_center(), mirror_center(), no_sand)
 	beam_paths = [incoming]
@@ -502,6 +650,11 @@ func _on_respawn(at: Vector2) -> void:
 	preview_control = -1
 	preview_active = false
 	preview_clear = false
+	_trace_clock = 0.0
+	_redraw_clock = 0.0
+	_optical_draw_state = -1
+	_cache_trace_drawing()
+	_transport_busy = false
 	_set_door_depth(FLOOR_Y - DOOR_TOP)
 	aligned = 0
 	is_open = false

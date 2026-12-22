@@ -8,10 +8,11 @@ extends RefCounted
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const STONE_EDGES := preload("res://game/features/levels/biomes/campaign_stone_edges.gd")
 const MIRROR_PATH := "res://game/assets/textures/mechanisms/solar_lens.png"
-const SAND_PATH := "res://game/assets/textures/entrance/adventure_scenes_v001.png"
-# Arena pintada del primer plano de las Ruinas; no muestrear roca,
-# vegetación ni el atlas de NIEVE que antes daba un tono azul.
-const SAND_SOURCE := Rect2(432, 742, 33, 23)
+const SAND_PATH := "res://game/assets/textures/environments/ruinas_del_sol/arena_grano_v001.webp"
+# Recorte seco granular del material original, sin agua ni conchas.
+# La tesela de 720x256 evita ampliar la muestra antigua de 33x23.
+# Carga perezosa en esta escena; nunca precargar otro mundo.
+const SAND_SOURCE := Rect2(2, 2, 716, 252)
 const RELIEF_PATH := "res://game/assets/textures/mechanisms/sun_relief.webp"
 const GOLD := Color("ffe6ad")
 const BRASS := Color("a97d54")
@@ -335,16 +336,23 @@ static func _bronze_batch(canvas: Node2D, entries: Array) -> void:
 
 static func sand_surface(canvas: Node2D, face: PackedVector2Array, bounds: Rect2,
 	light: Color, shade: Color, grains: bool = true) -> void:
-	# La muestra procede de la arena dorada pintada del mundo. El recorte
-	# cambia con la proporción del montón, no estira la textura de nieve
-	# (POWDER) ni introduce una superficie fuera de su contorno físico.
+	# Arena seca granular: el muestreo mantiene detalle de grano
+	# a escala casi nativa, no amplía una mancha de 33x23 para cubrir
+	# toda la duna, ni recicla nieve. El polígono óptico/físico que
+	# llega desde el mecanismo se conserva exactamente.
 	if not bounds.has_area() or face.size() < 3 or Geometry2D.triangulate_polygon(face).is_empty():
 		return
 	var texture := _texture(canvas, SAND_PATH, &"_ruins_sand")
-	var scale_factor := minf(SAND_SOURCE.size.x / bounds.size.x, SAND_SOURCE.size.y / bounds.size.y)
-	var source_size := bounds.size * scale_factor
-	var source := Rect2(SAND_SOURCE.get_center() - source_size * 0.5, source_size)
-	ART._textured(canvas, face, bounds, texture, source, light, shade)
+	var world_scale:=maxf(0.94,maxf(bounds.size.x/SAND_SOURCE.size.x,bounds.size.y/SAND_SOURCE.size.y))
+	var sample_size:=bounds.size/world_scale
+	var center:=bounds.get_center().x
+	var source_x:=clampf(110.0+fposmod(center*0.73,420.0)-sample_size.x*0.5,
+		SAND_SOURCE.position.x,SAND_SOURCE.end.x-sample_size.x)
+	# El grano fino de la superficie conserva una orientación
+	# constante mientras se deposita o se retira la arena.
+	var source:=Rect2(Vector2(source_x,SAND_SOURCE.position.y),sample_size)
+	ART._textured(canvas,face,bounds,texture,source,
+		light.lerp(Color("efd2ae"),0.32),shade.lerp(Color("a38164"),0.34))
 	if not grains or bounds.size.y < 8.0:
 		return
 	# Granulado muy fino sobre la lámina original, estático en la arena

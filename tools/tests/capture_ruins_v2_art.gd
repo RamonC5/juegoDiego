@@ -16,6 +16,7 @@ const FOCAL := [[3,5],[3,5],[3,5]]
 var out := ""
 var count := 0
 var failures := 0
+var _quiet := false
 
 
 func _initialize() -> void:
@@ -25,10 +26,12 @@ func _initialize() -> void:
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	out = "user://ruins-v2-arte" if args.is_empty() else args[0]
+	_quiet = "quiet" in args
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out))
 	var profile := CollectionProgress.new("user://ruins-v2-arte-%d" % OS.get_process_id())
 	AudioServer.set_bus_mute(0,true)
-	for resolution in [Vector2i(1280,720),Vector2i(1200,540),Vector2i(640,360)]:
+	var resolutions := [Vector2i(1280,720)] if _quiet else [Vector2i(1280,720),Vector2i(1200,540),Vector2i(640,360)]
+	for resolution in resolutions:
 		root.size=resolution
 		root.content_scale_size=resolution
 		for i in 3:
@@ -40,6 +43,10 @@ func _run() -> void:
 			current_scene=scene
 			await _ticks(5)
 			scene.player.controls.automatic_run=false
+			# La variante de composición deja caducar las indicaciones
+			# de entrada por su tiempo NORMAL, sin ocultar el HUD.
+			if _quiet:
+				await _ticks(420)
 			var points:Array=POINTS[phase-1]
 			var slots:Array=range(points.size()) if resolution.x==1280 else FOCAL[phase-1]
 			for i in slots:

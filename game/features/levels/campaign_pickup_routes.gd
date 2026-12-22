@@ -180,7 +180,7 @@ func _build_biome_sites() -> void:
 		match script.resource_path:
 			SUN:
 				for x: float in child.get("discs"):
-					if not _relay_exclusions.is_empty():
+					if bool(child.get("relay_enabled")):
 						_offer_relay_jump(x)
 					else:
 						_try_jump(Vector2(x - 76.0, 435.0), 600.0, "junto al espejo", 3)
@@ -216,10 +216,21 @@ func _build_biome_sites() -> void:
 
 
 func _prepare_relay_exclusions() -> void:
-	# Solo los relés nuevos de Ruinas 3-2/3-3: no alterar posiciones de
-	# otros biomas, ni del antiguo reflejo de 3-1 ni de entrenamientos.
+	# Únicamente los relés integrados en las tres aventuras reales.
+	# Incluye los 14 pedales históricos: un sol sobre su reflejo
+	# ambiguo parecía parte del mecanismo en el pórtico de 3-1.
 	if not _stage._authored_campaign or _stage.DEFINITION.world_id != "world_03":
 		return
+	for target: ForestThrowTarget in _stage.throw_targets:
+		if not target.has_method("collection_light_clearance"):
+			continue
+		var clearance: Dictionary = target.call("collection_light_clearance")
+		for mark: Vector2 in clearance.get("marks", []):
+			_relay_exclusions.append(_stage.to_local(target.to_global(mark)))
+		for segment: PackedVector2Array in clearance.get("segments", []):
+			_relay_segments.append(PackedVector2Array([
+				_stage.to_local(target.to_global(segment[0])), _stage.to_local(target.to_global(segment[1]))]))
+	# Los reflectores de entrada de 3-2/3-3 también tienen un barrido.
 	var sun := _stage.get_node_or_null("SunRuinsStation") as Node2D
 	if not is_instance_valid(sun) or not bool(sun.get("relay_enabled")):
 		return

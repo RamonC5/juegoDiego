@@ -8,10 +8,11 @@ extends "res://tools/tests/test_world_03_traverse.gd"
 const CLEANUP := preload("res://tools/tests/audio_cleanup.gd")
 
 var live := OS.get_environment("RUINAS_LIVE") == "1"
-# Una pasada opcional lee el aviso visible en tres encuentros de 3-2.
-# Las rutas habituales no cambian ni se modifica el combate.
+# Una pasada opcional lee los avisos visibles de los encuentros de
+# 3-1 y 3-2. No cambia el daño ni el comportamiento de las criaturas.
 var _cautious := OS.get_environment("RUINAS_CAUTIOUS") == "1"
 var _cues_read: Dictionary = {}
+var _gallery_safe_crossed := false
 var _paused_optics := false
 var _observe := false
 var _masks_intact := true
@@ -68,6 +69,7 @@ func _run() -> void:
 		_damage = 0
 		_jumps_avoiding = 0
 		_cues_read.clear()
+		_gallery_safe_crossed = false
 		_last_health = hero.health
 		hero.health_changed.connect(_health_change)
 		_observe = live
@@ -94,7 +96,7 @@ func _run() -> void:
 		if live:
 			check(_masks_intact and _max_immunity <= hero.tuning.invulnerability_seconds + 0.01,
 				id + ": máscaras conservadas durante cada paso, sin inmunidad añadida")
-			if _cautious and phase == 2:
+			if _cautious and phase in [1,2]:
 				check(not _cues_read.is_empty() and hero.health >= 2 and not hero.dead,
 					"Ruta de contrajuego visible: espera/retirada de avisos y margen de al menos dos corazones")
 		print("MEDIDA RUINAS %s %s %s: %.2fs simulados, %d salas, %d llaves, %d faroles, salud=%d/%d, impactos naturales=%s, inmunidad máxima=%.3fs, esquivas=%d"
@@ -145,7 +147,11 @@ func _health_change(health: int) -> void:
 	if health < _last_health:
 		_damage += _last_health - health
 		if live:
-			print("IMPACTO NATURAL pie=", hero.position, " salud=", health)
+			var nearby: Array = []
+			for candidate in stage.enemies:
+				if is_instance_valid(candidate) and candidate is BiomeEnemy and candidate.position.distance_to(hero.position)<370.0:
+					nearby.append([candidate.spawn_index,candidate.kind,candidate.action,candidate.strike_count,candidate.position])
+			print("IMPACTO NATURAL t=",stage.seconds," pie=",hero.position," salud=",health," cercanos=",nearby)
 	_last_health = health
 
 
@@ -365,7 +371,15 @@ func _travel_to(x: float, limit: int = 1800) -> bool:
 			return true
 		if hero.dead:
 			break
-		if live and _cautious and stage.DEFINITION.level_number == 2 and await _read_visible_ruins_cue(x):
+		if live and _cautious and stage.DEFINITION.level_number in [1,2] and await _read_visible_ruins_cue(x):
+			# x27510 es un marcador de avance del tramo anterior a la
+			# cámara, no una llave ni un pedal. Una vez físicamente a
+			# salvo en el nicho, no volver detrás de la criatura para
+			# alcanzar una coordenada de conductor innecesaria.
+			if _gallery_safe_crossed and stage.has_meta(&"ruins_sand_decision"):
+				var room:Node2D = stage.get_meta(&"ruins_sand_decision")
+				if is_instance_valid(room) and absf(x-(room.position.x-495.0))<8.0 and hero.position.x>=room.position.x-105.0:
+					return await _settle()
 			continue
 		var distance := x - hero.position.x
 		if absf(distance) <= 8.0 and absf(hero.velocity.x) <= 35.0:
@@ -404,18 +418,22 @@ func _read_visible_ruins_cue(destination: float) -> bool:
 		if not is_instance_valid(candidate):
 			continue
 		var foe := candidate as BiomeEnemy
-		if not is_instance_valid(foe) or not foe.active or foe.action != BiomeEnemy.Action.TELL or _cues_read.has(foe.spawn_index):
+		if not is_instance_valid(foe) or not foe.active or foe.action != BiomeEnemy.Action.TELL:
 			continue
-		var arcilon := foe.kind == "arcilon" and str(foe.design.get("ruins_tactic", "")) == "sand_loft" and foe.spawn_index == 16
-		var scarab := str(foe.design.get("ruins_variant", "")) == "scarab" and destination > hero.position.x
-		var tablizo := foe.kind == "tablizo" and foe.spawn_index == 12 and destination > hero.position.x
-		if not arcilon and not scarab and not tablizo:
+		var cue := "%d:%d"%[foe.spawn_index,foe.strike_count]
+		if _cues_read.has(cue):
+			continue
+		var phase := stage.DEFINITION.level_number
+		var arcilon := phase == 2 and foe.kind == "arcilon" and str(foe.design.get("ruins_tactic", "")) == "sand_loft" and foe.spawn_index == 16 and destination>hero.position.x and foe.position.x>=hero.position.x-25.0
+		var scarab := phase == 2 and str(foe.design.get("ruins_variant", "")) == "scarab" and destination > hero.position.x
+		var tablizo := foe.kind == "tablizo" and (foe.spawn_index in [5,19] if phase == 1 else foe.spawn_index == 12) and destination > hero.position.x and foe.position.x >= hero.position.x - 25.0
+		var dunizco := phase == 1 and foe.kind == "dunizco" and foe.spawn_index == 8 and destination > hero.position.x and hero.is_on_floor() and absf(hero.position.y-450.0)<5.0 and foe.position.x>=hero.position.x-25.0
+		if not arcilon and not scarab and not tablizo and not dunizco:
 			continue
 		if absf(foe.position.x - hero.position.x) > 370.0:
 			continue
-		var index := foe.spawn_index
-		var label := "Arcilón de la entrada" if arcilon else ("Tablizo del balcón" if tablizo else "escarabajo de la galería")
-		var threshold := 0.18 if arcilon else (0.25 if tablizo else 0.21)
+		var label := "Arcilón de la entrada" if arcilon else ("Tablizo de la plaza" if tablizo and phase == 1 and foe.spawn_index == 5 else ("Tablizo del balcón" if tablizo else ("Dunizco del vigía" if dunizco else "escarabajo de la galería")))
+		var threshold := 0.18 if arcilon or dunizco else (0.25 if tablizo else 0.21)
 		_input_clear()
 		for tick in 110:
 			if not is_instance_valid(foe) or foe.action != BiomeEnemy.Action.TELL or foe.remaining <= threshold or hero.dead:
@@ -424,12 +442,12 @@ func _read_visible_ruins_cue(destination: float) -> bool:
 		if not is_instance_valid(foe) or foe.action != BiomeEnemy.Action.TELL or hero.dead:
 			return false
 		var life := hero.health
-		if arcilon or tablizo:
+		if arcilon or tablizo or dunizco:
 			# Retirarse al lado de origen mientras la parábola o el rayo
 			# mantiene su dirección. Volver sólo después del ataque real.
 			var start := hero.position.x
-			var retreat := 130.0 if tablizo else 150.0
-			_input_axis(-0.86)
+			var retreat := 130.0 if tablizo else (clampf(start - 17655.0, 0.0, 82.0) if dunizco else 150.0)
+			_input_axis(-0.65 if dunizco else -0.86)
 			for tick in 75:
 				if hero.position.x <= start - retreat or hero.dead:
 					break
@@ -442,16 +460,51 @@ func _read_visible_ruins_cue(destination: float) -> bool:
 					break
 				await step(1)
 		else:
-			# La curva del escarabajo ya está fijada; un salto con avance
-			# hacia el nicho abandona su punto de caída.
-			_input_jump()
-			_input_axis(1.0)
-			await step(34)
-			_input_clear()
-		_cues_read[index] = true
-		print("AVISO LEÍDO ", label, " salud ", life, "→", hero.health, " pie=", hero.position)
+			# Salto y avance hasta el refugio real. Una huella adicional
+			# permite superar el cuerpo si aún queda un salto disponible;
+			# si se aterriza justo delante, otro despegue nace en suelo.
+			# Nunca retroceder hacia la criatura sólo por un waypoint.
+			_gallery_safe_crossed = await _escape_gallery(foe)
+		_cues_read[cue] = true
+		print("AVISO LEÍDO ", label, " ciclo=",cue," salud ", life, "→", hero.health, " pie=", hero.position)
 		return true
 	return false
+
+
+func _escape_gallery(foe: BiomeEnemy) -> bool:
+	var room:Node2D = stage.get_meta(&"ruins_sand_decision",null)
+	if not is_instance_valid(room):
+		return false
+	var refuge := room.position.x-95.0
+	_input_jump()
+	_jumps_avoiding += 1
+	_input_axis(1.0)
+	for tick in 180:
+		if hero.dead:
+			break
+		if hero.position.x>=refuge:
+			_input_clear()
+			return await _settle()
+		var obstacle := is_instance_valid(foe) and absf(foe.position.x-hero.position.x)<180.0
+		if obstacle and tick>9 and hero.is_on_floor():
+			_input_jump()
+			_jumps_avoiding += 1
+		elif obstacle and not hero.is_on_floor() and hero.jumps_used<2 and hero.velocity.y>-35.0:
+			_input_jump()
+			_jumps_avoiding += 1
+		_input_axis(1.0)
+		await step(1)
+	_input_clear()
+	print("Refugio de galería no alcanzado por gesto real · pie=",hero.position)
+	return false
+
+func _route_edge_jump(from: Rect2, to: Rect2, target := INF) -> bool:
+	if live and _cautious and stage.DEFINITION.level_number == 1 and absf(from.position.x-17080.0)<1.0 and absf(to.position.x-17580.0)<1.0:
+		# Desde la corona, recepcionar en el comienzo libre de la repisa.
+		# Antes de entrar al arco del zorro se puede leer su aviso y
+		# retroceder sobre la misma piedra, no a través del abismo.
+		return await super._route_edge_jump(from,to,17640.0)
+	return await super._route_edge_jump(from,to,target)
 
 
 func jump_to(x: float, floor_y: float) -> bool:

@@ -116,6 +116,57 @@ el peldaño derecho a y336,56 antes de dejar el apoyo. Diego baja
 físicamente a cada uno; no se ha movido un peldaño desde la cámara o la
 prueba.
 
+## Lectura del suelo durante combate y losas
+
+La inspección cruzada de los avisos de Pilastrón detectó otro defecto:
+durante el salto para esquivar su onda, la cámara seguía a Diego hacia
+arriba y dejaba fuera su suelo de regreso, incluidos los pies del
+gigante. Se reprodujo en `a1e177b` (árbol integrado de esta revisión,
+no en el repositorio inicial), con el enemigo real de 3-2, su doble
+onda efectiva y sin invulnerabilidad manual de Diego. En 1200×540,
+**34/44** muestras de vuelo ocultaban ambos puntos; corregido en
+`cf07ed0`, las 44/44 muestran actor y apoyo, con el mismo ápice de
+130,399px, salud 3/3 y X sin desviación en salto vertical. Tampoco se
+pierde el encuadre en un giro durante el vuelo. Cruzar un hueco real
+se contrasta contra rayos físicos: las cuatro muestras sin cuerpo
+bajo los pies carecen de destino de suelo (INF), no se inventa una
+superficie bajo Diego.
+
+Una segunda reproducción descubrió el mismo fallo al saltar sobre
+la losa histórica `ruinas_01_08_0` de 3-1. Sobre la plataforma
+parada de 225px sólo se veían 10/44 muestras en 1200×540, pese a
+regresar sobre el mismo collider. `783ecd6` memoriza la referencia
+de soporte del cuerpo que realmente transporta al personaje, no
+su posición de arranque ni el final del raíl. Se comprueba parada
+y subida física de la losa: desde su cota y586, el cuerpo se
+desplaza 115,42/111,63px durante el salto (30/60 imágenes/s),
+Diego vuelve a la misma cara con 3 vidas y la cámara muestra
+22/22 y 44/44 muestras en parada, 21/21 y 41/41 en movimiento.
+La cota se contrasta con la transformada de colisión, en una
+muestra de cámara **posterior** a su proceso; la sonda no utiliza
+una posición de vuelo anticipada o congelada. Al saltar fuera de
+la anchura física, no se persigue la losa. En los nueve casos se
+restaura el encuadre al recuperar sobre el mismo soporte.
+No se modifica el zoom, X, la masa, la velocidad ni el camino
+de la losa o de Diego.
+
+| Regresión adicional (a1e177b + cf07ed0 + 783ecd6) | 30 imágenes/s | 60 imágenes/s |
+| --- | ---: | ---: |
+| `test_ruins_ground_jump_camera_v2` (3 tamaños × 3 modos, combate, inversión, hueco, losa en reposo/movimiento/salida) | 199/199 | 199/199 |
+| `test_ruins_camera_controls` (cf07ed0) | 263/263 | 263/263 |
+| idem, `RUINS_CAMERA_TINY=1` (cf07ed0) | 188/188 | 188/188 |
+| `test_camera_reversal` compartida (cf07ed0) | 134/134 | 134/134 |
+
+![Salto real de combate, antes a1e177b y después cf07ed0; mismo enemigo, mismo momento](camara-v2/salto-firme.webp)
+
+El par de capturas es Compatibility GL 1200×540, mismo instante
+del salto para esquivar el ataque, con la misma salud 3/3. Es
+una prueba focal: los otros enemigos se aíslan, pero el gigante
+anuncia y golpea de verdad; no se atribuye prueba humana ni
+rendimiento móvil. El aviso de entrada a Colección sigue siendo
+el botón interactivo normal en 1200, según diseño; no tapa al
+jugador, gigante ni suelo en la vista corregida.
+
 ## Capturas comparables
 
 ![Antes/después · el destino del salto al heliostato](camara-v2/heliostato-apice.webp)
@@ -151,6 +202,8 @@ for fps in 30 60; do
   godot --headless --audio-driver Dummy --path . --fixed-fps "$fps" --script tools/tests/test_ruins_camera_controls.gd
   RUINS_CAMERA_TINY=1 godot --headless --audio-driver Dummy --path . --fixed-fps "$fps" --script tools/tests/test_ruins_camera_controls.gd
   godot --headless --audio-driver Dummy --path . --fixed-fps "$fps" --script tools/tests/test_ruins_resize_compact.gd
+  godot --headless --audio-driver Dummy --path . --fixed-fps "$fps" --script tools/tests/test_ruins_ground_jump_camera_v2.gd
+  godot --headless --audio-driver Dummy --path . --fixed-fps "$fps" --script tools/tests/test_camera_reversal.gd
 done
 ```
 

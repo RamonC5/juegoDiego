@@ -4,6 +4,7 @@ extends SceneTree
 const VIS := preload("res://game/features/levels/biomes/solar_ruins_art.gd")
 const PYRAMID := preload("res://game/features/levels/biomes/solar_pyramid.gd")
 const AUDIO := preload("res://tools/tests/audio_cleanup.gd")
+const SCENERY := preload("res://game/features/levels/biomes/solar_gallery_v2.gd")
 const MURAL_PATH := "res://game/assets/textures/remaster/mural.webp"
 const MIRROR_PATH := VIS.MIRROR_PATH
 const RELIEF_PATH := VIS.RELIEF_PATH
@@ -78,6 +79,40 @@ func _run() -> void:
 			for test_x in [x, x+540.0, x+870.0]:
 				shadow = shadow and PYRAMID.gallery_style(phase,floori((test_x-PYRAMID.ENTRY)/PYRAMID.SPAN))==0
 		_check(shadow,"3-%d: fondo opaco detrás de cada mecanismo y receptor"%phase)
+	var profiles:Array=[]
+	var profile_ok:=true
+	for variant in 3:
+		var data:=SCENERY.fracture_profile(variant)
+		var left:PackedVector2Array=data.left
+		var right:PackedFloat32Array=data.right
+		profile_ok=profile_ok and left.size()==right.size()
+		for j in left.size():
+			profile_ok=profile_ok and left[j].y<right[j] and (j==0 or left[j].x>left[j-1].x)
+		profiles.append(left)
+	_check(profile_ok and profiles[0]!=profiles[1] and profiles[1]!=profiles[2] and profiles[0]!=profiles[2],
+		"tres aberturas erosionadas auténticas y triangulables, sólo de fondo")
+	var patio:=SCENERY.parapet_profile(1,SCENERY.COURTYARD,12)
+	var quarry:=SCENERY.parapet_profile(2,SCENERY.COURTYARD,12)
+	var shaft:=SCENERY.parapet_profile(3,SCENERY.SHAFT,12)
+	_check(patio!=quarry and quarry!=shaft and patio!=shaft and patio!=SCENERY.parapet_profile(1,SCENERY.COURTYARD,13),
+		"parapetos de patio, cantera y tiro vertical distintos; continúan por el muro")
+	for phase in [2,3]:
+		var station_shadow:=true
+		for room in PYRAMID.KEY_ROOMS:
+			var x:=float(PYRAMID.CHAMBERS[phase-1][room])
+			station_shadow=station_shadow and PYRAMID.protected_gallery(phase,floori((x+220.0-PYRAMID.ENTRY)/PYRAMID.SPAN))
+		_check(station_shadow and not PYRAMID.protected_gallery(phase,12),
+			"3-%d: paños de maquinaria reales sin chorros/cuerdas horneados; los frisos narrativos quedan fuera"%phase)
+	_check(not ResourceLoader.has_cached(VIS.SAND_PATH),"arena granular no se precarga fuera de Ruinas")
+	var sand_probe:=Node2D.new()
+	root.add_child(sand_probe)
+	var granular:=VIS._texture(sand_probe,VIS.SAND_PATH,&"_ruins_test_grain")
+	_check(granular!=null and granular.get_size()==Vector2(720,256),"recorte granular 720x256, no textura estirada de 33x23")
+	granular=null
+	sand_probe.queue_free()
+	sand_probe=null
+	await _ticks(3)
+	_check(not ResourceLoader.has_cached(VIS.SAND_PATH),"recorte granular se libera con la instancia")
 	# El raster original de espejo es de carga perezosa por CanvasItem.
 	_check(not ResourceLoader.has_cached(MIRROR_PATH) and not ResourceLoader.has_cached(RELIEF_PATH),
 		"espejo y relieve originales no precargados por script compartido")
@@ -212,8 +247,8 @@ func _run() -> void:
 					"3-2: ciclo funcional de arena continúa con polvo reducido")
 		await _release(scene)
 		_check(not ResourceLoader.has_cached(MURAL_PATH) and not ResourceLoader.has_cached(MIRROR_PATH)
-			and not ResourceLoader.has_cached(RELIEF_PATH),
-			"3-%d: galería, relieve y lente liberados al salir" % phase)
+			and not ResourceLoader.has_cached(RELIEF_PATH) and not ResourceLoader.has_cached(VIS.SAND_PATH),
+			"3-%d: galería, relieve, arena y lente liberados al salir" % phase)
 
 	# Manglón/Pantano y Escaral siguen sus composiciones previas; el jefe
 	# de Ruinas y los demás mundos nunca instalan decorado de pirámide.
@@ -227,7 +262,7 @@ func _run() -> void:
 		current_scene = scene
 		await _ticks(3)
 		_check(scene.stage.get_node_or_null("SolarPyramid") == null and not ResourceLoader.has_cached(MURAL_PATH)
-			and not ResourceLoader.has_cached(MIRROR_PATH) and not ResourceLoader.has_cached(RELIEF_PATH),"sin decoración óptica ajena: " + path.get_file())
+			and not ResourceLoader.has_cached(MIRROR_PATH) and not ResourceLoader.has_cached(RELIEF_PATH) and not ResourceLoader.has_cached(VIS.SAND_PATH),"sin decoración óptica ajena: " + path.get_file())
 		var untouched:=true
 		for child in scene.stage.get_children():
 			var tile:=child as ForestPlatform

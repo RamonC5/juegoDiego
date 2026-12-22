@@ -11,6 +11,8 @@ var _total_relays := 0
 var _total_gates := 0
 var _opens := 0
 var _maximum_sync_error := 0.0
+var _minimum_collection_clearance := INF
+var _sampled_light_segments := 0
 
 
 func _run() -> void:
@@ -31,6 +33,7 @@ func _run() -> void:
 		main.settings.show_touch = true
 		main.settings.left_handed = compact
 		main.settings.full_jump = true
+		main.settings.menu_reduced_motion = OS.get_environment("RUINAS_RELAY_REDUCED") == "1"
 		main._apply_settings()
 		main.touch.refresh()
 		hero.controls.automatic_run = true
@@ -61,8 +64,10 @@ func _run() -> void:
 					"El rayo correcto se anticipa, el desviado no alcanza receptor")
 				check(relay._symbol == (stage.root_gates.find(gate) + i) % 3 and relay._incoming.to.distance_to(STATION.CENTER) < 0.02 and relay._preview.to.distance_to(STATION.RECEIVER) < 0.02,
 					"Símbolo original y segmentos locales, no haz que atraviesa la galería")
+				var minimum_clearance := _pickup_clearance(relay)
 				check(_fixture_support(relay, STATION.SOURCE.x) and _fixture_support(relay, STATION.RECEIVER.x),
 					"Los dos postes de bronce pisan el banco físico a cada lado del pedestal")
+				check(_fixture_clearance(relay), "Emisor, espejo y receptor elevados con volumen de dibujo libre de piedra")
 				if gate == stage.root_gates[0] and i == 0:
 					await _verify_obstruction(relay, gate)
 				_tap_jump()
@@ -74,6 +79,7 @@ func _run() -> void:
 				var last_y := 0.0
 				for tick in 150:
 					await step(1)
+					minimum_clearance = minf(minimum_clearance, _pickup_clearance(relay))
 					if gate.is_open:
 						if not opened_now:
 							_opens += 1
@@ -102,6 +108,8 @@ func _run() -> void:
 					and relay._incoming.get("hit", -1) == 0 and relay._outgoing.get("hit", -1) == 0
 					and relay._outgoing.to.distance_to(STATION.RECEIVER) < 0.02 and is_equal_approx(relay._mirror, 1.0),
 					"Salto táctil real, recepción óptica y enclavamiento sin proyectiles")
+				check(minimum_clearance >= 34.0, "Soles separados de los haces reales durante todo el giro, mínimo %.2f px" % minimum_clearance)
+				_minimum_collection_clearance = minf(_minimum_collection_clearance, minimum_clearance)
 				if i < gate.definition.stations.size() - 1:
 					check(not gate.is_open and not gate._shape.disabled, "Un solo relé no abre el portón de dos marcas")
 				else:
@@ -127,9 +135,24 @@ func _run() -> void:
 		for suffix in ["", ".bak", ".tmp"]:
 			DirAccess.remove_absolute(_scratch + kind + suffix)
 	check(_total_relays == 14 and _total_gates == 9 and _opens == 9, "Censo de IDs y puertas sin sustituciones")
+	check(_sampled_light_segments > 100 and _minimum_collection_clearance >= 34.0, "Corredor de luz real: %.2f px en %d segmentos de los 14 relés" % [_minimum_collection_clearance, _sampled_light_segments])
 	check(_maximum_sync_error < 0.02, "Desfase máximo hoja/forma %.4f px" % _maximum_sync_error)
 	print("HELIOSTATOS RUINAS: %d comprobaciones, %d fallos." % [checks, failures])
 	quit(0 if failures == 0 else 1)
+
+
+func _pickup_clearance(relay: STATION) -> float:
+	var distance := INF
+	for segment: Dictionary in [relay._incoming, relay._outgoing, relay._preview]:
+		if segment.is_empty():
+			continue
+		var a := stage.to_local(relay.to_global(segment.from))
+		var b := stage.to_local(relay.to_global(segment.to))
+		_sampled_light_segments += 1
+		for item in stage.collectibles:
+			var closest := Geometry2D.get_closest_point_to_segment(item.position, a, b) if a.distance_squared_to(b) > 0.0001 else a
+			distance = minf(distance, item.position.distance_to(closest))
+	return distance
 
 
 func _tap_jump() -> void:
@@ -166,6 +189,23 @@ func _verify_obstruction(relay: STATION, gate: ForestRootGate) -> void:
 	await step(10)
 	check(relay._preview.get("hit", -1) == 0, "Despejar la piedra restaura la ruta de luz sin gastar objetos")
 
+
+
+func _fixture_clearance(relay: STATION) -> bool:
+	# La altura del cristal evita que la cabeza lo oculte, pero
+	# tampoco puede esconderlo dentro de un techo de la galería.
+	# Usar radios conservadores de la ilustración original y cuello.
+	for pair: Array in [[STATION.SOURCE, 32.0], [STATION.CENTER, 46.0], [STATION.RECEIVER, 32.0]]:
+		var circle := CircleShape2D.new()
+		circle.radius = pair[1]
+		var query := PhysicsShapeQueryParameters2D.new()
+		query.shape = circle
+		query.transform = Transform2D(0.0, relay.to_global(pair[0]))
+		query.collision_mask = 1
+		query.collide_with_areas = false
+		if not relay.get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty():
+			return false
+	return true
 
 
 func _fixture_support(relay: STATION, x: float) -> bool:

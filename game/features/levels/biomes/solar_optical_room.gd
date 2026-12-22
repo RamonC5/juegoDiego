@@ -365,7 +365,8 @@ func _physics_process(delta: float) -> void:
 		int(sand_cover[0] * 100), int(sand_cover[1] * 100), next_spill,
 		warning_remaining > 0.0, falling, int(_press * 25.0), _control,
 		int(_light_hold * 20.0), int(_lock_hold * 20.0), locked, receiver_hits,
-		preview_control, preview_route, preview_mirror, preview_clear, _upper_alignment_preview, support_heights])
+		preview_control, preview_route, preview_mirror, preview_clear, _upper_alignment_preview, support_heights,
+		OPTICS.presentation_signature(beam_paths)])
 	if state != _draw_state or (not _reduced and _redraw_clock <= 0.0):
 		_draw_state = state
 		_redraw_clock = 0.055

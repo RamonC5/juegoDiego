@@ -119,16 +119,24 @@ static func gallery_motif(phase: int, panel_id: int) -> int:
 	return int(profile[posmod(panel_id, profile.size())])
 
 
-static func gallery_style(phase: int, panel_id: int) -> int:
+static func protected_gallery(phase:int,panel_id:int)->bool:
 	# La cámara óptica no pierde contraste aunque el exterior esté
 	# iluminado. Conservamos todo el paño que intersecta su huella.
-	var begin := ENTRY+SPAN*panel_id
-	var end := begin+SPAN
-	var chamber_indices := MIRROR_ROOMS if phase==1 else KEY_ROOMS
+	if phase not in [1,2,3]:
+		return false
+	var begin:=ENTRY+SPAN*panel_id
+	var end:=begin+SPAN
+	var chamber_indices:=MIRROR_ROOMS if phase==1 else KEY_ROOMS
 	for index in chamber_indices:
-		var chamber_x := float(CHAMBERS[phase-1][index])
+		var chamber_x:=float(CHAMBERS[phase-1][index])
 		if end>=chamber_x-90.0 and begin<=chamber_x+950.0:
-			return GALLERY_V2.CLOSED
+			return true
+	return false
+
+
+static func gallery_style(phase: int, panel_id: int) -> int:
+	if protected_gallery(phase,panel_id):
+		return GALLERY_V2.CLOSED
 	return GALLERY_V2.style(phase,panel_id)
 
 
@@ -164,11 +172,16 @@ func _draw_gallery(panel: Node2D, width: float, is_entrance: bool, phase: int, l
 		# aberturas revelan el fondo real de parallax.
 		var open_bay := style_id in [GALLERY_V2.COURTYARD,GALLERY_V2.SHAFT,GALLERY_V2.SANCTUARY]
 		if open_bay:
-			GALLERY_V2.open_bay(panel,_mural,width,ink,phase,style_id,last,gallery_style(phase,panel_id+1))
+			GALLERY_V2.open_bay(panel,_mural,width,ink,phase,style_id,last,gallery_style(phase,panel_id+1),panel_id)
 		else:
 			_wall_course(panel, Rect2(0, -690, width, 650), h.lightened(0.19), cell, true)
 			if style_id==GALLERY_V2.WINDOW or style_id==GALLERY_V2.BREACH:
-				GALLERY_V2.masked_window(panel,_mural,width,ink,style_id==GALLERY_V2.BREACH)
+				GALLERY_V2.masked_window(panel,_mural,width,ink,style_id==GALLERY_V2.BREACH,GALLERY_V2.fracture_variant(panel_id))
+			elif phase in [2,3] and protected_gallery(phase,panel_id):
+				# No proyectar chorros de arena ni cuerdas horneadas
+				# detrás de los mecanismos que sí cambian y avisan.
+				GALLERY_V2.chamber_recess(panel,_mural,_relief,width,GALLERY_INKS[chapter],phase,panel_id,
+					protected_gallery(phase,panel_id-1),protected_gallery(phase,panel_id+1))
 			else:
 				sampled.size.x *= width / SPAN
 				panel.draw_texture_rect_region(_mural, Rect2(0, -40, width, 640), sampled, ink)

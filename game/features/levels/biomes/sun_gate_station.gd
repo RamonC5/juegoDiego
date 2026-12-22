@@ -11,10 +11,10 @@ const BRASS := Color("d6954b")
 const SUN := Color("ffe6a0")
 const LENS := preload("res://game/features/levels/biomes/solar_lens.gd")
 const LEGACY_CENTER := Vector2(25, -77)
-const CENTER := Vector2(25, -107)
-const SOURCE := Vector2(-40, -152)
-const RECEIVER := Vector2(105, -143)
-const LIGHT_BOUNDS := Rect2(-125, -218, 265, 203)
+const CENTER := Vector2(25, -147)
+const SOURCE := Vector2(-40, -192)
+const RECEIVER := Vector2(105, -183)
+const LIGHT_BOUNDS := Rect2(-125, -258, 265, 243)
 const OPT := preload("res://game/features/levels/biomes/solar_optics.gd")
 const TURN_TIME := 0.17
 const CHARGE_TIME := 0.10
@@ -75,6 +75,28 @@ func camera_preview_points() -> Array[Vector2]:
 	if not _ruins_finish() or _receiver == Vector2.ZERO:
 		return []
 	return [SOURCE, CENTER, RECEIVER, Vector2.ZERO]
+
+
+func collection_light_clearance() -> Dictionary:
+	# Los premios se distribuyen en _ready de la escena, antes de
+	# que PhysicsServer permita consultar rayos. Reservar el volumen
+	# conservador que dibujará el giro, no solo el destino final.
+	if not _ruins_finish() or _receiver == Vector2.ZERO:
+		return {}
+	var segments: Array[PackedVector2Array] = [
+		PackedVector2Array([SOURCE, CENTER]), PackedVector2Array([CENTER, RECEIVER])]
+	var incoming := (CENTER - SOURCE).normalized()
+	# 0.45 rad de normal dividido en 12 intervalos: a 190 px
+	# la separación angular entre rayos contiguos no supera 14.3 px.
+	for i in 13:
+		var ray := OPT.reflected(incoming, _normal(float(i) / 12.0))
+		var reach := 190.0
+		for axis in 2:
+			if absf(ray[axis]) > OPT.EPS:
+				var edge := LIGHT_BOUNDS.end[axis] if ray[axis] > 0.0 else LIGHT_BOUNDS.position[axis]
+				reach = minf(reach, maxf(0.0, (edge - CENTER[axis]) / ray[axis]))
+		segments.append(PackedVector2Array([CENTER, CENTER + ray * reach]))
+	return {"marks": [SOURCE, CENTER, RECEIVER], "segments": segments}
 
 
 func landing_target() -> Vector2:

@@ -107,3 +107,17 @@ static func preview(path: Dictionary) -> Dictionary:
 	var ghost := path.duplicate()
 	ghost["preview"] = true
 	return ghost
+
+
+static func presentation_signature(paths: Array[Dictionary]) -> int:
+	# El dibujo retenido necesita conocer la geometría comprobada, no
+	# sólo el receptor. Cuartos de píxel evitan redibujar por ruido
+	# subpíxel, pero un obstáculo que cambia de posición/forma conserva
+	# su extremo, tipo y estado de previsión exactos en beam_paths.
+	var signature: Array = []
+	for path in paths:
+		var a := Vector2(path.from) * 4.0
+		var b := Vector2(path.to) * 4.0
+		signature.append([Vector2i(roundi(a.x), roundi(a.y)), Vector2i(roundi(b.x), roundi(b.y)),
+			path.kind, int(path.hit), bool(path.preview)])
+	return hash(signature)

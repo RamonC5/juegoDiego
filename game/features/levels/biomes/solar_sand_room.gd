@@ -525,26 +525,42 @@ func _reset_piece(body: AnimatableBody2D, at: Vector2) -> void:
 
 
 func _draw_stonework() -> void:
+	# Los soportes fijos y las bocas de las tolvas conservan la
+	# textura original; el mismo lote de sillares se retiene.
+	var masonry: Array = []
 	for ledge: Rect2 in RETURN_LEDGES:
-		_stone(_landing, ledge, Color("c49f82"))
+		masonry.append([ledge, Color("c49f82"), 0.31])
 	for height: float in [HIGH_TOP, CREST, LOW_TOP]:
-		_stone(_landing, Rect2(WALL_X - 10.0, height - 19, 61, 20), Color("c99e77"))
+		masonry.append([Rect2(WALL_X - 10.0, height - 19, 61, 20), Color("c99e77"), 0.31])
 	for y in range(4, int(HIGH_TOP) - 25, 30):
-		_stone(_landing, Rect2(WALL_X, y, 40, 29), Color("967b75"))
+		masonry.append([Rect2(WALL_X, y, 40, 29), Color("967b75"), 0.31])
 	for y in range(int(CREST), int(LOW_TOP), 28):
-		_stone(_landing, Rect2(WALL_X, y, 40, minf(27.5, LOW_TOP - y)), Color("ad8d76"))
+		masonry.append([Rect2(WALL_X, y, 40, minf(27.5, LOW_TOP - y)), Color("ad8d76"), 0.31])
 	if phase == 2 and variant == 1:
-		_stone(_landing, STONE_REFUGE, Color("c6a381"))
+		masonry.append([STONE_REFUGE, Color("c6a381"), 0.31])
+	if phase == 3:
+		masonry.append([Rect2(85, 548, 89, 26), Color("c6a381"), 0.31])
+		for col: float in [LEFT_X, RIGHT_X]:
+			for y in range(228, 582, 44):
+				masonry.append([Rect2(col - 12, y, 24, 42), Color("87717c"), 0.31])
+			masonry.append([Rect2(col - 51, CHIP_Y - 15, 102, 27), Color("aa877d"), 0.31])
+	if phase == 3:
+		# La garganta de las cestas viene del techo, no aparece de la nada.
+		var ducts: Array = []
+		for col: float in [LEFT_X, RIGHT_X]:
+			var inlet:=col+72.0
+			ducts.append([Vector2(inlet,-42),Vector2(inlet,CHIP_Y-43)])
+			masonry.append([Rect2(inlet-16,-42,32,22),Color("ad9386"),0.31])
+			masonry.append([Rect2(inlet-19,CHIP_Y-49,38,18),Color("a58b73"),0.31])
+		V2_ART.duct_network(_landing,ducts)
+	VIS.stone_batch(_landing,masonry)
+	if phase == 2 and variant == 1:
 		_landing.draw_line(STONE_REFUGE.position, Vector2(STONE_REFUGE.end.x, STONE_REFUGE.position.y), GOLD, 2.0, true)
 	if phase == 3:
-		_stone(_landing, Rect2(85, 548, 89, 26), Color("c6a381"))
 		if variant == 2:
 			_landing.draw_line(_right_pos + Vector2(0, 23), Vector2(RIGHT_X, CREST + 23), Color("6c4a4b"), 7.0, true)
 			_landing.draw_line(_right_pos + Vector2(0, 20), Vector2(RIGHT_X, CREST + 20), BRONZE, 2.0, true)
 		for col: float in [LEFT_X, RIGHT_X]:
-			for y in range(228, 582, 44):
-				_stone(_landing, Rect2(col - 12, y, 24, 42), Color("87717c"))
-			_stone(_landing, Rect2(col - 51, CHIP_Y - 15, 102, 27), Color("aa877d"))
 			ART.prop(_landing, ART.GEAR, Vector2(col, CHIP_Y), 48, Color("b4937e"))
 
 
@@ -580,8 +596,8 @@ func _draw() -> void:
 		VIS.plate(self, points[0], 33.0, _left_charge, not _first_latched, 1, &"hold")
 		if variant != 0:
 			VIS.plate(self, points[1], 33.0, _right_charge, not _second_latched and _first_latched, 2, &"hold")
-		_weight(LEFT_X, _left.position.y, _left_charge, weight_hold_index == 0, 0.0, 146.0, 0.0)
-		_weight(_right.position.x, _right.position.y, _right_charge, weight_hold_index >= 0, 0.45, 173.0, 24.0)
+		_weight(LEFT_X, _left.position.y, _left_charge, weight_hold_index == 0, 0.0, 146.0, 1.0)
+		_weight(_right.position.x, _right.position.y, _right_charge, weight_hold_index >= 0, 0.45, 173.0, 22.5)
 		_stone(self, Rect2(WALL_X, LOW_TOP, 40, BASE - LOW_TOP), Color("a4877d"))
 	VIS.gate(self, Rect2(WALL_X, HIGH_TOP, 40, CREST - HIGH_TOP), smoothstep(0.0, 1.0, _gate_progress),
 		0 if phase == 2 else 2, passage == OPEN_HIGH)
@@ -612,25 +628,49 @@ func _draw_diverter() -> void:
 
 
 func _sandbank(ledge: Rect2, y: float) -> void:
-	var depth := BASE - y
-	var a := Vector2(ledge.position.x, y)
-	var b := Vector2(ledge.end.x, y)
-	var mound := PackedVector2Array([a, b, b + Vector2(depth * 0.24, depth),
-		a + Vector2(-depth * 0.38, depth)])
-	var frame := Rect2(mound[3], Vector2(mound[2].x - mound[3].x, depth))
-	frame.position.y = y
-	VIS.sand_surface(self, mound, frame, Color("ffe8c8"), Color("ad7952"))
-	# Perfil granular y estratos curvos, nunca la hilada recta de una losa.
-	draw_line(a, b, Color("edca8d"), 2.3, true)
-	for wind in 4:
-		var ratio := 0.15 + float(wind) * 0.22
-		var point := a.lerp(b, ratio) + Vector2(-5.0, 5.0 + 2.0 * wind)
-		draw_arc(point + Vector2(0, 8), 11.0, 3.6, 5.4, 8,
-			Color("ffe1ad91"), 1.35, true)
-	for offset: float in [12, 24, 43]:
-		if depth > offset + 8.0:
-			draw_line(a + Vector2(-offset * 0.22, offset), b + Vector2(offset * 0.12, offset + 3.0),
-				Color("ab694c70"), 1.4, true)
+	var depth := BASE-y
+	var a:=Vector2(ledge.position.x,y)
+	var b:=Vector2(ledge.end.x,y)
+	var left_foot:=a+Vector2(-depth*0.38,depth)
+	var right_foot:=b+Vector2(depth*0.24,depth)
+	# Exactamente la repisa horizontal de la colisión, con flancos
+	# granulares y empinados SOLO de representación, sin laderas
+	# falsas por las que se pueda caminar. Dentro del perfil previo.
+	var mound:=PackedVector2Array([a,b])
+	for i in [1,2,3,4]:
+		var ratio:=float(i)/5.0
+		var point:=b.lerp(right_foot,ratio)
+		point.x-=minf(depth*0.044,float([2,5,3,6][i-1]))
+		mound.append(point)
+	mound.append(right_foot)
+	mound.append(left_foot)
+	for i in [4,3,2,1]:
+		var ratio:=float(i)/5.0
+		var point:=a.lerp(left_foot,ratio)
+		point.x+=minf(depth*0.049,float([4,2,6,3][i-1]))
+		mound.append(point)
+	var frame:=Rect2(Vector2(left_foot.x,y),Vector2(right_foot.x-left_foot.x,depth))
+	VIS.sand_surface(self,mound,frame,Color("ffe8c8"),Color("ad7952"))
+	# La cresta REAL es el único borde continuo de apoyo; ondulaciones
+	# de viento cortas, rotas y estáticas quedan dentro del material.
+	draw_line(a,b,Color("edca8d"),2.0,true)
+	if depth<11.0:
+		return
+	var points:=PackedVector2Array()
+	var colors:=PackedColorArray()
+	var tris:=PackedInt32Array()
+	for wind in 5:
+		var ratio:=0.12+float(wind)*0.18
+		var center:=a.lerp(b,ratio)+Vector2(0,5.5+float(wind%3)*1.8)
+		var length:=float([13,19,10,16,12][wind])
+		var line:=PackedVector2Array([center+Vector2(-length*0.5,1.1),center+Vector2(-length*0.18,-0.6),
+			center+Vector2(length*0.17,-1.2),center+Vector2(length*0.5,0.8)])
+		VIS._stroke(points,colors,tris,line,1.15,Color("f7d8aa75"))
+		var shade:=PackedVector2Array([line[0]+Vector2(0,2.2),line[1]+Vector2(0,2.0),
+			line[2]+Vector2(0,1.5)])
+		VIS._stroke(points,colors,tris,shade,1.05,Color("aa694969"))
+	if not tris.is_empty():
+		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(),tris,points,colors)
 
 
 func _hopper(at: Vector2, live: bool, seed: float, bottom: float, warning := false) -> void:
@@ -639,28 +679,47 @@ func _hopper(at: Vector2, live: bool, seed: float, bottom: float, warning := fal
 	draw_line(at + Vector2(-18, 8), at + Vector2(18, 8), BRONZE.darkened(0.45), 5, true)
 	if not live:
 		return
-	if live:
-		var height := maxf(10.0, bottom - at.y)
-		var count := 12 if warning else 30
-		for i in count:
-			var salt := fposmod((i * 43.0 + seed * 31.0) / 87.0, 1.0)
-			var u := fposmod(_visual_clock * (0.66 + salt * 0.4) + float(i) / float(count), 1.0)
-			if warning:
-				u *= 0.32
-			var x := at.x + sin(i * 3.79 + _visual_clock * (0.79 + salt)) * lerpf(8.0, 22.0, u)
-			var y := at.y + 10.0 + (height - 10.0) * u * u
-			draw_line(Vector2(x, y), Vector2(x + 1.0, y + 3.0 + 5.0 * u), Color(SAND, 0.42 + salt * 0.35), 1.6, true)
-		ART.rivet(self, at - Vector2(0, 5), 4, GOLD)
+	var height := maxf(10.0, bottom - at.y)
+	var count := 12 if warning else 30
+	var points:=PackedVector2Array()
+	var colors:=PackedColorArray()
+	var tris:=PackedInt32Array()
+	# Volumen tenue bajo la boca, como polvo granular y NO un haz.
+	# El aviso únicamente deja caer las primeras motas, aun en gris.
+	if not warning and height > 20.0:
+		var head:=at+Vector2(0,10)
+		var foot:=at+Vector2(0,height)
+		for side:float in [-1.0,1.0]:
+			VIS._quad(points,colors,tris,PackedVector2Array([head,head+Vector2(side*8,0),foot+Vector2(side*24,0),foot]),
+				PackedColorArray([Color("dab18130"),Color("c49b7500"),Color("c49b7500"),Color("cba17a18")]))
+	for i in count:
+		var salt := fposmod((i * 43.0 + seed * 31.0) / 87.0, 1.0)
+		var u := fposmod(_visual_clock * (0.66 + salt * 0.4) + float(i) / float(count), 1.0)
+		if warning:
+			u *= 0.32
+		var x := at.x + sin(i * 3.79 + _visual_clock * (0.79 + salt)) * lerpf(8.0, 22.0, u)
+		var y := at.y + 10.0 + (height - 10.0) * u * u
+		var end_y := minf(at.y + height, y + 3.0 + 5.0 * u)
+		if end_y <= y + 0.05:
+			continue
+		VIS._stroke(points,colors,tris,PackedVector2Array([Vector2(x,y),Vector2(x+0.8,end_y)]),1.6,
+			Color(SAND,0.42+salt*0.35))
+	if not tris.is_empty():
+		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(),tris,points,colors)
+	ART.rivet(self, at - Vector2(0, 5), 4, GOLD)
 
 
 func _weight(x: float, deck_y: float, charge: float, live: bool, seed: float, width: float, offset: float) -> void:
 	var bucket_x := x + 72.0
 	var bucket_y := lerpf(322.0, 501.0, smoothstep(0.0, 1.0, charge))
 	var deck := Rect2(x + offset - width / 2.0, deck_y, width, 26.0)
-	var rope := PackedVector2Array([Vector2(x - 38, deck_y + 3), Vector2(x, CHIP_Y + 4),
-		Vector2(bucket_x, CHIP_Y + 4), Vector2(bucket_x, bucket_y - 4)])
-	draw_polyline(rope, Color("4c3738"), 6.6, true)
-	draw_polyline(rope, Color("edc886"), 2.5, true)
+	var knot:=Vector2(deck.get_center().x,deck_y-19)
+	var lip := Vector2(bucket_x, bucket_y - 7)
+	var rope := PackedVector2Array([knot,Vector2(x,CHIP_Y+4),
+		Vector2(bucket_x,CHIP_Y+4),lip-Vector2(0,17)])
+	VIS._rope(self,rope,3.8)
+	for side:float in [-1.0,1.0]:
+		VIS._rope(self,PackedVector2Array([knot,Vector2(deck.get_center().x+side*minf(44.0,width*0.34),deck_y+3)]),2.6)
 	ART.prop(self, ART.PULLEY, Vector2(x, CHIP_Y + 4), 51)
 	ART.prop(self, ART.WINCH, Vector2(bucket_x, CHIP_Y + 4), 36)
 	_stone(self, deck, Color("bd9676"))
@@ -669,12 +728,17 @@ func _weight(x: float, deck_y: float, charge: float, live: bool, seed: float, wi
 	ART.slab(self, band, ART.BRONZE, Color("c08c69"))
 	for joint in [0.20, 0.80]:
 		ART.rivet(self, band.position + Vector2(band.size.x * joint, 2.0), 3.5, Color("765b61"))
-	var lip := Vector2(bucket_x, bucket_y - 7)
-	for side in [-1, 1]:
-		draw_line(lip - Vector2(0, 17), lip + Vector2(side * 16, 2), Color("daae7b"), 2.6, true)
+	for side:float in [-1.0,1.0]:
+		VIS._rope(self,PackedVector2Array([lip-Vector2(0,17),lip+Vector2(side*16,2)]),2.3)
 	ART.prop(self, ART.BASKET, lip + Vector2(1, 16), 56)
-	if live and charge > 0.0:
-		draw_arc(lip + Vector2(0, 5), 13, PI, TAU, 15, SAND, 3.0 + 5.0 * charge, true)
+	if charge > 0.015:
+		# Tras enclavarse la losa sigue habiendo arena dentro de la
+		# cesta: no desaparece simplemente porque acabe el derrame.
+		var rim:=lip+Vector2(0,4)
+		var fill:=lerpf(1.0,7.0,charge)
+		var pile:=PackedVector2Array([rim+Vector2(-13,0),rim+Vector2(-8,-fill*0.64),
+			rim+Vector2(0,-fill),rim+Vector2(9,-fill*0.56),rim+Vector2(14,0),rim+Vector2(0,3)])
+		VIS.sand_surface(self,pile,VIS._bounds(pile),Color("efd2a1"),Color("b38d65"),false)
 	_hopper(Vector2(bucket_x, CHIP_Y - 29), live, seed, bucket_y - 8.0)
 
 

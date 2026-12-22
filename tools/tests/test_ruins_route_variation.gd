@@ -90,15 +90,40 @@ func _run() -> void:
 func _side_crystal_jump() -> bool:
 	if OS.get_environment("RUINAS_VARIABLE_CRYSTAL") != "1":
 		return await super._side_crystal_jump()
-	# Ensayo accesible del mismo cristal por pulsación corta: no depende
-	# del modo de salto completo ni de cronometrar el ápice.
-	hero.controls.full_jump = false
+	# El control clásico solicita altura completa por diseño. Cambiar
+	# solo full_jump a false NO probaría la altura variable del botón.
+	# Seleccionar la cruceta directa auténtica para esta pulsación corta.
+	var classic_before: bool = main.settings.classic_touch
+	var full_before: bool = main.settings.full_jump
+	main.settings.classic_touch = false
 	main.settings.full_jump = false
-	var landed := await super._side_crystal_jump()
-	hero.controls.full_jump = true
-	main.settings.full_jump = true
-	return check(landed, "Cristal del contrafuerte alcanzable con salto variable y contacto de pantalla")
-
+	main._apply_settings()
+	main.touch.refresh()
+	await process_frame
+	var button: Vector2 = main.touch.control_rect(&"jump").get_center()
+	var base := hero.position.y
+	var apex := base
+	_touch(11,button,true)
+	var held := hero.controls.direct_touch_scheme and not hero.controls.full_jump and hero.controls.touch_variable_jump_held
+	for tick in 6:
+		await step(1)
+		held = held and hero.controls.held(&"jump")
+		apex = minf(apex,hero.position.y)
+	_touch(11,button,false)
+	var released := not hero.controls.touch_variable_jump_held and not hero.controls.held(&"jump")
+	for tick in 46:
+		await step(1)
+		apex = minf(apex,hero.position.y)
+	var landed := await _route_floor(40185.0,446.0,28.0)
+	var site := _variation_site(&"contrafuerte")
+	var collected := stage.collectibles.any(func(item):return item.position==site.crystal_reward and item.taken)
+	main.settings.classic_touch = classic_before
+	main.settings.full_jump = full_before
+	main._apply_settings()
+	main.touch.refresh()
+	print("CRISTAL VARIABLE REAL: altura ",base-apex," px; dedo 6 ticks, recogido=",collected)
+	return check(landed and collected and held and released and base-apex>50.0 and base-apex<120.0,
+		"Cristal alcanzado por altura variable real: 0.10s de dedo, ápice menor que salto completo")
 
 func _close_focal() -> void:
 	_observe = false
