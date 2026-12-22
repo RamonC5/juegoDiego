@@ -85,3 +85,18 @@ La corrección avanza en las cuatro, con viento y sin tocar una pared.
 `test_paraglider_visual.gd` comprueba la postura, los agarres, el giro y la
 recuperación en las tres fases y en la arena de Alisol. La captura de
 dinámicas de 7-2 incluye un fotograma dentro de una corriente.
+
+## Revisión de jugabilidad (22-12-2026)
+
+La revisión de `07-cielo.md` actualiza las tres rutas sin cambiar el contrato
+de campaña ni la arena de Alisol. Hay un primer puerto ancho con manga lateral
+y balcón de precisión; los puertos intermedios ya no están todos a la misma
+altura. La segunda fase introduce tres velas que se tensan sobre apoyo real:
+el borde físico de Diego decide la dirección del impulso de la próxima ráfaga;
+una criatura avisa antes, y hay cubierta inferior si se pierde la oportunidad.
+En la tercera se alternan descensos y ascensos abiertos, gargantas, refugios
+y cinco velas de recuperación; los frentes tienen ciclo y aviso, no daño
+fuera de cámara ni viento lateral bajo roca protectora. El acabado de tormenta
+es original y los planos decorativos no distraen de las superficies transitables.
+Véanse [encargo y evidencia](../pruebas/cielo/README.md). La medición de vuelo,
+teclas y contactos en simulación no acredita una primera partida en teléfono.

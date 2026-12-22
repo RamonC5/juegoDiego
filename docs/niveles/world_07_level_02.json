@@ -24,6 +24,11 @@
       "ruta": "game/features/levels/biomes/sky_islands.gd",
       "revision": "85d74da + revisión de biomas",
       "observacion": "La revisión de biomas sustituye las plataformas de estos tramos sin recolocar llaves, faroles ni secretos."
+    },
+    {
+      "ruta": "docs/specs/gameplay/07-cielo.md",
+      "revision": "deaf71d78e0ef5726d43fc5181e071b7a03fdb7b",
+      "observacion": "Intervención en aventura existente; sin nuevas zonas secretas, ni cambios en la colocación aprobada."
     }
   ],
   "mundo_id": "world_07",
@@ -33,7 +38,8 @@
     "world_07_level_01"
   ],
   "dinamicas_nuevas_obligatorias": [
-    "corrientes_islas_cielo"
+    "corrientes_islas_cielo",
+    "velas_impulsoras_cielo"
   ],
   "segmentos": [
     {
@@ -71,9 +77,9 @@
         1.5
       ],
       "dinamicas": [
-        "relevo_aerolitas"
+        "velas_impulsoras_cielo"
       ],
-      "proposito": "Cruzar en dos cubiertas que hacen parada en un islote intermedio."
+      "proposito": "Aterrizar en una vela, elegir borde y aprovechar el aviso/impulso."
     },
     {
       "id": "cielo_04",
@@ -123,9 +129,9 @@
         1.5
       ],
       "dinamicas": [
-        "relevo_aerolitas"
+        "velas_impulsoras_cielo"
       ],
-      "proposito": "Cruzar en dos cubiertas que hacen parada en un islote intermedio."
+      "proposito": "Aterrizar en una vela, elegir borde y aprovechar el aviso/impulso."
     },
     {
       "id": "cielo_08",
@@ -162,9 +168,9 @@
         1.5
       ],
       "dinamicas": [
-        "relevo_aerolitas"
+        "velas_impulsoras_cielo"
       ],
-      "proposito": "Cruzar en dos cubiertas que hacen parada en un islote intermedio."
+      "proposito": "Aterrizar en una vela, elegir borde y aprovechar el aviso/impulso."
     },
     {
       "id": "cielo_11",
@@ -329,7 +335,11 @@
     ],
     "evidencias": [
       "tools/tests/test_world_07_routes.gd",
-      "Godot 4.7.2: test_biome_wind_heat.gd verifica los tramos renovados en la escena real, sin interferencia enemiga."
+      "Godot 4.7.2: test_biome_wind_heat.gd verifica los tramos renovados en la escena real, sin interferencia enemiga.",
+      "docs/pruebas/cielo/README.md",
+      "tools/tests/test_sky_gusts.gd",
+      "tools/tests/test_sky_route_shelters.gd",
+      "tools/tests/test_sky_camera_preview.gd"
     ]
   },
   "zonas_secretas": [
@@ -384,5 +394,6 @@
       "recompensa": "Suma un cristal a la colección permanente.",
       "persistencia": "ID de nivel, tipo y coordenadas; no se duplica."
     }
-  ]
+  ],
+  "nota_vigente": "Los tres claros físicos de autoría se conservan; solo dos tienen farol interactivo. El presupuesto 18–22 min es estimado e histórico; consultar la evidencia de duración sintética sin atribuirla al público objetivo. Todas las aventuras están seleccionables en main; los requisitos enumeran secuencia narrativa histórica, no bloqueo actual."
 }

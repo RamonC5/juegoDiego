@@ -4,7 +4,7 @@ extends "res://game/boot/practice.gd"
 const OBJECTIVES := preload("res://game/features/story/campaign_objectives.gd")
 const STORY := preload("res://game/features/story/campaign_story.gd")
 const REPLAY := preload("res://game/features/replay/replay_challenge.gd")
-const REVIEW_HUD_WORLDS := ["world_01", "world_04", "world_08"]
+const REVIEW_HUD_WORLDS := ["world_01", "world_04", "world_07", "world_08"]
 
 @export var level_definition: ForestLevelDefinition = preload("res://game/data/worlds/world_01/level_01.tres")
 
@@ -126,7 +126,7 @@ func _ready() -> void:
 	_show_hint("%s · %s. %s. Las llaves abren el paso, pero lo que buscas es el rastro de Tuti. Puedes invertir los lados en pausa." % [_level_label(), level_definition.subtitle, OBJECTIVES.headline(level_definition.level_id)])
 	STORY.install(self)
 	# Limit the shared presentation change to the worlds being reviewed.
-	if level_definition.world_id in REVIEW_HUD_WORLDS:
+	if _review_hud_applies():
 		_story_trail = stage.get_node_or_null("TutiStoryTrail") as Node2D
 		if is_instance_valid(_story_trail):
 			_story_trail.connect("notice_visibility_changed", _on_story_notice_visibility)
@@ -648,6 +648,12 @@ func _build_version() -> String:
 	return fallback
 
 
+func _review_hud_applies() -> bool:
+	# La nueva lectura de Cielo se limita a sus tres aventuras, no a Alisol.
+	return level_definition.world_id in REVIEW_HUD_WORLDS \
+		and not (level_definition.world_id == "world_07" and level_definition.level_id.ends_with("_boss"))
+
+
 func _layout_hud() -> void:
 	var view: Vector2 = get_viewport_rect().size
 	var safe := Rect2(Vector2.ZERO, view)
@@ -656,7 +662,7 @@ func _layout_hud() -> void:
 		var inverse: Transform2D = get_viewport().get_screen_transform().affine_inverse()
 		safe = inverse * Rect2(physical)
 	_top_panel.position = safe.position + Vector2(16, 12)
-	var revised := level_definition.world_id in REVIEW_HUD_WORLDS
+	var revised := _review_hud_applies()
 	_compact_review_hud = revised and safe.size.x < 1100
 	_hud_title.visible = revised or safe.size.x >= 1100 or (is_instance_valid(_replay) and _replay.trial)
 	if revised and is_instance_valid(_objective):
@@ -720,7 +726,7 @@ func _open_menu(title: String, allow_resume: bool = true) -> void:
 	super._open_menu(title, allow_resume)
 	_resume_button.text = "Volver al farol" if player.dead else "Continuar"
 	MARK.on_button(_resume_button, MARK.Kind.LANTERN if player.dead else MARK.Kind.PLAY)
-	if is_instance_valid(_audit_map_button) and stage.DEFINITION.level_id in ["world_01_level_02", "world_01_level_03", "world_04_level_02", "world_08_level_03"]:
+	if is_instance_valid(_audit_map_button) and stage.DEFINITION.level_id in ["world_01_level_02", "world_01_level_03", "world_04_level_02", "world_07_level_01", "world_07_level_02", "world_07_level_03", "world_08_level_03"]:
 		_log_rhythm_pause.call_deferred()
 
 

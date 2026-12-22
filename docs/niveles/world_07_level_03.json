@@ -24,6 +24,11 @@
       "ruta": "game/features/levels/biomes/sky_islands.gd",
       "revision": "85d74da + revisión de biomas",
       "observacion": "La revisión de biomas sustituye las plataformas de estos tramos sin recolocar llaves, faroles ni secretos."
+    },
+    {
+      "ruta": "docs/specs/gameplay/07-cielo.md",
+      "revision": "deaf71d78e0ef5726d43fc5181e071b7a03fdb7b",
+      "observacion": "Intervención en aventura existente; sin nuevas zonas secretas, ni cambios en la colocación aprobada."
     }
   ],
   "mundo_id": "world_07",
@@ -33,7 +38,8 @@
     "world_07_level_02"
   ],
   "dinamicas_nuevas_obligatorias": [
-    "corrientes_islas_cielo"
+    "corrientes_islas_cielo",
+    "frente_sotavento_cielo"
   ],
   "segmentos": [
     {
@@ -71,9 +77,9 @@
         1.25
       ],
       "dinamicas": [
-        "doble_salto_cielo"
+        "frente_sotavento_cielo"
       ],
-      "proposito": "Encadenar saltos cortos a rocas anchas con descanso entre saltos."
+      "proposito": "Leer el frente, elegir descenso protegido y reabrir el ala; rescate inferior."
     },
     {
       "id": "cielo_04",
@@ -123,9 +129,9 @@
         1.5
       ],
       "dinamicas": [
-        "corrientes_islas_cielo"
+        "frente_sotavento_cielo"
       ],
-      "proposito": "Entrar en las cintas de aire y dirigir a Diego a la cornisa al ganar altura."
+      "proposito": "Leer el frente, elegir descenso protegido y reabrir el ala; rescate inferior."
     },
     {
       "id": "cielo_08",
@@ -201,9 +207,9 @@
         1.25
       ],
       "dinamicas": [
-        "relevo_aerolitas"
+        "frente_sotavento_cielo"
       ],
-      "proposito": "Cruzar en dos cubiertas que hacen parada en un islote intermedio."
+      "proposito": "Leer el frente, elegir descenso protegido y reabrir el ala; rescate inferior."
     },
     {
       "id": "cielo_14",
@@ -329,7 +335,11 @@
     ],
     "evidencias": [
       "tools/tests/test_world_07_routes.gd",
-      "Godot 4.7.2: test_biome_wind_heat.gd verifica los tramos renovados en la escena real, sin interferencia enemiga."
+      "Godot 4.7.2: test_biome_wind_heat.gd verifica los tramos renovados en la escena real, sin interferencia enemiga.",
+      "docs/pruebas/cielo/README.md",
+      "tools/tests/test_sky_gusts.gd",
+      "tools/tests/test_sky_route_shelters.gd",
+      "tools/tests/test_sky_camera_preview.gd"
     ]
   },
   "zonas_secretas": [
@@ -384,5 +394,6 @@
       "recompensa": "Suma un cristal a la colección permanente.",
       "persistencia": "ID de nivel, tipo y coordenadas; no se duplica."
     }
-  ]
+  ],
+  "nota_vigente": "Los tres claros físicos de autoría se conservan; solo dos tienen farol interactivo. El presupuesto 18–22 min es estimado e histórico; consultar la evidencia de duración sintética sin atribuirla al público objetivo. Todas las aventuras están seleccionables en main; los requisitos enumeran secuencia narrativa histórica, no bloqueo actual."
 }

@@ -70,6 +70,8 @@ Todos los ataques tienen aviso, dirección fijada y recuperación. Los cazadores
 
 ## Islas del Cielo
 
+Revisión jugable de aterrizajes, curvas barridas, encuentros de vela y aviso sin daño fuera de cámara: [pruebas de fauna aérea](pruebas/cielo/fauna.md).
+
 | Malvado (sprite) | Movimiento | Qué anuncia | Cómo esquivarlo |
 | --- | --- | --- | --- |
 | [Cometín](../game/assets/textures/characters/cometin/idle_v001.png) | Planeo | Se ladea, orienta el morro y marca la diagonal del planeo. | Sal de la diagonal; espera al final del planeo para pisarlo o acertarle al pasar. |

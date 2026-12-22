@@ -314,6 +314,38 @@ jobs:
             done
           done
 
+      - name: Validar las tres Islas del Cielo a 30 y 60 FPS
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 .agents/skills/crear-dinamicas-salto-heroes/scripts/validar_dinamicas.py --actual \
+            docs/dinamicas/{manga_balcon_cielo,velas_impulsoras_cielo,frente_sotavento_cielo,corrientes_islas_cielo}.json \
+            docs/niveles/world_07_level_0{1,2,3}.json
+          for fps in 30 60; do
+            for suite in test_world_07_routes test_sky_gusts test_sky_route_shelters test_sky_front_steering test_sky_camera_preview test_sky_fauna_crossings test_sky_presentation; do
+              export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/sky-tests.XXXXXX")"
+              log=".godot-logs/$suite-$fps.log"
+              timeout 230s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
+                --script "tools/tests/$suite.gd" 2>&1 | tee "$log"
+              if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then
+                exit 1
+              fi
+            done
+          done
+
+      - name: Contrastar las 32 escenas de referencia de esta revisión
+        if: github.ref_name == 'codex/gameplay-cielo' || github.head_ref == 'codex/gameplay-cielo'
+        shell: bash
+        run: |
+          set -euo pipefail
+          for fps in 30 60; do
+            export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/sky-scope.XXXXXX")"
+            log=".godot-logs/test_sky_revision_scope-$fps.log"
+            timeout 230s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
+              --script tools/tests/test_sky_revision_scope.gd 2>&1 | tee "$log"
+            if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
+          done
+
       - name: Validar puentes volcánicos a 30 y 60 FPS
         shell: bash
         run: |
@@ -734,8 +766,8 @@ jobs:
   windows-biomas:
     name: Comprobar física del bioma en Windows x64
     if: >-
-      contains(fromJSON('["codex/gameplay-volcan","codex/gameplay-hielo","codex/gameplay-bosque","codex/ritmo-aventuras","codex/bosque-fauna-mecanismos"]'), github.ref_name)
-      || contains(fromJSON('["codex/gameplay-volcan","codex/gameplay-hielo","codex/gameplay-bosque","codex/ritmo-aventuras","codex/bosque-fauna-mecanismos"]'), github.head_ref)
+      contains(fromJSON('["codex/gameplay-volcan","codex/gameplay-hielo","codex/gameplay-bosque","codex/ritmo-aventuras","codex/bosque-fauna-mecanismos","codex/gameplay-cielo"]'), github.ref_name)
+      || contains(fromJSON('["codex/gameplay-volcan","codex/gameplay-hielo","codex/gameplay-bosque","codex/ritmo-aventuras","codex/bosque-fauna-mecanismos","codex/gameplay-cielo"]'), github.head_ref)
     runs-on: windows-2022
     timeout-minutes: 24
     steps:
@@ -787,7 +819,9 @@ jobs:
             }
           }
           $suites = @('test_volcan_tilting_bridges', 'test_world_08')
-          if ($env:GITHUB_REF_NAME -eq 'codex/gameplay-hielo' -or $env:GITHUB_HEAD_REF -eq 'codex/gameplay-hielo') {
+          if ($env:GITHUB_REF_NAME -eq 'codex/gameplay-cielo' -or $env:GITHUB_HEAD_REF -eq 'codex/gameplay-cielo') {
+            $suites = @('test_sky_gusts', 'test_sky_route_shelters', 'test_sky_front_steering', 'test_sky_camera_preview', 'test_sky_fauna_crossings', 'test_sky_presentation', 'test_world_07_routes')
+          } elseif ($env:GITHUB_REF_NAME -eq 'codex/gameplay-hielo' -or $env:GITHUB_HEAD_REF -eq 'codex/gameplay-hielo') {
             $suites = @('test_ice_mechanics_acceptance', 'test_ice_campaign_acceptance')
           } elseif (@('codex/gameplay-bosque', 'codex/ritmo-aventuras', 'codex/bosque-fauna-mecanismos') -contains $env:GITHUB_REF_NAME -or @('codex/gameplay-bosque', 'codex/ritmo-aventuras', 'codex/bosque-fauna-mecanismos') -contains $env:GITHUB_HEAD_REF) {
             $suites = @(

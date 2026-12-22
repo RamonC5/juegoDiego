@@ -32,8 +32,12 @@ const CROSSING_FOCUS := {
 
 
 static func prepare(stage: ForestStage) -> void:
+	if stage.DEFINITION.world_id == "world_07":
+		load("res://game/features/enemies/fauna/sky_fauna_plan.gd").prepare(stage)
 	_prepare_lessons(stage)
 	load("res://game/features/enemies/fauna/fauna_entrance_plan.gd").prepare(stage)
+	if stage.DEFINITION.world_id == "world_07":
+		load("res://game/features/enemies/fauna/sky_fauna_plan.gd").decorate(stage)
 
 
 static func _prepare_lessons(stage: ForestStage) -> void:
@@ -81,7 +85,7 @@ static func _prepare_lessons(stage: ForestStage) -> void:
 
 	# Recolocar un guardián de suelo hacia el tramo de juego que enseña,
 	# no sacar un ave de su vuelo ni mover las plazas expresas o históricas.
-	if definition.world_id in ["world_01", "world_02"] or crossing < 0:
+	if definition.world_id in ["world_01", "world_02", "world_07"] or crossing < 0:
 		return
 	var site := sites[crossing]
 	var id := definition.enemy_kinds[crossing]

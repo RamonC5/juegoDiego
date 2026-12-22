@@ -54,10 +54,17 @@ func _sample(main: Node, course: Node, hero: DiegoPlayer, index: int, direction:
 	hero.controls.full_jump = true
 	hero.controls.automatic_run = not mirrored
 	var front: Rect2 = course.fronts[index]
-	var x := front.position.x + 64.0 if direction > 0 else front.end.x - 64.0
+	# Probar el tramo a barlovento: con el nuevo refugio a sotavento
+	# una muestra en el otro lado mediría ausencia de viento, no mando.
+	# El rumbo se aleja del borde de la roca, sin chocar por el paso.
+	var rock: Rect2 = course.obstructions[index][0]
+	var x := rock.end.x + 56.0 if direction > 0.0 else rock.position.x - 56.0
 	hero.respawn(Vector2(x, front.get_center().y))
 	hero.jumps_used = 2
 	await _steps(2)
+	# Fase de meseta real tras el aviso (el ciclo no cambia durante pausa).
+	var ordinal: int = course.crossing_ordinals[index]
+	course.storm_clock = fposmod(2.40 - ordinal * 0.77, course.STORM_PERIOD)
 	var move := Vector2(335 if mirrored else 945, 350)
 	var jump := Vector2(945 if mirrored else 335, 350)
 	_touch(1, jump, true)
@@ -69,6 +76,7 @@ func _sample(main: Node, course: Node, hero: DiegoPlayer, index: int, direction:
 	root.push_input(drag, true)
 	var distance := 0.0
 	var samples := 0
+	var windy := 0
 	var speed := 0.0
 	var inside := true
 	var collision := false
@@ -79,14 +87,15 @@ func _sample(main: Node, course: Node, hero: DiegoPlayer, index: int, direction:
 			distance += direction * (hero.position.x - old)
 			speed = direction * hero.velocity.x
 			samples += 1
+			windy += int(course.storm_force * direction < -0.01)
 		else:
 			inside = inside and (i < 9 or not course.opened)
 		collision = collision or hero.is_on_wall() or hero.is_on_ceiling()
 	_check(direction * hero.controls.horizontal() >= 0.85 and hero.controls.jump_hold(),
 		"arrastre y salto simultáneos en controles clásicos (espejo=%s)" % mirrored)
-	_check(samples >= 15 and inside and not collision and distance >= 43.0 and speed > 105.0,
-		"frente %d rumbo %+.0f espejo=%s: %.1f px a favor con %.1f px/s, %d pasos sin pared" %
-		[index, direction, mirrored, distance, speed, samples])
+	_check(samples >= 15 and windy >= 15 and inside and not collision and distance >= 43.0 and speed > 105.0,
+		"frente %d rumbo %+.0f espejo=%s: %.1f px a favor con %.1f px/s, %d/%d pasos contra viento real sin pared" %
+		[index, direction, mirrored, distance, speed, windy, samples])
 	_touch(1, jump, false)
 	_touch(2, destination, false)
 	await _steps(3)
@@ -104,7 +113,6 @@ func _touch(index: int, at: Vector2, down: bool) -> void:
 func _steps(count: int) -> void:
 	for i in count:
 		await physics_frame
-		await process_frame
 
 
 func _check(ok: bool, label: String) -> void:

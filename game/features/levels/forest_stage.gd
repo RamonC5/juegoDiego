@@ -276,9 +276,14 @@ func _spawn_enemy(index: int) -> ForestEnemy:
 		enemy = ForestEnemy.new()
 	else:
 		var is_coral := DEFINITION.world_id == "world_02" and DEFINITION.level_number <= 3
-		var native: BiomeEnemy = load("res://game/features/enemies/fauna/coral_enemy.gd").new() \
-			if is_coral else BiomeEnemy.new()
-		native.design = BIG_FAUNA.profile(self, index, design)
+		var native: BiomeEnemy
+		if _authored_campaign and DEFINITION.world_id == "world_07" and DEFINITION.level_number in [1, 2, 3]:
+			native = load("res://game/features/enemies/fauna/sky_enemy.gd").new()
+			native.design = load("res://game/features/enemies/fauna/sky_fauna_plan.gd").profile(self, index,
+				BIG_FAUNA.profile(self, index, design))
+		else:
+			native = load("res://game/features/enemies/fauna/coral_enemy.gd").new() if is_coral else BiomeEnemy.new()
+			native.design = BIG_FAUNA.profile(self, index, design)
 		enemy = native
 	enemy.spawn_index = index
 	enemy.position = Vector2(spec.x, spec.y)
