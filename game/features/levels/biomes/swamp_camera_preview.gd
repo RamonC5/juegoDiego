@@ -37,18 +37,13 @@ func bounds(channel: Node2D) -> Vector2:
 	return Vector2(left, left + float(channel.get("width")))
 
 
-func water_y(channel: Node2D, world_x: float) -> float:
+func water_y(channel: Node2D, stage_x: float) -> float:
+	# La cota es la misma que entrega el transporte a la capa de agua
+	# (incluye las pequeñas pendientes de los cauces y el raudal bajo).
+	# No reconstruir un segundo perfil en la cámara: anticipar lo real.
 	if channel is RootSwamp:
-		# La cota del raudal se interpola en el mismo objeto físico de
-		# navegación; en un canal tranquilo la superficie es horizontal.
-		var water := channel.position.y + RootSwamp.MUD_LINE
-		if channel.has_method("_branch_lane") and "branch_body" in channel and is_instance_valid(channel.get("branch_body")):
-			var begin: float = channel.raft.definition.start_position.x
-			var finish: float = channel.raft.definition.end_position.x
-			var f := clampf(inverse_lerp(begin, finish, world_x), 0.0, 1.0)
-			water += float(channel.call("_branch_lane", f))
-		return water
-	return channel.position.y + float(channel.get("water_level"))
+		return channel.water_surface_at(stage_x)
+	return float(channel.call("water_surface"))
 
 
 func _raft(channel: Node2D) -> ForestMovingPlatform:
