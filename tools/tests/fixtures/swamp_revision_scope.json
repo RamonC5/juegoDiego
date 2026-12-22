@@ -1,0 +1,1613 @@
+{
+	"world_01_boss": {
+		"boss_script": "res://game/features/bosses/nudor.gd",
+		"collision": [
+			2,
+			5
+		],
+		"ground": [
+			[
+				[
+					0,
+					60000
+				],
+				[
+					128000,
+					52000
+				]
+			]
+		],
+		"hero_tuning": [
+			[
+				"walk_speed",
+				210.0
+			],
+			[
+				"run_speed",
+				330.0
+			],
+			[
+				"crouch_speed",
+				90.0
+			],
+			[
+				"vine_climb_speed",
+				160.0
+			],
+			[
+				"acceleration",
+				1900.0
+			],
+			[
+				"braking",
+				2400.0
+			],
+			[
+				"air_acceleration",
+				1100.0
+			],
+			[
+				"gravity",
+				1700.0
+			],
+			[
+				"maximum_fall_speed",
+				900.0
+			],
+			[
+				"jump_speed",
+				680.0
+			],
+			[
+				"air_jump_speed",
+				590.0
+			],
+			[
+				"short_jump_factor",
+				0.68
+			],
+			[
+				"coyote_seconds",
+				0.12
+			],
+			[
+				"jump_buffer_seconds",
+				0.14
+			],
+			[
+				"stomp_bounce",
+				470.0
+			],
+			[
+				"invulnerability_seconds",
+				1.2
+			],
+			[
+				"crouch_height",
+				58.0
+			]
+		],
+		"hp": 6,
+		"no_farols": true,
+		"no_stomp": true,
+		"scene_script": "res://game/boot/forest_boss.gd",
+		"start": [
+			25000,
+			60000
+		],
+		"supplies": [
+			[
+				"pina_bosque",
+				[
+					31000,
+					57496
+				]
+			],
+			[
+				"pina_bosque",
+				[
+					76000,
+					57496
+				]
+			],
+			[
+				"pina_bosque",
+				[
+					85400,
+					57496
+				]
+			]
+		]
+	},
+	"world_01_level_01": {
+		"bodies_digest": "bec73d4b16255e1596340613613c2ff5c058dc2e2487ade1e7da662f528815af",
+		"fauna_count": 45,
+		"fauna_digest": "65d745ea287da238b81e8b60487b8cca8f80de793688f240e2ea33a7eca09d9a",
+		"keys_digest": "38d391b7ba3b1289907a30b72fa03ac4b1e8d6cc31d8cad0468acd618185b974",
+		"manifest": {},
+		"mission_digest": "53b20b703c50727e1dff37a807c5326ee49aafafb97e5c47fceed56a7ba0686d",
+		"optional_count": 74,
+		"optional_digest": "eeea0720045200cc622b5e8f13b01e1fda4c16ace31e8bc4fe12c3616c6aedc4",
+		"optional_distinct": true,
+		"optional_ids": "be159cee9753992c0eaa632697a34bf35a6f6cb440969d2149693621624781f2",
+		"route_digest": "eadb4a34e1bbfb5c3a7e48a32954e4c4e64438ce1ac505c575aeba0930f5a275",
+		"species_count": 3,
+		"static_platforms_digest": "7970f7492c0f246e27fe65433dd6485c6eb392278b1046462444a67b29d83464",
+		"tuning_digest": "a8cd4bdf0127fede2cbc3070d969abdd13507e1ad6fc8f333ff989449c5fce43",
+		"unique_slots": "5a254073c4614aab679815845012b3c0e425483770ec92a6c8f7577395acd133"
+	},
+	"world_01_level_02": {
+		"bodies_digest": "2961f5c181aea5dbd24d56e25f2dd525ad569bdf4b3d4d0910b510072b20d2cb",
+		"fauna_count": 66,
+		"fauna_digest": "349428fac26be29af0f98aa5adb8bdb3070488b6b0c16dc86bf8b76aabd336be",
+		"keys_digest": "34706e9a37eeaa06ae4807025c12b680c4551a8d433e7d4e71933aa426bb6d17",
+		"manifest": {},
+		"mission_digest": "6ebfbe99f1b8ae59415f921555cf934e30d15ff6db1d227f654a000cc9cabb5a",
+		"optional_count": 80,
+		"optional_digest": "7d14d140fc5ce2e76602bbdbf3ea0bf134e13490973a7a77a6962db0cedeca30",
+		"optional_distinct": true,
+		"optional_ids": "ba5d52fc83abe18b36a283c056982e3012e20915f56e14f7337b828539415593",
+		"route_digest": "4bbd0a10db23af5846bd68392c7ec352ca37c9f0990f88f9836d69ab354162a1",
+		"species_count": 4,
+		"static_platforms_digest": "7c684d6e83091b0fdc858a1fc1c121c0f37a9a0b726568c82c3bcc560eeb3ebd",
+		"tuning_digest": "a8cd4bdf0127fede2cbc3070d969abdd13507e1ad6fc8f333ff989449c5fce43",
+		"unique_slots": "c85553234f9bde295b2905da4ab678f61ef9b2f737d87913181f396085d5cf52"
+	},
+	"world_01_level_03": {
+		"bodies_digest": "787d253978ba88d8668d14216e8ff5dc6604bbc1cd2880bae5c1096f82cf9c43",
+		"fauna_count": 66,
+		"fauna_digest": "c3a1694a8e2b7ccf906270dcc40c7f0c08e0c7d7f3e885ccbc4fb5cf026ee4ec",
+		"keys_digest": "79ccb56b4d3e0a8dfe52f34c795c3e39cbca7c4d321cfec4ff3d12519fb90452",
+		"manifest": {},
+		"mission_digest": "624950c0050436db1e6a414f9d6ee29e36bc3d20c6d3652ca11751f81a4f883f",
+		"optional_count": 86,
+		"optional_digest": "3b303c2004001b69bba55cb13404807d853bf9730e77aceb37b4e7b7fe237cb5",
+		"optional_distinct": true,
+		"optional_ids": "b168f8c161b5b82721beb738d799abc72c54a251ebb9089d6641ac5bd42b555d",
+		"route_digest": "81512163441c88f66753fb63f7bdb19b7de9749130e73ba528c389d277cf7413",
+		"species_count": 5,
+		"static_platforms_digest": "86fb4c24fad49533a8ceb624bd4e5bc5fa26a27085ca818046e40d45f4506f07",
+		"tuning_digest": "a8cd4bdf0127fede2cbc3070d969abdd13507e1ad6fc8f333ff989449c5fce43",
+		"unique_slots": "37d7f24862f4a5c39725375e5c8d2c0766c558ac5e72c68f62a9baaccf0473f7"
+	},
+	"world_02_boss": {
+		"boss_script": "res://game/features/bosses/corazan.gd",
+		"collision": [
+			2,
+			5
+		],
+		"ground": [
+			[
+				[
+					0,
+					63800
+				],
+				[
+					128000,
+					48200
+				]
+			]
+		],
+		"hero_tuning": [
+			[
+				"walk_speed",
+				210.0
+			],
+			[
+				"run_speed",
+				330.0
+			],
+			[
+				"crouch_speed",
+				90.0
+			],
+			[
+				"vine_climb_speed",
+				160.0
+			],
+			[
+				"acceleration",
+				1900.0
+			],
+			[
+				"braking",
+				2400.0
+			],
+			[
+				"air_acceleration",
+				1100.0
+			],
+			[
+				"gravity",
+				1700.0
+			],
+			[
+				"maximum_fall_speed",
+				900.0
+			],
+			[
+				"jump_speed",
+				680.0
+			],
+			[
+				"air_jump_speed",
+				590.0
+			],
+			[
+				"short_jump_factor",
+				0.68
+			],
+			[
+				"coyote_seconds",
+				0.12
+			],
+			[
+				"jump_buffer_seconds",
+				0.14
+			],
+			[
+				"stomp_bounce",
+				470.0
+			],
+			[
+				"invulnerability_seconds",
+				1.2
+			],
+			[
+				"crouch_height",
+				58.0
+			]
+		],
+		"hp": 6,
+		"no_farols": true,
+		"no_stomp": true,
+		"scene_script": "res://game/boot/coral_boss.gd",
+		"start": [
+			18700,
+			50700
+		],
+		"supplies": [
+			[
+				"pina_bosque",
+				[
+					19100,
+					47200
+				]
+			],
+			[
+				"pina_bosque",
+				[
+					76800,
+					45400
+				]
+			],
+			[
+				"pina_bosque",
+				[
+					85400,
+					45400
+				]
+			]
+		]
+	},
+	"world_02_level_01": {
+		"bodies_digest": "1c2863431e6bc5dfca2e1f332774edf6d92f7337772fba294d86aac061b0729c",
+		"fauna_count": 49,
+		"fauna_digest": "b0bf2cc62a2a21826c4b3ad7487875dd33f6d4fb0c32a53ed0f88c7f4f14a09a",
+		"keys_digest": "d03ec8c503fbeed776cb27a78e707055f6d6b62dcf99cb7308fa28d2aac206cd",
+		"manifest": {},
+		"mission_digest": "3ff5d14712d5846cbbb6df6e9d7e3e9b2a0f1ac79be27473aef3d893f287bc23",
+		"optional_count": 74,
+		"optional_digest": "80490ea664a68fc7cb9977bf276129d1bae15e5d75207cc8b38180afc20a0353",
+		"optional_distinct": true,
+		"optional_ids": "605164984171c77f33b99f14f66d48f0fbdf59c2494a6260cf3c46b58745329c",
+		"route_digest": "4af2ec34d134d3bee575c85642c33e1b8112c654ac77f7b026d8bc6caec4ccc1",
+		"species_count": 3,
+		"static_platforms_digest": "d860270fd58a9b29babf21193fcfd573b0fad5ff7411b3a32761017c71bae4ce",
+		"tuning_digest": "a8cd4bdf0127fede2cbc3070d969abdd13507e1ad6fc8f333ff989449c5fce43",
+		"unique_slots": "dab503d767fbb1deb081070b1410357ddc14aafd5c915e2e30e2400e3a9bda64"
+	},
+	"world_02_level_02": {
+		"bodies_digest": "368c669dfc83b80381c281f73a033a740877b8d96ca03f2377ade1362ec146a0",
+		"fauna_count": 42,
+		"fauna_digest": "648d3f3aad9be88b95ea6cc719ff26c6da09dd32040205933c6671221053ebd7",
+		"keys_digest": "168bc9681947b23bebfc8cec102a3e83f4d89b5a46d622182ea6ef9e7d10bfde",
+		"manifest": {},
+		"mission_digest": "c23fa6b00ae0aae27c63d4156e9d3ed148bb94de6fcdca807c5ef52a09644f4c",
+		"optional_count": 80,
+		"optional_digest": "8c90cb49f00214edb9726c8a952dd484e0b12fabe43870277d75b7a792eb8822",
+		"optional_distinct": true,
+		"optional_ids": "9f5c1479bdce3133b024e5eceb69269047dea11b9c7511e2a58b24c7bb3ab2a2",
+		"route_digest": "33e466c727de25f70e06497268f1f00a37e29f822d470c9e20a295f571931dbf",
+		"species_count": 4,
+		"static_platforms_digest": "7583b0cb855a9325755ab4a1d443cf15d3beec2b6fea9b419d9ea378555312c3",
+		"tuning_digest": "a8cd4bdf0127fede2cbc3070d969abdd13507e1ad6fc8f333ff989449c5fce43",
+		"unique_slots": "65c70ea12ae10194c07cd6bc9d47cf858c0dda62e43494aebd4ce7586ef3c3e6"
+	},
+	"world_02_level_03": {
+		"bodies_digest": "d94545b735584ce7f884dc9e1f10d2c650fe2f56b80ad62a73ce2a911cd16192",
+		"fauna_count": 39,
+		"fauna_digest": "074209d9b1f68189f296b7bc5cd9ea0e247e8021b52f890e16e0c88b35e71f9c",
+		"keys_digest": "072dc7ff7e63f24348b4f68e559e8e9d3530a19f7196ca111bb48b34e3201a0e",
+		"manifest": {},
+		"mission_digest": "ba9fbcb89641746f745d23615e4bed1cb61fd2cc2a3413f625d3e46cfcb436f4",
+		"optional_count": 86,
+		"optional_digest": "4b8ae05fd9bdbf9b40789b58a2e86834594c58d8b205c56e469d092c91def097",
+		"optional_distinct": true,
+		"optional_ids": "4fe93f5169e75d0fee6997ac64a04f3b4364b735f6f7728db3feb54fc315f9da",
+		"route_digest": "bb8f7b5c6eacc85df4eb0e6d5672f53dfdf97a9474b512953d3b6aec94040fc4",
+		"species_count": 5,
+		"static_platforms_digest": "9ca0077b40f2ffe69f8dc3e5017c584e3b8c69d5b81baadd98d13e4b779cba40",
+		"tuning_digest": "a8cd4bdf0127fede2cbc3070d969abdd13507e1ad6fc8f333ff989449c5fce43",
+		"unique_slots": "f57f5c200ce2816675542c9a743430a995cfd6580b68077e55715f58911a77f3"
+	},
+	"world_03_boss": {
+		"boss_script": "res://game/features/bosses/campaign_boss_early.gd",
+		"collision": [
+			2,
+			5
+		],
+		"ground": [
+			[
+				[
+					0,
+					60000
+				],
+				[
+					128000,
+					52000
+				]
+			]
+		],
+		"hero_tuning": [
+			[
+				"walk_speed",
+				210.0
+			],
+			[
+				"run_speed",
+				330.0
+			],
+			[
+				"crouch_speed",
+				90.0
+			],
+			[
+				"vine_climb_speed",
+				160.0
+			],
+			[
+				"acceleration",
+				1900.0
+			],
+			[
+				"braking",
+				2400.0
+			],
+			[
+				"air_acceleration",
+				1100.0
+			],
+			[
+				"gravity",
+				1700.0
+			],
+			[
+				"maximum_fall_speed",
+				900.0
+			],
+			[
+				"jump_speed",
+				680.0
+			],
+			[
+				"air_jump_speed",
+				590.0
+			],
+			[
+				"short_jump_factor",
+				0.68
+			],
+			[
+				"coyote_seconds",
+				0.12
+			],
+			[
+				"jump_buffer_seconds",
+				0.14
+			],
+			[
+				"stomp_bounce",
+				470.0
+			],
+			[
+				"invulnerability_seconds",
+				1.2
+			],
+			[
+				"crouch_height",
+				58.0
+			]
+		],
+		"hp": 6,
+		"no_farols": true,
+		"no_stomp": true,
+		"scene_script": "res://game/boot/campaign_boss.gd",
+		"start": [
+			18700,
+			60000
+		],
+		"supplies": [
+			[
+				"pina_bosque",
+				[
+					19000,
+					57396
+				]
+			],
+			[
+				"pina_bosque",
+				[
+					76800,
+					57396
+				]
+			],
+			[
+				"pina_bosque",
+				[
+					85400,
+					57396
+				]
+			]
+		]
+	},
+	"world_03_level_01": {
+		"bodies_digest": "20654d5d9cbd9f52e033b6b80630d47249447c2cbe6397024c44f5986b6fe3de",
+		"fauna_count": 25,
+		"fauna_digest": "f29ab8fa4da06e6a779655982f2d4ec1a3cbaceaaeb4a98b0c9045c85bb9ef7a",
+		"keys_digest": "12afbc1ca680fba6e7ad5c151885413b019790ec54f7e55876645ffdd968386f",
+		"manifest": {},
+		"mission_digest": "e615c35fefcf55a1a447b00f6ee3bd223936fe8f6f93e09e6710e8e12f431437",
+		"optional_count": 74,
+		"optional_digest": "e40ba638435960fbf648c858fe7ae8e054a25f8fa7b50c0007c4d735d0cfc594",
+		"optional_distinct": true,
+		"optional_ids": "e9be29e2a0d368722dbb0173a686be4ff97a93570a3b8bd9b746bbc1f32b2e42",
+		"route_digest": "eee50681485316d0948a61b208873063e1a72339efd04754b7e29a336a22eff8",
+		"species_count": 3,
+		"static_platforms_digest": "04fd1f090bb1cce8ac943450a470f6fd94906dbc46a9b49dffc857eff006bfc1",
+		"tuning_digest": "a8cd4bdf0127fede2cbc3070d969abdd13507e1ad6fc8f333ff989449c5fce43",
+		"unique_slots": "75bcbe2443fd2b5bd89730f8fc89a9dd89af6c0ee3abc950be56c0e87ad1b7a1"
+	},
+	"world_03_level_02": {
+		"bodies_digest": "9a0650d122283137c58091e16bee278785776b7207986fa940da350352e09a69",
+		"fauna_count": 19,
+		"fauna_digest": "459291552fdb757dfc3130c64d901d82dccf01575125f04020b708bd725d71e4",
+		"keys_digest": "c4ceb50e0315e5e70defde57d6a42c5d18d02efa05b18bd3f7f66e00d24afff1",
+		"manifest": {},
+		"mission_digest": "659bbc34eb51f2f477f1c9e29470f7e901d1b47a6517823ecb8628408f5bd104",
+		"optional_count": 80,
+		"optional_digest": "46192e8c37cb1601511ce14aaac4d9765f3030fde182b248a4959a82d280ad3c",
+		"optional_distinct": true,
+		"optional_ids": "4201b3301ae0d2170d47a9506e229d3c99efea0eb2a13d58e16d113d17250deb",
+		"route_digest": "1cead998c9f7329948cb127126dfb747d23b7256f8245123e6f3106e7665b04b",
+		"species_count": 4,
+		"static_platforms_digest": "2964093893bbaf780b8edcdccbd88e7ef33978689b7e6e635e3af615e2c1de9e",
+		"tuning_digest": "a8cd4bdf0127fede2cbc3070d969abdd13507e1ad6fc8f333ff989449c5fce43",
+		"unique_slots": "cf30a61add00501d1b15e1183d0f5efb934bb072998602efb265500d4849dc2b"
+	},
+	"world_03_level_03": {
+		"bodies_digest": "fbab32964600c9a3edda9168b64ee5d82a4d1a5c8099a03e883f67ddd346bfe0",
+		"fauna_count": 20,
+		"fauna_digest": "9b60aeb295252fba1d72401f59d7db8ebdd877e9ec13dede674df6af34eb426d",
+		"keys_digest": "2373cb71dfcb98deea3fb11f5f2cad3330ad01db20c379d3a4c64edde5ebfaed",
+		"manifest": {},
+		"mission_digest": "c3eb26948880c5d82c207294d2484f7f10a372cd4936f4d70abef27cac32def5",
+		"optional_count": 86,
+		"optional_digest": "c03cfaa7d6c9b6e53112215237c2ecb58666fbd0af1b47bf25ebf9e4b68fdf79",
+		"optional_distinct": true,
+		"optional_ids": "1a596e547f45a80e7bed58c5513a72fb2f56fd159b297edfc2e98f316420ef0e",
+		"route_digest": "1400e93548b147c1462c45b3c9702a1c74cf2f8b38d01e1b58c5f6ef7056d8ff",
+		"species_count": 5,
+		"static_platforms_digest": "3e711f0e5c9f14afeb7aa9920321fa11cb156252e2d83334e429284e651af935",
+		"tuning_digest": "a8cd4bdf0127fede2cbc3070d969abdd13507e1ad6fc8f333ff989449c5fce43",
+		"unique_slots": "30d6023e3f3dd5f9a8c4dd2993bbcc8ce45ac8dd99fd0bfb798c9fb9f90875ff"
+	},
+	"world_04_boss": {
+		"boss_script": "res://game/features/bosses/campaign_boss_early.gd",
+		"collision": [
+			2,
+			5
+		],
+		"ground": [
+			[
+				[
+					0,
+					60000
+				],
+				[
+					128000,
+					52000
+				]
+			]
+		],
+		"hero_tuning": [
+			[
+				"walk_speed",
+				210.0
+			],
+			[
+				"run_speed",
+				330.0
+			],
+			[
+				"crouch_speed",
+				90.0
+			],
+			[
+				"vine_climb_speed",
+				160.0
+			],
+			[
+				"acceleration",
+				1900.0
+			],
+			[
+				"braking",
+				2400.0
+			],
+			[
+				"air_acceleration",
+				1100.0
+			],
+			[
+				"gravity",
+				1700.0
+			],
+			[
+				"maximum_fall_speed",
+				900.0
+			],
+			[
+				"jump_speed",
+				680.0
+			],
+			[
+				"air_jump_speed",
+				590.0
+			],
+			[
+				"short_jump_factor",
+				0.68
+			],
+			[
+				"coyote_seconds",
+				0.12
+			],
+			[
+				"jump_buffer_seconds",
+				0.14
+			],
+			[
+				"stomp_bounce",
+				470.0
+			],
+			[
+				"invulnerability_seconds",
+				1.2
+			],
+			[
+				"crouch_height",
+				58.0
+			]
+		],
+		"hp": 7,
+		"no_farols": true,
+		"no_stomp": true,
+		"scene_script": "res://game/boot/campaign_boss.gd",
+		"start": [
+			18700,
+			60000
+		],
+		"supplies": [
+			[
+				"pina_bosque",
+				[
+					19000,
+					57396
+				]
+			],
+			[
+				"pina_bosque",
+				[
+					76800,
+					57396
+				]
+			],
+			[
+				"pina_bosque",
+				[
+					85400,
+					57396
+				]
+			]
+		]
+	},
+	"world_04_level_01": {
+		"bodies_digest": "653cf16a9cca30bb56dd710eacd0633e16004b34de0e01329d5dd08ad37c16e5",
+		"fauna_count": 12,
+		"fauna_digest": "dd5fed80e39423513d4485bac1f2fc0fe269dca42383d69bfcc49fb9fb81803f",
+		"keys_digest": "13e4fb484d0c4fd2d1e087bc7532e21e55f309afa3871bafa710995bc0549825",
+		"manifest": {},
+		"mission_digest": "b361220dccba3d5587230a0dd3bfcbcf2005290833cc87389e1c06e59f38c98c",
+		"optional_count": 74,
+		"optional_digest": "58c4ce5056d1d72dd83a314356a2095634d43c3c69c47d9ca9c258b262781c9c",
+		"optional_distinct": true,
+		"optional_ids": "24dca26494c0a81fb92575140e3cd60e96b4d0ebf73c80125b01892412c16fea",
+		"route_digest": "7a5a6741302643c698586289f88216bdab74e749e633bb1346bd936a3ec577c3",
+		"species_count": 3,
+		"static_platforms_digest": "2aa8c3b95b6456a7e71611ab74125831ed2654fac3593bd95f378b41f6b26bbf",
+		"tuning_digest": "a8cd4bdf0127fede2cbc3070d969abdd13507e1ad6fc8f333ff989449c5fce43",
+		"unique_slots": "2e529166d18039c317e3937f4732edff9109e4868c9a6f1486fdc70a940196f7"
+	},
+	"world_04_level_02": {
+		"bodies_digest": "28048d945ddae6a11aab1cba72d4fa11b305024f4f4c073fa0368c3f6dbece01",
+		"fauna_count": 15,
+		"fauna_digest": "a0902e56b4c76f3a64e35284a7433cfbf7d43b6997c67a3e76e9f2f135318119",
+		"keys_digest": "19570b623ea88e66a3faced71af25efbfaba08b546e06a1ef4d677168245756f",
+		"manifest": {},
+		"mission_digest": "c296368ba29ccb09ca3781643fb9dd332d444f714efe395cefba16e9cdf5ffc9",
+		"optional_count": 80,
+		"optional_digest": "97437515b9de4f3dbfa7c37038c5eb21a75c55d2bfba5fee80bb706eb39e1fee",
+		"optional_distinct": true,
+		"optional_ids": "ed525f8753e22ea6e5bdc6aad9a31cb8edbfea70fa0ba2b1c96b7165e1a6bc35",
+		"route_digest": "285c08b5fa5a5a297f1908eb107b0520dfda3a452520f3b4363a58c0fe1a8da4",
+		"species_count": 4,
+		"static_platforms_digest": "f5cc401e0f15f55081e13fe21a4958d56f644226687fdcd8e4815adf717ecefa",
+		"tuning_digest": "a8cd4bdf0127fede2cbc3070d969abdd13507e1ad6fc8f333ff989449c5fce43",
+		"unique_slots": "5667b6fa46822e98475b61eb2b8205e439fb6a96bcf685deccf437eec7fd2a33"
+	},
+	"world_04_level_03": {
+		"bodies_digest": "fbe308dc82ee4dfa45eaeba60217833e549a5f60852fd5de99292979dd083383",
+		"fauna_count": 16,
+		"fauna_digest": "4888cc31fbc818bd7e49c160511914d1095c80535df8ba81b16986313961b319",
+		"keys_digest": "6f63f43d1e04b60b7f4d54e684b1f1841978f4205d4135aeeb7cfc0f4dd06c00",
+		"manifest": {},
+		"mission_digest": "729b468e0549e307497809f0fc4b6dbc47f3c3731fa8ee74af134ff2df77daec",
+		"optional_count": 86,
+		"optional_digest": "9ed5a40004525b0376275977e8625e7bf7fe5fbd580de1834afe986202324381",
+		"optional_distinct": true,
+		"optional_ids": "f4848ba58eea602ed291533a9202e42de982475274164dee13b48e633df6875c",
+		"route_digest": "9bb6ace3f47d2737536b34374ce83a3c8ec5b0f9fb61d1da2be4af3344458dd6",
+		"species_count": 5,
+		"static_platforms_digest": "d222aa6f7ed1b495fc9acf503eefea03d56bce4cf90ab6e87467e80fcb8a876f",
+		"tuning_digest": "a8cd4bdf0127fede2cbc3070d969abdd13507e1ad6fc8f333ff989449c5fce43",
+		"unique_slots": "f4d1cffc67d5c8f989fea0eef5d8187845524e4bb6b7dca5b0f73c917dcbf57a"
+	},
+	"world_05_boss": {
+		"boss_script": "res://game/features/bosses/campaign_boss_late.gd",
+		"collision": [
+			2,
+			5
+		],
+		"ground": [
+			[
+				[
+					0,
+					60000
+				],
+				[
+					128000,
+					52000
+				]
+			]
+		],
+		"hero_tuning": [
+			[
+				"walk_speed",
+				210.0
+			],
+			[
+				"run_speed",
+				330.0
+			],
+			[
+				"crouch_speed",
+				90.0
+			],
+			[
+				"vine_climb_speed",
+				160.0
+			],
+			[
+				"acceleration",
+				1900.0
+			],
+			[
+				"braking",
+				2400.0
+			],
+			[
+				"air_acceleration",
+				1100.0
+			],
+			[
+				"gravity",
+				1700.0
+			],
+			[
+				"maximum_fall_speed",
+				900.0
+			],
+			[
+				"jump_speed",
+				680.0
+			],
+			[
+				"air_jump_speed",
+				590.0
+			],
+			[
+				"short_jump_factor",
+				0.68
+			],
+			[
+				"coyote_seconds",
+				0.12
+			],
+			[
+				"jump_buffer_seconds",
+				0.14
+			],
+			[
+				"stomp_bounce",
+				470.0
+			],
+			[
+				"invulnerability_seconds",
+				1.2
+			],
+			[
+				"crouch_height",
+				58.0
+			]
+		],
+		"hp": 7,
+		"no_farols": true,
+		"no_stomp": true,
+		"scene_script": "res://game/boot/campaign_boss.gd",
+		"start": [
+			18700,
+			60000
+		],
+		"supplies": [
+			[
+				"pina_bosque",
+				[
+					19000,
+					57396
+				]
+			],
+			[
+				"pina_bosque",
+				[
+					76800,
+					57396
+				]
+			],
+			[
+				"pina_bosque",
+				[
+					85400,
+					57396
+				]
+			]
+		]
+	},
+	"world_05_level_01": {
+		"bodies_digest": "88261e6503c3d0f7d4f9dfa4301e4bdd3e159636b05c8d0adfe5e850e99747f1",
+		"fauna_count": 11,
+		"fauna_digest": "cf55f904ecda03530146de64c1f24470d1d7bafa8f355b22901f1cf1fc75a797",
+		"keys_digest": "e9680dcc8de3c2b5da7f418a3b6b6f759ac8d3cca0218525ba09257af33e86d9",
+		"manifest": {},
+		"mission_digest": "d3eb7cfccfed22323061dbb05530292b8a10ce629f179bc2f247ad7c3c30a13d",
+		"optional_count": 74,
+		"optional_digest": "a448b8c90c090fd1940d8cfd4bff0cd36d34152c6f0f58e0b1a676fcb366e48b",
+		"optional_distinct": true,
+		"optional_ids": "d51404ba4cac3b0dca3bdf020a39a9d500b49ba8ee953ee72200edb26f5c9a6a",
+		"route_digest": "b923061e1f7f8752e216991bccf7611b68c6f341a992bcf7a4ebca5f043850a8",
+		"species_count": 3,
+		"static_platforms_digest": "d8feeed7e2b3de9954f0cdf17da36074c1f7e10f8f34ea0c1149a2f1438f0c91",
+		"tuning_digest": "a8cd4bdf0127fede2cbc3070d969abdd13507e1ad6fc8f333ff989449c5fce43",
+		"unique_slots": "929f6d58bcd913654b85e3601bfa3c30f5a22dd417abeddcb6a84229f32bbb3b"
+	},
+	"world_05_level_02": {
+		"bodies_digest": "04f58f705b1972471504683ddee659f52422258f8869107da9c215ef50fec17d",
+		"fauna_count": 14,
+		"fauna_digest": "283e84a901e38c3d5a42abdee285782331d5f61722005cde1873dda7a27d5c45",
+		"keys_digest": "ee3f98cf1b1e6f42830f0c0fb41d49678ddd61521cd298609ca00764a1498537",
+		"manifest": {},
+		"mission_digest": "6363e5c282168393c53cd54f1cd9dc9f3ff0b81af7d3e5cdaebbad16c0e4b085",
+		"optional_count": 80,
+		"optional_digest": "e5508b881d0035495947c0e5e09fa0833afdf713978f887f18b1496fda7e6409",
+		"optional_distinct": true,
+		"optional_ids": "ebe9eeb324bd0d389cfc4fa6977c008ebef24264d29e685040b7355314e83f25",
+		"route_digest": "f1e4aecff864c99eb1f4450bd911c2c1e5b1016eea335892baaed83ca7e9ac95",
+		"species_count": 4,
+		"static_platforms_digest": "a97846bd0c73f68032d84eb98647a8b47587f7c90b1ee4ebb05694afa017a249",
+		"tuning_digest": "a8cd4bdf0127fede2cbc3070d969abdd13507e1ad6fc8f333ff989449c5fce43",
+		"unique_slots": "1d8ac6609817f3f643911f5b2f5c64aacac5e904dbe8d4b51048825b70724375"
+	},
+	"world_05_level_03": {
+		"bodies_digest": "4bf72935727ee38945e61900ebd5439b5b0a8936b7cca1058718bd9c1daf0d95",
+		"fauna_count": 15,
+		"fauna_digest": "97f4c690105c59a63711aaf54ab1726e79fcc65c023fed67606140d784a06577",
+		"keys_digest": "01d51b5ea39f4e59b16a11390ce9103d5a9893abdbc92d09ae4130fb9afad5fb",
+		"manifest": {},
+		"mission_digest": "bc34590ecadfb07a60a40b1c3636a2a8d24b5222136affce15c87a1a977ade79",
+		"optional_count": 86,
+		"optional_digest": "ff541ed3cf1fa6e8d3682721d09683f08254e8c6d7711e9f89fec3c9de4d8894",
+		"optional_distinct": true,
+		"optional_ids": "777860ef4134b06af77a2a731c47f475214328e3b61237460daa0aaf52929013",
+		"route_digest": "a52ffc0a018f82527f74dbf4386cab849c1d9fec3151bc877931ed6f6c023248",
+		"species_count": 5,
+		"static_platforms_digest": "0f18a0616eacd164e7bea0469437c44a18179e1aa9da9ae47aec3cb6c9c90542",
+		"tuning_digest": "a8cd4bdf0127fede2cbc3070d969abdd13507e1ad6fc8f333ff989449c5fce43",
+		"unique_slots": "786f48eef8394d926c1f40e45fb7ec55fd09b6f62149c35947a1a28d15130589"
+	},
+	"world_06_boss": {
+		"boss_script": "res://game/features/bosses/campaign_boss_late.gd",
+		"collision": [
+			2,
+			5
+		],
+		"ground": [
+			[
+				[
+					0,
+					60000
+				],
+				[
+					128000,
+					52000
+				]
+			]
+		],
+		"hero_tuning": [
+			[
+				"walk_speed",
+				210.0
+			],
+			[
+				"run_speed",
+				330.0
+			],
+			[
+				"crouch_speed",
+				90.0
+			],
+			[
+				"vine_climb_speed",
+				160.0
+			],
+			[
+				"acceleration",
+				1900.0
+			],
+			[
+				"braking",
+				2400.0
+			],
+			[
+				"air_acceleration",
+				1100.0
+			],
+			[
+				"gravity",
+				1700.0
+			],
+			[
+				"maximum_fall_speed",
+				900.0
+			],
+			[
+				"jump_speed",
+				680.0
+			],
+			[
+				"air_jump_speed",
+				590.0
+			],
+			[
+				"short_jump_factor",
+				0.68
+			],
+			[
+				"coyote_seconds",
+				0.12
+			],
+			[
+				"jump_buffer_seconds",
+				0.14
+			],
+			[
+				"stomp_bounce",
+				470.0
+			],
+			[
+				"invulnerability_seconds",
+				1.2
+			],
+			[
+				"crouch_height",
+				58.0
+			]
+		],
+		"hp": 7,
+		"no_farols": true,
+		"no_stomp": true,
+		"scene_script": "res://game/boot/campaign_boss.gd",
+		"start": [
+			18700,
+			60000
+		],
+		"supplies": [
+			[
+				"pina_bosque",
+				[
+					19000,
+					57396
+				]
+			],
+			[
+				"pina_bosque",
+				[
+					76800,
+					57396
+				]
+			],
+			[
+				"pina_bosque",
+				[
+					85400,
+					57396
+				]
+			]
+		]
+	},
+	"world_06_level_01": {
+		"bodies_digest": "af2089a873e064cda4839d9b531ea43e3e02bbd8eaf054551c784b5a3ade4e14",
+		"fauna_count": 23,
+		"fauna_digest": "7575fca975fe4f58c1e812a545ebb059e8feb66779099dcb257d6d0cd6c62882",
+		"keys_digest": "00752c30492eba72a5b51241b256011d68ec9c22b3840ef8004d928e27446fcf",
+		"manifest": {
+			"world_06_level_01/crystal/21144/414": "crystal",
+			"world_06_level_01/crystal/34084/414": "crystal",
+			"world_06_level_01/crystal/8484/414": "crystal",
+			"world_06_level_01/leaf/11673/551": "leaf",
+			"world_06_level_01/leaf/11863/551": "leaf",
+			"world_06_level_01/leaf/12053/551": "leaf",
+			"world_06_level_01/leaf/12243/551": "leaf",
+			"world_06_level_01/leaf/12780/490": "leaf",
+			"world_06_level_01/leaf/13030/551": "leaf",
+			"world_06_level_01/leaf/13220/551": "leaf",
+			"world_06_level_01/leaf/13410/551": "leaf",
+			"world_06_level_01/leaf/14840/418": "leaf",
+			"world_06_level_01/leaf/14970/418": "leaf",
+			"world_06_level_01/leaf/15120/551": "leaf",
+			"world_06_level_01/leaf/15480/490": "leaf",
+			"world_06_level_01/leaf/1655/325": "leaf",
+			"world_06_level_01/leaf/1785/325": "leaf",
+			"world_06_level_01/leaf/17855/551": "leaf",
+			"world_06_level_01/leaf/18860/490": "leaf",
+			"world_06_level_01/leaf/19110/551": "leaf",
+			"world_06_level_01/leaf/19300/551": "leaf",
+			"world_06_level_01/leaf/19490/551": "leaf",
+			"world_06_level_01/leaf/20704/310": "leaf",
+			"world_06_level_01/leaf/21140/417": "leaf",
+			"world_06_level_01/leaf/2120/418": "leaf",
+			"world_06_level_01/leaf/21270/417": "leaf",
+			"world_06_level_01/leaf/21900/490": "leaf",
+			"world_06_level_01/leaf/22720/551": "leaf",
+			"world_06_level_01/leaf/22910/551": "leaf",
+			"world_06_level_01/leaf/23100/551": "leaf",
+			"world_06_level_01/leaf/23480/551": "leaf",
+			"world_06_level_01/leaf/25450/525": "leaf",
+			"world_06_level_01/leaf/25510/490": "leaf",
+			"world_06_level_01/leaf/25760/551": "leaf",
+			"world_06_level_01/leaf/25950/551": "leaf",
+			"world_06_level_01/leaf/2600/490": "leaf",
+			"world_06_level_01/leaf/26330/551": "leaf",
+			"world_06_level_01/leaf/26770/525": "leaf",
+			"world_06_level_01/leaf/26844/578": "leaf",
+			"world_06_level_01/leaf/27284/567": "leaf",
+			"world_06_level_01/leaf/28270/551": "leaf",
+			"world_06_level_01/leaf/28460/551": "leaf",
+			"world_06_level_01/leaf/28650/551": "leaf",
+			"world_06_level_01/leaf/28910/490": "leaf",
+			"world_06_level_01/leaf/30265/385": "leaf",
+			"world_06_level_01/leaf/30505/308": "leaf",
+			"world_06_level_01/leaf/30635/308": "leaf",
+			"world_06_level_01/leaf/310/551": "leaf",
+			"world_06_level_01/leaf/31700/490": "leaf",
+			"world_06_level_01/leaf/32140/551": "leaf",
+			"world_06_level_01/leaf/32330/551": "leaf",
+			"world_06_level_01/leaf/32520/551": "leaf",
+			"world_06_level_01/leaf/34080/417": "leaf",
+			"world_06_level_01/leaf/34210/417": "leaf",
+			"world_06_level_01/leaf/34420/551": "leaf",
+			"world_06_level_01/leaf/34920/490": "leaf",
+			"world_06_level_01/leaf/35970/465": "leaf",
+			"world_06_level_01/leaf/3610/551": "leaf",
+			"world_06_level_01/leaf/3800/551": "leaf",
+			"world_06_level_01/leaf/4255/410": "leaf",
+			"world_06_level_01/leaf/5510/551": "leaf",
+			"world_06_level_01/leaf/5700/551": "leaf",
+			"world_06_level_01/leaf/5890/551": "leaf",
+			"world_06_level_01/leaf/6300/490": "leaf",
+			"world_06_level_01/leaf/7340/463": "leaf",
+			"world_06_level_01/leaf/7589/373": "leaf",
+			"world_06_level_01/leaf/7719/373": "leaf",
+			"world_06_level_01/leaf/8380/887": "leaf",
+			"world_06_level_01/leaf/8510/887": "leaf",
+			"world_06_level_01/leaf/8640/887": "leaf",
+			"world_06_level_01/leaf/9020/551": "leaf",
+			"world_06_level_01/leaf/9280/490": "leaf",
+			"world_06_level_01/leaf/9530/551": "leaf",
+			"world_06_level_01/leaf/9720/551": "leaf"
+		},
+		"mission_digest": "5bbd3730db450a66ad19bbd12235456cd714630f3e6969f1219c65ce1a4d070a",
+		"optional_count": 74,
+		"optional_digest": "3f4a7658036f014d0eb9d33a762f3696b49900c0e903263b70eb54879d878f27",
+		"optional_distinct": true,
+		"optional_ids": "0607da2f2c1557892ef20e5f837575587909bf44db6301f1f9005738769d612b",
+		"route_digest": "9450bd54d2e0053427650aed01c47614daae83885b7141e01f5575d4f6eccc81",
+		"species_count": 3,
+		"static_platforms_digest": "0381a3924b1ed9654f8fafbffc1883758c8cb27b1471bc44336f4dc59a3226ac",
+		"tuning_digest": "a8cd4bdf0127fede2cbc3070d969abdd13507e1ad6fc8f333ff989449c5fce43",
+		"unique_slots": "f0b465ea281f596590a0ca9b2e4cf61341f43ff0c01ae4c084b02dc24132282b"
+	},
+	"world_06_level_02": {
+		"bodies_digest": "4d1ea61a7ad14077a0be3302a3374d07935b241979f6f7d504cf2bfaeb4b54f1",
+		"fauna_count": 27,
+		"fauna_digest": "88e793739d84222b9e9e5d8b45ab798660652c1f1855eed44ac9a440c3fc5898",
+		"keys_digest": "8d82848bcbe2bfd7000af3fe913abff48376e315b3d0f63ac152bd73c01fb326",
+		"manifest": {
+			"world_06_level_02/crystal/21445/734": "crystal",
+			"world_06_level_02/crystal/22133/167": "crystal",
+			"world_06_level_02/crystal/35083/167": "crystal",
+			"world_06_level_02/crystal/8283/167": "crystal",
+			"world_06_level_02/leaf/10530/551": "leaf",
+			"world_06_level_02/leaf/1070/551": "leaf",
+			"world_06_level_02/leaf/10720/551": "leaf",
+			"world_06_level_02/leaf/10910/551": "leaf",
+			"world_06_level_02/leaf/12840/551": "leaf",
+			"world_06_level_02/leaf/13100/490": "leaf",
+			"world_06_level_02/leaf/13350/551": "leaf",
+			"world_06_level_02/leaf/13540/551": "leaf",
+			"world_06_level_02/leaf/13730/551": "leaf",
+			"world_06_level_02/leaf/14874/567": "leaf",
+			"world_06_level_02/leaf/15290/551": "leaf",
+			"world_06_level_02/leaf/15480/551": "leaf",
+			"world_06_level_02/leaf/15670/551": "leaf",
+			"world_06_level_02/leaf/16460/490": "leaf",
+			"world_06_level_02/leaf/16520/525": "leaf",
+			"world_06_level_02/leaf/19215/551": "leaf",
+			"world_06_level_02/leaf/19405/551": "leaf",
+			"world_06_level_02/leaf/19595/551": "leaf",
+			"world_06_level_02/leaf/19980/490": "leaf",
+			"world_06_level_02/leaf/21155/463": "leaf",
+			"world_06_level_02/leaf/21285/463": "leaf",
+			"world_06_level_02/leaf/21469/365": "leaf",
+			"world_06_level_02/leaf/22700/551": "leaf",
+			"world_06_level_02/leaf/23060/490": "leaf",
+			"world_06_level_02/leaf/23310/551": "leaf",
+			"world_06_level_02/leaf/23500/551": "leaf",
+			"world_06_level_02/leaf/2436/551": "leaf",
+			"world_06_level_02/leaf/24785/308": "leaf",
+			"world_06_level_02/leaf/25120/418": "leaf",
+			"world_06_level_02/leaf/25250/418": "leaf",
+			"world_06_level_02/leaf/25870/490": "leaf",
+			"world_06_level_02/leaf/2626/551": "leaf",
+			"world_06_level_02/leaf/26880/551": "leaf",
+			"world_06_level_02/leaf/27070/551": "leaf",
+			"world_06_level_02/leaf/27260/551": "leaf",
+			"world_06_level_02/leaf/2816/551": "leaf",
+			"world_06_level_02/leaf/29490/525": "leaf",
+			"world_06_level_02/leaf/29550/490": "leaf",
+			"world_06_level_02/leaf/29800/551": "leaf",
+			"world_06_level_02/leaf/29990/551": "leaf",
+			"world_06_level_02/leaf/30180/551": "leaf",
+			"world_06_level_02/leaf/30370/551": "leaf",
+			"world_06_level_02/leaf/30560/551": "leaf",
+			"world_06_level_02/leaf/310/551": "leaf",
+			"world_06_level_02/leaf/31981/551": "leaf",
+			"world_06_level_02/leaf/32171/551": "leaf",
+			"world_06_level_02/leaf/32361/551": "leaf",
+			"world_06_level_02/leaf/32551/551": "leaf",
+			"world_06_level_02/leaf/32741/551": "leaf",
+			"world_06_level_02/leaf/33130/490": "leaf",
+			"world_06_level_02/leaf/3386/551": "leaf",
+			"world_06_level_02/leaf/34484/365": "leaf",
+			"world_06_level_02/leaf/34710/551": "leaf",
+			"world_06_level_02/leaf/34809/290": "leaf",
+			"world_06_level_02/leaf/3590/490": "leaf",
+			"world_06_level_02/leaf/36390/490": "leaf",
+			"world_06_level_02/leaf/36640/551": "leaf",
+			"world_06_level_02/leaf/36830/551": "leaf",
+			"world_06_level_02/leaf/37020/551": "leaf",
+			"world_06_level_02/leaf/3840/551": "leaf",
+			"world_06_level_02/leaf/38765/551": "leaf",
+			"world_06_level_02/leaf/38955/551": "leaf",
+			"world_06_level_02/leaf/39145/551": "leaf",
+			"world_06_level_02/leaf/39335/551": "leaf",
+			"world_06_level_02/leaf/4030/551": "leaf",
+			"world_06_level_02/leaf/5550/551": "leaf",
+			"world_06_level_02/leaf/5650/418": "leaf",
+			"world_06_level_02/leaf/5780/418": "leaf",
+			"world_06_level_02/leaf/6230/490": "leaf",
+			"world_06_level_02/leaf/7435/463": "leaf",
+			"world_06_level_02/leaf/7619/365": "leaf",
+			"world_06_level_02/leaf/7749/365": "leaf",
+			"world_06_level_02/leaf/9330/490": "leaf",
+			"world_06_level_02/leaf/9580/551": "leaf",
+			"world_06_level_02/leaf/9770/551": "leaf",
+			"world_06_level_02/leaf/9960/551": "leaf"
+		},
+		"mission_digest": "5367aec2534f5f245b4b2fe88d135b2f0e56b5668562d1c36a4783d9a1e00bb4",
+		"optional_count": 80,
+		"optional_digest": "881f1759e0415f3c698b85b3fffbf4a7ff4298579418c44bf0e310e015c27764",
+		"optional_distinct": true,
+		"optional_ids": "8bc10fe00b5c81955897ccdf3b9a0896b43c2b6ad84a7451dd001c38825907c6",
+		"route_digest": "4db60b6d77763edacd319c1ae0e72a8b9eeec8f20ce6c7e982cd954c9926fac6",
+		"species_count": 4,
+		"static_platforms_digest": "a30fb3c872ee9268160e7107e4fd70a5f8d40db4f7c8a6e77ac48f28d02b4da8",
+		"tuning_digest": "a8cd4bdf0127fede2cbc3070d969abdd13507e1ad6fc8f333ff989449c5fce43",
+		"unique_slots": "516d2f5384764d08a6bb87f88fa31863f98fdfabcc9ada00567878c5851a4d0c"
+	},
+	"world_06_level_03": {
+		"bodies_digest": "3c9ac01ea14ffe39041cfabfa882ce8a38515f266b209b5ca07dab97acacf95e",
+		"fauna_count": 25,
+		"fauna_digest": "5ffb3b7b99db533c0822478b908528e4b8ed5136d874fae45e9698db85599f91",
+		"keys_digest": "f69a657e6a9ed5cbc888ed4e96dd6a3299fe063f3b29a2fb09b3f01d8cc68643",
+		"manifest": {
+			"world_06_level_03/crystal/22587/50": "crystal",
+			"world_06_level_03/crystal/31855/734": "crystal",
+			"world_06_level_03/crystal/36587/50": "crystal",
+			"world_06_level_03/crystal/9287/50": "crystal",
+			"world_06_level_03/leaf/10150/490": "leaf",
+			"world_06_level_03/leaf/10590/551": "leaf",
+			"world_06_level_03/leaf/10780/551": "leaf",
+			"world_06_level_03/leaf/10970/551": "leaf",
+			"world_06_level_03/leaf/11350/551": "leaf",
+			"world_06_level_03/leaf/11540/551": "leaf",
+			"world_06_level_03/leaf/11730/551": "leaf",
+			"world_06_level_03/leaf/1260/551": "leaf",
+			"world_06_level_03/leaf/13790/525": "leaf",
+			"world_06_level_03/leaf/13850/490": "leaf",
+			"world_06_level_03/leaf/14290/551": "leaf",
+			"world_06_level_03/leaf/14480/551": "leaf",
+			"world_06_level_03/leaf/1450/551": "leaf",
+			"world_06_level_03/leaf/14770/465": "leaf",
+			"world_06_level_03/leaf/16040/418": "leaf",
+			"world_06_level_03/leaf/16190/551": "leaf",
+			"world_06_level_03/leaf/16380/551": "leaf",
+			"world_06_level_03/leaf/16830/490": "leaf",
+			"world_06_level_03/leaf/17460/551": "leaf",
+			"world_06_level_03/leaf/17650/551": "leaf",
+			"world_06_level_03/leaf/17840/551": "leaf",
+			"world_06_level_03/leaf/19299/551": "leaf",
+			"world_06_level_03/leaf/19679/551": "leaf",
+			"world_06_level_03/leaf/19869/551": "leaf",
+			"world_06_level_03/leaf/20059/551": "leaf",
+			"world_06_level_03/leaf/20480/490": "leaf",
+			"world_06_level_03/leaf/21520/463": "leaf",
+			"world_06_level_03/leaf/21769/357": "leaf",
+			"world_06_level_03/leaf/21899/357": "leaf",
+			"world_06_level_03/leaf/23200/551": "leaf",
+			"world_06_level_03/leaf/23390/551": "leaf",
+			"world_06_level_03/leaf/23600/490": "leaf",
+			"world_06_level_03/leaf/2380/551": "leaf",
+			"world_06_level_03/leaf/23850/551": "leaf",
+			"world_06_level_03/leaf/24800/551": "leaf",
+			"world_06_level_03/leaf/24990/551": "leaf",
+			"world_06_level_03/leaf/25180/551": "leaf",
+			"world_06_level_03/leaf/2570/551": "leaf",
+			"world_06_level_03/leaf/27110/551": "leaf",
+			"world_06_level_03/leaf/27300/525": "leaf",
+			"world_06_level_03/leaf/27360/490": "leaf",
+			"world_06_level_03/leaf/27420/525": "leaf",
+			"world_06_level_03/leaf/29740/551": "leaf",
+			"world_06_level_03/leaf/29930/551": "leaf",
+			"world_06_level_03/leaf/30500/551": "leaf",
+			"world_06_level_03/leaf/30840/490": "leaf",
+			"world_06_level_03/leaf/310/551": "leaf",
+			"world_06_level_03/leaf/31280/551": "leaf",
+			"world_06_level_03/leaf/3140/551": "leaf",
+			"world_06_level_03/leaf/31470/551": "leaf",
+			"world_06_level_03/leaf/32230/551": "leaf",
+			"world_06_level_03/leaf/33215/551": "leaf",
+			"world_06_level_03/leaf/3330/551": "leaf",
+			"world_06_level_03/leaf/33405/551": "leaf",
+			"world_06_level_03/leaf/33595/551": "leaf",
+			"world_06_level_03/leaf/34380/490": "leaf",
+			"world_06_level_03/leaf/34630/551": "leaf",
+			"world_06_level_03/leaf/34820/551": "leaf",
+			"world_06_level_03/leaf/35010/551": "leaf",
+			"world_06_level_03/leaf/3610/490": "leaf",
+			"world_06_level_03/leaf/36340/551": "leaf",
+			"world_06_level_03/leaf/36349/164": "leaf",
+			"world_06_level_03/leaf/36660/417": "leaf",
+			"world_06_level_03/leaf/37690/490": "leaf",
+			"world_06_level_03/leaf/38130/551": "leaf",
+			"world_06_level_03/leaf/38320/551": "leaf",
+			"world_06_level_03/leaf/38510/551": "leaf",
+			"world_06_level_03/leaf/3860/551": "leaf",
+			"world_06_level_03/leaf/39080/551": "leaf",
+			"world_06_level_03/leaf/39270/551": "leaf",
+			"world_06_level_03/leaf/41100/551": "leaf",
+			"world_06_level_03/leaf/5219/515": "leaf",
+			"world_06_level_03/leaf/5384/567": "leaf",
+			"world_06_level_03/leaf/5449/567": "leaf",
+			"world_06_level_03/leaf/5865/551": "leaf",
+			"world_06_level_03/leaf/6980/490": "leaf",
+			"world_06_level_03/leaf/7230/551": "leaf",
+			"world_06_level_03/leaf/7420/551": "leaf",
+			"world_06_level_03/leaf/7610/551": "leaf",
+			"world_06_level_03/leaf/8859/270": "leaf",
+			"world_06_level_03/leaf/9049/164": "leaf",
+			"world_06_level_03/leaf/9130/551": "leaf"
+		},
+		"mission_digest": "a070397962a39e87e488e44cd7c05d0c724babeb21aa2785f88e991a9f91b1f7",
+		"optional_count": 86,
+		"optional_digest": "c8e170dfff510777ab3911bfae03e10edaf480ac8a01f4918c275a2a3b03f358",
+		"optional_distinct": true,
+		"optional_ids": "08a66be407fbd8350da5cface576cccbc6d52c265a6aead7d1f464f7d635b9ba",
+		"route_digest": "d0d27235e2437ed3e59a62b6b6f29843a19f9f5c9d6c3b4f09df599ab6cac08c",
+		"species_count": 5,
+		"static_platforms_digest": "44c354b641cf58a55a7e22eb854c655988000e386b72eebd1f8c459de32e0693",
+		"tuning_digest": "a8cd4bdf0127fede2cbc3070d969abdd13507e1ad6fc8f333ff989449c5fce43",
+		"unique_slots": "000d661955d588f1ea2a667776b5715ee51c9f62730d797ee111e034a766ddc7"
+	},
+	"world_07_boss": {
+		"boss_script": "res://game/features/bosses/campaign_boss_late.gd",
+		"collision": [
+			2,
+			5
+		],
+		"ground": [
+			[
+				[
+					0,
+					60000
+				],
+				[
+					128000,
+					52000
+				]
+			]
+		],
+		"hero_tuning": [
+			[
+				"walk_speed",
+				210.0
+			],
+			[
+				"run_speed",
+				330.0
+			],
+			[
+				"crouch_speed",
+				90.0
+			],
+			[
+				"vine_climb_speed",
+				160.0
+			],
+			[
+				"acceleration",
+				1900.0
+			],
+			[
+				"braking",
+				2400.0
+			],
+			[
+				"air_acceleration",
+				1100.0
+			],
+			[
+				"gravity",
+				1700.0
+			],
+			[
+				"maximum_fall_speed",
+				900.0
+			],
+			[
+				"jump_speed",
+				680.0
+			],
+			[
+				"air_jump_speed",
+				590.0
+			],
+			[
+				"short_jump_factor",
+				0.68
+			],
+			[
+				"coyote_seconds",
+				0.12
+			],
+			[
+				"jump_buffer_seconds",
+				0.14
+			],
+			[
+				"stomp_bounce",
+				470.0
+			],
+			[
+				"invulnerability_seconds",
+				1.2
+			],
+			[
+				"crouch_height",
+				58.0
+			]
+		],
+		"hp": 8,
+		"no_farols": true,
+		"no_stomp": true,
+		"scene_script": "res://game/boot/campaign/world_07/alisol_level.gd",
+		"start": [
+			18700,
+			60000
+		],
+		"supplies": [
+			[
+				"pina_bosque",
+				[
+					19000,
+					57396
+				]
+			],
+			[
+				"pina_bosque",
+				[
+					76800,
+					57396
+				]
+			],
+			[
+				"pina_bosque",
+				[
+					85400,
+					57396
+				]
+			]
+		]
+	},
+	"world_07_level_01": {
+		"bodies_digest": "f15528d26f073d7d64554e37b069f9b65fe43bc7d90d11b1f44842d44968011c",
+		"fauna_count": 19,
+		"fauna_digest": "b4f223db2ad34e871447129d6508f28ae4c5923380030191345bee10c075b574",
+		"keys_digest": "02ab3bd21ade4a33a422454ee771a753fd2c61abcfef5c4e7291feda91c09649",
+		"manifest": {},
+		"mission_digest": "b835d48e9659e09fca664308650549656554cda0da76031746b7be65195ec7fe",
+		"optional_count": 74,
+		"optional_digest": "66547cdac6a3ac52e90626e65b494bd12ee6467fa6f894c21c8095d36b82c005",
+		"optional_distinct": true,
+		"optional_ids": "17d3fde4acb5076658c13fe48b638175d6b83fe8a831dc9fdb77d7a1cfd64d31",
+		"route_digest": "bb1447d6c2b159fec8b3df6802ccfed038542e8fa788a5f524904f68acc33e44",
+		"species_count": 3,
+		"static_platforms_digest": "cc7b043146f688f6b438f8598124490f668388d5fab9a5ff2097d14b4343f4b0",
+		"tuning_digest": "a8cd4bdf0127fede2cbc3070d969abdd13507e1ad6fc8f333ff989449c5fce43",
+		"unique_slots": "6f73d25ecb4b3bb26cf915093a95b07383e538052e33c71b346c1df6b9cc72bb"
+	},
+	"world_07_level_02": {
+		"bodies_digest": "9b0b36d1bcf06a0b027d3cabac20f93c5a9c6ca70a713421ca99a99c97fa8651",
+		"fauna_count": 17,
+		"fauna_digest": "a515d60fcdaa85511aa2c7450f323fe209bd8d758676f845220e462c4654b239",
+		"keys_digest": "657d2f606af63d1dd92a118b631bb7b525f208b070ec01186a877880d0eadcc6",
+		"manifest": {},
+		"mission_digest": "36eaea15a8aa572a4a5baecfe98e97e34b2fcc8aaca1a112da5ba18080d5c590",
+		"optional_count": 80,
+		"optional_digest": "58db46be68e2b69fa2857060beec0642b21620b70dcd2fe8d02bb041793dc752",
+		"optional_distinct": true,
+		"optional_ids": "b5c738ed56d887237c6c5a088dc8ded6daa22199bd81dbb44d53a30b5afdec0c",
+		"route_digest": "8b45220732db2ea612adace1c5272b2f723c342447ff3fc07cab7c4908974066",
+		"species_count": 4,
+		"static_platforms_digest": "c0503870e110b3c3ac5875953d03d73b1dad900834040aa047dc847e76a32796",
+		"tuning_digest": "a8cd4bdf0127fede2cbc3070d969abdd13507e1ad6fc8f333ff989449c5fce43",
+		"unique_slots": "74763b1df9ee1b720bc2d503b7666232e3a5cc4ad5f50ce328212e8f777407f1"
+	},
+	"world_07_level_03": {
+		"bodies_digest": "aab5db1463da5465980a5b2d226ca9b4ac8bbc54f4e3728edd12be8135f2962e",
+		"fauna_count": 21,
+		"fauna_digest": "481fb310e1382c1071ff809b2c8b468104ed34b641124c79a8a52fc7d58e434d",
+		"keys_digest": "61b490f7a1013f9017ebc4e46d3282cab77a46b2b402d87f26eea118bc3d1290",
+		"manifest": {},
+		"mission_digest": "c03fcfa99ea94c3d07d4320d439a5d50133fd357e669a0208866375c27f43ef7",
+		"optional_count": 86,
+		"optional_digest": "aa1927e4f51297748bffe607c42196b9141ef24b9f143ddd9e3248652ec1035b",
+		"optional_distinct": true,
+		"optional_ids": "03bd82f57eeb7a9d045d654434c72292ae2615066744377811687e182184f8dd",
+		"route_digest": "0ee38e4a28974a3d9a0e3a0b83913d54b772aa0431f420156cb9a5e60506891c",
+		"species_count": 5,
+		"static_platforms_digest": "6844673da0263eb88c9d165907fe9ab2baf932d72bf4ed00e0a7c798711450f5",
+		"tuning_digest": "a8cd4bdf0127fede2cbc3070d969abdd13507e1ad6fc8f333ff989449c5fce43",
+		"unique_slots": "5d17eba44115d4a55b96d9fbfc23522bc54e38b1a1bad23cb229ab234a69a35a"
+	},
+	"world_08_boss": {
+		"boss_script": "res://game/features/bosses/calderon_pressure.gd",
+		"collision": [
+			2,
+			5
+		],
+		"ground": [
+			[
+				[
+					0,
+					60000
+				],
+				[
+					128000,
+					52000
+				]
+			]
+		],
+		"hero_tuning": [
+			[
+				"walk_speed",
+				210.0
+			],
+			[
+				"run_speed",
+				330.0
+			],
+			[
+				"crouch_speed",
+				90.0
+			],
+			[
+				"vine_climb_speed",
+				160.0
+			],
+			[
+				"acceleration",
+				1900.0
+			],
+			[
+				"braking",
+				2400.0
+			],
+			[
+				"air_acceleration",
+				1100.0
+			],
+			[
+				"gravity",
+				1700.0
+			],
+			[
+				"maximum_fall_speed",
+				900.0
+			],
+			[
+				"jump_speed",
+				680.0
+			],
+			[
+				"air_jump_speed",
+				590.0
+			],
+			[
+				"short_jump_factor",
+				0.68
+			],
+			[
+				"coyote_seconds",
+				0.12
+			],
+			[
+				"jump_buffer_seconds",
+				0.14
+			],
+			[
+				"stomp_bounce",
+				470.0
+			],
+			[
+				"invulnerability_seconds",
+				1.2
+			],
+			[
+				"crouch_height",
+				58.0
+			]
+		],
+		"hp": 9,
+		"no_farols": true,
+		"no_stomp": true,
+		"scene_script": "res://game/boot/campaign/world_08/boss_pressure.gd",
+		"start": [
+			18700,
+			60000
+		],
+		"supplies": [
+			[
+				"pina_bosque",
+				[
+					19000,
+					57396
+				]
+			],
+			[
+				"pina_bosque",
+				[
+					76800,
+					57396
+				]
+			],
+			[
+				"pina_bosque",
+				[
+					85400,
+					57396
+				]
+			]
+		]
+	},
+	"world_08_level_01": {
+		"bodies_digest": "a9d41b43a3ba4976aaea98ef7511fdcd2f9433293e0da06a404eac12e235acd2",
+		"fauna_count": 13,
+		"fauna_digest": "7bc3af2aca6cc21b5d59e01778651a1918a4203a115fddd833f78e1afd94a81b",
+		"keys_digest": "65f744ce08c097fda174d8f8ba94759d00cad73947f51d091405de83850e349a",
+		"manifest": {},
+		"mission_digest": "5d39335881c69a0a68593d906b89c2dfc86f869f017f4c4fba7f7e7555110b5a",
+		"optional_count": 74,
+		"optional_digest": "c61cf1a30a284d8155d8d03a9c691ff4867aee7e20e3b5d5b864e3cce3a13e64",
+		"optional_distinct": true,
+		"optional_ids": "2cb86ef367183ac894b8118316aa8d498dad4e73e455aa5cdc27bbecff6da7ca",
+		"route_digest": "47beee0f2187fbdb5a23f0a9c0c11d414887714410486e818957bbd1432eed11",
+		"species_count": 3,
+		"static_platforms_digest": "da30371ef525322069fe387aaee2437ef9a9c302c4aca3290df9a619833010e0",
+		"tuning_digest": "a8cd4bdf0127fede2cbc3070d969abdd13507e1ad6fc8f333ff989449c5fce43",
+		"unique_slots": "c0ca93c96337f366aa2bd5e955fbce216a5d838fd8511126aedb7d255034da64"
+	},
+	"world_08_level_02": {
+		"bodies_digest": "3d2af20630c388395f6263b7ac3f26b49fee7d89d7b1c007febffb8cf090c3a4",
+		"fauna_count": 14,
+		"fauna_digest": "744fe621fa48721042ae4dce64fc8c006dc08cb0eb6150a6d83b954b5a3b8a87",
+		"keys_digest": "d89397e25dd1cc4158af6bdf892bb88996bf729573a92857b75a6c8529226df6",
+		"manifest": {},
+		"mission_digest": "ba56c5fcf6459153a4db7d062a3a5ae7b74e8586a6e3208cf5d21ae772f684fe",
+		"optional_count": 80,
+		"optional_digest": "3b5dc185233ccf14d485cc2ed94ceb706d6e5dd55e89db585eb36cf565755f7b",
+		"optional_distinct": true,
+		"optional_ids": "4f23332e2ff1df3ab0848342753348fbec9e97c41d45e7a30930ebe746a6b0b5",
+		"route_digest": "4244d5816fa90b1c1e2cd9049ef2bce0e9a42a92d086d93ee96c6f5977f1666a",
+		"species_count": 4,
+		"static_platforms_digest": "621f5ed92cd2c829e328a21f7c321b8381340a4debee06817ef3b5e6d1021aa5",
+		"tuning_digest": "a8cd4bdf0127fede2cbc3070d969abdd13507e1ad6fc8f333ff989449c5fce43",
+		"unique_slots": "5dd024f61be0f12de4c488e84726567bf53f3120d4bcf0690296e524bfe47a0a"
+	},
+	"world_08_level_03": {
+		"bodies_digest": "b4fb2cdd77ba486c4e330fa37e13992a19e25972e1e19230c1f2ac08168556ce",
+		"fauna_count": 12,
+		"fauna_digest": "d5742fc69173cb4fc9cc2b4b89fda9b3ad3ab4239cc1b7234c6bc3eb4d08f75f",
+		"keys_digest": "ce5158bf29d675c47f3878e5040805fb8cd6a2962c8e529f96c777d6ec84f1b2",
+		"manifest": {},
+		"mission_digest": "163d09fb22ed7efc60b62ef190acf931f3a5db0c3ce23c197c005c01672b7b24",
+		"optional_count": 86,
+		"optional_digest": "a82c8d777ba57b92b6350593af3fda8e422a8c62b76e17c343aae526fc3fab17",
+		"optional_distinct": true,
+		"optional_ids": "6ae99000f482e880d2e56a91b4d2d32b75d0e7a480404ec5c3dff6efa0081fa9",
+		"route_digest": "26137962744d22a6ada04c5a3bc8c0a75189006ca2457e8c4fe46b42cf7ba4cc",
+		"species_count": 5,
+		"static_platforms_digest": "f3d8a873dc0dad33b7e4d2bf4c42eec006744b144b9dae28c38b561d608bbd80",
+		"tuning_digest": "a8cd4bdf0127fede2cbc3070d969abdd13507e1ad6fc8f333ff989449c5fce43",
+		"unique_slots": "3543c3434205ef314db10205cfc08f24685468ce977779a5d4671a3f9383adb9"
+	}
+}

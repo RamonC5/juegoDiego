@@ -334,11 +334,11 @@ func _rope_intercept(current: ForestSwingingVine, following: ForestSwingingVine)
 	return false
 
 
-func cross_vine_ravine(crossing_index: int = 0, reposition: bool = true) -> bool:
+func cross_vine_ravine(crossing_index: int = 0, reposition: bool = true, protect_from_fauna: bool = true) -> bool:
 	# La recuperación física del barranco permite reintentar sin que el guion
 	# coloque a Diego en una cuerda ni altere la fase del balanceo.
 	for attempt in (1 if reposition else 3):
-		if await _cross_vine_once(crossing_index, reposition):
+		if await _cross_vine_once(crossing_index, reposition, protect_from_fauna):
 			return true
 		if hero.dead:
 			break
@@ -346,7 +346,7 @@ func cross_vine_ravine(crossing_index: int = 0, reposition: bool = true) -> bool
 	return false
 
 
-func _cross_vine_once(crossing_index: int, reposition: bool) -> bool:
+func _cross_vine_once(crossing_index: int, reposition: bool, protect_from_fauna: bool = true) -> bool:
 	# Cada salto suelta una cuerda y engancha otra con una pulsación normal.
 	var crossing: ForestVineCrossing = stage.vine_crossings[crossing_index]
 	var first: ForestSwingingVine = crossing.vines[0]
@@ -355,7 +355,8 @@ func _cross_vine_once(crossing_index: int, reposition: bool) -> bool:
 		hero.respawn(approach)
 	elif not await ground_to(approach.x):
 		return false
-	hero.invulnerability = 100000.0
+	if protect_from_fauna:
+		hero.invulnerability = 100000.0
 	hero.controls.set_virtual_axis(1.0)
 	if reposition:
 		hero.controls.set_virtual_action(&"jump", true)

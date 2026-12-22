@@ -64,6 +64,16 @@ BIOME_SCRIPTS = tuple(
     "game/features/levels/biomes/sky_stone_finish.gd",
     "game/features/enemies/fauna/sky_enemy.gd",
     "game/features/enemies/fauna/sky_fauna_plan.gd",
+    "game/features/levels/biomes/swamp_tide_crossing.gd",
+    "game/features/levels/biomes/swamp_journey_stage.gd",
+    "game/features/levels/biomes/swamp_camera_preview.gd",
+    "game/features/levels/biomes/swamp_water_art.gd",
+    "game/features/levels/biomes/swamp_ground_finish.gd",
+    "game/features/levels/biomes/swamp_panorama.gdshader",
+    "game/features/levels/biomes/swamp_scenery.gdshader",
+    "game/features/enemies/fauna/swamp_enemy.gd",
+    "game/features/enemies/fauna/swamp_fauna_plan.gd",
+    "game/boot/campaign/world_06/swamp_level.gd",
 )
 
 LEVELS = {

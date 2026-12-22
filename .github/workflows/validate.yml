@@ -22,7 +22,7 @@ jobs:
   validate:
     name: Validar proyecto y compilar APK
     runs-on: ubuntu-22.04
-    timeout-minutes: 40
+    timeout-minutes: 50
     env:
       ANDROID_BUILD_TOOLS_VERSION: "35.0.1"
       GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
@@ -312,6 +312,68 @@ jobs:
                 exit 1
               fi
             done
+          done
+
+      - name: Validar las tres aventuras de Pantano a 30 y 60 FPS
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 .agents/skills/crear-dinamicas-salto-heroes/scripts/validar_dinamicas.py --actual \
+            docs/dinamicas/{amarre_de_raices,marea_viva_del_muelle,compuerta_del_raudal,balsa_manglar_cargada}.json \
+            docs/niveles/world_06_level_0{1,2,3}.json
+          for fps in 30 60; do
+            for suite in test_swamp_touch_maneuvers test_swamp_compact_controls test_swamp_resize_compact test_swamp_camera_preview test_swamp_navigation test_swamp_dynamic_physics test_swamp_waterline test_swamp_rescue_landing test_swamp_mirrored_sluice test_swamp_fauna test_swamp_presentation test_swamp_active_switches test_swamp_journey_routes test_swamp_route_with_fauna test_swamp_live_maneuvers test_swamp_full_fauna test_swamp_manual_stress test_world_06_routes; do
+              export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/swamp-tests.XXXXXX")"
+              log=".godot-logs/$suite-$fps.log"
+              timeout 230s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
+                --script "tools/tests/$suite.gd" 2>&1 | tee "$log"
+              if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then
+                exit 1
+              fi
+            done
+            export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/swamp-tiny-camera.XXXXXX")"
+            log=".godot-logs/test_swamp_camera_preview-tiny-$fps.log"
+            PANTANO_CAMERA_TINY=1 timeout 230s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
+              --script tools/tests/test_swamp_camera_preview.gd 2>&1 | tee "$log"
+            if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then
+              exit 1
+            fi
+            export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/swamp-compact-fauna.XXXXXX")"
+            log=".godot-logs/test_swamp_fauna-compact-$fps.log"
+            SUPER_DIEGO_SWAMP_FAUNA_COMPACT=1 timeout 230s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
+              --script tools/tests/test_swamp_fauna.gd 2>&1 | tee "$log"
+            if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then
+              exit 1
+            fi
+            export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/swamp-alternatives.XXXXXX")"
+            log=".godot-logs/test_swamp_journey_routes-alternate-$fps.log"
+            PANTANO_ROUTE_ALTERNATE=1 timeout 230s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
+              --script tools/tests/test_swamp_journey_routes.gd 2>&1 | tee "$log"
+            if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then
+              exit 1
+            fi
+            export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/swamp-live-alternate.XXXXXX")"
+            log=".godot-logs/test_swamp_full_fauna-alternate-$fps.log"
+            PANTANO_ROUTE_ALTERNATE=1 timeout 230s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
+              --script tools/tests/test_swamp_full_fauna.gd 2>&1 | tee "$log"
+            if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then
+              exit 1
+            fi
+          done
+
+      - name: Contrastar los 32 escenarios de referencia de Pantano
+        if: github.ref_name == 'codex/gameplay-pantano' || github.head_ref == 'codex/gameplay-pantano'
+        shell: bash
+        run: |
+          set -euo pipefail
+          for fps in 30 60; do
+            export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/swamp-scope.XXXXXX")"
+            log=".godot-logs/test_swamp_revision_scope-$fps.log"
+            timeout 230s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
+              --script tools/tests/test_swamp_revision_scope.gd 2>&1 | tee "$log"
+            if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then
+              exit 1
+            fi
           done
 
       - name: Validar las tres Islas del Cielo a 30 y 60 FPS
@@ -766,8 +828,8 @@ jobs:
   windows-biomas:
     name: Comprobar física del bioma en Windows x64
     if: >-
-      contains(fromJSON('["codex/gameplay-volcan","codex/gameplay-hielo","codex/gameplay-bosque","codex/ritmo-aventuras","codex/bosque-fauna-mecanismos","codex/gameplay-cielo"]'), github.ref_name)
-      || contains(fromJSON('["codex/gameplay-volcan","codex/gameplay-hielo","codex/gameplay-bosque","codex/ritmo-aventuras","codex/bosque-fauna-mecanismos","codex/gameplay-cielo"]'), github.head_ref)
+      contains(fromJSON('["codex/gameplay-volcan","codex/gameplay-hielo","codex/gameplay-bosque","codex/ritmo-aventuras","codex/bosque-fauna-mecanismos","codex/gameplay-cielo","codex/gameplay-pantano"]'), github.ref_name)
+      || contains(fromJSON('["codex/gameplay-volcan","codex/gameplay-hielo","codex/gameplay-bosque","codex/ritmo-aventuras","codex/bosque-fauna-mecanismos","codex/gameplay-cielo","codex/gameplay-pantano"]'), github.head_ref)
     runs-on: windows-2022
     timeout-minutes: 24
     steps:
@@ -819,7 +881,9 @@ jobs:
             }
           }
           $suites = @('test_volcan_tilting_bridges', 'test_world_08')
-          if ($env:GITHUB_REF_NAME -eq 'codex/gameplay-cielo' -or $env:GITHUB_HEAD_REF -eq 'codex/gameplay-cielo') {
+          if ($env:GITHUB_REF_NAME -eq 'codex/gameplay-pantano' -or $env:GITHUB_HEAD_REF -eq 'codex/gameplay-pantano') {
+            $suites = @('test_swamp_touch_maneuvers', 'test_swamp_compact_controls', 'test_swamp_resize_compact', 'test_swamp_camera_preview', 'test_swamp_navigation', 'test_swamp_dynamic_physics', 'test_swamp_waterline', 'test_swamp_rescue_landing', 'test_swamp_mirrored_sluice', 'test_swamp_fauna', 'test_swamp_presentation', 'test_swamp_active_switches', 'test_swamp_journey_routes', 'test_swamp_route_with_fauna', 'test_swamp_live_maneuvers', 'test_swamp_full_fauna', 'test_swamp_manual_stress', 'test_world_06_routes')
+          } elseif ($env:GITHUB_REF_NAME -eq 'codex/gameplay-cielo' -or $env:GITHUB_HEAD_REF -eq 'codex/gameplay-cielo') {
             $suites = @('test_sky_gusts', 'test_sky_route_shelters', 'test_sky_front_steering', 'test_sky_camera_preview', 'test_sky_fauna_crossings', 'test_sky_presentation', 'test_world_07_routes')
           } elseif ($env:GITHUB_REF_NAME -eq 'codex/gameplay-hielo' -or $env:GITHUB_HEAD_REF -eq 'codex/gameplay-hielo') {
             $suites = @('test_ice_mechanics_acceptance', 'test_ice_campaign_acceptance')
@@ -846,6 +910,11 @@ jobs:
                 }
               } else {
                 Invoke-Godot "$env:RUNNER_TEMP\$suite-$fps.log" $options
+                if ($suite -in @('test_swamp_journey_routes', 'test_swamp_full_fauna')) {
+                  $env:PANTANO_ROUTE_ALTERNATE = '1'
+                  try { Invoke-Godot "$env:RUNNER_TEMP\$suite-alternate-$fps.log" $options }
+                  finally { Remove-Item Env:PANTANO_ROUTE_ALTERNATE -ErrorAction SilentlyContinue }
+                }
               }
             }
           }

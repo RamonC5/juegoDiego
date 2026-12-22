@@ -68,6 +68,8 @@ func _run() -> void:
 				var newcomer := _verify_nesting(allowed, previous, id, level)
 				if id == "world_08_level_03":
 					await _drain_volcanic_patrol(stage)
+				elif id == "world_06_level_02":
+					await _expose_swamp_patrol(stage)
 				var counts := _verify_enemies(stage, baseline, expected, seen)
 				_verify_progression(stage, counts, allowed, previous, newcomer)
 				_verify_authored_sites(stage, baseline, allowed, newcomer)
@@ -183,6 +185,30 @@ func _verify_enemies(stage: ForestStage, baseline: ForestLevelDefinition, expect
 	_check(stage.enemies.size() == spec.enemy_spawns.size() and spec.enemy_spawns.size() == spec.enemy_kinds.size(),
 		id + ": cada plaza tiene una instancia, origen y especie")
 	_check(spec.enemy_spawns.size() >= baseline.enemy_spawns.size(), id + ": sin reducir el número de encuentros")
+	if spec.world_id == "world_06":
+		# Contrastar con el compositor independiente de las plazas antiguas.
+		# El cazador de bajamar ocupa un índice, no infla ni reemplaza especies.
+		var authored := BiomeFauna.populate(baseline, stage.route_pacing)
+		var moved: Dictionary = stage.get_meta(&"swamp_fauna_relocated", {})
+		_check(spec.enemy_kinds == authored.enemy_kinds and spec.enemy_spawns.size() == authored.enemy_spawns.size(),
+			id + ": mismos índices, especies y censo antes/después de abrir el cauce")
+		for idx in mini(spec.enemy_spawns.size(), authored.enemy_spawns.size()):
+			if moved.has(idx):
+				_check(moved[idx] == authored.enemy_spawns[idx] and spec.enemy_spawns[idx] != authored.enemy_spawns[idx],
+					"%s #%d: el cambio se atribuye a su plaza histórica; se verifica luego el suelo físico" % [id, idx])
+			else:
+				# JourneyEncounters ya acercaba un guardián al cruce hasta 125px
+				# antes de esta revisión. Exigir su desplazamiento exacto por
+				# índice y avance; la geometría se verifica abajo como sitio nuevo.
+				var expected_point := authored.enemy_spawns[idx]
+				var role: Dictionary = stage.get_meta(&"journey_encounters", {}).get(idx, {})
+				var old_crossing: bool = role.get("role", &"") == &"cruce" and absf(expected_point.y - 600.0) < 0.1
+				var valid := spec.enemy_spawns[idx] == expected_point
+				if old_crossing and not valid:
+					var offset := snappedf(move_toward(expected_point.x, float(role.near_x) + 267.0, 125.0) - expected_point.x, 5.0)
+					valid = absf(offset) >= 30.0 and absf(offset) <= 125.0 \
+						and spec.enemy_spawns[idx] == expected_point + Vector4(offset, 0, offset, offset)
+				_check(valid, "%s #%d: plaza intacta o ajuste histórico exacto del cruce" % [id, idx])
 	var level_kinds := {}
 	for idx in mini(stage.enemies.size(), spec.enemy_spawns.size()):
 		var enemy := stage.enemies[idx]
@@ -312,6 +338,39 @@ func _drain_volcanic_patrol(stage: ForestStage) -> void:
 	await physics_frame
 	_check(int(crossing.get("mode")) == 1 and crossing.call("settled") and deck.collision_layer == 1,
 		"8-3: la válvula abre el puente físico antes de validar todo el recorrido de la patrulla")
+
+
+func _expose_swamp_patrol(stage: ForestStage) -> void:
+	# El suelo de esta emboscada existe durante la bajamar, no durante
+	# la pleamar. Validar las dos condiciones con el mando normal, sin
+	# tocar la capa de colisión, el reloj o el parámetro del agua.
+	var tide := stage.get_node_or_null("MuelleBajamar") as Node2D
+	var idx := int(stage.get_meta(&"swamp_mud_ambush_index", -1))
+	if not _check(tide != null and idx >= 0 and idx < stage.enemies.size(),
+			"6-2: existe una plaza original de fango"):
+		return
+	var enemy := stage.enemies[idx]
+	var place := Vector2(stage.DEFINITION.enemy_spawns[idx].x, stage.DEFINITION.enemy_spawns[idx].y)
+	_check(str(enemy.kind) == "lodolapo" and not enemy.get_collision_layer_value(3)
+		and enemy.position.y > place.y + 35.0 and not _has_floor(stage, place),
+		"6-2: en pleamar el cuerpo está bajo el apoyo todavía no sólido")
+	var hero := stage.player
+	var start := hero.position
+	hero.respawn(tide.position - Vector2(86.0, 0.0))
+	for tick in 8:
+		await physics_frame
+	hero.controls.set_virtual_action(&"crouch", true)
+	for tick in 150:
+		await physics_frame
+		if bool(tide.get("low_tide")) and float(tide.get("water_level")) >= 120.0:
+			break
+	hero.controls.clear_virtual()
+	# La capa se actualiza al terminar el paso físico.
+	await physics_frame
+	_check(bool(tide.get("low_tide")) and _has_floor(stage, place),
+		"6-2: el mando descubre el lecho antes de comprobar centro y extremos")
+	hero.respawn(start)
+	await physics_frame
 
 
 func _influence_reach(design: Dictionary) -> float:
