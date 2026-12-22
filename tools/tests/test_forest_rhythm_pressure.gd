@@ -7,10 +7,20 @@ const CLEANUP := preload("res://tools/tests/audio_cleanup.gd")
 var _scratch: String
 var _captures: String
 var _captured_contact := false
+var _paced_clock := false
+var _last_tick_usec := 0
 
 func step(count: int) -> void:
 	for i in count:
 		await physics_frame
+		# La simulación conserva sus pasos fijos de física, pero no adelanta
+		# al reloj real del mezclador cuando se comprueba el cierre nativo.
+		if _paced_clock:
+			var now := Time.get_ticks_usec()
+			var wait_usec := _last_tick_usec + 16667 - now
+			if wait_usec > 0:
+				OS.delay_usec(wait_usec)
+			_last_tick_usec = Time.get_ticks_usec()
 
 func _run() -> void:
 	root.size = Vector2i(1280,720)
@@ -22,6 +32,8 @@ func _run() -> void:
 			_captures = arg.trim_prefix("--capturas-contrapeso=")
 		elif arg.begins_with("--escenario="):
 			scenario = arg.trim_prefix("--escenario=")
+		elif arg == "--reloj-acotado":
+			_paced_clock = true
 	const EXPECTED := {"": 24, "techo": 6, "liana": 12, "trompiz": 6}
 	if not EXPECTED.has(scenario) or (not scenario.is_empty() and not _captures.is_empty()):
 		push_error("Escenario de presión inválido: " + scenario)

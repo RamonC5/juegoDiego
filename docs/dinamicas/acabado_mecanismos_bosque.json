@@ -1,0 +1,104 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "id": "acabado_mecanismos_bosque",
+  "nombre": "Impacto, amarres y raíces que se despliegan",
+  "estado": "implementada",
+  "fuentes": [
+    {
+      "ruta": "encargo: Ramón, revisión del Bosque",
+      "revision": "2026-12-22",
+      "observacion": "Revisar cómo se rompen las dianas, se quitan los bloqueos y aparecen los puentes; seguir las especificaciones de diseño y de Bosque."
+    },
+    {
+      "ruta": "docs/specs/gameplay/01-bosque.md",
+      "revision": "888e87ba77b3a83aacb13e901eb02c9dda59d2c8",
+      "observacion": "Conservar opciones de salto, liana, rama, recuperación y soluciones; no reinstalar obstáculos repetidos."
+    },
+    {
+      "ruta": "docs/PROMPT_REMASTER_DEFINITIVA.md",
+      "revision": "888e87ba77b3a83aacb13e901eb02c9dda59d2c8",
+      "observacion": "Apartados 9, 13 y 15: materiales ilustrados, diferencia física de estados, efectos y lectura de mecanismos, sin cambiar las soluciones."
+    },
+    {
+      "ruta": "game/features/levels/mechanisms/root_gate.gd",
+      "revision": "8996f0b0e2c67373199271595f5e1995a39fe08b",
+      "observacion": "El nudo cede, las raíces altas se levantan y las bajas se recogen al pie. El collider se retrae junto al cuerpo visible con la altura original conservada al rearmar."
+    }
+  ],
+  "objetivo": "Comunicar con movimiento de la madera el resultado exacto del impacto y que Diego sepa cuándo la salida es transitable. Revisar los mecanismos existentes sin añadir dianas, bloqueos ni tiempos de espera nuevos.",
+  "dependencias": [
+    {
+      "id": "puente_diana",
+      "estado": "implementada",
+      "detalle": "El impacto validado mantiene su identificador y el collider de puente se publica al terminar de desplegar."
+    },
+    {
+      "id": "raices_dobles",
+      "estado": "implementada",
+      "detalle": "Las estaciones de una o dos marcas que siguen en campaña conservan sus identificadores y emiten una sola activación."
+    },
+    {
+      "id": "cobertura_contrapeso_bosque",
+      "estado": "implementada",
+      "detalle": "Las rutas que sustituyeron dianas siguen presentes; la liana también activa su puente sin reinstalar el portón antiguo."
+    }
+  ],
+  "controles": {
+    "tactil": "Movimiento y Acción actuales separados; coger y lanzar la piña o extender la lengua de Ramón. Mirar al objetivo; no añadir botones.",
+    "teclado": "Acciones reasignables del jugador existentes, incluidos salto, movimiento, trepa y grab_throw.",
+    "mando": "Control lateral y acción grab_throw igual que en teclado; el dibujo no altera sus tiempos."
+  },
+  "aprendizaje": {
+    "presentacion": "Ver los dos brotes curvados del puente en la primera práctica; leer que no forman todavía una superficie horizontal.",
+    "practica": "Romper el disco por contacto real de una piña desde el puesto habitual. Los fragmentos avanzan en la dirección del golpe y se ve crecer la trenza desde las orillas.",
+    "combinacion": "Reconocer un cordón desprendido aunque quede otra marca, leer el hueco físico bajo la raíz retirada y recordar que en 1-3 ciertas barreras se pueden superar por la liana alta. En 1-2 la lengua y el contrapeso siguen siendo opciones existentes."
+  },
+  "reglas": {
+    "activacion": "Los receptores originales aceptan piña y otros arrojadizos válidos, además de contacto de lengua física en Bosque 1-2. Un portón acepta una o ambas estaciones según autoría. Ningún efecto cambia las condiciones de activación.",
+    "exito": "Una diana activa una sola vez. La trenza se extiende en 0,60 s y sostiene únicamente al quedar asentada. Al confirmar la última marca, cede el amarre y se retrae progresivamente el collider y dibujo del portón en un gesto total de 0,45 s; el hueco libre aparece a medida que se eleva la raíz alta o desciende la baja hacia el suelo.",
+    "fallo": "Fallar el golpe conserva abierta la posibilidad de repetir. No hay daño por los fragmentos. El portón mantiene las marcas pendientes y no se cierra durante el cruce.",
+    "recuperacion": "Pausar congela los amarres, el alzado, los fragmentos y el crecimiento. Reaparecer conserva mecanismos anteriores al farol y reconstruye los posteriores con las mismas dianas y alturas. Dos portones bajos de 1-3 mantienen sus 172 px sólidos y el recorrido superior nunca depende de romperlos."
+  },
+  "feedback": [
+    "Silueta, veta y altura de la raíz distinguen el sólido y el hueco, no solo el color.",
+    "Los fragmentos raster conservan el disco original, parten de la cara golpeada, caen y se desvanecen sin dibujar polígonos fantasma sobre transparencia.",
+    "Cada nudo deja su propio cabo suelto junto a la base; las dos orillas de la pasarela conservan sus anclajes."
+  ],
+  "recompensa": "El mismo paso jugable; no aparecen llaves, hojas, secretos, faroles, logros ni premios nuevos.",
+  "minutos_estimados": [
+    0.01,
+    0.02
+  ],
+  "dificultad": "Intervalo orientativo del gesto visual, ya incluido en los segmentos anteriores y no sumable a la duración. Las soluciones previas no cambian; las ramas y rutas de liana ofrecen las alternativas ya aprobadas.",
+  "persistencia": {
+    "al_morir": "Conservar llaves del intento, colección y mecanismos consolidados. Cancelar tweens de los posteriores y restaurar el sólido, soporte, diana y amarre originales sin restos.",
+    "al_cerrar": "Mantener el perfil y resultados existentes; el intento no persiste con media animación.",
+    "al_rejugar": "Volver al estado inicial con los mismos ID y posiciones, y todos los pasos naturales de la revisión anterior."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Nudos en tensión o caídos, cuerpo de madera compacto, hueco real y dos extremos curvados o alineados.",
+    "equivalencia_visual_sonora": "Sin dependencia del sonido. No se añade un sonido de otro bioma ni una voz posicional nueva.",
+    "legibilidad_movil": "La geometría visible se contrastó en Compatibility a formato 1280 × 720 y formato ancho 1200 × 540; no aparecen rótulos ni marcas flotantes.",
+    "ajustes_control": "Movimiento reducido limita dispersión de astillas y suprime el destello; mantiene el movimiento funcional de portones y puentes. Tacto normal y espejo no cambian."
+  },
+  "validacion": {
+    "funcional": [
+      "155/155 por tasa a 30 y 60 FPS con Godot 4.7.2: impacto físico izquierdo y derecho, dirección, pausa, collider, movimiento reducido y retorno en las tres escenas; portones bajos de 1-3 restaurados sin invadir la ruta de liana.",
+      "33/33 dianas de Ramón por tasa, incluidas lengua tras obstáculo, acierto y hueco físico; 40/40 llaves en copas con la ruta aérea.",
+      "176/176 por tasa de aceptación en las tres fases completas con combate aislado, llaves, faroles y arena de Nudor; duración simulada idéntica a la referencia de esta revisión.",
+      "Se verifica aislamiento de la nueva rama de acabado en las escenas principales de los otros siete mundos."
+    ],
+    "jugando": [
+      "Pendiente observar una primera partida humana y la lectura en Android físico; las capturas y las pruebas Linux no sustituyen esa validación.",
+      "El tiempo de recorrido simulado con combate aislado no es el tiempo de una primera partida del público objetivo."
+    ],
+    "evidencias": [
+      "tools/tests/test_forest_mechanism_finish.gd",
+      "tools/tests/test_forest_mount_targets.gd",
+      "tools/tests/test_forest_canopy_keys.gd",
+      "tools/tests/capture_forest_mechanism_finish.gd",
+      "docs/pruebas/revision-bosque-mecanismos/README.md"
+    ]
+  }
+}

@@ -235,6 +235,22 @@ jobs:
           python3 .agents/skills/crear-dinamicas-salto-heroes/scripts/validar_dinamicas.py --actual \
             docs/niveles/world_01_level_03.json docs/niveles/world_02_level_01.json docs/niveles/world_02_level_02.json
 
+      - name: Comprobar la cámara y la sombra en terreno real a 30 y 60 FPS
+        shell: bash
+        run: |
+          set -euo pipefail
+          for fps in 30 60; do
+            for suite in test_camera_reversal test_forest_mount_shadow; do
+              export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/camara-sombra.XXXXXX")"
+              log=".godot-logs/$suite-$fps.log"
+              timeout 230s "$GODOT_BIN" --headless --path . --fixed-fps "$fps" \
+                --script "tools/tests/$suite.gd" 2>&1 | tee "$log"
+              if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then
+                exit 1
+              fi
+            done
+          done
+
       - name: Validar el Bosque Esmeralda a 30 y 60 FPS
         shell: bash
         run: |
@@ -242,9 +258,10 @@ jobs:
           python3 .agents/skills/crear-dinamicas-salto-heroes/scripts/validar_dinamicas.py --actual \
             docs/dinamicas/{ramas_elasticas,fruta_tensada_bosque,cruce_copas_ave_bosque}.json \
             docs/dinamicas/{enlazar_alturas_bosque,cobertura_contrapeso_bosque,paso_red_bosque}.json \
+            docs/dinamicas/acabado_mecanismos_bosque.json \
             docs/niveles/world_01_level_0{1,2,3}.json
           for fps in 30 60; do
-            for suite in test_forest_mechanics_acceptance test_forest_campaign_acceptance test_forest_rhythm_passes test_forest_rhythm_pressure test_forest_ramon_passage test_revision_notice_priority; do
+            for suite in test_forest_mechanics_acceptance test_forest_campaign_acceptance test_forest_rhythm_passes test_forest_rhythm_pressure test_forest_ramon_passage test_revision_notice_priority test_forest_fauna_sizes test_forest_fauna_mount_size test_forest_large_mount test_forest_mechanism_finish test_forest_bridge_framing; do
               export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/forest-tests.XXXXXX")"
               log=".godot-logs/$suite-$fps.log"
               timeout 230s "$GODOT_BIN" --headless --path . --fixed-fps "$fps" \
@@ -253,6 +270,28 @@ jobs:
                 exit 1
               fi
             done
+            export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/forest-margin.XXXXXX")"
+            log=".godot-logs/test_forest_fauna_sizes-margin-$fps.log"
+            timeout 230s "$GODOT_BIN" --headless --path . --fixed-fps "$fps" \
+                --script tools/tests/test_forest_fauna_sizes.gd -- --margen 2>&1 | tee "$log"
+            if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then
+              exit 1
+            fi
+          done
+
+      - name: Contrastar el alcance de esta revisión del Bosque
+        if: github.ref_name == 'codex/bosque-fauna-mecanismos' || github.head_ref == 'codex/bosque-fauna-mecanismos'
+        shell: bash
+        run: |
+          set -euo pipefail
+          for fps in 30 60; do
+            export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/forest-scope.XXXXXX")"
+            log=".godot-logs/test_forest_revision_scope-$fps.log"
+            timeout 230s "$GODOT_BIN" --headless --path . --fixed-fps "$fps" \
+                --script tools/tests/test_forest_revision_scope.gd 2>&1 | tee "$log"
+            if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then
+              exit 1
+            fi
           done
 
       - name: Validar Cumbres de Hielo a 30 y 60 FPS
@@ -443,6 +482,32 @@ jobs:
         with:
           name: bosque-esmeralda-capturas-${{ github.run_number }}
           path: art/levels/bosque_esmeralda/preview_*.png
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Capturar escala de fauna, dianas y puentes del Bosque
+        if: github.ref_name == 'codex/bosque-fauna-mecanismos' || github.head_ref == 'codex/bosque-fauna-mecanismos'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/forest-capture.XXXXXX")"
+          mkdir -p "$RUNNER_TEMP/bosque-fauna-mecanismos"/{fauna,mecanismos}
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 180s xvfb-run -a "$GODOT_BIN" \
+            --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 60 --path . \
+            --script tools/tests/capture_forest_fauna_sizes.gd -- "$RUNNER_TEMP/bosque-fauna-mecanismos/fauna" 2>&1 | tee .godot-logs/forest-size-render.log
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 230s xvfb-run -a "$GODOT_BIN" \
+            --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 60 --path . \
+            --script tools/tests/capture_forest_mechanism_finish.gd -- "$RUNNER_TEMP/bosque-fauna-mecanismos/mecanismos" compact 2>&1 | tee .godot-logs/forest-finish-render.log
+          if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' .godot-logs/{forest-size,forest-finish}-render.log; then
+            exit 1
+          fi
+
+      - name: Guardar la evidencia visual de la revisión del Bosque
+        if: github.ref_name == 'codex/bosque-fauna-mecanismos' || github.head_ref == 'codex/bosque-fauna-mecanismos'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: bosque-fauna-mecanismos-${{ github.run_number }}
+          path: ${{ runner.temp }}/bosque-fauna-mecanismos
           if-no-files-found: error
           retention-days: 30
 
@@ -669,8 +734,8 @@ jobs:
   windows-biomas:
     name: Comprobar física del bioma en Windows x64
     if: >-
-      contains(fromJSON('["codex/gameplay-volcan","codex/gameplay-hielo","codex/gameplay-bosque","codex/ritmo-aventuras"]'), github.ref_name)
-      || contains(fromJSON('["codex/gameplay-volcan","codex/gameplay-hielo","codex/gameplay-bosque","codex/ritmo-aventuras"]'), github.head_ref)
+      contains(fromJSON('["codex/gameplay-volcan","codex/gameplay-hielo","codex/gameplay-bosque","codex/ritmo-aventuras","codex/bosque-fauna-mecanismos"]'), github.ref_name)
+      || contains(fromJSON('["codex/gameplay-volcan","codex/gameplay-hielo","codex/gameplay-bosque","codex/ritmo-aventuras","codex/bosque-fauna-mecanismos"]'), github.head_ref)
     runs-on: windows-2022
     timeout-minutes: 24
     steps:
@@ -692,24 +757,45 @@ jobs:
           Expand-Archive "$env:RUNNER_TEMP\$archive" "$env:RUNNER_TEMP\godot-volcan"
           $engine = "$env:RUNNER_TEMP\godot-volcan\Godot_v$v-stable_win64_console.exe"
           function Invoke-Godot($log, [string[]]$arguments) {
+            $started = Get-Date
             & $engine @arguments 2>&1 | Tee-Object -FilePath $log
             $godotExit = $LASTEXITCODE
             $godotErrors = @(Select-String -Path $log -Pattern 'SCRIPT ERROR:|(^|\s)ERROR:|Parse Error:')
             if ($godotExit -ne 0 -or $godotErrors.Count -gt 0) {
               $godotErrors | ForEach-Object { Write-Host $_.Line }
+              # Solo registrar el módulo, excepción y offset del motor; no volcar
+              # memoria, variables de entorno ni rutas del proceso en el artefacto.
+              if ($godotExit -ne 0) {
+                Start-Sleep -Seconds 2
+                Get-WinEvent -FilterHashtable @{LogName='Application'; ID=1000; StartTime=$started} -ErrorAction SilentlyContinue | ForEach-Object {
+                  $fields = @{}
+                  foreach ($field in ([xml]$_.ToXml()).Event.EventData.Data) { $fields[[string]$field.Name] = [string]$field.'#text' }
+                  if ($fields.AppName -like 'Godot*') {
+                    Write-Host "Fallo nativo de Godot: módulo=$($fields.ModuleName), excepción=$($fields.ExceptionCode), offset=$($fields.FaultingOffset)"
+                  }
+                }
+              }
               throw "Falló $log (Godot exit=$godotExit; errores registrados=$($godotErrors.Count))"
             }
           }
           Invoke-Godot "$env:RUNNER_TEMP\biome-import.log" @('--headless', '--audio-driver', 'Dummy', '--import', '--path', '.')
+          # Validar primero ambas correcciones visuales a las dos cadencias,
+          # aunque otra suite histórica falle después. Ningún fallo se ignora.
+          foreach ($fps in @(30, 60)) {
+            foreach ($suite in @('test_camera_reversal', 'test_forest_mount_shadow')) {
+              Invoke-Godot "$env:RUNNER_TEMP\$suite-$fps.log" @('--headless', '--audio-driver', 'Dummy', '--path', '.', '--fixed-fps', "$fps", '--script', "tools/tests/$suite.gd")
+            }
+          }
           $suites = @('test_volcan_tilting_bridges', 'test_world_08')
           if ($env:GITHUB_REF_NAME -eq 'codex/gameplay-hielo' -or $env:GITHUB_HEAD_REF -eq 'codex/gameplay-hielo') {
             $suites = @('test_ice_mechanics_acceptance', 'test_ice_campaign_acceptance')
-          } elseif (@('codex/gameplay-bosque', 'codex/ritmo-aventuras') -contains $env:GITHUB_REF_NAME -or @('codex/gameplay-bosque', 'codex/ritmo-aventuras') -contains $env:GITHUB_HEAD_REF) {
+          } elseif (@('codex/gameplay-bosque', 'codex/ritmo-aventuras', 'codex/bosque-fauna-mecanismos') -contains $env:GITHUB_REF_NAME -or @('codex/gameplay-bosque', 'codex/ritmo-aventuras', 'codex/bosque-fauna-mecanismos') -contains $env:GITHUB_HEAD_REF) {
             $suites = @(
               'test_forest_mechanics_acceptance', 'test_forest_campaign_acceptance',
               'test_ice_mechanics_acceptance', 'test_ice_campaign_acceptance',
               'test_volcan_tilting_bridges', 'test_world_08', 'test_revision_notice_priority',
               'test_forest_rhythm_passes', 'test_forest_rhythm_pressure', 'test_forest_ramon_passage',
+              'test_forest_fauna_sizes', 'test_forest_fauna_mount_size', 'test_forest_large_mount', 'test_forest_mechanism_finish',
               'test_ice_rhythm_replacements',
               'test_volcan_rhythm', 'test_tactical_fauna')
           }
@@ -720,7 +806,9 @@ jobs:
                 # Cada proceso comprueba un encuentro completo. Linux conserva también
                 # las 18 recreaciones seguidas; no ignoramos fallos al salir de Godot.
                 foreach ($scenario in @('techo', 'liana', 'trompiz')) {
-                  Invoke-Godot "$env:RUNNER_TEMP\$suite-$scenario-$fps.log" ($options + @('--', "--escenario=$scenario"))
+                  $extra = @('--', "--escenario=$scenario")
+                  if ($scenario -eq 'trompiz') { $extra += '--reloj-acotado' }
+                  Invoke-Godot "$env:RUNNER_TEMP\$suite-$scenario-$fps.log" ($options + $extra)
                 }
               } else {
                 Invoke-Godot "$env:RUNNER_TEMP\$suite-$fps.log" $options

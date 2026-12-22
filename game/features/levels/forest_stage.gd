@@ -255,6 +255,16 @@ func start(hero: DiegoPlayer) -> void:
 			if enemy.has_visible_art():
 				visible_art += 1
 		print("SALTO_FOREST_READY level=%s enemies=%d art=%d" % [DEFINITION.level_id, enemies.size(), visible_art])
+		if DEFINITION.world_id == "world_01" and DEFINITION.level_number <= 3:
+			var heights: Array[int] = []
+			for enemy in enemies:
+				var value := roundi(enemy._height)
+				if not heights.has(value):
+					heights.append(value)
+			heights.sort()
+			if not heights.is_empty():
+				print("SUPER_DIEGO_FOREST_BODIES level=%s distinct=%d min=%d max=%d" % [
+					DEFINITION.level_id, heights.size(), heights.front(), heights.back()])
 
 
 func _spawn_enemy(index: int) -> ForestEnemy:
@@ -497,7 +507,11 @@ func _on_mechanism_activated(mechanism_id: StringName, explanation := "") -> voi
 					"world_03": "Un espejo ya está alineado. Pisa también el otro pedal.",
 					"world_05": "Un resonador ya suena. Completa el otro para abrir el paso.",
 				}.get(DEFINITION.world_id, "¡Primera diana activada! Busca la otra marca de este tramo.")
-				hint_requested.emit("¡Paso abierto! Puedes cruzar y volver cuando quieras." if gate.is_open else pending)
+				var unlocked := "¡Paso abierto! Puedes cruzar y volver cuando quieras."
+				if DEFINITION.world_id == "world_01" and gate._forest_finish:
+					unlocked = "¡Los amarres ceden! Cruza cuando las raíces dejen hueco."
+					pending = "Un amarre se ha soltado. Busca la otra diana."
+				hint_requested.emit(unlocked if gate.is_open else pending)
 				return
 
 

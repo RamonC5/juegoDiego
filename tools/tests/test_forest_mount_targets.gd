@@ -97,11 +97,17 @@ func _run() -> void:
 	await _step(33)
 	_check(not a.active and b.active and both.activated.size() == 1 and not both.is_open,
 		"La primera diana se rompe y el portón aún necesita la segunda")
+	_check(a._impact_direction.x > 0.1 and is_equal_approx(a._impact_power, 0.42),
+		"La lengua transmite un impacto en su punto de contacto, no desde el centro")
 	await _try_tongue()
 	_check(_hits == [&"copas02a"], "Una diana rota no se activa de nuevo")
 	await _near_target(b, 132.0)
 	await _try_tongue()
-	_check(not b.active and both.is_open and both._shape.disabled, "La segunda diana abre el portón y su paso físico")
+	_check(not b.active and both.is_open, "La segunda diana suelta el último amarre del portón")
+	var gate_shape := both._shape.shape as RectangleShape2D
+	var gate_bottom := both._shape.position.y + gate_shape.size.y * 0.5
+	_check(both._shape.disabled or (gate_bottom < -150.0 and is_equal_approx(gate_bottom, both._roots.position.y)),
+		"Ya hay hueco físico visible suficiente para el jinete; la raíz no desaparece de golpe")
 	await _near_target(bridge, 135.0)
 	await _try_tongue()
 	_check(not bridge.active and stage.activated_mechanisms.has(&"copas_puente_01"),

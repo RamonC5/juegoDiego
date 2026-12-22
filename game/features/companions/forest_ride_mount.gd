@@ -16,6 +16,7 @@ const VOICE_REUSE_SECONDS := 2.8
 const RUN_ENTER_SPEED := 150.0
 const STOP_SPEED := 13.0
 const PHYSICS_PRIORITY := 10
+const SHADOW := preload("res://game/features/companions/forest_mount_shadow.gd")
 
 ## El artista puede montar su rig bajo Visual y consultar el estado físico.
 @export var saddle_height := 49.0
@@ -56,13 +57,9 @@ func _ready() -> void:
 		add_child(visual)
 	z_index = 1
 	_last_ground = global_position
-
-
-func _draw() -> void:
-	draw_set_transform(Vector2(0, -2.0), 0.0, Vector2(1.0, 0.23))
-	draw_circle(Vector2.ZERO, 43.0, Color("16263364"))
-	draw_circle(Vector2.ZERO, 33.0, Color("1d222a48"))
-	draw_set_transform(Vector2.ZERO)
+	var shadow: Node2D = SHADOW.new()
+	shadow.name = "SombraEnTerreno"
+	add_child(shadow)
 
 
 func attach_candidate(hero: DiegoPlayer) -> void:

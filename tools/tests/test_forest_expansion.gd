@@ -138,10 +138,15 @@ func _run() -> void:
 			var station := stations[count]
 			stage._on_mechanism_activated(station.mechanism_id)
 			await step(1)
-			check(gate.is_open == (count + 1 == required) and gate._shape.disabled == gate.is_open,
-				"paso %d se abre al completar sus marcas" % index)
+			var last := count + 1 == required
+			check(gate.is_open == last and not gate._shape.disabled,
+				"paso %d acepta sus marcas sin atravesar la madera que aún ocupa el paso" % index)
 			stage._on_mechanism_activated(station.mechanism_id)
 			check(gate.activated.size() == count + 1, "paso %d no duplica marcas" % index)
+			if last:
+				await step(32)
+				check(gate._shape.disabled and is_equal_approx(gate._lift_progress, 1.0)
+					and gate._roots.position.y < -1200.0, "paso %d termina el retiro físico breve" % index)
 	# Activar el farol conserva progreso y salud; no es una fuente de curación.
 	hero.set_physics_process(true)
 	hero.respawn(stage.checkpoint_positions()[0])

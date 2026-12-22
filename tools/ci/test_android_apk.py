@@ -386,12 +386,14 @@ def exercise_updated_biome_from_map(level: str, prefix: str, width: int, height:
     island = re.compile(rf"SUPER_DIEGO_RHYTHM_ISLAND world={re.escape(world)} center={coordinates}")
     card = re.compile(rf"SUPER_DIEGO_RHYTHM_CARD level={re.escape(level)} center={coordinates}")
     ready = re.compile(rf"SALTO_FOREST_READY level={re.escape(level)} enemies=(\d+) art=(\d+)")
+    forest_sizes = re.compile(rf"SUPER_DIEGO_FOREST_BODIES level={re.escape(level)} distinct=(\d+) min=(\d+) max=(\d+)")
     jump = re.compile(r"SUPER_DIEGO_JUMP in_air=")
     pause = re.compile(rf"SUPER_DIEGO_RHYTHM_PAUSE level={re.escape(level)} map={coordinates}")
 
     tile, record = await_screen(island, f"el acceso a {world}", after_latest=MAP_READY)
     previous_cards = len(card.findall(record))
     previous_scenes = len(ready.findall(record))
+    previous_sizes = len(forest_sizes.findall(record))
     previous_layouts = len(GESTURE_PATTERN.findall(record))
     tap_coordinates(tile, width, height)
     button, opened = await_screen(card, f"la tarjeta de {level}", previous_cards)
@@ -399,6 +401,12 @@ def exercise_updated_biome_from_map(level: str, prefix: str, width: int, height:
     scene, playing = await_screen(ready, f"la escena jugable de {level}", previous_scenes, timeout=90)
     if int(scene[1]) <= 0 or int(scene[2]) <= 0:
         raise RuntimeError(f"No se cargó fauna ilustrada al abrir {level}.")
+    sizes = None
+    if world == "world_01":
+        body_record, playing = await_screen(forest_sizes, f"variedad de cuerpos de {level}", previous_sizes)
+        sizes = dict(zip(("distinct", "min_px", "max_px"), map(int, body_record.groups())))
+        if sizes["distinct"] < 5 or sizes["max_px"] - sizes["min_px"] < 30:
+            raise RuntimeError(f"No se confirmó la variedad de tamaño al cargar {level}: {sizes}.")
     layout, playing = await_screen(GESTURE_PATTERN, f"la zona Salto de {level}", previous_layouts)
     jump_x, jump_y = float(layout[1]), float(layout[2])
     if not (.60 < jump_x < .98 and .72 < jump_y < .98):
@@ -415,10 +423,13 @@ def exercise_updated_biome_from_map(level: str, prefix: str, width: int, height:
     back, paused = await_screen(pause, f"Pausa y Mapa de mundos en {level}", previous_pauses)
     tap_coordinates(back, width, height)
     _, back_at_map = await_screen(MAP_READY, f"volver de {level} al mapa", old_maps)
-    return {
+    audit = {
         "level": level, "art_enemies": int(scene[2]), "jump_verified": True,
         "pause_map_return_verified": True, "screenshot": image,
-    }, opened + playing + jumped + paused + back_at_map
+    }
+    if sizes is not None:
+        audit["forest_body_heights"] = sizes
+    return audit, opened + playing + jumped + paused + back_at_map
 
 
 def enter_forest_from_map(prefix: str, rhythm_out: list[dict] | None = None) -> str:
@@ -453,7 +464,7 @@ def enter_forest_from_map(prefix: str, rhythm_out: list[dict] | None = None) -> 
     match, returned = await_screen(MAP_READY, "volver de Ruinas al mapa", previous)
     collected += opened + returned
     if rhythm_out is not None:
-        for level in ("world_04_level_02", "world_08_level_03"):
+        for level in ("world_01_level_02", "world_01_level_03", "world_04_level_02", "world_08_level_03"):
             result, record = exercise_updated_biome_from_map(level, prefix, width, height)
             rhythm_out.append(result)
             collected += record

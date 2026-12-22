@@ -10,6 +10,17 @@ aventura cambia la decisión principal, no solo el número de obstáculos.
 [Ficha de carámbanos](dinamicas/carambanos_cumbres.json) ·
 [Ficha de lluvia de arena](dinamicas/lluvia_arena_ruinas.json).
 
+## Bosque Esmeralda · tamaños y mecanismos (22-12-2026)
+
+La revisión de escala conserva las 177 plazas y la presentación 3/4/5 de
+especies. La rotura por piña o lengua, los dos amarres de cada portón y el
+crecimiento desde ambas orillas de los puentes se verifican con el cuerpo
+real, no solo con su dibujo. No reaparecen las dianas eliminadas en la
+revisión de ritmo anterior. Las raíces bajas de 1-3 se recogen en el suelo
+para dejar libre la ruta de lianas. [Ficha v2](dinamicas/acabado_mecanismos_bosque.json) ·
+[Pruebas de mecanismos](pruebas/revision-bosque-mecanismos/README.md) ·
+[Escalas de fauna](pruebas/bosque/tamanos-fauna/README.md).
+
 ## Identidad jugable de los ocho mundos · 0.35
 
 [Diseño, progresión y evidencias](worlds/dinamicas-ocho-mundos-035.md). Cada mundo distingue una acción, no solo el decorado. No se añaden fases, botones ni secretos.

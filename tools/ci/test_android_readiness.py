@@ -223,6 +223,40 @@ class ForestReadinessTests(unittest.TestCase):
                 exercise_updated_biome_from_map(level, "nuevo", 1200, 800)
         self.assertEqual(adb_mock.call_count, 2)
 
+    def test_forest_smoke_needs_fresh_varied_bodies(self):
+        level = "world_01_level_02"
+        tile = "SUPER_DIEGO_RHYTHM_ISLAND world=world_01 center=0.36,0.42"
+        card = f"SUPER_DIEGO_RHYTHM_CARD level={level} center=0.75,0.52"
+        ready = f"SALTO_FOREST_READY level={level} enemies=66 art=66"
+        layout = "SUPER_DIEGO_TOUCH mode=classic jump=0.94,0.9"
+        jump = "SUPER_DIEGO_JUMP in_air=false"
+        pause = f"SUPER_DIEGO_RHYTHM_PAUSE level={level} map=0.78,0.3"
+        map_line = ("SUPER_DIEGO_MAP_READY worlds=8 unlocked=world_01,world_02,world_03,"
+                    "world_04,world_05,world_06,world_07,world_08 forest=0.21,0.44 ruins=0.61,0.48")
+        stale = f"SUPER_DIEGO_FOREST_BODIES level={level} distinct=6 min=39 max=76"
+        for marker, good in [(stale, True),
+                             (f"SUPER_DIEGO_FOREST_BODIES level={level} distinct=4 min=39 max=58", False)]:
+            with self.subTest(good=good):
+                captures = [(tile, stale), (card, card), (ready, ready), (marker, marker)]
+                if good:
+                    captures += [(layout, layout), (jump, jump), (pause, pause), (map_line, map_line)]
+                def observe(pattern, _label, previous=0, **_kwargs):
+                    line, record = captures.pop(0)
+                    if "FOREST_BODIES" in pattern.pattern:
+                        self.assertEqual(previous, 1)
+                    match = pattern.search(line)
+                    self.assertIsNotNone(match)
+                    return match, record
+                with patch("test_android_apk.await_screen", side_effect=observe), \
+                        patch("test_android_apk.adb"), patch("test_android_apk.screenshot"):
+                    if good:
+                        audit, _ = exercise_updated_biome_from_map(level, "nuevo", 1200, 800)
+                        self.assertEqual(audit["forest_body_heights"], {"distinct": 6, "min_px": 39, "max_px": 76})
+                    else:
+                        with self.assertRaisesRegex(RuntimeError, "variedad de tamaño"):
+                            exercise_updated_biome_from_map(level, "nuevo", 1200, 800)
+                    self.assertFalse(captures)
+
     def test_identity_reopens_settings_after_observed_return_to_launcher(self):
         home = ET.fromstring('<hierarchy><node package="com.google.android.apps.nexuslauncher" text="" /></hierarchy>')
         details = ET.fromstring('<hierarchy><node package="com.android.settings" text="Super Diego" /></hierarchy>')

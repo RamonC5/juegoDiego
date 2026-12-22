@@ -270,7 +270,7 @@ func _log_map_ready() -> void:
 			available.append(world.id)
 	print("SUPER_DIEGO_MAP_READY worlds=8 unlocked=%s forest=%.4f,%.4f ruins=%.4f,%.4f" % [",".join(available), point.x, point.y, ruins.x, ruins.y])
 	if OS.has_feature("android") and OS.is_debug_build():
-		for index: int in [3, 7]:
+		for index: int in [0, 3, 7]:
 			var island: Button = world_map.world_buttons[index]
 			if island.disabled:
 				continue
