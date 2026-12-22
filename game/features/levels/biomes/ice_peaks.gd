@@ -3,11 +3,15 @@ extends Node2D
 ## Pista principal continua y descensos entre orillas reales.
 ## Los ascensos de llaves y los secretos conservan su propio soporte.
 
-const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
+const SURFACE := preload("res://game/features/levels/biomes/ice_surface_art.gd")
 const DESCENT := preload("res://game/features/levels/biomes/ice_descent.gd")
 const ICE_BANK := preload("res://game/features/levels/biomes/ice_banked_route.gd")
 const ALCOVE := preload("res://game/features/levels/biomes/ice_icicle_alcove.gd")
 const CORNICE := preload("res://game/features/levels/biomes/ice_cracking_cornice.gd")
+const CHOICE_CREST := preload("res://game/features/levels/biomes/ice_choice_crest.gd")
+const SHELTER_CROSSING := preload("res://game/features/levels/biomes/ice_sheltered_crossing.gd")
+const GLAZE_SEGMENT := 410.0
+const GLAZE_SECTOR := 1024.0
 # Coordenadas de autoría, no del mapa después de compactar. Los seis
 # enclaves están entre repisas, fuera de faroles/secretos y del aterrizaje.
 const ICICLE_SITES := [1600.0, 3695.0, 5860.0, 18670.0, 23470.0, 27010.0]
@@ -24,6 +28,8 @@ var bank: ICE_BANK
 var descents: Array[DESCENT] = []
 var alcoves: Array[ALCOVE] = []
 var cornices: Array[CORNICE] = []
+var choice_crest: CHOICE_CREST
+var shelter_crossing: SHELTER_CROSSING
 var _hero: DiegoPlayer
 var _seen := false
 var _bank_seen := false
@@ -126,7 +132,15 @@ func _build_descents() -> void:
 
 
 func _build_phase_features(number: int) -> void:
-	if number == 2:
+	if number == 1:
+		_install_choice_crest()
+	elif number == 2:
+		if descents.any(func(descend: DESCENT):
+				return is_equal_approx(descend.position.x, SHELTER_CROSSING.LEFT)):
+			shelter_crossing = SHELTER_CROSSING.new()
+			shelter_crossing.name = "PasarelaDelNicho"
+			shelter_crossing.stage = stage
+			add_child(shelter_crossing)
 		for i in ICICLE_SITES.size():
 			var x: float = ICICLE_SITES[i]
 			if stage.route_pacing != null:
@@ -151,13 +165,77 @@ func _build_phase_features(number: int) -> void:
 			var descent := descents[index]
 			var cornice := CORNICE.new()
 			cornice.name = "AristaQuebradiza%d" % (cornices.size() + 1)
-			cornice.configure(stage, descent.position, descent.jump_gaps[0], index == 0)
+			cornice.configure(stage, descent.position, descent.jump_gaps[0], index == 0, descent, index == 2)
 			add_child(cornice)
 			cornices.append(cornice)
 
 
+func _install_choice_crest() -> void:
+	# La definición se encarga de la llave, su ID y la montaña.
+	# Solo se sustituye el montacargas de ida de esta cresta concreta.
+	for i in range(stage.moving_platforms.size() - 1, -1, -1):
+		var old := stage.moving_platforms[i]
+		if not is_equal_approx(old.definition.start_position.x, CHOICE_CREST.REPLACES):
+			continue
+		var rail := stage.get_child(old.get_index() - 1) as Line2D
+		if rail != null:
+			stage.remove_child(rail)
+			rail.queue_free()
+		stage.moving_platforms.remove_at(i)
+		stage.remove_child(old)
+		old.queue_free()
+		stage._route_hints.erase(13105)
+		stage._route_hints.erase(13105.0)
+		choice_crest = CHOICE_CREST.new()
+		choice_crest.name = "CrestaDeLaLlave"
+		add_child(choice_crest)
+		return
+
+
+func camera_floor(feet: Vector2, viewport_height := 720.0) -> float:
+	# En 4-2 la altura normal ya muestra el nicho. Solo un lienzo
+	# compacto necesita ver su apoyo antes de decidir si bajar.
+	var weight := _shelter_camera_weight(feet)
+	if weight > 0.0 and viewport_height < 700.0:
+		var normal_edge := feet.y - 240.0 + viewport_height * 0.5
+		var advised_edge := shelter_crossing.position.y + SHELTER_CROSSING.RESTS[0].position.y + 27.0
+		return lerpf(normal_edge, maxf(normal_edge, advised_edge), weight)
+	# En 4-3 se conserva el encuadre anterior de los rescates.
+	for cornice in cornices:
+		var at := to_local(cornice.global_position)
+		if absf(feet.x - at.x) < 510.0:
+			var first := cornice.ledges[0].position.y
+			var last := cornice.ledges[-1].position.y
+			return at.y + maxf(first, last) + 35.0
+	return -INF
+
+
+func camera_preview_x(feet: Vector2, viewport_width: float) -> float:
+	var weight := _shelter_camera_weight(feet)
+	if weight <= 0.0 or viewport_width >= 1280.0:
+		return -INF
+	# En ancho reducido, el soporte derecho de la pasarela quedaría
+	# tras Acción sin un pequeño vistazo horizontal. No cambia el zoom
+	# ni sustituye la anticipación por movimiento del controlador.
+	# El tope proporcional deja a Diego cerca del centro en 640 px;
+	# allí importa el primer apoyo, no mostrar simultáneamente toda la salida.
+	return minf(viewport_width * 0.10, (1280.0 - viewport_width) * 0.30) * weight
+
+
+func _shelter_camera_weight(feet: Vector2) -> float:
+	if shelter_crossing == null:
+		return 0.0
+	var offset := feet.x - shelter_crossing.position.x
+	var entering := smoothstep(-240.0, -55.0, offset)
+	var leaving := 1.0 - smoothstep(545.0, 725.0, offset)
+	# Durante un salto alto la cámara vuelve progresivamente a Diego.
+	return entering * leaving * smoothstep(555.0, 581.0, feet.y)
+
+
 func _boost_descent_jump() -> void:
 	if is_instance_valid(_hero):
+		if choice_crest != null:
+			choice_crest.boost_jump(_hero)
 		for descent in descents:
 			descent.boost_jump(_hero)
 
@@ -191,7 +269,7 @@ func _add_ice_segments(edge: Rect2) -> void:
 func _ready() -> void:
 	process_physics_priority = -6
 	stage.biome_respawned.connect(_on_respawn)
-	queue_redraw()
+	_install_glaze_sectors()
 
 
 func _physics_process(delta: float) -> void:
@@ -209,6 +287,10 @@ func _physics_process(delta: float) -> void:
 	player.ice_rink_active = sliding
 	if sliding and player.controls.enabled:
 		bank.accelerate_descent(player, delta)
+		if choice_crest != null:
+			var grade := choice_crest.slope_at(player.global_position)
+			if grade != Vector2.INF:
+				choice_crest.push_downhill(player, grade.y, delta)
 		for descent in descents:
 			var surface := descent.touched(player.global_position)
 			if surface != Vector2.INF:
@@ -218,11 +300,14 @@ func _physics_process(delta: float) -> void:
 		descent.hint_at(feet)
 	if not _seen and feet.x > 320.0:
 		_seen = true
-		stage.hint_requested.emit(PHASE_HELP[stage.DEFINITION.level_number - 1])
+		# En 4-1 solo se explica al llegar a la bajada; no competir
+		# con el borde de salto con dos carteles consecutivos.
+		if stage.DEFINITION.level_number != 1:
+			stage.hint_requested.emit(PHASE_HELP[stage.DEFINITION.level_number - 1])
 
 	if not _bank_seen and feet.x > bank.position.x - 295.0 and feet.x < bank.position.x + bank.profile[-1].x:
 		_bank_seen = true
-		stage.hint_requested.emit("Suelta en la nieve para frenar, o mantén el impulso y salta en el último surco hasta la repisa alta." \
+		stage.hint_requested.emit("Suelta en la nieve para frenar. Salta al final de la curva para alcanzar la repisa." \
 			if stage.DEFINITION.level_number == 1 else "Aprovecha la velocidad: salta en el borde alto de la curva. La pista de abajo sigue abierta.")
 
 
@@ -231,6 +316,17 @@ func _region_at(feet: Vector2) -> bool:
 	# bench built directly onto the sloping practice track in 4-1.
 	if snow_at(feet):
 		return false
+	var world_feet := stage.to_global(feet)
+	if choice_crest != null:
+		if choice_crest.rough_at(world_feet):
+			return false
+		if choice_crest.slope_at(world_feet) != Vector2.INF:
+			return true
+	if shelter_crossing != null:
+		if shelter_crossing.rough_at(world_feet):
+			return false
+		if shelter_crossing.supports(world_feet):
+			return true
 	for alcove in alcoves:
 		if alcove.supports(stage.to_global(feet)):
 			return true
@@ -266,62 +362,54 @@ func _exit_tree() -> void:
 		_hero.ice_rink_active = false
 
 
-func _draw() -> void:
-	for region in regions:
-		_draw_glaze(region)
+func _install_glaze_sectors() -> void:
+	# La textura y el perfil son los mismos. Cada lienzo tiene sus límites
+	# propios para que el renderer descarte los sectores fuera de cámara
+	# en vez de enviar toda la pista de una fase larga en cada fotograma.
+	var sectors: Dictionary = {}
+	for run in regions:
+		var x := run.position.x
+		while x < run.end.x:
+			var end := minf(x + GLAZE_SEGMENT, run.end.x)
+			var sector := floori((x + end) / (2.0 * GLAZE_SECTOR))
+			if not sectors.has(sector):
+				sectors[sector] = []
+			sectors[sector].append(Rect2(x, run.position.y, end - x, run.size.y))
+			x = end
+	for sector: int in sectors:
+		var tile := Node2D.new()
+		tile.name = "VetaGlaciar_%d" % sector
+		tile.position.x = float(sector) * GLAZE_SECTOR
+		tile.draw.connect(_draw_glaze_sector.bind(tile, sectors[sector]))
+		add_child(tile)
+	# Tras la veta y antes de construir peraltes: conserva el orden original.
+	var snow := Node2D.new()
+	snow.name = "NievePintada"
+	snow.draw.connect(_draw_snow.bind(snow))
+	add_child(snow)
+
+
+func _draw_snow(snow: Node2D) -> void:
 	for bay in snow_bays:
-		_draw_snow_bank(bay)
+		if bay != ICE_BANK.LEARNING_SNOW:
+			SURFACE.powder(snow, bay)
 
 
-func _draw_glaze(run: Rect2) -> void:
-	# La línea de contacto coincide con y del suelo. La cara azul continua
-	# tapa la capa de nieve del atlas en tramos que realmente son hielo.
-	const SEGMENT := 168.0
-	var x := run.position.x
-	var y := run.position.y
-	var sparks := PackedVector2Array()
-	while x < run.end.x:
-		var width := minf(SEGMENT, run.end.x - x)
-		var n := floori(x / SEGMENT)
+func _draw_glaze_sector(tile: Node2D, strips: Array) -> void:
+	var lines := PackedVector2Array()
+	for strip: Rect2 in strips:
+		var x := strip.position.x - tile.position.x
+		var b := strip.end.x - tile.position.x
+		var y := strip.position.y
+		var width := strip.size.x
+		var cell := floori(strip.position.x / GLAZE_SEGMENT)
 		var a := Vector2(x, y)
-		var b := Vector2(x + width, y)
-		var deep := 29.0 + 2.7 * sin(float(n) * 2.1)
-		var slab := PackedVector2Array([a, b, b + Vector2(0, 29),
-			a.lerp(b, 0.73) + Vector2(0, deep - 4.0),
-			a.lerp(b, 0.38) + Vector2(0, deep + 5.0), a + Vector2(0, 29)])
-		ART.facet(self, slab, Rect2(x, y, width, maxf(34.0, deep + 5.0)), ART.GLACIER,
-			Color("8dd9f6"), Color("254963"))
-		if width > 31.0:
-			var start := x + width * (0.25 + 0.13 * sin(float(n) * 2.3))
-			var tip := minf(x + width - 2.0, start + 34.0 + 5.0 * cos(float(n)))
-			sparks.append(Vector2(start - 4.0, y + 9.0))
-			sparks.append(Vector2(tip, y + 5.8))
-			sparks.append(Vector2(start + 8.0, y + 14.0))
-			sparks.append(Vector2(minf(x + width - 1.0, tip + 7.0), y + 11.6))
-		x += width
-	draw_line(Vector2(run.position.x, y + 3.4), Vector2(run.end.x, y + 3.4), Color("27475ede"), 4.4, true)
-	draw_line(Vector2(run.position.x, y + 0.35), Vector2(run.end.x, y + 0.35), Color("c2f0ff"), 2.3, true)
-	if not sparks.is_empty():
-		draw_multiline(sparks, Color("ddf7ffba"), 1.7, true)
-
-
-func _draw_snow_bank(bay: Rect2) -> void:
-	# La nieve no brilla como el hielo, ni dibuja una colina que el pie no
-	# podría pisar. El volumen y el grano quedan debajo del borde físico.
-	var y := bay.position.y
-	var width := bay.size.x
-	var deep := 36.0
-	var shape := PackedVector2Array([bay.position, Vector2(bay.end.x, y)])
-	for i in range(1, 21):
-		var t := 1.0 - float(i) / 21.0
-		var drift := (17.0 + 5.0 * cos(t * TAU * 2.1) + 2.6 * sin(t * TAU * 3.3)) * sin(PI * t)
-		shape.append(Vector2(lerpf(bay.position.x, bay.end.x, t), y + 11.0 + drift))
-	shape.append(Vector2(bay.position.x, y + 10.0))
-	ART.facet(self, shape, Rect2(bay.position, Vector2(width, deep)), ART.POWDER,
-		Color("fff4df"), Color("b4c5d5"))
-	draw_line(Vector2(bay.position.x + 0.5, y + 1.75), Vector2(bay.end.x - 0.5, y + 1.75),
-		Color("e4ded0"), 3.0, true)
-	for i in floori(width / 13.0):
-		var point := Vector2(bay.position.x + 6.0 + i * 13.0, y + 5.5 + 6.4 * (sin(i * 5.07) + 1.0) * 0.5)
-		draw_circle(point, 0.8 + (i % 3) * 0.33, Color("728a9b71") if i % 4 != 0 else Color("fff7e9"),
-			true, -1.0, true)
+		var c := Vector2(b, y)
+		SURFACE.glacier(tile, PackedVector2Array([a, a.lerp(c, 0.20), a.lerp(c, 0.63), c]),
+			PackedFloat32Array([25.0, 28.0 + 3.5 * sin(float(cell) * 2.07), 29.0, 25.0]), float(cell) * 1.99, 0.86)
+		if width > 64.0:
+			var start := x + width * (0.32 + 0.08 * sin(float(cell) * 2.8))
+			lines.append(Vector2(start, y + 11.0))
+			lines.append(Vector2(minf(b - 4.0, start + 38.0), y + 7.0))
+	if not lines.is_empty():
+		tile.draw_multiline(lines, Color("d7edf3a0"), 1.8, true)

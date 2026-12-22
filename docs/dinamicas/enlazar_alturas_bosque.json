@@ -1,0 +1,78 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "id": "enlazar_alturas_bosque",
+  "nombre": "El tronco y la copa de rebote",
+  "estado": "implementada",
+  "fuentes": [
+    {
+      "ruta": "docs/pruebas/ritmo-aventuras/ENCARGO.md",
+      "revision": "2026-12-21",
+      "observacion": "Contraste por fase y sustitución de dobles dianas de la ruta habitual."
+    },
+    {
+      "ruta": "game/features/levels/biomes/forest_rhythm_passage.gd",
+      "revision": "3ba37222d58ad880b1bc4e6bffd726f70719c8a5",
+      "observacion": "El acabado anterior se conserva como base de comparación. La versión de ritmo sustituye un cierre por altura, cobertura o cruce físico."
+    }
+  ],
+  "objetivo": "Aplicar la ventana de una rama arqueada a una salida alta que sustituye un doble lanzamiento. El salto normal cruza la raíz baja.",
+  "dependencias": [
+    {
+      "id": "ramas_elasticas",
+      "estado": "implementada",
+      "detalle": "Usa la ventana ya enseñada en el claro inicial, sin multiplicar el impulso."
+    }
+  ],
+  "aprendizaje": {
+    "presentacion": "Sobre suelo continuo se reconoce la rama del primer claro, ahora enlazada a dos cotas visibles.",
+    "practica": "Entrar por la raíz baja con un salto. Se puede volver a la rama desde cualquier lado.",
+    "combinacion": "Al aterrizar, esperar a que los dos brotes se abran y saltar a la copa; más adelante asciende a la segunda llave sin otra cerradura."
+  },
+  "reglas": {
+    "activacion": "Contacto de pie en la rama; la forma de sus brotes abre la misma ventana física del prólogo.",
+    "exito": "Cruzar el lomo de la raíz o alcanzar la rama más alta y regresar al mismo claro.",
+    "fallo": "Fuera de ventana el salto no da el impulso extra. La raíz baja no penaliza con pérdida de vida.",
+    "recuperacion": "Aterrizar sobre suelo firme, retroceder o repetir en el acto."
+  },
+  "feedback": [
+    "Los dos brotes se abren cuando la rama se endereza y la copa está iluminada en el borde transitable. No depende del color."
+  ],
+  "recompensa": "La ruta cambia altura y evita las dos marcas repetidas de este paso; no da piezas nuevas.",
+  "minutos_estimados": [
+    0.16,
+    0.65
+  ],
+  "dificultad": "Un salto ordinario es suficiente. La ventana ofrece habilidad opcional sin exigir precisión para progresar.",
+  "accesibilidad": {
+    "senales_no_solo_color": "La forma y posición de la rama y brotes cambian con el apoyo.",
+    "equivalencia_visual_sonora": "Las dos rutas permanecen visibles sin música ni efectos.",
+    "legibilidad_movil": "Se distinguen el apoyo de musgo, la copa superior y el suelo firme desde la cámara normal.",
+    "ajustes_control": "La pausa congela el apoyo, sin afectar a los mandos."
+  },
+  "controles": {
+    "tactil": "Salto y dirección, con Arriba/Abajo actuales. Acción sigue independiente y permite el lanzamiento donde corresponde. Sin botones nuevos; espejo conservado.",
+    "teclado": "Movimiento, salto, agacharse y trepar con las asignaciones existentes.",
+    "mando": "Ejes y botones ya configurados, incluida la corrección del salto en el aire."
+  },
+  "persistencia": {
+    "al_morir": "Los faroles respetan la frontera anterior o posterior a cada soporte, las llaves recogidas y la colección permanente.",
+    "al_cerrar": "Se guardan colección, equipo y resultados; no se guarda la posición ni las llaves del intento en curso.",
+    "al_rejugar": "Cada ruta se puede repetir sin tocar los ID de colección ni volver a conceder piezas previas.",
+    "al_activar_punto_control": "Dos faroles dentro de tres claros; no curan ni abren la salida."
+  },
+  "validacion": {
+    "funcional": [
+      "Entrar desde el catálogo real, comprobar apoyo por colisión, reintento sin saltarse llaves y salida. Simular a 30 y 60 FPS.",
+      "Comprobar el patrón del tramo con los mandos normales y espejados, separado de un ensayo representativo humano."
+    ],
+    "jugando": [
+      "Pendiente validar lectura, dificultad y duración de primera partida y controles en un teléfono físico."
+    ],
+    "evidencias": [
+      "tools/tests/test_forest_rhythm_passes.gd",
+      "tools/tests/test_forest_campaign_acceptance.gd",
+      "docs/pruebas/ritmo-aventuras/BOSQUE.md"
+    ]
+  }
+}

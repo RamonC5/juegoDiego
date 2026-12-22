@@ -41,6 +41,7 @@ var encounter_feature: StringName
 var _locked_lateral_origin := Vector2.ZERO
 var _locked_lateral_tip := Vector2.ZERO
 var _locked_banana_arc := PackedVector2Array()
+var _bridge_tell_path := PackedVector2Array()
 var _struck := false
 var _emitted := false
 var _turn := -1.0
@@ -332,6 +333,8 @@ func _physics_process(delta: float) -> void:
 				_begin_tell()
 		Action.TELL:
 			_hold(delta)
+			if _big_tactic == &"contrapeso":
+				_bridge_tell_path = _bridge_quill_path(float(design.reach))
 			# El aviso nunca gira para seguir al jugador. Solo un estado que
 			# termine el encuentro (farol, muerte o victoria) lo cancela.
 			if player.dead or player.celebrating or _inside_sanctuary(player.global_position):
@@ -400,6 +403,8 @@ func _begin_tell() -> void:
 			_locked_lateral_origin + _attack_ray(_locked_lateral_origin) * float(design.reach))
 	if design.attack == "banana":
 		_guide_banana_arc(_source() + Vector2(_turn * 15.0, -4.0))
+	if _big_tactic == &"contrapeso":
+		_bridge_tell_path = _bridge_quill_path(float(design.reach))
 	_trace.clear()
 
 
@@ -613,7 +618,29 @@ func _body_strike(attack: String, u: float, delta: float) -> void:
 		_struck = _hit_point(before, _source(), maxf(25.0, _half_width + 13.0), _source())
 
 
+func _bridge_quill_path(reach: float) -> PackedVector2Array:
+	var normal := get_floor_normal() if is_on_floor() else Vector2.UP
+	var along := Vector2(-normal.y, normal.x)
+	var rim := global_position + normal * 35.0
+	return PackedVector2Array([_clip(rim, rim - along * reach), rim, _clip(rim, rim + along * reach)])
+
+
+func _bridge_quills(u: float) -> void:
+	# Los picos barren el canto que soporta al obsidionte, no el espacio
+	# debajo. El dibujo nace del mismo segmento inclinado que causa daño.
+	if not is_on_floor():
+		_trace.clear()
+		return
+	var path := _bridge_quill_path(float(design.reach) * smoothstep(0.0, 0.70, u))
+	_trace = PackedVector2Array([to_local(path[0]), to_local(path[1]), to_local(path[2])])
+	if not _struck and u > 0.17:
+		_struck = _hit_point(path[0], path[2], 23.0, path[1])
+
+
 func _pulse(attack: String, u: float) -> void:
+	if _big_tactic == &"contrapeso":
+		_bridge_quills(u)
+		return
 	var origin := _source() if attack in ["ink", "spikes"] else global_position - Vector2(0, 28)
 	var outer := float(design.reach)
 	var radius := outer * smoothstep(0.0, 0.70, u)
@@ -767,7 +794,14 @@ func _draw() -> void:
 			_painted_orb(to, thick * 0.5, color, 0.95)
 		if attack in PULSE:
 			var radius := _trace[1].distance_to(_trace[2])
-			if attack in ["stomp", "slam"]:
+			if _big_tactic == &"contrapeso":
+				draw_line(_trace[0], _trace[2], Color("342939de"), 10.0, true)
+				draw_line(_trace[0], _trace[2], color.lightened(0.28), 4.0, true)
+				if radius > 21.0:
+					for side in [0, 2]:
+						for fraction in [0.48, 0.88]:
+							_draw_ammo(14, _trace[1].lerp(_trace[side], fraction), 24.0)
+			elif attack in ["stomp", "slam"]:
 				draw_line(_trace[0], _trace[2], color.lightened(0.35), 8, true)
 				if radius > 21.0:
 					var spray := 15 if kind == "carbonujo" else (4 if kind == "venton" else 13)
@@ -816,7 +850,16 @@ func _draw_large_tell(attack: String, progress: float) -> void:
 	# La forma indica la maniobra: ni depender de color, ni añadir iconos.
 	var warm := Color("ffe1a9")
 	var dark := Color("423233c8")
-	if _big_tactic == &"pinza":
+	if _big_tactic == &"contrapeso":
+		# El aviso sigue la superficie. La consulta de terreno se hace en
+		# el paso físico, nunca desde este callback de dibujo.
+		if _bridge_tell_path.size() != 3:
+			return
+		var from := to_local(_bridge_tell_path[0])
+		var to := to_local(_bridge_tell_path[2])
+		draw_dashed_line(from, to, dark, 6.0, 15.0, true, true)
+		draw_dashed_line(from, to, warm, 2.6, 15.0, true, true)
+	elif _big_tactic == &"pinza":
 		var from := to_local(_locked_lateral_origin)
 		var end := to_local(_locked_lateral_tip)
 		var along := from.direction_to(end)
@@ -876,7 +919,7 @@ func _draw_warning(attack: String, progress: float) -> void:
 		var end := origin + aim
 		draw_dashed_line(origin, end, Color("352618cf"), 6, 11, true, true)
 		draw_dashed_line(origin, end, ghost, 3, 11, true, true)
-	elif attack in PULSE:
+	elif attack in PULSE and _big_tactic != &"contrapeso":
 		draw_arc(Vector2(0, -20), reach, PI if attack in ["slam", "stomp"] else 0.0,
 			TAU, 25, ghost, 2.5, true)
 	elif attack == "shards":

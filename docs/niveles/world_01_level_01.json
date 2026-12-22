@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "tipo": "nivel",
   "id": "world_01_level_01",
   "nombre": "Bosque Esmeralda · Barranco de las lianas oscilantes",
@@ -34,6 +34,21 @@
       "ruta": "encargo:tres puntos sin curación",
       "revision": "2026-10-18",
       "observacion": "Exactamente tres puntos por nivel; conservar las vidas al pasar, sin recargarlas."
+    },
+    {
+      "ruta": "docs/specs/gameplay/01-bosque.md",
+      "revision": "28ba148aa5666289ef3a6dcdd239f46e9fa4a77d",
+      "observacion": "Encargo para la fase 1: Rama que se recupera. Se preservan el selector y los datos del juego."
+    },
+    {
+      "ruta": "game/data/worlds/world_01/level_01.tres",
+      "revision": "28ba148aa5666289ef3a6dcdd239f46e9fa4a77d",
+      "observacion": "Recurso de autoría de partida; la escena compacta posiciones, no identificadores."
+    },
+    {
+      "ruta": "docs/pruebas/ritmo-aventuras/ENCARGO.md",
+      "revision": "2026-12-21",
+      "observacion": "Interrumpir la repetición de portones sin cambiar las tres llaves, faroles, claros ni secretos."
     }
   ],
   "mundo_id": "world_01",
@@ -57,9 +72,10 @@
         "puente_diana",
         "troncos_viajeros",
         "raices_dobles",
-        "persecucion_bosque"
+        "persecucion_bosque",
+        "ramas_elasticas"
       ],
-      "proposito": "Enseñar los gestos y la primera combinación segura antes de las tres rutas."
+      "proposito": "Enseñar los gestos y la primera combinación segura antes de las tres rutas. Aprender sobre suelo firme a leer la recuperación de una rama arqueada. El salto sincronizado da altura para la copa; el salto normal desemboca en el sendero inferior."
     },
     {
       "id": "tramo_01",
@@ -128,11 +144,11 @@
         0.93
       ],
       "dinamicas": [
-        "raices_dobles",
         "persecucion_bosque",
-        "salto_terrazas"
+        "salto_terrazas",
+        "enlazar_alturas_bosque"
       ],
-      "proposito": "Tramo condensado con exploración vertical, persecución y acceso a las estaciones de raíces. Se eliminan las composiciones repetidas del recorrido anterior."
+      "proposito": "Elegir el salto normal sobre una raíz baja o la rama que se recupera hacia la copa. Las dianas del portón 04 ya no se requieren; ambos caminos vuelven al mismo sendero."
     },
     {
       "id": "tramo_05",
@@ -157,11 +173,11 @@
         0.93
       ],
       "dinamicas": [
-        "raices_dobles",
         "persecucion_bosque",
-        "troncos_viajeros"
+        "troncos_viajeros",
+        "enlazar_alturas_bosque"
       ],
-      "proposito": "Tramo condensado con exploración vertical, persecución y acceso a las estaciones de raíces. Se eliminan las composiciones repetidas del recorrido anterior."
+      "proposito": "La segunda llave permanece en su copa: la ascensión es el reto principal, sin añadir el doble lanzamiento anterior. Los claros físicos no cambian."
     },
     {
       "id": "tramo_07",
@@ -235,17 +251,44 @@
     {
       "id": "farol_1",
       "despues_de_segmento_id": "tramo_01",
-      "restaura_vidas": false
+      "restaura_vidas": false,
+      "posicion": [
+        12390,
+        600
+      ],
+      "posicion_escena": [
+        12390,
+        600
+      ],
+      "es_guardado_jugable": true
     },
     {
       "id": "farol_2",
       "despues_de_segmento_id": "tramo_04",
-      "restaura_vidas": false
+      "restaura_vidas": false,
+      "posicion": [
+        24390,
+        600
+      ],
+      "posicion_escena": [
+        24390,
+        600
+      ],
+      "es_guardado_jugable": false
     },
     {
       "id": "farol_3",
       "despues_de_segmento_id": "tramo_07",
-      "restaura_vidas": false
+      "restaura_vidas": false,
+      "posicion": [
+        36390,
+        600
+      ],
+      "posicion_escena": [
+        32840,
+        600
+      ],
+      "es_guardado_jugable": true
     }
   ],
   "intervalo_maximo_faroles_minutos": 4,
@@ -263,33 +306,120 @@
     }
   },
   "persistencia": {
-    "secreto_opcional": "El brote suma un corazón hasta cuatro por partida; recogida única, no se pierde al reaparecer. El ascensor solo reinicia si la gruta queda después del farol; las hojas quedan recogidas.",
-    "al_morir": "Conservar llaves, hojas y cristales. Mantener puentes, portones, dianas, derrotas y ciclos del tramo anterior al punto de reaparición; rearmar solo lo posterior. Cada diana y su piña se reinician junto con el puente o portón que accionan, aunque la estación esté antes del farol. Reponer enemigos posteriores por su posición de origen, sin duplicar instancias ni derrotas.",
-    "al_cerrar": "El intento se reinicia. Se conservan los resultados completados y ajustes; no existe guardado intermedio.",
-    "al_rejugar": "Reponer llaves, pasos, piñas y enemigos; mantener los mejores resultados y ajustes.",
-    "al_activar_punto_control": "Guardar reaparición y progreso anterior sin cambiar las vidas actuales ni su máximo; tres puntos por nivel."
+    "al_morir": "Mantener llaves del intento y colección; conservar el progreso anterior a la reaparición y restaurar los mecanismos posteriores.",
+    "al_cerrar": "Conservar colección, equipo y resultados. El siguiente intento no recupera posición, llaves ni ciclos transitorios.",
+    "al_rejugar": "Los apoyos y los retos vuelven al estado inicial. Las piezas ya recogidas conservan su ID y no se duplican.",
+    "al_activar_punto_control": "Los dos faroles guardan la reaparición del intento sin curar ni ampliar vidas. El claro intermedio sigue sin sensor."
   },
   "accesibilidad": {
-    "senales_no_solo_color": "Cinco lianas naturales con nudos visibles, oscilaciones desfasadas y seguimiento del protagonista al colgarse, sin texto ni iconos en el escenario.",
-    "equivalencia_visual_sonora": "La información necesaria es visual; no se exige audio. Audio y lector de pantalla pendientes.",
+    "senales_no_solo_color": "La corteza se arquea al recibir el peso y dos hojas dibujan la ventana al enderezarse. Copa y suelo de recuperación a la vista. Dos faroles y un claro de descanso sin sensor.",
+    "equivalencia_visual_sonora": "La forma y el movimiento transmiten el momento de actuar, aunque estén en silencio. Ayuda en pausa y HUD existentes.",
     "legibilidad_movil": "Textos grandes, cámara que acompaña las alturas y mismos controles táctiles. Capturas y Android nativo se verifican antes de entregar.",
-    "ajustes_control": "Saltar para agarrarse automáticamente al nudo próximo en el aire; dirigir el balanceo con el arrastre horizontal y repetir salto para soltarse. Teclado, mando y gesto hacia arriba equivalentes."
+    "ajustes_control": "Se conservan los mandos clásicos y el espejo, el doble salto, el agarre manual y los ajustes de movimiento reducido."
   },
   "validacion": {
     "funcional": [
-      "10 segmentos contando el prólogo, 45 enemigos, 10 pasos dobles, 4 puentes, 5 troncos, 3 llaves y 1 barranco con cinco lianas oscilantes",
-      "Comprobar ascenso por gesto sostenido, rebotes consecutivos, caída con recuperación local, reparación al reaparecer y llegada a la puerta con 3 llaves"
+      "Comprobar el salto antes, durante y después del retorno, y que solo hay un impulso por apoyo real.",
+      "La ruta normal mantiene tres llaves, dos faroles sin curación y los tres claros. El atajo no reemplaza ninguna llave.",
+      "La gruta de 1-1 conserva su tótem, subida de regreso y recompensas."
     ],
     "jugando": [
-      "9,2–10,94 minutos es una estimación de autoría basada en el recorte de nueve tramos repetidos; no es una medición de la primera partida.",
-      "Pendiente: comprobar la cadena de cinco saltos entre lianas con mando, teclado, móvil Android y tableta Windows; medir tiempo real sin reintentos ni pausas."
+      "Medir además una primera partida del público objetivo. El presupuesto de autoría no es una duración observada.",
+      "Las pruebas automatizadas no sustituyen una partida en dispositivo físico."
     ],
     "evidencias": [
       "tools/authoring/build_forest_level.py",
       "game/data/worlds/world_01/level_01.tres",
       "game/features/levels/mechanisms/vine_crossing.gd",
       "tools/tests/test_lianas_dianas.gd (prueba incorporada, ejecución CI pendiente)",
-      "game/features/levels/mechanisms/swinging_vine.gd"
+      "game/features/levels/mechanisms/swinging_vine.gd",
+      "docs/worlds/bosque-rebote-montura-copa.md",
+      "tools/tests/test_forest_mechanics_acceptance.gd: 47 comprobaciones sin fallo en cada tasa (30 y 60 FPS, Godot 4.7.2 Linux).",
+      "tools/tests/test_forest_campaign_acceptance.gd: 184/184 a 30 FPS, 184/184 a 60 FPS (Godot Linux); fase 1-1: 260,48 s a 30 y 260,48 s a 60, combate aislado. Tres llaves, dos faroles con reintento, pausa y perfil releído.",
+      "docs/pruebas/ritmo-aventuras/BOSQUE.md: contraste de la rama de ritmo con su referencia sin alterar el presupuesto estimado."
     ]
-  }
+  },
+  "escena_jugable": "res://game/boot/main.tscn",
+  "acceso_jugable": "Disponible desde una partida nueva. desbloqueo_requiere conserva el orden de autoría exigido por el esquema v2 y no controla el selector.",
+  "presupuesto_coleccionables_opcionales": {
+    "total": 74,
+    "limite": 100,
+    "incluye": "Hojas, cristales y fragmentos; no incluye llaves ni vidas."
+  },
+  "zonas_secretas": [
+    {
+      "id": "gruta_hojas_vida",
+      "segmento_id": "gruta_hojas_vida",
+      "opcional": true,
+      "ubicacion": "Bajo tierra, en la gruta de Bosque 1-1.",
+      "entrada": "La hojarasca junto al tótem cubre una trampilla; se abre al agacharse y queda firme si Diego camina.",
+      "actividad": "Descubrir la entrada bajo las hojas, recorrer la gruta y volver a la superficie por un ascensor.",
+      "recompensa": "Hojas permanentes y un brote de vida por intento; no hay llave obligatoria.",
+      "salida": "El ascensor del extremo oeste devuelve a Diego al sendero físico.",
+      "totem": {
+        "ubicacion": "Junto a la hojarasca de la entrada, en suelo firme.",
+        "aspecto": "Corteza, musgo y hojas a escala del bosque.",
+        "pista": "Una talla y la hojarasca indican el descenso, sin texto ni necesidad de sonido."
+      },
+      "validacion_usuario": {
+        "estado": "validada",
+        "fecha": "2026-10-17",
+        "decision": "Registro histórico del encargo «secreto bajo tierra»: entrada oculta tras hojas, un corazón como premio y ascensor para regresar (docs/dinamicas/gruta_hojas_vida.json).",
+        "ubicacion_validada": "Bajo tierra, en la gruta de Bosque 1-1.",
+        "actividad_validada": "Descubrir la entrada bajo las hojas, recorrer la gruta y volver a la superficie por un ascensor."
+      }
+    }
+  ],
+  "coleccionables": [
+    {
+      "id": "world_01_level_01_leaf_310_551",
+      "dificultad": "comun",
+      "segmento_id": "prologo",
+      "opcional": true,
+      "obtencion": "Hoja de la plaza de colección de Bosque.",
+      "recompensa": "Colección permanente; nunca abre la puerta ni condiciona a Nudor.",
+      "persistencia": "Conserva el identificador de recogida entre muertes, cierres y partidas, sin duplicados.",
+      "id_persistente": "world_01_level_01/leaf/310/551"
+    },
+    {
+      "id": "world_01_level_01_fragment_clear",
+      "dificultad": "inicial",
+      "segmento_id": "prologo",
+      "opcional": true,
+      "obtencion": "Fragmento del claro inicial; uno de los tres fragmentos del paquete de Luci.",
+      "recompensa": "Reúne los tres fragmentos para despertar a Luci; no condicionan la salida ni el vestuario.",
+      "persistencia": "Conserva el identificador de recogida entre muertes, cierres y partidas, sin duplicados.",
+      "id_persistente": "world_01_level_01/fragment/clear"
+    },
+    {
+      "id": "world_01_level_01_fragment_grove",
+      "dificultad": "inicial",
+      "segmento_id": "gruta_hojas_vida",
+      "opcional": true,
+      "obtencion": "Fragmento escondido bajo tierra; puede dejarse sin bloquear la ruta.",
+      "recompensa": "Reúne los tres fragmentos para despertar a Luci; no condicionan la salida ni el vestuario.",
+      "persistencia": "Conserva el identificador de recogida entre muertes, cierres y partidas, sin duplicados.",
+      "id_persistente": "world_01_level_01/fragment/grove"
+    },
+    {
+      "id": "world_01_level_01_fragment_vines",
+      "dificultad": "inicial",
+      "segmento_id": "tramo_05",
+      "opcional": true,
+      "obtencion": "Fragmento de la ruta de lianas; puede dejarse sin bloquear la ruta.",
+      "recompensa": "Reúne los tres fragmentos para despertar a Luci; no condicionan la salida ni el vestuario.",
+      "persistencia": "Conserva el identificador de recogida entre muertes, cierres y partidas, sin duplicados.",
+      "id_persistente": "world_01_level_01/fragment/vines"
+    },
+    {
+      "id": "world_01_level_01_leaf_2115_470",
+      "dificultad": "inicial",
+      "segmento_id": "prologo",
+      "opcional": true,
+      "obtencion": "Alcanza la primera copa con el salto sincronizado: hoja reubicada a (465, 293).",
+      "recompensa": "Hoja para la colección permanente; no es una llave.",
+      "persistencia": "Conserva el ID anterior aunque cambie la posición, sin duplicados.",
+      "id_persistente": "world_01_level_01/leaf/2115/470"
+    }
+  ]
 }

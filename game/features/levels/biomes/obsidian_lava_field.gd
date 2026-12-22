@@ -13,6 +13,8 @@ const WARNING := 1.03
 const SPAN_PAD := 5.0
 const GRAVITY := 1700.0
 const LOCAL_VIEW := 950.0
+const EXHALATION_CYCLE := 6.40
+const EXHALATION_LAUNCH := [2.55, 4.95]
 var stage: CampaignStage
 var pools: Array[Dictionary] = []
 var visible_slots: Array[int] = []
@@ -81,10 +83,19 @@ func _add_pool(left: float, right: float, crossing: Node2D) -> void:
 				highest_deck = minf(highest_deck, deck.position.y)
 		var launch_surface: float = crossing.lava_surface() if crossing.phase_number == 3 else NORMAL_Y
 		lift = maxf(lift, launch_surface - highest_deck + CLEARANCE[phase])
+	var offset := float(slot % 3) * 0.17
+	var velocity := sqrt(2.0 * GRAVITY * lift)
+	var normal_launch := period - offset
+	var schedule: Array[Vector2] = [Vector2(vent, normal_launch)]
+	var cycle := normal_launch + 2.0 * velocity / GRAVITY + 0.085
+	if is_instance_valid(crossing) and crossing.has_method("alternate_nozzles"):
+		var alternate: Array[float] = crossing.call("alternate_nozzles")
+		if alternate.size() == 2:
+			schedule = [Vector2(alternate[0], EXHALATION_LAUNCH[0]), Vector2(alternate[1], EXHALATION_LAUNCH[1])]
+			cycle = EXHALATION_CYCLE
 	pools.append({"left": left, "right": right, "cross": crossing, "vent": vent,
-		"period": period, "velocity": sqrt(2.0 * GRAVITY * lift), "lift": lift,
-		"clock": 0.0, "offset": float(slot % 3) * 0.17, "spent": false,
-		"vented": right - left >= 86.0})
+		"period": period, "velocity": velocity, "lift": lift, "cycle": cycle, "schedule": schedule,
+		"clock": 0.0, "offset": offset, "spent": false, "vented": right - left >= 86.0})
 
 
 func surface(pool: Dictionary) -> float:
@@ -95,7 +106,11 @@ func surface(pool: Dictionary) -> float:
 func vents_open(pool: Dictionary) -> bool:
 	var crossing = pool.cross
 	# El lecho drenado es la alternativa que evita las erupciones.
-	return pool.vented and not (is_instance_valid(crossing) and crossing.phase_number == 3
+	if not pool.vented:
+		return false
+	if is_instance_valid(crossing) and crossing.has_method("quiet_lava_vent") and crossing.quiet_lava_vent():
+		return false
+	return not (is_instance_valid(crossing) and crossing.phase_number == 3
 		and crossing.mode == 1 and crossing.lava_surface() > 766.0)
 
 
@@ -125,11 +140,20 @@ func lava_camera_floor(at: Vector2) -> float:
 
 
 func ball_at(pool: Dictionary, clock_at: float) -> Vector2:
-	var elapsed: float = clock_at - pool.period + pool.offset
-	var air: float = elapsed * pool.velocity - 0.5 * GRAVITY * elapsed * elapsed
+	var y := surface(pool)
+	for nozzle: Vector2 in pool.schedule:
+		var ball := _nozzle_ball(nozzle, pool.velocity, clock_at, y)
+		if ball.is_finite():
+			return ball
+	return Vector2.INF
+
+
+func _nozzle_ball(nozzle: Vector2, velocity_y: float, clock_at: float, surface_y: float) -> Vector2:
+	var elapsed := clock_at - nozzle.y
+	var air := elapsed * velocity_y - 0.5 * GRAVITY * elapsed * elapsed
 	if elapsed < 0.0 or air <= 0.0:
 		return Vector2.INF
-	return Vector2(pool.vent, surface(pool) - air)
+	return Vector2(nozzle.x, surface_y - air)
 
 
 func _physics_process(delta: float) -> void:
@@ -156,17 +180,25 @@ func _physics_process(delta: float) -> void:
 			continue
 		var before := ball_at(pool, pool.clock)
 		pool.clock += delta
-		if pool.clock > pool.period - pool.offset + 2.0 * pool.velocity / GRAVITY + 0.085:
+		if pool.clock > pool.cycle:
 			pool.clock = 0.0
 			pool.spent = false
 		_ball_hit(hero, pool, before)
 
 
 func _ball_hit(hero: DiegoPlayer, pool: Dictionary, before: Vector2) -> void:
-	if pool.spent:
+	var pair: bool = pool.schedule.size() == 2
+	if pool.spent and not pair:
 		return
 	var now := ball_at(pool, pool.clock)
-	if not now.is_finite() or absf(hero.position.x - now.x) > 48.0:
+	if not now.is_finite():
+		return
+	if pair and (not before.is_finite() or not is_equal_approx(before.x, now.x)):
+		# Cada bola puede dañar una sola vez. Un cambio de boca no
+		# crea un barrido invisible horizontal entre respiraderos.
+		pool.spent = false
+		before = Vector2.INF
+	if pool.spent or absf(hero.position.x - now.x) > 48.0:
 		return
 	var last := before if before.is_finite() else Vector2(now.x, surface(pool))
 	var core := hero.position - Vector2(0, 23.0 if hero.crouching else 43.0)
@@ -218,7 +250,11 @@ func _draw() -> void:
 		_draw_molten_skin(left, right, y)
 		_draw_ambient_bubbles(left, right, y, i)
 		if vents_open(p):
-			_draw_vent(p, y)
+			var pair: bool = p.schedule.size() == 2
+			for nozzle: Vector2 in p.schedule:
+				if pair:
+					_draw_nozzle_mouth(Vector2(nozzle.x, y))
+				_draw_vent(p, y, nozzle)
 
 
 func _draw_molten_skin(left: float, right: float, y: float) -> void:
@@ -273,9 +309,20 @@ func _bubble_depth(age: float, seed: float) -> float:
 	return 5.0 + 16.0 * (1.0 - age) + 4.0 * sin(seed * 0.84)
 
 
-func _draw_vent(p: Dictionary, y: float) -> void:
-	var at := Vector2(p.vent, y)
-	var warning_age: float = p.clock - (p.period - p.offset - WARNING)
+func _draw_nozzle_mouth(at: Vector2) -> void:
+	# Perfil mineral fijo, no una rueda ni un apoyo por encima de la lava.
+	var hollow := PackedVector2Array([at + Vector2(-21, 11), at + Vector2(-15, -3),
+		at + Vector2(16, -3), at + Vector2(22, 11)])
+	ART.facet(self, hollow, Rect2(at + Vector2(-22.0, -3.0), Vector2(45.0, 14.0)),
+		ART.IRON, Color("b18c82"), Color("764750"))
+	draw_line(at + Vector2(-12, 0), at + Vector2(13, 0), Color("3b252e"), 4.0, true)
+	draw_line(at + Vector2(-17, 7), at + Vector2(17, 7), Color("c2745d"), 2.0, true)
+
+
+func _draw_vent(p: Dictionary, y: float, nozzle: Vector2) -> void:
+	var at := Vector2(nozzle.x, y)
+	var elapsed: float = p.clock - nozzle.y
+	var warning_age := elapsed + WARNING
 	if warning_age >= 0.0 and warning_age < WARNING:
 		var charge := warning_age / WARNING
 		for i in 3:
@@ -286,10 +333,10 @@ func _draw_vent(p: Dictionary, y: float) -> void:
 			draw_arc(at + Vector2(0, -5.0 - 12.0 * beat), u, PI, TAU, 15,
 				Color(1.0, 0.78, 0.38, 1.0 - beat * 0.60), 3.2, true)
 		draw_line(at + Vector2(-14, 1), at + Vector2(14, 1), Color("fff3b7"), 4.0, true)
-	var ball := ball_at(p, p.clock)
+	var ball := _nozzle_ball(nozzle, p.velocity, p.clock, y)
 	if not ball.is_finite():
 		return
-	var age: float = p.clock - p.period + p.offset
+	var age := elapsed
 	var direction := -1.0 if age * GRAVITY > p.velocity else 1.0
 	for i in [3, 2, 1]:
 		var trail := ball + Vector2(sin(float(i) * 2.6) * 7.0, direction * float(i) * 8.0)

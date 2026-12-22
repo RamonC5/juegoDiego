@@ -1,6 +1,8 @@
 extends SceneTree
 ## Rotura, pausa y reconstrucción de todas las dianas al volver al farol.
 
+const NATURAL_GATE_IDS: Array[StringName] = [&"raices_04", &"raices_06"]
+
 var main: Node2D
 var checks: int = 0
 var failures: int = 0
@@ -80,8 +82,8 @@ func run() -> void:
 	check(stage.bridges[0].state == RootBridge.State.OPEN, "la rotura abre el puente")
 	# Conservar la diana del puente anterior y reparar solo el tramo posterior.
 	stage._on_checkpoint(hero, 1)
-	# El segundo punto real queda en x=24390: los puentes del prólogo ya están
-	# detrás. Probar el último puente, que sí pertenece al tramo posterior.
+	# Los puentes del prólogo ya quedan detrás del segundo farol.
+	# Probar el último puente, que sí pertenece al tramo posterior.
 	var future_index: int = stage.bridges.size() - 1
 	var future: ForestThrowTarget = stage.throw_targets[future_index]
 	check(stage.bridges[future_index].definition.bridge_rect.end.x > stage.respawn_position.x,
@@ -99,7 +101,7 @@ func run() -> void:
 	check(stage.bridges[0].state == RootBridge.State.OPEN and not stage.bridges[0]._shape.disabled and stage.collected_keys.has(0), "se conserva el puente anterior junto a la llave")
 	check(stage.bridges[future_index].state == RootBridge.State.CLOSED and future.active and future._sprite.visible, "se repliega y rearma el puente posterior al farol")
 	check(stage.activated_mechanisms == [target.definition.mechanism_id], "solo queda registrada la activación del tramo anterior")
-	check(stage.root_gates.all(func(g: ForestRootGate): return not g.is_open and g.activated.is_empty()), "las barreras de dos marcas también se rearman")
+	_check_gate_reset(stage)
 	object.reset_to_spawn()
 	object.pick_up(hand)
 	object.release(1, Vector2.ZERO)
@@ -117,6 +119,29 @@ func run() -> void:
 	await preload("res://tools/tests/audio_cleanup.gd").flush(self)
 	print("RESULTADO DIANAS: %d comprobaciones, %d fallos" % [checks, failures])
 	quit(1 if failures else 0)
+
+
+func _check_gate_reset(stage: ForestStage) -> void:
+	var natural_ids: Array[StringName] = []
+	var rearmed := 0
+	for gate in stage.root_gates:
+		var id := gate.definition.gate_id
+		if id not in NATURAL_GATE_IDS:
+			check(not gate.is_open and gate.activated.is_empty() and is_instance_valid(gate._shape)
+				and not gate._shape.disabled, "la barrera %s rearma sus marcas y el collider real" % id)
+			rearmed += 1
+			continue
+		natural_ids.append(id)
+		for station in gate.definition.stations:
+			var station_id := station.mechanism_id
+			var has_target := stage.throw_targets.any(func(t: ForestThrowTarget) -> bool:
+				return t.definition.mechanism_id == station_id)
+			check(not has_target and not stage._mechanism_ammo.has(station_id),
+				"el paso natural no reinstala la diana ni el puesto %s" % station_id)
+		check(gate.has_meta(&"forest_rhythm_passage") and gate.is_open and gate.activated.is_empty()
+			and gate._shape == null and gate.collision_layer == 0,
+			"el paso natural %s sigue abierto sin reinstalar barrera" % id)
+	check(natural_ids == NATURAL_GATE_IDS and rearmed == 7, "se prueban los dos pasos naturales y las siete barreras que quedan")
 
 
 func _bounds(vertices: PackedVector2Array) -> Rect2:

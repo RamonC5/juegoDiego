@@ -1,0 +1,11 @@
+{
+  "world_01_level_01": {"name":"raices_04-y-rama", "x":[23440,24380]},
+  "world_01_level_02": {"name":"ramon-o-refugio-y-copas_porton_01", "x":[7310,9490]},
+  "world_01_level_03": {"name":"sombra-red-y-raices_porton_02", "x":[11580,14290]},
+  "world_04_level_01": {"name":"segunda-llave-por-peralte-o-apoyos", "x":[13125,14150]},
+  "world_04_level_02": {"name":"garganta-alta-o-nicho", "x":[11900,12740]},
+  "world_04_level_03": {"name":"segunda-arista-o-galeria", "x":[17975,18305]},
+  "world_08_level_01": {"name":"segundo-refrigerante-reemplazado", "x":[14840,15720]},
+  "world_08_level_02": {"name":"un-piston-y-salida-alta-o-baja", "x":[19670,20632]},
+  "world_08_level_03": {"name":"cornisa-alta-o-escoria-baja", "x":[23795,24750]}
+}

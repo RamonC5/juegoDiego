@@ -128,6 +128,10 @@ func _run() -> void:
 	for index in stage.root_gates.size():
 		var gate: ForestRootGate = stage.root_gates[index]
 		var stations: Array[RootBridgeDefinition] = gate.definition.stations
+		if gate.has_meta(&"forest_rhythm_passage"):
+			check(gate.is_open and gate.activated.is_empty() and stations.all(func(s: RootBridgeDefinition):
+				return not stage._mechanism_ammo.has(s.mechanism_id)), "el paso sin dianas conserva los ID de autoría, no reinstala marcas")
+			continue
 		var required := 1 if gate.definition.gate_id == &"raices_03" else 2
 		check(stations.size() == required and stations.all(func(s: RootBridgeDefinition): return s.pine_position.x < gate.position.x), "paso %d tiene sus puestos antes de las raíces" % index)
 		for count in stations.size():
@@ -151,7 +155,11 @@ func _run() -> void:
 	await step(4)
 	await step(3)
 	check(stage.collected_keys == [0] and stage.root_gates.slice(0, 2).all(func(g: ForestRootGate): return g.is_open and g._shape.disabled), "el reintento conserva la llave y los dos portones anteriores al primer punto")
-	check(stage.root_gates.slice(2).all(func(g: ForestRootGate): return not g.is_open and g.activated.is_empty() and not g._shape.disabled), "los portones posteriores vuelven a exigir sus marcas")
+	var rebuilt := stage.root_gates.slice(2).all(func(g: ForestRootGate) -> bool:
+		if not g.activated.is_empty():
+			return false
+		return g.is_open if g.has_meta(&"forest_rhythm_passage") else (not g.is_open and not g._shape.disabled))
+	check(rebuilt, "los portones posteriores vuelven a exigir sus marcas; el paso natural sigue abierto")
 	check(stage.activated_mechanisms.size() == 4 and stage.bridges[0].state == RootBridge.State.CLOSED, "las marcas anteriores se conservan sin abrir puentes que no se resolvieron")
 	check(stage.enemies.filter(func(e: ForestEnemy): return is_instance_valid(e) and e.active and e.spawn_index >= 17).all(func(e: ForestEnemy): return (not e is BiomeEnemy or (e as BiomeEnemy).action == BiomeEnemy.Action.ROAM)), "reaparecer borra el estado de alerta de las patrullas posteriores")
 	stage._on_goal(hero)

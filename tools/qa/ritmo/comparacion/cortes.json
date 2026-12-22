@@ -1,0 +1,148 @@
+{
+  "world_01_level_01": {
+    "llegada": [
+      23480,
+      600
+    ],
+    "decision": [
+      23930,
+      536
+    ],
+    "reincorporacion": [
+      24415,
+      600
+    ]
+  },
+  "world_01_level_02": {
+    "llegada": [
+      7600,
+      600
+    ],
+    "decision": [
+      8100,
+      600
+    ],
+    "porton-retirado": [
+      9310,
+      600
+    ],
+    "antes-del-refugio": [
+      7810,
+      600
+    ]
+  },
+  "world_01_level_03": {
+    "llegada": [
+      11610,
+      520
+    ],
+    "decision": [
+      12090,
+      506
+    ],
+    "porton-retirado": [
+      14120,
+      600
+    ],
+    "trompiz-claro": [
+      32565,
+      600
+    ],
+    "trompiz-copa": [
+      32600,
+      480
+    ],
+    "lectura-del-cruce": [
+      11890,
+      600
+    ]
+  },
+  "world_04_level_01": {
+    "llegada": [
+      12875,
+      600
+    ],
+    "decision": [
+      13440,
+      520
+    ],
+    "reincorporacion": [
+      13870,
+      500
+    ]
+  },
+  "world_04_level_02": {
+    "llegada": [
+      11825,
+      600
+    ],
+    "decision": [
+      12155,
+      600
+    ],
+    "refugio": [
+      12310,
+      677
+    ],
+    "cambio-de-cota": [
+      12240,
+      640
+    ]
+  },
+  "world_04_level_03": {
+    "llegada": [
+      17690,
+      600
+    ],
+    "decision": [
+      18140,
+      530
+    ],
+    "reincorporacion": [
+      18360,
+      590
+    ]
+  },
+  "world_08_level_01": {
+    "llegada": [
+      14680,
+      600
+    ],
+    "decision": [
+      15266,
+      574
+    ],
+    "reincorporacion": [
+      15720,
+      600
+    ]
+  },
+  "world_08_level_02": {
+    "llegada": [
+      19500,
+      600
+    ],
+    "decision": [
+      20125,
+      580
+    ],
+    "reincorporacion": [
+      20620,
+      600
+    ]
+  },
+  "world_08_level_03": {
+    "llegada": [
+      23670,
+      600
+    ],
+    "decision": [
+      24260,
+      590
+    ],
+    "reincorporacion": [
+      24765,
+      600
+    ]
+  }
+}

@@ -1,7 +1,8 @@
 extends Node2D
 ## A self-contained, physical bridge sequence. All positions are in stage coordinates.
 const BRIDGE := preload("res://game/features/levels/biomes/volcan_tilting_bridge.gd")
-const PISTON := preload("res://game/features/levels/biomes/pressure_piston.gd")
+const PISTON := preload("res://game/features/levels/biomes/volcan_foundry_piston.gd")
+const FORGE := preload("res://game/features/levels/biomes/volcan_foundry_art.gd")
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const ASSETS := "res://game/assets/textures/environments/volcan_de_obsidiana/"
 
@@ -22,12 +23,13 @@ var _intro := false
 var _decks: Array[StaticBody2D] = []
 var _active := true
 var _shelf_art: Texture2D
-var _piston_art: Texture2D
+var _foundry_texture: Texture2D
 var _enemy_submerged := false
 var _last_enemy_instance := 0
 var loose_deck: AnimatableBody2D
 var loose_home := Vector2.ZERO
 var _loose_load := 0.0
+var _reduced_motion := false
 
 
 func _ready() -> void:
@@ -35,8 +37,7 @@ func _ready() -> void:
 	process_physics_priority = 12
 	z_index = -1
 	_shelf_art = load(ASSETS + "shelf.webp") as Texture2D
-	if phase == 2:
-		_piston_art = load(ASSETS + "piston.webp") as Texture2D
+	_foundry_texture = load(FORGE.ATLAS % maxi(phase, 1)) as Texture2D
 	match phase:
 		0:
 			_shelf(0, 562, 121)
@@ -102,25 +103,74 @@ func _shelf(dx: float, y: float, width: float, recovery := false, loose := false
 	body.add_child(hit)
 	add_child(body)
 	body.add_to_group("route_choice_support")
-	var art := Sprite2D.new()
-	art.texture = _shelf_art
-	if _shelf_art != null:
-		art.scale = Vector2(width, 31.0) / _shelf_art.get_size()
-	art.position.y = 5.5
-	if recovery:
-		art.self_modulate = Color("beced4")
+	var art := Node2D.new()
 	body.add_child(art)
-	# Exact usable edge remains readable even from the far half of the bridge.
-	var edge := Line2D.new()
-	edge.points = PackedVector2Array([Vector2(-width * 0.5, -9.0), Vector2(width * 0.5, -9.0)])
-	edge.width = 3.0
-	edge.default_color = Color("d9bfb0") if not recovery else Color("aac9c8")
-	body.add_child(edge)
+	art.set_meta(&"volcan_bake_shelf", [deck, recovery, loose])
+	art.draw.connect(_draw_shelf.bind(art, deck, recovery, loose))
 	_decks.append(body)
 	if recovery:
 		rescue_decks.append(deck)
 	else:
 		fixed_decks.append(deck)
+
+
+func _draw_shelf(canvas: Node2D, deck: Rect2, recovery: bool, loose: bool) -> void:
+	if not FORGE.stamp(canvas, _foundry_texture, FORGE.shelf_key(phase, deck.get_center().x, deck.position.y, deck.size.x)):
+		_draw_shelf_raw(canvas, deck, recovery, loose)
+
+
+func _draw_shelf_raw(canvas: Node2D, deck: Rect2, recovery: bool, loose: bool) -> void:
+	var half := deck.size.x * 0.5
+	var y := deck.size.y * -0.5
+	var river := 716.0 if phase == 2 else 724.0
+	if phase == 3:
+		river = crossing.lava_surface()
+	if phase == 0:
+		river = 610.0
+	var local_bed := river - deck.get_center().y
+	var lip := PackedVector2Array([Vector2(-half, y), Vector2(half, y), Vector2(half - 12, 14),
+		Vector2(half - 31, 23), Vector2(-half + 30, 25), Vector2(-half + 8, 15)])
+	var tint := Color("bdc9bc") if recovery else Color("c2ab9e")
+	if loose:
+		tint = Color("9bafb4")
+	if recovery:
+		var boulder_width := deck.size.x * (0.50 if phase < 3 else 0.64)
+		var basal_center := Vector2(deck.size.x * (-0.08 if loose else 0.06), 11)
+		FORGE.base(canvas, basal_center, local_bed, boulder_width, 0.55, true)
+	elif phase > 0 and local_bed > 15.0:
+		# Las salidas elevadas llevan estructura más estrecha, con la junta
+		# mecánica menos brillante que el borde transitable. La repisa fría
+		# en cambio florece en una sola masa de roca sin mecanizar.
+		var stem := Vector2(deck.size.x * 0.18, 8)
+		FORGE.base(canvas, stem, local_bed, deck.size.x * 0.33, 0.77, phase == 1)
+		if phase >= 2:
+			var inner := Vector2(-deck.size.x * 0.35, 10)
+			var foot := Vector2(stem.x - 8.0, minf(local_bed - 8.0, 77.0))
+			if inner.y < foot.y:
+				FORGE.girder(canvas, inner, foot, 13.0, Color("6c626e"))
+	ART.facet(canvas, lip, Rect2(-half, y, deck.size.x, 34), ART.OBSIDIAN, tint.darkened(0.20), Color("593f4a"))
+	if _shelf_art != null:
+		var native := _shelf_art.get_size()
+		var surface := Rect2(-half, y, deck.size.x, deck.size.x * native.y / native.x)
+		if surface.end.y > local_bed + 10.0 and local_bed > 3.0:
+			# Recorte, no estiramiento: la parte sumergida no puede parecer pisable.
+			surface.size.y = local_bed + 10.0 - y
+			canvas.draw_texture_rect_region(_shelf_art, surface, Rect2(Vector2.ZERO, Vector2(native.x,
+				surface.size.y * native.x / deck.size.x)), tint)
+		else:
+			canvas.draw_texture_rect(_shelf_art, surface, false, tint)
+	FORGE.platform_edge(canvas, -half, half, y, recovery)
+	if not recovery:
+		FORGE.landing_mark(canvas, Vector2(half - 21, 4), 1.0)
+	elif loose:
+		for fracture_x in [-0.27, 0.09, 0.31]:
+			var x := deck.size.x * float(fracture_x)
+			var fracture := PackedVector2Array([Vector2(x, y + 1), Vector2(x - 5, 0),
+				Vector2(x + 2, 5), Vector2(x - 8, 14)])
+			canvas.draw_polyline(fracture, Color("43323b"), 3.4, true)
+			for index in fracture.size():
+				fracture[index] += Vector2(2, 0)
+			canvas.draw_polyline(fracture, Color("a99385"), 1.5, true)
 
 
 func _bridge(dx: float, y: float, width: float, drops_anchor: bool, rescue_slot: int) -> void:
@@ -129,6 +179,9 @@ func _bridge(dx: float, y: float, width: float, drops_anchor: bool, rescue_slot:
 	bridge.position = Vector2(start_x + dx, y)
 	bridge.span = width
 	bridge.breakable = drops_anchor
+	bridge.pier_depth = (610.0 if phase == 0 else 724.0) - y
+	bridge.foundry_profile = phase
+	bridge.foundry_texture = _foundry_texture
 	bridge.deck_texture = load(ASSETS + "deck.webp") as Texture2D
 	bridge.chain_texture = load(ASSETS + "chain.webp") as Texture2D
 	bridge.pivot_texture = load(ASSETS + "pivot.webp") as Texture2D
@@ -193,14 +246,9 @@ func _set_active(value: bool) -> void:
 	_active = value
 	for body in _decks:
 		body.collision_layer = 1 if value else 0
-		body.modulate = Color.WHITE if value else Color(0.52, 0.38, 0.35, 0.45)
+		body.visible = value
 	for bridge in bridges:
-		bridge.deck_body.collision_layer = 1 if value else 0
-		bridge.modulate = Color.WHITE if value else Color(0.60, 0.47, 0.42, 0.66)
-		bridge.set_physics_process(value)
-	if not value:
-		for bridge in bridges:
-			bridge.reset_bridge()
+		bridge.set_route_live(value)
 	queue_redraw()
 
 
@@ -224,6 +272,9 @@ func _physics_process(delta: float) -> void:
 		return
 	if phase == 3:
 		_set_active(crossing.mode == 1 and crossing.settled())
+		var bed := float(crossing.lava_surface())
+		for bridge in bridges:
+			bridge.show_foundation_to(bed - bridge.position.y, _active)
 	if not _ready_for_load or (enemy_index >= 0 and not is_instance_valid(bridges[0].enemy)):
 		_bind_actors()
 	if phase == 3 and enemy_index >= 0:
@@ -254,10 +305,14 @@ func _physics_process(delta: float) -> void:
 		var tips := [
 			"PUENTE DE ENSAYO · Cerca del eje se queda casi plano. El extremo baja con tu peso: salta o prueba la repisa de abajo.",
 			"PUENTE BASCULANTE · Pasa por el centro y salta antes de que baje la punta. La roca pálida de abajo te permite volver.",
-			"CADENA Y VAPOR · Espera cerca del eje. El pistón silba antes de subir. Si resbalas, salta desde las repisas frías.",
+			"CADENA Y VAPOR · Espera cerca del eje. El pistón suelta vapor antes de subir. Si resbalas, salta desde las repisas frías.",
 			"ALIVIADERO · Gira la válvula para bajar el magma. Un obsidionte mueve el primer puente. Si cruje la cadena del segundo, salta a la roca.",
 		]
 		stage.hint_requested.emit(tips[phase])
+	var host := stage.get_parent()
+	_reduced_motion = is_instance_valid(host) and "settings" in host and host.settings.menu_reduced_motion
+	for bridge in bridges:
+		bridge.reduced_motion = _reduced_motion
 	if is_instance_valid(loose_deck):
 		var supported := false
 		if hero.is_on_floor():
@@ -293,13 +348,14 @@ func supports() -> Array[Rect2]:
 func _draw() -> void:
 	if not is_instance_valid(piston):
 		return
-	var cap := piston.position
-	var base := piston_dock + Vector2(0, 48)
-	if _piston_art != null:
-		draw_texture_rect(_piston_art, Rect2(base.x - 41, base.y - 46, 82, 117), false)
-	var warning := smoothstep(0.65, 0.86, steam_clock) * (1.0 - smoothstep(1.35, 1.65, steam_clock))
+	var nozzle := piston_dock + Vector2(32.0, 53.0)
+	var warning := smoothstep(0.65, 0.86, steam_clock) * (1.0 - smoothstep(1.37, 1.70, steam_clock))
 	if warning > 0.0:
+		if _reduced_motion:
+			# La toma sigue avisando sin desplazar humo ornamental.
+			ART.steam(self, nozzle + Vector2(15.0, -6.0), Vector2(28.0, 15.0), 0.78)
+			return
 		for i in 4:
-			var age := fposmod(steam_clock * 2.1 + 0.24 * float(i), 1.0)
-			ART.steam(self, cap + Vector2(53.0 + 26.0 * age, -10.0 - 57.0 * age),
-				Vector2(25 + 20 * age, 11 + 12 * age), sin(age * PI) * warning * 0.78)
+			var age := fposmod((steam_clock - 0.65) * 2.45 + 0.25 * float(i), 1.0)
+			ART.steam(self, nozzle + Vector2(4.0 + 29.0 * age, -38.0 * age * age),
+				Vector2(13.0 + 26.0 * age, 9.0 + 16.0 * age), sin(age * PI) * warning * 0.78)

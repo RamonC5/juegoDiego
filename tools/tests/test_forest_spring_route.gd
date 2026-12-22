@@ -28,9 +28,10 @@ func _assert(ok: bool, label: String) -> void:
 
 
 func _step(count: int = 1) -> void:
+	# Los impulsos y el giro aéreo se miden por tick de física. Esperar
+	# además el render duplicaba los ticks a 30 FPS frente a 60 FPS.
 	for i in count:
 		await physics_frame
-		await process_frame
 
 
 func _touch(index: int, point: Vector2, down: bool) -> void:

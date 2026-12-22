@@ -106,10 +106,24 @@ func _run_route(d: ForestLevelDefinition) -> bool:
 		for crossing in crossings:
 			if crossing.left_bank < start or crossing.right_bank >= end:
 				continue
-			var route_mode := 2 if d.level_number > 1 and crossings_seen % 2 == 0 else 1
-			if not check(await _cross_pressure(crossing, route_mode),
-					"Cruce activado por válvula: %.0f → %.0f; circuito %d" % [crossing.left_bank, crossing.right_bank, route_mode]):
-				return false
+			var alternative := OS.get_environment("SUPER_DIEGO_VOLCAN_ROUTE") == "alt"
+			if crossing.has_method("alternate_nozzles") and not (crossing.call("alternate_nozzles") as Array).is_empty():
+				if not check(await _cross_exhalation(crossing, alternative),
+						"8-3: dos respiraderos alternos, %s" % ("enlace sin pausa intermedia" if alternative else "resguardo de escoria")):
+					return false
+			elif crossing.has_method("quiet_lava_vent"):
+				if not check(await _cross_rhythm(crossing, alternative),
+						"Sustitución 8-%d %.0f → %.0f con entradas normales%s" % [
+							d.level_number, crossing.left_bank, crossing.right_bank, " (alternativa)" if alternative else ""]):
+					return false
+			else:
+				var route_mode := 2 if d.level_number > 1 and crossings_seen % 2 == 0 else 1
+				var finale_bridge: bool = is_instance_valid(crossing.get("bridge_route"))
+				var pass_description := "Cruce principal: %.0f → %.0f; circuito %d" % [crossing.left_bank, crossing.right_bank, route_mode]
+				if finale_bridge:
+					pass_description = "Puente principal %.0f → %.0f" % [crossing.left_bank, crossing.right_bank]
+				if not check(await _cross_pressure(crossing, route_mode), pass_description):
+					return false
 			crossings_seen += 1
 		# La losa cerrada mantiene el paso recto; agacharse para entrar es optativo.
 		var secret: CampaignSecret = (stage as CampaignStage).campaign_secret
@@ -167,6 +181,200 @@ func _cross_pressure(crossing: ObsidianVolcano, route_mode: int) -> bool:
 			print("fallo apoyo ", deck, " real ", hero.position)
 			return false
 	return await _jump_landing(Vector2(crossing.right_bank + 70, 600)) and hero.health == 2
+
+
+func _cross_rhythm(crossing: ObsidianVolcano, alternative: bool) -> bool:
+	var left := crossing.left_bank
+	var right := crossing.right_bank
+	var high: Array[Rect2] = crossing.call("supports_for", 2)
+	var low: Array[Rect2] = crossing.call("supports_for", 1)
+	if not await _move_to(left - 38.0):
+		return false
+	var stage_health := hero.health
+	match stage.DEFINITION.level_number:
+		1:
+			if alternative:
+				if not await _over_ridge(high):
+					return false
+			else:
+				if not await _move_to(left + 352.0):
+					return false
+				if not check(hero.is_on_floor() and absf(hero.position.y - low[1].position.y) < 4.0,
+						"8-1: caída voluntaria a la repisa, sin válvula ni daño"):
+					return false
+				if not await _move_to(low[2].end.x - 26.0):
+					return false
+		2:
+			var approach := low[0].end.x - (12.0 if alternative else 29.0)
+			if not await _move_to(approach):
+				return false
+			if alternative:
+				# Un salto alto de más toma el balcón: para seguir por el
+				# paso bajo se cruza sobre la bandeja con un solo salto.
+				if not await _jump_landing(Vector2(low[1].position.x + 28.0, low[1].position.y), null, false):
+					return false
+				if not check(is_zero_approx(float(crossing.get("ride"))), "8-2: itinerario bajo sin pisar ni esperar la prensa"):
+					return false
+				if not await _move_to(low[1].end.x - 26.0):
+					return false
+			else:
+				var tray := crossing.get("lift_body") as AnimatableBody2D
+				var dock: Vector2 = crossing.get("lift_dock")
+				if not await _jump_landing(dock, tray):
+					return false
+				for tick in 95:
+					await physics_frame
+					if _floor_is(tray) and hero.position.y <= high[0].position.y + 3.0:
+						break
+				if not check(_floor_is(tray) and hero.position.y <= high[0].position.y + 3.0,
+						"8-2: la prensa parte de abajo y asciende con los pies en contacto"):
+					return false
+				if not await _jump_landing(Vector2(high[1].position.x + 46.0, high[1].position.y)):
+					return false
+				if not await _move_to(high[1].end.x - 33.0):
+					return false
+		3:
+			if alternative:
+				if not await _move_to(left + 179.0):
+					return false
+				var crossed := false
+				hero.controls.set_virtual_action(&"crouch", true)
+				hero.controls.set_virtual_axis(1.0)
+				for tick in 285:
+					await physics_frame
+					if hero.position.x > high[1].end.x + 27.0:
+						crossed = hero.crouching and hero.is_on_floor() and absf(hero.position.y - low[1].position.y) < 4.0
+						break
+				hero.controls.clear_virtual()
+				await step(6)
+				if not check(crossed and not hero.crouching, "8-3: paso agachado y recuperación de postura al salir"):
+					return false
+				if not await _move_to(low[2].end.x - 23.0):
+					return false
+			else:
+				if not await _over_ridge(high):
+					return false
+	return await _jump_landing(Vector2(right + 58.0, 600.0)) and hero.health == stage_health
+
+
+func _over_ridge(decks: Array[Rect2]) -> bool:
+	for deck: Rect2 in decks:
+		if not await _jump_landing(Vector2(deck.position.x + minf(deck.size.x * 0.53, 56.0), deck.position.y)):
+			return false
+		if not await _move_to(deck.end.x - 31.0):
+			return false
+	return true
+
+
+func _cross_exhalation(crossing: ObsidianVolcano, linked: bool, reverse := false,
+		test_refuge := false, without_initial_wait := false) -> bool:
+	var start_x := crossing.right_bank + 32.0 if reverse else crossing.left_bank - 32.0
+	var end_x := crossing.left_bank - 58.0 if reverse else crossing.right_bank + 58.0
+	var side := -1.0 if reverse else 1.0
+	var field: Node2D = stage.volcano_lava
+	var pool := _pool_for(crossing)
+	if pool.is_empty() or not await _move_to(start_x):
+		return false
+	var decks: Array[Rect2] = crossing.call("supports_for", 1)
+	if reverse:
+		decks = decks.duplicate()
+		decks.reverse()
+	var touches_first := await _jump_landing(Vector2(decks[0].get_center().x, decks[0].position.y))
+	var into_channel := _takeoff_position(decks[0], side)
+	if not touches_first or not await _move_to(into_channel):
+		return false
+	var first := 1 if reverse else 0
+	var last := 1 - first
+	var ready := false
+	for ticks in (1 if without_initial_wait else 380):
+		var arriving := _jet_window_clear(pool, first, 0.0, 0.95)
+		var onward := _jet_window_clear(pool, last, 0.88, 2.45)
+		if arriving and (onward or not linked):
+			ready = true
+			break
+		await step(1)
+	if not ready:
+		print("No se encontró la ventana de embarque a ", pool.clock, " s (sin espera: ", without_initial_wait, ").")
+		return false
+	var connected_at: float = stage.seconds
+	var center := decks[1].get_center().x
+	if test_refuge:
+		# La sonda del bono aterriza antes de la brasa; no la toma por
+		# casualidad durante el primer arco.
+		center = decks[1].end.x - 35.0 if reverse else decks[1].position.x + 35.0
+	if not await _jump_landing(Vector2(center, decks[1].position.y)):
+		return false
+	if test_refuge:
+		var safety := true
+		var cycles_seen: Array[float] = []
+		var hearts: int = hero.health
+		for i in 400:
+			await physics_frame
+			var ball: Vector2 = field.ball_at(pool, pool.clock)
+			if ball.is_finite() and ball.y < float(field.surface(pool)) - 82.0 and not cycles_seen.has(ball.x):
+				cycles_seen.append(ball.x)
+				await _observe_live_exhalation(ball.x, crossing.left_bank)
+			if not hero.is_on_floor() or hero.health != hearts:
+				safety = false
+				break
+		if not check(safety and cycles_seen.size() == 2,
+				"8-3: el refugio central recibe un ciclo completo sin daño y se ven las dos bocas"):
+			return false
+		if not await _exercise_refuge(crossing):
+			return false
+	if not await _move_to(_takeoff_position(decks[1], side)):
+		return false
+	if not linked:
+		var openings := false
+		for ticks in 380:
+			if _jet_window_clear(pool, last, 0.0, 0.95):
+				openings = true
+				break
+			await step(1)
+		if not openings:
+			return false
+	if not await _jump_landing(Vector2(decks[2].get_center().x, decks[2].position.y)):
+		return false
+	if linked and not check(stage.seconds - connected_at < 2.57,
+			"8-3: se enlazan ambas bocas sin esperar otro ciclo en el refugio"):
+		return false
+	if not await _move_to(_takeoff_position(decks[2], side)):
+		return false
+	return await _jump_landing(Vector2(end_x, 600.0)) and hero.health == 2
+
+
+func _exercise_refuge(_crossing: ObsidianVolcano) -> bool:
+	return true
+
+
+func _observe_live_exhalation(_nozzle_x: float, _left_x: float) -> void:
+	await process_frame
+
+
+func _pool_for(crossing: ObsidianVolcano) -> Dictionary:
+	for pool: Dictionary in stage.volcano_lava.pools:
+		if pool.cross == crossing:
+			return pool
+	return {}
+
+
+func _takeoff_position(deck: Rect2, direction: float) -> float:
+	return deck.end.x - 31.0 if direction > 0 else deck.position.x + 31.0
+
+
+func _jet_window_clear(pool: Dictionary, index: int, from: float, until: float) -> bool:
+	# Sonda de ritmo, no control del juego: no modifica el reloj y nunca
+	# coloca a Diego ni hace que el chorro se abra.
+	var nozzle: Vector2 = pool.schedule[index]
+	var burst_length: float = 2.0 * float(pool.velocity) / 1700.0
+	var begin: float = pool.clock + from
+	var ends: float = pool.clock + until
+	for roundtrip in [0.0, float(pool.cycle)]:
+		var shot_begin: float = nozzle.y + float(roundtrip)
+		var shot_end := shot_begin + burst_length
+		if minf(ends, shot_end) > maxf(begin, shot_begin):
+			return false
+	return true
 
 
 func _lift_steam(crossing: ObsidianVolcano, index: int, upper: Rect2) -> bool:
@@ -276,7 +484,7 @@ func _advance_on_bridge(deck: AnimatableBody2D, x: float) -> bool:
 	return false
 
 
-func _jump_landing(at: Vector2, deck: AnimatableBody2D = null) -> bool:
+func _jump_landing(at: Vector2, deck: AnimatableBody2D = null, allow_double := true) -> bool:
 	hero.controls.set_virtual_action(&"jump", false)
 	await physics_frame
 	hero.controls.set_virtual_action(&"jump", true)
@@ -287,7 +495,7 @@ func _jump_landing(at: Vector2, deck: AnimatableBody2D = null) -> bool:
 		await physics_frame
 		if hero.dead or hero.health < health_at_takeoff:
 			break
-		if i == 30 and absf(diff) > 85.0 and not hero.is_on_floor():
+		if allow_double and i == 30 and absf(diff) > 85.0 and not hero.is_on_floor():
 			hero.controls.set_virtual_action(&"jump", false)
 			await physics_frame
 			hero.controls.set_virtual_action(&"jump", true)

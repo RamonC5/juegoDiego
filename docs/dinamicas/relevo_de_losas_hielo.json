@@ -1,0 +1,92 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "id": "relevo_de_losas_hielo",
+  "nombre": "Relevo de losas en dos alturas",
+  "estado": "implementada",
+  "fuentes": [
+    {
+      "ruta": "docs/pruebas/ritmo-aventuras/ENCARGO.md",
+      "revision": "3ba37222d58ad880b1bc4e6bffd726f70719c8a5",
+      "observacion": "Encargo de sustituir un trecho repetido por fase sin cambiar el contrato de campaña."
+    },
+    {
+      "ruta": "docs/specs/gameplay/04-hielo.md",
+      "revision": "3ba37222d58ad880b1bc4e6bffd726f70719c8a5",
+      "observacion": "Aprendizaje, decisión o desafío según la fase."
+    },
+    {
+      "ruta": "game/features/levels/biomes/ice_cracking_cornice.gd",
+      "revision": "codex/ritmo-aventuras",
+      "observacion": "Composición y apoyos en la escena real."
+    },
+    {
+      "ruta": "game/features/levels/biomes/ice_peaks.gd",
+      "revision": "codex/ritmo-aventuras",
+      "observacion": "Composición y apoyos en la escena real."
+    }
+  ],
+  "objetivo": "Variar la segunda arista: dos grupos de cornisa, cada uno con su propio aviso por apoyo físico, en lugar de una única onda sobre una franja recta.",
+  "dependencias": [
+    {
+      "id": "cornisa_fractura_progresiva_hielo",
+      "estado": "implementada",
+      "detalle": "La primera arista sigue enseñando fractura y transporte; aquí no se repite el transbordador."
+    },
+    {
+      "id": "impulso_hielo",
+      "estado": "implementada",
+      "detalle": "Mantener el mando y saltar normalmente enlaza las cotas."
+    }
+  ],
+  "controles": {
+    "tactil": "Cruceta o arrastre clásico, con Salto y espejo habituales. Acción sigue independiente.",
+    "teclado": "Dirección y salto habituales; soltar dirección para frenar sobre piedra.",
+    "mando": "Dirección y Salto sin botones nuevos."
+  },
+  "aprendizaje": {
+    "presentacion": "La primera garganta conserva el salto al transbordador, encuadrado antes de embarcar.",
+    "practica": "Desde el peldaño firme, alcanzar la primera banda y saltar sobre la muesca de 74 px a la cota 38 px más alta.",
+    "combinacion": "La banda de llegada empieza su cuenta al tocarla, no mientras Diego todavía está en el aire."
+  },
+  "reglas": {
+    "activacion": "El contacto de pie inicia cada reloj por separado; después de 0,59 s cae la primera pieza y las demás con intervalos de 0,125 s en el sentido de entrada.",
+    "exito": "Salir en la repisa firme de la otra orilla sin embarcar ni esperar al primer transbordador.",
+    "fallo": "Un salto corto o una espera excesiva sobre losas dinámicas baja al carril de rescate real.",
+    "recuperacion": "El carril bajo alcanza los apoyos de salida sin dañar. Al reaparecer se reconstruyen ambas bandas y sus colisiones."
+  },
+  "feedback": [
+    "Los labios se cortan en la muesca real y la cota de llegada se ve desde el primer apoyo.",
+    "Cada banda anuncia sus grietas por separado, con silueta sin color y sin esquirlas ornamentales al reducir movimiento."
+  ],
+  "recompensa": "Regreso al recorrido de la tercera fase en el mismo sitio; no se mueve el secreto, ninguna llave ni el transporte de la primera arista.",
+  "minutos_estimados": [
+    0.07,
+    0.23
+  ],
+  "dificultad": "Se combina un salto conocido con un segundo contacto; hay peldaños de entrada y salida y una vía baja que perdona el fallo.",
+  "persistencia": {
+    "al_morir": "El farol reconstruye las dos ondas y no borra el progreso de las llaves.",
+    "al_cerrar": "Se reinicia el intento, no las marcas ni los objetos guardados.",
+    "al_rejugar": "La escena recompone sus mecanismos sin cambiar IDs ni añadir colección."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Separación y diferencia de altura reales; la grieta progresa dentro del grupo que recibió peso.",
+    "equivalencia_visual_sonora": "No es necesario oír música o efectos para leer el avance ni la salida.",
+    "legibilidad_movil": "La cámara original de Cumbres encuadra la recuperación y no se cambia el zoom.",
+    "ajustes_control": "Dirección y salto existentes, con pausas y espejo. No se exige carrera automática."
+  },
+  "validacion": {
+    "funcional": [
+      "Demostrar que el segundo grupo no se agrieta al cruzar el primero.",
+      "Saltar al segundo grupo desde la ladera, provocar otro aviso, recuperar abajo y verificar seis colisiones al reaparecer."
+    ],
+    "jugando": [
+      "Pendiente una primera partida en dispositivo físico con el público objetivo."
+    ],
+    "evidencias": [
+      "tools/tests/test_ice_rhythm_replacements.gd: 38/38 comprobaciones desde el selector y escenas reales a 30 y 60 FPS con Godot 4.7.2.",
+      "tools/tests/test_ice_campaign_acceptance.gd: 106/106 a ambas tasas; recorrido desde inicio, llaves, faroles y llegada real a meta."
+    ]
+  }
+}

@@ -7,7 +7,7 @@ para Diego, no la cantidad de rutas ni la cantidad de gráficos.
 
 | Mundo | Fase 1 | Fase 2 | Fase 3 |
 | --- | --- | --- | --- |
-| Bosque | Rebote en ramas | Montura y dianas | Cruce de lianas |
+| Bosque | Rebote al enderezarse | Fruta, montura y espera | Cruce de copa con aviso de ave |
 | Coral | Cobertura y refugios | Mandos del pecio | Pulsos en la zanja |
 | Ruinas | Lectura del haz | Lluvia de arena | Peso y ascenso |
 | Cumbres | Impulso y trazada | Caída de carámbanos | Carril de cornisa |
@@ -35,7 +35,12 @@ para Diego, no la cantidad de rutas ni la cantidad de gráficos.
 
 ## Detalle y comprobaciones
 
-- [Bosque y Coral](bosque-coral-variedad-por-fase.md),
+- [Segunda revisión de ritmo y acabado 0.45](../pruebas/ritmo-aventuras/README.md):
+  auditoría de las 24 aventuras y sustituciones jugables en Bosque, Cumbres y Volcán.
+  Distingue los casos observados, las comparativas y la primera partida aún no probada.
+
+- [Rebote, montura y copa del Bosque](bosque-rebote-montura-copa.md),
+  [antecedentes de Bosque y Coral](bosque-coral-variedad-por-fase.md),
   [pirámide de Ruinas](ruinas-piramide.md) y
   [carámbanos y cornisas](hielo-fases-carambanos-cornisas.md).
 - [Cristal y Pantano](fases-cristal-pantano.md),

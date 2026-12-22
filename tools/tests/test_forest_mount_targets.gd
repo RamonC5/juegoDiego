@@ -5,6 +5,13 @@ extends "res://tools/tests/test_forest_ride_mount.gd"
 var _hits: Array[StringName] = []
 
 
+func _step(count: int) -> void:
+	# Los blancos son físicos: en 30 FPS un frame dibujado puede contener
+	# dos ticks. El instante de la lengua usa los ticks reales de ambos.
+	for i in count:
+		await physics_frame
+
+
 func _run() -> void:
 	root.size = Vector2i(1280, 720)
 	root.content_scale_size = root.size
@@ -106,7 +113,12 @@ func _run() -> void:
 	await _step(80)
 	_check(is_instance_valid(opened) and opened.state == RootBridge.State.OPEN and not opened._shape.disabled,
 		"El puente despliega su apoyo físico normal")
-	var high := _target(&"copas01a")
+	# El tramo anterior de la fruta ya no tiene su doble diana; la
+	# repisa de Brotes del amanecer conserva un ensayo elevado equivalente.
+	var high := _target(&"copas04a")
+	if not _check(is_instance_valid(high), "La siguiente diana elevada sigue existiendo"):
+		await _finish_target_test()
+		return
 	main.settings.classic_touch = true
 	main.settings.left_handed = true
 	pad.refresh()
@@ -181,9 +193,81 @@ func _verify_high_fruit(feeder: Node2D) -> void:
 			on_rama = on_rama or hero.get_slide_collision(i).get_collider() == branch
 		_check(on_rama and hero.is_on_floor() and absf(hero.position.y - branch.position.y) < 4.0,
 			"Diego puede aterrizar sobre la rama del fruto con Ramón (%s; rama %s)" % [hero.position, branch.position])
+		if on_rama:
+			await _direct_crown(branch)
+			# Volver al mismo punto de partida del segundo ensayo para
+			# probar ambas decisiones contra la misma rama abierta.
+			hero.global_position = branch.global_position + Vector2(157.0, -31.0)
+			hero.velocity = Vector2.ZERO
+			await _step(34)
+			await _tree_choice(fruit, branch)
 	stage.biome_respawned.emit(fruit.position - Vector2(320, 0))
 	await _step(4)
 	_check(fruit.active and branch._shape.disabled, "Un guardado anterior rearma fruto y rama")
+
+
+func _direct_crown(branch: RootBridge) -> void:
+	hero.controls.set_virtual_axis(1)
+	for i in 25:
+		await physics_frame
+		if hero.position.x > branch.position.x + 201.0:
+			break
+	# La punta derecha aleja el impulso del nudo de la liana que queda atrás.
+	var jump := pad.control_rect(&"jump").get_center()
+	_touch(1, jump, true)
+	await _step(5)
+	_touch(1, jump, false)
+	var crest := false
+	var airborne := false
+	for i in 100:
+		if hero.position.x > branch.position.x + 305.0:
+			hero.controls.set_virtual_axis(0)
+		await physics_frame
+		airborne = airborne or not hero.is_on_floor()
+		if airborne and hero.is_on_floor():
+			crest = absf(hero.position.y - 319.0) < 4.0
+			break
+	hero.controls.clear_virtual()
+	hero.release_vine_on_failure()
+	_check(crest and mount.rider == hero and branch.state == RootBridge.State.OPEN,
+		"El salto directo desde la rama alcanza la copa física sin esperar (%s)" % hero.position)
+
+
+func _tree_choice(fruit: Node2D, branch: RootBridge) -> void:
+	var choice: Node2D = stage.get_meta(&"ramon_canopy_choice", null)
+	if not _check(is_instance_valid(choice), "La rama lleva a un refugio y una salida arriba"):
+		return
+	var trunk: ForestCanopyBranch = choice.wait_deck
+	# Desde la rama, caminar al tronco y dejar pasar más de un ciclo
+	# de ataque sin cerrar el mecanismo ni perder la montura.
+	hero.controls.set_virtual_axis(0.65)
+	for i in 75:
+		await physics_frame
+		if hero.position.x >= trunk.global_position.x + 42:
+			break
+	hero.controls.set_virtual_axis(0)
+	await _step(125)
+	var sheltered := false
+	for i in hero.get_slide_collision_count():
+		sheltered = sheltered or hero.get_slide_collision(i).get_collider() == trunk
+	_check(sheltered and branch.state == RootBridge.State.OPEN and mount.rider == hero,
+		"El tronco soporta a Ramón mientras espera sin cerrar la rama (%s)" % hero.position)
+	_check(is_instance_valid(choice._patrol) and choice._patrol._inside_sanctuary(hero.global_position)
+		and not choice._patrol._inside_sanctuary(choice._patrol.global_position),
+		"El reposo protege solo el tronco, fuera de la patrulla real")
+	# Se deja caer a la repisa baja utilizando el mismo mando. La fruta
+	# se regenera en esta partida, no por una emisión artificial de farol.
+	var old_keys := stage.collected_keys.duplicate()
+	hero.controls.set_virtual_axis(1)
+	for i in 95:
+		await physics_frame
+		if hero.position.y >= 500:
+			break
+	hero.controls.clear_virtual()
+	await _step(40)
+	_check(fruit.active and branch.state == RootBridge.State.CLOSED and branch._shape.disabled
+		and mount.rider == hero and old_keys == stage.collected_keys,
+		"Caer al itinerario inferior rearma sin muerte ni nuevas llaves (%s)" % hero.position)
 
 
 func _target(id: StringName) -> ForestThrowTarget:

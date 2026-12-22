@@ -6,6 +6,10 @@ const CORNICE := preload("res://game/features/levels/biomes/ice_cracking_cornice
 
 var _direction_button := Vector2.ZERO
 var _jump_button := Vector2.ZERO
+var _relay_thumb := Vector2.ZERO
+var _relay_input := Vector2.ZERO
+var _relay_pressed := false
+var _relay_sign := 0.0
 
 
 func _run() -> void:
@@ -35,7 +39,7 @@ func _run() -> void:
 			await _reset_from_real_checkpoint(run.alcoves[3])
 		if number == 3:
 			await _travel_high(run, 0, 1.0, false, true)
-			await _travel_high(run, 2, -1.0, true, true)
+			await _travel_relay_backwards(run)
 			await _try_cornice_launch(run.cornices[0], 1.0, false)
 			await _try_cornice_launch(run.cornices[1], -1.0, true)
 			await _collapse_and_recover(run.cornices[0])
@@ -197,6 +201,93 @@ func _travel_high(run: IcePeaksRuns, descent_index: int, direction: float, mirro
 		["invertido" if mirrored else "clásico", min_y, cracked, second, crossed])
 
 
+func _travel_relay_backwards(run: IcePeaksRuns) -> void:
+	var cornice := run.cornices[1]
+	var access := cornice.relay_access[1]
+	var right := cornice._slab_rects[3]
+	var left := cornice._slab_rects[2]
+	var health := hero.health
+	cornice.reset_for_respawn(Vector2.ZERO)
+	hero.respawn(cornice.to_global(Vector2(access.end.x + 98.0, 0.0)))
+	main.settings.left_handed = true
+	main.settings.classic_touch = true
+	main.settings.legacy_touch_zones = false
+	main.settings.show_touch = true
+	main._apply_settings()
+	main.touch.refresh()
+	hero.controls.automatic_run = false
+	hero.controls.full_jump = true
+	_relay_thumb = Vector2(881.0, 261.0)
+	_jump_button = main.touch.control_rect(&"jump").get_center()
+	await step(8)
+	var targets := [access, right, left]
+	var result: Array[bool] = []
+	var right_warned_only := false
+	for i in targets.size():
+		var area: Rect2 = targets[i]
+		var feet := cornice.to_global(Vector2(area.get_center().x, area.position.y))
+		var landed := await _relay_touch_jump(feet)
+		await step(3)
+		var slab := cornice._slab_under(hero)
+		var grounded := access.grow(5.0).has_point(cornice.to_local(hero.global_position)) if i == 0 else (
+			slab >= cornice.RELAY_GROUP_SIZE if i == 1 else slab >= 0 and slab < cornice.RELAY_GROUP_SIZE)
+		result.push_back(landed and grounded)
+		if not result[i]:
+			break
+		if i == 1:
+			right_warned_only = cornice._relay_start[1] >= 0.0 and cornice._relay_start[0] < 0.0
+	var both := cornice._relay_start[0] >= 0.0 and cornice._relay_start[1] >= 0.0
+	var crossed := false
+	if result.size() == 3 and result[2]:
+		_relay_touch_axis(-1.0)
+		for i in 180:
+			await step(1)
+			if hero.position.x < cornice.position.x - 384.0 and hero.is_on_floor():
+				crossed = true
+				break
+			if hero.dead:
+				break
+	_relay_touch_axis(0.0)
+	check(crossed and right_warned_only and both and hero.health == health,
+		"4-3: el tramo alto invertido da un descanso de acceso, dos contactos en orden inverso y regreso seguro (%s, %s/%s/%s)"
+		% [str(result), right_warned_only, both, crossed])
+
+
+func _relay_touch_axis(value: float) -> void:
+	var direction := 0.0 if absf(value) < 0.11 else signf(value)
+	if _relay_pressed and not is_equal_approx(direction, _relay_sign):
+		_touch(7, _relay_input, false)
+		_relay_pressed = false
+	if direction == 0.0:
+		return
+	_relay_input = _relay_thumb + Vector2(direction * lerpf(15.0, 86.0, absf(value)), 0.0)
+	if not _relay_pressed:
+		_touch(7, _relay_thumb, true)
+		_relay_pressed = true
+		_relay_sign = direction
+	var drag := InputEventScreenDrag.new()
+	drag.index = 7
+	drag.position = _relay_input
+	root.push_input(drag, true)
+
+
+func _relay_touch_jump(at: Vector2) -> bool:
+	_tap(_jump_button)
+	var airborne := false
+	for i in 120:
+		var aim := clampf((at.x - hero.position.x) / 37.0 - hero.velocity.x / 390.0, -1.0, 1.0)
+		_relay_touch_axis(aim)
+		await step(1)
+		airborne = airborne or not hero.is_on_floor()
+		if airborne and hero.is_on_floor():
+			_relay_touch_axis(0.0)
+			return absf(hero.position.y - at.y) < 6.0
+		if hero.dead:
+			break
+	_relay_touch_axis(0.0)
+	return false
+
+
 func _collapse_and_recover(cornice: CORNICE) -> void:
 	cornice.reset_for_respawn(Vector2.ZERO)
 	hero.respawn(cornice.position + Vector2(0, cornice.high.position.y - 2.0))
@@ -254,7 +345,13 @@ func _try_debris_vault(alcove: ALCOVE) -> void:
 
 func _try_cornice_launch(cornice: CORNICE, direction: float, mirrored: bool) -> void:
 	cornice.reset_for_respawn(Vector2.ZERO)
-	hero.respawn(cornice.position + Vector2(direction * -55.0, cornice.high.position.y - 3.0))
+	var launch := Vector2(direction * -55.0, cornice.high.position.y - 3.0)
+	if cornice.relay:
+		# En el relevo la muesca ya no tiene suelo. Probar el despegue
+		# en el labio exterior tras alcanzar la segunda banda en ese sentido.
+		var last := cornice._slab_rects[2 if direction < 0.0 else 3]
+		launch = Vector2(last.get_center().x, last.position.y - 3.0)
+	hero.respawn(cornice.to_global(launch))
 	await step(8)
 	_start_touch(direction, mirrored, true)
 	var jumped := false

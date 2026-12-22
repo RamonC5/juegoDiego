@@ -1,5 +1,6 @@
 """Regresión del falso fallo Android por mantener el recuento del bosque largo."""
 
+import re
 import unittest
 import xml.etree.ElementTree as ET
 from unittest.mock import patch
@@ -8,7 +9,7 @@ from test_android_apk import (EXPECTED_ENEMIES, FOREST_LEVEL,
                               enemy_count_from_level, forest_art_ready, platform_stand_ready,
                               exercise_platform_posture, visible_pad, ClassicGestures,
                               play_prologue_from_map, PROLOGUE_READY, MAP_READY, PROLOGUE_TILE, PROLOGUE_VOICE)
-from test_android_apk import verify_installed_identity
+from test_android_apk import verify_installed_identity, exercise_updated_biome_from_map, await_screen
 
 
 VISIBLE_PAD_LOG = (
@@ -148,6 +149,79 @@ class ForestReadinessTests(unittest.TestCase):
         self.assertEqual(waits.call_args_list[2].args[0], PROLOGUE_VOICE)
         self.assertEqual(waits.call_args_list[-1].args[-1], 1)
         self.assertEqual(capture.call_count, 2)
+
+    def test_rhythm_waits_for_island_of_map_just_opened(self):
+        map_line = ("SUPER_DIEGO_MAP_READY worlds=8 unlocked=world_01,world_02,world_03,"
+                    "world_04,world_05,world_06,world_07,world_08 forest=0.21,0.44 ruins=0.61,0.48")
+        island = re.compile(r"RHYTHM_ISLAND world=world_04 center=([0-9.]+),([0-9.]+)")
+        short = f"{map_line}\nRHYTHM_ISLAND world=world_04 center=0.36,0.42\n{map_line}\n"
+        with patch("test_android_apk.logs", side_effect=[short, short+"RHYTHM_ISLAND world=world_04 center=0.56,0.62"]), \
+                patch("test_android_apk.time.sleep") as wait:
+            match, _ = await_screen(island, "la isla del mapa actual", after_latest=MAP_READY)
+        self.assertEqual(match.groups(), ("0.56", "0.62"))
+        wait.assert_called_once()
+
+    def test_rhythm_smoke_requires_a_fresh_scene_jump_and_map(self):
+        level = "world_04_level_02"
+        tile = "SUPER_DIEGO_RHYTHM_ISLAND world=world_04 center=0.36,0.42"
+        card = f"SUPER_DIEGO_RHYTHM_CARD level={level} center=0.75,0.52"
+        ready = f"SALTO_FOREST_READY level={level} enemies=12 art=12"
+        layout = "SUPER_DIEGO_TOUCH mode=classic jump=0.94,0.9"
+        jumped = "SUPER_DIEGO_JUMP in_air=false"
+        paused = f"SUPER_DIEGO_RHYTHM_PAUSE level={level} map=0.78,0.3"
+        map_line = ("SUPER_DIEGO_MAP_READY worlds=8 unlocked=world_01,world_02,world_03,"
+                    "world_04,world_05,world_06,world_07,world_08 forest=0.21,0.44 ruins=0.61,0.48")
+        appearances = [
+            (tile, f"{card}\n{ready}\n{layout}"),
+            (card, f"{card}\n{card}"),
+            (ready, f"{ready}\n{ready}"),
+            (layout, f"{layout}\n{layout}\n{jumped}"),
+            (jumped, f"{jumped}\n{jumped}\n{paused}\n{map_line}"),
+            (paused, f"{paused}\n{paused}"),
+            (map_line, f"{map_line}\n{map_line}"),
+        ]
+        expected_previous = [0, 1, 1, 1, 1, 1, 1]
+        def observe(pattern, _label, previous=0, **_kwargs):
+            line, prior = appearances.pop(0)
+            self.assertEqual(previous, expected_previous.pop(0))
+            match = pattern.search(line)
+            self.assertIsNotNone(match)
+            return match, prior
+
+        with patch("test_android_apk.await_screen", side_effect=observe), \
+                patch("test_android_apk.adb") as adb_mock, \
+                patch("test_android_apk.screenshot") as capture:
+            audit, _ = exercise_updated_biome_from_map(level, "nuevo", 1200, 800)
+        self.assertEqual(audit, {"level": level, "art_enemies": 12, "jump_verified": True,
+                                "pause_map_return_verified": True,
+                                "screenshot": "nuevo_world_04_level_02_salto.png"})
+        self.assertFalse(appearances)
+        self.assertEqual([x.args for x in adb_mock.call_args_list], [
+            ("shell", "input", "tap", "432", "336"),
+            ("shell", "input", "tap", "900", "416"),
+            ("shell", "input", "tap", "1128", "720"),
+            ("shell", "input", "keyevent", "4"),
+            ("shell", "input", "tap", "936", "240"),
+        ])
+        capture.assert_called_once_with("nuevo_world_04_level_02_salto.png")
+
+    def test_rhythm_smoke_rejects_artless_scene_before_trying_controls(self):
+        level = "world_08_level_03"
+        lines = [
+            "SUPER_DIEGO_RHYTHM_ISLAND world=world_08 center=0.82,0.62",
+            f"SUPER_DIEGO_RHYTHM_CARD level={level} center=0.25,0.68",
+            f"SALTO_FOREST_READY level={level} enemies=10 art=0",
+        ]
+        def observe(pattern, _label, *_args, **_kwargs):
+            line = lines.pop(0)
+            match = pattern.search(line)
+            self.assertIsNotNone(match)
+            return match, line
+        with patch("test_android_apk.await_screen", side_effect=observe), \
+                patch("test_android_apk.adb") as adb_mock:
+            with self.assertRaisesRegex(RuntimeError, "No se cargó fauna ilustrada"):
+                exercise_updated_biome_from_map(level, "nuevo", 1200, 800)
+        self.assertEqual(adb_mock.call_count, 2)
 
     def test_identity_reopens_settings_after_observed_return_to_launcher(self):
         home = ET.fromstring('<hierarchy><node package="com.google.android.apps.nexuslauncher" text="" /></hierarchy>')

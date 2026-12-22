@@ -74,27 +74,65 @@ func _run() -> void:
 		# La suite de controles puede guardar la marcha sin carrera automática.
 		# Comprueba los dos perfiles; a 210 px/s se necesitan más de 200 pasos
 		# para recorrer las bancadas más anchas. No dependas de user:// de CI.
+		var forest_pass: ForestRootGate
+		if id in ["world_01_level_02", "world_01_level_03"] and stage.has_meta(&"forest_rhythm_passage"):
+			forest_pass = stage.get_meta(&"forest_rhythm_passage") as ForestRootGate
 		for running: bool in [false, true]:
 			hero.respawn(Vector2(bounds.position.x - 20.0, 600.0))
 			hero.invulnerability = 10.0
 			hero.controls.automatic_run = running
 			var speed := hero.tuning.run_speed if running else hero.tuning.walk_speed
 			var frame_limit := ceili((bounds.size.x + 45.0) / speed * Engine.physics_ticks_per_second) + 60
+			var crossed_naturally := false
+			var used_jump := false
+			if is_instance_valid(forest_pass):
+				frame_limit += 200
+			var passage: StaticBody2D = forest_pass.get("obstacle") if is_instance_valid(forest_pass) else null
+			var net: StaticBody2D
+			if id == "world_01_level_03" and is_instance_valid(forest_pass):
+				net = stage.get_meta(&"forest_canopy_crossing").get("net")
 			for i in frame_limit:
 				hero.controls.set_virtual_axis(1.0)
+				if is_instance_valid(passage):
+					var left_x := passage.global_position.x
+					var span: Vector2 = passage.get_meta(&"extent")
+					if id == "world_01_level_02":
+						hero.controls.set_virtual_action(&"crouch", hero.position.x >= left_x - 56.0
+							and hero.position.x <= left_x + span.x + 36.0)
+						crossed_naturally = crossed_naturally or (hero.crouching and hero.position.x >= left_x + 25.0
+							and hero.position.x <= left_x + span.x - 25.0)
+					else:
+						if not used_jump and hero.is_on_floor() and hero.position.x >= left_x - 82.0:
+							hero.controls.request_tap_jump()
+							used_jump = true
+						if hero.is_on_floor():
+							for contact in hero.get_slide_collision_count():
+								crossed_naturally = crossed_naturally or hero.get_slide_collision(contact).get_collider() == net
 				await _step(1)
 				if hero.position.x > bounds.end.x + 15.0:
 					break
-			hero.controls.set_virtual_axis(0.0)
+			hero.controls.clear_virtual()
 			var mode := "carrera" if running else "marcha"
-			_assert(hero.position.x > bounds.end.x and absf(hero.position.y - 600.0) < 3.0 and not hero.dead,
-				id + ": pasa por debajo sin salto ni espera en " + mode)
+			if is_instance_valid(passage):
+				await _step(36)
+				_assert(crossed_naturally and hero.position.x > bounds.end.x and not hero.dead and hero.is_on_floor(),
+					id + ": la vía baja física funciona en " + mode)
+			else:
+				_assert(hero.position.x > bounds.end.x and absf(hero.position.y - 600.0) < 3.0 and not hero.dead,
+					id + ": pasa por debajo sin salto ni espera en " + mode)
 
 		var candidate: Node2D
 		for item in supports:
 			if item is ForestVineTarget or item is ForestMovingPlatform:
 				candidate = item
 				break
+		if candidate == null and id.begins_with("world_01"):
+			# Este ensayo usa un salto normal desde suelo dentro de bounds;
+			# las copas altas de aprendizaje tienen su propia prueba de impulso.
+			for item in supports:
+				if item is ForestSpringBranch and bounds.has_point(item.position):
+					candidate = item
+					break
 		if candidate == null:
 			candidate = supports[0]
 		var at: Vector2 = candidate.position

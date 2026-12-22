@@ -11,6 +11,8 @@
 | Cielo | Símbolos de vela y viento en relevo, transporte e islas. | test_sky_kite, test_sky_soaring_lanes |
 | Volcán | Válvula, esfera y aguja sobre el pistón indican el progreso térmico. | test_swamp_volcanic_machines, test_volcano_lava |
 
+La revisión de [Cumbres de Hielo · 0.45](../worlds/hielo-fases-carambanos-cornisas.md#corrección-de-diseño) ilustra por separado el estrato, el carámbano, la cesta y sus pilares, encuadra el apoyo de rescate y conserva la silueta activa de la cornisa hasta que se separa su colisión.
+
 Los ocho arcos comparten anclaje en el suelo y sensor. Al abrirse ascienden sin deformar la ilustración. Se mantienen los tres alojamientos de llave y la activación del nivel original. Las capturas de mecanismo y meta son puntos de cámara. Las pruebas de pedales y de llegada usan acciones y colisiones en Godot.
 
 ![Piezas de mecanismos en cuatro filas](../../game/assets/textures/remaster/parts.webp)

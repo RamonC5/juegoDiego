@@ -63,6 +63,95 @@ func walk_to(x: float, max_frames: int = 2200) -> bool:
 	return false
 
 
+func rides_floor(body: Node2D) -> bool:
+	if not is_instance_valid(body) or not hero.is_on_floor():
+		return false
+	for i in hero.get_slide_collision_count():
+		var contact := hero.get_slide_collision(i)
+		if contact.get_collider() == body and contact.get_normal().dot(Vector2.UP) > 0.63:
+			return true
+	return false
+
+
+func pull_natural_bridge(gate: ForestRootGate, bridge: RootBridge) -> bool:
+	var vine: ForestSwingingVine = gate.get("counterweight")
+	if not is_instance_valid(vine) or not await ground_to(vine.global_position.x - 26):
+		return false
+	hero.controls.set_virtual_action(&"climb_up", true)
+	hero.controls.request_tap_jump()
+	var seized := false
+	for tick in 155:
+		var dx := vine.grip_global_position().x - hero.position.x
+		hero.controls.set_virtual_axis(clampf(dx / 28.0, -1.0, 1.0))
+		await step(1)
+		seized = seized or hero.attached_vine == vine
+		if seized and bridge.state != RootBridge.State.CLOSED:
+			break
+	if not seized or bridge.state == RootBridge.State.CLOSED:
+		hero.controls.clear_virtual()
+		return false
+	hero.controls.clear_virtual()
+	hero.controls.request_tap_jump()
+	for tick in 118:
+		var target := vine.global_position.x + 113.0
+		hero.controls.set_virtual_axis(clampf((target - hero.position.x) / 22.0, -1.0, 1.0))
+		await step(1)
+		if tick > 10 and hero.is_on_floor() and absf(hero.position.y - 600) < 3:
+			break
+	hero.controls.clear_virtual()
+	return bridge.state == RootBridge.State.OPEN and stage.activated_mechanisms.has(bridge.definition.mechanism_id) and not hero.dead
+
+
+func cross_natural_pass(gate: ForestRootGate) -> bool:
+	var start_x: float = gate.get("approach_x")
+	var exit_x: float = gate.get("leave_x")
+	var kind := int(gate.get("passage"))
+	if kind >= 3:
+		return await walk_to(exit_x) and not hero.dead
+	var obstacle: StaticBody2D = gate.get("obstacle")
+	if not is_instance_valid(obstacle) or not await ground_to(start_x):
+		return false
+	var shape: Vector2 = obstacle.get_meta(&"extent")
+	var at := obstacle.global_position
+	var life := hero.health
+	var contact := false
+	match kind:
+		0:
+			if not await walk_to(at.x - 68):
+				return false
+			contact = await jump_to(at.x + shape.x * 0.47, at.y) and rides_floor(obstacle)
+		1:
+			if not await walk_to(at.x - 41):
+				return false
+			hero.controls.set_virtual_axis(1)
+			hero.controls.set_virtual_action(&"crouch", true)
+			for tick in 280:
+				await step(1)
+				if hero.crouching and hero.is_on_floor() and hero.position.x > at.x and hero.position.x < at.x + shape.x:
+					contact = true
+				if hero.position.x > at.x + shape.x + 37:
+					break
+			hero.controls.clear_virtual()
+		2:
+			var crossing: Node2D = stage.get_meta(&"forest_canopy_crossing", null)
+			if crossing == null or not await walk_to(at.x - 82):
+				return false
+			hero.controls.request_tap_jump()
+			for i in 115:
+				var target_x := at.x + 74.0
+				var stopping := hero.velocity.x * absf(hero.velocity.x) / 2200.0
+				hero.controls.set_virtual_axis(clampf((target_x - hero.position.x - stopping) / 28.0, -1.0, 1.0))
+				await step(1)
+				if rides_floor(crossing.net):
+					contact = true
+					break
+			hero.controls.clear_virtual()
+	if not contact:
+		return false
+	var crossed := await walk_to(exit_x)
+	return crossed and not hero.dead and hero.health == life
+
+
 func jump_to(x: float, floor_y: float) -> bool:
 	hero.controls.set_virtual_action(&"jump", false)
 	await step(2)
@@ -221,25 +310,44 @@ func throw_station(station: RootBridgeDefinition) -> bool:
 
 
 func _rope_intercept(current: ForestSwingingVine, following: ForestSwingingVine) -> bool:
-	var origin := hero.position + DiegoPlayer.VINE_HAND_OFFSET
-	var grip_velocity := current.velocity_at(hero.vine_climb_distance)
-	var takeoff := Vector2(clampf(320.0 + grip_velocity.x * 0.75, -510.0, 510.0),
-		-510.0 + minf(grip_velocity.y * 0.35, 0.0))
-	var boost_time := maxf(hero.tuning.run_speed - takeoff.x, 0.0) / hero.tuning.air_acceleration
-	for i in range(12, 49):
-		var t := float(i) / 60.0
-		var b := minf(t, boost_time)
-		var dx := takeoff.x * t + hero.tuning.air_acceleration * b * (t - b * 0.5)
-		var hand_at := origin + Vector2(dx, takeoff.y * t + (hero.tuning.gravity * 0.5) * t * t)
-		var tilt := following.angle_at(following.elapsed + t)
+	# La muestra incluye el primer frame físico sin gravedad de la suelta,
+	# el avance de las cuerdas previo al salto y el impulso horizontal que
+	# conserva el movimiento real de Diego. Las rutas nuevas llegan en otra
+	# fase del péndulo: no se reinicia su reloj para hacer pasar un guion.
+	var dt := 1.0 / float(Engine.physics_ticks_per_second)
+	var reach := current.length - hero.vine_climb_distance
+	var a := current.angle_at(current.elapsed + dt)
+	var knot_next := current.global_position + Vector2(sin(a), cos(a)) * reach
+	var grip := (knot_next - current.grip_global_position(hero.vine_climb_distance)) / dt
+	var v := Vector2(clampf(320.0 + grip.x * 0.75, -510.0, 510.0),
+		-510.0 + minf(grip.y * 0.35, 0.0))
+	var hand := knot_next
+	for tick in range(1, 49):
+		if tick > 1:
+			v.x = move_toward(v.x, maxf(v.x, hero.tuning.run_speed), hero.tuning.air_acceleration * dt)
+			v.y = minf(v.y + hero.tuning.gravity * dt, hero.tuning.maximum_fall_speed)
+		hand += v * dt
+		var tilt := following.angle_at(following.elapsed + tick * dt)
 		var knot := following.global_position + Vector2(sin(tilt), cos(tilt)) * following.length
-		if hand_at.distance_to(knot) < 33.0:
+		if hand.distance_to(knot) < ForestSwingingVine.HAND_REACH * 0.74:
 			return true
 	return false
 
 
 func cross_vine_ravine(crossing_index: int = 0, reposition: bool = true) -> bool:
-	# Recorrido sin teletransporte: cada salto suelta una cuerda y engancha otra.
+	# La recuperación física del barranco permite reintentar sin que el guion
+	# coloque a Diego en una cuerda ni altere la fase del balanceo.
+	for attempt in (1 if reposition else 3):
+		if await _cross_vine_once(crossing_index, reposition):
+			return true
+		if hero.dead:
+			break
+		await step(48)
+	return false
+
+
+func _cross_vine_once(crossing_index: int, reposition: bool) -> bool:
+	# Cada salto suelta una cuerda y engancha otra con una pulsación normal.
 	var crossing: ForestVineCrossing = stage.vine_crossings[crossing_index]
 	var first: ForestSwingingVine = crossing.vines[0]
 	var approach: Vector2 = crossing.global_position + Vector2(ForestVineCrossing.FIRST_VINE_X - 85.0, 600)
@@ -348,7 +456,8 @@ func _run() -> void:
 			return
 	for gate in stage.root_gates:
 		var index := int(str(gate.definition.gate_id).get_slice("_", 1))
-		if not check(await throw_station(gate.definition.stations[0]), "tramo %d: ascenso y primera diana" % index):
+		var natural := gate.has_meta(&"forest_rhythm_passage")
+		if not natural and not check(await throw_station(gate.definition.stations[0]), "tramo %d: ascenso y primera diana" % index):
 			_finish()
 			return
 		if index == 5:
@@ -360,7 +469,10 @@ func _run() -> void:
 				if not check(await throw_station(bridge.definition), "tramo %d: puente intermedio" % index):
 					_finish()
 					return
-		if gate.definition.stations.size() > 1 and not check(await throw_station(gate.definition.stations[1]), "tramo %d: segunda diana" % index):
+		if natural and not check(await cross_natural_pass(gate), "tramo %d: el nuevo paso se cruza por contacto" % index):
+			_finish()
+			return
+		if not natural and gate.definition.stations.size() > 1 and not check(await throw_station(gate.definition.stations[1]), "tramo %d: segunda diana" % index):
 			_finish()
 			return
 		if not check(gate.is_open and await walk_to(gate.position.x + 105), "tramo %d: cruzar las raíces abiertas" % index):

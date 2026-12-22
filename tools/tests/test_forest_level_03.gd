@@ -84,7 +84,8 @@ func _run() -> void:
 	var vine_index: int = 0
 	for gate in stage.root_gates:
 		var index := int(str(gate.definition.gate_id).get_slice("_", 2))
-		if not check(await throw_station(gate.definition.stations[0]), "Tramo %d: ascenso y diana real" % index):
+		var natural := gate.has_meta(&"forest_rhythm_passage")
+		if not natural and not check(await throw_station(gate.definition.stations[0]), "Tramo %d: ascenso y diana real" % index):
 			_finish()
 			return
 		if index in [3, 7, 10]:
@@ -97,7 +98,10 @@ func _run() -> void:
 				if not check(await throw_station(bridge.definition), "Tramo %d: desplegar puente" % index):
 					_finish()
 					return
-		if not check(await throw_station(gate.definition.stations[1]), "Tramo %d: segunda diana real" % index):
+		if natural and not check(await cross_natural_pass(gate), "Tramo %d: el nuevo paso se cruza por contacto" % index):
+			_finish()
+			return
+		if not natural and not check(await throw_station(gate.definition.stations[1]), "Tramo %d: segunda diana real" % index):
 			_finish()
 			return
 		if index in [3, 8, 14]:

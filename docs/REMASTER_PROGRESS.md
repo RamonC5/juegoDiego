@@ -115,3 +115,24 @@ Los ensayos Android 314 y 315 revelaron un problema al invocar la interfaz Java 
 Tras revisar las 65 parejas de guardianes, los escenarios y las secuencias de fauna se corrigen las superposiciones de raíces en las tres salidas del Bosque y el corte vertical y la vista de arena bajo las cámaras de Ruinas. Se separan las cestas del fondo. La placa de Carbonujo y el disco de Solrueda se articulan durante el golpe. La extensión de la pose se interpola al cambiar de dibujo para suavizar los saltos de Prismaleta y Turbiona. Se refuerzan la luz inferior de Trompiz y Obsidionte y las señales de Escaral y Ventisquín. El ribete de los guardianes se atenúa.
 
 Las fotos de impacto, cambios de fase y retirada ahora notifican la salud al HUD en ambas revisiones sin conceder una victoria. Las pruebas específicas pasan con 224 comprobaciones de escenarios, 193 de guardianes y 621 de fauna. La prueba de roles tempranos requiere los 60 Hz de la CI. Con 30 Hz se reproducen cuatro fallos de tiempo tanto aquí como en la base. La comparación visual usa 30 Hz solo para fijar las poses, nunca para medir fluidez. Pendientes las pruebas completas sobre este árbol, la inspección de la nueva serie y la estabilidad a 60 FPS en hardware físico.
+
+## Revisión comparativa · Bosque, Hielo y Volcán
+
+Consulta la [auditoría de las últimas tres PR](pruebas/revision-diseno/README.md).
+La matriz separa problemas visibles, física, capturas comparables y rendimiento medido.
+El estado histórico anterior de los candados no describe la versión actual: los ocho mundos, 24 fases y sus jefes permanecen disponibles desde el selector.
+
+## Ritmo dentro de cada aventura · Bosque, Cumbres de Hielo y Volcán
+
+La [matriz previa](pruebas/ritmo-aventuras/matriz-base.md) compara los encuentros
+instanciados de las 24 aventuras con la ficha de cada mundo. La [revisión de ritmo](pruebas/ritmo-aventuras/README.md)
+sustituye repeticiones de la ruta habitual de nueve fases. No añade coleccionables,
+secretos ni un segundo requisito para salir. Se revisan controles normales y espejo,
+espacio visible antes de elegir, apoyos reales, avisos por forma, recuperación y retorno.
+
+La lectura compacta encontró un refugio de 4-2 que solo aparecía al caer; el encuadre
+local anticipa la entrada sin cambiar el lienzo ancho ni los controles. La comprobación
+del Bosque con Ramón también encontró una referencia a fauna ya liberada, corregida
+y verificada al reaparecer. Son problemas que no se detectan contando únicamente pasos
+completos, dianas o metros. El APK en emulador y el juego en dispositivo físico se
+distinguen de las comprobaciones a 30 y 60 imágenes simuladas.

@@ -1,0 +1,88 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "id": "cornisa_sobre_cauce_seco",
+  "nombre": "Cornisa sobre el cauce seco",
+  "estado": "implementada",
+  "fuentes": [
+    {
+      "ruta": "docs/pruebas/ritmo-aventuras/ENCARGO.md",
+      "revision": "codex/ritmo-aventuras desde 3ba37222d5",
+      "observacion": "Sustitución de un trecho repetido en Volcán sin añadir peajes al recorrido habitual."
+    },
+    {
+      "ruta": "docs/specs/gameplay/08-volcan.md",
+      "revision": "3ba37222d5",
+      "observacion": "La intervención anterior de los puentes y la lava se mantiene."
+    },
+    {
+      "ruta": "game/features/levels/biomes/volcan_rhythm_crossing.gd",
+      "revision": "codex/ritmo-aventuras",
+      "observacion": "Ruta física en la escena de 8-3: x23895–24650 tras la compactación vigente."
+    }
+  ],
+  "objetivo": "Elegir una travesía alta con saltos entre cornisas o cambiar de postura para entrar bajo el dintel de escoria.",
+  "dependencias": [
+    {
+      "id": "movimiento_y_salto",
+      "estado": "implementada",
+      "detalle": "Física normal de movimiento y doble salto, sin botón nuevo."
+    },
+    {
+      "id": "avance_agachado",
+      "estado": "implementada",
+      "detalle": "El ajuste de postura y la consulta de techo sólido ya existen."
+    }
+  ],
+  "controles": {
+    "tactil": "Usar movimiento, salto y, en la boca baja, el arrastre abajo ya existente. Acción sigue en su zona.",
+    "teclado": "Mover, saltar o agacharse según la elección, con la asignación habitual.",
+    "mando": "Dirección y acciones existentes; no hay una orden exclusiva de la sala."
+  },
+  "aprendizaje": {
+    "presentacion": "Desde el borde firme se distinguen la parte superior de la cornisa y el hueco resguardado de abajo.",
+    "practica": "Descender a la repisa, agacharse para entrar y recuperar la postura al salir, o recorrer por encima el perfil físico del arco.",
+    "combinacion": "Llegar al aliviadero final tras variar de altura. La válvula final, el peso del Obsidionte y el anclaje se conservan."
+  },
+  "reglas": {
+    "activacion": "El brazo local del cauce ya está bajo. El techo irregular tiene colisión sólida, sin interruptor, roca fantasma ni nuevo gesto.",
+    "exito": "Llegar a la otra orilla, en ambos sentidos, por el cauce protegido o por el canto superior.",
+    "fallo": "Mientras se ve la zona de salida, un mal salto puede hacer caer al cauce. No cambia el coste de lava ni se quitan las llaves.",
+    "recuperacion": "Salir de la boca al recuperar altura o elegir el otro itinerario; si se cae fuera de los apoyos, rige la recuperación de lava habitual."
+  },
+  "feedback": [
+    "La sombra corta bajo el techo y los labios del apoyo definen el hueco que se puede recorrer agachado.",
+    "El mismo contorno de roca guía colisión y dibujo. La postura del personaje, no un cartel, muestra cuándo se cabe."
+  ],
+  "recompensa": "Continuidad entre las mismas orillas. No se requiere ningún coleccionable ni se cambia un secreto.",
+  "minutos_estimados": [
+    0.07,
+    0.3
+  ],
+  "dificultad": "Una elección de ruta legible desde un banco firme, con espacio de rectificación. La medida humana en móvil queda pendiente.",
+  "persistencia": {
+    "al_morir": "Se conserva la colección, las llaves del intento y el farol previo. Si procede, se rearma el cuerpo móvil posterior.",
+    "al_cerrar": "Se reinicia el intento, no el progreso permanente.",
+    "al_rejugar": "La misma topología y las mismas llaves e identificadores; no guarda la elección de ruta."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "La altura física, los cantos y siluetas y la postura informan también en gris.",
+    "equivalencia_visual_sonora": "El paso es comprensible sin sonido. No requiere oír un aviso para actuar.",
+    "legibilidad_movil": "Señales grandes y destinos visibles. El contraste se comprueba en capturas; el móvil físico sigue pendiente.",
+    "ajustes_control": "Conserva espejo, cruceta, gesto de agacharse, dos saltos y modo de movimiento reducido."
+  },
+  "validacion": {
+    "funcional": [
+      "Sin agacharse el contacto con el techo impide avanzar; verificar que al soltar abajo sigue agachado y recupera postura al salir.",
+      "Comprobar ida por abajo, vuelta por arriba y arrastres táctiles en ambos lados."
+    ],
+    "jugando": [
+      "Recorrer desde el inicio la rama principal y la alternativa, comprobar reintento y medir con cadencia simulada a 30/60."
+    ],
+    "evidencias": [
+      "tools/tests/test_volcan_rhythm.gd",
+      "tools/tests/test_world_08.gd",
+      "docs/pruebas/ritmo-aventuras/volcan.md"
+    ]
+  }
+}

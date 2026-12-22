@@ -2,7 +2,11 @@ extends Node2D
 ## Una caída por aproximación: la edad del nivel no decide si golpea.
 ## El mismo hielo que se ve caer ocupa el volumen de impacto; los restos
 ## se apagan o quedan apoyados en la pista como rampa física.
-const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
+const SURFACE := preload("res://game/features/levels/biomes/ice_surface_art.gd")
+const CAVE := preload("res://game/assets/textures/environments/cumbres_de_hielo/gruta_glaciar_v002.webp")
+const ICE := preload("res://game/assets/textures/environments/cumbres_de_hielo/carambano_v002.webp")
+const ICE_WIDTH := 60.0
+const ICE_TIP_FRACTION := 0.48
 const WARNING_TIME := 0.62
 const DECISION_VARIANT := 2
 const DECISION_SNOW := Rect2(-290.0, 0.0, 150.0, 12.0)
@@ -44,6 +48,24 @@ func configure(target: ForestStage, at: float, ramp: bool, number: int) -> void:
 func _ready() -> void:
 	z_index = 1
 	process_physics_priority = -4
+	# Fondo propio, sin muros superpuestos al recorrido. Se dibuja una vez;
+	# la estalactita, y no toda la masa del glaciar, cambia al procesar.
+	var ceiling := Sprite2D.new()
+	ceiling.name = "EstratoGlaciarPintado"
+	ceiling.z_index = -2
+	ceiling.centered = false
+	ceiling.texture = CAVE
+	var mass := 572.0 + 44.0 * float(variant % 3)
+	# Este estrato nace dentro del macizo del refugio, no flotando delante.
+	var is_refuge := variant == DECISION_VARIANT
+	var width := mass + (72.0 if is_refuge else 0.0)
+	var vertical := mass + (128.0 if is_refuge else 0.0)
+	ceiling.position = Vector2(-width * 0.54, -377.0 - vertical * 0.163)
+	ceiling.scale = Vector2(width, vertical) / CAVE.get_width()
+	if variant % 2:
+		ceiling.flip_h = true
+		ceiling.position.x = -width * 0.46
+	add_child(ceiling)
 	if keep_ramp:
 		_root = StaticBody2D.new()
 		_root.name = "RestosDeHielo"
@@ -111,13 +133,17 @@ func _physics_process(delta: float) -> void:
 		# Anticipar el sprint que acaba de iniciar: usar solo la velocidad
 		# instantánea acortaba el aviso cuando aún se estaba acelerando.
 		var horizon := minf(595.0, travel * (WARNING_TIME + DROP_TIME) + maxf(103.0, travel * lead))
-		if approach > 83.0 and absf(feet.y) < 198.0 and distance > 205.0 and distance < horizon:
+		if approach > 83.0 and absf(feet.y) < 198.0 and distance > 205.0 and distance < horizon and _impact_visible():
 			_transition(State.WARNING)
 			if _is_briefing:
 				_is_briefing = false
 				stage.hint_requested.emit("La gruta de carámbanos · Mira la sombra. Cuando el hielo toque el suelo, salta por encima de las esquirlas.")
 		return
 	if state == State.WARNING and not _impact_visible():
+		# Nunca reanudar un aviso al que solo le quede una fracción de segundo.
+		if elapsed > 0.0:
+			elapsed = 0.0
+			queue_redraw()
 		return
 	if state == State.REST:
 		if keep_ramp and not _debris_live and (absf(feet.x) > 109.0 or feet.y < -41.0):
@@ -137,9 +163,12 @@ func _physics_process(delta: float) -> void:
 		State.FALLING:
 			var previous_tip := _tip(previous)
 			var tip := _tip(elapsed)
-			# Unión de ambas posiciones: ni un impulso lateral ni un frame
-			# lento hacen que el personaje atraviese la caída sin contacto.
-			_strike(hero, feet, Rect2(-20.0, previous_tip - LENGTH, 40.0, tip - previous_tip + LENGTH))
+			# Tres secciones inscriben su silueta, no la caja transparente
+			# del sprite. Cada una barre su propio desplazamiento.
+			var drop := tip - previous_tip
+			_strike(hero, feet, Rect2(-21.0, previous_tip - 101.0, 40.0, drop + 26.0))
+			_strike(hero, feet, Rect2(-12.0, previous_tip - 75.0, 21.0, drop + 40.0))
+			_strike(hero, feet, Rect2(-5.0, previous_tip - 35.0, 9.0, drop + 35.0))
 			if elapsed >= DROP_TIME:
 				_transition(State.IMPACT)
 		State.IMPACT:
@@ -177,7 +206,11 @@ func _strike(hero: DiegoPlayer, feet: Vector2, danger: Rect2) -> void:
 	# Tronco y pies de la cápsula; el espray decorativo no golpea.
 	var profile := Rect2(feet - Vector2(13.0, 64.0 if hero.crouching else 90.0),
 		Vector2(26.0, 60.0 if hero.crouching else 86.0))
-	if danger.intersects(profile) and hero.take_damage(global_position):
+	var overlap := danger.intersection(profile)
+	if not overlap.has_area() or not get_viewport_rect().has_point(
+		get_global_transform_with_canvas() * overlap.get_center()):
+		return
+	if hero.take_damage(global_position):
 		_struck = true
 
 
@@ -237,127 +270,60 @@ func supports(feet: Vector2) -> bool:
 
 
 func _draw() -> void:
-	var roof_left := -181.0 - (variant % 3) * 13.0
-	var roof_right := 185.0 + (variant % 2) * 23.0
-	# El glaciar nace fuera de cámara. Una hilera plana y aislada parecía
-	# una plataforma flotante, no el techo que sostiene los carámbanos.
-	var ceiling := PackedVector2Array([Vector2(roof_left - 34, -814), Vector2(roof_right + 46, -814),
-		Vector2(roof_right + 28, -643), Vector2(roof_right - 11, -568),
-		Vector2(roof_right - 36, -493), Vector2(roof_right - 24, -436),
-		Vector2(99, -421), Vector2(66, -409), Vector2(29, -415), Vector2(-8, -389),
-		Vector2(-56, -412), Vector2(-95, -408), Vector2(roof_left + 24, -441),
-		Vector2(roof_left + 39, -507), Vector2(roof_left + 8, -581), Vector2(roof_left - 10, -676)])
-	ART.facet(self, ceiling, Rect2(roof_left - 35, -815, roof_right - roof_left + 82, 427.0),
-		ART.GLACIER, Color("566d8c"), Color("a4d5e7"))
-	var vein := PackedVector2Array([Vector2(-61, -657), Vector2(-31, -593),
-		Vector2(-46, -552), Vector2(-13, -510), Vector2(17, -477),
-		Vector2(5, -438), Vector2(-8, -389)])
-	draw_polyline(vein, Color("5e91b0a8"), 3.2, true)
-	draw_polyline(vein, Color("c2dfe59c"), 1.15, true)
-	draw_polyline(PackedVector2Array([Vector2(roof_left + 25, -442), Vector2(-95, -408),
-		Vector2(-56, -412), Vector2(-8, -389), Vector2(29, -415), Vector2(66, -409),
-		Vector2(roof_right - 24, -436)]), Color("cde9f2"), 2.0, true)
-	_draw_icicle(Vector2(-96, -411), 13.0, 36.0, Color("9acad5"))
-	_draw_icicle(Vector2(82, -415), 17.0, 45.0, Color("a3d8e6"))
-	_draw_icicle(Vector2(115, -424), 7.0, 22.0, Color("b0d7e3"))
-	if state == State.HANGING or state == State.WARNING or state == State.FALLING:
-		var tip := _tip(elapsed if state == State.FALLING else 0.0)
-		var tension := clampf(elapsed / WARNING_TIME, 0.0, 1.0) if state == State.WARNING else 0.0
-		var wiggle := sin(tension * TAU * 2.2) * tension * 3.2 if state == State.WARNING else 0.0
-		_draw_icicle(Vector2(wiggle, tip - LENGTH), 28.0, LENGTH, Color("b1e6f4"))
-		if state == State.WARNING:
-			var fracture := PackedVector2Array([Vector2(-32, -411), Vector2(-21, -402), Vector2(-23, -393),
-				Vector2(-15, -381), Vector2(-5, -388), Vector2(5, -372), Vector2(21, -385), Vector2(28, -388)])
-			draw_polyline(fracture, Color("102b43d9"), 8.0, true)
-			draw_polyline(fracture, Color("ffe6a3"), 3.1 + 1.25 * tension, true)
-			draw_line(Vector2(-21, -402), Vector2(-41, -423), Color("ffe8c9"), 2.6, true)
-			draw_line(Vector2(-5, -388), Vector2(2, -408), Color("ffe8c9"), 2.5, true)
-			for i in 7:
-				var p := fmod(tension * 3.4 + float(i) * 0.193, 1.0)
-				var drop := Vector2(wiggle + sin(float(i) * 2.4) * (1.3 + p * 13.0), -277 + p * p * 220.0)
-				var ink := Color(0.66, 0.88, 1.0, 1.0 - p * 0.74)
-				draw_line(drop - Vector2(0, 2.3 + p * 6.0), drop, ink, 2.6, true)
-				draw_circle(drop, 1.5 + float(i % 3) * 0.37, Color(0.91, 0.98, 1.0, ink.a), true, -1.0, true)
-	if variant == DECISION_VARIANT:
-		# A small stone overhang is outside the impact/patrol volume. It
-		# marks the optional stopping bay without adding a wall or input.
-		var brow := PackedVector2Array([Vector2(-414, -626), Vector2(-251, -608), Vector2(-154, -534),
-			Vector2(-186, -439), Vector2(-214, -351), Vector2(-200, -274), Vector2(-147, -194),
-			Vector2(-168, -158), Vector2(-235, -148), Vector2(-311, -139), Vector2(-342, -152),
-			Vector2(-355, -177), Vector2(-366, -289), Vector2(-394, -404)])
-		ART.facet(self, brow, Rect2(-414, -626, 269, 487), ART.GLACIER, Color("82a8c3"), Color("344967"))
-		draw_polyline(PackedVector2Array([Vector2(-359, -539), Vector2(-337, -438), Vector2(-313, -380),
-			Vector2(-304, -276), Vector2(-274, -223), Vector2(-266, -179), Vector2(-253, -151)]),
-			Color("b3d3e48c"), 2.4, true)
-		draw_polyline(PackedVector2Array([Vector2(-362, -287), Vector2(-343, -268), Vector2(-349, -215),
-			Vector2(-341, -184), Vector2(-315, -158), Vector2(-289, -143)]), Color("597b9aa8"), 2.0, true)
-		draw_polyline(PackedVector2Array([Vector2(-342, -152), Vector2(-311, -139), Vector2(-235, -148),
-			Vector2(-168, -158)]), Color("a6cde0a8"), 2.0, true)
 	if state in [State.WARNING, State.FALLING, State.IMPACT]:
 		_draw_impact_warning()
-	if state == State.FALLING:
-		var tip := _tip(elapsed)
-		# Dos estelas cortas siguen la punta real; no ocupan el hueco
-		# entero como un peligro ficticio ni alteran su barrido de impacto.
-		for side in [-1, 1]:
-			var edge := float(side) * 23.0
-			draw_line(Vector2(edge, tip - 62.0), Vector2(edge - side * 4.0, tip - 11.0),
-				Color("daf5ffc0"), 2.2, true)
+	if state in [State.HANGING, State.WARNING, State.FALLING]:
+		var tip := _tip(elapsed if state == State.FALLING else 0.0)
+		var tension := clampf(elapsed / WARNING_TIME, 0.0, 1.0) if state == State.WARNING else 0.0
+		var sway := sin(tension * TAU * 2.2) * tension * 2.9
+		draw_texture_rect(ICE, Rect2(sway - ICE_WIDTH * ICE_TIP_FRACTION, tip - LENGTH, ICE_WIDTH, LENGTH), false)
+		if state == State.WARNING:
+			var root_crack := PackedVector2Array([Vector2(-30, -397), Vector2(-17, -389),
+				Vector2(-10, -393), Vector2(-3, -383), Vector2(9, -391), Vector2(26, -396)])
+			draw_polyline(root_crack, Color("152839"), 7.0, true)
+			draw_polyline(root_crack, Color("edf7eb"), 2.6 + tension * 1.5, true)
+			for i in 5:
+				var p := fmod(tension * 3.1 + float(i) * 0.227, 1.0)
+				var drop := Vector2(sway + sin(float(i) * 2.5) * (2.0 + p * 13.0), -278.0 + p * p * 229.0)
+				var alpha := 1.0 - p * 0.46
+				draw_line(drop - Vector2(0, 4.0 + p * 7.0), drop, Color(0.13, 0.25, 0.38, alpha), 6.4, true)
+				draw_line(drop - Vector2(0, 3.0 + p * 5.0), drop, Color(0.88, 0.97, 1.0, alpha), 3.2, true)
+		elif state == State.FALLING:
+			for side: int in [-1, 1]:
+				var x := float(side) * 31.0
+				draw_line(Vector2(x, tip - 75.0), Vector2(x - side * 4.0, tip - 42.0), Color("e6f4facd"), 2.2, true)
 	if state == State.IMPACT:
 		var t := clampf(elapsed / IMPACT_TIME, 0.0, 1.0)
-		for i in 9:
-			var h := float(i - 4)
-			var p := Vector2(h * (5.0 + t * 9.0), -t * (1.0 - t) * (100.0 - absf(h) * 9.0))
-			_draw_icicle(p, 3.0 + float(i % 3) * 1.4, 9.0 + float(i % 4) * 3.0, Color(0.7, 0.89, 0.98, 1.0 - t * 0.6))
+		for i in 7:
+			var h := float(i - 3)
+			var p := Vector2(h * (6.0 + t * 9.0), -t * (1.0 - t) * (144.0 - absf(h) * 14.0))
+			SURFACE.chip(self, p, 6.0 + float(i % 3) * 2.9, h * 0.5 + t * 2.5, 1.0 - t * 0.79)
 	if variant == 0:
-		var a := UPPER_RUN.position
-		var b := Vector2(UPPER_RUN.end.x, a.y)
-		var rock := PackedVector2Array([a, b, b + Vector2(-24, 15), a.lerp(b, 0.63) + Vector2(0, 29),
-			a.lerp(b, 0.30) + Vector2(0, 34), a + Vector2(11, 12)])
-		ART.facet(self, rock, UPPER_RUN.grow(15), ART.GLACIER, Color("a4dded"), Color("526d96"))
-		draw_line(a, b, Color("c7f5ff"), 2.0, true)
+		SURFACE.ledge(self, UPPER_RUN, 3.0)
 	if state == State.REST and _debris_live:
-		var heap := PackedVector2Array(RAMP)
-		heap.append(Vector2(-87, 9))
-		ART.facet(self, heap, Rect2(-88, -36, 174, 45), ART.GLACIER, Color("def9ff"), Color("6fabc6"))
-		draw_polyline(PackedVector2Array(RAMP), Color("c7f5ff"), 2.1, true)
+		SURFACE.glacier(self, PackedVector2Array(RAMP), PackedFloat32Array([10, 25, 44, 37, 10]), 5.0)
 
 
 func _draw_impact_warning() -> void:
-	# La huella es una elipse proyectada sobre el piso, con barras de
-	# lectura por forma. Su anchura interior coincide con las esquirlas.
+	# Sombra direccional de la punta, legible aun en escala de grises.
+	# La mancha se concentra, no crece por fuera del corredor que impacta.
 	var progress := clampf(elapsed / WARNING_TIME, 0.0, 1.0) if state == State.WARNING else 1.0
-	var width := lerpf(39.0, 49.0, progress)
+	var width := lerpf(48.0, 39.0, progress)
 	var shadow := PackedVector2Array()
-	var rim := PackedVector2Array()
-	for i in 25:
-		var angle := TAU * float(i) / 24.0
-		var point := Vector2(cos(angle) * width, -2.0 + sin(angle) * 10.5)
-		shadow.append(point)
-		rim.append(point)
-	shadow.remove_at(shadow.size() - 1)
-	draw_colored_polygon(shadow, Color("112946df"))
-	draw_polyline(rim, Color("ffe39f"), 2.8, true)
-	var slashes := PackedVector2Array()
-	for i in [-2, -1, 0, 1, 2]:
-		var x := float(i) * 13.6
-		slashes.append(Vector2(x - 4.0, -6.5))
-		slashes.append(Vector2(x + 3.5, 2.7))
-	draw_multiline(slashes, Color(1.0, 0.93, 0.73, 0.74 + progress * 0.22), 2.35, true)
+	for i in 28:
+		var angle := TAU * float(i) / 28.0
+		shadow.append(Vector2(cos(angle) * width, 3.8 + sin(angle) * 9.0))
+	draw_colored_polygon(shadow, Color("182838ec"))
 	if state == State.WARNING:
-		for side in [-1, 1]:
-			var x := float(side) * (width + 4.0)
-			var corner := PackedVector2Array([Vector2(x + side * 17, -10),
-				Vector2(x + side * 4, -10), Vector2(x, -6)])
-			draw_polyline(corner, Color("13253e"), 5.4, true)
-			draw_polyline(corner, Color("ffe6ae"), 2.3, true)
-
-
-func _draw_icicle(at: Vector2, width: float, length: float, light: Color) -> void:
-	var face := PackedVector2Array([at + Vector2(-width, -3), at + Vector2(width * 0.68, 0),
-		at + Vector2(width * 0.34, length * 0.54), at + Vector2(width * 0.06, length),
-		at + Vector2(-width * 0.48, length * 0.43)])
-	ART.facet(self, face, Rect2(at.x - width, at.y - 5, width * 2.0, length + 8.0),
-		ART.GLACIER, light, Color(0.68, 0.89, 1.0, light.a))
-	draw_line(at + Vector2(-width * 0.22, 4), at + Vector2(width * 0.06, length * 0.90),
-		Color(0.85, 0.98, 1.0, light.a * 0.72), 1.2, true)
+		# La línea de agua se abre a ras de pista y junta las gotas con
+		# su sombra; no parece un pico o una plataforma sobre el suelo.
+		var size := lerpf(9.0, 23.0, progress)
+		var splash := PackedVector2Array()
+		for i in range(-4, 5):
+			var k := float(i) * 0.25
+			splash.append(Vector2(k * size, 3.0 + 5.0 * cos(k * PI * 0.5)))
+		draw_polyline(splash, Color("e9f4f3"), 3.0, true)
+	for side: int in [-1, 1]:
+		var inner := Vector2(float(side) * width * 0.67, -3.0)
+		var outer := Vector2(float(side) * width * 0.95, 4.0)
+		draw_line(inner, outer, Color("f6ead2"), 3.1, true)

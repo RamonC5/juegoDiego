@@ -619,8 +619,10 @@ func _start_jump(in_air: bool) -> void:
 			var contact := get_slide_collision(i)
 			var branch := contact.get_collider() as ForestSpringBranch
 			if branch != null and contact.get_normal().y < -0.7:
-				velocity.y = -branch.rebound()
-				spring_jump = true
+				var impulse := branch.rebound()
+				if impulse > 0.0:
+					velocity.y = -impulse
+					spring_jump = true
 				break
 	_buffer = 0.0
 	_coyote = 0.0

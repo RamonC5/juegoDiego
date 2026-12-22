@@ -9,8 +9,12 @@ const BEST_START := 0.13
 const BEST_END := 0.53
 const SUPPORT_WIDTH := 154.0
 
+const FINISH := preload("res://game/features/levels/biomes/forest_mechanism_finish.gd")
 const _SOURCE := Rect2(0.007, 0.26, 0.987, 0.52)
 var stage: ForestStage
+var teaches_recovery := false
+var illustrated_limb := false
+var _used_landing := false
 var anchor_side := -1.0
 var rest_position: Vector2
 var _load_time := 0.0
@@ -49,11 +53,22 @@ func carries(hero: DiegoPlayer) -> bool:
 	return false
 
 
+func recovery_open() -> bool:
+	return not _used_landing and _load_time >= BEST_START and _load_time <= BEST_END
+
+
 func rebound() -> float:
-	var timed := _load_time >= BEST_START and _load_time <= BEST_END
+	if _used_landing:
+		return 0.0
+	var timed := recovery_open()
+	if teaches_recovery:
+		_used_landing = true
 	_boosted = timed
 	_release = 0.34
 	queue_redraw()
+	# Zero leaves the player's ordinary jump, including short-jump release.
+	if teaches_recovery and not timed:
+		return 0.0
 	return TIMED_IMPULSE if timed else EASY_IMPULSE
 
 
@@ -65,6 +80,8 @@ func _physics_process(delta: float) -> void:
 	if not loaded and not was_loaded and not was_releasing and absf(_dip) < 0.01:
 		return
 	_load_time = minf(_load_time + delta, 1.0) if loaded else 0.0
+	if not loaded:
+		_used_landing = false
 	_release = maxf(0.0, _release - delta)
 	var target := 0.0
 	if _release > 0.0:
@@ -81,6 +98,7 @@ func _physics_process(delta: float) -> void:
 
 
 func reset_motion() -> void:
+	_used_landing = false
 	_load_time = 0.0
 	_release = 0.0
 	_dip = 0.0
@@ -96,8 +114,12 @@ func _draw() -> void:
 	# Dibujar por tramos de UV continuos: no se reescala una tabla plana ni
 	# se anima todo el árbol. El verde sobre los brotes acompaña al movimiento.
 	const STRIPS := 12
-	var bright := _boosted and _release > 0.0 or (_load_time >= BEST_START and _load_time <= BEST_END)
+	var bright := _boosted and _release > 0.0 or recovery_open()
 	var tint := Color(1.11, 1.09, 0.88) if bright else Color.WHITE
+	if illustrated_limb:
+		_draw_illustrated_limb(tint)
+		draw_set_transform(Vector2.ZERO)
+		return
 	var colors := PackedColorArray([tint, tint, tint, tint])
 	for i in STRIPS:
 		var t0 := float(i) / STRIPS
@@ -111,7 +133,59 @@ func _draw() -> void:
 		draw_polygon(PackedVector2Array([a, b, b + Vector2(0.0, h1), a + Vector2(0.0, h0)]),
 			colors, PackedVector2Array([Vector2(x0, _SOURCE.position.y), Vector2(x1, _SOURCE.position.y),
 				Vector2(x1, _SOURCE.end.y), Vector2(x0, _SOURCE.end.y)]), RootBridge.TEXTURE)
+	if teaches_recovery:
+		_draw_recovery_leaves()
 	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_illustrated_limb(tint: Color) -> void:
+	const STRIPS := 12
+	# El borde opaco del musgo coincide con el apoyo. La madera del extremo
+	# rígido anula el desplazamiento del cuerpo; el extremo sí cede con él.
+	var height := 94.0
+	var art := Rect2(-159.0, -height * FINISH.RIM, 246.0, height)
+	for i in STRIPS:
+		var a := float(i) / STRIPS
+		var b := float(i + 1) / STRIPS
+		FINISH.branch_ribbon(self, art, a, b,
+			-_dip * (1.0 - smoothstep(0.0, 0.43, a)),
+			-_dip * (1.0 - smoothstep(0.0, 0.43, b)), tint)
+	if teaches_recovery:
+		_draw_recovery_shoots()
+
+
+func _draw_recovery_shoots() -> void:
+	# Dos brotes de la rama se abren cuando la madera recupera altura.
+	# La silueta cambia también en gris; no es un contador ni una chispa.
+	var outside := clampf(_load_time / BEST_START, 0.0, 1.0) * 0.18
+	var opening := 1.0 if recovery_open() else outside
+	var origin := Vector2(58.0, 0.0)
+	var source := Rect2(31, 0, 109, 87)
+	for side: float in [-1.0, 1.0]:
+		draw_set_transform(Vector2(-anchor_side * origin.x, origin.y),
+			-anchor_side * (side * lerpf(0.50, 1.04, opening) + 0.22),
+			Vector2(-anchor_side * side, 1.0))
+		var size := lerpf(18.0, 31.0, opening)
+		draw_texture_rect_region(preload("res://game/assets/textures/environments/bosque_esmeralda/mechanisms/canopy_bud_v003.webp"),
+			Rect2(-size * 0.67, -size, size, size * 0.86), source,
+			Color("bcaf75").lerp(Color("f6f7c8"), opening), false, true)
+	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_recovery_leaves() -> void:
+	# Two shoots open with the branch: their silhouette, not only their hue,
+	# distinguishes the timing window without a UI counter or extra input.
+	var opening := 1.0 if recovery_open() else 0.18
+	var stalk := Vector2(63.0, -6.0)
+	var stem := stalk + Vector2(3.0, -14.0 - 4.0 * opening)
+	draw_line(stalk, stem, Color("7eab36"), 3.2, true)
+	for side in [-1.0, 1.0]:
+		var leaf_tip := stem + Vector2(side * lerpf(3.0, 17.0, opening), -11.0 + opening * 4.5)
+		var rib := stem.lerp(leaf_tip, 0.56)
+		var pane := PackedVector2Array([stem, rib + Vector2(side * 3.0, -4.0), leaf_tip,
+			rib + Vector2(-side * 2.5, 3.5)])
+		draw_colored_polygon(pane, Color("e9ee9e") if recovery_open() else Color("8ba94c"))
+		draw_line(stem, leaf_tip, Color("525d2a"), 1.2, true)
 
 
 func _strand(t: float) -> Vector2:

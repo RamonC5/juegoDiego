@@ -8,6 +8,7 @@ const PRESS_SECONDS := 0.23
 const FILL_SECONDS := 0.68
 const COOL_FINISH := Color("acd1ca")
 const DRIVE_FINISH := Color("ffd597")
+const FOUNDRY := preload("res://game/features/levels/biomes/volcan_foundry_art.gd")
 const COPPER := Color("c48c5c")
 const DARK_PIPE := Color("382830")
 
@@ -52,9 +53,9 @@ func _ready() -> void:
 		var dual := phase_number > 1
 		for side in [-1, 1]:
 			var bank := left_bank if side < 0 else right_bank
-			_add_valve(bank + float(side) * (157.0 if dual else 73.0), COOL)
+			_add_valve(bank + float(side) * _valve_offset(side, COOL, dual), COOL)
 			if dual:
-				_add_valve(bank + float(side) * 65.0, DRIVE)
+				_add_valve(bank + float(side) * _valve_offset(side, DRIVE, true), DRIVE)
 		var fractions := [0.18, 0.5, 0.82] if chamber_index % 2 == 0 else [0.22, 0.5, 0.78]
 		if span > 1000.0:
 			fractions = [0.125, 0.275, 0.425, 0.575, 0.725, 0.875]
@@ -91,6 +92,19 @@ func _ready() -> void:
 	_build_coils(_drive_surfaces, _drive_pistons, true)
 	stage.biome_respawned.connect(_on_respawn)
 	queue_redraw()
+
+
+func _valve_offset(side: int, valve_mode: int, dual: bool) -> float:
+	# El banco x6288–6608 une dos cámaras de 8-2. Cuatro peanas
+	# explícitas a 80 px: el mismo arrastre no puede alcanzar dos radios
+	# de 38 px. Los centros exteriores conservan 40 px de banco firme.
+	if stage._authored_campaign and phase_number == 2 and (
+			(side == 1 and is_equal_approx(right_bank, 6288.0))
+			or (side == -1 and is_equal_approx(left_bank, 6608.0))):
+		return 40.0 if valve_mode == DRIVE else 120.0
+	if valve_mode == DRIVE:
+		return 65.0
+	return 157.0 if dual else 73.0
 
 
 func _install_bridge_finale() -> void:
@@ -362,16 +376,39 @@ func _draw_diversion(span: float) -> void:
 	# El cauce y su contacto se dibujan en el campo común de lava.
 	# Solo se conservan aquí las piezas de la compuerta del aliviadero.
 	if mode == COOL:
-		var sluice := Rect2(left_bank + span * 0.5 - 45, 668, 90, surface - 641.0)
-		ART.slab(self, sluice, ART.IRON, Color("956b54"))
-		draw_line(sluice.get_center() - Vector2(0, sluice.size.y * 0.5), Vector2(sluice.get_center().x, surface),
-			Color("de653baf"), 7.0, true)
+		if finale:
+			# El desagüe entra en la pared de salida. No hay un panel plano
+			# atravesando el camino inferior ni una arista falsa para saltar.
+			_draw_final_sluice(surface)
+		else:
+			var sluice := Rect2(left_bank + span * 0.5 - 45, 668, 90, surface - 641.0)
+			ART.slab(self, sluice, ART.IRON, Color("956b54"))
+			draw_line(sluice.get_center() - Vector2(0, sluice.size.y * 0.5), Vector2(sluice.get_center().x, surface),
+				Color("de653baf"), 7.0, true)
 		for i in _basalt_decks.size():
 			var deck := surfaces[i]
 			if _basalt_decks[i].collision_layer == 0:
 				continue
 			ART.slab(self, deck, ART.OBSIDIAN, Color("b4a094"))
 			ART.physical_edge(self, deck.position, Vector2(deck.end.x, deck.position.y), Color("423139"), Color("d9b8a5"))
+
+
+func _draw_final_sluice(surface: float) -> void:
+	var at := Vector2(right_bank - 48.0, 704.0)
+	var depth := maxf(surface - at.y, 13.0)
+	var face := PackedVector2Array([at + Vector2(-39, 19), at + Vector2(-9, 0), at + Vector2(49, 0),
+		at + Vector2(49, depth + 5.0), at + Vector2(-39, depth)])
+	var area := Rect2(at.x - 39.0, at.y, 88.0, depth + 6.0)
+	ART.facet(self, face, area, ART.OBSIDIAN, Color("67535e"), Color("a45a49"))
+	var intake := at + Vector2(3.0, 25.0)
+	draw_line(intake, Vector2(intake.x, surface - 1.0), Color("3c2b36"), 28.0, true)
+	var glow := sin(_pressure * PI) * 0.38 + 0.35
+	draw_line(intake, Vector2(intake.x, surface - 1.0), Color(0.83, 0.41, 0.20, glow), 12.0, true)
+	for x in [-12.0, 0.0, 12.0]:
+		var a := intake + Vector2(x, -6.0)
+		FOUNDRY.girder(self, a, a + Vector2(0, 27.0), 6.0, Color("7e645b"))
+	ART.rivet(self, intake + Vector2(-25.0, 0.0), 4.0, Color("9a7766"))
+	ART.rivet(self, intake + Vector2(25.0, 0.0), 4.0, Color("9a7766"))
 
 
 func _pipe(points: PackedVector2Array, active: bool, buried: bool = false) -> void:

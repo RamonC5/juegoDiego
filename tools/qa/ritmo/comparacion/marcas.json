@@ -1,0 +1,220 @@
+{
+  "world_01_level_01": [
+    {
+      "id": "lomo de raíz",
+      "at": [
+        24015,
+        517
+      ],
+      "branch": true
+    },
+    {
+      "id": "copa de salida",
+      "at": [
+        24075,
+        339
+      ],
+      "branch": true
+    },
+    {
+      "id": "rama elástica",
+      "at": [
+        23804,
+        529
+      ]
+    }
+  ],
+  "world_01_level_02": [
+    {
+      "id": "fruta hacia la copa",
+      "at": [
+        7477,
+        371
+      ],
+      "branch": true
+    },
+    {
+      "id": "boca del tronco",
+      "at": [
+        8030,
+        527
+      ],
+      "branch": true
+    },
+    {
+      "id": "salida baja",
+      "at": [
+        8194,
+        600
+      ]
+    }
+  ],
+  "world_01_level_03": [
+    {
+      "id": "rama hacia liana",
+      "at": [
+        11931,
+        359
+      ],
+      "branch": true
+    },
+    {
+      "id": "raíz bajo red",
+      "at": [
+        12105,
+        553
+      ],
+      "branch": true
+    },
+    {
+      "id": "entrada de recuperación",
+      "at": [
+        11940,
+        566
+      ]
+    }
+  ],
+  "world_04_level_01": [
+    {
+      "id": "labio de impulso",
+      "at": [
+        13369,
+        530
+      ],
+      "branch": true
+    },
+    {
+      "id": "roca intermedia",
+      "at": [
+        13391,
+        471
+      ],
+      "branch": true
+    },
+    {
+      "id": "meseta de reunión",
+      "at": [
+        13590,
+        364
+      ]
+    }
+  ],
+  "world_04_level_02": [
+    {
+      "id": "orilla de salto",
+      "at": [
+        12150,
+        600
+      ],
+      "branch": true
+    },
+    {
+      "id": "nicho inferior",
+      "at": [
+        12295,
+        677
+      ],
+      "branch": true
+    },
+    {
+      "id": "salida de pasarela asentada",
+      "at": [
+        12535,
+        677
+      ]
+    }
+  ],
+  "world_04_level_03": [
+    {
+      "id": "arista alta",
+      "at": [
+        18140,
+        466
+      ],
+      "branch": true
+    },
+    {
+      "id": "carril bajo",
+      "at": [
+        18140,
+        585
+      ],
+      "branch": true
+    }
+  ],
+  "world_08_level_01": [
+    {
+      "id": "primera roca alta",
+      "at": [
+        15070,
+        551
+      ],
+      "branch": true
+    },
+    {
+      "id": "roca fría inferior",
+      "at": [
+        15220,
+        665
+      ],
+      "branch": true
+    },
+    {
+      "id": "reunión oriental",
+      "at": [
+        15579,
+        600
+      ]
+    }
+  ],
+  "world_08_level_02": [
+    {
+      "id": "pistón en el andén",
+      "at": [
+        20119,
+        651
+      ]
+    },
+    {
+      "id": "repisa alta",
+      "at": [
+        20320,
+        482
+      ],
+      "branch": true
+    },
+    {
+      "id": "repisa al pie",
+      "at": [
+        20320,
+        649
+      ],
+      "branch": true
+    }
+  ],
+  "world_08_level_03": [
+    {
+      "id": "paso por encima",
+      "at": [
+        24255,
+        519
+      ],
+      "branch": true
+    },
+    {
+      "id": "paso bajo escoria",
+      "at": [
+        24255,
+        682
+      ],
+      "branch": true
+    },
+    {
+      "id": "boca de la galería",
+      "at": [
+        24114,
+        618
+      ]
+    }
+  ]
+}

@@ -102,8 +102,11 @@ func _verify_windy_shortcuts(id: String) -> void:
 		var vine: ForestSwingingVine = route.vine
 		for direction in [1.0, -1.0]:
 			var crossed := await _cross_root_by_vine(gate, vine, direction)
-			_assert(crossed and not gate.is_open and not gate._shape.disabled
-				and gate.activated.is_empty(), "%s %s %.0f: cruza la raíz con gestos sin romper las dianas (%s)"
+			# La alternativa aérea sigue usando agarre y apoyos reales
+			# también en el tramo del Trompiz, ahora sin portón debajo.
+			var expected_gate := (gate.is_open and gate._shape == null) if gate.has_meta(&"forest_rhythm_passage") else (not gate.is_open and not gate._shape.disabled)
+			_assert(crossed and expected_gate and gate.activated.is_empty(),
+				"%s %s %.0f: cruza la raíz con gestos sin romper las dianas (%s)"
 				% [id, gate.definition.gate_id, direction, hero.position])
 
 

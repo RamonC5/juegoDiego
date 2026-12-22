@@ -24,6 +24,11 @@
       "ruta": "docs/specs/gameplay/08-volcan.md",
       "revision": "d68cad0",
       "observacion": "Intervención en la ruta real de los puentes; los secretos y sus tótems no se modifican."
+    },
+    {
+      "ruta": "docs/pruebas/ritmo-aventuras/volcan.md",
+      "revision": "codex/ritmo-aventuras desde 3ba37222d5",
+      "observacion": "Un relevo intermedio con prueba en ruta; las estimaciones del documento no son tiempos simulados ni de primera partida."
     }
   ],
   "mundo_id": "world_08",
@@ -33,8 +38,8 @@
     "world_08_level_02"
   ],
   "dinamicas_nuevas_obligatorias": [
-    "basalto_termico_obsidiana",
-    "puentes_basculantes_obsidiana"
+    "puentes_basculantes_obsidiana",
+    "cornisa_sobre_cauce_seco"
   ],
   "segmentos": [
     {
@@ -59,9 +64,10 @@
         1.57
       ],
       "dinamicas": [
-        "basalto_termico_obsidiana"
+        "basalto_termico_obsidiana",
+        "doble_exhalacion_obsidiana"
       ],
-      "proposito": "Leer el ciclo de calor en las placas y saltar a un refugio de roca negra antes del siguiente tramo."
+      "proposito": "Accionar el primer cauce si hace falta. En x4042–4797 hay apoyos permanentes: leer dos respiraderos alternos, elegir enlazar o esperar bajo control en el basalto del medio."
     },
     {
       "id": "obsidiana_03",
@@ -163,9 +169,10 @@
         1.57
       ],
       "dinamicas": [
-        "basalto_termico_obsidiana"
+        "basalto_termico_obsidiana",
+        "cornisa_sobre_cauce_seco"
       ],
-      "proposito": "Leer el ciclo de calor en las placas y saltar a un refugio de roca negra antes del siguiente tramo."
+      "proposito": "Conservar la primera derivación. En x23895–24650, escoger saltos por la cornisa superior o pasar agachado bajo la escoria rígida del cauce ya drenado. El examen posterior de los dos puentes conserva su funcionamiento."
     },
     {
       "id": "obsidiana_11",
@@ -307,7 +314,8 @@
     ],
     "evidencias": [
       "tools/tests/test_world_08.gd",
-      "Godot 4.7.2: test_biome_wind_heat.gd verifica los tramos renovados en la escena real, sin interferencia enemiga."
+      "Godot 4.7.2: test_biome_wind_heat.gd verifica los tramos renovados en la escena real, sin interferencia enemiga.",
+      "docs/pruebas/ritmo-aventuras/volcan.md"
     ]
   },
   "zonas_secretas": [

@@ -1,0 +1,83 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "id": "descenso_basaltico_resguardo",
+  "nombre": "Descenso a la repisa fría",
+  "estado": "implementada",
+  "fuentes": [
+    {
+      "ruta": "docs/pruebas/ritmo-aventuras/ENCARGO.md",
+      "revision": "codex/ritmo-aventuras desde 3ba37222d5",
+      "observacion": "Sustitución de un trecho repetido en Volcán sin añadir peajes al recorrido habitual."
+    },
+    {
+      "ruta": "docs/specs/gameplay/08-volcan.md",
+      "revision": "3ba37222d5",
+      "observacion": "La intervención anterior de los puentes y la lava se mantiene."
+    },
+    {
+      "ruta": "game/features/levels/biomes/volcan_rhythm_crossing.gd",
+      "revision": "codex/ritmo-aventuras",
+      "observacion": "Ruta física en la escena de 8-1: x14934–15619 tras la compactación vigente."
+    }
+  ],
+  "objetivo": "Elegir entre bajar al apoyo frío sin calcular un salto inicial o cruzar por las dos cornisas altas.",
+  "dependencias": [
+    {
+      "id": "movimiento_y_salto",
+      "estado": "implementada",
+      "detalle": "Física normal de movimiento y doble salto, sin botón nuevo."
+    }
+  ],
+  "controles": {
+    "tactil": "Usar movimiento, salto y, en la boca baja, el arrastre abajo ya existente. Acción sigue en su zona.",
+    "teclado": "Mover, saltar o agacharse según la elección, con la asignación habitual.",
+    "mando": "Dirección y acciones existentes; no hay una orden exclusiva de la sala."
+  },
+  "aprendizaje": {
+    "presentacion": "Tras aprender la rueda en el cruce previo, los dos cantos altos y la amplia repisa de abajo se leen desde el banco firme.",
+    "practica": "Bajar caminando al basalto frío, seguir por abajo y saltar a la orilla. También se puede ir por las cornisas.",
+    "combinacion": "Usar el apoyo bajo para recuperarse cuando más tarde el tablero basculante se inclina."
+  },
+  "reglas": {
+    "activacion": "Ninguna válvula: las repisas talladas ya son sólidas en ambas direcciones.",
+    "exito": "Llegar a la siguiente orilla por uno de los dos desniveles, sin saltarse ninguna llave.",
+    "fallo": "Mientras se ve la zona de salida, un mal salto puede hacer caer al cauce. No cambia el coste de lava ni se quitan las llaves.",
+    "recuperacion": "La amplia repisa inferior recoge una caída desde la altura; la salida alta se alcanza con un salto normal desde su final."
+  },
+  "feedback": [
+    "El canto continuo y la altura del apoyo anuncian un descenso seguro sin depender de un destello.",
+    "Dos cornisas más elevadas dejan visibles los intervalos entre saltos."
+  ],
+  "recompensa": "Continuidad entre las mismas orillas. No se requiere ningún coleccionable ni se cambia un secreto.",
+  "minutos_estimados": [
+    0.07,
+    0.3
+  ],
+  "dificultad": "Una elección de ruta legible desde un banco firme, con espacio de rectificación. La medida humana en móvil queda pendiente.",
+  "persistencia": {
+    "al_morir": "Se conserva la colección, las llaves del intento y el farol previo. Si procede, se rearma el cuerpo móvil posterior.",
+    "al_cerrar": "Se reinicia el intento, no el progreso permanente.",
+    "al_rejugar": "La misma topología y las mismas llaves e identificadores; no guarda la elección de ruta."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "La altura física, los cantos y siluetas y la postura informan también en gris.",
+    "equivalencia_visual_sonora": "El paso es comprensible sin sonido. No requiere oír un aviso para actuar.",
+    "legibilidad_movil": "Señales grandes y destinos visibles. El contraste se comprueba en capturas; el móvil físico sigue pendiente.",
+    "ajustes_control": "Conserva espejo, cruceta, gesto de agacharse, dos saltos y modo de movimiento reducido."
+  },
+  "validacion": {
+    "funcional": [
+      "Atravesar a pie hacia abajo y volver por arriba con saltos reales.",
+      "Comprobar el salto de salida desde abajo sin perder vida."
+    ],
+    "jugando": [
+      "Recorrer desde el inicio la rama principal y la alternativa, comprobar reintento y medir con cadencia simulada a 30/60."
+    ],
+    "evidencias": [
+      "tools/tests/test_volcan_rhythm.gd",
+      "tools/tests/test_world_08.gd",
+      "docs/pruebas/ritmo-aventuras/volcan.md"
+    ]
+  }
+}

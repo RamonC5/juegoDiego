@@ -1,0 +1,78 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "id": "paso_red_bosque",
+  "nombre": "Dos cotas del dosel y salida tras el barranco",
+  "estado": "implementada",
+  "fuentes": [
+    {
+      "ruta": "docs/pruebas/ritmo-aventuras/ENCARGO.md",
+      "revision": "2026-12-21",
+      "observacion": "Contraste por fase y sustitución de dobles dianas de la ruta habitual."
+    },
+    {
+      "ruta": "game/features/levels/biomes/forest_rhythm_passage.gd",
+      "revision": "3ba37222d58ad880b1bc4e6bffd726f70719c8a5",
+      "observacion": "El acabado anterior se conserva como base de comparación. La versión de ritmo sustituye un cierre por altura, cobertura o cruce físico."
+    }
+  ],
+  "objetivo": "Poder cruzar por la red de hojas desde el sendero o buscar el hueco del vuelo de Plumín por arriba. Después del barranco, leer el suelo de Trompiz o ganar altura.",
+  "dependencias": [
+    {
+      "id": "cruce_copas_ave_bosque",
+      "estado": "implementada",
+      "detalle": "El aviso de Plumín y sus alturas siguen intactos. La red de rescate pasa también a ser una opción deliberada."
+    }
+  ],
+  "aprendizaje": {
+    "presentacion": "La raíz ancha empuja la mirada hacia una repisa y la red, visibles antes de cruzar.",
+    "practica": "Dar un salto normal desde suelo firme a la red, que sostiene también una suelta temprana.",
+    "combinacion": "Arriba, leer la sombra y elegir la liana. Al salir del barranco posterior, elegir la plataforma alta o pasar después de la embestida de Trompiz."
+  },
+  "reglas": {
+    "activacion": "No hay diana local: la red y la rama se toman por contacto. La liana usa el agarre de los mandos actuales.",
+    "exito": "Llegar al mismo sendero desde la red o desde la copa. No se exige derrotar a Trompiz ni se gana una llave falsa.",
+    "fallo": "Un salto bajo puede quedar bajo el apoyo. Una suelta temprana del dosel se recupera en la red o al pie del árbol.",
+    "recuperacion": "El sendero no causa daño; se puede volver al pie del árbol. La red y raíces no bloquean el regreso al reintentar."
+  },
+  "feedback": [
+    "Sombra visible antes del vuelo en la rama de decisión; musculatura, apoyos y malla distinguen las cotas aun en gris."
+  ],
+  "recompensa": "Escoger exposición o seguridad y ritmo de cruce; se mantienen los premios opcionales ya existentes.",
+  "minutos_estimados": [
+    0.25,
+    0.75
+  ],
+  "dificultad": "La vía baja no pide defenderse del vuelo. Hay suelo y apoyos antes del cruce alto.",
+  "accesibilidad": {
+    "senales_no_solo_color": "La sombra cenital y el movimiento del ave se leen en la madera del apoyo.",
+    "equivalencia_visual_sonora": "Ningún cruce depende del sonido.",
+    "legibilidad_movil": "El contrafuerte y la red se ven desde la entrada por debajo; el HUD no encubre el apoyo de aviso.",
+    "ajustes_control": "Mismos controles; modo de movimiento reducido conserva aviso y colisión."
+  },
+  "controles": {
+    "tactil": "Salto y dirección, con Arriba/Abajo actuales. Acción sigue independiente y permite el lanzamiento donde corresponde. Sin botones nuevos; espejo conservado.",
+    "teclado": "Movimiento, salto, agacharse y trepar con las asignaciones existentes.",
+    "mando": "Ejes y botones ya configurados, incluida la corrección del salto en el aire."
+  },
+  "persistencia": {
+    "al_morir": "Los faroles respetan la frontera anterior o posterior a cada soporte, las llaves recogidas y la colección permanente.",
+    "al_cerrar": "Se guardan colección, equipo y resultados; no se guarda la posición ni las llaves del intento en curso.",
+    "al_rejugar": "Cada ruta se puede repetir sin tocar los ID de colección ni volver a conceder piezas previas.",
+    "al_activar_punto_control": "Dos faroles dentro de tres claros; no curan ni abren la salida."
+  },
+  "validacion": {
+    "funcional": [
+      "Entrar desde el catálogo real, comprobar apoyo por colisión, reintento sin saltarse llaves y salida. Simular a 30 y 60 FPS.",
+      "Comprobar el patrón del tramo con los mandos normales y espejados, separado de un ensayo representativo humano."
+    ],
+    "jugando": [
+      "Pendiente validar lectura, dificultad y duración de primera partida y controles en un teléfono físico."
+    ],
+    "evidencias": [
+      "tools/tests/test_forest_rhythm_passes.gd",
+      "tools/tests/test_forest_campaign_acceptance.gd",
+      "docs/pruebas/ritmo-aventuras/BOSQUE.md"
+    ]
+  }
+}
