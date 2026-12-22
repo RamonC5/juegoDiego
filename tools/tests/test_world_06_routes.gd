@@ -4,6 +4,13 @@ extends "res://tools/tests/test_coral_level_01.gd"
 const IDS: Array[String] = ["El primer manglar", "El muelle sumergido", "El corazón del pantano"]
 
 
+# Las ventanas del péndulo usan ticks físicos, no el render. A 30 FPS
+# esperar también process_frame se salta pasos del balanceo.
+func step(count: int) -> void:
+	for frame in count:
+		await physics_frame
+
+
 func _run() -> void:
 	root.size = Vector2i(1280, 720)
 	root.content_scale_size = root.size

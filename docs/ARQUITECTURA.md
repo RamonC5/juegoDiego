@@ -507,3 +507,28 @@ solar de piedra; Hielo, copo, escarcha y acero sin vegetación; Cristal,
 geoda; Pantano, raíces y gota; Cielo, pluma y veleta; Volcán, obsidiana y
 brasas. `test_biome_route_markers.gd` verifica los recursos, su colocación,
 activación y los tótems que instancia cada aventura real.
+
+## Pantano de Raíces · composición y mecanismos de navegación
+
+Las tres aventuras reales cargan `world_06/swamp_level.gd` y
+`swamp_journey_stage.gd`. La composición abre el canal de amarre en el
+itinerario compactado de 6-1 sin tocar los datos/IDs de autoría. El resto de
+las escenas de campaña conserva sus clases anteriores; Manglón no adopta la
+cámara ni el tratamiento de aventura del Pantano. `RootSwamp` gobierna el
+mismo cuerpo animable por el contacto de pie, peso e inercia. El amarre añade
+raíces inferiores físicas de socorro; la rama del raudal es un sólido real y
+la orden de contrapeso se aplaza mientras el cuerpo atraviesa el paso.
+`SwampTideCrossing` posee un embarcadero y un tronco animable del ciclo de marea;
+el vado conservado mientras está ocupado no se retira bajo los pies. Los
+mecanismos se actualizan por física y se rearman por la señal espacial
+`biome_respawned`, no mediante nuevos datos de partida. La escena no reparenta
+ni mueve manualmente a Diego para dar por completada la maniobra.
+
+`SwampFaunaPlan` conserva el inventario de especies/plazas, recoloca las que
+perdieron tierra al abrir un canal y reserva una criatura existente al vado.
+`SwampEnemy` usa estados y barridos avisados; el cuerpo escondido no daña
+ni bloquea al emerger. `swamp_camera_preview.gd` consulta agua, geometría,
+apoyos y cubierta al encuadrar, sin zoom dinámico ni cambiar amortiguación
+horizontal global. El raster de remasterización existente se reutiliza con
+material de agua, raíces y profundidad de escena propio, sin convertir el
+arte en colisión. [Registro y pruebas](pruebas/pantano/README.md).

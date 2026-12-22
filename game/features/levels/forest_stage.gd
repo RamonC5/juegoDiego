@@ -242,6 +242,8 @@ func start(hero: DiegoPlayer) -> void:
 	if DEFINITION.world_id == "world_02" and DEFINITION.level_number <= 3:
 		load("res://game/features/enemies/fauna/coral_fauna_layout.gd").prepare(self)
 	if _authored_campaign:
+		if DEFINITION.world_id == "world_06" and DEFINITION.level_number in [1, 2, 3]:
+			load("res://game/features/enemies/fauna/swamp_fauna_plan.gd").prepare(self)
 		load("res://game/features/enemies/fauna/journey_encounters.gd").prepare(self)
 		BIG_FAUNA.prepare(self)
 	for crossing in vine_crossings:
@@ -280,6 +282,10 @@ func _spawn_enemy(index: int) -> ForestEnemy:
 		if _authored_campaign and DEFINITION.world_id == "world_07" and DEFINITION.level_number in [1, 2, 3]:
 			native = load("res://game/features/enemies/fauna/sky_enemy.gd").new()
 			native.design = load("res://game/features/enemies/fauna/sky_fauna_plan.gd").profile(self, index,
+				BIG_FAUNA.profile(self, index, design))
+		elif _authored_campaign and DEFINITION.world_id == "world_06" and DEFINITION.level_number in [1, 2, 3]:
+			native = load("res://game/features/enemies/fauna/swamp_enemy.gd").new()
+			native.design = load("res://game/features/enemies/fauna/swamp_fauna_plan.gd").profile(self, index,
 				BIG_FAUNA.profile(self, index, design))
 		else:
 			native = load("res://game/features/enemies/fauna/coral_enemy.gd").new() if is_coral else BiomeEnemy.new()
@@ -410,12 +416,19 @@ func _build_mechanism_station(definition: RootBridgeDefinition, show_connection:
 
 func _build_moving_platforms() -> void:
 	for definition in DEFINITION.moving_platforms:
-		var route := Line2D.new()
-		route.points = PackedVector2Array([definition.start_position + Vector2(0, 38), definition.end_position + Vector2(0, 38)])
-		route.width = 3.0
-		route.default_color = Color("d1c39b")
-		route.z_index = -3
-		add_child(route)
+		# En los troncos flotantes del Pantano ya se leen el canal, el
+		# amarre y la estela del desplazamiento. No dibujar una vía rígida
+		# que parezca otro apoyo horizontal bajo el jugador.
+		var swamp_ferry := _authored_campaign and DEFINITION.world_id == "world_06" \
+			and DEFINITION.level_number in [1, 2, 3] and String(definition.platform_id).begins_with("pantano_") \
+			and is_equal_approx(definition.start_position.y, definition.end_position.y)
+		if not swamp_ferry:
+			var route := Line2D.new()
+			route.points = PackedVector2Array([definition.start_position + Vector2(0, 38), definition.end_position + Vector2(0, 38)])
+			route.width = 3.0
+			route.default_color = Color("d1c39b")
+			route.z_index = -3
+			add_child(route)
 		var platform := _new_transport()
 		platform.definition = definition
 		platform.is_ferry = ferry_decks

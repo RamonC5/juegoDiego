@@ -142,8 +142,21 @@ func _ride_checkpointed(id: String, crossing: RootSwamp) -> void:
 	check(await SWAMP_STEER.ride(self, hero, crossing, 1.0), id + ": lleva a Diego hasta la orilla opuesta")
 	check(crossing.depth > 13.0 and absf(crossing.rocking) > 0.2,
 		id + ": al acercarse a un extremo la carga hunde más la cubierta")
-	if not check(await jump_to(right.x, 600.0), id + ": desembarco por salto real sobre tierra seca"):
-		return
+	# El amarre nuevo de 6-1 tiene una raíz física antes de tierra seca.
+	# No vale tocar otro apoyo a cualquier altura: aterrizar justo sobre
+	# esa raíz, probar su collider y volver a embarcar desde allí.
+	if is_instance_valid(crossing.landing_root):
+		var dock := crossing.landing_root_rect
+		var target := crossing.position + dock.position + Vector2(26.0, 0.0)
+		var landed := await _land_dock(target, crossing.landing_root)
+		var supported := false
+		for i in hero.get_slide_collision_count():
+			supported = supported or hero.get_slide_collision(i).get_collider() == crossing.landing_root
+		if not check(landed and supported, id + ": desembarco por salto real sobre raíz de amarre física"):
+			return
+	else:
+		if not check(await jump_to(right.x, 600.0), id + ": desembarco por salto real sobre tierra seca"):
+			return
 	await step(20)
 	check(crossing.travel == 1.0 and crossing.depth < 0.5, id + ": sin carga vuelve a flotar y espera")
 	var replay := await _board(crossing.raft)
@@ -162,6 +175,29 @@ func _ride_checkpointed(id: String, crossing: RootSwamp) -> void:
 		await step(1)
 	check(crossing.travel == 1.0 and not crossing.raft.carries(hero) and not hero.dead,
 		id + ": si vuelves de un farol posterior, la balsa viene vacía hasta tu orilla")
+
+
+func _land_dock(target: Vector2, support: StaticBody2D) -> bool:
+	# La raíz de amarre queda justo antes de una repisa elevada. Frenar
+	# físicamente el salto evita pasarse por encima de esa repisa.
+	hero.controls.clear_virtual()
+	await step(2)
+	hero.controls.request_tap_jump()
+	var was_air := false
+	for tick in 145:
+		var brake := hero.velocity.x * absf(hero.velocity.x) / 4100.0
+		hero.controls.set_virtual_axis(clampf((target.x - hero.position.x - brake) / 27.0,-0.9,0.9))
+		await step(1)
+		was_air = was_air or not hero.is_on_floor()
+		if was_air and hero.is_on_floor() and tick>5:
+			break
+	hero.controls.clear_virtual()
+	if not hero.is_on_floor() or absf(hero.position.y-target.y)>4.0:
+		return false
+	for i in hero.get_slide_collision_count():
+		if hero.get_slide_collision(i).get_collider()==support:
+			return true
+	return false
 
 
 func _board(ferry: ForestMovingPlatform) -> bool:

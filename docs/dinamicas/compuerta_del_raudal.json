@@ -1,0 +1,79 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "estado": "implementada",
+  "dependencias": [
+    {
+      "id": "controles_existentes",
+      "estado": "implementada",
+      "detalle": "Movimiento clásico y espejo, salto doble, agacharse, Acción separada y pausa; sin botón nuevo."
+    }
+  ],
+  "minutos_estimados": [
+    0.2,
+    0.85
+  ],
+  "dificultad": "Se aprende en seguro, luego se combina. No se exige acertar a la primera. Presupuesto de autoría, no duración humana verificada.",
+  "persistencia": {
+    "al_morir": "Conserva llaves del intento y colección; rearma el tramo posterior al farol sin curación al activarlo.",
+    "al_cerrar": "Reinicia la posición y mecanismos del intento, conserva colección y resultados.",
+    "al_rejugar": "Restablece ciclos de la aventura; no duplica IDs recogidos."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Formas de la cubierta, raíz física, dirección de estela y movimiento del nivel del agua.",
+    "equivalencia_visual_sonora": "No exige sonido; aviso por movimiento y silueta.",
+    "legibilidad_movil": "Cámara anticipa apoyos y agua en pantalla compacta; no zoom dinámico.",
+    "ajustes_control": "Gestos y cruceta actuales, espejo, teclado, mando, pausa y movimiento reducido."
+  },
+  "controles": {
+    "tactil": "Desplaza el peso con la zona de dirección, pulsa Salto para embarcar o apearte; Acción queda separada.",
+    "teclado": "Dirección y Salto, agacharse cuando procede.",
+    "mando": "Dirección, Salto y abajo, sin asignaciones nuevas."
+  },
+  "id": "compuerta_del_raudal",
+  "nombre": "Compuerta y cauces del raudal",
+  "objetivo": "Accionar el contrapeso de la cubierta y elegir cauce rápido con obstáculo bajo, o remanso alto con raíces de descanso; reunirse antes de la llave.",
+  "aprendizaje": {
+    "presentacion": "La línea del cauce y la cuerda indican qué salida abre el contrapeso; raíz baja sólida y cubierta enrasada.",
+    "practica": "Carga el centro con la postura agachada y suelta; el contrapeso inicia la orden.",
+    "combinacion": "Con el raudal abierto, agáchate al llegar a la rama y navega; puedes elegir el remanso y recuperar el tronco desde la raíz."
+  },
+  "reglas": {
+    "activacion": "Solo el peso del pasajero sobre la cubierta física y posición central sostenida; mantiene lianas de los amarres ya existentes.",
+    "exito": "Cruzar bajo la rama sólida agachado en la vía baja o por la vía alta de descanso; reencontrar tierra antes de la llave.",
+    "fallo": "Un cambio bajo techo queda pendiente hasta salir. De pie la rama se anticipa y frena la balsa sin aplastar a Diego.",
+    "recuperacion": "Retroceder, esperar el cambio seguro, llamar la balsa desde la orilla o refugio, rearmar desde farol anterior."
+  },
+  "feedback": [
+    "Cuerda y polea conectadas; el agua y la cubierta interpolan la cota sin saltar de posición.",
+    "El perfil y la forma sólida de la rama dejan leer cuándo agacharse; cámara muestra ambas cotas."
+  ],
+  "recompensa": "Dos recorridos jugables con mismas llaves e IDs.",
+  "fuentes": [
+    {
+      "ruta": "docs/specs/gameplay/06-pantano.md",
+      "revision": "d51c74f7b87c44179d32bb4a8e9e74c7994a12ff",
+      "observacion": "Encargo de las tres aventuras."
+    },
+    {
+      "ruta": "game/features/levels/biomes/root_swamp.gd",
+      "revision": "codex/gameplay-pantano",
+      "observacion": "Componente físico de la escena real."
+    }
+  ],
+  "validacion": {
+    "funcional": [
+      "Comprobar contrapeso físico, cambio de compuerta a medio trayecto, inversión, pausa, paso agachado al levantar/salir.",
+      "Acceder a llaves por ambas rutas sin teletransportar."
+    ],
+    "jugando": [
+      "Pendiente primera partida de público objetivo en teléfono físico y Windows físico."
+    ],
+    "evidencias": [
+      "tools/tests/test_swamp_dynamic_physics.gd",
+      "tools/tests/test_swamp_journey_routes.gd",
+      "tools/tests/test_swamp_navigation.gd",
+      "tools/tests/test_swamp_camera_preview.gd"
+    ]
+  }
+}

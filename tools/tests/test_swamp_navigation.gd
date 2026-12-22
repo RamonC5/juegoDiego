@@ -163,13 +163,23 @@ func _tide_route(tide: TIDE, low: bool, direction: int) -> bool:
 	axis(0.0)
 	if low:
 		var mud_end := tide.position.x + (tide.width - 45.0 if direction == 1 else 45.0)
+		var walked_mud := false
 		axis(float(direction))
 		for i in 190:
+			if rides_floor(tide._mud_bodies[0]) and absf(hero.position.x - (tide.position.x + tide.width * 0.5)) < 185.0:
+				walked_mud = true
 			if (mud_end - hero.position.x) * direction < 4.0 or hero.dead:
 				break
 			await step(1)
 		axis(0)
-		if hero.dead or not hero.is_on_floor() or absf(hero.position.y - tide.position.y - 48.0) > 4.0:
+		# El amarre oblicuo y la cubierta encallada tienen pendiente y
+		# diferencia de cota. Esperar el asentamiento físico al soltar el
+		# pulgar antes de pedir el salto de desembarco.
+		await step(6)
+		# Una vez que el vado físico se ha transitado, el punto de salida
+		# puede estar en el muelle flotante oblicuo y no en y648 exacto.
+		if hero.dead or not hero.is_on_floor() or not walked_mud or absf(hero.position.y - tide.position.y) > 56.0:
+			print("VADO: contacto barro=%s suelo=%s altura=%.1f" % [walked_mud, hero.is_on_floor(), hero.position.y])
 			return false
 	else:
 		var rails: Array = tide.HIGH.duplicate()
@@ -211,16 +221,32 @@ func _exercise_sluice(crossing: RootSwamp) -> void:
 		return
 	if not check(await _board_touch(crossing.raft), "6-3: embarca en el mismo tronco tras liberar la compuerta"):
 		return
-	var crossed_deep := false
+	var stopped := false
 	for i in 430:
 		_trim(crossing.raft, 82.0)
 		await step(1)
+		if crossing.depth > 80.0 and crossing.raft.carries(hero) and absf(crossing.speed) < 8.0 and crossing.travel > 0.18:
+			stopped = true
+			break
+	axis(0)
+	check(stopped and not hero.crouching and crossing.travel < 0.65,
+		"6-3: el raudal frena antes de la rama sólida si Diego no está agachado")
+	_vertical(1)
+	var crossed_deep := false
+	var beneath := false
+	for i in 630:
+		_trim(crossing.raft, 82.0)
+		await step(1)
 		crossed_deep = crossed_deep or (crossing.depth > 80.0 and crossing.raft.carries(hero))
+		var feet_x := hero.position.x - crossing.position.x
+		if feet_x > crossing.low_branch.position.x + 30.0 and feet_x < crossing.low_branch.end.x - 30.0 and crossing.raft.carries(hero):
+			beneath = beneath or (hero.crouching and not hero.can_stand())
 		if crossing.travel == 1.0 or hero.dead:
 			break
 	axis(0)
-	check(crossed_deep and crossing.travel == 1.0 and not hero.dead,
-		"6-3: el desvío baja físicamente el tronco y alcanza la otra orilla")
+	touch(11, MOVE, false)
+	check(crossed_deep and beneath and crossing.travel == 1.0 and not hero.dead,
+		"6-3: navegar agachado bajo la rama real alcanza físicamente la otra orilla")
 	stage.respawn_position = bank
 	stage.respawn_player()
 	await step(6)

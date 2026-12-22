@@ -42,5 +42,7 @@ func _create_backdrop() -> ForestBackdrop:
 		view.region.size.y = floorf(sheet_cell.y * 0.60) - 2.0
 	view.filter_clip = true
 	var result := ForestBackdrop.new()
+	# Solo tres escenas jugables del manglar; no altera Manglón ni pruebas genéricas.
+	result.swamp_adventure_presentation = level_definition.world_id == "world_06" and level_definition.level_number in [1, 2, 3]
 	result.background = view
 	return result

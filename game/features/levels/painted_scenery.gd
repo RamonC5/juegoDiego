@@ -5,6 +5,29 @@ extends Node2D
 const RATES := [0.105, 0.255, 0.52]
 const SPACING := [890.0, 960.0, 577.0]
 const OFFSETS := [212.0, 840.0, 172.0]
+# Canales abiertos, bosque de raíces en calma y túnel de raudal. En las
+# tres profundidades reservan palafitos, barca y atalaya como hitos
+# remotos de escala pequeña; sin pasarela, bote ni escalera cerca del
+# plano jugable. La orilla solo tiene vegetación sin colisión.
+const SWAMP_RATES := [0.082, 0.22, 0.47]
+const SWAMP_SPACING := [
+	[1090.0, 1420.0, 990.0], [850.0, 1080.0, 860.0], [940.0, 900.0, 630.0],
+]
+const SWAMP_HEIGHTS := [
+	Vector3(339, 472, 116), Vector3(425, 484, 136), Vector3(393, 520, 132),
+]
+const SWAMP_ANCHORS := [
+	Vector3(486, 590, 695), Vector3(503, 608, 710), Vector3(539, 597, 704),
+]
+const SWAMP_OPACITY := [
+	[0.69, 0.73, 0.34], [0.66, 0.64, 0.29], [0.62, 0.71, 0.30],
+]
+const SWAMP_HAZE := [
+	[0.19, 0.14, 0.12], [0.26, 0.22, 0.16], [0.19, 0.17, 0.14],
+]
+const SWAMP_INKS := [Color("94b6a1"), Color("9ebfb9"), Color("81977b")]
+const SWAMP_TINTS := [Color("f1e7c9"), Color("d3f0f3"), Color("e8c792")]
+const SWAMP_ATMOSPHERE := "res://game/features/levels/biomes/swamp_scenery.gdshader"
 const SKY_RATES := [0.072, 0.21, 0.43]
 const SKY_SPACING := [1135.0, 1270.0, 730.0]
 const SKY_OPACITY := [0.73, 0.76, 0.34]
@@ -36,15 +59,19 @@ var _world: int
 var _chapter: int
 var _arena: bool
 var _sky_adventure := false
+var _swamp_adventure := false
 
 
-func setup(world: int, chapter: int, arena: bool) -> void:
+func setup(world: int, chapter: int, arena: bool, swamp_finish: bool = false) -> void:
 	_world = world - 1
 	_chapter = clampi(chapter - 1, 0, 2)
 	_arena = arena
 	_sky_adventure = world == 7 and not arena
+	_swamp_adventure = swamp_finish and world == 6 and not arena
 	_sheet = load("res://game/assets/textures/remaster/world%d.webp" % world)
 	var shader: Shader = load(SKY_MIST_SHADER) as Shader if _sky_adventure else MIST
+	if _swamp_adventure:
+		shader = load(SWAMP_ATMOSPHERE) as Shader
 	for depth in 3:
 		var band := Node2D.new()
 		band.name = ["Panorama", "Monumentos", "Orilla"][depth]
@@ -61,6 +88,10 @@ func setup(world: int, chapter: int, arena: bool) -> void:
 			band.modulate = Color(SKY_TINT[_chapter], SKY_OPACITY[depth])
 			paint.set_shader_parameter("tint", SKY_MIST[_chapter])
 			paint.set_shader_parameter("sky_haze", SKY_HAZE[depth])
+		if _swamp_adventure:
+			band.modulate = Color(SWAMP_TINTS[_chapter], SWAMP_OPACITY[_chapter][depth])
+			paint.set_shader_parameter("tint", SWAMP_INKS[_chapter])
+			paint.set_shader_parameter("swamp_haze", SWAMP_HAZE[_chapter][depth])
 		if world == 8 and depth == 1:
 			band.modulate.a *= 0.69
 		band.draw.connect(_compose.bind(depth))
@@ -76,16 +107,22 @@ func follow(view: Vector2, camera: Vector2, still: bool, clock: float) -> void:
 	for depth in 3:
 		var band := _bands[depth]
 		var step: float = SKY_SPACING[depth] if _sky_adventure else SPACING[depth]
+		if _swamp_adventure:
+			step = SWAMP_SPACING[_chapter][depth]
 		var travel: float = offset.x * (SKY_RATES[depth] if _sky_adventure else RATES[depth])
+		if _swamp_adventure:
+			travel = offset.x * SWAMP_RATES[depth]
 		var first := floori(travel / step)
 		var drift := 0.0
-		if not still and (_world == 6 or (_world == 5 and depth == 1)):
+		if not still and not _swamp_adventure and (_world == 6 or (_world == 5 and depth == 1)):
 			drift = sin(clock * (0.42 + depth * 0.2) + depth) * (2.0 + depth)
 		if view != _size:
 			band.scale = Vector2.ONE * unit
 		var vertical_rate: float = [0.045, 0.16, 0.54][depth]
 		if _sky_adventure:
 			vertical_rate = [0.07, 0.18, 0.36][depth] * unit
+		if _swamp_adventure:
+			vertical_rate = [0.045, 0.115, 0.22][depth] * unit
 		band.position = Vector2(-fposmod(travel, step) * unit,
 			drift - clampf(offset.y, -450, 470) * vertical_rate)
 		if first != _first[depth] or view != _size:
@@ -97,6 +134,8 @@ func follow(view: Vector2, camera: Vector2, still: bool, clock: float) -> void:
 func _compose(depth: int) -> void:
 	var band := _bands[depth]
 	var step: float = SKY_SPACING[depth] if _sky_adventure else SPACING[depth]
+	if _swamp_adventure:
+		step = SWAMP_SPACING[_chapter][depth]
 	var span := 720.0 * _size.x / maxf(_size.y, 1)
 	for index in range(-2, ceili(span / step) + 2):
 		var place: int = _first[depth] + index
@@ -118,6 +157,29 @@ func _compose(depth: int) -> void:
 				slot = 1
 			extent *= float(SKY_SCALE[depth])
 			anchor += float(SKY_ANCHOR[depth])
+		var source_row := depth
+		if _swamp_adventure:
+			var motif := swamp_motif(depth, place)
+			slot = motif.x
+			source_row = motif.y
+			extent = SWAMP_HEIGHTS[_chapter][depth] * (0.82 + variation * 0.32)
+			if source_row == 0 and depth == 1:
+				# Alternar el arbolado recortado de bruma con el mangle
+				# de raíz abierta mantiene el horizonte sin duplicar la
+				# misma silueta a izquierda y derecha.
+				extent *= 0.86
+			anchor = SWAMP_ANCHORS[_chapter][depth] + (variation - 0.5) * 28.0
+			# Cada aventura se reconoce por un hito en la lejanía:
+			# poblado de palafitos / pecio / atalaya. No ocupan la
+			# altura de los pies; la niebla y escala menor separan
+			# su silueta de las plataformas jugables.
+			if depth == 0 and motif != Vector2i(1, 0):
+				extent *= 0.77
+				# El pecio tiene su base bajo el horizonte del manglar:
+				# no lo situamos entre las copas. Su casco se hunde en
+				# bruma y queda detrás de las raíces cercanas.
+				anchor += 76.0 if _chapter == 1 else -24.0
+
 		var x: float = OFFSETS[depth] + step * index + (variation - 0.5) * 143.0
 		# Reservar la portada del templo. Los santuarios lejanos nacen sobre la duna exterior.
 		if _world == 2 and depth == 0:
@@ -126,5 +188,27 @@ func _compose(depth: int) -> void:
 		if x + extent * 0.5 < 0.0 or x - extent * 0.5 > span + step:
 			continue
 		var box := Rect2(x - extent * 0.5, anchor - extent, extent, extent)
-		var source := Rect2(slot * 384, depth * 384, 384, 384).grow(-2.0)
-		band.draw_texture_rect_region(_sheet, box, source, Color.WHITE, false, true)
+		var source := Rect2(slot * 384, source_row * 384, 384, 384).grow(-2.0)
+		if _swamp_adventure and posmod(place * 17 + depth, 3) == 1:
+			# Siluetas distintas sin duplicar atlas. Salto entre anclas
+			# discretas de panorama conservado, nunca cambia colisión.
+			band.draw_set_transform(Vector2(box.get_center().x * 2.0, 0), 0.0, Vector2(-1, 1))
+			band.draw_texture_rect_region(_sheet, box, source, Color.WHITE, false, true)
+			band.draw_set_transform(Vector2.ZERO)
+		else:
+			band.draw_texture_rect_region(_sheet, box, source, Color.WHITE, false, true)
+
+
+func swamp_motif(depth: int, place: int) -> Vector2i:
+	# La coordenada (columna, fila) del atlas ilustrado. Distancia:
+	# hitos pequeños y lejanos de cada fase, separados por mangles;
+	# banda intermedia: árboles; pie de escena: loto y musgo sin proa.
+	if depth == 0:
+		if posmod(place, 2) == 0:
+			return [Vector2i(0, 0), Vector2i(1, 1), Vector2i(2, 0)][_chapter]
+		return Vector2i(1, 0)
+	if depth == 1:
+		if posmod(place + _chapter, 4) == (0 if _chapter == 2 else 1):
+			return Vector2i(1, 0)
+		return Vector2i(0, 1)
+	return Vector2i(1 if _chapter != 0 or posmod(place, 2) else 0, 2)

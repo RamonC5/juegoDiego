@@ -22,7 +22,9 @@
       "Observar lectura y comodidad en móvil real; medir tiempos de primera partida."
     ],
     "evidencias": [
-      "Godot 4.7.2 headless: test_biomes_crystal_swamp.gd, 80/80; entradas físicas en seis escenas."
+      "Godot 4.7.2 headless: test_biomes_crystal_swamp.gd, 80/80; entradas físicas en seis escenas.",
+      "tools/tests/test_swamp_touch_maneuvers.gd",
+      "tools/tests/test_swamp_dynamic_physics.gd"
     ]
   },
   "id": "balsa_manglar_cargada",
@@ -37,13 +39,18 @@
       "ruta": "game/data/worlds/world_06/",
       "revision": "85d74da",
       "observacion": "Conserva las cuatro balsas de la ruta principal en sus sitios, sin cambiar las lianas del secreto."
+    },
+    {
+      "ruta": "docs/specs/gameplay/06-pantano.md",
+      "revision": "d51c74f7b87c44179d32bb4a8e9e74c7994a12ff",
+      "observacion": "Revisión de peso, frenada, estela y retorno en las aventuras de Pantano."
     }
   ],
-  "objetivo": "Cruzar los lodazales sobre una balsa que espera sin carga, se libera con peso y baja más en los extremos.",
+  "objetivo": "Gobernar una balsa con apoyo físico bajo los pies: proa acelera, centro frena, popa permite invertir. La flotación y el leve cabeceo conservan apoyo y salida.",
   "controles": {
-    "tactil": "Salta desde tierra firme, centra a Diego y suelta el desplazamiento.",
-    "teclado": "Salta a la balsa y frena en el centro; salta al atracar.",
-    "mando": "Salta y vuelve a neutro sobre la balsa hasta llegar al muelle."
+    "tactil": "Desplaza el peso con la zona de dirección, pulsa Salto para embarcar o apearte; Acción queda separada.",
+    "teclado": "Dirección y Salto, agacharse cuando procede.",
+    "mando": "Dirección, Salto y abajo, sin asignaciones nuevas."
   },
   "aprendizaje": {
     "presentacion": "Amarres, agua turbia, señal central y terreno firme visible.",
@@ -51,14 +58,14 @@
     "combinacion": "En 6-2 dos travesías; en 6-3 mayor hundimiento sin perder opciones de salto."
   },
   "reglas": {
-    "activacion": "Carga real en el cuerpo de la balsa. Tras 0,35–0,53 s de apoyo sale del amarre.",
-    "exito": "Cruzar a suelo firme. El centro conserva más flotación y velocidad; la orilla permite desembarcar.",
-    "fallo": "No se hunde del todo. Si caes, se aplica el farol normal.",
-    "recuperacion": "Se llama desde tierra firme en la orilla contraria. La balsa no requiere reiniciar toda la aventura."
+    "activacion": "Movimiento por peso del pasajero apoyado realmente sobre cuerpo animable. Sin temporizador de salida.",
+    "exito": "Llegar al amarre, frenar o retroceder; la carga modifica inmersión y estela.",
+    "fallo": "No se hunde toda la cubierta. Raíces de rescate cerca de nuevo amarre; fango profundo usa farol.",
+    "recuperacion": "Desde ambas orillas se llama el tronco vacío. Los descensos permiten saltar a una raíz; no exige reiniciar nivel salvo pérdida real de vida."
   },
   "feedback": [
-    "La cubierta baja al cargar y vuelve a flotar al saltar a tierra.",
-    "Círculo claro en el centro, ondulaciones en agua y juncos de orilla."
+    "La cubierta cambia inmersión y cabeceo con la posición de Diego.",
+    "La estela y los trazos siguen velocidad física; cuerda de amarre y salida visible."
   ],
   "recompensa": "Traslado a la siguiente sección de ruta principal, sin añadir moneda ni bloqueo a la puerta.",
   "persistencia": {
