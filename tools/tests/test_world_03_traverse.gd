@@ -1,4 +1,4 @@
-extends "res://tools/tests/test_coral_level_02.gd"
+extends "res://tools/tests/ruins_optical_driver.gd"
 ## Recorre una aventura con botones reales y sin teletransporte. Se aísla el combate.
 ## RUINAS_SUITE=1/2/3 permite ejecutar los recorridos por separado.
 
@@ -30,7 +30,6 @@ func _run() -> void:
 	main.progress = LevelProgress.new(storage + ".progress")
 	stage = main.stage
 	hero = main.player
-	hero.invulnerability = 100000
 	hero.health = 2
 	hero.collision_mask = 1
 	hero.foot_sensor.collision_mask = 0
@@ -104,56 +103,90 @@ func _move_to(x: float, limit: int = 1800) -> bool:
 	for room in stage.get_meta(&"pyramid_chambers", []):
 		var shutter: float = room.position.x + ROOM.WALL_X
 		if hero.position.x < shutter and x >= shutter and room.passage == 0:
-			var crossed: bool = await _solve_chamber(room as ROOM) if room is ROOM else await _solve_sand_chamber(room as SAND_ROOM)
+			var crossed := false
+			if room is ROOM:
+				crossed = await _solve_chamber(room as ROOM)
+			elif room is SAND_ROOM:
+				crossed = await _solve_sand_chamber(room as SAND_ROOM)
+			else:
+				crossed = await _solve_optical_chamber(room)
 			if not crossed:
 				print("No se pudo cruzar %s: %s %s" % [room.name, room.passage, hero.position])
 				return false
 			cleared_rooms += 1
-	return await super._move_to(x, limit)
+	return await _travel_to(x, limit)
 
 
 func _solve_chamber(room: ROOM) -> bool:
 	var x := room.position.x
-	if not await super._move_to(x + room._plate_data[0].x):
+	if not await _travel_to(x + room._plate_data[0].x):
 		return false
-	hero.controls.set_virtual_action(&"crouch", true)
+	_set_down(true)
 	await step(28)
-	hero.controls.clear_virtual()
+	_input_clear()
 	await step(4)
-	if room.lit == 0:
+	if not await _wait_room_lit(room, 1, true):
 		return false
 	if not await jump_to(x + 187.0, 526.0) or not await jump_to(x + 283.0, 452.0):
 		return false
 	if room.phase == 3 and room.room_number >= 2:
-		if not await super._move_to(x + room._plate_data[1].x):
+		if not await _travel_to(x + room._plate_data[1].x):
 			return false
-		hero.controls.set_virtual_action(&"crouch", true)
-		await step(16)
-		hero.controls.clear_virtual()
+		_set_down(true)
+		await step(24)
+		_input_clear()
 		await step(4)
-		if room.lit != 2:
+		if not await _wait_room_lit(room, 2):
 			return false
-	var high_x := x + float(room._plate_data[room._selector_start].x if room._selector_start >= 0 else 360.0)
-	if not await jump_to(high_x, room.CREST) or not await super._move_to(high_x):
+	var low_route := ruins_alternate and room.allows_low
+	var high_x := x + float(room._plate_data[room._selector_start + int(low_route)].x if room._selector_start >= 0 else 360.0)
+	if not await jump_to(high_x, room.CREST) or not await _travel_to(high_x):
 		return false
 	if room._selector_start >= 0:
-		hero.controls.set_virtual_action(&"crouch", true)
+		_set_down(true)
 		await step(27)
-		hero.controls.clear_virtual()
+		_input_clear()
 		await step(4)
-	return room.passage == room.OPEN_HIGH and await super._move_to(x + 617.0) 		and absf(hero.position.y - room.CREST) < 4.0
+	if not await _wait_room_passage(room, room.OPEN_LOW if low_route else room.OPEN_HIGH):
+		return false
+	if low_route:
+		# La cámara de la llave admite pasar por debajo y volver a subir
+		# desde las gradas del otro lado; el atajo no evita su llave.
+		if not check(room.passage == room.OPEN_LOW and room._shutters[1].disabled,
+			"3-1 el reflector alternativo abre pasaje bajo real"):
+			return false
+		for i in 100:
+			if hero.is_on_floor() and absf(hero.position.y - ROOM.BASE) < 5.0:
+				break
+			await step(1)
+		if not await _travel_to(x + 466.0):
+			return false
+		_set_down(true)
+		_input_axis(1)
+		for frame in 400:
+			if hero.position.x > x + 631.0:
+				break
+			await step(1)
+		_input_clear()
+		if not check(hero.position.x > x + 580.0 and not hero.dead,
+			"3-1 cruza realmente el arco bajo y queda al otro lado"):
+			return false
+		if not await _travel_to(x + 785.0) or not await jump_to(x + 785.0, 526.0) 			or not await jump_to(x + 701.0, 452.0) or not await jump_to(x + 618.0, ROOM.CREST):
+			return false
+		return await _travel_to(x + 617.0) and absf(hero.position.y - ROOM.CREST) < 5.0
+	return room.passage == room.OPEN_HIGH and await _travel_to(x + 617.0) and absf(hero.position.y - room.CREST) < 4.0
 
 
 func _solve_sand_chamber(room: SAND_ROOM) -> bool:
 	if room == null:
 		return false
 	var x := room.position.x
-	if not await super._move_to(x + SAND_ROOM.LEVER_X):
+	if not await _travel_to(x + SAND_ROOM.LEVER_X):
 		return false
 	if room.phase == 3 or room.variant == 1:
-		hero.controls.set_virtual_action(&"crouch", true)
+		_set_down(true)
 		await step(24)
-		hero.controls.clear_virtual()
+		_input_clear()
 		await step(4)
 	if room.phase == 2:
 		await step(143)
@@ -168,15 +201,15 @@ func _solve_sand_chamber(room: SAND_ROOM) -> bool:
 		if not await jump_to(x + 140.0, 548.0) or not await jump_to(x + 258.0, 454.0):
 			return false
 		if room.variant != 0:
-			if not await super._move_to(x + SAND_ROOM.LEFT_X + 19.0):
+			if not await _travel_to(x + SAND_ROOM.LEFT_X + 19.0):
 				return false
-			hero.controls.set_virtual_action(&"crouch", true)
+			_set_down(true)
 			await step(22)
-			hero.controls.clear_virtual()
+			_input_clear()
 		await step(91)
 		if not room._second or room.passage != room.OPEN_HIGH or not await jump_to(x + 404.0, ROOM.CREST):
 			return false
-	return await super._move_to(x + 617.0) and absf(hero.position.y - ROOM.CREST) < 4.0
+	return await _travel_to(x + 617.0) and absf(hero.position.y - ROOM.CREST) < 4.0
 
 
 func _climb_sand_support(x: float, y: float) -> bool:
@@ -193,12 +226,14 @@ func _solve_sun_gate() -> bool:
 	var sun := stage.get_node_or_null("SunRuinsStation") as SunRuinsStation
 	if sun == null:
 		return false
+	if stage.DEFINITION.level_number == 1:
+		return await _solve_first_reflection(sun) and await _move_to(sun.shutter_x + 75.0)
 	for index in sun.discs.size():
 		if not await _move_to(sun.discs[index]):
 			return false
-		hero.controls.set_virtual_action(&"crouch", true)
+		_set_down(true)
 		await step(30)
-		hero.controls.clear_virtual()
+		_input_clear()
 		await step(4)
 		if sun.aligned != index + 1:
 			return false
@@ -211,8 +246,8 @@ func _crawl_through(origin: float, two: bool) -> bool:
 		var width: float = (310.0 if left == 1010.0 else 460.0) if two else 390.0
 		if not await _move_to(origin + left - 50.0):
 			return false
-		hero.controls.set_virtual_action(&"crouch", true)
-		hero.controls.set_virtual_axis(1)
+		_set_down(true)
+		_input_axis(1)
 		var reached := false
 		for attempt in 570:
 			if hero.position.x > origin + left + width + 60:
@@ -221,7 +256,7 @@ func _crawl_through(origin: float, two: bool) -> bool:
 			if hero.dead:
 				break
 			await step(1)
-		hero.controls.clear_virtual()
+		_input_clear()
 		await step(10)
 		if not reached:
 			return false
@@ -250,7 +285,7 @@ func _open_gate(gate: ForestRootGate, origin: float) -> bool:
 		# Desde la terraza, aterrizar al subir puede alinear el espejo
 		# directamente. Si se llegó caminando, basta un salto en el sitio.
 		if not stage.activated_mechanisms.has(station.mechanism_id):
-			hero.controls.request_tap_jump()
+			_input_jump()
 			await step(72)
 		if not stage.activated_mechanisms.has(station.mechanism_id):
 			return false
@@ -261,3 +296,17 @@ func _open_gate(gate: ForestRootGate, origin: float) -> bool:
 				return false
 			await step(55)
 	return gate.is_open and await _move_to(gate.position.x + 100)
+
+
+func _finish() -> void:
+	if paused:
+		paused = false
+	await preload("res://tools/tests/audio_cleanup.gd").flush(self)
+	if is_instance_valid(main):
+		main.process_mode = Node.PROCESS_MODE_DISABLED
+		current_scene = null
+		main.queue_free()
+		await process_frame
+		await step(3)
+	print("RESULTADO RUTA AMPLIADA: %d comprobaciones, %d fallos" % [checks, failures])
+	quit(0 if failures == 0 else 1)

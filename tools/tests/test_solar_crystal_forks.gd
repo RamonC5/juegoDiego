@@ -9,6 +9,13 @@ var _label := ""
 var _progress_path := "user://solar-crystal-%d-%d" % [OS.get_process_id(), Time.get_ticks_usec()]
 
 
+func step(count: int) -> void:
+	# Los tiempos de retención y salto corresponden a ticks de física,
+	# no a la frecuencia de dibujo. Mantener el mismo gesto a 30 y 60.
+	for frame in count:
+		await physics_frame
+
+
 func _run() -> void:
 	root.size = Vector2i(1280, 720)
 	root.content_scale_size = root.size
@@ -49,11 +56,22 @@ func _run() -> void:
 				_label + " sin nuevas piezas ni cambios al objetivo de recogida")
 			var prize_map: Dictionary = stage.get_meta("route_feature_pickups", {})
 			var prizes: Array[ForestCollectible] = []
+			var new_solar_prizes: Array[ForestCollectible] = []
 			for item in stage.collectibles:
-				if prize_map.has(item.position):
+				if not prize_map.has(item.position):
+					continue
+				# Ruinas reserva también premios de las cámaras principales.
+				# El contrato antiguo es alcanzar las dos piezas del BALCÓN,
+				# no contar todas las piezas señalizadas de la aventura.
+				if world == 3 and str(prize_map[item.position]) not in ["escalones", "junto al espejo"]:
+					new_solar_prizes.append(item)
+				else:
 					prizes.append(item)
 			check(prizes.size() == 2 and prizes.all(func(item: ForestCollectible): return not item.taken and item.has_meta("route_pickup")),
 				_label + " dos piezas históricas ya presupuestadas en el balcón")
+			if world == 3:
+				check(new_solar_prizes.size() == 2 and new_solar_prizes.all(func(item: ForestCollectible): return not item.taken and item.has_meta("route_pickup")),
+					_label + " dos piezas reubicadas del mismo roster señalan las cámaras nuevas")
 			if world == 3:
 				var station := stage.get_node_or_null("SolarCounterweights") as SOLAR
 				if check(station != null, _label + " sustituye el desvío sin sustituir sus heliostatos"):

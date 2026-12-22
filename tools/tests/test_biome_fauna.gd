@@ -226,6 +226,19 @@ func _verify_enemies(stage: ForestStage, baseline: ForestLevelDefinition, expect
 		var sprite := enemy._visual.texture as AtlasTexture
 		var art: Variant = entry.texture
 		var art_path := art.resource_path as String if art is Texture2D else str(art)
+		if id == "world_03_level_02" and idx == int(stage.get_meta(&"ruins_scarab_index", -1)):
+			# Única variante aprobada por la spec: la plaza animal histórica
+			# conserva su especie/índice, usa el raster original de escarabajo
+			# y no se añade otro tipo al reparto. Verificar el origen de la
+			# plaza anterior independientemente del nuevo controlador.
+			var authored := BiomeFauna.populate(baseline, stage.route_pacing)
+			var moved: Dictionary = stage.get_meta(&"ruins_fauna_relocated", {})
+			_check(idx == 5 and enemy.kind == "dunizco" and authored.enemy_kinds[idx] == "dunizco"
+				and moved.size() == 1 and moved.get(idx) == authored.enemy_spawns[idx]
+				and spec.enemy_kinds == authored.enemy_kinds and spec.enemy_spawns.size() == authored.enemy_spawns.size()
+				and point == Vector4(27615.0, 555.0, 27515.0, 27715.0),
+				context + ": única plaza histórica que patrulla la galería exterior")
+			art_path = "res://game/assets/textures/characters/briznon/idle_v002.webp"
 		_check(sprite != null and sprite.atlas != null and sprite.atlas.resource_path == art_path,
 			context + ": renderiza su raster, no otro de respaldo")
 		var active_design: Variant = enemy.get("design")

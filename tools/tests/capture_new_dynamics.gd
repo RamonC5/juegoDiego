@@ -56,12 +56,37 @@ func _capture_weather(world: int, stage: ForestStage, hero: DiegoPlayer, id: Str
 	var event: Node2D
 	var slug: String
 	if world == 3:
-		var rooms: Array = stage.get_meta(&"pyramid_sand_rooms", [])
-		if rooms.is_empty():
+		# La muestra principal de Ruinas es ahora la cámara de dos
+		# reflectores. Capturar un derrame real desde su nicho, no una
+		# duna histórica ni una bandera escrita por el capturador.
+		event = stage.get_meta(&"ruins_sand_decision", null) as Node2D
+		if event == null:
 			return false
-		event = rooms[0]
 		slug = "lluvia"
-		hero.respawn(Vector2(event.position.x - 120.0, 600.0))
+		var points: Array = event.call("control_points")
+		if points.is_empty():
+			return false
+		hero.respawn(stage.to_local(event.to_global(points[0])))
+		for tick in 16:
+			await physics_frame
+		# Dos toques de agacharse para ensayar y elegir el reflector libre.
+		for index in 2:
+			hero.controls.set_virtual_action(&"crouch", true)
+			for tick in 20:
+				await physics_frame
+			hero.controls.clear_virtual()
+			for tick in 12:
+				await physics_frame
+		for tick in 430:
+			await physics_frame
+			var coverage: PackedFloat32Array = event.get("sand_cover")
+			var spill := int(event.get("next_spill"))
+			if bool(event.get("falling")) and coverage[spill] >= 0.35 and coverage[spill] <= 0.85:
+				await process_frame
+				await RenderingServer.frame_post_draw
+				return root.get_texture().get_image().save_png(_directory.path_join(id + "-" + slug + ".png")) == OK
+		print("DERRAME no localizado en la captura: ", id)
+		return false
 	else:
 		event = stage.get_node_or_null("IcePeaksRuns/GrutaCarambano1") as Node2D
 		if event == null:
@@ -77,8 +102,7 @@ func _capture_weather(world: int, stage: ForestStage, hero: DiegoPlayer, id: Str
 		await physics_frame
 		if world == 4:
 			hero.controls.set_virtual_axis(1.0)
-		var active := float(event.get("_fill")) >= 0.43 if world == 3 else (
-			int(event.get("state")) == 2 and float(event.get("elapsed")) >= 0.22)
+		var active := int(event.get("state")) == 2 and float(event.get("elapsed")) >= 0.22
 		if active:
 			hero.controls.clear_virtual()
 			await process_frame

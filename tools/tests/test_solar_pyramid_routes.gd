@@ -1,4 +1,4 @@
-extends "res://tools/tests/test_forest_route.gd"
+extends "res://tools/tests/ruins_optical_driver.gd"
 ## Playable route checks: three actual map entries, differentiated physical rooms,
 ## supported directions, mirrored classic touch and checkpoint persistence.
 
@@ -40,7 +40,6 @@ func _run() -> void:
 		main.settings.show_touch = true
 		main.settings.left_handed = side
 		main.touch.refresh()
-		hero.invulnerability = 100000.0
 		hero.collision_mask = 1
 		hero.foot_sensor.collision_mask = 0
 		for enemy: ForestEnemy in stage.enemies:
@@ -51,10 +50,19 @@ func _run() -> void:
 		check(rooms.size() == [4, 3, 3][n - 1] and stage.checkpoint_positions().size() == 2 and stage.level_keys.size() == 3,
 			"Salas propias de cada aventura, dos faroles y tres llaves")
 		check(stage.get_meta(&"pyramid_mirrors", []).size() == (4 if n == 1 else 0)
-			and stage.get_meta(&"pyramid_sand_rooms", []).size() == (0 if n == 1 else 3),
-			"La lluvia y los contrapesos sustituyen los espejos en vez de añadirles otro tramo")
+			and stage.get_meta(&"pyramid_sand_rooms", []).size() == (0 if n == 1 else 2)
+			and stage.get_meta(&"pyramid_optical_rooms", []).size() == (0 if n == 1 else 1),
+			"La cámara de decisión o ascenso sustituye una repetición de arena, sin añadir otro tramo")
 		check(stage.total_leaves + stage.total_crystals + stage.fragments.size() == [74, 80, 86][n - 1],
 			"Conserva el presupuesto original de colección")
+		if n == 1:
+			var first := stage.get_meta(&"ruins_first_reflection") as SunRuinsStation
+			hero.respawn(Vector2(first.discs[0] - 95.0, 600.0))
+			await step(10)
+			if not await _solve_first_reflection(first):
+				_cleanup()
+				await _finish_suite()
+				return
 		for index in rooms.size():
 			var room: Node2D = rooms[index]
 			check(_clear_terrain(room), "3-%d sala %d: suelo continuo, sin tapar llaves, faroles ni estructuras" % [n, index + 1])
@@ -71,6 +79,41 @@ func _run() -> void:
 				crossed = await _solve_room(mirror, false, index == 0)
 			elif room is SAND_ROOM:
 				crossed = await _solve_sand_room(room as SAND_ROOM)
+			else:
+				check(room.passage == 0 and not room._upper.disabled and not room._lower.disabled,
+					"La cámara nueva comienza cerrada por colisión real, no por una marca")
+				var saved_alternative := ruins_alternate
+				if n == 3:
+					# El ascenso nuevo debe demostrar también que soltar el
+					# peso antes de encajar no abre la galería.
+					ruins_alternate = true
+				crossed = await _solve_optical_chamber(room)
+				if crossed and n == 2:
+					# La segunda orientación se recorre en la misma sala,
+					# a partir de un intento focal nuevo, conservando la llave.
+					check(await _walk(room.position.x + 482.0) and await _walk(room.position.x + 625.0),
+						"La primera orientación admite volver por la galería")
+					room._on_respawn(room.position - Vector2(30, 0))
+					hero.respawn(Vector2(room.position.x + 63.0, 600.0))
+					await step(9)
+					ruins_alternate = true
+					crossed = await _solve_optical_chamber(room)
+					if crossed:
+						if not await _walk(room.position.x + 607.0):
+							crossed = false
+						else:
+							var before := int(room.get("selected_route"))
+							await _crouch_touch()
+							check(int(room.get("selected_route")) != before and room.passage == 1 and room._upper.disabled,
+								"El mando de retorno gira el reflector sin cerrar la puerta enclavada")
+				elif crossed and n == 3:
+					check(room.locked and room.lift_fraction > 0.97 and room.receiver_hits == [true, true],
+						"Al dejar el contrapeso las dos luces y la losa permanecen fijadas")
+				ruins_alternate = saved_alternative
+				if crossed:
+					crossed = check(await _walk(room.position.x + 482.0) and await _walk(room.position.x + 625.0)
+						and absf(hero.position.y - ROOM.CREST) < 4.0,
+						"La nueva cámara permite volver por la galería física sin cerrar al jugador")
 			if not crossed:
 				check(false, "Solución física interrumpida en 3-%d sala %d" % [n, index + 1])
 				_cleanup()
@@ -121,6 +164,8 @@ func _solve_room(room: ROOM, low: bool, test_dark: bool) -> bool:
 	if not await _walk(x + room._plate_data[0].x):
 		return false
 	await _crouch_touch()
+	if not await _wait_room_lit(room, 1, true):
+		return false
 	if not check(room.lit == 1 and not room._stairs[0].disabled and room._stair_reveal(0) == 1.0,
 		"El espejo táctil enciende el relieve y despliega físicamente la escalera"):
 		return false
@@ -132,7 +177,7 @@ func _solve_room(room: ROOM, low: bool, test_dark: bool) -> bool:
 		if room.passage != 0:
 			return false
 		await _crouch_touch()
-		if room.lit != 2 or room.passage != 0:
+		if not await _wait_room_lit(room, 2) or room.passage != 0:
 			return false
 	if room._plate_data.size() > 1:
 		var mirror: Vector2 = room._plate_data[room._selector_start + int(low)]
@@ -258,16 +303,23 @@ func _checkpoint_test(rooms: Array) -> bool:
 	return before != null and after != null and int(before.get("passage")) != 0 and int(after.get("passage")) == 0 and absf(hero.position.x - at.x - 55) < 3.0
 
 
-func _crouch_touch() -> void:
+func _set_down(pressed: bool) -> void:
 	var start := Vector2(325.0 if side else 935.0, 420.0)
 	var down := start + Vector2(0, 72.0)
-	_touch(2, start, true)
-	var event := InputEventScreenDrag.new()
-	event.index = 2
-	event.position = down
-	root.push_input(event, true)
+	if pressed:
+		_touch(2, start, true)
+		var event := InputEventScreenDrag.new()
+		event.index = 2
+		event.position = down
+		root.push_input(event, true)
+	else:
+		_touch(2, down, false)
+
+
+func _crouch_touch() -> void:
+	_set_down(true)
 	await step(28)
-	_touch(2, down, false)
+	_set_down(false)
 	await step(6)
 
 
