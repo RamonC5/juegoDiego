@@ -32,7 +32,15 @@ var _tip_seconds: float = 9.0
 var _result: Dictionary = {}
 var _top_panel: PanelContainer
 var _key_counter: Label
+# El vistazo horizontal es presentación, no modifica posición, velocidad ni mandos.
+const CAMERA_LOOK_FREQUENCY := 5.5
+const CAMERA_LOOK_MAX_SPEED := 540.0
+const CAMERA_DIRECTION_THRESHOLD := 12.0
 var _look_ahead: float = 0.0
+var _look_speed: float = 0.0
+var _camera_last_player_x := NAN
+var _camera_last_half_width := NAN
+var _camera_look_reset := true
 var _lava_framing := 0.0
 var _ice_framing := 0.0
 var _forest_bridge_framing := 0.0
@@ -106,6 +114,7 @@ func _ready() -> void:
 	player.health_changed.connect(_update_health)
 	player.defeated.connect(func(): _open_menu("¡Otra oportunidad!", true))
 	stage.hint_requested.connect(_show_hint)
+	stage.biome_respawned.connect(func(_at: Vector2): _camera_look_reset = true)
 	stage.counts_changed.connect(_update_counts)
 	stage.keys_changed.connect(_update_keys)
 	stage.level_completed.connect(_on_level_completed)
@@ -129,8 +138,12 @@ func _process(delta: float) -> void:
 	if not is_instance_valid(player):
 		return
 	_update_camera(delta)
-	backdrop.camera_x = _camera.position.x
-	backdrop.camera_y = _camera.position.y
+	# El mismo centro efectivo mueve paisaje y lienzo, también cuando los
+	# límites de Camera2D o el encuadre del bioma alteran el destino.
+	_camera.force_update_scroll()
+	var center := _camera.get_screen_center_position()
+	backdrop.camera_x = center.x
+	backdrop.camera_y = center.y
 	_distance.value = clampf(player.position.x / stage.DEFINITION.goal.x * 100.0, 0.0, 100.0)
 	if not get_tree().paused:
 		_tip_seconds = maxf(0.0, _tip_seconds - delta)
@@ -157,9 +170,20 @@ func _update_camera(delta: float) -> void:
 	var half_width: float = get_viewport_rect().size.x / 2.0
 	if not get_tree().paused:
 		var desired_look_ahead := _horizontal_framing(half_width)
-		_look_ahead = move_toward(_look_ahead, desired_look_ahead, delta * 760.0)
-		_camera.position.x = clampf(player.position.x + _look_ahead, half_width,
-			maxf(half_width, stage.DEFINITION.width - half_width))
+		# Un cambio de lienzo es un nuevo encuadre. No retener un vistazo
+		# de tablet que ya no cabe en el espacio seguro de un móvil.
+		if is_nan(_camera_last_half_width) or not is_equal_approx(half_width, _camera_last_half_width):
+			_camera_look_reset = true
+		_camera_last_half_width = half_width
+		_update_look(desired_look_ahead, delta)
+		var right_edge := maxf(half_width, stage.DEFINITION.width - half_width)
+		_camera.position.x = clampf(player.position.x + _look_ahead, half_width, right_edge)
+		# No acumular un vistazo hacia fuera del mapa: el jugador puede
+		# regresar desde el borde sin una espera originada en ese desfase.
+		if (player.position.x < half_width and _look_ahead < 0.0) or \
+				(player.position.x > right_edge and _look_ahead > 0.0):
+			_look_ahead = 0.0
+			_look_speed = 0.0
 	# Un desplazamiento vertical de Diego mueve la cámara la misma distancia.
 	# Sin límite de velocidad: una caída a 900 px/s no puede dejar la cámara atrás.
 	if not get_tree().paused:
@@ -210,11 +234,50 @@ func _forest_bridge_preview(at_y: float, half_height: float) -> float:
 
 
 
+func _update_look(desired: float, delta: float) -> void:
+	var x := player.position.x
+	# Al reaparecer no se conserva la inercia de otra zona. La comprobación
+	# de discontinuidad también cubre movimientos instantáneos de escena.
+	if _camera_look_reset or is_nan(_camera_last_player_x) or \
+			absf(x - _camera_last_player_x) > maxf(160.0, absf(player.velocity.x) * delta * 2.0 + 24.0):
+		_look_ahead = desired
+		_look_speed = 0.0
+		_camera_look_reset = false
+	else:
+		# Integración analítica de un resorte críticamente amortiguado.
+		# El vistazo no cambia de velocidad de golpe (a diferencia del
+		# antiguo move_toward). El límite protege también entradas a
+		# mecanismos con anticipación mayor que la habitual.
+		var dt := minf(delta, 0.1)
+		var gap := _look_ahead - desired
+		var carry := _look_speed + CAMERA_LOOK_FREQUENCY * gap
+		var decay := exp(-CAMERA_LOOK_FREQUENCY * dt)
+		var next := desired + (gap + carry * dt) * decay
+		var advance := clampf(next - _look_ahead, -CAMERA_LOOK_MAX_SPEED * dt, CAMERA_LOOK_MAX_SPEED * dt)
+		_look_speed = clampf((_look_speed - CAMERA_LOOK_FREQUENCY * carry * dt) * decay,
+			-CAMERA_LOOK_MAX_SPEED, CAMERA_LOOK_MAX_SPEED)
+		var travel := x - _camera_last_player_x
+		# En una segunda inversión rápida puede quedar inercia del vistazo
+		# anterior. No permitir que esa corrección anule ni contradiga el
+		# desplazamiento real del personaje, incluso si acaba de salir de hielo.
+		if absf(travel) > 0.01 and advance * travel < 0.0 and absf(advance) > absf(travel) * 0.75:
+			advance = -travel * 0.75
+			_look_speed = advance / maxf(dt, 0.001)
+		_look_ahead += advance
+	_camera_last_player_x = x
+
+
 func _horizontal_framing(half_width: float) -> float:
 	# La cámara mira a la próxima decisión, también al retroceder.
 	# No cambia de lado por un leve roce del control o al caer en vertical.
 	var intent := player.controls.swim_direction().x if player.controls.swimming else player.controls.horizontal()
-	var basis := intent if absf(intent) > 0.32 else clampf(player.velocity.x / 330.0, -1.0, 1.0)
+	var speed := player.velocity.x
+	var basis := intent if absf(intent) > 0.32 else clampf(speed / 330.0, -1.0, 1.0)
+	# Girar el pulgar inicia el frenado, pero Diego aún viaja hacia delante.
+	# Hasta detenerse, conserva el lado del desplazamiento físico (hielo,
+	# agua, aire y viento incluidos), no el supuesto rumbo del pulgar.
+	if absf(speed) > CAMERA_DIRECTION_THRESHOLD and absf(intent) > 0.32 and speed * intent < 0.0:
+		basis = absf(intent) * signf(speed)
 	var ahead := signf(basis) * smoothstep(0.13, 1.0, absf(basis)) * minf(170.0, half_width * 0.30)
 	# A velocidad alta el escenario se lee antes, con el mismo zoom y sin
 	# mover el centro cuando solo se toca brevemente el otro lado.

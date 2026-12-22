@@ -132,8 +132,8 @@ func _build_ui() -> void:
 		_ui.add_child(_dive_guide)
 
 
-func _process(delta: float) -> void:
-	super._process(delta)
+func _update_camera(delta: float) -> void:
+	super._update_camera(delta)
 	if is_instance_valid(player) and not get_tree().paused:
 		var coast := stage as CoralStage
 		var water := coast.water_at(player.position.x)
@@ -147,6 +147,10 @@ func _process(delta: float) -> void:
 			var dive := feet - 240.0
 			_camera.position.y = lerpf(wade, dive, smoothstep(712.0, 965.0, feet))
 
+
+
+func _process(delta: float) -> void:
+	super._process(delta)
 	if not is_instance_valid(_dive_guide) or not is_instance_valid(player):
 		return
 	var near_key := false
