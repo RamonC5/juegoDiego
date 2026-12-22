@@ -22,7 +22,8 @@ jobs:
   validate:
     name: Validar proyecto y compilar APK
     runs-on: ubuntu-22.04
-    timeout-minutes: 65
+    # Ruinas v2 añade recorridos y capturas reales; reservar tiempo para el emulador.
+    timeout-minutes: 90
     env:
       ANDROID_BUILD_TOOLS_VERSION: "35.0.1"
       GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
