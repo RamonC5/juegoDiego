@@ -268,3 +268,12 @@ La selección utiliza los apoyos y las paredes de cada escena real. Un objeto
 recolocado conserva una identidad histórica y no vuelve a concederse al que
 ya lo obtuvo. Lo retirado del recorrido sigue contando para el progreso
 permanente, sin sumarse al contador visible de la fase actual.
+
+## Islas del Cielo · revisión de vuelo
+
+[Spec 07](specs/gameplay/07-cielo.md): la travesía con parapente se convierte
+en aprendizaje de [manga y balcón](dinamicas/manga_balcon_cielo.json),
+[velas impulsoras de borde](dinamicas/velas_impulsoras_cielo.json) y
+[descenso a sotavento con rescate](dinamicas/frente_sotavento_cielo.json).
+Conserva parapente, llaves, faroles, secretos y controles de la campaña;
+la cámara anticipa aterrizajes en este mundo. [Integración y pruebas](pruebas/cielo/README.md).

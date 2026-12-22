@@ -230,7 +230,7 @@ func _log_ready() -> void:
 	await get_tree().process_frame
 	var point: Vector2 = level_buttons[0].get_global_rect().get_center() / get_viewport_rect().size
 	print("SUPER_DIEGO_LEVELS_READY first=%.4f,%.4f world=%s" % [point.x, point.y, world_id])
-	var audit_indices: Array = {"world_01": [1, 2], "world_04": [1], "world_08": [2]}.get(world_id, [])
+	var audit_indices: Array = {"world_01": [1, 2], "world_04": [1], "world_07": [0, 1, 2], "world_08": [2]}.get(world_id, [])
 	if OS.has_feature("android") and OS.is_debug_build():
 		for audit_index: int in audit_indices:
 			if audit_index >= level_buttons.size() or level_buttons[audit_index].disabled:

@@ -18,6 +18,7 @@ var crossings: Array[Vector2] = []
 var flight: Node2D
 var soaring_lanes := {}
 var crossing_ordinals: Array[int] = []
+var crossing_arrivals: Array[Vector2] = []
 
 
 func apply_route_pacing() -> void:
@@ -83,7 +84,10 @@ func apply_route_pacing() -> void:
 				hints[snappedf(left - 128, 1)] = SIGNS[layout.level_number - 1] if ordinal > 0 else STAGE_TIP
 			var consumed := 2 if combined else 1
 			if leg + consumed < legs:
-				ground.append(Rect2(right, AIRPORT_Y, 220.0, 166.0))
+				# Puertos de naturaleza distinta: las alturas cambian la
+				# trazada, mientras los claros de misión permanecen a y600.
+				var dock_y := _transit_height(layout.level_number, ordinal)
+				ground.append(Rect2(right, dock_y, 220.0, 166.0))
 			left = right + 220.0
 			leg += consumed
 			ordinal += consumed
@@ -96,6 +100,31 @@ func apply_route_pacing() -> void:
 			var x := at.x - (156.0 if j % 2 == 1 else 68.0)
 			ledges.append(Rect2(x, lerpf(AIRPORT_Y, top, float(j) / steps), 125.0, 27.0))
 		ledges.append(Rect2(at.x - 61, top, 122, 34))
+	# Primer aprendizaje: ensanchar el puerto de llegada utilizando solo
+	# la franja del vacío siguiente. No se toca ninguna isla de misión;
+	# hay tiempo para frenar y observar la nueva salida hacia arriba.
+	if layout.level_number == 1 and crossings.size() >= 2:
+		var first := crossings[0]
+		var second := crossings[1]
+		for k in ground.size():
+			var dock := ground[k]
+			if is_equal_approx(dock.position.x, first.y) and is_equal_approx(dock.size.x, 220.0):
+				if is_equal_approx(dock.end.x, second.x) and second.y - second.x > 1450.0:
+					dock.size.x += 120.0
+					ground[k] = dock
+					crossings[1].x += 120.0
+				break
+	# Cada cruce consulta la altura de los dos apoyos auténticos.
+	# El mismo dato gobierna señales y ensayos, no la altura histórica.
+	for gap in crossings:
+		var departure := AIRPORT_Y
+		var arrival := AIRPORT_Y
+		for bank in ground:
+			if is_equal_approx(bank.end.x, gap.x):
+				departure = bank.position.y
+			if is_equal_approx(bank.position.x, gap.y):
+				arrival = bank.position.y
+		crossing_arrivals.append(Vector2(departure, arrival))
 	layout.ground_sections = ground
 	layout.raised_platforms = ledges
 	layout.recovery_platforms = []
@@ -112,6 +141,19 @@ func apply_route_pacing() -> void:
 	DEFINITION = layout
 
 
+func _transit_height(phase: int, ordinal: int) -> float:
+	# La primera llegada continúa ancha y al mismo nivel que el despegue.
+	# Solo cambian puertos intermedios sin llave, farol, tótem ni secreto.
+	if ordinal == 0:
+		return AIRPORT_Y
+	var contour: Array = [
+		[600.0, 538.0, 510.0, 600.0, 575.0, 525.0, 558.0, 600.0],
+		[600.0, 550.0, 600.0, 520.0, 600.0, 575.0, 510.0, 600.0],
+		[600.0, 505.0, 600.0, 540.0, 575.0, 615.0, 655.0, 620.0, 525.0, 570.0, 610.0, 655.0, 600.0, 560.0, 610.0, 650.0],
+	][phase - 1]
+	return float(contour[posmod(ordinal, contour.size())])
+
+
 func _install_route_dynamics() -> void:
 	set_meta(&"campaign_biome", DEFINITION.world_id)
 	set_meta(&"biome_help", STAGE_TIP)
@@ -122,6 +164,7 @@ func _install_route_dynamics() -> void:
 	flight.stage = self
 	flight.crossings.assign(crossings)
 	flight.crossing_ordinals.assign(crossing_ordinals)
+	flight.crossing_arrivals.assign(crossing_arrivals)
 	flight.soaring_lanes = soaring_lanes
 	add_child(flight)
 	set_meta(&"main_rhythm_sites", [flight])
@@ -222,7 +265,7 @@ func _reseat_fauna(layout: ForestLevelDefinition) -> void:
 				var x := clampf(old.x, range_x.x, range_x.y)
 				var busy := 0.0
 				for point in moved:
-					if absf(point.x - x) < 75.0 and absf(point.y - AIRPORT_Y) < 5.0:
+					if absf(point.x - x) < 75.0 and absf(point.y - bank.position.y) < 5.0:
 						busy += 40.0
 				var distance := absf(x - old.x) + busy
 				if distance < best:
@@ -232,6 +275,6 @@ func _reseat_fauna(layout: ForestLevelDefinition) -> void:
 		if not support.has_area():
 			moved.append(old)
 			continue
-		moved.append(Vector4(aim, AIRPORT_Y, maxf(aim - 65.0, support.position.x + 33.0),
+		moved.append(Vector4(aim, support.position.y, maxf(aim - 65.0, support.position.x + 33.0),
 			minf(aim + 65.0, support.end.x - 33.0)))
 	layout.enemy_spawns = moved

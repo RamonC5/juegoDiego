@@ -4,6 +4,14 @@ extends Node2D
 
 const BACKGROUND: Texture2D = preload("res://game/assets/textures/environments/bosque_esmeralda/forest_backdrop_v001.png")
 const DEPTH := preload("res://game/features/levels/painted_depth.gdshader")
+const STORM_PANORAMA := "res://game/assets/textures/environments/islas_del_cielo/sea_of_clouds_storm_v001.webp"
+# Solo las tres aventuras de Islas. El fondo no anuncia reglas de daño:
+# ese aviso vive en la geometría y los trazos de viento físicos.
+const SKY_LIGHT := [
+	[Color("a4bfd8"), 0.21, Color("fff3db")],
+	[Color("8ab6ca"), 0.23, Color("e6f4f6")],
+	[Color("7e8baa"), 0.17, Color("f6e5d0")],
+]
 const ATMOSPHERES := [
 	[Color("458381"), 0.23], [Color("237e90"), 0.16], [Color("a88965"), 0.22],
 	[Color("6488b1"), 0.28], [Color("556489"), 0.30], [Color("42656b"), 0.25],
@@ -44,18 +52,22 @@ var _screen_size := Vector2.ZERO
 var _tile_parity := -1
 var _last_light_offset := -1.0
 var _active_background: Texture2D
+var _sky_adventure := false
 
 
 func _ready() -> void:
+	_sky_adventure = campaign_world == 7 and not arena and adventure in [1, 2, 3]
+	if _sky_adventure and adventure == 3:
+		background = load(STORM_PANORAMA) as Texture2D
 	_tiles = Node2D.new()
 	_tiles.name = "BackdropTiles"
 	if campaign_world >= 1 and campaign_world <= ATMOSPHERES.size():
 		_depth_material = ShaderMaterial.new()
 		_depth_material.shader = DEPTH
-		var art: Array = ATMOSPHERES[campaign_world - 1]
+		var art: Array = SKY_LIGHT[adventure - 1] if _sky_adventure else ATMOSPHERES[campaign_world - 1]
 		_depth_material.set_shader_parameter("depth_ink", art[0])
 		_depth_material.set_shader_parameter("strength", art[1])
-		_depth_material.set_shader_parameter("sunlight", WEATHER[campaign_world - 1][0])
+		_depth_material.set_shader_parameter("sunlight", art[2] if _sky_adventure else WEATHER[campaign_world - 1][0])
 		_depth_material.set_shader_parameter("uplight", campaign_world == 8)
 		_tiles.material = _depth_material
 	_tiles.draw.connect(_draw_tiles)
@@ -91,7 +103,7 @@ func _process(delta: float) -> void:
 			if _slow_frames == 18:
 				_tiles.material = null
 				_depth_material = null
-				var ink: Color = ATMOSPHERES[campaign_world - 1][0]
+				var ink: Color = SKY_LIGHT[adventure - 1][0] if _sky_adventure else ATMOSPHERES[campaign_world - 1][0]
 				_tiles.self_modulate = Color.WHITE.lerp(ink, 0.12)
 		_time += delta
 		# Solo las partículas ambientales se actualizan a 30 Hz.
@@ -121,6 +133,12 @@ func _sync_tiles() -> void:
 		var progress := (view_x - 9750.0 + (adventure - 2) * 3100.0) * 0.09 / margin
 		travel = margin * (0.5 + atan(progress) / PI)
 		_tiles.position.y = (size.y - height) * 0.44
+		if _sky_adventure and not reduced_motion:
+			# La altura cambia también el horizonte lejano. Derivado del
+			# centro efectivo que usa la cámara; nunca del gesto ni del rumbo.
+			# Se conserva una panorámica única y termina antes de mostrar huecos.
+			var vertical := (camera_y - 360.0) * 0.13
+			_tiles.position.y = clampf(_tiles.position.y - vertical, size.y - height, 0.0)
 	var light_offset := view_x * 0.055 + adventure * 234.0
 	if _depth_material != null and light_offset != _last_light_offset:
 		# La luz recorre el fondo a menor velocidad que la pintura.

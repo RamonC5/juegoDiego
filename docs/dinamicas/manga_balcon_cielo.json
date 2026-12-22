@@ -1,0 +1,82 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "estado": "implementada",
+  "dependencias": [
+    {
+      "id": "movimiento_y_salto",
+      "estado": "implementada",
+      "detalle": "La cruceta, Salto mantenido y el doble salto existentes siguen; Acción es independiente."
+    }
+  ],
+  "controles": {
+    "tactil": "Cruceta o arrastre clásico para dirección, Salto para desplegar y soltar para bajar; espejo habitual, sin botón nuevo.",
+    "teclado": "Dirección y Salto en las acciones existentes.",
+    "mando": "Dirección y Salto sin asignación nueva."
+  },
+  "recompensa": "Ruta principal hacia las tres llaves originales; premios opcionales conservan su ID y no se requieren para terminar.",
+  "persistencia": {
+    "al_morir": "Reaparecer en el farol; conserva llaves del intento y colección; rearma el tramo posterior según posición.",
+    "al_cerrar": "Reinicia intento, conserva resultado, equipo y colección permanente.",
+    "al_rejugar": "El entorno y los ciclos vuelven a su origen; no duplica IDs recogidos."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Dirección de cintas, inclinación de manga, silueta de roca, movimiento de la tela y forma de borde; sin código solo de color.",
+    "equivalencia_visual_sonora": "No es obligatorio oír avisos.",
+    "legibilidad_movil": "Superficies con colisión inequívocas, cámara anticipada y salida visible al entrar en alcance.",
+    "ajustes_control": "Respeta espejo, sensibilidad, teclado, mando y pausa; HUD de acción independiente."
+  },
+  "minutos_estimados": [
+    0.15,
+    0.65
+  ],
+  "dificultad": "Práctica y recuperación cercana; ruta de precisión opcional. Duración indicada es presupuesto de diseño, no muestra humana.",
+  "id": "manga_balcon_cielo",
+  "nombre": "Manga alta y balcón de precisión",
+  "objetivo": "Aprender a entrar en una térmica, salir lateralmente y elegir un puerto ancho o una repisa alta opcional.",
+  "aprendizaje": {
+    "presentacion": "En la primera travesía las cintas ascienden hasta una manga anclada a la cornisa.",
+    "practica": "Desde puerto firme mantener Salto, buscar cintas y salir hacia el apoyo de 340 px.",
+    "combinacion": "La salida superior se alcanza esperando la corriente estrecha o se evita aterrizando abajo."
+  },
+  "reglas": {
+    "activacion": "La sustentación interpola velocidad y elige una sola columna efectiva aunque se solapen.",
+    "exito": "Aterrizar físicamente y continuar hacia las tres llaves.",
+    "fallo": "Soltar prematuramente permite descender a los apoyos alcanzables.",
+    "recuperacion": "Ala reabrible, doble salto y cubierta baja del vuelo largo."
+  },
+  "feedback": [
+    "Manga tubular, cintas direccionales y cornisa física.",
+    "Premio histórico en altura, no llave adicional."
+  ],
+  "fuentes": [
+    {
+      "ruta": "docs/specs/gameplay/07-cielo.md",
+      "revision": "deaf71d78e0ef5726d43fc5181e071b7a03fdb7b",
+      "observacion": "Encargo de las tres aventuras."
+    },
+    {
+      "ruta": "game/features/levels/biomes/sky_flight_stage.gd",
+      "revision": "codex/gameplay-cielo",
+      "observacion": "Componente de escena real."
+    },
+    {
+      "ruta": "game/features/levels/biomes/sky_flight_course.gd",
+      "revision": "codex/gameplay-cielo",
+      "observacion": "Componente de escena real."
+    }
+  ],
+  "validacion": {
+    "funcional": [
+      "Comprobar el contacto, salida, pausa y recuperación en la escena jugable a 30 y 60 FPS.",
+      "No cambiar llaves, faroles, secretos ni IDs."
+    ],
+    "jugando": [
+      "Pendiente primera partida de público objetivo y tacto en teléfono físico."
+    ],
+    "evidencias": [
+      "tools/tests/test_sky_route_shelters.gd",
+      "tools/tests/test_sky_gusts.gd"
+    ]
+  }
+}

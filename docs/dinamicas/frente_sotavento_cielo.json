@@ -1,0 +1,83 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "estado": "implementada",
+  "dependencias": [
+    {
+      "id": "movimiento_y_salto",
+      "estado": "implementada",
+      "detalle": "La cruceta, Salto mantenido y el doble salto existentes siguen; Acción es independiente."
+    }
+  ],
+  "controles": {
+    "tactil": "Cruceta o arrastre clásico para dirección, Salto para desplegar y soltar para bajar; espejo habitual, sin botón nuevo.",
+    "teclado": "Dirección y Salto en las acciones existentes.",
+    "mando": "Dirección y Salto sin asignación nueva."
+  },
+  "recompensa": "Ruta principal hacia las tres llaves originales; premios opcionales conservan su ID y no se requieren para terminar.",
+  "persistencia": {
+    "al_morir": "Reaparecer en el farol; conserva llaves del intento y colección; rearma el tramo posterior según posición.",
+    "al_cerrar": "Reinicia intento, conserva resultado, equipo y colección permanente.",
+    "al_rejugar": "El entorno y los ciclos vuelven a su origen; no duplica IDs recogidos."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Dirección de cintas, inclinación de manga, silueta de roca, movimiento de la tela y forma de borde; sin código solo de color.",
+    "equivalencia_visual_sonora": "No es obligatorio oír avisos.",
+    "legibilidad_movil": "Superficies con colisión inequívocas, cámara anticipada y salida visible al entrar en alcance.",
+    "ajustes_control": "Respeta espejo, sensibilidad, teclado, mando y pausa; HUD de acción independiente."
+  },
+  "minutos_estimados": [
+    0.15,
+    0.65
+  ],
+  "dificultad": "Práctica y recuperación cercana; ruta de precisión opcional. Duración indicada es presupuesto de diseño, no muestra humana.",
+  "id": "frente_sotavento_cielo",
+  "nombre": "Descensos de sotavento y velas de rescate",
+  "objetivo": "Leer el frente de tormenta, plegar/reabrir parapente bajo rocas y elegir descenso seguro entre islas de distinta altura.",
+  "aprendizaje": {
+    "presentacion": "La roca interrumpe las cintas de ráfaga; el cielo de tormenta mantiene superficies claras.",
+    "practica": "El primer frente permite bajar bajo un techo antes de una combinación más exigente.",
+    "combinacion": "Alternar caída y sustentación, recuperar altura en el siguiente chorro o posarse en una vela baja."
+  },
+  "reglas": {
+    "activacion": "El ciclo determinista avisa antes de aumentar fuerza; la roca resguarda a sotavento y el suelo cancela el empuje.",
+    "exito": "Cruzar la garganta manteniendo agencia de ambos sentidos, llegar a una cubierta física.",
+    "fallo": "La caída controlada permite rescate; no hay daño lateral por mera aparición de viento.",
+    "recuperacion": "La cubierta inferior y corriente de recuperación permiten despegar de nuevo sin gastar una vida."
+  },
+  "feedback": [
+    "Forma y velocidad de cintas antes de ráfaga, contraste atmosférico.",
+    "Vela baja visible y superficie sincronizada con colisión."
+  ],
+  "fuentes": [
+    {
+      "ruta": "docs/specs/gameplay/07-cielo.md",
+      "revision": "deaf71d78e0ef5726d43fc5181e071b7a03fdb7b",
+      "observacion": "Encargo de las tres aventuras."
+    },
+    {
+      "ruta": "game/features/levels/biomes/sky_flight_course.gd",
+      "revision": "codex/gameplay-cielo",
+      "observacion": "Componente de escena real."
+    },
+    {
+      "ruta": "game/features/levels/biomes/sky_flight_stage.gd",
+      "revision": "codex/gameplay-cielo",
+      "observacion": "Componente de escena real."
+    }
+  ],
+  "validacion": {
+    "funcional": [
+      "Comprobar el contacto, salida, pausa y recuperación en la escena jugable a 30 y 60 FPS.",
+      "No cambiar llaves, faroles, secretos ni IDs."
+    ],
+    "jugando": [
+      "Pendiente primera partida de público objetivo y tacto en teléfono físico."
+    ],
+    "evidencias": [
+      "tools/tests/test_sky_gusts.gd",
+      "tools/tests/test_sky_route_shelters.gd",
+      "tools/tests/test_sky_front_steering.gd"
+    ]
+  }
+}

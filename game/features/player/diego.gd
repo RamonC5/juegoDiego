@@ -639,6 +639,37 @@ func _start_jump(in_air: bool) -> void:
 	jumped.emit()
 
 
+## Vela de las Islas: impulso de una superficie real y no de un volumen.
+## El rebote utiliza la misma integración que un pisotón y no desplaza los
+## pies. Fuera de una vela con este contrato no altera ningún estado.
+func launch_from_sky_sail(sail: Node, impulse: Vector2) -> bool:
+	if not is_instance_valid(sail) or not sail.has_meta(&"sky_sail_launch") \
+			or not is_on_floor() or dead or celebrating or crouching \
+			or not controls.enabled or not _action.is_empty():
+		return false
+	var supported := false
+	for i in get_slide_collision_count():
+		var contact := get_slide_collision(i)
+		if contact.get_collider() == sail and contact.get_normal().y < -0.7:
+			supported = true
+			break
+	if not supported:
+		return false
+	# move_and_slide incorpora la velocidad de la vela al abandonar su
+	# apoyo. Descontarla evita un doble empuje con el mismo paño en marcha.
+	velocity = impulse - get_platform_velocity()
+	jumps_used = 1
+	_bounce_airborne = true
+	_coyote = 0.0
+	_buffer = 0.0
+	controls.discard_jumps()
+	_jump_cut_allowed = false
+	_air_jump_pose = 0.0
+	_landing = 0.0
+	bounced.emit()
+	return true
+
+
 func _try_grab_swinging_vine(previous_hand: Vector2 = Vector2.INF) -> void:
 	# Al saltar cerca del nudo de una liana, Diego se cuelga sin botón extra.
 	if is_instance_valid(attached_vine) or crouching or not _action.is_empty() \

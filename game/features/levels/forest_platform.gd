@@ -3,6 +3,7 @@ extends StaticBody2D
 ## Colisión independiente del recorte de terreno raster.
 
 const LEDGE := preload("res://game/features/levels/painted_ledge.gd")
+const SKY_STONE := preload("res://game/features/levels/biomes/sky_stone_finish.gd")
 const BIOME_ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const TERRAIN: Texture2D = preload("res://game/assets/textures/environments/bosque_esmeralda/forest_terrain_v001.png")
 var dimensions: Vector2 = Vector2(240, 64)
@@ -16,6 +17,7 @@ var biome_edge_profile := 0
 
 var _paint_world := 0
 var _forest_profile := 0
+var _sky_finish := false
 
 const _FOREST_MOSS := [Color.WHITE, Color("f6f1db"), Color("f5edbd"), Color("dce5d2")]
 const _FOREST_SOIL := [Color.WHITE, Color("d5bea1"), Color("cbb08d"), Color("afbaaf")]
@@ -25,6 +27,7 @@ func _ready() -> void:
 	var stage := get_parent() as ForestStage
 	if is_instance_valid(stage) and stage._authored_campaign:
 		_paint_world = int(stage.DEFINITION.world_id.right(2))
+		_sky_finish = _paint_world == 7 and stage.DEFINITION.level_number in [1, 2, 3]
 	if _paint_world == 1:
 		_forest_profile = clampi(stage.DEFINITION.level_number, 1, 3)
 	collision_layer = 1
@@ -43,11 +46,15 @@ func _ready() -> void:
 func _draw() -> void:
 	if _paint_world and not is_ground and dimensions.x >= 40:
 		LEDGE.paint(self, _paint_world, Vector2.ZERO, dimensions.x, clampf(dimensions.y, 27, 46))
+		if _sky_finish:
+			SKY_STONE.paint(self, dimensions, false)
 		return
 	_draw_body()
 	# Las paredes y los tramos enterrados mantienen el material estratificado.
 	if _paint_world and is_ground and dimensions.x >= 102 and dimensions.y >= 50:
 		LEDGE.paint(self, _paint_world, Vector2.ZERO, dimensions.x, 38)
+	if _sky_finish:
+		SKY_STONE.paint(self, dimensions, is_ground)
 
 
 func _draw_body() -> void:
@@ -176,7 +183,10 @@ func _draw_biome_terrain() -> void:
 		while x < dimensions.x:
 			# Continuidad en los límites de tramos. Desfasar la veta de
 			# los estratos profundos rompe columnas idénticas del atlas.
-			var drift := smoothstep(0.0, 3.0, float(row)) * 0.41
+			# La caliza de una isla conserva la arista de la misma veta al
+			# plegar la fila inferior. Evita la junta horizontal quebrada
+			# al rozar el canto en vuelo, sin estirar otra textura.
+			var drift := 0.0 if _sky_finish else smoothstep(0.0, 3.0, float(row)) * 0.41
 			var first := (position.x + x) / tile_width + drift
 			var index := floori(first + 0.00001)
 			var u := clampf(first - index, 0.0, 1.0)

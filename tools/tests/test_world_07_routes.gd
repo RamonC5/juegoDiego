@@ -9,6 +9,9 @@ var game: Node2D
 var stage: ForestStage
 var hero: DiegoPlayer
 var flight: Node
+var retried: Dictionary = {}
+var paused_in_flight := false
+var peak_speed := 0.0
 
 
 func _initialize() -> void:
@@ -34,19 +37,19 @@ func _run() -> void:
 		stage = game.stage
 		hero = game.player
 		flight = stage.get_node("SkyFlightCourse")
+		retried.clear()
+		paused_in_flight = false
+		peak_speed = 0.0
 		hero.collision_mask = 1
 		hero.foot_sensor.collision_mask = 0
 		hero.controls.full_jump = true
 		hero.controls.automatic_run = n != 2
 		hero.health = 2
 		hero.invulnerability = 0.0
-		for enemy in stage.enemies:
-			enemy.set_physics_process(false)
-			enemy.collision_layer = 0
-			enemy._contact.monitoring = false
+		_isolate_enemy_contacts()
 		await _step(6)
 		_check(stage.level_keys.size() == 3 and not stage.exit_door.is_open
-			and stage.checkpoint_positions().size() == 2, "%s: tres llaves, dos faroles" % id)
+			and stage.checkpoint_positions().size() == 2 and stage.authored_rest_positions().size() == 3, "%s: tres llaves, dos faroles" % id)
 		var objectives: Array[Dictionary] = []
 		var span_air := 0.0
 		for index in flight.crossings.size():
@@ -80,12 +83,26 @@ func _run() -> void:
 							and hero.health == 2, "%s: farol %d alcanzado sin curación" % [id, stops + 1]):
 						solved = false
 						break
+					if not _check(await _retry_farol(stops, float(task.x) + 32.0),
+							"%s: reintento real desde farol %d" % [id, stops + 1]):
+						solved = false
+						break
 					stops += 1
 		if solved:
 			await _walk(stage.DEFINITION.goal.x - 20)
-			_check(stage.completed and LevelProgress.new(scratch).is_completed(id)
-				and not (stage as CampaignStage).campaign_secret.solved and hero.health == 2,
+			var recovered := LevelProgress.new(scratch)
+			_check(stage.completed and recovered.is_completed(id) and stage.collected_keys.size() == 3
+				and stage.exit_door.is_open and not (stage as CampaignStage).campaign_secret.solved and hero.health == 2,
 				id + ": meta y victoria guardadas sin resolver el secreto aprobado")
+			var stats: Dictionary = recovered.levels.get(id, {})
+			_check(int(stats.get("best_keys", 0)) == 3 and
+				is_equal_approx(float(stats.get("best_seconds", -1.0)), float(stage.seconds)),
+				id + ": duración y tres llaves en el perfil recargado")
+			_check(not recovered.is_completed("world_07_boss") and ResourceLoader.exists(
+				ForestAdventureCatalog.scene_for("world_07_boss", recovered), "PackedScene"),
+				id + ": jefe accesible sin simular victoria de jefe")
+		_check(paused_in_flight and retried.size() == 2, id + ": pausa en vuelo y reintentos de ambos faroles")
+		print("%s · pico %.1f px/s · %d reintentos y pausa %s" % [id, peak_speed, retried.size(), paused_in_flight])
 		print("%s · %d/%d vuelos · %.1f %% de tramo aéreo · %.1f s simulados" %
 			[id, visits, flight.crossings.size(), 100.0 * span_air / stage.DEFINITION.goal.x, stage.seconds])
 		await AUDIO.flush(self)
@@ -96,6 +113,33 @@ func _run() -> void:
 		DirAccess.remove_absolute(scratch + ending)
 	print("ISLAS DEL CIELO: %d comprobaciones, %d fallos" % [checks, failures])
 	quit(0 if failures == 0 else 1)
+
+
+func _isolate_enemy_contacts() -> void:
+	for enemy in stage.enemies:
+		enemy.set_physics_process(false)
+		enemy.collision_layer = 0
+		enemy._contact.monitoring = false
+
+
+func _retry_farol(slot: int, target_x: float) -> bool:
+	var keys := stage.collected_keys.duplicate()
+	var checkpoint := stage.respawn_position
+	if hero.health != 2 or stage.active_checkpoint_index != slot:
+		return false
+	# El recorrido ya activó el sensor físico. Solo se provoca la derrota;
+	# el menú de juego ejecuta su recuperación habitual (no teletransporte
+	# para resolver pasos ni simulación de fin de aventura).
+	hero._die()
+	game._resume()
+	await _step(6)
+	if hero.dead or stage.active_checkpoint_index != slot or hero.position.distance_to(checkpoint) >= 12.0 			or stage.collected_keys != keys:
+		return false
+	retried[slot] = true
+	hero.health = 2
+	hero.invulnerability = 0.0
+	_isolate_enemy_contacts()
+	return await _walk(target_x)
 
 
 func _walk(at: float) -> bool:
@@ -141,6 +185,7 @@ func _fly(index: int) -> bool:
 	var blockers: Array = flight.obstructions[index]
 	var steering_end := minf(landed_x, stage.DEFINITION.goal.x - 290.0)
 	var relay = flight.relays.get(index)
+	var starting_launches := int(relay.launch_count) if is_instance_valid(relay) else 0
 	var boarded_sail := false
 	var dropped_leeward := false
 	var carried := 0
@@ -174,17 +219,16 @@ func _fly(index: int) -> bool:
 			var front: Rect2 = flight.fronts[index]
 			dropped_leeward = dropped_leeward or (not keep and front.grow(110.0).has_point(position))
 		if is_instance_valid(relay):
-			if relay.carries(hero):
+			if relay.carries(hero) and relay.launch_count == starting_launches:
 				boarded_sail = true
 				carried += 1
-				hero.controls.set_virtual_axis(0.0)
-				if carried < 12:
-					_hold(false)
-					await _step(1)
-					continue
-				if hero.is_on_floor():
-					hero.controls.request_tap_jump()
-			elif not boarded_sail:
+				# No solicitar salto manual, sino caminar al borde de la
+				# cubierta y dejar que suceda su ráfaga anunciada.
+				_hold(false)
+				_guide(relay.position.x + 72.0)
+				await _step(1)
+				continue
+			elif relay.launch_count == starting_launches:
 				var deck: Vector2 = relay.position
 				aim = deck.x
 				keep = absf(position.x - deck.x) > 160.0
@@ -192,13 +236,32 @@ func _fly(index: int) -> bool:
 					hero.controls.request_tap_jump()
 		_hold(keep)
 		_guide(aim)
+		# Si aterrizó sobre el comienzo de la isla y el escalón de la
+		# llave frena el paso, una pulsación normal permite subirlo. No
+		# empujar treinta segundos contra la pared de una repisa.
+		if hero.is_on_floor() and hero.is_on_wall() and hero.position.x >= gap.y 				and hero.position.x < landed_x:
+			hero.controls.request_tap_jump()
 		await _step(1)
 		if flight.opened and not hero.is_on_floor():
 			sustained += 1
+			peak_speed = maxf(peak_speed, absf(hero.velocity.x))
+			if not paused_in_flight and index == 0:
+				game._toggle_pause()
+				var before := hero.position
+				var clock_before: float = flight.clock
+				var stage_before: float = stage.seconds
+				for pause_tick in 12:
+					await process_frame
+				paused_in_flight = paused and hero.position == before and flight.clock == clock_before and stage.seconds == stage_before
+				game._resume()
 		if hero.is_on_floor() and hero.position.x >= gap.y + 22.0:
 			_hold(false)
 			hero.controls.set_virtual_axis(0)
-			var exercise: bool = (not is_instance_valid(relay) or (boarded_sail and relay.linked and carried >= 12)) 				and (not flight.fronts.has(index) or dropped_leeward)
+			var exercise: bool = (not is_instance_valid(relay) or (boarded_sail and relay.linked and carried >= 12
+				and relay.launch_count > starting_launches and relay.last_launch_direction > 0.0)) 				and (not flight.fronts.has(index) or dropped_leeward)
+			if is_instance_valid(relay):
+				print("  VELA %d · apoyo %d ticks, ráfagas %d, lanzamiento hacia derecha %s" %
+					[index, carried, relay.gust_count, relay.last_launch_direction > 0.0])
 			return exercise and sustained >= (102 if is_instance_valid(relay) else 115) and hero.position.x - original_x >= gap.y - gap.x
 	_hold(false)
 	print("Vuelo detenido en %s para %s, contacto=%s y bloque=%d, apoyo=%s" %
@@ -241,7 +304,6 @@ func _key(slot: int) -> bool:
 func _step(count: int) -> void:
 	for i in count:
 		await physics_frame
-		await process_frame
 
 
 func _check(ok: bool, label: String) -> bool:

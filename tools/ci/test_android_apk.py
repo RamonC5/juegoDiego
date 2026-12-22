@@ -464,7 +464,7 @@ def enter_forest_from_map(prefix: str, rhythm_out: list[dict] | None = None) -> 
     match, returned = await_screen(MAP_READY, "volver de Ruinas al mapa", previous)
     collected += opened + returned
     if rhythm_out is not None:
-        for level in ("world_01_level_02", "world_01_level_03", "world_04_level_02", "world_08_level_03"):
+        for level in ("world_01_level_02", "world_01_level_03", "world_04_level_02", "world_07_level_01", "world_07_level_02", "world_07_level_03", "world_08_level_03"):
             result, record = exercise_updated_biome_from_map(level, prefix, width, height)
             rhythm_out.append(result)
             collected += record
