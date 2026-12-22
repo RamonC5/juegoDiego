@@ -122,6 +122,42 @@ func _move_to(x: float, limit: int = 1800) -> bool:
 	return await _travel_to(x, limit)
 
 
+# Los saltos terrestres necesitan frenar también al aterrizar. El
+# conductor histórico sólo comprueba la altura y puede terminar a más
+# de 60 px del objetivo, aunque haya apoyado en la misma grada.
+func jump_to(x: float, floor_y: float) -> bool:
+	_input_clear()
+	for tick in 100:
+		if hero.dead:
+			return false
+		if hero.is_on_floor():
+			break
+		await step(1)
+	if not hero.is_on_floor():
+		return false
+	for attempt in 3:
+		if hero.is_on_floor() and absf(hero.position.y - floor_y) < 5.0 and absf(hero.position.x - x) < 32.0:
+			return true
+		var was_air := false
+		_input_jump()
+		for tick in 145:
+			var brake := hero.velocity.x * absf(hero.velocity.x) / 4100.0
+			_input_axis(clampf((x - hero.position.x - brake) / 27.0, -1.0, 1.0))
+			await step(1)
+			if hero.dead:
+				break
+			was_air = was_air or not hero.is_on_floor()
+			if was_air and hero.is_on_floor() and tick > 5:
+				break
+		_input_clear()
+		if hero.is_on_floor() and absf(hero.position.y - floor_y) < 5.0 and absf(hero.position.x - x) < 32.0:
+			return true
+		if hero.dead or not hero.is_on_floor():
+			break
+	print("SALTO DE RUTA: destino ", Vector2(x, floor_y), " pie=", hero.position)
+	return false
+
+
 func _solve_chamber(room: ROOM) -> bool:
 	var x := room.position.x
 	if not await _travel_to(x + room._plate_data[0].x):

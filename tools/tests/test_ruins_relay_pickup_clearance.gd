@@ -47,7 +47,11 @@ func _run() -> void:
 		_minimum = INF
 		_segments = 0
 		for index in sun.discs.size():
-			if not check(await _travel_to(sun.discs[index]), "Llega físicamente al relé %d" % (index + 1)):
+			# En 3-2 la losa de práctica sube justo a la izquierda del
+			# primer pedal. Llegar por su flanco derecho y esperar el
+			# suelo evita confundir cercanía horizontal con apoyo real.
+			var target := sun.discs[index] + (35.0 if phase == 2 and index == 0 else 0.0)
+			if not check(await _walk_on(target, SunRuinsStation.FLOOR_Y), "Llega físicamente al relé %d" % (index + 1)):
 				break
 			await step(8)
 			_check_beams(sun)

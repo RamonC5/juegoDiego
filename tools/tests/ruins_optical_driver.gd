@@ -14,7 +14,30 @@ func step(count: int) -> void:
 
 
 func _travel_to(x: float, limit: int = 1800) -> bool:
-	return await super._move_to(x, limit)
+	# No reutilizar el avance marino de todo/nada: éste acepta el
+	# objetivo a velocidad máxima y suelta el eje ocho ticks, pero
+	# la inercia terrestre puede alejar el pie de la repisa de llegada.
+	# Frenar con el propio mando virtual, sin mover al personaje ni
+	# ampliar las tolerancias de los contactos que verifican las salas.
+	hero.controls.automatic_run = true
+	hero.controls.full_jump = true
+	for tick in limit:
+		if stage.completed:
+			return true
+		if hero.dead:
+			break
+		var distance := x - hero.position.x
+		if absf(distance) <= 8.0 and absf(hero.velocity.x) <= 35.0:
+			_input_clear()
+			await step(8)
+			if stage.completed or (not hero.dead and absf(x - hero.position.x) <= 8.0 and absf(hero.velocity.x) <= 35.0):
+				return true
+			continue
+		var brake := hero.velocity.x * absf(hero.velocity.x) / 4100.0
+		_input_axis(clampf((distance - brake) / 27.0, -1.0, 1.0))
+		await step(1)
+	_input_clear()
+	return false
 
 
 func _pause_optics(_room: Node2D) -> bool:
