@@ -94,17 +94,97 @@ static func source(canvas: Node2D, at: Vector2, symbol: int = 0, lit: bool = tru
 	_draw_symbol(canvas, at, symbol, 9.0, lit)
 
 
+static func local_source(canvas: Node2D, at: Vector2, symbol: int,
+	lit: bool = true, foot_y: float = 0.0) -> void:
+	# La estación histórica emite en su propia huella, no a otra cámara.
+	# Poste estrecho (18 px en pie) para el apoyo real de la plataforma.
+	_local_post(canvas, at + Vector2(0, 15), Vector2(at.x, foot_y), 0.31)
+	var plaque := Rect2(at - Vector2(23, 24), Vector2(46, 48))
+	stone(canvas, plaque, Color("b7987b"), 0.35)
+	ART.prop(canvas, ART.SCARAB, at, 55.0, Color.WHITE if lit else Color("927e75"))
+	_draw_symbol(canvas, at, symbol, 8.6, lit)
+
+
+static func local_receiver(canvas: Node2D, at: Vector2, symbol: int,
+	lit: bool, charge: float = 0.0, foot_y: float = 0.0) -> void:
+	# Cavidad octogonal distinta del espejo y del emisor alado.
+	_local_post(canvas, at + Vector2(0, 17), Vector2(at.x, foot_y), 0.42)
+	stone(canvas, Rect2(at - Vector2(25, 27), Vector2(50, 54)),
+		Color("caa887") if lit else Color("997e74"), 0.28)
+	var socket := PackedVector2Array([at + Vector2(-19, -10), at + Vector2(-10, -20),
+		at + Vector2(10, -20), at + Vector2(19, -10), at + Vector2(19, 10),
+		at + Vector2(10, 20), at + Vector2(-10, 20), at + Vector2(-19, 10)])
+	ART.facet(canvas, socket, _bounds(socket), ART.BRONZE, Color("a47d54"), RECESS)
+	ART.prop(canvas, ART.GEAR, at, 43.0, Color("fff3d4") if lit else Color("b49786"))
+	_draw_symbol(canvas, at, symbol, 8.6, lit)
+	var amount := 1.0 if lit else clampf(charge, 0.0, 1.0)
+	if amount > 0.005:
+		canvas.draw_arc(at, 24.0, -PI * 0.5, -PI * 0.5 + TAU * amount,
+			28, GOLD, 2.4, true)
+	if lit:
+		_check(canvas, at + Vector2(19.0, 20.0), 6.0)
+
+
+static func _local_post(canvas: Node2D, at: Vector2, foot: Vector2, grain: float) -> void:
+	if foot.y <= at.y + 4.0:
+		return
+	var shaft := PackedVector2Array([at + Vector2(-5.0, 0), at + Vector2(5.0, 0),
+		foot + Vector2(8.0, -4.0), foot + Vector2(-8.0, -4.0)])
+	ART.facet(canvas, shaft, _bounds(shaft), ART.BRONZE, Color("d5ad78"), Color("77564c"))
+	# La base no excede el apoyo bajo el centro del dispositivo.
+	stone(canvas, Rect2(foot - Vector2(9.0, 8.0), Vector2(18.0, 8.0)),
+		Color("c2a285"), grain)
+
+
 static func plate(canvas: Node2D, foot: Vector2, half_width: float,
-	press: float, active: bool, symbol: int = 0) -> void:
+	press: float, active: bool, symbol: int = 0, action: StringName = &"crouch_release") -> void:
 	# Cota del sensor, no añade falso escalón. La presión acompaña
-	# el estado real de pulsación. La piedra del pedestal no bloquea.
+	# el estado real de pulsación. Grabado de acción dentro de la placa,
+	# no una flecha flotando ni otro botón en pantalla.
 	var amount := clampf(press, 0.0, 1.0)
 	var rect := Rect2(foot + Vector2(-half_width, -12.0), Vector2(half_width * 2.0, 12.0))
 	stone(canvas, rect, Color("d9b795") if active else Color("9e8275"), 0.30)
 	var pad_center := foot + Vector2(0, -18.0 + amount * 4.0)
 	ART.prop(canvas, ART.PEDAL, pad_center, 42.0,
 		Color.WHITE if active else Color("a18b81"))
-	_draw_symbol(canvas, pad_center - Vector2(0, 3), symbol, 6.5, active)
+	_draw_symbol(canvas, pad_center - Vector2(0, 3), symbol, 8.3, active)
+	# Dos pequeños esmaltes en el ancho ya real del sensor, con
+	# forma propia de gesto, sin depender del amarillo.
+	if half_width >= 30.0:
+		var x := foot.x + half_width - 12.0
+		var glyph := Vector2(x, foot.y - 7.0 - (1.0 - amount) * 2.0)
+		_plate_glyph(canvas, glyph, action, active, 9.0)
+		if half_width >= 44.0:
+			_plate_glyph(canvas, Vector2(foot.x - half_width + 12.0, glyph.y), action, active, 9.0)
+
+
+static func _plate_glyph(canvas: CanvasItem, at: Vector2, action: StringName, active: bool, r: float) -> void:
+	# Signos grabados en una pieza de bronce mate; el subrayado oscuro
+	# permanece reconocible en gris y cuando se apaga el esplendor.
+	var points := PackedVector2Array()
+	var colors := PackedColorArray()
+	var tris := PackedInt32Array()
+	_ellipse(points,colors,tris,at,Vector2(r+1.5,r*0.68+0.9),Color("4a3435d0"),16)
+	var path := PackedVector2Array()
+	var bright := Color("fff3c8") if active else Color("c2b4a1")
+	if action == &"hold":
+		# Pesa que permanece apoyada: mesa inferior y poste, sin rebote.
+		path = PackedVector2Array([at+Vector2(-5,3),at+Vector2(-4,-2),at+Vector2(-2,-4),
+			at+Vector2(2,-4),at+Vector2(4,-2),at+Vector2(5,3),at+Vector2(-5,3)])
+		_stroke(points,colors,tris,path,1.8,bright)
+		_stroke(points,colors,tris,PackedVector2Array([at+Vector2(-7,5),at+Vector2(7,5)]),1.6,bright)
+	elif action == &"land":
+		# Aterrizaje: trayectoria hacia superficie y doble marca de contacto.
+		path = PackedVector2Array([at+Vector2(0,-5),at+Vector2(0,2)])
+		_stroke(points,colors,tris,path,2.0,bright)
+		_stroke(points,colors,tris,PackedVector2Array([at+Vector2(-4,-1),at+Vector2(0,3),at+Vector2(4,-1)]),1.9,bright)
+		_stroke(points,colors,tris,PackedVector2Array([at+Vector2(-6,5),at+Vector2(6,5)]),1.5,bright)
+	else:
+		# Agachar y soltar: una muesca baja y otra que regresa. La
+		# deformación real de la placa al pisar completa el mensaje.
+		_stroke(points,colors,tris,PackedVector2Array([at+Vector2(-6,-3),at+Vector2(-3,1),at+Vector2(0,-3)]),2.0,bright)
+		_stroke(points,colors,tris,PackedVector2Array([at+Vector2(0,3),at+Vector2(3,-1),at+Vector2(6,3)]),2.0,bright)
+	RenderingServer.canvas_item_add_triangle_array(canvas.get_canvas_item(),tris,points,colors)
 
 
 static func beam(canvas: CanvasItem, from: Vector2, to: Vector2, clock: float,
@@ -380,7 +460,8 @@ static func sand_spill(canvas: Node2D, origin: Vector2, impact: Vector2, width: 
 
 
 static func lens_lift(canvas: Node2D, lens_center: Vector2, pulley: Vector2,
-	counterweight_center: Vector2, locked: bool, tension: float) -> void:
+	counterweight_center: Vector2, locked: bool, tension: float,
+	weight_diameter: float = 54.0) -> void:
 	# Guías detrás de la lente y contrapeso fijadas al techo; nunca una
 	# barra flotante. La cuerda recorre cada polea hasta su anilla real.
 	var turn := Vector2(counterweight_center.x, pulley.y)
@@ -398,8 +479,8 @@ static func lens_lift(canvas: Node2D, lens_center: Vector2, pulley: Vector2,
 	ART.prop(canvas, ART.PULLEY, pulley, 46)
 	ART.prop(canvas, ART.PULLEY, turn, 42)
 	_rope(canvas, PackedVector2Array([lens_center + Vector2(0, -10), pulley,
-		turn, counterweight_center + Vector2(0, -24)]), 5.5)
-	ART.prop(canvas, ART.WEIGHT, counterweight_center, 54.0,
+		turn, counterweight_center + Vector2(0, -weight_diameter * (24.0 / 54.0))]), 5.5)
+	ART.prop(canvas, ART.WEIGHT, counterweight_center, weight_diameter,
 		Color("f3d9aa") if locked else Color("c1a08a"))
 	var buckle := lens_center + Vector2(31, 0)
 	ART.prop(canvas, ART.LOCK if locked else ART.GEAR, buckle, 28.0,
@@ -407,7 +488,7 @@ static func lens_lift(canvas: Node2D, lens_center: Vector2, pulley: Vector2,
 	if locked:
 		_check(canvas, buckle + Vector2(12, 12), 7.0)
 	if tension > 0.02 and not locked:
-		canvas.draw_arc(counterweight_center, 29, PI*0.1, PI*0.9, 20,
+		canvas.draw_arc(counterweight_center, weight_diameter * (29.0 / 54.0), PI*0.1, PI*0.9, 20,
 			Color(GOLD, clampf(tension, 0.2, 1.0)), 2.7, true)
 
 
