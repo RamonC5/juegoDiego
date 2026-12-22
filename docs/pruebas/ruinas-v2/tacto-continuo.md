@@ -89,3 +89,13 @@ RUINAS_CAUTIOUS=1 RUINAS_COARSE_TICKS=8 RUINAS_TOUCH_MIRROR=1 RUINAS_ALTERNATE=1
 
 Esto contrasta la posibilidad de reconocer un reto justo y practicarlo
 con movimientos menos frecuentes, no una partida de una persona.
+
+**Contraste bruto sobre la misma producción congelada**, guion normal
+sin contrajuego específico (`f1a988f`): principal 60 **135/135**
+(196,67/233,77/257,53 s; salud 1/1/2, impactos 2/2/1), alternativo
+espejo 30 **139/139** (200,05/241,70/263,30 s; salud 2/1/2,
+impactos 1/2/1), ambos desde spawn, sin inmunidad añadida y con los
+mismos objetivos reales. Los controles sostienen el recorrido aun
+cuando el conductor no lee los avisos; la estrategia prudente
+demuestra el contrajuego que proporciona más margen, no una
+reducción del daño ni una desaparición de los malvados.

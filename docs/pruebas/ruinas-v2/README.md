@@ -16,7 +16,7 @@ pendiente; las cifras de cada informe pertenecen a los SHA que indica.
 | 3-3: dos haces a distinta altura y contrapeso; fijar, soltar prematuramente, rectificar y ascender | Pruebas ópticas y de pirámide comprueban ambos haces independientes, caída prematura, luz cortada, enclavamiento, colisión sincronizada, contrapeso auxiliar, subida y descenso. [Pesa y contrapeso](../ruinas/v2-pesa-qa.md). |
 | Tres experiencias diferentes, no un circuito repetido | [Seis sustituciones de recorrido](recorridos.md): pórtico y patio, cantera y contrafuerte, gradas y losa ascendente. Elecciones altas/bajas, retorno por apoyo real, cristal jugable opcional. Se conservan las cámaras históricas, pero el camino común deja de exigir las mismas maniobras. |
 | Mandos clásicos, espejo y teclado; controles accesibles sin botones nuevos | [Cámara y táctil](../ruinas/camara-segunda-revision.md), [pulgar mantenido](tacto-continuo.md). Pruebas de pausa, cambio de tamaño, retorno de mover, hueco real sin falsa superficie, HUD pasivo compacto, señales sin depender sólo del color. La cruceta directa ofrece salto corto/largo real; el modo clásico conserva su toque de salto completo. |
-| Arte original de remasterización, soportes anclados, lectura sin color, pausa/reducido | [Heliostatos](heliostatos/), [capturas de cámara](../ruinas/camara-v2/), `test_ruins_presentation`, capturas en Compatibility de los capítulos, relés, pesa, retorno secreto y guías. El material se reutiliza sin estirar las ilustraciones de personajes. No hay arte de otros juegos. |
+| Arte original de remasterización, soportes anclados, lectura sin color, pausa/reducido | [Informe gráfico y paneles finales](arte.md), [seis recorridos reales](recorridos-capturas/), [heliostatos](heliostatos/), [capturas de cámara](../ruinas/camara-v2/), `test_ruins_presentation`. El material se reutiliza sin estirar las ilustraciones de personajes. No hay arte de otros juegos. |
 | Preservar los 3/2/3 elementos de cada aventura, coleccionables, IDs y guardados, 3/4/5 especies, Escaral y otros mundos | `test_ruins_revision_scope` (407 comprobaciones por cadencia, 32 escenas), `test_campaign_pickup_routes`, `test_campaign_dynamics_contract`, `test_campaign_phase_switches`, `test_ruins_journey_routes`. Presupuesto 74/80/86 opcionales ≤100; tres llaves diferentes, dos faroles sin cura, tres claros, mismas especies/cantidades de fauna 25/19/20, secretos, tótems y jefe. |
 | Rendimiento y reentrada sin quedarse trabado | [Transiciones reales](../ruinas/revision2-transiciones.md) y [retención de luz/arena](../ruinas/v2-retencion.md), `test_ruins_legacy_render_retention`. El conteo de dibujo y memoria bajo Compatibility software no es FPS de un móvil. |
 
@@ -27,6 +27,46 @@ pendiente; las cifras de cada informe pertenecen a los SHA que indica.
 - 21:23 CET: `ad07a681566eb5a73d332c1e7b6d30303c93cb20`. Cámara, contrajuego, memoria y batching, pruebas adversarias de pesa y fauna. [Workflow #388](https://github.com/RamonC5/juegoDiego/actions/runs/51160655632) es un diagnóstico intermedio; no se entrega como compilación final.
 - 21:46 CET: `7ce4925106708c4588018a1e19772ff8e5c3924b`. [Workflow #389](https://github.com/RamonC5/juegoDiego/actions/runs/51165841678) del cuarto checkpoint; suelo y losa visibles, firma de rayos dinámicos, retención y arte final, cinco premios centrales auditados. La siguiente iteración mejora la altura de los cinco relés de entrada, el margen del nicho y el recorrido de prueba del premio después del ascenso.
 - **Congelación de producción 21:49 CET:** `9783722`, árbol Git de `game/` `4c02b98b6e9336b177a382d6794d7c631ddfc4fa`. A partir de aquí se completan pruebas, comparación y documentación; si se detecta un defecto real se registra y se vuelve a verificar. [Plano óptico elevado](altura-heliostatos.md), [lectura de relés y losa física](../ruinas/v2-reles-altos.md), [haces reducidos](../ruinas/v2-haces-retenidos.md), [ornamento fuera de cuadro](../ruinas/v2-ornamento-optico.md), [hallazgos de QA](../ruinas/revision2-focos-qa.md) y [cierre nativo Windows](windows-cierre.md).
+
+## Verificación local sobre producción congelada
+
+En la copia exacta `d1a6251` (árbol de juego congelado), se ejecutaron
+30 suites del repositorio a cada cadencia: **4.112/4.112 a 30 y
+4.112/4.112 a 60**, 8.224/8.224 comprobaciones y 60 procesos con exit 0.
+Incluye contrato de campaña 173, ritmo 546, 32 escenas de alcance 407,
+recogida 209, 147 secretos, 220 guardianes, 189 transportes,
+333 encuentros, 169 cambios de fase, 162 heliostatos, 16 relés,
+148 óptica, 103 estrés, 127 legado, 29 tolerancia, 158 cambios activos,
+173 presentación, 70 avisos en carrera y otras pruebas de Ruinas a
+cada cadencia. No se cuenta el mismo ensayo repetido aquí como una
+sola prueba de dispositivo. El test de retención óptica se amplió
+después a 68/68 en tres tamaños, sin cambio de producción.
+
+Además:
+- [UX final](../ruinas/camara-segunda-revision.md): 4.818 aserciones
+  oficiales más 360 focales de los cinco premios reubicados; todos
+  visibles en 1200 y 640, normales/espejo y teclado.
+- [Pulgar mantenido](tacto-continuo.md): 284/284 en dos viajes vivos
+  completos, ventana de ocho ticks, salud 3/3 e inmunidad 0 en las
+  seis aventuras; conserva pausa, premios, llaves, faroles y Escaral.
+- [Cruceta y luz](recorridos.md): 150/150 y 153/153 con salto corto/largo
+  real en ambos recorridos; auditoría de haces a lo largo de toda ruta
+  140/140 y 144/144, cinco premios 33/33 ambas, barridos de arena y
+  contrapesos 42/42 ambas. El recorrido completo visual en Compatibility
+  obtuvo 161/161 y 165/165, con 16 capturas auténticas desde el spawn.
+- [Estaciones y acabado final](arte.md): producción congelada, 24
+  capturas / 56/56 comprobaciones, arte173/173 y retención27/27 ambas,
+  pintura de estaciones históricas comparada −14,23% llamadas de dibujo
+  en los siete instantes emparejados de tolvas/cestas (no FPS físico).
+  El nuevo material granular añade 0,703 MiB al estar en Ruinas y se
+  libera al volver al mapa. Los 30 fotogramas de relés elevados
+  comprueban 5 recepciones y 2 portones en tres resoluciones con salud3.
+
+Los recuentos se presentan por suite para no confundir muchas
+verificaciones instrumentales con minutos de juego humano. Cada informe
+contiene comandos, escenarios y límites. No se oculta la excepción
+nativa anterior al parche de cierre ni la derrota del conductor bruto
+al ignorar avisos: las reproducciones y correcciones se conservan.
 
 ## Límites y entrega
 

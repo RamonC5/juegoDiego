@@ -135,4 +135,8 @@ RUINAS_CAUTIOUS=1 godot --headless --audio-driver Dummy --path . --fixed-fps 60 
 RUINAS_CAUTIOUS=1 RUINAS_TOUCH_MIRROR=1 RUINAS_ALTERNATE=1 godot --headless --audio-driver Dummy --path . --fixed-fps 30 --script tools/tests/test_ruins_variable_touch_journeys.gd
 ```
 
+### Fotogramas de las dos alternativas jugadas
+
+[Seis comparativas de recorrido sobre el framebuffer real de la producción congelada, con registro y comandos](recorridos-capturas/README.md). El viaje completo normal 60 produjo ocho vistas y 161/161 comprobaciones; la alternativa espejo 30 produjo ocho vistas y 165/165, incluyendo el salto real de recuperación de la esquina de terraza. En ambos se parte del nacimiento, se conserva la fauna activa y se lee el guardado real de las tres victorias. Las imágenes muestran el HUD y las colisiones por sus pies reales, sin recolocar a Diego sobre un apoyo.
+
 Las tres fichas v2 de nivel pasan `--actual`; el inventario histórico del repositorio no incluye una ficha JSON v2 del jefe Escaral (solo su ficha Markdown) y los nombres documentales locales de cristales se repiten entre aventuras. No se ha cambiado esa documentación histórica ni los IDs de ejecución para forzar `--mundo`. Las pruebas de manifest y las 32 escenas sí comprueban IDs de ejecución distintos, el jefe real e invariantes de alcance. Quedan pendientes partidas humanas en teléfono y Windows físicos; la validación Android emulada y Windows automatizada se registra en Actions.
