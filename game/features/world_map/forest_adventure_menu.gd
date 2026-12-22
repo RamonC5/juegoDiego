@@ -226,11 +226,18 @@ func _layout() -> void:
 
 
 func _log_ready() -> void:
-	await get_tree().process_frame
-	await get_tree().process_frame
+	# Una selección rápida puede retirar el menú durante el layout diferido.
+	# No consultar su rectángulo ni anunciar una tarjeta de una escena antigua.
+	var tree := get_tree()
+	if tree == null:
+		return
+	await tree.process_frame
+	await tree.process_frame
+	if not is_inside_tree() or level_buttons.is_empty() or not is_instance_valid(level_buttons[0]):
+		return
 	var point: Vector2 = level_buttons[0].get_global_rect().get_center() / get_viewport_rect().size
 	print("SUPER_DIEGO_LEVELS_READY first=%.4f,%.4f world=%s" % [point.x, point.y, world_id])
-	var audit_indices: Array = {"world_01": [1, 2], "world_04": [1], "world_07": [0, 1, 2], "world_08": [2]}.get(world_id, [])
+	var audit_indices: Array = {"world_01": [1, 2], "world_04": [1], "world_06": [0, 1, 2], "world_07": [0, 1, 2], "world_08": [2]}.get(world_id, [])
 	if OS.has_feature("android") and OS.is_debug_build():
 		for audit_index: int in audit_indices:
 			if audit_index >= level_buttons.size() or level_buttons[audit_index].disabled:

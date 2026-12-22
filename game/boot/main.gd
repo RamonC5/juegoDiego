@@ -726,7 +726,7 @@ func _open_menu(title: String, allow_resume: bool = true) -> void:
 	super._open_menu(title, allow_resume)
 	_resume_button.text = "Volver al farol" if player.dead else "Continuar"
 	MARK.on_button(_resume_button, MARK.Kind.LANTERN if player.dead else MARK.Kind.PLAY)
-	if is_instance_valid(_audit_map_button) and stage.DEFINITION.level_id in ["world_01_level_02", "world_01_level_03", "world_04_level_02", "world_07_level_01", "world_07_level_02", "world_07_level_03", "world_08_level_03"]:
+	if is_instance_valid(_audit_map_button) and stage.DEFINITION.level_id in ["world_01_level_02", "world_01_level_03", "world_04_level_02", "world_06_level_01", "world_06_level_02", "world_06_level_03", "world_07_level_01", "world_07_level_02", "world_07_level_03", "world_08_level_03"]:
 		_log_rhythm_pause.call_deferred()
 
 

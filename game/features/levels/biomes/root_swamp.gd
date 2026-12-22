@@ -3,7 +3,7 @@ extends Node2D
 ## Tronco navegable: los pies gobiernan la dirección, la velocidad y la vía.
 ## Conserva el cuerpo animable y los dos embarcaderos de la travesía original.
 
-const WATER_ATLAS := preload("res://game/assets/textures/entrance/adventure_scenes_v001.png")
+const WATER_ART := preload("res://game/features/levels/biomes/swamp_water_art.gd")
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const TRANSPORT := preload("res://game/features/levels/biomes/working_transport.gd")
 const TIDE := preload("res://game/features/levels/biomes/swamp_tide_crossing.gd")
@@ -12,6 +12,8 @@ const DOCK_PULL: float = 156.0
 const BANK_WAIT: float = 0.62
 const MUD_LINE: float = 27.0
 const DEADBAND: float = 0.17
+const BALLAST_SECONDS := 0.72
+const BRANCH_BRAKE := 140.0
 
 var stage: ForestStage
 var raft: ForestMovingPlatform
@@ -47,6 +49,37 @@ var _launch_charge := 0.0
 var _was_carrying := false
 var _departure_speed := 0.0
 var _aimed_for_refuge := false
+# Contrapeso del raudal: orden y vía aplicada se separan. Una orden hecha
+# bajo la rama se conserva hasta que el tronco entero salga del techo.
+var active_diverted := false
+var gate_pressure := 0.0
+var gate_pending := false
+var _ballast_latch := false
+var _branch_hint := false
+var low_branch := Rect2()
+var branch_body: StaticBody2D
+var landing_root_rect := Rect2()
+var landing_root: StaticBody2D
+var resting_root_rect := Rect2()
+var resting_root: StaticBody2D
+var _surface_clock := 0.0
+var _water_redraw := 0.0
+var _trim_angle := 0.0
+# Perfil visual del cauce medido entre amarres. Sigue la cota elegida
+# por la física y el casco, sin ejercer ninguna fuerza ni crear apoyos.
+var _display_amplitudes := PackedFloat32Array([0.0, 0.0])
+var _display_diverted := 0.0
+var _water_profile := PackedVector2Array()
+var _visual_load := 0.0
+var _profile_pose := Vector3(INF, INF, INF)
+var _profile_lane := INF
+var _drawn_depth := INF
+var _drawn_lane := INF
+var channel_lane_offset := -54.0
+var rescue_roots: Array[StaticBody2D] = []
+var rescue_rects: Array[Rect2] = []
+var exit_root_rect := Rect2()
+var exit_root: StaticBody2D
 
 
 static func install(target: ForestStage) -> void:
@@ -124,6 +157,7 @@ static func _add_channel(target: ForestStage, left: float, right: float, id: Str
 	log.set("stage", target)
 	log.definition = track
 	log.is_ferry = true
+	log.position = track.start_position
 	target.add_child(log)
 	target.moving_platforms.append(log)
 	_add_crossing(target, log)
@@ -173,13 +207,20 @@ func _ready() -> void:
 			_sluice_vines.append(vine)
 	if refuge_kind > 0:
 		_install_refuge()
+	if refuge_kind == 2 and has_sluice:
+		_install_diverging_channel()
+	if String(raft.definition.platform_id).contains("key_dock"):
+		_install_landing_root()
+	_update_water_profile(0.0, 0.0)
 	queue_redraw()
 
 
 func _install_refuge() -> void:
 	var span := far_bank.x - near_bank.x
 	# Siempre existe un acceso lateral y el tronco puede pasar por debajo.
-	refuge_rect = Rect2(span * 0.50 - 76.0, -89.0, 152.0, 26.0) if refuge_kind == 1 		else Rect2(span - 286.0, -96.0, 167.0, 28.0)
+	# El amarre derecho queda despejado para abordar por su centro; la
+	# raíz de desembarco prematuro termina 25 px antes del eje del tronco.
+	refuge_rect = Rect2(span * 0.50 - 76.0, -89.0, 152.0, 26.0) if refuge_kind == 1 		else Rect2(span - 348.0, -96.0, 167.0, 28.0)
 	refuge = StaticBody2D.new()
 	refuge.name = &"RaizDelRemanso" if refuge_kind == 1 else &"RaizDelRaudal"
 	refuge.position = refuge_rect.get_center()
@@ -193,6 +234,137 @@ func _install_refuge() -> void:
 	collider.one_way_collision_margin = 8.0
 	refuge.add_child(collider)
 	add_child(refuge)
+
+
+func _add_root_body(rect: Rect2, label: StringName, one_way: bool) -> StaticBody2D:
+	var support := StaticBody2D.new()
+	support.name = label
+	support.position = rect.get_center()
+	support.collision_layer = 1
+	support.collision_mask = 0
+	var collider := CollisionShape2D.new()
+	var shape := RectangleShape2D.new()
+	shape.size = rect.size
+	collider.shape = shape
+	collider.one_way_collision = one_way
+	collider.one_way_collision_margin = 8.0 if one_way else 0.0
+	support.add_child(collider)
+	add_child(support)
+	return support
+
+
+func _install_landing_root() -> void:
+	var span := far_bank.x - near_bank.x
+	# Raíz de amarre sólida delante de la escalera de la segunda llave.
+	# Su borde superior es y562: no es una marca ficticia ni otra llave.
+	landing_root_rect = Rect2(span - 42.0, -53.0, 160.0, 27.0)
+	landing_root = _add_root_body(landing_root_rect, &"RaizDeAmarre", true)
+	# Una caída corta cerca de cada margen tiene un apoyo inferior, sin
+	# volver una pasarela todo el canal. Se recupera la balsa desde allí
+	# con doble salto normal; el fango profundo conserva el farol común.
+	rescue_rects = [Rect2(18, 87, 136, 27), Rect2(span - 154.0, 87, 136, 27)]
+	for side in rescue_rects.size():
+		rescue_roots.append(_add_root_body(rescue_rects[side], StringName("RaizBajaDeSocorro%d" % side), true))
+	stage.set_meta(&"swamp_key_dock", self)
+
+
+func _install_diverging_channel() -> void:
+	var span := far_bank.x - near_bank.x
+	# Mismo cauce horizontal, dos recorridos con cotas físicas distintas.
+	# La raíz es sólida por debajo y por arriba; el remanso la sobrevuela,
+	# bajo ella el raudal exige una cápsula agachada de 58 px.
+	low_branch = Rect2(span * 0.5 - 108.0, -4.0, 216.0, 19.0)
+	branch_body = _add_root_body(low_branch, &"RamaBajaSolida", false)
+	resting_root_rect = Rect2(span * 0.29 - 72.0, -106.0, 144.0, 24.0)
+	resting_root = _add_root_body(resting_root_rect, &"RaizAntesDelRaudal", true)
+	# Una raíz más baja recibe el salto corto desde el mirador y termina
+	# antes de la hierba de la orilla. Deja libre el eje del amarre para
+	# abordar desde allí sin que la raíz alta intercepte siempre el salto.
+	exit_root_rect = Rect2(span - 108.0, -39.0, 120.0, 25.0)
+	exit_root = _add_root_body(exit_root_rect, &"RaizDeDesembarco", true)
+	stage.set_meta(&"swamp_diverging_channel", self)
+
+
+func _on_resting_root(hero: DiegoPlayer) -> bool:
+	if not is_instance_valid(resting_root) or not hero.is_on_floor():
+		return false
+	for i in hero.get_slide_collision_count():
+		if hero.get_slide_collision(i).get_collider() == resting_root:
+			return true
+	return false
+
+
+func _inside_branch_envelope() -> bool:
+	if not low_branch.has_area():
+		return false
+	var x := raft.position.x - position.x
+	var half := raft.definition.width * 0.5 + 32.0
+	return x + half > low_branch.position.x and x - half < low_branch.end.x
+
+
+func _update_counterweight(hero: DiegoPlayer, loaded: bool, delta: float) -> void:
+	if not has_sluice:
+		return
+	# La propia cubierta es el plato del contrapeso: cuenta el contacto
+	# real de pie y no un área de proximidad. La posición central con el
+	# mando de agacharse sostiene el peso sin iniciar otra orden de viaje.
+	var center := absf(hero.position.x - raft.position.x) < 33.0
+	var loading := is_instance_valid(branch_body) and loaded and center and hero.crouching \
+		and hero.controls.held(&"crouch") and absf(hero.velocity.x) < 60.0
+	var before := gate_pressure
+	gate_pressure = move_toward(gate_pressure, 1.0 if loading else 0.0, delta / (BALLAST_SECONDS if loading else 0.36))
+	if gate_pressure >= 1.0 and not _ballast_latch:
+		_ballast_latch = true
+		_request_gate(not diverted)
+	if not loading and gate_pressure < 0.1:
+		_ballast_latch = false
+	# No trasladar un tronco ni bajar una rama debajo de un pasajero.
+	if active_diverted != diverted and not _inside_branch_envelope():
+		active_diverted = diverted
+		gate_pending = false
+		queue_redraw()
+	elif active_diverted != diverted:
+		gate_pending = true
+	elif gate_pending:
+		gate_pending = false
+	if not is_equal_approx(before, gate_pressure):
+		_braid.queue_redraw()
+
+
+func _request_gate(open: bool) -> void:
+	diverted = open
+	gate_pending = active_diverted != diverted and _inside_branch_envelope()
+	if gate_pending:
+		stage.hint_requested.emit("La compuerta queda preparada. El cambio de cauce espera a que salgas de debajo de la rama.")
+	elif is_instance_valid(branch_body):
+		stage.hint_requested.emit("Compuerta abierta: pasa agachado por el raudal." if diverted else "Compuerta cerrada: el tronco sigue por el remanso alto, con raíces donde descansar.")
+	else:
+		stage.hint_requested.emit("El desagüe lleva el tronco por el cauce inferior rápido." if diverted else "El desagüe se cerró. El tronco vuelve al cauce del remanso.")
+	queue_redraw()
+
+
+func _safe_branch_speed(hero: DiegoPlayer, loaded: bool, desired: float) -> float:
+	if not is_instance_valid(branch_body) or not active_diverted or not loaded or hero.crouching or absf(desired) < 0.1:
+		return desired
+	var feet_x := hero.position.x - position.x
+	var distance := low_branch.position.x - feet_x if desired > 0.0 else feet_x - low_branch.end.x
+	if distance >= 0.0 and distance < BRANCH_BRAKE:
+		if not _branch_hint:
+			_branch_hint = true
+			stage.hint_requested.emit("Rama baja delante. El tronco frena al acercarse: agáchate y mantén el peso en la punta para cruzarla.")
+		# Frenado progresivo antes del obstáculo; la forma sólida permanece
+		# y es can_stand() del jugador la que decide cuándo puede levantarse.
+		desired = signf(desired) * minf(absf(desired), maxf(0.0, (distance - 60.0) * 3.2))
+	elif distance < 0.0 and feet_x >= low_branch.position.x - 20.0 and feet_x <= low_branch.end.x + 20.0:
+		desired = 0.0
+	return desired
+
+
+func _branch_lane(at: float) -> float:
+	# Cota prácticamente constante durante todo el techo, con transiciones
+	# amplias fuera de él. Distinguible por geometría, sin desplazamiento instantáneo.
+	var fraction := smoothstep(0.05, 0.31, at) * (1.0 - smoothstep(0.69, 0.95, at))
+	return fraction * channel_lane_offset
 
 
 func _standing_on_refuge(hero: DiegoPlayer) -> bool:
@@ -212,8 +384,9 @@ func _physics_process(delta: float) -> void:
 		_update_sluice(hero)
 	if not _noticed and hero.position.x > near_bank.x - 250.0 and hero.position.x < far_bank.x + 250.0:
 		_noticed = true
-		stage.hint_requested.emit("Salta al tronco y camina hacia una punta para navegar. Vuelve al centro para frenar.")
+		stage.hint_requested.emit("Salta al tronco: camina a proa para acelerar; vuelve al centro para parar o carga la popa para volver.")
 	var loaded := raft.carries(hero)
+	_update_counterweight(hero, loaded, delta)
 	var lean := clampf((hero.position.x - raft.position.x) / (raft.definition.width * 0.5), -1.0, 1.0) if loaded else 0.0
 	if refuge_kind > 0:
 		_read_launch(hero, loaded, delta)
@@ -237,7 +410,7 @@ func _physics_process(delta: float) -> void:
 				_signalled_departure = true
 				stage.hint_requested.emit("En la zona de raíces, carga mucho la punta para bajar al canal rápido, o poco para seguir el remanso.")
 		_update_fork(rocking)
-		if diverted and travel > 0.12 and travel < 0.88:
+		if active_diverted and travel > 0.12 and travel < 0.88:
 			fork = 2
 			desired *= 1.33
 		elif fork == 2:
@@ -262,19 +435,55 @@ func _physics_process(delta: float) -> void:
 				_recall = -1.0
 				desired = 0.0
 				speed = 0.0
-	var braking := is_zero_approx(desired) or desired * speed < 0.0
-	speed = move_toward(speed, desired * crossing_speed_scale, delta * (1520.0 if braking else 640.0))
+	if is_instance_valid(branch_body):
+		var requested_lane := 78.0 if active_diverted else -54.0
+		channel_lane_offset = move_toward(channel_lane_offset, requested_lane, delta * 124.0)
+		# Si cambias la compuerta justo antes del techo, el barco espera a que
+		# la cota se asiente en lugar de empujar los pies dentro de la raíz.
+		var center := raft.position.x - position.x
+		var front_distance := low_branch.position.x - center - raft.definition.width * 0.5 if desired > 0 else center - raft.definition.width * 0.5 - low_branch.end.x
+		if absf(channel_lane_offset - requested_lane) > 10.0 and front_distance > -4.0 and front_distance < 96.0:
+			desired = 0.0
+	desired = _safe_branch_speed(hero, loaded, desired)
+	var braking := absf(desired * crossing_speed_scale) < absf(speed) or desired * speed < 0.0
+	# Aceleración limitada y arrastre: no hay avance con un reloj. La popa
+	# se opone al movimiento antes de invertirlo. Frenar no disipa el salto.
+	speed = move_toward(speed, desired * crossing_speed_scale, delta * (1380.0 if braking else 640.0))
 	travel = clampf(travel + speed * delta / travel_pixels, 0.0, 1.0)
 	if (travel <= 0.0 and speed < 0.0) or (travel >= 1.0 and speed > 0.0):
 		speed = 0.0
 	heading = signf(speed)
 	var immersion := 11.0 + absf(rocking) * 24.0 if loaded else 0.0
 	var lane_y := _lane_depth(travel, fork) if fork > 0 else 0.0
-	if diverted:
+	if is_instance_valid(branch_body):
+		lane_y = _branch_lane(travel)
+	elif active_diverted:
 		var fraction := clampf(inverse_lerp(0.06, 0.94, travel), 0.0, 1.0)
 		lane_y = 68.0 * sin(fraction * PI)
-	depth = move_toward(depth, immersion + lane_y, delta * 116.0)
-	raft.position = raft.definition.start_position.lerp(raft.definition.end_position, travel) + Vector2(0, depth)
+	depth = move_toward(depth, immersion + lane_y, delta * 142.0)
+	# El cuerpo físico y el dibujo comparten inclinación. Ángulos suaves
+	# evitan arrastrar la cápsula por gravedad al soltar el mando.
+	var pitch_limit := 0.055 if is_instance_valid(branch_body) else (0.08 if refuge_kind == 1 or is_instance_valid(landing_root) else 0.045)
+	_trim_angle = move_toward(_trim_angle, rocking * pitch_limit, delta * 0.52)
+	# Una sola transformación para el AnimatableBody2D; escribir posición y
+	# giro en dos llamadas pierde el primer desplazamiento al sincronizar.
+	var pose := raft.definition.start_position.lerp(raft.definition.end_position, travel) + Vector2(0, depth)
+	raft.transform = Transform2D(_trim_angle, pose)
+	_update_water_profile(immersion, delta)
+	var host := stage.get_parent()
+	var reduced: bool = hero.reduced_actor_motion or (is_instance_valid(host) and "settings" in host and is_instance_valid(host.settings) and host.settings.menu_reduced_motion)
+	if not reduced:
+		_surface_clock += delta
+	_water_redraw -= delta
+	# Retén el decorado a 10 Hz; si cambia la cota real lo suficiente
+	# actualiza antes para que la superficie no atraviese la cubierta.
+	if _water_redraw <= 0.0 or absf(depth - _drawn_depth) > 4.0 or absf(channel_lane_offset - _drawn_lane) > 4.0:
+		_water_redraw = 0.10
+		_drawn_depth = depth
+		_drawn_lane = channel_lane_offset
+		queue_redraw()
+		if absf(speed) > 4.0:
+			_braid.queue_redraw()
 	if not is_equal_approx(old_depth, depth) or not is_equal_approx(old_rocking, rocking) or not is_equal_approx(old_speed, speed):
 		_braid.queue_redraw()
 
@@ -314,7 +523,8 @@ func _update_sluice(hero: DiegoPlayer) -> void:
 		or absf(hero.position.x - far_bank.x - 92.0) < 215.0
 	if near_shore and not _sluice_hint:
 		_sluice_hint = true
-		stage.hint_requested.emit("Liana del desagüe: salta y mantén arriba junto al nudo para desviar el agua. Vuelve a saltar para soltarla.")
+		stage.hint_requested.emit("COMPUERTA · Agáchate quieto sobre el contrapeso central del tronco; también puedes tirar de la liana desde las orillas." if is_instance_valid(branch_body)
+			else "Liana del desagüe: salta y mantén arriba junto al nudo para desviar el agua. Vuelve a saltar para soltarla.")
 	var grip := hero.attached_vine
 	if not _sluice_vines.has(grip):
 		_grip_latch = null
@@ -322,17 +532,21 @@ func _update_sluice(hero: DiegoPlayer) -> void:
 	if _grip_latch == grip:
 		return
 	_grip_latch = grip
-	diverted = not diverted
-	queue_redraw()
-	stage.hint_requested.emit("El desagüe lleva el tronco por el cauce inferior rápido." if diverted
-		else "El desagüe se cerró. El tronco vuelve al cauce del remanso.")
+	_request_gate(not diverted)
 
 
 func _called_dock(hero: DiegoPlayer) -> float:
-	if _standing_on_refuge(hero) and hero.controls.held(&"crouch"):
-		var center := refuge_rect.get_center().x - DOCK_PULL
+	if (_standing_on_refuge(hero) or _on_resting_root(hero)) and hero.controls.held(&"crouch"):
+		var rect := resting_root_rect if _on_resting_root(hero) else refuge_rect
+		var center := rect.get_center().x - DOCK_PULL
 		var goal := clampf(center / raft.definition.start_position.distance_to(raft.definition.end_position), 0.0, 1.0)
 		return goal if absf(travel - goal) > 0.028 else -1.0
+	if hero.is_on_floor():
+		for i in hero.get_slide_collision_count():
+			var collider := hero.get_slide_collision(i).get_collider()
+			var shelf := rescue_roots.find(collider)
+			if shelf >= 0:
+				return float(shelf) if absf(travel - float(shelf)) > 0.02 else -1.0
 	if not hero.is_on_floor() or absf(hero.position.y - 600.0) > 18.0:
 		return -1.0
 	if hero.position.x <= near_bank.x + 8.0 and hero.position.x >= near_bank.x - 190.0 and travel > 0.045:
@@ -371,6 +585,56 @@ func _lane_depth(at: float, branch: int) -> float:
 	return height * (31.0 if branch == 2 else -28.0)
 
 
+func _update_water_profile(immersion: float, delta: float) -> void:
+	var previous_load := _visual_load
+	_visual_load = immersion
+	var previous_amplitudes := Vector2(_display_amplitudes[0], _display_amplitudes[1])
+	var previous_diverted := _display_diverted
+	var span := far_bank.x - near_bank.x - 2.0 * DOCK_PULL
+	# El remanso de cada curva conserva su silueta al pasar a la siguiente.
+	var chosen := 0 if fork_count == 1 or travel < 0.50 else 1
+	var target_amplitude := (-28.0 if fork == 1 else 31.0) if fork > 0 else 0.0
+	if fork > 0:
+		_display_amplitudes[chosen] = move_toward(_display_amplitudes[chosen], target_amplitude, delta * 150.0)
+	_display_diverted = move_toward(_display_diverted, 1.0 if active_diverted else 0.0, delta * 3.5)
+	var profile_pose := Vector3(travel, depth, _trim_angle)
+	if profile_pose == _profile_pose and _profile_lane == channel_lane_offset and previous_load == immersion \
+			and previous_amplitudes == Vector2(_display_amplitudes[0], _display_amplitudes[1]) and previous_diverted == _display_diverted and not _water_profile.is_empty():
+		return
+	_profile_pose = profile_pose
+	_profile_lane = channel_lane_offset
+	var half_width := raft.definition.width * 0.5
+	# El casco debe cortar el agua a todas las cargas, incluyendo la
+	# inclinación real: el canto más bajo nunca se hunde entero, ni vuela.
+	var hull_line := clampf(MUD_LINE - immersion, maxf(14.0, absf(_trim_angle) * half_width + 8.0), MUD_LINE)
+	var hull_surface := depth + hull_line
+	# Muestras uniformes con extremos exactos, interpola el propio helper.
+	var samples := PackedVector2Array()
+	for i in 49:
+		var t := float(i) / 48.0
+		var lane := 0.0
+		if is_instance_valid(branch_body):
+			lane = _branch_lane(t)
+		else:
+			for curve in fork_count:
+				var window := Vector2(0.23, 0.77) if fork_count == 1 else (Vector2(0.18, 0.46) if curve == 0 else Vector2(0.54, 0.82))
+				if t > window.x and t < window.y:
+					lane = sin(inverse_lerp(window.x, window.y, t) * PI) * _display_amplitudes[curve]
+			if has_sluice:
+				lane = lerpf(lane, 68.0 * sin(clampf(inverse_lerp(0.06, 0.94, t), 0.0, 1.0) * PI), _display_diverted)
+		var hull_blend := 1.0 - smoothstep(half_width * 0.9, half_width + 120.0, absf(t - travel) * span)
+		samples.append(Vector2(t, lerpf(MUD_LINE + lane, hull_surface, hull_blend)))
+	_water_profile = samples
+
+
+func _surface_y_at(local_x: float) -> float:
+	return WATER_ART.profile_surface(local_x, far_bank.x - near_bank.x, DOCK_PULL, _water_profile)
+
+
+func water_surface_at(stage_x: float) -> float:
+	return position.y + _surface_y_at(stage_x - position.x)
+
+
 func _on_respawn(at: Vector2) -> void:
 	if at.x > far_bank.x:
 		# Conserva la última posición si el cruce quedó atrás. Desde
@@ -378,6 +642,12 @@ func _on_respawn(at: Vector2) -> void:
 		return
 	if has_sluice:
 		diverted = false
+		active_diverted = false
+		channel_lane_offset = -54.0
+		gate_pending = false
+		gate_pressure = 0.0
+		_ballast_latch = false
+		_branch_hint = false
 		_grip_latch = null
 		for vine in _sluice_vines:
 			vine.reset_cycle()
@@ -395,21 +665,31 @@ func _on_respawn(at: Vector2) -> void:
 	_launch_charge = 0.0
 	_departure_speed = 0.0
 	_root_announced = false
+	_trim_angle = 0.0
+	_display_amplitudes.fill(0.0)
+	_display_diverted = 0.0
+	_water_profile.clear()
+	_update_water_profile(0.0, 0.0)
+	queue_redraw()
 	raft.reset_cycle()
+	raft.transform = Transform2D(0.0, raft.definition.start_position)
+	raft.reset_physics_interpolation()
 	_braid.queue_redraw()
 
 
 func _draw_braid(overlay: Node2D) -> void:
 	var width: float = raft.definition.width
-	for i in 5:
-		var base := Vector2(-width * 0.42 + i * width * 0.21, 12.0)
-		overlay.draw_line(base + Vector2(-6, -14), base + Vector2(8, 24 + rocking * (i - 2) * 3.0),
-			Color("b2c47a"), 4.0, true)
+	# Las cinchas se dibujan en el transporte, no duplicarlas en la estela.
 	for side in [-1.0, 1.0]:
 		var station := Vector2(width * 0.33 * side, 4)
 		var loaded := smoothstep(0.15, 0.66, rocking * side)
 		overlay.draw_arc(station, 10.0, PI * 0.12, PI * 0.88, 14,
 			Color("9a865c").lerp(Color("fff3c1"), loaded), lerpf(2.0, 4.5, loaded), true)
+	if is_instance_valid(branch_body):
+		var counter := Vector2(0.0, 19.0 + gate_pressure * 6.0)
+		ART.prop(overlay, ART.ROPE_KNOT, counter + Vector2(0, -12.0), 24)
+		overlay.draw_arc(counter, 15, PI * 0.18, PI * 0.82, 16, Color("d5c293"), 4, true)
+		overlay.draw_line(counter - Vector2(19, 12), counter - Vector2(19, 12) + Vector2(0, 16 * gate_pressure), Color("edca8e"), 3.0, true)
 	if refuge_kind == 2 and _launch_charge > 0.05:
 		var front := Vector2(signf(speed) * width * 0.38, 6)
 		for i in 3:
@@ -417,51 +697,56 @@ func _draw_braid(overlay: Node2D) -> void:
 			overlay.draw_arc(front + Vector2(-signf(speed) * (9.0 + i * 7.0), 0.0),
 				12.0 + i * 3.0, PI * 0.13, PI * 0.87, 12, Color(0.82, 0.96, 0.64, fade), 2.4, true)
 	if absf(speed) > 9.0:
-		var tail := Vector2(-signf(speed) * width * 0.60, maxf(19.0, 42.0 - depth))
-		for row in 2:
-			var width_of_wake := minf(65.0, absf(speed) * 0.21) + float(row) * 12.0
-			overlay.draw_arc(tail + Vector2(-signf(speed) * row * 11.0, 7.0 * row), width_of_wake,
-				PI * 0.19, PI * 0.83, 16, Color(0.66, 0.92, 0.81, 0.46 - row * 0.12), 2.2, true)
-
+		var local_x := raft.position.x - position.x
+		var surface_y := _surface_y_at(local_x)
+		overlay.draw_set_transform(Vector2.ZERO, -raft.rotation)
+		WATER_ART.wake(overlay, Vector2(0.0, position.y + surface_y - raft.position.y), width, speed, _visual_load, _surface_clock)
+		overlay.draw_set_transform(Vector2.ZERO)
 
 func _draw() -> void:
 	var length := far_bank.x - near_bank.x
-	# Turba somera con un reflejo deslavado junto a la línea del agua. Las
-	# bandas de color tienen un gradiente continuo, no dos franjas planas.
-	var bank_x := PackedVector2Array([Vector2(0, MUD_LINE), Vector2(length, MUD_LINE),
-		Vector2(length, MUD_LINE + 520.0), Vector2(0, MUD_LINE + 520.0)])
-	draw_polygon(bank_x, PackedColorArray([Color("3c635a"), Color("477166"),
-		Color("1a3333"), Color("263d3a")]))
-	var cell := WATER_ATLAS.get_size() / Vector2(2, 4)
-	# Solo agua reflejada de la escena del Manglar, sin bordes de
-	# repetición ni tablones pintados que parezcan un apoyo real.
-	var sample := Rect2(cell * Vector2(1.30, 2.555), cell * Vector2(0.39, 0.050))
-	draw_texture_rect_region(WATER_ATLAS, Rect2(0, MUD_LINE, length, 90.0),
-		sample, Color("98b9adba"), false, true)
-	var fade := PackedVector2Array([Vector2(0, MUD_LINE), Vector2(length, MUD_LINE),
-		Vector2(length, MUD_LINE + 94.0), Vector2(0, MUD_LINE + 94.0)])
-	draw_polygon(fade, PackedColorArray([Color(0.15, 0.28, 0.24, 0.04), Color(0.15, 0.28, 0.24, 0.04),
-		Color(0.17, 0.31, 0.27, 0.94), Color(0.17, 0.31, 0.27, 0.94)]))
-	for lane in 3:
-		var y := MUD_LINE + float(lane) * 28.0
-		for x in range(22 + lane * 27, int(length - 22.0), 79):
-			var k := float(x + lane * 31)
-			var spread := minf(38.0 + 14.0 * sin(k * 0.41), length - x)
-			var yy := y + 3.0 * sin(k)
-			var pool := PackedVector2Array([Vector2(x, yy + 2.0), Vector2(x + spread * 0.42, yy),
-				Vector2(x + spread, yy + 1.4)])
-			draw_polyline(pool, Color(0.61, 0.74, 0.57, 0.40 - lane * 0.09), 1.6, true)
+	WATER_ART.water_profile(self, length, DOCK_PULL, _water_profile, _surface_clock, speed)
 	for x in [0.0, length]:
-		for i in 3:
-			var stalk := Vector2(x + (i - 1) * 13, MUD_LINE + 9)
-			draw_line(stalk, stalk + Vector2((i - 1) * 8, -39.0 + i * 6), Color("9bba79"), 3.0, true)
+		if stage._authored_campaign:
+			WATER_ART.bank_growth(self, Vector2(x, _surface_y_at(x)), 1.0 if is_zero_approx(x) else -1.0, stage.DEFINITION.level_number)
+		else:
+			for i in 3:
+				var stalk := Vector2(x + (i - 1) * 13, _surface_y_at(x) + 9)
+				draw_line(stalk, stalk + Vector2((i - 1) * 8, -39.0 + i * 6), Color("9bba79"), 3.0, true)
 	if has_sluice:
 		_draw_sluice(length)
+	for side: int in [-1, 1]:
+		var bank_foot := Vector2(-14.0 if side < 0 else length + 14.0, -15.0)
+		var hook := to_local(raft.to_global(Vector2(side * raft.definition.width * 0.5, 9.0)))
+		var tied := travel < 0.012 if side < 0 else travel > 0.988
+		var dock_x := DOCK_PULL if side < 0 else length - DOCK_PULL
+		tied = tied and absf(raft.position.x - position.x - dock_x) < 22.0
+		WATER_ART.mooring(self, bank_foot, -float(side), hook, tied and absf(speed) < 15.0)
 	if refuge_kind > 0:
-		_draw_refuge()
+		var water_at := _surface_y_at(refuge_rect.get_center().x)
+		WATER_ART.root_arch(self, refuge_rect, water_at, 0)
+	if landing_root_rect.has_area():
+		WATER_ART.root_arch(self, landing_root_rect, _surface_y_at(landing_root_rect.get_center().x), 1)
+	for rect in rescue_rects:
+		WATER_ART.root(self, rect, 2)
+	if resting_root_rect.has_area():
+		WATER_ART.root_arch(self, resting_root_rect, _surface_y_at(resting_root_rect.get_center().x), 0)
+	if exit_root_rect.has_area():
+		WATER_ART.root_arch(self, exit_root_rect, _surface_y_at(exit_root_rect.get_center().x), 1)
+	if low_branch.has_area():
+		WATER_ART.low_branch(self, low_branch)
+		var span := far_bank.x - near_bank.x
+		WATER_ART.sluice(self, Vector2(span * 0.5, -103.0), Vector2(span * 0.5, lerpf(-12.0, 22.0, gate_pressure)),
+			inverse_lerp(-54.0, 78.0, channel_lane_offset), gate_pressure)
+	# En el raudal de dos cotas las raíces nuevas ya son mecanismos reales.
+	# No superponer los falsos islotes decorativos del prototipo anterior.
+	if is_instance_valid(branch_body):
+		return
 	for i in fork_count:
 		var x := lerpf(DOCK_PULL, length - DOCK_PULL, 0.50 if fork_count == 1 else 0.32 + i * 0.36)
-		for side in [-1.0, 1.0]:
+		for side in ([] if stage._authored_campaign else [-1.0, 1.0]):
+			# Solo el laboratorio antiguo conserva el marcador esquemático.
+			# La campaña pinta espuma bajo el agua, no madera sin colisión.
 			var foot := Vector2(x + side * 72.0, MUD_LINE + 22.0)
 			var elbow := Vector2(x + side * 31.0, MUD_LINE + 3.0 - 4.0 * side)
 			var knee := Vector2(x + side * 19.0, MUD_LINE - 22.0 + side * 5.0)
@@ -472,76 +757,35 @@ func _draw() -> void:
 				Color("9a915f"), Color("34483a"))
 			draw_polyline(PackedVector2Array([knee, elbow, foot]), Color("a3ac6985"), 2.0, true)
 		for strand in 4:
-			var y := MUD_LINE + 23.0 + strand * 12.0
+			var y := _surface_y_at(x) + 23.0 + strand * 12.0
 			var shift := 8.0 * cos(float(strand) * 2.11 + float(i))
-			draw_polyline(PackedVector2Array([Vector2(x - 99 + shift, y - 2), Vector2(x - 48, y + 3),
-				Vector2(x + 27 + shift, y + 8), Vector2(x + 92, y)]), Color("9bb9a268"), 1.6, true)
-
-
-func _draw_refuge() -> void:
-	var a := refuge_rect.position
-	var b := Vector2(refuge_rect.end.x, a.y)
-	var center := refuge_rect.get_center().x
-	var stem := b.x + 36.0 if refuge_kind == 2 else center + 28.0
-	for i in 3:
-		var ratio := 0.19 + i * 0.32
-		var start := a.lerp(b, ratio) + Vector2(0, 7.0)
-		var winding := -35.0 + i * 34.0
-		var root_tip := Vector2(stem + winding * 1.65, MUD_LINE + 39.0)
-		var curve := PackedVector2Array([start, Vector2(lerpf(start.x, stem, 0.19) - winding * 0.23, a.y + 32.0),
-			Vector2(lerpf(start.x, stem, 0.51) + winding * 0.25, a.y + 60.0),
-			Vector2(lerpf(stem, root_tip.x, 0.50), MUD_LINE + 5.0), root_tip])
-		_draw_bark_root(curve, 22.0 + i * 2.8)
-	var cap := PackedVector2Array([a, b, b + Vector2(-4.0, 9.0), b + Vector2(-19.0, 19.0),
-		Vector2(center + 30.0, a.y + 15.0), Vector2(center - 2.0, a.y + 25.0),
-		Vector2(center - 49.0, a.y + 19.0), a + Vector2(8.0, 12.0)])
-	ART.facet(self, cap, Rect2(a, Vector2(refuge_rect.size.x, 27.0)), ART.MANGROVE, Color("bbaa77"), Color("50402f"))
-	ART.physical_edge(self, a, b, Color("423830"), Color("d0c28e"))
-	draw_line(Vector2(center - 47.0, a.y + 10.0), Vector2(center + 56.0, a.y + 11.0), Color("98795099"), 1.4, true)
-
-
-func _draw_bark_root(curve: PackedVector2Array, width: float) -> void:
-	# La silueta se ramifica por debajo del apoyo, sin otra arista
-	# horizontal que parezca una plataforma adicional.
-	var ribbon := PackedVector2Array()
-	var other_side := PackedVector2Array()
-	var glint := PackedVector2Array()
-	var bounds := Rect2(curve[0], Vector2.ZERO)
-	for i in curve.size():
-		var direction := curve[mini(i + 1, curve.size() - 1)] - curve[maxi(i - 1, 0)]
-		var normal := direction.normalized().orthogonal()
-		var thickness := lerpf(width * 0.63, 2.1, float(i) / float(curve.size() - 1))
-		var a := curve[i] + normal * thickness
-		var b := curve[i] - normal * thickness * 0.84
-		ribbon.append(a)
-		other_side.append(b)
-		glint.append(curve[i] - normal * thickness * 0.42)
-		bounds = bounds.expand(a).expand(b)
-	other_side.reverse()
-	ribbon.append_array(other_side)
-	ART.facet(self, ribbon, bounds, ART.MANGROVE, Color("b59160"), Color("3b5140"))
-	draw_polyline(glint, Color("ae967476"), 1.65, true)
+			var first := Vector2(x - 69 + shift, y - 2)
+			var middle := Vector2(x - 32 + shift * 0.6, y + 3)
+			var end := Vector2(x + 2 + shift, y + 6)
+			draw_polyline(PackedVector2Array([first, middle, end]), Color("9bb9a24b"), 1.6, true)
+			draw_line(Vector2(x + 29.0, y + 9), Vector2(x + 58.0 + shift * 0.4, y + 4), Color("9bb9a24b"), 1.25, true)
 
 
 func _draw_sluice(length: float) -> void:
-	var color := Color("a8d7bf") if diverted else Color("789a83")
+	var color := Color("a8d7bf") if active_diverted else Color("789a83")
 	var flow := PackedVector2Array()
 	for i in 19:
 		var ratio := float(i) / 18.0
-		var dip := sin(ratio * PI)
-		flow.append(Vector2(50.0 + ratio * (length - 100.0), 43.0 + dip * (79.0 if diverted else 7.0)))
-	draw_polyline(flow, Color("244a48a6"), 31.0 if diverted else 16.0, true)
-	# Espuma en trazos cortos y desplazados: el raudal no parece un riel.
+		var x := 50.0 + ratio * (length - 100.0)
+		var surface := _surface_y_at(x)
+		flow.append(Vector2(x, surface + 16.0))
+	# Solo espuma en trazos cortos, separados y tenues, sin barra que
+	# confunda el perfil del agua con un riel transitable.
 	for i in range(1, flow.size() - 1, 2):
 		var curl := flow[i] + Vector2(0, sin(float(i) * 1.55) * 8.0)
-		draw_line(curl, curl.lerp(flow[i + 1], 0.74), color, 2.8 if diverted else 1.4, true)
-		if diverted:
+		var end := curl.lerp(flow[i + 1], 0.52)
+		draw_line(curl, end, Color(color, 0.64 if active_diverted else 0.35), 2.25 if active_diverted else 1.2, true)
+		if active_diverted:
 			draw_line(curl + Vector2(-9.0, 6.0), curl + Vector2(11.0, 7.0), Color("bbd9b677"), 1.5, true)
 	for side in [0, 1]:
 		var x := -92.0 if side == 0 else length + 92.0
 		var anchor := Vector2(x, -241.0)
-		draw_polyline(PackedVector2Array([anchor + Vector2(-53, 23), anchor + Vector2(-17, 7),
-			anchor + Vector2(38, -7)]), Color("6c6448"), 15.0, true)
+		WATER_ART.anchor_vine(self, anchor, -1.0 if side == 0 else 1.0)
 		var pulley := Vector2(x, -71.0)
 		draw_arc(pulley, 16, -PI * 0.9, PI * 0.89, 15, color, 5.2, true)
 		draw_line(pulley + Vector2(0, 16), Vector2(x, MUD_LINE + 18.0), Color("ac9c6e"), 6, true)

@@ -4,6 +4,7 @@ extends Node2D
 
 const BACKGROUND: Texture2D = preload("res://game/assets/textures/environments/bosque_esmeralda/forest_backdrop_v001.png")
 const DEPTH := preload("res://game/features/levels/painted_depth.gdshader")
+const SWAMP_PANORAMA_SHADER := "res://game/features/levels/biomes/swamp_panorama.gdshader"
 const STORM_PANORAMA := "res://game/assets/textures/environments/islas_del_cielo/sea_of_clouds_storm_v001.webp"
 # Solo las tres aventuras de Islas. El fondo no anuncia reglas de daño:
 # ese aviso vive en la geometría y los trazos de viento físicos.
@@ -12,6 +13,14 @@ const SKY_LIGHT := [
 	[Color("8ab6ca"), 0.23, Color("e6f4f6")],
 	[Color("7e8baa"), 0.17, Color("f6e5d0")],
 ]
+# Misma pintura base del manglar, tres momentos distintos. La variación
+# de luz no cambia el color de un aviso de enemigo ni de mecanismo.
+const SWAMP_LIGHT := [
+	[Color("789c84"), 0.21, Color("f7edc1")],
+	[Color("739a99"), 0.39, Color("ddeef4")],
+	[Color("546d58"), 0.27, Color("ffce93")],
+]
+const SWAMP_GRADE := [Color("fff9e6"), Color("d0f1ff"), Color("f6dc99")]
 const ATMOSPHERES := [
 	[Color("458381"), 0.23], [Color("237e90"), 0.16], [Color("a88965"), 0.22],
 	[Color("6488b1"), 0.28], [Color("556489"), 0.30], [Color("42656b"), 0.25],
@@ -37,6 +46,7 @@ var arena := false
 var adventure := 1
 var reduced_motion := false
 var campaign_world := 0
+var swamp_adventure_presentation := false
 var _halo: GradientTexture2D
 var _depth_material: ShaderMaterial
 
@@ -53,21 +63,27 @@ var _tile_parity := -1
 var _last_light_offset := -1.0
 var _active_background: Texture2D
 var _sky_adventure := false
+var _swamp_adventure := false
 
 
 func _ready() -> void:
 	_sky_adventure = campaign_world == 7 and not arena and adventure in [1, 2, 3]
+	_swamp_adventure = swamp_adventure_presentation and campaign_world == 6 and not arena and adventure in [1, 2, 3]
 	if _sky_adventure and adventure == 3:
 		background = load(STORM_PANORAMA) as Texture2D
 	_tiles = Node2D.new()
 	_tiles.name = "BackdropTiles"
+	if _swamp_adventure:
+		_tiles.self_modulate = SWAMP_GRADE[adventure - 1]
 	if campaign_world >= 1 and campaign_world <= ATMOSPHERES.size():
 		_depth_material = ShaderMaterial.new()
-		_depth_material.shader = DEPTH
+		_depth_material.shader = load(SWAMP_PANORAMA_SHADER) as Shader if _swamp_adventure else DEPTH
 		var art: Array = SKY_LIGHT[adventure - 1] if _sky_adventure else ATMOSPHERES[campaign_world - 1]
+		if _swamp_adventure:
+			art = SWAMP_LIGHT[adventure - 1]
 		_depth_material.set_shader_parameter("depth_ink", art[0])
 		_depth_material.set_shader_parameter("strength", art[1])
-		_depth_material.set_shader_parameter("sunlight", art[2] if _sky_adventure else WEATHER[campaign_world - 1][0])
+		_depth_material.set_shader_parameter("sunlight", art[2] if _sky_adventure or _swamp_adventure else WEATHER[campaign_world - 1][0])
 		_depth_material.set_shader_parameter("uplight", campaign_world == 8)
 		_tiles.material = _depth_material
 	_tiles.draw.connect(_draw_tiles)
@@ -75,7 +91,7 @@ func _ready() -> void:
 	if campaign_world in range(1, 9):
 		scenery = SCENERY.new()
 		add_child(scenery)
-		scenery.setup(campaign_world, adventure, arena)
+		scenery.setup(campaign_world, adventure, arena, _swamp_adventure)
 	_halo = GradientTexture2D.new()
 	_halo.width = 32
 	_halo.height = 32
@@ -104,7 +120,9 @@ func _process(delta: float) -> void:
 				_tiles.material = null
 				_depth_material = null
 				var ink: Color = SKY_LIGHT[adventure - 1][0] if _sky_adventure else ATMOSPHERES[campaign_world - 1][0]
-				_tiles.self_modulate = Color.WHITE.lerp(ink, 0.12)
+				if _swamp_adventure:
+					ink = SWAMP_LIGHT[adventure - 1][0]
+				_tiles.self_modulate = (SWAMP_GRADE[adventure - 1] if _swamp_adventure else Color.WHITE).lerp(ink, 0.12)
 		_time += delta
 		# Solo las partículas ambientales se actualizan a 30 Hz.
 		_mote_elapsed += delta
@@ -131,6 +149,11 @@ func _sync_tiles() -> void:
 		height *= factor
 		var margin := width - size.x
 		var progress := (view_x - 9750.0 + (adventure - 2) * 3100.0) * 0.09 / margin
+		if _swamp_adventure:
+			# Las escenas mantienen el recorte original sin pasarela. Se
+			# revela el claro central al inicio; luego más profundidad de
+			# raíz en bajamar y copa cerrada en el raudal.
+			progress = (view_x - [10700.0, 17200.0, 5900.0][adventure - 1]) * 0.045 / margin
 		travel = margin * (0.5 + atan(progress) / PI)
 		_tiles.position.y = (size.y - height) * 0.44
 		if _sky_adventure and not reduced_motion:
@@ -196,7 +219,13 @@ func _draw_motes() -> void:
 		if campaign_world == 8 or campaign_world == 4:
 			halo.y *= 1.48
 		var opacity := (0.65 if near else 0.42) + 0.17 * sin(age * 1.3 + phase)
-		if near and campaign_world in [1, 3, 4, 5, 6, 7, 8] and index % 2 == 0:
+		if _swamp_adventure:
+			# Sin mariposas/luces que simulen un aviso del depredador,
+			# ni adornos brillantes sobre la línea de agua jugable.
+			opacity *= [0.62, 0.34, 0.51][adventure - 1]
+			if y > size.y * 0.60:
+				opacity *= 0.31
+		if near and campaign_world in [1, 3, 4, 5, 6, 7, 8] and index % 2 == 0 and not _swamp_adventure:
 			var slot: int = MOTIFS[campaign_world - 1]
 			if campaign_world == 1 and index % 12 == 0:
 				slot = FX.BUTTERFLY

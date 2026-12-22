@@ -2,6 +2,7 @@ extends ForestMovingPlatform
 ## Un solo contrato de colisión, perfiles de viaje propios. Se invierte en
 ## la misma vía y se conservan las orillas, el soporte y la recuperación.
 
+const SWAMP_ART_PATH := "res://game/features/levels/biomes/swamp_water_art.gd"
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 
 var stage: ForestStage
@@ -10,6 +11,13 @@ var _charge: float = 0.0
 var _trim: float = 0.0
 var _braked := false
 var _rate: float = 1.0
+var _swamp_art: GDScript
+
+
+func _ready() -> void:
+	super._ready()
+	if stage != null and stage._authored_campaign and stage.DEFINITION.world_id == "world_06" and stage.DEFINITION.level_number in [1, 2, 3]:
+		_swamp_art = load(SWAMP_ART_PATH) as GDScript
 
 
 func _physics_process(delta: float) -> void:
@@ -153,6 +161,9 @@ func _draw_quartz(w: float) -> void:
 
 
 func _draw_roots(w: float) -> void:
+	if _swamp_art != null:
+		_swamp_art.raft_body(self, w)
+		return
 	for i in range(2, -1, -1):
 		var y := 11.0 * i
 		var inset := i * 7.0
