@@ -229,32 +229,48 @@ func _points_visible(room: Node2D, local_points: Array[Vector2]) -> bool:
 
 
 
-func _source_visible(room: Node2D, center: Vector2) -> bool:
+func _source_visible(room: Node2D, center: Vector2, trace: bool = true) -> bool:
 	# La placa tallada de solar_ruins_art.source mide 98×78, además
 	# del escarabajo de 85px. No basta con comprobar solo su símbolo:
 	# los cuatro extremos y centro deben aparecer fuera del HUD/avisos.
-	return _points_visible(room, [center,center+Vector2(-49,-42),center+Vector2(49,-42),
-		center+Vector2(-49,42),center+Vector2(49,42)])
+	var points: Array[Vector2] = [center,center+Vector2(-49,-42),center+Vector2(49,-42),
+		center+Vector2(-49,42),center+Vector2(49,42)]
+	return _points_visible(room,points) if trace else points.all(func(point: Vector2): return _visible(_world(room,point)))
 
 
 func _hero_visible() -> bool:
 	return _visible(hero.position - Vector2(0, 100.0)) and _visible(hero.position - Vector2(0, 5.0))
 
 
+func _camera_snapshot() -> Array:
+	return [game._camera.position, game._camera.get_screen_center_position(), game._camera.zoom,
+		game.backdrop.camera_x, game.backdrop.camera_y]
+
+
 func _pause_check(snapshot: Callable) -> void:
 	var before: Variant = snapshot.call()
+	var before_at := hero.position
+	var before_camera := _camera_snapshot()
 	_key(&"pause", true)
 	await _ticks(1)
 	_key(&"pause", false)
 	var latched: Variant = snapshot.call()
 	var paused_at := hero.position
-	var paused_camera: Vector2 = game._camera.position
+	var paused_camera := _camera_snapshot()
 	await _ticks(14)
-	var halted: bool = paused and snapshot.call() == latched and hero.position == paused_at and game._camera.position == paused_camera
-	if not halted or latched != before:
+	# El reloj de la prueba espera a que input confirme paused; una
+	# cámara que todavía terminaba de encuadrar al emitir la tecla no es
+	# movimiento durante la pausa. El mecanismo NO puede avanzar ni
+	# antes de la confirmación, y desde ella el actor, el centro efectivo,
+	# el zoom y el paisaje deben mantenerse exactamente idénticos.
+	var halted: bool = paused and snapshot.call() == latched and hero.position == paused_at and _camera_snapshot() == paused_camera
+	if before_camera != paused_camera:
+		print("PAUSA TRANSICIÓN ",_tag," cámara antes=",before_camera," al confirmarla=",paused_camera)
+	if not halted or latched != before or before_at != paused_at:
 		print("PAUSA MEDIDA ", _tag, " antes=",before," al pausar=",latched," final=",snapshot.call(),
-			" actor=",hero.position-paused_at," cámara=",game._camera.position-paused_camera)
-	_check(halted and latched == before, "pausa real conserva mecanismo, actor y cámara")
+			" actor=",hero.position-paused_at," cámara antes pausada=",paused_camera," cámara después=",_camera_snapshot())
+	_check(halted and latched == before and before_at == paused_at,
+		"pausa real conserva mecanismo, actor, centro efectivo, zoom y paisaje")
 	_key(&"pause", true)
 	await _ticks(1)
 	_key(&"pause", false)
@@ -295,6 +311,7 @@ func _run() -> void:
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(_captures))
 	var scratch := "user://ruins-frame-%d" % Time.get_ticks_usec()
 	var progress := LevelProgress.new(scratch)
+	var initial_orphans := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
 	var sizes := [Vector2i(640, 360)] if OS.get_environment("RUINS_CAMERA_TINY") == "1" else [Vector2i(1280,720), Vector2i(1200,540)]
 	var only_phase := int(OS.get_environment("RUINS_CAMERA_ONLY_PHASE"))
 	var only_mode := OS.get_environment("RUINS_CAMERA_ONLY_MODE")
@@ -374,6 +391,9 @@ func _run() -> void:
 		if FileAccess.file_exists(scratch + suffix):
 			DirAccess.remove_absolute(scratch + suffix)
 	await CLEANUP.flush(self)
+	var final_orphans := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
+	_tag = "salida de escenas"
+	_check(final_orphans <= initial_orphans, "sin nodos huérfanos acumulados (%d → %d)" % [initial_orphans,final_orphans])
 	print("MANDOS Y LUZ RUINAS: %d comprobaciones, %d fallos" % [checks,failures])
 	quit(0 if failures == 0 else 1)
 
@@ -447,8 +467,18 @@ func _sand() -> void:
 	# Se lee el techo desde la repisa, sin mirar una fuente cortada por
 	# el HUD ni descender el plano mientras la arena avisa.
 	var source: Vector2 = room.SAND_SOURCE
-	_check(_hero_visible() and _points_visible(room, [source, mirror[0], mirror[1], mirror[2],receivers[0]]) and _source_visible(room,source),
-		"desde el nicho caben fuente completa, selector, ambos reflectores, receptor y Diego")
+	# El teclado puede aterrizar un instante antes que el gesto. La
+	# pista funcional (símbolos y centros) debe leerse inmediatamente;
+	# conceder como máximo nueve ticks físicos al amortiguador suave
+	# para completar los bordes de la placa, no esperar una cámara
+	# ciega ni pedir al jugador que se quede parado un segundo.
+	var immediate := _hero_visible() and _points_visible(room, [source, mirror[0], mirror[1], mirror[2],receivers[0]])
+	var landed_at := Engine.get_physics_frames()
+	while not _source_visible(room,source,false) and Engine.get_physics_frames() - landed_at < 9:
+		await _ticks(1)
+	var settling := Engine.get_physics_frames() - landed_at
+	_check(immediate and settling <= 9 and _source_visible(room,source) and _hero_visible(),
+		"desde el nicho caben todos los símbolos inmediatamente y placa completa en %.3fs" % (settling / 60.0))
 	if not _check(await _turn(func(): return room.get("selected_route")), "gira el selector con gesto en nicho"):
 		return
 	await _ticks(12)

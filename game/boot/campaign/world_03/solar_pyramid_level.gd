@@ -264,7 +264,7 @@ func _layout_reward_toast() -> void:
 
 
 func _ruins_notice_width() -> float:
-	return minf(320.0, get_viewport_rect().size.x * 0.42)
+	return minf(320.0, get_viewport_rect().size.x * (0.34 if get_viewport_rect().size.y < 440.0 else 0.42))
 
 
 func _ruins_notice_score(candidate: Rect2) -> float:
@@ -276,7 +276,11 @@ func _ruins_notice_score(candidate: Rect2) -> float:
 			score += 100.0
 	if is_instance_valid(_ruins_camera_preview):
 		for point in _ruins_camera_preview.visible_points:
-			if candidate.grow(8.0).has_point(stage.get_global_transform_with_canvas() * point):
+			var at: Vector2 = stage.get_global_transform_with_canvas() * point
+			var radius := 44.0 if point.y < 230.0 else 22.0
+			var visible_radius := radius * _camera.zoom.x
+			var part := Rect2(at - Vector2.ONE * visible_radius, Vector2.ONE * visible_radius * 2.0)
+			if candidate.grow(4.0).intersects(part):
 				score += 8.0
 	return score
 

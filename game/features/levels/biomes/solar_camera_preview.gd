@@ -31,8 +31,8 @@ static func scale_for_height(height: float) -> float:
 	if height >= 640.0:
 		return 1.0
 	if height >= 540.0:
-		return lerpf(0.95, 1.0, (height - 540.0) / 100.0)
-	return lerpf(0.55, 0.95, smoothstep(360.0, 540.0, height))
+		return lerpf(0.88, 1.0, (height - 540.0) / 100.0)
+	return lerpf(0.52, 0.88, smoothstep(360.0, 540.0, height))
 
 
 func setup(level: ForestStage) -> void:
@@ -187,13 +187,14 @@ func update(hero: DiegoPlayer, view: Vector2, camera_x: float, base_y: float, sc
 				continue
 			if point.y > at.y + 72.0 + drop:
 				continue
-			if max_y - (point.y - 10.0) > capacity or point.y + 8.0 - min_y > capacity:
+			var upper_pad := 42.0 if point.y < 230.0 else 10.0
+			if max_y - (point.y - upper_pad) > capacity or point.y + 8.0 - min_y > capacity:
 				continue
 			prospective.append(point)
 		prospective.sort_custom(func(a: Vector2, b: Vector2):
 			return absf(a.y - at.y + HERO_HEIGHT * 0.5) < absf(b.y - at.y + HERO_HEIGHT * 0.5))
 		for point in prospective:
-			var pad_above := 12.0 if point.y < 200.0 else 10.0
+			var pad_above := 42.0 if point.y < 230.0 else 10.0
 			var next_min := minf(min_y, point.y - pad_above)
 			var next_max := maxf(max_y, point.y + 8.0)
 			if next_max - next_min <= capacity:

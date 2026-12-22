@@ -493,11 +493,12 @@ func _draw_stonework() -> void:
 	if phase == 2:
 		# La cámara conserva sus coordenadas ópticas; los conductos y
 		# ménsulas son trasfondo decorativo unido al relieve, no apoyos.
-		VIS.wall_mount(canvas, SELECTOR, false)
+		var outlets: Array[Vector2] = []
+		for index in SAND_MIRRORS.size():
+			outlets.append(_sand_outlet(index))
+		VIS.sand_hardware(canvas, SAND_MIRRORS, SELECTOR, outlets)
 		for index in SAND_MIRRORS.size():
 			var p: Vector2 = SAND_MIRRORS[index]
-			VIS.sand_duct(canvas, _sand_outlet(index))
-			VIS.wall_mount(canvas, p, true)
 			# Bandeja de fondo bajo cada espejo: la arena cae dentro
 			# del bastidor, no crea una plataforma falsa transitable.
 			masonry.append([Rect2(p + Vector2(-40, 30), Vector2(80, 14)), Color("987963"), 0.26])

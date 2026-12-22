@@ -174,35 +174,83 @@ static func beam(canvas: CanvasItem, from: Vector2, to: Vector2, clock: float,
 		RenderingServer.canvas_item_add_triangle_array(canvas.get_canvas_item(), indices, points, colors)
 
 
-static func wall_mount(canvas: Node2D, at: Vector2, tray: bool = false) -> void:
-	# La montura óptica está empotrada en la pared de fondo. Dos
-	# ménsulas cortas de bronce soportan el bastidor de arena, sin
-	# prolongarse al plano jugable ni fingir un nuevo suelo.
-	var h := 88.0 if tray else 61.0
-	var plaque := Rect2(at - Vector2(34.0,33.0),Vector2(68.0,h))
-	stone(canvas,plaque,Color("94746b"),0.48)
-	var neck := at + Vector2(0,20)
-	var width := 29.0 if tray else 20.0
-	for side: int in [-1,1]:
-		var bracket := PackedVector2Array([neck + Vector2(side*width,-3),
-			neck+Vector2(side*(width+6.0),2),neck+Vector2(side*width,18.0),
-			neck+Vector2(side*10.0,10.0),neck+Vector2(side*15.0,1.0)])
-		ART.facet(canvas,bracket,_bounds(bracket),ART.BRONZE,
-			Color("bba078"),Color("66504b"))
-		ART.rivet(canvas,neck+Vector2(side*width,5),3.0,Color("a08264"))
+static func sand_hardware(canvas: Node2D, mirrors: Array, selector: Vector2, outlets: Array) -> void:
+	# La cámara conserva sus ménsulas, placas, remaches y conductos,
+	# agrupados en tres mallas en vez de decenas de instancias de dibujo.
+	# Cada posición es de fondo, nunca crea un nuevo apoyo.
+	var masonry: Array = []
+	var bronze: Array = []
+	var rivets := PackedVector2Array()
+	var colors := PackedColorArray()
+	var triangles := PackedInt32Array()
+	var mounts: Array = [selector]
+	mounts.append_array(mirrors)
+	for i in mounts.size():
+		var at: Vector2 = mounts[i]
+		var tray := i > 0
+		var h := 88.0 if tray else 61.0
+		masonry.append([Rect2(at-Vector2(34.0,33.0),Vector2(68.0,h)),Color("94746b"),0.48])
+		var neck := at + Vector2(0,20)
+		var width := 29.0 if tray else 20.0
+		for side: int in [-1,1]:
+			var bracket := PackedVector2Array([neck + Vector2(side*width,-3),
+				neck+Vector2(side*(width+6.0),2),neck+Vector2(side*width,18.0),
+				neck+Vector2(side*10.0,10.0),neck+Vector2(side*15.0,1.0)])
+			bronze.append([bracket,Color("bba078"),Color("66504b")])
+			var bolt := neck+Vector2(side*width,5)
+			_ellipse(rivets,colors,triangles,bolt+Vector2(0,0.7),Vector2(4,4),Color("514136"),12)
+			_ellipse(rivets,colors,triangles,bolt,Vector2(3,3),Color("a08264"),12)
+	for outlet in outlets:
+		var origin: Vector2 = outlet
+		var shaft := Rect2(origin+Vector2(-14.0,-89.0),Vector2(28.0,79.0))
+		masonry.append([shaft,Color("9d7c6f"),0.38])
+		masonry.append([Rect2(origin+Vector2(-20.0,-91.0),Vector2(40.0,13.0)),Color("aa8b76"),0.26])
+		var slot := Rect2(shaft.position+Vector2(8.0,4.0),Vector2(12.0,shaft.size.y-8.0))
+		bronze.append([_quad_face(slot),Color("877061"),Color("675149")])
+		for y in [shaft.position.y+7.0,shaft.end.y-10.0]:
+			bronze.append([_quad_face(Rect2(origin.x-19.0,y,38.0,6.0)),Color("b2946b"),Color("775b4c")])
+	stone_batch(canvas,masonry)
+	_bronze_batch(canvas,bronze)
+	if not triangles.is_empty():
+		RenderingServer.canvas_item_add_triangle_array(canvas.get_canvas_item(),triangles,rivets,colors)
 
 
-static func sand_duct(canvas: Node2D, origin: Vector2) -> void:
-	# Canal vertical tallado desde el relieve superior hasta la
-	# boquilla: piedra oscura al fondo y dos abrazaderas de bronce.
-	# La boca de derrame se dibuja después con su estado.
-	var shaft := Rect2(origin + Vector2(-14.0,-89.0),Vector2(28.0,79.0))
-	stone(canvas,shaft,Color("9d7c6f"),0.38)
-	var slot := Rect2(shaft.position+Vector2(8.0,4.0),Vector2(12.0,shaft.size.y-8.0))
-	ART.slab(canvas,slot,ART.BRONZE,Color("877061"))
-	for y in [shaft.position.y+7.0,shaft.end.y-10.0]:
-		ART.slab(canvas,Rect2(origin.x-19.0,y,38.0,6.0),ART.BRONZE,Color("b2946b"))
-	stone(canvas,Rect2(origin+Vector2(-20.0,-91.0),Vector2(40.0,13.0)),Color("aa8b76"),0.26)
+static func _quad_face(rect: Rect2) -> PackedVector2Array:
+	return PackedVector2Array([rect.position,Vector2(rect.end.x,rect.position.y),
+		rect.end,Vector2(rect.position.x,rect.end.y)])
+
+
+static func _bronze_batch(canvas: Node2D, entries: Array) -> void:
+	var p := PackedVector2Array()
+	var colors := PackedColorArray()
+	var tris := PackedInt32Array()
+	var uv := PackedVector2Array()
+	var texture := ART.ATLAS
+	var region := ART.cell(ART.BRONZE)
+	for entry in entries:
+		var face: PackedVector2Array = entry[0]
+		var light: Color = entry[1]
+		var shade: Color = entry[2]
+		var bounds := _bounds(face)
+		if not bounds.has_area():
+			continue
+		var local_tris := Geometry2D.triangulate_polygon(face)
+		if local_tris.is_empty():
+			continue
+		var base := p.size()
+		var fit := minf(region.size.x/bounds.size.x,region.size.y/bounds.size.y)
+		var source_size := bounds.size*fit
+		var source := Rect2(region.get_center()-source_size*0.5,source_size)
+		for point in face:
+			var ratio := ((point-bounds.position)/bounds.size).clamp(Vector2.ZERO,Vector2.ONE)
+			p.append(point)
+			colors.append(light.lerp(shade,ratio.y))
+			uv.append((source.position+ratio*source.size)/texture.get_size())
+		for j in local_tris:
+			tris.append(base+j)
+	if not tris.is_empty():
+		RenderingServer.canvas_item_add_triangle_array(canvas.get_canvas_item(),tris,p,colors,uv,
+			PackedInt32Array(),PackedFloat32Array(),texture.get_rid())
 
 
 static func sand_surface(canvas: Node2D, face: PackedVector2Array, bounds: Rect2,
