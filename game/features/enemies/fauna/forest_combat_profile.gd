@@ -16,7 +16,7 @@ const FAMILY := {
 	"trompiz": {"stock": 49, "range": {49: 235.0, 62: 295.0, 106: 355.0}, "speed": 340.0},
 }
 # normal, mediano, grande, gigante; tiempo de preparación/rearme adicional
-# a la ficha stock, ventana del último aviso siempre fijo. No aumentar daño.
+# a la ficha stock, margen de reacción mínimo al gesto corporal. No aumentar daño.
 const TIMING := [Vector3(0.0, 0.0, 0.42), Vector3(0.16, 0.38, 0.52),
 	Vector3(0.32, 0.60, 0.65), Vector3(0.40, 0.70, 0.65)]
 
@@ -60,7 +60,7 @@ static func combat_values(stock: Dictionary, sized: Dictionary, phase: int) -> D
 	var reach := float(family.range.get(int(roundf(float(sized.height))), normal_range))
 	var timing: Vector3 = TIMING[tier]
 	# Enganche dentro de la visión; para ponerse a distancia útil, no
-	# golpear desde ese radio. El aviso/colisión usa attack_reach, no vision.
+	# golpear desde ese radio. El ataque/colisión usa attack_reach, no vision.
 	var vision := ceilf(reach * 1.30)
 	var engage := ceilf(reach * 1.15)
 	# Velocidad máxima solo de la trayectoria corporal comprometida: la
@@ -75,6 +75,8 @@ static func combat_values(stock: Dictionary, sized: Dictionary, phase: int) -> D
 		"strike_speed": strike_speed, "attack_speed": strike_speed,
 		"windup": maxf(float(sized.windup), float(stock.windup) + timing.x),
 		"recovery": maxf(float(sized.recovery), float(stock.recovery) + timing.y),
+		# Nombres del perfil v2 conservados por compatibilidad y auditoría;
+		# v3 los interpreta como margen de preparación, nunca bloqueo previo.
 		"fixed_warning": timing.z, "windup_lock": timing.z,
 		"target_lead_seconds": [0.0, 0.12, 0.18][clampi(phase, 1, 3) - 1],
 	}

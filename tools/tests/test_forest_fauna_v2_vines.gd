@@ -70,12 +70,12 @@ func _episode(number: int, scratch: String) -> void:
 	var near_x:=approach-100.0
 	check(await walk_to(near_x) and hero.is_on_floor(),label+" · camina hasta la orilla anterior sin saltar al aviso")
 	for n in ceili(cadence*3.0):
-		if foe.action==BiomeEnemy.Action.TELL and foe.forest_plan_locked:
+		if foe.action==BiomeEnemy.Action.STRIKE and foe.forest_plan_locked:
 			break
 		await step(1)
 	var at:=hero.global_position
-	check(foe.action==BiomeEnemy.Action.TELL and foe.forest_plan_locked and hero.health==3
-		and not is_instance_valid(hero.attached_vine),label+" · espera bloqueo de picado sobre orilla antes de agarrar")
+	check(foe.action==BiomeEnemy.Action.STRIKE and foe.forest_plan_locked and hero.health==3
+		and not is_instance_valid(hero.attached_vine),label+" · espera picado físico sobre orilla antes de agarrar")
 	var lock_target:Vector2=foe.forest_attack_plan.get("target",Vector2.INF)
 	var old_count:=foe.strike_count
 	for n in ceili(cadence*3.0):
@@ -84,7 +84,7 @@ func _episode(number: int, scratch: String) -> void:
 		hero.controls.set_virtual_axis(-1.0 if hero.global_position.x>at.x-100.0 else 0.0)
 		await step(1)
 	hero.controls.clear_virtual()
-	check(foe.action==BiomeEnemy.Action.RECOVER and foe.strike_count==old_count+1 and hero.health==3
+	check(foe.action==BiomeEnemy.Action.RECOVER and foe.strike_count==old_count and hero.health==3
 		and hero.global_position.x<at.x-90.0 and foe.forest_attack_plan.get("target",Vector2.ZERO)==lock_target,
 		label+" · esquiva el picado comprometido en tierra, no lo elimina por el agarre")
 	# Aprovecha la recuperación real (no se acelera el reloj).
@@ -93,7 +93,7 @@ func _episode(number: int, scratch: String) -> void:
 		var target_x:=minf(first.grip_global_position().x,crossing.global_position.x+1800.0)
 		var dx:=target_x-hero.global_position.x
 		hero.controls.set_virtual_axis(signf(dx) if absf(dx)>10.0 else 0.0)
-		if hero.is_on_floor() and n%maxi(1,roundi(cadence/6.0))==0 				and not (foe.action==BiomeEnemy.Action.TELL and foe.forest_plan_locked):
+		if hero.is_on_floor() and n%maxi(1,roundi(cadence/6.0))==0 				and not (foe.action==BiomeEnemy.Action.STRIKE and foe.forest_plan_locked):
 			hero.controls.request_tap_jump()
 		await step(1)
 		if hero.attached_vine==first:

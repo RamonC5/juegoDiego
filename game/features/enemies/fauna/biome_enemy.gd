@@ -66,7 +66,8 @@ var forest_last_seen := Vector2.ZERO
 var forest_memory := 0.0
 var forest_perception_scans := 0
 var forest_plan_locked := false
-var forest_lock_seconds := 0.0
+var forest_lock_seconds := 0.0 # V3: el objetivo sólo se compromete en STRIKE.
+var forest_preparation_seconds := 0.0
 var forest_attack_plan: Dictionary = {}
 var forest_tongue_width := 12.0
 var _forest_seen_velocity := Vector2.ZERO
@@ -77,7 +78,6 @@ var _forest_turn_hold := 0.0
 var _forest_gate := -INF
 var _forest_dive_blocked := false
 var _forest_sampled_plan: Dictionary = {}
-var _forest_warning_path := PackedVector2Array()
 var _forest_shadow := PackedVector2Array()
 var _forest_shadow_alpha := 0.0
 
@@ -415,7 +415,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _update_attack_drawing() -> void:
-	var visible_effect := action == Action.TELL or (action == Action.STRIKE and (_trace.size() >= 2 or _big_tactic == &"rodar")) \
+	var visible_effect := (action == Action.TELL and not forest_ai) or (action == Action.STRIKE and (_trace.size() >= 2 or _big_tactic == &"rodar")) \
 		or not _attacks.is_empty() or (forest_ai and not _forest_shadow.is_empty())
 	# _draw solo se usa para estos avisos, trazas y objetos. En reposo,
 	# no invalidar el CanvasItem cada paso; al terminar se limpia una vez.
@@ -842,7 +842,7 @@ func _draw() -> void:
 		for point in _forest_shadow:
 			points.append(to_local(point))
 		draw_colored_polygon(points, Color(0.10, 0.14, 0.15, _forest_shadow_alpha))
-	if action == Action.TELL:
+	if action == Action.TELL and not forest_ai:
 		var progress := 1.0 - remaining / maxf(duration, 0.001)
 		var glyph := Vector2(0, -_height - 20)
 		# La silueta y geometría (no el color por sí solo) anuncian la acción.
@@ -975,8 +975,7 @@ func _painted_orb(at: Vector2, radius: float, color: Color, strength: float) -> 
 func _draw_warning(attack: String, progress: float) -> void:
 	var ghost := Color(WARNING, 0.5 + 0.38 * progress)
 	if forest_ai:
-		_forest_draw_warning(progress, ghost)
-		return
+		return # V3: sólo la postura natural, sin capas tácticas.
 	var reach := float(design.reach)
 	if attack == "breach":
 		_draw_surface_bubbles(progress, ghost)
@@ -1079,10 +1078,10 @@ func _forest_forget() -> void:
 	_forest_scan_remaining = 0.0
 	forest_plan_locked = false
 	forest_lock_seconds = 0.0
+	forest_preparation_seconds = 0.0
 	forest_attack_plan.clear()
 	_forest_sampled_plan.clear()
 	_forest_dive_blocked = false
-	_forest_warning_path.clear()
 	_forest_shadow.clear()
 
 
@@ -1225,26 +1224,30 @@ func _forest_tick(delta: float) -> void:
 					_forest_begin_tell()
 		Action.TELL:
 			_hold(delta)
+			forest_preparation_seconds += delta
 			if not _forest_target_allowed(player.global_position) or player.dead or player.celebrating \
-					or not _forest_visible_now(_source(), 18.0):
+					or not _forest_visible_now(_source(), 18.0) or not forest_seen:
 				_forest_cancel()
-			elif not forest_plan_locked:
-				if not forest_seen:
-					_forest_cancel()
-				elif scanned or remaining <= FOREST_COMBAT.fixed_warning(self):
-					var correction := _forest_choose_plan()
-					if not correction.is_empty():
-						_forest_apply_plan(correction)
-					elif remaining <= FOREST_COMBAT.fixed_warning(self):
-						# En el compromiso el carril debe ser realmente viable.
-						_forest_cancel()
-					if action == Action.TELL and remaining <= FOREST_COMBAT.fixed_warning(self):
-						forest_plan_locked = true
-						# La cuantización de un paso no puede acortar el aviso bloqueado.
-						remaining = maxf(remaining, FOREST_COMBAT.fixed_warning(self))
-						forest_lock_seconds = remaining
 			elif remaining <= 0.0001:
-				_forest_begin_strike()
+				# Última observación legítima justo al comenzar la acción física.
+				if not scanned and not _forest_perceive():
+					_forest_cancel()
+				else:
+					forest_last_seen = player.body_collision.global_position
+					_forest_seen_foot_offset = player.global_position.y - forest_last_seen.y
+					_forest_seen_velocity = player.velocity
+					var final_plan := _forest_choose_plan()
+					if final_plan.is_empty() or float(final_plan.facing) != _turn:
+						# Sin giro instantáneo al soltar. Volver a armar.
+						_forest_cancel()
+					else:
+						_forest_apply_plan(final_plan)
+						forest_plan_locked = true
+						_forest_begin_strike()
+			elif scanned:
+				var correction := _forest_choose_plan()
+				if not correction.is_empty():
+					_forest_apply_plan(correction)
 		Action.STRIKE:
 			_forest_run_strike(delta)
 			if remaining <= 0.0001:
@@ -1259,25 +1262,17 @@ func _forest_tick(delta: float) -> void:
 				_forest_sampled_plan.clear()
 	_forest_advance_projectiles(delta)
 	if kind == "velaluz":
-		if action in [Action.TELL, Action.STRIKE] and _forest_visible_now(_source(), 18.0):
+		if _forest_visible_now(_source(), 18.0):
 			_forest_update_shadow()
 		else:
 			_forest_shadow.clear()
 	_animate(delta)
 	# La raíz se toma DESPUÉS del gesto, espejo y escala de la malla.
-	if kind == "lenguin":
-		if action == Action.TELL:
-			_forest_warning_path = _forest_tongue_curve(_forest_mouth_socket(), _locked_lateral_tip)
-		elif action == Action.STRIKE:
-			_forest_tongue_frame()
-	elif kind in ["bananeco", "avellanin"]:
-		if action == Action.TELL and not forest_attack_plan.is_empty():
-			_forest_warning_path = _forest_projectile_geometry().path
-		elif action == Action.STRIKE and not _emitted:
-			# Soltar la fruta DESPUÉS del gesto articulado, desde la mano
-			# que se acaba de pintar, sin volver a mirar a Diego.
-			_emitted = true
-			_forest_emit()
+	if kind == "lenguin" and action == Action.STRIKE:
+		_forest_tongue_frame()
+	elif kind in ["bananeco", "avellanin"] and action == Action.STRIKE and not _emitted:
+		_emitted = true
+		_forest_emit()
 	if not _safe_from_passive_hit() and not _struck and _forest_visible_now(_source(), 12.0):
 		# El contacto de una carga no da otro golpe independiente del barrido.
 		var health_before := player.health
@@ -1361,8 +1356,9 @@ func _forest_begin_tell() -> void:
 		duration = maxf(0.90, duration + 0.16)
 	elif encounter_role == &"cruce":
 		duration = maxf(0.82, duration + 0.07)
-	duration = maxf(duration, FOREST_COMBAT.fixed_warning(self) + 0.20)
+	duration = maxf(duration, FOREST_COMBAT.reaction_margin(self) + 0.20)
 	remaining = duration
+	forest_preparation_seconds = 0.0
 	forest_plan_locked = false
 	forest_lock_seconds = 0.0
 	_forest_apply_plan(_forest_sampled_plan)
@@ -1381,12 +1377,13 @@ func _forest_apply_plan(plan: Dictionary) -> void:
 	_locked_lateral_origin = Vector2(plan.origin)
 	_locked_lateral_tip = Vector2(plan.end)
 	if kind == "bananeco":
-		_locked_banana_arc = plan.path
+		_locked_banana_arc.clear()
 
 
 func _forest_cancel() -> void:
 	forest_plan_locked = false
 	forest_lock_seconds = 0.0
+	forest_preparation_seconds = 0.0
 	forest_attack_plan.clear()
 	_forest_sampled_plan.clear()
 	_locked_banana_arc.clear()
@@ -1575,7 +1572,11 @@ func _forest_body_attack(delta: float) -> void:
 	var speed := float(design.get("strike_speed", 450.0 if is_flyer() else 340.0))
 	if is_flyer():
 		if not _forest_dive_blocked:
-			var motion := (goal - global_position).limit_length(speed * delta)
+			var distance := goal.distance_to(global_position)
+			var direction := global_position.direction_to(goal)
+			var desired_velocity := direction * minf(speed, sqrt(distance * 2.0 * 2000.0))
+			velocity = velocity.move_toward(desired_velocity, 2000.0 * delta)
+			var motion := velocity.limit_length(distance / maxf(delta, 0.001)) * delta
 			var from := global_position
 			if not _forest_vine_path_allowed(from + motion):
 				# Si se ha ocupado el arco durante un aviso previo, el ave
@@ -1632,14 +1633,9 @@ func _forest_body_attack(delta: float) -> void:
 
 
 func _forest_update_shadow() -> void:
-	# La sombra avisa del punto real de llegada; una vez iniciado el
-	# picado, acompaña la proyección vertical del cuerpo físico. Se corta
-	# sobre la superficie de apoyo y desaparece en el vacío, no va pegada.
+	# Proyección del cuerpo ACTUAL, nunca del punto de llegada.
 	_forest_shadow.clear()
 	var at := global_position
-	if action == Action.TELL and not forest_attack_plan.is_empty():
-		at.x = Vector2(forest_attack_plan.end).x
-		at.y = Vector2(forest_attack_plan.end).y + _height * 0.53
 	var floor_hit := _forest_floor_at(at.x, at.y + 140.0, 144.0)
 	if floor_hit.is_empty():
 		return
@@ -1691,11 +1687,9 @@ func _forest_projectile_geometry() -> Dictionary:
 	var landing := Vector2(plan.landing) if roll else finish
 	var flight_time := float(plan.flight_time)
 	var gravity := float(plan.gravity)
-	var initial := (landing - origin) / flight_time - Vector2(0, gravity * flight_time * 0.5)
-	# Recalcular solo la expresión balística desde la mano articulada. No
-	# volver a buscar a Diego ni recalcular el carril o la física del apoyo.
-	# El recorrido fue validado en la planificación física a 10 Hz. Si
-	# aparece una roca durante el aviso, el proyectil real se recorta.
+	var initial := (landing - origin) / flight_time - Vector2(0, gravity * flight_time * 0.5) if roll else Vector2(plan.velocity)
+	# Impulso elegido al soltar. No se recalcula una intercepción a Diego;
+	# la rodadura solo ajusta el contacto inicial con el apoyo físico.
 	var count := clampi(ceili(flight_time * maxf(absf(initial.x), absf(initial.y) + gravity * flight_time) / 18.0), 12, 72)
 	var path := PackedVector2Array([origin])
 	for i in range(1, count + 1):
@@ -1719,12 +1713,10 @@ func _forest_emit() -> void:
 	if not _attacks.is_empty():
 		return
 	var plan := forest_attack_plan
-	# Mismo destino/tiempo que marcó el aviso final, raíz desde el gesto
-	# real. Los arcos terminan al alcanzar su extremo anunciado.
+	# Mano articulada, impulso comprometido y gravedad real.
 	var geometry := _forest_projectile_geometry()
-	_forest_warning_path = geometry.path
 	var shot := {"point": Vector2(geometry.origin), "velocity": Vector2(geometry.velocity),
-		"gravity": float(plan.gravity), "ttl": float(plan.flight_time),
+		"gravity": float(plan.gravity), "ttl": minf(2.2, float(plan.flight_time) + 0.45),
 		"radius": float(plan.radius), "mode": StringName(plan.kind), "elapsed": 0.0,
 		"origin": Vector2(geometry.origin), "reach": float(plan.reach), "falling": false,
 		"flight_time": float(plan.flight_time), "end": Vector2(geometry.end)}
@@ -1759,10 +1751,10 @@ func _forest_advance_projectiles(delta: float) -> void:
 				shot.velocity = Vector2(sign_x * float(shot.roll_speed), 0.0)
 				remove = travel < 0.001
 		else:
-			if not bool(shot.falling):
+			if mode == &"nut_roll" and not bool(shot.falling):
 				step = minf(step, maxf(0.0, float(shot.flight_time) - elapsed))
-				if mode != &"nut_roll" and elapsed + step >= float(shot.flight_time) - 0.00001:
-					remove = true
+			# Un arco libre continúa físicamente hasta tocar terreno o
+			# superar su alcance/vida útil, no hasta un destino prefijado.
 			var velocity_before: Vector2 = shot.velocity
 			after = before + velocity_before * step + Vector2(0, float(shot.gravity) * step * step * 0.5)
 			shot.velocity = velocity_before + Vector2(0, float(shot.gravity) * step)
@@ -1787,45 +1779,3 @@ func _forest_advance_projectiles(delta: float) -> void:
 			_attacks.remove_at(i)
 		else:
 			shot.point = actual
-
-
-func _forest_draw_warning(progress: float, ghost: Color) -> void:
-	if forest_attack_plan.is_empty():
-		return
-	var path: PackedVector2Array = forest_attack_plan.path
-	if kind == "lenguin":
-		# El extremo ya anunciado no gira con la cabeza; la raíz sigue
-		# exactamente unida a la boca en el fotograma pintado.
-		path = _forest_warning_path
-		var local_path := PackedVector2Array()
-		for point in path:
-			local_path.append(to_local(point))
-		FOREST_TONGUE_ART.draw_warning(self, local_path, forest_tongue_width, progress, ghost)
-		return
-	elif kind in ["bananeco", "avellanin"]:
-		path = _forest_warning_path
-	if path.size() < 2:
-		return
-	# Puntos en arco, raya horizontal en rodadura, chevrón en embestida.
-	# El cierre del aviso se ve también sin color: el contorno final cambia.
-	var dark := Color("352618cf")
-	if StringName(forest_attack_plan.kind) in [&"banana", &"nut_arc"]:
-		for i in range(1, path.size(), maxi(1, path.size() / 9)):
-			_painted_orb(to_local(path[i]), 3.1 + progress * 0.9, ghost, 0.85)
-	else:
-		for i in range(1, path.size()):
-			var a := to_local(path[i - 1])
-			var b := to_local(path[i])
-			draw_dashed_line(a, b, dark, 6.0, 12.0, true, true)
-			draw_dashed_line(a, b, ghost, 2.6, 12.0, true, true)
-	var end := to_local(path[-1])
-	var forward := path[0].direction_to(path[-1])
-	if not forward.is_zero_approx():
-		var edge := forward.orthogonal()
-		var marker := PackedVector2Array([end - forward * 12.0 + edge * 6.0, end,
-			end - forward * 12.0 - edge * 6.0])
-		draw_polyline(marker, dark, 5.0, true)
-		draw_polyline(marker, ghost, 2.4, true)
-		if forest_plan_locked:
-			draw_arc(end, 11.0, 0.0, TAU, 22, dark, 5.0, true)
-			draw_arc(end, 11.0, 0.0, TAU, 22, ghost, 2.0, true)

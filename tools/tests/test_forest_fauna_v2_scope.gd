@@ -191,3 +191,9 @@ func _check_forest_old_save(reference: Dictionary, scratch: String) -> void:
 		_check(counts_ok and stage.collected_keys.is_empty() and not stage.exit_door.is_open,
 			id + " manifiesto igual y nuevo intento sin llaves")
 		await _release(game)
+
+
+func _release(game: Node2D) -> void:
+	await CLEANUP.retire_scene(self, game)
+	await physics_frame
+	await physics_frame

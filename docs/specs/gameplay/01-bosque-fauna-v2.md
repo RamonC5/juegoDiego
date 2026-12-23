@@ -1,6 +1,6 @@
 # Bosque Esmeralda · Fauna inteligente, ataques naturales y lectura por animación (v3)
 
-**Estado:** revisión v3 solicitada por Ramón el 23/12/2026 a las 15:46 CET, tras probar la v2 (PR #20, ya integrada en main). **Solo especificación; implementación de v3 pendiente de autorización expresa.** La v2 aprobada a las 12:10 CET queda en el historial Git. [Evidencias de aquella implementación y pendientes](../../pruebas/bosque-fauna-inteligente/RESULTADOS.md).
+**Estado:** revisión v3 solicitada por Ramón el 23/12/2026 a las 15:46 CET, tras probar la v2 (PR #20, ya integrada en main). **Implementación v3 autorizada por Ramón a las 15:51 CET directamente en main («Realiza los cambios sobre main»).** [Validación y límites de la v3](../../pruebas/bosque-fauna-v3/RESULTADOS.md). La v2 aprobada a las 12:10 CET queda en el historial Git. [Evidencias de aquella implementación y pendientes](../../pruebas/bosque-fauna-inteligente/RESULTADOS.md).
 **Fecha:** 23/12/2026. **Referencia de revisión:** `origin/main` `9c72da289ee9b7fd67630586df74e1fbd84f5154` (Super Diego 0.45).
 **Alcance:** enemigos normales de las aventuras 1-1, 1-2 y 1-3. Nudor y el resto de mundos quedan fuera. Complementa [01-bosque.md](01-bosque.md), preservando sus mecanismos y rutas; la política de lectura del ataque de §0 sustituye cualquier indicación incompatible.
 
