@@ -217,3 +217,31 @@ static func score(canvas: Node2D, center: Vector2, sequence: Array, progress: in
 			var arrow := PackedVector2Array([at + Vector2(-5, 17), at + Vector2(0, 13), at + Vector2(5, 17)])
 			canvas.draw_polyline(arrow, INK, 4.4, true)
 			canvas.draw_polyline(arrow, PEARL, 2.2, true)
+
+
+# Geoda viajera histórica de 5: la veta bajo los pies acumula energía
+# física al permanecer en su centro. Se pinta con una sola cota de apoyo;
+# el collar inferior de tres incrustaciones es un indicador, no más losas.
+static func moving_geode(canvas:Node2D, width:float, charge:float, reduced:bool=false)->void:
+	if width<18.0:
+		return
+	var w:=width*0.5
+	var hull:=PackedVector2Array([Vector2(-w,0),Vector2(w,0),Vector2(w-9,17),Vector2(w*0.48,38),
+		Vector2(0,59),Vector2(-w*0.49,38),Vector2(-w+10,17)])
+	var bounds:=Rect2(-w,0,width,59)
+	ART.facet(canvas,hull,bounds,ART.AMETHYST,Color("e0cbea"),Color("68557f"))
+	ART.facet(canvas,PackedVector2Array([Vector2(-w+12,5),Vector2(0,16),Vector2(0,53),Vector2(-w*0.48,34)]),bounds,
+		ART.AMETHYST,Color("d5c9e8"),Color("8c73aa"))
+	LEDGE.paint(canvas,5,Vector2(-w,0),width,32)
+	ART.physical_edge(canvas,Vector2(-w,0),Vector2(w,0),Color("392b4a"),GLOW if charge>=0.7 else SILVER)
+	var cradle:=Vector2(0,35)
+	ART.prop(canvas,ART.QUARTZ,cradle,47,Color("c7badf"))
+	if charge>0.7 and not reduced:
+		FX.stamp(canvas,FX.RING,cradle,65,Color("b8fedf66"))
+	# Tres umbrales de vibración, llenado de la izquierda a la derecha
+	# aunque la geoda viaje en cualquiera de los dos sentidos.
+	var spacing:=minf(24.0,width*0.23)
+	for i in 3:
+		var p:=Vector2((float(i)-1.0)*spacing,14)
+		var reached:=charge>=float(i+1)*0.30
+		mark(canvas,p,1,8.0,reached,reached)
