@@ -115,11 +115,16 @@ func _inventory(m: Node2D, phase: int) -> void:
 			and is_equal_approx(native._scale * art.region.size.y, h + 8.0),
 			label + ": el raster original conserva proporciones y escala real")
 		if native.design.has("forest_size_rank"):
+			# El encargo v2 sustituye deliberadamente el alcance fijo: se
+			# conserva ataque/velocidad, pero crece el presupuesto anatómico.
+			var tier := int(native.design.forest_combat_tier)
+			var minimum: float = [1.0, 1.15, 1.25, 1.40][tier]
 			_check(native.design.attack == stock.attack and native.design.movement == stock.movement
-				and native.design.speed == stock.speed and native.design.reach == stock.reach
-				and float(native.design.windup) >= float(stock.windup)
-				and float(native.design.recovery) >= float(stock.recovery),
-				label + ": ataque, velocidad y alcance originales; aviso nunca más corto")
+				and native.design.speed == stock.speed and native.design.reach == native.design.attack_reach
+				and float(native.design.attack_reach) >= float(native.design.normal_attack_reach) * minimum
+				and float(native.design.windup) > float(stock.windup)
+				and float(native.design.recovery) > float(stock.recovery),
+				label + ": ataque y patrulla originales; mayor alcance anatómico, aviso y recuperación")
 			if not native.is_flyer():
 				_check(_floor(stage, Vector2(point.z - w * 0.7, point.y))
 					and _floor(stage, Vector2(point.x, point.y))
@@ -200,6 +205,20 @@ func _encounter(m: Node2D, spec: Array, timing: float, check_stomp: bool) -> voi
 	await _step(8)
 	_check(is_equal_approx(before, selected.remaining) and fixed == selected.aimed_at, label + ": pausa congela el aviso")
 	paused = false
+	# V2: el aviso inicialmente acompaña a Diego; solo el compromiso
+	# final debe quedar fijo. Esperar esa transición real antes de medir
+	# la evasión e impedir que una retirada temprana solo cancele el ataque.
+	var elapsed_to_lock := 0.0
+	if selected.forest_ai:
+		for tick in 160:
+			if selected.forest_plan_locked or selected.action != BiomeEnemy.Action.TELL:
+				break
+			await _step(1)
+			elapsed_to_lock += 1.0 / Engine.physics_ticks_per_second
+		if not selected.forest_plan_locked or selected.action != BiomeEnemy.Action.TELL:
+			_check(false,label + ": ataque viable con objetivo fijo y aviso comprometido")
+			return
+		fixed = selected.aimed_at
 	var jumped := false
 	var strike := false
 	var reached := false
@@ -213,7 +232,7 @@ func _encounter(m: Node2D, spec: Array, timing: float, check_stomp: bool) -> voi
 					hero.controls.request_tap_jump()
 					jumped = true
 		var distance := (goal.x - hero.position.x) * direction
-		var move_now := (String(spec[5]) != "jump" and i >= ceili(timing * 60.0)) or jumped
+		var move_now := (String(spec[5]) != "jump" and i >= ceili(maxf(0.0,timing-elapsed_to_lock) * Engine.physics_ticks_per_second)) or jumped
 		hero.controls.set_virtual_axis(direction * clampf(distance / 25.0, 0.0, 1.0) if move_now else 0.0)
 		await _step(1)
 		strike = strike or selected.strike_count > 0

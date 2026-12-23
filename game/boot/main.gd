@@ -188,6 +188,13 @@ func _update_camera(delta: float) -> void:
 	# Sin límite de velocidad: una caída a 900 px/s no puede dejar la cámara atrás.
 	if not get_tree().paused:
 		var at_y := player.position.y - 240.0
+		# En el Bosque, un lienzo lógico muy bajo dejaba a Diego y al
+		# malvado de suelo fuera de pantalla aun cuando estaban próximos.
+		# Conservar el ancla histórica a 720; escalar solo el encuadre
+		# vertical de las tres aventuras, sin variar zoom, física ni vistazo.
+		if stage.DEFINITION.world_id == "world_01" and stage._authored_campaign \
+				and stage.DEFINITION.level_number in [1, 2, 3]:
+			at_y = player.position.y - minf(240.0, get_viewport_rect().size.y / 3.0)
 		var campaign := stage as CampaignStage
 		if is_instance_valid(campaign) and is_instance_valid(campaign.volcano_lava):
 			var half_height := get_viewport_rect().size.y * 0.5

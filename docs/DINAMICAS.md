@@ -21,6 +21,10 @@ para dejar libre la ruta de lianas. [Ficha v2](dinamicas/acabado_mecanismos_bosq
 [Pruebas de mecanismos](pruebas/revision-bosque-mecanismos/README.md) ·
 [Escalas de fauna](pruebas/bosque/tamanos-fauna/README.md).
 
+## Bosque Esmeralda · decisiones y anatomía de fauna (23-12-2026)
+
+[Especificación v2](specs/gameplay/01-bosque-fauna-v2.md) · [Ficha](dinamicas/fauna_inteligente_bosque_v2.json) · [Alcance anatómico](dinamicas/alcance_anatomico_bosque.json) · [Resultados y pendientes](pruebas/bosque-fauna-inteligente/RESULTADOS.md). Cinco especies con decisiones, alcance físico por talla y lengua desde la boca; mantiene el reparto y las rutas. Revisión en rama, sin fusionar.
+
 ## Identidad jugable de los ocho mundos · 0.35
 
 [Diseño, progresión y evidencias](worlds/dinamicas-ocho-mundos-035.md). Cada mundo distingue una acción, no solo el decorado. No se añaden fases, botones ni secretos.

@@ -3,6 +3,8 @@ extends ForestEnemy
 ## Fauna local: al ver a Diego anuncia, fija una trayectoria y deja una apertura.
 ## Los lanzamientos son efectos de este enemigo y se limpian con el farol.
 enum Action { ROAM, TELL, STRIKE, RECOVER }
+const FOREST_COMBAT := preload("res://game/features/enemies/fauna/forest_enemy_combat.gd")
+const FOREST_TONGUE_ART := preload("res://game/features/enemies/fauna/forest_tongue_art.gd")
 const ENTRANCE_ART := preload("res://game/features/enemies/fauna/fauna_entrance_art.gd")
 const ENTRANCE_LEAD := 440.0
 const ENTRANCE_VERTICAL := 255.0
@@ -56,6 +58,29 @@ var entrance_progress := 1.0
 var entrance_ready := true
 var _entrance_running := false
 var _entrance_side := 1.0
+# Solo las tres aventuras de Bosque activan este estado. Los bancos y
+# los otros biomas conservan el anterior contrato de combate.
+var forest_ai := false
+var forest_seen := false
+var forest_last_seen := Vector2.ZERO
+var forest_memory := 0.0
+var forest_perception_scans := 0
+var forest_plan_locked := false
+var forest_lock_seconds := 0.0
+var forest_attack_plan: Dictionary = {}
+var forest_tongue_width := 12.0
+var _forest_seen_velocity := Vector2.ZERO
+var _forest_seen_foot_offset := 44.0
+var _forest_scan_remaining := 0.0
+var _forest_notice := 0.0
+var _forest_turn_hold := 0.0
+var _forest_gate := -INF
+var _forest_dive_blocked := false
+var _forest_sampled_plan: Dictionary = {}
+var _forest_warning_path := PackedVector2Array()
+var _forest_shadow := PackedVector2Array()
+var _forest_shadow_alpha := 0.0
+
 # Margen mayor que el cuerpo y su actuación local; los proyectiles y los
 # avisos de ataque se dibujan independientemente, aunque el cuerpo no esté.
 const POSE_OVERSCAN := 180.0
@@ -72,6 +97,14 @@ func _ready() -> void:
 	_rest = _initial_rest()
 	var stage := get_parent() as ForestStage
 	if stage != null:
+		forest_ai = stage._authored_campaign and stage.DEFINITION.world_id == "world_01" \
+			and stage.DEFINITION.level_number in [1, 2, 3] \
+			and kind in ["lenguin", "bananeco", "velaluz", "avellanin", "trompiz"]
+		if forest_ai:
+			forest_tongue_width = clampf(12.0 + (_height - 39.0) * 3.0 / 11.0, 12.0, 15.0)
+			_forest_gate = float(design.get("earliest_target_x", -INF))
+			if (kind == "avellanin" and stage.DEFINITION.level_number == 2) or (kind == "trompiz" and stage.DEFINITION.level_number == 3):
+				_forest_gate = maxf(_forest_gate, lerpf(stage.DEFINITION.spawn.x, stage.DEFINITION.goal.x, 0.20))
 		var entrances: Dictionary = stage.get_meta(&"fauna_entrances", {})
 		var entrance: Dictionary = entrances.get(spawn_index, {})
 		entrance_cue = entrance.get("cue", &"")
@@ -229,7 +262,7 @@ func flight_position(seconds: float) -> Vector2:
 
 
 func can_see_player() -> bool:
-	return entrance_ready and _eligible()
+	return entrance_ready and (_forest_perceive() if forest_ai else _eligible())
 
 
 func reset_awareness() -> void:
@@ -241,6 +274,9 @@ func reset_awareness() -> void:
 	_attacks.clear()
 	_trace.clear()
 	_locked_banana_arc.clear()
+	if forest_ai:
+		_forest_forget()
+		forest_perception_scans = 0
 	_visual.position = _visual_home
 	_visual.scale = Vector2.ONE * _scale
 	_visual.action_tell = 0.0
@@ -252,6 +288,8 @@ func reset_awareness() -> void:
 
 
 func defeat(by_throw: bool) -> void:
+	if forest_ai:
+		_forest_forget()
 	_attacks.clear()
 	_trace.clear()
 	action = Action.ROAM
@@ -260,6 +298,8 @@ func defeat(by_throw: bool) -> void:
 
 
 func _eligible() -> bool:
+	if forest_ai:
+		return _forest_perceive() and not _forest_sampled_plan.is_empty()
 	if not is_instance_valid(player) or player.dead or player.celebrating or _inside_sanctuary(player.global_position):
 		return false
 	var attack: String = design.attack
@@ -299,6 +339,8 @@ func _local_turn_available() -> bool:
 			continue
 		var distance := absf(other.global_position.x - global_position.x)
 		var queue_gap := 410.0 if encounter_role != &"" or other.encounter_role != &"" else 280.0
+		if forest_ai:
+			queue_gap = maxf(queue_gap, minf(650.0, FOREST_COMBAT.attack_reach(self) + float(other.design.get("attack_reach", other.design.reach)) * 0.45))
 		if distance >= queue_gap or absf(other.global_position.y - global_position.y) >= 320.0:
 			continue
 		if other.action in [Action.TELL, Action.STRIKE]:
@@ -317,11 +359,24 @@ func _physics_process(delta: float) -> void:
 	if not active or not is_instance_valid(player):
 		return
 	if absf(player.global_position.x - global_position.x) > SIMULATION_RANGE:
+		if forest_ai:
+			if action != Action.ROAM or forest_seen or forest_memory > 0.0 or not _attacks.is_empty():
+				_forest_forget()
+				action = Action.ROAM
+				behaviour = Behaviour.RETURN
+				_trace.clear()
+				_attacks.clear()
+				velocity = Vector2.ZERO
+				_update_attack_drawing()
+			return
 		if action != Action.ROAM or not _attacks.is_empty():
 			reset_awareness()
 		return
 	if not entrance_ready:
 		_tick_entrance(delta)
+		return
+	if forest_ai:
+		_forest_tick(delta)
 		return
 	clock += delta
 	_rest = maxf(0, _rest - delta)
@@ -361,7 +416,7 @@ func _physics_process(delta: float) -> void:
 
 func _update_attack_drawing() -> void:
 	var visible_effect := action == Action.TELL or (action == Action.STRIKE and (_trace.size() >= 2 or _big_tactic == &"rodar")) \
-		or not _attacks.is_empty()
+		or not _attacks.is_empty() or (forest_ai and not _forest_shadow.is_empty())
 	# _draw solo se usa para estos avisos, trazas y objetos. En reposo,
 	# no invalidar el CanvasItem cada paso; al terminar se limpia una vez.
 	if visible_effect or _attack_drawing_live:
@@ -385,6 +440,9 @@ func _safe_from_passive_hit() -> bool:
 
 
 func _begin_tell() -> void:
+	if forest_ai:
+		_forest_begin_tell()
+		return
 	action = Action.TELL
 	duration = maxf(0.58, float(design.windup))
 	# Aprender con menos prisa, luego reconocer el mismo gesto en cruce.
@@ -409,6 +467,9 @@ func _begin_tell() -> void:
 
 
 func _begin_strike() -> void:
+	if forest_ai:
+		_forest_begin_strike()
+		return
 	action = Action.STRIKE
 	duration = float(ATTACK_DURATIONS.get(design.attack, 0.4))
 	if _big_tactic == &"rodar":
@@ -437,6 +498,8 @@ func _player_center() -> Vector2:
 
 
 func _horizontal_origin() -> Vector2:
+	if forest_ai and kind == "lenguin":
+		return _forest_mouth_socket()
 	if _big_tactic == &"pinza":
 		return global_position - Vector2(0, _height * 0.72)
 	if design.attack == "tongue":
@@ -511,6 +574,8 @@ func _hold(delta: float) -> void:
 
 
 func _follow_between_attacks() -> bool:
+	if forest_ai:
+		return false # El Bosque solo usa el último dato percibido.
 	# Los cazadores se acercan dentro de su territorio. Emboscadas y centinelas
 	# (mono, pez saltador, erizo...) esperan en su propio medio.
 	if (design.attack not in ["charge", "leap", "dive", "claw"] or design.movement == "anchor"
@@ -564,6 +629,8 @@ func _travel_air(goal: Vector2, speed: float, delta: float) -> void:
 
 
 func _reposition(delta: float) -> void:
+	if _forest_yield_rope(delta):
+		return
 	if is_flyer():
 		_travel_air(_home, maxf(125.0, float(design.speed)), delta)
 	else:
@@ -758,6 +825,8 @@ func _animate(delta: float) -> void:
 		squeeze = 1.0 + 0.14 * windup_pose
 	if action == Action.RECOVER:
 		squeeze = lerpf(1.0, 0.91, clampf(remaining * 0.75, 0.0, 1.0))
+	if forest_ai:
+		squeeze = 1.0 # Las articulaciones dan peso, sin estirar la anatomía aprobada.
 	_visual.scale.y = lerpf(_visual.scale.y, _scale * squeeze, 1.0 - exp(-delta * 12.0))
 
 
@@ -768,6 +837,11 @@ func _draw() -> void:
 		ENTRANCE_ART.draw(self, entrance_cue, entrance_progress, _height, is_flyer())
 	var color: Color = design.color
 	var attack: String = design.attack
+	if forest_ai and kind == "velaluz" and _forest_shadow.size() >= 3:
+		var points := PackedVector2Array()
+		for point in _forest_shadow:
+			points.append(to_local(point))
+		draw_colored_polygon(points, Color(0.10, 0.14, 0.15, _forest_shadow_alpha))
 	if action == Action.TELL:
 		var progress := 1.0 - remaining / maxf(duration, 0.001)
 		var glyph := Vector2(0, -_height - 20)
@@ -783,7 +857,9 @@ func _draw() -> void:
 		if _big_tactic != &"":
 			_draw_large_tell(attack, progress)
 	elif action == Action.STRIKE and _trace.size() >= 2:
-		if attack in HORIZONTAL:
+		if forest_ai and attack == "tongue":
+			FOREST_TONGUE_ART.draw_strike(self, _trace, forest_tongue_width, color)
+		elif attack in HORIZONTAL:
 			var thick := 12.0 if attack == "tongue" else 8.0
 			var from := _trace[0]
 			var to := _trace[1]
@@ -898,6 +974,9 @@ func _painted_orb(at: Vector2, radius: float, color: Color, strength: float) -> 
 
 func _draw_warning(attack: String, progress: float) -> void:
 	var ghost := Color(WARNING, 0.5 + 0.38 * progress)
+	if forest_ai:
+		_forest_draw_warning(progress, ghost)
+		return
 	var reach := float(design.reach)
 	if attack == "breach":
 		_draw_surface_bubbles(progress, ghost)
@@ -955,3 +1034,798 @@ func _draw_surface_bubbles(progress: float, ghost: Color) -> void:
 		var radius := 3.5 + rise * 4.0
 		draw_arc(bubble, radius, 0, TAU, 13, Color("173a47d0"), 4.0, true)
 		draw_arc(bubble, radius, 0, TAU, 13, Color("d7fff1"), 1.8, true)
+
+
+# — Combate de Bosque 0.45 v2 —
+func _forest_target_allowed(at: Vector2) -> bool:
+	return at.x >= _forest_gate and not _inside_sanctuary(at) \
+		and absf(at.x - _home_global.x) <= CHASE_LEASH + FOREST_COMBAT.attack_reach(self)
+
+
+func _forest_visible_now(at: Vector2, margin: float = 0.0) -> bool:
+	if get_viewport().get_camera_2d() == null:
+		return true
+	var view := get_viewport().get_visible_rect().grow(margin)
+	return view.has_point(get_canvas_transform() * at)
+
+
+func _forest_perceive() -> bool:
+	if not is_instance_valid(player) or player.dead or player.celebrating \
+			or not _forest_target_allowed(player.global_position) or not _forest_visible_now(_source(), 18.0):
+		return false
+	var center := player.body_collision.global_position
+	var eye := global_position + Vector2(_direction * minf(10.0, _half_width * 0.23), -_height * 0.72)
+	var gap := center - eye
+	var limit := FOREST_COMBAT.vision_range(self)
+	if absf(gap.x) > limit or absf(gap.y) > (400.0 if kind == "bananeco" else (235.0 if is_flyer() else 140.0)):
+		return false
+	# Campo frontal; un movimiento cercano atrae la mirada también desde
+	# detrás, pero no atraviesa paredes. El último avistamiento no da visión nueva.
+	var front := gap.x * _direction >= -20.0
+	var close := gap.length() < maxf(120.0, _half_width + 78.0)
+	var step_heard := absf(player.velocity.x) > 30.0 and absf(gap.x) < 190.0 and absf(gap.y) < 90.0
+	if not (front or close or step_heard or (forest_memory > 0.0 and absf(gap.x) < limit * 0.8)):
+		return false
+	return _clear(eye, center)
+
+
+func _forest_forget() -> void:
+	forest_seen = false
+	forest_last_seen = Vector2.ZERO
+	_forest_seen_velocity = Vector2.ZERO
+	forest_memory = 0.0
+	_forest_notice = 0.0
+	_forest_turn_hold = 0.0
+	_forest_scan_remaining = 0.0
+	forest_plan_locked = false
+	forest_lock_seconds = 0.0
+	forest_attack_plan.clear()
+	_forest_sampled_plan.clear()
+	_forest_dive_blocked = false
+	_forest_warning_path.clear()
+	_forest_shadow.clear()
+
+
+func _forest_scan(delta: float) -> bool:
+	forest_memory = maxf(0.0, forest_memory - delta)
+	_forest_notice = maxf(0.0, _forest_notice - delta)
+	_forest_turn_hold = maxf(0.0, _forest_turn_hold - delta)
+	_forest_scan_remaining -= delta
+	# 10 Hz para percepción. La física/colisión y el gesto siguen con delta.
+	if _forest_scan_remaining > 0.0001:
+		return false
+	_forest_scan_remaining += 0.1
+	forest_perception_scans += 1
+	var was := forest_seen
+	forest_seen = _forest_perceive()
+	if forest_seen:
+		forest_last_seen = player.body_collision.global_position
+		_forest_seen_foot_offset = player.global_position.y - forest_last_seen.y
+		_forest_seen_velocity = player.velocity
+		forest_memory = 1.0
+		if not was and action == Action.ROAM:
+			_forest_notice = 0.22
+	else:
+		_forest_sampled_plan.clear()
+		if player.dead or player.celebrating or not _forest_target_allowed(player.global_position):
+			forest_memory = 0.0 # Refugio/reaparición cancela también la investigación.
+	return true
+
+
+func _forest_face(target: Vector2) -> float:
+	var offset := target.x - global_position.x
+	if absf(offset) < 14.0:
+		return _direction
+	return signf(offset)
+
+
+func _forest_reserved_crossing() -> ForestVineCrossing:
+	var stage := get_parent() as ForestStage
+	if stage == null or stage.vine_crossings.is_empty():
+		return null
+	for crossing in stage.vine_crossings:
+		if is_instance_valid(player.attached_vine) and player.attached_vine.get_parent() == crossing:
+			return crossing
+		var local_x := player.global_position.x - crossing.global_position.x
+		if not player.is_on_floor() and local_x >= ForestVineCrossing.FIRST_VINE_X - 110.0 \
+				and local_x <= ForestVineCrossing.RAVINE_RIGHT + 60.0:
+			return crossing
+	return null
+
+
+func _forest_rope_lane_reserved() -> bool:
+	# No iniciar una nueva decisión contra Diego ya comprometido entre
+	# nudos obligatorios. Las lianas opcionales no reservan este carril.
+	return _forest_reserved_crossing() != null
+
+
+func _forest_rope_envelope(crossing: ForestVineCrossing) -> Rect2:
+	# Envolvente del recorrido físico de los nudos: cada arco parte del
+	# anclaje real, con su longitud, amplitud, arrastre y ráfaga admitidos.
+	# Incluye el salto de transferencia y la cápsula que cuelga de la mano.
+	var low_x := INF
+	var high_x := -INF
+	var high_y := INF
+	var low_y := -INF
+	for vine in crossing.vines:
+		var angle := vine.swing_amplitude + 0.17 + absf(vine.gust_side) * ForestSwingingVine.GUST_ANGLE
+		var radius := vine.length * sin(angle) + ForestSwingingVine.HAND_REACH
+		var anchor := vine.global_position
+		low_x = minf(low_x, anchor.x - radius)
+		high_x = maxf(high_x, anchor.x + radius)
+		high_y = minf(high_y, anchor.y + vine.length * cos(angle))
+		low_y = maxf(low_y, anchor.y + vine.length)
+	var collider := player.body_collision.shape as CapsuleShape2D
+	var half_body := collider.height * 0.5 if collider != null else 44.0
+	var width := collider.radius if collider != null else 22.0
+	var hand_to_center := -DiegoPlayer.VINE_HAND_OFFSET.y + player.body_collision.global_position.y - player.global_position.y
+	var transfer_rise := 510.0 * 510.0 / (2.0 * player.tuning.gravity)
+	var top := high_y + hand_to_center - half_body - transfer_rise - 8.0
+	var bottom := low_y + hand_to_center + half_body + ForestSwingingVine.HAND_REACH
+	var left := low_x - width
+	var right := maxf(high_x + width, crossing.global_position.x + ForestVineCrossing.RAVINE_RIGHT + 60.0)
+	return Rect2(Vector2(left, top), Vector2(right - left, bottom - top))
+
+
+func _forest_vine_path_allowed(at: Vector2) -> bool:
+	if kind != "velaluz":
+		return true
+	var crossing := _forest_reserved_crossing()
+	if crossing == null:
+		return true
+	var area := _forest_rope_envelope(crossing)
+	var anatomy := _body_spec()
+	var physical := Rect2(at - Vector2(_half_width, anatomy.z + 4.0), Vector2(_half_width * 2.0, anatomy.z))
+	return not area.intersects(physical)
+
+
+func _forest_yield_rope(delta: float) -> bool:
+	if not forest_ai or kind != "velaluz":
+		return false
+	var crossing := _forest_reserved_crossing()
+	if crossing == null:
+		return false
+	var area := _forest_rope_envelope(crossing)
+	if global_position.x + _half_width < area.position.x or global_position.x - _half_width > area.end.x:
+		return false
+	# Retirada física hacia el aire libre por encima del arco. No mover
+	# por teleport, cambiar la capa del ave ni conceder inmunidad a Diego.
+	var safe_y := minf(global_position.y, area.position.y - 6.0)
+	_travel_air(position + Vector2(0.0, safe_y - global_position.y), maxf(260.0, float(design.speed)), delta)
+	return true
+
+
+func _forest_choose_plan() -> Dictionary:
+	if _forest_rope_lane_reserved():
+		return {} # Una trayectoria nueva necesita un carril con salida real.
+	var face := _forest_face(forest_last_seen)
+	var anchor := _source()
+	if kind == "lenguin":
+		anchor = _forest_mouth_for(face)
+	elif kind in ["avellanin", "bananeco"]:
+		anchor = _forest_launch_socket(face)
+	if absf(forest_last_seen.x - anchor.x) > FOREST_COMBAT.engage_range(self):
+		return {}
+	if face != _direction and _forest_turn_hold > 0.0:
+		return {}
+	return FOREST_COMBAT.create(self, forest_last_seen, _forest_seen_velocity, face)
+
+
+func _forest_tick(delta: float) -> void:
+	clock += delta
+	_rest = maxf(0.0, _rest - delta)
+	remaining = maxf(0.0, remaining - delta)
+	var scanned := _forest_scan(delta)
+	match action:
+		Action.ROAM:
+			_forest_react(delta)
+			if scanned and forest_seen and _forest_notice <= 0.0 and _rest <= 0.0 and _attacks.is_empty() and _local_turn_available():
+				_forest_sampled_plan = _forest_choose_plan()
+				if not _forest_sampled_plan.is_empty():
+					_forest_begin_tell()
+		Action.TELL:
+			_hold(delta)
+			if not _forest_target_allowed(player.global_position) or player.dead or player.celebrating \
+					or not _forest_visible_now(_source(), 18.0):
+				_forest_cancel()
+			elif not forest_plan_locked:
+				if not forest_seen:
+					_forest_cancel()
+				elif scanned or remaining <= FOREST_COMBAT.fixed_warning(self):
+					var correction := _forest_choose_plan()
+					if not correction.is_empty():
+						_forest_apply_plan(correction)
+					elif remaining <= FOREST_COMBAT.fixed_warning(self):
+						# En el compromiso el carril debe ser realmente viable.
+						_forest_cancel()
+					if action == Action.TELL and remaining <= FOREST_COMBAT.fixed_warning(self):
+						forest_plan_locked = true
+						# La cuantización de un paso no puede acortar el aviso bloqueado.
+						remaining = maxf(remaining, FOREST_COMBAT.fixed_warning(self))
+						forest_lock_seconds = remaining
+			elif remaining <= 0.0001:
+				_forest_begin_strike()
+		Action.STRIKE:
+			_forest_run_strike(delta)
+			if remaining <= 0.0001:
+				_recover()
+		Action.RECOVER:
+			_reposition(delta)
+			if remaining <= 0.0001:
+				action = Action.ROAM
+				_rest = 0.30 + 0.10 * float(spawn_index % 4) + (0.36 if encounter_role != &"" else 0.0)
+				forest_attack_plan.clear()
+				forest_plan_locked = false
+				_forest_sampled_plan.clear()
+	_forest_advance_projectiles(delta)
+	if kind == "velaluz":
+		if action in [Action.TELL, Action.STRIKE] and _forest_visible_now(_source(), 18.0):
+			_forest_update_shadow()
+		else:
+			_forest_shadow.clear()
+	_animate(delta)
+	# La raíz se toma DESPUÉS del gesto, espejo y escala de la malla.
+	if kind == "lenguin":
+		if action == Action.TELL:
+			_forest_warning_path = _forest_tongue_curve(_forest_mouth_socket(), _locked_lateral_tip)
+		elif action == Action.STRIKE:
+			_forest_tongue_frame()
+	elif kind in ["bananeco", "avellanin"]:
+		if action == Action.TELL and not forest_attack_plan.is_empty():
+			_forest_warning_path = _forest_projectile_geometry().path
+		elif action == Action.STRIKE and not _emitted:
+			# Soltar la fruta DESPUÉS del gesto articulado, desde la mano
+			# que se acaba de pintar, sin volver a mirar a Diego.
+			_emitted = true
+			_forest_emit()
+	if not _safe_from_passive_hit() and not _struck and _forest_visible_now(_source(), 12.0):
+		# El contacto de una carga no da otro golpe independiente del barrido.
+		var health_before := player.health
+		_check_contact()
+		_struck = player.health < health_before
+	_update_attack_drawing()
+
+
+func _forest_react(delta: float) -> void:
+	if _forest_yield_rope(delta):
+		return
+	if not forest_seen and forest_memory <= 0.0:
+		if behaviour in [Behaviour.NOTICE, Behaviour.CHASE, Behaviour.RETURN]:
+			behaviour = Behaviour.RETURN
+			_reposition(delta)
+			if global_position.distance_to(_home_global) < 8.0:
+				behaviour = Behaviour.PATROL
+		else:
+			_roam(delta)
+		return
+	var look := _forest_face(forest_last_seen)
+	if look != _direction and _forest_turn_hold <= 0.0:
+		_direction = look
+		_forest_turn_hold = 0.20
+	if _forest_notice > 0.0:
+		behaviour = Behaviour.NOTICE
+		_hold(delta)
+		return
+	behaviour = Behaviour.CHASE
+	var reach := FOREST_COMBAT.attack_reach(self)
+	var gap := forest_last_seen - _source()
+	var desired := reach * 0.64
+	match kind:
+		"lenguin": desired = reach * 0.70
+		"bananeco": desired = reach * 0.63
+		"avellanin": desired = reach * 0.66
+		"trompiz": desired = reach * 0.68
+		"velaluz": desired = reach * 0.45
+	if kind == "bananeco":
+		# Se recoloca sobre el mismo tramo de copa, sin abandonar su apoyo.
+		var x := clampf(forest_last_seen.x - look * desired, patrol.x, patrol.y)
+		var perch := Vector2(x, _home.y)
+		_travel_air(perch, float(design.speed) * 0.82, delta)
+		_direction = look
+		return
+	if kind == "velaluz":
+		var left := maxf(pursuit_bounds.x, patrol.x - 78.0)
+		var right := minf(pursuit_bounds.y, patrol.y + 78.0)
+		var x := clampf(forest_last_seen.x - look * desired, left, right)
+		var altitude := clampf(forest_last_seen.y - reach * 0.52 + _height * 0.53, _home.y - 52.0, _home.y + 20.0)
+		_travel_air(Vector2(x, altitude), float(design.speed), delta)
+		_direction = look
+		return
+	# Terrícolas: aproximación controlada, nunca cambiar de suelo por una
+	# persecución. El límite de autoría sigue activo (no se amplía globalmente).
+	var offset := gap.x
+	var speed := float(design.speed)
+	var moving := 0.0
+	if absf(offset) > desired + 12.0 or absf(gap.y) > 57.0:
+		moving = signf(offset) * speed
+	elif absf(offset) < minf(desired * 0.42, _half_width + 20.0):
+		moving = -look * speed * 0.53
+	if is_zero_approx(moving) or not _forest_ground_step(signf(moving), absf(moving) * delta + 3.0):
+		moving = 0.0
+	if kind == "lenguin":
+		moving *= 0.65 + 0.35 * absf(sin(clock * 2.8))
+	_advance_ground_movement(delta, moving)
+
+
+func _forest_begin_tell() -> void:
+	if _forest_sampled_plan.is_empty() and _forest_perceive():
+		forest_last_seen = player.body_collision.global_position
+		_forest_seen_foot_offset = player.global_position.y - forest_last_seen.y
+		_forest_seen_velocity = player.velocity
+		_forest_sampled_plan = _forest_choose_plan()
+	if _forest_sampled_plan.is_empty():
+		return
+	action = Action.TELL
+	duration = maxf(0.58, float(design.windup))
+	if encounter_role == &"practica":
+		duration = maxf(0.90, duration + 0.16)
+	elif encounter_role == &"cruce":
+		duration = maxf(0.82, duration + 0.07)
+	duration = maxf(duration, FOREST_COMBAT.fixed_warning(self) + 0.20)
+	remaining = duration
+	forest_plan_locked = false
+	forest_lock_seconds = 0.0
+	_forest_apply_plan(_forest_sampled_plan)
+	_trace.clear()
+
+
+func _forest_apply_plan(plan: Dictionary) -> void:
+	forest_attack_plan = plan.duplicate(true)
+	aimed_at = Vector2(plan.target)
+	var face := float(plan.facing)
+	if face != _direction:
+		_forest_turn_hold = 0.20
+	_turn = face
+	_direction = face
+	takeoff = global_position
+	_locked_lateral_origin = Vector2(plan.origin)
+	_locked_lateral_tip = Vector2(plan.end)
+	if kind == "bananeco":
+		_locked_banana_arc = plan.path
+
+
+func _forest_cancel() -> void:
+	forest_plan_locked = false
+	forest_lock_seconds = 0.0
+	forest_attack_plan.clear()
+	_forest_sampled_plan.clear()
+	_locked_banana_arc.clear()
+	action = Action.RECOVER
+	remaining = maxf(0.42, minf(0.72, float(design.recovery) * 0.28))
+	_trace.clear()
+
+
+func _forest_begin_strike() -> void:
+	if not forest_plan_locked or forest_attack_plan.is_empty():
+		_forest_cancel()
+		return
+	action = Action.STRIKE
+	duration = float(forest_attack_plan.duration)
+	remaining = duration
+	takeoff = global_position
+	_struck = false
+	_emitted = false
+	_forest_dive_blocked = false
+	strike_count += 1
+
+
+func _forest_floor_at(x: float, y: float, tolerance: float = 20.0) -> Dictionary:
+	var query := PhysicsRayQueryParameters2D.create(Vector2(x, y - tolerance), Vector2(x, y + tolerance), 1)
+	query.exclude = [get_rid()]
+	var hit := get_world_2d().direct_space_state.intersect_ray(query)
+	if not hit.is_empty() and Vector2(hit.normal).y < -0.65:
+		return hit
+	return {}
+
+
+func _forest_ground_step(face: float, amount: float) -> bool:
+	if is_zero_approx(face):
+		return true
+	var next := global_position + Vector2(face * amount, 0)
+	if not _can_approach_sanctuary(next) or absf(next.x - _home_global.x) > CHASE_LEASH:
+		return false
+	var local_x := position.x + face * amount
+	if local_x < movement_bounds.x or local_x > movement_bounds.y:
+		return false
+	if is_on_floor():
+		return not _forest_floor_at(next.x + face * (_half_width + 8.0), global_position.y, 26.0).is_empty()
+	return false
+
+
+func _forest_ground_limit(face: float, requested: float) -> float:
+	if not is_on_floor():
+		return 0.0
+	var limit := 0.0
+	var segments := maxi(1, ceili(requested / 14.0))
+	for i in range(1, segments + 1):
+		var step := requested * float(i) / float(segments)
+		if not _forest_ground_step(face, step):
+			break
+		# Prueba el frente de la caja y el apoyo; no solo un rayo al objetivo.
+		if test_move(global_transform, Vector2(face * step, 0.0)):
+			break
+		limit = step
+	return limit
+
+
+func _forest_air_limit(shift: Vector2, spacing: float = 12.0) -> Vector2:
+	var count := maxi(1, ceili(shift.length() / spacing))
+	var last := Vector2.ZERO
+	for i in range(1, count + 1):
+		var offset := shift * (float(i) / float(count))
+		if not _can_approach_sanctuary(global_position + offset) \
+				or absf(global_position.x + offset.x - _home_global.x) > CHASE_LEASH \
+				or not _forest_vine_path_allowed(global_position + offset) \
+				or test_move(global_transform, offset):
+			break
+		last = offset
+	return last
+
+
+func _forest_mouth_socket() -> Vector2:
+	return _visual.mouth_socket_world()
+
+
+func _forest_mouth_for(face: float) -> Vector2:
+	var root := _forest_mouth_socket()
+	root.x = global_position.x + face * absf(root.x - global_position.x)
+	return root
+
+
+func _forest_launch_socket(face: float) -> Vector2:
+	var socket := _visual.throw_socket_world()
+	socket.x = global_position.x + face * absf(socket.x - global_position.x)
+	return socket
+
+
+func _forest_tongue_curve(root: Vector2, tip: Vector2) -> PackedVector2Array:
+	var path := PackedVector2Array([root])
+	var count := clampi(ceili(root.distance_to(tip) / 17.0), 2, 16)
+	var sag := minf(4.0, root.distance_to(tip) * 0.023)
+	for i in range(1, count + 1):
+		var t := float(i) / float(count)
+		var point := root.lerp(tip, t) + Vector2(0, sin(t * PI) * sag)
+		var clipped := _clip(path[-1], point)
+		path.append(clipped)
+		if not clipped.is_equal_approx(point):
+			break
+	return path
+
+
+func _forest_capsule_hit(from: Vector2, to: Vector2, radius: float, source: Vector2) -> bool:
+	if _struck or not is_instance_valid(player) or player.dead or player.celebrating \
+			or not _forest_target_allowed(player.global_position) or not _forest_visible_now(from, 14.0):
+		return false
+	var capsule := player.body_collision.shape as CapsuleShape2D
+	if capsule == null:
+		return _hit_point(from, to, radius, source)
+	var center := player.body_collision.global_position
+	var spine := maxf(0.0, capsule.height * 0.5 - capsule.radius)
+	var top := player.body_collision.global_transform * Vector2(0, -spine)
+	var bottom := player.body_collision.global_transform * Vector2(0, spine)
+	var pair := Geometry2D.get_closest_points_between_segments(from, to, top, bottom)
+	# Consultar el punto real de contacto, no el centro alto del personaje:
+	# saltar sobre una lengua baja debe funcionar en todas las posturas.
+	return pair[0].distance_to(pair[1]) <= radius + capsule.radius \
+		and _clear(source, pair[1]) and player.take_damage(source)
+
+
+func _forest_tongue_frame() -> void:
+	var u := clampf(1.0 - remaining / duration, 0.0, 1.0)
+	var fraction := smoothstep(0.0, 0.32, u) * (1.0 - smoothstep(0.66, 1.0, u))
+	var origin := _forest_mouth_socket()
+	_locked_lateral_origin = origin
+	# Mantener el destino comprometido; el movimiento de mandíbula no
+	# permite ganar longitud adicional ni alcanzar detrás del obstáculo.
+	var vector := (_locked_lateral_tip - origin).limit_length(FOREST_COMBAT.attack_reach(self))
+	var tip := origin + vector * fraction
+	var path := _forest_tongue_curve(origin, tip)
+	_trace.clear()
+	for point in path:
+		_trace.append(to_local(point))
+	if _struck or u > 0.66 or fraction < 0.10:
+		return
+	var total := 0.0
+	for i in range(1, path.size()):
+		total += path[i - 1].distance_to(path[i])
+	var consumed := 0.0
+	for i in range(1, path.size()):
+		var segment_length := path[i - 1].distance_to(path[i])
+		if _forest_tongue_segment_hit(path[i - 1], path[i], consumed, total):
+			_struck = true
+			break
+		consumed += segment_length
+
+
+func _forest_tongue_segment_hit(from: Vector2, to: Vector2, consumed: float, total: float) -> bool:
+	if not is_instance_valid(player) or player.dead or player.celebrating \
+			or not _forest_target_allowed(player.global_position) or not _forest_visible_now(from, 14.0):
+		return false
+	var capsule := player.body_collision.shape as CapsuleShape2D
+	if capsule == null:
+		return _forest_capsule_hit(from, to, forest_tongue_width * 0.3, from)
+	var spine := maxf(0.0, capsule.height * 0.5 - capsule.radius)
+	var top := player.body_collision.global_transform * Vector2(0, -spine)
+	var bottom := player.body_collision.global_transform * Vector2(0, spine)
+	var pair := Geometry2D.get_closest_points_between_segments(from, to, top, bottom)
+	# La sección se calcula donde realmente se tocan las dos trayectorias;
+	# no sumar una cápsula de ancho de raíz más allá de la punta redonda.
+	var unit := clampf((consumed + from.distance_to(pair[0])) / maxf(total, 0.01), 0.0, 1.0)
+	var radius := FOREST_TONGUE_ART.radius_at(unit, forest_tongue_width)
+	return pair[0].distance_to(pair[1]) <= radius + capsule.radius \
+		and _clear(pair[0], pair[1]) and player.take_damage(from)
+
+
+func _forest_run_strike(delta: float) -> void:
+	if forest_attack_plan.is_empty():
+		remaining = 0.0
+		return
+	match StringName(forest_attack_plan.kind):
+		&"tongue":
+			_hold(delta)
+		&"banana", &"nut_roll", &"nut_arc":
+			_hold(delta)
+		&"dive", &"charge":
+			_forest_body_attack(delta)
+
+
+func _forest_body_attack(delta: float) -> void:
+	var before := _source()
+	var goal := global_position + Vector2(forest_attack_plan.end) - before
+	var speed := float(design.get("strike_speed", 450.0 if is_flyer() else 340.0))
+	if is_flyer():
+		if not _forest_dive_blocked:
+			var motion := (goal - global_position).limit_length(speed * delta)
+			var from := global_position
+			if not _forest_vine_path_allowed(from + motion):
+				# Si se ha ocupado el arco durante un aviso previo, el ave
+				# levanta físicamente el vuelo en vez de atravesar la cuerda.
+				_forest_dive_blocked = true
+				_forest_yield_rope(delta)
+				remaining = minf(remaining, 0.12)
+				return
+			if _can_approach_sanctuary(global_position + motion):
+				_forest_dive_blocked = move_and_collide(motion) != null
+			else:
+				_forest_dive_blocked = true
+			velocity = (global_position - from) / delta
+			if _forest_dive_blocked:
+				remaining = minf(remaining, 0.12)
+		else:
+			if _forest_yield_rope(delta):
+				return
+			velocity = Vector2.ZERO
+	else:
+		var distance := maxf(0.0, (goal.x - global_position.x) * _turn)
+		var target_speed := minf(speed, sqrt(distance * 2.0 * 1350.0))
+		velocity.x = move_toward(velocity.x, _turn * target_speed, delta * 1350.0)
+		velocity.x = _turn * minf(maxf(0.0, velocity.x * _turn), distance / delta)
+		if not _forest_ground_step(_turn, absf(velocity.x) * delta):
+			velocity.x = 0.0
+			remaining = minf(remaining, 0.12)
+		velocity.y = minf(velocity.y + 1640.0 * delta, 900.0)
+		move_and_slide()
+		if is_on_wall():
+			remaining = minf(remaining, 0.12)
+	if not _struck and _forest_target_allowed(player.global_position) and _forest_visible_now(before, 12.0) \
+			and player.global_position.y > global_position.y - _stomp_height + _stomp.top_tolerance:
+		# Barrer exactamente la misma caja de contacto que utiliza el
+		# personaje, no un AABB diagonal inflado ni un círculo gigante.
+		var contact := _contact.get_child(0) as CollisionShape2D
+		var motion := _source() - before
+		var query := PhysicsShapeQueryParameters2D.new()
+		query.shape = contact.shape
+		query.transform = contact.global_transform
+		query.collision_mask = 2
+		query.exclude = [get_rid()]
+		var space := get_world_2d().direct_space_state
+		var touched := not space.intersect_shape(query, 1).is_empty()
+		if not touched and not motion.is_zero_approx():
+			query.transform.origin -= motion
+			touched = not space.intersect_shape(query, 1).is_empty()
+			if not touched:
+				query.motion = motion
+				var fractions := space.cast_motion(query)
+				touched = fractions.size() >= 2 and fractions[0] < 1.0
+		if touched and _clear(_source(), _player_center()):
+			_struck = player.take_damage(before)
+
+
+func _forest_update_shadow() -> void:
+	# La sombra avisa del punto real de llegada; una vez iniciado el
+	# picado, acompaña la proyección vertical del cuerpo físico. Se corta
+	# sobre la superficie de apoyo y desaparece en el vacío, no va pegada.
+	_forest_shadow.clear()
+	var at := global_position
+	if action == Action.TELL and not forest_attack_plan.is_empty():
+		at.x = Vector2(forest_attack_plan.end).x
+		at.y = Vector2(forest_attack_plan.end).y + _height * 0.53
+	var floor_hit := _forest_floor_at(at.x, at.y + 140.0, 144.0)
+	if floor_hit.is_empty():
+		return
+	var ground: Vector2 = floor_hit.position
+	var normal: Vector2 = floor_hit.normal
+	var slope := -normal.x / normal.y
+	var drop := maxf(0.0, ground.y - at.y)
+	var radius := _half_width * lerpf(1.05, 0.65, smoothstep(0.0, 260.0, drop))
+	_forest_shadow_alpha = 0.32 * (1.0 - smoothstep(20.0, 280.0, drop))
+	var limits := Vector2(-radius, radius)
+	for side in [-1.0, 1.0]:
+		var outside := radius
+		var inside := 0.0
+		for i in 5:
+			var sample := outside if i == 0 else (inside + outside) * 0.5
+			var x: float = ground.x + side * sample
+			var y: float = ground.y + side * slope * sample
+			var support := _forest_floor_at(x, y, 4.0)
+			if not support.is_empty():
+				inside = sample
+				if i == 0:
+					break
+			else:
+				outside = sample
+		if side < 0.0:
+			limits.x = -inside
+		else:
+			limits.y = inside
+	if limits.y - limits.x < 1.0 or _forest_shadow_alpha < 0.01:
+		return
+	for edge in [-1.0, 1.0]:
+		for i in 13:
+			var t := float(i) / 12.0
+			var x := lerpf(limits.x, limits.y, t if edge < 0.0 else 1.0 - t)
+			var thickness := radius * 0.17 * sqrt(maxf(0.0, 1.0 - pow(x / radius, 2.0)))
+			var point := ground + Vector2(x, slope * x + edge * thickness + 2.0)
+			if not _forest_shadow.is_empty() and (point.is_equal_approx(_forest_shadow[-1]) or point.is_equal_approx(_forest_shadow[0])):
+				continue
+			_forest_shadow.append(point)
+
+
+func _forest_projectile_geometry() -> Dictionary:
+	var plan := forest_attack_plan
+	var origin := _forest_launch_socket(_turn)
+	var reach := float(plan.reach)
+	var finish := Vector2(plan.end)
+	finish.x = origin.x + clampf(finish.x - origin.x, -reach, reach)
+	var roll: bool = plan.kind == &"nut_roll"
+	var landing := Vector2(plan.landing) if roll else finish
+	var flight_time := float(plan.flight_time)
+	var gravity := float(plan.gravity)
+	var initial := (landing - origin) / flight_time - Vector2(0, gravity * flight_time * 0.5)
+	# Recalcular solo la expresión balística desde la mano articulada. No
+	# volver a buscar a Diego ni recalcular el carril o la física del apoyo.
+	# El recorrido fue validado en la planificación física a 10 Hz. Si
+	# aparece una roca durante el aviso, el proyectil real se recorta.
+	var count := clampi(ceili(flight_time * maxf(absf(initial.x), absf(initial.y) + gravity * flight_time) / 18.0), 12, 72)
+	var path := PackedVector2Array([origin])
+	for i in range(1, count + 1):
+		var t := flight_time * float(i) / float(count)
+		path.append(origin + initial * t + Vector2(0, gravity * t * t * 0.5))
+	if roll:
+		var on_floor := false
+		for point: Vector2 in plan.path:
+			if point.distance_to(landing) < 3.0:
+				on_floor = true
+				continue
+			if on_floor:
+				if absf(point.x - origin.x) > reach:
+					path.append(finish)
+					break
+				path.append(point)
+	return {"origin": origin, "velocity": initial, "end": finish, "path": path}
+
+
+func _forest_emit() -> void:
+	if not _attacks.is_empty():
+		return
+	var plan := forest_attack_plan
+	# Mismo destino/tiempo que marcó el aviso final, raíz desde el gesto
+	# real. Los arcos terminan al alcanzar su extremo anunciado.
+	var geometry := _forest_projectile_geometry()
+	_forest_warning_path = geometry.path
+	var shot := {"point": Vector2(geometry.origin), "velocity": Vector2(geometry.velocity),
+		"gravity": float(plan.gravity), "ttl": float(plan.flight_time),
+		"radius": float(plan.radius), "mode": StringName(plan.kind), "elapsed": 0.0,
+		"origin": Vector2(geometry.origin), "reach": float(plan.reach), "falling": false,
+		"flight_time": float(plan.flight_time), "end": Vector2(geometry.end)}
+	if plan.kind == &"nut_roll":
+		shot["landing"] = plan.landing
+		shot["roll_speed"] = plan.roll_speed
+		shot["ttl"] = float(plan.flight_time) + absf(Vector2(geometry.end).x - Vector2(plan.landing).x) / float(plan.roll_speed) + 0.24
+	_attacks.append(shot)
+
+
+func _forest_advance_projectiles(delta: float) -> void:
+	for i in range(_attacks.size() - 1, -1, -1):
+		var shot: Dictionary = _attacks[i]
+		var before: Vector2 = shot.point
+		var elapsed := float(shot.elapsed)
+		var step := delta
+		shot.ttl -= delta
+		shot.elapsed += delta
+		var after := before
+		var remove := false
+		var mode := StringName(shot.mode)
+		if mode == &"nut_roll" and elapsed >= float(shot.flight_time) and not bool(shot.falling):
+			var sign_x := signf(Vector2(shot.end).x - Vector2(shot.origin).x)
+			var travel := minf(float(shot.roll_speed) * delta, maxf(0.0, (Vector2(shot.end).x - before.x) * sign_x))
+			after.x += travel * sign_x
+			var hit_floor := _forest_floor_at(after.x, before.y + float(shot.radius) + 1.0, 12.0)
+			if hit_floor.is_empty():
+				shot.falling = true
+				shot.velocity = Vector2(sign_x * float(shot.roll_speed), 0.0)
+			else:
+				after.y = float(hit_floor.position.y) - float(shot.radius) - 1.0
+				shot.velocity = Vector2(sign_x * float(shot.roll_speed), 0.0)
+				remove = travel < 0.001
+		else:
+			if not bool(shot.falling):
+				step = minf(step, maxf(0.0, float(shot.flight_time) - elapsed))
+				if mode != &"nut_roll" and elapsed + step >= float(shot.flight_time) - 0.00001:
+					remove = true
+			var velocity_before: Vector2 = shot.velocity
+			after = before + velocity_before * step + Vector2(0, float(shot.gravity) * step * step * 0.5)
+			shot.velocity = velocity_before + Vector2(0, float(shot.gravity) * step)
+			if mode == &"nut_roll" and not bool(shot.falling) and float(shot.elapsed) >= float(shot.flight_time):
+				var landing: Vector2 = shot.landing
+				if after.distance_to(landing) > 2.0 or _forest_floor_at(landing.x, landing.y + float(shot.radius) + 1.0, 6.0).is_empty():
+					shot.falling = true
+		var capped := Vector2(shot.origin)
+		if absf(after.x - capped.x) > float(shot.reach):
+			after.x = capped.x + signf(after.x - capped.x) * float(shot.reach)
+			remove = true
+		var actual := _clip(before, after)
+		if not actual.is_equal_approx(after):
+			remove = true
+		# La fruta puede golpear durante su propio vuelo/rodadura, incluso
+		# en la recuperación de la criatura. Nunca durante la preparación.
+		# Un contacto previo con el lanzador en esta misma maniobra ya
+		# consumió su golpe. No rearmar el proyectil al vencer inmunidad.
+		var hit_hero := _forest_capsule_hit(before, actual, float(shot.radius), before)
+		_struck = _struck or hit_hero
+		if remove or hit_hero or shot.ttl <= 0.0:
+			_attacks.remove_at(i)
+		else:
+			shot.point = actual
+
+
+func _forest_draw_warning(progress: float, ghost: Color) -> void:
+	if forest_attack_plan.is_empty():
+		return
+	var path: PackedVector2Array = forest_attack_plan.path
+	if kind == "lenguin":
+		# El extremo ya anunciado no gira con la cabeza; la raíz sigue
+		# exactamente unida a la boca en el fotograma pintado.
+		path = _forest_warning_path
+		var local_path := PackedVector2Array()
+		for point in path:
+			local_path.append(to_local(point))
+		FOREST_TONGUE_ART.draw_warning(self, local_path, forest_tongue_width, progress, ghost)
+		return
+	elif kind in ["bananeco", "avellanin"]:
+		path = _forest_warning_path
+	if path.size() < 2:
+		return
+	# Puntos en arco, raya horizontal en rodadura, chevrón en embestida.
+	# El cierre del aviso se ve también sin color: el contorno final cambia.
+	var dark := Color("352618cf")
+	if StringName(forest_attack_plan.kind) in [&"banana", &"nut_arc"]:
+		for i in range(1, path.size(), maxi(1, path.size() / 9)):
+			_painted_orb(to_local(path[i]), 3.1 + progress * 0.9, ghost, 0.85)
+	else:
+		for i in range(1, path.size()):
+			var a := to_local(path[i - 1])
+			var b := to_local(path[i])
+			draw_dashed_line(a, b, dark, 6.0, 12.0, true, true)
+			draw_dashed_line(a, b, ghost, 2.6, 12.0, true, true)
+	var end := to_local(path[-1])
+	var forward := path[0].direction_to(path[-1])
+	if not forward.is_zero_approx():
+		var edge := forward.orthogonal()
+		var marker := PackedVector2Array([end - forward * 12.0 + edge * 6.0, end,
+			end - forward * 12.0 - edge * 6.0])
+		draw_polyline(marker, dark, 5.0, true)
+		draw_polyline(marker, ghost, 2.4, true)
+		if forest_plan_locked:
+			draw_arc(end, 11.0, 0.0, TAU, 22, dark, 5.0, true)
+			draw_arc(end, 11.0, 0.0, TAU, 22, ghost, 2.0, true)

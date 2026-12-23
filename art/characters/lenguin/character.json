@@ -57,5 +57,21 @@
     "prompt": "art/levels/remaster/tell01_02.txt",
     "review": "docs/remaster/fauna.md",
     "test": "tools/tests/test_fauna_acting.gd"
+  },
+  "attack_socket_review": {
+    "spec": "docs/specs/gameplay/01-bosque-fauna-v2.md",
+    "anatomy": "comisura en reposo; nacimiento de la lengua rosa dentro de la mandíbula abierta al preparar, extender y recoger",
+    "facing_reference": "right (reflected by the same mesh transform for left)",
+    "idle_crop_px": [0, 0, 177, 102],
+    "idle_socket_crop_px": [151.5, 55.5],
+    "open_atlas_crop_px": [199, 77, 178, 109],
+    "open_socket_crop_px": [147.5, 73.5],
+    "jaw_idle_pivot_uv": [0.75, 0.61],
+    "jaw_open_pivot_uv": [0.75, 0.72],
+    "tongue_paint_atlas_sample_px": [338.5, 149.5, 345.5, 152.5],
+    "attachment": "triangle interpolation of real articulated raster, final parent transform; strike ribbon uses shared path and radius",
+    "world_body_heights_px": [39, 50],
+    "geometry_test": "tools/tests/test_forest_tongue_art.gd",
+    "capture_test": "tools/tests/capture_forest_tongue_art.gd"
   }
 }

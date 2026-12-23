@@ -3,6 +3,22 @@ extends RefCounted
 ## al atlas, NO al orden de aparición progresiva de la aventura.
 const SHEETS := ["01_02", "03_04", "05_06", "07_08", "Gallery"]
 const TILE := 192
+# Puntos de salida medidos sobre el raster original, no sobre la caja del
+# enemigo. Coordenadas de centro de píxel en cada recorte (sin espejo).
+# En reposo, la comisura de Lengüín; en la lámina abierta, el nacimiento
+# rosa de la lengua dentro de la mandíbula. Ver ficha de arte.
+const MOUTH_SOCKETS := {
+	"lenguin": [Vector2(151.5, 55.5) / Vector2(177.0, 102.0),
+		Vector2(147.5, 73.5) / Vector2(178.0, 109.0)],
+}
+# El centro de la fruta sostenida, antes de soltarla. Los recortes de
+# actuación tienen dos píxeles transparentes; el del mono empieza en x=6.5.
+const THROW_SOCKETS := {
+	"bananeco": [Vector2(148.5, 82.5) / Vector2(177.0, 154.0),
+		Vector2(141.0, 16.5) / Vector2(179.0, 178.0)],
+	"avellanin": [Vector2(143.5, 105.5) / Vector2(172.0, 156.0),
+		Vector2(151.5, 46.5) / Vector2(178.0, 169.0)],
+}
 # Índice, ancho y alto opacos del gesto (alfa > 18%), Hz de respiración,
 # Hz de vuelo/nado o zancada en px. Las dos últimas columnas son los ojos
 # sobre el recorte de reposo en UV. Se omiten botones, grietas y ojos cerrados.
