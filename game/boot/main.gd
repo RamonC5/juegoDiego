@@ -4,6 +4,7 @@ extends "res://game/boot/practice.gd"
 const OBJECTIVES := preload("res://game/features/story/campaign_objectives.gd")
 const STORY := preload("res://game/features/story/campaign_story.gd")
 const REPLAY := preload("res://game/features/replay/replay_challenge.gd")
+const EXIT_GATE_CAMERA := preload("res://game/features/levels/keys/exit_gate_camera.gd")
 const REVIEW_HUD_WORLDS := ["world_01", "world_04", "world_07", "world_08"]
 
 @export var level_definition: ForestLevelDefinition = preload("res://game/data/worlds/world_01/level_01.tres")
@@ -21,6 +22,7 @@ var _story_notice_visible := false
 var _intro_toast := false
 var _story_trail: Node2D
 var _compact_review_hud := false
+var _exit_gate_tiny_hud := false
 var _applied_outfit: String = ""
 var backdrop: ForestBackdrop
 var _leaves_counter: HudCounter
@@ -41,6 +43,7 @@ var _look_speed: float = 0.0
 var _camera_last_player_x := NAN
 var _camera_last_half_width := NAN
 var _camera_look_reset := true
+var _exit_gate_camera := EXIT_GATE_CAMERA.new()
 var _lava_framing := 0.0
 var _ice_framing := 0.0
 var _forest_bridge_framing := 0.0
@@ -123,7 +126,10 @@ func _ready() -> void:
 	_layout_hud()
 	_update_counts(stage.leaves, stage.crystals)
 	_update_keys(0, KeyExitDoor.REQUIRED_KEYS)
-	_show_hint("%s · %s. %s. Las llaves abren el paso, pero lo que buscas es el rastro de Tuti. Puedes invertir los lados en pausa." % [_level_label(), level_definition.subtitle, OBJECTIVES.headline(level_definition.level_id)])
+	var gate_hint := "Las llaves abren el paso, pero lo que buscas es el rastro de Tuti."
+	if is_instance_valid(stage.exit_door) and stage.exit_door.campaign_rules:
+		gate_hint = "Recoge las llaves e introdúcelas en el cierre con Acción. Busca el rastro de Tuti."
+	_show_hint("%s · %s. %s. %s Puedes invertir los lados en pausa." % [_level_label(), level_definition.subtitle, OBJECTIVES.headline(level_definition.level_id), gate_hint])
 	STORY.install(self)
 	# Limit the shared presentation change to the worlds being reviewed.
 	if _review_hud_applies():
@@ -137,7 +143,11 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not is_instance_valid(player):
 		return
+	if not get_tree().paused:
+		_exit_gate_camera.before_update(_camera)
 	_update_camera(delta)
+	if not get_tree().paused:
+		_exit_gate_camera.after_update(self, delta, _camera)
 	# El mismo centro efectivo mueve paisaje y lienzo, también cuando los
 	# límites de Camera2D o el encuadre del bioma alteran el destino.
 	_camera.force_update_scroll()
@@ -339,6 +349,14 @@ func _update_objective(ready_for_exit: bool) -> void:
 	if not is_instance_valid(_objective):
 		return
 	var headline := OBJECTIVES.step(stage.DEFINITION.level_id, stage.collected_keys.size())
+	var campaign_gate := is_instance_valid(stage.exit_door) and stage.exit_door.campaign_rules
+	if campaign_gate and ready_for_exit and stage.exit_door.state != KeyExitDoor.State.CROSSED:
+		if stage.exit_door.is_open:
+			headline = "Puerta abierta: atraviesa el portón"
+		elif stage.exit_door.inserted_slots.size() == KeyExitDoor.REQUIRED_KEYS:
+			headline = "El portón se está abriendo"
+		else:
+			headline = "Introduce tus llaves en el cierre"
 	_objective.text = headline
 	_objective.visible = not _compact_review_hud and not headline.is_empty()
 	_objective.accessibility_name = "Rescatar a la abuela Tuti. " + headline
@@ -346,6 +364,17 @@ func _update_objective(ready_for_exit: bool) -> void:
 		var gate: String
 		if stage.DEFINITION.level_id.ends_with("_boss"):
 			gate = "Lee el aviso, esquiva y lanza un objeto al punto débil. Puedes reintentar aquí."
+		elif campaign_gate:
+			gate = "Salida: %d de 3 llaves insertadas; %d de 3 recogidas. " % [
+				stage.exit_door.inserted_slots.size(), stage.collected_keys.size()]
+			if stage.exit_door.is_open:
+				gate += "Puerta abierta, atraviesa el paso."
+			elif stage.exit_door.inserted_slots.size() == KeyExitDoor.REQUIRED_KEYS:
+				gate += "El portón se está abriendo."
+			elif stage.exit_door.inserted_slots.size() < stage.collected_keys.size():
+				gate += "Introduce las llaves con Acción."
+			elif not ready_for_exit:
+				gate += "Te faltan %d." % (KeyExitDoor.REQUIRED_KEYS - stage.collected_keys.size())
 		else:
 			gate = "Ya tienes las tres llaves: puedes abrir el paso." if ready_for_exit \
 				else "Las tres llaves abren el paso. La colección es opcional."
@@ -654,6 +683,39 @@ func _review_hud_applies() -> bool:
 		and not (level_definition.world_id == "world_07" and level_definition.level_id.ends_with("_boss"))
 
 
+func _fit_exit_gate_tiny_hud(tiny: bool) -> void:
+	# Ruinas, Cristal y Pantano ya usan este mismo tamaño compacto (y
+	# conservan sus propios umbrales de redimensión). Los cinco biomas que
+	# aún no lo usan necesitan las cuatro estadísticas y los dos botones en
+	# una ventana lógica real de 640×360. No escalar todo el HUD, quitar el
+	# contador de recogidas o reducir el blanco táctil de Pausa.
+	if not is_instance_valid(stage) or not stage._authored_campaign \
+			or stage.DEFINITION.level_number not in [1, 2, 3] \
+			or stage.DEFINITION.world_id in ["world_03", "world_05", "world_06"]:
+		return
+	if tiny == _exit_gate_tiny_hud:
+		return
+	_exit_gate_tiny_hud = tiny
+	for counter: HudCounter in [_health_counter, _keys_card, _leaves_counter, _crystals_counter]:
+		if not is_instance_valid(counter):
+			continue
+		counter.custom_minimum_size = Vector2(84.0 if tiny else 108.0, 48.0)
+		counter.icon.custom_minimum_size = Vector2.ONE * (26.0 if tiny else 34.0)
+		var strong := counter in [_health_counter, _keys_card]
+		counter.value_label.add_theme_font_size_override("font_size", (21 if strong else 19) if tiny else (28 if strong else 26))
+		var row := counter.get_child(0) as HBoxContainer
+		row.add_theme_constant_override("separation", 5 if tiny else 7)
+		var style := counter.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
+		style.content_margin_left = 5.0 if tiny else 9.0
+		style.content_margin_right = 5.0 if tiny else 9.0
+		counter.add_theme_stylebox_override("panel", style)
+	if is_instance_valid(_wardrobe_button):
+		_wardrobe_button.custom_minimum_size = Vector2(82.0 if tiny else 100.0, 54.0)
+	# Recalcular la caja mínima una vez después de cambiar los estilos.
+	# El siguiente _layout_hud ya ve el estado aplicado y no vuelve a encolar.
+	_layout_hud.call_deferred()
+
+
 func _layout_hud() -> void:
 	var view: Vector2 = get_viewport_rect().size
 	var safe := Rect2(Vector2.ZERO, view)
@@ -663,9 +725,11 @@ func _layout_hud() -> void:
 		safe = inverse * Rect2(physical)
 	_top_panel.position = safe.position + Vector2(16, 12)
 	var revised := _review_hud_applies()
-	_compact_review_hud = revised and safe.size.x < 1100
-	_hud_title.visible = revised or safe.size.x >= 1100 or (is_instance_valid(_replay) and _replay.trial)
-	if revised and is_instance_valid(_objective):
+	var was_gate_tiny := _exit_gate_tiny_hud
+	_fit_exit_gate_tiny_hud(view.x <= 720.0 and safe.size.x <= 720.0)
+	_compact_review_hud = (revised or _exit_gate_tiny_hud) and safe.size.x < 1100
+	_hud_title.visible = revised or _exit_gate_tiny_hud or safe.size.x >= 1100 or (is_instance_valid(_replay) and _replay.trial)
+	if (revised or _exit_gate_tiny_hud or was_gate_tiny) and is_instance_valid(_objective):
 		# Keep the short phase identity, not a cropped mission sentence.
 		# The full objective remains on the pause screen and accessible.
 		_objective.visible = not _compact_review_hud and not _objective.text.is_empty()
@@ -723,6 +787,8 @@ func _open_menu(title: String, allow_resume: bool = true) -> void:
 				title = str(chapter.line) + "\n" + title
 		allow_resume = false
 	_refresh_arsenal_result()
+	if is_instance_valid(stage):
+		_update_objective(stage.collected_keys.size() == KeyExitDoor.REQUIRED_KEYS)
 	super._open_menu(title, allow_resume)
 	_resume_button.text = "Volver al farol" if player.dead else "Continuar"
 	MARK.on_button(_resume_button, MARK.Kind.LANTERN if player.dead else MARK.Kind.PLAY)

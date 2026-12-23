@@ -197,9 +197,9 @@ func _begin_pointer(index: int, point: Vector2) -> bool:
 		mode = &"swim_pending" if input_source.swimming else &"pending"
 	_pointers[index] = {"origin": point, "start": point, "point": point,
 		"axis_reference": point, "max_distance": 0.0,
-		"age": 0.0, "mode": mode, "may_tap": (mode == &"action" and _can_use_action())
+		"age": 0.0, "mode": mode, "gate_start": input_source.gate_action_available(), "may_tap": (mode == &"action" and _can_use_action())
 			or (not separate and (mode == &"pending"
-			or (mode == &"swim_pending" and input_source.aquatic_items)))}
+			or (mode == &"swim_pending" and _can_use_action())))}
 	if mode == &"jump":
 		input_source.touch_jump_held = true
 		input_source.request_tap_jump()
@@ -212,13 +212,13 @@ func _is_classic_movement_side(point: Vector2) -> bool:
 
 
 func _can_use_action() -> bool:
-	return not input_source.swimming or input_source.aquatic_items
+	return not input_source.swimming or input_source.aquatic_items or input_source.gate_action_available()
 
 
-func _action_pulse() -> void:
+func _action_pulse(gate_context: int = -1) -> void:
 	if OS.has_feature("android") and OS.is_debug_build():
 		print("SUPER_DIEGO_ACTION_TOUCH")
-	input_source.set_touch_action(&"grab_throw", true)
+	input_source.set_touch_action(&"grab_throw", true, gate_context)
 	input_source.set_touch_action(&"grab_throw", false)
 
 
@@ -428,11 +428,11 @@ func _end_pointer(index: int, point: Vector2, canceled: bool) -> void:
 	var is_action_tap: bool = pointer.mode == &"action" and _can_use_action() 		and _play_area.has_point(point) and not _is_classic_movement_side(point) 		and not control_rect(&"jump").has_point(point)
 	if settings.legacy_touch_zones:
 		is_action_tap = pointer.mode == &"pending" or (pointer.mode == &"swim_pending"
-			and input_source.swimming and input_source.aquatic_items)
+			and input_source.swimming and _can_use_action())
 	if not canceled and is_action_tap and bool(pointer.may_tap) \
 			and pointer.max_distance <= _tap_slop and pointer.age <= TAP_SECONDS:
 		# Confirmar al soltar evita disparar al deslizar o al cruzar el botón Salto.
-		_action_pulse()
+		_action_pulse(int(pointer.get("gate_start", false)))
 	_pointers.erase(index)
 	if _movement_pointer == index:
 		_movement_pointer = NO_POINTER

@@ -95,6 +95,21 @@ func apply_route_pacing() -> void:
 	if campaign_encounters:
 		DEFINITION = EnemyEncounters.populate(DEFINITION, route_pacing)
 		DEFINITION = BiomeFauna.populate(DEFINITION, route_pacing)
+		# La última raíz sigue siendo un reto de sus mismas dos dianas.
+		# En 1-2/1-3 terminaba a solo 30 px de la meta: dejar claro
+		# independiente delante del nuevo cierre sin mover llaves ni dianas.
+		if DEFINITION.level_id in ["world_01_level_02", "world_01_level_03"]:
+			var separated := DEFINITION.duplicate() as ForestLevelDefinition
+			var gates: Array[ForestRootGateDefinition] = []
+			for gate in DEFINITION.root_gates:
+				if gate.gate_id in [&"copas_porton_15", &"raices_porton_15"]:
+					var moved := gate.duplicate() as ForestRootGateDefinition
+					moved.position.x = DEFINITION.goal.x - 350.0
+					gates.append(moved)
+				else:
+					gates.append(gate)
+			separated.root_gates = gates
+			DEFINITION = separated
 	if OS.has_feature("android") and original_definition != null:
 		print("SUPER_DIEGO_PACE_READY level=%s goal=%d" % [DEFINITION.level_id, int(DEFINITION.goal.x)])
 
@@ -216,6 +231,9 @@ func start(hero: DiegoPlayer) -> void:
 	player = hero
 	player.fall_limit_y = 980.0
 	player.position = DEFINITION.spawn
+	if is_instance_valid(exit_door) and exit_door.campaign_rules:
+		exit_door.attach_player(hero)
+		hero.exit_gate = exit_door
 	if _authored_campaign and DEFINITION.level_id == "world_01_level_02":
 		forest_ride_mount = ForestRideMount.new()
 		forest_ride_mount.name = "ForestRideMount"
@@ -314,9 +332,35 @@ func _spawn_enemy(index: int) -> ForestEnemy:
 	enemy.sanctuaries.push_front(DEFINITION.spawn)
 	if not enemy.is_flyer():
 		_set_enemy_support(enemy, spec)
+	if _authored_campaign and absf(spec.y - DEFINITION.goal.y) <= 120.0 and spec.x > DEFINITION.goal.x - 1800.0:
+		var concrete_design: Dictionary = (enemy as BiomeEnemy).design if enemy is BiomeEnemy else design
+		_reserve_gate_approach(enemy, spec, concrete_design)
 	enemy.defeated.connect(_on_enemy_defeated)
 	add_child(enemy)
 	return enemy
+
+
+## Limitar territorio real de las últimas patrullas, no la salud del
+## jugador. La última aproximación queda fuera del alcance de sus ataques,
+## incluso de la avellana que rueda: mantiene la posición de aparición, el
+## resto del combate y la ruta para volver a buscar una llave.
+func _reserve_gate_approach(enemy: ForestEnemy, spec: Vector4, design: Dictionary) -> void:
+	var range_px := maxf(105.0, float(design.get("reach", 100.0)))
+	if str(design.get("attack", "")) == "nut":
+		range_px = maxf(range_px, 195.0 * 1.6 + 25.0)
+	elif str(design.get("attack", "")) == "banana":
+		range_px = maxf(range_px, 265.0 * 1.55 + 25.0)
+	elif str(design.get("attack", "")) in ["gust", "volley", "shards", "puff"]:
+		range_px = maxf(range_px, 250.0)
+	# Zona de terminal: el borde exterior (x_meta-200) más margen físico.
+	var limit := maxf(spec.x, DEFINITION.goal.x - 200.0 - range_px - 50.0)
+	var potential_right := maxf(enemy.patrol.y,
+		minf(enemy.pursuit_bounds.y, spec.x + ForestEnemy.CHASE_LEASH))
+	if potential_right <= limit:
+		return
+	enemy.patrol.y = maxf(enemy.patrol.x, minf(enemy.patrol.y, limit))
+	enemy.pursuit_bounds.y = minf(enemy.pursuit_bounds.y, limit)
+	enemy.movement_bounds.y = minf(enemy.movement_bounds.y, limit)
 
 
 func _set_enemy_support(enemy: ForestEnemy, spec: Vector4) -> void:
@@ -624,8 +668,14 @@ func _build_scenery() -> void:
 		tree.modulate = Color(0.65, 0.8, 0.7, 0.9)
 	for section in DEFINITION.ground_sections:
 		for x in [section.position.x + 55.0, section.end.x - 75.0]:
-			_prop(1, Vector2(x, 611), 92.0, 2)
-	_prop(2, DEFINITION.goal + Vector2(0, 7), 255.0, -2)
+			# El matorral del último claro vive detrás del umbral: conserva
+			# vegetación y suelo pero no tapa mano, ranura ni pies de Diego.
+			var depth := -2 if _authored_campaign and absf(x - DEFINITION.goal.x) < 220.0 else 2
+			_prop(1, Vector2(x, 611), 92.0, depth)
+	# El portón nuevo ocupa este lugar. No solapar el antiguo arco
+	# decorativo, conservado solamente en entrenamiento/escenas antiguas.
+	if not _authored_campaign:
+		_prop(2, DEFINITION.goal + Vector2(0, 7), 255.0, -2)
 
 
 func _add_collectible(at: Vector2, crystal: bool = false, legacy: Vector2 = Vector2.INF) -> void:
@@ -772,7 +822,12 @@ func _on_key_collected(key: LevelKey) -> void:
 		firefly.celebrate()
 	exit_door.set_keys(collected_keys)
 	keys_changed.emit(collected_keys.size(), KeyExitDoor.REQUIRED_KEYS)
-	if exit_door.is_open:
+	if exit_door.campaign_rules:
+		if collected_keys.size() == KeyExitDoor.REQUIRED_KEYS:
+			hint_requested.emit("¡Tres llaves recogidas! Introdúcelas en el cierre con Acción.")
+		else:
+			hint_requested.emit("%s %d recogida · %d / 3. Busca las demás o introdúcelas en el cierre." % [DEFINITION.key_definition.display_name, key.slot + 1, collected_keys.size()])
+	elif exit_door.is_open:
 		hint_requested.emit("¡Tres llaves! La salida está abierta. Entra para completar el nivel.")
 	else:
 		hint_requested.emit("%s %d recogida · %d / 3. Busca las otras llaves para abrir la puerta." % [DEFINITION.key_definition.display_name, key.slot + 1, collected_keys.size()])
@@ -806,10 +861,14 @@ func _build_markers() -> void:
 		_marker(at + Vector2(0, -80), Vector2(115, 190), _on_checkpoint.bind(index))
 	exit_door = KeyExitDoor.new()
 	exit_door.key_definition = DEFINITION.key_definition
-	exit_door.set_biome(DEFINITION.world_id)
+	exit_door.set_biome(DEFINITION.world_id, DEFINITION.level_id if _authored_campaign else "")
 	exit_door.position = DEFINITION.goal
-	exit_door.z_index = -1 if DEFINITION.world_id == "world_01" else -3
+	exit_door.z_index = -1 if _authored_campaign or DEFINITION.world_id == "world_01" else -3
 	exit_door.entry_requested.connect(_on_goal)
+	if exit_door.campaign_rules:
+		exit_door.hint_requested.connect(func(text: String): hint_requested.emit(text))
+		exit_door.state_changed.connect(func(_state: int):
+			keys_changed.emit(collected_keys.size(), KeyExitDoor.REQUIRED_KEYS))
 	add_child(exit_door)
 
 
@@ -869,6 +928,8 @@ func _on_checkpoint(body: Node2D, index: int = 0) -> void:
 
 func _on_goal(body: Node2D) -> void:
 	if body != player or player.dead or completed:
+		return
+	if is_instance_valid(exit_door) and exit_door.campaign_rules and not exit_door.crossed_by(player):
 		return
 	if collected_keys.size() != KeyExitDoor.REQUIRED_KEYS:
 		hint_requested.emit("Puerta cerrada · Llaves %d / 3. Te faltan %d para abrirla. Puedes volver a buscarlas." % [collected_keys.size(), KeyExitDoor.REQUIRED_KEYS - collected_keys.size()])
@@ -953,6 +1014,9 @@ func respawn_player() -> void:
 		if not _is_before_respawn(spring.position.x):
 			spring.reset_target()
 	player.respawn(respawn_position, remaining_health_on_respawn())
+	if is_instance_valid(exit_door) and exit_door.campaign_rules:
+		exit_door.restore_attempt(collected_keys)
+		keys_changed.emit(collected_keys.size(), KeyExitDoor.REQUIRED_KEYS)
 	if is_instance_valid(firefly) and firefly.awake:
 		firefly.position = player.position + Vector2(-75, -135)
 	for platform in moving_platforms:

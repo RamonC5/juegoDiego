@@ -38,6 +38,36 @@ var facing: float = 1.0
 var held_object: ThrowableObject
 ## Solo la aventura de Bosque con montura asigna este campo.
 var forest_ride_mount: ForestRideMount
+## Referencia exclusiva de aventuras; no sustituye Acción en entrenamientos.
+var exit_gate: KeyExitDoor
+var exit_key_insertion_active := false
+var exit_key_slot := -1
+var _exit_key_sprite: Sprite2D
+var _exit_key_tip_local := Vector2.ZERO
+var _exit_key_progress := 0.0
+var _exit_key_target := Vector2.ZERO
+const EXIT_SHOULDER := Vector2(6.144, -66.432)
+# La pose sentada aprobada apoya la cadera detrás del eje de Ramón.
+const EXIT_MOUNT_RIG_OFFSET := Vector2(-5.0, 0.0)
+const EXIT_ARM_REACH := 28.0
+const EXIT_KEY_LENGTH := 16.0
+# Puntos medidos visualmente sobre los iconos recortados de cada
+# material, en el cuello de la empuñadura y el extremo del paletón.
+# Las tres llaves de ramas tienen inclinaciones diferentes.
+const EXIT_KEY_ANCHORS := {
+	&"arenisca": [Vector2(0.43, 0.40), Vector2(0.91, 0.90)],
+	&"coral": [Vector2(0.44, 0.38), Vector2(0.93, 0.94)],
+	&"cristal": [Vector2(0.43, 0.40), Vector2(0.94, 0.91)],
+	&"hielo": [Vector2(0.43, 0.40), Vector2(0.94, 0.90)],
+	&"obsidiana": [Vector2(0.43, 0.40), Vector2(0.92, 0.91)],
+	&"plumas": [Vector2(0.43, 0.40), Vector2(0.93, 0.94)],
+	&"raices": [Vector2(0.43, 0.40), Vector2(0.94, 0.92)],
+}
+const EXIT_BRANCH_ANCHORS := [
+	[Vector2(0.45, 0.43), Vector2(0.82, 0.95)],
+	[Vector2(0.44, 0.42), Vector2(0.79, 0.95)],
+	[Vector2(0.45, 0.43), Vector2(0.76, 0.95)],
+]
 var invulnerability: float = 0.0
 var dead: bool = false
 var celebrating: bool = false
@@ -116,6 +146,7 @@ const VINE_SPRITE_PIVOT: Vector2 = Vector2(697, 1137)
 
 func _ready() -> void:
 	health = maximum_health
+	controls.gate_action_context = _exit_gate_action_available
 	# Cada instancia conserva sus propias formas; el recurso de la escena no se modifica.
 	_standing_shape = body_collision.shape.duplicate() as CapsuleShape2D
 	_crouching_shape = _standing_shape.duplicate() as CapsuleShape2D
@@ -270,10 +301,11 @@ func _physics_process(delta: float) -> void:
 			velocity.x = move_toward(velocity.x, target_speed, acceleration * delta)
 		if _buffer > 0.0 and (_coyote > 0.0 or jumps_used < 2):
 			_start_jump(_coyote <= 0.0)
-		if controls.consume(&"grab_throw") and _action.is_empty():
-			var mount_used := is_instance_valid(forest_ride_mount) and forest_ride_mount.handle_action(self)
-			if not mount_used and not crouching:
-				_interact()
+		if controls.consume(&"grab_throw"):
+			if not _route_exit_gate_action() and _action.is_empty():
+				var mount_used := is_instance_valid(forest_ride_mount) and forest_ride_mount.handle_action(self)
+				if not mount_used and not crouching:
+					_interact()
 	else:
 		# Un golpe o una acción no deja un salto esperando para ejecutarse después.
 		_buffer = 0.0
@@ -306,6 +338,11 @@ func _physics_process(delta: float) -> void:
 	_apply_gravity(delta)
 	if is_instance_valid(forest_ride_mount) and forest_ride_mount.rider == self:
 		velocity.y = forest_ride_mount.support_fall(self, velocity.y, delta, was_grounded)
+		# La silla eleva el dibujo de Diego, no la cápsula que usa el
+		# resto del juego. En el portón, comprobar ese volumen visible
+		# contra las hojas y dintel reales antes de avanzar.
+		if is_instance_valid(exit_gate):
+			velocity = exit_gate.clip_mounted_motion(self, velocity * delta) / delta
 	var falling_speed: float = velocity.y
 	move_and_slide()
 	for area in foot_sensor.get_overlapping_areas():
@@ -348,6 +385,8 @@ func _physics_process(delta: float) -> void:
 		else:
 			_paraglider_orientation()
 	_update_animation()
+	if exit_key_insertion_active:
+		update_exit_key_insertion(_exit_key_progress, _exit_key_target)
 	if global_position.y > fall_limit_y:
 		_die()
 
@@ -439,10 +478,11 @@ func _swim_step(delta: float) -> void:
 	# El toque puede recuperar la superficie sin soltar el pulgar que dirige.
 	# Tampoco se guardan órdenes de tierra para ejecutarlas al salir del agua.
 	controls.discard_jumps()
-	if controls.consume(&"grab_throw") and controls.aquatic_items and _action.is_empty():
-		_swim_throw_aim = (direction.normalized() if direction.length() >= SWIM_HEADING_DEAD_ZONE else _swim_aim)
-		if is_instance_valid(held_object) or not swim_water.route_wreck_current(global_position - Vector2(0.0, 49.0)):
-			_interact()
+	if controls.consume(&"grab_throw"):
+		if not _route_exit_gate_action() and controls.aquatic_items and _action.is_empty():
+			_swim_throw_aim = (direction.normalized() if direction.length() >= SWIM_HEADING_DEAD_ZONE else _swim_aim)
+			if is_instance_valid(held_object) or not swim_water.route_wreck_current(global_position - Vector2(0.0, 49.0)):
+				_interact()
 	var top := swim_water.play_surface_y(global_position.x)
 	var float_line := _swim_float_line(swim_water, global_position.x)
 	var floor_y := swim_water.floor_y()
@@ -516,6 +556,8 @@ func _swim_step(delta: float) -> void:
 			and global_position.y < swim_water.play_surface_y(global_position.x)):
 		_leave_water()
 		_update_animation()
+		if exit_key_insertion_active:
+			update_exit_key_insertion(_exit_key_progress, _exit_key_target)
 		return
 	if direction.length() >= SWIM_HEADING_DEAD_ZONE:
 		_swim_aim = direction.normalized()
@@ -536,6 +578,8 @@ func _swim_step(delta: float) -> void:
 		_update_animation()
 	else:
 		sprite.speed_scale = 0.65 if _action.is_empty() else 1.0
+	if exit_key_insertion_active:
+		update_exit_key_insertion(_exit_key_progress, _exit_key_target)
 
 
 ## La cámara sellada de Corazán conserva su límite. En la costa el calado
@@ -961,6 +1005,164 @@ func _set_crouching(value: bool) -> void:
 		print("SALTO_POSTURE state=%s x=%.2f y=%.2f" % ["crouch" if value else "stand", global_position.x, global_position.y])
 
 
+func _exit_gate_action_available() -> bool:
+	return is_instance_valid(exit_gate) and exit_gate.campaign_rules and (
+		exit_gate.has_active_insertion or exit_gate.can_insert(self))
+
+
+func _route_exit_gate_action() -> bool:
+	if not is_instance_valid(exit_gate) or not exit_gate.campaign_rules:
+		return false
+	# Cualquier pulsación nacida en el alcance pertenece al cierre.
+	# Si se abandona el alcance mientras se toca, nunca se lanza la piña
+	# ni se dispara la lengua como efecto accidental de esa suelta.
+	if controls.consumed_gate_action:
+		exit_gate.try_insert(self)
+		return true
+	# Una pulsación comenzada fuera no puede insertar al entrar ni
+	# interrumpir una inserción en curso.
+	return _exit_gate_action_available()
+
+
+func _exit_key_orientation(target: Vector2) -> float:
+	var side := signf(target.x - global_position.x)
+	return facing if is_zero_approx(side) else side
+
+
+func _exit_key_shoulder(target: Vector2) -> Vector2:
+	if controls.swimming and is_instance_valid(swim_water):
+		return facing_node.to_global(EXIT_SHOULDER)
+	var offset := facing_node.position if _riding() else Vector2.ZERO
+	var shoulder := EXIT_SHOULDER + (EXIT_MOUNT_RIG_OFFSET if _riding() else Vector2.ZERO)
+	return global_position + offset + Vector2(shoulder.x * _exit_key_orientation(target), shoulder.y)
+
+
+func exit_key_can_reach(target: Vector2) -> bool:
+	if not controls.enabled or dead or celebrating or not _action.is_empty() or crouching 			or is_instance_valid(attached_vine) or paraglider_pose_active:
+		return false
+	# El hombro erguido y el largo pintado de la llave más el brazo
+	# determinan el alcance. No se mueve el cuerpo hacia el enchufe.
+	var shoulder := _exit_key_shoulder(target)
+	var maximum := EXIT_ARM_REACH + EXIT_KEY_LENGTH - 1.2
+	if _riding() and not exit_key_insertion_active:
+		# La silla oscila durante el último paso. La indicación de
+		# disponibilidad debe seguir siendo cierta al frenar, no solo
+		# durante el punto más bajo de la zancada. Comprobar la altura
+		# neutra + peor oscilación y el frenado horizontal real.
+		shoulder.y = global_position.y - forest_ride_mount.saddle_height + EXIT_SHOULDER.y
+		var drift := velocity.x * absf(velocity.x) / (2.0 * maxf(1.0, tuning.braking))
+		var gap := target - shoulder
+		var worst_y := absf(gap.y) + 2.4
+		var worst_x := maxf(absf(gap.x), absf(gap.x - drift))
+		return Vector2(worst_x, worst_y).length() <= maximum
+	return shoulder.distance_to(target) <= maximum
+
+
+func begin_exit_key_insertion(door: KeyExitDoor, slot: int, target: Vector2, _duration: float) -> bool:
+	if exit_key_insertion_active or door != exit_gate or not exit_key_can_reach(target):
+		return false
+	var texture := door.key_definition.icon_for(slot)
+	if texture == null or texture.get_size().is_zero_approx():
+		return false
+	if not is_instance_valid(_exit_key_sprite):
+		_exit_key_sprite = Sprite2D.new()
+		_exit_key_sprite.name = "LlaveEnMano"
+		_exit_key_sprite.centered = false
+		_exit_key_sprite.z_index = 3
+		_exit_key_sprite.material = door.key_definition.sprite_material()
+		add_child(_exit_key_sprite)
+	_exit_key_sprite.texture = texture
+	var anchors: Array = EXIT_BRANCH_ANCHORS[clampi(slot, 0, 2)] if door.key_definition.theme_id == &"ramas" 		else EXIT_KEY_ANCHORS.get(door.key_definition.theme_id, EXIT_KEY_ANCHORS[&"arenisca"])
+	var grip: Vector2 = anchors[0]
+	var tip: Vector2 = anchors[1]
+	_exit_key_sprite.offset = -grip * texture.get_size()
+	_exit_key_tip_local = (tip - grip) * texture.get_size()
+	_exit_key_sprite.scale = Vector2.ONE * (EXIT_KEY_LENGTH / _exit_key_tip_local.length())
+	exit_key_insertion_active = true
+	exit_key_slot = slot
+	_exit_key_sprite.show()
+	update_exit_key_insertion(0.0, target)
+	return true
+
+
+func update_exit_key_insertion(progress: float, target: Vector2) -> void:
+	if not exit_key_insertion_active:
+		return
+	_exit_key_progress = progress
+	_exit_key_target = target
+	# Bajo el agua se conserva la inclinación física visual de nado
+	# (también boca abajo); la cinemática alcanza en su sistema local.
+	if not controls.swimming or not is_instance_valid(swim_water):
+		facing = _exit_key_orientation(target)
+		var offset := facing_node.position if _riding() else Vector2.ZERO
+		facing_node.transform = Transform2D(0.0, Vector2(facing, 1.0), 0.0, offset)
+	# El rig de silla sustituye, no superpone, el dibujo sentado. Su
+	# cadera conserva la altura de la silla y se adelanta solo la mano.
+	swim_rig.position = EXIT_MOUNT_RIG_OFFSET if _riding() else Vector2.ZERO
+	swim_rig.z_index = 2 if _riding() else 0
+	var shoulder := _exit_key_shoulder(target)
+	var direction := shoulder.direction_to(target)
+	if direction.is_zero_approx():
+		direction = Vector2(facing, 0)
+	# La llave gira alrededor de su punta SOLO al final del gesto.
+	# Mantener el giro pequeño al extender el brazo conserva el alcance.
+	var turn := smoothstep(0.80, 1.0, progress) * 0.35
+	var key_axis := direction.rotated(turn * facing)
+	var rest := shoulder + Vector2(facing * 6.0, 18.0)
+	var palm := rest.lerp(target - key_axis * EXIT_KEY_LENGTH, smoothstep(0.04, 0.77, progress))
+	var pace := minf(1.0, velocity.length() / 210.0)
+	swim_rig.show_exit_key_pose(swim_rig.to_local(palm), sprite.material, is_instance_valid(held_object),
+		_riding(), controls.swimming, progress * TAU, pace, reduced_actor_motion)
+	sprite.hide()
+	if is_instance_valid(held_object):
+		hand.position = swim_rig.grip_position
+	_exit_key_sprite.global_position = exit_key_hand_world()
+	_exit_key_sprite.global_rotation = key_axis.angle() - _exit_key_tip_local.angle()
+
+
+func exit_key_hand_world() -> Vector2:
+	return swim_rig.to_global(swim_rig.palm_positions[1]) if exit_key_insertion_active else hand.global_position
+
+
+func exit_key_tip_world() -> Vector2:
+	return _exit_key_sprite.to_global(_exit_key_tip_local) if is_instance_valid(_exit_key_sprite) else Vector2.INF
+
+
+func exit_key_insertion_contact(target: Vector2) -> bool:
+	return exit_key_insertion_active and is_instance_valid(_exit_key_sprite) and _exit_key_sprite.visible 		and exit_key_tip_world().distance_to(target) <= 2.0
+
+
+func end_exit_key_insertion(_committed: bool) -> void:
+	if not exit_key_insertion_active:
+		return
+	exit_key_insertion_active = false
+	exit_key_slot = -1
+	_exit_key_progress = 0.0
+	if is_instance_valid(_exit_key_sprite):
+		_exit_key_sprite.hide()
+	hand.position = _standing_hand_position
+	swim_rig.position = Vector2.ZERO
+	swim_rig.z_index = 0
+	if controls.swimming and is_instance_valid(swim_water):
+		_update_swim_pose(controls.swim_direction(), 0.0)
+	else:
+		swim_rig.hide()
+		sprite.visible = not _riding()
+		_update_animation()
+
+
+func _cancel_exit_key_insertion() -> void:
+	if exit_key_insertion_active:
+		if is_instance_valid(exit_gate):
+			exit_gate.cancel_insertion(self)
+		end_exit_key_insertion(false)
+
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT]:
+		_cancel_exit_key_insertion()
+
+
 func _interact() -> void:
 	_release_done = false
 	if is_instance_valid(held_object):
@@ -1076,6 +1278,7 @@ func _play(animation: StringName) -> void:
 func take_damage(source: Vector2) -> bool:
 	if invulnerability > 0.0 or dead or celebrating:
 		return false
+	_cancel_exit_key_insertion()
 	health -= 1
 	set_paraglider_pose(false)
 	health_changed.emit(health)
@@ -1101,6 +1304,7 @@ func _drop_object() -> void:
 func _die() -> void:
 	if dead:
 		return
+	_cancel_exit_key_insertion()
 	_leave_ride()
 	_leave_water()
 	dead = true
@@ -1122,6 +1326,7 @@ func reward_glints(at: Vector2, tint: Color, major: bool) -> void:
 func celebrate() -> void:
 	if dead or celebrating:
 		return
+	_cancel_exit_key_insertion()
 	_leave_ride()
 	_leave_water()
 	celebrating = true
@@ -1161,6 +1366,7 @@ func _leave_ride() -> void:
 
 
 func respawn(at: Vector2, remaining_health := -1) -> void:
+	_cancel_exit_key_insertion()
 	_travel.clear()
 	set_paraglider_pose(false)
 	_leave_ride()
@@ -1193,6 +1399,7 @@ func respawn(at: Vector2, remaining_health := -1) -> void:
 
 
 func suspend_controls() -> void:
+	_cancel_exit_key_insertion()
 	set_paraglider_pose(false)
 	_reset_stride()
 	controls.enabled = false

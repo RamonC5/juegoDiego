@@ -84,6 +84,11 @@ func _process(delta: float) -> void:
 			_old_visibility = _hero.sprite.visible
 			_hero.sprite.hide()
 		_seated.visible = is_instance_valid(_hero)
+	# El único jinete visible es el rig articulado durante el encaje.
+	# Su sustitución no altera a Ramón ni los apoyos/colliders.
+	if is_instance_valid(_hero):
+		_seated.visible = not _hero.exit_key_insertion_active
+		_hero.sprite.hide()
 	# La imagen sentada usa el material activo de Diego, incluso cuando se
 	# cambia el vestuario desde la pausa sin desmontar.
 	if is_instance_valid(_hero) and _seated.material != _hero.sprite.material:
