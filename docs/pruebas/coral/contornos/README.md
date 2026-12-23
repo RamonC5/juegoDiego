@@ -91,3 +91,23 @@ Exportación local del **paquete de datos** Android exit code 0, 100.850.262
 bytes con scripts compilados, shader de caliza y sin documentación; diagnósticos
 locales de escritura del caché/editor al cerrar, no error de compilación.
 No es un APK instalable; validación Android en CI pendiente.
+
+### Diagnóstico del Action #402
+
+El Action #402 no llegó a compilar el APK: la suite histórica
+`test_coral_ocean_fauna.gd` dio 428 comprobaciones, un fallo en Erifaro 2-3.
+El encuentro iniciaba por teletransporte a `home + (-54,-8)`, dentro del
+escalón del arrecife. En la geometría antigua la cápsula era expulsada a
+(6419,82;1588,85), con línea de visión libre; en la redondeada quedó a
+(6394,06;1629,11), tras el borde, línea de visión **bloqueada** y salud 3/3.
+Durante los 90 ticks no hubo aviso ni daño, comportamiento correcto para
+un enemigo que no puede atacar a través de roca. No se toca IA, área de
+ataque, calado, terreno ni duración del aviso para hacer pasar una prueba.
+
+La sonda ahora nace a `home + (54,-65)`, por encima y al lado libre de su
+mismo arrecife, dentro del alcance del erizo. Se añade una aserción de
+cápsula libre de terreno y raycast sin obstáculo antes de exigir el aviso.
+Conserva las aserciones de aviso, dirección fijada, ataque y esquiva sin
+daño. Resultado: **433/433 a 30 y 60** sobre main 8e15489; la misma prueba
+actualizada también **433/433 a 60** sobre el árbol base exacto 546ace4.
+La corrección del fixture no modifica ningún archivo de producción.
