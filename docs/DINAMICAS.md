@@ -311,3 +311,15 @@ se diferencia la oportunidad de las tres aventuras sin añadir nuevos mandos.
 La fauna local anuncia el barro y el agua; el jugador puede evitar el ataque.
 No se cambia el secreto, el premio, la llave, el guardado o el jefe de otro mundo.
 [Integración y pruebas](pruebas/pantano/README.md).
+
+## Cuevas de Cristal · revisión interactiva de la resonancia
+
+[Spec 05](specs/gameplay/05-cristal.md): tres aventuras distinguen la pareja
+emisor-receptor, la fijación de altura y la bifurcación por dirección.
+Las ondas modifican apoyos físicos, se pueden repetir sin sonido, avisan
+antes de retirarse y conservan la recuperación; las geodas no se unen por
+un reloj autónomo. [Fichas v2 de seis recorridos](dinamicas/cristal_recorridos_v2.json),
+[5-1](niveles/world_05_level_01.json), [5-2](niveles/world_05_level_02.json),
+[5-3](niveles/world_05_level_03.json) y [encargo y pruebas](pruebas/cristal/ENCARGO.md).
+Se conservan IDs, secretos, dos guardados sin cura, las tres llaves, Amatista
+y los mandos de campaña. El cambio no introduce otro requisito para salir.

@@ -37,9 +37,7 @@ func _run() -> void:
 				await _check_resonance(id, number)
 			else:
 				await _check_rafts(id)
-			main.queue_free()
-			paused = false
-			await step(4)
+			await preload("res://tools/tests/audio_cleanup.gd").retire_scene(self, main)
 	await preload("res://tools/tests/audio_cleanup.gd").flush(self)
 	print("CRISTAL Y PANTANO: %d comprobaciones, %d fallos" % [checks, failures])
 	quit(0 if failures == 0 else 1)
@@ -58,7 +56,7 @@ func _check_resonance(id: String, number: int) -> void:
 	check(hero.position.x < anchor.x - 83.0 and not room.open and not room.key.taken,
 		id + ": pasar corriendo no abre nada; el cascarón físico protege la segunda llave")
 	var initial_note := room.sequence[0]
-	await _stand_on_note(room, initial_note)
+	check(await _stand_on_note(room, initial_note), id + ": alcanza físicamente la primera placa a su altura")
 	check(room.progress == 1 and not room.open, id + ": primera nota deja visible el avance")
 	paused = true
 	await step(30)
@@ -67,19 +65,21 @@ func _check_resonance(id: String, number: int) -> void:
 	if number == 1:
 		# La primera es triángulo. Bajar a tierra fuera de la nota y repetirla no abre.
 		await walk_to(anchor.x - 563.0, 180)
-		await _stand_on_note(room, initial_note)
+		check(await _stand_on_note(room, initial_note), id + ": repite la figura con un contacto nuevo")
 		check(room.progress == 1 and not room.open, id + ": error vuelve de forma segura al prefijo válido")
 	else:
 		var wrong := 3 - initial_note - room.sequence[1]
-		await _stand_on_note(room, wrong)
+		check(await _stand_on_note(room, wrong), id + ": llega a la losa incorrecta físicamente")
 		check(room.progress == 0 and not room.open,
 			id + ": nota incorrecta no deja abierta la geoda")
+	check(room.replay_count > 0 and room.pulse_count <= 1, id + ": error repite pista sin acumular ondas")
 	stage.respawn_position = anchor + Vector2(-575.0, 0.0)
 	stage.respawn_player()
 	await step(6)
 	check(room.progress == 0 and not room.open, id + ": reintento anterior rearma físicamente la geoda")
 	for note in room.sequence:
-		await _stand_on_note(room, note)
+		if not check(await _stand_on_note(room, note), id + ": nota %d alcanzada a cota real" % note):
+			return
 	check(room.open and room.progress == number + 1, id + ": orden real de %d notas abre la geoda" % (number + 1))
 	await walk_to(anchor.x, 170)
 	await step(12)
@@ -90,9 +90,52 @@ func _check_resonance(id: String, number: int) -> void:
 	check(room.key.taken and room.open and stage.collected_keys == [1], id + ": el reintento no duplica ni quita la llave")
 
 
-func _stand_on_note(room: CrystalCaves, note: int) -> void:
-	await walk_to(room.position.x + CrystalCaves.PAD_X[note], 210)
+func _stand_on_note(room: CrystalCaves, note: int) -> bool:
+	var target := room.to_global(room.pad_point(note))
+	if target.y >= 590.0:
+		if not await _settle_crystal_x(target, 240):
+			return false
+	else:
+		# Si estamos muy lejos, acercarnos al espacio neutro entre dos
+		# placas, no activar una nota intermedia por el camino.
+		if absf(hero.position.x - target.x) > 176.0:
+			var side := signf(hero.position.x - target.x)
+			if not await _settle_crystal_x(Vector2(target.x + side * 72.0, room.position.y), 240):
+				return false
+		var landed := false
+		for attempt in 3:
+			if hero.is_on_floor() and absf(hero.position.y - target.y) < 4.0 and absf(hero.position.x - target.x) < 24.0:
+				landed = true
+				break
+			hero.controls.clear_virtual()
+			hero.controls.request_tap_jump()
+			for tick in 95:
+				var error := target.x - hero.position.x - hero.velocity.x * 0.11
+				hero.controls.set_virtual_axis(clampf(error / 35.0, -0.86, 0.86))
+				await step(1)
+				if tick > 12 and hero.is_on_floor() and absf(hero.position.y - target.y) < 4.0 and absf(hero.position.x - target.x) < 24.0:
+					landed = true
+					break
+			if landed:
+				break
+		if not landed or not await _settle_crystal_x(target, 80):
+			return false
+	hero.controls.clear_virtual()
 	await step(34)
+	return hero.is_on_floor() and hero.position.distance_to(target) < 18.0
+
+
+func _settle_crystal_x(target: Vector2, limit: int) -> bool:
+	for tick in limit:
+		var dx := target.x - hero.position.x
+		if hero.is_on_floor() and absf(hero.position.y - target.y) < 4.0 and absf(dx) < 7.0 and absf(hero.velocity.x) < 14.0:
+			hero.controls.clear_virtual()
+			return true
+		var error := dx - hero.velocity.x * 0.12
+		hero.controls.set_virtual_axis(clampf(error / 34.0, -0.90, 0.90))
+		await step(1)
+	hero.controls.clear_virtual()
+	return false
 
 
 func _check_rafts(id: String) -> void:

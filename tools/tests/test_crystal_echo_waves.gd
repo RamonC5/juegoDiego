@@ -26,10 +26,7 @@ func _run() -> void:
 			var echo := bridge as ECHO
 			if check(echo != null and not echo.decks.is_empty(), "5-%d los apoyos visibles tienen colisión individual" % number):
 				await _check_wave(echo, number)
-		await preload("res://tools/tests/audio_cleanup.gd").flush(self)
-		main.queue_free()
-		paused = false
-		await step(6)
+		await preload("res://tools/tests/audio_cleanup.gd").retire_scene(self, main)
 	for extension in ["", ".bak", ".tmp"]:
 		DirAccess.remove_absolute(save_path + extension)
 	await preload("res://tools/tests/audio_cleanup.gd").flush(self)
@@ -41,6 +38,15 @@ func _check_wave(echo: ECHO, number: int) -> void:
 	var label := "5-%d %s" % [number, echo.definition.mechanism_id]
 	var left := echo.position.x
 	var right := echo.definition.bridge_rect.end.x
+	var heard: Array[int] = []
+	var pins: Array[bool] = []
+	var launch_cues: Array[bool] = []
+	echo.resonance_pulsed.connect(func(note: int):
+		heard.append(note)
+		if note == 0:
+			launch_cues.append(echo.pulse_count == 1 and echo.wave_age <= 0.001 and echo._teaching_pulse > 0.0)
+		else:
+			pins.append(echo.pinned))
 	hero.respawn(Vector2(left - 85.0, 600.0))
 	await step(12)
 	check(echo.state == RootBridge.State.CLOSED and echo.wave_age < 0 and not _has_support(echo),
@@ -53,21 +59,49 @@ func _check_wave(echo: ECHO, number: int) -> void:
 		label + ": resolver las losas no crea un puente permanente")
 	check(await move_along(left - 74.0) and echo.wave_direction == 1 and not echo.decks[0].disabled and echo.decks[-1].disabled,
 		label + ": la onda sale primero de la orilla que se pisa")
+	check(echo.pulse_count == 1 and heard == [0], label + ": un único eco sale de la placa real, espera recepción")
 	if echo.crossing == ECHO.Crossing.WAVE:
-		check(echo._teaching_pulse > 0.0, label + ": el destello de iniciación sale de la placa al apoyo")
+		check(launch_cues == [true], label + ": el destello de iniciación sale de la placa al apoyo en el tick de contacto")
 	paused = true
 	var before := echo.wave_age
 	await step(32)
 	check(is_equal_approx(before, echo.wave_age), label + ": la pausa congela la ventana")
 	paused = false
-	if echo.crossing == ECHO.Crossing.TERRACES:
-		await step(43)
-		check(echo.decks[2].get_parent().position.y < -54.0 and echo.decks[0].get_parent().position.y == 0.0,
-			label + ": la cresta sube apoyos físicos a cotas diferentes")
-		check(absf(echo._shape_offsets[1] - echo._shape_offsets[3]) > 25.0,
-			label + ": las dos cornisas alternan físicamente, no oscilan a la vez")
+	if echo.crossing != ECHO.Crossing.WAVE:
+		for tick in 150:
+			if absf(echo.support_rect(echo.reception_index()).position.y - echo._height_goal(echo.reception_index())) <= 1.0:
+				break
+			await step(1)
+		var box := echo.support_rect(echo.reception_index())
+		var shape := echo.decks[echo.reception_index()]
+		check(box.position.y < -15.0 and echo.support_rect(0).position.y == 0.0,
+			label + ": pulso bajo eleva la recepción física a otra cota")
+		check(absf(shape.global_position.y - echo.global_position.y - (shape.shape as RectangleShape2D).size.y * 0.5 - box.position.y) <= 1.0
+			and echo.art_surface(echo.reception_index()).position.distance_to(box.position) <= 0.01,
+			label + ": cara visible toma la cota del collider")
+		check(echo.decks[2].disabled and not echo.pinned,
+			label + ": la recepción alta no se fija ni abre el resto sin aterrizar")
+	# Repetir desde suelo seguro. El reloj corre aunque se elija no
+	# cruzar; debe anunciar el retiro completo con margen >=1 s.
+	check(await move_along(left - 174.0), label + ": apartarse de la placa conserva un retorno firme")
+	var warning_at := -1.0
+	var removed_at := -1.0
+	for tick in 820:
+		if echo.warning_active and warning_at < 0.0:
+			warning_at = echo.wave_age
+		if echo.decks[0].disabled and removed_at < 0.0 and warning_at >= 0.0:
+			removed_at = echo.wave_age
+		if echo.pulse_count == 0:
+			break
+		await step(1)
+	check(warning_at >= 0.0 and removed_at - warning_at >= 1.0 and not _has_support(echo),
+		label + ": aviso previo verificable antes de desaparecer el primer apoyo (%.3fs)" % (removed_at - warning_at))
+	check(await move_along(left - 74.0) and echo.pulse_count == 1 and heard == [0, 0],
+		label + ": repetir la pista desde la placa no acumula ondas")
 	check(await cross_crystal(echo, 1, right + 176.0) and absf(hero.position.y - 600.0) < 3.0,
 		label + ": cruza toda la cresta sin caer ni saltarse las losas")
+	check(heard.size() >= 3 and heard[2] == 1 and pins == [echo.crossing != ECHO.Crossing.WAVE],
+		label + ": el segundo pulso procede del apoyo real; fija la altura solo donde corresponde")
 	await step(448)
 	check(echo.wave_age < 0.0 and not _has_support(echo), label + ": toda la pasarela expira y vuelve a ser un foso")
 	check(await move_along(right + 72.0) and echo.wave_direction == -1 and not echo.decks[-1].disabled and echo.decks[0].disabled,

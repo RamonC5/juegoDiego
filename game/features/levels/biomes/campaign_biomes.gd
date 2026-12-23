@@ -13,7 +13,7 @@ const HANDLERS := {
 const TIPS := {
 	"world_03": "Ruinas del Sol · Entra en la pirámide. Cambia el haz con los pedales de los espejos y mira qué escaleras y puertas se abren.",
 	"world_04": "Cumbres de Hielo · La pista mantiene a Diego en marcha. Las cuatro zonas blancas de nieve permiten frenar. Usa las curvas y salta en las marcas antes del borde.",
-	"world_05": "Cuevas de Cristal · Lee las figuras de la geoda de izquierda a derecha. Suelta el movimiento un instante sobre cada placa. Cruza cuando llegue el pulso visible; la repisa de la otra orilla permite volver.",
+	"world_05": "Cuevas de Cristal · Pisa la primera figura y salta a su apoyo para emitir el segundo eco. La partitura de la geoda indica el orden y las alturas.",
 	"world_06": "Pantano de Raíces · Salta al tronco y camina hacia la punta para navegar. Vuelve al centro para frenar y cambia el peso para dar la vuelta.",
 	"world_07": "Islas del Cielo · Despega desde una isla con mangas de viento. Mantén el salto para abrir el parapente, dirige el vuelo y suéltalo para bajar a tierra.",
 	"world_08": "Volcán de Obsidiana · Agáchate sobre la válvula de cobre. La línea de tubería muestra si enfrías las losas bajas o levantas los pistones. El paso también permite volver.",

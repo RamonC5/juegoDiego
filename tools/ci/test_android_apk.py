@@ -387,6 +387,7 @@ def exercise_updated_biome_from_map(level: str, prefix: str, width: int, height:
     card = re.compile(rf"SUPER_DIEGO_RHYTHM_CARD level={re.escape(level)} center={coordinates}")
     ready = re.compile(rf"SALTO_FOREST_READY level={re.escape(level)} enemies=(\d+) art=(\d+)")
     forest_sizes = re.compile(rf"SUPER_DIEGO_FOREST_BODIES level={re.escape(level)} distinct=(\d+) min=(\d+) max=(\d+)")
+    crystal_ready = re.compile(rf"SUPER_DIEGO_CRYSTAL_READY level={re.escape(level)} bridges=(\d+) plates=(\d+) fork=(\d+) variants=(\d+)")
     jump = re.compile(r"SUPER_DIEGO_JUMP in_air=")
     pause = re.compile(rf"SUPER_DIEGO_RHYTHM_PAUSE level={re.escape(level)} map={coordinates}")
 
@@ -395,6 +396,7 @@ def exercise_updated_biome_from_map(level: str, prefix: str, width: int, height:
     previous_scenes = len(ready.findall(record))
     previous_sizes = len(forest_sizes.findall(record))
     previous_layouts = len(GESTURE_PATTERN.findall(record))
+    previous_crystal = len(crystal_ready.findall(record))
     tap_coordinates(tile, width, height)
     button, opened = await_screen(card, f"la tarjeta de {level}", previous_cards)
     tap_coordinates(button, width, height)
@@ -402,6 +404,13 @@ def exercise_updated_biome_from_map(level: str, prefix: str, width: int, height:
     if int(scene[1]) <= 0 or int(scene[2]) <= 0:
         raise RuntimeError(f"No se cargó fauna ilustrada al abrir {level}.")
     sizes = None
+    crystal = None
+    if world == "world_05":
+        marker, playing = await_screen(crystal_ready, f"mecanismos físicos de {level}", previous_crystal)
+        n = int(level.rsplit("_", 1)[1])
+        crystal = dict(zip(("bridges", "plates", "fork", "variants"), map(int, marker.groups())))
+        if crystal != {"bridges": (1, 2, 4)[n - 1], "plates": 2 if n == 1 else 3, "fork": 1, "variants": 2}:
+            raise RuntimeError(f"El APK no cargó la revisión física de {level}: {crystal}.")
     if world == "world_01":
         body_record, playing = await_screen(forest_sizes, f"variedad de cuerpos de {level}", previous_sizes)
         sizes = dict(zip(("distinct", "min_px", "max_px"), map(int, body_record.groups())))
@@ -429,6 +438,8 @@ def exercise_updated_biome_from_map(level: str, prefix: str, width: int, height:
     }
     if sizes is not None:
         audit["forest_body_heights"] = sizes
+    if crystal is not None:
+        audit["crystal_resonance"] = crystal
     return audit, opened + playing + jumped + paused + back_at_map
 
 
@@ -464,7 +475,7 @@ def enter_forest_from_map(prefix: str, rhythm_out: list[dict] | None = None) -> 
     match, returned = await_screen(MAP_READY, "volver de Ruinas al mapa", previous)
     collected += opened + returned
     if rhythm_out is not None:
-        for level in ("world_01_level_02", "world_01_level_03", "world_03_level_01", "world_03_level_02", "world_03_level_03", "world_04_level_02", "world_06_level_01", "world_06_level_02", "world_06_level_03", "world_07_level_01", "world_07_level_02", "world_07_level_03", "world_08_level_03"):
+        for level in ("world_01_level_02", "world_01_level_03", "world_03_level_01", "world_03_level_02", "world_03_level_03", "world_04_level_02", "world_05_level_01", "world_05_level_02", "world_05_level_03", "world_06_level_01", "world_06_level_02", "world_06_level_03", "world_07_level_01", "world_07_level_02", "world_07_level_03", "world_08_level_03"):
             result, record = exercise_updated_biome_from_map(level, prefix, width, height)
             rhythm_out.append(result)
             collected += record

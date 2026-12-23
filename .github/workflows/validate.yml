@@ -207,7 +207,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for suite in test_graphics_preview test_actor_gestures test_fauna_acting test_render_retention test_boss_framing test_fauna_visual_budget test_collection_rewards test_biome_pickup_identity test_reward_presentation test_forest_expansion test_gameplay_polish test_audio_respawn test_checkpoint_recovery test_real_recovery test_breakable_targets test_lianas_dianas test_bat_flights test_secret_grove test_forest_route test_forest_level_02 test_canopy_secret test_forest_level_03 test_nudor test_coral_level_01 test_coral_level_02 test_coral_level_03 test_coral_rhythm test_coral_ferry_fauna test_coral_ocean_fauna test_coral_ocean_route test_coral_natural_shore test_corazan test_campaign_routes test_route_pacing test_biome_route_markers test_route_choices test_campaign_dynamics_contract test_campaign_phase_switches test_tuti_objectives test_tuti_story test_campaign_replay test_adventure_paper_layout test_guardian_tactics test_act_finales_swamp_volcano test_sky_soaring_lanes test_visible_campaign_controls test_journey_encounters test_fauna_entrances test_tactical_fauna test_campaign_main_rhythm test_forest_spring_route test_forest_canopy_keys test_ice_banked_routes test_ice_descents test_ice_phase_variation test_crystal_echo_waves test_swamp_navigation test_sky_kite test_sky_front_steering test_paraglider_visual test_solar_crystal_forks test_swamp_volcanic_machines test_coral_wrecks test_campaign_secrets test_campaign_guardians test_early_guardian_roles test_late_guardian_arenas test_boss_pose test_boss_arsenal test_campaign_pickup_routes test_enemy_encounters test_biome_fauna test_fauna_raster_finish test_fauna_combat test_enemy_pursuit test_campaign_biome_identity test_world_transport_identity test_highland_transport test_swamp_counterweights test_world_03_routes test_solar_pyramid_routes test_world_05_routes test_world_06_routes test_world_07_routes test_volcano_lava test_coral_swim test_coral_swim_guidance test_coral_aquatic_items test_swim_orientation test_touch_swim_controls test_swim_touch_route test_touch_coral_shore test_biome_solhielo test_world_04 test_biomes_crystal_swamp test_biome_wind_heat; do
+          for suite in test_graphics_preview test_actor_gestures test_fauna_acting test_render_retention test_boss_framing test_fauna_visual_budget test_collection_rewards test_biome_pickup_identity test_reward_presentation test_forest_expansion test_gameplay_polish test_audio_respawn test_checkpoint_recovery test_real_recovery test_breakable_targets test_lianas_dianas test_bat_flights test_secret_grove test_forest_route test_forest_level_02 test_canopy_secret test_forest_level_03 test_nudor test_coral_level_01 test_coral_level_02 test_coral_level_03 test_coral_rhythm test_coral_ferry_fauna test_coral_ocean_fauna test_coral_ocean_route test_coral_natural_shore test_corazan test_campaign_routes test_route_pacing test_biome_route_markers test_route_choices test_campaign_dynamics_contract test_campaign_phase_switches test_tuti_objectives test_tuti_story test_campaign_replay test_adventure_paper_layout test_guardian_tactics test_act_finales_swamp_volcano test_sky_soaring_lanes test_visible_campaign_controls test_journey_encounters test_fauna_entrances test_tactical_fauna test_campaign_main_rhythm test_forest_spring_route test_forest_canopy_keys test_ice_banked_routes test_ice_descents test_ice_phase_variation test_crystal_echo_waves test_crystal_fauna_safety test_crystal_route_variation test_crystal_visual_contract test_swamp_navigation test_sky_kite test_sky_front_steering test_paraglider_visual test_solar_crystal_forks test_swamp_volcanic_machines test_coral_wrecks test_campaign_secrets test_campaign_guardians test_early_guardian_roles test_late_guardian_arenas test_boss_pose test_boss_arsenal test_campaign_pickup_routes test_enemy_encounters test_biome_fauna test_fauna_raster_finish test_fauna_combat test_enemy_pursuit test_campaign_biome_identity test_world_transport_identity test_highland_transport test_swamp_counterweights test_world_03_routes test_solar_pyramid_routes test_world_05_routes test_world_06_routes test_world_07_routes test_volcano_lava test_coral_swim test_coral_swim_guidance test_coral_aquatic_items test_swim_orientation test_touch_swim_controls test_swim_touch_route test_touch_coral_shore test_biome_solhielo test_world_04 test_biomes_crystal_swamp test_biome_wind_heat; do
             export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/campana-tests.XXXXXX")"
             timeout 180s "$GODOT_BIN" --headless --fixed-fps 60 --path . \
               --script "tools/tests/$suite.gd" 2>&1 | tee ".godot-logs/$suite.log"
@@ -451,6 +451,67 @@ jobs:
             log=".godot-logs/test_ruins_revision_scope-$fps.log"
             timeout 230s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
               --script tools/tests/test_ruins_revision_scope.gd 2>&1 | tee "$log"
+            if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
+          done
+
+      - name: Validar las tres aventuras de Cristal a 30 y 60 FPS
+        if: github.ref_name == 'codex/gameplay-cristal' || github.head_ref == 'codex/gameplay-cristal'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 .agents/skills/crear-dinamicas-salto-heroes/scripts/validar_dinamicas.py --actual \
+            docs/dinamicas/cristal_recorridos_v2.json docs/niveles/world_05_level_0{1,2,3}.json
+          for fps in 30 60; do
+            for suite in test_crystal_echo_waves test_biomes_crystal_swamp test_solar_crystal_forks test_crystal_revision_adversarial test_crystal_route_variation test_crystal_visual_contract test_crystal_camera_v2 test_crystal_apk_markers test_crystal_revision_scope test_world_05_routes; do
+              export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/crystal-tests.XXXXXX")"
+              log=".godot-logs/$suite-$fps.log"
+              timeout 350s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
+                --script "tools/tests/$suite.gd" 2>&1 | tee "$log"
+              if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
+            done
+            export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/crystal-compact.XXXXXX")"
+            log=".godot-logs/test_crystal_revision_negative-$fps.log"
+            CRISTAL_QA_COMPACTO=1 CRISTAL_QA_ESPEJO=1 CRISTAL_QA_REDUCIDO=1 timeout 300s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
+              --script tools/tests/test_crystal_revision_negative.gd 2>&1 | tee "$log"
+            if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
+            export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/crystal-recovery.XXXXXX")"
+            log=".godot-logs/test_crystal_bridge_recovery-$fps.log"
+            CRISTAL_QA_COMPACTO=1 CRISTAL_QA_ESPEJO=1 timeout 230s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
+              --script tools/tests/test_crystal_bridge_recovery.gd 2>&1 | tee "$log"
+            if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
+            export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/crystal-alt.XXXXXX")"
+            log=".godot-logs/test_world_05_routes-alt-$fps.log"
+            CRISTAL_ALTERNATE=1 timeout 300s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
+              --script tools/tests/test_world_05_routes.gd 2>&1 | tee "$log"
+            if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
+            export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/crystal-touch.XXXXXX")"
+            mirror=0; if [ "$fps" -eq 30 ]; then mirror=1; fi
+            log=".godot-logs/test_crystal_touch_routes-$fps.log"
+            CRISTAL_TOUCH_MIRROR="$mirror" CRISTAL_TOUCH_COMPACT="$mirror" CRISTAL_ALTERNATE="$mirror" timeout 350s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
+              --script tools/tests/test_crystal_touch_routes.gd 2>&1 | tee "$log"
+            if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
+            export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/crystal-keyboard.XXXXXX")"
+            log=".godot-logs/test_crystal_keyboard_routes-$fps.log"
+            CRISTAL_ALTERNATE="$mirror" timeout 350s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
+              --script tools/tests/test_crystal_keyboard_routes.gd 2>&1 | tee "$log"
+            if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
+            export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/crystal-coarse.XXXXXX")"
+            log=".godot-logs/test_crystal_coarse_touch_routes-$fps.log"
+            CRISTAL_COARSE_TICKS=8 CRISTAL_TOUCH_MIRROR="$mirror" CRISTAL_TOUCH_COMPACT="$mirror" CRISTAL_ALTERNATE="$mirror" timeout 350s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
+              --script tools/tests/test_crystal_coarse_touch_routes.gd 2>&1 | tee "$log"
+            if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
+            export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/crystal-fauna.XXXXXX")"
+            log=".godot-logs/test_crystal_fauna_safety-$fps.log"
+            if [ "$fps" -eq 30 ]; then
+              CRISTAL_FAUNA_TOUCH=1 CRISTAL_FAUNA_COMPACT=1 CRISTAL_FAUNA_MIRROR=1 CRISTAL_FAUNA_REDUCED=1 timeout 230s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" --script tools/tests/test_crystal_fauna_safety.gd 2>&1 | tee "$log"
+            else
+              CRISTAL_FAUNA_TOUCH=1 timeout 230s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" --script tools/tests/test_crystal_fauna_safety.gd 2>&1 | tee "$log"
+            fi
+            if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
+            export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/crystal-switch.XXXXXX")"
+            log=".godot-logs/test_crystal_active_switches-$fps.log"
+            CRYSTAL_SWITCH_PROFILE_ROOT="$XDG_DATA_HOME" CRYSTAL_SWITCH_HEIGHT=360 timeout 230s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
+              --script tools/tests/test_crystal_active_switches.gd 2>&1 | tee "$log"
             if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
           done
 
@@ -815,6 +876,40 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      - name: Capturar ecos, apoyos y recepción de Cristal con Compatibility
+        if: github.ref_name == 'codex/gameplay-cristal' || github.head_ref == 'codex/gameplay-cristal'
+        shell: bash
+        run: |
+          set -euo pipefail
+          # El contrato adversario completo se ejecuta en headless arriba.
+          # Para capturas usar la sonda GL de arte, verificada limpia. La
+          # reanudación focal en GL reproduce self_list.h:46 ya en base;
+          # se conserva esa evidencia, no se filtran errores del motor.
+          mkdir -p "$RUNNER_TEMP/cristal-resonancia"/{fija,compacto}
+          export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/crystal-render.XXXXXX")"
+          CRYSTAL_VISUAL_FIXED=1 LIBGL_ALWAYS_SOFTWARE=1 timeout 420s xvfb-run -a "$GODOT_BIN" \
+            --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 30 --path . \
+            --script tools/tests/capture_crystal_visual.gd -- "$RUNNER_TEMP/cristal-resonancia/fija" 2>&1 | tee .godot-logs/crystal-render-fixed.log
+          export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/crystal-render.XXXXXX")"
+          CRYSTAL_VISUAL_COMPACT=1 LIBGL_ALWAYS_SOFTWARE=1 timeout 420s xvfb-run -a "$GODOT_BIN" \
+            --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 30 --path . \
+            --script tools/tests/capture_crystal_visual.gd -- "$RUNNER_TEMP/cristal-resonancia/compacto" 2>&1 | tee .godot-logs/crystal-render-compact.log
+          export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/crystal-render.XXXXXX")"
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 300s xvfb-run -a "$GODOT_BIN" \
+            --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 30 --path . \
+            --script tools/tests/test_crystal_visual_contract.gd 2>&1 | tee .godot-logs/crystal-render-contract.log
+          cp .godot-logs/crystal-render-contract.log "$RUNNER_TEMP/cristal-resonancia/contrato.log"
+          if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' .godot-logs/crystal-render-*.log; then exit 1; fi
+
+      - name: Guardar capturas de Cristal
+        if: github.ref_name == 'codex/gameplay-cristal' || github.head_ref == 'codex/gameplay-cristal'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: cristal-resonancia-${{ github.run_number }}
+          path: ${{ runner.temp }}/cristal-resonancia
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Capturar avisos encadenados y apertura de los ocho jefes
         shell: bash
         run: |
@@ -1038,8 +1133,8 @@ jobs:
   windows-biomas:
     name: Comprobar física del bioma en Windows x64
     if: >-
-      contains(fromJSON('["codex/gameplay-volcan","codex/gameplay-hielo","codex/gameplay-bosque","codex/ritmo-aventuras","codex/bosque-fauna-mecanismos","codex/gameplay-cielo","codex/gameplay-pantano","codex/gameplay-ruinas"]'), github.ref_name)
-      || contains(fromJSON('["codex/gameplay-volcan","codex/gameplay-hielo","codex/gameplay-bosque","codex/ritmo-aventuras","codex/bosque-fauna-mecanismos","codex/gameplay-cielo","codex/gameplay-pantano","codex/gameplay-ruinas"]'), github.head_ref)
+      contains(fromJSON('["codex/gameplay-volcan","codex/gameplay-hielo","codex/gameplay-bosque","codex/ritmo-aventuras","codex/bosque-fauna-mecanismos","codex/gameplay-cielo","codex/gameplay-pantano","codex/gameplay-ruinas","codex/gameplay-cristal"]'), github.ref_name)
+      || contains(fromJSON('["codex/gameplay-volcan","codex/gameplay-hielo","codex/gameplay-bosque","codex/ritmo-aventuras","codex/bosque-fauna-mecanismos","codex/gameplay-cielo","codex/gameplay-pantano","codex/gameplay-ruinas","codex/gameplay-cristal"]'), github.head_ref)
     runs-on: windows-2022
     timeout-minutes: 35
     steps:
@@ -1093,6 +1188,8 @@ jobs:
           $suites = @('test_volcan_tilting_bridges', 'test_world_08')
           if ($env:GITHUB_REF_NAME -eq 'codex/gameplay-pantano' -or $env:GITHUB_HEAD_REF -eq 'codex/gameplay-pantano') {
             $suites = @('test_swamp_touch_maneuvers', 'test_swamp_compact_controls', 'test_swamp_resize_compact', 'test_swamp_camera_preview', 'test_swamp_navigation', 'test_swamp_dynamic_physics', 'test_swamp_waterline', 'test_swamp_rescue_landing', 'test_swamp_mirrored_sluice', 'test_swamp_fauna', 'test_swamp_presentation', 'test_swamp_active_switches', 'test_swamp_journey_routes', 'test_swamp_route_with_fauna', 'test_swamp_live_maneuvers', 'test_swamp_full_fauna', 'test_swamp_manual_stress', 'test_world_06_routes')
+          } elseif ($env:GITHUB_REF_NAME -eq 'codex/gameplay-cristal' -or $env:GITHUB_HEAD_REF -eq 'codex/gameplay-cristal') {
+            $suites = @('test_crystal_echo_waves', 'test_biomes_crystal_swamp', 'test_solar_crystal_forks', 'test_crystal_revision_adversarial', 'test_crystal_revision_negative', 'test_crystal_bridge_recovery', 'test_crystal_fauna_safety', 'test_crystal_route_variation', 'test_crystal_visual_contract', 'test_crystal_camera_v2', 'test_crystal_apk_markers', 'test_crystal_touch_routes', 'test_crystal_coarse_touch_routes', 'test_crystal_keyboard_routes', 'test_world_05_routes', 'test_crystal_revision_scope', 'test_crystal_active_switches')
           } elseif ($env:GITHUB_REF_NAME -eq 'codex/gameplay-ruinas' -or $env:GITHUB_HEAD_REF -eq 'codex/gameplay-ruinas') {
             $suites = @('test_ruins_optical_physics', 'test_ruins_optical_stress', 'test_ruins_heliostat_relays', 'test_ruins_relay_pickup_clearance', 'test_ruins_optical_pickup_corridor', 'test_ruins_optical_reward_collection', 'test_ruins_legacy_stress', 'test_ruins_legacy_render_retention', 'test_ruins_optical_retention', 'test_ruins_optical_offscreen', 'test_ruins_reduced_beam_retention', 'test_ruins_fast_warning_readability', 'test_ruins_totem_layering', 'test_ruins_pendulum_trap', 'test_ruins_pendulum_adversarial', 'test_ruins_route_variation', 'test_ruins_tactical_routes', 'test_ruins_remaining_fauna', 'test_ruins_landing_guards', 'test_ruins_dust_touch', 'test_ruins_notice_touch_v2', 'test_ruins_tactical_pause_v2', 'test_ruins_readability_v2', 'test_ruins_route_camera_v2', 'test_ruins_ground_jump_camera_v2', 'test_ruins_fauna', 'test_ruins_scarab_touch', 'test_ruins_imperfect_touch', 'test_ruins_presentation', 'test_ruins_camera_controls', 'test_ruins_resize_compact', 'test_ruins_active_switches', 'test_ruins_legacy_active_switches', 'test_ruins_journey_routes', 'test_ruins_touch_journeys', 'test_ruins_coarse_touch_journeys', 'test_ruins_variable_touch_journeys', 'test_world_03_routes', 'test_solar_pyramid_routes', 'test_solar_crystal_forks', 'test_ruins_revision_scope')
           } elseif ($env:GITHUB_REF_NAME -eq 'codex/gameplay-cielo' -or $env:GITHUB_HEAD_REF -eq 'codex/gameplay-cielo') {
@@ -1155,6 +1252,51 @@ jobs:
                   Remove-Item Env:RUINAS_OPTICS_SWEEP -ErrorAction SilentlyContinue
                   Remove-Item Env:RUINAS_OPTICS_EXPECT_CLEAR -ErrorAction SilentlyContinue
                   Remove-Item Env:RUINAS_CAUTIOUS -ErrorAction SilentlyContinue
+                }
+              } elseif ($suite -eq 'test_crystal_active_switches') {
+                $oldAppData = $env:APPDATA
+                $env:APPDATA = Join-Path $env:RUNNER_TEMP ("crystal-switch-" + [Guid]::NewGuid().ToString())
+                New-Item -ItemType Directory -Force -Path $env:APPDATA | Out-Null
+                $env:CRYSTAL_SWITCH_PROFILE_ROOT = $env:APPDATA
+                $env:CRYSTAL_SWITCH_HEIGHT = '360'
+                try { Invoke-Godot "$env:RUNNER_TEMP\$suite-$fps.log" $options }
+                finally {
+                  $env:APPDATA = $oldAppData
+                  Remove-Item Env:CRYSTAL_SWITCH_PROFILE_ROOT -ErrorAction SilentlyContinue
+                  Remove-Item Env:CRYSTAL_SWITCH_HEIGHT -ErrorAction SilentlyContinue
+                }
+              } elseif ($suite -in @('test_crystal_touch_routes','test_crystal_coarse_touch_routes','test_crystal_keyboard_routes')) {
+                $mirror = if ($fps -eq 30) { '1' } else { '0' }
+                $env:CRISTAL_TOUCH_MIRROR = $mirror
+                $env:CRISTAL_TOUCH_COMPACT = $mirror
+                $env:CRISTAL_ALTERNATE = $mirror
+                if ($suite -eq 'test_crystal_coarse_touch_routes') { $env:CRISTAL_COARSE_TICKS = '8' }
+                try { Invoke-Godot "$env:RUNNER_TEMP\$suite-$fps.log" $options }
+                finally {
+                  Remove-Item Env:CRISTAL_TOUCH_MIRROR -ErrorAction SilentlyContinue
+                  Remove-Item Env:CRISTAL_TOUCH_COMPACT -ErrorAction SilentlyContinue
+                  Remove-Item Env:CRISTAL_ALTERNATE -ErrorAction SilentlyContinue
+                  Remove-Item Env:CRISTAL_COARSE_TICKS -ErrorAction SilentlyContinue
+                }
+              } elseif ($suite -in @('test_crystal_revision_negative','test_crystal_bridge_recovery')) {
+                $env:CRISTAL_QA_COMPACTO = '1'
+                $env:CRISTAL_QA_ESPEJO = '1'
+                $env:CRISTAL_QA_REDUCIDO = '1'
+                try { Invoke-Godot "$env:RUNNER_TEMP\$suite-$fps.log" $options }
+                finally {
+                  Remove-Item Env:CRISTAL_QA_COMPACTO -ErrorAction SilentlyContinue
+                  Remove-Item Env:CRISTAL_QA_ESPEJO -ErrorAction SilentlyContinue
+                  Remove-Item Env:CRISTAL_QA_REDUCIDO -ErrorAction SilentlyContinue
+                }
+              } elseif ($suite -eq 'test_crystal_fauna_safety') {
+                $env:CRISTAL_FAUNA_TOUCH = '1'
+                if ($fps -eq 30) { $env:CRISTAL_FAUNA_COMPACT='1'; $env:CRISTAL_FAUNA_MIRROR='1'; $env:CRISTAL_FAUNA_REDUCED='1' }
+                try { Invoke-Godot "$env:RUNNER_TEMP\$suite-$fps.log" $options }
+                finally {
+                  Remove-Item Env:CRISTAL_FAUNA_TOUCH -ErrorAction SilentlyContinue
+                  Remove-Item Env:CRISTAL_FAUNA_COMPACT -ErrorAction SilentlyContinue
+                  Remove-Item Env:CRISTAL_FAUNA_MIRROR -ErrorAction SilentlyContinue
+                  Remove-Item Env:CRISTAL_FAUNA_REDUCED -ErrorAction SilentlyContinue
                 }
               } elseif ($suite -eq 'test_ruins_legacy_active_switches') {
                 # Este ensayo verifica bytes de guardado y navegación real;

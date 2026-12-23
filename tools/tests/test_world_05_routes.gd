@@ -1,22 +1,31 @@
 extends "res://tools/tests/test_forest_route.gd"
 ## Recorre tres rutas en orden: entradas reales, secuencias de pisadas, plataformas y salida.
-## Sus enemigos no causan contacto para aislar recorrido. No mide duración humana.
+## Aísla contacto de fauna para medir la ruta (el combate se verifica en otras suites).
+## Con el mismo mando virtual reproduce las decisiones y salta físicamente. No mide duración humana.
 
 const CRYSTAL_CROSSING := preload("res://game/features/levels/biomes/crystal_bridge.gd")
 
 var save_path: String
+var _alternate := OS.get_environment("CRISTAL_ALTERNATE") == "1"
+var _pause_wave_seen := false
+var _main_wave_count := 0
+var _live := OS.get_environment("CRISTAL_LIVE") == "1"
+var _dodges := 0
 
 
 func _run() -> void:
+	root.size = _viewport_size()
+	root.content_scale_size = root.size
+	AudioServer.set_bus_mute(0, true)
 	save_path = "user://cuevas-route-%d-%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]
 	for number in range(1, 4):
 		if not await _test_route(number):
 			break
-		main.queue_free()
-		paused = false
-		await step(5)
+		await _close_route()
+	if failures == 0:
+		await _check_boss_access()
 	if is_instance_valid(main):
-		main.queue_free()
+		await preload("res://tools/tests/audio_cleanup.gd").retire_scene(self, main)
 	paused = false
 	await step(4)
 	DirAccess.remove_absolute(save_path)
@@ -26,7 +35,15 @@ func _run() -> void:
 	quit(0 if failures == 0 else 1)
 
 
+func _close_route() -> void:
+	await preload("res://tools/tests/audio_cleanup.gd").retire_scene(self, main)
+	main = null
+
+
 func _test_route(number: int) -> bool:
+	_dodges = 0
+	_pause_wave_seen = false
+	_main_wave_count = 0
 	var id := "world_05_level_%02d" % number
 	var definition: ForestLevelDefinition = load("res://game/data/worlds/world_05/level_%02d.tres" % number)
 	var scene := "res://game/boot/campaign/world_05/level_%02d.tscn" % number
@@ -57,6 +74,7 @@ func _test_route(number: int) -> bool:
 	collection.register_level(id, stage.collection_progress._manifests.get(id, {}))
 	stage.collection_progress = collection
 	hero = main.player
+	await _configure_inputs()
 	var authored := definition
 	definition = stage.DEFINITION
 	var resonance := stage.get_node_or_null("CrystalResonance") as CrystalCaves
@@ -69,24 +87,48 @@ func _test_route(number: int) -> bool:
 			"5-%d: los pasos tienen losas, sin dianas ni munición de bosque" % number):
 		return false
 	check(not stage.exit_door.is_open and definition.key_definition.theme_id == &"cristal", "5-%d: puerta cerrada y temática" % number)
-	hero.invulnerability = 100000.0
-	hero.health = 2
-	hero.collision_mask = 1
-	hero.foot_sensor.collision_mask = 0
-	for enemy in stage.enemies:
-		enemy.set_physics_process(false)
-		enemy.collision_layer = 0
-		enemy._stomp.collision_layer = 0
-		enemy._contact.monitoring = false
+	# Aislamiento geométrico explícito en la pasada de regresión; la
+	# pasada viva deja vida, enemigos, sensores y daño originales.
+	if not _live:
+		hero.health = 2
+		hero.collision_mask = 1
+		hero.foot_sensor.collision_mask = 0
+		for enemy in stage.enemies:
+			enemy.set_physics_process(false)
+			enemy.collision_layer = 0
+			enemy._stomp.collision_layer = 0
+			enemy._contact.monitoring = false
 
+	var varied: Array = stage.get_meta(&"crystal_route_variation", [])
+	if not check(varied.size() == 2, "5-%d instala sus dos sustituciones de recorrido" % number):
+		return false
 	for i in definition.region_starts.size():
 		var x: float = definition.region_starts[i].x
 		var end: float = definition.region_starts[i + 1].x if i + 1 < definition.region_starts.size() else definition.width
 		for farol in stage.checkpoint_positions():
 			if farol.x > x and farol.x < end:
+				var before_life := hero.health
 				if not check(await move_along(farol.x + 45) and stage.active_checkpoint_index == stage.checkpoint_positions().find(farol)
-						and hero.health == 2, "5-%d farol sin curación después de tramo %d" % [number, i]):
+						and hero.health == before_life, "5-%d farol sin curación después de tramo %d" % [number, i]):
 					return false
+				if not _live:
+					var secured := stage.collected_keys.duplicate()
+					var checkpoint_position := stage.respawn_position
+					stage.respawn_player()
+					await step(7)
+					if not check(hero.position.distance_to(checkpoint_position) < 10.0 and stage.collected_keys == secured,
+							"5-%d reaparición desde el farol real conserva las llaves" % number):
+						return false
+		for site: Dictionary in varied:
+			var entry: Vector2 = site.entry
+			if entry.x >= x and entry.x < end:
+				if not check(await _pass_site(site), "5-%d %s por ruta %s" % [number, site.id, "alta" if _alternate else "principal"]):
+					return false
+		# La galería alta del desvío de ecos 5-3 conserva un cristal
+		# histórico. Sólo se exige al probar la alternativa.
+		if number == 3 and _alternate and i == 4:
+			if not check(await _visit_echo_fork(), "5-3 asciende por ambos ecos y recoge el cristal histórico del desvío"):
+				return false
 		for bridge in stage.bridges:
 			if bridge.position.x > x and bridge.position.x < end:
 				if not check(await play_station(bridge.definition) and float(hero.position.x) < bridge.position.x, "5-%d abre puente %d pisando las losas" % [number, i]):
@@ -117,9 +159,8 @@ func _test_route(number: int) -> bool:
 		for key in definition.key_positions:
 			if key.x > x and key.x < end:
 				if resonance != null and is_equal_approx(key.x, resonance.position.x):
-					for note in resonance.sequence:
-						if not await walk_floor(resonance.position.x + CrystalCaves.PAD_X[note]):
-							return check(false, "5-%d alcanza las placas de resonancia desde la ruta" % number)
+					if not await _solve_geode(resonance):
+						return check(false, "5-%d alcanza las placas de resonancia desde la ruta" % number)
 					if not check(resonance.open, "5-%d abre la geoda con el orden grabado" % number):
 						return false
 				if not check(await walk_floor(key.x + 16) and stage.collected_keys.size() == definition.key_positions.find(key) + 1,
@@ -128,42 +169,144 @@ func _test_route(number: int) -> bool:
 	if not check(await move_along(definition.goal.x - 17) and stage.completed and main.progress.is_completed(id),
 			"5-%d alcanza salida y registra victoria" % number):
 		return false
-	print("5-%d: %.1f s simulados, con combate aislado" % [number, stage.seconds])
+	check(LevelProgress.new(save_path).is_completed(id), "5-%d victoria persiste al recargar" % number)
+	check(_pause_wave_seen and _main_wave_count > 0, "5-%d pausa una onda activa, reanudada en el recorrido" % number)
+	print("5-%d: %.1f s simulados, %s, ruta %s, puentes=%d, vida=%d, evasiones=%d" % [number, stage.seconds, "fauna viva" if _live else "con combate aislado", "alta" if _alternate else "principal", _main_wave_count, hero.health, _dodges])
+	await _finish_inputs()
 	return true
+
+
+
+func _viewport_size() -> Vector2i:
+	return Vector2i(1280,720)
+
+
+func _configure_inputs() -> void:
+	hero.controls.automatic_run = true
+	hero.controls.full_jump = true
+	await step(2)
+
+
+func _finish_inputs() -> void:
+	_input_clear()
+
+
+func _input_axis(value: float) -> void:
+	hero.controls.set_virtual_axis(value)
+
+
+func _input_jump() -> void:
+	hero.controls.request_tap_jump()
+
+
+func _input_clear() -> void:
+	hero.controls.clear_virtual()
+
+
+func _input_down(pressed: bool) -> void:
+	hero.controls.set_virtual_action(&"crouch", pressed)
+
+
+func _observe_enemies(difference: float) -> void:
+	# La evasión observa cuerpos/avisos existentes. No escribe posición,
+	# salud, invulnerabilidad, reloj, máscara ni estado del enemigo.
+	for enemy in stage.enemies:
+		if not is_instance_valid(enemy):
+			continue
+		var e := enemy as BiomeEnemy
+		if e == null or not e.active or e.entrance_progress < 0.3:
+			continue
+		var offset := e.global_position-hero.global_position
+		var ahead := offset.x*signf(difference)
+		var normal_jump := hero.is_on_floor() and ahead>24.0 and ahead<174.0 and offset.y > -35.0 and offset.y<115.0
+		var high_jump := not hero.is_on_floor() and hero.jumps_used<2 and hero.velocity.y > -20.0 and e._height>=60.0 and ahead>-12.0 and ahead<125.0 and offset.y<e._height+22.0 and offset.y>-35.0
+		# La línea de carga ya está anunciada: saltar cuando se acerca el
+		# cuerpo, en lugar de anticipar un estado de daño futuro invisible.
+		var tell := e.action==BiomeEnemy.Action.TELL and e.kind=="geodin" and hero.is_on_floor() and ahead>20.0 and ahead<205.0 and absf(offset.y)<35.0
+		if normal_jump or high_jump or tell:
+			_input_jump()
+			_dodges+=1
+			break
+
 
 
 func cross_crystal(bridge: CRYSTAL_CROSSING, direction: int, exit_x: float) -> bool:
 	if not is_instance_valid(bridge):
 		return false
-	if bridge.crossing == CRYSTAL_CROSSING.Crossing.WAVE:
-		return await move_along(exit_x)
 	var near := bridge.position.x - 76.0 if direction == 1 else bridge.definition.bridge_rect.end.x + 76.0
 	if not await move_along(near):
 		return false
+	# El ensayo focal puede haber elegido manualmente el arco antes
+	# de llamar al conductor. Mantener la elección ya física.
+	var chose_high := bridge.upper_branch or _alternate
+	if _alternate and bridge.crossing == CRYSTAL_CROSSING.Crossing.FORK:
+		_input_down(true)
+		await step(7)
+		_input_clear()
+		await step(2)
+	if not _pause_wave_seen and bridge.wave_age >= 0.0:
+		var age := bridge.wave_age
+		var offsets := bridge._shape_offsets.duplicate()
+		paused = true
+		await step(20)
+		_pause_wave_seen = check(is_equal_approx(bridge.wave_age, age) and offsets == bridge._shape_offsets,
+			"El eco y sus apoyos físicos se congelan durante la pausa")
+		paused = false
+	if bridge.crossing == CRYSTAL_CROSSING.Crossing.FORK and not check(bridge.upper_branch==chose_high,
+		"Puente: dirige el eco por la cota elegida"):
+		return false
+	_main_wave_count += 1
+	if bridge.crossing == CRYSTAL_CROSSING.Crossing.WAVE:
+		var reception := bridge.reception_index()
+		var at := bridge.position.x+bridge.piece_rects[reception].get_center().x
+		if not await move_along(at):
+			return false
+		if not check(bridge.pulse_count==2,"La primera recepción física emite el segundo pulso"):
+			return false
+		return await move_along(exit_x)
 	var order := range(0, bridge.decks.size()) if direction > 0 else range(bridge.decks.size() - 1, -1, -1)
 	for index: int in order:
 		var deck := bridge.decks[index]
 		if not await _jump_crystal(bridge.position.x + bridge.piece_rects[index].get_center().x, deck):
 			return false
-	# El último apoyo termina a ras de suelo. Bajar caminando evita
-	# confundir las viejas repisas por encima de la salida con la orilla.
+		if index==bridge.reception_index():
+			for wait in 56:
+				if bridge.pulse_count==2:
+					break
+				await step(1)
+			if not check(bridge.pulse_count==2 and bridge.pinned,
+					"Recepción elevada: el apoyo queda fijado al emitir el segundo pulso"):
+				return false
 	return await move_along(exit_x)
 
 
 func _jump_crystal(x: float, collider: CollisionShape2D) -> bool:
-	hero.controls.request_tap_jump()
-	for frame in 76:
-		var delta: float = x - hero.position.x - hero.velocity.x * 0.11
-		hero.controls.set_virtual_axis(clampf(delta / 41.0, -0.91, 0.91) if absf(delta) > 4.0 else 0.0)
+	# La segunda nota sólo nace al apoyar el pie: no avanzar si
+	# el casco del cristal todavía no tiene soporte físico.
+	for wait in 56:
+		if not collider.disabled:
+			break
 		await step(1)
+	if collider.disabled:
+		print("CRISTAL SIN ACTIVAR: destino ", x, " pie=", hero.position)
+		return false
+	_input_jump()
+	var airborne := false
+	for frame in 110:
+		var distance := x - hero.position.x - hero.velocity.x * absf(hero.velocity.x) / 4100.0
+		_input_axis(clampf(distance / 31.0, -0.91, 0.91))
+		await step(1)
+		airborne = airborne or not hero.is_on_floor()
 		if hero.dead:
 			break
-		if frame > 12 and hero.is_on_floor():
+		if airborne and hero.is_on_floor():
 			for i in hero.get_slide_collision_count():
-				if hero.get_slide_collision(i).get_collider() == collider.get_parent():
-					hero.controls.clear_virtual()
+				if hero.get_slide_collision(i).get_collider() == collider.get_parent() and absf(hero.position.x - x) <= 42.0:
+					_input_clear()
 					return true
-	hero.controls.clear_virtual()
+			break
+	_input_clear()
+	print("SALTO CRISTAL: destino ", x, " pie=", hero.position, " soporte=", collider.get_parent())
 	return false
 
 
@@ -171,17 +314,325 @@ func move_along(x: float, limit: int = 1700) -> bool:
 	hero.controls.automatic_run = true
 	hero.controls.full_jump = true
 	for frame in limit:
+		if stage.completed:
+			return true
 		if hero.dead:
 			break
-		var difference: float = x - hero.position.x
-		if absf(difference) < 8.0 or stage.completed:
-			hero.controls.clear_virtual()
+		var difference := x - hero.position.x
+		if absf(difference) < 8.0 and absf(hero.velocity.x) < 35.0:
+			_input_clear()
 			await step(7)
-			return true
-		hero.controls.set_virtual_axis(signf(difference))
+			if not hero.dead and absf(x - hero.position.x) < 8.0:
+				return true
+			continue
+		var brake := hero.velocity.x * absf(hero.velocity.x) / 4100.0
+		_input_axis(clampf((difference - brake) / 27.0, -1.0, 1.0))
+		if _live and absf(difference)>160.0:
+			_observe_enemies(difference)
 		await step(1)
-	hero.controls.clear_virtual()
+	_input_clear()
+	print("CAMINAR CRISTAL: destino ", x, " pie=", hero.position)
 	return false
+
+
+func jump_to(x: float, floor_y: float) -> bool:
+	# Salto/doble impulso con inercia real y llegada comprobada en X/Y.
+	# Hasta tres intentos físicos; nunca teletransporta ni ignora muros.
+	_input_clear()
+	for wait in 100:
+		if hero.dead:
+			return false
+		if hero.is_on_floor():
+			break
+		await step(1)
+	if not hero.is_on_floor():
+		return false
+	for attempt in 3:
+		if absf(hero.position.x-x) < 24.0 and absf(hero.position.y-floor_y) < 4.0 and hero.is_on_floor():
+			return true
+		var airborne := false
+		var doubled := false
+		_input_jump()
+		for frame in 140:
+			var brake := hero.velocity.x * absf(hero.velocity.x) / 4100.0
+			_input_axis(clampf((x-hero.position.x-brake) / 27.0, -1.0, 1.0))
+			await step(1)
+			airborne = airborne or not hero.is_on_floor()
+			if hero.dead or (airborne and hero.is_on_floor()):
+				break
+			if frame >= 15 and not doubled and airborne and hero.velocity.y > -100.0 and (absf(x-hero.position.x) > 105.0 or hero.position.y > floor_y-16.0):
+				_input_jump()
+				doubled = true
+		_input_clear()
+		if hero.is_on_floor() and absf(hero.position.x-x) < 32.0 and absf(hero.position.y-floor_y) < 4.0:
+			return true
+		if hero.dead or not hero.is_on_floor():
+			break
+	print("SALTO DE RUTA CRISTAL: destino ", Vector2(x,floor_y), " pie=", hero.position)
+	return false
+
+
+func _solve_geode(room: CrystalCaves) -> bool:
+	# La alternativa vuelve a leer el orden explícitamente, falla la nota
+	# final y repite la pista desde el atril real, nunca desde un setter.
+	if _alternate and room.has_method("pad_point"):
+		for i in range(room.sequence.size()-1):
+			if not await _press_geode_note(room,room.sequence[i]):
+				return false
+			if room.progress!=i+1:
+				return false
+		var final_note: int = room.sequence[-1]
+		var wrong := (final_note+1) % (2 if room.sequence.size()==2 else 3)
+		# Soltar físicamente la placa anterior aunque se elija esa misma
+		# figura equivocada; no cuenta quedarse encima de ella.
+		if wrong==room.sequence[-2]:
+			var local: Vector2 = room.call("pad_point",wrong)
+			if not await move_along(room.position.x+local.x-65.0):
+				return false
+		var before := int(room.get("replay_count"))
+		if not await _press_geode_note(room,wrong):
+			return false
+		if not check(not room.open and room.progress<room.sequence.size() and int(room.get("pulse_count"))<=1,
+			"Geoda: falla la última figura sin abrir ni apilar ondas"):
+			return false
+		if not await move_along(room.position.x-585.0):
+			return false
+		await step(48)
+		if not check(int(room.get("replay_count"))>before and not room.open,
+			"Geoda: repite pista desde el atril pisado"):
+			return false
+	for i in range(room.progress,room.sequence.size()):
+		if not await _press_geode_note(room, room.sequence[i]):
+			return false
+		if room.progress!=i+1:
+			return false
+	return room.open
+
+
+func _press_geode_note(room: CrystalCaves, note: int) -> bool:
+	var relative := Vector2(CrystalCaves.PAD_X[note], 0)
+	if room.has_method("pad_point"):
+		relative = room.call("pad_point", note)
+	var at := room.position + relative
+	if at.y < 595.0:
+		if absf(at.x-hero.position.x)>225.0:
+			# Llegar por el pasillo antes de saltar. Detenerse entre las
+			# dos marcas evita pulsar una nota no elegida.
+			var approach := at.x - signf(at.x-hero.position.x)*86.0
+			if not await move_along(approach):
+				return false
+		if not await jump_to(at.x, at.y) or not await move_along(at.x):
+			return false
+	else:
+		if not await move_along(at.x):
+			return false
+		for tick in 90:
+			if hero.is_on_floor() and absf(hero.position.y-at.y)<5.0:
+				break
+			await step(1)
+	await step(44)
+	return not hero.dead and hero.is_on_floor() and absf(hero.position.y-at.y)<5.0
+
+
+func _pass_site(site: Dictionary) -> bool:
+	if not await move_along(site.entry.x):
+		return false
+	if not _alternate:
+		match site.id:
+			&"mica_hendida":
+				if not await move_along(16560.0):
+					return false
+				await step(22)
+				if not check(hero.is_on_floor() and absf(hero.position.y-680)<4.0, "Mica: fondo real recuperable"):
+					return false
+				if not await move_along(16665.0) or not await jump_to(16798.0,636.0) or not await jump_to(16900.0,600.0):
+					return false
+			&"arco_de_amatista":
+				if not await move_along(site.crouch_from):
+					return false
+				_input_down(true)
+				_input_axis(1.0)
+				var crossed_low := false
+				for tick in 550:
+					await step(1)
+					if hero.position.x>31065.0 and hero.position.x<31430.0 and hero.crouching and hero.is_on_floor():
+						crossed_low = true
+					if hero.dead or hero.position.x>site.crouch_to:
+						break
+				_input_clear()
+				if not check(crossed_low and hero.position.x>site.crouch_to, "Arco: cruza agachado bajo colisión real"):
+					return false
+			&"estratos_gemelos":
+				if not await jump_to(14120.0,522.0) or not await move_along(14450.0):
+					return false
+				await step(15)
+				if not await move_along(14590.0) or not await jump_to(14725.0,510.0):
+					return false
+			&"tridente_de_cuarzo":
+				for at: Vector2 in site.lower_steps:
+					if not await jump_to(at.x,at.y):
+						return false
+			_:
+				pass
+	else:
+		if site.id == &"ascenso_diagonal":
+			if not await _board_diagonal(site):
+				return false
+		for at: Vector2 in site.upper_steps:
+			if not await jump_to(at.x,at.y):
+				return false
+			if site.has("crystal_reward") and absf(at.y-site.crystal_reward.y-49.0)<3.0:
+				if not await move_along(site.crystal_reward.x):
+					return false
+				await step(5)
+				if site.id==&"arco_de_amatista":
+					if not await _collect_common_at("leaf/34680/551", Vector2(31077,301), false):
+						return false
+	if _alternate and site.has("crystal_reward"):
+		if not check(stage.collectibles.any(func(item):return item.crystal and item.position==site.crystal_reward and item.taken),
+			"El cristal histórico de la ruta alta se recoge por contacto, no por señal"):
+			return false
+	if not await move_along(site.exit.x):
+		return false
+	for wait in 80:
+		if hero.is_on_floor() and absf(hero.position.y - site.exit.y)<4.0:
+			break
+		await step(1)
+	return not hero.dead and hero.is_on_floor() and absf(hero.position.y-site.exit.y)<4.0
+
+
+func _board_diagonal(site: Dictionary) -> bool:
+	var lift: ForestMovingPlatform
+	for candidate in stage.moving_platforms:
+		if candidate.definition.platform_id == site.moving_id:
+			lift = candidate
+			break
+	if not is_instance_valid(lift) or not await move_along(lift.definition.start_position.x):
+		return false
+	for tick in 850:
+		if lift.carries(hero):
+			break
+		if hero.is_on_floor() and lift.position.distance_to(lift.definition.start_position)<45.0:
+			_input_jump()
+		await step(1)
+	_input_clear()
+	if not check(lift.carries(hero), "Geoda diagonal: embarque por contacto físico"):
+		return false
+	for tick in 870:
+		if lift.position.distance_to(lift.definition.end_position)<10.0:
+			break
+		await step(1)
+	return check(lift.carries(hero) and lift.position.distance_to(lift.definition.end_position)<16.0,
+		"Geoda diagonal: la plataforma lleva a Diego a la cota superior")
+
+
+func _visit_echo_fork() -> bool:
+	# La bifurcación se puede rectificar desde roca firme: primero se
+	# solicita el ramal bajo, luego desde la repisa se dirige el eco alto.
+	var fork := stage.get_node_or_null("CrystalEchoFork")
+	if fork == null or not stage.has_meta(&"crystal_v2_fork_reward"):
+		return false
+	var pads: Array = fork.get("pad_points")
+	if pads.size()<2:
+		return false
+	var low: Vector2 = fork.position+pads[0]
+	var high: Vector2 = fork.position+pads[1]
+	if not await _collect_common_at("leaf/15140/551",Vector2(14320,448),true):
+		return false
+	if not await move_along(low.x):
+		return false
+	await step(12)
+	if not check(fork.get("pulse_count")==1 and not fork.get("high_route"),
+			"Bifurcación: la placa baja elige la vía corta"):
+		return false
+	if not await move_along(high.x) or not await jump_to(high.x,high.y):
+		return false
+	for wait in 120:
+		await step(1)
+	if not check(fork.get("pulse_count")==1 and fork.get("high_route"),
+			"Bifurcación: desde placa alta rectifica el primer pulso"):
+		return false
+	var first := fork.get("first") as Node2D
+	var second := fork.get("second") as Node2D
+	if not await jump_to(first.global_position.x, first.global_position.y):
+		return false
+	for tick in 240:
+		if float(fork.get("alignment")) >= 0.999:
+			break
+		await step(1)
+	if not check(rides_floor(first) and fork.get("pulse_count")==2 and float(fork.get("alignment"))>=0.999,
+		"Bifurcación: el aterrizaje real encadena ambas geodas"):
+		return false
+	if not await move_along(second.global_position.x+24.0):
+		return false
+	for tick in 350:
+		if int(fork.get("phase"))==5:
+			break
+		await step(1)
+	if not check(rides_floor(second) and int(fork.get("phase"))==5,
+		"Bifurcación: la segunda geoda lleva a Diego hacia el banco alto"):
+		return false
+	var bank: Rect2 = fork.get("high_bank")
+	var reward: Vector2 = stage.get_meta(&"crystal_v2_fork_reward")
+	var target := Vector2(reward.x,fork.position.y+bank.position.y)
+	if not await jump_to(target.x,target.y):
+		return false
+	if not stage.collectibles.any(func(item):return item.position==reward and item.taken):
+		_input_jump()
+		await step(40)
+	var persistent := "%s/crystal/47170/266" % stage.DEFINITION.level_id
+	if not stage.collectibles.any(func(item):return item.position==reward and item.taken and item.persistent_id==persistent) \
+		or not CollectionProgress.new(save_path+".collection").has_item(persistent) or not await walk_floor(fork.position.x+bank.end.x+85.0):
+		return false
+	return await _collect_common_at("leaf/15330/551",Vector2(15430,448),true)
+
+
+func _collect_common_at(relative_id:String, at:Vector2, jump:bool)->bool:
+	var full_id:=stage.DEFINITION.level_id+"/"+relative_id
+	var item:ForestCollectible
+	for candidate in stage.collectibles:
+		if candidate.persistent_id==full_id:
+			item=candidate
+			break
+	if not check(is_instance_valid(item) and item.position==at and not item.crystal,
+			"Premio separado: conserva posición de recorrido e ID "+relative_id):
+		return false
+	if not item.taken:
+		if not await move_along(at.x):
+			return false
+		if jump:
+			_input_jump()
+			for i in 110:
+				await step(1)
+				if item.taken and hero.is_on_floor() and i>10:
+					break
+				if hero.dead:
+					return false
+		else:
+			await step(10)
+	var saved:=CollectionProgress.new(save_path+".collection")
+	return check(item.taken and saved.has_item(full_id),
+		"Premio separado: contacto físico y persistencia real "+relative_id)
+
+
+func _check_boss_access() -> void:
+	var progress := LevelProgress.new(save_path)
+	if not check([1,2,3].all(func(n):return progress.is_completed("world_05_level_%02d" % n)),
+			"Cristal: las tres victorias persisten tras recarga"):
+		return
+	var menu: ForestAdventureMenu = load("res://game/boot/campaign/world_05/menu.tscn").instantiate()
+	menu.progress = progress
+	root.add_child(menu)
+	current_scene = menu
+	await step(5)
+	if not check(menu.level_buttons.size()>=4 and not menu.level_buttons[-1].disabled,"Amatista: acceso real desde el catálogo"):
+		await preload("res://tools/tests/audio_cleanup.gd").retire_scene(self,menu)
+		return
+	menu.level_buttons[-1].pressed.emit()
+	await step(10)
+	main=current_scene
+	check(is_instance_valid(main) and main.scene_file_path.ends_with("/world_05/boss.tscn") and not progress.is_completed("world_05_boss"),
+		"Amatista: arena entra sin simular victoria")
 
 
 func walk_floor(x: float) -> bool:
@@ -228,9 +679,9 @@ func get_on_station(station: RootBridgeDefinition) -> bool:
 			if lift.carries(hero):
 				break
 			if hero.is_on_floor() and lift.position.y >= 518:
-				hero.controls.request_tap_jump()
+				_input_jump()
 			await step(1)
-		hero.controls.clear_virtual()
+		_input_clear()
 		if not lift.carries(hero):
 			return false
 		for frame in 620:

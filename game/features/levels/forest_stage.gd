@@ -247,6 +247,8 @@ func start(hero: DiegoPlayer) -> void:
 		load("res://game/features/enemies/fauna/journey_encounters.gd").prepare(self)
 		if DEFINITION.world_id == "world_03" and DEFINITION.level_number in [1, 2, 3]:
 			load("res://game/features/enemies/fauna/ruins_fauna_plan.gd").prepare(self)
+		if DEFINITION.world_id == "world_05" and DEFINITION.level_number in [1, 2, 3]:
+			load("res://game/features/enemies/fauna/crystal_fauna_plan.gd").prepare(self)
 		BIG_FAUNA.prepare(self)
 	for crossing in vine_crossings:
 		crossing.attach_player(hero)
@@ -284,6 +286,10 @@ func _spawn_enemy(index: int) -> ForestEnemy:
 		if _authored_campaign and DEFINITION.world_id == "world_07" and DEFINITION.level_number in [1, 2, 3]:
 			native = load("res://game/features/enemies/fauna/sky_enemy.gd").new()
 			native.design = load("res://game/features/enemies/fauna/sky_fauna_plan.gd").profile(self, index,
+				BIG_FAUNA.profile(self, index, design))
+		elif _authored_campaign and DEFINITION.world_id == "world_05" and DEFINITION.level_number in [1, 2, 3]:
+			native = load("res://game/features/enemies/fauna/crystal_enemy.gd").new()
+			native.design = load("res://game/features/enemies/fauna/crystal_fauna_plan.gd").profile(self, index,
 				BIG_FAUNA.profile(self, index, design))
 		elif _authored_campaign and DEFINITION.world_id == "world_06" and DEFINITION.level_number in [1, 2, 3]:
 			native = load("res://game/features/enemies/fauna/swamp_enemy.gd").new()
