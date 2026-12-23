@@ -3,15 +3,22 @@ extends Node2D
 ## La segunda llave conserva posición e ID: una geoda física la protege hasta reproducir sus notas.
 
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
+const VIS := preload("res://game/features/levels/biomes/crystal_resonance_art.gd")
 
 const PUZZLES: Dictionary = {
 	1: [0, 1],
 	2: [1, 0, 2],
 	3: [0, 2, 1, 0],
 }
-const NOTE_COLORS: Array[Color] = [Color("adf4f3"), Color("ffd2a0"), Color("efbcff")]
 const PAD_X: Array[float] = [-478.0, -331.0, -184.0]
 const PAD_HALF: float = 43.0
+const PAD_HEIGHTS := [[0.0, 0.0, 0.0], [0.0, -66.0, 0.0], [0.0, -66.0, -108.0]]
+const PRACTICE_POINT := Vector2(-585, 0)
+const LEARNING_SCORE := Vector2(-510, -155)
+const GEODE_SCORE := Vector2(0, -174)
+const WAVE_SECONDS := 0.48
+const HINT_STEP := 0.67
+signal resonance_pulsed(note: int)
 const STAND_SECONDS: float = 0.32
 const CHAMBER_HALF: float = 86.0
 const ROOF_HEIGHT: float = 135.0
@@ -32,6 +39,17 @@ var _wrong: bool = false
 var _opened_visual: float = 0.0
 var _shell: StaticBody2D
 var _sound: AudioStreamPlayer2D
+var bases: Array[StaticBody2D] = []
+var _shell_shapes: Array[CollisionShape2D] = []
+var _on_replay_plate := false
+var replay_count := 0
+var hint_index := -1
+var _hint_age := -1.0
+var wave_age := -1.0
+var wave_note := -1
+var pulse_count := 0
+var _reduced := false
+var _redraw_clock := 0.0
 
 
 static func install(target: ForestStage) -> void:
@@ -45,7 +63,7 @@ static func install(target: ForestStage) -> void:
 	room.position = room.key.position + Vector2(0.0, 50.0)
 	_replace_root_gate(target, room.key.position.x)
 	target.add_child(room)
-	target.set_meta(&"biome_help", "Cuevas de Cristal · Pisa las placas en el orden grabado. En el foso, entra por el cristal de la orilla y cruza con la ola de luz antes de que se apague. Detente un instante sobre las notas de la geoda.")
+	target.set_meta(&"biome_help", "Cuevas de Cristal · Las figuras del eco se repiten en sus apoyos. Detente en las losas de la geoda a su altura; vuelve al atril inicial para repetir la pista. En los fosos, pisa la recepción para emitir el segundo pulso.")
 	target.set_meta("biome_view", room.position + Vector2(-270.0, 0.0))
 	if target.has_signal(&"biome_respawned"):
 		target.connect(&"biome_respawned", room._on_respawn)
@@ -90,6 +108,29 @@ func _ready() -> void:
 		collider.shape = rectangle
 		collider.position = wall.get_center()
 		_shell.add_child(collider)
+		_shell_shapes.append(collider)
+	# Las notas altas son cubiertas físicas unidireccionales. No pueden
+	# responder al pasar por el suelo bajo ellas ni por tocar su dibujo.
+	for note in PAD_X.size():
+		var base: StaticBody2D
+		var at := pad_point(note)
+		if at.y < -1.0:
+			base = StaticBody2D.new()
+			base.name = "ResonatorSupport%d" % note
+			base.position = at
+			base.collision_layer = 1
+			base.collision_mask = 0
+			var collider := CollisionShape2D.new()
+			var shape := RectangleShape2D.new()
+			shape.size = Vector2(PAD_HALF * 2.0 + 14.0, 24.0)
+			collider.shape = shape
+			collider.position.y = shape.size.y * 0.5
+			collider.one_way_collision = true
+			collider.one_way_collision_margin = 8.0
+			base.add_child(collider)
+			base.add_to_group(&"route_choice_support")
+			add_child(base)
+		bases.append(base)
 	_sound = AudioStreamPlayer2D.new()
 	_sound.stream = TONE
 	_sound.bus = &"Music"
@@ -99,28 +140,95 @@ func _ready() -> void:
 	queue_redraw()
 
 
+func pad_point(note: int) -> Vector2:
+	return Vector2(PAD_X[note], float(PAD_HEIGHTS[stage.DEFINITION.level_number - 1][note]))
+
+
+func camera_preview_points() -> PackedVector2Array:
+	if not is_instance_valid(stage.player) or open:
+		return PackedVector2Array()
+	var feet := to_local(stage.player.global_position)
+	if feet.x < -850.0 or feet.x > 145.0:
+		return PackedVector2Array()
+	var point := pad_point(sequence[mini(progress, sequence.size() - 1)]) - Vector2(0, 38)
+	# La misma partitura se lee en el atril inicial; en compacto no
+	# arrastra la cámara hasta la geoda si está jugando la primera nota.
+	var score := LEARNING_SCORE if feet.x < -280.0 else GEODE_SCORE
+	return PackedVector2Array([point, score]) if absf(point.x - score.x) <= 275.0 else PackedVector2Array([point])
+
+
+func _is_on_pad(hero: DiegoPlayer, feet: Vector2, note: int) -> bool:
+	var at := pad_point(note)
+	if absf(feet.x - at.x) > PAD_HALF or absf(feet.y - at.y) > 10.0:
+		return false
+	if at.y >= 0.0:
+		return true
+	for i in hero.get_slide_collision_count():
+		var hit := hero.get_slide_collision(i)
+		if hit.get_collider() == bases[note] and hit.get_normal().dot(Vector2.UP) > 0.55:
+			return true
+	return false
+
+
+func _begin_hint() -> void:
+	if open:
+		return
+	replay_count += 1
+	_hint_age = 0.0
+	hint_index = 0
+	queue_redraw()
+
+
+func _cancel_hint() -> void:
+	_hint_age = -1.0
+	hint_index = -1
+
+
 func _physics_process(delta: float) -> void:
 	var hero := stage.player
-	if hero == null or hero.dead or stage.completed:
+	if not is_instance_valid(hero) or hero.dead or stage.completed:
 		return
 	var at := to_local(hero.global_position)
-	if absf(at.x) > 1020.0:
+	var near := absf(at.x) <= 1020.0
+	if not near and not open and pulse_count == 0 and hint_index < 0:
 		return
+	var host := stage.get_parent()
+	_reduced = hero.reduced_actor_motion or (is_instance_valid(host) and "settings" in host and host.settings.menu_reduced_motion)
 	if not open and not _noticed and at.x > -660.0 and at.x < 130.0:
 		_noticed = true
-		stage.hint_requested.emit("La geoda encierra una llave. Detente sobre las notas del suelo en el orden grabado sobre la geoda.")
-	if open:
-		if _opened_visual < 1.0:
-			_opened_visual = move_toward(_opened_visual, 1.0, delta * 4.5)
+		stage.hint_requested.emit("Sigue las figuras del atril y pisa sus placas a la altura marcada. Regresa al atril para repetir los ecos.")
+	if wave_age >= 0.0:
+		wave_age += delta
+		if wave_age > WAVE_SECONDS:
+			wave_age = -1.0
+			pulse_count = 0
 			queue_redraw()
-		return
 	if _flash_seconds > 0.0:
 		_flash_seconds = maxf(0.0, _flash_seconds - delta)
 		queue_redraw()
+	if open:
+		if _opened_visual < 1.0:
+			_opened_visual = move_toward(_opened_visual, 1.0, delta * 3.25)
+			_sync_shell()
+			queue_redraw()
+		return
+	var replay_contact := hero.is_on_floor() and absf(at.y) < 9.0 and absf(at.x - PRACTICE_POINT.x) <= 34.0
+	if replay_contact and not _on_replay_plate:
+		_begin_hint()
+	_on_replay_plate = replay_contact
+	if hint_index >= 0:
+		_hint_age += delta
+		var next := floori(_hint_age / HINT_STEP)
+		if next >= sequence.size():
+			_cancel_hint()
+			queue_redraw()
+		elif hint_index != next:
+			hint_index = next
+			queue_redraw()
 	var note: int = -1
-	if hero.is_on_floor() and absf(at.y) < 14.0:
+	if hero.is_on_floor():
 		for i in (2 if sequence.size() == 2 else PAD_X.size()):
-			if absf(at.x - PAD_X[i]) <= PAD_HALF:
+			if _is_on_pad(hero, at, i):
 				note = i
 				break
 	if _touch != note:
@@ -128,6 +236,11 @@ func _physics_process(delta: float) -> void:
 		queue_redraw()
 		_hold = 0.0
 		_pressed = false
+	if near and (wave_age >= 0.0 or hint_index >= 0):
+		_redraw_clock -= delta
+		if _redraw_clock <= 0.0:
+			_redraw_clock = 0.045
+			queue_redraw()
 	if note < 0 or _pressed:
 		return
 	if absf(hero.velocity.x) > 55.0:
@@ -143,11 +256,19 @@ func _physics_process(delta: float) -> void:
 
 
 func _play_note(note: int) -> void:
+	_cancel_hint()
 	_last_note = note
-	_flash_seconds = 0.42
+	_flash_seconds = WAVE_SECONDS
+	wave_note = note
+	wave_age = 0.0
+	# Como máximo una onda retenida por sala. No se crean nodos nuevos
+	# al pulsar y el error sustituye, nunca apila, el eco anterior.
+	pulse_count = 1
 	_wrong = note != sequence[progress]
 	_sound.pitch_scale = [0.78, 0.98, 1.24][note] if not _wrong else 0.60
+	_sound.stop()
 	_sound.play()
+	resonance_pulsed.emit(note)
 	if not _wrong:
 		progress += 1
 		if progress == sequence.size():
@@ -155,20 +276,47 @@ func _play_note(note: int) -> void:
 			stage.hint_requested.emit("¡La geoda se abrió! La llave ya está libre.")
 	else:
 		progress = 1 if note == sequence[0] else 0
-		stage.hint_requested.emit("Se apagaron las marcas. Mira de nuevo el orden de izquierda a derecha.")
+		_begin_hint()
+		stage.hint_requested.emit("La geoda repite las figuras. Corrige el orden sin volver a empezar el recorrido.")
 	queue_redraw()
+
+
+func _sync_shell() -> void:
+	# El vidrio se recoge en el zócalo, y la tapa se estrecha. Mientras
+	# quede una arista visible conserva su colisión (no retirar al emitir).
+	var factor := 1.0 - smoothstep(0.0, 1.0, _opened_visual)
+	var height := (ROOF_HEIGHT + 22.0) * factor
+	for i in 2:
+		var collider := _shell_shapes[i]
+		var shape := collider.shape as RectangleShape2D
+		shape.size.y = maxf(height, 0.1)
+		collider.position.y = 22.0 - height * 0.5
+		collider.set_deferred("disabled", height < 1.0)
+	var roof := _shell_shapes[2]
+	var crown := roof.shape as RectangleShape2D
+	crown.size.x = maxf((CHAMBER_HALF * 2.0 - 16.0) * factor, 0.1)
+	roof.set_deferred("disabled", crown.size.x < 1.0)
 
 
 func _set_open(value: bool) -> void:
 	open = value
-	_shell.set_deferred("collision_layer", 0 if open else 1)
 	if not open:
 		_opened_visual = 0.0
+	_sync_shell()
 	queue_redraw()
 
 
 func _on_respawn(at: Vector2) -> void:
+	_cancel_hint()
+	_sound.stop()
+	wave_age = -1.0
+	wave_note = -1
+	pulse_count = 0
+	_on_replay_plate = false
 	if key.taken or (open and at.x > global_position.x + CHAMBER_HALF):
+		_opened_visual = 1.0
+		_sync_shell()
+		queue_redraw()
 		return
 	progress = 0
 	_touch = -1
@@ -180,64 +328,53 @@ func _on_respawn(at: Vector2) -> void:
 
 
 func _draw() -> void:
-	# Los glifos son facetas grabadas: no dependen de identificar colores o sonidos.
-	var panel_width := 42.0 + sequence.size() * 47.0
-	var panel := Rect2(-panel_width * 0.5, -188.0, panel_width, 44.0)
-	var frame := PackedVector2Array([panel.position + Vector2(7, 1), Vector2(panel.end.x - 9.0, panel.position.y),
-		Vector2(panel.end.x, panel.position.y + 10), Vector2(panel.end.x - 3.0, panel.end.y - 8),
-		panel.end + Vector2(-14, 0), Vector2(panel.position.x + 8.0, panel.end.y),
-		Vector2(panel.position.x, panel.end.y - 11.0), Vector2(panel.position.x, panel.position.y + 8)])
-	ART.facet(self, frame, panel, ART.AMETHYST, Color("9e86ae"), Color("534569"))
-	var sheet := Rect2(panel.position + Vector2(8, 6), panel.size - Vector2(16, 12))
-	draw_rect(sheet, Color("2c2046e3"))
-	draw_line(sheet.position + Vector2(3, 0), Vector2(sheet.end.x - 4.0, sheet.position.y), Color("d5c7e765"), 1.4, true)
-	for i in sequence.size():
-		var ink: Color = NOTE_COLORS[sequence[i]] if i < progress else Color("a58eb2")
-		var at := Vector2(panel.position.x + 44.0 + float(i) * 47.0, -165.5)
-		ART.resonance(self, at, sequence[i], ink, 12.0, i < progress, i < progress)
+	# Las dos partituras son tallas ancladas: una en la geoda y una en el
+	# atril que permite leer las primeras placas en un móvil compacto.
+	var pedestal := PackedVector2Array([LEARNING_SCORE + Vector2(-23, 24), LEARNING_SCORE + Vector2(23, 24),
+		Vector2(LEARNING_SCORE.x + 32, 0), Vector2(LEARNING_SCORE.x - 32, 0)])
+	ART.facet(self, pedestal, Rect2(LEARNING_SCORE.x - 32, LEARNING_SCORE.y + 24, 64, -LEARNING_SCORE.y - 24),
+		ART.AMETHYST, Color("887da6"), Color("342c47"))
+	VIS.score(self, LEARNING_SCORE, sequence, progress, hint_index)
+	VIS.score(self, GEODE_SCORE, sequence, progress, hint_index)
+	VIS.plate(self, PRACTICE_POINT, 34.0, 0, 0.0, hint_index >= 0, false)
 	for i in (2 if sequence.size() == 2 else PAD_X.size()):
-		var glow: bool = i == _last_note and _flash_seconds > 0 and not _wrong
-		var point := Vector2(PAD_X[i], -15.0)
-		var outline := Color("fbf6d8") if glow else NOTE_COLORS[i].lerp(Color("796888"), 0.48)
-		if i == _last_note and _flash_seconds > 0 and _wrong:
-			outline = Color("de9588")
-		var deck := Rect2(point + Vector2(-PAD_HALF, 5), Vector2(PAD_HALF * 2.0, 12))
-		var tile := PackedVector2Array([deck.position, Vector2(deck.end.x, deck.position.y),
-			deck.end + Vector2(-5, 0), Vector2(deck.position.x + 5.0, deck.end.y)])
-		ART.facet(self, tile, deck, ART.AMETHYST, outline if glow else Color("8d789c"), Color("554468"))
-		draw_line(deck.position + Vector2(3, 0), Vector2(deck.end.x - 3, deck.position.y), outline, 2.6, true)
-		var emblem := point + Vector2(0, -17)
-		ART.resonance(self, emblem, i, outline, 15.0, glow)
-		if _wrong and _last_note == i and _flash_seconds > 0.0:
-			ART.fractured_note(self, emblem)
-		if _touch == i and _hold > 0.0 and not _pressed and not open:
-			var width := (PAD_HALF - 3.0) * minf(_hold / STAND_SECONDS, 1.0)
-			var rail := point + Vector2(0, 6)
-			draw_line(rail - Vector2(width, 0), rail + Vector2(width, 0), Color("ffffdf"), 4.0, true)
-	var apart: float = 30.0 * _opened_visual
-	for side in [-1, 1]:
-		var root := Vector2(float(side) * (CHAMBER_HALF - 9.0 + apart), 0.0)
-		var tip := root + Vector2(-float(side) * (13.0 - 8.0 * _opened_visual), -145.0 + 51.0 * _opened_visual)
-		var face := PackedVector2Array([root + Vector2(-13.0, 0.0), root + Vector2(15.0, 0.0), tip + Vector2(10.0, 12.0), tip])
-		var bounds := Rect2(minf(root.x - 13.0, tip.x), tip.y, 52.0, -tip.y)
-		ART.facet(self, face, bounds, ART.AMETHYST, Color("a991bf") if not open else Color("8e759e"), Color("625175"))
-		draw_line(root, tip, Color("ad90c7a2"), 2.1, true)
-		draw_line(tip, face[2], Color("ba9bc9"), 2.0, true)
-		ART.prop(self, ART.QUARTZ, root - Vector2(0, 23), 53, Color("d2c8e8"))
-	if _opened_visual < 1.0:
-		var tint := Color("c29cf0")
-		tint.a = 1.0 - _opened_visual
-		var roof := Rect2(-CHAMBER_HALF + 9.0, -ROOF_HEIGHT - 4.0, (CHAMBER_HALF - 9.0) * 2.0, 10.0)
-		ART.slab(self, roof, ART.AMETHYST, tint.lightened(0.18))
-		var inside := Rect2(-CHAMBER_HALF + 22.0, -ROOF_HEIGHT + 10.0, (CHAMBER_HALF - 22.0) * 2.0, ROOF_HEIGHT - 10.0)
-		tint.a *= 0.24
-		var glass := PackedVector2Array([inside.position, Vector2(inside.end.x, inside.position.y),
-			inside.end, Vector2(inside.position.x, inside.end.y)])
-		var sheen := Color("e6faff")
-		sheen.a = tint.a * 0.89
-		var corner := inside.position
-		draw_colored_polygon(PackedVector2Array([corner + Vector2(36, 0), corner + Vector2(57, 0),
-			corner + Vector2(0, 84), corner + Vector2(0, 53)]), sheen)
-		draw_line(corner + Vector2(64, 0), corner + Vector2(0, 94), sheen, 3.4, true)
-		draw_polygon(glass, PackedColorArray([tint, Color(tint, tint.a * 0.32), Color(tint, tint.a * 0.58), Color(tint, tint.a * 0.16)]))
-	ART.slab(self, Rect2(-CHAMBER_HALF - 12, -1, (CHAMBER_HALF + 12) * 2, 7), ART.AMETHYST, Color("bdabdf"))
+		var point := pad_point(i)
+		var glow := i == _last_note and _flash_seconds > 0.0 and not _wrong
+		var highlighted := not open and ((progress < sequence.size() and sequence[progress] == i) or (hint_index >= 0 and sequence[hint_index] == i))
+		if point.y < -1.0:
+			VIS.anchor(self, point + Vector2(0, 15), 0.0, i, glow)
+			VIS.support(self, Rect2(point - Vector2(PAD_HALF + 7, 0), Vector2(PAD_HALF * 2 + 14, 24)), i, 1.0, false, glow)
+		VIS.plate(self, point, PAD_HALF, i, _hold / STAND_SECONDS if _touch == i and not _pressed else 0.0,
+			highlighted or glow, glow, i == _last_note and _flash_seconds > 0.0 and _wrong)
+	# Emisor y receptor muestran la misma forma; en reducido, línea
+	# discontinua y figura estática sin depender de un destello de color.
+	if pulse_count > 0 and wave_age >= 0.0 and wave_age <= WAVE_SECONDS:
+		var receiver := GEODE_SCORE + Vector2((float(maxi(0, progress - 1)) - (float(sequence.size()) - 1.0) * 0.5) * 46.0, 0)
+		if _wrong:
+			receiver = LEARNING_SCORE
+		VIS.pulse(self, pad_point(wave_note) - Vector2(0, 34), receiver, wave_note, wave_age / WAVE_SECONDS, _reduced)
+	elif hint_index >= 0:
+		# Repetición visual desde el atril al apoyo correspondiente.
+		var shown := sequence[hint_index]
+		VIS.pulse(self, LEARNING_SCORE, pad_point(shown) - Vector2(0, 34), shown,
+			clampf(fposmod(_hint_age, HINT_STEP) / HINT_STEP, 0.0, 1.0), _reduced)
+	var factor := 1.0 - smoothstep(0.0, 1.0, _opened_visual)
+	var height := (ROOF_HEIGHT + 22.0) * factor
+	if height >= 1.0:
+		for side: int in [-1, 1]:
+			var x := -CHAMBER_HALF if side < 0 else CHAMBER_HALF - 22.0
+			var top := 22.0 - height
+			var rect := Rect2(x, top, 22.0, height)
+			var face := PackedVector2Array([rect.position + Vector2(3, 0), Vector2(rect.end.x - 4, top),
+				Vector2(rect.end.x, top + minf(12.0, height)), rect.end, Vector2(x, rect.end.y)])
+			ART.facet(self, face, rect, ART.AMETHYST, Color("b8a2d9"), Color("493956"))
+			ART.prop(self, ART.QUARTZ, Vector2(x + 11, clampf(top + 14, top, 17)), 26.0, Color("d0c3e3"))
+		var width := (CHAMBER_HALF * 2.0 - 16.0) * factor
+		if width >= 1.0:
+			var roof := Rect2(-width * 0.5, -ROOF_HEIGHT, width, 24.0)
+			ART.slab(self, roof, ART.AMETHYST, Color("d4b8ef"))
+		# Velo transparente no transitable dentro de la cámara; no se
+		# pinta una arista artificial al desaparecer el cuerpo.
+		var inside := Rect2(-CHAMBER_HALF + 22.0, -ROOF_HEIGHT + 24.0, (CHAMBER_HALF - 22.0) * 2.0, ROOF_HEIGHT - 24.0)
+		draw_rect(inside, Color(0.70, 0.66, 0.95, 0.16 * factor))
+	ART.slab(self, Rect2(-CHAMBER_HALF - 12, 0, (CHAMBER_HALF + 12) * 2, 7), ART.AMETHYST, Color("bdabdf"))
