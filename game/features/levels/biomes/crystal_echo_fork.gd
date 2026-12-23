@@ -68,8 +68,8 @@ func _ready() -> void:
 	_lesson_deck = _ledge(Rect2(7, 523.0, 151.0, 27.0))
 	_high_deck = _ledge(high_bank)
 	pad_points.assign([HIGH_PAD] if level == 1 else [LOW_PAD, HIGH_PAD])
-	first = _deck(first_origin, WIDTH)
-	second = _deck(second_origin, WIDTH)
+	first = _deck(first_origin, WIDTH, 0)
+	second = _deck(second_origin, WIDTH, 1)
 	second.collision_layer = 0
 	second.visible = false
 	_cue = AudioStreamPlayer2D.new()
@@ -100,9 +100,11 @@ func _ledge(rect: Rect2) -> ForestPlatform:
 	return deck
 
 
-func _deck(at: Vector2, width: float) -> AnimatableBody2D:
+func _deck(at: Vector2, width: float, symbol: int) -> AnimatableBody2D:
 	var deck := DECK.new()
 	deck.amethyst = true
+	if "resonance_symbol" in deck:
+		deck.set("resonance_symbol", symbol)
 	deck.width = width
 	deck.position = at
 	add_child(deck)
