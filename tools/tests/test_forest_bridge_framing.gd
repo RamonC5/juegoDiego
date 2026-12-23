@@ -63,7 +63,11 @@ func _run() -> void:
 				_check(view.has_point(low) and low.y <= view.end.y - 7 and
 					feet.y <= view.end.y - 90 and camera.zoom == Vector2.ONE,
 					label + ": raíces bajas y protagonista caben sin zoom")
-				_check((offset > 80.0 if screen.y < 680 else is_zero_approx(offset)) and
+				# El encuadre de aventura bajo ya muestra el suelo antes de
+				# acercarse al puente. Medir el desplazamiento total real
+				# respecto del ancla histórica, no solo el sumando local.
+				var total_offset: float = camera.position.y - (hero.position.y - 240.0)
+				_check((total_offset > 80.0 if screen.y < 680 else is_zero_approx(offset)) and
 					not game.touch.control_rect(&"action").intersects(game.touch.control_rect(&"jump")),
 					label + ": desplazamiento solo en ventana baja, mandos separados")
 				var from := camera.position

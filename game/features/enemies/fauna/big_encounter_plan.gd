@@ -1,5 +1,6 @@
 extends RefCounted
 const FOREST_SIZES := preload("res://game/features/enemies/fauna/forest_size_plan.gd")
+const FOREST_COMBAT := preload("res://game/features/enemies/fauna/forest_combat_profile.gd")
 ## El tamaño táctico se reserva a plazas de paso concretas; no cambia el censo 3–4–5.
 ## Usa plazas existentes y prioriza un suelo estable y lejos de los faroles.
 const PICKS := [
@@ -144,10 +145,18 @@ static func _set_coral_station(stage: ForestStage, index: int, x: float) -> void
 
 static func profile(stage: ForestStage, index: int, design: Dictionary) -> Dictionary:
 	if index != int(stage.get_meta(&"big_fauna_index", -1)):
-		return FOREST_SIZES.profile(stage, index, design)
+		return FOREST_COMBAT.profile(stage, design, FOREST_SIZES.profile(stage, index, design))
 	var plan: Array = stage.get_meta(&"big_fauna_plan", [])
 	if plan.is_empty():
 		return design
+	if FOREST_COMBAT.applies(stage) and plan[1] == "trompiz" and plan[2] == &"embestida":
+		# Conservar el gigante de la copa; el clamp compartido de 215 px
+		# reducía el alcance respecto al Trompiz normal. Su perfil anatómico
+		# tiene ahora presupuesto real y aviso proporcional a su talla, sin
+		# afectar las pinzas, ondas o embestidas de los otros siete mundos.
+		var sized := design.merged({"tactical_size": plan[2], "height": plan[3],
+			"half_width": plan[4], "counter": plan[5]}, true)
+		return FOREST_COMBAT.profile(stage, design, sized)
 	if plan[2] == &"contrapeso":
 		# La altura cambia cómo se atraviesa el tablero, no cuánto daño hace.
 		# Golpe breve sobre el tablero y descanso largo: el carril inferior
