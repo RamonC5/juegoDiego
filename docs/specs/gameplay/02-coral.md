@@ -2,6 +2,10 @@
 
 Propuesta para Work · Super Diego 0.45 · referencia inicial 05d3843. El inventario antiguo del prototipo precede a las 24 aventuras actuales. Contrasta cada intervención con la versión que encuentres al empezar.
 
+## Propuesta posterior, pendiente de aprobación
+
+[Combate submarino reactivo y control de profundidad](02-coral-combate-submarino.md). Esta ampliación se ha redactado después de la revisión v5 de los otros biomas. No cambia la jugabilidad hasta recibir aprobación.
+
 ## Encargo independiente
 
 En RamonC5/juegoDiego actualiza origin y crea `codex/gameplay-coral` desde origin/main. Registra el SHA. Lee AGENTS.md, docs/ARQUITECTURA.md, docs/DINAMICAS.md y docs/worlds/ritmo-entre-fases.md. Revisa `game/features/levels/coral/coral_water.gd`, sus consumidores y la fauna local. Sigue el proceso de fichas v2 del proyecto y valida con --actual. Implementa y prueba estas tres intervenciones en la ruta jugable. Reutiliza comportamientos existentes donde encajen.
