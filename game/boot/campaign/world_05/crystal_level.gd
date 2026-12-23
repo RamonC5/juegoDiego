@@ -37,6 +37,17 @@ func _ready() -> void:
 	_crystal_camera_preview = PREVIEW.new()
 	_crystal_camera_preview.setup(stage)
 	_show_hint(str(stage.get_meta(&"biome_help", CampaignBiomes.tip(level_definition))))
+	# Marcador sólo en APK debug para comprobar la escena REAL instalada.
+	# No activa mecánicas, no asigna posiciones, no modifica los mandos.
+	if OS.has_feature("android") and OS.is_debug_build():
+		var room:=stage.get_node_or_null("CrystalResonance")
+		var fork:=stage.get_node_or_null("CrystalEchoFork")
+		# Consultar los nodos de las placas instanciadas, no la cantidad
+		# declarada en una ficha o constante del nivel.
+		var plates:int=room.get("_note_art").size() if is_instance_valid(room) else 0
+		print("SUPER_DIEGO_CRYSTAL_READY level=%s bridges=%d plates=%d fork=%d variants=%d" % [
+			stage.DEFINITION.level_id,stage.bridges.size(),plates,int(is_instance_valid(fork)),
+			stage.get_meta(&"crystal_route_variation", []).size()])
 
 func _update_camera(delta: float) -> void:
 	if not is_instance_valid(_crystal_camera_preview) or get_tree().paused:
@@ -201,6 +212,8 @@ func _open_menu(title: String, allow_resume: bool = true) -> void:
 		_crystal_pause_clue.accessibility_name = _crystal_pause_clue.text
 		_crystal_pause_clue.visible = not _crystal_last_clue.is_empty()
 	super._open_menu(title, allow_resume)
+	if is_instance_valid(_audit_map_button):
+		_log_rhythm_pause.call_deferred()
 	if is_instance_valid(_crystal_pause_scroll):
 		_crystal_pause_scroll.set_deferred("scroll_vertical", 0)
 		_crystal_center_pause.call_deferred()

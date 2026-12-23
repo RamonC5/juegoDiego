@@ -205,6 +205,38 @@ class ForestReadinessTests(unittest.TestCase):
         ])
         capture.assert_called_once_with("nuevo_world_04_level_02_salto.png")
 
+    def test_crystal_smoke_checks_new_mechanisms_and_returns_from_three_scenes(self):
+        map_line = ("SUPER_DIEGO_MAP_READY worlds=8 unlocked=world_01,world_02,world_03,"
+                    "world_04,world_05,world_06,world_07,world_08 forest=0.21,0.44 ruins=0.61,0.48")
+        for phase, bridges, plates in ((1, 1, 2), (2, 2, 3), (3, 4, 3)):
+            level = f"world_05_level_{phase:02}"
+            for good in (True, False):
+                with self.subTest(level=level, good=good):
+                    marker = f"SUPER_DIEGO_CRYSTAL_READY level={level} bridges={bridges if good else 0} plates={plates} fork=1 variants=2"
+                    lines = ["SUPER_DIEGO_RHYTHM_ISLAND world=world_05 center=0.36,0.42",
+                             f"SUPER_DIEGO_RHYTHM_CARD level={level} center=0.75,0.52",
+                             f"SALTO_FOREST_READY level={level} enemies=11 art=11", marker]
+                    if good:
+                        lines.extend(["SUPER_DIEGO_TOUCH mode=classic jump=0.94,0.9", "SUPER_DIEGO_JUMP in_air=false",
+                                      f"SUPER_DIEGO_RHYTHM_PAUSE level={level} map=0.78,0.3", map_line])
+                    def observe(pattern, _label, *_args, **_kwargs):
+                        line = lines.pop(0)
+                        match = pattern.search(line)
+                        self.assertIsNotNone(match)
+                        return match, line
+                    with patch("test_android_apk.await_screen", side_effect=observe), \
+                            patch("test_android_apk.adb") as adb_mock, patch("test_android_apk.screenshot"):
+                        if good:
+                            result, _ = exercise_updated_biome_from_map(level, "prueba", 1200, 800)
+                            self.assertEqual(result["crystal_resonance"], {"bridges": bridges, "plates": plates, "fork": 1, "variants": 2})
+                            self.assertTrue(result["jump_verified"] and result["pause_map_return_verified"])
+                            self.assertEqual(adb_mock.call_count, 5)
+                        else:
+                            with self.assertRaisesRegex(RuntimeError, "no cargó la revisión física"):
+                                exercise_updated_biome_from_map(level, "prueba", 1200, 800)
+                            self.assertEqual(adb_mock.call_count, 2)
+                    self.assertFalse(lines)
+
     def test_rhythm_smoke_rejects_artless_scene_before_trying_controls(self):
         level = "world_08_level_03"
         lines = [

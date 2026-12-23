@@ -51,6 +51,7 @@ IMPORTED_ASSETS += (
     "game/assets/textures/mechanisms/solar_lens.png",
     "game/assets/textures/mechanisms/sun_relief.webp",
     "game/assets/textures/remaster/mural.webp",
+    "game/assets/textures/remaster/world5.webp",
     "game/assets/textures/entrance/adventure_scenes_v001.png",
 )
 
@@ -86,6 +87,18 @@ BIOME_SCRIPTS = tuple(
     "game/features/enemies/fauna/ruins_enemy.gd",
     "game/features/enemies/fauna/ruins_fauna_plan.gd",
     "game/boot/campaign/world_03/solar_pyramid_level.gd",
+    "game/boot/campaign/world_05/crystal_level.gd",
+    "game/features/levels/biomes/crystal_bridge.gd",
+    "game/features/levels/biomes/crystal_echo_fork.gd",
+    "game/features/levels/biomes/crystal_gate.gd",
+    "game/features/levels/biomes/crystal_gate_station.gd",
+    "game/features/levels/biomes/crystal_resonance_art.gd",
+    "game/features/levels/biomes/crystal_route_art.gd",
+    "game/features/levels/biomes/crystal_route_stage.gd",
+    "game/features/levels/biomes/crystal_route_variation.gd",
+    "game/features/levels/biomes/crystal_camera_preview.gd",
+    "game/features/enemies/fauna/crystal_enemy.gd",
+    "game/features/enemies/fauna/crystal_fauna_plan.gd",
 )
 
 LEVELS = {

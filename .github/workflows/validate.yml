@@ -877,8 +877,9 @@ jobs:
         run: |
           set -euo pipefail
           # El contrato adversario completo se ejecuta en headless arriba.
-          # Para capturas usar la sonda GL de arte, sin reubicar al héroe en
-          # el mismo tick tras pausa (la base ya reproduce self_list.h:46).
+          # Para capturas usar la sonda GL de arte, verificada limpia. La
+          # reanudación focal en GL reproduce self_list.h:46 ya en base;
+          # se conserva esa evidencia, no se filtran errores del motor.
           mkdir -p "$RUNNER_TEMP/cristal-resonancia"/{fija,compacto}
           export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/crystal-render.XXXXXX")"
           CRYSTAL_VISUAL_FIXED=1 LIBGL_ALWAYS_SOFTWARE=1 timeout 420s xvfb-run -a "$GODOT_BIN" \
