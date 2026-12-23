@@ -9,6 +9,16 @@
       "ruta": "docs/worlds/world_05.md",
       "revision": "world_05_main_routes",
       "observacion": "Ruta principal recorrida en Godot; ubicación y actividad del secreto aprobadas."
+    },
+    {
+      "ruta": "docs/specs/gameplay/05-cristal.md",
+      "revision": "3a6d527d8252974ddca93929a2e1a76c778f3629",
+      "observacion": "Especificación de las tres aventuras: lectura, altura, dirección, recuperación y misma colección/guardado."
+    },
+    {
+      "ruta": "game/features/levels/biomes/crystal_route_variation.gd",
+      "revision": "codex/gameplay-cristal",
+      "observacion": "Dos sustituciones y un cristal de recorrido resituado; longitud, llaves, faroles, secretos y IDs intactos."
     }
   ],
   "mundo_id": "world_05",
@@ -97,16 +107,17 @@
     },
     {
       "id": "tramo_07",
-      "nombre": "Terrazas del reflejo",
+      "nombre": "Hendidura de mica",
       "principal": true,
       "minutos_estimados": [
         1.041,
         1.259
       ],
       "dinamicas": [
+        "cristal_recorridos_v2",
         "doble_salto"
       ],
-      "proposito": "Ganar altura en tres peldaños visibles o conservar el camino a nivel del suelo."
+      "proposito": "Dos orillas x16000–17240: seguir cornisas o bajar a fondo firme y recuperar por sus peldaños."
     },
     {
       "id": "tramo_08",
@@ -164,16 +175,17 @@
     },
     {
       "id": "tramo_12",
-      "nombre": "Un claro de amatista",
+      "nombre": "Arco de amatista",
       "principal": true,
       "minutos_estimados": [
         1.041,
         1.259
       ],
       "dinamicas": [
-        "doble_salto"
+        "cristal_recorridos_v2",
+        "arco_bajo"
       ],
-      "proposito": "Ganar altura en tres peldaños visibles o conservar el camino a nivel del suelo."
+      "proposito": "Agacharse bajo x31030–31455 o subir a la corona y bajar por el otro lado. Cristal tercero histórico visible arriba."
     },
     {
       "id": "tramo_13",
@@ -190,7 +202,7 @@
     },
     {
       "id": "tramo_14",
-      "nombre": "Regreso del reflejo",
+      "nombre": "Regreso de los dos pulsos",
       "principal": true,
       "minutos_estimados": [
         1.446,
@@ -199,7 +211,7 @@
       "dinamicas": [
         "pasarela_de_resonancia"
       ],
-      "proposito": "Pisar las losas de la orilla en el orden grabado, cruzar y volver por el mismo puente."
+      "proposito": "Leer la primera figura desde suelo firme y activar el segundo eco al tocar el apoyo; cruzar tras el aviso y volver por la orilla contraria."
     },
     {
       "id": "tramo_15",
@@ -360,10 +372,10 @@
       "id": "cuevas_01_cristal_3",
       "dificultad": "inicial",
       "opcional": true,
-      "segmento_id": "tramo_13",
-      "obtencion": "Subir a las repisas opcionales del tramo.",
+      "segmento_id": "tramo_12",
+      "obtencion": "Ascender a la corona en el arco de amatista.",
       "recompensa": "Cristal de colección sin efecto en el acceso a la salida.",
-      "persistencia": "Guardar una sola vez por ID de nivel y coordenadas."
+      "persistencia": "Mismo ID histórico basado en las coordenadas originales; la ubicación jugable cambia."
     }
   ]
 }
