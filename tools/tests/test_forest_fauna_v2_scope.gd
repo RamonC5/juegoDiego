@@ -51,6 +51,8 @@ func _check_coral_contract(stage: ForestStage, id: String) -> void:
 			continue
 		_check(is_equal_approx(enemy._combat_windup_shortened(0.83), 0.83),
 			"%s #%d conserva la preparación acuática V5" % [id, enemy.spawn_index])
+		_check(not bool(enemy.get("_reactive_air_ceiling_enabled")),
+			"%s #%d conserva libertad vertical submarina V7" % [id, enemy.spawn_index])
 		var entry := _coral_entry(enemy)
 		_check(not entry.is_empty() and enemy.design.get("warning") == entry.get("after", {}).get("warning")
 			and enemy.design.get("counter") == entry.get("after", {}).get("counter"),
@@ -165,6 +167,22 @@ func _combat_profiles(stage: ForestStage) -> String:
 	return _digest(profiles)
 
 
+# V7: una única percha de eco baja 15 px, con X/censo/terreno intactos.
+# Normalizar sólo la plaza pública y sólo si coincide EXACTAMENTE con
+# la nueva posición aprobada a partir de su puente físico.
+func _v7_echo_shift(stage: ForestStage, actor: ForestEnemy) -> Vector2:
+	if stage.DEFINITION.world_id != "world_05" or stage.DEFINITION.level_number != 2 or stage.bridges.is_empty():
+		return Vector2.ZERO
+	if actor.spawn_index != int(stage.get_meta(&"crystal_echo_bird", -1)) or actor.kind != "prismaleta":
+		return Vector2.ZERO
+	var bridge := stage.bridges[0]
+	var goal := bridge.position + Vector2(bridge.definition.bridge_rect.size.x * 0.27, -185.0)
+	var spec: Vector4 = stage.DEFINITION.enemy_spawns[actor.spawn_index]
+	if not actor._home.is_equal_approx(goal) or not Vector2(spec.x, spec.y).is_equal_approx(goal):
+		return Vector2.ZERO
+	return Vector2(0, -15.0)
+
+
 func _gate_territory(stage: ForestStage) -> Array:
 	# La fila incluye diseño completo de la fauna inteligente, origen,
 	# patrulla y ambos dominios físicos; comparar TODOS los índices,
@@ -175,7 +193,8 @@ func _gate_territory(stage: ForestStage) -> Array:
 		var design: Dictionary = {}
 		if actor is BiomeEnemy:
 			design = _reference_design(actor)
-		rows.append([actor.spawn_index, actor.kind, _p(actor._home), _p(Vector2(spec.x, spec.y)),
+		var offset := _v7_echo_shift(stage,actor)
+		rows.append([actor.spawn_index, actor.kind, _p(actor._home + offset), _p(Vector2(spec.x, spec.y) + offset),
 			_p(Vector2(spec.z, spec.w)), _p(actor.patrol), _p(actor.pursuit_bounds), _p(actor.movement_bounds),
 			roundi(float(design.get("reach", 100.0)) * 100.0), str(design.get("attack", "")), _digest(design),
 			_reference_script(actor), roundi(actor._height * 100.0), roundi(actor._half_width * 100.0),
@@ -236,6 +255,9 @@ func _check_portones_delta(stage: ForestStage, id: String, delta: Dictionary) ->
 func _snapshot(stage: ForestStage) -> Dictionary:
 	var snap := super._snapshot(stage)
 	snap["combat_profiles_digest"] = _combat_profiles(stage)
+	if stage.DEFINITION.world_id == "world_05" and stage.DEFINITION.level_number == 2:
+		var fauna := stage.enemies.map(func(e): return [e.spawn_index, e.kind, _p(e._home + _v7_echo_shift(stage,e)), _p(e.patrol)])
+		snap["fauna_digest"] = _digest(fauna)
 	if stage.DEFINITION.world_id == "world_01":
 		var manifest := {}
 		for item in stage.collectibles + stage.fragments:
@@ -336,6 +358,9 @@ func _run() -> void:
 				_check_reactive_text(stage, id)
 				_check_rest_fauna(stage, id)
 				_check_coral_contract(stage, id)
+				if id == "world_05_level_02":
+					_check(stage.enemies.filter(func(e): return _v7_echo_shift(stage,e) == Vector2(0,-15)).size() == 1,
+						id + " única percha V7 baja exactamente 15 px con soporte de puente")
 				_check(current.size() == previous.size(), id + " campos de alcance completos")
 				if world != 1:
 					_check(not stage.enemies.any(func(e): return e is BiomeEnemy and bool(e.design.get("forest_combat_v2", false))),

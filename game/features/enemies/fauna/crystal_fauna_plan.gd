@@ -5,7 +5,10 @@ const BIRD := &"crystal_echo_bird"
 const BIRD_BRIDGE := &"crystal_echo_bird_bridge"
 const MOVED := &"crystal_fauna_relocated"
 const MEDIUM := &"crystal_fauna_medium"
-const ANCHOR_Y := -200.0
+# 185 px deja su cuerpo a ~125 px por encima de la terraza elevada:
+# un salto completo desde el apoyo físico puede alcanzarlo sin que
+# interfiera con quien simplemente permanece sobre la placa.
+const ANCHOR_Y := -185.0
 
 
 static func prepare(stage: ForestStage) -> void:

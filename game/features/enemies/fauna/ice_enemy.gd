@@ -64,8 +64,9 @@ func _reactive_body_span() -> Vector2:
 
 func _reactive_move(delta: float) -> void:
 	if is_flyer():
-		# Un planeador recupera altura y rumbo con aceleración. No repite
-		# el carril sinusoidal de patrulla una vez que ve al jugador.
+		# Estalino persigue por los lados con aceleración; el techo de
+		# combate común impide ascender detrás del salto de Diego. El
+		# picado aún baja y permite recuperar hasta su cota adquirida.
 		super._reactive_move(delta)
 		return
 	var course := _ice_course
@@ -128,8 +129,9 @@ func _reactive_can_prepare() -> bool:
 func _reactive_air_goal(target: Vector2) -> Vector2:
 	if kind != "estalino":
 		return super._reactive_air_goal(target)
-	# El descenso necesita altura y margen lateral; nunca mantenerse
-	# encima de la cabeza del jugador para producir golpe inevitable.
+	# El descenso necesita margen lateral y altura si existe; el motor
+	# común limita esta propuesta al techo fijado al adquirir visión.
+	# Si Diego salta y queda por encima, no se emite el tiro imposible.
 	var dx := target.x-global_position.x
 	var side := signf(dx) if absf(dx)>18.0 else _direction
 	return position+target-global_position-Vector2(side*48.0,156.0-_height*.53)

@@ -42,3 +42,7 @@ Comprobar emisión real a 30/60; ninguna reducción autoriza atravesar
 la lava, cortar las cadenas, desplazar el guardián de tablero ni atacar
 la repisa inferior. Se mantiene la caza durante preparación y el
 compromiso físico de lengua, escoria y ondas.
+
+## V7 · Altura de Cenizal alcanzable
+
+En cuanto adquiere visión, Cenizal conserva como techo su cota física inicial. Mientras mantiene visión o memoria, no asciende al saltar Diego ni al preparar chispas; puede bajar y perseguir lateralmente a velocidad V6. La aproximación sobre tierra busca unos 68 px por encima de los pies de Diego, dejando una oportunidad de pisotón o ataque con objeto mediante saltos normales de control clásico. Durante recuperación solo puede regresar a la altura de despegue, nunca superarla ni volver a subir para esquivar. Si el techo de combate no permite franquear un cauce sobre la lava, se detiene antes del borde real; no atraviesa el magma ni las plataformas. Tras pérdida real de visión y retorno al territorio, recupera su patrulla aérea de autoría. Se conservan las chispas, tiempos V6, puentes y guardián. Validar salto real, techo medido, persecución horizontal y derrota con física, también en móvil compacto.

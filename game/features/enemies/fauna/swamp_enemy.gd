@@ -369,6 +369,9 @@ func _reactive_air_goal(target: Vector2) -> Vector2:
 		var goal := super._reactive_air_goal(target)
 		if kind == "nenuflig":
 			goal.y = minf(goal.y, position.y + target.y - global_position.y - 133.0)
+			# El margen de paso no permite escapar hacia arriba del salto
+			# de Diego. El techo común permanece durante toda la caza.
+			goal = _reactive_cap_air_goal(goal)
 		return goal
 	var bounds := _channel_bounds()
 	var x := target.x

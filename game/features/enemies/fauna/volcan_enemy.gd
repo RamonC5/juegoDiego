@@ -91,6 +91,10 @@ func _reactive_can_prepare() -> bool:
 
 func _reactive_air_goal(target: Vector2) -> Vector2:
 	var goal := super._reactive_air_goal(target)
+	if kind == "cenizal":
+		# Las chispas se lanzan desde una cota que un salto normal puede
+		# alcanzar. No perseguir el salto hacia arriba ni elidir la lava.
+		goal.y = position.y + target.y - global_position.y - 68.0
 	# Cenizal vuela sobre el cauce y no se hunde en él por seguir a Diego.
 	var stage := get_parent() as CampaignStage
 	if stage != null and is_instance_valid(stage.volcano_lava):
@@ -99,7 +103,36 @@ func _reactive_air_goal(target: Vector2) -> Vector2:
 			if local_at.x > float(pool.left) and local_at.x < float(pool.right):
 				goal.y = minf(goal.y, position.y + stage.to_global(Vector2(0,float(stage.volcano_lava.surface(pool))-62.0)).y-global_position.y)
 				break
-	return goal
+	return _reactive_cap_air_goal(goal)
+
+
+func _reactive_cap_air_motion(motion: Vector2) -> Vector2:
+	motion = super._reactive_cap_air_motion(motion)
+	if kind != "cenizal" or reactive_memory <= 0.0:
+		return motion
+	var stage := get_parent() as CampaignStage
+	if stage == null or not is_instance_valid(stage.volcano_lava):
+		return motion
+	var local_now := stage.to_local(global_position)
+	for pool in stage.volcano_lava.pools:
+		var left := float(pool.left) - _half_width
+		var right := float(pool.right) + _half_width
+		var safe_y := float(stage.volcano_lava.surface(pool)) - 62.0
+		var next := local_now + motion
+		if next.x < left or next.x > right:
+			continue
+		# Revisar el siguiente desplazamiento físico (no sólo el destino
+		# final de la caza). Si no puede elevarse, espera antes de la lava.
+		if local_now.y > safe_y:
+			if local_now.x <= left:
+				motion.x = minf(motion.x, left - local_now.x)
+			elif local_now.x >= right:
+				motion.x = maxf(motion.x, right - local_now.x)
+			else:
+				motion.y = minf(motion.y, 0.0)
+		else:
+			motion.y = minf(motion.y, safe_y - local_now.y)
+	return motion
 
 
 func _horizontal_origin() -> Vector2:

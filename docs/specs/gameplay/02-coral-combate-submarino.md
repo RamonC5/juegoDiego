@@ -93,3 +93,7 @@ Respetar remasterización 0.45: Diego con silueta reconocible y articulaciones d
 **Criterio de aceptación:** un jugador de diez años puede elegir la altura, esperar la vulnerabilidad, atacar pulsando Salto/Brazada con la dirección elegida desde cualquier ángulo útil, ver exactamente qué ocurre y continuar nadando, sin perder control ni quedar atrapado. La Costa conserva su identidad de agua y corrientes, no se transforma en un nivel de saltos terrestres o disparos repetitivos.
 
 **Entrega de implementación:** [informe de pruebas y capturas reales](../../pruebas/coral-combate-v5/RESULTADOS.md). Los datos de física y recorridos se separan de los ensayos renderizados; el móvil físico queda pendiente de prueba humana.
+
+## V7 · Diferencia entre volar y nadar
+
+La limitación de altura de fauna aérea de los mundos terrestres no afecta a Costa de Coral. Rayaleta nada dentro de su volumen físico, Brincamar salta desde el agua con trayectoria comprometida, los demás se desplazan en su propio medio: cambiar profundidad es parte legítima del combate 360° aprobado. Diego puede alcanzarles con impulso de delfín y objetos. No imponer techo de vuelo al nado, ni cambiar Salto/Brazada, físicas del agua, tiempos V5, predadores o Corazán. En las tres aventuras no se admiten rayas secas ni un ascenso de animal acuático fuera del volumen salvo salto físico de Brincamar autorizado.

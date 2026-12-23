@@ -114,7 +114,10 @@ func _reactive_air_goal(target: Vector2) -> Vector2:
 	var span := _reactive_body_span()
 	goal.x = clampf(goal.x, span.x, span.y)
 	goal.y = clampf(goal.y, _sky_altitude.x, _sky_altitude.y - 85.0)
-	return goal
+	# No convertir la ventaja vertical de Diego en una nueva cota del
+	# enemigo. La altura de adquisición limita toda la caza; aún puede
+	# bajar y cruzar de lado, con una remontada limitada sólo en rearme.
+	return _reactive_cap_air_goal(goal)
 
 
 func _reactive_ground_goal(target: Vector2) -> float:

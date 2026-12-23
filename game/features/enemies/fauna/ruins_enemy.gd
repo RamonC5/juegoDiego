@@ -77,6 +77,9 @@ var _terminal_safe_x := INF
 var _terminal_world_x := INF
 var _protected_optical_spans: Array[Vector2] = []
 var _tell_started_frame := -1
+# Cota local física adquirida al avistar; Y aumenta hacia el suelo.
+# Se conserva durante pérdida breve, preparación, golpe y recuperación.
+var _ruins_air_ceiling_y := -INF
 
 
 
@@ -180,6 +183,8 @@ func can_see_player() -> bool:
 func _remember_player() -> void:
 	if not ruins_seen and ruins_memory <= 0.0:
 		_react_left = REACTION_SECONDS
+		if str(design.habitat) == "air":
+			_ruins_air_ceiling_y = position.y
 	ruins_seen = true
 	ruins_last_seen = _player_center()
 	ruins_last_feet = player.global_position
@@ -334,26 +339,44 @@ func _pursuit_target() -> Vector2:
 	var spacing := maxf(_half_width + 24.0, float(design.reach) * fraction)
 	var sign_to_target := signf(gap) if absf(gap) > 5.0 else _direction
 	target.x -= sign_to_target * spacing
-	if not is_flyer() and not _is_puff() and absf(gap) <= spacing:
-		# Cuerpo a cuerpo no retrocede a la misma velocidad que el héroe
-		# que se aproxima. Se afirma si está a alcance y gira cuando le
-		# pasan por encima; así conserva un cruce y un pisotón posibles.
+	if ((not is_flyer() and not _is_puff()) or kind == "tablizo") and absf(gap) <= spacing:
+		# Cuerpo a cuerpo y tela emisora: dejan de acercarse al llegar
+		# a alcance, no retroceden a más velocidad que Diego. Así se
+		# puede cruzar y pisar la tela cuando se alcanza su altura.
 		target.x = position.x
 	var bounds := _pursuit_limits()
 	target.x = clampf(target.x, bounds.x, bounds.y)
 	if _scarab:
 		target.y = clampf(target.y - 60.0, 509.0, 563.0)
+	elif kind == "tablizo":
+		# Exponer la cabeza a un doble salto en el banco inferior real.
+		# El guardia no baja sobre una recepción en curso: aguarda 0,35s
+		# de apoyo fijo. El movimiento real para descender conserva el
+		# barrido y las colisiones de _air_steer, no cruza dinteles.
+		var guard := _tactic == &"landing_guard"
+		var lower_budget := 170.0 if guard else 150.0
+		if guard and _stable_landing < 0.35:
+			target.y = position.y
+		else:
+			target.y = clampf(target.y - 90.0, _home.y - 86.0, _home.y + lower_budget)
 	elif is_flyer():
-		# La tela mantiene su cota en la galería; no cruza dinteles para
-		# bajar a otro mecanismo ni se teletransporta al héroe.
-		var rise := 22.0 if _tactic == &"landing_guard" else 86.0
-		target.y = clampf(target.y - 135.0, _home.y - rise, _home.y + rise)
+		target.y = clampf(target.y - 135.0, _home.y - 86.0, _home.y + 86.0)
 	else:
 		target.y = position.y
 	return target
 
 
 func _air_steer(goal: Vector2, speed: float, delta: float, pursuing := false) -> void:
+	var ceiling := _ruins_air_ceiling_y
+	if str(design.habitat) == "air" and is_finite(ceiling):
+		# La recuperación de Briznón restaura altura para su próximo
+		# picado, independientemente de dónde salte Diego. Al perseguir
+		# o preparar, la cota solo se mantiene o baja.
+		if pursuing and _scarab and action == Action.RECOVER:
+			goal.y = ceiling
+		elif pursuing:
+			ceiling = maxf(ceiling, position.y)
+		goal.y = maxf(goal.y, ceiling)
 	var offset := goal - position
 	var desired := offset.limit_length(speed * delta) / maxf(delta, 0.001)
 	# Llegada amortiguada: frente al giro de Diego se frena antes de girar.
@@ -361,6 +384,11 @@ func _air_steer(goal: Vector2, speed: float, delta: float, pursuing := false) ->
 	desired = desired.limit_length(sqrt(maxf(0.0, offset.length()) * 2.0 * accel))
 	velocity = velocity.move_toward(desired, accel * delta)
 	var movement := velocity * delta
+	if is_finite(ceiling) and movement.y < minf(0.0, ceiling - position.y):
+		# Frenar la componente ascendente en el límite físico, no
+		# corregir position después de mover ni alterar velocidad X.
+		movement.y = minf(0.0, ceiling - position.y)
+		velocity.y = 0.0
 	var bounds := _pursuit_limits()
 	if position.x < bounds.x:
 		movement.x = maxf(0.0, movement.x)
@@ -428,8 +456,11 @@ func _roam(delta: float) -> void:
 	if _ruins_homecoming:
 		behaviour = Behaviour.RETURN
 		var goal := _home if is_flyer() else Vector2(clampf(position.x, patrol.x, patrol.y), position.y)
+		if is_flyer() and is_finite(_ruins_air_ceiling_y):
+			goal.y = maxf(goal.y, _ruins_air_ceiling_y)
 		if position.distance_to(goal) <= 10.0:
 			_ruins_homecoming = false
+			_ruins_air_ceiling_y = -INF
 			_return_idle = 0.0
 			behaviour = Behaviour.PATROL
 		else:
@@ -444,6 +475,7 @@ func _roam(delta: float) -> void:
 				# Una pared, santuario o apoyo desaparecido impide retornar.
 				# Abandonar la orden, sin saltar al punto original.
 				_ruins_homecoming = false
+				_ruins_air_ceiling_y = -INF
 				_return_idle = 0.0
 				behaviour = Behaviour.PATROL
 				velocity.x = 0.0
@@ -710,7 +742,9 @@ func _prepare_plan() -> void:
 		_gallery_start = global_position
 		var x := clampf(aimed_at.x + 12.0 * _turn, PLAN.GALLERY_LIMITS.x, PLAN.GALLERY_LIMITS.y)
 		var y := clampf(ruins_last_feet.y - 7.0, 509.0, 592.0)
-		_gallery_end = Vector2(x, y)
+		# Si Diego salta por encima, el escarabajo cruza rasante;
+		# nunca convierte un picado en una subida teledirigida.
+		_gallery_end = Vector2(x, maxf(y, _gallery_start.y))
 		# Freno/abortado si para llegar habría que entrar en una pared.
 		if not _clear(_source(), _gallery_end - Vector2(0, _height * 0.53)):
 			_invalidate_plan()
@@ -797,7 +831,11 @@ func _run_strike(delta: float) -> void:
 func _gallery_path(u: float) -> Vector2:
 	# Trayectoria curvada que nace del reposo, desciende hacia el suelo y
 	# se estabiliza antes del regreso. Se compromete al despegar y no se modifica en vuelo.
-	return _gallery_start.lerp(_gallery_end, smoothstep(0.0, 1.0, u)) - Vector2(0, sin(PI * u) * 23.0)
+	var point := _gallery_start.lerp(_gallery_end, smoothstep(0.0, 1.0, u))
+	# Curva de picado: adelantar descenso con easing propio, sin el
+	# antiguo seno ascendente ni una corrección sobre la trayectoria.
+	point.y = lerpf(_gallery_start.y, _gallery_end.y, smoothstep(0.0, 0.82, u))
+	return point
 
 
 func _body_strike(attack: String, u: float, delta: float) -> void:
@@ -814,6 +852,8 @@ func _body_strike(attack: String, u: float, delta: float) -> void:
 	if not _scarab_blocked:
 		var previous_u := maxf(0.0, u - delta / duration)
 		var motion := _gallery_path(u) - _gallery_path(previous_u)
+		if is_finite(_ruins_air_ceiling_y):
+			motion.y = maxf(0.0, motion.y)
 		velocity = motion / delta
 		var hit := move_and_collide(motion)
 		_scarab_blocked = hit != null
@@ -1109,6 +1149,7 @@ func reset_awareness() -> void:
 	super.reset_awareness()
 	ruins_seen = false
 	ruins_memory = 0.0
+	_ruins_air_ceiling_y = -INF
 	ruins_last_seen = Vector2.ZERO
 	ruins_last_feet = Vector2.ZERO
 	ruins_perception_scans = 0

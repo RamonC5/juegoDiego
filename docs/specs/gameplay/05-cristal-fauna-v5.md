@@ -99,3 +99,28 @@ a 30 y 60 Hz en pantalla normal y compacta/espejada; comparar con el
 HEAD anterior y exigir una suelta más rápida, respuesta de salida
 correcta, contacto auténtico de un corazón al quedarse quieto, y
 contrajuego, recepción y reactivación reales sin ayudas artificiales.
+
+## V7 — fauna aérea alcanzable
+
+Pulsarra y Prismaleta buscan el plano de apoyo físico bajo la última
+posición visible de Diego, no un punto móvil sobre su cabeza al saltar.
+Sus pies planean a 55 y 67 px respectivamente sobre dicho apoyo; el
+sensor de pisotón conserva su tamaño, posición y daño anteriores. No
+ganan altura durante la persecución ni la preparación; pueden avanzar
+horizontalmente, descender y picar en un golpe comprometido. El techo
+de combate se fija cuando se adquiere visión, no sube por un salto
+del jugador ni tras una reorientación. Recuperación y retorno siguen el
+contrato común, sin trepar huyendo hasta una cota inalcanzable.
+
+El eco especial de 5-2 permanece ligado al pulso: ambas perchas y el
+tránsito físico por encima de las recepciones se conservan. Se elimina
+el ascenso ornamental de 24 px del carril de cruce, tanto a la ida
+como a la vuelta, y el anclaje se sitúa 15 px más bajo: su cabeza queda
+al alcance de un salto completo desde la terraza alta. Los soportes
+siguen libres y el vuelo no cambia
+la lógica ni el ritmo de las placas, sin depender del sonido.
+
+Validar el salto desde apoyo real, avance del animal mientras prepara,
+techo y pisotón con el sensor de la escena, y ambas recepciones desde
+las orillas de 5-2. No mover al enemigo ni desactivar su colisión;
+duraciones V6, geometría, número de ejemplares y arte se conservan.

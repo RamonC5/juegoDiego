@@ -145,3 +145,5 @@ Entrega versión y SHA base, rama, commits, PR contra main sin fusionar, inventa
 ## 26. Ejecución
 
 Empieza ahora. Tienes autorización para producir arte original, integrarlo, editar recursos, implementar shaders y animaciones, ampliar pruebas, crear commits y abrir la PR. Mantén Godot, arquitectura, contenido, físicas, controles, sonido, música, historia y funcionalidades. No te detengas tras el análisis, los espejos o un solo mundo. Continúa por tandas mientras haya trabajo viable. Ante una limitación, registra su causa y avanza con lo independiente. Evalúa la calidad por el resultado visible dentro del juego. Nunca afirmes comprobaciones que no has hecho.
+
+- **Vuelo de fauna V7:** [contrato de altura de combate](specs/gameplay/fauna-altura-combate-v7.md). No ganar altura para evitar a Diego; mantener sus ataques y un cuerpo alcanzable en las rutas. Coral mantiene nado libre.

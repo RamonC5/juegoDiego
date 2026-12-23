@@ -170,9 +170,10 @@ func _reactive_air_steer(goal: Vector2, speed: float, delta: float, accel: float
 
 
 func _reactive_air_goal(target: Vector2) -> Vector2:
-	# Pulsarra se aproxima a la altura de Diego para resonar; Prismaleta
-	# conserva espacio encima para plegar las alas y picar en diagonal.
-	var offset := 105.0 if kind == "pulsarra" else 122.0
+	# La copa de ambos cuerpos cabe dentro del salto desde el apoyo
+	# real: sus pies planean 55/67 px por encima del terreno, no 105/122
+	# por encima de los pies de Diego que están subiendo al saltar.
+	var offset := 55.0 if kind == "pulsarra" else 67.0
 	var desired := super._reactive_air_goal(target)
 	if kind in ["prismaleta", "pulsarra"]:
 		# La altura permite pasar por debajo y concede espacio al
@@ -180,7 +181,16 @@ func _reactive_air_goal(target: Vector2) -> Vector2:
 		# gesto como si un radio invisible los uniera.
 		var gap := target.x - global_position.x
 		desired.x = position.x + gap - signf(gap) * (22.0 if kind == "prismaleta" else 25.0)
-	desired.y = clampf(position.y + target.y - global_position.y - offset, _home.y - 95.0, _home.y + 105.0)
+	var support := PhysicsRayQueryParameters2D.create(target + Vector2(0, -2.0), target + Vector2(0, 180.0), TERRAIN_MASK)
+	support.exclude = [get_rid()]
+	var hit := get_world_2d().direct_space_state.intersect_ray(support)
+	var support_y := float(hit.position.y) if not hit.is_empty() else maxf(target.y, global_position.y + offset)
+	desired.y = clampf(position.y + support_y - global_position.y - offset, _home.y - 95.0, _home.y + 105.0)
+	# No subir para esquivar el salto de Diego. El techo común sigue
+	# vigente incluso cuando una plataforma elevada entra en la vista.
+	if action != Action.RECOVER:
+		desired.y = maxf(desired.y, position.y)
+	desired = _reactive_cap_air_goal(desired)
 	var next := global_position + (desired - position).limit_length(18.0)
 	if _receiver_protected(next) and not _receiver_protected(global_position):
 		return position
@@ -266,7 +276,7 @@ func _lock_body_path() -> void:
 		var width := echo_bridge.definition.bridge_rect.size.x
 		var towards_far := origin.x < echo_bridge.global_position.x + width * 0.5
 		var x := echo_bridge.global_position.x + width * (0.78 if towards_far else 0.22)
-		end = Vector2(x, echo_bridge.global_position.y + PLAN.ANCHOR_Y)
+		end = Vector2(x, maxf(origin.y, echo_bridge.global_position.y + PLAN.ANCHOR_Y))
 		_turn = signf(end.x - origin.x)
 		_direction = _turn
 		aimed_at = end - Vector2(0, _height * 0.53)
@@ -286,13 +296,9 @@ func _lock_body_path() -> void:
 	for i in range(1, PATH_STEPS + 1):
 		var u := float(i) / PATH_STEPS
 		var at := origin.lerp(end, u)
-		if _echo_bird():
-			# Arco de salida por encima de la recepción: no picar hacia
-			# el símbolo ni impedir fijar las cornisas elevadas.
-			at.y -= 24.0 * sin(PI * u)
-		elif is_flyer():
+		if not _echo_bird() and is_flyer():
 			at.y = origin.y + (end.y - origin.y) * sin(PI * 0.5 * u)
-		else:
+		elif not is_flyer():
 			# Las dos patas deben poder recibir el peso; no avisar un
 			# giro a través del foso o de una pared recién incorporada.
 			if not _supported(at) or not _can_approach_sanctuary(at):
@@ -364,7 +370,10 @@ func _body_strike(attack: String, u: float, delta: float) -> void:
 	if is_flyer():
 		# La colisión vuelve a comprobarse si una losa se mueve durante
 		# la maniobra. Sólo se barre el movimiento que se realizó.
-		_travel_air((get_parent() as Node2D).to_local(goal), 650.0, delta)
+		var local_goal := (get_parent() as Node2D).to_local(goal)
+		if not _echo_bird():
+			local_goal = _reactive_cap_air_goal(local_goal)
+		_travel_air(local_goal, 650.0, delta)
 	else:
 		var offset := goal.x - global_position.x
 		velocity.x = clampf(offset / maxf(delta, 0.001), -430.0, 430.0) if _can_step(signf(offset), absf(offset)) else 0.0

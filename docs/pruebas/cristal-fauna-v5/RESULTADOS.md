@@ -1,5 +1,45 @@
 # Cuevas de Cristal · fauna reactiva v5
 
+## V7 — alcance aéreo
+
+Base de la revisión: main `dc6fe60` (V6). Se reduce la separación de
+vuelo de Pulsarra y Prismaleta de 105/122 a 55/67 px por encima del
+apoyo físico bajo el último punto observado. El techo común corta el
+ascenso durante persecución/ataque y la inercia residual; no se cambia
+el tamaño ni la tolerancia del sensor de pisotón. La recuperación de
+Prismaleta conserva el límite de altura de despegue. El eco de 5-2
+atraviesa el vano sin el arco ascendente de 24 px y su percha queda
+15 px más baja, para que desde la terraza elevada se pueda alcanzar la
+cabeza con un salto completo. La geometría del puente no cambia.
+
+Prueba focal: `tools/tests/test_crystal_air_reachable.gd` carga las
+escenas nativas y comprueba saltos y pisotones reales en 5-1, además
+del enlace bidireccional del eco, silencioso, con alturas y apoyos
+medidos y sin modificar los estados de los enemigos. Resultado final:
+**30/30** a 60 Hz, normal 1280×720; **31/31** a 30 Hz, compacto 640×360,
+mandos táctiles, espejo y movimiento reducido. Ambos a volumen cero.
+
+| Plaza | Hz | Altura de salto (px) | Ascenso del enemigo (px) | Avance horizontal durante caza (px) | Pisotón / corazones |
+|---|---:|---:|---:|---:|---|
+| Prismaleta 5-1 #1 | 60 | 130,40 | 0 | 121,43 | real / 3 |
+| Pulsarra 5-1 #4 | 60 | 130,40 | 0 | 92,98 | real / 3 |
+| Prismaleta 5-1 #1 | 30 | 124,73 | 0 | 128,61 | real / 3 |
+| Pulsarra 5-1 #4 | 30 | 124,73 | 0 | 103,79 | real / 3 |
+
+El intento inicial de Pulsarra desde -175 px sí recibió daño por
+apurar mal la ventana de salto; se corrigió el punto de inicio del
+jugador a -135 px en ambos modos, sin tocar su IA ni inmunidad durante
+la maniobra. Verifica una oportunidad aprovechable de pisotón, no una
+victoria automática. La Prismaleta de eco #4 de 5-2 pasa de
+`(7260.4,400.0)` a `(7260.4,415.0)` sin cambiar patrulla ni índice.
+Ambos sentidos cruzan sin subir; se fija la placa elevada por contacto,
+la cota de la percha es alcanzable desde la terraza superior y se
+recorren los cinco apoyos en ambos sentidos con tres corazones. Se
+verifica pausa, rearme y que el puente sigue funcionando si se derrota
+la Prismaleta. La prueba compacta registra 1032 eventos táctiles, sin
+eje virtual ni acciones virtuales durante el recorrido del eco.
+Simulación headless en Godot 4.7.2, no prueba de un teléfono físico.
+
 Referencia negativa: main `1abda893` (#434), árbol `7ca08793`.
 Candidato: revisión de W5 que opta al motor reactivo del contrato v5,
 sin cambios de geometría, imágenes, índices de plaza ni jefes.

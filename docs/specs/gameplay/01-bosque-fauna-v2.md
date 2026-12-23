@@ -187,6 +187,35 @@ primera preparación hasta la salida, comparar contra el árbol exacto
 anterior, conservar postura, compromiso, seguimiento y esquiva legal
 tras la salida. No probar mediante llamada directa a funciones de IA.
 
+### 2.4. V7: Velaluz mantiene una cota alcanzable
+
+El vuelo de caza de Velaluz no debe huir verticalmente de un salto de
+Diego. Al adquirir visión legítima fijar su techo de combate en la
+posición física actual (Y local menor significa mayor altura).
+Durante observación, caza, preparación y memoria no ascender para
+perseguir al jugador: ajustar X y permitir descensos naturales.
+El picado sigue siendo descendente y se compromete físicamente como
+antes. Tras un picado ejecutado, la recuperación puede rearmar alas
+hasta la cota de despegue, nunca por encima del techo de adquisición.
+Un amago cancelado no concede ese ascenso. Vigilar la física e
+inercia, no sólo el objetivo de vuelo, sin teletransporte.
+En un carril obligatorio de lianas ya reservado, retirarse lateralmente
+a la salida física más próxima en lugar de elevarse para evitar a
+Diego; fuera de combate conservar patrulla, retirada y ala natural.
+Tras pérdida real de visión y memoria, volver al vuelo de patrulla y
+permitir una nueva adquisición; los faroles/reaparición limpian estado.
+
+Mantener la percepción reactiva, persecución horizontal y aceleración
+V5, preparación breve V6, picado no teledirigido, rechazo de trayectorias
+inesquivables en orillas, terreno y refugios. No modificar tamaños,
+ataques, colisiones de pisotón, salud, eliminación con piña ni
+Bananeco (perchado en rama, no volador de caza). Validar mediante saltos
+reales desde soporte de campaña, normal y compacto táctil espejo a
+30/60 Hz: Diego sube y puede superar la silueta y pisarla sin perder
+corazones mientras Velaluz no escala su objetivo al subir Diego.
+Comparar las mismas posiciones contra la referencia, sin modificar
+colisiones ni invocar métodos privados de derrota.
+
 ## 3. Modelo de decisión común, con personalidad por especie
 
 Implementar un perfil **exclusivo** de world_01 (escenas 1-1/1-2/1-3). Preferir un módulo dedicado que use las capacidades existentes de `BiomeEnemy`; las otras 35 especies, los ocho guardianes y las galerías quedan con su conducta anterior. No introducir pathfinding global ni un modelo generativo en ejecución. Máquina de estados controlable y reproducible:

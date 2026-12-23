@@ -76,3 +76,5 @@ aprobados en #436 quedan excluidos. Verificar reglas de fase,
 camino, llaves, faroles y jefe. Suite completa CI solo manual,
 APK rápida automática. No atribuir una simulación local a
 un móvil físico.
+
+La fauna aérea V7 respeta el [techo físico de combate y acceso al pisotón](fauna-altura-combate-v7.md), sin variar rapidez de V6.

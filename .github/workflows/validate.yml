@@ -1196,6 +1196,34 @@ jobs:
             done
           done
 
+      - name: Validar altura de combate aérea V7
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        shell: bash
+        run: |
+          set -euo pipefail
+          for fps in 30 60; do
+            for suite in test_forest_fauna_v7_air_ceiling test_ruins_air_ceiling test_ice_reactive_pursuit test_crystal_air_reachable test_swamp_air_combat_ceiling test_sky_air_ceiling test_volcan_air_ceiling; do
+              export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/fauna-v7.XXXXXX")"
+              log=".godot-logs/$suite-altura-v7-$fps.log"
+              args=("--ticks=$fps" "--fps=$fps")
+              options=()
+              if [[ "$suite" == test_ice_reactive_pursuit ]]; then args+=(--altitude-only); fi
+              if [[ "$fps" == 30 ]]; then
+                case "$suite" in
+                  test_forest_fauna_v7_air_ceiling|test_swamp_air_combat_ceiling) args+=(--compacto --espejo) ;;
+                  test_ruins_air_ceiling) options+=(SUPER_DIEGO_RUINS_AIR_COMPACT=1) ;;
+                  test_ice_reactive_pursuit) args+=(--touch --mirror) ;;
+                  test_crystal_air_reachable) options+=(CRYSTAL_FAUNA_COMPACT=1) ;;
+                  test_sky_air_ceiling) options+=(SUPER_DIEGO_SKY_FAUNA_COMPACT=1) ;;
+                  test_volcan_air_ceiling) options+=(SUPER_DIEGO_VOLCAN_REACTIVE_COMPACT=1) ;;
+                esac
+              fi
+              env "${options[@]}" timeout 360s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
+                --script "tools/tests/$suite.gd" -- "${args[@]}" 2>&1 | tee "$log"
+              if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
+            done
+          done
+
       - name: Capturar avisos encadenados y apertura de los ocho jefes
         if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         shell: bash

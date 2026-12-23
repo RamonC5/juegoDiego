@@ -1,4 +1,4 @@
-# Ruinas del Sol · Fauna inteligente, ataques naturales y persecución sostenida (v6)
+# Ruinas del Sol · Fauna inteligente, ataques naturales y persecución sostenida (v7)
 
 **Estado:** v3 propuesta documental del 23/12/2026; v4 revisión e implementación pedida a las 18:37 CET. Tras probar una versión del juego Ramón reiteró que las criaturas todavía no le seguían: deben acelerar al verlo, continuar siguiéndolo incluso cuando están a punto de atacar y hacerlo hasta que pierdan visión. La presente v5 aplica esa corrección visible en las tres aventuras.
 
@@ -42,6 +42,17 @@ La orden posterior de Ramón reduce la espera de los ataques normales, no el tie
 | Solrueda ida / retorno | 1,15 / 1,28 s | 0,759 / 0,845 s |
 
 El retorno de Solrueda es otra preparación completa. La espera de apoyo fijo de los guardias (0,35 s), las pausas de recuperación, protección de nichos y los movimientos reactivos de v5 no se reducen. En ambas direcciones el adversario sigue a Diego hasta perder visión, ajusta su último gesto y no produce daño en TELL. Mantener el movimiento físico al 100%, el giro y las evasiones reales; no sustituir una evasión por inmunidad ni visualizar trayectoria futura. Medir TELL→STRIKE en segundos físicos a 30/60, conservar la talla y el censo, y comparar con la misma plaza de `138ee908`. La latencia de respuesta del dispositivo real queda pendiente de prueba humana.
+
+### 0.3. V7 · La cota del vuelo no sirve para huir del salto de Diego
+
+En las tres aventuras, los vuelos reales de Tablizo (incluidos guardias de desembarque) y Briznón, escarabajo de la galería (variante histórica de Dunizco, no otra especie), fijan una cota física al primer avistamiento legítimo. Con visión o memoria conservadas, persiguen lateralmente, giran y pueden bajar; **no ascienden** al saltar Diego ni para esquivar su pisotón, y no sobrepasan esa cota inicial en ninguna preparación, compromiso o recuperación. La velocidad horizontal y las decisiones de V5 y la preparación abreviada V6 se conservan; no congelar el vuelo si se limita su componente vertical.
+
+- Tablizo mantiene la altura alcanzada o baja dentro de su corredor físico; ajusta la ranura del emisor al objetivo, no sube su cuerpo. La dirección del haz sigue comprometida solo al emitir. Los dos guardias conservan la espera de apoyo fijo y no castigan la losa móvil. La tela busca una cota aproximadamente 90 px por encima de los pies observados, con margen solo descendente de hasta 150 px desde su plaza (170 para un guardia de un banco inferior). La bajada de guardia requiere los mismos 0,35 s de apoyo fijo y no atraviesa sólidos. Al alcanzar la distancia de ataque no retrocede más rápido que Diego: se afirma lateralmente y permite que un doble salto o lanzamiento llegue a su cuerpo físico. No se agranda la caja del pisotón ni se alteran las recepciones.
+- Briznón compromete su descenso curvado al empezar el picado, sin el arco ascendente artificial: si Diego queda por encima, el vuelo es rasante, nunca hacia arriba. En recuperación puede regresar con aceleración física a la cota fijada, exclusivamente para recobrar la posición de ataque, no para perseguir el salto. En ningún caso se teletransporta ni se extiende su corredor ni pierde el nicho seguro.
+- Al extinguirse la memoria real, el retorno a la patrulla sigue respetando la cota hasta concluir físicamente o abandonar un retorno bloqueado. Después se recupera la pequeña oscilación ambiental ordinaria; el siguiente avistamiento adquiere su propia cota. El reinicio de todo el encuentro por farol mantiene la semántica histórica.
+- No se cambia Arcilón (terrestre/anclado), Dunizco terrestre, Pilastrón, Solrueda ni su salto o proyectil; tampoco sus tallas, plazas, golpes, alcance físico, colisión, gravedad, plataformas, agua, Escaral o los otros mundos. No se sustituyen movimientos por cambios de posición directa ni se aplica una restricción de vuelo a un salto terrestre.
+
+**Aceptación V7:** en bancos reales de 3-1/2/3, avistar y saltar con los mandos normales mientras se sigue a Diego; medir cota y avance físico en persecución/TELL y durante el picado/recuperación. Tolerancia de contacto con sólidos ≤1,2 px respecto al límite físico. Medir a 30/60, normal y compacto cuando el entorno lo permita; verificar que el jugador asciende y que no se ha anulado la movilidad horizontal de las criaturas. Comparar idénticas plazas con `dc6fe60` y registrar cualquier prueba incompleta; no declarar validación física en teléfono sin realizarla.
 
 ## 1. Objetivo de jugabilidad y límites
 
@@ -161,3 +172,5 @@ Pruebas históricas a conservar/adaptar: `test_ruins_tactical_routes.gd`, `test_
 Las cinco especies y la variante de galería perciben y deciden según Diego sin anunciarlo. Se distinguen por conducta corporal, no por HUD táctico. Apuntar durante el gesto y comprometer al actuar: los proyectiles, rayo, salto, onda y rueda son físicos, no prefijados con anticipación ni teledirigidos. El jugador puede evitarlos con mandos clásicos y rutas distintas sin necesidad de una diana, texto, cono o flecha, incluso en movimiento reducido y silencio. Todos los cuerpos conservan identidad, apoyo y talla; los ataques mayores se corresponden con su tamaño y mantienen un margen justo. La pirámide sigue gobernada por sus mecanismos reales, con las tres aventuras diferenciadas, secretos, llaves, faroles y Escaral intactos. Evidencias y resultados reproducibles, sin declarar validación humana o del APK hasta comprobarla. La evidencia nueva vive en [resultados v5](../../pruebas/ruinas-fauna-v5/RESULTADOS.md); la revisión anterior queda como antecedente en [resultados v4](../../pruebas/ruinas-fauna-v4/RESULTADOS.md). Ningún resultado afirma una validación humana o completa que no se haya efectuado.
 
 Evidencia específica de tiempos: [medición V6 de Ruinas](../../pruebas/ruinas-carga-v6/RESULTADOS.md).
+
+Evidencia específica de cota de vuelo: [V7 de Ruinas](../../pruebas/ruinas-vuelo-v7/RESULTADOS.md).

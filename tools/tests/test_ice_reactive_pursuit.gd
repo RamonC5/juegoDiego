@@ -164,6 +164,89 @@ func _turn_airborne() -> void:
 	await _end()
 
 
+func _air_height() -> void:
+	# La altura se mide en una plaza real, con doble salto y persecución.
+	# No se mueve el enemigo, nunca se asigna velocidad a Diego ni se invoca
+	# la función de derrota. Un rebote demuestra contacto físico del sensor.
+	var spec: Array=ICE_CASES[2]
+	var label:="4-1 Estalino · altura alcanzable"
+	if not await _start(spec) or not await _place_ice(spec[3],label):
+		await _end()
+		return
+	m.settings.automatic_run=true
+	hero.controls.automatic_run=true
+	var seen:=false
+	var acquisition:=enemy.global_position.y
+	for i in ceili(rate*3.0):
+		acquisition=enemy.global_position.y
+		await _ticks(1)
+		if _observes():
+			seen=true
+			break
+	if not _check(seen,label+" visión adquirida desde apoyo"):
+		await _end()
+		return
+	var origin_y:=hero.global_position.y
+	var highest_enemy:=enemy.global_position.y
+	var highest_hero:=origin_y
+	var crossed_top:=false
+	var second_jump:=false
+	var double_used:=false
+	var attempts:=1
+	var tracked_frames:=0
+	var travel_x:=0.0
+	var last_x:=enemy.global_position.x
+	var bounced:=[false]
+	hero.bounced.connect(func(): bounced[0]=true)
+	_jump()
+	for i in ceili(rate*4.8):
+		if not is_instance_valid(enemy) or not enemy.active:
+			break
+		# Acercarse de manera natural mientras está en la misma arena; no
+		# consultar la IA futura, ni saltar sobre una posición fabricada.
+		var gap:=enemy.global_position.x-hero.global_position.x
+		var demand:=clampf(gap*.035-hero.velocity.x*.002,-1.0,1.0)
+		_axis(demand)
+		# En el táctil clásico un cambio fuerte de arrastre desplaza el
+		# neutro. Levantar/reapoyar el dedo cuando no llega el eje pedido;
+		# nunca escribir el valor interno del controlador.
+		if tactile and absf(hero.controls.horizontal()-demand)>.18:
+			_axis(0.0)
+			_axis(demand)
+		if double_used and hero.is_on_floor():
+			if attempts>=3:
+				break
+			double_used=false
+			attempts+=1
+			_jump()
+		elif not double_used and hero.jumps_used==1 and hero.velocity.y>=-55.0 and not hero.is_on_floor():
+			_jump()
+			double_used=true
+			second_jump=true
+		await _ticks(1)
+		highest_hero=minf(highest_hero,hero.global_position.y)
+		if not is_instance_valid(enemy) or not enemy.active:
+			break
+		if float(enemy.get("reactive_memory"))>0.0:
+			highest_enemy=minf(highest_enemy,enemy.global_position.y)
+			tracked_frames+=1
+			travel_x+=absf(enemy.global_position.x-last_x)
+		crossed_top=crossed_top or hero.global_position.y<enemy._stomp.global_position.y-4.0
+		last_x=enemy.global_position.x
+		if hero.dead or hero.health<3:
+			break
+	_release()
+	_check(second_jump and origin_y-highest_hero>145.0,label+" doble salto de controles reales")
+	_check(tracked_frames>=ceili(rate*.18) and travel_x>12.0,label+" persecución horizontal conserva movimiento")
+	_check(highest_enemy>=acquisition-2.0,label+" no asciende por el salto de Diego")
+	_check(crossed_top,label+" jugador alcanza plano superior del sensor de pisotón")
+	_check(bool(bounced[0]) and (not is_instance_valid(enemy) or not enemy.active),label+" derrota por sensor físico, no por llamada directa")
+	_check(hero.health==3 and not hero.dead,label+" contrajuego sin daño")
+	print("ICE ALTITUD ",label," adquisición=",acquisition," mínima y enemigo=",highest_enemy,
+		" mínima y Diego=",highest_hero," pasos=",tracked_frames," viaje x=",travel_x," intentos=",attempts," rebote=",bounced[0]," hp=",hero.health)
+	await _end()
+
+
 func _loss_refuge() -> void:
 	var spec := [1,"patifilo",444.0,Vector2(340,600),-1.0]
 	var label := "4-1 retorno al claro inicial"
@@ -408,15 +491,23 @@ func _patrol_comparison() -> void:
 
 
 func _run() -> void:
+	var altitude_only:=false
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--fps="):rate=float(arg.trim_prefix("--fps="))
 		if arg=="--touch":tactile=true
 		if arg=="--mirror":mirror=true
 		if arg=="--baseline":_timing_baseline=true
+		if arg=="--altitude-only":altitude_only=true
 	Engine.physics_ticks_per_second=int(rate)
 	root.size=Vector2i(640,360) if tactile else Vector2i(1280,720)
 	root.content_scale_size=root.size
 	scratch="user://ice-reactive-%d-%d"%[OS.get_process_id(),Time.get_ticks_usec()]
+	await _air_height()
+	if altitude_only:
+		print("HIELO ALTITUD ",checks," comprobaciones, ",failures," fallos.")
+		await CLEANUP.flush(self)
+		quit(int(failures>0))
+		return
 	for spec in ICE_CASES:
 		await _moving_tell(spec,false)
 		await _moving_tell(spec,true)

@@ -29,7 +29,7 @@ No sustituye la aventura de balsas y mareas ni el encuentro con Manglón.
 |---|---|---|---|
 | Lodolapo | Carrera anfibia en suelo conectado, 300 px/s (265 mediano), acelera y sigue mientras infla papada. En 6-2 el ejemplar enterrado permanece anclado al vado; no finge caminar sobre agua. | Lengua a partir de la boca en dirección actual, recogiéndose. Nada de lengua flotante ni trayectoria anunciada. El anclado no emerge con pleamar, encima de la raíz o solapado con Diego. | Cambiar de lado antes de que suelte, saltar/retirarse después. |
 | Raizanco | Paso pesado 280 px/s (240 grande), arrastre de raíces y frenada antes de un borde. | Afianza las raíces y produce pisotón a ambos lados con alcance real; nunca aumenta HP para simular peligro de talla. | Salto temporal; reapertura mientras recoge raíces. |
-| Nenúflig | Vuelo 350 px/s, abandonar órbita y corregir lateral/altura legal de su carril mediante aleteo, incluso al preparar ráfaga. | Orientación a Diego en el último instante; corriente visible sólo al salir de las alas. | Esquiva vertical o lateral después de suelta, sin giro mágico del proyectil. |
+| Nenúflig | Vuelo 350 px/s; abandona órbita y corrige lateralmente, incluso al preparar ráfaga. No asciende por encima de su altura de adquisición al perseguir un salto de Diego. | Orientación a Diego en el último instante; corriente visible sólo al salir de las alas. | Esquiva vertical o lateral después de suelta, sin giro mágico del proyectil. El salto y doble salto de Diego pueden alcanzarle con el sensor de pisotón real. |
 | Turbiona | Nado 335 px/s dentro del canal, siguiendo profundidad y última posición. Nunca persigue por tierra ni golpea desde debajo de una cubierta. En 6-3 sólo la variante existente salta durante travesía real; acompaña por delante al tronco móvil, no se coloca bajo quien embarca. | Cola y burbujas localizadas se desplazan con el pez; torpedo sumergido o salto físico. La potencia y el arco se comprometen al salir con la velocidad actual del tronco, y se cancelan si la travesía deja de ser válida. Sin flechas, carril, destino pintado o aviso textual. | Cubierta física en 6-1/2, reposar al centro o frenar y esperar en 6-3, recuperación por el costado de la madera. |
 | Cascarisco | Marcha rápida con pinzas 280 px/s (250 mediano), pivota y sigue durante su preparación física para lanzar barro. | Terrón balístico desde la pinza, no teledirigido ni señalando futuro impacto. | Saltar o cambiar de lado tras suelta, pisotón durante recuperación. |
 
@@ -66,6 +66,12 @@ distinguir limitación por suelo, refugio o anclaje.
 - Turbiona reduce también el mínimo específico de preparación de torpedo (antes 1,18 s) y salto sobre tronco (1,25 s), mediante el mismo criterio común; el salto conserva margen adicional frente al torpedo. Su trayectoria se fija únicamente al salir, jamás al detectar a Diego. La madera sigue ofreciendo protección y el jugador puede volver al centro: no se acorta recuperación, ni gracia ni la emergencia ambiental del fango (1,24 s).
 - Verificar por tiempo físico a 30 y 60 Hz en plazas reales, no leyendo sólo los valores nominales: desde gesto hasta golpe, sin daño anticipado, persecución activa, refugios, salida y reentrada en agua y control de balsa. Sin nuevas señales de puntería.
 
+## Accesibilidad del vuelo reactivo
+
+- Nenúflig conserva la altura de adquisición como techo físico de la caza; baja si la geometría y el jugador lo permiten, pero no puede elevar ese techo al perseguir a Diego durante un salto o doble salto, ni al preparar, soltar o recuperar la ráfaga. La LOS y la orientación del ataque siguen respondiendo a la posición observada. Conserva el margen vertical de 133 px de su carril (respecto a los pies de Diego), que evita bloquear los pasos de las llaves, limitado por ese techo.
+- Volver a la órbita de autoría sólo después de perder visión y agotar la memoria de caza, sin trasladar el cuerpo a la fuerza. No alterar Turbiona: es fauna acuática, su torpedo y salto 6-3 requieren sus propias cotas de agua, balsa y marea.
+- Prueba física en una plaza de Nenúflig: Diego adquiere suelo real, provoca visión y realiza salto/doble salto con mandos; registrar cota mínima del cuerpo mientras hay visión o memoria, persecución horizontal y posibilidad real de alcanzar el sensor superior. A 30/60 Hz y mando clásico, no confundir hacerlo alcanzar geométricamente con un pisotón consumado.
+
 ## Aceptación
 
 - Escenas completas: inventario e IDs de los tres niveles, mismas tallas y
@@ -90,3 +96,5 @@ distinguir limitación por suelo, refugio o anclaje.
 [Véase el registro de pruebas y resultados](../../pruebas/pantano-fauna-v5/RESULTADOS.md).
 
 [Revisión del ritmo de ataque del 23/12](../../pruebas/pantano-fauna-v5/CARGA-23-DIC.md).
+
+[Prueba física del techo de vuelo y pisotón de Nenúflig](../../pruebas/pantano-fauna-v5/TECHO-VUELO-23-DIC.md).

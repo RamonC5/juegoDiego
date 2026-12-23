@@ -11,7 +11,7 @@ cornisa. No hay cambio en el controlador de Diego, vida, daño ni jefe.
 ## Comportamiento que debe sentirse
 
 En la pista, un animal tranquilo patrulla como antes. Cuando ve físicamente a
-Diego abandona el vaivén: acelera y ajusta rumbo y altura mientras prepara
+Diego abandona el vaivén: acelera y ajusta rumbo y descenso dentro de su cota mientras prepara
 la maniobra. Ni el extremo del paseo ni un cambio de cámara hacen olvidar
 una observación física válida. En terreno real se limita por apoyo, borde,
 muro, precipicio, farol y portón; nunca por un A/B ficticio. Al soltar,
@@ -35,7 +35,7 @@ mantienen lectura por forma y movimiento sin depender del color ni sonido.
 | Patifilo | 97 | 344 | Patina, orienta pico/aleta al blanco mientras sigue; ráfaga recta desde el pico al soltar. Saltar por arriba o mantener impulso. |
 | Copalud | 72 | 314 | Brincos cortos con avance durante preparación, manos orientadas al objetivo observado; dos bolas balísticas sin reajuste tras emisión. Salto y cambio de cota. |
 | Balumba | 58 | 290 (gigante 264) | Impulsos de coraza y giro pesado; abanico de tres trozos en el plano que realmente ocupa Diego, acoplado a la cáscara. Gigante conserva alcance y abanico más ancho de ventisca al nivel del hielo; saltar o ganar altura. |
-| Estalino | 90 | 370 | Planea hasta altura lateral legible, reajusta en el aire, desciende hacia el punto observado al comprometerse; sin teledirección después. Doble salto o seguir avanzando durante descenso. |
+| Estalino | 90 | 370 | Planea lateralmente sin subir por el salto de Diego, desciende hacia el punto observado al comprometerse; sin teledirección después. Puede esquivarse avanzando o vencerse con salto y pisotón real. |
 | Ventón | 48 | 266 | Zancada potente de gran masa; prepara puños mientras se aproxima, golpe breve sobre apoyo real. El salto y la repisa quedan libres. |
 
 ## Ritmo de ataque · revisión de carga
@@ -57,6 +57,27 @@ de Diego. Mantener el salto y la retirada sobre hielo como alternativas.
 La prueba debe medir tanto duración configurada como el tiempo real entre
 TELL y STRIKE a 30/60 Hz y comprobar seguimiento, compromiso único,
 oclusiones, protección y contrajuego con las ventanas más cortas.
+
+## Voladores alcanzables durante la caza
+
+Estalino es el único volador de hábitat `air` del Hielo. En el instante de
+adquirir visión fija su cota superior de combate a la altura propia real
+(no a la cabeza ni a los pies de Diego). Mientras persigue, prepara o
+recuerda al jugador, ningún salto de Diego eleva esa cota. Se conserva el
+rumbo lateral, el descenso comprometido y el regreso desde el picado hasta
+la altura inicial alcanzable. La patrulla vuelve a su ruta propia al
+perder la percepción, sin acumular altura de saltos anteriores. Si el
+jugador está demasiado alto para un picado válido, Estalino recoloca el
+rumbo o espera un ángulo de descenso; no asciende para inventarlo.
+
+Con los controles habituales, el jugador debe alcanzar el plano superior
+de contacto y poder pisar el animal mientras cae. No ampliar el sensor
+ni disminuir su salud artificialmente: el contrajuego proviene del techo
+real del cuerpo. El tiempo de preparación V6, geometría del picado, velocidad
+horizontal, aviso corporal y protección de bancos de nieve permanecen.
+Comprobar el salto real y el techo de combate en 4-1, tanto con teclado
+virtual como con controles táctiles espejo; instrumentar el rebote sin
+invocar la derrota privada ni asignar velocidades del actor.
 
 ## Protección de la ruta
 
@@ -81,3 +102,5 @@ honestos de medición: no atribuir un ensayo local a un móvil físico.
 Evidencia local de implementación: [mediciones y pruebas](../../pruebas/hielo-fauna-v5/RESULTADOS.md).
 
 Evidencia de la revisión de carga: [comparativa de tiempos](../../pruebas/hielo-carga-v6/RESULTADOS.md).
+
+Evidencia de altura alcanzable: [pisotón físico y techo de combate](../../pruebas/hielo-altitud-v7/RESULTADOS.md).

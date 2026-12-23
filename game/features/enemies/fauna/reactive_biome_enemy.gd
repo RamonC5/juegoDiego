@@ -25,12 +25,18 @@ var _reactive_terminal_local := INF
 var _reactive_terminal_body := INF
 var _reactive_earliest_local := -INF
 var _reactive_earliest_world := -INF
+# V7: cota local del primer avistamiento. No es el centro de Diego.
+var reactive_air_ceiling_y := -INF
+var _reactive_air_ceiling_enabled := false
 
 
 func _ready() -> void:
 	super._ready()
 	var stage := get_parent() as ForestStage
 	if stage != null:
+		_reactive_air_ceiling_enabled = stage._authored_campaign and stage.DEFINITION.level_number in [1,2,3] \
+			and stage.DEFINITION.world_id in ["world_04", "world_05", "world_06", "world_07", "world_08"] \
+			and str(design.get("habitat", "ground")) == "air"
 		_reactive_terminal_local = stage.DEFINITION.goal.x - 200.0
 		_reactive_terminal_x = stage.to_global(Vector2(_reactive_terminal_local, 0.0)).x
 		var budget := maxf(105.0, float(design.reach))
@@ -113,6 +119,8 @@ func can_see_player() -> bool:
 func _reactive_remember() -> void:
 	if not reactive_seen and reactive_memory <= 0.0:
 		_reactive_reaction_left = REACTIVE_REACTION
+		if _reactive_air_ceiling_enabled and not _reactive_scripted() and (not _reactive_returning or not is_finite(reactive_air_ceiling_y)):
+			reactive_air_ceiling_y = position.y
 	reactive_seen = true
 	reactive_last_seen = _player_center()
 	reactive_last_feet = player.global_position
@@ -231,9 +239,39 @@ func _reactive_ground_steer(goal_x: float, speed: float, delta: float, accel: fl
 	move_and_slide()
 
 
+## V7. Y aumenta hacia abajo: nunca perseguir el salto ascendiendo.
+## El gesto/lanzamiento usa su orientación real y puede bajar. Tras un picado
+## se permite recuperar únicamente la cota del despegue, no la del héroe.
+## Perder momentáneamente la visión no crea un techo nuevo.
+func _reactive_air_limit_y() -> float:
+	if not _reactive_air_ceiling_enabled or _reactive_scripted() or not is_finite(reactive_air_ceiling_y):
+		return -INF
+	if reactive_memory <= 0.0 and action != Action.STRIKE:
+		return -INF # regreso físico al corredor original tras perderlo
+	if action == Action.RECOVER:
+		return maxf(reactive_air_ceiling_y, position.y + takeoff.y - global_position.y)
+	return maxf(reactive_air_ceiling_y, position.y)
+
+
+func _reactive_cap_air_goal(goal: Vector2) -> Vector2:
+	return Vector2(goal.x, maxf(goal.y, _reactive_air_limit_y()))
+
+
+func _reactive_cap_air_motion(motion: Vector2) -> Vector2:
+	var cap := _reactive_air_limit_y()
+	# No teletransportar ni empujar hacia abajo si un escenario cambió:
+	# sólo recortar el ascenso real, incluida la inercia residual.
+	return Vector2(motion.x, maxf(motion.y, minf(0.0, cap - position.y)))
+
+
+func _travel_air(goal: Vector2, speed: float, delta: float) -> void:
+	super._travel_air(_reactive_cap_air_goal(goal), speed, delta)
+
+
 func _reactive_air_steer(goal: Vector2, speed: float, delta: float, accel: float = 1200.0) -> void:
 	reactive_domain = _reactive_body_span()
-	var target := Vector2(clampf(goal.x, reactive_domain.x, reactive_domain.y), goal.y)
+	var capped := _reactive_cap_air_goal(goal)
+	var target := Vector2(clampf(capped.x, reactive_domain.x, reactive_domain.y), capped.y)
 	var offset := target - position
 	var desired := offset.normalized() * minf(speed, sqrt(2.0 * maxf(100.0, accel) * offset.length()))
 	velocity = velocity.move_toward(desired, accel * delta)
@@ -248,6 +286,7 @@ func _reactive_air_steer(goal: Vector2, speed: float, delta: float, accel: float
 		motion.x = minf(0.0, motion.x)
 	else:
 		motion.x = clampf(position.x + motion.x, reactive_domain.x, reactive_domain.y) - position.x
+	motion = _reactive_cap_air_motion(motion)
 	var before := global_position
 	if _can_approach_sanctuary(global_position + motion):
 		move_and_collide(motion)
@@ -292,6 +331,7 @@ func _reactive_return(delta: float) -> void:
 	if position.distance_to(goal) < 8.0 or _reactive_return_idle >= 0.85:
 		_reactive_returning = false
 		_reactive_return_idle = 0.0
+		reactive_air_ceiling_y = -INF
 		behaviour = Behaviour.PATROL
 
 
@@ -499,6 +539,7 @@ func reset_awareness() -> void:
 	reactive_last_feet = Vector2.ZERO
 	reactive_seen_velocity = Vector2.ZERO
 	reactive_scans = 0
+	reactive_air_ceiling_y = -INF
 	_reactive_scan_left = 0.0
 	_reactive_reaction_left = 0.0
 	_reactive_turn_left = 0.0

@@ -387,6 +387,8 @@ func _echo_crossing() -> void:
 	var ceiling := bridge.position.y - 145.0
 	_check(path.size() >= 10 and path[-1].x - path[0].x > 205.0 and Array(path).all(func(p: Vector2): return p.y < ceiling),
 		"el vuelo recorre más de 205px sobre las terrazas, sin invadir las recepciones")
+	_check(path.size() >= 2 and Array(path).all(func(p: Vector2): return p.y >= path[0].y - 0.1),
+		"el eco cruza sin ganar altura ni escapar de un salto")
 	await _wait_recover(actor)
 	_check(actor.strike_count > 0 and hero.health == 3 and actor.global_position.distance_to(path[-1]) < 8.0,
 		"la onda produce un vuelo físico y deja libre la recepción sin castigar a quien espera abajo")
@@ -419,6 +421,10 @@ func _echo_crossing() -> void:
 		farther = farther and await _jump_to_deck(x, decks[piece], bridge)
 		if not farther:
 			break
+		if piece == 2:
+			var full_jump_reach := hero.tuning.jump_speed * hero.tuning.jump_speed / (2.0 * hero.tuning.gravity)
+			_check(hero.global_position.y - actor._stomp.global_position.y <= full_jump_reach + actor._stomp.top_tolerance,
+				"la cota real de la percha queda al alcance vertical desde la terraza superior")
 	var right := bridge.to_global(bridge.call("shore_point", -1))
 	if _check(farther and await _walk_to(right.x + 82.0) and hero.health == 3,
 		"travesía completa hacia la otra orilla, fauna y colisiones activas, tres corazones intactos"):
@@ -430,6 +436,8 @@ func _echo_crossing() -> void:
 			"la primera pisada de la orilla opuesta emite el retorno y anuncia otro vuelo"):
 			_check(_reverse_path[-1].x < _reverse_path[0].x - 190.0,
 				"al volver, el murciélago vuela de su nueva percha en sentido contrario")
+			_check(Array(_reverse_path).all(func(p: Vector2): return p.y >= _reverse_path[0].y - 0.1),
+				"el eco de regreso tampoco gana altura")
 			_check(hero.health == 3 and _reverse_end.distance_to(_reverse_path[-1]) < 8.0 and actor.strike_count == 2,
 				"la vuelta queda libre sin exigir esquiva ciega ni volver a disparar el eco")
 			var reverse_receiver := int(bridge.call("reception_index"))

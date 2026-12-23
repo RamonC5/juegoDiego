@@ -17,11 +17,11 @@ detección sobran: los gestos del personaje y la física dan información sufici
 
 | Especie | Caza (px/s objetivo; patrulla original) | Preparación natural, compromiso y evasión |
 |---|---:|---|
-| Cometín | 370; 114 | Al mover sus alas busca diagonal por encima y al lado del Diego observado, reajusta altura y lado durante el batido. Morro y alas se inclinan; sólo al despegar se fija una diagonal limitada por el espacio real, sin curva dibujada ni corrección posterior. Sigue caza al salir del picado. Deja vía baja/alta y nunca bloquea aterrizaje. |
+| Cometín | 370; 114 | Al mover sus alas busca diagonal al lado del Diego observado, ajusta el descenso sin subir por encima de la altura de adquisición. Morro y alas se inclinan; sólo al salir se fija una diagonal descendente limitada por el espacio real, sin curva dibujada ni corrección posterior. Sigue caza al salir del picado. Deja vía baja/alta y nunca bloquea aterrizaje. |
 | Nubalto | 350; 109 | Orejas y patas impulsan una caza terrestre sobre la misma isla; orienta y prepara mientras avanza. Salto físico con origen y lado actual; el sentido se fija al despegar, recupera apoyo y sigue si lo ve. |
 | Giravela | 380; 107 | Pie y vela aceleran sobre terreno, giran al cambiar Diego de sentido. Inclinación de vela antes de carrera recta; la carrera no gira, se frena en límite real del muelle. |
 | Trompaviento | 305; 85 | Camina más deprisa para situar su fuelle a distancia, sin salirse de la plataforma. Hincha y orienta la boca al carril horizontal del héroe observado; suelta ráfaga recta desde el cuerpo real, sin apuntar detrás. Si no tiene carril al soltar, continúa acechando. |
-| Paracaidita | 345; 76 | Se recoloca lateralmente y en altura sobre el héroe observado; recoge pies/tirantes y pliega canopia al caer. Compromete una caída vertical sólo si existe carril de intercepción actual. Vuelve a abrir la tela, remonta con velocidad física y reanuda caza. |
+| Paracaidita | 345; 76 | Se recoloca lateralmente y si procede desciende hacia el héroe observado; recoge pies/tirantes y pliega canopia al caer. Compromete una caída vertical sólo si existe carril de intercepción actual. Vuelve a abrir la tela y puede recuperar su cota de salida con velocidad física, nunca superar la de adquisición mientras dure el encuentro. |
 
 Los objetivos son velocidad de locomoción, no teletransporte; curva de aceleración,
 frenada y separación táctica evitan atravesar al jugador. La marcha y carrera
@@ -104,3 +104,29 @@ a mando completo, la recuperación, la maniobra de vela y la ruta con
 fauna viva.
 
 Evidencia de esta revisión: [contraste de duración](../../pruebas/cielo-carga-v6/RESULTADOS.md).
+
+## Revisión de altura del combate aéreo
+
+El jugador debe poder superar al volador y atacarlo desde arriba. Cometín
+y Paracaidita fijan una cota superior al adquirir visión; durante la
+persecución observan los cambios de posición, pero el salto, planeo o
+cambio de cota de Diego no elevan ese techo ni provocan remontada tras
+un descenso. La limitación afecta al
+objetivo de vuelo y al desplazamiento físico (incluida la inercia) durante
+aproximación, preparación, compromiso y rearme. Pueden descender y
+durante el rearme sólo recuperar hasta la cota de salida, nunca por encima
+de la cota fijada, con sus colisiones y velocidad normales;
+no se congela la persecución lateral ni se modifica el pisotón. Tras
+terminar la investigación y regresar a la patrulla natural, una nueva
+adquisición puede fijar una cota correspondiente a ese encuentro.
+
+El cruce ambiental de los tres Cometines de vela se mantiene: su ruta
+descendente y retorno al punto propio no dependen de la altura de Diego.
+No se amplía la zona de caza ni se invade un refugio, corriente o banco de
+aterrizaje. Nubalto, Giravela y Trompaviento conservan sus movimientos de
+suelo, incluidos sus saltos de ataque. Verificar a 30/60 Hz el ascenso real
+del héroe y la cota alcanzada del cuerpo enemigo, la persecución lateral,
+la recuperación y el contacto de pisotón con sensor existente; conservar
+la lectura natural del gesto y la duración abreviada de v6.
+
+Evidencia: [salto, cota y pisotones reales](../../pruebas/cielo-carga-v6/ALTURA.md).

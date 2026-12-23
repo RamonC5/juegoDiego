@@ -72,6 +72,8 @@ var forest_attack_plan: Dictionary = {}
 var forest_tongue_width := 12.0
 var _forest_seen_velocity := Vector2.ZERO
 var _forest_seen_foot_offset := 44.0
+# V7: cota local Y capturada al adquirir; Y menor significa mayor altura.
+var _forest_air_ceiling_y := -INF
 var _forest_scan_remaining := 0.0
 var _forest_notice := 0.0
 var _forest_turn_hold := 0.0
@@ -1157,6 +1159,7 @@ func _forest_perceive() -> bool:
 
 
 func _forest_forget() -> void:
+	_forest_air_ceiling_y = -INF
 	forest_seen = false
 	forest_last_seen = Vector2.ZERO
 	_forest_seen_velocity = Vector2.ZERO
@@ -1188,6 +1191,8 @@ func _forest_scan(delta: float) -> bool:
 	var was_tracking := forest_seen or forest_memory > 0.0
 	forest_seen = _forest_perceive()
 	if forest_seen:
+		if not was_tracking and kind == "velaluz" and is_flyer():
+			_forest_air_ceiling_y = position.y
 		forest_last_seen = player.body_collision.global_position
 		_forest_seen_foot_offset = player.global_position.y - forest_last_seen.y
 		_forest_seen_velocity = player.velocity
@@ -1198,6 +1203,8 @@ func _forest_scan(delta: float) -> bool:
 		_forest_sampled_plan.clear()
 		if player.dead or player.celebrating or not _forest_target_allowed(player.global_position):
 			forest_memory = 0.0 # Refugio/reaparición cancela también la investigación.
+		if forest_memory <= 0.0 and action != Action.STRIKE:
+			_forest_air_ceiling_y = -INF
 	return true
 
 
@@ -1277,10 +1284,20 @@ func _forest_yield_rope(delta: float) -> bool:
 	var area := _forest_rope_envelope(crossing)
 	if global_position.x + _half_width < area.position.x or global_position.x - _half_width > area.end.x:
 		return false
-	# Retirada física hacia el aire libre por encima del arco. No mover
-	# por teleport, cambiar la capa del ave ni conceder inmunidad a Diego.
-	var safe_y := minf(global_position.y, area.position.y - 6.0)
-	_travel_air(position + Vector2(0.0, safe_y - global_position.y), maxf(260.0, float(design.speed)), delta)
+	# Si ya ha adquirido a Diego, no escapar ascendiendo al saltar éste
+	# a una cuerda. Dejar libre el carril por su lado más próximo,
+	# conservando colisión y cota. Fuera de combate conserva la retirada
+	# aérea de patrulla. No se altera daño ni inmunidad.
+	var speed := maxf(260.0, float(design.speed))
+	if is_finite(_forest_air_ceiling_y):
+		var left := area.position.x - _half_width - 8.0
+		var right := area.end.x + _half_width + 8.0
+		var exit_x := left if absf(global_position.x - left) <= absf(global_position.x - right) else right
+		var local_exit := clampf(position.x + exit_x - global_position.x, pursuit_bounds.x, minf(pursuit_bounds.y, _forest_terminal_limit))
+		_travel_air(Vector2(local_exit, position.y), speed, delta)
+	else:
+		var safe_y := minf(global_position.y, area.position.y - 6.0)
+		_travel_air(position + Vector2(0.0, safe_y - global_position.y), speed, delta)
 	return true
 
 
@@ -1467,10 +1484,10 @@ func _forest_react(delta: float, pace := 1.0) -> void:
 		_forest_fly(delta, Vector2(perch_x, perch_y), speed)
 		return
 	if kind == "velaluz":
-		# El volador ya no está atado a una sinusoidal ni a 165 píxeles
-		# del inicio. Busca una cota por encima de Diego DENTRO de la
-		# geometría existente, sin invadir las lianas. Si una pared lo
-		# separa, la colisión/rayo manda sobre el objetivo.
+		# Persigue horizontalmente y puede descender hacia Diego.
+		# Nunca persigue su salto hacia arriba ni se eleva para esquivar.
+		# Después de un picado real se permite rearmar hasta su cota
+		# de salida, limitada por la adquisición de este encuentro.
 		var target := position + forest_last_seen - global_position
 		var bank := _forest_on_vine_bank(forest_last_seen + Vector2(0, _forest_seen_foot_offset))
 		if bank:
@@ -1484,7 +1501,12 @@ func _forest_react(delta: float, pace := 1.0) -> void:
 			x_goal = position.x
 		var x := clampf(x_goal, pursuit_bounds.x, minf(pursuit_bounds.y, _forest_terminal_limit))
 		var altitude := target.y - (maxf(160.0, reach * 0.64) if bank else maxf(78.0, reach * 0.40)) + _height * 0.53
-		_forest_fly(delta, Vector2(x, maxf(52.0, altitude)), speed)
+		var lowest_allowed_y := position.y
+		if action == Action.RECOVER and forest_plan_locked and str(forest_attack_plan.get("kind", "")) == "dive":
+			var launch_y := position.y + takeoff.y - global_position.y
+			lowest_allowed_y = minf(position.y, launch_y)
+		var flight_y := maxf(52.0, maxf(altitude, maxf(_forest_air_ceiling_y, lowest_allowed_y)))
+		_forest_fly(delta, Vector2(x, flight_y), speed)
 		return
 	# Acoplar velocidad a la retirada real de Diego: cuando conserva
 	# distancia pero se aleja corriendo, mantener paso. Si se aproxima,
@@ -1581,6 +1603,11 @@ func _forest_fly(delta: float, target: Vector2, speed: float) -> void:
 	var desired_velocity := offset.normalized() * minf(speed, sqrt(offset.length() * 2.0 * acceleration))
 	velocity = velocity.move_toward(desired_velocity, acceleration * delta)
 	var motion := velocity * delta
+	if kind == "velaluz" and is_finite(_forest_air_ceiling_y):
+		# Tampoco la inercia vertical puede cruzar el techo o comenzar
+		# un ascenso cuando el objetivo de persecución no lo requiere.
+		var min_y := maxf(_forest_air_ceiling_y, minf(position.y, target.y))
+		motion.y = maxf(motion.y, min_y - position.y)
 	if motion.dot(offset) > 0.0 and motion.length() > offset.length():
 		motion = offset
 	# Respetar suelo/techo, extensión, protección de farol y cruce antes
@@ -1859,6 +1886,8 @@ func _forest_body_attack(delta: float) -> void:
 			var desired_velocity := direction * minf(speed, sqrt(distance * 2.0 * 2000.0))
 			velocity = velocity.move_toward(desired_velocity, 2000.0 * delta)
 			var motion := velocity.limit_length(distance / maxf(delta, 0.001)) * delta
+			if kind == "velaluz" and is_finite(_forest_air_ceiling_y):
+				motion.y = maxf(0.0, motion.y) # El picado comprometido sólo desciende.
 			var from := global_position
 			if not _forest_vine_path_allowed(from + motion):
 				# Si se ha ocupado el arco durante un aviso previo, el ave
