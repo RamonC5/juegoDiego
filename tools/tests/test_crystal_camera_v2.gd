@@ -234,6 +234,41 @@ func _shore_case(phase:int) -> void:
 	if paused:
 		paused=false
 
+func _gap_case(phase:int) -> void:
+	var bridge:=stage.bridges[0]
+	var lip:float=bridge.position.x
+	await _place(Vector2(lip-68.0,bridge.position.y))
+	if not hero.is_on_floor():
+		_check(false,"borde previo al hueco físico")
+		return
+	_axis(0.9)
+	_jump(true)
+	var empty:=0
+	var false_floor:=0
+	for i in 95:
+		await _ticks(1)
+		if i==12:
+			_jump(false)
+		if i==22 and not hero.is_on_floor():
+			_jump(true)
+		if i==34:
+			_jump(false)
+		if hero.position.x>lip+22.0 and not hero.is_on_floor():
+			var ray:=PhysicsRayQueryParameters2D.create(hero.global_position-Vector2(0,8),hero.global_position+Vector2(0,265),1,[hero.get_rid()])
+			var actual:=stage.get_world_2d().direct_space_state.intersect_ray(ray)
+			if actual.is_empty():
+				empty+=1
+				if "_crystal_camera_preview" in game:
+					false_floor+=int(game._crystal_camera_preview.ground_landing_point.is_finite())
+			if empty>=4:
+				break
+		if hero.dead:
+			break
+	_stop_input()
+	_check(empty>=4 and false_floor==0,"hueco real no inventa suelo (%d/%d)"%[empty-false_floor,empty])
+	await _place(Vector2(lip-94.0,bridge.position.y))
+	_check(hero.is_on_floor() and _hero_visible(),"vuelta desde hueco conserva encuadre")
+
 func _geode_case(phase:int) -> void:
 	var room:=stage.get_node_or_null("CrystalResonance") as Node2D
 	_check(is_instance_valid(room),"geoda real")
@@ -308,6 +343,7 @@ func _run() -> void:
 					_check(game._reward_toast.mouse_filter==Control.MOUSE_FILTER_IGNORE and not pad.excluded_controls.has(game._reward_toast),"aviso compacto no roba gesto")
 				await _ground_case(phase)
 				await _shore_case(phase)
+				await _gap_case(phase)
 				await _geode_case(phase)
 				_stop_input()
 				game.process_mode=Node.PROCESS_MODE_DISABLED
