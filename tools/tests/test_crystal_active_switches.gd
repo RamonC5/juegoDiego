@@ -204,6 +204,7 @@ func _exercise(phase:int,index:int)->bool:
 	check(not paused and is_instance_valid(current_scene) and current_scene.get("page")==&"map",label+" vuelve al mapa")
 	check(refs.all(func(w:WeakRef):return w.get_ref()==null),label+" actores, losas y mecanismo liberados")
 	check(get_node_count()==map_nodes,label+" mapa conserva nodos")
+	check(not ResourceLoader.has_cached("res://game/assets/textures/remaster/world5.webp"),label+" atlas W5 liberado al volver")
 	check(FileAccess.get_file_as_string("user://progress.json")==saved_bytes,label+" guardado anterior intacto")
 	_sample("mapa "+label)
 	return true

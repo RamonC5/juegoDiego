@@ -337,6 +337,8 @@ func _run() -> void:
 				pad.refresh()
 				_isolate()
 				_tag="5-%d %dx%d %s"%[phase,size.x,size.y,mode]
+				var background:=game.backdrop.background as AtlasTexture
+				_check(is_instance_valid(background) and background.region.size.y<260.0,"calzada pintada fuera del atlas jugable (solo W5)")
 				_take_capture=mode=="normal"
 				await _ticks(15)
 				if root.size.y<440:
@@ -346,10 +348,8 @@ func _run() -> void:
 				await _gap_case(phase)
 				await _geode_case(phase)
 				_stop_input()
-				game.process_mode=Node.PROCESS_MODE_DISABLED
-				current_scene=null
-				await CLEANUP.flush(self)
-				game.queue_free()
+				await CLEANUP.retire_scene(self,game)
+				game=null
 				paused=false
 				await _ticks(5)
 	for suffix in [".c",".c.bak",".c.tmp"]:
