@@ -876,15 +876,23 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/cristal-resonancia"/{normal,compacto}
+          # El contrato adversario completo se ejecuta en headless arriba.
+          # Para capturas usar la sonda GL de arte, sin reubicar al héroe en
+          # el mismo tick tras pausa (la base ya reproduce self_list.h:46).
+          mkdir -p "$RUNNER_TEMP/cristal-resonancia"/{fija,compacto}
           export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/crystal-render.XXXXXX")"
-          CRISTAL_QA_PRIMERO=1 LIBGL_ALWAYS_SOFTWARE=1 timeout 420s xvfb-run -a "$GODOT_BIN" \
+          CRYSTAL_VISUAL_FIXED=1 LIBGL_ALWAYS_SOFTWARE=1 timeout 420s xvfb-run -a "$GODOT_BIN" \
             --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 30 --path . \
-            --script tools/tests/test_crystal_revision_adversarial.gd -- "$RUNNER_TEMP/cristal-resonancia/normal" 2>&1 | tee .godot-logs/crystal-render-normal.log
+            --script tools/tests/capture_crystal_visual.gd -- "$RUNNER_TEMP/cristal-resonancia/fija" 2>&1 | tee .godot-logs/crystal-render-fixed.log
           export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/crystal-render.XXXXXX")"
-          CRISTAL_QA_PRIMERO=1 CRISTAL_QA_COMPACTO=1 CRISTAL_QA_ESPEJO=1 LIBGL_ALWAYS_SOFTWARE=1 timeout 420s xvfb-run -a "$GODOT_BIN" \
+          CRYSTAL_VISUAL_COMPACT=1 LIBGL_ALWAYS_SOFTWARE=1 timeout 420s xvfb-run -a "$GODOT_BIN" \
             --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 30 --path . \
-            --script tools/tests/test_crystal_revision_adversarial.gd -- "$RUNNER_TEMP/cristal-resonancia/compacto" 2>&1 | tee .godot-logs/crystal-render-compact.log
+            --script tools/tests/capture_crystal_visual.gd -- "$RUNNER_TEMP/cristal-resonancia/compacto" 2>&1 | tee .godot-logs/crystal-render-compact.log
+          export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/crystal-render.XXXXXX")"
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 300s xvfb-run -a "$GODOT_BIN" \
+            --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 30 --path . \
+            --script tools/tests/test_crystal_visual_contract.gd 2>&1 | tee .godot-logs/crystal-render-contract.log
+          cp .godot-logs/crystal-render-contract.log "$RUNNER_TEMP/cristal-resonancia/contrato.log"
           if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' .godot-logs/crystal-render-*.log; then exit 1; fi
 
       - name: Guardar capturas de Cristal

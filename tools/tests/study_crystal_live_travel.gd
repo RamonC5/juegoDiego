@@ -49,6 +49,8 @@ func _run()->void:
 		return
 	_csv.store_line("phase,frame,sim_s,x,y,vx,vy,floor,support_x,support_y,support_w,support_h,cam_x,cam_y,zoom_x,mechanism,site,warning,paused,health,invulnerability,draw_calls,render_objects,total_objects,nodes,resources,orphans,static_MiB,texture_MiB,video_MiB,frame_ms,process_ms,physics_ms,physics_active,physics_pairs,physics_islands")
 	DirAccess.make_dir_recursive_absolute("user://cristal-travel-captures")
+	if OS.get_environment("CRISTAL_TRAVEL_GRAY")=="1":
+		_install_monochrome()
 	RenderingServer.frame_post_draw.connect(_drawn)
 	_start_nodes=get_node_count()
 	_start_orphans=roundi(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
@@ -56,6 +58,26 @@ func _run()->void:
 	await super._run()
 	_csv.flush()
 	_csv.close()
+
+
+func _install_monochrome()->void:
+	# La imagen realmente presentada al jugador es monocroma; no se
+	# altera el shader de producción, no se interceptan pulsaciones.
+	var layer:=CanvasLayer.new()
+	layer.name="SondaMonocroma"
+	layer.layer=200
+	layer.process_mode=Node.PROCESS_MODE_ALWAYS
+	root.add_child(layer)
+	var screen:=ColorRect.new()
+	screen.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var shader:=Shader.new()
+	shader.code="shader_type canvas_item; render_mode unshaded; uniform sampler2D screen_texture : hint_screen_texture, filter_nearest; void fragment(){ vec3 src=texture(screen_texture, SCREEN_UV).rgb; float g=dot(src,vec3(.299,.587,.114)); COLOR=vec4(g,g,g,1.0); }"
+	var material:=ShaderMaterial.new()
+	material.shader=shader
+	screen.material=material
+	layer.add_child(screen)
+	print("CRISTAL TRAVEL: imagen monocroma en CanvasLayer de prueba (no producción)")
 
 
 func _configure_inputs()->void:
@@ -80,6 +102,14 @@ func _configure_inputs()->void:
 		var key:String=node.get_script().resource_path.get_file().get_basename()+"@"+str(roundi(node.global_position.x))
 		_draw_counts[key]=[0,0]
 		node.draw.connect(_mark_draw.bind(node,key))
+		# El renderer nuevo separa arquitectura, marcas y ondas.
+		# Medir los CanvasItem reales, no sólo el contenedor padre.
+		for child in node.find_children("*","Node2D",true,false):
+			if child.get_signal_connection_list("draw").is_empty():
+				continue
+			var child_key:String=key+"/"+str(node.get_path_to(child))
+			_draw_counts[child_key]=[0,0]
+			child.draw.connect(_mark_draw.bind(child,child_key))
 	_retention("entrada",_profile_phase)
 
 

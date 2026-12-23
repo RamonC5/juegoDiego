@@ -134,3 +134,88 @@ No es una evaluación humana de habilidad ni número de gestos.
 CRISTAL_ALTERNATE=1 CRISTAL_TOUCH_COMPACT=1 CRISTAL_TOUCH_MIRROR=1 CRISTAL_COARSE_TICKS=8 \
   godot --headless --audio-driver Dummy --fixed-fps 30 -s tools/tests/test_crystal_coarse_touch_routes.gd
 ```
+
+## Viaje renderizado completo sin sonido, monocromo y pantalla compacta
+
+Producción exacta `2c602a19ef9a27b8e4b52137771d6c5ed3eec015` (árbol
+`game/` del commit de integración `2f54e83`). Godot 4.7.2 Compatibility
+GL, Mesa llvmpipe en Xvfb, 640×360. Desde selector con fauna, sin
+recolocar a Diego ni manipular vida, colisión o estados de enemigo.
+`CRISTAL_TRAVEL_GRAY=1` aplica una capa de **prueba** no interactiva y
+Master está silenciado; no cambia el render de producción. Todos los
+píxeles de las ocho capturas tienen R=G=B exactamente. El conductor
+no interpreta la imagen como una persona: acredita escena, física,
+entrada y render monocromo sin sonido, no jugabilidad validada por
+un niño o en hardware Android.
+
+**167/167 comprobaciones, exit 0** (tres cierres añadidos a las 164 de
+la ruta táctica). Pulgar espejo mantenido ocho ticks, salto descentrado,
+última placa errónea y repetición real, selección baja→alta, contacto
+con cristal y gemas históricas, tres llaves, dos faroles, pausa y
+recarga/conclusión de cada nivel. Las tres fases conservan **3/3
+corazones**, 0 golpes, 0 curas, 0 inmunidad añadida. No se repite por
+respawn en esta pasada viva; eso se verifica en la aislada. Inicio y
+fin de ejecución: 08:54:05–09:01:06 UTC, 23-12-2026.
+
+![Ocho capturas de la partida real monocroma](viaje/640-gris-recorrido.webp)
+
+| Fase | Segundos simulados | Frames / moviendo / pausa | Draw calls moviendo (mediana/p95/máx.) | GPU al cerrar (MiB) |
+| --- | ---: | ---: | ---: | ---: |
+| 5-1 | 189,17 | 5686 / 4138 / 20 | 127 / 173 / 208 | 255,23 |
+| 5-2 | 252,82 | 7595 / 4753 / 20 | 136 / 189 / 230 | 255,20 |
+| 5-3 | 328,00 | 9851 / 5554 / 20 | 134 / 192 / 222 | 255,25 |
+
+23.132 frames dibujados, 14.445 avanzando (>100 px/s sin pausa), 60
+pausados. Cero discontinuidades >128 px entre frames. Se liberan las
+referencias débiles a escena, Diego, cámara, vista previa y apoyos
+(0/6, 0/7 y 0/9 retenidas). Tras cada cierre hay 4 nodos (los mismos
+4 iniciales), 0 huérfanos y 390 recursos cacheados, sin crecimiento de
+recursos entre fases. Memoria estática tras cierre 80,32/80,46/80,61 MiB.
+La caché inicial contiene 210 recursos y 122 MiB de texturas; la primera
+entrada carga recursos del mundo. Texturas después de cerrar
+246,94/246,85/246,85 MiB, se mantienen cacheadas, **no** afirmar que se
+vacíen ni que eso equivalga a memoria de un móvil. El monitor de los
+CanvasItem de mecanismos e hijos registró 3355 llamadas de dibujo,
+23 lejos del margen de cámara (0,69%, se incluyen cambios puntuales y
+alta/baja iniciales). Godot reutiliza la arquitectura retenida y no
+redibuja los fondos estáticos por tick. No apareció `p_elem->_root` ni
+error de script: única advertencia de entorno al inicio fue caché de
+shaders no disponible.
+
+La mediana/p95 de milisegundos entre frames de movimiento en el host
+compartido por software: 20,12/42,74; 14,92/33,46; 12,65/21,18. Estos
+valores describen **esa ejecución**, no son FPS del teléfono ni
+comparación A/B por igual hardware. Los perfiles focales A/B se
+comparan aparte con cámara/encuadre idénticos. En el viaje completo
+la geometría y los inputs cambian entre base y candidato, no se
+atribuyen diferencias de duración a rendimiento de renderer.
+
+Reproducción desde directorio recién creado y proyecto importado (en
+Linux, sustituir `godot` por el ejecutable oficial y elegir DISPLAY de
+Xvfb habilitado si no hay pantalla):
+
+```bash
+P="$(mktemp -d)"
+mkdir -p "$P"/{home,cache,data,config}
+HOME="$P/home" XDG_CACHE_HOME="$P/cache" XDG_CONFIG_HOME="$P/config" \
+XDG_DATA_HOME="$P/data" CRISTAL_TRAVEL_PROFILE_ROOT="$P/data" \
+CRISTAL_TRAVEL_GRAY=1 CRISTAL_ALTERNATE=1 CRISTAL_TOUCH_COMPACT=1 \
+CRISTAL_TOUCH_MIRROR=1 CRISTAL_COARSE_TICKS=8 \
+  godot --rendering-method gl_compatibility --audio-driver Dummy \
+  --resolution 640x360 --fixed-fps 30 -s tools/tests/study_crystal_live_travel.gd
+```
+
+El CSV por frame y las ocho imágenes PNG originales se crean en el
+`user://` de la ejecución temporal (SaltoHeroes). El perfil rechaza
+headless, archivos de partida existentes y un directorio ya medido.
+La imagen de documentación es una plancha WebP sin pérdida, con
+etiquetas externas a los ocho frames, sin retoque de los frames.
+
+Validación headless en el mismo árbol `2c602a1`: focal 109/109 a 30 y
+60; ruta principal aislada 30 142/142 (190,1/238,4/309,3 s simulados),
+ruta alternativa aislada 60 161/161 (174,9/228,2/296,6 s). Ambas con
+recuperación desde **cada** farol conservando llaves. Ruta normal táctil
+viva 60 142/142 (170,4/211,1/272,1 s), ruta alta viva a 30 compacta
+espejo con pulgar mantenido 164/164 (189,2/252,8/328,0 s), todas con
+3/3 corazones, 0 golpes/curas/inmunidad añadida. Coinciden con el
+árbol de juego que se verificó durante las pruebas de integración.
