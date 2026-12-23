@@ -45,7 +45,9 @@ func _run() -> void:
 				"2-3: el islote divide corrientes opuestas")
 		var movement := Vector2(335 if main.settings.left_handed else 925, 350)
 		var lower := movement + Vector2(0, 73)
-		var jump := Vector2(925 if main.settings.left_handed else 335, 330)
+		# El toque se realiza en la mitad inferior de Brazada, fuera de
+		# los controles superiores y posibles avisos temporales.
+		var jump := Vector2(925 if main.settings.left_handed else 335, 520)
 		_touch(7, movement, true)
 		_drag(7, lower)
 		await step(23)
@@ -72,10 +74,23 @@ func _run() -> void:
 		check(key.taken and stage.collected_keys.has(0) and hero.swim_water == water
 				and deep > CoralWater.SURFACE + 205.0 and not stage.exit_door.is_open,
 			"2-%d: el gesto real alcanza la llave bajo agua%s" % [number, " con mitades invertidas" if number == 2 else ""])
+		var serial := hero.swim_combat_serial
 		_touch(9, jump, true)
 		_touch(9, jump, false)
-		await step(24)
-		check(hero.position.y < deep - 42.0, "2-%d: un toque de salto impulsa hacia la superficie" % number)
+		await step(1)
+		var launched := hero.velocity.y < -100.0 and hero._swim_kick_seconds > 0.0
+		var physical_block := false
+		for i in 23:
+			await step(1)
+			for index in hero.get_slide_collision_count():
+				var hit := hero.get_slide_collision(index)
+				physical_block = physical_block or (hit.get_collider() is BiomeEnemy and hit.get_normal().y > 0.60)
+		# Con la fauna v5 una criatura puede alcanzar la llave y bloquear
+		# la ascensión. La orden de brazada siempre inicia físicamente;
+		# sin obstáculo debe ganar altura, con él no la atraviesa.
+		check(launched and hero.swim_combat_serial == serial and hero.health == hero.maximum_health
+				and (hero.position.y < deep - 42.0 or physical_block),
+			"2-%d: brazada neutra ascendente sin golpe%s" % [number, " (fauna bloquea el paso)" if physical_block else ""])
 		stage.respawn_player()
 		await step(4)
 		check(not is_instance_valid(hero.swim_water) and hero.position.distance_to(stage.respawn_position) < 1.0

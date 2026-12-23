@@ -121,19 +121,29 @@ func _encounter(h: HUNTER, dodge: bool) -> void:
 	_check(h.elapsed == t and hero.health == hero.maximum_health, h.kind + " pausa y aviso inocuo")
 	paused = false
 	if dodge and h.kind != "shark":
+		if h.kind=="eel":
+			# La morena gira desde su hueco durante el gesto. Acercar
+			# la esquiva al final del gesto, no abandonar el canal.
+			while h.state=="warn" and h.elapsed<h.duration-0.18:
+				await physics_frame
 		hero.set_physics_process(true)
 		hero.controls.set_virtual_swim_direction(Vector2.DOWN if h.kind in ["sword","jelly"] else Vector2.UP)
-		if h.kind == "eel":
-			for i in 18:
-				await physics_frame
-			hero.controls.clear_virtual()
 	_check(await _until(h,"attack"), h.kind + " ataca")
 	if dodge and h.kind == "shark":
 		hero.set_physics_process(true)
 		hero.controls.set_virtual_swim_direction(Vector2.UP)
 	if dodge and h.kind == "sword":
-		_check(h.target == fixed,"Rumbo fijo tras cambiar de cota")
-	_check(await _until(h,"recover"), h.kind + " descanso")
+		_check(h.target != fixed,"Reorienta la preparación al cambiar de cota")
+	var committed := h.direction
+	var locked := h.target
+	var fixed_after_release := true
+	for tick in 400:
+		if h.state == "recover":
+			break
+		await physics_frame
+		if h.state == "attack":
+			fixed_after_release = fixed_after_release and h.direction.is_equal_approx(committed) and h.target==locked
+	_check(h.state=="recover" and fixed_after_release,h.kind+" descanso y rumbo fijo desde la salida")
 	hero.controls.clear_virtual()
 	print(h.kind," esquiva=",dodge," salud=",hero.health," Diego=",hero.position," atacante=",h.position)
 	_check(hero.health == hero.maximum_health - (0 if dodge else 1), h.kind + (" esquiva" if dodge else " daño real"))

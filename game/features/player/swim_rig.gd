@@ -151,6 +151,55 @@ func show_pose(cycle: float, effort: float, carrying: bool, gear: Material,
 	queue_redraw()
 
 
+## Impulso de delfín: recoger, empujar agua, estirarse por articulación
+## (jamás escalar miembros), volver al ciclo de nado. Se calcula encima
+## del ciclo normal; los hombros y palmas se miden al final para la física.
+func blend_impulse_pose(phase: int, progress: float, outcome: StringName,
+		carrying: bool, reduced: bool) -> void:
+	# El comienzo conserva el arco de entrada de la brazada anterior.
+	var tucked := 1.0
+	var extension := 0.0
+	var blend := 1.0
+	match phase:
+		1: # preparación: rodillas recogen, manos al pecho.
+			blend = smoothstep(0.0, 0.7, progress)
+		2: # impulso: ambos brazos salen y las piernas terminan la patada.
+			extension = smoothstep(0.0, 0.38, progress)
+			tucked = 1.0 - extension
+		3: # salida/reposición, una defensa recoge las extremidades.
+			extension = 0.0 if outcome in [&"repelled", &"blocked"] else 1.0 - smoothstep(0.0, 0.4, progress)
+			tucked = (1.0 - extension) * 0.65
+			blend = 1.0 - smoothstep(0.0, 0.72, progress)
+	if reduced:
+		# La postura sigue mostrando intención/impacto sin ondulación
+		# decorativa, ni sacudidas ni cambios de escala.
+		_wind = Vector2.ZERO
+	var near_goal := Vector2(-47, 42).lerp(Vector2(-20, -145), extension)
+	var far_goal := Vector2(-36, 28).lerp(Vector2(-15, -140), extension)
+	_arms[1] = _blend_arm(_arms[1], _arm_angles(far_goal, -0.16 * tucked), blend)
+	if not carrying:
+		_arms[0] = _blend_arm(_arms[0], _arm_angles(near_goal, -0.20 * tucked), blend)
+	# Flexión encadenada de cadera/rodilla/tobillo, con ligera
+	# asincronía. Las piezas permanecen unidas a sus puntos reales.
+	for side in 2:
+		var hip := (-0.55 if side == 0 else -0.32) * tucked
+		var knee := (0.90 if side == 0 else 0.70) * tucked + 0.04 * extension
+		var ankle := -0.33 * tucked + 0.58 * extension
+		_legs[side] = _legs[side].lerp(Vector3(hip, knee, ankle), blend)
+	_body_width = lerpf(_body_width, 1.0, blend)
+	_head_pitch = lerpf(_head_pitch, -0.32 - 0.27 * extension, blend)
+	_scull = lerpf(_scull, 0.0, blend)
+	_measure()
+	queue_redraw()
+
+
+func _blend_arm(from: Vector3, to: Vector3, weight: float) -> Vector3:
+	# Los ángulos de hombro/muñeca se interpolan por el arco corto;
+	# la flexión anatómica de codo mantiene su sentido.
+	return Vector3(lerp_angle(from.x, to.x, weight), lerpf(from.y, to.y, weight),
+		lerp_angle(from.z, to.z, weight))
+
+
 ## Gesto del cierre con la misma malla pintada, hombro y longitud de brazos.
 ## La mano libre alcanza la llave; la otra conserva físicamente el objeto.
 func show_exit_key_pose(local_hand_target: Vector2, gear: Material, carrying: bool,

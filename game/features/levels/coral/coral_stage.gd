@@ -415,6 +415,13 @@ func _build_scenery() -> void:
 func start(hero: DiegoPlayer) -> void:
 	super.start(hero)
 	hero.swim_waters.assign(dive_waters)
+	# La brazada ofensiva pertenece solo a las 3 aventuras de Coral.
+	# Corazán, otros mundos y escenas de entrenamiento no reciben
+	# este resolver, aunque reutilicen el controlador de natación.
+	var combat := _authored_campaign and DEFINITION.world_id == "world_02" \
+		and DEFINITION.level_number in [1, 2, 3]
+	hero.coral_combat_enabled = combat
+	hero.swim_combat_resolver = Callable(self, "swim_combat_hit") if combat else Callable()
 	for object in object_stations:
 		object.recovery_bounds.size.y += _sea_offset
 	for water in dive_waters:
@@ -425,6 +432,115 @@ func start(hero: DiegoPlayer) -> void:
 			object.aquatic = true
 			object.respawn_delay = 4.0
 	hero.swimming_changed.connect(_on_swimming_changed)
+
+
+## Resolver único para la fauna de catálogo y los encuentros de ruta.
+## La sonda no modifica la fauna; solo el primer contacto físico válido
+## recibe el golpe. La distancia y la línea se verifican en coordenadas
+## del mundo, nunca a través de arrecife, cubierta o volumen vecino.
+func swim_combat_hit(hero: DiegoPlayer, from: Vector2, to: Vector2, radius: float, aim: Vector2) -> StringName:
+	if hero != player or not is_instance_valid(hero) or hero.dead or hero.celebrating \
+			or not hero.coral_combat_enabled or hero.swim_combat_phase != DiegoPlayer.SwimCombatPhase.ACTIVE or not _authored_campaign \
+			or DEFINITION.world_id != "world_02" or DEFINITION.level_number not in [1, 2, 3]:
+		return &""
+	var water := hero.swim_water
+	if not is_instance_valid(water) or not dive_waters.has(water) \
+			or not from.is_finite() or not to.is_finite() or not aim.is_finite() or aim.length_squared() < 0.9 \
+			or radius <= 0.0 or radius > 32.0:
+		return &""
+	var center := hero.global_position - PREDATOR.CENTER
+	if not _combat_point_wet(water, center) or sheltered(center) or \
+			center.distance_to(from) > 160.0 or center.distance_to(to) > 160.0:
+		return &""
+	var nearest: Node2D
+	var best := INF
+	var contact := Vector2.ZERO
+	# Solo se examinan las plazas ya existentes, sin crear sensores
+	# globales ni un registro que sobreviva a una escena.
+	for family in [enemies, hunters]:
+		for actor in family:
+			if not is_instance_valid(actor) or not actor.has_method("swim_attack_contact") \
+					or not actor.has_method("receive_swim_attack") or actor.global_position.distance_to(center) > 320.0:
+				continue
+			var probe: Dictionary = actor.call("swim_attack_contact", hero, from, to, radius)
+			if probe.is_empty():
+				continue
+			var at: Vector2 = probe.get("point", Vector2.INF)
+			var distance := float(probe.get("distance", INF))
+			if not at.is_finite() or not is_finite(distance) or distance < 0.0 or distance >= best \
+					or not _combat_point_wet(water, at) or sheltered(at):
+				continue
+			# Asegurar la línea desde la silueta incluso si el extremo
+			# pintado de la mano se sale del collider junto a una pared.
+			if not _combat_clear(center, at) or not _combat_clear(from, at):
+				continue
+			best = distance
+			nearest = actor
+			contact = at
+	if not is_instance_valid(nearest):
+		return &""
+	if hero.has_method("note_swim_combat_contact"):
+		hero.call("note_swim_combat_contact",contact)
+	return StringName(nearest.call("receive_swim_attack", hero, aim.normalized(), contact))
+
+
+## Arbitraje entre las dos familias con sistemas físicos distintos. No
+## reduce caza, fuerza ni alcance: solo separa los compromisos de ataque
+## que pueden coincidir alrededor de Diego en una abertura estrecha.
+func coral_combat_turn_available(actor: Node2D, committing: bool = false) -> bool:
+	if not is_instance_valid(player) or not is_instance_valid(player.swim_water) or not is_instance_valid(actor):
+		return true
+	var catalogue := actor is BiomeEnemy
+	var other_family: Array = hunters if catalogue else enemies
+	var center := player.global_position - PREDATOR.CENTER
+	for other in other_family:
+		if not is_instance_valid(other) or other == actor or other.get("water") != player.swim_water:
+			continue
+		var other_center: Vector2 = other.global_position
+		var preparing := false
+		var committed := false
+		if other is BiomeEnemy:
+			if not other.active or not other.entrance_ready:
+				continue
+			other_center -= Vector2(0,other._height*0.53)
+			preparing = other.action == BiomeEnemy.Action.TELL
+			committed = other.action == BiomeEnemy.Action.STRIKE
+		else:
+			if other.defeated or other.broken:
+				continue
+			preparing = other.state == "warn"
+			committed = other.state == "attack"
+		if absf(other_center.x-center.x)>335.0 or absf(other_center.y-center.y)>255.0:
+			continue
+		if committed or (preparing and (not committing or catalogue)):
+			return false
+	return true
+
+
+func _combat_point_wet(water: CoralWater, at: Vector2) -> bool:
+	return water.covers_x(at.x) and at.y > water.play_surface_y(at.x) + 2.0 \
+		and at.y < water.floor_y() + 2.0
+
+
+func _combat_clear(from: Vector2, to: Vector2) -> bool:
+	if from.is_equal_approx(to):
+		return true
+	var query := PhysicsRayQueryParameters2D.create(from, to, 1)
+	query.hit_from_inside = true
+	return get_world_2d().direct_space_state.intersect_ray(query).is_empty()
+
+
+## Mismo registro de derrota que ForestStage, sin mostrar un aviso de
+## pisotón terrestre después de una brazada bajo el agua.
+func _on_enemy_defeated(enemy: ForestEnemy, by_throw: bool) -> void:
+	if not (_authored_campaign and DEFINITION.world_id == "world_02" and DEFINITION.level_number in [1, 2, 3]):
+		super._on_enemy_defeated(enemy, by_throw)
+		return
+	if _defeated_since_checkpoint.has(enemy.spawn_index):
+		return
+	if not _is_before_respawn(DEFINITION.enemy_spawns[enemy.spawn_index].x):
+		_defeated_since_checkpoint.append(enemy.spawn_index)
+	defeated_enemies += 1
 
 
 func _physics_process(delta: float) -> void:
@@ -463,6 +579,11 @@ func _physics_process(delta: float) -> void:
 
 
 func _on_swimming_changed(underwater: bool) -> void:
+	# No volver a enseñar cómo esquivar un combate que ahora se aprende
+	# por anatomía, distancia y respuesta real. Mantener las señales
+	# ambientales del arrecife y pecio.
+	if _authored_campaign and DEFINITION.world_id == "world_02" and DEFINITION.level_number in [1, 2, 3]:
+		return
 	if underwater and is_instance_valid(player.swim_water) and player.swim_water.sealed:
 		if not _ocean_hint_shown:
 			_ocean_hint_shown = true

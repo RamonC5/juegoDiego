@@ -120,6 +120,32 @@ var _swim_stroke: float
 var _swim_effort: float
 var _swim_aim := Vector2.RIGHT
 var _swim_throw_aim := Vector2.RIGHT
+## Solo CoralStage de las tres aventuras normales activa el impulso.
+## El actor no conoce las especies; el nivel resuelve la cápsula ofensiva
+## barrida en su propio medio, sin modificar los sensores del jugador.
+enum SwimCombatPhase { IDLE, PREPARE, ACTIVE, RECOVER }
+var coral_combat_enabled := false
+var swim_combat_resolver: Callable
+var swim_combat_phase: SwimCombatPhase = SwimCombatPhase.IDLE
+var swim_combat_aim := Vector2.RIGHT
+var swim_combat_serial := 0
+var swim_combat_outcome: StringName = &""
+var swim_combat_elapsed := 0.0
+var swim_combat_cooldown := 0.0
+var _swim_combat_hold_blocked := false
+var _swim_combat_entry_grace := 0.0
+var _swim_combat_feedback := 0.0
+var _swim_combat_contact := Vector2.ZERO
+var _swim_combat_candidate := Vector2.ZERO
+var _swim_combat_effects: Array[Dictionary] = []
+var _swim_combat_bubble_clock := 0.0
+const SWIM_COMBAT_PREP := 0.12
+const SWIM_COMBAT_ACTIVE := 0.22
+const SWIM_COMBAT_RECOVER := 0.40
+const SWIM_COMBAT_REARM := 0.82
+const SWIM_COMBAT_SPEED := 415.0
+const SWIM_COMBAT_RADIUS := 14.0
+const SWIM_COMBAT_DEAD_ZONE := 0.24
 var paraglider_pose_active := false
 var _paraglider_pitch := 0.0
 var _paraglider_cycle := 0.0
@@ -437,6 +463,11 @@ func _try_swim(delta: float) -> bool:
 		_leave_water()
 		return false
 	if swim_water != water:
+		if coral_combat_enabled:
+			# Una pulsación de impulso que sigue sostenida no se convierte
+			# en un ascenso por cruzar la unión de dos volúmenes del mar.
+			_reset_swim_combat(_swim_combat_hold_blocked)
+			_swim_combat_entry_grace = 0.06
 		if not reduced_actor_motion and velocity.y > 105.0 and not water.sealed:
 			var surface := water.play_surface_y(global_position.x)
 			if absf(global_position.y - surface) < 80.0:
@@ -470,19 +501,21 @@ func _swim_step(delta: float) -> void:
 	var direction := controls.swim_direction()
 	_reset_stride()
 	_swim_kick_seconds = maxf(0.0, _swim_kick_seconds - delta)
-	if controls.consume(&"jump"):
-		_swim_kick_seconds = 0.65
-		# La brazada invierte la caída al tocar, sin esperar al frenado del agua.
-		velocity.y = minf(velocity.y, -132.0)
-	var kick := controls.held(&"jump") or _swim_kick_seconds > 0.0
-	# El toque puede recuperar la superficie sin soltar el pulgar que dirige.
-	# Tampoco se guardan órdenes de tierra para ejecutarlas al salir del agua.
+	var jump_edge := controls.consume(&"jump")
+	var kick := false
+	if coral_combat_enabled:
+		# Acción tiene prioridad si una interacción válida empieza en el
+		# mismo paso, incluso si ambos pulgares ya están sobre la pantalla.
+		var action_used := _swim_action(direction)
+		_swim_combat_input(direction, jump_edge, action_used, delta)
+		kick = (not _swim_combat_hold_blocked and controls.jump_hold()) or _swim_kick_seconds > 0.0
+	else:
+		if jump_edge:
+			_normal_swim_kick()
+		kick = controls.held(&"jump") or _swim_kick_seconds > 0.0
+		_swim_action(direction)
+	# Nunca guardar el flanco consumido para un salto al salir del canal.
 	controls.discard_jumps()
-	if controls.consume(&"grab_throw"):
-		if not _route_exit_gate_action() and controls.aquatic_items and _action.is_empty():
-			_swim_throw_aim = (direction.normalized() if direction.length() >= SWIM_HEADING_DEAD_ZONE else _swim_aim)
-			if is_instance_valid(held_object) or not swim_water.route_wreck_current(global_position - Vector2(0.0, 49.0)):
-				_interact()
 	var top := swim_water.play_surface_y(global_position.x)
 	var float_line := _swim_float_line(swim_water, global_position.x)
 	var floor_y := swim_water.floor_y()
@@ -528,11 +561,18 @@ func _swim_step(delta: float) -> void:
 		# En aguas abiertas se flota al soltar. Una cámara cerrada permite
 		# quedarse quieto a media profundidad para preparar un lanzamiento.
 		target_y = clampf((top + SWIM_SURFACE_DRAFT - global_position.y) * 4.4, -140.0, 95.0)
-	target_y += swim_water.vertical_current_at(global_position.x, global_position.y)
-	if kick:
-		var from_current := swim_water.wreck_stroke_at(global_position, direction)
+	var vertical_drift := swim_water.vertical_current_at(global_position.x, global_position.y)
+	target_y += vertical_drift
+	var attack_motion := coral_combat_enabled and swim_combat_phase in [SwimCombatPhase.PREPARE, SwimCombatPhase.ACTIVE]
+	var attack_active := attack_motion and swim_combat_phase == SwimCombatPhase.ACTIVE
+	var attack_origin := Vector2.ZERO
+	var attack_water := swim_water
+	if kick or attack_motion:
+		# La propulsión del pecio sigue siendo fuerza real del agua.
+		var from_current := swim_water.wreck_stroke_at(global_position, swim_combat_aim if attack_motion else direction)
 		drift += from_current.x
 		target_y += from_current.y
+		vertical_drift += from_current.y
 	# Cuerpo aún en el bajío o entrando desde la balsa: recuperar el
 	# calado con velocidad, sin trasladar el jugador ni el plano de agua.
 	# Una brazada en un canal abierto es una salida voluntaria al aire.
@@ -541,8 +581,25 @@ func _swim_step(delta: float) -> void:
 		target_y = maxf(target_y, clampf((float_line - global_position.y) * 7.0, 0.0, 120.0))
 	if is_instance_valid(_swim_ferry):
 		target_y = maxf(150.0, target_y)
-	velocity.x = move_toward(velocity.x, direction.x * SWIM_HORIZONTAL + drift, 940.0 * delta)
-	velocity.y = move_toward(velocity.y, target_y, 1160.0 * delta)
+	if attack_motion:
+		# Preparar una brazada corta y comprometer una sola dirección. La
+		# fase de recuperación vuelve al mando real desde su primer paso.
+		var speed := SWIM_COMBAT_SPEED if attack_active else 185.0
+		var acceleration := 2800.0 if attack_active else 1800.0
+		var target := swim_combat_aim * speed + Vector2(drift, vertical_drift)
+		velocity = velocity.move_toward(target, acceleration * delta)
+		heading = swim_combat_aim
+		attack_origin = _swim_combat_shoulder()
+		if velocity.y < 0.0:
+			var projected_x := global_position.x + velocity.x * delta
+			var limit := _swim_combat_depth_limit(swim_water, projected_x, false)
+			velocity.y = maxf(velocity.y, minf(0.0, limit - global_position.y) / delta)
+	else:
+		# La recuperación acepta contramando desde el primer paso, sin
+		# arrastrar durante medio segundo toda la velocidad de ataque.
+		var recovering := coral_combat_enabled and swim_combat_phase == SwimCombatPhase.RECOVER
+		velocity.x = move_toward(velocity.x, direction.x * SWIM_HORIZONTAL + drift, (2720.0 if recovering else 940.0) * delta)
+		velocity.y = move_toward(velocity.y, target_y, (2850.0 if recovering else 1160.0) * delta)
 	if not breach:
 		# Limitar únicamente el impulso hacia arriba; no hay pared sólida
 		# nueva, ni salto de posición cuando aún falta profundidad.
@@ -559,6 +616,14 @@ func _swim_step(delta: float) -> void:
 		if exit_key_insertion_active:
 			update_exit_key_insertion(_exit_key_progress, _exit_key_target)
 		return
+	if attack_motion and (not _swim_combat_depth_ok(swim_water, false) or
+			(swim_combat_aim.y < -0.3 and global_position.y <= _swim_combat_depth_limit(swim_water, global_position.x, false) + 0.6)):
+		# Llegó a la superficie/bajío: terminar el golpe antes de que
+		# ningún sensor pueda alcanzar algo fuera del agua.
+		_swim_combat_surface_finish()
+		attack_active = false
+		attack_motion = false
+		heading = direction
 	if direction.length() >= SWIM_HEADING_DEAD_ZONE:
 		_swim_aim = direction.normalized()
 	if _action == &"throw":
@@ -572,6 +637,12 @@ func _swim_step(delta: float) -> void:
 	var pose: StringName = &"carry_idle" if is_instance_valid(held_object) else &"fall"
 	_play(pose if _action.is_empty() else _action)
 	_update_swim_pose(heading, delta)
+	if attack_active and swim_combat_phase == SwimCombatPhase.ACTIVE and swim_water == attack_water:
+		_swim_combat_sweep(attack_origin)
+	# La consulta de golpe no hace invulnerable a Diego. Si se hirió en
+	# ese instante, take_damage ya limpió el estado y conserva su reacción.
+	if coral_combat_enabled:
+		_advance_swim_combat(delta)
 	if not swim_rig.visible and _action.is_empty():
 		# La transición por poca profundidad sigue siendo un paso sobre la
 		# arena (o salto/caída); no congelar una pose aérea sobre el apoyo.
@@ -580,6 +651,224 @@ func _swim_step(delta: float) -> void:
 		sprite.speed_scale = 0.65 if _action.is_empty() else 1.0
 	if exit_key_insertion_active:
 		update_exit_key_insertion(_exit_key_progress, _exit_key_target)
+
+
+func _normal_swim_kick() -> void:
+	_swim_kick_seconds = 0.65
+	velocity.y = minf(velocity.y, -132.0)
+
+
+func _swim_action(direction: Vector2) -> bool:
+	if not controls.consume(&"grab_throw"):
+		return false
+	if _route_exit_gate_action():
+		return true
+	if not controls.aquatic_items or not _action.is_empty():
+		return not _action.is_empty()
+	_swim_throw_aim = direction.normalized() if direction.length() >= SWIM_HEADING_DEAD_ZONE else _swim_aim
+	if not is_instance_valid(held_object) and swim_water.route_wreck_current(global_position - Vector2(0, 49)):
+		return true
+	_interact()
+	return not _action.is_empty()
+
+
+func _swim_combat_depth_limit(water: CoralWater, world_x: float, entering: bool) -> float:
+	var shape := body_collision.shape as CapsuleShape2D
+	# La cápsula permanece erguida. Su punta superior (no solo el
+	# origen de los pies) ha de estar bajo la superficie en esta X.
+	var body_top := -body_collision.position.y + shape.height * 0.5
+	var margin := 18.0 if entering else 6.0
+	return maxf(water.play_surface_y(world_x) + body_top + margin,
+		_swim_float_line(water, world_x) + (26.0 if entering else 12.0))
+
+
+func _swim_combat_depth_ok(water: CoralWater, entering: bool) -> bool:
+	if not is_instance_valid(water) or not water.covers_x(global_position.x) or is_instance_valid(_swim_ferry):
+		return false
+	# No usar allow_items como permiso de combate: los canales y salas
+	# con objetos deshabilitados siguen siendo agua navegable.
+	var limit := _swim_combat_depth_limit(water, global_position.x, entering)
+	return global_position.y >= limit - 0.2 and global_position.y <= water.floor_y() + 1.0
+
+
+func _swim_combat_input(direction: Vector2, edge: bool, action_used: bool, delta: float) -> void:
+	swim_combat_cooldown = maxf(0.0, swim_combat_cooldown - delta)
+	_swim_combat_entry_grace = maxf(0.0, _swim_combat_entry_grace - delta)
+	if not controls.jump_hold():
+		_swim_combat_hold_blocked = false
+	if swim_combat_phase in [SwimCombatPhase.PREPARE, SwimCombatPhase.ACTIVE]:
+		if action_used or not _action.is_empty() or exit_key_insertion_active or not controls.enabled:
+			_finish_swim_combat(&"cancelled")
+		elif not _swim_combat_depth_ok(swim_water, false):
+			_swim_combat_surface_finish()
+	if not edge:
+		return
+	var directional := direction.length() >= SWIM_COMBAT_DEAD_ZONE
+	if directional and (swim_combat_phase in [SwimCombatPhase.PREPARE, SwimCombatPhase.ACTIVE] or
+			_swim_combat_depth_ok(swim_water, true)):
+		# Aun en rearme, una pulsación de ataque no se transforma en una
+		# brazada vertical. La pulsación sostenida no vuelve a disparar.
+		_swim_combat_hold_blocked = true
+		_swim_kick_seconds = 0.0
+		if swim_combat_phase != SwimCombatPhase.IDLE or swim_combat_cooldown > 0.0 or _swim_combat_entry_grace > 0.0 \
+				or action_used or not _action.is_empty() or exit_key_insertion_active or not controls.enabled \
+				or not _swim_combat_depth_ok(swim_water, true):
+			return
+		swim_combat_serial += 1
+		swim_combat_aim = direction.normalized()
+		swim_combat_phase = SwimCombatPhase.PREPARE
+		swim_combat_outcome = &""
+		swim_combat_elapsed = 0.0
+		swim_combat_cooldown = SWIM_COMBAT_REARM
+		_swim_combat_feedback = 0.0
+		_swim_combat_bubble_clock = 0.0
+	elif swim_combat_phase in [SwimCombatPhase.PREPARE, SwimCombatPhase.ACTIVE]:
+		# Una segunda pulsación sin dirección tampoco añade un impulso
+		# vertical a la trayectoria ya comprometida.
+		_swim_combat_hold_blocked = true
+	else:
+		# Neutra y superficie: exactamente la brazada anterior, incluso
+		# si la recuperación de un golpe anterior aún está vigente.
+		_swim_combat_hold_blocked = false
+		_normal_swim_kick()
+
+
+func _swim_combat_shoulder() -> Vector2:
+	# Los dos hombros medidos de la misma malla que se dibuja.
+	if swim_rig.visible:
+		return swim_rig.to_global((swim_rig.shoulder_positions[0] + swim_rig.shoulder_positions[1]) * 0.5)
+	return global_position + SWIM_PIVOT
+
+
+func _swim_combat_tip() -> Vector2:
+	var shoulder := _swim_combat_shoulder()
+	var palm: Vector2 = swim_rig.to_global(swim_rig.palm_positions[1])
+	if not is_instance_valid(held_object):
+		var other: Vector2 = swim_rig.to_global(swim_rig.palm_positions[0])
+		palm = palm if (palm - shoulder).dot(swim_combat_aim) >= (other - shoulder).dot(swim_combat_aim) else other
+	# El cuerpo físico no gira con el arte. Si Diego cabecea hacia abajo,
+	# su zona de impacto no queda encerrada detrás del extremo físico
+	# de su propia cápsula; el frente corresponde a cabeza y brazos.
+	var shape := body_collision.shape as CapsuleShape2D
+	var support := shape.radius + absf(swim_combat_aim.y) * (shape.height * 0.5 - shape.radius)
+	var body_front := body_collision.global_position + swim_combat_aim * (support - SWIM_COMBAT_RADIUS * 0.45)
+	var reach := maxf((palm - shoulder).dot(swim_combat_aim), (body_front - shoulder).dot(swim_combat_aim))
+	return shoulder + swim_combat_aim * maxf(12.0, reach)
+
+
+## El resolver del canal puede aportar el punto físico del primer
+## contacto. La presentación no decide el daño ni crea otro impacto.
+func note_swim_combat_contact(at: Vector2) -> void:
+	if swim_combat_phase == SwimCombatPhase.ACTIVE and at.is_finite():
+		_swim_combat_candidate = at
+
+
+func _swim_combat_sweep(origin: Vector2) -> void:
+	if swim_combat_phase != SwimCombatPhase.ACTIVE:
+		return
+	var tip := _swim_combat_tip()
+	var result: StringName = &""
+	var serial := swim_combat_serial
+	_swim_combat_candidate = tip # respaldo para sondas sin punto de contacto
+	if swim_combat_resolver.is_valid():
+		result = swim_combat_resolver.call(self, origin, tip, SWIM_COMBAT_RADIUS, swim_combat_aim)
+	if swim_combat_phase != SwimCombatPhase.ACTIVE or serial != swim_combat_serial:
+		return # la consulta pudo aplicar daño normal al protagonista.
+	if result in [&"hit", &"defeated", &"repelled", &"blocked"]:
+		_swim_combat_contact = _swim_combat_candidate
+		_finish_swim_combat(result)
+		return
+	# move_and_slide ha hecho el barrido del cuerpo real. Una pared
+	# frontal termina la maniobra, sin trasladar a Diego ni su forma.
+	for i in get_slide_collision_count():
+		var hit := get_slide_collision(i)
+		var collider := hit.get_collider() as CollisionObject2D
+		if is_instance_valid(collider) and collider.get_collision_layer_value(1) \
+				and hit.get_normal().dot(swim_combat_aim) < -0.32:
+			_swim_combat_contact = hit.get_position()
+			_finish_swim_combat(&"blocked")
+			break
+
+
+func _finish_swim_combat(result: StringName) -> void:
+	if swim_combat_phase not in [SwimCombatPhase.PREPARE, SwimCombatPhase.ACTIVE]:
+		return
+	swim_combat_phase = SwimCombatPhase.RECOVER
+	swim_combat_elapsed = 0.0
+	swim_combat_outcome = result
+	if result in [&"hit", &"defeated", &"repelled", &"blocked"]:
+		_swim_combat_feedback = 0.17
+	# Golpe aceptado: pierde impulso. Defensa: retroceso modesto con el
+	# cuerpo normal, nunca una traslación que salte rocas ni una inmunidad.
+	match result:
+		&"hit", &"defeated":
+			velocity *= 0.42
+		&"repelled":
+			velocity = -swim_combat_aim * 112.0
+		&"blocked":
+			velocity *= 0.20
+
+
+func _swim_combat_surface_finish() -> void:
+	_finish_swim_combat(&"surface")
+	if swim_combat_aim.y < -0.3 and controls.jump_hold():
+		_swim_combat_hold_blocked = false
+		_normal_swim_kick()
+
+
+func _advance_swim_combat(delta: float) -> void:
+	_swim_combat_feedback = maxf(0.0, _swim_combat_feedback - delta)
+	for i in range(_swim_combat_effects.size() - 1, -1, -1):
+		var bubble := _swim_combat_effects[i]
+		bubble.life = float(bubble.life) - delta
+		if bubble.life <= 0.0:
+			_swim_combat_effects.remove_at(i)
+		else:
+			bubble.at = Vector2(bubble.at) + Vector2(bubble.speed) * delta
+	if reduced_actor_motion:
+		_swim_combat_effects.clear()
+	elif swim_combat_phase == SwimCombatPhase.ACTIVE and swim_rig.visible:
+		_swim_combat_bubble_clock += delta
+		if _swim_combat_bubble_clock >= 0.055:
+			_swim_combat_bubble_clock = fmod(_swim_combat_bubble_clock, 0.055)
+			# Burbujas nacen de la patada y de la palma que empuja agua;
+			# se desligan del cuerpo y flotan según la corriente local.
+			for local in [swim_rig.ankle_positions[0], swim_rig.palm_positions[1]]:
+				var at: Vector2 = swim_rig.to_global(local)
+				_swim_combat_effects.append({"at": at, "speed": -velocity * 0.20 + Vector2(0, -37),
+					"life": 0.22, "radius": 4.0 if local == swim_rig.ankle_positions[0] else 2.8})
+				if _swim_combat_effects.size() > 14:
+					_swim_combat_effects.pop_front()
+	if swim_combat_phase == SwimCombatPhase.IDLE:
+		return
+	swim_combat_elapsed += delta
+	match swim_combat_phase:
+		SwimCombatPhase.PREPARE:
+			if swim_combat_elapsed + 0.00001 >= SWIM_COMBAT_PREP:
+				swim_combat_phase = SwimCombatPhase.ACTIVE
+				swim_combat_elapsed = 0.0
+		SwimCombatPhase.ACTIVE:
+			if swim_combat_elapsed + 0.00001 >= SWIM_COMBAT_ACTIVE:
+				_finish_swim_combat(&"miss")
+		SwimCombatPhase.RECOVER:
+			if swim_combat_elapsed + 0.00001 >= SWIM_COMBAT_RECOVER:
+				swim_combat_phase = SwimCombatPhase.IDLE
+				swim_combat_elapsed = 0.0
+
+
+func _reset_swim_combat(block_current_hold := false) -> void:
+	swim_combat_phase = SwimCombatPhase.IDLE
+	swim_combat_aim = Vector2(facing, 0)
+	swim_combat_outcome = &""
+	swim_combat_elapsed = 0.0
+	swim_combat_cooldown = 0.0
+	_swim_combat_hold_blocked = block_current_hold and controls.jump_hold()
+	_swim_combat_entry_grace = 0.0
+	_swim_combat_feedback = 0.0
+	_swim_combat_contact = Vector2.ZERO
+	_swim_combat_candidate = Vector2.ZERO
+	_swim_combat_bubble_clock = 0.0
+	_swim_combat_effects.clear()
 
 
 ## La cámara sellada de Corazán conserva su límite. En la costa el calado
@@ -639,10 +928,13 @@ func paraglider_grip(index: int) -> Vector2:
 func _update_swim_pose(heading: Vector2, delta: float) -> void:
 	set_paraglider_pose(false)
 	var effort := minf(heading.length(), 1.0)
+	var combat_pose := coral_combat_enabled and swim_combat_phase != SwimCombatPhase.IDLE
+	var committed := combat_pose and swim_combat_phase != SwimCombatPhase.RECOVER
+	var turn_speed := 27.0 if committed else SWIM_TURN_SPEED
 	if effort >= SWIM_HEADING_DEAD_ZONE:
 		# El arte mira hacia arriba desde el pecho. rotate_toward evita dar la
 		# vuelta larga al cruzar el ángulo ±PI durante un giro bajo el agua.
-		_swim_angle = rotate_toward(_swim_angle, heading.angle() + PI * 0.5, SWIM_TURN_SPEED * delta)
+		_swim_angle = rotate_toward(_swim_angle, heading.angle() + PI * 0.5, turn_speed * delta)
 	elif velocity.y < -62.0:
 		# Flotabilidad fuerte: cabeza arriba. Corrientes o ruido horizontal a
 		# baja velocidad no cambian la mirada al soltar el pulgar.
@@ -654,7 +946,7 @@ func _update_swim_pose(heading: Vector2, delta: float) -> void:
 	var turn := smoothstep(44.0, SWIM_SURFACE_DRAFT - 2.0, depth)
 	var desired_angle := lerp_angle(0.0, _swim_angle, turn)
 	if turn >= 1.0:
-		_swim_visible_angle = rotate_toward(_swim_visible_angle, desired_angle, SWIM_TURN_SPEED * delta)
+		_swim_visible_angle = rotate_toward(_swim_visible_angle, desired_angle, turn_speed * delta)
 	else:
 		# La interpolación desde arriba cambia de rama al cruzar ±PI.
 		# En poca profundidad no espejar o girar instantáneamente la pose:
@@ -687,6 +979,11 @@ func _update_swim_pose(heading: Vector2, delta: float) -> void:
 		var carrying := is_instance_valid(held_object)
 		var immersion := smoothstep(0.0, 490.0, depth - 54.0)
 		swim_rig.show_pose(_swim_stroke, _swim_effort, carrying, sprite.material, immersion, reduced_actor_motion)
+		if combat_pose:
+			var seconds := SWIM_COMBAT_PREP if swim_combat_phase == SwimCombatPhase.PREPARE else (
+				SWIM_COMBAT_ACTIVE if swim_combat_phase == SwimCombatPhase.ACTIVE else SWIM_COMBAT_RECOVER)
+			swim_rig.blend_impulse_pose(int(swim_combat_phase), clampf(swim_combat_elapsed / seconds, 0, 1),
+				swim_combat_outcome, carrying, reduced_actor_motion)
 		hand.position = swim_rig.grip_position if carrying else _standing_hand_position
 	else:
 		hand.position = _standing_hand_position
@@ -695,7 +992,11 @@ func _update_swim_pose(heading: Vector2, delta: float) -> void:
 func _leave_water() -> void:
 	var was_swimming := controls.swimming
 	if not was_swimming and not is_instance_valid(swim_water) and not is_instance_valid(_swim_ferry):
+		if coral_combat_enabled and not controls.jump_hold():
+			_swim_combat_hold_blocked = false
 		return
+	if coral_combat_enabled:
+		_reset_swim_combat(_swim_combat_hold_blocked)
 	if is_instance_valid(_swim_ferry):
 		remove_collision_exception_with(_swim_ferry)
 	_swim_ferry = null
@@ -1279,6 +1580,14 @@ func take_damage(source: Vector2) -> bool:
 	if invulnerability > 0.0 or dead or celebrating:
 		return false
 	_cancel_exit_key_insertion()
+	if coral_combat_enabled:
+		_reset_swim_combat(true)
+		_swim_kick_seconds = 0.0
+		controls.discard_jumps()
+		if controls.swimming:
+			swim_rig.hide()
+			sprite.show()
+			hand.position = _standing_hand_position
 	health -= 1
 	set_paraglider_pose(false)
 	health_changed.emit(health)
@@ -1373,6 +1682,8 @@ func respawn(at: Vector2, remaining_health := -1) -> void:
 	_reset_stride()
 	ice_rink_active = false
 	_leave_water()
+	if coral_combat_enabled:
+		_reset_swim_combat()
 	_drop_object()
 	_set_crouching(false)
 	release_vine_on_failure()
@@ -1400,6 +1711,9 @@ func respawn(at: Vector2, remaining_health := -1) -> void:
 
 func suspend_controls() -> void:
 	_cancel_exit_key_insertion()
+	# El menú pausa también los pasos de física. La maniobra, el
+	# rearme y sus burbujas conservan el instante exacto; clear_virtual
+	# descarta toda nueva orden, no hay un ataque en cola tras reanudar.
 	set_paraglider_pose(false)
 	_reset_stride()
 	controls.enabled = false
@@ -1432,6 +1746,24 @@ func _tick_art_pose(delta: float) -> void:
 func _draw() -> void:
 	if not reduced_actor_motion:
 		_travel.paint(self)
+		if coral_combat_enabled and controls.swimming:
+			for bubble in _swim_combat_effects:
+				var at := to_local(Vector2(bubble.at))
+				var radius := float(bubble.radius)
+				var alpha := clampf(float(bubble.life) / 0.22, 0.0, 1.0)
+				draw_circle(at, radius, Color(0.72, 0.91, 1.0, alpha * 0.19))
+				draw_arc(at, radius, 0.0, TAU, 12, Color(0.80, 0.97, 1.0, alpha * 0.72), 0.9, true)
+				draw_circle(at + Vector2(-radius * 0.35, -radius * 0.35), 0.85, Color(1, 1, 1, alpha))
+	if coral_combat_enabled and controls.swimming and _swim_combat_feedback > 0.0:
+		var at := to_local(_swim_combat_contact)
+		if swim_combat_outcome in [&"hit", &"defeated"]:
+			PAINT.glint(self, at, 13.0, Color("fff5cb"))
+		else:
+			# Dos crestas cortas y opuestas, no círculo de ataque ni diana.
+			var across := swim_combat_aim.orthogonal()
+			for side in [-1.0, 1.0]:
+				var edge: Vector2 = at + across * side * 8.0
+				draw_line(edge, edge - swim_combat_aim * 8.0 + across * side * 4.0, Color("d0f0ffd7"), 2.0, true)
 	if is_on_floor() and not controls.swimming and not _riding():
 		PAINT.contact(self, 23.0)
 	if ice_rink_active and is_on_floor() and absf(velocity.x) >= ICE_MIN_SPEED - 0.1:

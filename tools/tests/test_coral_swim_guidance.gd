@@ -1,5 +1,6 @@
 extends SceneTree
-## El recordatorio debe enseñar el gesto adecuado sin tapar ni capturar dedos.
+## Ramón reserva las instrucciones visibles a 1-1. Costa conserva
+## ayuda voluntaria en pausa y no coloca una guía encima del control.
 var checks := 0
 var failures := 0
 
@@ -33,8 +34,15 @@ func _run() -> void:
 		await _step(6)
 		var stage := level.stage as CoralStage
 		var guide: Label = level._dive_guide
+		var help:Label
+		for child in level._key_hint.get_parent().get_children():
+			if child is Label and "Salto con dirección" in child.text:
+				help=child
+				break
+		_check(is_instance_valid(help) and "Acción" in help.text and "sin dirección" in help.text,
+			"la ayuda voluntaria explica ambos botones sin solapar la partida")
 		var water := stage.dive_waters.filter(func(w: CoralWater) -> bool: return w.has_key)[0] as CoralWater
-		_check(not guide.is_visible_in_tree(), "el aviso no ocupa la salida ni sigue fijo en pantalla")
+		_check(not is_instance_valid(guide) or not guide.is_visible_in_tree(), "el aviso no ocupa la salida ni sigue fijo en pantalla")
 		for enemy in stage.enemies:
 			enemy.set_physics_process(false)
 			enemy.collision_layer = 0
@@ -42,29 +50,28 @@ func _run() -> void:
 		level.touch.visible = true
 		level.player.respawn(Vector2(water.position.x - 100, 599))
 		await _step(6)
-		_check(guide.is_visible_in_tree() and "hacia abajo" in guide.text, "antes de entrar indica la inmersión")
-		_check(guide.mouse_filter == Control.MOUSE_FILTER_IGNORE and guide.position.x >= 14
-			and guide.position.x + guide.size.x < level.get_viewport_rect().size.x - 14,
-			"el aviso de %d px queda en el área visible y no captura toques" % logical_size.x)
+		_check(not is_instance_valid(guide) or not guide.is_visible_in_tree(), "sin guía de cámara al aproximarse a la llave")
+		_check(not is_instance_valid(guide) or guide.mouse_filter == Control.MOUSE_FILTER_IGNORE and not guide.is_visible_in_tree(),
+			"el lienzo de %d px no pierde una zona táctil por la guía" % logical_size.x)
 		level.player.respawn(Vector2(water.position.x + 185, CoralWater.SURFACE + 70))
 		await _step(8)
-		_check(guide.is_visible_in_tree() and "dirección" in guide.text and "Brazada" in guide.text,
-			"bajo el agua explica dirección libre e impulso")
+		_check(not is_instance_valid(guide) or not guide.is_visible_in_tree(),
+			"bajo el agua no aparece una indicación obsoleta")
 		level.settings.classic_touch = true
 		await _step(3)
-		_check("cualquier dirección" in guide.text and "Toca salto" in guide.text,
-			"el modo de gestos clásico conserva su indicación")
+		_check(not is_instance_valid(guide) or not guide.is_visible_in_tree(),
+			"modo clásico sin instrucciones encima del mando")
 		level.touch.visible = false
 		await _step(3)
-		_check("direcciones" in guide.text and not "Arrastra" in guide.text, "teclado/mando recibe indicación sin gesto táctil")
+		_check(not is_instance_valid(guide) or not guide.is_visible_in_tree(), "teclado/mando no recibe texto persistente")
 		level._toggle_pause()
 		await _step(5)
-		_check(not guide.is_visible_in_tree(), "el aviso no se superpone a pausa")
+		_check(not is_instance_valid(guide) or not guide.is_visible_in_tree(), "el aviso no se superpone a pausa")
 		level._resume()
 		await _step(3)
 		stage.collected_keys.append(0)
 		await _step(5)
-		_check(not guide.is_visible_in_tree(), "al conseguir la llave deja de ocupar la vista")
+		_check(not is_instance_valid(guide) or not guide.is_visible_in_tree(), "al conseguir la llave deja de ocupar la vista")
 		level.queue_free()
 		current_scene = null
 		await _step(4)

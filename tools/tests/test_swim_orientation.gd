@@ -206,11 +206,15 @@ func _verify_edges(id: String, stage: CoralStage, hero: DiegoPlayer, water: Cora
 	hero.controls.set_virtual_swim_direction(Vector2.DOWN)
 	await _step(18)
 	var depth := hero.position.y
+	var serial := hero.swim_combat_serial
 	hero.controls.request_tap_jump()
 	await _step(15)
-	_check(hero.position.y < depth - 38.0 and _heading(hero).dot(Vector2.UP) > 0.998
-		and hero.controls.swim_direction().y > 0.9,
-		id + ": toque de ascenso inmediato aun manteniendo el pulgar hacia abajo")
+	# La antigua prueba exigía que Salto anulara el pulgar hacia abajo.
+	# La spec de combate aprobada conserva esa brazada sólo sin
+	# dirección o en superficie; sumergido, abajo compromete un golpe.
+	_check(hero.position.y > depth + 38.0 and _heading(hero).dot(Vector2.DOWN) > 0.998
+		and hero.controls.swim_direction().y > 0.9 and hero.swim_combat_serial == serial + 1,
+		id + ": impulso en dirección abajo sin cambiar a ascenso")
 
 	await _start_at(hero, at)
 	var item := ThrowableObject.new()

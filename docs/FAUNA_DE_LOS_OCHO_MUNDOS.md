@@ -4,7 +4,7 @@
 
 Cinco malvados normales exclusivos de cada mundo, con cinco formas de moverse y cinco ataques distintos por mundo. Los sprites son diseños originales. La fauna mantiene el pisotón y el arrojadizo; los jefes y el progreso de campaña siguen sus reglas anteriores.
 
-Los ataques tienen preparación, compromiso físico y recuperación. Los faroles conservan su zona segura. En Bosque, Ruinas, Hielo, Cristal, Pantano, Cielo y Volcán se aplica el [contrato reactivo](specs/gameplay/fauna-persecucion-reactiva.md): persecución continua y acelerada de especies móviles, durante preparación y rearme si siguen viendo a Diego, guardias anclados reactivos y preparación corporal sin indicadores de detección ni predictores de ataque. Costa de Coral conserva su contrato acuático vigente hasta revisión específica. Los cinco últimos biomas tienen [especificaciones independientes](specs/gameplay/fauna-persecucion-reactiva.md).
+Los ataques tienen preparación, compromiso físico y recuperación. Los faroles conservan su zona segura. En los ocho mundos se aplica el [contrato reactivo](specs/gameplay/fauna-persecucion-reactiva.md): persecución continua y acelerada de especies móviles, durante preparación y rearme si siguen viendo a Diego, guardias anclados reactivos y preparación corporal sin indicadores de detección ni predictores de ataque. Costa de Coral adapta el contrato a la [física y el combate submarinos](specs/gameplay/02-coral-combate-submarino.md). Cada bioma conserva su propia identidad.
 
 ## Bosque Esmeralda
 
@@ -22,11 +22,11 @@ Los ataques tienen preparación, compromiso físico y recuperación. Los faroles
 
 | Malvado (sprite) | Movimiento | Qué anuncia | Cómo esquivarlo |
 | --- | --- | --- | --- |
-| [Brincamar](../game/assets/textures/characters/brincamar/idle_v001.png) | Flotación en pulsos | Hace círculos y burbujas antes de saltar junto a la balsa. | Cruza por el otro lado de la balsa o espera a que vuelva al agua. |
-| [Pinzamarea](../game/assets/textures/characters/pinzamarea/idle_v001.png) | Pasos laterales a pulsos | Abre mucho la pinza grande antes de cerrarla de golpe. | Retrocede un paso o salta por encima de la pinza. |
-| [Tintapop](../game/assets/textures/characters/tintapop/idle_v001.png) | Guardia fija | Alza los brazos y dibuja un círculo de tinta visible. | Nada por encima o espera a que se disipe el pulso. |
-| [Rayaleta](../game/assets/textures/characters/rayaleta/idle_v001.png) | Planeo | Inclina la punta de sus aletas y dibuja una estela de espuma antes de bajar. | Espera en la repisa, esquiva la bajada y rebota sobre ella al remontar. |
-| [Erifaro](../game/assets/textures/characters/erifaro/idle_v001.png) | Deslizamiento | Se encoge y las púas empiezan a temblar. | Aléjate hasta que retraiga las púas y pisa después. |
+| [Brincamar](../game/assets/textures/characters/brincamar/idle_v001.png) | Nado y ascenso de caza | Recoge las aletas y burbujea sobre su cuerpo antes de salir. | Esquiva al salir y alcanza su costado al bajar. |
+| [Pinzamarea](../game/assets/textures/characters/pinzamarea/idle_v001.png) | Pasos laterales sobre repisa | Abre la pinza grande y orienta el cuerpo. | Rodea por arriba o detrás de la pinza, aprovecha que se recoge. |
+| [Tintapop](../game/assets/textures/characters/tintapop/idle_v001.png) | Guardia fija | Recoge los tentáculos para expulsar tinta. | Rodea la nube real y ataca al disiparse. |
+| [Rayaleta](../game/assets/textures/characters/rayaleta/idle_v001.png) | Nado con cambio de cota | Inclina las aletas y recoge las puntas antes de acelerar. | Cambia de profundidad al salir la carga; alcanza su flanco al remontar. |
+| [Erifaro](../game/assets/textures/characters/erifaro/idle_v001.png) | Deslizamiento sobre fondo | Se encoge y las púas empiezan a temblar. | Rodéalo por arriba; ataca con las púas retraídas. |
 
 ## Ruinas del Sol
 

@@ -107,6 +107,14 @@ func _build_ui() -> void:
 	super._build_ui()
 	var guide := Label.new()
 	guide.text = level_definition.subtitle.to_upper() + "\n"
+	if player.coral_combat_enabled:
+		# Ayuda voluntaria en pausa, nunca sobre la partida.
+		guide.text += "Nado: mueve en cualquier dirección. Salto con dirección: impulso al estar sumergido; sin dirección, brazada ascendente. Acción: objetos, ruedas y portones."
+		guide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		var pause_box: Node = _key_hint.get_parent()
+		pause_box.add_child(guide)
+		pause_box.move_child(guide, 0)
+		return
 	guide.text += "Buceo: usa el control de dirección para nadar, también en diagonal. Brazada te impulsa. Acción recoge o lanza; apunta nadando antes de usarla. En modo clásico se mantienen los gestos de las dos mitades. No hay límite de aire.\n"
 	match level_definition.level_number:
 		1: guide.text += "Espera entre las dos conchas. Cuando el pez espada pliegue las aletas, esquiva la estela por arriba o abajo. La primera llave sigue bajo la balsa."
@@ -149,8 +157,15 @@ func _update_camera(delta: float) -> void:
 			# primero se ve bajar el cuerpo. Sigue la zambullida ya sumergido.
 			var feet := player.position.y
 			var wade := 360.0 + maxf(0.0, feet - 712.0)
-			var dive := feet - 240.0
-			_camera.position.y = lerpf(wade, dive, smoothstep(712.0, 965.0, feet))
+			var height := get_viewport_rect().size.y
+			var dive := feet - minf(240.0, height / 3.0)
+			var framing := lerpf(wade, dive, smoothstep(712.0, 965.0, feet))
+			# La pantalla compacta no puede recortar al propio nadador
+			# durante la transición sobre el bajío. Mantener el plano
+			# gradual a 720 y dejar el cuerpo legible en 640×360.
+			if height < 720.0:
+				framing = maxf(framing, feet - 49.0 - height * 0.5 + 54.0)
+			_camera.position.y = framing
 
 
 

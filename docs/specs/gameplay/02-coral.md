@@ -2,9 +2,9 @@
 
 Propuesta para Work · Super Diego 0.45 · referencia inicial 05d3843. El inventario antiguo del prototipo precede a las 24 aventuras actuales. Contrasta cada intervención con la versión que encuentres al empezar.
 
-## Propuesta posterior, pendiente de aprobación
+## Ampliación aprobada · combate submarino V5
 
-[Combate submarino reactivo y control de profundidad](02-coral-combate-submarino.md). Esta ampliación se ha redactado después de la revisión v5 de los otros biomas. No cambia la jugabilidad hasta recibir aprobación.
+[Combate submarino reactivo y control de profundidad](02-coral-combate-submarino.md). Aprobada el 23/12/2026 a las 20:20 CET. Su contrato de Salto/Brazada y preparación reactiva prevalece sobre la antigua limitación a esquivar y los avisos de trayectoria del encargo original. Se conservan mecanismos y rutas.
 
 ## Encargo independiente
 

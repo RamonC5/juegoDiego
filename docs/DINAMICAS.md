@@ -47,7 +47,17 @@ Ampliación independiente a los cinco biomas restantes solicitados:
 [Pantano](specs/gameplay/06-pantano-fauna-v5.md) ·
 [Cielo](specs/gameplay/07-cielo-fauna-v5.md) ·
 [Volcán](specs/gameplay/08-volcan-fauna-v5.md).
-Costa de Coral, jefes, terreno y controles quedan fuera de alcance.
+Costa de Coral, jefes, terreno y controles quedaron fuera de ese primer alcance.
+
+### Costa de Coral · ampliación de combate submarino
+
+[Aprobación y spec independientes](specs/gameplay/02-coral-combate-submarino.md).
+Salto/Brazada con dirección activa en profundidad permite un impulso breve
+con impacto físico; sin dirección o cerca de superficie conserva brazada
+normal. Acción mantiene objetos, mecanismos y portones. Las cinco especies
+de catálogo y cuatro encuentros de ruta tienen vulnerabilidades acuáticas,
+caza real y ataques comprometidos; el tiburón se repele sin abrir la roca.
+Se conservan Corazán y los otros siete mundos. [Pruebas](pruebas/coral-combate-v5/RESULTADOS.md).
 
 ## Identidad jugable de los ocho mundos · 0.35
 

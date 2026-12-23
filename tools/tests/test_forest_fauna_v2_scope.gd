@@ -22,6 +22,37 @@ var _reactive_text: Dictionary = {}
 const REST_FAUNA_DELTA := "res://tools/tests/fixtures/reactive_fauna_rest_delta.json"
 const REST_FAUNA_BASE := "1abda89301224c3bc851918679612e1be8b55823"
 var _rest_fauna_delta: Dictionary = {}
+const CORAL_COMBAT_DELTA := "res://tools/tests/fixtures/coral_combat_text_delta.json"
+const CORAL_COMBAT_BASE := "de3f192d4bd47492a5de3c0c0ff7e0ef36873b89"
+var _coral_combat_delta: Dictionary = {}
+
+
+func _coral_entry(enemy: BiomeEnemy) -> Dictionary:
+	var stage := enemy.get_parent() as ForestStage
+	if stage == null:
+		return {}
+	var id := "%s_level_%02d" % [stage.DEFINITION.world_id,stage.DEFINITION.level_number]
+	var entry: Dictionary = _coral_combat_delta.get("levels", {}).get(id, {}).get(str(enemy.spawn_index), {})
+	return entry if entry.get("kind") == enemy.kind else {}
+
+
+func _check_coral_contract(stage: ForestStage, id: String) -> void:
+	var coral := stage.DEFINITION.world_id == "world_02"
+	_check(stage.player.coral_combat_enabled == coral and stage.player.swim_combat_resolver.is_valid() == coral,
+		id + " opt-in de impulso aislado en las tres aventuras de Costa")
+	if not coral:
+		return
+	var expected: Dictionary = _coral_combat_delta.get("levels", {}).get(id, {})
+	_check(expected.size() == stage.enemies.size(), id + " conserva todas las plazas de catálogo de Coral")
+	for actor in stage.enemies:
+		var enemy := actor as BiomeEnemy
+		if enemy == null:
+			_check(false,id + " perfil inteligente desapareció")
+			continue
+		var entry := _coral_entry(enemy)
+		_check(not entry.is_empty() and enemy.design.get("warning") == entry.get("after", {}).get("warning")
+			and enemy.design.get("counter") == entry.get("after", {}).get("counter"),
+			"%s #%d %s: texto corporal aprobado exacto" % [id,enemy.spawn_index,enemy.kind])
 
 
 func _rest_entry(enemy: BiomeEnemy) -> Dictionary:
@@ -91,6 +122,11 @@ func _reference_design(enemy: BiomeEnemy) -> Dictionary:
 		for key in ["warning", "counter"]:
 			if record.get(key) == rest_delta.after.get(key):
 				record[key] = rest_delta.before[key]
+	var coral_delta := _coral_entry(enemy)
+	if not coral_delta.is_empty():
+		for key in ["warning","counter"]:
+			if record.get(key) == coral_delta.after.get(key):
+				record[key] = coral_delta.before[key]
 	return record
 
 
@@ -246,6 +282,12 @@ func _run() -> void:
 			quit(2)
 			return
 		_rest_fauna_delta = rest
+		var coral: Variant = JSON.parse_string(FileAccess.get_file_as_string(CORAL_COMBAT_DELTA))
+		if not coral is Dictionary or coral.get("base") != CORAL_COMBAT_BASE or coral.get("levels",{}).size() != 3:
+			push_error("Referencia acotada de fauna de Costa inválida")
+			quit(2)
+			return
+		_coral_combat_delta = coral
 	_check(ProjectSettings.get_setting("application/config/version") == "0.45.0", "Versión 0.45.0 sin cambios")
 	for world in range(1,9):
 		for phase in range(1,4):
@@ -291,6 +333,7 @@ func _run() -> void:
 				_check_portones_delta(stage, id, delta)
 				_check_reactive_text(stage, id)
 				_check_rest_fauna(stage, id)
+				_check_coral_contract(stage, id)
 				_check(current.size() == previous.size(), id + " campos de alcance completos")
 				if world != 1:
 					_check(not stage.enemies.any(func(e): return e is BiomeEnemy and bool(e.design.get("forest_combat_v2", false))),
@@ -323,6 +366,7 @@ func _run() -> void:
 		snapshots[id] = snap
 		_check(snap.no_farols and snap.no_stomp and supplies.size() == 3, id + " contrato arena y objetos lanzables")
 		if export_file.is_empty():
+			_check(not stage.player.coral_combat_enabled and not stage.player.swim_combat_resolver.is_valid(),id+" guardián sin impulso ofensivo")
 			_check(reference.has(id) and JSON.parse_string(JSON.stringify(snap)) == reference.get(id, {}),
 				id + " conserva script, suministros, vida y terreno de la arena")
 		await _release(game)

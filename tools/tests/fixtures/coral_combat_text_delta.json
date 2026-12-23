@@ -1,0 +1,1441 @@
+{
+  "base": "de3f192d4bd47492a5de3c0c0ff7e0ef36873b89",
+  "levels": {
+    "world_02_level_01": {
+      "0": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Retrocede un paso o salta por encima de la pinza."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge."
+        }
+      },
+      "1": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        }
+      },
+      "2": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        }
+      },
+      "3": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        }
+      },
+      "4": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        }
+      },
+      "5": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        }
+      },
+      "6": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        }
+      },
+      "7": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        }
+      },
+      "8": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        }
+      },
+      "9": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        }
+      },
+      "10": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        }
+      },
+      "11": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        }
+      },
+      "12": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        }
+      },
+      "13": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        }
+      },
+      "14": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        }
+      },
+      "15": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        }
+      },
+      "16": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        }
+      },
+      "17": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        }
+      },
+      "18": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Retrocede un paso o salta por encima de la pinza."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge."
+        }
+      },
+      "19": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        }
+      },
+      "20": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        }
+      },
+      "21": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        }
+      },
+      "22": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        }
+      },
+      "23": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        }
+      },
+      "24": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Retrocede un paso o salta por encima de la pinza."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge."
+        }
+      },
+      "25": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Retrocede un paso o salta por encima de la pinza."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge."
+        }
+      },
+      "26": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Retrocede un paso o salta por encima de la pinza."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge."
+        }
+      },
+      "27": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Retrocede un paso o salta por encima de la pinza."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge."
+        }
+      },
+      "28": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        }
+      },
+      "29": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        }
+      },
+      "30": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        }
+      },
+      "31": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Retrocede un paso o salta por encima de la pinza."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge."
+        }
+      },
+      "32": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        }
+      },
+      "33": {
+        "kind": "brincamar",
+        "before": {
+          "warning": "Hace círculos y burbujas antes de saltar junto a la balsa.",
+          "counter": "Cruza por el otro lado de la balsa o espera a que vuelva al agua."
+        },
+        "after": {
+          "warning": "Recoge las aletas y burbujea sobre su cuerpo antes de salir.",
+          "counter": "Esquiva al salir y alcanza su costado al bajar."
+        }
+      },
+      "34": {
+        "kind": "rayaleta",
+        "before": {
+          "warning": "La raya inclina las aletas y marca su diagonal con una estela.",
+          "counter": "Cambia de profundidad para apartarte de la estela."
+        },
+        "after": {
+          "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar.",
+          "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar."
+        }
+      },
+      "35": {
+        "kind": "brincamar",
+        "before": {
+          "warning": "Una columna de burbujas anuncia el ascenso desde el fondo.",
+          "counter": "Nada hacia un lado y cruza al regresar al fondo."
+        },
+        "after": {
+          "warning": "Las aletas se repliegan y nacen burbujas sobre el cuerpo.",
+          "counter": "Nada hacia un lado y cruza al regresar al fondo."
+        }
+      },
+      "36": {
+        "kind": "rayaleta",
+        "before": {
+          "warning": "La raya inclina las aletas y marca su diagonal con una estela.",
+          "counter": "Cambia de profundidad para apartarte de la estela."
+        },
+        "after": {
+          "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar.",
+          "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar."
+        }
+      },
+      "37": {
+        "kind": "brincamar",
+        "before": {
+          "warning": "Una columna de burbujas anuncia el ascenso desde el fondo.",
+          "counter": "Nada hacia un lado y cruza al regresar al fondo."
+        },
+        "after": {
+          "warning": "Las aletas se repliegan y nacen burbujas sobre el cuerpo.",
+          "counter": "Nada hacia un lado y cruza al regresar al fondo."
+        }
+      },
+      "38": {
+        "kind": "rayaleta",
+        "before": {
+          "warning": "La raya inclina las aletas y marca su diagonal con una estela.",
+          "counter": "Cambia de profundidad para apartarte de la estela."
+        },
+        "after": {
+          "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar.",
+          "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar."
+        }
+      },
+      "39": {
+        "kind": "brincamar",
+        "before": {
+          "warning": "Una columna de burbujas anuncia el ascenso desde el fondo.",
+          "counter": "Nada hacia un lado y cruza al regresar al fondo."
+        },
+        "after": {
+          "warning": "Las aletas se repliegan y nacen burbujas sobre el cuerpo.",
+          "counter": "Nada hacia un lado y cruza al regresar al fondo."
+        }
+      },
+      "40": {
+        "kind": "rayaleta",
+        "before": {
+          "warning": "La raya inclina las aletas y marca su diagonal con una estela.",
+          "counter": "Cambia de profundidad para apartarte de la estela."
+        },
+        "after": {
+          "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar.",
+          "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar."
+        }
+      },
+      "41": {
+        "kind": "brincamar",
+        "before": {
+          "warning": "Una columna de burbujas anuncia el ascenso desde el fondo.",
+          "counter": "Nada hacia un lado y cruza al regresar al fondo."
+        },
+        "after": {
+          "warning": "Las aletas se repliegan y nacen burbujas sobre el cuerpo.",
+          "counter": "Nada hacia un lado y cruza al regresar al fondo."
+        }
+      },
+      "42": {
+        "kind": "rayaleta",
+        "before": {
+          "warning": "La raya inclina las aletas y marca su diagonal con una estela.",
+          "counter": "Cambia de profundidad para apartarte de la estela."
+        },
+        "after": {
+          "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar.",
+          "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar."
+        }
+      },
+      "43": {
+        "kind": "brincamar",
+        "before": {
+          "warning": "Una columna de burbujas anuncia el ascenso desde el fondo.",
+          "counter": "Nada hacia un lado y cruza al regresar al fondo."
+        },
+        "after": {
+          "warning": "Las aletas se repliegan y nacen burbujas sobre el cuerpo.",
+          "counter": "Nada hacia un lado y cruza al regresar al fondo."
+        }
+      },
+      "44": {
+        "kind": "rayaleta",
+        "before": {
+          "warning": "La raya inclina las aletas y marca su diagonal con una estela.",
+          "counter": "Cambia de profundidad para apartarte de la estela."
+        },
+        "after": {
+          "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar.",
+          "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar."
+        }
+      },
+      "45": {
+        "kind": "brincamar",
+        "before": {
+          "warning": "Una columna de burbujas anuncia el ascenso desde el fondo.",
+          "counter": "Nada hacia un lado y cruza al regresar al fondo."
+        },
+        "after": {
+          "warning": "Las aletas se repliegan y nacen burbujas sobre el cuerpo.",
+          "counter": "Nada hacia un lado y cruza al regresar al fondo."
+        }
+      },
+      "46": {
+        "kind": "rayaleta",
+        "before": {
+          "warning": "La raya inclina las aletas y marca su diagonal con una estela.",
+          "counter": "Cambia de profundidad para apartarte de la estela."
+        },
+        "after": {
+          "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar.",
+          "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar."
+        }
+      },
+      "47": {
+        "kind": "brincamar",
+        "before": {
+          "warning": "Una columna de burbujas anuncia el ascenso desde el fondo.",
+          "counter": "Nada hacia un lado y cruza al regresar al fondo."
+        },
+        "after": {
+          "warning": "Las aletas se repliegan y nacen burbujas sobre el cuerpo.",
+          "counter": "Nada hacia un lado y cruza al regresar al fondo."
+        }
+      },
+      "48": {
+        "kind": "rayaleta",
+        "before": {
+          "warning": "La raya inclina las aletas y marca su diagonal con una estela.",
+          "counter": "Cambia de profundidad para apartarte de la estela."
+        },
+        "after": {
+          "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar.",
+          "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar."
+        }
+      }
+    },
+    "world_02_level_02": {
+      "0": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Retrocede un paso o salta por encima de la pinza."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge."
+        }
+      },
+      "1": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        }
+      },
+      "2": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        }
+      },
+      "3": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        }
+      },
+      "4": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        }
+      },
+      "5": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        }
+      },
+      "6": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Retrocede un paso o salta por encima de la pinza."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge."
+        }
+      },
+      "7": {
+        "kind": "erifaro",
+        "before": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        },
+        "after": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        }
+      },
+      "8": {
+        "kind": "erifaro",
+        "before": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        },
+        "after": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        }
+      },
+      "9": {
+        "kind": "erifaro",
+        "before": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        },
+        "after": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        }
+      },
+      "10": {
+        "kind": "erifaro",
+        "before": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        },
+        "after": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        }
+      },
+      "11": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        }
+      },
+      "12": {
+        "kind": "erifaro",
+        "before": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        },
+        "after": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        }
+      },
+      "13": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        }
+      },
+      "14": {
+        "kind": "erifaro",
+        "before": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        },
+        "after": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        }
+      },
+      "15": {
+        "kind": "erifaro",
+        "before": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        },
+        "after": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        }
+      },
+      "16": {
+        "kind": "erifaro",
+        "before": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        },
+        "after": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        }
+      },
+      "17": {
+        "kind": "erifaro",
+        "before": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        },
+        "after": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        }
+      },
+      "18": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        }
+      },
+      "19": {
+        "kind": "erifaro",
+        "before": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        },
+        "after": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        }
+      },
+      "20": {
+        "kind": "erifaro",
+        "before": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        },
+        "after": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        }
+      },
+      "21": {
+        "kind": "erifaro",
+        "before": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        },
+        "after": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        }
+      },
+      "22": {
+        "kind": "erifaro",
+        "before": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        },
+        "after": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        }
+      },
+      "23": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Retrocede un paso o salta por encima de la pinza."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge."
+        }
+      },
+      "24": {
+        "kind": "erifaro",
+        "before": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        },
+        "after": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        }
+      },
+      "25": {
+        "kind": "erifaro",
+        "before": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Aléjate hasta que retraiga las púas y pisa después."
+        },
+        "after": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodéalo por arriba; ataca con las púas retraídas."
+        }
+      },
+      "26": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Retrocede un paso o salta por encima de la pinza."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge."
+        }
+      },
+      "27": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Retrocede un paso o salta por encima de la pinza."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge."
+        }
+      },
+      "28": {
+        "kind": "erifaro",
+        "before": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        },
+        "after": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        }
+      },
+      "29": {
+        "kind": "erifaro",
+        "before": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        },
+        "after": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        }
+      },
+      "30": {
+        "kind": "erifaro",
+        "before": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        },
+        "after": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        }
+      },
+      "31": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Retrocede un paso o salta por encima de la pinza."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge."
+        }
+      },
+      "32": {
+        "kind": "erifaro",
+        "before": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        },
+        "after": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        }
+      },
+      "33": {
+        "kind": "erifaro",
+        "before": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        },
+        "after": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        }
+      },
+      "34": {
+        "kind": "brincamar",
+        "before": {
+          "warning": "Hace círculos y burbujas antes de saltar junto a la balsa.",
+          "counter": "Cruza por el otro lado de la balsa o espera a que vuelva al agua."
+        },
+        "after": {
+          "warning": "Recoge las aletas y burbujea sobre su cuerpo antes de salir.",
+          "counter": "Esquiva al salir y alcanza su costado al bajar."
+        }
+      },
+      "35": {
+        "kind": "rayaleta",
+        "before": {
+          "warning": "La raya inclina las aletas y marca su diagonal con una estela.",
+          "counter": "Cambia de profundidad para apartarte de la estela."
+        },
+        "after": {
+          "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar.",
+          "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar."
+        }
+      },
+      "36": {
+        "kind": "brincamar",
+        "before": {
+          "warning": "Una columna de burbujas anuncia el ascenso desde el fondo.",
+          "counter": "Nada hacia un lado y cruza al regresar al fondo."
+        },
+        "after": {
+          "warning": "Las aletas se repliegan y nacen burbujas sobre el cuerpo.",
+          "counter": "Nada hacia un lado y cruza al regresar al fondo."
+        }
+      },
+      "37": {
+        "kind": "rayaleta",
+        "before": {
+          "warning": "La raya inclina las aletas y marca su diagonal con una estela.",
+          "counter": "Cambia de profundidad para apartarte de la estela."
+        },
+        "after": {
+          "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar.",
+          "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar."
+        }
+      },
+      "38": {
+        "kind": "rayaleta",
+        "before": {
+          "warning": "La raya inclina las aletas y marca su diagonal con una estela.",
+          "counter": "Cambia de profundidad para apartarte de la estela."
+        },
+        "after": {
+          "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar.",
+          "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar."
+        }
+      },
+      "39": {
+        "kind": "brincamar",
+        "before": {
+          "warning": "Una columna de burbujas anuncia el ascenso desde el fondo.",
+          "counter": "Nada hacia un lado y cruza al regresar al fondo."
+        },
+        "after": {
+          "warning": "Las aletas se repliegan y nacen burbujas sobre el cuerpo.",
+          "counter": "Nada hacia un lado y cruza al regresar al fondo."
+        }
+      },
+      "40": {
+        "kind": "rayaleta",
+        "before": {
+          "warning": "La raya inclina las aletas y marca su diagonal con una estela.",
+          "counter": "Cambia de profundidad para apartarte de la estela."
+        },
+        "after": {
+          "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar.",
+          "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar."
+        }
+      },
+      "41": {
+        "kind": "brincamar",
+        "before": {
+          "warning": "Una columna de burbujas anuncia el ascenso desde el fondo.",
+          "counter": "Nada hacia un lado y cruza al regresar al fondo."
+        },
+        "after": {
+          "warning": "Las aletas se repliegan y nacen burbujas sobre el cuerpo.",
+          "counter": "Nada hacia un lado y cruza al regresar al fondo."
+        }
+      }
+    },
+    "world_02_level_03": {
+      "0": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Retrocede un paso o salta por encima de la pinza."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge."
+        }
+      },
+      "1": {
+        "kind": "erifaro",
+        "before": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        },
+        "after": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        }
+      },
+      "2": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Retrocede un paso o salta por encima de la pinza."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge."
+        }
+      },
+      "3": {
+        "kind": "erifaro",
+        "before": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        },
+        "after": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        }
+      },
+      "4": {
+        "kind": "tintapop",
+        "before": {
+          "warning": "Alza los brazos y dibuja un círculo de tinta visible.",
+          "counter": "Nada por encima o espera a que se disipe el pulso."
+        },
+        "after": {
+          "warning": "Recoge los tentáculos para expulsar tinta.",
+          "counter": "Rodea la nube real y ataca al disiparse."
+        }
+      },
+      "5": {
+        "kind": "tintapop",
+        "before": {
+          "warning": "Alza los brazos y dibuja un círculo de tinta visible.",
+          "counter": "Nada por encima o espera a que se disipe el pulso."
+        },
+        "after": {
+          "warning": "Recoge los tentáculos para expulsar tinta.",
+          "counter": "Rodea la nube real y ataca al disiparse."
+        }
+      },
+      "6": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Retrocede un paso o salta por encima de la pinza."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge."
+        }
+      },
+      "7": {
+        "kind": "erifaro",
+        "before": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Aléjate hasta que retraiga las púas y pisa después."
+        },
+        "after": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodéalo por arriba; ataca con las púas retraídas."
+        }
+      },
+      "8": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        }
+      },
+      "9": {
+        "kind": "erifaro",
+        "before": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        },
+        "after": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
+        }
+      },
+      "10": {
+        "kind": "tintapop",
+        "before": {
+          "warning": "Alza los brazos y dibuja un círculo de tinta visible.",
+          "counter": "Nada por encima o espera a que se disipe el pulso."
+        },
+        "after": {
+          "warning": "Recoge los tentáculos para expulsar tinta.",
+          "counter": "Rodea la nube real y ataca al disiparse."
+        }
+      },
+      "11": {
+        "kind": "erifaro",
+        "before": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Aléjate hasta que retraiga las púas y pisa después."
+        },
+        "after": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodéalo por arriba; ataca con las púas retraídas."
+        }
+      },
+      "12": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Retrocede un paso o salta por encima de la pinza."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge."
+        }
+      },
+      "13": {
+        "kind": "erifaro",
+        "before": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Aléjate hasta que retraiga las púas y pisa después."
+        },
+        "after": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodéalo por arriba; ataca con las púas retraídas."
+        }
+      },
+      "14": {
+        "kind": "tintapop",
+        "before": {
+          "warning": "Alza los brazos y dibuja un círculo de tinta visible.",
+          "counter": "Nada por encima o espera a que se disipe el pulso."
+        },
+        "after": {
+          "warning": "Recoge los tentáculos para expulsar tinta.",
+          "counter": "Rodea la nube real y ataca al disiparse."
+        }
+      },
+      "15": {
+        "kind": "tintapop",
+        "before": {
+          "warning": "Alza los brazos y dibuja un círculo de tinta visible.",
+          "counter": "Nada por encima o espera a que se disipe el pulso."
+        },
+        "after": {
+          "warning": "Recoge los tentáculos para expulsar tinta.",
+          "counter": "Rodea la nube real y ataca al disiparse."
+        }
+      },
+      "16": {
+        "kind": "tintapop",
+        "before": {
+          "warning": "Alza los brazos y dibuja un círculo de tinta visible.",
+          "counter": "Nada por encima o espera a que se disipe el pulso."
+        },
+        "after": {
+          "warning": "Recoge los tentáculos para expulsar tinta.",
+          "counter": "Rodea la nube real y ataca al disiparse."
+        }
+      },
+      "17": {
+        "kind": "erifaro",
+        "before": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Aléjate hasta que retraiga las púas y pisa después."
+        },
+        "after": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodéalo por arriba; ataca con las púas retraídas."
+        }
+      },
+      "18": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Retrocede un paso o salta por encima de la pinza."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge."
+        }
+      },
+      "19": {
+        "kind": "tintapop",
+        "before": {
+          "warning": "Alza los brazos y dibuja un círculo de tinta visible.",
+          "counter": "Nada por encima o espera a que se disipe el pulso."
+        },
+        "after": {
+          "warning": "Recoge los tentáculos para expulsar tinta.",
+          "counter": "Rodea la nube real y ataca al disiparse."
+        }
+      },
+      "20": {
+        "kind": "tintapop",
+        "before": {
+          "warning": "Alza los brazos y dibuja un círculo de tinta visible.",
+          "counter": "Nada por encima o espera a que se disipe el pulso."
+        },
+        "after": {
+          "warning": "Recoge los tentáculos para expulsar tinta.",
+          "counter": "Rodea la nube real y ataca al disiparse."
+        }
+      },
+      "21": {
+        "kind": "erifaro",
+        "before": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Aléjate hasta que retraiga las púas y pisa después."
+        },
+        "after": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodéalo por arriba; ataca con las púas retraídas."
+        }
+      },
+      "22": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Retrocede un paso o salta por encima de la pinza."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge."
+        }
+      },
+      "23": {
+        "kind": "erifaro",
+        "before": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Aléjate hasta que retraiga las púas y pisa después."
+        },
+        "after": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodéalo por arriba; ataca con las púas retraídas."
+        }
+      },
+      "24": {
+        "kind": "tintapop",
+        "before": {
+          "warning": "Alza los brazos y dibuja un círculo de tinta visible.",
+          "counter": "Nada por encima o espera a que se disipe el pulso."
+        },
+        "after": {
+          "warning": "Recoge los tentáculos para expulsar tinta.",
+          "counter": "Rodea la nube real y ataca al disiparse."
+        }
+      },
+      "25": {
+        "kind": "tintapop",
+        "before": {
+          "warning": "Alza los brazos y dibuja un círculo de tinta visible.",
+          "counter": "Nada por encima o espera a que se disipe el pulso."
+        },
+        "after": {
+          "warning": "Recoge los tentáculos para expulsar tinta.",
+          "counter": "Rodea la nube real y ataca al disiparse."
+        }
+      },
+      "26": {
+        "kind": "tintapop",
+        "before": {
+          "warning": "Alza los brazos y dibuja un círculo de tinta visible.",
+          "counter": "Nada por encima o espera a que se disipe el pulso."
+        },
+        "after": {
+          "warning": "Recoge los tentáculos para expulsar tinta.",
+          "counter": "Rodea la nube real y ataca al disiparse."
+        }
+      },
+      "27": {
+        "kind": "erifaro",
+        "before": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Aléjate hasta que retraiga las púas y pisa después."
+        },
+        "after": {
+          "warning": "Se encoge y las púas empiezan a temblar.",
+          "counter": "Rodéalo por arriba; ataca con las púas retraídas."
+        }
+      },
+      "28": {
+        "kind": "pinzamarea",
+        "before": {
+          "warning": "Abre mucho la pinza grande antes de cerrarla de golpe.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        },
+        "after": {
+          "warning": "Abre la pinza grande y orienta el cuerpo.",
+          "counter": "Nada por encima de la pinza abierta o da marcha atrás."
+        }
+      },
+      "29": {
+        "kind": "brincamar",
+        "before": {
+          "warning": "Hace círculos y burbujas antes de saltar junto a la balsa.",
+          "counter": "Cruza por el otro lado de la balsa o espera a que vuelva al agua."
+        },
+        "after": {
+          "warning": "Recoge las aletas y burbujea sobre su cuerpo antes de salir.",
+          "counter": "Esquiva al salir y alcanza su costado al bajar."
+        }
+      },
+      "30": {
+        "kind": "tintapop",
+        "before": {
+          "warning": "Alza los brazos y dibuja un círculo de tinta visible.",
+          "counter": "Nada por encima o espera a que se disipe el pulso."
+        },
+        "after": {
+          "warning": "Recoge los tentáculos para expulsar tinta.",
+          "counter": "Rodea la nube real y ataca al disiparse."
+        }
+      },
+      "31": {
+        "kind": "rayaleta",
+        "before": {
+          "warning": "La raya inclina las aletas y marca su diagonal con una estela.",
+          "counter": "Cambia de profundidad para apartarte de la estela."
+        },
+        "after": {
+          "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar.",
+          "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar."
+        }
+      },
+      "32": {
+        "kind": "rayaleta",
+        "before": {
+          "warning": "La raya inclina las aletas y marca su diagonal con una estela.",
+          "counter": "Cambia de profundidad para apartarte de la estela."
+        },
+        "after": {
+          "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar.",
+          "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar."
+        }
+      },
+      "33": {
+        "kind": "rayaleta",
+        "before": {
+          "warning": "La raya inclina las aletas y marca su diagonal con una estela.",
+          "counter": "Cambia de profundidad para apartarte de la estela."
+        },
+        "after": {
+          "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar.",
+          "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar."
+        }
+      },
+      "34": {
+        "kind": "rayaleta",
+        "before": {
+          "warning": "La raya inclina las aletas y marca su diagonal con una estela.",
+          "counter": "Cambia de profundidad para apartarte de la estela."
+        },
+        "after": {
+          "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar.",
+          "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar."
+        }
+      },
+      "35": {
+        "kind": "brincamar",
+        "before": {
+          "warning": "Una columna de burbujas anuncia el ascenso desde el fondo.",
+          "counter": "Nada hacia un lado y cruza al regresar al fondo."
+        },
+        "after": {
+          "warning": "Las aletas se repliegan y nacen burbujas sobre el cuerpo.",
+          "counter": "Nada hacia un lado y cruza al regresar al fondo."
+        }
+      },
+      "36": {
+        "kind": "brincamar",
+        "before": {
+          "warning": "Una columna de burbujas anuncia el ascenso desde el fondo.",
+          "counter": "Nada hacia un lado y cruza al regresar al fondo."
+        },
+        "after": {
+          "warning": "Las aletas se repliegan y nacen burbujas sobre el cuerpo.",
+          "counter": "Nada hacia un lado y cruza al regresar al fondo."
+        }
+      },
+      "37": {
+        "kind": "rayaleta",
+        "before": {
+          "warning": "La raya inclina las aletas y marca su diagonal con una estela.",
+          "counter": "Cambia de profundidad para apartarte de la estela."
+        },
+        "after": {
+          "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar.",
+          "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar."
+        }
+      },
+      "38": {
+        "kind": "brincamar",
+        "before": {
+          "warning": "Una columna de burbujas anuncia el ascenso desde el fondo.",
+          "counter": "Nada hacia un lado y cruza al regresar al fondo."
+        },
+        "after": {
+          "warning": "Las aletas se repliegan y nacen burbujas sobre el cuerpo.",
+          "counter": "Nada hacia un lado y cruza al regresar al fondo."
+        }
+      }
+    }
+  }
+}

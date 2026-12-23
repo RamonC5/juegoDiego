@@ -126,6 +126,11 @@ func _verify_attack(id: String, stage: CoralStage, hero: DiegoPlayer, enemy: Bio
 	for other in stage.enemies:
 		if is_instance_valid(other):
 			other.set_physics_process(other == enemy)
+	# El banco es por criatura de catálogo; los encuentros de ruta se
+	# ensayan aparte con toda fauna activa. Desde V5 estos también
+	# persiguen y podían alcanzar a Diego durante la sonda de Pinzamarea.
+	for hunter in stage.hunters:
+		hunter.defeated = true
 	var water := enemy.get("water") as CoralWater
 	var displacement := Vector2(77.0, -28.0)
 	match enemy.kind:
@@ -168,9 +173,22 @@ func _verify_attack(id: String, stage: CoralStage, hero: DiegoPlayer, enemy: Bio
 	if not _check(enemy.action == BiomeEnemy.Action.TELL and hero.health == initial_health,
 			label + ": avisa antes de dañar"):
 		return
+	# La preparación ya no fija destino ni congela cuerpo. Esperar la
+	# ejecución real en esta estación focal y medir compromiso al soltar.
+	for frame in 130:
+		await _step(1)
+		if enemy.action == BiomeEnemy.Action.STRIKE:
+			break
+	if not _check(enemy.action == BiomeEnemy.Action.STRIKE and enemy.strike_count > 0,
+			label+": gesto completo antes del golpe comprometido"):
+		hero.set_physics_process(true)
+		return
 	var locked := enemy.aimed_at
 	var origin := enemy.global_position
 	var lane := Vector2(enemy.get("_lane_end")) - Vector2(enemy.get("_lane_start"))
+	# Banco aislado de física del golpe: desplazar la cápsula por un
+	# carril libre tras comprometerlo; la nueva prueba de juego usa
+	# entradas físicas y el impulso real por Salto/Brazada.
 	if enemy.kind == "brincamar":
 		hero.global_position.x += 155.0
 	elif enemy.kind == "rayaleta":
@@ -178,7 +196,7 @@ func _verify_attack(id: String, stage: CoralStage, hero: DiegoPlayer, enemy: Bio
 	else:
 		hero.global_position.y -= 175.0
 	await _step(6)
-	_check(enemy.aimed_at == locked, label + ": el ataque no sigue al jugador durante el aviso")
+	_check(enemy.aimed_at == locked, label + ": el ataque no gira después de comprometerse")
 	var peak := origin.y
 	var farthest := Vector2.ZERO
 	var submerged := true
@@ -200,7 +218,7 @@ func _verify_attack(id: String, stage: CoralStage, hero: DiegoPlayer, enemy: Bio
 	elif enemy.kind == "rayaleta":
 		_check(farthest.length() >= minf(82.0, lane.length() * 0.82)
 			and farthest.length() > 39.0 and farthest.normalized().dot(lane.normalized()) > 0.94,
-			label + ": aceleración real por el mismo carril anunciado")
+			label + ": aceleración real por el mismo carril comprometido")
 	else:
 		_check(traced, label + ": el área de pinza, tinta o púas se dibuja durante el golpe")
 	_check(hero.health == initial_health, label + ": cambiar de carril a tiempo evita el golpe")

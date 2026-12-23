@@ -1126,6 +1126,61 @@ jobs:
             --script tools/tests/test_crystal_touch_routes.gd 2>&1 | tee "$log"
           if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
 
+      - name: Validar combate de nado reactivo de Costa de Coral
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        shell: bash
+        run: |
+          set -euo pipefail
+          for fps in 30 60; do
+            for variant in normal compact; do
+              for suite in test_coral_swim_impulse test_coral_catalogue_combat test_coral_predator_combat; do
+                export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/coral-combat.XXXXXX")"
+                log=".godot-logs/$suite-$variant-$fps.log"
+                args=("--ticks=$fps")
+                options=()
+                case "$suite" in
+                  test_coral_swim_impulse)
+                    [[ "$variant" == normal ]] || options+=("SUPER_DIEGO_CORAL_IMPULSE_COMPACT=1")
+                    ;;
+                  test_coral_catalogue_combat)
+                    args=("--fps=$fps" --tactil)
+                    [[ "$variant" == normal ]] || args+=(--compacto)
+                    ;;
+                  test_coral_predator_combat)
+                    [[ "$variant" == normal ]] || options+=("SUPER_DIEGO_CORAL_PREDATOR_COMPACT=1")
+                    ;;
+                esac
+                env "${options[@]}" timeout 360s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
+                  --script "tools/tests/$suite.gd" -- "${args[@]}" 2>&1 | tee "$log"
+                if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
+              done
+            done
+            for suite in test_coral_combat_scope test_coral_combat_camera test_coral_predators test_coral_ocean_fauna test_coral_ferry_fauna; do
+              export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/coral-combat.XXXXXX")"
+              log=".godot-logs/$suite-combat-$fps.log"
+              # Estas regresiones históricas mantienen su reloj físico original.
+              timeout 360s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
+                --script "tools/tests/$suite.gd" 2>&1 | tee "$log"
+              if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
+            done
+            for subtest in --solo-patrulla --solo-zanja; do
+              export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/coral-combat.XXXXXX")"
+              log=".godot-logs/test_coral_catalogue_combat${subtest}-$fps.log"
+              args=("--fps=$fps" --tactil "$subtest")
+              if [[ "$fps" == 30 ]]; then args+=(--compacto); fi
+              timeout 360s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
+                --script tools/tests/test_coral_catalogue_combat.gd -- "${args[@]}" 2>&1 | tee "$log"
+              if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
+            done
+            for phase in 1 2 3; do
+              export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/coral-live.XXXXXX")"
+              log=".godot-logs/test_coral_swim_combat_route-$phase-$fps.log"
+              SUPER_DIEGO_TEST_CORAL_OCEAN="$phase" timeout 650s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
+                --script tools/tests/test_coral_swim_combat_route.gd -- "--ticks=$fps" 2>&1 | tee "$log"
+              if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
+            done
+          done
+
       - name: Capturar avisos encadenados y apertura de los ocho jefes
         if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         shell: bash

@@ -64,13 +64,16 @@ static func paint(c: Node2D, kind: String, state: String, t: float, progress: fl
 			"eel":
 				# La cabeza se adelanta, la mandíbula inferior se cierra al morder.
 				var jaw := smoothstep(0.72, 0.96, x) * smoothstep(0.43, 0.77, y)
-				point.x -= (1.0 - pose) * 32.0 * x
+				# Cola plegada y cabeza retraída por la locomoción del actor;
+				# no comprimir la longitud de todo el raster.
+				point.y += (1.0-pose) * sin(x*PI) * 6.0
 				point.y += sin(t * 5.5 + x * 9.0) * (1.0 - smoothstep(0.32, 0.78, x)) * 6.0
 				point.y -= jaw * 10.0 * (1.0 - pose + snap)
 			"jelly":
 				var rim := smoothstep(0.04, 0.38, y) * (1.0 - smoothstep(0.4, 0.71, y))
 				var tendril := smoothstep(0.45, 0.96, y)
-				point.x *= 1.0 + rim * (0.32 * pose + 0.06 * sin(t * 4.0))
+				# Contraer el borde de la campana sin un círculo de puntería.
+				point.x *= 1.0 - rim * (0.14 * pose - 0.035 * sin(t * 4.0))
 				point.x += sin(t * 5.0 + x * 8.0 - y * 4.0) * tendril * 6.0
 				point.y += rim * 5.0 * pose + tendril * cos(t * 5.0 + x * 9.0) * 3.0
 			"shark":

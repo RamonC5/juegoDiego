@@ -1,6 +1,6 @@
-# 2 · Costa de Coral — Combate submarino reactivo y control de profundidad (propuesta)
+# 2 · Costa de Coral — Combate submarino reactivo y control de profundidad
 
-**Estado:** propuesta de diseño para aprobación de Ramón, 23/12/2026. Revisión de mandos 20:12 CET: el impulso usa el mismo botón de Salto/Brazada, no Acción. **Solo documentación; no autoriza aún cambios de juego.** Referencia de código: main `2ddbbd9e` (APK #435). Complementa [Costa de Coral](02-coral.md), [fauna reactiva v5](fauna-persecucion-reactiva.md) y [dirección artística](../../PROMPT_REMASTER_DEFINITIVA.md). Alcance: las tres aventuras normales del mundo 2. Corazán y su arena conservan sus propios contratos; no se modifican los otros mundos.
+**Estado:** aprobada por Ramón el 23/12/2026 a las 20:20 CET. Revisión de mandos 20:12 CET: el impulso usa el mismo botón de Salto/Brazada, no Acción. Implementación W2 autorizada. Referencia de código: main `2ddbbd9e` (APK #435). Complementa [Costa de Coral](02-coral.md), [fauna reactiva v5](fauna-persecucion-reactiva.md) y [dirección artística](../../PROMPT_REMASTER_DEFINITIVA.md). Alcance: las tres aventuras normales del mundo 2. Corazán y su arena conservan sus propios contratos; no se modifican los otros mundos.
 
 ## 1. Problema comprobado y decisión de diseño
 
@@ -92,4 +92,4 @@ Respetar remasterización 0.45: Diego con silueta reconocible y articulaciones d
 
 **Criterio de aceptación:** un jugador de diez años puede elegir la altura, esperar la vulnerabilidad, atacar pulsando Salto/Brazada con la dirección elegida desde cualquier ángulo útil, ver exactamente qué ocurre y continuar nadando, sin perder control ni quedar atrapado. La Costa conserva su identidad de agua y corrientes, no se transforma en un nivel de saltos terrestres o disparos repetitivos.
 
-**Entregable futuro, solo tras aprobación:** implementación aislada W2, pruebas antes/después, evidencia visual de gesto/impacto de cada familia y revisión de rutas completas; commit en el destino que indique Ramón. No se considera implementado con la publicación de esta propuesta. No compilar una nueva APK por la edición de este documento.
+**Entrega de implementación:** [informe de pruebas y capturas reales](../../pruebas/coral-combate-v5/RESULTADOS.md). Los datos de física y recorridos se separan de los ensayos renderizados; el móvil físico queda pendiente de prueba humana.

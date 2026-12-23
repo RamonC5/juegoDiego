@@ -6,10 +6,13 @@ y Ruinas del Sol, y desde el encargo de las 19:36 CET también de forma
 independiente a las quince aventuras de los mundos 4–8:
 [Hielo](04-hielo-fauna-v5.md), [Cristal](05-cristal-fauna-v5.md),
 [Pantano](06-pantano-fauna-v5.md), [Cielo](07-cielo-fauna-v5.md) y
-[Volcán](08-volcan-fauna-v5.md). Costa de Coral conserva su física acuática
-y contrato vigente; no se modifican guardianes, galería, geometría,
-recompensas ni mandos. Cada bioma tiene su adaptador, su spec y sus pruebas
-independientes; solo se comparte la política de percepción y continuidad.
+[Volcán](08-volcan-fauna-v5.md). La ampliación de las 20:20 CET incluye
+[Costa de Coral](02-coral-combate-submarino.md): locomoción relativa al
+agua, Salto/Brazada ofensivo solo en sus tres aventuras y ventanas de
+contraataque para ambas familias de enemigos. No se modifican guardianes,
+galería, geometría, recompensas ni mandos de otros mundos. Cada bioma tiene
+su adaptador, spec y pruebas; la política de percepción y continuidad es
+compartida allí donde encaja físicamente.
 
 **Revisión vinculante 23/12/2026, 19:05 CET:** Ramón probó la versión
 anterior y la persecución todavía no se sentía real. No se acepta una

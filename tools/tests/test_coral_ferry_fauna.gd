@@ -78,6 +78,7 @@ func _verify_ferry_encounter(id: String, stage: CoralStage, hero: DiegoPlayer) -
 	var before := ferry.position.x
 	hero.respawn(ferry.position + Vector2(0, -2))
 	var carried := false
+	var max_carried_displacement := 0.0
 	var warned := false
 	var warned_on_deck := false
 	var strikes := 0
@@ -85,6 +86,8 @@ func _verify_ferry_encounter(id: String, stage: CoralStage, hero: DiegoPlayer) -
 	for frame in 220:
 		await _step(1)
 		carried = carried or ferry.carries(hero)
+		if ferry.carries(hero):
+			max_carried_displacement = maxf(max_carried_displacement,absf(ferry.position.x-before))
 		if not is_instance_valid(fish):
 			continue
 		if fish.action == BiomeEnemy.Action.TELL:
@@ -92,6 +95,9 @@ func _verify_ferry_encounter(id: String, stage: CoralStage, hero: DiegoPlayer) -
 			warned_on_deck = warned_on_deck or ferry.carries(hero)
 		strikes = maxi(strikes, fish.strike_count)
 		apex = minf(apex, fish.position.y)
-	_check(carried and absf(ferry.position.x - before) > 40.0, id + ": Diego viaja en una balsa que se mueve")
+	# A render fijo 30 el ciclo puede volver a la X inicial después
+	# de 220 cuadros. Medir el máximo real mientras lo lleva evita
+	# confundir el retorno de la balsa con ausencia de movimiento.
+	_check(carried and max_carried_displacement > 40.0,id + ": Diego viaja en una balsa que se mueve")
 	_check(warned and warned_on_deck, id + ": aviso mientras Diego está a bordo, sin pisotón a través de la cubierta")
 	_check(strikes > 0 and apex < ferry.position.y - 16.0, id + ": el pez sale del agua y rebasa la cubierta")
