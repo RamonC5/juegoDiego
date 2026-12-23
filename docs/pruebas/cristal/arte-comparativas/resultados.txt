@@ -1,0 +1,482 @@
+BASE CAMERA FIJA
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+CRISTAL 1280x720-5-1-geoda-reposo solicitado=(28941.0, 600.0) pie=(28941.0, 599.9896) salud=3 centro=(29051.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=196.0 textureMiB=249.253798484802
+CRISTAL 1280x720-5-1-geoda-placa solicitado=(29015.0, 600.0) pie=(29015.0, 599.9896) salud=3 centro=(29125.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=201.0 textureMiB=249.253798484802
+CRISTAL 1280x720-5-1-estacion solicitado=(35525.0, 600.0) pie=(35525.0, 599.9896) salud=3 centro=(35635.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=143.0 textureMiB=249.253798484802
+CRISTAL 1280x720-5-1-porton solicitado=(4980.0, 600.0) pie=(4980.0, 599.9896) salud=3 centro=(5090.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=194.0 textureMiB=249.253798484802
+CRISTAL 1280x720-5-1-foso solicitado=(35811.0, 600.0) pie=(35811.0, 599.9896) salud=3 centro=(35921.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=177.0 textureMiB=249.253798484802
+CRISTAL 1280x720-5-1-ruta-0 solicitado=(15985.0, 600.0) pie=(15985.0, 599.9896) salud=3 centro=(16095.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=124.0 textureMiB=249.253798484802
+CRISTAL 1280x720-5-1-ruta-1 solicitado=(16465.0, 430.0) pie=(16465.0, 429.9896) salud=3 centro=(16575.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=118.0 textureMiB=249.253798484802
+CRISTAL 1280x720-5-1-ruta-2 solicitado=(30605.0, 600.0) pie=(30605.0, 599.9896) salud=3 centro=(30715.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=118.0 textureMiB=249.253798484802
+CRISTAL 1280x720-5-1-ruta-3 solicitado=(31245.0, 345.0) pie=(31245.0, 344.9896) salud=3 centro=(31355.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=118.0 textureMiB=249.253798484802
+CRISTAL 1280x720-5-2-geoda-reposo solicitado=(32248.0, 600.0) pie=(32248.0, 599.9896) salud=3 centro=(32358.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=206.0 textureMiB=249.212132453918
+CRISTAL 1280x720-5-2-geoda-placa solicitado=(32322.0, 600.0) pie=(32322.0, 599.9896) salud=3 centro=(32432.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=217.0 textureMiB=249.212132453918
+CRISTAL 1280x720-5-2-estacion solicitado=(6750.0, 600.0) pie=(6750.0, 599.9896) salud=3 centro=(6860.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=145.0 textureMiB=249.212132453918
+CRISTAL 1280x720-5-2-porton solicitado=(12610.0, 600.0) pie=(12610.0, 599.9896) salud=3 centro=(12720.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=214.0 textureMiB=249.212132453918
+CRISTAL 1280x720-5-2-foso solicitado=(7036.0, 600.0) pie=(7036.0, 599.9896) salud=3 centro=(7146.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=180.0 textureMiB=249.212132453918
+CRISTAL 1280x720-5-2-ruta-0 solicitado=(13970.0, 600.0) pie=(13970.0, 599.9896) salud=3 centro=(14080.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=118.0 textureMiB=249.212132453918
+CRISTAL 1280x720-5-2-ruta-1 solicitado=(14540.0, 345.0) pie=(14540.0, 344.9896) salud=3 centro=(14650.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=112.0 textureMiB=249.212132453918
+CRISTAL 1280x720-5-2-ruta-2 solicitado=(33720.0, 600.0) pie=(33720.0, 599.9896) salud=3 centro=(33830.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=131.0 textureMiB=249.212132453918
+CRISTAL 1280x720-5-2-ruta-3 solicitado=(34775.0, 245.0) pie=(34775.0, 244.9896) salud=3 centro=(34885.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=128.0 textureMiB=249.212132453918
+CRISTAL 1280x720-5-3-geoda-reposo solicitado=(33866.0, 600.0) pie=(33866.0, 599.9896) salud=3 centro=(33976.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=201.0 textureMiB=249.212132453918
+CRISTAL 1280x720-5-3-geoda-placa solicitado=(33940.0, 600.0) pie=(33940.0, 599.9896) salud=3 centro=(34050.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=209.0 textureMiB=249.212132453918
+CRISTAL 1280x720-5-3-estacion solicitado=(3550.0, 600.0) pie=(3550.0, 599.9896) salud=3 centro=(3660.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=220.0 textureMiB=249.212132453918
+CRISTAL 1280x720-5-3-porton solicitado=(9640.0, 600.0) pie=(9640.0, 599.9896) salud=3 centro=(9750.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=223.0 textureMiB=249.212132453918
+CRISTAL 1280x720-5-3-foso solicitado=(3836.0, 600.0) pie=(3836.0, 599.9896) salud=3 centro=(3946.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=261.0 textureMiB=249.212132453918
+CRISTAL 1280x720-5-3-ruta-0 solicitado=(1055.0, 600.0) pie=(1055.0, 599.9896) salud=3 centro=(1165.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=118.0 textureMiB=249.212132453918
+CRISTAL 1280x720-5-3-ruta-1 solicitado=(1540.0, 430.0) pie=(1540.0, 429.9896) salud=3 centro=(1650.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=127.0 textureMiB=249.212132453918
+CRISTAL 1280x720-5-3-ruta-2 solicitado=(49730.0, 600.0) pie=(49730.0, 599.9896) salud=3 centro=(49840.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=110.0 textureMiB=249.212132453918
+CRISTAL 1280x720-5-3-ruta-3 solicitado=(50310.0, 345.0) pie=(50310.0, 344.9896) salud=3 centro=(50420.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=132.0 textureMiB=249.212132453918
+CRISTAL 640x360-5-1-geoda-reposo solicitado=(28941.0, 600.0) pie=(28941.0, 599.9896) salud=3 centro=(29051.0, 415.0) zoom=(0.56, 0.56) llamadas_mediana=188.0 textureMiB=244.188694953918
+CRISTAL 640x360-5-1-geoda-placa solicitado=(29015.0, 600.0) pie=(29015.0, 599.9896) salud=3 centro=(29125.0, 415.0) zoom=(0.56, 0.56) llamadas_mediana=197.0 textureMiB=244.188694953918
+CRISTAL 640x360-5-1-estacion solicitado=(35525.0, 600.0) pie=(35525.0, 599.9896) salud=3 centro=(35635.0, 415.0) zoom=(0.56, 0.56) llamadas_mediana=138.0 textureMiB=244.188694953918
+CRISTAL 640x360-5-1-porton solicitado=(4980.0, 600.0) pie=(4980.0, 599.9896) salud=3 centro=(5090.0, 415.0) zoom=(0.56, 0.56) llamadas_mediana=183.0 textureMiB=244.188694953918
+CRISTAL 640x360-5-1-foso solicitado=(35811.0, 600.0) pie=(35811.0, 599.9896) salud=3 centro=(35921.0, 415.0) zoom=(0.56, 0.56) llamadas_mediana=170.0 textureMiB=244.188694953918
+CRISTAL 640x360-5-1-ruta-1 solicitado=(16465.0, 430.0) pie=(16465.0, 429.9896) salud=3 centro=(16575.0, 415.0) zoom=(0.56, 0.56) llamadas_mediana=110.0 textureMiB=244.188694953918
+CRISTAL 640x360-5-1-ruta-3 solicitado=(31245.0, 345.0) pie=(31245.0, 344.9896) salud=3 centro=(31355.0, 415.0) zoom=(0.56, 0.56) llamadas_mediana=110.0 textureMiB=244.188694953918
+CRISTAL 640x360-5-2-geoda-reposo solicitado=(32248.0, 600.0) pie=(32248.0, 599.9896) salud=3 centro=(32358.0, 415.0) zoom=(0.56, 0.56) llamadas_mediana=201.0 textureMiB=244.188694953918
+CRISTAL 640x360-5-2-geoda-placa solicitado=(32322.0, 600.0) pie=(32322.0, 599.9896) salud=3 centro=(32432.0, 415.0) zoom=(0.56, 0.56) llamadas_mediana=210.0 textureMiB=244.188694953918
+CRISTAL 640x360-5-2-estacion solicitado=(6750.0, 600.0) pie=(6750.0, 599.9896) salud=3 centro=(6860.0, 415.0) zoom=(0.56, 0.56) llamadas_mediana=140.0 textureMiB=244.188694953918
+CRISTAL 640x360-5-2-porton solicitado=(12610.0, 600.0) pie=(12610.0, 599.9896) salud=3 centro=(12720.0, 415.0) zoom=(0.56, 0.56) llamadas_mediana=209.0 textureMiB=244.188694953918
+CRISTAL 640x360-5-2-foso solicitado=(7036.0, 600.0) pie=(7036.0, 599.9896) salud=3 centro=(7146.0, 415.0) zoom=(0.56, 0.56) llamadas_mediana=175.0 textureMiB=244.188694953918
+CRISTAL 640x360-5-2-ruta-1 solicitado=(14540.0, 345.0) pie=(14540.0, 344.9896) salud=3 centro=(14650.0, 415.0) zoom=(0.56, 0.56) llamadas_mediana=104.0 textureMiB=244.188694953918
+CRISTAL 640x360-5-2-ruta-3 solicitado=(34775.0, 245.0) pie=(34775.0, 244.9896) salud=3 centro=(34885.0, 415.0) zoom=(0.56, 0.56) llamadas_mediana=123.0 textureMiB=244.188694953918
+CRISTAL 640x360-5-3-geoda-reposo solicitado=(33866.0, 600.0) pie=(33866.0, 599.9896) salud=3 centro=(33976.0, 415.0) zoom=(0.56, 0.56) llamadas_mediana=196.0 textureMiB=244.188694953918
+CRISTAL 640x360-5-3-geoda-placa solicitado=(33940.0, 600.0) pie=(33940.0, 599.9896) salud=3 centro=(34050.0, 415.0) zoom=(0.56, 0.56) llamadas_mediana=205.0 textureMiB=244.188694953918
+CRISTAL 640x360-5-3-estacion solicitado=(3550.0, 600.0) pie=(3550.0, 599.9896) salud=3 centro=(3660.0, 415.0) zoom=(0.56, 0.56) llamadas_mediana=215.0 textureMiB=244.188694953918
+CRISTAL 640x360-5-3-porton solicitado=(9640.0, 600.0) pie=(9640.0, 599.9896) salud=3 centro=(9750.0, 415.0) zoom=(0.56, 0.56) llamadas_mediana=215.0 textureMiB=244.188694953918
+CRISTAL 640x360-5-3-foso solicitado=(3836.0, 600.0) pie=(3836.0, 599.9896) salud=3 centro=(3946.0, 415.0) zoom=(0.56, 0.56) llamadas_mediana=253.0 textureMiB=244.188694953918
+CRISTAL 640x360-5-3-ruta-1 solicitado=(1540.0, 430.0) pie=(1540.0, 429.9896) salud=3 centro=(1650.0, 415.0) zoom=(0.56, 0.56) llamadas_mediana=120.0 textureMiB=244.188694953918
+CRISTAL 640x360-5-3-ruta-3 solicitado=(50310.0, 345.0) pie=(50310.0, 344.9896) salud=3 centro=(50420.0, 415.0) zoom=(0.56, 0.56) llamadas_mediana=127.0 textureMiB=244.188694953918
+CRISTAL A/B GL: 48 capturas, 0 fallos.
+
+CANDIDATA CAMERA FIJA
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+CRISTAL 1280x720-5-1-geoda-reposo solicitado=(28941.0, 600.0) pie=(28941.0, 599.9896) salud=3 centro=(29051.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=209.0 textureMiB=249.253798484802
+CRISTAL 1280x720-5-1-geoda-placa solicitado=(29015.0, 600.0) pie=(29015.0, 599.9896) salud=3 centro=(29125.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=209.0 textureMiB=249.253798484802
+CRISTAL 1280x720-5-1-estacion solicitado=(35525.0, 600.0) pie=(35525.0, 599.9896) salud=3 centro=(35635.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=115.0 textureMiB=249.253798484802
+CRISTAL 1280x720-5-1-porton solicitado=(4980.0, 600.0) pie=(4980.0, 599.9896) salud=3 centro=(5090.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=161.0 textureMiB=249.253798484802
+CRISTAL 1280x720-5-1-foso solicitado=(35811.0, 600.0) pie=(35811.0, 599.9896) salud=3 centro=(35921.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=149.0 textureMiB=249.253798484802
+CRISTAL 1280x720-5-1-ruta-0 solicitado=(15985.0, 600.0) pie=(15985.0, 599.9896) salud=3 centro=(16095.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=132.0 textureMiB=249.253798484802
+CRISTAL 1280x720-5-1-ruta-1 solicitado=(16465.0, 445.0) pie=(16465.0, 444.9896) salud=3 centro=(16575.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=159.0 textureMiB=249.253798484802
+CRISTAL 1280x720-5-1-ruta-2 solicitado=(30605.0, 600.0) pie=(30605.0, 599.9896) salud=3 centro=(30715.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=159.0 textureMiB=249.253798484802
+CRISTAL 1280x720-5-1-ruta-3 solicitado=(31245.0, 350.0) pie=(31245.0, 349.9896) salud=3 centro=(31355.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=165.0 textureMiB=249.253798484802
+CRISTAL CIERRE 5-1 cacheAtlas=false huérfanos=0.0 texturasMiB=236.728415489197
+CRISTAL 1280x720-5-2-geoda-reposo solicitado=(32248.0, 600.0) pie=(32248.0, 599.9896) salud=3 centro=(32358.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=222.0 textureMiB=249.212132453918
+CRISTAL 1280x720-5-2-geoda-placa solicitado=(32322.0, 534.0) pie=(32322.0, 533.9896) salud=3 centro=(32432.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=228.0 textureMiB=249.212132453918
+CRISTAL 1280x720-5-2-estacion solicitado=(6750.0, 600.0) pie=(6750.0, 599.9896) salud=3 centro=(6860.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=110.0 textureMiB=249.212132453918
+CRISTAL 1280x720-5-2-porton solicitado=(12610.0, 600.0) pie=(12610.0, 599.9896) salud=3 centro=(12720.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=187.0 textureMiB=249.212132453918
+CRISTAL 1280x720-5-2-foso solicitado=(7036.0, 600.0) pie=(7036.0, 599.9896) salud=3 centro=(7146.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=142.0 textureMiB=249.212132453918
+CRISTAL 1280x720-5-2-ruta-0 solicitado=(13970.0, 600.0) pie=(13970.0, 599.9896) salud=3 centro=(14080.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=136.0 textureMiB=249.212132453918
+CRISTAL 1280x720-5-2-ruta-1 solicitado=(14540.0, 392.0) pie=(14540.0, 391.9896) salud=3 centro=(14650.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=136.0 textureMiB=249.212132453918
+CRISTAL 1280x720-5-2-ruta-2 solicitado=(33720.0, 600.0) pie=(33720.0, 599.9896) salud=3 centro=(33830.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=155.0 textureMiB=249.212132453918
+CRISTAL 1280x720-5-2-ruta-3 solicitado=(34775.0, 390.0) pie=(34775.0, 389.9896) salud=3 centro=(34885.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=167.0 textureMiB=249.212132453918
+CRISTAL CIERRE 5-2 cacheAtlas=false huérfanos=0.0 texturasMiB=236.686749458313
+CRISTAL 1280x720-5-3-geoda-reposo solicitado=(33866.0, 600.0) pie=(33866.0, 599.9896) salud=3 centro=(33976.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=220.0 textureMiB=249.212132453918
+CRISTAL 1280x720-5-3-geoda-placa solicitado=(33940.0, 600.0) pie=(33940.0, 599.9896) salud=3 centro=(34050.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=223.0 textureMiB=249.212132453918
+CRISTAL 1280x720-5-3-estacion solicitado=(3550.0, 600.0) pie=(3550.0, 599.9896) salud=3 centro=(3660.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=114.0 textureMiB=249.212132453918
+CRISTAL 1280x720-5-3-porton solicitado=(9640.0, 600.0) pie=(9640.0, 599.9896) salud=3 centro=(9750.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=190.0 textureMiB=249.212132453918
+CRISTAL 1280x720-5-3-foso solicitado=(3836.0, 600.0) pie=(3836.0, 599.9896) salud=3 centro=(3946.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=155.0 textureMiB=249.212132453918
+CRISTAL 1280x720-5-3-ruta-0 solicitado=(1055.0, 600.0) pie=(1055.0, 599.9896) salud=3 centro=(1165.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=132.0 textureMiB=249.212132453918
+CRISTAL 1280x720-5-3-ruta-1 solicitado=(1580.0, 425.0) pie=(1580.0, 424.9896) salud=3 centro=(1690.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=153.0 textureMiB=249.212132453918
+CRISTAL 1280x720-5-3-ruta-2 solicitado=(49730.0, 600.0) pie=(49730.0, 599.9896) salud=3 centro=(49840.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=135.0 textureMiB=249.212132453918
+CRISTAL 1280x720-5-3-ruta-3 solicitado=(50295.0, 350.0) pie=(50295.0, 349.9896) salud=3 centro=(50405.0, 415.0) zoom=(1.0, 1.0) llamadas_mediana=157.0 textureMiB=249.212132453918
+CRISTAL CIERRE 5-3 cacheAtlas=false huérfanos=0.0 texturasMiB=236.686749458313
+CRISTAL 640x360-5-1-geoda-reposo solicitado=(28941.0, 600.0) pie=(28941.0, 599.9896) salud=3 centro=(29051.0, 415.0) zoom=(0.56, 0.56) llamadas_mediana=204.0 textureMiB=244.397028923035
+CRISTAL 640x360-5-1-geoda-placa solicitado=(29015.0, 600.0) pie=(29015.0, 599.9896) salud=3 centro=(29125.0, 415.0) zoom=(0.56, 0.56) llamadas_mediana=207.0 textureMiB=244.397028923035
+CRISTAL 640x360-5-1-estacion solicitado=(35525.0, 600.0) pie=(35525.0, 599.9896) salud=3 centro=(35635.0, 415.0) zoom=(0.56, 0.56) llamadas_mediana=113.0 textureMiB=244.397028923035
+CRISTAL 640x360-5-1-porton solicitado=(4980.0, 600.0) pie=(4980.0, 599.9896) salud=3 centro=(5090.0, 415.0) zoom=(0.56, 0.56) llamadas_mediana=153.0 textureMiB=244.397028923035
+CRISTAL 640x360-5-1-foso solicitado=(35811.0, 600.0) pie=(35811.0, 599.9896) salud=3 centro=(35921.0, 415.0) zoom=(0.56, 0.56) llamadas_mediana=142.0 textureMiB=244.397028923035
+CRISTAL 640x360-5-1-ruta-1 solicitado=(16465.0, 445.0) pie=(16465.0, 444.9896) salud=3 centro=(16575.0, 415.0) zoom=(0.56, 0.56) llamadas_mediana=154.0 textureMiB=244.397028923035
+CRISTAL 640x360-5-1-ruta-3 solicitado=(31245.0, 350.0) pie=(31245.0, 349.9896) salud=3 centro=(31355.0, 415.0) zoom=(0.56, 0.56) llamadas_mediana=160.0 textureMiB=244.397028923035
+CRISTAL CIERRE 5-1 cacheAtlas=false huérfanos=0.0 texturasMiB=231.871645927429
+CRISTAL 640x360-5-2-geoda-reposo solicitado=(32248.0, 600.0) pie=(32248.0, 599.9896) salud=3 centro=(32358.0, 415.0) zoom=(0.56, 0.56) llamadas_mediana=225.0 textureMiB=244.397028923035
+CRISTAL 640x360-5-2-geoda-placa solicitado=(32322.0, 534.0) pie=(32322.0, 533.9896) salud=3 centro=(32432.0, 415.0) zoom=(0.56, 0.56) llamadas_mediana=225.0 textureMiB=244.397028923035
+CRISTAL 640x360-5-2-estacion solicitado=(6750.0, 600.0) pie=(6750.0, 599.9896) salud=3 centro=(6860.0, 415.0) zoom=(0.56, 0.56) llamadas_mediana=110.0 textureMiB=244.397028923035
+CRISTAL 640x360-5-2-porton solicitado=(12610.0, 600.0) pie=(12610.0, 599.9896) salud=3 centro=(12720.0, 415.0) zoom=(0.56, 0.56) llamadas_mediana=184.0 textureMiB=244.397028923035
+CRISTAL 640x360-5-2-foso solicitado=(7036.0, 600.0) pie=(7036.0, 599.9896) salud=3 centro=(7146.0, 415.0) zoom=(0.56, 0.56) llamadas_mediana=142.0 textureMiB=244.397028923035
+CRISTAL 640x360-5-2-ruta-1 solicitado=(14540.0, 392.0) pie=(14540.0, 391.9896) salud=3 centro=(14650.0, 415.0) zoom=(0.56, 0.56) llamadas_mediana=133.0 textureMiB=244.397028923035
+CRISTAL 640x360-5-2-ruta-3 solicitado=(34775.0, 390.0) pie=(34775.0, 389.9896) salud=3 centro=(34885.0, 415.0) zoom=(0.56, 0.56) llamadas_mediana=167.0 textureMiB=244.397028923035
+CRISTAL CIERRE 5-2 cacheAtlas=false huérfanos=0.0 texturasMiB=231.871645927429
+CRISTAL 640x360-5-3-geoda-reposo solicitado=(33866.0, 600.0) pie=(33866.0, 599.9896) salud=3 centro=(33976.0, 415.0) zoom=(0.56, 0.56) llamadas_mediana=220.0 textureMiB=244.397028923035
+CRISTAL 640x360-5-3-geoda-placa solicitado=(33940.0, 600.0) pie=(33940.0, 599.9896) salud=3 centro=(34050.0, 415.0) zoom=(0.56, 0.56) llamadas_mediana=223.0 textureMiB=244.397028923035
+CRISTAL 640x360-5-3-estacion solicitado=(3550.0, 600.0) pie=(3550.0, 599.9896) salud=3 centro=(3660.0, 415.0) zoom=(0.56, 0.56) llamadas_mediana=114.0 textureMiB=244.397028923035
+CRISTAL 640x360-5-3-porton solicitado=(9640.0, 600.0) pie=(9640.0, 599.9896) salud=3 centro=(9750.0, 415.0) zoom=(0.56, 0.56) llamadas_mediana=187.0 textureMiB=244.397028923035
+CRISTAL 640x360-5-3-foso solicitado=(3836.0, 600.0) pie=(3836.0, 599.9896) salud=3 centro=(3946.0, 415.0) zoom=(0.56, 0.56) llamadas_mediana=152.0 textureMiB=244.397028923035
+CRISTAL 640x360-5-3-ruta-1 solicitado=(1580.0, 425.0) pie=(1580.0, 424.9896) salud=3 centro=(1690.0, 415.0) zoom=(0.56, 0.56) llamadas_mediana=151.0 textureMiB=244.397028923035
+CRISTAL 640x360-5-3-ruta-3 solicitado=(50295.0, 350.0) pie=(50295.0, 349.9896) salud=3 centro=(50405.0, 415.0) zoom=(0.56, 0.56) llamadas_mediana=157.0 textureMiB=244.397028923035
+CRISTAL CIERRE 5-3 cacheAtlas=false huérfanos=0.0 texturasMiB=231.871645927429
+CRISTAL A/B GL: 48 capturas, 0 fallos.
+
+BASE ALCANCE
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+ALCANCE mundo=2 mover=coral_02_platform_01 posición=(4720.0, 1260.0) ciclo=0.73333333333333
+CRISTAL alcance-mundo-2 solicitado=(4720.0, 1260.0) pie=(4639.969, 1397.0) salud=3 centro=(4720.0, 1160.0) zoom=(1.0, 1.0) llamadas_mediana=217.0 textureMiB=254.294696807861
+ALCANCE mundo=3 mover=ruinas_02_00_0 posición=(1288.0, 586.0) ciclo=0.73333333333333
+CRISTAL alcance-mundo-3 solicitado=(1288.0, 586.0) pie=(1173.0, 586.1642) salud=3 centro=(1288.0, 486.0) zoom=(1.0, 1.0) llamadas_mediana=150.0 textureMiB=259.732824325562
+ALCANCE mundo=6 mover=pantano_2_drift_0 posición=(1446.0, 615.0) ciclo=0.0
+CRISTAL alcance-mundo-6 solicitado=(1446.0, 615.0) pie=(1270.0, 599.9896) salud=3 centro=(1446.0, 515.0) zoom=(1.0, 1.0) llamadas_mediana=166.0 textureMiB=247.418748855591
+CRISTAL A/B ALCANCE: 3 capturas, 0 fallos.
+
+CANDIDATA ALCANCE
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+ALCANCE mundo=2 mover=coral_02_platform_01 posición=(4720.0, 1260.0) ciclo=0.73333333333333
+CRISTAL alcance-mundo-2 solicitado=(4720.0, 1260.0) pie=(4639.969, 1397.0) salud=3 centro=(4720.0, 1160.0) zoom=(1.0, 1.0) llamadas_mediana=217.0 textureMiB=254.294696807861
+ALCANCE mundo=3 mover=ruinas_02_00_0 posición=(1288.0, 586.0) ciclo=0.73333333333333
+CRISTAL alcance-mundo-3 solicitado=(1288.0, 586.0) pie=(1173.0, 586.1642) salud=3 centro=(1288.0, 486.0) zoom=(1.0, 1.0) llamadas_mediana=150.0 textureMiB=259.732824325562
+ALCANCE mundo=6 mover=pantano_2_drift_0 posición=(1446.0, 615.0) ciclo=0.0
+CRISTAL alcance-mundo-6 solicitado=(1446.0, 615.0) pie=(1270.0, 599.9896) salud=3 centro=(1446.0, 515.0) zoom=(1.0, 1.0) llamadas_mediana=166.0 textureMiB=247.418748855591
+CRISTAL A/B ALCANCE: 3 capturas, 0 fallos.
+
+CANDIDATA CAMARA REAL 640
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+CRISTAL 640x360-5-1-geoda-reposo solicitado=(28941.0, 600.0) pie=(28941.0, 599.9896) salud=3 centro=(28941.0, 381.4182) zoom=(0.56, 0.56) llamadas_mediana=159.0 textureMiB=243.980360984802
+CRISTAL 640x360-5-1-geoda-placa solicitado=(29015.0, 600.0) pie=(29015.0, 599.9896) salud=3 centro=(29015.0, 381.4182) zoom=(0.56, 0.56) llamadas_mediana=204.0 textureMiB=243.980360984802
+CRISTAL 640x360-5-1-estacion solicitado=(35525.0, 600.0) pie=(35525.0, 599.9896) salud=3 centro=(35678.6, 381.4182) zoom=(0.56, 0.56) llamadas_mediana=113.0 textureMiB=243.980360984802
+CRISTAL 640x360-5-1-porton solicitado=(4980.0, 600.0) pie=(4980.0, 599.9896) salud=3 centro=(4980.0, 381.4182) zoom=(0.56, 0.56) llamadas_mediana=153.0 textureMiB=243.980360984802
+CRISTAL 640x360-5-1-foso solicitado=(35811.0, 600.0) pie=(35811.0, 599.9896) salud=3 centro=(35964.6, 381.4182) zoom=(0.56, 0.56) llamadas_mediana=142.0 textureMiB=243.980360984802
+CRISTAL 640x360-5-1-ruta-1 solicitado=(16465.0, 445.0) pie=(16465.0, 444.9896) salud=3 centro=(16465.0, 226.4182) zoom=(0.56, 0.56) llamadas_mediana=85.0 textureMiB=243.980360984802
+CRISTAL 640x360-5-1-ruta-3 solicitado=(31245.0, 350.0) pie=(31245.0, 349.9896) salud=3 centro=(31245.0, 131.4182) zoom=(0.56, 0.56) llamadas_mediana=77.0 textureMiB=243.980360984802
+CRISTAL CIERRE 5-1 cacheAtlas=false huérfanos=0.0 texturasMiB=231.454977989197
+CRISTAL 640x360-5-2-geoda-reposo solicitado=(32248.0, 600.0) pie=(32248.0, 599.9896) salud=3 centro=(32248.0, 381.4182) zoom=(0.56, 0.56) llamadas_mediana=225.0 textureMiB=243.938694953918
+CRISTAL 640x360-5-2-geoda-placa solicitado=(32322.0, 534.0) pie=(32322.0, 533.9896) salud=3 centro=(32322.0, 315.4182) zoom=(0.56, 0.56) llamadas_mediana=225.0 textureMiB=243.938694953918
+CRISTAL 640x360-5-2-estacion solicitado=(6750.0, 600.0) pie=(6750.0, 599.9896) salud=3 centro=(6903.6, 381.4182) zoom=(0.56, 0.56) llamadas_mediana=110.0 textureMiB=243.938694953918
+CRISTAL 640x360-5-2-porton solicitado=(12610.0, 600.0) pie=(12610.0, 599.9896) salud=3 centro=(12610.0, 381.4182) zoom=(0.56, 0.56) llamadas_mediana=186.0 textureMiB=243.938694953918
+CRISTAL 640x360-5-2-foso solicitado=(7036.0, 600.0) pie=(7036.0, 599.9896) salud=3 centro=(7189.6, 381.4182) zoom=(0.56, 0.56) llamadas_mediana=141.0 textureMiB=243.938694953918
+CRISTAL 640x360-5-2-ruta-1 solicitado=(14540.0, 392.0) pie=(14540.0, 391.9896) salud=3 centro=(14540.0, 173.4182) zoom=(0.56, 0.56) llamadas_mediana=74.0 textureMiB=243.938694953918
+CRISTAL 640x360-5-2-ruta-3 solicitado=(34775.0, 390.0) pie=(34775.0, 389.9896) salud=3 centro=(34775.0, 171.4182) zoom=(0.56, 0.56) llamadas_mediana=103.0 textureMiB=243.938694953918
+CRISTAL CIERRE 5-2 cacheAtlas=false huérfanos=0.0 texturasMiB=231.413311958313
+CRISTAL 640x360-5-3-geoda-reposo solicitado=(33866.0, 600.0) pie=(33866.0, 599.9896) salud=3 centro=(33866.0, 381.4182) zoom=(0.56, 0.56) llamadas_mediana=161.0 textureMiB=243.938694953918
+CRISTAL 640x360-5-3-geoda-placa solicitado=(33940.0, 600.0) pie=(33940.0, 599.9896) salud=3 centro=(33940.0, 381.4182) zoom=(0.56, 0.56) llamadas_mediana=223.0 textureMiB=243.938694953918
+CRISTAL 640x360-5-3-estacion solicitado=(3550.0, 600.0) pie=(3550.0, 599.9896) salud=3 centro=(3703.6, 381.4182) zoom=(0.56, 0.56) llamadas_mediana=114.0 textureMiB=243.938694953918
+CRISTAL 640x360-5-3-porton solicitado=(9640.0, 600.0) pie=(9640.0, 599.9896) salud=3 centro=(9640.0, 381.4182) zoom=(0.56, 0.56) llamadas_mediana=184.0 textureMiB=243.938694953918
+CRISTAL 640x360-5-3-foso solicitado=(3836.0, 600.0) pie=(3836.0, 599.9896) salud=3 centro=(3989.6, 381.4182) zoom=(0.56, 0.56) llamadas_mediana=152.0 textureMiB=243.938694953918
+CRISTAL 640x360-5-3-ruta-1 solicitado=(1580.0, 425.0) pie=(1580.0, 424.9896) salud=3 centro=(1580.0, 206.4182) zoom=(0.56, 0.56) llamadas_mediana=77.0 textureMiB=243.938694953918
+CRISTAL 640x360-5-3-ruta-3 solicitado=(50295.0, 350.0) pie=(50295.0, 349.9896) salud=3 centro=(50295.0, 131.4182) zoom=(0.56, 0.56) llamadas_mediana=84.0 textureMiB=243.938694953918
+CRISTAL CIERRE 5-3 cacheAtlas=false huérfanos=0.0 texturasMiB=231.413311958313
+CRISTAL A/B GL: 21 capturas, 0 fallos.
+
+CONTRATO FINAL 30 GL
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+OK cuevas_01_porton_01 cerrado: muro real igual a su canto
+OK cuevas_01_porton_01 no abre con estación ajena
+OK cuevas_01_porton_01 retira una sola hoja, colisión igual y pausa real
+OK cuevas_01_porton_01 hueco realmente libre
+OK cuevas_01_porton_01 guardado abierto sin hoja falsa
+OK cuevas_01_porton_01 restitución cerrada exacta
+OK cuevas_01_porton_01 rearmar durante una retirada cancela el tween
+OK cuevas_01_porton_03 cerrado: muro real igual a su canto
+OK cuevas_01_porton_03 no abre con estación ajena
+OK cuevas_01_porton_03 retira una sola hoja, colisión igual y pausa real
+OK cuevas_01_porton_03 hueco realmente libre
+OK cuevas_01_porton_03 guardado abierto sin hoja falsa
+OK cuevas_01_porton_03 restitución cerrada exacta
+OK cuevas_01_porton_03 rearmar durante una retirada cancela el tween
+OK cuevas_01_porton_07 cerrado: muro real igual a su canto
+OK cuevas_01_porton_07 no abre con estación ajena
+OK cuevas_01_porton_07 retira una sola hoja, colisión igual y pausa real
+OK cuevas_01_porton_07 hueco realmente libre
+OK cuevas_01_porton_07 guardado abierto sin hoja falsa
+OK cuevas_01_porton_07 restitución cerrada exacta
+OK cuevas_01_porton_07 rearmar durante una retirada cancela el tween
+OK cuevas_01_porton_14 cerrado: muro real igual a su canto
+OK cuevas_01_porton_14 no abre con estación ajena
+OK cuevas_01_porton_14 retira una sola hoja, colisión igual y pausa real
+OK cuevas_01_porton_14 hueco realmente libre
+OK cuevas_01_porton_14 guardado abierto sin hoja falsa
+OK cuevas_01_porton_14 restitución cerrada exacta
+OK cuevas_01_porton_14 rearmar durante una retirada cancela el tween
+OK 5-1: la última figura caduca incluso con estación resuelta
+OK 5-1: decoración local instalada
+OK Cada panel es sólo tela pintada
+OK Mineral suspendido anclado, termina antes del suelo real
+OK Mineral suspendido anclado, termina antes del suelo real
+OK Mineral suspendido anclado, termina antes del suelo real
+OK Cada panel es sólo tela pintada
+OK Mineral suspendido anclado, termina antes del suelo real
+OK Mineral suspendido anclado, termina antes del suelo real
+OK Mineral suspendido anclado, termina antes del suelo real
+OK Mineral suspendido anclado, termina antes del suelo real
+OK Cada panel es sólo tela pintada
+OK Dos capítulos pintados, no toda la cueva repetida
+OK 5-1: atlas de capítulos liberado al cerrar escena
+OK cuevas_02_porton_03 cerrado: muro real igual a su canto
+OK cuevas_02_porton_03 no abre con estación ajena
+OK cuevas_02_porton_03 retira una sola hoja, colisión igual y pausa real
+OK cuevas_02_porton_03 hueco realmente libre
+OK cuevas_02_porton_03 guardado abierto sin hoja falsa
+OK cuevas_02_porton_03 restitución cerrada exacta
+OK cuevas_02_porton_03 rearmar durante una retirada cancela el tween
+OK cuevas_02_porton_06 cerrado: muro real igual a su canto
+OK cuevas_02_porton_06 no abre con estación ajena
+OK cuevas_02_porton_06 retira una sola hoja, colisión igual y pausa real
+OK cuevas_02_porton_06 hueco realmente libre
+OK cuevas_02_porton_06 guardado abierto sin hoja falsa
+OK cuevas_02_porton_06 restitución cerrada exacta
+OK cuevas_02_porton_06 rearmar durante una retirada cancela el tween
+OK cuevas_02_porton_07 cerrado: muro real igual a su canto
+OK cuevas_02_porton_07 no abre con estación ajena
+OK cuevas_02_porton_07 retira una sola hoja, colisión igual y pausa real
+OK cuevas_02_porton_07 hueco realmente libre
+OK cuevas_02_porton_07 guardado abierto sin hoja falsa
+OK cuevas_02_porton_07 restitución cerrada exacta
+OK cuevas_02_porton_07 rearmar durante una retirada cancela el tween
+OK cuevas_02_porton_13 cerrado: muro real igual a su canto
+OK cuevas_02_porton_13 no abre con estación ajena
+OK cuevas_02_porton_13 retira una sola hoja, colisión igual y pausa real
+OK cuevas_02_porton_13 hueco realmente libre
+OK cuevas_02_porton_13 guardado abierto sin hoja falsa
+OK cuevas_02_porton_13 restitución cerrada exacta
+OK cuevas_02_porton_13 rearmar durante una retirada cancela el tween
+OK cuevas_02_porton_14 cerrado: muro real igual a su canto
+OK cuevas_02_porton_14 no abre con estación ajena
+OK cuevas_02_porton_14 retira una sola hoja, colisión igual y pausa real
+OK cuevas_02_porton_14 hueco realmente libre
+OK cuevas_02_porton_14 guardado abierto sin hoja falsa
+OK cuevas_02_porton_14 restitución cerrada exacta
+OK cuevas_02_porton_14 rearmar durante una retirada cancela el tween
+OK 5-2: la última figura caduca incluso con estación resuelta
+OK 5-2: decoración local instalada
+OK Cada panel es sólo tela pintada
+OK Mineral suspendido anclado, termina antes del suelo real
+OK Mineral suspendido anclado, termina antes del suelo real
+OK Cada panel es sólo tela pintada
+OK Cada panel es sólo tela pintada
+OK Mineral suspendido anclado, termina antes del suelo real
+OK Mineral suspendido anclado, termina antes del suelo real
+OK Veta diagonal descansa en dos apoyos auténticos
+OK Dos capítulos pintados, no toda la cueva repetida
+OK Viaje sin carga conserva movimiento y no recompone pintura
+GEODA HISTÓRICA travel=303.988342285156 redibujos=0 ventana=90 ticks renderer=X11
+OK 5-2: atlas de capítulos liberado al cerrar escena
+OK cuevas_03_porton_02 cerrado: muro real igual a su canto
+OK cuevas_03_porton_02 no abre con estación ajena
+OK cuevas_03_porton_02 retira una sola hoja, colisión igual y pausa real
+OK cuevas_03_porton_02 hueco realmente libre
+OK cuevas_03_porton_02 guardado abierto sin hoja falsa
+OK cuevas_03_porton_02 restitución cerrada exacta
+OK cuevas_03_porton_02 rearmar durante una retirada cancela el tween
+OK cuevas_03_porton_03 cerrado: muro real igual a su canto
+OK cuevas_03_porton_03 no abre con estación ajena
+OK cuevas_03_porton_03 retira una sola hoja, colisión igual y pausa real
+OK cuevas_03_porton_03 hueco realmente libre
+OK cuevas_03_porton_03 guardado abierto sin hoja falsa
+OK cuevas_03_porton_03 restitución cerrada exacta
+OK cuevas_03_porton_03 rearmar durante una retirada cancela el tween
+OK cuevas_03_porton_06 cerrado: muro real igual a su canto
+OK cuevas_03_porton_06 no abre con estación ajena
+OK cuevas_03_porton_06 retira una sola hoja, colisión igual y pausa real
+OK cuevas_03_porton_06 hueco realmente libre
+OK cuevas_03_porton_06 guardado abierto sin hoja falsa
+OK cuevas_03_porton_06 restitución cerrada exacta
+OK cuevas_03_porton_06 rearmar durante una retirada cancela el tween
+OK cuevas_03_porton_07 cerrado: muro real igual a su canto
+OK cuevas_03_porton_07 no abre con estación ajena
+OK cuevas_03_porton_07 retira una sola hoja, colisión igual y pausa real
+OK cuevas_03_porton_07 hueco realmente libre
+OK cuevas_03_porton_07 guardado abierto sin hoja falsa
+OK cuevas_03_porton_07 restitución cerrada exacta
+OK cuevas_03_porton_07 rearmar durante una retirada cancela el tween
+OK cuevas_03_porton_11 cerrado: muro real igual a su canto
+OK cuevas_03_porton_11 no abre con estación ajena
+OK cuevas_03_porton_11 retira una sola hoja, colisión igual y pausa real
+OK cuevas_03_porton_11 hueco realmente libre
+OK cuevas_03_porton_11 guardado abierto sin hoja falsa
+OK cuevas_03_porton_11 restitución cerrada exacta
+OK cuevas_03_porton_11 rearmar durante una retirada cancela el tween
+OK cuevas_03_porton_13 cerrado: muro real igual a su canto
+OK cuevas_03_porton_13 no abre con estación ajena
+OK cuevas_03_porton_13 retira una sola hoja, colisión igual y pausa real
+OK cuevas_03_porton_13 hueco realmente libre
+OK cuevas_03_porton_13 guardado abierto sin hoja falsa
+OK cuevas_03_porton_13 restitución cerrada exacta
+OK cuevas_03_porton_13 rearmar durante una retirada cancela el tween
+OK cuevas_03_porton_14 cerrado: muro real igual a su canto
+OK cuevas_03_porton_14 no abre con estación ajena
+OK cuevas_03_porton_14 retira una sola hoja, colisión igual y pausa real
+OK cuevas_03_porton_14 hueco realmente libre
+OK cuevas_03_porton_14 guardado abierto sin hoja falsa
+OK cuevas_03_porton_14 restitución cerrada exacta
+OK cuevas_03_porton_14 rearmar durante una retirada cancela el tween
+OK 5-3: la última figura caduca incluso con estación resuelta
+OK 5-3: decoración local instalada
+OK Cada panel es sólo tela pintada
+OK Cada panel es sólo tela pintada
+OK Cada panel es sólo tela pintada
+OK Mineral suspendido anclado, termina antes del suelo real
+OK Mineral suspendido anclado, termina antes del suelo real
+OK Mineral suspendido anclado, termina antes del suelo real
+OK Mineral suspendido anclado, termina antes del suelo real
+OK Mineral suspendido anclado, termina antes del suelo real
+OK Dos capítulos pintados, no toda la cueva repetida
+OK 5-3: atlas de capítulos liberado al cerrar escena
+OK Mundo 2 no carga ninguna decoración ni acabado Crystal
+OK Mundo 3 no carga ninguna decoración ni acabado Crystal
+OK Mundo 6 no carga ninguna decoración ni acabado Crystal
+CRISTAL CIERRES Y ARTE: 154 comprobaciones, 0 fallos, portones=16
+
+CONTRATO FINAL 60 HEADLESS
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OK cuevas_01_porton_01 cerrado: muro real igual a su canto
+OK cuevas_01_porton_01 no abre con estación ajena
+OK cuevas_01_porton_01 retira una sola hoja, colisión igual y pausa real
+OK cuevas_01_porton_01 hueco realmente libre
+OK cuevas_01_porton_01 guardado abierto sin hoja falsa
+OK cuevas_01_porton_01 restitución cerrada exacta
+OK cuevas_01_porton_01 rearmar durante una retirada cancela el tween
+OK cuevas_01_porton_03 cerrado: muro real igual a su canto
+OK cuevas_01_porton_03 no abre con estación ajena
+OK cuevas_01_porton_03 retira una sola hoja, colisión igual y pausa real
+OK cuevas_01_porton_03 hueco realmente libre
+OK cuevas_01_porton_03 guardado abierto sin hoja falsa
+OK cuevas_01_porton_03 restitución cerrada exacta
+OK cuevas_01_porton_03 rearmar durante una retirada cancela el tween
+OK cuevas_01_porton_07 cerrado: muro real igual a su canto
+OK cuevas_01_porton_07 no abre con estación ajena
+OK cuevas_01_porton_07 retira una sola hoja, colisión igual y pausa real
+OK cuevas_01_porton_07 hueco realmente libre
+OK cuevas_01_porton_07 guardado abierto sin hoja falsa
+OK cuevas_01_porton_07 restitución cerrada exacta
+OK cuevas_01_porton_07 rearmar durante una retirada cancela el tween
+OK cuevas_01_porton_14 cerrado: muro real igual a su canto
+OK cuevas_01_porton_14 no abre con estación ajena
+OK cuevas_01_porton_14 retira una sola hoja, colisión igual y pausa real
+OK cuevas_01_porton_14 hueco realmente libre
+OK cuevas_01_porton_14 guardado abierto sin hoja falsa
+OK cuevas_01_porton_14 restitución cerrada exacta
+OK cuevas_01_porton_14 rearmar durante una retirada cancela el tween
+OK 5-1: la última figura caduca incluso con estación resuelta
+OK 5-1: decoración local instalada
+OK Cada panel es sólo tela pintada
+OK Mineral suspendido anclado, termina antes del suelo real
+OK Mineral suspendido anclado, termina antes del suelo real
+OK Mineral suspendido anclado, termina antes del suelo real
+OK Cada panel es sólo tela pintada
+OK Mineral suspendido anclado, termina antes del suelo real
+OK Mineral suspendido anclado, termina antes del suelo real
+OK Mineral suspendido anclado, termina antes del suelo real
+OK Mineral suspendido anclado, termina antes del suelo real
+OK Cada panel es sólo tela pintada
+OK Dos capítulos pintados, no toda la cueva repetida
+OK 5-1: atlas de capítulos liberado al cerrar escena
+OK cuevas_02_porton_03 cerrado: muro real igual a su canto
+OK cuevas_02_porton_03 no abre con estación ajena
+OK cuevas_02_porton_03 retira una sola hoja, colisión igual y pausa real
+OK cuevas_02_porton_03 hueco realmente libre
+OK cuevas_02_porton_03 guardado abierto sin hoja falsa
+OK cuevas_02_porton_03 restitución cerrada exacta
+OK cuevas_02_porton_03 rearmar durante una retirada cancela el tween
+OK cuevas_02_porton_06 cerrado: muro real igual a su canto
+OK cuevas_02_porton_06 no abre con estación ajena
+OK cuevas_02_porton_06 retira una sola hoja, colisión igual y pausa real
+OK cuevas_02_porton_06 hueco realmente libre
+OK cuevas_02_porton_06 guardado abierto sin hoja falsa
+OK cuevas_02_porton_06 restitución cerrada exacta
+OK cuevas_02_porton_06 rearmar durante una retirada cancela el tween
+OK cuevas_02_porton_07 cerrado: muro real igual a su canto
+OK cuevas_02_porton_07 no abre con estación ajena
+OK cuevas_02_porton_07 retira una sola hoja, colisión igual y pausa real
+OK cuevas_02_porton_07 hueco realmente libre
+OK cuevas_02_porton_07 guardado abierto sin hoja falsa
+OK cuevas_02_porton_07 restitución cerrada exacta
+OK cuevas_02_porton_07 rearmar durante una retirada cancela el tween
+OK cuevas_02_porton_13 cerrado: muro real igual a su canto
+OK cuevas_02_porton_13 no abre con estación ajena
+OK cuevas_02_porton_13 retira una sola hoja, colisión igual y pausa real
+OK cuevas_02_porton_13 hueco realmente libre
+OK cuevas_02_porton_13 guardado abierto sin hoja falsa
+OK cuevas_02_porton_13 restitución cerrada exacta
+OK cuevas_02_porton_13 rearmar durante una retirada cancela el tween
+OK cuevas_02_porton_14 cerrado: muro real igual a su canto
+OK cuevas_02_porton_14 no abre con estación ajena
+OK cuevas_02_porton_14 retira una sola hoja, colisión igual y pausa real
+OK cuevas_02_porton_14 hueco realmente libre
+OK cuevas_02_porton_14 guardado abierto sin hoja falsa
+OK cuevas_02_porton_14 restitución cerrada exacta
+OK cuevas_02_porton_14 rearmar durante una retirada cancela el tween
+OK 5-2: la última figura caduca incluso con estación resuelta
+OK 5-2: decoración local instalada
+OK Cada panel es sólo tela pintada
+OK Mineral suspendido anclado, termina antes del suelo real
+OK Mineral suspendido anclado, termina antes del suelo real
+OK Cada panel es sólo tela pintada
+OK Cada panel es sólo tela pintada
+OK Mineral suspendido anclado, termina antes del suelo real
+OK Mineral suspendido anclado, termina antes del suelo real
+OK Veta diagonal descansa en dos apoyos auténticos
+OK Dos capítulos pintados, no toda la cueva repetida
+OK Viaje sin carga conserva movimiento y no recompone pintura
+GEODA HISTÓRICA travel=447.175964355469 redibujos=0 ventana=90 ticks renderer=headless
+OK 5-2: atlas de capítulos liberado al cerrar escena
+OK cuevas_03_porton_02 cerrado: muro real igual a su canto
+OK cuevas_03_porton_02 no abre con estación ajena
+OK cuevas_03_porton_02 retira una sola hoja, colisión igual y pausa real
+OK cuevas_03_porton_02 hueco realmente libre
+OK cuevas_03_porton_02 guardado abierto sin hoja falsa
+OK cuevas_03_porton_02 restitución cerrada exacta
+OK cuevas_03_porton_02 rearmar durante una retirada cancela el tween
+OK cuevas_03_porton_03 cerrado: muro real igual a su canto
+OK cuevas_03_porton_03 no abre con estación ajena
+OK cuevas_03_porton_03 retira una sola hoja, colisión igual y pausa real
+OK cuevas_03_porton_03 hueco realmente libre
+OK cuevas_03_porton_03 guardado abierto sin hoja falsa
+OK cuevas_03_porton_03 restitución cerrada exacta
+OK cuevas_03_porton_03 rearmar durante una retirada cancela el tween
+OK cuevas_03_porton_06 cerrado: muro real igual a su canto
+OK cuevas_03_porton_06 no abre con estación ajena
+OK cuevas_03_porton_06 retira una sola hoja, colisión igual y pausa real
+OK cuevas_03_porton_06 hueco realmente libre
+OK cuevas_03_porton_06 guardado abierto sin hoja falsa
+OK cuevas_03_porton_06 restitución cerrada exacta
+OK cuevas_03_porton_06 rearmar durante una retirada cancela el tween
+OK cuevas_03_porton_07 cerrado: muro real igual a su canto
+OK cuevas_03_porton_07 no abre con estación ajena
+OK cuevas_03_porton_07 retira una sola hoja, colisión igual y pausa real
+OK cuevas_03_porton_07 hueco realmente libre
+OK cuevas_03_porton_07 guardado abierto sin hoja falsa
+OK cuevas_03_porton_07 restitución cerrada exacta
+OK cuevas_03_porton_07 rearmar durante una retirada cancela el tween
+OK cuevas_03_porton_11 cerrado: muro real igual a su canto
+OK cuevas_03_porton_11 no abre con estación ajena
+OK cuevas_03_porton_11 retira una sola hoja, colisión igual y pausa real
+OK cuevas_03_porton_11 hueco realmente libre
+OK cuevas_03_porton_11 guardado abierto sin hoja falsa
+OK cuevas_03_porton_11 restitución cerrada exacta
+OK cuevas_03_porton_11 rearmar durante una retirada cancela el tween
+OK cuevas_03_porton_13 cerrado: muro real igual a su canto
+OK cuevas_03_porton_13 no abre con estación ajena
+OK cuevas_03_porton_13 retira una sola hoja, colisión igual y pausa real
+OK cuevas_03_porton_13 hueco realmente libre
+OK cuevas_03_porton_13 guardado abierto sin hoja falsa
+OK cuevas_03_porton_13 restitución cerrada exacta
+OK cuevas_03_porton_13 rearmar durante una retirada cancela el tween
+OK cuevas_03_porton_14 cerrado: muro real igual a su canto
+OK cuevas_03_porton_14 no abre con estación ajena
+OK cuevas_03_porton_14 retira una sola hoja, colisión igual y pausa real
+OK cuevas_03_porton_14 hueco realmente libre
+OK cuevas_03_porton_14 guardado abierto sin hoja falsa
+OK cuevas_03_porton_14 restitución cerrada exacta
+OK cuevas_03_porton_14 rearmar durante una retirada cancela el tween
+OK 5-3: la última figura caduca incluso con estación resuelta
+OK 5-3: decoración local instalada
+OK Cada panel es sólo tela pintada
+OK Cada panel es sólo tela pintada
+OK Cada panel es sólo tela pintada
+OK Mineral suspendido anclado, termina antes del suelo real
+OK Mineral suspendido anclado, termina antes del suelo real
+OK Mineral suspendido anclado, termina antes del suelo real
+OK Mineral suspendido anclado, termina antes del suelo real
+OK Mineral suspendido anclado, termina antes del suelo real
+OK Dos capítulos pintados, no toda la cueva repetida
+OK 5-3: atlas de capítulos liberado al cerrar escena
+OK Mundo 2 no carga ninguna decoración ni acabado Crystal
+OK Mundo 3 no carga ninguna decoración ni acabado Crystal
+OK Mundo 6 no carga ninguna decoración ni acabado Crystal
+CRISTAL CIERRES Y ARTE: 154 comprobaciones, 0 fallos, portones=16
+

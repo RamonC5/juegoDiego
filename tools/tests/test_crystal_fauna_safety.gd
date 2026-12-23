@@ -292,12 +292,20 @@ func _ring() -> void:
 				break
 			await _step(1)
 		var samples_before := actor.remaining
+		var draws := [0]
+		var counter := func(): draws[0] += 1
+		actor.draw.connect(counter)
 		main.set_process(false)
 		main._camera.position = actor.position + Vector2(1650, 0)
 		main._camera.force_update_scroll()
 		await _step(5)
+		var cleared := int(draws[0])
+		await _step(10)
+		var invisible_draws := int(draws[0]) - cleared
+		print("CRISTAL RETENCIÓN PULSO: ", invisible_draws, " redibujos en 10 ticks tras limpiar, muestras=", actor.get("_pulse_contour").size(), " transcurso=", samples_before - actor.remaining)
+		actor.draw.disconnect(counter)
 		_check(actor.remaining < samples_before and actor.get("_pulse_contour").is_empty() and not actor._attack_drawing_live
-			and hero.health == 3, "onda fuera de cámara sigue su tiempo, no dibuja ni causa daño oculto")
+			and hero.health == 3 and invisible_draws == 0, "onda fuera de cámara sigue su tiempo, no dibuja ni causa daño oculto")
 		await _wait_recover(actor)
 		main.set_process(true)
 

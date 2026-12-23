@@ -26,7 +26,10 @@ prueba a hueco real, doble salto, figura/cue próxima, aviso no interactivo
 compacto y pausa. 414/414 a30, con comprobación explícita de acción/salto
 fuera de la figura y de 4 muestras de hueco real sin falsa superficie.
 La prueba de ruta viva complementaria conserva fauna y máscaras, no esta
-medición focal de presentación.
+medición focal de presentación. Sobre el árbol final `game/ = 2c602a1`,
+se comprueba también la partitura de figuras completa (sus cuatro
+esquinas, no sólo el centro seleccionado) y el recorte de atlas. Matriz
+final **468/468 a30 y 468/468 a60**, 936/936 sin errores.
 
 ## Paneles preliminares
 

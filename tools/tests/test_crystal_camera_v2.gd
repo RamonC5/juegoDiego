@@ -295,6 +295,17 @@ func _geode_case(phase:int) -> void:
 				if not free:
 					print("FIGURA TAPADA ",_tag," ",p," pantalla=",_screen(p)," aviso=",game._reward_toast.get_global_rect())
 		_check(selected>0 and visible==selected,"figuras de próxima recepción legibles en el marco")
+		# La partitura entera, no sólo el centro elegido por el algoritmo.
+		var score:Node2D=room.get_node_or_null("ResonanceScore")
+		if is_instance_valid(score):
+			var half:float=(float(room.sequence.size())*46.0+18.0)*0.5
+			var all_visible:=true
+			for delta in [Vector2(-half,-25),Vector2(half,-25),Vector2(-half,25),Vector2(half,25)]:
+				var p:=stage.to_local(score.to_global(delta))
+				all_visible=all_visible and _visible(p)
+				if not _visible(p):
+					print("PARTITURA TAPADA ",_tag," ",p," en pantalla=",_screen(p))
+			_check(all_visible,"partitura completa visible junto al cuerpo, no sólo su centro")
 	if _take_capture:
 		await _capture("%s-geoda"%_tag.replace(" ","-"))
 
