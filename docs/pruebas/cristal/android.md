@@ -58,3 +58,28 @@ Es una prueba de arranque y controles en cada escena, no completar todos
 los puzles en el emulador: los recorridos completos se verificaron con
 el motor y eventos reales de entrada sintéticos, incluyendo gris/silencio.
 El hardware físico y la primera partida humana siguen pendientes.
+
+## Ejecutar los tres escenarios desde el paquete compilado
+
+En un directorio vacío (sin scripts/assets del checkout como fuente), se
+arrancó el motor con `--main-pack cristal-data.zip`, y un script externo
+sólo de prueba cargó y liberó las tres escenas reales compiladas:
+**21/21**, sin errores, incluidas placas de arte, cuerpos, ramas, carga
+por ruta de `CrystalRouteDecoration`, fondo y fauna. Esto prueba la carga
+del paquete compilado, no instalación Android. Reproducción:
+
+```
+# Fuera del checkout, sin project.godot ni assets descomprimidos.
+D=$(mktemp -d)
+cp tools/tests/probe_crystal_pack.gd "$D/probe.gd"
+cd "$D"
+XDG_DATA_HOME="$D/data" godot --headless --audio-driver Dummy \
+  --main-pack /tmp/super-diego-data.zip --fixed-fps 60 --script "$D/probe.gd"
+```
+
+La variante que fuerza el cierre del proceso a 80 frames (`--quit-after`)
+abre las tres escenas con exit0 pero registra de forma intermitente un
+aviso de cuatro instancias y dos recursos al cerrar, reproducido también
+en la base empaquetada. No equivale al flujo de juego de salida por mapa.
+La sonda anterior libera escena/voces y pasa 21/21 sin dicho diagnóstico;
+las ocho transiciones reales por mapa también liberan sus referencias.
