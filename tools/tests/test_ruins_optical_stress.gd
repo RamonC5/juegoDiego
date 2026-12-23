@@ -77,13 +77,9 @@ func _open(phase: int) -> void:
 
 func _close() -> void:
 	_stop()
-	if paused:
-		paused = false
-	main.process_mode = Node.PROCESS_MODE_DISABLED
-	await preload("res://tools/tests/audio_cleanup.gd").flush(self)
-	current_scene = null
-	main.queue_free()
-	await step(4)
+	# El tacto imperfecto hereda este cierre. Drenar audio con la
+	# escena aún viva, sin reducir checks ni ignorar excepciones.
+	await preload("res://tools/tests/audio_cleanup.gd").retire_scene(self, main)
 
 
 func _place(at: Vector2) -> void:
@@ -513,8 +509,9 @@ func _stress_sand() -> void:
 	if not check(await _until(func(): return int(room.get("passage")) == 1 and (room.get("_upper") as CollisionShape2D).disabled, 18.0),
 		"3-2: el haz libre abre la galería real"):
 		return
-	# El acceso alto se mantiene independiente de la fase de arena. Los tres
-	# peldaños de esta galería conservan las cotas reales de Ruinas.
+	# El acceso alto se mantiene independiente de la fase de arena.
+	# Las bandejas siguen moviéndose tras el enclavamiento: no basta con
+	# comprobar la altura histórica de una repisa inmóvil.
 	if not check(await _ascend(room), "3-2: alcanza suelo de la galería por sus apoyos físicos"):
 		return
 	if not check(await _walk(rear.x) and absf(hero.position.y - rear.y) < 6.0, "3-2: cruza hasta el mando de retorno al otro lado de la puerta"):
@@ -541,16 +538,50 @@ func _ascend(room: Node2D) -> bool:
 			print("No toca elevador: ",hero.position," / ",lift.global_position)
 			return false
 		return await _walk(room.position.x + 465.0) and absf(hero.position.y - 378.0) < 6.0 and hero.is_on_floor()
-	# La cámara de arena conserva tres cotas ascendentes reales.
-	var points: Array = [Vector2(185,535), Vector2(283,454), Vector2(397,378)]
-	if not await _walk(room.position.x + Vector2(points[0]).x):
+	# Desde el mando del suelo, probar ambos apoyos móviles reales con
+	# un dedo de dirección y otro de Salto; sin recolocar a Diego, fijar
+	# el reloj de arena ni considerar válido un salto que evita la losa.
+	var trays: Array = room.get("_sand_trays")
+	if not await _walk(room.position.x + 185.0):
 		return false
-	for local in points:
-		var at: Vector2 = room.to_global(local)
-		if not await _jump_real(at, true):
-			print("ASCENSO fallido ", at," pie ",hero.position)
+	if not check(await _jump_live_tray(trays[0], -45.0), "3-2: el primer apoyo de arena móvil recibe el salto en su superficie real"):
+		return false
+	if not check(await _jump_live_tray(trays[1], -20.0), "3-2: el segundo apoyo de arena móvil recibe el salto desde la primera bandeja"):
+		return false
+	return await _jump_real(room.to_global(Vector2(397,378)), true)
+
+
+func _jump_live_tray(tray: AnimatableBody2D, offset: float) -> bool:
+	if not is_instance_valid(tray):
+		return false
+	for attempt in 4:
+		if hero.dead or not hero.is_on_floor():
 			return false
-	return true
+		if rides_floor(tray) and absf(hero.position.y-tray.global_position.y) < 4.0:
+			return true
+		_gesture(0.0)
+		_jump(true)
+		var start := stage.seconds
+		var air := false
+		for tick in 220:
+			var elapsed := stage.seconds - start
+			_guide(tray.global_position.x + offset)
+			if elapsed > 0.18:
+				_jump(false)
+			await step(1)
+			if hero.dead:
+				break
+			air = air or not hero.is_on_floor()
+			if air and hero.is_on_floor() and elapsed > 0.22:
+				break
+			if elapsed > 2.8:
+				break
+		_stop()
+		await step(2)
+		if rides_floor(tray) and absf(hero.position.y-tray.global_position.y) < 4.0:
+			return true
+	print("No se alcanzó bandeja real ",tray.global_position," pie ",hero.position)
+	return false
 
 func _orient(room: Node2D, control: int, target: int) -> bool:
 	var points: Array = room.call("control_points")

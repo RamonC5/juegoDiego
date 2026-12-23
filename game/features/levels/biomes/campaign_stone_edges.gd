@@ -18,6 +18,10 @@ static func draw(tile: ForestPlatform, world: String) -> void:
 	if size.x < 10.0 or size.y < 8.0:
 		return
 	var solar := world == "world_03"
+	# La nueva cornisa pintada tiene su canto propio; no superponer
+	# una segunda franja ni una arista extra sobre la cota.
+	if solar and tile._ruins_surface != null:
+		return
 	var edge := Color("bd9976") if solar else Color("9b86b7")
 	var crevice := Color("68434e") if solar else Color("453352")
 	var shade := Color("4330428c") if solar else Color("312443a8")

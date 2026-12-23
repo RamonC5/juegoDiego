@@ -20,6 +20,8 @@ var _paint_world := 0
 var _forest_profile := 0
 var _sky_finish := false
 var _swamp_phase := 0
+var _ruins_site: StringName = &""
+var _ruins_surface: GDScript
 
 const _FOREST_MOSS := [Color.WHITE, Color("f6f1db"), Color("f5edbd"), Color("dce5d2")]
 const _FOREST_SOIL := [Color.WHITE, Color("d5bea1"), Color("cbb08d"), Color("afbaaf")]
@@ -31,6 +33,18 @@ func _ready() -> void:
 		_paint_world = int(stage.DEFINITION.world_id.right(2))
 		_sky_finish = _paint_world == 7 and stage.DEFINITION.level_number in [1, 2, 3]
 		_swamp_phase = stage.DEFINITION.level_number if _paint_world == 6 and stage.DEFINITION.level_number in [1, 2, 3] else 0
+	# Acabado exclusivo para rectángulos añadidos por las seis
+	# variantes de Ruinas. No cambia la textura del resto del bioma,
+	# jefes o niveles de práctica; tampoco carga recursos ajenos.
+	if _paint_world==3 and stage.DEFINITION.level_number in [1,2,3]:
+		var rect:=Rect2(position,dimensions)
+		for site: Dictionary in stage.get_meta(&"ruins_route_variation",[]):
+			if rect in site.get("raised",[]) or rect in site.get("solid",[]) or rect in site.get("rescue",[]) \
+				or (rect in site.get("ground",[]) and site.bounds.has_point(rect.get_center()-Vector2(0,rect.size.y*0.5))):
+				_ruins_site=site.id
+				break
+		if _ruins_site!=&"":
+			_ruins_surface=load("res://game/features/levels/biomes/solar_route_surface.gd") as GDScript
 	if _paint_world == 1:
 		_forest_profile = clampi(stage.DEFINITION.level_number, 1, 3)
 	collision_layer = 1
@@ -47,6 +61,11 @@ func _ready() -> void:
 
 
 func _draw() -> void:
+	if _ruins_surface != null and dimensions.x>=32.0:
+		if is_ground:
+			_draw_body()
+		_ruins_surface.paint(self,dimensions,_ruins_site,is_ground)
+		return
 	if _paint_world and not is_ground and dimensions.x >= 40:
 		LEDGE.paint(self, _paint_world, Vector2.ZERO, dimensions.x, clampf(dimensions.y, 27, 46))
 		if _sky_finish:

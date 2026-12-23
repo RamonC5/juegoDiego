@@ -71,7 +71,7 @@ static func trace(owner: Node2D, origin: Vector2, direction: Vector2,
 	# Comprueba los obstáculos hasta el plano del centro, no solo el
 	# borde de la tolerancia circular de la montura.
 	if target_index >= 0:
-		distance = ray.dot(targets[target_index] - origin)
+		distance = minf(reach, ray.dot(targets[target_index] - origin))
 	for polygon: PackedVector2Array in blockers:
 		var entry := _ray_polygon(origin, ray, polygon, reach)
 		if entry <= distance:
@@ -93,8 +93,9 @@ static func trace(owner: Node2D, origin: Vector2, direction: Vector2,
 			end = owner.to_local(obstruction.position)
 			target_index = -1
 			kind = &"stone"
-	if target_index >= 0:
-		end = targets[target_index]
+	# El receptor tiene una apertura, no obliga a doblar el haz hacia
+	# su centro. Se devuelve EXACTAMENTE el punto de la recta comprobada;
+	# así un pequeño acierto lateral no puede dibujar luz tras una piedra.
 	return {"from": origin, "to": end, "hit": target_index, "kind": kind, "preview": false}
 
 
@@ -106,3 +107,25 @@ static func preview(path: Dictionary) -> Dictionary:
 	var ghost := path.duplicate()
 	ghost["preview"] = true
 	return ghost
+
+
+static func presentation_signature(paths: Array[Dictionary]) -> int:
+	# El dibujo retenido necesita conocer la geometría comprobada, no
+	# sólo el receptor. Cuartos de píxel evitan redibujar por ruido
+	# subpíxel, pero un obstáculo que cambia de posición/forma conserva
+	# su extremo, tipo y estado de previsión exactos en beam_paths.
+	var signature: Array = []
+	for path in paths:
+		var a := Vector2(path.from) * 4.0
+		var b := Vector2(path.to) * 4.0
+		signature.append([Vector2i(roundi(a.x), roundi(a.y)), Vector2i(roundi(b.x), roundi(b.y)),
+			path.kind, int(path.hit), bool(path.preview)])
+	return hash(signature)
+
+
+static func room_ornament_visible(owner: Node2D) -> bool:
+	# Recinto de haces, espejos, tolvas, arena y contrapesos de las
+	# cámaras ópticas. Los muros/retornos más alejados son estáticos;
+	# su visibilidad no obliga a animar motas que quedan fuera.
+	var bounds := Rect2(-72.0, 40.0, 704.0, 640.0)
+	return (owner.get_global_transform_with_canvas() * bounds).intersects(owner.get_viewport_rect())

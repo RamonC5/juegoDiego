@@ -7,12 +7,12 @@ const SAND_ROOM := preload("res://game/features/levels/biomes/solar_sand_room.gd
 var cleared_rooms := 0
 
 const PATTERNS := [
-	["terrace", "crawl", "single", "key_steps", "patrol", "stones", "double", "steps_gap",
-	"key_lift", "terrace", "single_high", "stones", "patrol", "crawl_pair", "key_steps", "terrace"],
-	["practice_lift", "crawl_pair", "key_lift", "double_high", "patrol", "slab_gap", "steps_gap", "double",
-	"key_steps", "single_high", "split_gap", "stones", "patrol", "crawl_pair", "key_lift", "terrace"],
-	["single_high", "crawl_pair", "split_gap", "key_steps", "patrol", "double_high", "slab_gap", "crawl_pair",
-	"key_lift", "split_gap", "stones", "double_high", "patrol", "slab_gap", "key_lift", "terrace"],
+	["terrace", "crawl", "single", "key_steps", "patrol", "vigia", "double", "steps_gap",
+	"key_lift", "terrace", "single_high", "patio_hundido", "patrol", "crawl_pair", "key_steps", "terrace"],
+	["practice_lift", "crawl_pair", "key_lift", "double_high", "patrol", "cantera_doble", "steps_gap", "double",
+	"key_steps", "single_high", "split_gap", "stones", "patrol", "contrafuerte", "key_lift", "terrace"],
+	["single_high", "crawl_pair", "split_gap", "key_steps", "patrol", "double_high", "slab_gap", "gradas_del_templo",
+	"key_lift", "split_gap", "stones", "double_high", "patrol", "losa_ascendente", "key_lift", "terrace"],
 ]
 
 
@@ -55,6 +55,11 @@ func _run() -> void:
 			ok = await _solve_sun_gate()
 		if ok:
 			match shape:
+				"vigia", "patio_hundido", "contrafuerte", "gradas_del_templo":
+					ok = await _solve_variation(StringName(shape))
+				"cantera_doble", "losa_ascendente":
+					ok = await _solve_variation(StringName(shape), stage.moving_platforms[next_lift])
+					next_lift += 1
 				"crawl", "crawl_pair":
 					ok = await _crawl_through(origin, shape == "crawl_pair")
 				"single", "double", "single_high", "double_high":
@@ -115,6 +120,42 @@ func _move_to(x: float, limit: int = 1800) -> bool:
 				return false
 			cleared_rooms += 1
 	return await _travel_to(x, limit)
+
+
+# Los saltos terrestres necesitan frenar también al aterrizar. El
+# conductor histórico sólo comprueba la altura y puede terminar a más
+# de 60 px del objetivo, aunque haya apoyado en la misma grada.
+func jump_to(x: float, floor_y: float) -> bool:
+	_input_clear()
+	for tick in 100:
+		if hero.dead:
+			return false
+		if hero.is_on_floor():
+			break
+		await step(1)
+	if not hero.is_on_floor():
+		return false
+	for attempt in 3:
+		if hero.is_on_floor() and absf(hero.position.y - floor_y) < 5.0 and absf(hero.position.x - x) < 32.0:
+			return true
+		var was_air := false
+		_input_jump()
+		for tick in 145:
+			var brake := hero.velocity.x * absf(hero.velocity.x) / 4100.0
+			_input_axis(clampf((x - hero.position.x - brake) / 27.0, -1.0, 1.0))
+			await step(1)
+			if hero.dead:
+				break
+			was_air = was_air or not hero.is_on_floor()
+			if was_air and hero.is_on_floor() and tick > 5:
+				break
+		_input_clear()
+		if hero.is_on_floor() and absf(hero.position.y - floor_y) < 5.0 and absf(hero.position.x - x) < 32.0:
+			return true
+		if hero.dead or not hero.is_on_floor():
+			break
+	print("SALTO DE RUTA: destino ", Vector2(x, floor_y), " pie=", hero.position)
+	return false
 
 
 func _solve_chamber(room: ROOM) -> bool:
@@ -183,33 +224,89 @@ func _solve_sand_chamber(room: SAND_ROOM) -> bool:
 	var x := room.position.x
 	if not await _travel_to(x + SAND_ROOM.LEVER_X):
 		return false
-	if room.phase == 3 or room.variant == 1:
-		_set_down(true)
-		await step(24)
-		_input_clear()
-		await step(4)
 	if room.phase == 2:
-		await step(143)
-		if room.passage != room.OPEN_HIGH or not room._low_buried:
+		# La primera duna arranca al llegar; la tercera por el torno.
+		# Elegir el paso bajo antes del cierre, o activar y subir los
+		# tres cuerpos reales de arena. Mantener el regreso y la llave.
+		if ruins_alternate and (room.variant == 2 or not room._low_buried):
+			if await _travel_to(x + 466.0) and not room._low_buried:
+				_set_down(true)
+				_input_axis(1)
+				for tick in 250:
+					if hero.position.x > x + 631.0 or hero.dead:
+						break
+					if room._low_buried and hero.position.x < x + SAND_ROOM.WALL_X:
+						break
+					await step(1)
+				_input_clear()
+				if hero.position.x > x + 580.0 and not hero.dead:
+					for tick in 80:
+						if room._low_latched and room._lower.disabled:
+							break
+						await step(1)
+					if not check(room._low_latched and room._lower.disabled, "3-2 la galería inferior deja libre el retorno"):
+						return false
+					if not await _travel_to(x + 785.0) or not await jump_to(x + 785.0, 526.0) \
+						or not await jump_to(x + 701.0, 452.0) or not await jump_to(x + 618.0, SAND_ROOM.CREST):
+						return false
+					return await _travel_to(x + 617.0) and absf(hero.position.y - SAND_ROOM.CREST) < 5.0
+			# Se alcanzó tarde el derrame. Retroceder por suelo seguro y
+			# utilizar la salida alta, sin atravesar la duna cerrada.
+			if hero.dead or not await _travel_to(x + SAND_ROOM.LEVER_X):
+				return false
+		if room.variant != 0 and not room._started:
+			_set_down(true)
+			await step(24)
+			_input_clear()
+		for tick in 620:
+			if room.passage == room.OPEN_HIGH and room._upper.disabled:
+				break
+			if hero.dead:
+				return false
+			await step(1)
+		if not room._upper.disabled or room.passage != room.OPEN_HIGH:
 			return false
-		if (not await _climb_sand_support(x + 185.0, 535.0)
-				or not await _climb_sand_support(x + 283.0, 454.0)
-				or not await _climb_sand_support(x + 397.0, ROOM.CREST)):
+		for index in room._dune_parts.size():
+			var support_x: float = [185.0, 283.0, 397.0][index]
+			if not await _jump_to_moving(room._dune_parts[index], support_x):
+				return false
+		if not check(room._upper.disabled and _on_moving(room._dune_parts[2]), "3-2 sube las tres dunas en su cota física y abre la galería"):
 			return false
 	else:
-		await step(93)
-		if not await jump_to(x + 140.0, 548.0) or not await jump_to(x + 258.0, 454.0):
+		# Mantener la carga física hasta enclavar; soltar antes no mueve
+		# la losa por arte de magia. La segunda cámara pide dos alturas.
+		_set_down(true)
+		for tick in 330:
+			if room._first_latched:
+				break
+			if hero.dead:
+				return false
+			await step(1)
+		_input_clear()
+		if not room._first_latched:
+			return false
+		if not await jump_to(x + 130.0, 548.0) or not await _jump_to_moving(room._left):
 			return false
 		if room.variant != 0:
-			if not await _travel_to(x + SAND_ROOM.LEFT_X + 19.0):
+			if not await _travel_to(x + SAND_ROOM.LEFT_X + 19.0) or not _on_moving(room._left):
 				return false
 			_set_down(true)
-			await step(22)
+			for tick in 330:
+				if room._second_latched:
+					break
+				if hero.dead:
+					return false
+				await step(1)
 			_input_clear()
-		await step(91)
-		if not room._second or room.passage != room.OPEN_HIGH or not await jump_to(x + 404.0, ROOM.CREST):
+		for tick in 110:
+			if room._upper.disabled:
+				break
+			await step(1)
+		if not room._second_latched or not room._upper.disabled or not await _jump_to_moving(room._right):
 			return false
-	return await _travel_to(x + 617.0) and absf(hero.position.y - ROOM.CREST) < 4.0
+		if not check(room._first_latched and room._second_latched and _on_moving(room._right), "3-3 sostiene y enclava las losas antes del salto a la llave"):
+			return false
+	return await _travel_to(x + 617.0) and absf(hero.position.y - SAND_ROOM.CREST) < 5.0
 
 
 func _climb_sand_support(x: float, y: float) -> bool:
@@ -232,13 +329,22 @@ func _solve_sun_gate() -> bool:
 		if not await _move_to(sun.discs[index]):
 			return false
 		_set_down(true)
-		await step(30)
+		await step(25)
 		_input_clear()
-		await step(4)
-		if sun.aligned != index + 1:
+		for tick in 180:
+			if sun.aligned == index + 1 and (not sun.relay_enabled or sun.relay_hits[index]):
+				break
+			if hero.dead:
+				return false
+			await step(1)
+		if sun.aligned != index + 1 or (sun.relay_enabled and not sun.relay_hits[index]):
 			return false
-	return check(sun.is_open and await _move_to(sun.shutter_x + 75.0),
-		"Puerta principal abierta mediante el orden real de los espejos")
+	for tick in 100:
+		if sun.is_open and sun._barrier.disabled:
+			break
+		await step(1)
+	return check(sun.is_open and sun._barrier.disabled and await _move_to(sun.shutter_x + 75.0),
+		"Puerta principal abierta mediante el orden y reflejos reales de los espejos")
 
 
 func _crawl_through(origin: float, two: bool) -> bool:
@@ -295,7 +401,248 @@ func _open_gate(gate: ForestRootGate, origin: float) -> bool:
 			if not await _move_to(descend):
 				return false
 			await step(55)
-	return gate.is_open and await _move_to(gate.position.x + 100)
+	for tick in 120:
+		if gate.is_open and gate._shape.disabled:
+			break
+		await step(1)
+	return gate.is_open and gate._shape.disabled and await _move_to(gate.position.x + 100)
+
+# Las seis sustituciones se ensayan con los apoyos reales declarados por
+# el escenario, no con posiciones inventadas ni colocando a Diego.
+func _variation_site(id: StringName) -> Dictionary:
+	for site: Dictionary in stage.get_meta(&"ruins_route_variation", []):
+		if site.id == id:
+			return site
+	return {}
+
+
+func _route_floor(x: float, y: float, tolerance := 36.0) -> bool:
+	for tick in 90:
+		if hero.dead:
+			break
+		if hero.is_on_floor():
+			return absf(hero.position.y - y) < 5.0 and absf(hero.position.x - x) <= tolerance
+		await step(1)
+	return false
+
+
+func _walk_on(x: float, y: float) -> bool:
+	return await _travel_to(x) and await _route_floor(x, y)
+
+
+func _route_edge_jump(from: Rect2, to: Rect2, target := INF) -> bool:
+	var forward := from.get_center().x <= to.get_center().x
+	var takeoff := from.end.x - 35.0 if forward else from.position.x + 35.0
+	if forward and to.position.y < from.position.y and to.position.x < from.end.x:
+		takeoff = clampf(to.position.x - 42.0, from.position.x + 35.0, from.end.x - 35.0)
+	elif not forward and to.position.y < from.position.y and to.end.x > from.position.x:
+		takeoff = clampf(to.end.x + 42.0, from.position.x + 35.0, from.end.x - 35.0)
+	var landing: float = to.position.x + minf(75.0, to.size.x * 0.5) if forward else to.end.x - minf(75.0, to.size.x * 0.5)
+	if not is_inf(target):
+		landing = target
+	if not await _walk_on(takeoff, from.position.y):
+		return false
+	return await jump_to(landing, to.position.y)
+
+
+func _crawl_physical(rect: Rect2) -> bool:
+	if not await _travel_to(rect.position.x - 35.0):
+		return false
+	# Si una esquiva previa dejó a Diego sobre un peldaño exterior,
+	# baja realmente por el borde antes de intentar pasar por debajo.
+	if hero.position.y < 590.0:
+		_input_axis(1.0)
+		for frame in 90:
+			if hero.is_on_floor() and hero.position.y >= 595.0:
+				break
+			await step(1)
+		_input_clear()
+	_set_down(true)
+	_input_axis(1)
+	for tick in 620:
+		if hero.position.x > rect.end.x + 65.0:
+			_input_clear()
+			await step(12)
+			return hero.is_on_floor() and absf(hero.position.y - 600.0) < 5.0
+		if hero.dead:
+			break
+		await step(1)
+	_input_clear()
+	return false
+
+
+func _solve_variation(id: StringName, platform: ForestMovingPlatform = null) -> bool:
+	var site := _variation_site(id)
+	if not check(not site.is_empty(), "Maniobra física instalada: %s" % id):
+		return false
+	var raised: Array = site.raised
+	var solid: Array = site.solid
+	match id:
+		&"vigia":
+			if ruins_alternate:
+				return check(await _crawl_physical(solid[0]), "3-1 cruza realmente por debajo del pórtico del vigía")
+			var roof: Rect2 = solid[0]
+			if not await _walk_on(16735.0, 600.0) or not await jump_to(16870.0, 520.0):
+				return false
+			if not await _route_edge_jump(raised[0], raised[1], 17000.0) or not await _route_edge_jump(raised[1], roof, 17210.0):
+				return false
+			if not await _walk_on(17350.0, roof.position.y):
+				return false
+			if not await _route_edge_jump(roof, raised[2], 17715.0) or not await _route_edge_jump(raised[2], raised[3], 18010.0):
+				return false
+			return check(await _walk_on(18170.0, 600.0), "3-1 escala el pórtico, encuentra su corona y baja al mismo patio")
+		&"patio_hundido":
+			if ruins_alternate:
+				if not await _travel_to(33270.0) or not await _route_floor(33270.0, 688.0):
+					return false
+				if not await _walk_on(33700.0, 688.0) or not await jump_to(33825.0, 640.0) or not await jump_to(33975.0, 520.0):
+					return false
+				return check(await _walk_on(34235.0, 600.0), "3-1 descenso y recuperación por el fondo real del patio, salida a la cornisa y al suelo")
+			if not await _walk_on(32895.0, 600.0) or not await jump_to(33035.0, 525.0):
+				return false
+			if not await _route_edge_jump(raised[0], raised[1], 33420.0) or not await _route_edge_jump(raised[1], raised[2], 33765.0):
+				return false
+			return check(await _walk_on(34235.0, 600.0), "3-1 enlaza cornisas altas y vuelve al mismo camino")
+		&"cantera_doble":
+			if ruins_alternate:
+				if not is_instance_valid(platform) or not await _board_lower_quarry(platform):
+					return false
+				if not await _ride_to_end(platform):
+					return false
+				return check(await jump_to(18015.0, 600.0), "3-2 opción inferior: viaja en la losa y desembarca realmente")
+			if not await _walk_on(16685.0, 600.0) or not await jump_to(16820.0, 550.0):
+				return false
+			if not await _route_edge_jump(raised[0], raised[1], 17135.0) or not await _route_edge_jump(raised[1], raised[2], 17500.0) \
+				or not await _route_edge_jump(raised[2], raised[3], 17820.0):
+				return false
+			return check(await _walk_on(18020.0, 600.0), "3-2 opción alta: enlaza las repisas de cantera sin esperar a la losa")
+		&"contrafuerte":
+			# El único arco que queda es el de x38885. El segundo fue
+			# sustituido por una piedra de salto, no otro paso agachado.
+			if not await _crawl_physical(Rect2(38885,120,310,414)) or not await _walk_on(39675.0, 600.0):
+				return false
+			if not await jump_to(39810.0, solid[0].position.y):
+				return false
+			if not ruins_alternate:
+				if not await _route_edge_jump(solid[0], raised[0], 40032.0) or not await _walk_on(40032.0, 446.0):
+					return false
+				var trap: Node2D = stage.get_meta(&"ruins_pendulum_trap", null)
+				if not is_instance_valid(trap):
+					return false
+				var hearts := hero.health
+				for tick in 330:
+					if trap.call("safe_to_cross"):
+						break
+					if hero.dead:
+						return false
+					await step(1)
+				if not check(trap.call("safe_to_cross") and hero.health == hearts and hero.position.x < 40050.0,
+					"3-2 espera el aviso y la oscilación desde el borde seguro"):
+					return false
+				if not await _walk_on(40185.0, 446.0) or not await _side_crystal_jump():
+					return false
+			return check(await _walk_on(40325.0, 600.0), "3-2 agacha, se incorpora y salta el contrafuerte hacia el reposo")
+		&"gradas_del_templo":
+			if not await _walk_on(23000.0, 600.0) or not await jump_to(23170.0, 505.0):
+				return false
+			if not await _route_edge_jump(solid[0], solid[1], 23500.0):
+				return false
+			if ruins_alternate:
+				# Se baja realmente al peldaño intermedio y se vuelve a
+				# subir: no hay rescate por teletransporte ni bandera de éxito.
+				if not await _walk_on(23685.0, 505.0) or not await jump_to(23565.0, 425.0):
+					return false
+				if not check(hero.is_on_floor() and absf(hero.position.y - 425.0) < 5.0, "3-3 se recupera de un descenso entre pilares y retoma el ascenso"):
+					return false
+			if not await _route_edge_jump(solid[1], solid[2], 23860.0):
+				return false
+			# El sol máximo está por encima de la cima: requiere un salto
+			# adicional opcional, sin dejar de poder bajar por ambos lados.
+			_input_jump()
+			await step(52)
+			if not await _route_floor(23860.0, 355.0, 48.0):
+				return false
+			if not await _route_edge_jump(solid[2], raised[0], 24055.0) or not await _route_edge_jump(raised[0], raised[1], 24225.0):
+				return false
+			return check(await _walk_on(24385.0, 600.0), "3-3 ascenso y descenso por gradas, con peldaños reales")
+		&"losa_ascendente":
+			if not is_instance_valid(platform) or not await _board_ferry(platform):
+				return false
+			if ruins_alternate:
+				for tick in 360:
+					if platform.position.x > platform.definition.start_position.x + 220.0:
+						break
+					if hero.dead or not platform.carries(hero):
+						return false
+					await step(1)
+				_set_down(true)
+				await step(26)
+				var stopped := platform.position
+				await step(22)
+				var brakes := platform.carries(hero) and platform.position.distance_to(stopped) < 3.0 and hero.crouching
+				_input_clear()
+				if not check(brakes, "3-3 el peso frena la losa diagonal sin perder contacto, luego reanuda viaje"):
+					return false
+			if not await _ride_to_end(platform) or not check(platform.position.y < 445.0, "3-3 el viaje termina físicamente en una cota superior"):
+				return false
+			if not await _walk_on(39915.0, 440.0) or not await jump_to(40085.0, 440.0) or not await _walk_on(40110.0, 440.0):
+				return false
+			if not ruins_alternate:
+				var perch: ForestPlatform
+				for tile in stage.get_children():
+					if tile is ForestPlatform and Rect2(tile.position, tile.dimensions) == raised[2]:
+						perch = tile
+						break
+				if not is_instance_valid(perch) or not await _jump_to_moving(perch, 80.0, true):
+					return false
+				if not check(_on_moving(perch) and await _walk_on(40190.0, 235.0), "3-3 doble salto de maestría hasta la percha alta opcional"):
+					return false
+				if not await _walk_on(40055.0, 440.0):
+					return false
+			if not await _route_edge_jump(raised[0], raised[1], 40345.0):
+				return false
+			return check(await _walk_on(40495.0, 600.0), "3-3 desembarco alto, descanso y llegada al contrapeso final")
+	return false
+
+
+func _side_crystal_jump() -> bool:
+	# Una vez que la pesa queda en reposo, el cristal superior no se
+	# recoge andando. El salto opcional no cruza la zona de oscilación.
+	_input_jump()
+	await step(52)
+	return await _route_floor(40185.0, 446.0, 28.0)
+
+
+func _board_lower_quarry(ferry: ForestMovingPlatform) -> bool:
+	# La cornisa alta no obliga a usar el salto. En bajocubierta la
+	# orilla y la losa se separan veinte píxeles: embarque por contacto.
+	if not await _walk_on(16835.0, 600.0):
+		return false
+	for tick in 850:
+		if ferry.position.x <= ferry.definition.start_position.x + 4.0:
+			break
+		await step(1)
+	_input_axis(1.0)
+	for tick in 65:
+		await step(1)
+		if ferry.carries(hero):
+			_input_clear()
+			return true
+		if hero.position.y > 635.0 or hero.dead:
+			break
+	_input_clear()
+	return false
+
+
+func _ride_to_end(deck: ForestMovingPlatform) -> bool:
+	_input_clear()
+	for tick in 800:
+		if hero.dead or not deck.carries(hero):
+			return false
+		if deck.position.distance_to(deck.definition.end_position) < 5.0:
+			return true
+		await step(1)
+	return false
 
 
 func _finish() -> void:

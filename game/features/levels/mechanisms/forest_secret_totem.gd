@@ -17,7 +17,15 @@ var _nearby: bool = false
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	texture = ART.texture_for(world_id, true)
-	z_index = 4
+	# En Ruinas la estela de arenisca es alta y opaca: una capa frontal
+	# ocultaba por completo a Diego cuando leía un ataque junto al secreto.
+	# Mantenerla sobre la escena y por detrás de cuerpos/avisos, incluso
+	# dentro de CampaignSecret (su padre tiene profundidad -2).
+	if world_id == "world_03":
+		z_as_relative = false
+		z_index = -1
+	else:
+		z_index = 4
 	add_to_group("biome_secret_totem")
 	queue_redraw()
 

@@ -94,6 +94,12 @@ func _run() -> void:
 				await step(72)
 				check(stage.activated_mechanisms.has(definition.mechanism_id) and not station.active,
 					"Aterrizaje real orienta el heliostato en %s" % definition.mechanism_id)
+			# La marca ya se ha enclavado, pero la hoja de piedra debe
+			# terminar su retirada física. No exigir desaparición instantánea.
+			for tick in 45:
+				if gate._shape.disabled:
+					break
+				await step(1)
 			check(gate.is_open and gate._shape.disabled, "La luz alza el portón y despeja su colisión")
 			if gate == stage.root_gates[0]:
 				hero.respawn(stage.checkpoint_positions()[0] + Vector2(0, -6))

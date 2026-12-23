@@ -17,6 +17,11 @@
       "ruta": "game/features/levels/biomes/solar_optical_room.gd",
       "revision": "fa162f3",
       "observacion": "Mecanismo real integrado y ensayado por la revisión independiente; traza, collider, avance y retorno."
+    },
+    {
+      "ruta": "docs/pruebas/ruinas/v2-mecanismos.md",
+      "revision": "e461ed0",
+      "observacion": "Segunda revisión de la mecánica existente, con física, anticipación y regresión."
     }
   ],
   "dependencias": [
@@ -54,7 +59,8 @@
     "evidencias": [
       "docs/pruebas/ruinas/aceptacion.md",
       "tools/tests/test_ruins_optical_stress.gd · 76/76 a 30 y 60 imágenes en fa162f3 (Godot 4.7.2; fauna aislada en esta prueba de geometría).",
-      "docs/pruebas/ruinas/aceptacion.md#resultado-independiente"
+      "docs/pruebas/ruinas/aceptacion.md#resultado-independiente",
+      "tools/tests/test_ruins_optical_physics.gd · 148/148 a30/60, ascenso directo y retorno por ruta anterior; test_ruins_legacy_stress.gd · 127/127 a30/60."
     ]
   },
   "id": "alineacion_doble_contrapeso",
@@ -62,7 +68,7 @@
   "objetivo": "Mover el peso que eleva una lente, hacer coincidir simultáneamente dos haces a distinta altura y fijar la alineación mecánica antes de ascender hacia la tercera llave.",
   "aprendizaje": {
     "presentacion": "Distinguir dos lentes y receptores por formas, cuerda, rueda y altura. El contrapeso sin fijar vuelve a su origen al liberar la presión.",
-    "practica": "Probar las orientaciones de ambos haces desde suelo firme; iluminar uno no basta. Mantener el peso deliberadamente sobre el mando para elevar la lente.",
+    "practica": "Probar ambas lentes desde firme; iluminar una no basta. Mantener el peso deliberadamente: la losa principal sube y un torno reductor baja la bandeja auxiliar x425–485 de y415 a y478 (63 px); soltar temprano devuelve ambas.",
     "combinacion": "Sostener las dos alineaciones correctas durante la fijación; solo entonces el anclaje mantiene cota y puerta. Ascender por la losa física y las repisas hacia la llave."
   },
   "reglas": {
@@ -73,7 +79,8 @@
   },
   "feedback": [
     "Dos líneas de luz con trayectorias y símbolos propios; movimiento de lente, cuerda y contrapeso refleja la elevación física.",
-    "Anclaje visible y señal de ambos receptores, con apertura sincronizada al hueco físico."
+    "Anclaje visible y señal de ambos receptores, con apertura sincronizada al hueco físico.",
+    "La bandeja auxiliar, anclaje y carril comparten cotas reales; una vez fijados ambos haces, salto desde el peso al apoyo nuevo y a la cresta, manteniendo el camino antiguo."
   ],
   "recompensa": "Acceso a la tercera llave histórica y desvío de recompensas opcionales conservadas.",
   "minutos_estimados": [

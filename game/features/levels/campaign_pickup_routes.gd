@@ -17,6 +17,8 @@ var _fixed_obstacles: Array[Rect2] = []
 var _candidates: Array[Dictionary] = []
 var _used: Array[Vector2] = []
 var _legacy: Array[Vector2] = []
+var _relay_exclusions: Array[Vector2] = []
+var _relay_segments: Array[PackedVector2Array] = []
 
 
 static func build(stage: ForestStage, reserved: int) -> void:
@@ -41,6 +43,7 @@ func _arrange(budget: int) -> void:
 	for envelope: Rect2 in _stage.get_meta(&"obsidian_pickup_obstacles", []):
 		_fixed_obstacles.append(envelope)
 	var level := _stage.DEFINITION
+	_prepare_relay_exclusions()
 	_build_lesson(level.spawn.x + 130.0)
 	_build_biome_sites()
 	_build_traverse_sites()
@@ -177,7 +180,10 @@ func _build_biome_sites() -> void:
 		match script.resource_path:
 			SUN:
 				for x: float in child.get("discs"):
-					_try_jump(Vector2(x - 76.0, 435.0), 600.0, "junto al espejo", 3)
+					if bool(child.get("relay_enabled")):
+						_offer_relay_jump(x)
+					else:
+						_try_jump(Vector2(x - 76.0, 435.0), 600.0, "junto al espejo", 3)
 			GEODE:
 				var base := (child as Node2D).position
 				for offset in [-530.0, -356.0, -235.0]:
@@ -209,6 +215,84 @@ func _build_biome_sites() -> void:
 		_offer(at - Vector2(0, 223.0), "rebote", 3)
 
 
+func _prepare_relay_exclusions() -> void:
+	# Únicamente los relés integrados en las tres aventuras reales.
+	# Incluye los 14 pedales históricos: un sol sobre su reflejo
+	# ambiguo parecía parte del mecanismo en el pórtico de 3-1.
+	if not _stage._authored_campaign or _stage.DEFINITION.world_id != "world_03":
+		return
+	for target: ForestThrowTarget in _stage.throw_targets:
+		if not target.has_method("collection_light_clearance"):
+			continue
+		var clearance: Dictionary = target.call("collection_light_clearance")
+		for mark: Vector2 in clearance.get("marks", []):
+			_relay_exclusions.append(_stage.to_local(target.to_global(mark)))
+		for segment: PackedVector2Array in clearance.get("segments", []):
+			_relay_segments.append(PackedVector2Array([
+				_stage.to_local(target.to_global(segment[0])), _stage.to_local(target.to_global(segment[1]))]))
+	# Los reflectores de entrada de 3-2/3-3 también tienen un barrido.
+	var sun := _stage.get_node_or_null("SunRuinsStation") as Node2D
+	if not is_instance_valid(sun) or not bool(sun.get("relay_enabled")):
+		return
+	for i in (sun.get("discs") as Array).size():
+		var source: Vector2 = sun.call("relay_source", i)
+		var mirror: Vector2 = sun.call("relay_mirror", i)
+		var receiver: Vector2 = sun.call("relay_receiver", i)
+		# La montura alta conserva su zona de aproximación inferior
+		# despejada. El jugador debe distinguir pedal, postes y luz;
+		# conservar esa franja evita reasignar todo el roster histórico.
+		var lower: Vector2 = sun.call("relay_support_clearance_offset")
+		for mark: Vector2 in [source + lower, mirror + lower, receiver + lower]:
+			_relay_exclusions.append(_stage.to_local(sun.to_global(mark)))
+		_relay_segments.append(PackedVector2Array([_stage.to_local(sun.to_global(source + lower)), _stage.to_local(sun.to_global(mirror + lower))]))
+		_relay_segments.append(PackedVector2Array([_stage.to_local(sun.to_global(mirror + lower)), _stage.to_local(sun.to_global(receiver + lower))]))
+		for mark: Vector2 in [source, mirror, receiver]:
+			_relay_exclusions.append(_stage.to_local(sun.to_global(mark)))
+		# Reservar los corredores que el jugador debe leer: tramo de
+		# incidencia, reflexión válida e inicial incorrecta (que se
+		# disipa). El sol no puede confundirse con un receptor activo.
+		_relay_segments.append(PackedVector2Array([_stage.to_local(sun.to_global(source)), _stage.to_local(sun.to_global(mirror))]))
+		_relay_segments.append(PackedVector2Array([_stage.to_local(sun.to_global(mirror)), _stage.to_local(sun.to_global(receiver))]))
+		var direction := (mirror - source).normalized()
+		var bounds: Rect2 = sun.call("_relay_bounds", i)
+		# Reservar también el arco barrido al girar. Paso angular de .04:
+		# a 230 px, dos muestras separan como máximo 18.4 px (el haz
+		# reflejado gira el doble); el margen cubre todo el movimiento.
+		for sample in 9:
+			var normal := Vector2.from_angle(float(sun.call("_relay_angle", i)) - 0.32 + float(sample) * 0.04)
+			var outgoing := direction - 2.0 * direction.dot(normal) * normal
+			var length := 230.0
+			# Igual límite geométrico del relé, sin asumir que una raya
+			# decorativa atraviesa el suelo o continúa en otra cámara.
+			if absf(outgoing.x) > 0.001:
+				length = minf(length, ((bounds.end.x if outgoing.x > 0.0 else bounds.position.x) - mirror.x) / outgoing.x)
+			if absf(outgoing.y) > 0.001:
+				length = minf(length, ((bounds.end.y if outgoing.y > 0.0 else bounds.position.y) - mirror.y) / outgoing.y)
+			var end := mirror + outgoing * maxf(0.0, length)
+			_relay_segments.append(PackedVector2Array([_stage.to_local(sun.to_global(mirror)), _stage.to_local(sun.to_global(end))]))
+			# Mantener libre el tramo inferior de acceso que ya se
+			# reservaba antes de elevar la montura.
+			var lower_bounds := Rect2(bounds.position + lower, Vector2(bounds.size.x, bounds.size.y - lower.y))
+			var low_length := 230.0
+			var low_mirror := mirror + lower
+			for axis in 2:
+				if absf(outgoing[axis]) > 0.001:
+					low_length = minf(low_length, ((lower_bounds.end[axis] if outgoing[axis] > 0.0 else lower_bounds.position[axis]) - low_mirror[axis]) / outgoing[axis])
+			var low_end := low_mirror + outgoing * maxf(0.0, low_length)
+			_relay_segments.append(PackedVector2Array([_stage.to_local(sun.to_global(low_mirror)), _stage.to_local(sun.to_global(low_end))]))
+
+
+func _offer_relay_jump(x: float) -> void:
+	# Un sol señala un salto lateral, nunca tapa la medalla ni el haz.
+	# Ensayar alternativas fuera del conjunto de fuentes/espejos de TODOS
+	# los relés próximos antes de ofrecer el punto al roster histórico.
+	for offset: Vector2 in [Vector2(-120,-190), Vector2(122,-186), Vector2(-150,-162), Vector2(145,-155)]:
+		var before := _candidates.size()
+		_try_jump(Vector2(x, 600.0) + offset, 600.0, "junto al espejo", 3)
+		if _candidates.size() > before:
+			return
+
+
 func _try_jump(at: Vector2, floor_y: float, label: String, priority: int = 0) -> void:
 	for tile in _terrain:
 		if tile.position.x - 16.0 <= at.x and tile.end.x + 16.0 >= at.x 				and tile.position.y < floor_y - 22.0 and tile.end.y > at.y - 40.0:
@@ -234,6 +318,11 @@ func _offer(at: Vector2, label: String, priority: int) -> void:
 	var level := _stage.DEFINITION
 	if at.x < level.spawn.x + 88.0 or at.x > level.goal.x - 160.0:
 		return
+	if _relay_exclusions.any(func(mark: Vector2): return mark.distance_squared_to(at) < 62.0 * 62.0):
+		return
+	for beam: PackedVector2Array in _relay_segments:
+		if Geometry2D.get_closest_point_to_segment(at, beam[0], beam[1]).distance_squared_to(at) < 44.0 * 44.0:
+			return
 	for rect in _terrain:
 		if rect.grow(20.0).has_point(at):
 			return

@@ -1,10 +1,51 @@
 # Ruinas del Sol · Tres aventuras dentro de la pirámide
 
-## Revisión actual de la especificación 03
+## Segunda revisión de la especificación 03 · estado vigente
 
-Véase [Ruinas · exploración, luz y mecanismos antiguos](../pruebas/ruinas/README.md). La primera puerta y las cuatro galerías de 3-1 leen la reflexión real y anticipan el tramo antes de desplegar sus apoyos. La cámara central de 3-2 sustituye la duna repetida por dos reflectores, derrame alterno, nicho y galería exterior; la cámara final de 3-3 sustituye el segundo relevo repetido por una lente elevada mediante contrapeso, dos haces y fijación antes del ascenso. Se mantienen los otros dos encuentros de arena y los otros dos de peso como aprendizaje y práctica. No cambian llaves, faroles, secretos ni controles.
+La primera implementación de la especificación (PR #16) creó reflejos reales,
+el nicho de reflectores alternantes y el enclavamiento de dos haces. La nueva
+revisión parte de ese resultado, no del prototipo anterior. Véase
+[encargo y aceptación](../pruebas/ruinas-v2/ENCARGO.md),
+[diagnóstico independiente](../pruebas/ruinas/revision2-auditoria-independiente.md),
+[mecánica comprobada](../pruebas/ruinas/v2-mecanismos.md) y
+[los catorce relés históricos](../pruebas/ruinas-v2/heliostatos.md).
 
-## Antecedente de la versión anterior
+- **3-1 · descubrir.** Prever el siguiente giro antes de accionar, comprobar
+  oclusión física sin ajustar visualmente el haz a una recta diferente y
+  distinguir las figuras del receptor. El pórtico del vigía ofrece un
+  ascenso reversible o paso bajo; el patio hundido permite coronar o
+  recuperarse por el suelo y sus peldaños. No se repite una galería de
+  tres giros cada vez.
+- **3-2 · leer el entorno.** En la primera cámara hay tiempo real para cruzar
+  abajo o esperar las terrazas; no se sepulta a quien ocupa el dintel.
+  La central alterna reflectores y bandejas de arena móviles según la
+  cobertura, incluso después de abrir la puerta. La última permite iniciar
+  el derrame desde ambos lados o cruzar abajo y volver por gradas. En la
+  cantera se elige cornisa rápida o losa inferior. El contrafuerte y su
+  repisa opcional introducen una [pesa solar](../dinamicas/pesa_solar_contrafuerte.json):
+  una advertencia visible precede a la única oscilación real; esperar en
+  los bordes o continuar por suelo firme evita el golpe.
+- **3-3 · preparar y ascender.** En las primeras cámaras de peso se sostiene
+  la carga, ambas cotas deben alcanzarse y soltar antes de fijar es reversible.
+  En la final se fijan las dos alineaciones físicas y un apoyo auxiliar
+  descensor permite ascender directamente desde el contrapeso, sin tener
+  que volver a las primeras gradas. Las gradas del templo tienen rescates
+  intermedios; la losa final sube al desembarco por su propio carril y
+  puede frenarse por peso. La ruta anterior también sigue disponible.
+- En toda Ruinas, los pedales históricos mantienen sus IDs y gesto de
+  aterrizaje. El reflejo se resuelve en una fuente y receptor locales anclados,
+  no mediante líneas largas que atravesaban piedra. Las nueve hojas de portón
+  levantan su colisión con el dibujo. Fauna: polvo alto o rasante, ondas
+  que viajan realmente y carga de rueda anunciada sin perseguir durante
+  la trayectoria. Los apoyos, avisos por forma, pausa contextual y cámara
+  anticipan saltos sin cambiar los mandos ni el seguimiento horizontal global.
+
+Se mantienen las 3 llaves, 2 faroles jugables sin curación y 3 claros, los
+secretos y tótems aprobados, los límites de colección, la progresión 3/4/5
+especies, IDs, Escaral y todas las aventuras ajenas. La lectura de una primera
+partida humana en teléfono físico sigue siendo una comprobación distinta.
+
+## Antecedente de la versión anterior (histórico, no contrato vigente)
 
 La entrada sigue en la arena. Dentro, seguir avanzando ya no pide resolver once
 versiones de la misma cámara. Las galerías usan el trazado de 0.39: se conservan
@@ -33,7 +74,7 @@ Los mecanismos se pausan con el juego. Tras reaparecer, se restauran las
 cámaras posteriores al farol sin volver a cerrar lo cruzado antes. Los antiguos
 miradores mantienen su cristal opcional y el paso libre por debajo.
 
-## Lectura y acción sin repetir salas
+## Lectura y acción de la versión anterior (histórico)
 
 - **3-1:** el espejo incide en un relieve solar tallado y revela la
   escalera físicamente de abajo arriba. No hay peldaños invisibles: la
@@ -47,7 +88,7 @@ miradores mantienen su cristal opcional y el paso libre por debajo.
   losa que sube. La cámara final añade un soporte que se traslada en
   diagonal por su carril y abre la galería al encajar, no al empezar a subir.
 
-## Verificación
+## Verificación histórica y continuidad
 
 `test_solar_pyramid_routes.gd` comprueba las escenas del selector, la colisión
 de los pasos y el regreso, el lado clásico e invertido de la pantalla, el rearme
@@ -55,3 +96,5 @@ y la recogida de las tres llaves. `test_world_03_traverse.gd` recorre las tres
 aventuras desde la aparición hasta guardar la victoria sin recolocaciones
 (`RUINAS_SUITE=1/2/3`). El recorrido sintético aísla combate y no es una
 partida de primera vez ni una medición en teléfono físico.
+
+Para el estado vigente, consultar además las pruebas reales de relés, pesa, rutas, cámara, fauna, pasos bajos y contrapesos en los informes de la segunda revisión.

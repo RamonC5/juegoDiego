@@ -34,6 +34,11 @@
       "ruta": "game/features/levels/biomes/solar_pyramid_room.gd",
       "revision": "f235664",
       "observacion": "Las cuatro galerías reutilizan óptica real sin repetir las tres orientaciones del umbral; el rombo bajo conserva retorno y llave."
+    },
+    {
+      "ruta": "game/features/levels/biomes/ruins_route_variation.gd",
+      "revision": "base f2a25b494c92c7a5039e77f40be47e929ac3af1d",
+      "observacion": "Segunda pasada de recorrido; dos sustituciones físicas y un cristal histórico trasladado. Sin variar autoría de origen, longitud, faroles, claros, llaves o secreto."
     }
   ],
   "mundo_id": "world_03",
@@ -117,16 +122,17 @@
     },
     {
       "id": "sala_06",
-      "nombre": "La hornacina inclinada",
+      "nombre": "Pórtico del vigía · dos alturas",
       "principal": true,
       "minutos_estimados": [
         1.0,
         1.222
       ],
       "dinamicas": [
+        "arco_bajo",
         "terrazas"
       ],
-      "proposito": "Cruzar por escalones bajos y elegir sortear la patrulla desde arriba o desde el suelo."
+      "proposito": "Desde x16780, elegir debajo del dintel x17080–17600 (agacharse) o subir y520→445→370 por escalones reales. Ambas rutas regresan al mismo patio. La corona tiene un sol y un cristal inicial de ID histórico; se puede omitir."
     },
     {
       "id": "sala_07",
@@ -167,11 +173,11 @@
         "espejos_solares",
         "reflejo_simbolos_gemelos"
       ],
-      "proposito": "Elegir círculo alto o rombo bajo: la vía baja recoge los peldaños, permite volver agachado y asciende a la misma segunda llave desde la derecha. Mantener el cristal anterior como opcional."
+      "proposito": "Elegir círculo alto o rombo bajo; el retorno por la derecha permite la misma segunda llave. Los miradores existentes conservan sus losas, pero el cristal que repetía esa subida está ahora en el pórtico del vigía."
     },
     {
       "id": "sala_10",
-      "nombre": "La cornisa de las vasijas",
+      "nombre": "La cornisa de las vasijas · enlace",
       "principal": true,
       "minutos_estimados": [
         1.0,
@@ -180,7 +186,7 @@
       "dinamicas": [
         "terrazas"
       ],
-      "proposito": "Alternar escalones y camino bajo; los guardianes no bloquean la ruta de plataformas."
+      "proposito": "Tramo ya compactado a unos 585 px físicos: conserva el enlace de la galería y no vuelve a repetir una terraza omitida."
     },
     {
       "id": "sala_11",
@@ -197,16 +203,17 @@
     },
     {
       "id": "sala_12",
-      "nombre": "El paseo de los pilares",
+      "nombre": "El patio hundido · elección y rescate",
       "principal": true,
       "minutos_estimados": [
         1.0,
         1.222
       ],
       "dinamicas": [
+        "salto_sobre_losas_fijas",
         "terrazas"
       ],
-      "proposito": "Cruzar por escalones bajos y elegir sortear la patrulla desde arriba o desde el suelo."
+      "proposito": "Entre x33020 y33920, elegir cornisas de y525/458/520 o descender al suelo firme de y688. Los peldaños y640 dan retorno a ambas orillas incluso al fallar un salto. La salida alta señalizada premia exploración, nunca exige el sol."
     },
     {
       "id": "sala_13",
@@ -379,7 +386,8 @@
   "validacion": {
     "funcional": [
       "Comprobar tres llaves automáticas, dos contactos de farol sin curación y tres claros físicos, salida y victoria persistida.",
-      "Pruebas de maniobras con mandos y colisiones reales, a 30/60 imágenes; recuperar desde ambos faroles y mantener secreto, IDs de colección y acceso al jefe."
+      "Pruebas de maniobras con mandos y colisiones reales, a 30/60 imágenes; recuperar desde ambos faroles y mantener secreto, IDs de colección y acceso al jefe.",
+      "Cruzar y retornar por ambas alturas, probar rescates y recogida del cristal histórico (también perfil recargado), preservando ID/contador y paso principal si se omite."
     ],
     "jugando": [
       "Pendiente primera partida del público objetivo en móvil y Windows físicos. Mantener el presupuesto histórico estimado, no deducirlo de la ruta automatizada."
@@ -391,7 +399,10 @@
       "docs/pruebas/ruinas/aceptacion.md",
       "tools/tests/test_ruins_optical_stress.gd · 76/76 a 30 y 60 imágenes; ensayos focales desde suelo firme con mandos clásicos/espejo y teclado, fauna aislada.",
       "tools/tests/test_ruins_journey_routes.gd · recorrido integrado a verificar en CI final.",
-      "tools/tests/test_ruins_optical_stress.gd · ampliación de relés 101/101 a 30/60 en f235664; la alternativa baja permite recoger la segunda llave, volver y cruzar físicamente sin daño."
+      "tools/tests/test_ruins_optical_stress.gd · ampliación de relés 101/101 a 30/60 en f235664; la alternativa baja permite recoger la segunda llave, volver y cruzar físicamente sin daño.",
+      "tools/tests/test_ruins_route_variation.gd · sonda de apoyo y retorno con contactos táctiles reales normal/espejo, fauna aislada para medir geometría; rutas completas vivas comprobadas aparte.",
+      "docs/pruebas/ruinas-v2/recorridos.md · auditoría de repetición, posición de premios y pruebas reproducibles; no es una partida humana.",
+      "Pasada espacial candidata eda8dac: 135/135 geometría principal60; 139/139 alternativa30; táctil vivo normal60 132/132 y espejo30 136/136; idas y retornos focales 130/130 a ambas cadencias. Ver informe de revisión para límites y revisión posterior."
     ]
   },
   "zonas_secretas": [
@@ -436,15 +447,19 @@
     {
       "id": "cristal_2",
       "dificultad": "inicial",
-      "segmento_id": "sala_09",
+      "segmento_id": "sala_06",
       "opcional": true,
-      "obtencion": "Alcanzar desvío opcional sobre el acceso a la llave.",
+      "obtencion": "Subir los peldaños del pórtico del vigía y llegar a su corona; alternativa baja sin cristal.",
       "recompensa": "Cristal de arenisca permanente.",
-      "persistencia": "ID estable por nivel y coordenadas; no se pierde al morir ni al rejugar.",
+      "persistencia": "Misma ID histórica por nivel/coordenadas de origen, independiente de la posición física nueva. La recogida anterior sigue válida; no se pierde al morir ni al rejugar.",
       "id_runtime": "world_03_level_01/crystal/27125/205",
       "posicion_runtime_base": [
         27125,
         205
+      ],
+      "posicion_runtime": [
+        17495,
+        315
       ]
     },
     {
@@ -488,6 +503,34 @@
       "obtencion": "Subir a la galería solar física después de abrir la puerta.",
       "recompensa": "Pieza de arenisca de colección ya presupuestada, no añade contador de llaves.",
       "persistencia": "Mismo ID histórico de colección, la nueva posición no duplica el premio en perfiles anteriores."
+    },
+    {
+      "id": "sol_vigia_3_1",
+      "segmento_id": "sala_06",
+      "opcional": true,
+      "dificultad": "comun",
+      "id_runtime": "world_03_level_01/leaf/16855/470",
+      "posicion_runtime": [
+        17350,
+        321
+      ],
+      "obtencion": "Explorar la parte superior del dintel real.",
+      "recompensa": "Sol de arenisca ya presupuestado, no concede ni consume llaves.",
+      "persistencia": "Mismo roster histórico e ID permanente; posición nueva sin duplicar la colección del perfil."
+    },
+    {
+      "id": "sol_patio_3_1",
+      "segmento_id": "sala_12",
+      "opcional": true,
+      "dificultad": "comun",
+      "id_runtime": "world_03_level_01/leaf/36085/392",
+      "posicion_runtime": [
+        33420,
+        409
+      ],
+      "obtencion": "Enlazar las cornisas superiores del patio hundido sin necesitar el premio para salir.",
+      "recompensa": "Sol de arenisca ya presupuestado, no concede ni consume llaves.",
+      "persistencia": "Mismo roster histórico e ID permanente; posición nueva sin duplicar la colección del perfil."
     }
   ],
   "nota_control": "El comprobador de fichas v2 aún exige los tres cortes históricos de autoría. En la escena real únicamente los marcados jugable:true son faroles interactivos; el central es un claro físico sin sensor ni curación.",
@@ -498,6 +541,6 @@
     "cristales": 3,
     "fragmentos": 0,
     "limite": 100,
-    "nota": "Inventario contrastado en escena de campaña integrada; dos piezas comunes señalan la nueva decisión conservando sus IDs. El total no aumenta."
+    "nota": "Inventario contrastado en escena real: dos soles ópticos anteriores y dos de las nuevas decisiones espaciales, más un cristal histórico reubicado. El total y todos los IDs activos se conservan; ningún premio condiciona la salida."
   }
 }

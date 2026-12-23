@@ -7,6 +7,7 @@ const LENS := preload("res://game/features/levels/biomes/solar_lens.gd")
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const OPTICS := preload("res://game/features/levels/biomes/solar_optics.gd")
 const VIS := preload("res://game/features/levels/biomes/solar_ruins_art.gd")
+const V2_ART := preload("res://game/features/levels/biomes/solar_ruins_v2_art.gd")
 const LIGHT_BOUNDS := Rect2(0, 80, 540, 520)
 const TURN_SPEED := 3.8
 const GOLD := Color("ffe6ac")
@@ -68,6 +69,8 @@ var _turn_latched := false
 var _light_clock := 0.0
 var _light_redraw := 0.0
 var _light_signature := -1
+var preview_slot := -1
+var preview_clear := false
 
 
 func _ready() -> void:
@@ -254,6 +257,20 @@ func control_points() -> Array[Vector2]:
 	return _plate_data.duplicate()
 
 
+func support_targets() -> Array[Vector2]:
+	var result: Array[Vector2] = []
+	for slab in _stairs:
+		if slab.disabled:
+			continue
+		var shape := slab.shape as RectangleShape2D
+		if shape.size.x > 1.0:
+			result.append(Vector2(slab.position.x, slab.position.y - shape.size.y * 0.5))
+	if passage != 0:
+		for ledge: Rect2 in RETURNS:
+			result.append(Vector2(ledge.get_center().x, ledge.position.y))
+	return result
+
+
 func camera_preview_points() -> Array[Vector2]:
 	# Solo las piezas que enseñan la decisión actual y los apoyos
 	# próximos. Nunca el extremo sin destino de un reflejo errado.
@@ -274,10 +291,9 @@ func camera_preview_points() -> Array[Vector2]:
 		result.append(Vector2(WALL_X + 20, BASE))
 		result.append(Vector2(613, BASE))
 	elif lit > 0:
-		for i in RISERS.size():
-			var rect: Rect2 = RISERS[i]
-			result.append(Vector2(rect.get_center().x, rect.position.y))
-		result.append(Vector2(610, CREST))
+		result.append_array(support_targets())
+		if passage != 0:
+			result.append(Vector2(610, CREST))
 	else:
 		result.append(Vector2(_plate_data[0].x, BASE))
 	return result
@@ -335,6 +351,16 @@ func _active_relay(index: int) -> bool:
 func _update_optics(hero: DiegoPlayer, delta: float) -> void:
 	var positions := mirror_positions()
 	var no_sand: Array[PackedVector2Array] = []
+	preview_slot = _pending
+	preview_clear = false
+	if _pending < 0 and passage == 0 and not _turn_latched and hero.is_on_floor() and absf(hero.controls.horizontal()) < 0.42:
+		var at := to_local(hero.global_position)
+		var nearest := 58.0
+		for i in _plate_data.size():
+			var dx := absf(at.x - _plate_data[i].x)
+			if not _latched[i] and _active_relay(i) and dx < nearest and absf(at.y - _plate_data[i].y) <= 7.0:
+				nearest = dx
+				preview_slot = i
 	beam_paths.clear()
 	for i in _angles.size():
 		var expected := _correct_angle(i) if _latched[i] or i == _pending else _correct_angle(i) - 0.32
@@ -351,21 +377,27 @@ func _update_optics(hero: DiegoPlayer, delta: float) -> void:
 			PackedVector2Array([_receiver_at(i)]), no_sand, 600.0, OPTICS.RECEIVER_RADIUS, LIGHT_BOUNDS)
 		beam_paths.append(outgoing)
 		receiver_hits[i] = int(outgoing.hit) == 0
-		if i == _pending and absf(_angles[i] - expected) > 0.01:
-			var anticipated := OPTICS.trace(self, positions[i], OPTICS.reflected(incident, expected),
+		if i == preview_slot and absf(_angles[i] - _correct_angle(i)) > 0.01:
+			var anticipated := OPTICS.trace(self, positions[i], OPTICS.reflected(incident, _correct_angle(i)),
 				PackedVector2Array([_receiver_at(i)]), no_sand, 600.0, OPTICS.RECEIVER_RADIUS, LIGHT_BOUNDS)
 			beam_paths.append(OPTICS.preview(anticipated))
+			preview_clear = int(anticipated.hit) == 0
 	if _pending >= 0 and receiver_hits[_pending] and is_equal_approx(_angles[_pending], _correct_angle(_pending)):
 		_latched[_pending] = true
 		_accept_reflection(_pending)
 		_pending = -1
 	var host := stage.get_parent()
 	var reduced: bool = hero.reduced_actor_motion or (is_instance_valid(host) and "settings" in host and is_instance_valid(host.settings) and host.settings.menu_reduced_motion)
-	if not reduced:
+	# Congelar sólo el reloj de las motas fuera de cámara o con
+	# movimiento reducido. Los relés, ángulos y cortes físicos de la
+	# luz se calculan cada tick y siguen invalidando si cambian.
+	var animate_ornament := not reduced and OPTICS.room_ornament_visible(self)
+	if animate_ornament:
 		_light_clock = fmod(_light_clock + delta, 120.0)
-	var signature := hash([_angles, receiver_hits, _pending, _latched])
+	var signature := hash([_angles, receiver_hits, _pending, _latched, preview_slot, preview_clear,
+		OPTICS.presentation_signature(beam_paths), animate_ornament, reduced])
 	_light_redraw -= delta
-	if signature != _light_signature or (not reduced and _light_redraw <= 0.0):
+	if signature != _light_signature or (animate_ornament and _light_redraw <= 0.0):
 		_light_redraw = 0.06
 		_light_signature = signature
 		queue_redraw()
@@ -395,6 +427,8 @@ func _draw_optical_gallery() -> void:
 			VIS.source(self, src, source_symbol, source_lit)
 		VIS.mirror(self, positions[i], _angles[i], _symbol(i), receiver_hits[i], 0.0,
 			active and not _latched[i], _plate_data[i].y)
+		if i == preview_slot and not _latched[i]:
+			V2_ART.next_detent(self, positions[i], _correct_angle(i), preview_clear)
 		VIS.receiver(self, _receiver_at(i), _symbol(i), receiver_hits[i], float(_latched[i] and active))
 		VIS.plate(self, _plate_data[i], 39.0 if i == 0 else 31.0, hold / HOLD if _target == i else float(_latched[i]),
 			active and not _latched[i], _symbol(i))
@@ -414,6 +448,8 @@ func _on_respawn(at: Vector2) -> void:
 	if optical_enabled:
 		_pending = -1
 		_turn_latched = false
+		preview_slot = -1
+		preview_clear = false
 		beam_paths.clear()
 		for i in _plate_data.size():
 			_angles[i] = _correct_angle(i) - 0.32

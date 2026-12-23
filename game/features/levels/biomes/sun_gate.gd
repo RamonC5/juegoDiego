@@ -9,6 +9,7 @@ const WIDTH := 76.0
 const SOCKET := Vector2(-48, -151)
 const EDGE := Color("754b49")
 const SUN := Color("ffdfa0")
+const RETRACT_TIME := 0.48
 
 
 func _ready() -> void:
@@ -28,27 +29,55 @@ func _ready() -> void:
 
 
 func activate_station(id: StringName) -> void:
-	var was_open := is_open
-	super.activate_station(id)
-	if is_open and not was_open:
-		_opening_tween.kill()
-		_opening_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		# La colisión completa se aparta en el mismo instante que el portón
-		# empieza a subir; nunca se empuja ni se aplasta a Diego.
-		_opening_tween.tween_property(_roots, "position:y", -HEIGHT, 0.66)
+	# La lista histórica sigue siendo la llave del guardado. No llamar
+	# al portón genérico, que aparta la forma entera antes de animar.
+	if activated.has(id):
+		return
+	for station in definition.stations:
+		if station.mechanism_id != id:
+			continue
+		activated.append(id)
+		if activated.size() == definition.stations.size():
+			is_open = true
+			_opening_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+			_opening_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			_opening_tween.tween_method(_apply_stone_lift, 0.0, 1.0, RETRACT_TIME)
+			_opening_tween.tween_callback(_finish_stone_lift)
+		queue_redraw()
+		return
+
+
+func _apply_stone_lift(progress: float) -> void:
+	_lift_progress = clampf(progress, 0.0, 1.0)
+	var lift := HEIGHT * _lift_progress
+	# Una única traslación de la hoja de piedra y de su forma real.
+	# La parte baja deja hueco de manera monótona, sin una fase invisible
+	# ni un desplazamiento lateral que pueda aplastar al personaje.
+	_roots.position.y = -lift
+	_shape.position.y = -HEIGHT * 0.5 - lift
+
+
+func _finish_stone_lift() -> void:
+	if not is_open:
+		return
+	_apply_stone_lift(1.0)
+	_shape.set_deferred("disabled", true)
 
 
 func reset_closed() -> void:
 	super.reset_closed()
-	_roots.position = Vector2.ZERO
+	_apply_stone_lift(0.0)
 
 
 func restore_state(stations: Array[StringName]) -> void:
-	super.restore_state(stations)
-	if is_open:
-		_roots.position.y = -HEIGHT
-		_roots.modulate = Color.WHITE
-		_roots.scale = Vector2.ONE
+	reset_closed()
+	for station in definition.stations:
+		if stations.has(station.mechanism_id):
+			activated.append(station.mechanism_id)
+	is_open = activated.size() == definition.stations.size()
+	_apply_stone_lift(1.0 if is_open else 0.0)
+	_shape.set_deferred("disabled", is_open)
+	queue_redraw()
 
 
 func _ruins_finish() -> bool:
@@ -105,11 +134,16 @@ func _draw() -> void:
 		VIS.receiver(self,SOCKET,0,not activated.is_empty(),float(activated.size())/maxf(1.0,definition.stations.size()))
 	else:
 		ART.prop(self, ART.SCARAB, SOCKET, 59, Color.WHITE if not activated.is_empty() else glow)
-	if is_open:
+	if is_open and not _ruins_finish():
 		return
+	var stage := get_parent() as ForestStage
+	var gate_index := stage.DEFINITION.root_gates.find(definition) if is_instance_valid(stage) else 0
 	for i in definition.stations.size():
 		var marker := Vector2(-13.0 + 26.0 * i, -109.0)
 		if definition.stations.size() == 1:
 			marker.x = 0.0
 		var color := SUN if activated.has(definition.stations[i].mechanism_id) else EDGE
-		ART.rivet(self, marker, 4.5, color)
+		if _ruins_finish():
+			VIS._draw_symbol(self, marker, (maxi(0, gate_index) + i) % 3, 7.5, activated.has(definition.stations[i].mechanism_id))
+		else:
+			ART.rivet(self, marker, 4.5, color)
