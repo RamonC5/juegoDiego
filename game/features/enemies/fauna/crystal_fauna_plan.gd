@@ -135,5 +135,5 @@ static func profile(stage: ForestStage, index: int, design: Dictionary) -> Dicti
 	if index == int(stage.get_meta(BIRD, -1)):
 		return result.merged({"echo_crossing": true, "windup": 1.14, "recovery": 2.40,
 			"warning": "El pulso inferior hace desplegar las alas: la línea indica hacia dónde cruzará.",
-			"counter": "Sigue el símbolo en las losas de abajo; el carril alto queda libre tras el vuelo."}, true)
+			"counter": "Espera su cruce y salta a la figura que acaba de elevarse. La recepción queda libre."}, true)
 	return result

@@ -40,9 +40,12 @@ func _check_wave(echo: ECHO, number: int) -> void:
 	var right := echo.definition.bridge_rect.end.x
 	var heard: Array[int] = []
 	var pins: Array[bool] = []
+	var launch_cues: Array[bool] = []
 	echo.resonance_pulsed.connect(func(note: int):
 		heard.append(note)
-		if note == 1:
+		if note == 0:
+			launch_cues.append(echo.pulse_count == 1 and echo.wave_age <= 0.001 and echo._teaching_pulse > 0.0)
+		else:
 			pins.append(echo.pinned))
 	hero.respawn(Vector2(left - 85.0, 600.0))
 	await step(12)
@@ -58,7 +61,7 @@ func _check_wave(echo: ECHO, number: int) -> void:
 		label + ": la onda sale primero de la orilla que se pisa")
 	check(echo.pulse_count == 1 and heard == [0], label + ": un único eco sale de la placa real, espera recepción")
 	if echo.crossing == ECHO.Crossing.WAVE:
-		check(echo._teaching_pulse > 0.0, label + ": el destello de iniciación sale de la placa al apoyo")
+		check(launch_cues == [true], label + ": el destello de iniciación sale de la placa al apoyo en el tick de contacto")
 	paused = true
 	var before := echo.wave_age
 	await step(32)
@@ -73,7 +76,8 @@ func _check_wave(echo: ECHO, number: int) -> void:
 		var shape := echo.decks[echo.reception_index()]
 		check(box.position.y < -15.0 and echo.support_rect(0).position.y == 0.0,
 			label + ": pulso bajo eleva la recepción física a otra cota")
-		check(absf(shape.global_position.y - echo.global_position.y - (shape.shape as RectangleShape2D).size.y * 0.5 - box.position.y) <= 1.0,
+		check(absf(shape.global_position.y - echo.global_position.y - (shape.shape as RectangleShape2D).size.y * 0.5 - box.position.y) <= 1.0
+			and echo.art_surface(echo.reception_index()).position.distance_to(box.position) <= 0.01,
 			label + ": cara visible toma la cota del collider")
 		check(echo.decks[2].disabled and not echo.pinned,
 			label + ": la recepción alta no se fija ni abre el resto sin aterrizar")

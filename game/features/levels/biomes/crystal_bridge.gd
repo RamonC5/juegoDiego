@@ -29,7 +29,13 @@ var warning_active := false
 var _retiring := false
 var _retire_age := 0.0
 var _reduced := false
-var _visual_signature := 0
+var _visual_signature := -1
+var _wave_was_visible := false
+var _piece_art: Array[Node2D] = []
+var _piece_signatures := PackedInt32Array()
+## Contadores de presentación para QA, sin alterar el estado de juego.
+var art_redraw_count := 0
+var piece_redraw_count := 0
 var _terraces: Array[AnimatableBody2D] = []
 var _branch_latch := false
 var _shape_offsets := PackedFloat32Array()
@@ -89,6 +95,16 @@ func _ready() -> void:
 		_terraces.append(tile)
 		_shape_offsets.append(0.0)
 		decks.append(collider)
+		# Cada canto y la placa viajan con SU cuerpo físico. Dibujarlo
+		# en el puente padre a 25 Hz dejaría rezagado el piso de una losa.
+		var visual := Node2D.new()
+		visual.name = "CrystalSupportArt%d" % i
+		visual.position.x = box.position.x
+		visual.visible = false
+		visual.draw.connect(_draw_piece.bind(visual, i))
+		(collider.get_parent() as Node2D).add_child(visual)
+		_piece_art.append(visual)
+		_piece_signatures.append(-1)
 	# El fondo es para recuperarse, no una senda inferior de orilla a orilla.
 	# Cada mitad conserva peldaños de vuelta al mismo lado.
 	var spine := CollisionShape2D.new()
@@ -145,6 +161,12 @@ func support_rect(index: int) -> Rect2:
 	return rect
 
 
+func art_surface(index: int) -> Rect2:
+	# Cota del propio CanvasItem que dibuja el canto, no una copia de
+	# una posición antigua. Permite contrastar la física a cada tick.
+	return Rect2(to_local(_piece_art[index].global_position), piece_rects[index].size)
+
+
 func camera_preview_points() -> PackedVector2Array:
 	# Solo se ofrece el siguiente apoyo real. No encuadrar todo el foso ni
 	# una silueta que todavía no existe; la placa anuncia la recepción.
@@ -177,12 +199,16 @@ func _cancel_wave() -> void:
 	pinned = false
 	warning_active = false
 	warning_seconds = 0.0
+	_wave_was_visible = false
+	_visual_signature = -1
 	_retiring = false
 	_retire_age = 0.0
 	_relay_lit = false
 	_teaching_pulse = 0.0
 	for i in decks.size():
 		decks[i].set_deferred("disabled", true)
+		_piece_art[i].set_deferred("visible", false)
+		_piece_signatures[i] = -1
 		if is_instance_valid(_terraces[i]):
 			_terraces[i].position.y = 0.0
 		_shape_offsets[i] = 0.0
@@ -292,6 +318,7 @@ func _physics_process(delta: float) -> void:
 		_retire_age = 0.0
 	if _retiring and not occupied:
 		_retire_age += delta
+	var parent_dirty := false
 	for i in PIECES:
 		var age := _piece_age(i)
 		var enabled := age >= 0.0 and (not _retiring or _retire_age < float(_wave_index(i) + 1) * STEP_SECONDS)
@@ -304,17 +331,49 @@ func _physics_process(delta: float) -> void:
 				_terraces[i].position.y = next
 		if decks[i].disabled == enabled:
 			decks[i].set_deferred("disabled", not enabled)
+			_piece_art[i].set_deferred("visible", enabled)
+			_piece_signatures[i] = -1
+			parent_dirty = true
+		var signature := _piece_signature(i)
+		if enabled and signature != _piece_signatures[i]:
+			_piece_signatures[i] = signature
+			_piece_art[i].queue_redraw()
 	if _retiring and _retire_age > PIECES * STEP_SECONDS + 0.12:
 		_cancel_wave()
 		queue_redraw()
 		return
-	# Muestreo de presentación acotado: la colisión sigue cada tick y
-	# el dibujo lee las cotas reales, sin reconstruir el mundo lejos.
-	_visual_clock -= delta
-	if near and (_visual_clock <= 0.0 or warning_active != bool(_visual_signature & 1)):
-		_visual_clock = 0.04
-		_visual_signature = int(warning_active)
+	# Retención: al terminar una onda no redibujamos las losas estáticas
+	# ni sus atriles. El CanvasItem hijo sigue exactamente el transform
+	# de su cuerpo; solo su estado discreto obliga a reconstruir arte.
+	var visible_wave := (pulse_count == 1 and wave_age < 0.60) or (pulse_count == 2 and second_age < 0.78)
+	var signature := int(state) | (pulse_count << 2) | (int(wave_direction > 0) << 4) | (int(upper_branch) << 5) | (int(_reduced) << 6)
+	parent_dirty = parent_dirty or signature != _visual_signature or visible_wave != _wave_was_visible
+	_visual_signature = signature
+	_wave_was_visible = visible_wave
+	if visible_wave:
+		_visual_clock -= delta
+		if near and _visual_clock <= 0.0:
+			_visual_clock = 0.04
+			parent_dirty = true
+	if parent_dirty:
 		queue_redraw()
+
+
+func _piece_signature(index: int) -> int:
+	return _piece_symbol(index) | (int(index == reception_index()) << 2) | (int(pinned) << 3) | (int(warning_active) << 4) | (pulse_count << 5)
+
+
+func _piece_symbol(index: int) -> int:
+	return 2 if index == 2 and upper_branch else (0 if index == reception_index() else 1)
+
+
+func _draw_piece(visual: Node2D, index: int) -> void:
+	piece_redraw_count += 1
+	var box := Rect2(Vector2.ZERO, piece_rects[index].size)
+	VIS.support(visual, box, _piece_symbol(index), 1.0, warning_active, pinned)
+	if index == reception_index() and pulse_count > 0:
+		VIS.plate(visual, Vector2(box.get_center().x, 0), box.size.x * 0.35,
+			1, 0.0, pulse_count == 1, pulse_count == 2)
 
 
 func hold_seconds() -> float:
@@ -349,6 +408,7 @@ func _crossing_hint() -> String:
 
 
 func _draw() -> void:
+	art_redraw_count += 1
 	if piece_rects.is_empty():
 		return
 	var width := definition.bridge_rect.size.x
@@ -369,25 +429,20 @@ func _draw() -> void:
 			var marker := shore_point(direction) + Vector2(direction * 23, -35)
 			VIS.mark(self, marker, 2, 13, transmitting and upper_branch, transmitting and upper_branch)
 	for i in PIECES:
-		var box := support_rect(i)
-		var source_piece := i == reception_index()
-		var symbol := (0 if source_piece else 1) if i != 2 or not upper_branch else 2
 		if decks[i].disabled:
-			# Una semilla en la fisura, no una línea continua que parezca suelo.
-			VIS.support(self, Rect2(box.position.x, 0, box.size.x, box.size.y), symbol, 0.0)
-			continue
-		VIS.support(self, box, symbol, 1.0, warning_active, pinned)
-		if source_piece and pulse_count > 0:
-			# El relé coincide con el cuerpo receptor. Solo se ilumina al
-			# aterrizar de verdad; estar encima en el aire no envía eco.
-			VIS.plate(self, Vector2(box.get_center().x, box.position.y), box.size.x * 0.35,
-				1, 0.0, pulse_count == 1, pulse_count == 2)
+			# Solo se retienen semillas pequeñas. Los cantos jugables se
+			# dibujan en los propios cuerpos, a su cota y anchura reales.
+			var box := piece_rects[i]
+			VIS.support(self, Rect2(box.position.x, 0, box.size.x, box.size.y), _piece_symbol(i), 0.0)
 	if pulse_count == 1 and wave_age < 0.60:
-		var origin := shore_point(wave_direction) - Vector2(0, 34)
-		var to := support_rect(reception_index()).get_center() - Vector2(0, 16)
+		var origin := VIS.plate_mark_position(shore_point(wave_direction), SHORE_HALF)
+		var box := support_rect(reception_index())
+		var to := Vector2(box.get_center().x, box.position.y + clampf(box.size.y + 13.0, 31.0, 48.0) * 0.61)
 		VIS.pulse(self, origin, to, 0, clampf(wave_age / 0.60, 0.0, 1.0), _reduced)
 	elif pulse_count == 2 and second_age < 0.78:
-		var from := support_rect(reception_index()).get_center() - Vector2(0, 34)
+		var source := support_rect(reception_index())
+		var from := VIS.plate_mark_position(Vector2(source.get_center().x, source.position.y), source.size.x * 0.35)
 		var last := 4 if wave_direction > 0 else 0
-		var to := support_rect(last).get_center() - Vector2(0, 13)
+		var box := support_rect(last)
+		var to := Vector2(box.get_center().x, box.position.y + clampf(box.size.y + 13.0, 31.0, 48.0) * 0.61)
 		VIS.pulse(self, from, to, 1, clampf(second_age / 0.78, 0.0, 1.0), _reduced)

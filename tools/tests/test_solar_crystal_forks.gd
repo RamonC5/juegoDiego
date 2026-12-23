@@ -72,7 +72,7 @@ func _run() -> void:
 				elif world != 5 or str(prize_map[item.position]) in ["geoda", "eco de notas"]:
 					prizes.append(item)
 			check(prizes.size() == 2 and prizes.all(func(item: ForestCollectible): return not item.taken and item.has_meta("route_pickup")),
-				_label + " dos piezas históricas ya presupuestadas en el balcón")
+				_label + (" dos piezas históricas del balcón separadas de su cristal único" if world == 5 and number == 3 else " dos piezas históricas ya presupuestadas en el balcón"))
 			if world == 3:
 				check(new_solar_prizes.size() == 2 and new_solar_prizes.all(func(item: ForestCollectible): return not item.taken and item.has_meta("route_pickup")),
 					_label + " dos piezas reubicadas del mismo roster señalan las cámaras nuevas")
@@ -171,8 +171,27 @@ func _solar(station: SOLAR, prizes: Array[ForestCollectible]) -> void:
 func _crystal(echo: ECHO, prizes: Array[ForestCollectible]) -> void:
 	var ax := echo.position.x
 	var level := stage.DEFINITION.level_number
-	hero.respawn(Vector2(ax + 40.0, 600.0))
-	await step(9)
+	var special: ForestCollectible
+	var common_before: ForestCollectible
+	var common_after: ForestCollectible
+	if level == 3:
+		special = _historical_item("crystal/47170/266")
+		common_before = _historical_item("leaf/15140/551")
+		common_after = _historical_item("leaf/15330/551")
+		if not check(is_instance_valid(special) and special.crystal and special.position == stage.get_meta(&"crystal_v2_fork_reward", Vector2.INF)
+			and is_instance_valid(common_before) and common_before.position == Vector2(14320,448)
+			and is_instance_valid(common_after) and common_after.position == Vector2(15430,448),
+			_label + " el cristal histórico exclusivo queda en la galería y las dos comunes conservan ID fuera de ella"):
+			return
+		hero.respawn(Vector2(ax - 230.0, 600.0))
+		await step(9)
+		if not check(await _collect_above_floor(common_before), _label + " recoge la esquirla histórica anterior con salto real"):
+			return
+		if not await walk_to(ax + 40.0, 160):
+			return
+	else:
+		hero.respawn(Vector2(ax + 40.0, 600.0))
+		await step(9)
 	check(echo.pulse_count == 0 and echo.second.collision_layer == 0 and not echo.second.visible,
 		_label + " no hay compás que materialice la segunda geoda sin pisadas")
 	if level == 3:
@@ -181,7 +200,9 @@ func _crystal(echo: ECHO, prizes: Array[ForestCollectible]) -> void:
 			return
 		if not await _traverse_echo(echo, false):
 			return
-		if not check(prizes.all(func(item: ForestCollectible): return not item.taken), _label + " el ramal corto no concede la galería alta"):
+		if not check(not special.taken, _label + " el ramal corto no concede el cristal de la galería alta"):
+			return
+		if not check(await _collect_above_floor(common_after), _label + " recoge la esquirla histórica posterior con salto real"):
 			return
 		# Retornar a la otra placa usando el suelo de verdad. No recolocar
 		# al jugador ni forzar selector de rama desde una geoda activa.
@@ -212,12 +233,52 @@ func _crystal(echo: ECHO, prizes: Array[ForestCollectible]) -> void:
 	check(high, _label + " salta a la veta alta desde la geoda")
 	if high:
 		await walk_to(ax + echo.high_bank.end.x - 18.0, 100)
-		check(prizes.size() == 2 and prizes.all(func(item: ForestCollectible): return item.taken),
-			_label + " recoge esquirlas físicas sin alterar las placas")
+		if level == 3:
+			check(special.taken and common_before.taken and common_after.taken
+				and stage.collection_progress.has_item(special.persistent_id),
+				_label + " recoge el cristal exclusivo en la galería por contacto y persisten los tres IDs")
+		else:
+			check(prizes.size() == 2 and prizes.all(func(item: ForestCollectible): return item.taken),
+				_label + " recoge esquirlas físicas sin alterar las placas")
 	stage.respawn_player()
 	await step(8)
 	check(echo.pulse_count == 0 and echo.phase == ECHO.Phase.IDLE and echo.second.collision_layer == 0,
 		_label + " farol restaura la ruta sin conservar ecos o apoyos antiguos")
+
+
+func _historical_item(suffix: String) -> ForestCollectible:
+	var id := stage.DEFINITION.level_id + "/" + suffix
+	for item in stage.collectibles:
+		if item.persistent_id == id:
+			return item
+	return null
+
+
+func _collect_above_floor(item: ForestCollectible) -> bool:
+	# La gema común está a 152 px del suelo, al alcance del cuerpo de
+	# Diego en el salto; no se llama al método de recogida ni se baja.
+	if not is_instance_valid(item) or item.taken or not await walk_to(item.position.x, 170):
+		return false
+	for step_index in 90:
+		var dx := item.position.x - hero.position.x
+		if hero.is_on_floor() and absf(hero.position.y - 600.0) < 4.0 and absf(dx) < 7.0 and absf(hero.velocity.x) < 12.0:
+			break
+		hero.controls.set_virtual_axis(clampf((dx - hero.velocity.x * 0.12) / 30.0, -0.75, 0.75))
+		await step(1)
+	hero.controls.clear_virtual()
+	if not hero.is_on_floor() or absf(hero.position.y - 600.0) > 4.0:
+		return false
+	hero.controls.request_tap_jump()
+	var left_floor := false
+	for tick in 105:
+		var dx := item.position.x - hero.position.x
+		hero.controls.set_virtual_axis(clampf((dx - hero.velocity.x * 0.10) / 30.0, -0.6, 0.6))
+		await step(1)
+		left_floor = left_floor or not hero.is_on_floor()
+		if left_floor and hero.is_on_floor():
+			break
+	hero.controls.clear_virtual()
+	return item.taken and stage.collection_progress.has_item(item.persistent_id) and hero.is_on_floor()
 
 
 func _traverse_echo(echo: ECHO, high: bool) -> bool:

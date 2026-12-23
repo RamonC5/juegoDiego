@@ -17,6 +17,13 @@ var _watched_bird: BiomeEnemy
 var _watched_bridge: RootBridge
 var _reverse_path := PackedVector2Array()
 var _reverse_end := Vector2.ZERO
+var _screen_enabled := OS.has_environment("CRYSTAL_FAUNA_TOUCH")
+var _screen_observe := false
+var _only_screen := true
+var _touch_events := 0
+var _move_at := Vector2.ZERO
+var _jump_at := Vector2.ZERO
+var _finger := false
 
 
 func _initialize() -> void:
@@ -33,6 +40,8 @@ func _check(ok: bool, message: String) -> bool:
 func _step(count: int) -> void:
 	for i in count:
 		await physics_frame
+		if _screen_observe and is_instance_valid(hero):
+			_only_screen = _only_screen and is_zero_approx(hero.controls._virtual_axis) and hero.controls._held.is_empty()
 		if is_instance_valid(_watched_bird) and is_instance_valid(_watched_bridge) and int(_watched_bridge.get("wave_direction")) < 0:
 			if _watched_bird.action == BiomeEnemy.Action.TELL and _reverse_path.is_empty():
 				_reverse_path = (_watched_bird.get("_body_path") as PackedVector2Array).duplicate()
@@ -78,6 +87,21 @@ func _open(phase: int) -> void:
 	if OS.has_environment("CRYSTAL_FAUNA_REDUCED"):
 		main.settings.menu_reduced_motion = true
 		main._apply_settings()
+	if _screen_enabled:
+		main.settings.classic_touch = true
+		main.settings.legacy_touch_zones = false
+		main.settings.left_handed = OS.has_environment("CRYSTAL_FAUNA_MIRROR")
+		main.settings.show_touch = true
+		main.settings.gesture_scale = 1.0
+		main.settings.full_jump = true
+		main.settings.automatic_run = true
+		main._apply_settings()
+		main.touch.refresh()
+		await process_frame
+		var area: Rect2 = main.touch._play_area
+		_move_at = area.position + area.size * Vector2(0.74 if main.settings.left_handed else 0.26, 0.65)
+		_jump_at = main.touch.control_rect(&"jump").get_center()
+		_finger = false
 	await _step(6)
 
 
@@ -261,6 +285,21 @@ func _ring() -> void:
 	hero.controls.clear_virtual()
 	await _wait_recover(actor)
 	_check(hero.health == 3 and hero.position.x < left - 100, "salir de la circunferencia es un contrajuego suficiente")
+	await _start_at(Vector2(actor._home.x - 24, 600))
+	if _check(await _wait_tell(actor), "nuevo aviso de Pulsarra antes de ocultar el pulso"):
+		for wait in 120:
+			if actor.action == BiomeEnemy.Action.STRIKE:
+				break
+			await _step(1)
+		var samples_before := actor.remaining
+		main.set_process(false)
+		main._camera.position = actor.position + Vector2(1650, 0)
+		main._camera.force_update_scroll()
+		await _step(5)
+		_check(actor.remaining < samples_before and actor.get("_pulse_contour").is_empty() and not actor._attack_drawing_live
+			and hero.health == 3, "onda fuera de cámara sigue su tiempo, no dibuja ni causa daño oculto")
+		await _wait_recover(actor)
+		main.set_process(true)
 
 
 func _volley() -> void:
@@ -297,6 +336,11 @@ func _volley() -> void:
 	_check(hero.health == 3 and hero.position.x < mark - 125.0, "retroceso real evita las dos esquirlas")
 	await _step(100)
 	_check(actor._attacks.is_empty(), "las dos esquirlas caducan; no quedan proyectiles al volver")
+	await _start_at(actor._home + Vector2(-85, 0))
+	if _check(await _wait_tell(actor), "en Resonajo, quedarse junto a la esquirla baja también permite probar daño real"):
+		await _wait_recover(actor)
+		await _step(45)
+		_check(hero.health == 2, "una esquirla real rozando a Diego cuesta un corazón, no el aviso")
 
 
 func _echo_crossing() -> void:
@@ -336,6 +380,9 @@ func _echo_crossing() -> void:
 		"el murciélago descansa al otro lado; no regresa por la recepción inmediatamente")
 	var pieces: Array = bridge.get("piece_rects")
 	var decks: Array = bridge.get("decks")
+	_screen_observe = _screen_enabled
+	_only_screen = true
+	_touch_events = 0
 	var first_x := bridge.to_global((pieces[0] as Rect2).get_center()).x
 	var receiver := int(bridge.call("reception_index"))
 	var receive_x := bridge.to_global((pieces[receiver] as Rect2).get_center()).x
@@ -369,6 +416,18 @@ func _echo_crossing() -> void:
 				"al volver, el murciélago vuela de su nueva percha en sentido contrario")
 			_check(hero.health == 3 and _reverse_end.distance_to(_reverse_path[-1]) < 8.0 and actor.strike_count == 2,
 				"la vuelta queda libre sin exigir esquiva ciega ni volver a disparar el eco")
+			var reverse_receiver := int(bridge.call("reception_index"))
+			var first_reverse := bridge.to_global((pieces[-1] as Rect2).get_center()).x
+			var receiver_reverse := bridge.to_global((pieces[reverse_receiver] as Rect2).get_center()).x
+			var back := await _walk_to(right.x) and await _walk_to(first_reverse) and await _jump_to_deck(receiver_reverse, decks[reverse_receiver], bridge)
+			for piece in range(reverse_receiver - 1, -1, -1):
+				var x := bridge.to_global((pieces[piece] as Rect2).get_center()).x
+				back = back and await _jump_to_deck(x, decks[piece], bridge)
+				if not back:
+					break
+			var left := bridge.to_global(bridge.call("shore_point", 1)).x
+			_check(back and await _walk_to(left - 82.0) and hero.health == 3,
+				"recorre también los cinco apoyos reales hacia la orilla inicial, con el murciélago vivo y sin daño")
 	_watched_bird = null
 	_watched_bridge = null
 	# La recepción no está enganchada a la vida ni a la fase de ataque.
@@ -388,41 +447,93 @@ func _echo_crossing() -> void:
 	_check(int(bridge.get("pulse_count")) == 1 and await _walk_to(first_x) and await _jump_to_deck(receive_x, decks[receiver], bridge)
 		and bool(bridge.get("pinned")) and hero.health == 3,
 		"puente independiente: con Prismaleta derrotado, los contactos reales completan ambos pulsos")
+	if _screen_enabled:
+		_check(_only_screen and _touch_events > 200,
+			"placa/recepción/travesía con contactos reales de pantalla, sin eje virtual ni acciones virtuales (%d eventos del arnés; espejo=%s)" % [_touch_events, str(main.settings.left_handed)])
+	_screen_observe = false
+
+
+func _screen_touch(id: int, point: Vector2, down: bool) -> void:
+	var event := InputEventScreenTouch.new()
+	event.index = id
+	event.position = point
+	event.pressed = down
+	root.push_input(event, true)
+	_touch_events += 1
+
+
+func _input_axis(value: float) -> void:
+	if not _screen_enabled:
+		hero.controls.set_virtual_axis(value)
+		return
+	if _finger:
+		_screen_touch(10, _move_at, false)
+		_finger = false
+	if absf(value) < 0.13:
+		return
+	_screen_touch(10, _move_at, true)
+	_finger = true
+	var event := InputEventScreenDrag.new()
+	event.index = 10
+	# Convertir el eje pedido a la distancia actual del mando táctil.
+	# En tableta el umbral inicial crece: un arrastre de 15px sería
+	# un toque todavía pendiente, no movimiento (el arnés se detenía
+	# 13px antes del centro sin que Diego tuviera un fallo físico).
+	var travel: float = main.touch._travel
+	var dead: float = main.touch._dead_zone
+	var threshold: float = main.touch._tap_slop + 1.4
+	var pixels := signf(value) * maxf(threshold, dead + pow(absf(value), 1.0 / 0.82) * (travel - dead))
+	event.position = _move_at + Vector2(pixels, 0)
+	root.push_input(event, true)
+	_touch_events += 1
+
+
+func _input_stop() -> void:
+	_input_axis(0.0)
+	hero.controls.clear_virtual()
+
+
+func _input_jump() -> void:
+	if not _screen_enabled:
+		hero.controls.request_tap_jump()
+		return
+	_screen_touch(11, _jump_at, true)
+	_screen_touch(11, _jump_at, false)
 
 
 func _walk_to(x: float) -> bool:
 	for tick in 145:
 		var difference := x - hero.position.x
 		var error := difference - hero.velocity.x * 0.11
-		hero.controls.set_virtual_axis(clampf(error / 41.0, -0.91, 0.91) if absf(error) > 4.0 else 0.0)
+		_input_axis(clampf(error / 41.0, -0.91, 0.91) if absf(error) > 4.0 else 0.0)
 		await _step(1)
 		if hero.dead:
 			break
 		if absf(difference) < 10.0 and absf(hero.velocity.x) < 18.0 and hero.is_on_floor():
-			hero.controls.clear_virtual()
+			_input_stop()
 			return true
-	hero.controls.clear_virtual()
+	_input_stop()
 	return false
 
 
 func _jump_to_deck(x: float, collider: CollisionShape2D, bridge: RootBridge) -> bool:
-	hero.controls.request_tap_jump()
+	_input_jump()
 	for tick in 100:
 		var difference := x - hero.position.x - hero.velocity.x * 0.11
-		hero.controls.set_virtual_axis(clampf(difference / 41.0, -0.91, 0.91) if absf(difference) > 4.0 else 0.0)
+		_input_axis(clampf(difference / 41.0, -0.91, 0.91) if absf(difference) > 4.0 else 0.0)
 		await _step(1)
 		if hero.dead:
 			break
 		if tick > 12 and hero.is_on_floor():
 			for i in hero.get_slide_collision_count():
 				if hero.get_slide_collision(i).get_collider() == collider.get_parent():
-					hero.controls.clear_virtual()
+					_input_stop()
 					for wait in 35:
 						if int(bridge.get("pulse_count")) == 2:
 							return true
 						await _step(1)
 					return false
-	hero.controls.clear_virtual()
+	_input_stop()
 	return false
 
 
@@ -445,3 +556,7 @@ func _claw() -> void:
 	hero.controls.clear_virtual()
 	await _wait_recover(actor)
 	_check(hero.health == 3 and hero.position.x < mark - 100.0, "retirada real esquiva el golpe lateral sin daño")
+	await _start_at(actor._home + Vector2(-65, 0))
+	if _check(await _wait_tell(actor), "segundo aviso de pinza para el contacto real"):
+		await _wait_recover(actor)
+		_check(actor._struck and hero.health == 2, "no retroceder ante la pinza frontal sí cuesta un corazón")

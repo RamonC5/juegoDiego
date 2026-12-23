@@ -135,7 +135,7 @@ func _begin_tell() -> void:
 			echo_warnings += 1
 			if not _echo_first_hint:
 				_echo_first_hint = true
-				(get_parent() as ForestStage).hint_requested.emit("Prismaleta: el eco despierta su vuelo. Sigue la losa de abajo.")
+				(get_parent() as ForestStage).hint_requested.emit("Prismaleta cruza arriba. Espera o salta a la figura elevada para fijar el eco.")
 	elif kind == "pulsarra":
 		_pulse_origin = _source()
 		_set_ring(float(design.reach))
@@ -343,7 +343,13 @@ func _pulse(attack: String, u: float) -> void:
 		super._pulse(attack, u)
 		return
 	var radius := float(design.reach) * smoothstep(0.0, 0.76, u)
-	_set_ring(radius)
+	# El reloj de la onda física sigue su curso. Si la cámara abandona
+	# la fuente, se limpia la presentación una vez y no hay 21 rayos
+	# ornamentales por tick para un contorno imposible de ver.
+	if _point_visible(_pulse_origin):
+		_set_ring(radius)
+	else:
+		_pulse_contour.clear()
 	if not _struck and u > 0.17:
 		_struck = _hit_point(_pulse_origin, _pulse_origin, radius, _pulse_origin)
 
@@ -382,10 +388,13 @@ func _run_strike(delta: float) -> void:
 
 
 func _update_attack_drawing() -> void:
-	super._update_attack_drawing()
 	if _pulse_live:
-		queue_redraw()
-		_attack_drawing_live = true
+		var visible := _pulse_contour.size() > 2 and _point_visible(_pulse_origin)
+		if visible or _attack_drawing_live:
+			queue_redraw()
+		_attack_drawing_live = visible
+		return
+	super._update_attack_drawing()
 
 
 func _draw() -> void:

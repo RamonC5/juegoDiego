@@ -52,6 +52,16 @@ var _pulse_note := -1
 var _pulse_from := Vector2.ZERO
 var _pulse_to := Vector2.ZERO
 var _reduced := false
+var _station_art: Node2D
+var _first_sign: Node2D
+var _second_sign: Node2D
+var _station_signature := -1
+var _first_signature := -1
+var _second_signature := -1
+var _parent_signature := -1
+var _wave_was_visible := false
+var art_redraw_count := 0
+var sign_redraw_count := 0
 
 
 func _ready() -> void:
@@ -89,6 +99,68 @@ func _ready() -> void:
 	stage.set_meta("route_feature_pickups", sites)
 	stage.set_meta(&"crystal_v2_fork_reward", to_global(Vector2(high_bank.get_center().x, high_bank.position.y - 49.0)))
 	stage.biome_respawned.connect(_on_respawn)
+	_install_art()
+
+
+func _install_art() -> void:
+	_station_art = Node2D.new()
+	_station_art.name = "EchoFixedMarkers"
+	_station_art.draw.connect(_draw_station_markers)
+	add_child(_station_art)
+	# Las placas y la señal de retirada siguen exactamente sus geodas.
+	# No se recalculan sus posiciones en una pizarra padre a 22 Hz.
+	_first_sign = Node2D.new()
+	_first_sign.name = "EchoReceiverMark"
+	_first_sign.draw.connect(_draw_first_mark)
+	first.add_child(_first_sign)
+	_second_sign = Node2D.new()
+	_second_sign.name = "EchoReturnWarning"
+	_second_sign.draw.connect(_draw_second_mark)
+	second.add_child(_second_sign)
+	_refresh_signs()
+
+
+func _refresh_signs() -> void:
+	if not is_instance_valid(_station_art):
+		return
+	var station_state := pulse_count | (int(high_route) << 2)
+	if station_state != _station_signature:
+		_station_signature = station_state
+		_station_art.queue_redraw()
+	if pulse_count != _first_signature:
+		_first_signature = pulse_count
+		_first_sign.queue_redraw()
+	var return_state := int(warning_active)
+	if return_state != _second_signature:
+		_second_signature = return_state
+		_second_sign.queue_redraw()
+
+
+func _draw_station_markers() -> void:
+	VIS.anchor(_station_art, Vector2(HIGH_PAD.x - 44, HIGH_PAD.y + 14), 600.0, 0, pulse_count > 0 and high_route)
+	VIS.anchor(_station_art, Vector2(high_bank.get_center().x, high_bank.position.y + 25), 600.0, 2, pulse_count == 2 and high_route)
+	for i in pad_points.size():
+		var point := pad_points[i]
+		var high := stage.DEFINITION.level_number != 3 or point.y < 590.0
+		var matching := pulse_count > 0 and high == high_route
+		VIS.plate(_station_art, point, PAD_HALF, 0 if i == 0 else 2, 0.0, matching, matching)
+
+
+func _draw_first_mark() -> void:
+	sign_redraw_count += 1
+	VIS.plate(_first_sign, Vector2.ZERO, 29.0, 1, 0.0, pulse_count == 1, pulse_count == 2)
+
+
+func _draw_second_mark() -> void:
+	sign_redraw_count += 1
+	# MineralRouteDeck ya incluye el glifo de recepción. Aquí solo la
+	# advertencia de partida; no superponer una segunda marca.
+	if warning_active:
+		for offset: float in [-42.0, 42.0]:
+			var at := Vector2(offset, -7.0)
+			var cue := PackedVector2Array([at + Vector2(-7, 0), at + Vector2(0, -8), at + Vector2(7, 0)])
+			_second_sign.draw_polyline(cue, Color("30253d"), 4.5, true)
+			_second_sign.draw_polyline(cue, Color("e8e7d4"), 2.2, true)
 
 
 func _ledge(rect: Rect2) -> ForestPlatform:
@@ -193,7 +265,8 @@ func _begin_call(index: int) -> void:
 	_a_to = Vector2(first_origin.x + 12.0, first_origin.y - (24.0 if stage.DEFINITION.level_number == 1 else 47.0)) if high_route else Vector2(first_origin.x + 36.0, 535.0)
 	_set_second_present(false)
 	second.position = _delivery_point()
-	_pulse(0, pad_points[index] - Vector2(0, 34), _a_to)
+	_pulse(0, VIS.plate_mark_position(pad_points[index], PAD_HALF), _a_to + Vector2(0, 21))
+	_refresh_signs()
 
 
 func _begin_join() -> void:
@@ -206,7 +279,8 @@ func _begin_join() -> void:
 	_a_to = center - Vector2(WIDTH * 0.5, 0)
 	_b_to = center + Vector2(WIDTH * 0.5, 0)
 	_set_second_present(true)
-	_pulse(1, _a_from - Vector2(0, 34), _b_to)
+	_pulse(1, VIS.plate_mark_position(_a_from, 29.0), _b_to + Vector2(0, 21))
+	_refresh_signs()
 
 
 func _begin_delivery() -> void:
@@ -218,6 +292,7 @@ func _begin_delivery() -> void:
 	_b_from = second.position
 	_a_to = first_origin
 	_b_to = _delivery_point()
+	_refresh_signs()
 
 
 func _reset() -> void:
@@ -232,12 +307,15 @@ func _reset() -> void:
 	warning_seconds = 0.0
 	_pulse_age = -1.0
 	_pulse_note = -1
+	_wave_was_visible = false
+	_parent_signature = -1
 	_cue.stop()
 	first.position = first_origin
 	second.position = second_origin
 	_set_second_present(false)
 	first.set_shine(0.0)
 	second.set_shine(0.0)
+	_refresh_signs()
 	queue_redraw()
 
 
@@ -319,12 +397,20 @@ func _physics_process(delta: float) -> void:
 				return
 		else:
 			_idle_clock = 0.0
+	_refresh_signs()
+	var wave_visible := _pulse_age >= 0.0
+	var parent_state := pulse_count | (int(high_route) << 2) | (int(second.visible) << 3) | (int(_reduced) << 4)
+	if parent_state != _parent_signature or wave_visible != _wave_was_visible:
+		_parent_signature = parent_state
+		_wave_was_visible = wave_visible
+		queue_redraw()
 	_display_clock -= delta
 	if _display_clock <= 0.0:
 		_display_clock = 0.045
 		first.set_shine(0.60 if pulse_count == 1 else alignment)
 		second.set_shine(alignment if pulse_count == 2 else 0.0)
-		queue_redraw()
+		if wave_visible:
+			queue_redraw()
 
 
 func _on_respawn(at: Vector2) -> void:
@@ -335,25 +421,10 @@ func _on_respawn(at: Vector2) -> void:
 
 
 func _draw() -> void:
-	# Atriles apoyados en la roca de verdad. No hay un raíl horizontal
-	# que parezca un suelo: las geodas muestran su posición por figuras.
-	VIS.anchor(self, Vector2(HIGH_PAD.x - 44, HIGH_PAD.y + 14), 600.0, 0, pulse_count > 0 and high_route)
-	VIS.anchor(self, Vector2(high_bank.get_center().x, high_bank.position.y + 25), 600.0, 2, pulse_count == 2 and high_route)
-	for i in pad_points.size():
-		var point := pad_points[i]
-		var high := stage.DEFINITION.level_number != 3 or point.y < 590.0
-		var matching := pulse_count > 0 and high == high_route
-		VIS.plate(self, point, PAD_HALF, 0 if i == 0 else 2, 0.0, matching, matching)
-	VIS.plate(self, first.position, 29.0, 1, 0.0, pulse_count == 1, pulse_count == 2)
-	if second.visible:
-		VIS.mark(self, second.position + Vector2(0, 17), 1, 13.0, true, alignment >= 0.999)
-		if warning_active:
-			for offset: float in [-42.0, 42.0]:
-				var at := second.position + Vector2(offset, -7.0)
-				var cue := PackedVector2Array([at + Vector2(-7, 0), at + Vector2(0, -8), at + Vector2(7, 0)])
-				draw_polyline(cue, Color("30253d"), 4.5, true)
-				draw_polyline(cue, Color("e8e7d4"), 2.2, true)
-	else:
+	art_redraw_count += 1
+	if not is_instance_valid(second):
+		return
+	if not second.visible:
 		# Una geoda semilla pequeña (no un suelo desactivado opaco).
 		VIS.support(self, Rect2(second.position.x - WIDTH * 0.5, second.position.y, WIDTH, 22), 1, 0.0)
 	if _pulse_age >= 0.0:

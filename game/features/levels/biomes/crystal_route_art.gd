@@ -4,7 +4,7 @@ extends RefCounted
 ## sólidos y dibujamos anclajes decorativos al fondo de la roca física.
 ## Sin procesos, colisiones, sensores ni arte cargado de otro bioma.
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
-const CRYSTAL := preload("res://game/assets/textures/remaster/world5.webp")
+const CRYSTAL_PATH := "res://game/assets/textures/remaster/world5.webp"
 const INK := Color("352646")
 const QUARTZ := Color("b8abd2")
 
@@ -22,6 +22,10 @@ static func install(stage: ForestStage) -> void:
 	group.name = "CrystalRouteDecoration"
 	group.add_to_group(&"crystal_route_art")
 	stage.add_child(group)
+	# Referencia sólo local a la escena, ligada a la señal de cada
+	# panel. El script estático no retiene esta atlas de 1152 × 1152
+	# al salir de Cristal hacia el selector u otro bioma.
+	var texture:=load(CRYSTAL_PATH) as Texture2D
 	for site: Dictionary in sites:
 		var backdrop := Node2D.new()
 		backdrop.name = String(site.id)
@@ -30,7 +34,7 @@ static func install(stage: ForestStage) -> void:
 		group.add_child(backdrop)
 		var plan := _plan(stage, site)
 		backdrop.set_meta(&"crystal_art_plan", plan)
-		backdrop.draw.connect(_draw_site.bind(backdrop, site, plan))
+		backdrop.draw.connect(_draw_site.bind(backdrop, site, plan, texture))
 		# Acabado de caras físicas, después del terreno pero detrás de Diego.
 		# Se queda dentro del cuerpo registrado, nunca encima de una trayectoria.
 		if not site.get("solid", []).is_empty():
@@ -89,7 +93,7 @@ static func _plan(stage: ForestStage, site: Dictionary) -> Dictionary:
 	return {"anchors":anchors,"rail":rail}
 
 
-static func _draw_site(canvas: Node2D, site: Dictionary, plan: Dictionary) -> void:
+static func _draw_site(canvas: Node2D, site: Dictionary, plan: Dictionary, texture:Texture2D) -> void:
 	var origin: Vector2 = canvas.position
 	for data: Dictionary in plan.anchors:
 		var root: Vector2 = data.top-origin
@@ -103,15 +107,15 @@ static func _draw_site(canvas: Node2D, site: Dictionary, plan: Dictionary) -> vo
 	# una nueva copia del fondo extendida delante de las plataformas.
 	if site.id == &"mica_hendida":
 		# La pequeña geoda queda en el fondo físico de la grieta.
-		_cluster(canvas,Vector2(16635,680)-origin,Vector2i(0,1),88.0)
+		_cluster(canvas,texture,Vector2(16635,680)-origin,Vector2i(0,1),88.0)
 	elif site.id == &"estratos_gemelos":
-		_cluster(canvas,Vector2(14320,600)-origin,Vector2i(0,1),78.0)
+		_cluster(canvas,texture,Vector2(14320,600)-origin,Vector2i(0,1),78.0)
 	elif site.id == &"tridente_de_cuarzo":
-		_cluster(canvas,Vector2(1380,600)-origin,Vector2i(0,1),74.0)
+		_cluster(canvas,texture,Vector2(1380,600)-origin,Vector2i(0,1),74.0)
 	elif site.id == &"coda_de_cornisas":
 		# El grupo de columnas se distingue de la ruta anterior y se
 		# apoya en tierra; la decoración baja nunca cubre los premios.
-		_cluster(canvas,Vector2(50430,600)-origin,Vector2i(0,1),91.0)
+		_cluster(canvas,texture,Vector2(50430,600)-origin,Vector2i(0,1),91.0)
 	if not plan.rail.is_empty():
 		var a:Vector2 = plan.rail.a-origin
 		var b:Vector2 = plan.rail.b-origin
@@ -131,9 +135,11 @@ static func _draw_site(canvas: Node2D, site: Dictionary, plan: Dictionary) -> vo
 
 # Racimos raster de la atlas original: región completa con alfa, proporción
 # uniforme y pie empotrado un par de píxeles en el suelo real.
-static func _cluster(canvas:Node2D, foot:Vector2, cell:Vector2i, width:float)->void:
+static func _cluster(canvas:Node2D,texture:Texture2D,foot:Vector2,cell:Vector2i,width:float)->void:
+	if texture==null:
+		return
 	var source:=Rect2(Vector2(cell)*384,Vector2(384,384)).grow(-2)
-	canvas.draw_texture_rect_region(CRYSTAL,Rect2(foot-Vector2(width*0.5,width-3),Vector2.ONE*width),source,Color("a198b5"),false,true)
+	canvas.draw_texture_rect_region(texture,Rect2(foot-Vector2(width*0.5,width-3),Vector2.ONE*width),source,Color("a198b5"),false,true)
 
 
 static func _rail_end(canvas:Node2D, at:Vector2, root:Vector2)->void:

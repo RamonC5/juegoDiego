@@ -454,8 +454,20 @@ func _fork(phase: int) -> void:
 	for item in stage.collectibles:
 		if feature.has(item.position) and str(feature[item.position]) in ["geoda","eco de notas"]:
 			prizes.append(item)
-	if not _check(prizes.size()==2,"dos premios históricos del balcón sin duplicar"):
+	if not _check(prizes.size()==2,"dos premios comunes históricos de la bifurcación, sin duplicar"):
 		return
+	var unique: ForestCollectible
+	if phase==3:
+		# Dos comunes se han separado visualmente de la misma galería:
+		# su ID permanece, pero ahora el único cristal alto se distingue.
+		# El reto principal no confunde el premio especial con los comunes.
+		for item in stage.collectibles:
+			if item.persistent_id=="world_05_level_03/crystal/47170/266":
+				unique=item
+				break
+		if not _check(is_instance_valid(unique) and unique.crystal and not unique.taken and unique.has_meta(&"crystal_route_reward"),"tercer cristal histórico único en la galería alta"):
+			return
+		_check(prizes.all(func(p):return p.position.distance_to(unique.position)>70.0),"los comunes no cubren ni simulan el cristal superior")
 	await _setup(fork.to_global(Vector2(81,600)),15)
 	var first:=_body_shape(fork.first)
 	var second:=_body_shape(fork.second)
@@ -475,7 +487,7 @@ func _fork(phase: int) -> void:
 	if not await _fork_travel(fork,first,second,phase,phase!=3):
 		return
 	if phase==3:
-		_check(prizes.all(func(p):return not p.taken),"la rama baja no concede automáticamente el premio alto")
+		_check(not unique.taken,"la rama baja no concede automáticamente el cristal alto histórico")
 		if not _check(await _walk(fork.global_position.x+81),"retorno caminando sobre suelo hacia bifurcación"):
 			return
 		if not _check(await _wait_fork(fork,func():return fork.pulse_count==0),"después de volver queda libre el resonador"):
@@ -484,8 +496,43 @@ func _fork(phase: int) -> void:
 			return
 		if not await _fork_travel(fork,first,second,phase,true):
 			return
-	_check(prizes.all(func(p):return p.taken),"los dos premios altos se recogen por contacto físico")
+	if phase==3:
+		_check(unique.taken and CollectionProgress.new(game.collection_progress.path).has_item(unique.persistent_id),"el viaje y doble salto a la galería alta recogen y guardan el cristal histórico")
+		# Salir físicamente de la repisa, sin teleportar ni tomar por
+		# código las dos gemas comunes ahora alejadas del cristal alto.
+		if not _check(await _walk(fork.to_global(Vector2(fork.high_bank.end.x+86,0)).x) and await _wait_fork(fork,func():return hero.is_on_floor() and absf(hero.position.y-600)<4,190),"descenso a suelo firme para recoger por separado las comunes"):
+			return
+		for item in prizes:
+			var id: String=item.persistent_id
+			_check(await _collect_common(item) and CollectionProgress.new(game.collection_progress.path).has_item(id),"gema común separada %s recogida por salto físico y guardada"%id)
+	else:
+		_check(prizes.all(func(p):return p.taken),"los dos premios altos se recogen por contacto físico")
 	_check(fork.get_child_count(true)==children,"ninguna duplicación de geodas/ondas tras reintento")
+
+func _collect_common(item: ForestCollectible) -> bool:
+	if item.taken:
+		return true
+	if not await _walk(item.position.x):
+		return false
+	if item.taken:
+		return true
+	for attempt in 2:
+		hero.controls.clear_virtual()
+		await _tick(2)
+		hero.controls.request_tap_jump()
+		var airborne:=false
+		for tick in 125:
+			if hero.dead:
+				break
+			_steer(item.position.x)
+			await _tick()
+			airborne=airborne or not hero.is_on_floor()
+			if airborne and hero.is_on_floor():
+				break
+		hero.controls.clear_virtual()
+		if item.taken:
+			return true
+	return item.taken
 
 func _fork_travel(fork: Node2D, first: CollisionShape2D, second: CollisionShape2D, phase: int, want_high: bool) -> bool:
 	if not _check(await _wait_fork(fork,func():return fork.pulse_count>=1,120),"primera recepción física emite sólo un pulso"):

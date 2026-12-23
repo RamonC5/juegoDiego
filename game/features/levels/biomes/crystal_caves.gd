@@ -14,8 +14,10 @@ const PAD_X: Array[float] = [-478.0, -331.0, -184.0]
 const PAD_HALF: float = 43.0
 const PAD_HEIGHTS := [[0.0, 0.0, 0.0], [0.0, -66.0, 0.0], [0.0, -66.0, -108.0]]
 const PRACTICE_POINT := Vector2(-585, 0)
-const LEARNING_SCORE := Vector2(-510, -155)
-const GEODE_SCORE := Vector2(0, -174)
+# Una partitura única entre las tres notas: queda un margen de 40 px
+# de las esquirlas históricas (local y=-170), y cabe en móvil compacto.
+const LEARNING_SCORE := Vector2(-390, -235)
+const GEODE_SCORE := Vector2(-108, -148)
 const WAVE_SECONDS := 0.48
 const HINT_STEP := 0.67
 signal resonance_pulsed(note: int)
@@ -50,6 +52,15 @@ var wave_note := -1
 var pulse_count := 0
 var _reduced := false
 var _redraw_clock := 0.0
+var _base_art: Node2D
+var _score_art: Node2D
+var _practice_art: Node2D
+var _note_art: Array[Node2D] = []
+var _note_signatures := PackedInt32Array()
+var _score_signature := -1
+var _practice_signature := -1
+var art_redraw_count := 0
+var plate_redraw_count := 0
 
 
 static func install(target: ForestStage) -> void:
@@ -137,7 +148,107 @@ func _ready() -> void:
 	_sound.volume_db = -13.0
 	add_child(_sound)
 	key.collected.connect(func(_key: LevelKey): _set_open(true))
+	_install_art()
 	queue_redraw()
+
+
+func _install_art() -> void:
+	_base_art = Node2D.new()
+	_base_art.name = "ResonanceArchitecture"
+	_base_art.z_index = -1
+	_base_art.draw.connect(_draw_foundations)
+	add_child(_base_art)
+	_score_art = Node2D.new()
+	_score_art.name = "ResonanceScore"
+	_score_art.position = LEARNING_SCORE
+	_score_art.draw.connect(func(): VIS.score(_score_art, Vector2.ZERO, sequence, progress, hint_index))
+	add_child(_score_art)
+	_practice_art = Node2D.new()
+	_practice_art.name = "ResonanceReplay"
+	_practice_art.position = PRACTICE_POINT
+	_practice_art.draw.connect(_draw_practice)
+	add_child(_practice_art)
+	for note in (2 if sequence.size() == 2 else PAD_X.size()):
+		var visual := Node2D.new()
+		visual.name = "ResonancePlate%d" % note
+		visual.draw.connect(_draw_note.bind(visual, note))
+		if is_instance_valid(bases[note]):
+			bases[note].add_child(visual)
+		else:
+			visual.position = pad_point(note)
+			add_child(visual)
+		_note_art.append(visual)
+		_note_signatures.append(-1)
+	_refresh_notations()
+
+
+func _is_highlighted(note: int) -> bool:
+	return not open and ((progress < sequence.size() and sequence[progress] == note) or (hint_index >= 0 and sequence[hint_index] == note))
+
+
+func _refresh_notations() -> void:
+	if not is_instance_valid(_score_art):
+		return
+	var score_state := hash([progress, hint_index])
+	if score_state != _score_signature:
+		_score_signature = score_state
+		_score_art.queue_redraw()
+	var replay_state := int(hint_index >= 0)
+	if replay_state != _practice_signature:
+		_practice_signature = replay_state
+		_practice_art.queue_redraw()
+	for note in _note_art.size():
+		var glow := note == _last_note and _flash_seconds > 0.0 and not _wrong
+		var bad := note == _last_note and _flash_seconds > 0.0 and _wrong
+		var charge := floori(clampf(_hold / STAND_SECONDS, 0.0, 1.0) * 8.0) if _touch == note and not _pressed else 0
+		var state := int(glow) | (int(bad) << 1) | (int(_is_highlighted(note)) << 2) | (charge << 3)
+		if state != _note_signatures[note]:
+			_note_signatures[note] = state
+			_note_art[note].queue_redraw()
+
+
+func _draw_note(visual: Node2D, note: int) -> void:
+	plate_redraw_count += 1
+	var glow := note == _last_note and _flash_seconds > 0.0 and not _wrong
+	VIS.plate(visual, Vector2.ZERO, PAD_HALF, note, _hold / STAND_SECONDS if _touch == note and not _pressed else 0.0,
+		_is_highlighted(note) or glow, glow, note == _last_note and _flash_seconds > 0.0 and _wrong)
+
+
+func _draw_practice() -> void:
+	VIS.plate(_practice_art, Vector2.ZERO, 34.0, -1, 0.0, hint_index >= 0, false)
+	# Repetición gráfica, distinguible de triángulo/rombo/hexágono.
+	# Se trata de un grabado físico del atril, no un botón de pantalla.
+	var point := VIS.plate_mark_position(Vector2.ZERO, 34.0)
+	var post := PackedVector2Array([point + Vector2(-5, 6), point + Vector2(5, 6),
+		Vector2(point.x + 8, 0), Vector2(point.x - 8, 0)])
+	ART.facet(_practice_art, post, Rect2(point.x - 8, point.y + 6, 16, -point.y - 6), ART.AMETHYST, Color("8e79af"), Color("4d3e61"))
+	_practice_art.draw_arc(point, 11.0, -0.5, TAU - 0.75, 20, Color("261b36"), 4.8, true)
+	_practice_art.draw_arc(point, 11.0, -0.5, TAU - 0.75, 20, Color("f6e8d5"), 2.4, true)
+	var arrow := PackedVector2Array([point + Vector2(5,-12), point + Vector2(13,-6), point + Vector2(2,-4)])
+	_practice_art.draw_colored_polygon(arrow, Color("f6e8d5"))
+
+
+func _draw_foundations() -> void:
+	# Estelas esbeltas de piedra encastradas en el suelo del fondo, no
+	# una pared/decorado opaco que simule bloquear el camino real.
+	for center in [LEARNING_SCORE + Vector2(0, 25), GEODE_SCORE + Vector2(0, 16)]:
+		var top: Vector2 = center
+		var pedestal := PackedVector2Array([top + Vector2(-9, 0), top + Vector2(10, 0),
+			Vector2(top.x + 14, 0), Vector2(top.x - 16, 0)])
+		ART.facet(_base_art, pedestal, Rect2(top.x - 16, top.y, 30, -top.y),
+			ART.AMETHYST, Color("706080"), Color("3b304a"))
+		ART.prop(_base_art, ART.QUARTZ, Vector2(top.x, -9), 28.0, Color("a598c4"))
+	for note in _note_art.size():
+		var point := pad_point(note)
+		if point.y >= -1.0:
+			continue
+		var leg := PackedVector2Array([point + Vector2(-10, 17), point + Vector2(11, 17),
+			Vector2(point.x + 17, 0), Vector2(point.x - 18, 0)])
+		ART.facet(_base_art, leg, Rect2(point.x - 18, point.y + 17, 35, -point.y - 17),
+			ART.AMETHYST, Color("817197"), Color("43364f"))
+		# Solo una marca: la placa dibujada encima da la figura. No
+		# repetir el mismo glifo en el cuerpo y su vástago.
+		VIS.support(_base_art, Rect2(point - Vector2(PAD_HALF + 7, 0), Vector2(PAD_HALF * 2 + 14, 24)), -1)
 
 
 func pad_point(note: int) -> Vector2:
@@ -176,12 +287,14 @@ func _begin_hint() -> void:
 	replay_count += 1
 	_hint_age = 0.0
 	hint_index = 0
+	_refresh_notations()
 	queue_redraw()
 
 
 func _cancel_hint() -> void:
 	_hint_age = -1.0
 	hint_index = -1
+	_refresh_notations()
 
 
 func _physics_process(delta: float) -> void:
@@ -205,7 +318,9 @@ func _physics_process(delta: float) -> void:
 			queue_redraw()
 	if _flash_seconds > 0.0:
 		_flash_seconds = maxf(0.0, _flash_seconds - delta)
-		queue_redraw()
+		_refresh_notations()
+		if _flash_seconds <= 0.0:
+			queue_redraw()
 	if open:
 		if _opened_visual < 1.0:
 			_opened_visual = move_toward(_opened_visual, 1.0, delta * 3.25)
@@ -224,7 +339,7 @@ func _physics_process(delta: float) -> void:
 			queue_redraw()
 		elif hint_index != next:
 			hint_index = next
-			queue_redraw()
+			_refresh_notations()
 	var note: int = -1
 	if hero.is_on_floor():
 		for i in (2 if sequence.size() == 2 else PAD_X.size()):
@@ -233,10 +348,10 @@ func _physics_process(delta: float) -> void:
 				break
 	if _touch != note:
 		_touch = note
-		queue_redraw()
 		_hold = 0.0
 		_pressed = false
-	if near and (wave_age >= 0.0 or hint_index >= 0):
+		_refresh_notations()
+	if near and wave_age >= 0.0:
 		_redraw_clock -= delta
 		if _redraw_clock <= 0.0:
 			_redraw_clock = 0.045
@@ -244,12 +359,11 @@ func _physics_process(delta: float) -> void:
 	if note < 0 or _pressed:
 		return
 	if absf(hero.velocity.x) > 55.0:
-		if _hold > 0.0:
-			queue_redraw()
 		_hold = 0.0
+		_refresh_notations()
 		return
 	_hold += delta
-	queue_redraw()
+	_refresh_notations()
 	if _hold >= STAND_SECONDS:
 		_pressed = true
 		_play_note(note)
@@ -278,6 +392,7 @@ func _play_note(note: int) -> void:
 		progress = 1 if note == sequence[0] else 0
 		_begin_hint()
 		stage.hint_requested.emit("La geoda repite las figuras. Corrige el orden sin volver a empezar el recorrido.")
+	_refresh_notations()
 	queue_redraw()
 
 
@@ -303,6 +418,7 @@ func _set_open(value: bool) -> void:
 	if not open:
 		_opened_visual = 0.0
 	_sync_shell()
+	_refresh_notations()
 	queue_redraw()
 
 
@@ -313,9 +429,13 @@ func _on_respawn(at: Vector2) -> void:
 	wave_note = -1
 	pulse_count = 0
 	_on_replay_plate = false
+	_flash_seconds = 0.0
+	_last_note = -1
+	_wrong = false
 	if key.taken or (open and at.x > global_position.x + CHAMBER_HALF):
 		_opened_visual = 1.0
 		_sync_shell()
+		_refresh_notations()
 		queue_redraw()
 		return
 	progress = 0
@@ -328,36 +448,16 @@ func _on_respawn(at: Vector2) -> void:
 
 
 func _draw() -> void:
-	# Las dos partituras son tallas ancladas: una en la geoda y una en el
-	# atril que permite leer las primeras placas en un móvil compacto.
-	var pedestal := PackedVector2Array([LEARNING_SCORE + Vector2(-23, 24), LEARNING_SCORE + Vector2(23, 24),
-		Vector2(LEARNING_SCORE.x + 32, 0), Vector2(LEARNING_SCORE.x - 32, 0)])
-	ART.facet(self, pedestal, Rect2(LEARNING_SCORE.x - 32, LEARNING_SCORE.y + 24, 64, -LEARNING_SCORE.y - 24),
-		ART.AMETHYST, Color("887da6"), Color("342c47"))
-	VIS.score(self, LEARNING_SCORE, sequence, progress, hint_index)
-	VIS.score(self, GEODE_SCORE, sequence, progress, hint_index)
-	VIS.plate(self, PRACTICE_POINT, 34.0, 0, 0.0, hint_index >= 0, false)
-	for i in (2 if sequence.size() == 2 else PAD_X.size()):
-		var point := pad_point(i)
-		var glow := i == _last_note and _flash_seconds > 0.0 and not _wrong
-		var highlighted := not open and ((progress < sequence.size() and sequence[progress] == i) or (hint_index >= 0 and sequence[hint_index] == i))
-		if point.y < -1.0:
-			VIS.anchor(self, point + Vector2(0, 15), 0.0, i, glow)
-			VIS.support(self, Rect2(point - Vector2(PAD_HALF + 7, 0), Vector2(PAD_HALF * 2 + 14, 24)), i, 1.0, false, glow)
-		VIS.plate(self, point, PAD_HALF, i, _hold / STAND_SECONDS if _touch == i and not _pressed else 0.0,
-			highlighted or glow, glow, i == _last_note and _flash_seconds > 0.0 and _wrong)
-	# Emisor y receptor muestran la misma forma; en reducido, línea
-	# discontinua y figura estática sin depender de un destello de color.
+	art_redraw_count += 1
+	# Receptor pequeño, engastado junto a la geoda, y un único tablero
+	# grande en el recorrido. Las figuras de repaso se iluminan en las
+	# propias placas, nunca un rayo ficticio atravesando un premio.
+	var symbol := sequence[mini(maxi(0, progress - 1), sequence.size() - 1)]
+	VIS.mark(self, GEODE_SCORE, symbol, 15.0, progress > 0 or open, open, _wrong and _flash_seconds > 0.0)
 	if pulse_count > 0 and wave_age >= 0.0 and wave_age <= WAVE_SECONDS:
-		var receiver := GEODE_SCORE + Vector2((float(maxi(0, progress - 1)) - (float(sequence.size()) - 1.0) * 0.5) * 46.0, 0)
-		if _wrong:
-			receiver = LEARNING_SCORE
-		VIS.pulse(self, pad_point(wave_note) - Vector2(0, 34), receiver, wave_note, wave_age / WAVE_SECONDS, _reduced)
-	elif hint_index >= 0:
-		# Repetición visual desde el atril al apoyo correspondiente.
-		var shown := sequence[hint_index]
-		VIS.pulse(self, LEARNING_SCORE, pad_point(shown) - Vector2(0, 34), shown,
-			clampf(fposmod(_hint_age, HINT_STEP) / HINT_STEP, 0.0, 1.0), _reduced)
+		var origin := VIS.plate_mark_position(pad_point(wave_note), PAD_HALF)
+		var receiver := GEODE_SCORE if not _wrong else origin - Vector2(0, 14)
+		VIS.pulse(self, origin, receiver, wave_note, wave_age / WAVE_SECONDS, _reduced)
 	var factor := 1.0 - smoothstep(0.0, 1.0, _opened_visual)
 	var height := (ROOF_HEIGHT + 22.0) * factor
 	if height >= 1.0:
