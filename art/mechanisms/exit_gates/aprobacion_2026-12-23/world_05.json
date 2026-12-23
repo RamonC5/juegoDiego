@@ -1,0 +1,393 @@
+[
+  {
+    "level": "world_05_level_01",
+    "title": "Pórtico de cuarzo resonante",
+    "height": 251,
+    "mechanism": "hinge",
+    "leaf": "crystal",
+    "free_hardware": "iron",
+    "mask": [
+      0.507,
+      0.226,
+      0.399,
+      0.148,
+      0.971
+    ],
+    "plate": "amethyst",
+    "props": [
+      {
+        "texture": "game/assets/textures/remaster/world5.webp",
+        "region": [
+          0,
+          384,
+          384,
+          384
+        ],
+        "at": [
+          -91,
+          -37
+        ],
+        "h": 76,
+        "z": -2,
+        "flip": false,
+        "rot": 0,
+        "tint": "d8d0f0"
+      },
+      {
+        "texture": "game/assets/textures/remaster/world5.webp",
+        "region": [
+          0,
+          384,
+          384,
+          384
+        ],
+        "at": [
+          91,
+          -32
+        ],
+        "h": 65,
+        "z": -2,
+        "flip": true,
+        "rot": 0,
+        "tint": "d2d7ee"
+      },
+      {
+        "texture": "game/assets/textures/remaster/parts.webp",
+        "region": [
+          0,
+          480,
+          160,
+          160
+        ],
+        "at": [
+          -66,
+          -174
+        ],
+        "h": 36,
+        "z": 2,
+        "flip": false,
+        "rot": 0,
+        "tint": "d7d4ff"
+      },
+      {
+        "texture": "game/assets/textures/remaster/parts.webp",
+        "region": [
+          320,
+          480,
+          160,
+          160
+        ],
+        "at": [
+          65,
+          -174
+        ],
+        "h": 37,
+        "z": 2,
+        "flip": false,
+        "rot": 0,
+        "tint": "ccd5fb"
+      },
+      {
+        "texture": "game/assets/textures/remaster/parts.webp",
+        "region": [
+          480,
+          480,
+          160,
+          160
+        ],
+        "at": [
+          0,
+          -265
+        ],
+        "h": 43,
+        "z": -2,
+        "flip": false,
+        "rot": 0,
+        "tint": "d7c6f4"
+      }
+    ],
+    "note": "Arco de roca y cuarzo original con dos racimos minerales que arraigan a ambos lados. Tres resonadores pintados (triángulo, hexágono y geoda) fijados a las jambas y coronación, sin confundirlos con las tres ranuras de la placa. Hojas de geoda violeta sobre ejes de hierro CC0; acabado de amatista original si el renderer admite texturizar el interior del recorte de hoja. Luz violeta/turquesa contenida, diferenciación también por forma; no se necesita sonido."
+  },
+  {
+    "level": "world_05_level_02",
+    "title": "Elevador de calcita",
+    "height": 266,
+    "mechanism": "lift",
+    "leaf": "iron",
+    "free_hardware": "iron",
+    "mask": [
+      0.507,
+      0.226,
+      0.399,
+      0.148,
+      0.971
+    ],
+    "plate": "amethyst",
+    "props": [
+      {
+        "texture": "game/assets/textures/remaster/world5.webp",
+        "region": [
+          0,
+          384,
+          384,
+          384
+        ],
+        "at": [
+          -92,
+          -37
+        ],
+        "h": 74,
+        "z": -2,
+        "flip": false,
+        "rot": 0,
+        "tint": "e1dded"
+      },
+      {
+        "texture": "game/assets/textures/remaster/world5.webp",
+        "region": [
+          768,
+          768,
+          384,
+          384
+        ],
+        "at": [
+          93,
+          -33
+        ],
+        "h": 65,
+        "z": -2,
+        "flip": false,
+        "rot": 0,
+        "tint": "d5d9f4"
+      },
+      {
+        "texture": "game/assets/textures/remaster/parts.webp",
+        "region": [
+          320,
+          320,
+          160,
+          160
+        ],
+        "at": [
+          -82,
+          -174
+        ],
+        "h": 66,
+        "z": 2,
+        "flip": false,
+        "rot": 0,
+        "tint": "bbb3d8"
+      },
+      {
+        "texture": "game/assets/textures/remaster/parts.webp",
+        "region": [
+          320,
+          320,
+          160,
+          160
+        ],
+        "at": [
+          82,
+          -174
+        ],
+        "h": 66,
+        "z": 2,
+        "flip": true,
+        "rot": 0,
+        "tint": "bbb3d8"
+      },
+      {
+        "texture": "game/assets/textures/remaster/cogs.webp",
+        "region": [
+          160,
+          0,
+          160,
+          160
+        ],
+        "at": [
+          93,
+          -266
+        ],
+        "h": 49,
+        "z": 3,
+        "flip": false,
+        "rot": 0,
+        "tint": "c7c1d8"
+      },
+      {
+        "texture": "game/assets/textures/remaster/parts.webp",
+        "region": [
+          320,
+          160,
+          160,
+          160
+        ],
+        "at": [
+          88,
+          -129
+        ],
+        "h": 36,
+        "z": 2,
+        "flip": false,
+        "rot": 0,
+        "tint": "a89fc9"
+      },
+      {
+        "texture": "game/assets/textures/remaster/parts.webp",
+        "region": [
+          480,
+          480,
+          160,
+          160
+        ],
+        "at": [
+          -62,
+          -269
+        ],
+        "h": 43,
+        "z": -2,
+        "flip": false,
+        "rot": 0,
+        "tint": "e0dcf5"
+      }
+    ],
+    "note": "Cabina mineral más alta, pura verticalidad, con dos pistones remaster pintados a modo de guías adosadas a las pilas de calcita, torno superior y contrapeso bajo el vástago derecho. La reja/hoja de hierro CC0 asciende recta tras la cubierta fija, mostrando que la gravedad y la elevación rigen la puerta; los cristales de los zócalos permanecen. La plataforma alta de 5-2 no se duplica como apoyo y los ornamentos están por delante del fondo; no crear destellos que oculten las ranuras."
+  },
+  {
+    "level": "world_05_level_03",
+    "title": "Santuario del órgano de Amatista",
+    "height": 275,
+    "mechanism": "split",
+    "leaf": "crystal",
+    "free_hardware": "iron",
+    "mask": [
+      0.507,
+      0.226,
+      0.399,
+      0.148,
+      0.971
+    ],
+    "plate": "amethyst",
+    "props": [
+      {
+        "texture": "game/assets/textures/remaster/world5.webp",
+        "region": [
+          768,
+          768,
+          384,
+          384
+        ],
+        "at": [
+          -92,
+          -42
+        ],
+        "h": 83,
+        "z": -2,
+        "flip": true,
+        "rot": 0,
+        "tint": "c1c4e7"
+      },
+      {
+        "texture": "/workspace/scratch/0929eb11d106/portones-preparacion-20261223/alternativas/cc0-extra/amethyst.png",
+        "at": [
+          100,
+          -53
+        ],
+        "h": 108,
+        "z": 2,
+        "flip": false
+      },
+      {
+        "texture": "game/assets/textures/remaster/parts.webp",
+        "region": [
+          480,
+          480,
+          160,
+          160
+        ],
+        "at": [
+          -72,
+          -213
+        ],
+        "h": 56,
+        "z": 2,
+        "flip": false,
+        "rot": 0,
+        "tint": "d4c4ef"
+      },
+      {
+        "texture": "game/assets/textures/remaster/parts.webp",
+        "region": [
+          480,
+          480,
+          160,
+          160
+        ],
+        "at": [
+          72,
+          -213
+        ],
+        "h": 56,
+        "z": 2,
+        "flip": true,
+        "rot": 0,
+        "tint": "d4bee7"
+      },
+      {
+        "texture": "game/assets/textures/remaster/parts.webp",
+        "region": [
+          480,
+          160,
+          160,
+          160
+        ],
+        "at": [
+          78,
+          -131
+        ],
+        "h": 45,
+        "z": 2,
+        "flip": false,
+        "rot": 0,
+        "tint": "b0a7d2"
+      },
+      {
+        "texture": "game/assets/textures/remaster/parts.webp",
+        "region": [
+          480,
+          160,
+          160,
+          160
+        ],
+        "at": [
+          -74,
+          -131
+        ],
+        "h": 45,
+        "z": 2,
+        "flip": true,
+        "rot": 0,
+        "tint": "b0a7d2"
+      },
+      {
+        "texture": "game/assets/textures/remaster/world5.webp",
+        "region": [
+          0,
+          384,
+          384,
+          384
+        ],
+        "at": [
+          0,
+          -286
+        ],
+        "h": 59,
+        "z": -2,
+        "flip": true,
+        "rot": 0,
+        "tint": "c0b9dc"
+      }
+    ],
+    "note": "Arco final monumental de basalto facetado, coronación mineral y doble geoda lateral sobre actuadores dentados originales. El órgano de tubos de bronce del atlas (celda 5) queda instalado en primer plano de la jamba derecha (sin ocupar el vano; tras primera revisión se adelanta para que se vean sus tubos), y la geoda fósil contrasta por silueta a la izquierda; nunca invaden el centro transitable. Las dos hojas macizas se retraen a sendos bolsillos tras las jambas mediante engranajes; no iris mágico ni teleport. Cristal, engranajes y cobre antiguo construyen el lenguaje de la resonancia, con vía despejada hacia Amatista. Acabado AMETHYST dentro de las hojas si el renderer lo admite. Espira de amatista externa CC0 de FreeGameAssets, render Blender, base ajustada a apoyo; registro en cc0-extra/FUENTES.md."
+  }
+]

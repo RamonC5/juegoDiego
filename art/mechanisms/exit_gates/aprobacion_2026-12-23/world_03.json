@@ -1,0 +1,54 @@
+[
+  {
+    "level": "world_03_level_01",
+    "title": "Patio del contrapeso solar",
+    "height": 246,
+    "mechanism": "lift",
+    "leaf": "stone",
+    "free_hardware": "iron",
+    "plate": "bronze",
+    "props": [
+      {"texture": "game/assets/textures/remaster/terrain.webp","region": [0,128,512,128],"at": [0,-225],"h": 49,"z": -2,"tint": "f3d9b8"},
+      {"texture": "game/assets/textures/remaster/parts.webp","region": [160,160,160,160],"at": [85,-220],"h": 53,"z": 3},
+      {"texture": "game/assets/textures/remaster/parts.webp","region": [320,160,160,160],"at": [85,-174],"h": 57,"z": 2},
+      {"texture": "game/assets/textures/remaster/world3.webp","region": [768,768,384,384],"at": [98,-19],"h": 57,"z": -2}
+    ],
+    "note": "En el patio soleado la doble jamba de arenisca recibe una viga labrada superior, no una marquesina flotante. En la derecha, el ramal de la polea alcanza la anilla del contrapeso; polea y peso son sprites reales y permanecen junto al marco, no en el vano. El peso gobierna la retirada vertical de la hoja de piedra (si se materializa un acabado opaco de arenisca, usando la máscara del marco original y no otra puerta superpuesta). Al pie descansa el conjunto de engranaje excavado de world3; suelo fijo, consola izquierda libre. Concepto visual, raíles y contrapeso no simulan todavía movimiento físico. Herraje FreegameUI Fantasy Door Kit CC0, fuente registrada en FUENTES.md."
+  },
+  {
+    "level": "world_03_level_02",
+    "title": "Galería de las correderas de cobre",
+    "height": 254,
+    "mechanism": "split",
+    "leaf": "iron",
+    "free_hardware": "iron",
+    "plate": "bronze",
+    "props": [
+      {"texture": "game/assets/textures/remaster/parts.webp","region": [480,160,160,160],"at": [-82,-198],"h": 51,"z": 2,"tint": "d8b484"},
+      {"texture": "game/assets/textures/remaster/parts.webp","region": [480,160,160,160],"at": [82,-198],"h": 51,"z": 2,"flip": true,"tint": "d8b484"},
+      {"texture": "game/assets/textures/remaster/parts.webp","region": [320,320,160,160],"at": [-80,-143],"h": 54,"z": 2,"rot": 90,"tint": "d6b79c"},
+      {"texture": "game/assets/textures/remaster/parts.webp","region": [320,320,160,160],"at": [80,-143],"h": 54,"z": 2,"rot": -90,"tint": "d6b79c"},
+      {"texture": "game/assets/textures/remaster/parts.webp","region": [480,0,160,160],"at": [95,-75],"h": 49,"z": 3,"tint": "e9d69f"},
+      {"texture": "game/assets/textures/remaster/world3.webp","region": [384,768,384,384],"at": [97,-26],"h": 58,"z": -2}
+    ],
+    "note": "La galería interior de la pirámide adquiere una silueta de maquinaria bilateral baja: ruedas de cobre embutidas en ambas pilastras, dos pistones tumbados alojados por fuera del paso, y una luminaria mural con ánforas apoyadas al exterior derecho. La hoja metálica CC0 se separa lateralmente en las cavidades, conservando el arco histórico y sin proyectiles ni arena sobre el punto de llaves. Los engranajes/pistones están fijados a la jamba, no flotan sobre Diego. El mecanismo es propuesta visual, no una animación implementada."
+  },
+  {
+    "level": "world_03_level_03",
+    "title": "Santuario del heliostato real",
+    "height": 274,
+    "mechanism": "lift",
+    "leaf": "stone",
+    "free_hardware": "iron",
+    "plate": "bronze",
+    "props": [
+      {"texture": "game/assets/textures/remaster/ornaments.webp","region": [0,0,160,160],"at": [-80,-225],"h": 61,"z": -2,"tint": "ecd9b1"},
+      {"texture": "game/assets/textures/remaster/ornaments.webp","region": [0,0,160,160],"at": [80,-225],"h": 61,"z": -2,"flip": true,"tint": "ecd9b1"},
+      {"texture": "game/assets/textures/mechanisms/solar_lens.png","region": [0,0,180,180],"at": [90,-213],"h": 63,"z": 3,"tint": "fff4c4"},
+      {"texture": "game/assets/textures/remaster/parts.webp","region": [160,160,160,160],"at": [-87,-218],"h": 48,"z": 3},
+      {"texture": "game/assets/textures/remaster/parts.webp","region": [320,160,160,160],"at": [-87,-176],"h": 52,"z": 2},
+      {"texture": "game/assets/textures/remaster/world3.webp","region": [0,768,384,384],"at": [100,-25],"h": 59,"z": -2}
+    ],
+    "note": "Portón más ceremonial del recinto de Escaral: dos ménsulas ornamentales de piedra dorada y turquesa ciñen la corona; el auténtico heliostato del juego da identidad propia a la jamba derecha, anclado al arco, sin confundirse con las tres ranuras de la placa. Polea y contrapeso discretos en la jamba izquierda liberan la losa vertical coronada (mantener el relieve original); disco del sol excavado en el pie derecho. No tapar la consola izquierda: el peso termina arriba, fuera del alcance de la mano. Se preserva suelo transitable y vano no luminoso en estado abierto. Herraje CC0 de FreegameUI; ningún arte de juego ajeno."
+  }
+]

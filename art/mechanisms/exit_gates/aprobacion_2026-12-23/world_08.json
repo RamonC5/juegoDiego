@@ -1,0 +1,419 @@
+[
+  {
+    "level": "world_08_level_01",
+    "title": "Compuerta de enfriamiento",
+    "height": 252,
+    "mechanism": "lift",
+    "leaf": "iron",
+    "free_hardware": "iron",
+    "mask": [
+      0.5,
+      0.22,
+      0.349,
+      0.121,
+      0.968
+    ],
+    "plate": "iron",
+    "props": [
+      {
+        "texture": "game/assets/textures/environments/volcan_de_obsidiana/deck.webp",
+        "region": [
+          0,
+          0,
+          1711,
+          77
+        ],
+        "at": [
+          0,
+          -253
+        ],
+        "h": 10,
+        "z": -2,
+        "flip": false,
+        "rot": 0,
+        "tint": "ffffff"
+      },
+      {
+        "texture": "game/assets/textures/environments/volcan_de_obsidiana/chain.webp",
+        "region": [
+          0,
+          0,
+          105,
+          468
+        ],
+        "at": [
+          -80,
+          -158
+        ],
+        "h": 153,
+        "z": 2,
+        "flip": false,
+        "rot": 0,
+        "tint": "ffffff"
+      },
+      {
+        "texture": "game/assets/textures/environments/volcan_de_obsidiana/chain.webp",
+        "region": [
+          0,
+          0,
+          105,
+          468
+        ],
+        "at": [
+          80,
+          -158
+        ],
+        "h": 153,
+        "z": 2,
+        "flip": true,
+        "rot": 0,
+        "tint": "ffffff"
+      },
+      {
+        "texture": "game/assets/textures/environments/volcan_de_obsidiana/pivot.webp",
+        "region": [
+          0,
+          0,
+          309,
+          275
+        ],
+        "at": [
+          -83,
+          -239
+        ],
+        "h": 46,
+        "z": 3,
+        "flip": false,
+        "rot": 0,
+        "tint": "c5aaa0"
+      },
+      {
+        "texture": "game/assets/textures/environments/volcan_de_obsidiana/pivot.webp",
+        "region": [
+          0,
+          0,
+          309,
+          275
+        ],
+        "at": [
+          83,
+          -239
+        ],
+        "h": 46,
+        "z": 3,
+        "flip": true,
+        "rot": 0,
+        "tint": "c5aaa0"
+      },
+      {
+        "texture": "game/assets/textures/remaster/parts.webp",
+        "region": [
+          320,
+          160,
+          160,
+          160
+        ],
+        "at": [
+          -81,
+          -66
+        ],
+        "h": 40,
+        "z": 2,
+        "flip": false,
+        "rot": 0,
+        "tint": "c6ad9a"
+      },
+      {
+        "texture": "game/assets/textures/environments/volcan_de_obsidiana/pivot.webp",
+        "region": [
+          0,
+          0,
+          309,
+          275
+        ],
+        "at": [
+          80,
+          -71
+        ],
+        "h": 33,
+        "z": 2,
+        "flip": true,
+        "rot": 0.0,
+        "tint": "c5aaa0"
+      }
+    ],
+    "note": "Barrera de fundición con reja de acero izada al pequeño alojamiento superior, sobre la roca fría de llegada 8-1. Cadena y contrapeso de la izquierda, cadena aparejada derecha que termina en un rodillo fijado a la jamba: eslabones de los puentes reales y pivotes unidos al dintel de chapa, nunca flotando. La viga deck original recorre el ancho del marco por detrás de la corona. Reja de hierro CC0 Fantasy Door Kit freegameui, pesada y oscura, sin recinto ardiente inventado; cuanto se abre deja visible el camino seguro. Se mantiene la firma de basalto y tubo pintado del marco 0.45."
+  },
+  {
+    "level": "world_08_level_02",
+    "title": "Cierre de presión",
+    "height": 250,
+    "mechanism": "split",
+    "leaf": "original",
+    "free_hardware": "iron",
+    "mask": [
+      0.5,
+      0.22,
+      0.349,
+      0.121,
+      0.968
+    ],
+    "plate": "bronze",
+    "props": [
+      {
+        "texture": "game/assets/textures/environments/volcan_de_obsidiana/piston.webp",
+        "region": [
+          0,
+          0,
+          287,
+          455
+        ],
+        "at": [
+          -92,
+          -143
+        ],
+        "h": 68,
+        "z": -2,
+        "flip": false,
+        "rot": 90,
+        "tint": "ffffff"
+      },
+      {
+        "texture": "game/assets/textures/environments/volcan_de_obsidiana/piston.webp",
+        "region": [
+          0,
+          0,
+          287,
+          455
+        ],
+        "at": [
+          92,
+          -143
+        ],
+        "h": 68,
+        "z": -2,
+        "flip": false,
+        "rot": -90,
+        "tint": "ffffff"
+      },
+      {
+        "texture": "game/assets/textures/environments/volcan_de_obsidiana/fundicion_bake_3.webp",
+        "region": [
+          720,
+          0,
+          151,
+          371
+        ],
+        "at": [
+          -92,
+          -62
+        ],
+        "h": 124,
+        "z": -2,
+        "flip": true,
+        "rot": 0.0,
+        "tint": "d3beb0"
+      },
+      {
+        "texture": "game/assets/textures/environments/volcan_de_obsidiana/fundicion_bake_3.webp",
+        "region": [
+          720,
+          0,
+          151,
+          371
+        ],
+        "at": [
+          92,
+          -62
+        ],
+        "h": 124,
+        "z": -2,
+        "flip": false,
+        "rot": 0.0,
+        "tint": "d3beb0"
+      },
+      {
+        "texture": "game/assets/textures/remaster/parts.webp",
+        "region": [
+          0,
+          320,
+          160,
+          160
+        ],
+        "at": [
+          73,
+          -108
+        ],
+        "h": 34,
+        "z": 3,
+        "flip": false,
+        "rot": 0,
+        "tint": "dbb0a0"
+      },
+      {
+        "texture": "game/assets/textures/remaster/parts.webp",
+        "region": [
+          160,
+          320,
+          160,
+          160
+        ],
+        "at": [
+          -69,
+          -185
+        ],
+        "h": 36,
+        "z": 3,
+        "flip": false,
+        "rot": 0,
+        "tint": "dfcaba"
+      }
+    ],
+    "note": "Dos placas de hierro se retiran por separado mediante pistones metálicos de 8-2, orientados 90° en el lateral izquierdo y -90° en el derecho para que el vástago empuje hacia el centro cuando cierra; ambos actuadores quedan fuera del corredor, las camisas exteriores apoyadas en dos soportes bajos de fundición (pieza original del puente), anclados al suelo. Válvula roja y esfera de presión reales sujetas a las jambas (la esfera conserva su función visual, no inventa flecha ni otro control); el único acceso interactivo será el panel de llaves común. Se conserva la zona sin vapor ni lava junto a Diego. Hoja oscura original de la compuerta divide por el eje y se desliza tras los pilares; herraje de hierro CC0 Fantasy Door Kit freegameui, mecanismos de fundición originales."
+  },
+  {
+    "level": "world_08_level_03",
+    "title": "Bastión de Calderón",
+    "height": 275,
+    "mechanism": "lift",
+    "leaf": "original",
+    "free_hardware": "iron",
+    "mask": [
+      0.5,
+      0.22,
+      0.349,
+      0.121,
+      0.968
+    ],
+    "plate": "obsidian",
+    "props": [
+      {
+        "texture": "game/assets/textures/environments/volcan_de_obsidiana/fundicion_bake_3.webp",
+        "region": [
+          720,
+          0,
+          151,
+          371
+        ],
+        "at": [
+          -82,
+          -125
+        ],
+        "h": 250,
+        "z": -2,
+        "flip": true,
+        "rot": 0,
+        "tint": "ffffff"
+      },
+      {
+        "texture": "game/assets/textures/environments/volcan_de_obsidiana/fundicion_bake_3.webp",
+        "region": [
+          720,
+          0,
+          151,
+          371
+        ],
+        "at": [
+          82,
+          -125
+        ],
+        "h": 250,
+        "z": -2,
+        "flip": false,
+        "rot": 0,
+        "tint": "ffffff"
+      },
+      {
+        "texture": "game/assets/textures/environments/volcan_de_obsidiana/deck.webp",
+        "region": [
+          0,
+          0,
+          1711,
+          77
+        ],
+        "at": [
+          0,
+          -251
+        ],
+        "h": 10,
+        "z": -2,
+        "flip": false,
+        "rot": 0,
+        "tint": "b9a2a3"
+      },
+      {
+        "texture": "game/assets/textures/environments/volcan_de_obsidiana/chain.webp",
+        "region": [
+          0,
+          0,
+          105,
+          468
+        ],
+        "at": [
+          -90,
+          -181
+        ],
+        "h": 130,
+        "z": 2,
+        "flip": false,
+        "rot": 0,
+        "tint": "bcb0aa"
+      },
+      {
+        "texture": "game/assets/textures/environments/volcan_de_obsidiana/chain.webp",
+        "region": [
+          0,
+          0,
+          105,
+          468
+        ],
+        "at": [
+          90,
+          -181
+        ],
+        "h": 130,
+        "z": 2,
+        "flip": true,
+        "rot": 0,
+        "tint": "bcb0aa"
+      },
+      {
+        "texture": "game/assets/textures/environments/volcan_de_obsidiana/pivot.webp",
+        "region": [
+          0,
+          0,
+          309,
+          275
+        ],
+        "at": [
+          -90,
+          -105
+        ],
+        "h": 39,
+        "z": 3,
+        "flip": false,
+        "rot": 0,
+        "tint": "cfad95"
+      },
+      {
+        "texture": "game/assets/textures/environments/volcan_de_obsidiana/pivot.webp",
+        "region": [
+          0,
+          0,
+          309,
+          275
+        ],
+        "at": [
+          90,
+          -105
+        ],
+        "h": 39,
+        "z": 3,
+        "flip": true,
+        "rot": 0,
+        "tint": "cfad95"
+      }
+    ],
+    "note": "Monumental puerta de la fundición alta: dos contrafuertes de guía vertical pertenecientes al atlas original fundicion_bake_3 (pieza de apoyo superior derecha, no la escena o una columna recortada a mano), cada base en y=0 y hombro superior unido al dintel a y=-250, detrás de la piedra fisurada. Cruce frío, dintel de placa remachada, hoja oscura y sólida original elevada por cadenas cortas unidas a sendos rodillos centrales y a los anclajes altos. La silueta alta y de bastión se diferencia de la reja sencilla de 8-1 y cierre hidráulico bajo de 8-2. Herrajes CC0 Fantasy Door Kit freegameui preparados por el renderer común; pátina y piedra original del Volcán."
+  }
+]

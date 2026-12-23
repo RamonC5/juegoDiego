@@ -1,0 +1,2 @@
+99b1678e338d9d66defffaa88f25db2e6ca2fad2afab62a6d92ed1b1ec4dca5b  amethyst.glb
+88bfb867d4000929d748f2898941dd24db3f4f4704e545db721e76c839d3e722  amethyst.png

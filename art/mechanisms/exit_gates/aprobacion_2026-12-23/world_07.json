@@ -1,0 +1,365 @@
+[
+  {
+    "level": "world_07_level_01",
+    "title": "Aduana del viento",
+    "height": 242,
+    "mechanism": "split",
+    "leaf": "original",
+    "free_hardware": "wood",
+    "mask": [
+      0.5,
+      0.229,
+      0.358,
+      0.125,
+      0.953
+    ],
+    "plate": "bronze",
+    "props": [
+      {
+        "texture": "game/assets/textures/remaster/world7.webp",
+        "region": [
+          0,
+          768,
+          384,
+          384
+        ],
+        "at": [
+          93,
+          -36
+        ],
+        "h": 72,
+        "z": -2,
+        "flip": false,
+        "rot": 0,
+        "tint": "ffffff"
+      },
+      {
+        "texture": "game/assets/textures/remaster/ornaments.webp",
+        "region": [
+          0,
+          160,
+          160,
+          160
+        ],
+        "at": [
+          -68,
+          -227
+        ],
+        "h": 39,
+        "z": 3,
+        "flip": false,
+        "rot": 0,
+        "tint": "fff1d2"
+      },
+      {
+        "texture": "game/assets/textures/remaster/cogs.webp",
+        "region": [
+          160,
+          160,
+          160,
+          160
+        ],
+        "at": [
+          68,
+          -216
+        ],
+        "h": 40,
+        "z": 3,
+        "flip": false,
+        "rot": -8,
+        "tint": "ffffff"
+      },
+      {
+        "texture": "game/assets/textures/remaster/parts.webp",
+        "region": [
+          480,
+          160,
+          160,
+          160
+        ],
+        "at": [
+          65,
+          -112
+        ],
+        "h": 36,
+        "z": 2,
+        "flip": false,
+        "rot": 0,
+        "tint": "e9cf9d"
+      },
+      {
+        "texture": "game/assets/textures/remaster/cogs.webp",
+        "region": [
+          160,
+          0,
+          160,
+          160
+        ],
+        "at": [
+          -65,
+          -112
+        ],
+        "h": 34,
+        "z": 2,
+        "flip": false,
+        "rot": 0,
+        "tint": "ead1a0"
+      }
+    ],
+    "note": "Paso bajo de una isla de molinos (captura 7-1: roca continua y manga de viento). Vano de laurel/nube pintado original, hojas de madera azul divididas por guías laterales; los engranes de los marcos y el cabrestante lateral quedan a la vista. En el flanco derecho, veleta con paños de la celda original de decoración 6 de world7, asentada sobre la misma roca en y=0, no otra isla recortada. Brújula de latón y placa alada a ambos extremos del dintel, fuera de las tres ranuras. CC0: Fantasy Door Kit freegameui (madera y herrajes preparados por el renderer común); resto arte original del juego."
+  },
+  {
+    "level": "world_07_level_02",
+    "title": "Pórtico de las velas",
+    "height": 260,
+    "mechanism": "lift",
+    "leaf": "wood",
+    "free_hardware": "wood",
+    "mask": [
+      0.5,
+      0.229,
+      0.358,
+      0.125,
+      0.953
+    ],
+    "plate": "sailcloth",
+    "props": [
+      {
+        "texture": "game/assets/textures/remaster/world7.webp",
+        "region": [
+          384,
+          768,
+          384,
+          384
+        ],
+        "at": [
+          83,
+          -46
+        ],
+        "h": 92,
+        "z": -2,
+        "flip": false,
+        "rot": 0,
+        "tint": "ffffff"
+      },
+      {
+        "texture": "game/assets/textures/remaster/parts.webp",
+        "region": [
+          160,
+          160,
+          160,
+          160
+        ],
+        "at": [
+          -69,
+          -214
+        ],
+        "h": 60,
+        "z": 3,
+        "flip": false,
+        "rot": 0,
+        "tint": "e8d1ad"
+      },
+      {
+        "texture": "game/assets/textures/remaster/cogs.webp",
+        "region": [
+          320,
+          0,
+          160,
+          160
+        ],
+        "at": [
+          -69,
+          -172
+        ],
+        "h": 32,
+        "z": 2,
+        "flip": false,
+        "rot": 0,
+        "tint": "e7d4be"
+      },
+      {
+        "texture": "game/assets/textures/remaster/cogs.webp",
+        "region": [
+          160,
+          0,
+          160,
+          160
+        ],
+        "at": [
+          69,
+          -212
+        ],
+        "h": 45,
+        "z": 3,
+        "flip": false,
+        "rot": 0,
+        "tint": "ebd8b8"
+      },
+      {
+        "texture": "game/assets/textures/remaster/ornaments.webp",
+        "region": [
+          0,
+          320,
+          160,
+          160
+        ],
+        "at": [
+          67,
+          -119
+        ],
+        "h": 37,
+        "z": 2,
+        "flip": false,
+        "rot": 0,
+        "tint": "e6f4f4"
+      },
+      {
+        "texture": "game/assets/textures/remaster/ornaments.webp",
+        "region": [
+          0,
+          0,
+          160,
+          160
+        ],
+        "at": [
+          -68,
+          -259
+        ],
+        "h": 40,
+        "z": -2,
+        "flip": false,
+        "rot": 0,
+        "tint": "f5e1b5"
+      }
+    ],
+    "note": "Pórtico de piedra blanca con contrafuerte de columna y engranaje cubierto de flores (celda 7 de world7), anclado al piso de la isla. El cierre de madera CC0 se iza recto a guías superiores; polea y nudo reales en la jamba izquierda, winche en la derecha. La cuerda baja pegada a la piedra; no cruza el vano, la placa ni el cable de navegación existente (captura 7-2). La linterna se atornilla a la jamba de salida. Lona marfil/azul de la placa, no luz mágica. CC0: Fantasy Door Kit freegameui; decoración pintada original."
+  },
+  {
+    "level": "world_07_level_03",
+    "title": "Alcázar de Alisol",
+    "height": 275,
+    "mechanism": "hinge",
+    "leaf": "iron",
+    "free_hardware": "iron",
+    "mask": [
+      0.5,
+      0.229,
+      0.358,
+      0.125,
+      0.953
+    ],
+    "plate": "bronze",
+    "props": [
+      {
+        "texture": "game/assets/textures/remaster/world7.webp",
+        "region": [
+          768,
+          768,
+          384,
+          384
+        ],
+        "at": [
+          -83,
+          -46
+        ],
+        "h": 92,
+        "z": -2,
+        "flip": true,
+        "rot": 0,
+        "tint": "fff2d6"
+      },
+      {
+        "texture": "game/assets/textures/remaster/world7.webp",
+        "region": [
+          768,
+          768,
+          384,
+          384
+        ],
+        "at": [
+          83,
+          -46
+        ],
+        "h": 92,
+        "z": -2,
+        "flip": false,
+        "rot": 0,
+        "tint": "fff2d6"
+      },
+      {
+        "texture": "game/assets/textures/remaster/ornaments.webp",
+        "region": [
+          0,
+          0,
+          160,
+          160
+        ],
+        "at": [
+          -71,
+          -215
+        ],
+        "h": 46,
+        "z": 3,
+        "flip": false,
+        "rot": 0,
+        "tint": "d9c49b"
+      },
+      {
+        "texture": "game/assets/textures/remaster/ornaments.webp",
+        "region": [
+          0,
+          0,
+          160,
+          160
+        ],
+        "at": [
+          71,
+          -215
+        ],
+        "h": 46,
+        "z": 3,
+        "flip": true,
+        "rot": 0,
+        "tint": "d9c49b"
+      },
+      {
+        "texture": "game/assets/textures/remaster/cogs.webp",
+        "region": [
+          160,
+          160,
+          160,
+          160
+        ],
+        "at": [
+          -65,
+          -152
+        ],
+        "h": 34,
+        "z": 2,
+        "flip": true,
+        "rot": 0,
+        "tint": "ead9ae"
+      },
+      {
+        "texture": "game/assets/textures/remaster/cogs.webp",
+        "region": [
+          160,
+          160,
+          160,
+          160
+        ],
+        "at": [
+          65,
+          -152
+        ],
+        "h": 34,
+        "z": 2,
+        "flip": false,
+        "rot": 0,
+        "tint": "ead9ae"
+      }
+    ],
+    "note": "Portal alto de fortificación aérea de piedra clara y cobre envejecido, en terreno firme de la llegada bajo tormenta (7-3). Dos monumentos alados pequeños de la celda 8 original actúan como contrafuertes, simétricos pero orientados fuera del vano y con bases a y=0; hojas metálicas pesadas CC0 abaten sobre bisagras reales, rematadas por placas aladas de latón. Ángulos de joyería dorados con pátina protegen el dintel; no ocupan placa central. Paleta crema, cobre, sombra azul tormentosa, distinta de las dos aduanas ligeras. CC0: Fantasy Door Kit freegameui (metal/hinge); resto arte original de Cielo."
+  }
+]

@@ -1,0 +1,54 @@
+[
+  {
+    "level": "world_04_level_01",
+    "title": "Paso de las correderas glaciares",
+    "height": 245,
+    "mechanism": "split",
+    "leaf": "crystal",
+    "free_hardware": "iron",
+    "plate": "glacier",
+    "props": [
+      {"texture": "game/assets/textures/remaster/terrain.webp","region": [512,128,512,128],"at": [0,-222],"h": 49,"z": -2},
+      {"texture": "game/assets/textures/remaster/cogs.webp","region": [0,160,160,160],"at": [-77,-159],"h": 47,"z": 2},
+      {"texture": "game/assets/textures/remaster/cogs.webp","region": [0,160,160,160],"at": [77,-159],"h": 47,"z": 2,"flip": true},
+      {"texture": "game/assets/textures/objects/bloque_hielo/idle_v001.png","region": [0,0,1254,1254],"at": [-81,-24],"h": 57,"z": -2,"tint": "d4e4ff"},
+      {"texture": "game/assets/textures/objects/bloque_hielo/idle_v001.png","region": [0,0,1254,1254],"at": [81,-24],"h": 57,"z": -2,"flip": true,"tint": "c2d7f0"}
+    ],
+    "note": "Después de la ladera Diego llega al descansillo ya firme. La viga natural de hielo nevado cubre el arco sin cruzar la abertura; dos engranajes propios de Cumbres, reconocibles por el copo labrado, flanquean los carros de la hoja doble, que se retiran a ambos lados. Casquetes densos de hielo fracturado apoyados al suelo y tras los pies de jamba. Hoja de cristal helado sobre máscara de la hoja original; herrajes de hierro congelado CC0, no madera marrón, ni plantas. No cuelgan carámbanos sobre Diego."
+  },
+  {
+    "level": "world_04_level_02",
+    "title": "Cabrestante de la gruta helada",
+    "height": 264,
+    "mechanism": "lift",
+    "leaf": "iron",
+    "free_hardware": "iron",
+    "plate": "glacier",
+    "props": [
+      {"texture": "game/assets/textures/environments/cumbres_de_hielo/gruta_glaciar_v002.webp","region": [0,0,1260,465],"at": [0,-262],"h": 81,"z": -2},
+      {"texture": "game/assets/textures/environments/cumbres_de_hielo/pilar_transbordador_v002.webp","region": [0,0,376,768],"at": [91,-92],"h": 184,"z": -2},
+      {"texture": "game/assets/textures/remaster/cogs.webp","region": [0,160,160,160],"at": [83,-220],"h": 47,"z": 2},
+      {"texture": "game/assets/textures/objects/bloque_hielo/idle_v001.png","region": [0,0,1254,1254],"at": [-74,-24],"h": 57,"z": -2,"tint": "b8d5fa"},
+      {"texture": "game/assets/textures/remaster/parts.webp","region": [320,160,160,160],"at": [91,-173],"h": 41,"z": 2,"tint": "9dc4de"}
+    ],
+    "note": "La segunda fase ya enseña los carámbanos. Aquí queda claramente una gruta estable, con cornisa rocosa propia del mecanizado de hielo que nunca se presenta como un peligro de caída sobre las llaves. A la derecha, torre real del transbordador anclada en roca nevosa, tambor/copo arriba y contrapeso debajo, explican la guía del portón elevable de barrotes densos de hierro: se aloja en el hueco de la techumbre al abrir. Vano libre, lado izquierdo y consola sin obstáculos. El alzado de torre forma silueta asimétrica propia; no es una recoloración de la fase 1."
+  },
+  {
+    "level": "world_04_level_03",
+    "title": "Palacio de las agujas de escarcha",
+    "height": 273,
+    "mechanism": "hinge",
+    "leaf": "crystal",
+    "free_hardware": "iron",
+    "plate": "glacier",
+    "props": [
+      {"texture": "game/assets/textures/environments/cumbres_de_hielo/carambano_v002.webp","region": [0,0,170,312],"at": [-84,-85],"h": 146,"z": -2,"rot": 180,"tint": "c6e4ff"},
+      {"texture": "game/assets/textures/environments/cumbres_de_hielo/carambano_v002.webp","region": [0,0,170,312],"at": [84,-85],"h": 146,"z": -2,"rot": 180,"flip": true,"tint": "b8d8fb"},
+      {"texture": "game/assets/textures/objects/bloque_hielo/idle_v001.png","region": [0,0,1254,1254],"at": [-82,-25],"h": 60,"z": -2,"tint": "b9d1f6"},
+      {"texture": "game/assets/textures/objects/bloque_hielo/idle_v001.png","region": [0,0,1254,1254],"at": [82,-25],"h": 60,"z": -2,"flip": true,"tint": "b9d1f6"},
+      {"texture": "game/assets/textures/remaster/parts.webp","region": [0,480,160,160],"at": [-76,-191],"h": 46,"z": 2,"tint": "b6d2fb"},
+      {"texture": "game/assets/textures/remaster/parts.webp","region": [0,480,160,160],"at": [76,-191],"h": 46,"z": 2,"tint": "b6d2fb"}
+    ],
+    "note": "Entrada palaciega del último tramo antes de Ventisquín: pareja de agujas de hielo asciende desde plintos fracturados, físicamente apoyadas e invertidas respecto del carámbano colgante para que no parezcan una amenaza superior. Dos sellos geométricos de hielo tallado, no ranuras adicionales; quedan en los travesaños laterales fuera de la placa de tres llaves. Hojas de escarcha se abren como dos batientes sobre herraje visible de hierro del kit CC0; los plintos/picos quedan detrás de las jambas sin invadir el paso ni la consola. Sombras azul-violeta, nieve crema, silueta de palacio claramente distinta de la gruta y del paso de ladera."
+  }
+]
