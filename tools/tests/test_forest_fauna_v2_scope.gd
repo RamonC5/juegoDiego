@@ -13,6 +13,54 @@ const PORTONES_MAIN := "976f0387bb5cd38b969b0586c7e7c23624ee158d"
 const PORTONES_TREE := "9b409706aeddca1175899f947b23e95b61adb28f"
 const PORTONES_V3_MAIN := "a499424bd3af4638d6c7ccc68b5a6124aef4fab6"
 var _portones_delta: Dictionary = {}
+# La nueva política de lectura natural de Ruinas solo cambia dos cadenas de
+# texto. Mantener el hash anterior con una traducción explícita verificable,
+# nunca regenerar el delta histórico de geometría/territorio por conveniencia.
+const REACTIVE_TEXT_DELTA := "res://tools/tests/fixtures/reactive_fauna_text_delta.json"
+const REACTIVE_BASE := "af227f1eeae420dcd53276200c42d4e3c2598a65"
+var _reactive_text: Dictionary = {}
+
+
+func _text_key(enemy: BiomeEnemy) -> String:
+	return "%s|%s|%s" % [enemy.kind, str(enemy.design.get("ruins_tactic", "")),
+		str(enemy.design.get("ruins_variant", ""))]
+
+
+func _reference_design(enemy: BiomeEnemy) -> Dictionary:
+	var record := {}
+	for key in enemy.design:
+		var value: Variant = enemy.design[key]
+		record[str(key)] = value.resource_path if value is Resource else value
+	var stage := enemy.get_parent() as ForestStage
+	if stage != null and stage.DEFINITION.world_id == "world_03":
+		var delta: Dictionary = _reactive_text.get("profiles", {}).get(_text_key(enemy), {})
+		# Si el texto no coincide con lo revisado, no se normaliza: la
+		# comparación del hash debe fallar también por ese cambio.
+		if not delta.is_empty():
+			for key in ["warning", "counter"]:
+				if record.get(key) == delta.after.get(key):
+					record[key] = delta.before[key]
+	return record
+
+
+func _check_reactive_text(stage: ForestStage, id: String) -> void:
+	if stage.DEFINITION.world_id != "world_03":
+		return
+	var actual := {}
+	for actor in stage.enemies:
+		var enemy := actor as BiomeEnemy
+		if enemy == null:
+			continue
+		var key := _text_key(enemy)
+		actual[key] = int(actual.get(key, 0)) + 1
+		var delta: Dictionary = _reactive_text.get("profiles", {}).get(key, {})
+		_check(not delta.is_empty() and enemy.design.get("warning") == delta.get("after", {}).get("warning")
+			and enemy.design.get("counter") == delta.get("after", {}).get("counter"),
+			"%s #%d %s: texto natural aprobado exacto" % [id, enemy.spawn_index, key])
+	var expected: Dictionary = _reactive_text.get("counts", {}).get(id, {})
+	_check(JSON.parse_string(JSON.stringify(actual)) == expected,
+			id + " censo exacto por variante textual")
+
 
 
 func _combat_profiles(stage: ForestStage) -> String:
@@ -22,13 +70,7 @@ func _combat_profiles(stage: ForestStage) -> String:
 		if enemy == null:
 			profiles.append([actor.kind, actor.get_script().resource_path])
 			continue
-		var record := {}
-		for key in enemy.design:
-			var value: Variant = enemy.design[key]
-			if value is Resource:
-				record[str(key)] = value.resource_path
-			else:
-				record[str(key)] = value
+		var record := _reference_design(enemy)
 		profiles.append([enemy.spawn_index, enemy.kind, enemy.get_script().resource_path,
 			record, _p(enemy.movement_bounds), str(enemy._big_tactic), str(enemy.encounter_role)])
 	return _digest(profiles)
@@ -43,9 +85,7 @@ func _gate_territory(stage: ForestStage) -> Array:
 		var spec: Vector4 = stage.DEFINITION.enemy_spawns[actor.spawn_index]
 		var design: Dictionary = {}
 		if actor is BiomeEnemy:
-			for key in actor.design:
-				var value: Variant = actor.design[key]
-				design[str(key)] = value.resource_path if value is Resource else value
+			design = _reference_design(actor)
 		rows.append([actor.spawn_index, actor.kind, _p(actor._home), _p(Vector2(spec.x, spec.y)),
 			_p(Vector2(spec.z, spec.w)), _p(actor.patrol), _p(actor.pursuit_bounds), _p(actor.movement_bounds),
 			roundi(float(design.get("reach", 100.0)) * 100.0), str(design.get("attack", "")), _digest(design),
@@ -143,6 +183,12 @@ func _run() -> void:
 			quit(2)
 			return
 		_portones_delta = delta.adventures
+		var reactive: Variant = JSON.parse_string(FileAccess.get_file_as_string(REACTIVE_TEXT_DELTA))
+		if not reactive is Dictionary or reactive.get("base") != REACTIVE_BASE or reactive.get("profiles", {}).size() != 10 or reactive.get("counts", {}).size() != 3:
+			push_error("Referencia acotada de texto reactivo de Ruinas inválida")
+			quit(2)
+			return
+		_reactive_text = reactive
 	_check(ProjectSettings.get_setting("application/config/version") == "0.45.0", "Versión 0.45.0 sin cambios")
 	for world in range(1,9):
 		for phase in range(1,4):
@@ -186,6 +232,7 @@ func _run() -> void:
 					var expected: Variant = changes.get(key, previous[key])
 					_check(current.has(key) and current[key] == expected, "%s conserva %s" % [id, key])
 				_check_portones_delta(stage, id, delta)
+				_check_reactive_text(stage, id)
 				_check(current.size() == previous.size(), id + " campos de alcance completos")
 				if world != 1:
 					_check(not stage.enemies.any(func(e): return e is BiomeEnemy and bool(e.design.get("forest_combat_v2", false))),

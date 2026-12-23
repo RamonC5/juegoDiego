@@ -1,0 +1,87 @@
+{
+  "base": "af227f1eeae420dcd53276200c42d4e3c2598a65",
+  "conditions": "Godot 4.7.2, 60fps, Compatibility, 640x360, contacto clásico, todas criaturas activas (sin esquiva deliberada), 43 muestras por caso, ventanas ROAM/RECOVER, separación horizontal >80px",
+  "note": "Distancia recorrida hacia/desde Diego: solo movimiento físico horizontal, no velocidad solicitada. No equivale a evaluación de equidad ni de todos los actores.",
+  "cases": {
+    "world_01_level_01-lenguin-8640": {
+      "base": {
+        "start_enemy_x": 8640.0,
+        "last_enemy_x": 8638.58,
+        "player_excursion": 185.51,
+        "enemy_toward_px": 55.46,
+        "enemy_away_px": 64.77,
+        "hp_end": 2,
+        "frames_sampled": 43
+      },
+      "candidate": {
+        "start_enemy_x": 8637.83,
+        "last_enemy_x": 8441.97,
+        "player_excursion": 187.15,
+        "enemy_toward_px": 184.48,
+        "enemy_away_px": 0,
+        "hp_end": 2,
+        "frames_sampled": 43
+      }
+    },
+    "world_01_level_01-velaluz-16640": {
+      "base": {
+        "start_enemy_x": 16647.24,
+        "last_enemy_x": 16640.0,
+        "player_excursion": 206.65,
+        "enemy_toward_px": 32.22,
+        "enemy_away_px": 126.72,
+        "hp_end": 2,
+        "frames_sampled": 43
+      },
+      "candidate": {
+        "start_enemy_x": 16644.73,
+        "last_enemy_x": 16440.45,
+        "player_excursion": 183.42,
+        "enemy_toward_px": 136.18,
+        "enemy_away_px": 0.01,
+        "hp_end": 2,
+        "frames_sampled": 43
+      }
+    },
+    "world_03_level_01-tablizo-16545": {
+      "base": {
+        "start_enemy_x": 16595.55,
+        "last_enemy_x": 16596.35,
+        "player_excursion": 95.69,
+        "enemy_toward_px": 144.23,
+        "enemy_away_px": 143.44,
+        "hp_end": 3,
+        "frames_sampled": 43
+      },
+      "candidate": {
+        "start_enemy_x": 16589.56,
+        "last_enemy_x": 16692.19,
+        "player_excursion": 179.11,
+        "enemy_toward_px": 136.26,
+        "enemy_away_px": 42.16,
+        "hp_end": 2,
+        "frames_sampled": 43
+      }
+    },
+    "world_03_level_02-pilastron-37205": {
+      "base": {
+        "start_enemy_x": 37202.33,
+        "last_enemy_x": 37113.05,
+        "player_excursion": 95.51,
+        "enemy_toward_px": 31.29,
+        "enemy_away_px": 120.57,
+        "hp_end": 3,
+        "frames_sampled": 43
+      },
+      "candidate": {
+        "start_enemy_x": 37206.63,
+        "last_enemy_x": 37290.34,
+        "player_excursion": 95.51,
+        "enemy_toward_px": 80.03,
+        "enemy_away_px": 0,
+        "hp_end": 3,
+        "frames_sampled": 43
+      }
+    }
+  }
+}

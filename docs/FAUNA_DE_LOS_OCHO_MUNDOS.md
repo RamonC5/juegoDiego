@@ -4,17 +4,17 @@
 
 Cinco malvados normales exclusivos de cada mundo, con cinco formas de moverse y cinco ataques distintos por mundo. Los sprites son diseños originales. La fauna mantiene el pisotón y el arrojadizo; los jefes y el progreso de campaña siguen sus reglas anteriores.
 
-Todos los ataques tienen aviso, dirección fijada y recuperación. Los cazadores se acercan dentro de su territorio; los de emboscada esperan en su rama, el agua o su puesto. No infligen daño mientras avisan. Los faroles conservan su zona segura.
+Los ataques tienen preparación, compromiso físico y recuperación. Los faroles conservan su zona segura. En Bosque y Ruinas se aplica el [contrato reactivo](specs/gameplay/fauna-persecucion-reactiva.md): persecución real de las especies móviles, guardias anclados reactivos y preparación corporal sin indicadores de detección ni predictores de ataque. Los demás mundos conservan sus contratos vigentes hasta revisión específica.
 
 ## Bosque Esmeralda
 
 | Malvado (sprite) | Movimiento | Qué anuncia | Cómo esquivarlo |
 | --- | --- | --- | --- |
-| [Bananeco](../game/assets/textures/characters/bananeco/idle_v001.png) | Balanceo | Alza el plátano y se balancea antes de soltarlo. | Cambia de sitio al verlo alzar el brazo o espera bajo la rama. |
-| [Lengüín](../game/assets/textures/characters/lenguin/idle_v001.png) | Avance sigiloso | Se aplasta, abre la boca y marca la línea baja. | Salta sobre la lengua y aprovecha cuando la recoja. |
-| [Avellanín](../game/assets/textures/characters/avellanin/idle_v001.png) | Brincos cortos | Se para a dos patas y enseña la avellana. | Salta sobre la avellana rodante o déjala pasar antes de acercarte. |
-| [Velaluz](../game/assets/textures/characters/velaluz/idle_v001.png) | Aleteo suspendido | Se queda quieta arriba, cierra las alas y señala la diagonal. | Sal de la diagonal y pisa al volver de su picado. |
-| [Trompiz](../game/assets/textures/characters/trompiz/idle_v001.png) | Pasos de patrulla | Rasca el suelo con la pezuña, baja el hocico y marca su carril. | Salta la embestida: no gira durante la carrera. |
+| [Bananeco](../game/assets/textures/characters/bananeco/idle_v001.png) | Se recoloca por su copa o se orienta desde su rama | Alza el plátano y cambia el peso antes de soltarlo. | Cambia de sitio al verlo alzar el brazo o espera bajo la rama. |
+| [Lengüín](../game/assets/textures/characters/lenguin/idle_v001.png) | Acecho sobre su apoyo | Se agacha y abre la mandíbula inferior. | Salta sobre la lengua y aprovecha cuando la recoja. |
+| [Avellanín](../game/assets/textures/characters/avellanin/idle_v001.png) | Aproximación con pasos cortos | Se para a dos patas y enseña la avellana. | Salta sobre la avellana rodante o déjala pasar antes de acercarte. |
+| [Velaluz](../game/assets/textures/characters/velaluz/idle_v001.png) | Vuelo de aproximación | Inclina su cuerpo y cierra las alas antes de picar. | Sal de la diagonal y pisa al volver de su picado. |
+| [Trompiz](../game/assets/textures/characters/trompiz/idle_v001.png) | Acecho y embestida | Rasca el suelo con la pezuña y baja el hocico. | Salta la embestida: no gira durante la carrera. |
 
 [Escalas físicas, ejemplares singulares y pruebas a 30/60 del Bosque](pruebas/bosque/tamanos-fauna/README.md).
 
@@ -32,11 +32,11 @@ Todos los ataques tienen aviso, dirección fijada y recuperación. Los cazadores
 
 | Malvado (sprite) | Movimiento | Qué anuncia | Cómo esquivarlo |
 | --- | --- | --- | --- |
-| [Arcilón](../game/assets/textures/characters/arcilon/idle_v001.png) | Pasos laterales a pulsos | Se echa atrás y marca el arco de un soplido de polvo. | Retrocede y salta cuando el polvo cae por delante de la vasija. |
-| [Tablizo](../game/assets/textures/characters/tablizo/idle_v001.png) | Balanceo | Frena su péndulo y marca con una línea fija dónde saldrá el rayo. | Sal de la línea antes del destello: el rayo no corrige el rumbo. |
-| [Dunizco](../game/assets/textures/characters/dunizco/idle_v001.png) | Avance sigiloso | Aplasta las patas y deja un arco corto antes de saltar. | Salta por encima en su caída; no lo persigas durante el salto. |
-| [Pilastrón](../game/assets/textures/characters/pilastron/idle_v001.png) | Pasos de patrulla | Para en seco y abre una onda dibujada a ras de suelo. | Salta la onda; tras el golpe, la corona es un apoyo claro para el pisotón. |
-| [Solrueda](../game/assets/textures/characters/solrueda/idle_v001.png) | Deslizamiento | Inclina el anillo y marca con una raya por dónde va a rodar. | Salta perpendicular a la carrera; cuando frena queda a ras de suelo. |
+| [Arcilón](../game/assets/textures/characters/arcilon/idle_v001.png) | Pasos de aproximación o puesto anclado | Inclina la vasija y orienta el pico antes de soplar. | Retrocede y salta cuando el polvo cae por delante de la vasija. |
+| [Tablizo](../game/assets/textures/characters/tablizo/idle_v001.png) | Vuelo y recolocación | Tensa la tela y orienta su ranura antes de emitir. | Cambia de cota o ponte a cubierto: el rayo no corrige el rumbo. |
+| [Dunizco](../game/assets/textures/characters/dunizco/idle_v001.png) | Rastreo y salto | Flexiona las patas y baja las orejas antes de despegar. | Salta por encima en su caída; no lo persigas durante el salto. |
+| [Pilastrón](../game/assets/textures/characters/pilastron/idle_v001.png) | Pasos pesados y aproximación | Afirma los pies y alza los puños; la onda nace del impacto. | Salta la onda; tras el golpe, la corona es un apoyo claro para el pisotón. |
+| [Solrueda](../game/assets/textures/characters/solrueda/idle_v001.png) | Rodadura y persecución limitada | Inclina el anillo y toma impulso. | Salta perpendicular a la carrera; cuando frena queda a ras de suelo. |
 
 ## Cumbres de Hielo
 

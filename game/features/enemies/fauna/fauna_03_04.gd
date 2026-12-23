@@ -22,8 +22,8 @@ static func _ruins() -> Array[Dictionary]:
 		_entry("arcilon", "Arcilón",
 			preload("res://game/assets/textures/characters/arcilon/idle_v002.webp"),
 			"ground", "sidestep", "puff",
-			"Se echa atrás y marca el arco de un soplido de polvo.",
-			"Retrocede y salta cuando el polvo cae por delante de la vasija.",
+			"Se orienta hacia Diego, inclina el pico y sopla polvo.",
+			"Retrocede cuando inclina el pico, salta el polvo o espera su descanso.",
 			Color("#e2a261"), 0.79, 156.0, 68.0, 1.85, 56.0, 23.0, [
 				_j("pie de barro cercano", .29, .75, .27, .88, .18, .16, .22, 0, "foot"),
 				_j("pie de barro lejano", .70, .83, .77, .92, .16, .13, .17, PI, "foot"),
@@ -32,8 +32,8 @@ static func _ruins() -> Array[Dictionary]:
 		_entry("tablizo", "Tablizo",
 			preload("res://game/assets/textures/characters/tablizo/idle_v002.webp"),
 			"air", "swing", "beam",
-			"Frena su péndulo y marca con una línea fija dónde saldrá el rayo.",
-			"Sal de la línea antes del destello: el rayo no corrige el rumbo.",
+			"Frena su tela, mira hacia Diego y emite desde la ranura.",
+			"Apártate al tensar la tela: el rayo no corrige el rumbo tras salir.",
 			Color("#2dbcb0"), 0.92, 245.0, 105.0, 2.45, 50.0, 21.0, [
 				_j("esquina móvil", .41, .40, .35, .43, .14, .14, .09, 0, "wing"),
 				_j("articulación de tela", .55, .81, .38, .82, .22, .16, .21, -.18, "wing"),
@@ -42,7 +42,7 @@ static func _ruins() -> Array[Dictionary]:
 		_entry("dunizco", "Dunizco",
 			preload("res://game/assets/textures/characters/dunizco/idle_v002.webp"),
 			"ground", "creep", "leap",
-			"Aplasta las patas y deja un arco corto antes de saltar.",
+			"Rastrea a Diego y flexiona las patas antes de saltar.",
 			"Salta por encima en su caída; no lo persigas durante el salto.",
 			Color("#ffae58"), 0.75, 141.0, 69.0, 1.65, 38.0, 22.0, [
 				_j("pata trasera cercana", .38, .59, .31, .87, .15, .23, .23, 0, "foot"),
@@ -55,7 +55,7 @@ static func _ruins() -> Array[Dictionary]:
 		_entry("pilastron", "Pilastrón",
 			preload("res://game/assets/textures/characters/pilastron/idle_v002.webp"),
 			"ground", "walk", "stomp",
-			"Para en seco y abre una onda dibujada a ras de suelo.",
+			"Camina con peso, se afirma y alza los puños antes de golpear.",
 			"Salta la onda; tras el golpe, la corona es un apoyo claro para el pisotón.",
 			Color("#f2c371"), 1.05, 106.0, 44.0, 2.60, 69.0, 25.0, [
 				_j("hombro cercano", .35, .43, .19, .59, .16, .20, .23, 0, "limb"),
@@ -68,7 +68,7 @@ static func _ruins() -> Array[Dictionary]:
 		_entry("solrueda", "Solrueda",
 			preload("res://game/assets/textures/characters/solrueda/idle_v002.webp"),
 			"ground", "skate", "charge",
-			"Inclina el anillo y marca con una raya por dónde va a rodar.",
+			"Se acerca, frena e inclina el anillo antes de rodar.",
 			"Salta perpendicular a la carrera; cuando frena queda a ras de suelo.",
 			Color("#ed9c45"), 0.96, 182.0, 78.0, 2.05, 55.0, 25.0, [
 				_j("corona del disco", .53, .52, .33, .42, .27, .32, .16, 0, "soft"),

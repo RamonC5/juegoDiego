@@ -18,6 +18,10 @@ La arena tapa por turnos dos reflectores. Desde un nicho, leer la sombra del pr�
 
 Usar el contrapeso para elevar una lente y alinear dos haces a distinta altura. Bloquear la alineación correcta antes de iniciar el ascenso por la pirámide.
 
+## Fauna reactiva
+
+Aplicar la [especificación de fauna v4](03-ruinas-fauna-v3.md) y el [contrato común](fauna-persecucion-reactiva.md). Patrullar A/B solo sin percepción ni memoria; las criaturas móviles persiguen físicamente a Diego cuando lo ven, cambian de dirección y se recolocan con apoyos y límites propios. No alterar los recorridos ópticos o invadir el nicho con perseguidores.
+
 ## Integración
 
 - Sustituye tramos repetidos. Respeta el ritmo del resto y mide el recorrido. Conserva tres llaves distintas, dos faroles jugables sin curación y los tres claros físicos por aventura.

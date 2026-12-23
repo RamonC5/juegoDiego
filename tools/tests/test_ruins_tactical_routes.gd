@@ -107,12 +107,12 @@ func _puff_pair() -> void:
 			peak = minf(peak, point.y)
 		rise.append(origin.y - peak)
 		_check(path.size() > 25 and actor.duration >= 0.98 and hero.health == 3 			and path[0] == origin and actor.call("_point_visible", path[-1]),
-			"3-1: polvo anunciado hasta su punto fijo, lectura de %.1f px de subida" % (origin.y-peak))
+			"3-1: candidato físico privado del soplo, lectura de %.1f px de subida" % (origin.y-peak))
 		var remaining := actor.remaining
 		paused = true
 		await _step(25)
 		_check(is_equal_approx(remaining, actor.remaining) and actor.get("_puff_path") == path,
-			"3-1: la pausa congela la parábola comprometida")
+			"3-1: la pausa congela el gesto y candidato físico")
 		paused = false
 		var deviation := 0.0
 		var samples := 0
@@ -120,6 +120,8 @@ func _puff_pair() -> void:
 		for tick in 230:
 			await _step(1)
 			for shot in actor._attacks:
+				if not seen:
+					path = actor.get("_puff_path") # del socket y lanzamiento reales
 				seen = true
 				var actual: Vector2 = shot.point
 				deviation = maxf(deviation, _poly_distance(actual, path))
@@ -129,27 +131,31 @@ func _puff_pair() -> void:
 		_check(seen and hero.health == 2 and not hero.dead and actor.aimed_at == aim,
 			"3-1: quedarse en el arco cuesta exactamente un corazón real")
 		_check(samples >= 10 and deviation < 2.0 and actor.get("_puff_path") == path,
-			"3-1: trayectoria anunciada y vuelo coinciden (%d muestras; %.2fpx)" % [samples,deviation])
+			"3-1: trayectoria comprometida al emitir y vuelo coinciden (%d muestras; %.2fpx)" % [samples,deviation])
 		await _isolated_start(actor,100.0)
 		if not _check(await _wait_tell(actor), "3-1: otro intento rearma el mismo índice"):
 			continue
-		path = actor.get("_puff_path")
 		var before_strike := actor.strike_count
+		# Esquiva tras el compromiso real, no el candidato interno de TELL.
+		while actor.action == BiomeEnemy.Action.TELL:
+			await _step(1)
+		if not _check(actor.action == BiomeEnemy.Action.STRIKE, "3-1: la suelta se compromete físicamente"):
+			continue
 		if actor == low:
 			# Saltar el raso después de leerlo, no saltar a ciegas.
-			while actor.action == BiomeEnemy.Action.TELL and actor.remaining > 0.18:
-				await _step(1)
 			hero.controls.set_virtual_action(&"jump",true)
 			hero.controls.set_virtual_axis(0.35)
-			await _step(30)
+			await _step(1)
+			path = actor.get("_puff_path")
+			await _step(29)
 			hero.controls.clear_virtual()
 		else:
 			# Alejarse del lugar de caída del arco alto. El proyectil
 			# no vuelve a calcular dónde está Diego.
-			while actor.action == BiomeEnemy.Action.TELL and actor.remaining > 0.18:
-				await _step(1)
 			hero.controls.set_virtual_axis(0.80)
-			await _step(55)
+			await _step(1)
+			path = actor.get("_puff_path")
+			await _step(54)
 			hero.controls.clear_virtual()
 		for tick in 200:
 			await _step(1)
@@ -204,8 +210,15 @@ func _wave() -> void:
 	var current_end: Vector2 = actor.get("_wave_end")
 	var direction := signf(current_end.x - current_start.x)
 	var landing_x := current_start.x + direction * 92.0
-	while actor.action == BiomeEnemy.Action.TELL and actor.remaining > 0.22:
+	while actor.action == BiomeEnemy.Action.TELL:
 		await _step(1)
+	if not _check(actor.action == BiomeEnemy.Action.STRIKE, "3-2: onda comprometida por contacto con suelo"):
+		return
+	current_start = actor.get("_wave_start")
+	current_end = actor.get("_wave_end")
+	direction = signf(current_end.x - current_start.x)
+	landing_x = current_start.x + direction * 92.0
+	var cleared := false
 	hero.controls.set_virtual_action(&"jump",true)
 	# Dejar el pie por detrás del frente, pero lejos del lomo de la
 	# columna. Un pisotón válido también vencería al enemigo, aunque
@@ -213,8 +226,8 @@ func _wave() -> void:
 	for tick in 32:
 		hero.controls.set_virtual_axis(clampf((landing_x - hero.position.x) / 42.0, -0.65, 0.65))
 		await _step(1)
+		cleared = cleared or (Vector2(actor.get("_wave_front")).x - hero.position.x) * direction > 28.0
 	hero.controls.clear_virtual()
-	var cleared := false
 	for i in 180:
 		await _step(1)
 		if not is_instance_valid(actor):
@@ -254,47 +267,66 @@ func _roll() -> void:
 			break
 	_check(hero.health == 2 and not hero.dead, "3-3: ignorar la ida cuesta exactamente una vida")
 	_check(sample >= 35 and deviation < 5.0, "3-3: carril anunciado coincide con la rueda (%d muestras %.2fpx)" % [sample,deviation])
-	if _check(actor.action == BiomeEnemy.Action.TELL and bool(actor.get("_roll_returning")), "3-3: pausa física y segundo aviso antes de la vuelta"):
-		_check(actor.duration >= 1.28 and Vector2(actor.get("_roll_start")).distance_to(first_end)<6.0 			and Vector2(actor.get("_roll_end")).distance_to(first_start)<6.0,
-			"3-3: la vuelta se fija al mismo carril, no a la nueva posición de Diego")
-	# Volver al farol. Esta vez no saltar justo encima del lomo: retirarse
-	# más allá de la primera marca y dejar que la vuelta ocurra delante.
+	# La vuelta ofensiva no es automática: Diego puede no estar en su lado.
+	_check(not bool(actor.get("_roll_returning")) or actor.duration >= 1.28,
+		"3-3: si hay retorno, necesita una preparación física nueva")
 	await _isolated_start(actor,132.0)
 	if not _check(await _wait_tell(actor), "3-3: reintento real rearma retorno sin daño del anterior"):
+		return
+	# Pasar de verdad por encima del disco después de arrancar: quedarse
+	# detrás de su ida da motivo a la vuelta, sin fabricar posiciones.
+	while actor.action == BiomeEnemy.Action.TELL:
+		await _step(1)
+	if not _check(actor.action == BiomeEnemy.Action.STRIKE, "3-3: ida comprometida al tomar impulso"):
 		return
 	var start: Vector2 = actor.get("_roll_start")
 	var end: Vector2 = actor.get("_roll_end")
 	var d := signf(end.x - start.x)
-	var refuge_x := end.x + d * 76.0
-	for tick in 110:
-		var gap := (refuge_x - hero.position.x) * d
-		if gap <= 10.0:
-			break
-		hero.controls.set_virtual_axis(d * clampf(gap / 46.0, 0.22, 0.85))
+	hero.controls.set_virtual_action(&"jump",true)
+	hero.controls.set_virtual_axis(-d * 0.48)
+	for tick in 50:
 		await _step(1)
+		if (hero.position.x - start.x) * d < 24.0:
+			break
 	hero.controls.clear_virtual()
-	for tick in 190:
+	var returned := false
+	for tick in 170:
 		await _step(1)
+		if not is_instance_valid(actor) or hero.health < 3:
+			break
 		if actor.action == BiomeEnemy.Action.TELL and bool(actor.get("_roll_returning")):
+			returned = true
 			break
-	if not _check(hero.health == 3 and is_instance_valid(actor) and actor.action == BiomeEnemy.Action.TELL 		and bool(actor.get("_roll_returning")) and (hero.position.x - end.x) * d > 65.0,
-		"3-3: retirarse más allá de la primera marca permite leer la vuelta sin daño"):
-		return
-	var return_start: Vector2 = actor.get("_roll_start")
-	var return_end: Vector2 = actor.get("_roll_end")
-	var return_deviation := 0.0
-	var return_samples := 0
-	for tick in 240:
-		await _step(1)
-		if actor.action == BiomeEnemy.Action.STRIKE:
-			var u := clampf(1.0 - actor.remaining / actor.duration,0,1)
-			return_deviation = maxf(return_deviation, actor.global_position.distance_to(return_start.lerp(return_end,smoothstep(0.0,1.0,u))))
-			return_samples += 1
-		if actor.action == BiomeEnemy.Action.RECOVER:
-			break
-	_check(hero.health == 3 and not hero.dead and return_samples >= 35 and return_deviation < 5.0,
-		"3-3: esperar fuera del carril esquiva ambas trayectorias reales (%d muestras de vuelta, %.2fpx)" %
-		[return_samples,return_deviation])
+	if _check(hero.health == 3 and is_instance_valid(actor), "3-3: salto/retirada de ida deja tres vidas"):
+		_check(returned and actor.duration >= 1.28 and Vector2(actor.get("_roll_start")).distance_to(end) < 6.0
+			and Vector2(actor.get("_roll_end")).distance_to(start) < 6.0,
+			"3-3: Diego detrás, regreso por calle propia, nueva preparación")
+	if returned:
+		# Repetir paso físico tras suelte; el retorno no actualiza rumbo
+		# aunque Diego invierta. Permanecer fuera de la calle es seguro.
+		while actor.action == BiomeEnemy.Action.TELL and actor.remaining > 0.12:
+			await _step(1)
+		hero.controls.set_virtual_axis(-d * 0.80)
+		var return_start: Vector2 = actor.get("_roll_start")
+		var return_end: Vector2 = actor.get("_roll_end")
+		var return_deviation := 0.0
+		var return_samples := 0
+		for tick in 240:
+			await _step(1)
+			if not is_instance_valid(actor):
+				break
+			if actor.action == BiomeEnemy.Action.STRIKE:
+				var u := clampf(1.0 - actor.remaining / actor.duration,0,1)
+				return_deviation = maxf(return_deviation, actor.global_position.distance_to(return_start.lerp(return_end,smoothstep(0.0,1.0,u))))
+				return_samples += 1
+			if actor.action == BiomeEnemy.Action.RECOVER:
+				break
+		hero.controls.clear_virtual()
+		_check(hero.health == 3 and not hero.dead and return_samples >= 35 and return_deviation < 5.0,
+			"3-3: esperar fuera del carril esquiva ambas trayectorias reales (%d muestras de vuelta, %.2fpx)" %
+			[return_samples,return_deviation])
+	else:
+		_check(false,"3-3: no se ensayó la física del retorno")
 	# El salto sigue siendo otra respuesta. Si cae sobre el lomo, la
 	# derrota por pisotón es un final legítimo e inmediato del combate.
 	await _isolated_start(actor,132.0)

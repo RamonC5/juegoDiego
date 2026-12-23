@@ -1,12 +1,10 @@
 extends BiomeEnemy
-## Fauna local de las aventuras 3-1/2/3: leer una silueta y un carril antes
-## del golpe. El escarabajo de la galería patrulla FUERA del nicho óptico.
+## Fauna local de 3-1/2/3. Percepción, persecución y ataque son decisiones
+## independientes; la criatura se lee por su cuerpo, nunca por un predictor.
 
 const PLAN := preload("res://game/features/enemies/fauna/ruins_fauna_plan.gd")
 const PATH := preload("res://game/features/enemies/fauna/ruins_attack_path.gd")
 const PAINT := preload("res://game/core/components/painted_fx.gd")
-const CUE_COLOR := Color("fbebc8")
-const CUE_SHADOW := Color("493326")
 const SCARAB_STRIKE := 0.84
 const RECOVERY_GRACE := 0.48
 const RETURN_PAUSE := 0.56
@@ -18,7 +16,6 @@ const LEAP_LAUNCH := -390.0
 const LEAP_GRAVITY := 1640.0
 const PULSE_HEIGHT := 28.0
 var _scarab := false
-var _scarab_first_hint := false
 var _gallery_end := Vector2.ZERO
 var _gallery_start := Vector2.ZERO
 var _enter_grace := 0.0
@@ -50,6 +47,27 @@ var _roll_returning := false
 var _roll_wait := 0.0
 var _roll_pending := false
 var _stable_landing := 0.0
+const PERCEPTION_PERIOD := 0.10
+const MEMORY_SECONDS := 0.95
+const REACTION_SECONDS := 0.18
+const SEARCH_REACH := 165.0
+var ruins_seen := false
+var ruins_last_seen := Vector2.ZERO # centro realmente observado, en mundo
+var ruins_last_feet := Vector2.ZERO
+var ruins_memory := 0.0
+var ruins_perception_scans := 0
+var _scan_left := 0.0
+var _react_left := 0.0
+var _turn_left := 0.0
+var _ruins_homecoming := false
+var _return_idle := 0.0
+var _leap_vx := 0.0
+var _scarab_blocked := false
+var _roll_blocked := false
+var _beam_direction := Vector2.ZERO
+var _recovery_total := 0.0
+var _plan_requires_view := true
+
 
 
 func _ready() -> void:
@@ -57,8 +75,7 @@ func _ready() -> void:
 	_tactic = design.get("ruins_tactic", &"")
 	super._ready()
 	_roll_last_x = position.x
-	# Separar la primera vasija rasante de la práctica inmediata de
-	# 3-1 sin alterar ninguna coordenada de aparición ni índice.
+	# Separar la práctica de la vasija anclada; mantener la plaza original.
 	var stage := get_parent() as ForestStage
 	if stage != null and stage.DEFINITION.level_number == 1 and spawn_index == 2 and kind == "arcilon":
 		patrol.x = maxf(patrol.x, _home.x - 18.0)
@@ -97,22 +114,248 @@ func _gallery_player() -> bool:
 	return x >= PLAN.GALLERY_LIMITS.x - 170.0 and x < PLAN.GALLERY_REFUGE_X
 
 
+func _natural_tell() -> bool:
+	return true
+
+
+func _vision_reach() -> float:
+	return minf(440.0, float(design.reach) + SEARCH_REACH)
+
+
+func _valid_target() -> bool:
+	return is_instance_valid(player) and not player.dead and not player.celebrating \
+		and not _inside_sanctuary(player.global_position) and (not _scarab or _gallery_player()) \
+		and absf(player.global_position.x - _home_global.x) <= CHASE_LEASH
+
+
+func _observe_now() -> bool:
+	# La cámara limita la interacción, pero no sustituye al raycast de piedra.
+	if not _valid_target() or not entrance_ready or _enter_grace > 0.0:
+		return false
+	var center := _player_center()
+	var gap := center - _source()
+	if absf(gap.x) > _vision_reach() or absf(gap.y) > (270.0 if is_flyer() else 135.0):
+		return false
+	if not _point_visible(_source()) or not _point_visible(center):
+		return false
+	# Visión frontal más periferia cercana a ambos lados. Fuera de ella
+	# un giro natural de patrulla puede descubrir al héroe; no hay omnisciencia.
+	if gap.x * _direction < 0.0 and absf(gap.x) > _vision_reach() * 0.93 and absf(player.velocity.x) < 20.0:
+		return false
+	ruins_perception_scans += 1
+	return _clear(_source(), center)
+
+
+func can_see_player() -> bool:
+	return entrance_ready and _observe_now()
+
+
+func _remember_player() -> void:
+	if not ruins_seen and ruins_memory <= 0.0:
+		_react_left = REACTION_SECONDS
+	ruins_seen = true
+	ruins_last_seen = _player_center()
+	ruins_last_feet = player.global_position
+	ruins_memory = MEMORY_SECONDS
+	_ruins_homecoming = true
+	_return_idle = 0.0
+
+
+func _scan(delta: float) -> void:
+	ruins_memory = maxf(0.0, ruins_memory - delta)
+	_react_left = maxf(0.0, _react_left - delta)
+	_turn_left = maxf(0.0, _turn_left - delta)
+	_scan_left -= delta
+	if not _valid_target():
+		ruins_memory = 0.0
+		ruins_seen = false
+		return
+	if _scan_left > 0.00001:
+		return
+	_scan_left = maxf(0.0, _scan_left + PERCEPTION_PERIOD)
+	if _observe_now():
+		_remember_player()
+	else:
+		ruins_seen = false
+
+
 func _eligible() -> bool:
-	if not is_instance_valid(player) or _enter_grace > 0.0 or not _point_visible(_source()) or not _point_visible(_player_center()):
+	# Alcance de ataque, distinto del alcance de visión y de movimiento.
+	if not ruins_seen or not _valid_target() or _enter_grace > 0.0 or _react_left > 0.0:
 		return false
-	if _scarab and not _gallery_player():
-		return false
-	# Los ataques terrestres nacen de apoyo real, no de una caída
-	# al vacío entre dos peldaños. La fauna aérea conserva su contrato.
-	if (_is_puff() or _is_wave() or _is_roll() or _is_leap() or _is_ground_pulse()) and not is_on_floor():
+	if not is_flyer() and not is_on_floor():
 		return false
 	if _tactic == &"landing_guard" and _stable_landing < 0.35:
 		return false
-	return super._eligible()
+	var gap := ruins_last_seen - _source()
+	var vertical := 295.0 if kind == "tablizo" else 130.0 if _scarab else 92.0
+	return absf(gap.x) <= float(design.reach) and absf(gap.y) <= vertical
 
 
-func _follow_between_attacks() -> bool:
-	return not _scarab and _point_visible(_source()) and super._follow_between_attacks()
+func _pursuit_limits() -> Vector2:
+	if _scarab:
+		return Vector2(maxf(pursuit_bounds.x, PLAN.GALLERY_LIMITS.x), minf(pursuit_bounds.y, PLAN.GALLERY_LIMITS.y))
+	# Los tramos móviles del mundo siguen teniendo sus márgenes. La
+	# persecución puede recorrer terreno NUEVO respecto a A/B, pero no
+	# exceder el apoyo, el leash, las reservas del portón ni el santuario.
+	var excursion := 150.0 if kind == "tablizo" else 180.0
+	if _tactic == &"landing_guard":
+		excursion = 48.0
+	if kind == "arcilon" and get_parent() is ForestStage and get_parent().DEFINITION.level_number == 1 and spawn_index == 2:
+		# La práctica de inicio debe seguir separada de la vasija fija.
+		excursion = 60.0
+	var left := maxf(maxf(movement_bounds.x, pursuit_bounds.x), maxf(_home.x - CHASE_LEASH, patrol.x - excursion))
+	var right := minf(minf(movement_bounds.y, pursuit_bounds.y), minf(_home.x + CHASE_LEASH, patrol.y + excursion))
+	if kind == "arcilon" and get_parent() is ForestStage and get_parent().DEFINITION.level_number == 1 and spawn_index == 2:
+		left = maxf(left, patrol.x)
+	return Vector2(left, right)
+
+
+func _ground_bounds() -> Vector2:
+	return _pursuit_limits()
+
+
+func _face_toward(at: Vector2, attacking := false) -> void:
+	var gap := at.x - global_position.x
+	if absf(gap) <= 6.0:
+		return
+	var face := signf(gap)
+	if attacking and _turn != face:
+		_turn_left = 0.12
+	_turn = face
+	_direction = face
+
+
+func _pursuit_target() -> Vector2:
+	var target := position + ruins_last_feet - global_position
+	var gap := target.x - position.x
+	# Conservar distancia propia de cada estilo. El zorro/rueda presionan
+	# y la vasija busca espacio para soplar; nunca empujar dentro del héroe.
+	var fraction := 0.66
+	if _is_puff():
+		fraction = 0.79
+	elif kind == "pilastron":
+		fraction = 0.73
+	elif kind == "tablizo":
+		fraction = 0.57
+	elif _scarab:
+		fraction = 0.52
+	var spacing := maxf(_half_width + 38.0, float(design.reach) * fraction)
+	var sign_to_target := signf(gap) if absf(gap) > 5.0 else _direction
+	target.x -= sign_to_target * spacing
+	var bounds := _pursuit_limits()
+	target.x = clampf(target.x, bounds.x, bounds.y)
+	if _scarab:
+		target.y = clampf(target.y - 60.0, 509.0, 563.0)
+	elif is_flyer():
+		# La tela mantiene su cota en la galería; no cruza dinteles para
+		# bajar a otro mecanismo ni se teletransporta al héroe.
+		var rise := 22.0 if _tactic == &"landing_guard" else 36.0
+		target.y = clampf(target.y - 135.0, _home.y - rise, _home.y + 32.0)
+	else:
+		target.y = position.y
+	return target
+
+
+func _air_steer(goal: Vector2, speed: float, delta: float) -> void:
+	var offset := goal - position
+	var desired := offset.limit_length(speed * delta) / maxf(delta, 0.001)
+	# Llegada amortiguada: frente al giro de Diego se frena antes de girar.
+	desired = desired.limit_length(sqrt(maxf(0.0, offset.length()) * 780.0))
+	velocity = velocity.move_toward(desired, 390.0 * delta)
+	var movement := velocity * delta
+	var bounds := _pursuit_limits()
+	if position.x < bounds.x:
+		movement.x = maxf(0.0, movement.x)
+	elif position.x > bounds.y:
+		movement.x = minf(0.0, movement.x)
+	else:
+		movement.x = clampf(position.x + movement.x, bounds.x, bounds.y) - position.x
+	var at := global_position + movement
+	if not _can_approach_sanctuary(at):
+		velocity = Vector2.ZERO
+		return
+	var hit := move_and_collide(movement)
+	if hit != null:
+		velocity = velocity.slide(hit.get_normal())
+
+
+func _ground_steer(goal_x: float, speed: float, delta: float) -> void:
+	if str(design.movement) == "anchor":
+		_advance_ground_movement(delta, 0.0)
+		return
+	var gap := goal_x - position.x
+	var requested := 0.0
+	if absf(gap) > 9.0:
+		var face := signf(gap)
+		var step := face * (_half_width + 10.0 + minf(absf(gap), speed * delta + 5.0))
+		# Independiente del estado CHASE: no caída a otro piso de puzle.
+		var foot := global_position + Vector2(step, 0)
+		if is_on_floor() and PATH.floor_at(self, foot) and _can_step(face, minf(absf(gap), speed * delta)):
+			requested = face * minf(speed, sqrt(absf(gap) * 880.0))
+	# Una frenada no autoriza el siguiente paso de inercia al vacío.
+	if is_on_floor() and absf(velocity.x) > 0.5:
+		var foot := global_position + Vector2(signf(velocity.x) * (_half_width + 10.0 + absf(velocity.x) * delta), 0)
+		if not PATH.floor_at(self, foot):
+			velocity.x = 0.0
+	_advance_ground_movement(delta, requested)
+
+
+func _roam(delta: float) -> void:
+	if ruins_memory > 0.0:
+		behaviour = Behaviour.CHASE
+		_face_toward(ruins_last_seen)
+		var target := _pursuit_target()
+		var speed := float(design.speed) * (0.65 if _react_left > 0.0 else 1.0)
+		if is_flyer():
+			_air_steer(target, speed, delta)
+		else:
+			_ground_steer(target.x, speed, delta)
+		return
+	if _ruins_homecoming:
+		behaviour = Behaviour.RETURN
+		var goal := _home if is_flyer() else Vector2(clampf(position.x, patrol.x, patrol.y), position.y)
+		if position.distance_to(goal) <= 10.0:
+			_ruins_homecoming = false
+			_return_idle = 0.0
+			behaviour = Behaviour.PATROL
+		else:
+			var before := position
+			if is_flyer():
+				_air_steer(goal, float(design.speed) * 0.82, delta)
+			else:
+				_face_toward(global_position + goal - position)
+				_ground_steer(goal.x, float(design.speed) * 0.82, delta)
+			_return_idle = _return_idle + delta if before.distance_to(position) < delta * 4.0 else 0.0
+			if _return_idle >= 0.85:
+				# Una pared, santuario o apoyo desaparecido impide retornar.
+				# Abandonar la orden, sin saltar al punto original.
+				_ruins_homecoming = false
+				_return_idle = 0.0
+				behaviour = Behaviour.PATROL
+				velocity.x = 0.0
+			return
+	behaviour = Behaviour.PATROL
+	if is_flyer():
+		flight_seconds += delta
+		_air_steer(flight_position(flight_seconds), float(design.speed), delta)
+		if absf(velocity.x) > 5.0:
+			_direction = signf(velocity.x)
+		return
+	# Patrulla solo sin objetivo/memoria; la aproximación anterior nunca
+	# se reduce a sesgar un seno ni a invertir en los puntos A/B.
+	if position.x <= patrol.x + 8.0 and _direction < 0.0:
+		_direction = 1.0
+	elif position.x >= patrol.y - 8.0 and _direction > 0.0:
+		_direction = -1.0
+	var dest := patrol.y if _direction > 0.0 else patrol.x
+	_ground_steer(dest, float(design.speed), delta)
+	if absf(velocity.x) < 2.0 and absf(dest - position.x) > 15.0 and is_on_floor():
+		# Solo invertir si hay un impedimento físico; evita oscilar por
+		# aceleración inicial o una frenada de persecución.
+		var probe := global_position + Vector2(_direction * (_half_width + 16.0), 0)
+		if not PATH.floor_at(self, probe) or is_on_wall():
+			_direction *= -1.0
 
 
 func _local_turn_available() -> bool:
@@ -162,79 +405,146 @@ func _tick_entrance(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if not active or not is_instance_valid(player):
 		return
+	if absf(player.global_position.x - global_position.x) > SIMULATION_RANGE:
+		if action != Action.ROAM or ruins_memory > 0.0 or not _attacks.is_empty():
+			reset_awareness()
+		return
 	_enter_grace = maxf(0.0, _enter_grace - delta)
+	if not entrance_ready:
+		_tick_entrance(delta)
+		return
 	if _tactic == &"landing_guard":
 		_stable_landing = _stable_landing + delta if player.is_on_floor() and not _player_on_moving_support() else 0.0
-	if action in [Action.TELL, Action.STRIKE]:
-		var unreadable := not _point_visible(_source()) or not _point_visible(_player_center())
-		if _scarab:
-			unreadable = unreadable or not _gallery_player() or not _point_visible(_gallery_end - Vector2(0, _height * 0.53))
-		if _tactic == &"landing_guard":
-			unreadable = unreadable or _player_on_moving_support()
-		if _is_puff() and action == Action.TELL and not _puff_path.is_empty():
-			unreadable = unreadable or not _point_visible(_puff_path[-1])
-		if _is_wave():
-			unreadable = unreadable or not _point_visible(_wave_end)
-		if _is_roll():
-			unreadable = unreadable or not _point_visible(_roll_end - Vector2(0, _height * 0.53))
-		if _is_leap() and not _leap_path.is_empty():
-			unreadable = unreadable or not _point_visible(_leap_path[-1] - Vector2(0,_height*.53))
-		if _is_ground_pulse():
-			unreadable = unreadable or not _point_visible(_pulse_left) or not _point_visible(_pulse_right)
-		# Saltar eleva la cámara en un lienzo compacto. Una onda cuyo
-		# aviso ya se ha leído no debe esfumarse al salir del plano bajo:
-		# termina físicamente su recorrido. _hit_point exige todavía
-		# que fuente y jugador sean visibles, incluso durante este vuelo.
-		if (_is_wave() or _is_ground_pulse() or _is_leap()) and (action == Action.STRIKE or duration - remaining >= 0.72):
-			unreadable = false
-		if unreadable:
-			_roll_armed = false
-			_roll_pending = false
-			_recover()
-	super._physics_process(delta)
+	clock += delta
+	_rest = maxf(0.0, _rest - delta)
+	remaining = maxf(0.0, remaining - delta)
+	_scan(delta)
+	var animated := false
+	match action:
+		Action.ROAM:
+			_roam(delta)
+			if _rest <= 0.0 and _eligible() and _local_turn_available():
+				_begin_tell()
+		Action.TELL:
+			_hold(delta)
+			if not _valid_target() or (_tactic == &"landing_guard" and _player_on_moving_support()):
+				_recover()
+			elif (not _point_visible(_source()) or not _point_visible(_player_center())) and not _late_visible_leap():
+				_recover()
+			elif ruins_memory <= 0.0:
+				_recover()
+			else:
+				if ruins_seen and not _roll_returning:
+					aimed_at = ruins_last_seen
+					_face_toward(aimed_at, true)
+				if remaining <= 0.0:
+					_begin_strike()
+		Action.STRIKE:
+			# Actualizar primero la pose del emisor (no modifica su cuerpo).
+			# Los demás ataques animan después del movimiento físico.
+			if kind == "tablizo":
+				_animate(delta)
+				animated = true
+			# Una vez comprometida, la física no persigue un nuevo objetivo.
+			# _hit_point exige fuente y jugador en cuadro en cada contacto.
+			_run_strike(delta)
+			if remaining <= 0.0:
+				_recover()
+		Action.RECOVER:
+			_reposition(delta)
+			if action == Action.RECOVER and remaining <= 0.0:
+				action = Action.ROAM
+				_rest = 0.24 + 0.10 * float(spawn_index % 4)
+				if encounter_role != &"":
+					_rest += 0.36
+	_advance_projectiles(delta)
+	if not animated:
+		_animate(delta)
+	if not _safe_from_passive_hit():
+		_check_contact()
+	_update_attack_drawing()
+
+
+func _late_visible_leap() -> bool:
+	# Si la cámara sube por un salto YA leído, completar esa acción local
+	# sin daño fuera de cuadro es más natural que congelarla en el aire.
+	return (_is_leap() or _is_wave() or _is_ground_pulse()) and duration - remaining >= 0.72
 
 
 func _begin_tell() -> void:
+	# La vuelta especial solo se inicia desde _reposition. Después de
+	# completarla/cancelarla, un ataque ordinario calcula un nuevo carril.
+	if _is_roll():
+		_roll_returning = false
 	super._begin_tell()
-	if _is_puff() or _is_wave() or _is_roll() or _is_leap() or _is_ground_pulse():
-		# La pausa de apoyos antes del ataque fija realmente el origen
-		# de su aviso. No sigue deslizando la parábola durante el gesto.
+	# Primer gesto y candidato privado para diagnóstico. No inmovilizar al
+	# héroe ni comprometer destino antes de que el cuerpo suelte/arranque.
+	aimed_at = ruins_last_seen
+	_face_toward(aimed_at)
+	if not is_flyer():
 		velocity.x = 0.0
-		if _is_puff():
-			_plan_puff()
-		elif _is_wave():
-			_plan_wave()
-		elif _is_leap():
-			_plan_leap()
-		elif _is_ground_pulse():
-			_plan_ground_pulse()
-		else:
+	_turn_left = 0.0
+	_prepare_plan()
+
+
+func _prepare_plan() -> void:
+	if _is_puff():
+		_plan_puff()
+	elif _is_wave():
+		_plan_wave()
+	elif _is_leap():
+		_plan_leap()
+	elif _is_ground_pulse():
+		_plan_ground_pulse()
+	elif _is_roll():
+		if not _roll_returning:
 			_plan_roll()
-		return
-	if not _scarab:
-		return
-	# Se fija el punto de llegada, no una persecución teledirigida.
-	_gallery_start = global_position
-	var x := clampf(player.global_position.x + 12.0 * _turn, PLAN.GALLERY_LIMITS.x, PLAN.GALLERY_LIMITS.y)
-	var y := clampf(player.global_position.y - 7.0, 509.0, 592.0)
-	_gallery_end = Vector2(x, y)
-	if not _point_visible(_gallery_end - Vector2(0, _height * 0.53)):
-		_recover()
-		return
-	# Primer aviso legible de la escena, incluso al volver de un farol.
-	# Las siguientes embestidas conservan su curva y reloj, sin repetir
-	# una explicación que puede interrumpir al lector de accesibilidad.
-	if not _scarab_first_hint:
-		_scarab_first_hint = true
-		var stage := get_parent() as ForestStage
-		stage.hint_requested.emit("Escarabajo: salta o espera en el nicho.")
+	elif _scarab:
+		_gallery_start = global_position
+		var x := clampf(aimed_at.x + 12.0 * _turn, PLAN.GALLERY_LIMITS.x, PLAN.GALLERY_LIMITS.y)
+		var y := clampf(ruins_last_feet.y - 7.0, 509.0, 592.0)
+		_gallery_end = Vector2(x, y)
+		# Freno/abortado si para llegar habría que entrar en una pared.
+		if not _clear(_source(), _gallery_end - Vector2(0, _height * 0.53)):
+			_recover()
+	elif kind == "tablizo":
+		_locked_lateral_origin = _horizontal_origin()
+		_beam_direction = _attack_ray(_locked_lateral_origin)
+		_locked_lateral_tip = _clip(_locked_lateral_origin, _locked_lateral_origin + _beam_direction * float(design.reach))
 
 
 func _begin_strike() -> void:
+	# Última observación desde el cuerpo real al soltar. No usar la
+	# posición a través de piedra ni un dato futuro ni fijar antes.
+	var seen_now := _observe_now()
+	if seen_now:
+		_remember_player()
+	elif not (_late_visible_leap() and ruins_memory > 0.0 and (not _point_visible(_player_center()) or not _point_visible(_source()))):
+		_recover()
+		return
+	if not _roll_returning:
+		aimed_at = ruins_last_seen
+		_face_toward(aimed_at, true)
+		if _turn_left > 0.00001:
+			_recover()
+			return
+	elif signf(ruins_last_seen.x - global_position.x) != _turn:
+		# La vuelta es por su propia calle, no una vuelta que atrapa.
+		_recover()
+		return
+	if seen_now and not _eligible():
+		_recover()
+		return
+	_plan_requires_view = seen_now
+	_prepare_plan()
+	_plan_requires_view = true
+	if action != Action.TELL:
+		return
 	super._begin_strike()
 	if _scarab:
 		duration = SCARAB_STRIKE
 		remaining = duration
+		_scarab_blocked = false
 	elif _is_wave():
 		duration = WAVE_DURATION
 		remaining = duration
@@ -243,6 +553,7 @@ func _begin_strike() -> void:
 	elif _is_leap():
 		_leap_tick = 1
 		velocity.y = LEAP_LAUNCH
+		_leap_vx = (_leap_path[-1].x - global_position.x) * float(Engine.physics_ticks_per_second) / float(maxi(1, _leap_path.size() - 1))
 	elif _is_ground_pulse():
 		_pulse_front_left = _pulse_origin
 		_pulse_front_right = _pulse_origin
@@ -251,11 +562,38 @@ func _begin_strike() -> void:
 		duration = ROLL_DURATION
 		remaining = duration
 		_roll_last_x = position.x
+		_roll_blocked = false
+
+
+func _horizontal_origin() -> Vector2:
+	if kind == "tablizo" and is_instance_valid(_visual):
+		var socket := _visual.throw_socket_world()
+		if socket.is_finite():
+			return socket
+	return super._horizontal_origin()
+
+
+func _run_strike(delta: float) -> void:
+	if kind != "tablizo":
+		super._run_strike(delta)
+		return
+	_hold(delta)
+	var u := clampf(1.0 - remaining / duration, 0.0, 1.0)
+	var from := _horizontal_origin()
+	# Dirección comprometida al emitir; solo origen anatómico y corte
+	# pueden variar. El haz físico pintado y la colisión son el mismo tramo.
+	# El frente luminoso viaja físicamente antes de completar la longitud.
+	# Así seguir la mirada hasta que dispara no vuelve inevitable el rayo.
+	var extent := float(design.reach) * clampf((duration - remaining) / 0.20, 0.0, 1.0)
+	var to := _clip(from, from + _beam_direction * extent)
+	_trace = PackedVector2Array([to_local(from), to_local(to)])
+	if not _struck and u > 0.10:
+		_struck = _hit_point(from, to, 20.0, from)
 
 
 func _gallery_path(u: float) -> Vector2:
 	# Trayectoria curvada que nace del reposo, desciende hacia el suelo y
-	# se estabiliza antes del regreso. Las muestras del aviso son las mismas.
+	# se estabiliza antes del regreso. Se compromete al despegar y no se modifica en vuelo.
 	return _gallery_start.lerp(_gallery_end, smoothstep(0.0, 1.0, u)) - Vector2(0, sin(PI * u) * 23.0)
 
 
@@ -270,7 +608,14 @@ func _body_strike(attack: String, u: float, delta: float) -> void:
 		super._body_strike(attack, u, delta)
 		return
 	var before := _source()
-	_travel_air(to_local(_gallery_path(u)) + position, 530.0, delta)
+	if not _scarab_blocked:
+		var previous_u := maxf(0.0, u - delta / duration)
+		var motion := _gallery_path(u) - _gallery_path(previous_u)
+		velocity = motion / delta
+		var hit := move_and_collide(motion)
+		_scarab_blocked = hit != null
+	else:
+		velocity = Vector2.ZERO
 	if not _struck:
 		# La cápsula del héroe es separada por su colisión (19px).
 		# La barrida debe reconocer el contacto antes de que la recuperación
@@ -291,6 +636,8 @@ func _hit_point(from: Vector2, to: Vector2, radius: float, source: Vector2) -> b
 
 
 func _check_contact() -> void:
+	if _tactic == &"landing_guard" and _player_on_moving_support():
+		return
 	if _point_visible(_source()) and _point_visible(_player_center()) and _enter_grace <= 0.0 			and (not _scarab or _gallery_player()):
 		super._check_contact()
 
@@ -301,43 +648,6 @@ func _animate(delta: float) -> void:
 		_align_scarab_art()
 	elif _is_roll():
 		_animate_roll(delta)
-
-
-func _draw_warning(attack: String, progress: float) -> void:
-	if _is_puff():
-		_draw_puff_warning()
-		return
-	if _is_wave():
-		_draw_lane(_wave_start, _wave_end, "wave")
-		return
-	if _is_leap():
-		_draw_leap_warning()
-		return
-	if _is_ground_pulse():
-		_draw_lane(_pulse_origin,_pulse_left,"wave")
-		_draw_lane(_pulse_origin,_pulse_right,"wave")
-		return
-	if _is_roll():
-		var h := Vector2(0.0, _height * 0.53)
-		_draw_lane(_roll_start - h, _roll_end - h, "roll")
-		return
-	if not _scarab:
-		super._draw_warning(attack, progress)
-		return
-	var path := PackedVector2Array()
-	for i in 13:
-		path.append(to_local(_gallery_path(float(i) / 12.0) - Vector2(0, _height * 0.53)))
-	for i in range(1, path.size(), 2):
-		draw_line(path[i - 1], path[i], CUE_SHADOW, 6.5, true)
-		draw_line(path[i - 1], path[i], CUE_COLOR, 3.2, true)
-	var tip := path[-1]
-	var back := path[-2].direction_to(tip) * 12.0
-	var arrow := PackedVector2Array([tip - back + back.orthogonal() * 0.55, tip, tip - back - back.orthogonal() * 0.55])
-	draw_polyline(arrow, CUE_SHADOW, 6.5, true)
-	draw_polyline(arrow, CUE_COLOR, 3.2, true)
-	# El anillo de destino permanece estático incluso con movimiento reducido.
-	draw_arc(tip, 12.0, 0.0, TAU, 22, CUE_SHADOW, 5.0, true)
-	draw_arc(tip, 12.0, 0.0, TAU, 22, CUE_COLOR, 2.4, true)
 
 
 func _is_puff() -> bool:
@@ -360,12 +670,14 @@ func _plan_leap() -> void:
 	# El salto anterior se trasladaba ~116px con reach=141; conservar
 	# esa distancia, no extender el cuerpo ni la embestida. El apoyo
 	# final debe admitir ambos pies y la cabeza no puede tocar un techo.
-	_leap_path = PATH.leap(self,global_position,_turn,float(design.reach)*0.84,LEAP_LAUNCH,LEAP_GRAVITY)
+	var gap := absf(aimed_at.x - global_position.x)
+	var distance := clampf(gap + 22.0, 58.0, float(design.reach) * 0.88)
+	_leap_path = PATH.leap(self, global_position, _turn, distance, LEAP_LAUNCH, LEAP_GRAVITY)
 	if _leap_path.is_empty():
 		_recover()
 		return
 	for at in _leap_path:
-		if not _point_visible(at - Vector2(0,_height*.53)):
+		if _plan_requires_view and not _point_visible(at - Vector2(0,_height*.53)):
 			_recover()
 			return
 
@@ -375,11 +687,12 @@ func _strike_leap(delta: float) -> void:
 	if _leap_tick < _leap_path.size():
 		# Movimiento del CharacterBody2D, con impulso y gravedad reales,
 		# no una interpolación de position ni un rumbo hacia Diego.
-		velocity.x = clampf((_leap_path[_leap_tick].x-global_position.x)/delta,-380.0,380.0)
+		velocity.x = _leap_vx
 		velocity.y += LEAP_GRAVITY * delta
 		move_and_slide()
 		_leap_tick += 1
 		if is_on_wall() or is_on_ceiling():
+			_leap_vx = 0.0
 			_leap_tick = _leap_path.size()
 	else:
 		velocity.x = 0.0
@@ -402,15 +715,8 @@ func _plan_ground_pulse() -> void:
 	_pulse_left = PATH.lane(self,foot,-1.0,reach,0.0)-rise
 	_pulse_right = PATH.lane(self,foot,1.0,reach,0.0)-rise
 	_pulse_live = false
-	if _pulse_left.distance_to(_pulse_right)<48.0 or not _point_visible(_pulse_left) or not _point_visible(_pulse_right):
+	if _pulse_left.distance_to(_pulse_right)<48.0 or (_plan_requires_view and (not _point_visible(_pulse_left) or not _point_visible(_pulse_right))):
 		_recover()
-
-
-func _draw_large_tell(attack: String, progress: float) -> void:
-	# La columna gigante tiene ya dos carreras de aviso verdaderas;
-	# no superponerle además el semiarco ni una raya simbólica pequeña.
-	if not _is_ground_pulse():
-		super._draw_large_tell(attack,progress)
 
 
 func _is_roll() -> bool:
@@ -419,11 +725,13 @@ func _is_roll() -> bool:
 
 func _plan_puff() -> void:
 	var skim := _tactic == &"sand_skim"
-	_puff_origin = _source() + Vector2(_turn * 15.0, -4.0)
+	_puff_origin = _visual.throw_socket_world()
+	if not _puff_origin.is_finite():
+		_puff_origin = _source() + Vector2(_turn * 15.0, -4.0)
 	var dt := 1.0 / float(Engine.physics_ticks_per_second)
 	var seconds := 0.60 if skim else 0.94
 	_puff_gravity = 180.0 if skim else 520.0
-	# La vasija escoge un arco y apunta al lugar visto una sola vez. El
+	# La vasija escoge la potencia con el dato visto al soplar. El
 	# rasante atraviesa una altura baja aunque Diego salte posteriormente.
 	var aim := aimed_at
 	aim.x = clampf(aim.x, _puff_origin.x - float(design.reach), _puff_origin.x + float(design.reach))
@@ -439,6 +747,10 @@ func _plan_puff() -> void:
 
 func _throw(attack: String) -> void:
 	if _is_puff() and attack == "puff":
+		var socket := _visual.throw_socket_world()
+		if socket.is_finite() and _clear(_puff_origin, socket):
+			_puff_origin = socket
+		_puff_path = PATH.ballistic(self, _puff_origin, _puff_launch, _puff_gravity, _puff_lifetime)
 		_add_projectile(_puff_origin, _puff_launch, _puff_gravity, _puff_lifetime, 15.0)
 		return
 	super._throw(attack)
@@ -451,7 +763,7 @@ func _plan_wave() -> void:
 	_wave_end = floor_end - Vector2(0.0, WAVE_HEIGHT)
 	_wave_front = _wave_start
 	_wave_live = false
-	if foot.distance_to(floor_end) < 40.0 or not _point_visible(_wave_end):
+	if foot.distance_to(floor_end) < 40.0 or (_plan_requires_view and not _point_visible(_wave_end)):
 		_recover()
 
 
@@ -485,7 +797,8 @@ func _pulse(attack: String, u: float) -> void:
 func _plan_roll() -> void:
 	_roll_start = global_position
 	_roll_origin = _roll_start
-	_roll_end = PATH.lane(self, _roll_start, _turn, float(design.reach), _half_width + 12.0)
+	var distance := clampf(absf(aimed_at.x - global_position.x) + 60.0, 90.0, float(design.reach))
+	_roll_end = PATH.lane(self, _roll_start, _turn, distance, _half_width + 12.0)
 	_roll_returning = false
 	_roll_pending = false
 	_roll_armed = _tactic == &"return_roll" and _roll_start.distance_to(_roll_end) >= 100.0
@@ -496,14 +809,16 @@ func _plan_roll() -> void:
 
 func _strike_roll(u: float, delta: float) -> void:
 	var before := _source()
-	var target := _roll_start.lerp(_roll_end, smoothstep(0.0, 1.0, u))
-	var horizontal := target.x - global_position.x
-	if not is_zero_approx(horizontal) and _can_step(signf(horizontal), absf(horizontal)):
+	var previous_u := maxf(0.0, u - delta / duration)
+	var horizontal := (_roll_end.x - _roll_start.x) * (smoothstep(0.0, 1.0, u) - smoothstep(0.0, 1.0, previous_u))
+	if not _roll_blocked and not is_zero_approx(horizontal) and _can_step(signf(horizontal), absf(horizontal)):
 		velocity.x = clampf(horizontal / delta, -430.0, 430.0)
 	else:
 		velocity.x = 0.0
 	velocity.y = minf(velocity.y + 1640.0 * delta, 900.0)
 	move_and_slide()
+	if is_on_wall():
+		_roll_blocked = true
 	# La cápsula se separa por contacto: reconocer sus dos radios y no
 	# sólo un intervalo entre centros que ya quedaron despenetrados.
 	if not _struck:
@@ -524,9 +839,11 @@ func _recover() -> void:
 		_roll_wait = RETURN_PAUSE
 		if not _roll_pending:
 			_roll_armed = false
+			_roll_returning = false
 	_wave_live = false
 	_pulse_live = false
 	super._recover()
+	_recovery_total = remaining
 	queue_redraw()
 
 
@@ -537,17 +854,18 @@ func _reposition(delta: float) -> void:
 		if _roll_wait > 0.0:
 			return
 		_roll_pending = false
-		var readable := _point_visible(_source()) and _point_visible(_player_center())
-		readable = readable and not player.dead and not player.celebrating and not _inside_sanctuary(player.global_position) 			and absf(player.global_position.x - global_position.x) < float(design.reach) + 100.0 			and absf(player.global_position.y - global_position.y) < 115.0 and _local_turn_available()
+		var readable := ruins_seen and _valid_target() and _point_visible(_source()) and _point_visible(_player_center())
+		readable = readable 			and absf(player.global_position.x - global_position.x) < float(design.reach) + 100.0 			and absf(player.global_position.y - global_position.y) < 115.0 and _local_turn_available()
 		if readable and is_on_floor():
 			var start := global_position
 			var direction := signf(_roll_origin.x - start.x)
 			var end := PATH.lane(self, start, direction, absf(_roll_origin.x - start.x), _half_width + 12.0)
-			if start.distance_to(end) >= 70.0 and _point_visible(end - Vector2(0, _height * 0.53)):
+			if start.distance_to(end) >= 70.0 and signf(ruins_last_seen.x - start.x) == direction and _point_visible(end - Vector2(0, _height * 0.53)):
 				_roll_start = start
 				_roll_end = end
 				_turn = direction
 				_direction = direction
+				_turn_left = 0.0
 				action = Action.TELL
 				duration = RETURN_NOTICE
 				remaining = duration
@@ -556,7 +874,13 @@ func _reposition(delta: float) -> void:
 				queue_redraw()
 				return
 		_roll_armed = false
-	super._reposition(delta)
+	# La recuperación ofrece apertura real. Después de la pausa mínima,
+	# recolocar ante Diego aún visible en vez de volver siempre a A.
+	var rested := _recovery_total - remaining
+	if rested < 0.60:
+		_hold(delta)
+	else:
+		_roam(delta)
 
 
 func _animate_roll(delta: float) -> void:
@@ -579,6 +903,17 @@ func _animate_roll(delta: float) -> void:
 
 func reset_awareness() -> void:
 	super.reset_awareness()
+	ruins_seen = false
+	ruins_memory = 0.0
+	ruins_last_seen = Vector2.ZERO
+	ruins_last_feet = Vector2.ZERO
+	ruins_perception_scans = 0
+	_scan_left = 0.0
+	_react_left = 0.0
+	_turn_left = 0.0
+	_ruins_homecoming = false
+	_return_idle = 0.0
+	behaviour = Behaviour.PATROL
 	_puff_path.clear()
 	_leap_path.clear()
 	_pulse_live = false
@@ -591,57 +926,6 @@ func reset_awareness() -> void:
 	_stable_landing = 0.0
 	_visual.rotation = 0.0
 	queue_redraw()
-
-
-func _draw_leap_warning() -> void:
-	if _leap_path.size()<3:
-		return
-	var height := Vector2(0,_height*.53)
-	for i in range(0,_leap_path.size()-1,4):
-		var a := to_local(_leap_path[i]-height)
-		var b := to_local(_leap_path[mini(i+2,_leap_path.size()-1)]-height)
-		draw_line(a,b,CUE_SHADOW,6.0,true)
-		draw_line(a,b,CUE_COLOR,2.8,true)
-	var end := to_local(_leap_path[-1])
-	# Pisada fijada: el marcador de llegada toca la piedra bajo el pie.
-	var landing := PackedVector2Array([end+Vector2(-13,-7),end+Vector2(-13,-2),end+Vector2(13,-2),end+Vector2(13,-7)])
-	draw_polyline(landing,CUE_SHADOW,6.0,true)
-	draw_polyline(landing,CUE_COLOR,2.8,true)
-
-
-func _draw_puff_warning() -> void:
-	# Muestrear la misma parábola del proyectil, hasta la primera piedra.
-	# La línea discontinua no se desplaza para seguir a Diego.
-	if _puff_path.size() < 3:
-		return
-	var stride := maxi(2, floori(float(_puff_path.size()) / 13.0))
-	for i in range(0, _puff_path.size() - 1, stride * 2):
-		var end := mini(i + stride, _puff_path.size() - 1)
-		draw_line(to_local(_puff_path[i]), to_local(_puff_path[end]), CUE_SHADOW, 6.0, true)
-		draw_line(to_local(_puff_path[i]), to_local(_puff_path[end]), CUE_COLOR, 2.8, true)
-	var tip := to_local(_puff_path[-1])
-	draw_arc(tip, 12.0, 0.0, TAU, 22, CUE_SHADOW, 5.0, true)
-	draw_arc(tip, 12.0, 0.0, TAU, 22, CUE_COLOR, 2.4, true)
-
-
-func _draw_lane(from: Vector2, to: Vector2, tag: String) -> void:
-	var a := to_local(from)
-	var b := to_local(to)
-	draw_dashed_line(a, b, CUE_SHADOW, 7.0, 13.0, true, true)
-	draw_dashed_line(a, b, CUE_COLOR, 3.2, 13.0, true, true)
-	var direction := a.direction_to(b)
-	for i in [0.35, 0.72, 1.0]:
-		var at := a.lerp(b, i)
-		var rear := at - direction * 11.0
-		var normal := direction.orthogonal() * (8.0 if tag == "wave" else 6.0)
-		var chevron := PackedVector2Array([rear + normal, at, rear - normal])
-		draw_polyline(chevron, CUE_SHADOW, 6.0, true)
-		draw_polyline(chevron, CUE_COLOR, 2.6, true)
-	if tag == "roll":
-		# Marca final fija: la vuelta se dibujará sólo tras la pausa y
-		# su propio aviso, nunca como amenaza permanente de dos lados.
-		draw_line(b - Vector2(0, 11), b + Vector2(0, 11), CUE_SHADOW, 5.5, true)
-		draw_line(b - Vector2(0, 11), b + Vector2(0, 11), CUE_COLOR, 2.4, true)
 
 
 func _draw() -> void:

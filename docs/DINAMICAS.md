@@ -25,6 +25,21 @@ para dejar libre la ruta de lianas. [Ficha v2](dinamicas/acabado_mecanismos_bosq
 
 [Especificación v2](specs/gameplay/01-bosque-fauna-v2.md) · [Ficha](dinamicas/fauna_inteligente_bosque_v2.json) · [Alcance anatómico](dinamicas/alcance_anatomico_bosque.json) · [Resultados y pendientes](pruebas/bosque-fauna-inteligente/RESULTADOS.md). Cinco especies con decisiones, alcance físico por talla y lengua desde la boca; mantiene el reparto y las rutas. Revisión en rama, sin fusionar.
 
+## Bosque y Ruinas · persecución reactiva (23-12-2026)
+
+La persecución es locomoción física y reactiva, no el vaivén A–B
+con la bandera de detección activada. La criatura aprovecha su
+apoyo, rango y anatomía, reacciona al cambio de rumbo y vuelve a
+perseguir al terminar la apertura de recuperación si sigue viendo a
+Diego. El terreno y los refugios prevalecen; los ataques ya
+comprometidos no cambian de destino mágicamente. La preparación se
+lee en el cuerpo, sin dianas ni trazas anticipadas.
+[Contrato común](specs/gameplay/fauna-persecucion-reactiva.md) ·
+[Bosque](specs/gameplay/01-bosque-fauna-v2.md) ·
+[Ruinas](specs/gameplay/03-ruinas-fauna-v3.md) ·
+[Diagnóstico integrado](pruebas/fauna-persecucion-reactiva/RESULTADOS.md).
+Esta revisión no cambia otros biomas, jefes o controles.
+
 ## Identidad jugable de los ocho mundos · 0.35
 
 [Diseño, progresión y evidencias](worlds/dinamicas-ocho-mundos-035.md). Cada mundo distingue una acción, no solo el decorado. No se añaden fases, botones ni secretos.

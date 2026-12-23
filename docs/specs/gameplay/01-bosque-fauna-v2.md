@@ -1,6 +1,8 @@
-# Bosque Esmeralda · Fauna inteligente, ataques naturales y lectura por animación (v3)
+# Bosque Esmeralda · Fauna inteligente, ataques naturales y lectura por animación y persecución continua (v4)
 
 **Estado:** revisión v3 solicitada por Ramón el 23/12/2026 a las 15:46 CET, tras probar la v2 (PR #20, ya integrada en main). **Implementación v3 autorizada por Ramón a las 15:51 CET directamente en main («Realiza los cambios sobre main»).** [Validación y límites de la v3](../../pruebas/bosque-fauna-v3/RESULTADOS.md). La v2 aprobada a las 12:10 CET queda en el historial Git. [Evidencias de aquella implementación y pendientes](../../pruebas/bosque-fauna-inteligente/RESULTADOS.md).
+**Revisión v4 autorizada a las 18:37 CET (23/12/2026):** Ramón observa en el juego que las criaturas siguen recorriendo de A a B sin perseguir a Diego a pesar de las revisiones anteriores. Corregir lógica y movimiento reales, no limitarse a documentación. Esta revisión incorpora el [contrato común de persecución reactiva](fauna-persecucion-reactiva.md); prevalece cuando una redacción histórica v2/v3 le contradiga. Auditoría de partida: main af227f1eeae420dcd53276200c42d4e3c2598a65.
+
 **Fecha:** 23/12/2026. **Referencia de revisión:** `origin/main` `9c72da289ee9b7fd67630586df74e1fbd84f5154` (Super Diego 0.45).
 **Alcance:** enemigos normales de las aventuras 1-1, 1-2 y 1-3. Nudor y el resto de mundos quedan fuera. Complementa [01-bosque.md](01-bosque.md), preservando sus mecanismos y rutas; la política de lectura del ataque de §0 sustituye cualquier indicación incompatible.
 
@@ -32,17 +34,57 @@ Inspiración de alto nivel: precisión y lectura por silueta, animación y movim
 | `_forest_perceive()`, `_forest_scan()`, `_forest_react()` distinguen visión, memoria, NOTICE, CHASE, RETURN y terreno. | La detección es útil internamente; cualquier glifo, cartel o efecto de haber sido visto rompe la lectura clásica. | Mantener percepción y memoria discretas; expresar comportamiento con ojos, cabeza, cuerpo y desplazamiento. Revisar también el render de la clase base y las fichas de `fauna_01_02.gd`, incluidas entradas y perfiles grandes, para que ningún aviso heredado reaparezca. |
 | La v2 incorporó anatomía de Lengüín, talla y rango, territorios, turnos y refugios de lianas. | Son mejoras que no deben perderse al cambiar la lectura del ataque. | Preservar todos los contratos de alcance, origen, colisión, pausa, contrajuego, progresión y aislamiento. Contrastar el árbol actual, no reintroducir los problemas del diagnóstico histórico v2. |
 
+### 2.1. Evidencia y decisión v4: observar no equivale a perseguir
+
+La v3 ya tenía detección y decisión, pero _forest_tick() llamaba a
+_reposition() durante toda la recuperación, arrastrando a las criaturas
+a su origen aunque siguieran viendo a Diego. La locomoción de algunas
+especies se detenía demasiado pronto o dependía de la patrulla original.
+En cinco plazas jugables aisladas sin cambiar apoyos ni colisiones,
+dirigiendo a Diego con sus mandos después del primer golpe, el actor
+observó al jugador durante la recuperación pero:
+
+- Lengüín 1-1 x8640: 0 px hacia Diego.
+- Velaluz 1-1 x16640: 180 px de retirada hacia el origen.
+- Bananeco 1-1 x9430: sólo 6 px hacia Diego, hasta su origen, no por el jugador.
+- Avellanín 1-2 x21100: 0 px hacia Diego.
+- Trompiz 1-3 x29360: 199 px de retirada hacia el origen.
+
+El contrato v4 separa **decisión de ataque y locomoción**. Percibir
+legítimamente a Diego obliga a sustituir el paseo A/B por un desplazamiento
+reactivo medible cuando su anatomía y camino lo permiten; no basta con
+orientarse, declarar CHASE, variar el disparo o calcular una diana privada.
+Si Diego se aleja, el animal se aproxima, y si cambia de lado, frena y
+rectifica el rumbo dentro de su apoyo. Puede parar a distancia de ataque,
+retroceder para defender su espacio o esperar durante la preparación,
+el ataque ya comprometido y el primer tramo vulnerable de recuperación.
+El resto del rearme sigue el último objetivo observado a paso moderado
+**sin adelantar el siguiente ataque ni causar daño nuevo por perseguir**.
+Sólo si pierde objetivo agota la memoria y vuelve a su zona o descansa;
+no regresar automáticamente a A, ni quedarse atascado en RETURN por
+una madera o un farol inaccesibles. Un nuevo avistamiento siempre puede
+reiniciar la aproximación sin esperar llegar a A/B.
+
+La adquisición incluye línea de visión, cámara y escucha cercana; el
+seguimiento de una criatura que ya ha visto a Diego mantiene una banda
+algo más amplia para evitar perderlo por unas pocas píxeles de desplazamiento.
+La banda de seguimiento nunca elimina el raycast ni amplía alcance
+ofensivo, turno, protección de entradas, faroles, portones o lianas.
+La percepción se refresca a 10 Hz; la locomoción usa las muestras
+legítimas con movimiento físico a cada paso. No extrapolar el movimiento
+a una trayectoria exacta de acierto.
+
 ## 3. Modelo de decisión común, con personalidad por especie
 
 Implementar un perfil **exclusivo** de world_01 (escenas 1-1/1-2/1-3). Preferir un módulo dedicado que use las capacidades existentes de `BiomeEnemy`; las otras 35 especies, los ocho guardianes y las galerías quedan con su conducta anterior. No introducir pathfinding global ni un modelo generativo en ejecución. Máquina de estados controlable y reproducible:
 
 1. **Explora/patrulla:** solo cuando no detecta a Diego; conservar sector inicial, soportes y fauna progresiva. Mirada/respiración distintas, sin recorrer rutas idénticas independientemente de lo que hace el jugador.
 2. **Detecta:** línea de visión desde cabeza/ojos al cuerpo real de Diego, con raycast de terreno y protección de faroles/claros. Foco frontal configurable y reacción cercana por pasos visibles o ruido del movimiento, siempre con obstáculos respetados. Si Diego se esconde, no leer su posición a través de troncos, lianas, plataformas ni puertas.
-3. **Investiga/posiciona:** reacción natural de 0,18–0,30 s mediante giro de ojos/cabeza, postura y desplazamiento, sin ningún anuncio de detección; guardar última posición observada durante 0,7–1,2 s. Perseguir solo en el territorio autorizado. Escoger suelo, rama, altura, distancia o lado apropiado. Enemigo terrestre frena antes de precipicios, no atraviesa sólidos, no salta obstáculos que no sabe salvar. Enemigo de copa no abandona el árbol arbitrariamente. Si no puede alcanzar una posición segura, esperar y regresar.
+3. **Investiga/posiciona:** reacción natural de 0,18–0,30 s mediante giro de ojos/cabeza, postura y desplazamiento, sin ningún anuncio de detección; guardar última posición observada durante 0,7–1,2 s. Perseguir solo en el territorio autorizado. En la reacción inicial puede empezar a aproximarse con aceleración, sin iniciar todavía ataque. Escoger suelo, rama, altura, distancia o lado apropiado. Mientras Diego siga visible, actualizar el destino de locomoción y corregir rumbo continuamente; el paseo A/B no prevalece sobre la observación. Enemigo terrestre frena antes de precipicios, no atraviesa sólidos, no salta obstáculos que no sabe salvar. Enemigo de copa no abandona el árbol arbitrariamente. Si no puede alcanzar una posición segura, esperar y regresar.
 4. **Elige ataque:** usar distancia horizontal/vertical, velocidad del jugador, dirección, visibilidad, apoyo, montura y espacio libre para escoger una familia de acción. No mirar botones ni predecir futuras pulsaciones. Usar prioritariamente posición observada; en 1-1, anticipación de posición cero. En 1-2/1-3 se admite únicamente una corrección local basada en velocidad visible, ≤0,20 s y ≤45 px, sin resolver intercepciones perfectas. Si no hay rango útil, recolocar o esperar; no forzar un disparo.
 5. **Prepara y apunta:** durante la animación viva se recalcula la intención según observaciones alcanzables a la cadencia de percepción, corrigiendo suavemente mirada, torso, mano o inclinación. No hay `fixed_warning` que obligue a congelar un objetivo antes de la ejecución: tomar la última posición visible válida en el evento anatómico de compromiso, con el giro y la orientación que permitan los límites reales del animal. Si Diego se oculta, cambia de altura o queda fuera de rango antes de ese evento, cancelar/recolocar de forma natural. Mantener el margen de reacción de §5 sin pausas artificiales.
 6. **Ataca:** en la salida de la mano, apertura/extensión de lengua, aleteo de lanzamiento o primera zancada comprometida, derivar velocidad y dirección de la pose real, rango, potencia y espacio disponible. El objeto sigue gravedad/inercia; el cuerpo recorre una trayectoria con colisión, aceleración/frenado y giro limitado, jamás persecución mágica ni ajuste del destino para garantizar daño. Una esquiva tras el compromiso debe seguir siendo válida. El terreno, límites del soporte y zonas protegidas pueden cortar el ataque; no se dibuja su ruta futura.
-7. **Recupera:** ventana real y visible de contraataque. Solo rearmar después de recuperar; conservar pisotón y objetos de Diego, inmunidad/daño normal, no segundo daño incidental durante una única animación. Volver suavemente al último apoyo o territorio; no teletransporte.
+7. **Recupera:** ventana real y visible de contraataque. Solo rearmar después de recuperar; conservar pisotón y objetos de Diego, inmunidad/daño normal, no segundo daño incidental durante una única animación. Primero asentar el cuerpo o recobrar altura desde su posición actual; tras una ventana de contraataque real, volver a acercarse al objetivo observado dentro del mismo territorio, sin atacar hasta cumplir toda la recuperación. Regresar al origen únicamente al perder objetivo. No teletransporte ni retirada automática aunque Diego siga delante.
 8. **Pierde objetivo/descansa:** si Diego sale de zona, queda protegido o se aleja, abandonar persecución; nunca atacar desde fuera de cámara, reaparecer causando daño, ni seguirlo a través de un farol. Reanudación y giro naturales, sin oscilación izquierda-derecha por ruido (histéresis 0,15–0,25 s).
 
 **Equidad:** programar ataques «inteligentes» en la selección y el posicionamiento, no ataques perfectos imposibles de esquivar. No ametrallar, no encadenar dos ataques que tapen la única salida, y no usar información detrás de obstáculos. La coordinación por turnos existente debe reservar un carril seguro y un intervalo de respiración. Una criatura que solo patrulla fuera de detección es correcta; que patrulle igual cuando ve a Diego, no.
@@ -100,20 +142,21 @@ Implementar comportamiento nuevo por perfiles de Bosque, conservar la API existe
 
 ## 9. Plan de implementación posterior a aprobación
 
-**Esta revisión solo modifica el documento en main. Para este encargo documental no ejecutar el plan, crear ramas, cambiar código, arte, pruebas ni versión, o generar un APK por esta revisión. La implementación de v3 queda pendiente de una orden posterior de Ramón; no afecta a las compilaciones ya en curso por otros cambios.** Cuando lo autorice, la instrucción más reciente sobre rama/main prevalece; no crear una rama automáticamente por la v2. Si pide directamente main, sincronizarlo, registrar SHA, trabajar sobre el main real y publicar allí únicamente tras pruebas.
+**Contexto histórico:** la petición documental inicial de v3 sólo autorizaba el documento; la v3 se implementó por orden posterior de Ramón. El encargo v4 del 23/12 a las 18:37 autoriza modificar jugabilidad y estas especificaciones para corregir la persecución que persiste. La instrucción más reciente sobre rama/main prevalece; no crear una rama automáticamente por la v2. Si pide directamente main, sincronizarlo, registrar SHA, trabajar sobre el main real y publicar allí únicamente tras pruebas.
 
 1. Auditoría en el juego de las cinco especies, de las notificaciones de detección, señales heredadas, geometría de ataque y poses actuales. Capturar clips de referencia de antes del ataque y fotograma de salida. Registrar inventario, ficha de arte v2 y validación `--actual`.
 2. Separar visualización jugable de percepción y geometría internas. Retirar render predictivo, avisos de detección, bloqueos del objetivo anticipados y su equivalente en fichas/tutoriales interactivos. Revisar `_forest_draw_warning`, `forest_plan_locked`, `_forest_warning_path`, `fixed_warning`, render de clase base y estados NOTICE; no borrar colisiones ni el dibujo de objetos reales. Restringir a world_01.
 3. Perfiles de cada criatura, replanificación hasta ejecución según pose/rango y movimiento observado; movimiento aéreo y carrera con límites físicos, no un destino exacto mostrado. Ensayar cambios de lado, salto, cobertura, espera y retirada. No abandonar anatomía/rango v2, ni cambiar HP, censo o territorios.
 4. Si las poses actuales no bastan, producir poses originales de calidad de la remasterización y animaciones propias. No sustituir por figuras o iconos. Ajustar origen y sincronización de la mano, lengua, alas, pezuñas y contacto real. Revisión visual a resolución móvil.
 5. Validar aprendizaje, 1-1/1-2/1-3, lianas, Ramón, refugios, entradas, portones de salida si ya están en main y ritmo de fases. Pruebas a 30/60 con fauna y daño activos, entradas táctiles reales, sonido mudo y escala de grises; distinguir emulador de teléfono físico.
-6. Ejecutar regresiones, comparar capturas/clip y perfil base/candidato, registrar resultados y limitaciones, crear commits explícitos dentro del alcance autorizado; si se pide main, verificar su SHA remoto final. No publicar APK como validado hasta realizar compilación, instalación y juego en emulador del SHA exacto. Windows cuando esté disponible.
+6. Ejecutar regresiones, comparar capturas/clip y perfil base/candidato, registrar resultados y limitaciones, crear commits explícitos dentro del alcance autorizado; si se pide main, verificar su SHA remoto final. Distinguir APK rápido compilado/firmado de una validación jugable completa. Por orden posterior del 23/12 a las 18:03, ejecutar la suite completa de CI exclusivamente cuando Ramón lo indique, no automáticamente con cada push. Las comprobaciones focales locales necesarias para la corrección no acreditan emulador ni teléfono físico.
 
 ## 10. Criterios de aceptación verificables
 
 | Prueba | Criterio obligatorio |
 |---|---|
 | Detección/cambio de posición | Cada una de las cinco especies: Diego izquierda/derecha, cerca/lejos, a distinta altura y detrás de obstáculo; mínimo 4 situaciones por especie. Registrar detección, estado elegido, objetivo, recorrido y latencia. Visión bloqueada no causa golpe. Dos posiciones físicamente alcanzables distintas producen destinos/alcance distintos; criatura sin apoyo cambia de táctica, no teletransporta. |
+| Persecución locomotora v4 | En escenas reales, iniciar a Diego una sola vez en una posición libre/apoyada y moverlo por sus controles a ambos lados, alejarlo, frenarlo, ocultarlo e invertir el movimiento. Muestrear posiciones reales de enemigo/Diego, velocidad, separación horizontal, apoyos y desplazamiento hacia objetivo durante ROAM y RECOVER. En un carril libre debe cerrar de forma medible la distancia o avanzar hacia el objetivo móvil tras la reacción/rearme, rectificar dirección sin regresar a extremos A/B, respetar el margen de ataque y perder objetivo sin atravesar sólidos/faroles. Comparar ambos lados y al menos un cruce en la misma ejecución para cada locomoción móvil con paso físico disponible. Bananeco: si la ruta de ramas impide cruzar en un solo ensayo, medir recorrido real hacia ambas orientaciones en dos muestras, conservando el arco de su rama; documentar la restricción. Un estado CHASE o un lanzamiento por sí solos no son prueba. Ejecutar test_forest_fauna_pursuit.gd a 30/60, más las regresiones de ataques y cruces de liana. |
 | Reacción y juego justo | Cambiar de lado, saltar o frenar a mitad y cerca del final de la preparación. El animal ajusta el gesto y el intento de ataque a la última posición visible, o cancela si no llega a orientarse. Después de la suelta/arranque, una esquiva sigue siendo efectiva: no se retargetea el proyectil ni se gira el cuerpo de forma antinatural. Al menos dos secuencias por especie dependen del jugador y no del reloj. |
 | Ausencia de HUD táctico | Inspeccionar fotogramas de patrulla, primera detección, preparación, ataque y recuperación de cada especie y talla a 1280×720 y 640×360, en color, gris, mudo y con movimiento reducido. Cero exclamaciones, textos, iconos de detección, trazas de trayectoria, retículas, conos, áreas de impacto, destinos, carriles o sombras predictivas antes de ejecutar. Sí fruta real en mano, aleteo, giro, señales de apoyo y contacto; ninguna etiqueta ni capa equivalente heredada. Revisar también las transiciones con lianas y Ramón. |
 | Bananeco/Velaluz: compromiso físico | Repetir con posiciones iniciales iguales, variando la última maniobra 0,20–0,35 s antes de la suelta/picado. Si la nueva situación sigue alcanzable, el ataque sale con dirección/potencia físicamente distinta; si no, se cancela/se recoloca. Contrastar una desviación posterior a la suelta con impulso idéntico: plátano mantiene gravedad y velocidad, vuelo conserva inercia y no recaptura a Diego. No exigir acertar a ±3 px de una coordenada, ni leer el plan privado para decidir el gesto del conductor. La geometría interna sí puede registrarse como diagnóstico separado. |
@@ -127,4 +170,4 @@ Pruebas de partida: `test_forest_fauna_sizes.gd`, `test_forest_fauna_mount_size.
 
 ## 11. Definición de terminado
 
-Las cinco especies ven dónde está Diego y escogen una acción distinta cuando cambia su situación; dejan de «ir de punto A a B» sin reaccionar. Diego nunca ve que fue detectado ni una predicción de qué trayectoria seguirá el golpe. La preparación corporal y el ataque real son legibles y esquivables. El mono y los voladores reaccionan a los cambios durante la preparación, sin un destino prefijado ni correcciones mágicas tras comprometerse. Los grandes realmente llegan más lejos que los pequeños. Lengüín no separa lengua y cuerpo en ningún cambio de orientación/talla/pose. Las tres aventuras mantienen sus identidades, secretos, Ramón, llaves y faroles, sin degradar rendimiento ni calidad gráfica de la remasterización. Evidencias disponibles para revisión de Ramón; el código no cambia hasta su autorización y posteriormente se sigue la instrucción de publicación que dé.
+Las cinco especies ven dónde está Diego y escogen una acción distinta cuando cambia su situación; la trayectoria física cambia según se acerque, aleje o cambie de lado. El contrato de persecución locomotora v4 debe superarse, no sólo la prueba de puntería previa. Dejan de «ir de punto A a B» sin reaccionar y no fuerzan regreso al origen durante cada rearme visible. Diego nunca ve que fue detectado ni una predicción de qué trayectoria seguirá el golpe. La preparación corporal y el ataque real son legibles y esquivables. El mono y los voladores reaccionan a los cambios durante la preparación, sin un destino prefijado ni correcciones mágicas tras comprometerse. Los grandes realmente llegan más lejos que los pequeños. Lengüín no separa lengua y cuerpo en ningún cambio de orientación/talla/pose. Las tres aventuras mantienen sus identidades, secretos, Ramón, llaves y faroles, sin degradar rendimiento ni calidad gráfica de la remasterización. Evidencias disponibles para revisión de Ramón en [resultados v4](../../pruebas/bosque-fauna-v4/RESULTADOS.md); cualquier ampliación futura conserva este contrato y sigue la autorización y la instrucción de publicación que dé.

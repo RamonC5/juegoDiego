@@ -120,7 +120,7 @@ static func profile(stage: ForestStage, index: int, design: Dictionary) -> Dicti
 			"habitat": "air", "movement": "glide", "attack": "dive",
 			"windup": 1.25, "recovery": 2.65, "reach": 188.0, "speed": 82.0,
 			"height": 56.0, "half_width": 31.0, "faces_left": false,
-			"warning": "Frena en el aire y señala un descenso corto antes de lanzarse.",
+			"warning": "Aletea hacia Diego y retrae las alas antes de lanzarse.",
 			"counter": "Salta su vuelo rasante, retrocede o espera en la entrada a la cámara.",
 			"color": Color("e6c88c")
 		}, true)
@@ -139,11 +139,11 @@ static func profile(stage: ForestStage, index: int, design: Dictionary) -> Dicti
 			return result.merged({"ruins_tactic": &"sand_skim", "reach": 132.0,
 				"movement": "anchor" if phase == 1 and index == 1 else result.movement,
 				"windup": maxf(1.12, float(result.windup)), "recovery": maxf(2.05, float(result.recovery)),
-				"warning": "Soplo raso de polvo: una trayectoria corta sale del pico.",
+				"warning": "Baja el pico y emite un soplo bajo de polvo.",
 				"counter": "Salta por encima del soplo bajo o espera a que se disipe."}, true)
 		return result.merged({"ruins_tactic": &"sand_loft", "windup": maxf(0.98, float(result.windup)),
-			"warning": "El pico anuncia la curva fija del polvo antes de soplar.",
-			"counter": "Lee el arco y espera o cambia de lado antes de que caiga."}, true)
+			"warning": "Alza el pico, toma aire y suelta el polvo.",
+			"counter": "Lee el gesto del pico; espera o cambia de lado cuando suelta el polvo."}, true)
 	# Después del gran Pilastrón de alta presencia, un único ejemplar
 	# de tamaño intermedio lanza una onda frontal, no otro golpe doble
 	# a ambos lados. Conserva el cuerpo y el pisotón de la misma plaza.
@@ -158,8 +158,8 @@ static func profile(stage: ForestStage, index: int, design: Dictionary) -> Dicti
 	# y plazas ordinarias, incluso las dos repisas de altura nueva.
 	if str(result.id) == "dunizco":
 		return result.merged({"ruins_tactic": &"fixed_leap", "windup": maxf(0.98,float(result.windup)),
-			"warning": "Flexiona las patas y señala la llegada sobre piedra.",
-			"counter": "Espera fuera de su arco o salta antes de que llegue."},true)
+			"warning": "Orienta la cabeza hacia Diego y flexiona las patas antes de despegar.",
+			"counter": "Retrocede, salta por encima o espera su recuperación."},true)
 	# La columna histórica (incluida la gigante de 116) conserva su
 	# golpe bilateral, pero el aviso dibuja ambos apoyos verdaderos.
 	if str(result.id) == "pilastron":
@@ -176,7 +176,7 @@ static func profile(stage: ForestStage, index: int, design: Dictionary) -> Dicti
 		var returning := phase == 3 and index == int(stage.get_meta(MEDIUM, -1))
 		return result.merged({"ruins_tactic": &"return_roll" if returning else &"fixed_roll",
 			"windup": maxf(1.15, float(result.windup)), "recovery": maxf(2.25, float(result.recovery)),
-			"warning": "El disco señala una calle de piedra y frena antes de seguir.",
-			"counter": "Salta el carril fijado. El disco mediano avisa otra vez antes de regresar."
-				if returning else "Salta el carril fijado o pasa durante el descanso."}, true)
+			"warning": "Se orienta hacia Diego e inclina el núcleo antes de tomar impulso.",
+			"counter": "Salta sobre el disco. El mediano frena y toma nuevo impulso antes de regresar."
+				if returning else "Salta sobre el disco o pasa durante el descanso."}, true)
 	return result

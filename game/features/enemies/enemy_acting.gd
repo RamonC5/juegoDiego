@@ -18,6 +18,12 @@ const THROW_SOCKETS := {
 		Vector2(141.0, 16.5) / Vector2(179.0, 178.0)],
 	"avellanin": [Vector2(143.5, 105.5) / Vector2(172.0, 156.0),
 		Vector2(151.5, 46.5) / Vector2(178.0, 169.0)],
+	# Ruinas: orificio del pico de barro (reposo/gesto) y ranura
+	# oscura del emisor de tela. Medidos sobre los recortes finales.
+	"arcilon": [Vector2(242.5, 50.5) / Vector2(256.0, 230.0),
+		Vector2(170.5, 54.5) / Vector2(178.0, 163.0)],
+	"tablizo": [Vector2(221.5, 90.5) / Vector2(256.0, 225.0),
+		Vector2(156.5, 66.5) / Vector2(178.0, 144.0)],
 }
 # Índice, ancho y alto opacos del gesto (alfa > 18%), Hz de respiración,
 # Hz de vuelo/nado o zancada en px. Las dos últimas columnas son los ojos

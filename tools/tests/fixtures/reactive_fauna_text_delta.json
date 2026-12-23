@@ -1,0 +1,133 @@
+{
+  "base": "af227f1eeae420dcd53276200c42d4e3c2598a65",
+  "profiles": {
+    "arcilon|sand_loft|": {
+      "before": {
+        "warning": "El pico anuncia la curva fija del polvo antes de soplar.",
+        "counter": "Lee el arco y espera o cambia de lado antes de que caiga."
+      },
+      "after": {
+        "warning": "Alza el pico, toma aire y suelta el polvo.",
+        "counter": "Lee el gesto del pico; espera o cambia de lado cuando suelta el polvo."
+      }
+    },
+    "arcilon|sand_skim|": {
+      "before": {
+        "warning": "Soplo raso de polvo: una trayectoria corta sale del pico.",
+        "counter": "Salta por encima del soplo bajo o espera a que se disipe."
+      },
+      "after": {
+        "warning": "Baja el pico y emite un soplo bajo de polvo.",
+        "counter": "Salta por encima del soplo bajo o espera a que se disipe."
+      }
+    },
+    "dunizco|fixed_leap|": {
+      "before": {
+        "warning": "Flexiona las patas y señala la llegada sobre piedra.",
+        "counter": "Espera fuera de su arco o salta antes de que llegue."
+      },
+      "after": {
+        "warning": "Orienta la cabeza hacia Diego y flexiona las patas antes de despegar.",
+        "counter": "Retrocede, salta por encima o espera su recuperación."
+      }
+    },
+    "tablizo||": {
+      "before": {
+        "warning": "Frena su péndulo y marca con una línea fija dónde saldrá el rayo.",
+        "counter": "Sal de la línea antes del destello: el rayo no corrige el rumbo."
+      },
+      "after": {
+        "warning": "Frena su tela, mira hacia Diego y emite desde la ranura.",
+        "counter": "Apártate al tensar la tela: el rayo no corrige el rumbo tras salir."
+      }
+    },
+    "pilastron|ground_pulse|": {
+      "before": {
+        "warning": "Afirma los pies: dos ondas de polvo se extienden a ras del suelo.",
+        "counter": "Salta el ancho de las dos ondas; puedes pasar al terminar."
+      },
+      "after": {
+        "warning": "Afirma los pies: dos ondas de polvo se extienden a ras del suelo.",
+        "counter": "Salta el ancho de las dos ondas; puedes pasar al terminar."
+      }
+    },
+    "tablizo|landing_guard|": {
+      "before": {
+        "warning": "Frena su péndulo y marca con una línea fija dónde saldrá el rayo.",
+        "counter": "Sal de la línea antes del destello: el rayo no corrige el rumbo."
+      },
+      "after": {
+        "warning": "Frena su tela, mira hacia Diego y emite desde la ranura.",
+        "counter": "Apártate al tensar la tela: el rayo no corrige el rumbo tras salir."
+      }
+    },
+    "dunizco||scarab": {
+      "before": {
+        "warning": "Frena en el aire y señala un descenso corto antes de lanzarse.",
+        "counter": "Salta su vuelo rasante, retrocede o espera en la entrada a la cámara."
+      },
+      "after": {
+        "warning": "Aletea hacia Diego y retrae las alas antes de lanzarse.",
+        "counter": "Salta su vuelo rasante, retrocede o espera en la entrada a la cámara."
+      }
+    },
+    "pilastron|front_wave|": {
+      "before": {
+        "warning": "Afirma los pies y alza los puños: pasa una onda por delante.",
+        "counter": "Salta una vez sobre el frente; detrás de la onda vuelve el paso seguro."
+      },
+      "after": {
+        "warning": "Afirma los pies y alza los puños: pasa una onda por delante.",
+        "counter": "Salta una vez sobre el frente; detrás de la onda vuelve el paso seguro."
+      }
+    },
+    "solrueda|fixed_roll|": {
+      "before": {
+        "warning": "El disco señala una calle de piedra y frena antes de seguir.",
+        "counter": "Salta el carril fijado o pasa durante el descanso."
+      },
+      "after": {
+        "warning": "Se orienta hacia Diego e inclina el núcleo antes de tomar impulso.",
+        "counter": "Salta sobre el disco o pasa durante el descanso."
+      }
+    },
+    "solrueda|return_roll|": {
+      "before": {
+        "warning": "El disco señala una calle de piedra y frena antes de seguir.",
+        "counter": "Salta el carril fijado. El disco mediano avisa otra vez antes de regresar."
+      },
+      "after": {
+        "warning": "Se orienta hacia Diego e inclina el núcleo antes de tomar impulso.",
+        "counter": "Salta sobre el disco. El mediano frena y toma nuevo impulso antes de regresar."
+      }
+    }
+  },
+  "counts": {
+    "world_03_level_01": {
+      "arcilon|sand_loft|": 8,
+      "arcilon|sand_skim|": 2,
+      "dunizco|fixed_leap|": 10,
+      "tablizo||": 5
+    },
+    "world_03_level_02": {
+      "dunizco|fixed_leap|": 3,
+      "arcilon|sand_loft|": 3,
+      "pilastron|ground_pulse|": 6,
+      "tablizo|landing_guard|": 1,
+      "dunizco||scarab": 1,
+      "tablizo||": 3,
+      "pilastron|front_wave|": 1,
+      "arcilon|sand_skim|": 1
+    },
+    "world_03_level_03": {
+      "arcilon|sand_loft|": 2,
+      "dunizco|fixed_leap|": 3,
+      "tablizo||": 4,
+      "solrueda|fixed_roll|": 6,
+      "pilastron|ground_pulse|": 2,
+      "solrueda|return_roll|": 1,
+      "tablizo|landing_guard|": 1,
+      "arcilon|sand_skim|": 1
+    }
+  }
+}

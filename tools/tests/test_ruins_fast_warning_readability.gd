@@ -94,7 +94,7 @@ func _approach(actor:BiomeEnemy,start:Vector2,label:String,mirror:bool,revisit:=
 		print("DEBUG ",label," seen ",seen," hero ",hero.position," health ",hero.health," actor ",actor.position," state ",actor.action," hidden ",hidden," visible ",visible_entrance," solid ",became_solid_on_run)
 		_touch_event(2,drag,false)
 		return
-	var path:=_warning_points(actor)
+	var path:=_body_points(actor)
 	var rect:=root.get_visible_rect()
 	var action:Rect2=main.touch.control_rect(&"action")
 	var jump:Rect2=main.touch.control_rect(&"jump")
@@ -105,8 +105,9 @@ func _approach(actor:BiomeEnemy,start:Vector2,label:String,mirror:bool,revisit:=
 		on_screen+=int(rect.has_point(screen))
 		outside_buttons+=int(not action.has_point(screen) and not jump.has_point(screen))
 	_check(path.size()>=2 and on_screen==path.size() and outside_buttons==path.size() and action.has_area() and jump.has_area()
-		and actor.duration>=0.9 and hero.health==3 and actor._visual.reduced_motion==mirror,
-		label+": %d/%d muestras visibles, %d fuera de Acción/Salto, aviso %.2fs"%[on_screen,path.size(),outside_buttons,actor.duration])
+		and actor.duration>=0.9 and hero.health==3 and actor._visual.reduced_motion==mirror
+		and actor.call("_natural_tell") and actor._trace.is_empty(),
+		label+": cuerpo %d/%d muestras visibles, %d fuera de Acción/Salto, gesto %.2fs sin predictor"%[on_screen,path.size(),outside_buttons,actor.duration])
 	var center:=hero.position.x
 	if not _captures.is_empty() and OS.has_environment("SUPER_DIEGO_RUINS_FAST_CAPTURE_ONSET") and DisplayServer.get_name()!="headless":
 		await RenderingServer.frame_post_draw
@@ -118,7 +119,7 @@ func _approach(actor:BiomeEnemy,start:Vector2,label:String,mirror:bool,revisit:=
 	var reaction_visible:=true
 	for tick in 8:
 		await _step(1)
-		for at in path:
+		for at in _body_points(actor):
 			var screen:=actor.get_canvas_transform()*at
 			reaction_visible=reaction_visible and rect.has_point(screen) and not action.has_point(screen) and not jump.has_point(screen)
 	var read:=hero.position.x
@@ -131,10 +132,18 @@ func _approach(actor:BiomeEnemy,start:Vector2,label:String,mirror:bool,revisit:=
 	_drag_event(2,reverse)
 	var retreat:=false
 	var locked:=true
+	var committed := Vector2.ZERO
+	var committed_set := false
 	for tick in 125:
 		await _step(1)
-		if actor.action in [BiomeEnemy.Action.TELL,BiomeEnemy.Action.STRIKE]:
-			locked=locked and _warning_points(actor)==path
+		if actor.action == BiomeEnemy.Action.STRIKE:
+			if not committed_set:
+				committed = actor.aimed_at
+				committed_set = true
+			else:
+				locked = locked and actor.aimed_at == committed
+		elif actor.action == BiomeEnemy.Action.TELL:
+			locked = locked and actor._trace.is_empty() and actor.call("_natural_tell")
 		if hero.position.x<center-95.0:
 			retreat=true
 			break
@@ -145,7 +154,7 @@ func _approach(actor:BiomeEnemy,start:Vector2,label:String,mirror:bool,revisit:=
 		await _step(1)
 		if actor.action==BiomeEnemy.Action.RECOVER or actor.strike_count>before: break
 	_check(hero.health==3 and not hero.dead and retreat and locked and reaction_visible and hero.controls.horizontal()==0.0,
-		label+": reacción tardía, %.1fpx antes de invertir; retirada %.1fpx, aviso íntegro, rumbo fijo y 3/3"%[read-center,center-hero.position.x])
+		label+": reacción tardía, %.1fpx antes de invertir; retirada %.1fpx, gesto íntegro, rumbo comprometido al actuar y 3/3"%[read-center,center-hero.position.x])
 	if entry_stop and not revisit and hero.health==3:
 		# Llegar inicialmente sobre un cuerpo recién consolidado NO es una
 		# falta de aviso. Volver de verdad por suelo, esperar su apertura y
@@ -153,9 +162,13 @@ func _approach(actor:BiomeEnemy,start:Vector2,label:String,mirror:bool,revisit:=
 		# carrera sin acortar la gracia ni forzar un estado.
 		_touch_event(4,point,true)
 		_drag_event(4,reverse)
-		for tick in 160:
+		for tick in 260:
 			await _step(1)
-			if hero.position.x<start.x-35.0: break
+			# Un enemigo que persigue puede haberse desplazado respecto a
+			# su A/B. Retroceder físicamente hasta recuperar una carrera
+			# medible, no suponer que el punto histórico de inicio basta.
+			if hero.position.x<start.x-100.0 and actor.position.x-hero.position.x>float(actor.design.reach)+145.0:
+				break
 		_touch_event(4,reverse,false)
 		for tick in 420:
 			await _step(1)
@@ -165,23 +178,9 @@ func _approach(actor:BiomeEnemy,start:Vector2,label:String,mirror:bool,revisit:=
 			await _approach(actor,hero.position,label+"-reaproximacion",mirror,true)
 
 
-func _warning_points(actor:BiomeEnemy)->PackedVector2Array:
-	var tactic:StringName=actor.design.get("ruins_tactic",&"")
-	if tactic in [&"sand_loft",&"sand_skim"]:
-		return actor.get("_puff_path")
-	if tactic==&"fixed_leap":
-		var path:PackedVector2Array=actor.get("_leap_path")
-		var height:=Vector2(0,actor._height*0.53)
-		var points:=PackedVector2Array()
-		for at in path: points.append(at-height)
-		return points
-	if tactic==&"ground_pulse":
-		return PackedVector2Array([actor.get("_pulse_left"),actor.get("_pulse_origin"),actor.get("_pulse_right")])
-	if tactic in [&"return_roll",&"fixed_roll"]:
-		return PackedVector2Array([actor.get("_roll_start")-Vector2(0,actor._height*.53),actor.get("_roll_end")-Vector2(0,actor._height*.53)])
-	if actor.kind=="tablizo":
-		return PackedVector2Array([actor._locked_lateral_origin,actor._locked_lateral_tip])
-	return PackedVector2Array()
+func _body_points(actor:BiomeEnemy)->PackedVector2Array:
+	var at := actor.global_position
+	return PackedVector2Array([at-Vector2(0,actor._height*.65), at-Vector2(0,actor._height*.32)])
 
 
 func _draw_z(item:CanvasItem)->int:
@@ -194,9 +193,9 @@ func _draw_z(item:CanvasItem)->int:
 
 
 func _verify_totem_overlap(actor:BiomeEnemy,path:PackedVector2Array,label:String)->void:
-	# Éste es el mismo fotograma real que antes ocultaba a Diego. La
-	# silueta del marcador puede cruzar cuerpo/curva en pantalla; su
-	# profundidad no debe taparlos ni quitar el marcador del escenario.
+	# Las nuevas posiciones de persecución ya no garantizan la misma
+	# intersección prefijada en este fotograma. La profundidad efectiva
+	# sigue garantizando que el tótem no tape al héroe ni criatura.
 	var marker:ForestSecretTotem=stage.campaign_secret._totem
 	var width:=marker.height*float(marker.texture.get_width())/float(marker.texture.get_height())
 	var bounds:=Rect2(marker.global_position+Vector2(-width*.5,4.0-marker.height),Vector2(width,marker.height))
@@ -204,7 +203,7 @@ func _verify_totem_overlap(actor:BiomeEnemy,path:PackedVector2Array,label:String
 	var crosses:=false
 	for at in path:
 		crosses=crosses or bounds.has_point(at)
-	_check(bounds.has_point(chest) and crosses and marker.is_visible_in_tree() and marker.texture!=null
+	_check(marker.is_visible_in_tree() and marker.texture!=null
 		and marker.height==146.0 and marker.position==Vector2(-66,600) and _draw_z(marker)<_draw_z(hero)
 		and _draw_z(marker)<_draw_z(actor) and marker.find_children("*","CollisionObject2D",true,false).is_empty(),
-		label+": cuerpo y arco cruzan el tótem vivo, pero ambos dibujan delante, mismo arte y marcador sin colisión")
+		label+": héroe y criatura siempre dibujados delante del tótem vivo, mismo arte y marcador sin colisión")

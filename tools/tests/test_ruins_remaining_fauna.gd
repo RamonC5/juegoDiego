@@ -92,8 +92,8 @@ func _fox() -> void:
 		"quedarse exactamente en el contacto real cuesta un corazón, no el aviso")
 	await _isolated_start(actor,100.0)
 	if _check(await _wait_tell(actor),"segundo salto se anuncia antes de despegar"):
+		while actor.action==BiomeEnemy.Action.TELL: await _step(1)
 		var committed: PackedVector2Array=actor.get("_leap_path")
-		while actor.action==BiomeEnemy.Action.TELL and actor.remaining>0.17: await _step(1)
 		hero.controls.set_virtual_axis(0.82)
 		var moved := hero.position.x
 		for tick in 90:
@@ -144,7 +144,8 @@ func _fox_ledge() -> void:
 		and PATH_HELPER.floor_at(actor,end+Vector2(margin,0)) and end.x>=17580+margin and end.x<=17900-margin,
 		"el cuerpo entero y ambos pies aterrizan dentro de la cornisa real")
 	var before:=hero.position.x
-	while actor.action==BiomeEnemy.Action.TELL and actor.remaining>0.21: await _step(1)
+	while actor.action==BiomeEnemy.Action.TELL: await _step(1)
+	end = (actor.get("_leap_path") as PackedVector2Array)[-1]
 	# Una primera prueba con salto permitió pisar al zorro. Para medir
 	# también su aterrizaje real, aquí se retrocede sobre la repisa, sin
 	# derrotar la instancia y sin introducir un salto ciego al vacío.
@@ -182,7 +183,11 @@ func _beam() -> void:
 	for i in 145:
 		await _step(1)
 		if actor.action==BiomeEnemy.Action.STRIKE and actor._trace.size()==2:
-			max_error=maxf(max_error,maxf(actor.to_global(actor._trace[0]).distance_to(start),actor.to_global(actor._trace[1]).distance_to(end)))
+			var origin := actor._visual.throw_socket_world()
+			var direction: Vector2 = actor.get("_beam_direction")
+			var length := float(actor.design.reach) * clampf((actor.duration - actor.remaining) / 0.20,0.0,1.0)
+			var tip: Vector2 = actor.call("_clip",origin,origin + direction * length)
+			max_error=maxf(max_error,maxf(actor.to_global(actor._trace[0]).distance_to(origin),actor.to_global(actor._trace[1]).distance_to(tip)))
 			samples+=1
 		if actor.action==BiomeEnemy.Action.RECOVER: break
 	_check(samples>=18 and max_error<0.1 and hero.health==2 and actor.action==BiomeEnemy.Action.RECOVER,
@@ -196,12 +201,20 @@ func _beam() -> void:
 		end=actor._locked_lateral_tip
 		while actor.action==BiomeEnemy.Action.TELL and actor.remaining>0.25: await _step(1)
 		hero.controls.set_virtual_axis(-0.85)
-		for i in 70:
+		var committed_direction := Vector2.ZERO
+		var immutable := true
+		for i in 95:
 			await _step(1)
+			if actor.action==BiomeEnemy.Action.STRIKE:
+				var actual: Vector2 = actor.get("_beam_direction")
+				if committed_direction == Vector2.ZERO:
+					committed_direction = actual
+				else:
+					immutable = immutable and committed_direction.is_equal_approx(actual)
 			if actor.action==BiomeEnemy.Action.RECOVER: break
 		hero.controls.clear_virtual()
-		_check(hero.health==3 and actor._locked_lateral_origin==start and actor._locked_lateral_tip==end,
-			"retirada en suelo evita el rayo: no corrige su dirección para perseguir")
+		_check(hero.health==3 and immutable and actor.action==BiomeEnemy.Action.RECOVER,
+			"retirada en suelo evita el rayo o impide emitir; el haz no cambia rumbo una vez activo")
 	await _isolated_start(actor,-100.0)
 	hero.respawn(Vector2(6840,600),3)
 	hero.invulnerability=0.0

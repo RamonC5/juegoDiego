@@ -16,7 +16,16 @@ Desde la montura, acertar a la fruta libera una rama tensada. Elegir entre salta
 
 ## 1-3 · Desafío
 
-Enlazar rama, liana y copa mientras un ave avisa con su sombra y cruza el hueco. Una red de hojas devuelve al pie del árbol.
+Enlazar rama, liana y copa mientras un ave cambia de postura y cruza el hueco; su sombra sigue únicamente su cuerpo real. Una red de hojas devuelve al pie del árbol.
+
+## Fauna reactiva
+
+Aplicar la [especificación de fauna v4](01-bosque-fauna-v2.md) y el
+[contrato común](fauna-persecucion-reactiva.md). El trayecto A/B
+es patrulla sin objetivo; los enemigos móviles persiguen físicamente
+a Diego cuando lo ven, rectifican el rumbo, y se recolocan tras la
+ventana de recuperación sin regresar automáticamente al origen.
+Conservar ramas, refugios, barrancos, lianas, montura y apoyos.
 
 ## Integración
 
