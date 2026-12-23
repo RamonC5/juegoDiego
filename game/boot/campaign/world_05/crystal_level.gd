@@ -16,7 +16,7 @@ var _crystal_toast_passive := false
 var _crystal_puzzle_notice := false
 
 func _create_stage() -> ForestStage:
-	return CampaignStage.new()
+	return preload("res://game/features/levels/biomes/crystal_route_stage.gd").new()
 
 func _ready() -> void:
 	super._ready()
