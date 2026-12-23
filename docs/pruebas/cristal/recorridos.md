@@ -219,3 +219,100 @@ viva 60 142/142 (170,4/211,1/272,1 s), ruta alta viva a 30 compacta
 espejo con pulgar mantenido 164/164 (189,2/252,8/328,0 s), todas con
 3/3 corazones, 0 golpes/curas/inmunidad añadida. Coinciden con el
 árbol de juego que se verificó durante las pruebas de integración.
+
+### Contexto del ritmo anterior
+
+Se ejecutó también **sin modificar** el conductor histórico
+`tools/tests/test_world_05_routes.gd` en el checkout importado del
+SHA base `3a6d527d8252974ddca93929a2e1a76c778f3629`, con perfiles
+nuevos independientes, a 30 y 60 y contactos de fauna aislados.
+Ambas ejecuciones 98/98. El candidato conserva el ancho del mundo,
+pero la prueba incorpora más decisiones, pausa activa, comprobación
+física/calces de placas y reaparición de cada farol. No es el mismo
+programa de entrada ni una cronometración de primera partida.
+
+| Simulación / conductor | 5-1 | 5-2 | 5-3 |
+| --- | ---: | ---: | ---: |
+| Base 30 / histórico | 166,7 s | 212,9 s | 272,6 s |
+| Base 60 / histórico | 149,9 s | 199,8 s | 240,5 s |
+| Candidato 30 / principal, aislado y ampliado | 190,1 s | 238,4 s | 309,3 s |
+| Candidato 60 / principal, aislado y ampliado | 171,6 s | 212,5 s | 272,2 s |
+| Candidato 30 / alto, aislado y ampliado | 192,5 s | 253,7 s | 341,9 s |
+| Candidato 60 / alto, aislado y ampliado | 174,9 s | 228,2 s | 296,6 s |
+
+La matriz completa de rutas aisladas finaliza 142/142 principal
+a ambas cadencias y 161/161 en la alta a ambas cadencias, con
+reaparición desde los dos faroles en cada pasada.
+
+Los tiempos se mantienen en escala de varios minutos y la alternativa
+incluye premio no obligatorio y repetición deliberada de pista. No se
+atribuye el aumento al coste gráfico ni se afirma un aumento/decremento
+de duración humana. Las llaves, faroles y ancho de cada aventura
+siguen fijados por sus recursos históricos.
+
+## Teclado físico, decisiones y peligro justo
+
+En el mismo árbol de producción `2c602a1`, pasadas completas con la
+fauna original viva. `test_crystal_keyboard_routes.gd` sólo utiliza
+los `InputEventKey` de `InputMap` (`move_left`, `move_right`, `run`,
+`jump`, `crouch`). Se observa por tick que ejes y acciones virtuales
+están vacíos y tampoco se activa el táctil. El control es digital,
+con pulsaciones de un tick y sueltas reales, no reinterpretación de
+un eje analógico inyectado. No se toca producción ni se deshabilitan
+colisiones. El modo es altura de salto completa, compatible con la
+opción de accesibilidad existente. La cadencia importa: las acciones
+se emiten por tick pero no equivalen a los dedos de una persona.
+
+| Ruta / cadencia | Aserciones | 5-1 | 5-2 | 5-3 |
+| --- | ---: | ---: | ---: | ---: |
+| Principal 60 | 143/143 | 167,6 s; vida 3 | 210,5 s; vida 3 | 261,7 s; vida 2 |
+| Alta 30 | 162/162 | 188,5 s; vida 3 | 262,7 s; vida 3 | 327,6 s; vida 2 |
+
+Ambas: 3 llaves/2 faroles por fase, victoria física y persistencia de
+los tres niveles, acceso real a Amatista tras recarga (no victoria
+simulada), pausa de una onda, ninguna curación añadida ni modificación
+de máscaras de cuerpo/pies. En la alta: recoge los cristales extra y
+las tres gemas separadas, placa errónea y repetición desde el atril,
+rectifica abajo→arriba la bifurcación y embarca en geodas reales.
+
+### Resultado rojo conservado y recuperación
+
+1. Primera pasada digital a 60 sin esperar aviso: 48 comprobaciones
+   (47 pasan). En 5-2, salto del apoyo bajo hacia el alto mientras
+   Prismaleta cruza en fase STRIKE. En el tick 15 del segundo salto,
+   pie (7218,25;482,95), Prismaleta #4 en (7264,62;394,33),
+   `remaining=0.727`, un eco, un aviso, `struck=true`. Pierde un
+   corazón y retrocede a roca firme y599,93. Es contacto durante
+   ataque anunciado, no muerte ni soporte inexistente.
+2. El conductor ahora espera la señal visible (acción TELL/STRIKE,
+   no toca reloj, enemigo ni puente) sobre roca firme. Espera 108
+   ticks a 60 / 50 ticks a 30, conserva los tres corazones. Pisa
+   físicamente el apoyo alto y fija el segundo pulso. La salida
+   continúa caminando y cayendo en los apoyos contiguos mientras se
+   ajustan físicamente, comprobando la altura **actual** del collider;
+   no se salta sin motivo hacia la percha.
+3. El arnés experimental que exigía una partida absolutamente
+   perfecta devolvió 139/140 a 60 y 158/159 en la alta a 30, sólo
+   por daño normal en 5-3, pese a que las tres salidas se alcanzaron.
+   Eso no es un defecto de guardado, entrada ni eco. Las siguientes
+   ejecuciones auditan el daño en vez de eliminarlo: Pulsarra #10,
+   STRIKE visible, `struck=true`, 1,317 s después del aviso a 60
+   (pie x43272,59 y389,43) y 1,367 s a 30 (x43245,73 y330,23).
+   Un golpe, vida final 2, sin curas, invulnerabilidad natural
+   máxima 1,2/1,183 s (no añadida por la prueba). El jugador digital
+   prosigue al portón y a la meta. El criterio de ruta alcanzable
+   admite un error de combate anunciado y recuperable, no exige
+   neutralizar toda la fauna. Las pasadas de pantalla incluidas
+   arriba mantienen los tres corazones.
+
+```bash
+godot --headless --audio-driver Dummy --fixed-fps 60 \
+  -s tools/tests/test_crystal_keyboard_routes.gd
+CRISTAL_ALTERNATE=1 godot --headless --audio-driver Dummy --fixed-fps 30 \
+  -s tools/tests/test_crystal_keyboard_routes.gd
+```
+
+Ejecutar en perfiles XDG separados como en las pruebas anteriores.
+Ambos son ensayos deterministas de mando y contactos, no sesiones
+humanas evaluadas. No se ha modificado la dificultad ni los mandos
+para hacer pasar el conductor: cambian únicamente sus decisiones.

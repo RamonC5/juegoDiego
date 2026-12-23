@@ -462,7 +462,7 @@ jobs:
           python3 .agents/skills/crear-dinamicas-salto-heroes/scripts/validar_dinamicas.py --actual \
             docs/dinamicas/cristal_recorridos_v2.json docs/niveles/world_05_level_0{1,2,3}.json
           for fps in 30 60; do
-            for suite in test_crystal_echo_waves test_biomes_crystal_swamp test_solar_crystal_forks test_crystal_revision_adversarial test_crystal_route_variation test_crystal_visual_contract test_crystal_camera_v2 test_crystal_revision_scope test_world_05_routes; do
+            for suite in test_crystal_echo_waves test_biomes_crystal_swamp test_solar_crystal_forks test_crystal_revision_adversarial test_crystal_route_variation test_crystal_visual_contract test_crystal_camera_v2 test_crystal_apk_markers test_crystal_revision_scope test_world_05_routes; do
               export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/crystal-tests.XXXXXX")"
               log=".godot-logs/$suite-$fps.log"
               timeout 350s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
@@ -489,6 +489,11 @@ jobs:
             log=".godot-logs/test_crystal_touch_routes-$fps.log"
             CRISTAL_TOUCH_MIRROR="$mirror" CRISTAL_TOUCH_COMPACT="$mirror" CRISTAL_ALTERNATE="$mirror" timeout 350s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
               --script tools/tests/test_crystal_touch_routes.gd 2>&1 | tee "$log"
+            if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
+            export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/crystal-keyboard.XXXXXX")"
+            log=".godot-logs/test_crystal_keyboard_routes-$fps.log"
+            CRISTAL_ALTERNATE="$mirror" timeout 350s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
+              --script tools/tests/test_crystal_keyboard_routes.gd 2>&1 | tee "$log"
             if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
             export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/crystal-coarse.XXXXXX")"
             log=".godot-logs/test_crystal_coarse_touch_routes-$fps.log"
@@ -1184,7 +1189,7 @@ jobs:
           if ($env:GITHUB_REF_NAME -eq 'codex/gameplay-pantano' -or $env:GITHUB_HEAD_REF -eq 'codex/gameplay-pantano') {
             $suites = @('test_swamp_touch_maneuvers', 'test_swamp_compact_controls', 'test_swamp_resize_compact', 'test_swamp_camera_preview', 'test_swamp_navigation', 'test_swamp_dynamic_physics', 'test_swamp_waterline', 'test_swamp_rescue_landing', 'test_swamp_mirrored_sluice', 'test_swamp_fauna', 'test_swamp_presentation', 'test_swamp_active_switches', 'test_swamp_journey_routes', 'test_swamp_route_with_fauna', 'test_swamp_live_maneuvers', 'test_swamp_full_fauna', 'test_swamp_manual_stress', 'test_world_06_routes')
           } elseif ($env:GITHUB_REF_NAME -eq 'codex/gameplay-cristal' -or $env:GITHUB_HEAD_REF -eq 'codex/gameplay-cristal') {
-            $suites = @('test_crystal_echo_waves', 'test_biomes_crystal_swamp', 'test_solar_crystal_forks', 'test_crystal_revision_adversarial', 'test_crystal_revision_negative', 'test_crystal_bridge_recovery', 'test_crystal_fauna_safety', 'test_crystal_route_variation', 'test_crystal_visual_contract', 'test_crystal_camera_v2', 'test_crystal_touch_routes', 'test_crystal_coarse_touch_routes', 'test_world_05_routes', 'test_crystal_revision_scope', 'test_crystal_active_switches')
+            $suites = @('test_crystal_echo_waves', 'test_biomes_crystal_swamp', 'test_solar_crystal_forks', 'test_crystal_revision_adversarial', 'test_crystal_revision_negative', 'test_crystal_bridge_recovery', 'test_crystal_fauna_safety', 'test_crystal_route_variation', 'test_crystal_visual_contract', 'test_crystal_camera_v2', 'test_crystal_apk_markers', 'test_crystal_touch_routes', 'test_crystal_coarse_touch_routes', 'test_crystal_keyboard_routes', 'test_world_05_routes', 'test_crystal_revision_scope', 'test_crystal_active_switches')
           } elseif ($env:GITHUB_REF_NAME -eq 'codex/gameplay-ruinas' -or $env:GITHUB_HEAD_REF -eq 'codex/gameplay-ruinas') {
             $suites = @('test_ruins_optical_physics', 'test_ruins_optical_stress', 'test_ruins_heliostat_relays', 'test_ruins_relay_pickup_clearance', 'test_ruins_optical_pickup_corridor', 'test_ruins_optical_reward_collection', 'test_ruins_legacy_stress', 'test_ruins_legacy_render_retention', 'test_ruins_optical_retention', 'test_ruins_optical_offscreen', 'test_ruins_reduced_beam_retention', 'test_ruins_fast_warning_readability', 'test_ruins_totem_layering', 'test_ruins_pendulum_trap', 'test_ruins_pendulum_adversarial', 'test_ruins_route_variation', 'test_ruins_tactical_routes', 'test_ruins_remaining_fauna', 'test_ruins_landing_guards', 'test_ruins_dust_touch', 'test_ruins_notice_touch_v2', 'test_ruins_tactical_pause_v2', 'test_ruins_readability_v2', 'test_ruins_route_camera_v2', 'test_ruins_ground_jump_camera_v2', 'test_ruins_fauna', 'test_ruins_scarab_touch', 'test_ruins_imperfect_touch', 'test_ruins_presentation', 'test_ruins_camera_controls', 'test_ruins_resize_compact', 'test_ruins_active_switches', 'test_ruins_legacy_active_switches', 'test_ruins_journey_routes', 'test_ruins_touch_journeys', 'test_ruins_coarse_touch_journeys', 'test_ruins_variable_touch_journeys', 'test_world_03_routes', 'test_solar_pyramid_routes', 'test_solar_crystal_forks', 'test_ruins_revision_scope')
           } elseif ($env:GITHUB_REF_NAME -eq 'codex/gameplay-cielo' -or $env:GITHUB_HEAD_REF -eq 'codex/gameplay-cielo') {
@@ -1260,7 +1265,7 @@ jobs:
                   Remove-Item Env:CRYSTAL_SWITCH_PROFILE_ROOT -ErrorAction SilentlyContinue
                   Remove-Item Env:CRYSTAL_SWITCH_HEIGHT -ErrorAction SilentlyContinue
                 }
-              } elseif ($suite -in @('test_crystal_touch_routes','test_crystal_coarse_touch_routes')) {
+              } elseif ($suite -in @('test_crystal_touch_routes','test_crystal_coarse_touch_routes','test_crystal_keyboard_routes')) {
                 $mirror = if ($fps -eq 30) { '1' } else { '0' }
                 $env:CRISTAL_TOUCH_MIRROR = $mirror
                 $env:CRISTAL_TOUCH_COMPACT = $mirror

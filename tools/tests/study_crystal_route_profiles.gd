@@ -60,6 +60,14 @@ func _run()->void:
 		stage=game.stage
 		hero=game.player
 		await _ticks(8)
+		if OS.get_environment("CRISTAL_PERFIL_REPOSO")=="1":
+			# Dejar expirar de manera natural el aviso narrativo y el toast de
+			# inventario inicial, no ocultar ni modificar su estado/temporizador.
+			await _ticks(480)
+			var trail: Node = stage.get_node_or_null("TutiStoryTrail")
+			var notice: bool = is_instance_valid(trail) and trail.call("notice_visible")
+			print("CRISTAL PERF reposo ",phase," toast=",game._reward_toast.visible," aviso=",notice," salud=",hero.health)
+			bad+=int(notice or game._reward_toast.visible)
 		for sample: Array in SITES[phase]:
 			# Reiniciar únicamente aquí la observación: misma X/Y de
 			# roca firme en las dos versiones, no cambia obstáculo ni

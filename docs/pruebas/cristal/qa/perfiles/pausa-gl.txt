@@ -1,0 +1,411 @@
+Contraprueba del diagnóstico nativo de Godot 4.7.2, GL llvmpipe 640×360 a 30; espejo y reducido.
+Base 3a6d527 y candidato e1759e3 (árbol game/ 2c602a...); mismo host, perfil XDG y motor.
+Sólo se conservan líneas de los marcadores y error nativo (once repeticiones por proceso).
+Todas las ejecuciones salieron con rc=0; se incluye summary de aserciones exacto.
+
+pause-base-farol.log · mensajes self_list=11
+PAUSA PROBE farol index=0 recuperación=(13130.0, 600.0)
+PAUSA PROBE 5-2 farol antes (32322.0, 599.9722) progres=1
+PAUSA PROBE unpause empieza
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+PAUSA PROBE fin 5-2 farol pie=(13130.0, 600.0) progress=0 vida=3
+PAUSA PROBE farol index=0 recuperación=(13900.0, 600.0)
+PAUSA PROBE 5-3 farol antes (33940.0, 599.9722) progres=1
+PAUSA PROBE unpause empieza
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+PAUSA PROBE fin 5-3 farol pie=(13900.0, 600.0) progress=0 vida=3
+PAUSA PROBE farol fallos aserciones=0
+
+pause-base-focal.log · mensajes self_list=11
+PAUSA PROBE 5-2 focal antes (32322.0, 599.9722) progres=1
+PAUSA PROBE unpause empieza
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+PAUSA PROBE fin 5-2 focal pie=(32175.0, 599.9722) progress=2 vida=3
+PAUSA PROBE 5-3 focal antes (33940.0, 599.9722) progres=1
+PAUSA PROBE unpause empieza
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+PAUSA PROBE fin 5-3 focal pie=(34234.0, 599.9722) progress=2 vida=3
+PAUSA PROBE focal fallos aserciones=0
+
+pause-base-idle.log · mensajes self_list=11
+PAUSA PROBE 5-2 idle antes (32322.0, 599.9722) progres=1
+PAUSA PROBE unpause empieza
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+PAUSA PROBE fin 5-2 idle pie=(32322.0, 599.9722) progress=1 vida=3
+PAUSA PROBE 5-3 idle antes (33940.0, 599.9722) progres=1
+PAUSA PROBE unpause empieza
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+PAUSA PROBE fin 5-3 idle pie=(33940.0, 599.9722) progress=1 vida=3
+PAUSA PROBE idle fallos aserciones=0
+
+pause-base-natural.log · mensajes self_list=11
+PAUSA PROBE 5-2 natural antes (32322.0, 599.9722) progres=1
+PAUSA PROBE unpause empieza
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+PAUSA PROBE fin 5-2 natural pie=(32183.87, 599.9338) progress=2 vida=3
+PAUSA PROBE 5-3 natural antes (33940.0, 599.9722) progres=1
+PAUSA PROBE unpause empieza
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+PAUSA PROBE fin 5-3 natural pie=(34226.17, 599.9338) progress=2 vida=3
+PAUSA PROBE natural fallos aserciones=0
+
+pause-base-ui-idle.log · mensajes self_list=11
+PAUSA PROBE 5-2 ui-idle antes (32322.0, 599.9722) progres=1
+PAUSA PROBE unpause empieza
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+PAUSA PROBE fin 5-2 ui-idle pie=(32322.0, 599.9722) progress=1 vida=3
+PAUSA PROBE 5-3 ui-idle antes (33940.0, 599.9722) progres=1
+PAUSA PROBE unpause empieza
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+PAUSA PROBE fin 5-3 ui-idle pie=(33940.0, 599.9722) progress=1 vida=3
+PAUSA PROBE ui-idle fallos aserciones=0
+
+pause-base-ui-natural.log · mensajes self_list=11
+PAUSA PROBE 5-2 ui-natural antes (32322.0, 599.9722) progres=1
+PAUSA PROBE unpause empieza
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+PAUSA PROBE fin 5-2 ui-natural pie=(32183.87, 599.9338) progress=2 vida=3
+PAUSA PROBE 5-3 ui-natural antes (33940.0, 599.9722) progres=1
+PAUSA PROBE unpause empieza
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+PAUSA PROBE fin 5-3 ui-natural pie=(34226.17, 599.9338) progress=2 vida=3
+PAUSA PROBE ui-natural fallos aserciones=0
+
+pause-final-farol.log · mensajes self_list=11
+PAUSA PROBE farol index=0 recuperación=(13130.0, 600.0)
+PAUSA PROBE 5-2 farol antes (32322.0, 533.9722) progres=1
+PAUSA PROBE unpause empieza
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+PAUSA PROBE fin 5-2 farol pie=(13130.0, 600.0) progress=0 vida=3
+PAUSA PROBE farol index=0 recuperación=(13900.0, 600.0)
+PAUSA PROBE 5-3 farol antes (33940.0, 599.9722) progres=1
+PAUSA PROBE unpause empieza
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+PAUSA PROBE fin 5-3 farol pie=(13900.0, 600.0) progress=0 vida=3
+PAUSA PROBE farol fallos aserciones=0
+
+pause-final-focal.log · mensajes self_list=11
+PAUSA PROBE 5-2 focal antes (32322.0, 533.9722) progres=1
+PAUSA PROBE unpause empieza
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+PAUSA PROBE fin 5-2 focal pie=(32175.0, 599.9722) progress=2 vida=3
+PAUSA PROBE 5-3 focal antes (33940.0, 599.9722) progres=1
+PAUSA PROBE unpause empieza
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+PAUSA PROBE fin 5-3 focal pie=(34234.0, 491.9722) progress=2 vida=3
+PAUSA PROBE focal fallos aserciones=0
+
+pause-final-idle.log · mensajes self_list=11
+PAUSA PROBE 5-2 idle antes (32322.0, 533.9722) progres=1
+PAUSA PROBE unpause empieza
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+PAUSA PROBE fin 5-2 idle pie=(32322.0, 533.9722) progress=1 vida=3
+PAUSA PROBE 5-3 idle antes (33940.0, 599.9722) progres=1
+PAUSA PROBE unpause empieza
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+PAUSA PROBE fin 5-3 idle pie=(33940.0, 599.9722) progress=1 vida=3
+PAUSA PROBE idle fallos aserciones=0
+
+pause-final-natural.log · mensajes self_list=11
+PAUSA PROBE 5-2 natural antes (32322.0, 533.9722) progres=1
+PAUSA PROBE unpause empieza
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+PAUSA PROBE fin 5-2 natural pie=(32182.53, 599.9338) progress=2 vida=3
+PAUSA PROBE 5-3 natural antes (33940.0, 599.9722) progres=1
+PAUSA PROBE unpause empieza
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+PAUSA PROBE fin 5-3 natural pie=(34228.68, 491.9338) progress=2 vida=3
+PAUSA PROBE natural fallos aserciones=0
+
+pause-final-settled.log · mensajes self_list=11
+PAUSA PROBE 5-2 settled antes (32322.0, 533.9722) progres=1
+PAUSA PROBE unpause empieza
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+PAUSA PROBE fin 5-2 settled pie=(32175.0, 599.9722) progress=2 vida=3
+PAUSA PROBE 5-3 settled antes (33940.0, 599.9722) progres=1
+PAUSA PROBE unpause empieza
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+PAUSA PROBE fin 5-3 settled pie=(34234.0, 491.9722) progress=2 vida=3
+PAUSA PROBE settled fallos aserciones=0
+
+pause-final-ui-idle.log · mensajes self_list=11
+PAUSA PROBE 5-2 ui-idle antes (32322.0, 533.9722) progres=1
+PAUSA PROBE unpause empieza
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+PAUSA PROBE fin 5-2 ui-idle pie=(32322.0, 533.9722) progress=1 vida=3
+PAUSA PROBE 5-3 ui-idle antes (33940.0, 599.9722) progres=1
+PAUSA PROBE unpause empieza
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+PAUSA PROBE fin 5-3 ui-idle pie=(33940.0, 599.9722) progress=1 vida=3
+PAUSA PROBE ui-idle fallos aserciones=0
+
+pause-final-ui-natural.log · mensajes self_list=11
+PAUSA PROBE 5-2 ui-natural antes (32322.0, 533.9722) progres=1
+PAUSA PROBE unpause empieza
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+PAUSA PROBE fin 5-2 ui-natural pie=(32182.53, 599.9338) progress=2 vida=3
+PAUSA PROBE 5-3 ui-natural antes (33940.0, 599.9722) progres=1
+PAUSA PROBE unpause empieza
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+ERROR: Condition "p_elem->_root" is true.
+   at: add (./core/templates/self_list.h:46)
+PAUSA PROBE fin 5-3 ui-natural pie=(34228.68, 491.9338) progress=2 vida=3
+PAUSA PROBE ui-natural fallos aserciones=0

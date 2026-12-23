@@ -1,8 +1,10 @@
 # Cuevas de Cristal · implementación y aceptación 05-cristal
 
 **Base**: `3a6d527d8252974ddca93929a2e1a76c778f3629` (`git fetch origin`).
-**Árbol de juego final**: `game/ = 2c602a19ef9a27b8e4b52137771d6c5ed3eec015`; las
-revisiones posteriores documentan y verifican este mismo árbol. Encargo
+**Árbol de física, controles y arte verificado**: `game/ = 2c602a19ef9a27b8e4b52137771d6c5ed3eec015`.
+El árbol de distribución `227b8dd668d6e5089a2c82006c08c063423ca544` añade
+únicamente marcadores condicionados a Android debug (mapa, selector, escena
+y pausa), sin modificar mecánica, arte, interfaz o input. Encargo
 iniciado el 23/12/2026 a las 09:32:22 CET. PR hacia main, sin fusionar.
 [Spec](../../specs/gameplay/05-cristal.md) · [Plan previo](ENCARGO.md) ·
 [Diagnóstico independiente](qa/diagnostico-base.md).
@@ -29,7 +31,10 @@ iniciado el 23/12/2026 a las 09:32:22 CET. PR hacia main, sin fusionar.
   llaves/faroles, pausa y persistencia. Partidas táctiles con fauna viva,
   normal60 142/142 y alternativa 640/espejo/pulgar mantenido30 164/164; sin
   alterar máscaras, daño, inmunidad ni salud. El conductor es automatizado,
-  no prueba humana ni dispositivo físico.
+  no prueba humana ni dispositivo físico. Teclado físico normal60 143/143
+  y alta30 162/162, todas metas y jefe; un golpe natural anunciado por
+  Pulsarra en 5-3 (salud final 2/3), sin curas o inmunidad añadida. Viaje GL
+  monocromo sin sonido, 640 espejo/pulgar8, 167/167, salud3/3 todas.
 - [Fauna](fauna.md) 141/141 en cada caso 30 y 60, normal y espejo/reducido,
   50/50 capturas en ambos renders; 5-2 ida/vuelta con Prismaleta viva,
   pasos reales en todos los apoyos, derrota del ave no bloquea la solución.
@@ -49,6 +54,14 @@ iniciado el 23/12/2026 a las 09:32:22 CET. PR hacia main, sin fusionar.
   generales recogida 209, contrato 173, cambios fase169, secretos147,
   guardianes220, señales159, transportes189, dibujo retenido11 en cada
   cadencia. Las pruebas incluyen fixtures focales y no suman horas jugadas.
+- [QA independiente final](qa/aceptacion-independiente.md): **2.798/2.798**
+  entre alcance, geometría, negativas y rescate; 242/242 GL monocromo,
+  864 pares de fotogramas (sin prometer mejora universal). La condición
+  nativa de Godot self_list.h:46 al reanudar se reprodujo también en base,
+  sin fallo de aserción; el viaje GL completo no la registró.
+- [Distribución Android](android.md): datos del preset exportados en ZIP,
+  123/123 comprobaciones binarias, +0,080% de bytes, scripts y atlas
+  empaquetados; APK firmado/emulador específicos pendientes del workflow.
 - Rescate independiente 70/70 a30 y 60: caída real en ambas orillas de los
   7 fosos cerrados, apoyo y retorno seguro sin activar la partitura.
 
@@ -60,4 +73,11 @@ reemplazadas (sin relajar), y diferencias de cadencias fuera del mundo.
 Los ensayos del motor a 30/60 son cadencias fijas, no medición de FPS en
 hardware. Los archivos de autoría y captura están fuera del APK. La
 validación final de GitHub Actions/Android y Windows se reporta en la PR;
+se amplió el smoke de Android para abrir las tres Cuevas reales por mapa,
+comprobar conteo de puentes, placas, bifurcación y dos variantes, saltar por
+tacto y volver por pausa. Se verificaron 22 pruebas Python locales y 18/18 del contrato de nodos
+instanciados de los tres escenarios (identidad, puentes, placas, bifurcación,
+variantes, fauna y raster); la
+instalación y toque en emulador son pendientes del workflow exacto. Los
+rompecabezas completos se prueban en el motor con mandos reales sintéticos;
 no afirmar prueba en teléfono físico ni primera partida humana.
