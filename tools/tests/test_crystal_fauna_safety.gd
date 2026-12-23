@@ -2,7 +2,9 @@ extends SceneTree
 ## Bancos focales de las tres escenas reales de Cuevas de Cristal.
 ## Las pruebas de ruta completa se hacen por separado. Aquí se observa
 ## el daño, el aviso y la geometría con la física que usa el jugador.
-const PLAN := preload("res://game/features/enemies/fauna/crystal_fauna_plan.gd")
+const BIRD := &"crystal_echo_bird"
+const MOVED := &"crystal_fauna_relocated"
+const MEDIUM := &"crystal_fauna_medium"
 const BODY := "res://game/features/enemies/fauna/crystal_enemy.gd"
 const CLEAN := preload("res://tools/tests/audio_cleanup.gd")
 var checks := 0
@@ -11,6 +13,10 @@ var main: Node2D
 var stage: ForestStage
 var hero: DiegoPlayer
 var scratch := "user://crystal-fauna-%d" % Time.get_ticks_usec()
+var _watched_bird: BiomeEnemy
+var _watched_bridge: RootBridge
+var _reverse_path := PackedVector2Array()
+var _reverse_end := Vector2.ZERO
 
 
 func _initialize() -> void:
@@ -27,6 +33,11 @@ func _check(ok: bool, message: String) -> bool:
 func _step(count: int) -> void:
 	for i in count:
 		await physics_frame
+		if is_instance_valid(_watched_bird) and is_instance_valid(_watched_bridge) and int(_watched_bridge.get("wave_direction")) < 0:
+			if _watched_bird.action == BiomeEnemy.Action.TELL and _reverse_path.is_empty():
+				_reverse_path = (_watched_bird.get("_body_path") as PackedVector2Array).duplicate()
+			if _watched_bird.action == BiomeEnemy.Action.RECOVER and _watched_bird.strike_count >= 2 and _reverse_end == Vector2.ZERO:
+				_reverse_end = _watched_bird.global_position
 
 
 func _run() -> void:
@@ -72,9 +83,14 @@ func _open(phase: int) -> void:
 
 func _layout(phase: int) -> void:
 	var layout := stage.DEFINITION
-	var baseline := BiomeFauna.populate(EnemyEncounters.populate(stage.route_pacing.compact(stage.original_definition), stage.route_pacing), stage.route_pacing)
+	# Cargar los compositores en ejecución, no retener sus clases y
+	# cachés estáticas en el script de SceneTree hasta cerrar Godot.
+	var fauna: Script = load("res://game/features/enemies/fauna/biome_fauna.gd")
+	var encounters: Script = load("res://game/features/levels/enemy_encounters.gd")
+	var pacing: Variant = stage.get("route_pacing")
+	var baseline: Variant = fauna.populate(encounters.populate(pacing.compact(stage.original_definition), pacing), pacing)
 	var roster := {}
-	var moved: Dictionary = stage.get_meta(PLAN.MOVED, {})
+	var moved: Dictionary = stage.get_meta(MOVED, {})
 	for i in stage.enemies.size():
 		var enemy := stage.enemies[i] as BiomeEnemy
 		var spec: Vector4 = layout.enemy_spawns[i]
@@ -100,17 +116,17 @@ func _layout(phase: int) -> void:
 			and roster.size() == phase + 2 and stage.enemies.size() == [11,14,15][phase - 1],
 		"5-%d: roster, índice, densidad y progresión 3/4/5 intactos" % phase)
 	if phase == 2:
-		var idx := int(stage.get_meta(PLAN.BIRD, -1))
+		var idx := int(stage.get_meta(BIRD, -1))
 		_check(idx == 4 and moved.size() == 1 and moved.get(idx) == baseline.enemy_spawns[idx] \
 				and layout.enemy_kinds[idx] == "prismaleta", "5-2: sólo se reubica la plaza histórica del murciélago")
 		var medium := stage.enemies[int(stage.get_meta(&"big_fauna_index", -1))] as BiomeEnemy
 		_check(medium._height == 104.0 and str(medium.design.tactical_size) == "faceta", "5-2: conserva Geodín gigante físico")
 	else:
-		var idx := int(stage.get_meta(PLAN.MEDIUM, -1))
+		var idx := int(stage.get_meta(MEDIUM, -1))
 		if _check(idx >= 0, "5-%d: un ejemplar mediano colocado en apoyo abierto" % phase):
 			var medium := stage.enemies[idx] as BiomeEnemy
 			var body := medium.get_child(0) as CollisionShape2D
-			var native := BiomeFauna.profile(medium.kind)
+			var native: Dictionary = fauna.profile(medium.kind)
 			_check(medium._height > float(native.height) and medium._height < 75.0 and medium._half_width > float(native.half_width) \
 					and is_equal_approx(body.shape.size.x, medium._half_width * 2.0) and medium._stomp.half_width > float(native.half_width),
 				"5-%d: escala, sensor de pisotón y ancho físico de mediano coinciden" % phase)
@@ -209,13 +225,19 @@ func _dive() -> void:
 	_check(path.size() >= 3 and path[-1].y > path[0].y + 55.0 and hero.health == 3, "el aviso sigue un arco descendente real, no una diagonal falsa")
 	var aim := actor.aimed_at
 	var first := hero.position.x
+	var before_cancel := int(actor.get("_visibility_cancels"))
+	var locked_or_canceled := false
 	hero.controls.set_virtual_axis(-1.0)
 	for i in 100:
 		await _step(1)
 		if actor.action == BiomeEnemy.Action.STRIKE:
-			_check(actor.get("_body_path") == path and actor.aimed_at == aim, "cambio de dirección durante aviso no cambia carril del picado")
+			locked_or_canceled = actor.get("_body_path") == path and actor.aimed_at == aim
+			break
+		if actor.action == BiomeEnemy.Action.RECOVER:
+			locked_or_canceled = int(actor.get("_visibility_cancels")) > before_cancel
 			break
 	hero.controls.clear_virtual()
+	_check(locked_or_canceled, "cambio de dirección conserva carril del picado o cancela al salir de vista; nunca reorienta")
 	await _wait_recover(actor)
 	_check(hero.health == 3 and hero.position.x < first - 110.0, "contrajuego real de retirada sin daño de alas")
 
@@ -278,21 +300,20 @@ func _volley() -> void:
 
 
 func _echo_crossing() -> void:
-	var idx := int(stage.get_meta(PLAN.BIRD, -1))
+	var idx := int(stage.get_meta(BIRD, -1))
 	if not _check(idx >= 0, "5-2: se encuentra el enlace histórico al primer puente"):
 		return
 	var actor := stage.enemies[idx] as BiomeEnemy
 	var bridge := stage.bridges[0]
+	var heard: Array[int] = []
 	_check(actor.get("echo_bridge") == bridge and actor.entrance_ready and actor.design.echo_crossing,
 		"5-2: Prismaleta visible desde la orilla enlaza el pulso del mecanismo real")
-	if not bridge.has_signal(&"resonance_pulsed"):
-		# Banco provisional del agente: el test definitivo exige la señal
-		# real del core integrado. No simularla ni aprobar si falta.
-		_check(false, "5-2: falta señal física del eco, pendiente de integrar core")
+	if not _check(bridge.has_signal(&"resonance_pulsed"), "5-2: el puente emite la señal física del eco"):
 		return
+	bridge.connect(&"resonance_pulsed", func(note: int): heard.append(note))
 	# Preparar una sala ya desbloqueada sin emitir la señal ni fijar
 	# estados del enemigo: el propio contacto envía el pulso inferior.
-	await _start_at(bridge.position + Vector2(-80.0, 0))
+	await _start_at(bridge.to_global(bridge.call("shore_point", 1)))
 	bridge.restore_open()
 	await _step(8)
 	if not _check(await _wait_tell(actor), "5-2: la placa baja activa el cruce al pisarla de verdad"):
@@ -309,10 +330,100 @@ func _echo_crossing() -> void:
 	await _wait_recover(actor)
 	_check(actor.strike_count > 0 and hero.health == 3 and actor.global_position.distance_to(path[-1]) < 8.0,
 		"la onda produce un vuelo físico y deja libre la recepción sin castigar a quien espera abajo")
+	var right_perch: Vector2 = actor.get("_echo_perch")
+	await _step(25)
+	_check(right_perch.x > bridge.position.x + bridge.definition.bridge_rect.size.x * 0.64 and actor.position.distance_to(right_perch) < 30.0,
+		"el murciélago descansa al otro lado; no regresa por la recepción inmediatamente")
+	var pieces: Array = bridge.get("piece_rects")
+	var decks: Array = bridge.get("decks")
+	var first_x := bridge.to_global((pieces[0] as Rect2).get_center()).x
+	var receiver := int(bridge.call("reception_index"))
+	var receive_x := bridge.to_global((pieces[receiver] as Rect2).get_center()).x
+	_check(await _walk_to(first_x) and await _jump_to_deck(receive_x, decks[receiver], bridge) and hero.health == 3
+		and bool(bridge.get("pinned")) and int(bridge.get("pulse_count")) == 2,
+		"esperar el vuelo permite alcanzar y fijar físicamente la placa elevada con toda la fauna activa")
+	_check(heard == [0,1] and int(actor.get("echo_crossings")) == 1 and int(actor.get("echo_warnings")) == 1,
+		"dos recepciones emiten exactamente dos notas y un vuelo, sin acumulación al mantener el pie")
+	# Observar la primera onda inversa durante los contactos, aunque el
+	# tiempo de vuelo concluya antes de que terminemos de frenar.
+	_watched_bird = actor
+	_watched_bridge = bridge
+	_reverse_path.clear()
+	_reverse_end = Vector2.ZERO
+	var farther := true
+	for piece in range(receiver + 1, pieces.size()):
+		var x := bridge.to_global((pieces[piece] as Rect2).get_center()).x
+		farther = farther and await _jump_to_deck(x, decks[piece], bridge)
+		if not farther:
+			break
+	var right := bridge.to_global(bridge.call("shore_point", -1))
+	if _check(farther and await _walk_to(right.x + 82.0) and hero.health == 3,
+		"travesía completa hacia la otra orilla, fauna y colisiones activas, tres corazones intactos"):
+		for wait in 210:
+			if _reverse_end != Vector2.ZERO:
+				break
+			await _step(1)
+		if _check(_reverse_path.size() >= 3 and heard == [0,1,0] and int(bridge.get("wave_direction")) == -1,
+			"la primera pisada de la orilla opuesta emite el retorno y anuncia otro vuelo"):
+			_check(_reverse_path[-1].x < _reverse_path[0].x - 190.0,
+				"al volver, el murciélago vuela de su nueva percha en sentido contrario")
+			_check(hero.health == 3 and _reverse_end.distance_to(_reverse_path[-1]) < 8.0 and actor.strike_count == 2,
+				"la vuelta queda libre sin exigir esquiva ciega ni volver a disparar el eco")
+	_watched_bird = null
+	_watched_bridge = null
+	# La recepción no está enganchada a la vida ni a la fase de ataque.
+	# Preparar una arena focal con el animal ya derrotado; los pasos
+	# siguientes siguen usando el cuerpo y el pulso del puente real.
 	stage.respawn_player()
 	await _step(5)
-	_check(actor.get("_echo_pending") == 0.0 and actor.get("_body_path").is_empty() and actor.action == BiomeEnemy.Action.ROAM,
-		"reintento normal limpia el vuelo pendiente sin duplicar la plaza")
+	_check(actor.get("_echo_pending") == 0.0 and actor.get("_body_path").is_empty() and actor.action == BiomeEnemy.Action.ROAM
+		and actor.get("_echo_perch") == actor._home,
+		"reintento normal limpia el vuelo pendiente y restaura la percha, sin duplicar la plaza")
+	actor.defeat(false)
+	await _step(3)
+	hero.respawn(bridge.to_global(bridge.call("shore_point", 1)), 3)
+	hero.invulnerability = 0.0
+	bridge.restore_open()
+	await _step(40)
+	_check(int(bridge.get("pulse_count")) == 1 and await _walk_to(first_x) and await _jump_to_deck(receive_x, decks[receiver], bridge)
+		and bool(bridge.get("pinned")) and hero.health == 3,
+		"puente independiente: con Prismaleta derrotado, los contactos reales completan ambos pulsos")
+
+
+func _walk_to(x: float) -> bool:
+	for tick in 145:
+		var difference := x - hero.position.x
+		var error := difference - hero.velocity.x * 0.11
+		hero.controls.set_virtual_axis(clampf(error / 41.0, -0.91, 0.91) if absf(error) > 4.0 else 0.0)
+		await _step(1)
+		if hero.dead:
+			break
+		if absf(difference) < 10.0 and absf(hero.velocity.x) < 18.0 and hero.is_on_floor():
+			hero.controls.clear_virtual()
+			return true
+	hero.controls.clear_virtual()
+	return false
+
+
+func _jump_to_deck(x: float, collider: CollisionShape2D, bridge: RootBridge) -> bool:
+	hero.controls.request_tap_jump()
+	for tick in 100:
+		var difference := x - hero.position.x - hero.velocity.x * 0.11
+		hero.controls.set_virtual_axis(clampf(difference / 41.0, -0.91, 0.91) if absf(difference) > 4.0 else 0.0)
+		await _step(1)
+		if hero.dead:
+			break
+		if tick > 12 and hero.is_on_floor():
+			for i in hero.get_slide_collision_count():
+				if hero.get_slide_collision(i).get_collider() == collider.get_parent():
+					hero.controls.clear_virtual()
+					for wait in 35:
+						if int(bridge.get("pulse_count")) == 2:
+							return true
+						await _step(1)
+					return false
+	hero.controls.clear_virtual()
+	return false
 
 
 func _claw() -> void:

@@ -27,3 +27,43 @@ func _route_collectible(legacy: Vector2, crystal: bool = false) -> void:
 			collectibles[-1].set_meta(&"crystal_route_reward", site.id)
 			return
 	super._route_collectible(legacy, crystal)
+
+
+# Reservar la lectura del cristal especial: la distribución de gemas
+# comunes usa posiciones históricas y, al trasladar un cristal, puede
+# mantener una pieza sobre su mismo dibujo. Retocar solamente la
+# pieza vecina DESPUÉS del roster perpetúa todos los IDs.
+const COMMON_CLEARANCE := {
+	1: [
+		["leaf/34680/551", Vector2(31220,300), Vector2(31077,301)],
+	],
+	3: [
+		["leaf/15140/551", Vector2(15201,167), Vector2(14320,448)],
+		["leaf/15330/551", Vector2(15283,167), Vector2(15430,448)],
+	],
+}
+
+
+func _build_campaign_collectibles() -> void:
+	super._build_campaign_collectibles()
+	if not _authored_campaign or DEFINITION.world_id != "world_05":
+		return
+	var sites: Dictionary = get_meta(&"route_feature_pickups", {})
+	for move: Array in COMMON_CLEARANCE.get(DEFINITION.level_number, []):
+		var id := DEFINITION.level_id + "/" + String(move[0])
+		var item: ForestCollectible
+		for candidate in collectibles:
+			if candidate.persistent_id == id:
+				item = candidate
+				break
+		# La coincidencia exacta acredita el ajuste de autoría. Si una
+		# revisión posterior cambia el roster físico, la comprobación
+		# de separación detecta el problema sin mover otro ID.
+		if not is_instance_valid(item) or item.crystal or item.position != move[1]:
+			continue
+		item.position = move[2]
+		if sites.has(move[1]):
+			var label := str(sites[move[1]])
+			sites.erase(move[1])
+			sites[move[2]] = label
+	set_meta(&"route_feature_pickups", sites)

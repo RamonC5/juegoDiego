@@ -17,6 +17,8 @@ const VOLLEY_DELAY := 0.32
 
 var echo_bridge: RootBridge
 var echo_crossings := 0
+var echo_warnings := 0
+var _echo_perch := Vector2.ZERO
 var _echo_pending := 0.0
 var _echo_first_hint := false
 var _entry_grace := 0.0
@@ -35,6 +37,7 @@ func _ready() -> void:
 	super._ready()
 	if not bool(design.get("echo_crossing", false)):
 		return
+	_echo_perch = _home
 	var stage := get_parent() as ForestStage
 	if stage == null:
 		return
@@ -53,7 +56,8 @@ func flight_position(seconds: float) -> Vector2:
 	if _echo_bird():
 		# Una sola silueta visible antes de la placa. Espera la onda en
 		# una cota estable, desplazando las alas y no todo el corredor.
-		return _home + Vector2(18.0 * sin(seconds * 1.2), 8.0 * cos(seconds * 2.0))
+		var perch := _home if _echo_perch == Vector2.ZERO else _echo_perch
+		return perch + Vector2(18.0 * sin(seconds * 1.2), 8.0 * cos(seconds * 2.0))
 	return super.flight_position(seconds)
 
 
@@ -128,7 +132,7 @@ func _begin_tell() -> void:
 		if _echo_bird():
 			duration = maxf(1.14, duration)
 			remaining = duration
-			echo_crossings += 1
+			echo_warnings += 1
 			if not _echo_first_hint:
 				_echo_first_hint = true
 				(get_parent() as ForestStage).hint_requested.emit("Prismaleta: el eco despierta su vuelo. Sigue la losa de abajo.")
@@ -145,7 +149,8 @@ func _lock_body_path() -> void:
 	var end := origin
 	if _echo_bird() and is_instance_valid(echo_bridge):
 		var width := echo_bridge.definition.bridge_rect.size.x
-		var x := echo_bridge.global_position.x + width * 0.78
+		var towards_far := origin.x < echo_bridge.global_position.x + width * 0.5
+		var x := echo_bridge.global_position.x + width * (0.78 if towards_far else 0.22)
 		end = Vector2(x, echo_bridge.global_position.y + PLAN.ANCHOR_Y)
 		_turn = signf(end.x - origin.x)
 		_direction = _turn
@@ -210,6 +215,8 @@ func _begin_strike() -> void:
 		duration = CHARGE_SECONDS
 	elif kind == "prismaleta":
 		duration = ECHO_SECONDS if _echo_bird() else DIVE_SECONDS
+		if _echo_bird():
+			echo_crossings += 1
 	elif kind == "resonajo":
 		duration = 0.62
 		_volley_emitted = 0
@@ -283,6 +290,11 @@ func _check_contact() -> void:
 
 
 func _recover() -> void:
+	if _echo_bird() and action == Action.STRIKE:
+		# Tras cruzar no vuelve a atravesar la recepción mientras Diego
+		# intenta pisarla. Descansa en la nueva gema/lado hasta otro eco;
+		# el siguiente cruce puede orientarse a la orilla contraria.
+		_echo_perch = position
 	super._recover()
 	_body_path.clear()
 	_pulse_live = false
@@ -293,7 +305,15 @@ func _recover() -> void:
 		remaining = maxf(2.40, remaining)
 
 
+func _reposition(delta: float) -> void:
+	if _echo_bird():
+		_travel_air(_echo_perch, 128.0, delta)
+		return
+	super._reposition(delta)
+
+
 func reset_awareness() -> void:
+	_echo_perch = _home
 	super.reset_awareness()
 	_body_path.clear()
 	_pulse_contour.clear()
@@ -305,6 +325,7 @@ func reset_awareness() -> void:
 	_echo_first_hint = false
 	_entry_grace = 0.0
 	echo_crossings = 0
+	echo_warnings = 0
 	_visibility_cancels = 0
 
 

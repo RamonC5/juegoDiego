@@ -119,10 +119,18 @@ func _top(collider: CollisionShape2D) -> Rect2:
 func _rides(collider: CollisionShape2D) -> bool:
 	if not is_instance_valid(collider) or collider.disabled or not hero.is_on_floor():
 		return false
+	# Las cinco losas horizontales de 5-1 comparten RootBridge.
+	# Comparar sólo cuerpo daría falsos positivos en las otras cuatro.
+	var bounds:=_top(collider)
+	if not (hero.position.x>=bounds.position.x-1.0 and hero.position.x<=bounds.end.x+1.0 and absf(hero.position.y-bounds.position.y)<7.0):
+		return false
 	for i in hero.get_slide_collision_count():
 		var hit:=hero.get_slide_collision(i)
-		if hit.get_collider()==collider.get_parent() and hit.get_normal().dot(Vector2.UP)>0.6:
-			return true
+		var body:=hit.get_collider() as CollisionObject2D
+		if body==collider.get_parent() and hit.get_normal().dot(Vector2.UP)>0.6:
+			var shape_index:=hit.get_collider_shape_index()
+			if shape_index>=0 and body.shape_owner_get_owner(body.shape_find_owner(shape_index))==collider:
+				return true
 	return false
 
 func _jump_deck(collider: CollisionShape2D) -> bool:

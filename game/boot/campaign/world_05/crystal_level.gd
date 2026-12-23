@@ -18,6 +18,20 @@ var _crystal_puzzle_notice := false
 func _create_stage() -> ForestStage:
 	return preload("res://game/features/levels/biomes/crystal_route_stage.gd").new()
 
+func _create_backdrop() -> ForestBackdrop:
+	var result := super._create_backdrop()
+	# La ilustración del selector tiene calzada pintada en el primer
+	# plano inferior. En los fosos de Cristal parece un puente sin
+	# colisión. Conservar bóveda, cascadas y lago del raster original,
+	# pero recortar ese piso de menú; las orillas del recorrido son físicas.
+	# Este AtlasTexture lo crea la escena, no modifica el atlas común.
+	var view:=result.background as AtlasTexture
+	if is_instance_valid(view):
+		var crop:=view.region
+		crop.size.y=floorf(crop.size.y*0.665)
+		view.region=crop
+	return result
+
 func _ready() -> void:
 	super._ready()
 	_crystal_camera_preview = PREVIEW.new()
