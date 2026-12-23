@@ -1,0 +1,65 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SUPER_DIEGO_LEVELS_READY first=0.3145,0.3306 world=world_02
+OK world_02_level_01: carga desde el selector real
+OK world_02_level_01: secretos secos y tres llaves/faroles
+OK world_02_level_01: más del 55% del trazado obligatorio en agua sellada
+OK world_02_level_01: 17 mareas de arrecife ligadas a una abertura física, fuera del vadeo
+OK world_02_level_01: elige el flujo, cambia de estrato o pasa bajo el pulso según la aventura
+OK world_02_level_01: hay remansos protegidos y corriente abierta entre ellos
+OK world_02_level_01: tramos vacíos sustituidos por pasos, sin cambiar la distancia
+OK world_02_level_01: nado físico 3550–9630
+OK world_02_level_01: nado físico 11260–16510
+OK world_02_level_01: nado físico 17370–23245
+OK world_02_level_01: nado físico 24875–29965
+OK world_02_level_01: nado físico 32985–35845
+OK world_02_level_01: nado físico 37475–46765
+OK world_02_level_01: nado físico 50075–56845
+OK world_02_level_01: nado físico 58585–62995
+OK world_02_level_01: 68.6% de x cubierta moviendo a Diego físicamente en agua
+OK world_02_level_01: las dos llaves de los arrecifes se recogen nadando sin sustituir la del canal
+OK world_02_level_01: farol seco 1 sin curación
+OK world_02_level_01: farol seco 2 sin curación
+OK world_02_level_01: la salida plana es continua a y=599.990
+OK world_02_level_01: la salida plana es continua a y=600.000
+OK world_02_level_01: la salida plana es continua a y=600.045
+SUPER_DIEGO_LEVELS_READY first=0.2926,0.3306 world=world_02
+OK world_02_level_02: carga desde el selector real
+OK world_02_level_02: secretos secos y tres llaves/faroles
+OK world_02_level_02: más del 55% del trazado obligatorio en agua sellada
+OK world_02_level_02: 10 mareas de arrecife ligadas a una abertura física, fuera del vadeo
+OK world_02_level_02: elige el flujo, cambia de estrato o pasa bajo el pulso según la aventura
+OK world_02_level_02: tramos vacíos sustituidos por pasos, sin cambiar la distancia
+OK world_02_level_02: nado físico 3550–13710
+OK world_02_level_02: nado físico 16590–27710
+OK world_02_level_02: nado físico 30845–32490
+OK world_02_level_02: nado físico 34090–38730
+OK world_02_level_02: nado físico 39590–47010
+OK world_02_level_02: nado físico 48720–52160
+OK world_02_level_02: 70.0% de x cubierta moviendo a Diego físicamente en agua
+OK world_02_level_02: las dos llaves de los arrecifes se recogen nadando sin sustituir la del canal
+OK world_02_level_02: las dos capas de corriente empujan en sentidos opuestos
+OK world_02_level_02: farol seco 1 sin curación
+OK world_02_level_02: farol seco 2 sin curación
+SUPER_DIEGO_LEVELS_READY first=0.2926,0.3306 world=world_02
+OK world_02_level_03: carga desde el selector real
+OK world_02_level_03: secretos secos y tres llaves/faroles
+OK world_02_level_03: más del 55% del trazado obligatorio en agua sellada
+OK world_02_level_03: 8 mareas de arrecife ligadas a una abertura física, fuera del vadeo
+OK world_02_level_03: elige el flujo, cambia de estrato o pasa bajo el pulso según la aventura
+OK world_02_level_03: los focos avisan antes del chorro y el refugio alterna de lado
+OK world_02_level_03: tramos vacíos sustituidos por pasos, sin cambiar la distancia
+OK world_02_level_03: nado físico 3550–7540
+OK world_02_level_03: nado físico 9940–13710
+OK world_02_level_03: nado físico 14570–18040
+OK world_02_level_03: nado físico 20440–27710
+OK world_02_level_03: nado físico 30920–32040
+OK world_02_level_03: nado físico 34440–38905
+OK world_02_level_03: nado físico 39765–43235
+OK world_02_level_03: nado físico 45635–52335
+OK world_02_level_03: 60.9% de x cubierta moviendo a Diego físicamente en agua
+OK world_02_level_03: las dos llaves de los arrecifes se recogen nadando sin sustituir la del canal
+OK world_02_level_03: baja por debajo de un techo de roca hasta la zanja del faro
+OK world_02_level_03: farol seco 1 sin curación
+OK world_02_level_03: farol seco 2 sin curación
+CORAL SUMERGIDA: 59 comprobaciones, 0 fallos

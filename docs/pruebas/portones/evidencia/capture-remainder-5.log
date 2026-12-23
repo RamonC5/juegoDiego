@@ -1,0 +1,23 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+PORTON_CAPTURA world_05_level_03 0-recogidas pose=(50753.21, 600.0) cámara=(50500.0, 388.3776) recogidas=[] insertadas=[] pending=-1 apertura=0.0 completo=false
+PORTON_CAPTURA world_05_level_03 1-recogidas pose=(50753.21, 600.0) cámara=(50500.0, 388.3776) recogidas=[0] insertadas=[] pending=-1 apertura=0.0 completo=false
+PORTON_CAPTURA world_05_level_03 2-recogidas pose=(50753.21, 600.0) cámara=(50500.0, 388.3776) recogidas=[0, 1] insertadas=[] pending=-1 apertura=0.0 completo=false
+PORTON_CAPTURA world_05_level_03 3-recogidas pose=(50753.21, 600.0) cámara=(50500.0, 388.3776) recogidas=[0, 1, 2] insertadas=[] pending=-1 apertura=0.0 completo=false
+PORTON_CAPTURA world_05_level_03 1-llave-en-mano pose=(50753.21, 600.0) cámara=(50500.0, 388.3776) recogidas=[0, 1, 2] insertadas=[] pending=0 apertura=0.0 completo=false
+PORTON_CAPTURA world_05_level_03 1-giro-encaje pose=(50753.21, 600.0) cámara=(50500.0, 388.3776) recogidas=[0, 1, 2] insertadas=[] pending=0 apertura=0.0 completo=false
+PORTON_CAPTURA world_05_level_03 1-insertadas pose=(50753.21, 600.0) cámara=(50500.0, 388.3776) recogidas=[0, 1, 2] insertadas=[0] pending=-1 apertura=0.0 completo=false
+PORTON_CAPTURA world_05_level_03 2-llave-en-mano pose=(50753.21, 600.0) cámara=(50500.0, 388.3776) recogidas=[0, 1, 2] insertadas=[0] pending=1 apertura=0.0 completo=false
+PORTON_CAPTURA world_05_level_03 2-giro-encaje pose=(50753.21, 600.0) cámara=(50500.0, 388.3776) recogidas=[0, 1, 2] insertadas=[0] pending=1 apertura=0.0 completo=false
+PORTON_CAPTURA world_05_level_03 2-insertadas pose=(50753.21, 600.0) cámara=(50500.0, 388.3776) recogidas=[0, 1, 2] insertadas=[0, 1] pending=-1 apertura=0.0 completo=false
+PORTON_CAPTURA world_05_level_03 3-llave-en-mano pose=(50764.14, 599.9338) cámara=(50500.0, 388.3776) recogidas=[0, 1, 2] insertadas=[0, 1] pending=2 apertura=0.0 completo=false
+PORTON_CAPTURA world_05_level_03 3-giro-encaje pose=(50764.14, 599.9338) cámara=(50500.0, 388.3776) recogidas=[0, 1, 2] insertadas=[0, 1] pending=2 apertura=0.0 completo=false
+PORTON_CAPTURA world_05_level_03 3-insertadas pose=(50764.14, 599.9338) cámara=(50500.0, 388.3776) recogidas=[0, 1, 2] insertadas=[0, 1, 2] pending=-1 apertura=0.0 completo=false
+PORTON_CAPTURA world_05_level_03 abriendo pose=(50764.14, 599.9338) cámara=(50500.0, 388.3776) recogidas=[0, 1, 2] insertadas=[0, 1, 2] pending=-1 apertura=0.27777777777778 completo=false
+PORTON_CLIP world_05_level_03 frames=27 cadence=every 2 ticks
+PORTON_CAPTURA world_05_level_03 abierto pose=(50764.14, 599.9338) cámara=(50500.0, 388.3776) recogidas=[0, 1, 2] insertadas=[0, 1, 2] pending=-1 apertura=1.0 completo=false
+PORTON_CAPTURA world_05_level_03 cruzado pose=(50985.8, 599.9337) cámara=(50500.0, 388.3776) recogidas=[0, 1, 2] insertadas=[0, 1, 2] pending=-1 apertura=1.0 completo=true
+CAPTURAS PORTONES 16 fallos=0

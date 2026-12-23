@@ -1,0 +1,69 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK Diego aparece sobre suelo sólido
+OK nueve patrullas de Terrón y Moflete
+OK hojas y tres cristales opcionales
+OK identificador estable del primer mundo
+OK nivel nuevo sin completar
+OK el intento empieza con tres llaves pendientes
+OK el banco de mecánicas conserva las llaves de su propio recorrido
+OK la puerta del banco histórico empieza cerrada; conserva su contrato
+OK cero llaves no permite completar ni guardar el nivel
+OK un cuerpo ajeno al jugador no recoge llaves
+OK Diego derrotado no puede recoger una llave
+OK contacto físico recoge automáticamente la primera llave
+OK la llave recogida desaparece y desactiva su sensor
+OK la misma llave no cuenta dos veces
+OK una llave ajena al nivel no aumenta el contador
+OK una llave mantiene bloqueada la salida
+OK el HUD combina icono, cantidad y descripción de llaves recogidas
+OK la puerta cerrada bloquea físicamente el paso
+OK pisotón elimina la patrulla
+OK pisotón produce un solo rebote y conserva energía
+OK el encuentro adicional 1 se elimina por un pisotón real sin daño lateral
+OK el encuentro adicional 2 se elimina por un pisotón real sin daño lateral
+OK contacto lateral resta una energía y protege de impactos repetidos
+OK objeto lanzado elimina al enemigo por contacto real
+OK hoja se recoge al tocarla
+OK una hoja no se puede contabilizar dos veces
+OK diana 1 abre su puente mediante un lanzamiento real
+OK diana 2 abre su puente mediante un lanzamiento real
+OK paso 1 accesible con el puente correspondiente abierto
+OK paso 2 accesible con el puente correspondiente abierto
+OK paso 3 accesible con el puente correspondiente abierto
+OK paso 4 accesible con el puente correspondiente abierto
+OK paso 5 accesible con el puente correspondiente abierto
+OK plataforma opcional permite subir desde abajo y aterrizar encima
+OK la segunda llave se alcanza saltando desde el suelo
+OK dos llaves tampoco permiten completar el nivel
+OK cruzar el farol activa el punto de control
+OK caer fuera del nivel abre el reintento en pausa
+OK reanudar vuelve al farol con energía completa
+OK reintentar conserva lo recogido en el intento
+OK volver al farol conserva las dos llaves sin duplicarlas
+OK tras morir se conserva el puente anterior al farol
+OK la diana anterior mantiene su activación al reaparecer
+OK repetir los mecanismos permite cruzar otra vez
+OK pausa detiene el tiempo de nivel
+OK la tercera llave se alcanza viajando y saltando desde el tronco
+OK se puede recorrer todo el nivel con movimiento y saltos reales
+OK la tercera llave abre la puerta antes de completar
+OK el resultado registra las tres llaves obligatorias
+OK la última pieza opcional queda accesible antes del sensor de meta
+OK llegar a la salida reproduce victoria
+OK meta guarda la finalización
+OK la meta solo registra una finalización por partida
+OK guardado se recupera desde disco
+OK el guardado conserva las tres llaves del resultado
+OK rejugar no borra las mejores hojas
+OK rejugar conserva el mejor tiempo
+OK nivel completado permanece desbloqueado y rejugable
+OK un resultado antiguo sin llaves no borra las mejores llaves
+OK reiniciar o rejugar exige conseguir tres llaves nuevas
+OK el reinicio repone las tres llaves
+OK la puerta rechaza tres entradas con una ranura duplicada
+OK los identificadores fuera de las tres ranuras no abren la puerta
+OK dos contactos junto a la salida aún no completan
+OK tercera llave dentro del sensor: aún no abre ni completa
+OK tres acciones y travesía real incluso si las llaves se recogen junto al cierre
+RESULTADO BOSQUE: 66 comprobaciones, 0 fallos

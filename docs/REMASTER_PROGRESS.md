@@ -161,3 +161,16 @@ los fosos, conservando el raster original de sus bóvedas, cascadas y lago.
 Los receptores y soportes usan los materiales originales 0.45, relieves y
 formas reconocibles sin sonido o color; el brillo no sustituye la colisión.
 Se documentan muestras y carga medidos en Compatibility, no en hardware móvil.
+
+## Portones de salida de las 24 aventuras · remasterización 0.45
+
+[24 conceptos aprobados](pruebas/portones/arte/APROBACION.md) con ocho
+familias originales, las hojas y herrajes de Fantasy Door Kit y la amatista
+CC0 como complementos. Arte de marco y material propios, 24 perfiles tipados
+cargados por fase, ranuras encontradas/recogidas/insertadas diferenciadas por
+forma, animación de bisagra/corredera/elevación y marco permanente. El encuadre
+de la salida se adapta localmente; no sustituye los mandos ni la cámara de la
+ruta. Véanse [cámara y control](pruebas/portones/camara.md) y
+[validación del retorno al mapa](pruebas/portones/retorno-mapa.md). La
+[especificación](specs/gameplay/portones-final-de-fase.md) separa autoría,
+pruebas de lógica/física, capturas Compatibility y verificación Android/Windows.

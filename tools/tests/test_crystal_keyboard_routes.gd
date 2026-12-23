@@ -176,3 +176,7 @@ func _jump_crystal(x: float, collider: CollisionShape2D) -> bool:
 			print("TECLADO DESCENSO fallo=",hero.position," suelo=",hero.is_on_floor()," vida=",hero.health," shape=",collider.global_position," enabled=",not collider.disabled)
 			return false
 	return await super._jump_crystal(x,collider)
+
+
+func _gate_input_mode() -> String:
+	return "keyboard"

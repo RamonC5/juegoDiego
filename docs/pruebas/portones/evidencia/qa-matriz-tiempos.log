@@ -1,0 +1,2 @@
+MATRIX fps=30 exit=0 real_seconds=80 errors=0
+MATRIX fps=60 exit=0 real_seconds=93 errors=0

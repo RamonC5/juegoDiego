@@ -1,0 +1,123 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: el cuerpo se apoya en el suelo
+PASS: aceleración hasta velocidad de caminar
+PASS: carrera diferenciada
+PASS: frenado al soltar
+Alturas medidas: corto=70.64, mantenido=130.40
+PASS: salto de altura variable
+PASS: salto completo más alto sin perder control: 125–142 px medidos
+PASS: salto completo accesible sin mantener
+PASS: margen de salto al abandonar un borde
+PASS: salto anticipado antes de aterrizar
+PASS: un ascenso no cuenta como pisotón
+PASS: contacto desde abajo no cuenta como pisotón
+PASS: contacto lateral no cuenta como pisotón
+PASS: sensor de pies elimina la diana y rebota una vez
+PASS: recogida mediante sensor y marcador de animación
+PASS: un lanzamiento produce una sola suelta
+PASS: el objeto físico independiente impacta en la diana
+PASS: daño activa reacción y resta energía
+PASS: la protección evita daños duplicados
+PASS: energía coherente tras daño duplicado
+PASS: derrota con animación dedicada
+PASS: reaparición restablece el protagonista
+PASS: agacharse activa su estado y animación propios
+PASS: agacharse reduce la cápsula a 58 píxeles
+PASS: agacharse conserva el apoyo y la posición de los pies
+PASS: la cápsula baja desde la cabeza sin hundirse en el suelo
+PASS: agachado avanza a velocidad reducida incluso con carrera automática
+PASS: mantener abajo tiene prioridad sobre un salto simultáneo
+PASS: soltar abajo permite levantarse en espacio libre
+PASS: levantarse restaura la cápsula original
+PASS: soltar abajo no ejecuta un salto acumulado
+PASS: un techo a 70 píxeles impide levantarse al soltar
+PASS: bajo el techo no salta ni atraviesa el obstáculo
+PASS: puede avanzar bajo el bloque después de soltar abajo
+PASS: puede retroceder agachado sin quedar atrapado
+PASS: se levanta al salir del bloque sin retirar el techo
+PASS: salir del techo conserva el suelo y no ejecuta saltos pendientes
+PASS: agacharse no modifica las colisiones de otra instancia
+PASS: no se encoge al pulsar abajo en el aire
+PASS: mantener abajo al caer se aplica al aterrizar
+PASS: agacharse mantiene las reglas de daño
+PASS: reaparecer restablece postura y colisión
+PASS: el objeto sostenido acompaña la postura baja
+PASS: un toque no lanza desde una postura bloqueada por abajo
+PASS: levantarse restaura el agarre sin lanzar por accidente
+PASS: llegar agachado a una meta restaura la postura fuera del callback físico
+PASS: el lienzo de prueba inicial tiene proporción móvil 16:9
+PASS: un nuevo arrastre táctil avanza bajo el techo tras soltar abajo
+PASS: el arrastre táctil permite retroceder bajo el mismo techo
+PASS: un solo contacto combina abajo y avance hasta salir del bloque
+PASS: soltar fuera del bloque recupera la postura y frena sin salto ni lanzamiento
+PASS: deslizar abajo mantiene agacharse sin saltar
+PASS: otro dedo puede mover mientras el primero mantiene abajo
+PASS: el mismo dedo arrastra a la derecha manteniendo la postura baja
+PASS: el mismo dedo invierte el avance agachado
+PASS: soltar abajo libera agacharse sin coger ni lanzar
+PASS: cancelar un dedo conserva el otro gesto de agacharse
+PASS: cancelar el último gesto libera agacharse
+PASS: cruzar la pantalla conserva la función de agacharse
+PASS: soltar el gesto abajo fuera de pantalla libera sin actuar
+PASS: pausar libera el gesto de agacharse
+PASS: reanudar bloquea abajo si la tecla sigue pulsada
+PASS: una nueva pulsación física de abajo vuelve a funcionar
+PASS: perder el foco libera agacharse
+PASS: apoyar a la derecha no mueve ni salta
+PASS: zona muerta frente al temblor del dedo
+PASS: arrastre derecho corto camina
+PASS: arrastre derecho largo corre
+PASS: cruzar el centro conserva el movimiento sin saltar
+PASS: origen flotante permite invertir dirección
+PASS: soltar un arrastre no lanza
+PASS: primer toque izquierdo salta inmediatamente
+PASS: mantener el contacto no repite el salto
+PASS: un salto que cruza la pantalla nunca lanza
+PASS: dos toques rápidos conservan dos órdenes entre pasos físicos
+PASS: un contacto real izquierdo llega a la física del primer salto
+PASS: otro contacto real durante el vuelo activa el doble salto
+PASS: el tercer contacto real no reinicia el impulso
+PASS: mover, saltar y actuar con tres contactos
+PASS: toque derecho coge o lanza desde (716.8, 150.0)
+PASS: toque derecho coge o lanza desde (1245.0, 680.0)
+PASS: un temblor dentro del radio de toque no compromete la marcha
+PASS: un toque con deriva coge o lanza una sola vez
+PASS: la deriva diagonal no convierte la marcha en agacharse
+PASS: un gesto abajo deliberado agacha sin parar la marcha
+PASS: la marcha agachada no lanza al soltar
+PASS: una oscilación pequeña no interrumpe la trepa
+PASS: volver cerca del eje horizontal deja de trepar
+PASS: salir de la trepa no convierte el gesto en toque
+PASS: volver al origen no convierte un arrastre en lanzamiento
+PASS: pulsación larga de descanso no actúa
+PASS: cancelar un contacto no lanza
+PASS: arriba en movimiento mantiene trepa sin desplazamiento horizontal
+PASS: arriba y lateral combinan trepa y balanceo con un dedo
+PASS: volver al eje horizontal deja de trepar y conserva el balanceo
+PASS: deslizar arriba a la derecha no salta ni lanza
+PASS: soltar arriba libera la trepa
+PASS: cancelar el contacto libera la trepa
+PASS: los lados intercambiados permiten trepar en la mitad izquierda
+PASS: cambiar ajustes elimina una orden de trepa activa
+PASS: ratón emulado no duplica el salto táctil
+PASS: pausa libera todos los contactos
+PASS: pausar libera la trepa activa
+PASS: reanudar bloquea arriba si seguía pulsado durante la pausa
+PASS: soltar arriba fuera de una liana permite una nueva pulsación física
+PASS: reanudar descarta saltos pendientes y teclas mantenidas
+PASS: Pausa queda fuera de los gestos de juego
+PASS: Pausa recibe el clic antes que el juego
+PASS: perder el foco limpia movimiento y salto pendiente
+PASS: intercambiar lados mantiene arrastre y salto por pulsación
+PASS: sensibilidad de arrastre configurable
+PASS: lienzo adaptado a tablet 4:3
+PASS: esquinas de tablet permiten mover y saltar a la vez
+PASS: se conserva el escenario sin guías superpuestas
+PASS: reasignación de teclado
+PASS: reasignar teclado conserva el mando
+PASS: agacharse permite reasignar su tecla
+PASS: reasignar agacharse conserva cruceta y palanca del mando
+PASS: la versión con botones vuelve a gestos sin perder tamaño, manos ni salto alto
+PASS: una elección nueva de botones queda guardada junto al recorrido y la guía
+RESULTADO: 119 comprobaciones, 0 fallos

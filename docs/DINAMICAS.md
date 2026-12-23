@@ -323,3 +323,15 @@ un reloj autónomo. [Fichas v2 de seis recorridos](dinamicas/cristal_recorridos_
 [5-3](niveles/world_05_level_03.json) y [encargo y pruebas](pruebas/cristal/ENCARGO.md).
 Se conservan IDs, secretos, dos guardados sin cura, las tres llaves, Amatista
 y los mandos de campaña. El cambio no introduce otro requisito para salir.
+
+## Fin de las 24 aventuras principales · portones
+
+[Especificación v2](specs/gameplay/portones-final-de-fase.md) y
+[ficha actual](dinamicas/portones_final_fase.json).
+La colección de tres llaves conserva sus IDs y el HUD; en la meta, Acción
+introduce cada llave disponible por separado en un cierre alcanzable, con la
+mano y el encaje representados. El portón se abre tras la tercera confirmación;
+solo el cruce físico del vano por Diego vivo permite continuar el intento.
+Las llaves insertadas confirmadas sobreviven al retorno por farol, no a reinicio.
+El selector libre, los jefes y el prólogo tienen su contrato anterior.
+[Revisión y pruebas](pruebas/portones/README.md).

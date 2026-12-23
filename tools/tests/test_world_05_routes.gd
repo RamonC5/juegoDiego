@@ -166,7 +166,7 @@ func _test_route(number: int) -> bool:
 				if not check(await walk_floor(key.x + 16) and stage.collected_keys.size() == definition.key_positions.find(key) + 1,
 						"5-%d recoge llave %d sin equipamiento" % [number, definition.key_positions.find(key) + 1]):
 					return false
-	if not check(await move_along(definition.goal.x - 17) and stage.completed and main.progress.is_completed(id),
+	if not check(await move_along(GATE_DRIVER.approach_x(stage)) and await GATE_DRIVER.finish(self,stage,hero,_gate_input_mode()) and stage.completed and main.progress.is_completed(id),
 			"5-%d alcanza salida y registra victoria" % number):
 		return false
 	check(LevelProgress.new(save_path).is_completed(id), "5-%d victoria persiste al recargar" % number)
@@ -710,3 +710,7 @@ func play_station(station: RootBridgeDefinition) -> bool:
 		if not await move_along(station.pine_position.x + 76.0 * int(notes[i])):
 			return false
 	return stage.activated_mechanisms.has(station.mechanism_id)
+
+
+func _gate_input_mode() -> String:
+	return "virtual"

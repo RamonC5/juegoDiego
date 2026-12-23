@@ -1,4 +1,5 @@
 extends SceneTree
+const GATE_DRIVER := preload("res://tools/tests/exit_gate_driver.gd")
 ## Integración del nivel: física, combate, checkpoint, resultados y recorrido completo.
 
 var _checks: int = 0
@@ -43,7 +44,7 @@ func _run() -> void:
 	_check(stage.level_keys.size() == 3 and stage.collected_keys.is_empty(), "el intento empieza con tres llaves pendientes")
 	_check(not stage.has_meta(&"canopy_key_routes") and stage.level_keys[1].position.y == 466.0,
 		"el banco de mecánicas conserva las llaves de su propio recorrido")
-	_check(not stage.exit_door.is_open, "la puerta empieza cerrada")
+	_check(not stage.exit_door.is_open and not stage.exit_door.campaign_rules, "la puerta del banco histórico empieza cerrada; conserva su contrato")
 	stage._on_goal(hero)
 	_check(not stage.completed and main.progress.levels.is_empty(), "cero llaves no permite completar ni guardar el nivel")
 	var first_key: LevelKey = stage.level_keys[0]
@@ -275,7 +276,8 @@ func _run() -> void:
 	_check(replay.stage.collected_keys.size() == 2 and not replay.stage.completed, "dos contactos junto a la salida aún no completan")
 	replay.stage.level_keys[2].position = replay.player.position + Vector2(0, -49)
 	await _step(6)
-	_check(replay.stage.completed and replay.stage.exit_door.is_open, "la tercera llave abre estando ya dentro del sensor de salida")
+	_check(replay.stage.collected_keys.size() == 3 and not replay.stage.completed and not replay.stage.exit_door.is_open, "tercera llave dentro del sensor: aún no abre ni completa")
+	_check(await GATE_DRIVER.finish(self,replay.stage,replay.player) and replay.stage.completed, "tres acciones y travesía real incluso si las llaves se recogen junto al cierre")
 	DirAccess.remove_absolute("user://keys-sensor-test-progress.json")
 	replay.queue_free()
 	await _step(2)

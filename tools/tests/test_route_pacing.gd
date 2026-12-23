@@ -1,4 +1,5 @@
 extends SceneTree
+const GATE_DRIVER := preload("res://tools/tests/exit_gate_driver.gd")
 ## Escenas que usa el selector: pasar los empalmes con física real y comprobar
 ## faroles, llaves, IDs y salida. No es un cronometraje de primera partida.
 
@@ -235,10 +236,8 @@ func _run() -> void:
 				hero.respawn(key.position + Vector2(0, 40))
 				hero.invulnerability = 10.0
 				await _step(5)
-			_check(stage.collected_keys.size() == 3 and stage.exit_door.is_open, id + ": tres contactos abren la salida")
-			hero.respawn(now.goal)
-			await _step(12)
-			_check(stage.completed and progress.is_completed(id), id + ": entrar a la puerta completa el nivel")
+			_check(stage.collected_keys.size() == 3 and not stage.exit_door.is_open and stage.exit_door.get("inserted_slots").is_empty(), id + ": tres contactos no abren el portón")
+			_check(await GATE_DRIVER.fixture_at_approach(self,stage,hero) and await GATE_DRIVER.finish(self,stage,hero) and stage.completed and progress.is_completed(id), id + ": encajar y atravesar el portón guarda victoria")
 			main.queue_free()
 			await process_frame
 	DirAccess.remove_absolute(scratch + ".collection")

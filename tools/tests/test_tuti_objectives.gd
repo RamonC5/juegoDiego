@@ -1,4 +1,5 @@
 extends SceneTree
+const GATE_DRIVER := preload("res://tools/tests/exit_gate_driver.gd")
 ## Las tres llaves siguen siendo el contrato de salida. Se recoge cada llave
 ## desde el objeto real para comprobar también que el HUD reacciona al juego.
 
@@ -43,11 +44,32 @@ func _run() -> void:
 				entry.id + ": anuncio compatible con el tacto y puerta cerrada")
 			for index in stage.level_keys.size():
 				stage.level_keys[index]._on_body_entered(main.player)
-				_check(main._objective.text == OBJECTIVES.step(entry.id, index + 1),
-					entry.id + ": la pista avanza al recuperar una llave real")
-			_check(stage.collected_keys.size() == 3 and stage.exit_door.is_open
-				and main._objective.text == OBJECTIVES.headline(entry.id, true) and main._objective.text != initial,
-				entry.id + ": la tercera llave anuncia exactamente hacia dónde seguir")
+				if index < 2:
+					_check(main._objective.text == OBJECTIVES.step(entry.id, index + 1),
+						entry.id + ": la pista específica avanza al recuperar una llave real")
+			_check(stage.collected_keys.size() == 3 and not stage.exit_door.is_open
+				and stage.exit_door.get("inserted_slots").is_empty()
+				and main._objective.text == "Introduce tus llaves en el cierre" and main._objective.text != initial
+				and "0 de 3 llaves insertadas; 3 de 3 recogidas" in main._pause_objective.text,
+				entry.id + ": tercera recogida anuncia introducir, no cruzar")
+			var player: DiegoPlayer=main.player
+			_check(await GATE_DRIVER.fixture_at_approach(self,stage,player),entry.id+": posición de ensayo local en suelo real")
+			for slot in 3:
+				_check(await GATE_DRIVER.press_slot(self,stage,player), entry.id+": Acción confirma ranura "+str(slot+1))
+				await GATE_DRIVER.tick(self,1)
+				if slot<2:
+					_check(not stage.exit_door.is_open and main._objective.text=="Introduce tus llaves en el cierre"
+						and "%d de 3 llaves insertadas; 3 de 3 recogidas"%(slot+1) in main._pause_objective.text,
+						entry.id+": HUD y pausa distinguen recogida de encaje parcial")
+			_check(not stage.completed and not stage.exit_door.is_open and main._objective.text=="El portón se está abriendo",
+				entry.id+": la última inserción avisa apertura pendiente, sin celebrar")
+			for i in 150:
+				if stage.exit_door.is_open:
+					break
+				await GATE_DRIVER.tick(self)
+			_check(stage.exit_door.is_open and not stage.completed and main._objective.text=="Puerta abierta: atraviesa el portón"
+				and "3 de 3 llaves insertadas; 3 de 3 recogidas" in main._pause_objective.text,
+				entry.id+": vano libre anuncia cruzar, aún sin completar")
 			if world == 1 and stage.DEFINITION.level_number == 1:
 				var hero: DiegoPlayer = main.player
 				hero.position.x = 1700.0

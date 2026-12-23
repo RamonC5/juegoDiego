@@ -1,0 +1,57 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+PORTON_CAPTURA world_01_level_01 0-recogidas pose=(40692.96, 600.0) cámara=(40410.0, 388.3776) recogidas=[] insertadas=[] pending=-1 apertura=0.0 completo=false
+PORTON_CAPTURA world_01_level_01 1-recogidas pose=(40692.96, 600.0) cámara=(40410.0, 388.3776) recogidas=[0] insertadas=[] pending=-1 apertura=0.0 completo=false
+PORTON_CAPTURA world_01_level_01 2-recogidas pose=(40692.96, 600.0) cámara=(40410.0, 388.3776) recogidas=[0, 1] insertadas=[] pending=-1 apertura=0.0 completo=false
+PORTON_CAPTURA world_01_level_01 3-recogidas pose=(40692.96, 600.0) cámara=(40410.0, 388.3776) recogidas=[0, 1, 2] insertadas=[] pending=-1 apertura=0.0 completo=false
+PORTON_CAPTURA world_01_level_01 1-llave-en-mano pose=(40692.96, 600.0) cámara=(40410.0, 388.3776) recogidas=[0, 1, 2] insertadas=[] pending=0 apertura=0.0 completo=false
+PORTON_CAPTURA world_01_level_01 1-giro-encaje pose=(40692.96, 600.0) cámara=(40410.0, 388.3776) recogidas=[0, 1, 2] insertadas=[] pending=0 apertura=0.0 completo=false
+PORTON_CAPTURA world_01_level_01 1-insertadas pose=(40692.96, 600.0) cámara=(40410.0, 388.3776) recogidas=[0, 1, 2] insertadas=[0] pending=-1 apertura=0.0 completo=false
+PORTON_CAPTURA world_01_level_01 2-llave-en-mano pose=(40692.96, 600.0) cámara=(40410.0, 388.3776) recogidas=[0, 1, 2] insertadas=[0] pending=1 apertura=0.0 completo=false
+PORTON_CAPTURA world_01_level_01 2-giro-encaje pose=(40692.96, 600.0) cámara=(40410.0, 388.3776) recogidas=[0, 1, 2] insertadas=[0] pending=1 apertura=0.0 completo=false
+PORTON_CAPTURA world_01_level_01 2-insertadas pose=(40692.96, 600.0) cámara=(40410.0, 388.3776) recogidas=[0, 1, 2] insertadas=[0, 1] pending=-1 apertura=0.0 completo=false
+PORTON_CAPTURA world_01_level_01 3-llave-en-mano pose=(40703.89, 599.9338) cámara=(40410.0, 388.3776) recogidas=[0, 1, 2] insertadas=[0, 1] pending=2 apertura=0.0 completo=false
+PORTON_CAPTURA world_01_level_01 3-giro-encaje pose=(40703.89, 599.9338) cámara=(40410.0, 388.3776) recogidas=[0, 1, 2] insertadas=[0, 1] pending=2 apertura=0.0 completo=false
+PORTON_CAPTURA world_01_level_01 3-insertadas pose=(40703.89, 599.9338) cámara=(40410.0, 388.3776) recogidas=[0, 1, 2] insertadas=[0, 1, 2] pending=-1 apertura=0.0 completo=false
+PORTON_CAPTURA world_01_level_01 abriendo pose=(40703.89, 599.9338) cámara=(40410.0, 388.3776) recogidas=[0, 1, 2] insertadas=[0, 1, 2] pending=-1 apertura=0.27777777777778 completo=false
+PORTON_CLIP world_01_level_01 frames=27 cadence=every 2 ticks
+PORTON_CAPTURA world_01_level_01 abierto pose=(40703.89, 599.9338) cámara=(40410.0, 388.3776) recogidas=[0, 1, 2] insertadas=[0, 1, 2] pending=-1 apertura=1.0 completo=false
+PORTON_CAPTURA world_01_level_01 cruzado pose=(40909.04, 599.9337) cámara=(40410.0, 388.3776) recogidas=[0, 1, 2] insertadas=[0, 1, 2] pending=-1 apertura=1.0 completo=true
+PORTON_CAPTURA world_01_level_02 0-recogidas pose=(71743.21, 600.0) cámara=(71450.0, 388.3776) recogidas=[] insertadas=[] pending=-1 apertura=0.0 completo=false
+PORTON_CAPTURA world_01_level_02 1-recogidas pose=(71743.21, 600.0) cámara=(71450.0, 388.3776) recogidas=[0] insertadas=[] pending=-1 apertura=0.0 completo=false
+PORTON_CAPTURA world_01_level_02 2-recogidas pose=(71743.21, 600.0) cámara=(71450.0, 388.3776) recogidas=[0, 1] insertadas=[] pending=-1 apertura=0.0 completo=false
+PORTON_CAPTURA world_01_level_02 3-recogidas pose=(71743.21, 600.0) cámara=(71450.0, 388.3776) recogidas=[0, 1, 2] insertadas=[] pending=-1 apertura=0.0 completo=false
+PORTON_CAPTURA world_01_level_02 1-llave-en-mano pose=(71743.21, 600.0) cámara=(71450.0, 388.3776) recogidas=[0, 1, 2] insertadas=[] pending=0 apertura=0.0 completo=false
+PORTON_CAPTURA world_01_level_02 1-giro-encaje pose=(71743.21, 600.0) cámara=(71450.0, 388.3776) recogidas=[0, 1, 2] insertadas=[] pending=0 apertura=0.0 completo=false
+PORTON_CAPTURA world_01_level_02 1-insertadas pose=(71743.21, 600.0) cámara=(71450.0, 388.3776) recogidas=[0, 1, 2] insertadas=[0] pending=-1 apertura=0.0 completo=false
+PORTON_CAPTURA world_01_level_02 2-llave-en-mano pose=(71745.2, 599.9338) cámara=(71450.0, 388.3776) recogidas=[0, 1, 2] insertadas=[0] pending=1 apertura=0.0 completo=false
+PORTON_CAPTURA world_01_level_02 2-giro-encaje pose=(71745.2, 599.9338) cámara=(71450.0, 388.3776) recogidas=[0, 1, 2] insertadas=[0] pending=1 apertura=0.0 completo=false
+PORTON_CAPTURA world_01_level_02 2-insertadas pose=(71745.2, 599.9338) cámara=(71450.0, 388.3776) recogidas=[0, 1, 2] insertadas=[0, 1] pending=-1 apertura=0.0 completo=false
+PORTON_CAPTURA world_01_level_02 3-llave-en-mano pose=(71759.16, 599.9338) cámara=(71450.0, 388.3776) recogidas=[0, 1, 2] insertadas=[0, 1] pending=2 apertura=0.0 completo=false
+PORTON_CAPTURA world_01_level_02 3-giro-encaje pose=(71759.16, 599.9338) cámara=(71450.0, 388.3776) recogidas=[0, 1, 2] insertadas=[0, 1] pending=2 apertura=0.0 completo=false
+PORTON_CAPTURA world_01_level_02 3-insertadas pose=(71759.16, 599.9338) cámara=(71450.0, 388.3776) recogidas=[0, 1, 2] insertadas=[0, 1, 2] pending=-1 apertura=0.0 completo=false
+PORTON_CAPTURA world_01_level_02 abriendo pose=(71759.16, 599.9338) cámara=(71450.0, 388.3776) recogidas=[0, 1, 2] insertadas=[0, 1, 2] pending=-1 apertura=0.27777777777778 completo=false
+PORTON_CLIP world_01_level_02 frames=26 cadence=every 2 ticks
+PORTON_CAPTURA world_01_level_02 abierto pose=(71759.16, 599.9338) cámara=(71450.0, 388.3776) recogidas=[0, 1, 2] insertadas=[0, 1, 2] pending=-1 apertura=1.0 completo=false
+PORTON_CAPTURA world_01_level_02 cruzado pose=(71975.18, 599.9337) cámara=(71450.0, 388.3776) recogidas=[0, 1, 2] insertadas=[0, 1, 2] pending=-1 apertura=1.0 completo=true
+PORTON_CAPTURA world_01_level_03 0-recogidas pose=(71743.21, 600.0) cámara=(71450.0, 388.3776) recogidas=[] insertadas=[] pending=-1 apertura=0.0 completo=false
+PORTON_CAPTURA world_01_level_03 1-recogidas pose=(71743.21, 600.0) cámara=(71450.0, 388.3776) recogidas=[0] insertadas=[] pending=-1 apertura=0.0 completo=false
+PORTON_CAPTURA world_01_level_03 2-recogidas pose=(71743.21, 600.0) cámara=(71450.0, 388.3776) recogidas=[0, 1] insertadas=[] pending=-1 apertura=0.0 completo=false
+PORTON_CAPTURA world_01_level_03 3-recogidas pose=(71743.21, 600.0) cámara=(71450.0, 388.3776) recogidas=[0, 1, 2] insertadas=[] pending=-1 apertura=0.0 completo=false
+PORTON_CAPTURA world_01_level_03 1-llave-en-mano pose=(71743.21, 600.0) cámara=(71450.0, 388.3776) recogidas=[0, 1, 2] insertadas=[] pending=0 apertura=0.0 completo=false
+PORTON_CAPTURA world_01_level_03 1-giro-encaje pose=(71743.21, 600.0) cámara=(71450.0, 388.3776) recogidas=[0, 1, 2] insertadas=[] pending=0 apertura=0.0 completo=false
+PORTON_CAPTURA world_01_level_03 1-insertadas pose=(71743.21, 600.0) cámara=(71450.0, 388.3776) recogidas=[0, 1, 2] insertadas=[0] pending=-1 apertura=0.0 completo=false
+PORTON_CAPTURA world_01_level_03 2-llave-en-mano pose=(71743.21, 600.0) cámara=(71450.0, 388.3776) recogidas=[0, 1, 2] insertadas=[0] pending=1 apertura=0.0 completo=false
+PORTON_CAPTURA world_01_level_03 2-giro-encaje pose=(71743.21, 600.0) cámara=(71450.0, 388.3776) recogidas=[0, 1, 2] insertadas=[0] pending=1 apertura=0.0 completo=false
+PORTON_CAPTURA world_01_level_03 2-insertadas pose=(71743.21, 600.0) cámara=(71450.0, 388.3776) recogidas=[0, 1, 2] insertadas=[0, 1] pending=-1 apertura=0.0 completo=false
+PORTON_CAPTURA world_01_level_03 3-llave-en-mano pose=(71754.14, 599.9338) cámara=(71450.0, 388.3776) recogidas=[0, 1, 2] insertadas=[0, 1] pending=2 apertura=0.0 completo=false
+PORTON_CAPTURA world_01_level_03 3-giro-encaje pose=(71754.14, 599.9338) cámara=(71450.0, 388.3776) recogidas=[0, 1, 2] insertadas=[0, 1] pending=2 apertura=0.0 completo=false
+PORTON_CAPTURA world_01_level_03 3-insertadas pose=(71754.14, 599.9338) cámara=(71450.0, 388.3776) recogidas=[0, 1, 2] insertadas=[0, 1, 2] pending=-1 apertura=0.0 completo=false
+PORTON_CAPTURA world_01_level_03 abriendo pose=(71754.14, 599.9338) cámara=(71450.0, 388.3776) recogidas=[0, 1, 2] insertadas=[0, 1, 2] pending=-1 apertura=0.27777777777778 completo=false
+PORTON_CLIP world_01_level_03 frames=27 cadence=every 2 ticks
+PORTON_CAPTURA world_01_level_03 abierto pose=(71754.14, 599.9338) cámara=(71450.0, 388.3776) recogidas=[0, 1, 2] insertadas=[0, 1, 2] pending=-1 apertura=1.0 completo=false
+PORTON_CAPTURA world_01_level_03 cruzado pose=(71970.16, 599.9337) cámara=(71450.0, 388.3776) recogidas=[0, 1, 2] insertadas=[0, 1, 2] pending=-1 apertura=1.0 completo=true
+CAPTURAS PORTONES 48 fallos=0

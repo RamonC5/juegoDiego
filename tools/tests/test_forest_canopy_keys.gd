@@ -1,4 +1,5 @@
 extends "res://tools/tests/test_forest_spring_route.gd"
+const GATE_DRIVER := preload("res://tools/tests/exit_gate_driver.gd")
 ## Prueba producción y tacto clásico (incluido modo zurdo), aislando choques
 ## de fauna. La colocación prepara cada tramo, no reemplaza los saltos.
 
@@ -11,8 +12,8 @@ func _run() -> void:
 		_assert(ResourceLoader.exists(path, "PackedScene"), id + ": acceso por el selector normal")
 		main = (load(path) as PackedScene).instantiate()
 		main.collection_progress = CollectionProgress.new(scratch + ".collection")
-		main.progress = progress
 		root.add_child(main)
+		main.progress = progress
 		current_scene = main
 		stage = main.stage
 		hero = main.player
@@ -86,8 +87,8 @@ func _run() -> void:
 				_touch(0, up.position, false)
 		if i == 3:
 			await _verify_windy_shortcuts(id)
-		_assert(stage.exit_door.is_open and stage.collected_keys.size() == 3, id + ": la salida depende solo de sus tres llaves")
-		progress.record_completion(id, {})
+		_assert(not stage.exit_door.is_open and stage.collected_keys.size() == 3 and stage.exit_door.get("inserted_slots").is_empty(), id + ": tres llaves recogidas, portón cerrado")
+		_assert(await GATE_DRIVER.fixture_at_approach(self,stage,hero) and await GATE_DRIVER.finish(self,stage,hero,"touch") and progress.is_completed(id), id + ": cierre y cruce físicos guardan victoria")
 		main.queue_free()
 		await _step(4)
 	await preload("res://tools/tests/audio_cleanup.gd").flush(self)

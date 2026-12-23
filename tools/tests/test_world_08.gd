@@ -147,11 +147,11 @@ func _run_route(d: ForestLevelDefinition) -> bool:
 			keys_seen += 1
 			if not check(stage.collected_keys.has(slot) and stage.collected_keys.size() == keys_seen, "Llave %d recogida" % keys_seen):
 				return false
-			if not check(stage.exit_door.is_open == (keys_seen == 3), "La puerta exige tres llaves"):
+			if not check(not stage.exit_door.is_open and stage.exit_door.get("inserted_slots").is_empty(), "Puerta cerrada hasta tres inserciones"):
 				return false
 	return check(crossings_seen == [4, 6, 7][d.level_number - 1] and hero.health == 2,
 			"Todos los cruces controlados superados sin daño") \
-		and await _move_to(d.goal.x - 20) and stage.completed
+		and await _move_to(GATE_DRIVER.approach_x(stage)) and await GATE_DRIVER.finish(self,stage,hero) and stage.completed
 
 
 func _cross_pressure(crossing: ObsidianVolcano, route_mode: int) -> bool:

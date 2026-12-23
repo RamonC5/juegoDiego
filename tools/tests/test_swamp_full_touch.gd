@@ -234,3 +234,7 @@ func _cross_root(crossing: RootSwamp, phase: int) -> bool:
 				reward = item.taken and main.collection_progress.has_item(item.persistent_id) and collection.has_item(item.persistent_id)
 		return check(reward, "6-1 el premio opcional del amarre se recoge y persiste tras recargar el perfil")
 	return await _land_on(crossing.far_bank.x + 42.0, 600.0)
+
+
+func _gate_input_mode() -> String:
+	return "touch"

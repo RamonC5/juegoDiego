@@ -263,7 +263,7 @@ func _journey(level_number: int) -> bool:
 		if not check(ok and not hero.dead, "3-%d %s: %s" % [level_number, shape, data.region_names[i]]):
 			print("TRAMO INTERRUMPIDO ", i, " pie=", hero.position, " vida=", hero.health)
 			return false
-	return await _move_to(stage.DEFINITION.goal.x - 20.0) and stage.completed
+	return await _move_to(GATE_DRIVER.approach_x(stage)) and await GATE_DRIVER.finish(self,stage,hero,_gate_input_mode()) and stage.completed
 
 
 func _visit_clear(index: int) -> bool:
@@ -585,3 +585,7 @@ func jump_to(x: float, floor_y: float) -> bool:
 			break
 	print("SALTO: destino ", Vector2(x, floor_y), " pie=", hero.position)
 	return false
+
+
+func _gate_input_mode() -> String:
+	return "virtual"

@@ -924,6 +924,41 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      - name: Validar las 24 salidas físicas, identidades, manos y cámara
+        if: github.ref_name == 'codex/gameplay-portones-final-fase' || github.head_ref == 'codex/gameplay-portones-final-fase'
+        shell: bash
+        run: |
+          set -euo pipefail
+          for fps in 30 60; do
+            for suite in test_exit_gate_key_states test_exit_gate_physical_crossing test_exit_gate_insert_actions test_exit_gate_art_geometry test_exit_gate_camera_scope; do
+              export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/exit-gate.XXXXXX")"
+              log=".godot-logs/$suite-$fps.log"
+              suite_args=()
+              if [[ "$suite" == test_exit_gate_art_geometry ]]; then suite_args=(-- "$fps"); fi
+              timeout 720s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
+                --script "tools/tests/$suite.gd" "${suite_args[@]}" 2>&1 | tee "$log"
+              if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
+            done
+          done
+          export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/exit-gate-map.XXXXXX")"
+          export EXIT_GATE_MAP_PROFILE_ROOT="$XDG_DATA_HOME"
+          timeout 300s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps 60 \
+            --script tools/tests/test_exit_gate_map_release.gd 2>&1 | tee .godot-logs/test_exit_gate_map_release-60.log
+          if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' .godot-logs/test_exit_gate_map_release-60.log; then exit 1; fi
+
+      - name: Conservar el contrato físico de salida en main
+        if: github.ref_name == 'main'
+        shell: bash
+        run: |
+          set -euo pipefail
+          for suite in test_exit_gate_physical_crossing test_exit_gate_insert_actions; do
+            export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/exit-gate-main.XXXXXX")"
+            log=".godot-logs/$suite-60.log"
+            timeout 720s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps 60 \
+              --script "tools/tests/$suite.gd" 2>&1 | tee "$log"
+            if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
+          done
+
       - name: Capturar avisos encadenados y apertura de los ocho jefes
         shell: bash
         run: |
@@ -997,6 +1032,7 @@ jobs:
           set -euo pipefail
           python3 tools/ci/extract_android_levels.py builds/android/super-diego.apk .godot-logs
           python3 tools/ci/check_apk_fauna.py builds/android/super-diego.apk
+          python3 tools/ci/check_apk_exit_gates.py builds/android/super-diego.apk
           python3 - <<'PY_APK'
           from pathlib import Path
           import zipfile
@@ -1147,8 +1183,8 @@ jobs:
   windows-biomas:
     name: Comprobar física del bioma en Windows x64
     if: >-
-      contains(fromJSON('["codex/gameplay-volcan","codex/gameplay-hielo","codex/gameplay-bosque","codex/ritmo-aventuras","codex/bosque-fauna-mecanismos","codex/gameplay-cielo","codex/gameplay-pantano","codex/gameplay-ruinas","codex/gameplay-cristal"]'), github.ref_name)
-      || contains(fromJSON('["codex/gameplay-volcan","codex/gameplay-hielo","codex/gameplay-bosque","codex/ritmo-aventuras","codex/bosque-fauna-mecanismos","codex/gameplay-cielo","codex/gameplay-pantano","codex/gameplay-ruinas","codex/gameplay-cristal"]'), github.head_ref)
+      contains(fromJSON('["codex/gameplay-volcan","codex/gameplay-hielo","codex/gameplay-bosque","codex/ritmo-aventuras","codex/bosque-fauna-mecanismos","codex/gameplay-cielo","codex/gameplay-pantano","codex/gameplay-ruinas","codex/gameplay-cristal","codex/gameplay-portones-final-fase"]'), github.ref_name)
+      || contains(fromJSON('["codex/gameplay-volcan","codex/gameplay-hielo","codex/gameplay-bosque","codex/ritmo-aventuras","codex/bosque-fauna-mecanismos","codex/gameplay-cielo","codex/gameplay-pantano","codex/gameplay-ruinas","codex/gameplay-cristal","codex/gameplay-portones-final-fase"]'), github.head_ref)
     runs-on: windows-2022
     timeout-minutes: 35
     steps:
@@ -1202,6 +1238,8 @@ jobs:
           $suites = @('test_volcan_tilting_bridges', 'test_world_08')
           if ($env:GITHUB_REF_NAME -eq 'codex/gameplay-pantano' -or $env:GITHUB_HEAD_REF -eq 'codex/gameplay-pantano') {
             $suites = @('test_swamp_touch_maneuvers', 'test_swamp_compact_controls', 'test_swamp_resize_compact', 'test_swamp_camera_preview', 'test_swamp_navigation', 'test_swamp_dynamic_physics', 'test_swamp_waterline', 'test_swamp_rescue_landing', 'test_swamp_mirrored_sluice', 'test_swamp_fauna', 'test_swamp_presentation', 'test_swamp_active_switches', 'test_swamp_journey_routes', 'test_swamp_route_with_fauna', 'test_swamp_live_maneuvers', 'test_swamp_full_fauna', 'test_swamp_manual_stress', 'test_world_06_routes')
+          } elseif ($env:GITHUB_REF_NAME -eq 'codex/gameplay-portones-final-fase' -or $env:GITHUB_HEAD_REF -eq 'codex/gameplay-portones-final-fase') {
+            $suites = @('test_exit_gate_key_states', 'test_exit_gate_physical_crossing', 'test_exit_gate_insert_actions', 'test_exit_gate_art_geometry', 'test_exit_gate_camera_scope')
           } elseif ($env:GITHUB_REF_NAME -eq 'codex/gameplay-cristal' -or $env:GITHUB_HEAD_REF -eq 'codex/gameplay-cristal') {
             $suites = @('test_crystal_echo_waves', 'test_biomes_crystal_swamp', 'test_solar_crystal_forks', 'test_crystal_revision_adversarial', 'test_crystal_revision_negative', 'test_crystal_bridge_recovery', 'test_crystal_fauna_safety', 'test_crystal_route_variation', 'test_crystal_visual_contract', 'test_crystal_camera_v2', 'test_crystal_apk_markers', 'test_crystal_touch_routes', 'test_crystal_coarse_touch_routes', 'test_crystal_keyboard_routes', 'test_world_05_routes', 'test_crystal_revision_scope', 'test_crystal_active_switches')
           } elseif ($env:GITHUB_REF_NAME -eq 'codex/gameplay-ruinas' -or $env:GITHUB_HEAD_REF -eq 'codex/gameplay-ruinas') {
@@ -1223,6 +1261,7 @@ jobs:
           foreach ($fps in @(30, 60)) {
             foreach ($suite in $suites) {
               $options = @('--headless', '--audio-driver', 'Dummy', '--path', '.', '--fixed-fps', "$fps", '--script', "tools/tests/$suite.gd")
+              if ($suite -eq 'test_exit_gate_art_geometry') { $options += @('--', "$fps") }
               if ($suite -eq 'test_ruins_imperfect_touch') {
                 # El motor nativo Windows ha salido intermitentemente con
                 # 0xC0000005 DESPUÉS de 29/29. Mantener fixed-fps, dar un
