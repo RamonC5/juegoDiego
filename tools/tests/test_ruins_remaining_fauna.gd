@@ -52,7 +52,7 @@ func _fox() -> void:
 	for at in path:
 		height=maxf(height,start.y-at.y)
 	_check(path.size()>25 and absf(end.y-start.y)<1.0 and height>40.0 and height<46.0 and absf(end.x-start.x)>110.0
-		and PATH_HELPER.floor_at(actor,end) and hero.health==3 and actor.duration>=0.98,
+		and PATH_HELPER.floor_at(actor,end) and hero.health==3 and _valid_tell_duration(actor),
 		"arco anunciado %.2fpx horizontal, ápice %.2fpx, aterrizaje físico y visible" % [absf(end.x-start.x),height])
 	var time := actor.remaining
 	paused=true
@@ -241,7 +241,7 @@ func _giant() -> void:
 	var right: Vector2=actor.get("_pulse_right")
 	var reach:=float(actor.design.reach)
 	_check(absf(left.y-origin.y)<0.1 and absf(right.y-origin.y)<0.1 and origin.x-left.x>=reach-0.1
-		and right.x-origin.x>=reach-0.1 and actor.duration>=1.05 and hero.health==3,
+		and right.x-origin.x>=reach-0.1 and _valid_tell_duration(actor) and hero.health==3,
 		"onda bilateral conserva alcance histórico %.1fpx, ancho %.1fpx, sin arco vertical ficticio" % [reach,right.x-left.x])
 	var time:=actor.remaining
 	paused=true

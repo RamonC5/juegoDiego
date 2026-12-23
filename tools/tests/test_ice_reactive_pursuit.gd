@@ -2,6 +2,7 @@ extends "res://tools/tests/test_forest_fauna_pursuit.gd"
 ## Escenas W4 reales. No escribir estado de IA, velocidades ni daño.
 ## Sobre hielo el eje máximo produce marcha 226.8 o carrera 356.4.
 var _chase_peaks: Dictionary = {}
+var _timing_baseline := false
 const ICE_CASES := [
 	[1,"patifilo",16800.0,Vector2(16690,600),-1.0],
 	[1,"copalud",8604.0,Vector2(8480,600),-1.0],
@@ -259,10 +260,32 @@ func _commit() -> void:
 		var start_count := enemy.strike_count
 		var had_shot := false
 		var samples := 0
+		var tell_started := -1
+		var measured_duration := 0.0
+		var configured_duration := 0.0
+		var old_duration := maxf(.58,float(enemy.design.windup))
+		if enemy.encounter_role==&"practica":
+			old_duration=maxf(.90,old_duration+.16)
+		elif enemy.encounter_role==&"cruce":
+			old_duration=maxf(.82,old_duration+.07)
+		var giant:=enemy._height>=88.0 or int(enemy.design.get("forest_combat_tier",0))>=2
+		var heavy:=enemy._height>=65.0 or str(enemy.design.attack) in ["slam","stomp","spikes","ink","drop","beam","charge","breach"] or enemy._big_tactic!=&""
+		var minimum:=.60 if giant else (.52 if heavy else .42)
+		if enemy.encounter_role==&"practica":
+			minimum=maxf(minimum,.58)
+		elif enemy.encounter_role==&"cruce":
+			minimum=maxf(minimum,.52)
+		var expected:=old_duration if _timing_baseline else minf(old_duration,maxf(minimum,old_duration*(.72 if giant else .66)))
 		for i in ceili(rate*4):
 			await _ticks(1)
 			seen=seen or _observes()
-			if enemy.action==BiomeEnemy.Action.STRIKE:
+			if enemy.action==BiomeEnemy.Action.TELL:
+				if tell_started<0:
+					tell_started=i
+					configured_duration=enemy.duration
+			elif enemy.action==BiomeEnemy.Action.STRIKE:
+				if not emitted and tell_started>=0:
+					measured_duration=(i-tell_started)/rate
 				if not emitted:
 					emitted=true
 					committed=enemy.aimed_at
@@ -281,10 +304,16 @@ func _commit() -> void:
 				samples+=1
 			elif emitted:
 				break
+			else:
+				tell_started=-1
 			if hero.dead or not enemy.active:break
 		_release()
 		_check(seen and emitted and enemy.strike_count==start_count+1 and samples>=2,label+" suelta física única")
 		_check(path_ok,label+" punto/impulso inmutables tras la suelta")
+		_check(absf(measured_duration-expected)<=1.0/rate+0.001 and measured_duration>0 and
+			is_equal_approx(configured_duration,expected),label+" preparación efectiva y piso de tiempo")
+		print("ICE WINDUP ",label," role=",enemy.encounter_role," height=",enemy._height,
+			" real=",measured_duration," configured=",configured_duration," old=",old_duration," expected=",expected)
 		print("ICE COMPROMISO ",label," emitido=",emitted," muestras=",samples," hp=",hero.health)
 		await _end()
 
@@ -383,6 +412,7 @@ func _run() -> void:
 		if arg.begins_with("--fps="):rate=float(arg.trim_prefix("--fps="))
 		if arg=="--touch":tactile=true
 		if arg=="--mirror":mirror=true
+		if arg=="--baseline":_timing_baseline=true
 	Engine.physics_ticks_per_second=int(rate)
 	root.size=Vector2i(640,360) if tactile else Vector2i(1280,720)
 	root.content_scale_size=root.size

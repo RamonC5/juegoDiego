@@ -49,6 +49,8 @@ func _check_coral_contract(stage: ForestStage, id: String) -> void:
 		if enemy == null:
 			_check(false,id + " perfil inteligente desapareció")
 			continue
+		_check(is_equal_approx(enemy._combat_windup_shortened(0.83), 0.83),
+			"%s #%d conserva la preparación acuática V5" % [id, enemy.spawn_index])
 		var entry := _coral_entry(enemy)
 		_check(not entry.is_empty() and enemy.design.get("warning") == entry.get("after", {}).get("warning")
 			and enemy.design.get("counter") == entry.get("after", {}).get("counter"),

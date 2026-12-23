@@ -235,7 +235,7 @@ func _begin_tell() -> void:
 	# El eco es la única excepción de locomoción: cruce ambiental
 	# de orilla a orilla. No se fabrica un carril antes de la salida.
 	if _echo_bird():
-		duration = maxf(1.14, duration)
+		duration = maxf(_combat_windup_shortened(1.14), duration)
 		remaining = duration
 		echo_warnings += 1
 

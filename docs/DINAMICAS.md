@@ -373,3 +373,10 @@ solo el cruce físico del vano por Diego vivo permite continuar el intento.
 Las llaves insertadas confirmadas sobreviven al retorno por farol, no a reinicio.
 El selector libre, los jefes y el prólogo tienen su contrato anterior.
 [Revisión y pruebas](pruebas/portones/README.md).
+
+## Fauna normal V6 · carga más rápida
+
+[Contrato V6](specs/gameplay/fauna-carga-rapida-v6.md). Reducción de
+la preparación de ataques en los siete mundos excepto Costa de Coral,
+con mínimos por talla, rol y gesto físico. No cambia la persecución,
+el daño, la trayectoria comprometida, los refugios ni el rearme.

@@ -160,6 +160,33 @@ La rápida caza no aumenta vida, daño, alcance ofensivo ni frecuencia.
   cuando Diego cruza las cuerdas. En campo libre sigue adaptando
   rumbo y altura sin regresar a un punto de patrulla.
 
+### 2.3. V6: preparación ofensiva más ágil, sin congelar la caza
+
+En las aventuras 1-1/1-2/1-3, acortar únicamente el tiempo de
+preparación anatómica de la v5: multiplicar el presupuesto anterior
+por 0,66 (reducción objetivo del 34 %) o por 0,72 en gigantes
+(reducción objetivo del 28 %, talla ≥88 px o tier ≥2). Aplicar suelos
+por contrajuego de 0,42 s para acciones normales, 0,52 s para ataques
+pesados y 0,60 s para gigantes; práctica ≥0,58 s y cruce ≥0,52 s.
+Nunca alargar una preparación que ya era inferior al suelo. El perfil
+de cada animal, el alcance físico y la animación anatómica siguen
+siendo los mismos; completar la pose en el intervalo más breve, sin
+anuncios artificiales ni trayectoria pintada. No congelar el objetivo
+antes de la salida ni acelerar percepción, persecución, recuperación,
+proyectiles, ataque activo, daño, turnos o protección de orillas.
+Un ataque válido sale antes; uno sin objetivo físicamente alcanzable
+se cancela/recoloca exactamente como v5. El animal sigue cazando durante
+la preparación y tras la recuperación, sin volver al paseo A/B mientras
+vea a Diego. Mantener la velocidad nominal de caza de §2.2, incluso en
+modo compacto. La norma v5 de no acelerar la frecuencia desde locomoción
+permanece; esta revisión sólo modifica el presupuesto de TELL.
+
+Aceptar con medición física real a 30/60 Hz, normal/compacto táctil
+espejo, de las cinco especies y tallas grande/gigante y práctica. Medir
+primera preparación hasta la salida, comparar contra el árbol exacto
+anterior, conservar postura, compromiso, seguimiento y esquiva legal
+tras la salida. No probar mediante llamada directa a funciones de IA.
+
 ## 3. Modelo de decisión común, con personalidad por especie
 
 Implementar un perfil **exclusivo** de world_01 (escenas 1-1/1-2/1-3). Preferir un módulo dedicado que use las capacidades existentes de `BiomeEnemy`; las otras 35 especies, los ocho guardianes y las galerías quedan con su conducta anterior. No introducir pathfinding global ni un modelo generativo en ejecución. Máquina de estados controlable y reproducible:

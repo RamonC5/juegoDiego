@@ -29,7 +29,7 @@ func _run() -> void:
 		if _check(actor.kind == "arcilon" and actor.design.ruins_tactic == &"sand_loft" and await _wait_warning(actor),
 			"3-2 vasija #16 avisa con los mandos %s y 19 plazas activas" % ("espejados" if mirror else "normales")):
 			var path: PackedVector2Array = actor.get("_puff_path")
-			_check(stage.enemies.size() == 19 and hero.health == 3 and hero.collision_mask == 5 and actor.duration >= 1.14
+			_check(stage.enemies.size() == 19 and hero.health == 3 and hero.collision_mask == 5 and _valid_tell_duration(actor)
 				and path.size() > 10, "arco físico avisado, niño conserva sus tres vidas")
 			var origin := hero.position.x
 			var count := actor.strike_count

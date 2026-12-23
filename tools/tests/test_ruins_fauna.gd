@@ -22,6 +22,34 @@ func _check(ok: bool, message: String) -> bool:
 	return ok
 
 
+func _old_tell_duration(actor:BiomeEnemy, returning:bool=false)->float:
+	# La configuración de autoría queda intacta. Esta es la lectura
+	# histórica de los tiempos, independiente de la función productiva.
+	if returning:
+		return 1.28
+	var old:=maxf(0.58,float(actor.design.windup))
+	if actor.encounter_role==&"practica":
+		old=maxf(0.90,old+0.16)
+	elif actor.encounter_role==&"cruce":
+		old=maxf(0.82,old+0.07)
+	return old
+
+
+func _expected_tell_duration(actor:BiomeEnemy, returning:bool=false)->float:
+	var large:=actor._height>=88.0 or int(actor.design.get("forest_combat_tier",0))>=2
+	var heavy:=actor._height>=65.0 or str(actor.design.attack) in ["slam","stomp","spikes","ink","drop","beam","charge","breach"] or actor._big_tactic!=&""
+	var floor:=0.60 if large else (0.52 if heavy else 0.42)
+	if actor.encounter_role==&"practica":
+		floor=maxf(floor,0.58)
+	elif actor.encounter_role==&"cruce":
+		floor=maxf(floor,0.52)
+	return maxf(floor,_old_tell_duration(actor,returning)*(0.72 if large else 0.66))
+
+
+func _valid_tell_duration(actor:BiomeEnemy, returning:bool=false)->bool:
+	return absf(actor.duration-_expected_tell_duration(actor,returning))<0.001
+
+
 func _step(count: int) -> void:
 	for i in count:
 		await physics_frame
@@ -142,8 +170,8 @@ func _test_gallery(actor: BiomeEnemy) -> void:
 		"3-2: la preparación corporal no emite texto ni alerta de detección")
 	var initial := actor.get("_gallery_start") as Vector2
 	var end := actor.get("_gallery_end") as Vector2
-	_check(actor.duration >= 1.25 and hero.health == 3 and absf(hero.position.x - end.x) < 30.0 		and bool(actor.call("_point_visible", end - Vector2(0, actor._height * 0.53))),
-		"3-2: candidato privado de descenso, un segundo de gesto sin daño")
+	_check(_valid_tell_duration(actor) and hero.health == 3 and absf(hero.position.x - end.x) < 30.0 		and bool(actor.call("_point_visible", end - Vector2(0, actor._height * 0.53))),
+		"3-2: candidato privado de descenso, gesto abreviado sin daño")
 	if OS.has_environment("SUPER_DIEGO_RUINS_FAUNA_CAPTURE"):
 		await _capture("escarabajo-aviso")
 	var before := actor.remaining
@@ -176,7 +204,7 @@ func _test_gallery(actor: BiomeEnemy) -> void:
 	await _start_at(actor, 27755.0)
 	if _check(await _wait_warning(actor), "3-2: otra aproximación rearma el descenso"):
 		var projected: Vector2 = actor.get("_gallery_end")
-		_check(scarab_hints.is_empty() and actor.duration >= 1.25
+		_check(scarab_hints.is_empty() and _valid_tell_duration(actor)
 			and bool(actor.call("_point_visible", projected - Vector2(0, actor._height * 0.53))),
 			"3-2: el segundo gesto conserva el tiempo sin texto automático")
 		hero.controls.set_virtual_axis(1.0)

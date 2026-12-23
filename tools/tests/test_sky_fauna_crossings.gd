@@ -129,8 +129,8 @@ func _read_path(game: Node2D, enemy: BiomeEnemy) -> void:
 		await physics_frame
 		if enemy.action == BiomeEnemy.Action.TELL:
 			break
-	_check(enemy.action == BiomeEnemy.Action.TELL and enemy.duration >= 0.93 and hero.health == 3,
-		"%s: aviso legible antes de infligir daño" % enemy.kind)
+	_check(enemy.action == BiomeEnemy.Action.TELL and enemy.duration >= 0.60 and enemy.duration < 0.85 and hero.health == 3,
+		"%s: gesto abreviado y legible %.3fs antes de infligir daño" % [enemy.kind, enemy.duration])
 	if enemy.action != BiomeEnemy.Action.TELL:
 		return
 	var plan: PackedVector2Array = enemy.get("_locked_air_path")
@@ -239,7 +239,7 @@ func _one_relay(game: Node2D, course: Node, enemy: BiomeEnemy, index: int) -> vo
 		if enemy.action == BiomeEnemy.Action.TELL:
 			break
 	_check(aboard and enemy.action == BiomeEnemy.Action.TELL and enemy._relay_warned_count == 1 \
-		and enemy.remaining >= 0.86 and sail.get("tension") < 0.22 and hero.health == 3,
+		and enemy.remaining >= 0.56 and enemy.duration < 0.85 and sail.get("tension") < 0.22 and hero.health == 3,
 		"7-2: aterrizaje físico y aviso de cruce ANTES de ráfaga (%.2f s)" % enemy.remaining)
 	if enemy.action == BiomeEnemy.Action.TELL:
 		var announced: PackedVector2Array = enemy.get("_locked_air_path")
@@ -251,13 +251,21 @@ func _one_relay(game: Node2D, course: Node, enemy: BiomeEnemy, index: int) -> vo
 			_check(root.get_texture().get_image().save_png(capture.path_join("vela-cometin-avisado-%02d.png" % index)) == OK,
 				"captura real de ave y vela mientras se prepara")
 		var crossed := false
+		var first_strike := -1
+		var start := Engine.get_physics_frames()
+		var planned := enemy.remaining
 		for tick in range(130):
 			await physics_frame
 			if enemy.action == BiomeEnemy.Action.STRIKE:
+				if first_strike < 0:
+					first_strike = Engine.get_physics_frames()
 				var lane: PackedVector2Array = enemy.get("_locked_air_path")
 				crossed = crossed or (lane.size() >= 3 and absf(lane[-1].x - lane[0].x) > 160.0)
 			if enemy.action == BiomeEnemy.Action.RECOVER:
 				break
+		var elapsed := float(first_strike - start) / Engine.physics_ticks_per_second
+		_check(first_strike >= 0 and absf(elapsed - planned) <= 2.0 / Engine.physics_ticks_per_second
+			and elapsed < 0.85, "7-2: tensión→compromiso de cruce en %.3fs (gesto %.3f)" % [elapsed, planned])
 		_check(crossed and enemy.action == BiomeEnemy.Action.RECOVER and enemy.strike_count == 1 and hero.health == 3,
 			"7-2: el centro de la cubierta queda a salvo mientras cruza el ave")
 		for tick in range(250):

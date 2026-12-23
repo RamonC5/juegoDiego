@@ -202,7 +202,7 @@ func _charge() -> void:
 	if not _check(actor.kind == "geodin" and await _wait_tell(actor), "5-1: Geodín prepara embestida ante Diego en suelo firme"):
 		return
 	var time := actor.remaining
-	_check(actor.get("_body_path").is_empty() and actor.duration >= 0.98 and hero.health == 3 and bool(actor.call("_natural_tell")),
+	_check(actor.get("_body_path").is_empty() and actor.duration >= 0.52 and actor.duration <= 0.76 and hero.health == 3 and bool(actor.call("_natural_tell")),
 		"sin carril futuro, preparación anatómica y daño cero")
 	paused = true
 	await _step(20)
@@ -374,7 +374,7 @@ func _echo_crossing() -> void:
 	await _step(8)
 	if not _check(await _wait_tell(actor), "5-2: la placa baja activa el cruce al pisarla de verdad"):
 		return
-	_check(actor.get("_body_path").is_empty() and actor.duration >= 1.14 and bool(actor.call("_natural_tell")),
+	_check(actor.get("_body_path").is_empty() and actor.duration >= 0.58 and actor.duration <= 0.84 and bool(actor.call("_natural_tell")),
 		"el eco anticipa con alas, sin carril táctico ni ruta fijada antes de la salida")
 	var seconds := actor.remaining
 	paused = true

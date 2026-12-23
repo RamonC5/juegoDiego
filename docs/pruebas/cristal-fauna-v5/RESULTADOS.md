@@ -138,3 +138,34 @@ a física y render 60. No se ejecutó CI completa ni se publicó una APK
 en esta revisión aislada. Quedan prueba humana, GPU de móvil real y
 valoración visual subjetiva; el arte existente de la remasterización
 se conserva y no se declaran capturas comparativas inexistentes.
+# V6 — tiempo de carga reducido
+
+Referencia exacta: `138ee908ee65ed58661276640d34cc982eee27a9`.
+Prueba física focal `tools/tests/test_crystal_shortened_windup.gd`, con
+la escena nativa, 60 Hz, 1280×720, sin escribir salud/estados de IA.
+Resultado verificado: **32/32**. Tiempo de salida medido desde el primer
+TELL observado, en segundos (incluye el paso de física):
+
+| Plaza | Duración configurada | Tiempo físico |
+|---|---:|---:|
+| Geodín 5-1 #2 | 0,6468 | 0,650 |
+| Prismaleta 5-1 #1 | 0,6930 | 0,700 |
+| Pulsarra 5-1 #4 | 0,6468 | 0,650 |
+| Geodín mediano 5-1 #5 | 0,7458 | 0,750 |
+| Resonajo 5-2 #6 | 0,6468 | 0,650 |
+| Geodín gigante 5-2 #1 | 0,7200 | 0,733 |
+| Prismaleta de eco 5-2 #4 | 0,7986 | 0,783* |
+| Esquirlín 5-3 #4 | 0,6468 | 0,650 |
+
+* El pulso de contacto se procesa un tick antes de observar TELL; la
+duración completa sigue siendo 0,7986 s. Todos salen realmente a STRIKE,
+sin daño antes de la suelta y sin perder visión (excepto el eco ambiental).
+En los siete ejemplares normales, quedarse quieto permite contacto
+dañino real de un corazón; el eco completa el vuelo sin quitar vida al
+jugador que espera a salvo en la recepción. No es una prueba humana
+ni de teléfono físico. La matriz A/B 30/60 normal/compacta y las
+regresiones de persecución y seguridad se interrumpieron tras quedar
+detenidas en el arranque del motor por saturación del entorno compartido;
+no se contabilizan como pruebas pasadas ni como fallos de juego.
+Por verificar: esas variantes, la ruta física bidireccional del eco
+completa y las regresiones de movimiento/escape con los tiempos nuevos.

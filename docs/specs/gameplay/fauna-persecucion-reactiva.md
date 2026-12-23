@@ -1,5 +1,7 @@
 # Fauna normal · persecución continua, acelerada y verificable (v5)
 
+**Ampliación V6, 20:46 CET:** [carga ofensiva más rápida en los siete mundos terrestres/aéreos](fauna-carga-rapida-v6.md), sin cambios a Coral; la persecución durante preparación y el compromiso físico siguen siendo vinculantes.
+
 **Decisión de Ramón, 23/12/2026:** los malvados no deben limitarse a recorrer
 A–B cuando ven a Diego. Este contrato se aplica al Bosque Esmeralda
 y Ruinas del Sol, y desde el encargo de las 19:36 CET también de forma

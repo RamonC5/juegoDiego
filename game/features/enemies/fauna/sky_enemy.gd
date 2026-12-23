@@ -210,7 +210,11 @@ func _on_relay_warning() -> void:
 func _begin_tell() -> void:
 	super._begin_tell()
 	if is_flyer():
-		duration = maxf(0.94, duration)
+		# La cota histórica del vuelo (0,94 s) también se acorta por la
+		# escala del bioma, incluida la silueta mediana. En una vela
+		# empezar a cruzar antes deja más margen al despegue de 1,15 s;
+		# no alterar el tiempo de tensión ni su apoyo protegido.
+		duration = maxf(_combat_windup_shortened(0.94), duration)
 		remaining = duration
 	if _reactive_scripted() and crossing_warned:
 		aimed_at = relay.global_position + Vector2(0, -75.0)

@@ -38,6 +38,26 @@ mantienen lectura por forma y movimiento sin depender del color ni sonido.
 | Estalino | 90 | 370 | Planea hasta altura lateral legible, reajusta en el aire, desciende hacia el punto observado al comprometerse; sin teledirección después. Doble salto o seguir avanzando durante descenso. |
 | Ventón | 48 | 266 | Zancada potente de gran masa; prepara puños mientras se aproxima, golpe breve sobre apoyo real. El salto y la repisa quedan libres. |
 
+## Ritmo de ataque · revisión de carga
+
+La persecución anterior permanece: no esperar quieto al gesto ni congelar
+el objetivo hasta la suelta. En las tres aventuras, y solo para fauna
+normal, reducir el tiempo de preparación respecto a la v5: multiplicar
+por 0,66 para fauna normal/pesada y 0,72 para gigantes. Conservar pisos de
+0,42 s para los ligeros, 0,52 s para ataques pesados o cuerpos de al menos
+65 px y 0,60 s para gigantes de al menos 88 px; respetar práctica (0,58 s)
+y cruce (0,52 s). El piso no alarga ninguna preparación previa. Aplicar
+la reducción después de calcular el tiempo del encuentro original.
+
+El gesto corporal pasa al siguiente estado al terminar el tiempo real de
+preparación: sin iconos añadidos ni trayectorias predictivas, con aviso
+proporcionado a la masa, postura y alcance. No comprimir recuperación,
+no cambiar colisiones, daño, velocidad de los proyectiles ni la inercia
+de Diego. Mantener el salto y la retirada sobre hielo como alternativas.
+La prueba debe medir tanto duración configurada como el tiempo real entre
+TELL y STRIKE a 30/60 Hz y comprobar seguimiento, compromiso único,
+oclusiones, protección y contrajuego con las ventanas más cortas.
+
 ## Protección de la ruta
 
 Mantener protección de entrada, faroles y llegada incluso con el
@@ -59,3 +79,5 @@ Repetir pruebas focales de hielo sin suite completa. Registrar límites
 honestos de medición: no atribuir un ensayo local a un móvil físico.
 
 Evidencia local de implementación: [mediciones y pruebas](../../pruebas/hielo-fauna-v5/RESULTADOS.md).
+
+Evidencia de la revisión de carga: [comparativa de tiempos](../../pruebas/hielo-carga-v6/RESULTADOS.md).

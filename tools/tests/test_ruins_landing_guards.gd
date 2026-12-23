@@ -122,7 +122,7 @@ func _guard(phase: int) -> void:
 			break
 		if hero.dead or hero.health < 3:
 			break
-	_check(announced and actor.duration >= 1.15 and hero.health == 3 		and float(actor.get("_stable_landing")) >= 0.35,
+	_check(announced and _valid_tell_duration(actor) and hero.health == 3 		and float(actor.get("_stable_landing")) >= 0.35,
 		"3-%d: después del apoyo sí avisa el rayo real, sin inmunidad general" % phase)
 
 

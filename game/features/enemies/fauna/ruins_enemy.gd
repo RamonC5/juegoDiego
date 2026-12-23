@@ -1071,7 +1071,7 @@ func _reposition(delta: float) -> void:
 				_turn_left = 0.0
 				action = Action.TELL
 				_tell_started_frame = int(Engine.get_physics_frames())
-				duration = RETURN_NOTICE
+				duration = _combat_windup_shortened(RETURN_NOTICE)
 				remaining = duration
 				_roll_returning = true
 				_roll_armed = false

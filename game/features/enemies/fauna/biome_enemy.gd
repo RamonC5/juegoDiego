@@ -473,6 +473,26 @@ func _safe_from_passive_hit() -> bool:
 	return action != Action.STRIKE or attack in BODY_STRIKES
 
 
+## V6: un gesto más rápido, no un golpe invisible. Aplicar sobre el
+## tiempo efectivo anterior, incluidos rol y talla; no tocar fichas,
+## movimiento de caza, trayectoria emitida ni recuperación. Coral tiene
+## otro contrato acuático, y las galerías/arenas no son aventuras.
+func _combat_windup_shortened(old: float) -> float:
+	var stage := get_parent() as ForestStage
+	if stage == null or not stage._authored_campaign or stage.DEFINITION.level_number not in [1,2,3] \
+			or stage.DEFINITION.world_id not in ["world_01","world_03","world_04","world_05","world_06","world_07","world_08"]:
+		return old
+	var giant := _height >= 88.0 or int(design.get("forest_combat_tier",0)) >= 2
+	var heavy := _height >= 65.0 or str(design.attack) in ["slam","stomp","spikes","ink","drop","beam","charge","breach"] \
+		or _big_tactic != &""
+	var floor := 0.60 if giant else (0.52 if heavy else 0.42)
+	if encounter_role == &"practica":
+		floor = maxf(floor,0.58)
+	elif encounter_role == &"cruce":
+		floor = maxf(floor,0.52)
+	return minf(old,maxf(floor,old*(0.72 if giant else 0.66)))
+
+
 func _begin_tell() -> void:
 	if forest_ai:
 		_forest_begin_tell()
@@ -484,6 +504,7 @@ func _begin_tell() -> void:
 		duration = maxf(0.90, duration + 0.16)
 	elif encounter_role == &"cruce":
 		duration = maxf(0.82, duration + 0.07)
+	duration = _combat_windup_shortened(duration)
 	remaining = duration
 	aimed_at = _player_center()
 	takeoff = global_position
@@ -1612,6 +1633,7 @@ func _forest_begin_tell() -> void:
 	elif encounter_role == &"cruce":
 		duration = maxf(0.82, duration + 0.07)
 	duration = maxf(duration, FOREST_COMBAT.reaction_margin(self) + 0.20)
+	duration = _combat_windup_shortened(duration)
 	remaining = duration
 	forest_preparation_seconds = 0.0
 	forest_plan_locked = false

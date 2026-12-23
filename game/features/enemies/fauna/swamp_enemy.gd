@@ -437,7 +437,11 @@ func _begin_tell() -> void:
 	if is_instance_valid(_water_channel):
 		water_warning_count += 1
 		_surface_attack = _can_surface_now()
-		duration = maxf(SURFACE_WARNING if _surface_attack else WATER_WARNING, duration)
+		# El mismo ritmo común se aplica al gesto del pez. El salto
+		# conserva el margen adicional de la estela (1.25 frente a
+		# 1.18 históricos) porque Diego debe volver al centro del tronco;
+		# no reintroducir aquí el mínimo lento después de escalar.
+		duration = maxf(_combat_windup_shortened(SURFACE_WARNING if _surface_attack else WATER_WARNING), duration)
 		remaining = duration
 		if _surface_attack:
 			surface_warning_count += 1

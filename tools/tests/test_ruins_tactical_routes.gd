@@ -106,7 +106,7 @@ func _puff_pair() -> void:
 		for point in path:
 			peak = minf(peak, point.y)
 		rise.append(origin.y - peak)
-		_check(path.size() > 25 and actor.duration >= 0.98 and hero.health == 3 			and path[0] == origin and actor.call("_point_visible", path[-1]),
+		_check(path.size() > 25 and _valid_tell_duration(actor) and hero.health == 3 			and path[0] == origin and actor.call("_point_visible", path[-1]),
 			"3-1: candidato físico privado del soplo, lectura de %.1f px de subida" % (origin.y-peak))
 		var remaining := actor.remaining
 		paused = true
@@ -184,7 +184,7 @@ func _wave() -> void:
 		return
 	var initial: Vector2 = actor.get("_wave_start")
 	var end: Vector2 = actor.get("_wave_end")
-	_check(actor.duration >= 1.26 and hero.health == 3 and absf(end.y-initial.y)<0.1 		and absf(end.x-initial.x) >= 110.0 and actor.call("_point_visible",end),
+	_check(_valid_tell_duration(actor) and hero.health == 3 and absf(end.y-initial.y)<0.1 		and absf(end.x-initial.x) >= 110.0 and actor.call("_point_visible",end),
 		"3-2: onda horizontal acotada al suelo y aviso real visible")
 	var hit_seen := false
 	var deviation := 0.0
@@ -252,7 +252,7 @@ func _roll() -> void:
 		return
 	var first_start: Vector2 = actor.get("_roll_start")
 	var first_end: Vector2 = actor.get("_roll_end")
-	_check(actor.duration >= 1.15 and hero.health == 3 and first_end.distance_to(first_start)>130.0 		and absf(first_end.y-first_start.y)<1.0,
+	_check(_valid_tell_duration(actor) and hero.health == 3 and first_end.distance_to(first_start)>130.0 		and absf(first_end.y-first_start.y)<1.0,
 		"3-3: el primer carril es horizontal, recorrido físico y aviso visible")
 	var deviation := 0.0
 	var sample := 0
@@ -271,7 +271,7 @@ func _roll() -> void:
 	_check(hero.health == 2 and not hero.dead, "3-3: ignorar la ida cuesta exactamente una vida")
 	_check(sample >= 35 and deviation < 5.0, "3-3: carril anunciado coincide con la rueda (%d muestras %.2fpx)" % [sample,deviation])
 	# La vuelta ofensiva no es automática: Diego puede no estar en su lado.
-	_check(not bool(actor.get("_roll_returning")) or actor.duration >= 1.28,
+	_check(not bool(actor.get("_roll_returning")) or _valid_tell_duration(actor,true),
 		"3-3: si hay retorno, necesita una preparación física nueva")
 	await _isolated_start(actor,132.0)
 	if not _check(await _wait_tell(actor), "3-3: reintento real rearma retorno sin daño del anterior"):
@@ -301,7 +301,7 @@ func _roll() -> void:
 			returned = true
 			break
 	if _check(hero.health == 3 and is_instance_valid(actor), "3-3: salto/retirada de ida deja tres vidas"):
-		_check(returned and actor.duration >= 1.28 and Vector2(actor.get("_roll_start")).distance_to(end) < 6.0
+		_check(returned and _valid_tell_duration(actor,true) and Vector2(actor.get("_roll_start")).distance_to(end) < 6.0
 			and Vector2(actor.get("_roll_end")).distance_to(start) < 6.0,
 			"3-3: Diego detrás, regreso por calle propia, nueva preparación")
 	if returned:

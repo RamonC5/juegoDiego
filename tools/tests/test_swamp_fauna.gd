@@ -159,19 +159,22 @@ func _test_water(actor: BiomeEnemy, phase: int) -> void:
 		await _step(1)
 		if actor.action == BiomeEnemy.Action.TELL:
 			break
-	if _check(actor.action == BiomeEnemy.Action.TELL and actor.duration >= 1.18 and hero.health == 3
+	if _check(actor.action == BiomeEnemy.Action.TELL and actor.duration >= .72 and actor.duration <= .89 and hero.health == 3
 			and bool(actor.get("_water_body_visible")), "6-%d: torpedo muestra burbujas antes de acelerar bajo agua" % phase):
 		if phase == 1:
 			await _capture("turbiona-aviso")
 		var target := Vector2.ZERO
 		var source := Vector2.ZERO
 		var remain := actor.remaining
+		var charge_seconds := actor.duration
+		var charge_steps := 0
 		paused = true
 		await _step(30)
 		_check(is_equal_approx(actor.remaining, remain), "6-%d: la pausa congela las burbujas" % phase)
 		paused = false
 		hero.position.x -= 8.0
 		await _step(5)
+		charge_steps += 5
 		_check(actor.get("_swim_end") == Vector2.ZERO,
 			"6-%d: durante la carga no existe un carril comprometido" % phase)
 		var deviation := 0.0
@@ -179,8 +182,14 @@ func _test_water(actor: BiomeEnemy, phase: int) -> void:
 		var committed := true
 		for tick in 130:
 			await _step(1)
+			if samples==0:
+				charge_steps += 1
 			if actor.action == BiomeEnemy.Action.STRIKE:
 				if samples == 0:
+					var real_charge:=float(charge_steps)/Engine.physics_ticks_per_second
+					_check(real_charge<=charge_seconds+.15 and real_charge>=charge_seconds-.034,
+						"6-%d: torpedo compromete según preparación física medida" % phase)
+					print("PANTANO_CARGA_AGUA fase=",phase," nominal=",charge_seconds," real=",real_charge)
 					source = actor.get("_swim_start")
 					target = actor.get("_swim_end")
 				else:
@@ -236,7 +245,7 @@ func _test_surface(actor: BiomeEnemy, channel: RootSwamp) -> void:
 	# en este cauce que no tiene ramas bajas; el jugador gobierna el peso.
 	var raft := channel.raft
 	var approached := await _approach_surface(actor, channel)
-	if not _check(approached and raft.carries(hero) and actor.duration >= 1.25 and hero.health == 3,
+	if not _check(approached and raft.carries(hero) and actor.duration >= .79 and actor.duration <= .95 and hero.health == 3,
 			"6-3: la proa en movimiento activa burbujas+aviso de salto, no daño instantáneo"):
 		return
 	_check(actor.get("_surface_peak") == Vector2.ZERO and actor.get("_swim_end") == Vector2.ZERO,
@@ -420,14 +429,19 @@ func _test_mud() -> void:
 		await _step(1)
 		if actor.action == BiomeEnemy.Action.TELL:
 			break
-	if _check(actor.action == BiomeEnemy.Action.TELL and actor.duration >= 1.05 and hero.health == 3,
+	if _check(actor.action == BiomeEnemy.Action.TELL and actor.duration >= .63 and actor.duration <= .83 and hero.health == 3,
 		"6-2: papada y lengua solo avisan después de estar completamente fuera"):
 		await _capture("lodolapo-tras-emergencia")
 		var target := Vector2.ZERO
 		var captured := false
+		var charge_seconds:=actor.duration
 		for tick in 110:
 			await _step(1)
 			if actor.action == BiomeEnemy.Action.STRIKE and not captured:
+				var real_charge:=float(tick+1)/Engine.physics_ticks_per_second
+				_check(real_charge<=charge_seconds+.15 and real_charge>=charge_seconds-.034,
+					"6-2: Lodolapo suelta tras preparación medida, separada de emerger")
+				print("PANTANO_CARGA_FANGO nominal=",charge_seconds," real=",real_charge)
 				target = actor._locked_lateral_tip
 				captured = true
 			if actor.action == BiomeEnemy.Action.RECOVER:

@@ -1,4 +1,4 @@
-# Ruinas del Sol · Fauna inteligente, ataques naturales y persecución sostenida (v5)
+# Ruinas del Sol · Fauna inteligente, ataques naturales y persecución sostenida (v6)
 
 **Estado:** v3 propuesta documental del 23/12/2026; v4 revisión e implementación pedida a las 18:37 CET. Tras probar una versión del juego Ramón reiteró que las criaturas todavía no le seguían: deben acelerar al verlo, continuar siguiéndolo incluso cuando están a punto de atacar y hacerlo hasta que pierdan visión. La presente v5 aplica esa corrección visible en las tres aventuras.
 
@@ -26,6 +26,22 @@ La referencia de alto nivel son los plataformas clásicos de Mario Bros.: el jug
 - La recuperación ofrece apertura de combate, pero no una inmovilización artificial: después de asentar/aterrizar, máximo 0,20 s de pausa de locomoción en los cuerpos ordinarios. Solrueda 0,22 s para asentar la vuelta; mantiene preparación propia de 1,28 s si la nueva intención sigue siendo una vuelta por su calle. Si Diego cambia de lado antes de arrancar, abandona la vuelta prefijada y recoloca. El enfriamiento entre ataques no impide perseguir ni restablece A/B.
 - **Dominio real:** patrulla A/B solo sin percepción ni memoria. Derivar el dominio por rectángulos de apoyo contiguos de la escena, márgenes y sondeo real bajo pies; conservar el recinto del portón con margen por alcance para **toda** criatura, no solo aquellas inicialmente próximas. No atravesar paredes, huecos, repisas sin recepción, nichos y áreas del mecanismo óptico; los guardias de desembarque no castigan la losa móvil. Escarabajo solo x27420..27840 y refugio del nicho fuera de su objetivo/daño. Vasija anclada: orientar y reaccionar sin mover pedestal. La separación de la práctica inicial se conserva.
 - **Aceptación obligatoria:** medir al menos marcha real 210 y carrera real 330 (input 100%, no axis lento) desde una preparación real. En los seis tipos incl. escarabajo, cuerpo avanza >40 px y alcanza >205 px/s durante TELL visible, o excepción medible por pérdida de visión/recinto físico (escarabajo >170; Tablizo junto a repisa >24 px cuando se acredita pérdida real de campo/rayo y se ensaya también una plaza más abierta). En un apoyo continuo, seguimiento >580 px desde origen y >2,3 s con visión legítima, sin obligar a regresar. Solrueda y Dunizco invierten en la misma preparación y vuelven hacia Diego después de un doble salto; si una piedra realmente corta visión durante el cruce, se cancela la intención y reengancha al recuperar el rayo legítimo. Al menos dos respuestas físicas y dirección/impulso inmutables **después** de emitir. Revisar muerte, reaparición/farol, descanso y entradas. Validar estos ensayos a 30/60 Hz físicos y resolución normal/compacta con mismas entradas y sin modificar estados internos del adversario. Los ensayos de giro, pausa, física comprometida, daño único, retirada y paso por nicho se mantienen.
+
+### 0.2. V6 · Preparaciones más ágiles (23/12/2026)
+
+La orden posterior de Ramón reduce la espera de los ataques normales, no el tiempo de detección, movimiento, recuperación o la fijación de su dirección. Esta revisión prevalece exclusivamente sobre los mínimos de preparación históricos de §5–6; no sobre sus requisitos de alcance físico, lectura natural y protección del jugador. Desde `138ee908`, aplicar a las preparaciones reales de Ruinas el factor 0,66 para cuerpos normales/pesados y 0,72 para grandes (altura ≥88 px); suelo mínimo 0,42 s para normales, 0,52 s para pesados (altura ≥65 px, haz, carga, onda de impacto u otra táctica pesada) y 0,60 s para grandes. En práctica inicial conservar mínimo 0,58 s; en cruce mínimo 0,52 s. Se conservan las ampliaciones de práctica/cruce originales antes de multiplicar.
+
+| Perfil y situación | Preparación anterior nominal | Nueva preparación nominal |
+|---|---:|---:|
+| Arcilón práctica / raso | 1,14 / 1,12 s | 0,752 / 0,739 s |
+| Dunizco común | 0,98 s | 0,647 s |
+| Escarabajo de galería | 1,25 s | 0,825 s |
+| Tablizo común / guardia | 0,92 / 1,15 s | 0,607 / 0,759 s |
+| Pilastrón mediano | 1,26 s | 0,832 s |
+| Pilastrón gigante (1,05 s de autoría) | 1,05 s | 0,756 s |
+| Solrueda ida / retorno | 1,15 / 1,28 s | 0,759 / 0,845 s |
+
+El retorno de Solrueda es otra preparación completa. La espera de apoyo fijo de los guardias (0,35 s), las pausas de recuperación, protección de nichos y los movimientos reactivos de v5 no se reducen. En ambas direcciones el adversario sigue a Diego hasta perder visión, ajusta su último gesto y no produce daño en TELL. Mantener el movimiento físico al 100%, el giro y las evasiones reales; no sustituir una evasión por inmunidad ni visualizar trayectoria futura. Medir TELL→STRIKE en segundos físicos a 30/60, conservar la talla y el censo, y comparar con la misma plaza de `138ee908`. La latencia de respuesta del dispositivo real queda pendiente de prueba humana.
 
 ## 1. Objetivo de jugabilidad y límites
 
@@ -143,3 +159,5 @@ Pruebas históricas a conservar/adaptar: `test_ruins_tactical_routes.gd`, `test_
 ## 11. Definición de terminado
 
 Las cinco especies y la variante de galería perciben y deciden según Diego sin anunciarlo. Se distinguen por conducta corporal, no por HUD táctico. Apuntar durante el gesto y comprometer al actuar: los proyectiles, rayo, salto, onda y rueda son físicos, no prefijados con anticipación ni teledirigidos. El jugador puede evitarlos con mandos clásicos y rutas distintas sin necesidad de una diana, texto, cono o flecha, incluso en movimiento reducido y silencio. Todos los cuerpos conservan identidad, apoyo y talla; los ataques mayores se corresponden con su tamaño y mantienen un margen justo. La pirámide sigue gobernada por sus mecanismos reales, con las tres aventuras diferenciadas, secretos, llaves, faroles y Escaral intactos. Evidencias y resultados reproducibles, sin declarar validación humana o del APK hasta comprobarla. La evidencia nueva vive en [resultados v5](../../pruebas/ruinas-fauna-v5/RESULTADOS.md); la revisión anterior queda como antecedente en [resultados v4](../../pruebas/ruinas-fauna-v4/RESULTADOS.md). Ningún resultado afirma una validación humana o completa que no se haya efectuado.
+
+Evidencia específica de tiempos: [medición V6 de Ruinas](../../pruebas/ruinas-carga-v6/RESULTADOS.md).

@@ -76,10 +76,14 @@ func _while_preparing(actor:BiomeEnemy,side:float,distance:float,run:bool)->void
 	var hero_speed:=0.0
 	var travel:=0.0
 	var visible:=0.0
+	var safe_before_strike:=hero.health==3 and actor._trace.is_empty() and not actor._struck
 	hero.controls.set_virtual_axis(side)
 	for i in ceili(.60/dt):
 		await _step(1)
 		if not is_instance_valid(actor) or actor.action!=BiomeEnemy.Action.TELL:break
+		# V6 puede comprometer el ataque antes de 0,60 s. Medir solo
+		# las muestras en TELL; la traza en STRIKE es legítima.
+		safe_before_strike=safe_before_strike and hero.health==3 and actor._trace.is_empty() and not actor._struck
 		if _seen(actor):
 			visible+=dt
 			var dx:=side*(actor.position.x-previous)
@@ -91,7 +95,7 @@ func _while_preparing(actor:BiomeEnemy,side:float,distance:float,run:bool)->void
 	print("MEDIDA ",label," criatura=",side*(actor.position.x-before)," hero=",side*(hero.position.x-h0)," TELL=",travel," vmax=",speed," vHero=",hero_speed," vista=",visible)
 	_check(side*(hero.position.x-h0)>50.0 and hero_speed>=(270.0 if run else 185.0) 		and travel>42.0 and speed>205.0 and speed>float(actor.design.speed)*1.6 and visible>.20,
 		label+": persecución observada DURANTE preparación con mando a fondo")
-	_check(hero.health==3 and actor._trace.is_empty() and not actor._struck,label+": sin daño anticipado ni traza predictiva")
+	_check(safe_before_strike,label+": sin daño anticipado ni traza predictiva durante TELL")
 
 
 func _reverse(actor:BiomeEnemy)->void:

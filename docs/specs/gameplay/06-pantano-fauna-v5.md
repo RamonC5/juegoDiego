@@ -60,6 +60,12 @@ distinguir limitación por suelo, refugio o anclaje.
    de física y la ejecución a 30/60 son diferentes de un pase visual en
    un teléfono o por un niño.
 
+## Ritmo de ataque — revisión 23/12
+
+- El gesto corporal del ataque normal debe ser breve, sin suprimirlo: 66 % del tiempo anterior en fauna ligera y mediana; 72 % en grandes. Mínimos 0,42 s para leve, 0,52 s para pesado, 0,60 s para gigante; práctica 0,58 s y cruce 0,52 s. Se aplican después de los modificadores de encuentro. No se altera Costa de Coral ni ningún jefe.
+- Turbiona reduce también el mínimo específico de preparación de torpedo (antes 1,18 s) y salto sobre tronco (1,25 s), mediante el mismo criterio común; el salto conserva margen adicional frente al torpedo. Su trayectoria se fija únicamente al salir, jamás al detectar a Diego. La madera sigue ofreciendo protección y el jugador puede volver al centro: no se acorta recuperación, ni gracia ni la emergencia ambiental del fango (1,24 s).
+- Verificar por tiempo físico a 30 y 60 Hz en plazas reales, no leyendo sólo los valores nominales: desde gesto hasta golpe, sin daño anticipado, persecución activa, refugios, salida y reentrada en agua y control de balsa. Sin nuevas señales de puntería.
+
 ## Aceptación
 
 - Escenas completas: inventario e IDs de los tres niveles, mismas tallas y
@@ -82,3 +88,5 @@ distinguir limitación por suelo, refugio o anclaje.
 ## Evidencia
 
 [Véase el registro de pruebas y resultados](../../pruebas/pantano-fauna-v5/RESULTADOS.md).
+
+[Revisión del ritmo de ataque del 23/12](../../pruebas/pantano-fauna-v5/CARGA-23-DIC.md).

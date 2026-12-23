@@ -73,3 +73,29 @@ cuerpo del adversario entre en ese volumen; **no anula un proyectil ya emitido n
 inmunidad a Diego**. La onda del murciélago especial conserva su evento.
 
 Evidencia: [pruebas locales y comparación con #434](../../pruebas/cristal-fauna-v5/RESULTADOS.md).
+
+## V6 — gestos más ágiles, caza viva
+
+El aviso corporal de los cinco enemigos normales se acorta a un 66 % del
+tiempo efectivo anterior (72 % para la plaza gigante), incluyendo el
+ajuste de práctica/cruce. Mínimos: 0,42 s para golpes ligeros, 0,52 s
+para pesados y 0,60 s para gigantes; prácticas 0,58 s y cruces 0,52 s
+como mínimo. No hay un fotograma de daño previo a la suelta y no cambia
+el alcance, la recuperación, el daño, la trayectoria física tras salir,
+ni la dificultad de persecución: la criatura conserva velocidad, visión,
+memoria, apoyo y orientación hacia Diego hasta el instante real de salida.
+No añadir líneas, iconos, textos ni exigencia de oír una señal.
+
+La Prismaleta de eco conserva ambas perchas y el disparador del pulso;
+su suelo de preparación anterior (1,14 s) sigue la misma reducción. La
+onda y la recepción mantienen sus tiempos y geometría independientes:
+el vuelo no debe impedir resolver las placas ni las recepciones sin
+sonido. No acelerar por separado el reloj de un mecanismo ni hacer daño
+durante la preparación. El jefe y los tres niveles conservan arte y
+mecánicas previas.
+
+Medir segundos efectivos TELL→STRIKE en plazas reales con Diego visible,
+a 30 y 60 Hz en pantalla normal y compacta/espejada; comparar con el
+HEAD anterior y exigir una suelta más rápida, respuesta de salida
+correcta, contacto auténtico de un corazón al quedarse quieto, y
+contrajuego, recepción y reactivación reales sin ayudas artificiales.

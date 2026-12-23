@@ -70,7 +70,8 @@ func _moving_tell(spec: Array, run: bool) -> void:
 	var terminal_proof := true
 	for i in ceili(rate*0.85):
 		await _ticks(1)
-		hero_speed=maxf(hero_speed,absf(hero.velocity.x))
+		if hero.health==3:
+			hero_speed=maxf(hero_speed,absf(hero.velocity.x))
 		if enemy.action==BiomeEnemy.Action.TELL and enemy.forest_seen:
 			tick_seen+=1
 			var shift := enemy.global_position-last

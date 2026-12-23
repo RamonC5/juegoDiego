@@ -81,3 +81,26 @@ La suite completa sigue siendo manual. No presentar frecuencia fija como
 medición de rendimiento ni prueba de un teléfono.
 
 Evidencia local: [pruebas y resultados](../../pruebas/cielo-fauna-v5/RESULTADOS.md).
+
+
+## Revisión de ritmo ofensivo (23-12-2026)
+
+Ramón pide reducir el tiempo de carga de los enemigos, no aumentar daño,
+eliminar contrajuego o recuperar las flechas predictivas. Cielo hereda
+el contrato común revisado: 66% de la preparación anterior en fauna
+normal y 72% en ejemplares grandes, con suelo de legibilidad por
+anatomía, práctica y cruce. Las especies terrestres siguen ese perfil.
+El mínimo aéreo de 0,94 s se transforma con el mismo helper (en vez
+de volver a imponer el mínimo histórico después de reducirlo). La
+tensión de los tres Cometines de vela dispara el gesto como antes,
+con la cubierta central segura y su ciclo físico de 1,15 s intacto.
+El picado/caída ya comprometidos y la gracia de aterrizaje de 0,38 s,
+los sensores de talla, el alcance, el rearme y la regla de un golpe
+no cambian. Mientras Diego sea visible el cuerpo aún caza durante la
+preparación; si falta carril físicamente viable, la preparación se
+revisa y no se fuerza un golpe por reloj. Medir a 30/60 normal/compacto
+el inicio real hasta el compromiso, el avance de los cinco perfiles
+a mando completo, la recuperación, la maniobra de vela y la ruta con
+fauna viva.
+
+Evidencia de esta revisión: [contraste de duración](../../pruebas/cielo-carga-v6/RESULTADOS.md).

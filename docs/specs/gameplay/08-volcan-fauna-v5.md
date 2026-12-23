@@ -32,3 +32,13 @@ El paseo de reposo y las ventanas originales de daño, resistencia, vulnerabilid
 Controles a 1.0, marcha y carrera, en las tres escenas reales a física de 30/60 Hz y tamaño normal/compacto: medir desplazamiento del jugador y enemigo durante preparación, velocidad respecto al paseo, inversión de lado, seguimiento tras recorte, pérdida de visión, fin de persecución y rearme; confirmar compromiso sin homing, anatomía, orillas reales y tablero. Probar también el circuito de balancines y lava. Con todo el censo activo, validar accesos y salidas de los tres cruces; el rebote natural del Obsidionte no debe invalidar el aterrizaje y, ante una inclinación mayor de 20°, debe seguir siendo viable saltar temprano a un apoyo real. Diferenciar automatización local, emulador y dispositivo físico; no interpretar la ausencia de fallos en una simulación como garantía de acabado o prueba humana.
 
 Evidencia local: [pruebas y resultados](../../pruebas/volcan-fauna-v5/RESULTADOS.md).
+
+## V6 · carga ofensiva acelerada
+
+[Contrato V6 común](fauna-carga-rapida-v6.md). Carbonujo, Forjillo,
+Cenizal, Magmalandra y Obsidionte preparan con mayor rapidez; los
+gigantes/pesados conservan un margen coherente con tamaño y gesto.
+Comprobar emisión real a 30/60; ninguna reducción autoriza atravesar
+la lava, cortar las cadenas, desplazar el guardián de tablero ni atacar
+la repisa inferior. Se mantiene la caza durante preparación y el
+compromiso físico de lengua, escoria y ondas.

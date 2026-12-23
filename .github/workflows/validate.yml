@@ -1181,6 +1181,21 @@ jobs:
             done
           done
 
+      - name: Validar preparación rápida de fauna V6
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        shell: bash
+        run: |
+          set -euo pipefail
+          for fps in 30 60; do
+            for suite in test_forest_fauna_v6_windup test_ruins_shortened_windup test_crystal_shortened_windup test_swamp_charge_timing test_volcan_windup_v6; do
+              export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/fauna-v6.XXXXXX")"
+              log=".godot-logs/$suite-v6-$fps.log"
+              timeout 360s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
+                --script "tools/tests/$suite.gd" -- "--ticks=$fps" "--fps=$fps" 2>&1 | tee "$log"
+              if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
+            done
+          done
+
       - name: Capturar avisos encadenados y apertura de los ocho jefes
         if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         shell: bash

@@ -30,6 +30,11 @@ func _run() -> void:
 				var enemy: BiomeEnemy = game.stage.enemies[int(fixture[0])]
 				await _measure(game, enemy, float(fixture[1]), float(fixture[2]), run)
 				await _close_scene(game)
+		if not baseline_only:
+			var timed_game := await _new_scene(phase)
+			var ground_index := [1, 6, 15][phase - 1] as int
+			await _ground_commit_timing(timed_game, timed_game.stage.enemies[ground_index])
+			await _close_scene(timed_game)
 		if phase == 1 and not baseline_only:
 			var game := await _new_scene(phase)
 			await _flight_commit(game, game.stage.enemies[12], -1.0, 110.0)
@@ -143,6 +148,51 @@ func _measure(game: Node2D, enemy: BiomeEnemy, side: float, gap: float, run: boo
 	hero.controls.automatic_run = true
 
 
+func _historic_windup(enemy: BiomeEnemy) -> float:
+	# La cota independiente del código candidato: versión 138ee908.
+	var old := maxf(0.58, float(enemy.design.windup))
+	if enemy.encounter_role == &"practica":
+		old = maxf(0.90, old + 0.16)
+	elif enemy.encounter_role == &"cruce":
+		old = maxf(0.82, old + 0.07)
+	return maxf(0.94, old) if enemy.is_flyer() else old
+
+
+func _assert_commit_timing(enemy: BiomeEnemy, start: int, planned: float) -> void:
+	var elapsed := float(Engine.get_physics_frames() - start) / tick_rate
+	var old := _historic_windup(enemy)
+	print("TIEMPO ", enemy.kind, " previo=", old, " anunciado=", planned, " hasta STRIKE=", elapsed)
+	_check(start >= 0 and enemy.action == STRIKE and planned >= 0.40 and planned <= old * 0.79
+		and absf(elapsed - planned) <= 2.0 / tick_rate and elapsed < old - 0.08,
+		"%s: preparación acelerada medida en física, no solo el valor configurado" % enemy.kind)
+
+
+func _ground_commit_timing(room: Node2D, enemy: BiomeEnemy) -> void:
+	var hero: DiegoPlayer = room.player
+	_isolate(room.stage, enemy)
+	hero.respawn(enemy._home + Vector2(125.0, 0), 3)
+	hero.invulnerability = 0.0
+	var start := -1
+	var planned := 0.0
+	for i in tick_rate * 4:
+		await _step(1)
+		if enemy.action == TELL and start < 0:
+			start = Engine.get_physics_frames()
+			planned = enemy.duration
+		if enemy.action == STRIKE:
+			break
+	_assert_commit_timing(enemy, start, planned)
+	_check(hero.health == 3 and enemy.strike_count == 1, "%s: tres corazones antes de compromiso" % enemy.kind)
+	# Tras el gesto real, un salto alto hacia fuera conserva una vía de
+	# escape. No se toca el reloj ni la máscara del adversario.
+	hero.controls.request_tap_jump()
+	hero.controls.set_virtual_axis(1.0)
+	await _step(ceili(0.72 * tick_rate))
+	hero.controls.clear_virtual()
+	_check(hero.health >= 2 and enemy.strike_count == 1,
+		"%s: un solo compromiso, salto y salida posibles" % enemy.kind)
+
+
 func _flight_commit(game: Node2D, enemy: BiomeEnemy, side: float, gap: float) -> void:
 	var hero: DiegoPlayer = game.player
 	_isolate(game.stage, enemy)
@@ -151,10 +201,16 @@ func _flight_commit(game: Node2D, enemy: BiomeEnemy, side: float, gap: float) ->
 	hero.set_physics_process(false)
 	hero.respawn(enemy._home + Vector2(gap * side, 91.0), 3)
 	hero.invulnerability = 0.0
+	var start := -1
+	var planned := 0.0
 	for i in tick_rate * 4:
 		await _step(1)
+		if enemy.action == TELL and start < 0:
+			start = Engine.get_physics_frames()
+			planned = enemy.duration
 		if enemy.action == STRIKE:
 			break
+	_assert_commit_timing(enemy, start, planned)
 	var plan: PackedVector2Array = enemy.get("_locked_air_path")
 	_check(enemy.action == STRIKE and plan.size() >= 3 and enemy.strike_count == 1,
 		enemy.kind + ": compromete un recorrido real solamente al STRIKE")

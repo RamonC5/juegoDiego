@@ -107,7 +107,7 @@ func _approach(actor:BiomeEnemy,start:Vector2,label:String,mirror:bool,revisit:=
 		on_screen+=int(rect.has_point(screen))
 		outside_buttons+=int(not action.has_point(screen) and not jump.has_point(screen))
 	_check(path.size()>=2 and on_screen==path.size() and outside_buttons==path.size() and action.has_area() and jump.has_area()
-		and actor.duration>=0.9 and hero.health==3 and actor._visual.reduced_motion==mirror
+		and _valid_tell_duration(actor) and hero.health==3 and actor._visual.reduced_motion==mirror
 		and actor.call("_natural_tell") and actor._trace.is_empty(),
 		label+": cuerpo %d/%d muestras visibles, %d fuera de Acción/Salto, gesto %.2fs sin predictor"%[on_screen,path.size(),outside_buttons,actor.duration])
 	var center:=hero.position.x
