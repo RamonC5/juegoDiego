@@ -255,10 +255,10 @@ jobs:
         run: |
           set -euo pipefail
           for fps in 30 60; do
-            for suite in test_camera_reversal test_forest_mount_shadow; do
+            for suite in test_camera_reversal test_forest_mount_shadow test_crystal_camera_continuity; do
               export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/camara-sombra.XXXXXX")"
               log=".godot-logs/$suite-$fps.log"
-              timeout 230s "$GODOT_BIN" --headless --path . --fixed-fps "$fps" \
+              CRYSTAL_CONTINUITY_RATE="$fps" timeout 230s "$GODOT_BIN" --headless --path . --fixed-fps "$fps" \
                 --script "tools/tests/$suite.gd" 2>&1 | tee "$log"
               if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then
                 exit 1
@@ -1223,10 +1223,11 @@ jobs:
             }
           }
           Invoke-Godot "$env:RUNNER_TEMP\biome-import.log" @('--headless', '--audio-driver', 'Dummy', '--import', '--path', '.')
-          # Validar primero ambas correcciones visuales a las dos cadencias,
+          # Validar primero las correcciones visuales a las dos cadencias,
           # aunque otra suite histórica falle después. Ningún fallo se ignora.
           foreach ($fps in @(30, 60)) {
-            foreach ($suite in @('test_camera_reversal', 'test_forest_mount_shadow')) {
+            $env:CRYSTAL_CONTINUITY_RATE = "$fps"
+            foreach ($suite in @('test_camera_reversal', 'test_forest_mount_shadow', 'test_crystal_camera_continuity')) {
               Invoke-Godot "$env:RUNNER_TEMP\$suite-$fps.log" @('--headless', '--audio-driver', 'Dummy', '--path', '.', '--fixed-fps', "$fps", '--script', "tools/tests/$suite.gd")
             }
           }

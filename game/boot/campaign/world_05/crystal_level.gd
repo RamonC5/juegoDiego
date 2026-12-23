@@ -61,8 +61,19 @@ func _update_camera(delta: float) -> void:
 	var reset := resize or _camera_look_reset or not _crystal_last_position.is_finite() \
 		or player.position.distance_to(_crystal_last_position) > maxf(185.0, player.velocity.length()*delta*2.0+26.0)
 	super._update_camera(delta)
-	_camera.force_update_scroll()
-	_camera.position.y = clampf(_crystal_camera_preview.update(player,view,_camera.get_screen_center_position().x,
+	# El encuadre horizontal compartido conserva su anticipación. En
+	# Cristal la escala compacta amplía el campo real; no acumular un
+	# vistazo contra los límites invisibles de Camera2D al volver.
+	var half_width := view.x / (2.0 * _camera.zoom.x)
+	var right_edge := maxf(half_width, stage.DEFINITION.width-half_width)
+	if (player.position.x < half_width and _look_ahead < 0.0) or \
+			(player.position.x > right_edge and _look_ahead > 0.0):
+		_look_ahead = 0.0
+		_look_speed = 0.0
+	_camera.position.x = clampf(player.position.x+_look_ahead,half_width,right_edge)
+	# El padre sincroniza el centro efectivo y fondo una sola vez tras
+	# este encuadre final. No publicar la posición vertical provisional.
+	_camera.position.y = clampf(_crystal_camera_preview.update(player,view,_camera.position.x,
 		_top_panel.get_global_rect().end.y,delta,settings.menu_reduced_motion,reset), -170.0,1020.0)
 	_crystal_last_position = player.position
 	_crystal_last_view = view
