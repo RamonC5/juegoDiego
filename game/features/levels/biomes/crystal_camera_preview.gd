@@ -15,6 +15,7 @@ var ground_landing_point := Vector2.INF
 var requested_center := 0.0
 var actual_center := 0.0
 var _offset := 0.0
+var _last_hero_y := NAN
 
 static func scale_for_height(height: float) -> float:
 	# Escala fija del lienzo; sin pulsos de zoom al pisar notas o caer.
@@ -31,20 +32,21 @@ func setup(level: ForestStage) -> void:
 		if node is Node2D and node.has_method("camera_preview_points"):
 			mechanisms.append(node)
 	_offset = 0.0
+	_last_hero_y = NAN
 
-func _add_support(hero: DiegoPlayer, x: float, y: float, half_width: float, camera_x: float) -> void:
+func _add_support(hero: DiegoPlayer, x: float, y: float, half_width: float, camera_x: float, depth := 250.0) -> void:
 	if absf(x - camera_x) > half_width - 24.0:
 		return
 	# Rayo contra la geometría ACTUAL. Si sólo hay decoración o un vano,
 	# no añadir una falsa cota. Consultar desde encima del pie, no por
 	# debajo de una losa atravesable que no se podría pisar.
 	var ray := PhysicsRayQueryParameters2D.create(stage.to_global(Vector2(x,y-8.0)),
-		stage.to_global(Vector2(x,y+265.0)),1,[hero.get_rid()])
+		stage.to_global(Vector2(x,y+depth+15.0)),1,[hero.get_rid()])
 	var hit := stage.get_world_2d().direct_space_state.intersect_ray(ray)
 	if hit.is_empty() or Vector2(hit.normal).y > -0.5:
 		return
 	var point := stage.to_local(hit.position)
-	if absf(point.y-y) > 250.0:
+	if absf(point.y-y) > depth:
 		return
 	support_points.append(point)
 	if absf(x-hero.position.x)<2.0:
@@ -58,10 +60,10 @@ func update(hero: DiegoPlayer, view: Vector2, camera_x: float, hud_bottom: float
 	var top_margin := maxf(hud_bottom + 10.0, 86.0) / scale
 	var bottom_margin := 12.0 / scale
 	# Intervalo duro: todo el cuerpo de Diego visible, incluyendo pies.
-	var low := at.y + FOOT_MARGIN - half.y + bottom_margin
-	var high := at.y - HERO_HEIGHT + half.y - top_margin
-	if low > high:
-		high = low
+	var body_low := at.y + FOOT_MARGIN - half.y + bottom_margin
+	var body_high := maxf(body_low, at.y - HERO_HEIGHT + half.y - top_margin)
+	var low := body_low
+	var high := body_high
 	var base := at.y - minf(240.0, half.y * 0.68)
 	var target := clampf(base,low,high)
 	active_mechanism = null
@@ -98,7 +100,10 @@ func update(hero: DiegoPlayer, view: Vector2, camera_x: float, hud_bottom: float
 	_add_support(hero,at.x,at.y,half.x,camera_x)
 	var ahead := clampf(hero.velocity.x * 0.48,-174.0,174.0)
 	if absf(ahead)>18.0:
-		_add_support(hero,at.x+ahead,at.y,half.x,camera_x)
+		# Ver el recibidor inferior antes de abandonar una cornisa alta.
+		# Solo el rayo adelantado amplía su alcance; el apoyo bajo Diego
+		# conserva la prueba física de 250 px del contrato anterior.
+		_add_support(hero,at.x+ahead,at.y,half.x,camera_x,330.0)
 	for support in support_points:
 		var next_low := maxf(low,support.y+FOOT_MARGIN-half.y+bottom_margin)
 		if next_low<=high:
@@ -114,12 +119,26 @@ func update(hero: DiegoPlayer, view: Vector2, camera_x: float, hud_bottom: float
 			high = next_high
 			cue_points.append(point)
 	requested_center = clampf(target,low,high)
-	if reset:
+	if reset or is_nan(_last_hero_y):
 		_offset = requested_center-base
 	else:
-		_offset = move_toward(_offset,requested_center-base,delta*(360.0 if reduced else FOLLOW_SPEED))
-	# Los límites son de visibilidad, no de física. Impedir que el
-	# suavizado oculte un pie al aterrizar desde altura.
-	actual_center = clampf(base+_offset,low,high)
+		# Los receptores y rayos proponen un destino, no un límite físico.
+		# Una losa inferior puede entrar en el rayo en un único tick. El
+		# clamp anterior saltaba hasta ella y retenía después la cámara.
+		var dt := minf(delta, 0.1)
+		var speed := 360.0 if reduced else FOLLOW_SPEED
+		var shift := clampf((requested_center-base-_offset) * (1.0-exp(-10.0*dt)),
+			-speed*dt, speed*dt)
+		# En caída, no frenar la cámara contra el movimiento físico del
+		# cuerpo. El encuadre conserva continuidad aunque desaparezca
+		# una pista o cambie el apoyo durante el descenso.
+		var fall := at.y-_last_hero_y
+		if fall > 0.01 and shift < 0.0:
+			shift = maxf(shift, -fall*0.65)
+		_offset += shift
+	# Solo la silueta y el HUD son límites duros. Las pistas y el terreno
+	# siguen siendo objetivos de encuadre, nunca anclas que lo bloqueen.
+	actual_center = clampf(base+_offset,body_low,body_high)
 	_offset = actual_center-base
+	_last_hero_y = at.y
 	return actual_center
