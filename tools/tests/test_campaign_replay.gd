@@ -1,4 +1,5 @@
 extends SceneTree
+const GATE_DRIVER := preload("res://tools/tests/exit_gate_driver.gd")
 ## Selector y escenas reales. Los fixtures aíslan el perfil y prueban
 ## arranque, controles de salto, reloj físico, guardado y reintentos.
 const REPLAY := preload("res://game/features/replay/replay_challenge.gd")
@@ -90,8 +91,7 @@ func _run() -> void:
 	_check(trial.invalid_trial and trial._armed.is_empty(), "Volver al farol no recupera marca ni tramos sin completar")
 
 	var progress_before := FileAccess.get_file_as_string(DEFAULT_PROGRESS)
-	route.stage.collected_keys.assign([0, 1, 2])
-	route.stage._on_goal(route.player)
+	_check(await GATE_DRIVER.collect_fixture_keys(self,route.stage,route.player) and await GATE_DRIVER.fixture_at_approach(self,route.stage,route.player) and await GATE_DRIVER.finish(self,route.stage,route.player), "Final real: inserción individual y cruce del portón")
 	_check(PROFILE.new().best_cs(FIRST) == 0 and FileAccess.get_file_as_string(DEFAULT_PROGRESS) == progress_before,
 		"Llegar tras morir no modifica el récord ni el perfil normal")
 	_check("Sin marca" in route._completion_text(), "El resultado explica por qué no hay récord")
@@ -108,8 +108,7 @@ func _run() -> void:
 	_check(trial.marks.size() == 1, "Reentrada o dos avisos del mismo lugar no dan dos medallas")
 	route.player.position.x += 400.0
 	trial.mark_segment(&"segundo")
-	route.stage.collected_keys.assign([0, 1, 2])
-	route.stage._on_goal(route.player)
+	_check(await GATE_DRIVER.collect_fixture_keys(self,route.stage,route.player) and await GATE_DRIVER.fixture_at_approach(self,route.stage,route.player) and await GATE_DRIVER.finish(self,route.stage,route.player), "Final real: inserción individual y cruce del portón")
 	var persisted := PROFILE.new()
 	var best: int = persisted.best_cs(FIRST)
 	_check(best > 0 and persisted.medal(FIRST) and "Medalla ganada" in route._completion_text(), "Medalla y tiempo limpio persisten al terminar")

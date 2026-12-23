@@ -258,7 +258,7 @@ func _journey(level_number: int) -> bool:
 		if not check(ok and not hero.dead, "3-%d %s: %s" % [level_number, shape, data.region_names[i]]):
 			print("TRAMO INTERRUMPIDO ", i, " pie=", hero.position, " vida=", hero.health)
 			return false
-	return await _move_to(stage.DEFINITION.goal.x - 20.0) and stage.completed
+	return await _move_to(GATE_DRIVER.approach_x(stage)) and await GATE_DRIVER.finish(self,stage,hero,_gate_input_mode()) and stage.completed
 
 
 func _visit_clear(index: int) -> bool:
@@ -369,7 +369,10 @@ func _travel_to(x: float, limit: int = 1800) -> bool:
 			return true
 		if hero.dead:
 			break
-		if live and _cautious and stage.DEFINITION.level_number in [1,2] and await _read_visible_ruins_cue(x):
+		# El guardián del balcón de 3-2 anuncia un rayo a altura de cuerpo.
+		# Saltar exclusivamente por proximidad no responde a ese aviso;
+		# el recorrido normal también practica su contrajuego visible.
+		if live and stage.DEFINITION.level_number in [1,2] and await _read_visible_ruins_cue(x, not _cautious):
 			# x27510 es un marcador de avance del tramo anterior a la
 			# cámara, no una llave ni un pedal. Una vez físicamente a
 			# salvo en el nicho, no volver detrás de la criatura para
@@ -434,7 +437,7 @@ func _raised_corner(goal_x: float) -> bool:
 				return true
 	return false
 
-func _read_visible_ruins_cue(destination: float) -> bool:
+func _read_visible_ruins_cue(destination: float, balcony_only := false) -> bool:
 	# Solo se reacciona al estado de AVISO que ya dibuja la trayectoria.
 	# Ninguna invulnerabilidad, posición, reloj o ataque del enemigo se
 	# altera. El espejo táctil hereda los mismos gestos de desplazamiento.
@@ -454,6 +457,8 @@ func _read_visible_ruins_cue(destination: float) -> bool:
 		var scarab := phase == 2 and str(foe.design.get("ruins_variant", "")) == "scarab" and destination > hero.position.x
 		var tablizo := foe.kind == "tablizo" and (foe.spawn_index in [5,19] if phase == 1 else foe.spawn_index == 12) and destination > hero.position.x and foe.position.x >= hero.position.x - 25.0
 		var dunizco := phase == 1 and foe.kind == "dunizco" and foe.spawn_index == 8 and destination > hero.position.x and hero.is_on_floor() and absf(hero.position.y-450.0)<5.0 and foe.position.x>=hero.position.x-25.0
+		if balcony_only and not (phase == 2 and tablizo):
+			continue
 		if not arcilon and not scarab and not tablizo and not dunizco:
 			continue
 		if absf(foe.position.x - hero.position.x) > 370.0:
@@ -492,6 +497,9 @@ func _read_visible_ruins_cue(destination: float) -> bool:
 			# Nunca retroceder hacia la criatura sólo por un waypoint.
 			_gallery_safe_crossed = await _escape_gallery(foe)
 		_cues_read[cue] = true
+		if balcony_only:
+			check(hero.health == life and not hero.dead,
+				"Tablizo del balcón: esquiva real de rayo anunciado sin perder salud")
 		print("AVISO LEÍDO ", label, " ciclo=",cue," salud ", life, "→", hero.health, " pie=", hero.position)
 		return true
 	return false
@@ -580,3 +588,7 @@ func jump_to(x: float, floor_y: float) -> bool:
 			break
 	print("SALTO: destino ", Vector2(x, floor_y), " pie=", hero.position)
 	return false
+
+
+func _gate_input_mode() -> String:
+	return "virtual"

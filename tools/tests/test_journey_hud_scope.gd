@@ -93,8 +93,10 @@ func _run() -> void:
 			for item in stage.level_keys:
 				item._on_body_entered(hero)
 			await _step(5)
-			_check(stage.exit_door.is_open and not stage.completed and not hud.snapshot.get("completed")
-				and float(hud.snapshot.get("route_position"))<1.0 and str(hud.snapshot.get("gate_state"))=="open",id+": cierre histórico abierto sin victoria ficticia")
+			var physical: bool = hud.snapshot.get("physical_gate_contract",false)
+			_check(stage.exit_door.is_open != physical and not stage.completed and not hud.snapshot.get("completed")
+				and float(hud.snapshot.get("route_position"))<1.0 and str(hud.snapshot.get("gate_state"))==("closed" if physical else "open")
+				and hud.snapshot.get("confirmed_inserted_ids",[]).is_empty(),id+": las tres recogidas no equivalen a encajes ni victoria")
 			var before:Dictionary=hud.snapshot.duplicate(true)
 			paused=true
 			for frame in 5: await process_frame

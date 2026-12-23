@@ -94,7 +94,7 @@ func _run() -> void:
 		if not check(ok, "3-%d %s: %s" % [level_number, shape, data.region_names[i]]):
 			_finish()
 			return
-	var won: bool = await _move_to(stage.DEFINITION.goal.x - 20)
+	var won: bool = await _move_to(GATE_DRIVER.approach_x(stage)) and await GATE_DRIVER.finish(self,stage,hero)
 	check(won and stage.completed and stage.collected_keys.size() == 3 and cleared_rooms == [4, 3, 3][level_number - 1],
 		"Ruta continua, salas propias, tres llaves y victoria")
 	check(LevelProgress.new(storage + ".progress").is_completed(data.level_id), "Resultado guardado")

@@ -184,6 +184,17 @@ func _compose(depth: int) -> void:
 		# Reservar la portada del templo. Los santuarios lejanos nacen sobre la duna exterior.
 		if _world == 2 and depth == 0:
 			x -= 300.0
+		# Hitos de fondo en el último claro. Desplazar únicamente estos
+		# motivos de composición (no suelo ni colisiones); se fija por
+		# índice de autoría para evitar un salto al acercarse a la meta.
+		if not _arena:
+			if _world == 2 and _chapter in [1, 2] and depth == 2 and place == 43:
+				x -= 255.0
+			elif _world == 7 and _chapter == 0:
+				if depth == 1 and place == 9:
+					x -= 510.0
+				elif depth == 2 and place == 31:
+					x -= 260.0
 		# La banda se desplaza entre -step y 0 hasta el siguiente redibujo.
 		if x + extent * 0.5 < 0.0 or x - extent * 0.5 > span + step:
 			continue

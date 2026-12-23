@@ -1,0 +1,88 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "id": "portones_final_fase",
+  "nombre": "Portones de final de fase",
+  "estado": "implementada",
+  "fuentes": [
+    {
+      "ruta": "docs/specs/gameplay/portones-final-de-fase.md",
+      "revision": "addefa9546426b2a1dac562c67b956d7f0e3e9a5",
+      "observacion": "Contrato v2 de las 24 aventuras; conceptos autorizados por Ramón el 23/12/2026."
+    },
+    {
+      "ruta": "docs/pruebas/portones/arte/APROBACION.md",
+      "revision": "23/12/2026 13:27 CET",
+      "observacion": "Aprobación visual expresa, no prueba de ejecución."
+    }
+  ],
+  "objetivo": "Reconocer la salida del bioma, instalar las tres llaves recogidas por separado y franquear el vano antes de que el capítulo concluya.",
+  "dependencias": [
+    {
+      "id": "controles_existentes",
+      "estado": "implementada",
+      "detalle": "Acción diferenciada, dirección, Salto/Brazada, espejo, teclado, mando y pausa existentes."
+    }
+  ],
+  "controles": {
+    "tactil": "Acercarse al cierre; una pulsación de Acción por llave; avanzar a través del vano abierto.",
+    "teclado": "Acción por pulsación independiente, desplazamiento habitual.",
+    "mando": "Botón Acción existente, dirección habitual."
+  },
+  "aprendizaje": {
+    "presentacion": "Portón con placa de tres ranuras y cierre al alcance de la mano; HUD conserva llaves recogidas.",
+    "practica": "Instalar una llave disponible, observar encaje y contador; regresar por otra si falta.",
+    "combinacion": "Tras insertar las tres, esperar el movimiento mecánico y atravesar la salida, sin gesto nuevo."
+  },
+  "reglas": {
+    "activacion": "Acción diferenciada únicamente con llave recogida no insertada, cerca del cierre y actor vivo.",
+    "exito": "Las tres ranuras distintas confirmadas, vano realmente transitable, cruce físico direccional de Diego vivo y una sola finalización.",
+    "fallo": "Reunir, mantener Acción, solapar, saltar por arriba o interrumpir una inserción no abren ni finalizan. No se pierde llave por cancelar.",
+    "recuperacion": "Retroceder libremente, volver a la llave pendiente; conservar inserciones confirmadas al morir en mismo intento, reconstruir apertura sin victoria."
+  },
+  "feedback": [
+    "Placa arquitectónica con hueco, disponibilidad y llave encajada distinguibles por forma.",
+    "Mano y llave, encaje/giro, pestillo y hojas articuladas; apertura mantiene marco y espacio.",
+    "Pista local breve para actuar o cruzar."
+  ],
+  "recompensa": "Continuación normal de la aventura a fase siguiente o arena del guardián, sin premio duplicado ni requisito de colección opcional.",
+  "minutos_estimados": [
+    0.025,
+    0.05
+  ],
+  "dificultad": "Trámite sin cronómetro, no minijuego de precisión. El reto pertenece al camino y no a la cerradura; estimación de diseño, no tiempo humano medido.",
+  "persistencia": {
+    "al_morir": "Llaves recogidas e inserciones confirmadas se conservan temporalmente; gesto pendiente cancelado; faroles y salud con reglas originales.",
+    "al_cerrar": "Se reinicia el intento, no colección ni progreso persistente.",
+    "al_rejugar": "Cero recogidas e insertadas al empezar aunque el nivel esté superado; selector libre intacto."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Silueta vacía, contorno disponible y llave asentada, contador numérico.",
+    "equivalencia_visual_sonora": "Encaje, cerradura y movimiento permiten resolver sin sonido.",
+    "legibilidad_movil": "Revisar arco, ranuras y cierre a 1280×720 y 640×360 sin solapar controles.",
+    "ajustes_control": "Mandos clásicos, modo espejo, teclado, mando, pausa y movimiento reducido sin nuevas asignaciones."
+  },
+  "validacion": {
+    "funcional": [
+      "Comprobar 648 combinaciones de identidad válidas, pulsación independiente, cancelación, reapertura segura y cruce válido en las 24 escenas.",
+      "Contrastar arte cerrado/abierto de las 24 con la base; comprobar manos, marco, colisiones y cámara."
+    ],
+    "jugando": [
+      "Pendiente prueba humana de público objetivo en teléfono físico."
+    ],
+    "evidencias": [
+      "docs/pruebas/portones/arte/APROBACION.md",
+      "docs/pruebas/portones/README.md",
+      "docs/pruebas/portones/qa.md",
+      "docs/pruebas/portones/camara.md",
+      "docs/pruebas/portones/rendimiento.md",
+      "docs/pruebas/portones/export-data.md",
+      "docs/pruebas/portones/evidencia/README.md",
+      "tools/tests/test_exit_gate_key_states.gd",
+      "tools/tests/test_exit_gate_physical_crossing.gd",
+      "tools/tests/test_exit_gate_insert_actions.gd",
+      "tools/tests/test_exit_gate_art_geometry.gd",
+      "tools/tests/test_exit_gate_camera_scope.gd"
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+COLLECT true
+MOUNT true p=(245.0, 600.0) h=3
+APPROACH (71719.21, 600.0) terminal=(71771.21, 509.0) mount=true width=72090.0 goal=(71910.0, 600.0) aperture=[P: (71865.55, 388.25), S: (89.65625, 211.75)]
+SLOT 0 ok=true p=(71738.06, 599.9338) mounted=true inserted=[0] state=0
+SLOT 1 ok=true p=(71751.58, 599.9338) mounted=true inserted=[0, 1] state=0
+SLOT 2 ok=true p=(71765.43, 599.9338) mounted=true inserted=[0, 1, 2] state=2
+PASSABLE 0.81018518518519 rect=[[P: (71865.55, 388.25), S: (89.65625, 36.77155)]] mounted=true p=(71782.09, 599.9338)
+RESULT mount cross=true state=5 p=(72041.79, 599.9337) health=3 mounted=false

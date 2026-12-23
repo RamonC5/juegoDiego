@@ -1,0 +1,24 @@
+test_exit_gate_physical_crossing 30 exit=0 real=25s errors=0
+test_exit_gate_insert_actions 30 exit=0 real=14s errors=0
+test_exit_gate_physical_crossing 60 exit=0 real=28s errors=0
+test_exit_gate_insert_actions 60 exit=0 real=15s errors=0
+test_forest_combat_profiles 30 exit=0 real=4s errors=0
+test_forest_physical_reach 30 exit=0 real=4s errors=0
+test_forest_fauna_v2_crossings 30 exit=0 real=12s errors=0
+test_forest_fauna_v2_decisions 30 exit=0 real=19s errors=0
+test_forest_combat_profiles 60 exit=0 real=3s errors=0
+test_forest_physical_reach 60 exit=0 real=4s errors=0
+test_forest_fauna_v2_crossings 60 exit=0 real=13s errors=0
+test_forest_fauna_v2_decisions 60 exit=0 real=20s errors=0
+test_exit_gate_camera_scope-30 exit=0 real=21s errors=0
+test_camera_reversal-30 exit=0 real=8s errors=0
+test_exit_gate_camera_scope-60 exit=0 real=21s errors=0
+test_camera_reversal-60 exit=0 real=9s errors=0
+test_tuti_objectives-60 exit=0 real=12s errors=0
+test_forest_campaign_acceptance-60 exit=0 real=80s errors=0
+test_solar_pyramid_routes-60 exit=0 real=19s errors=0
+test_world_03_routes-60 exit=0 real=8s errors=0
+test_world_03_traverse-60-phase1 exit=0 real=17s errors=0
+test_world_03_traverse-60-phase2 exit=0 real=19s errors=0
+test_world_03_traverse-60-phase3 exit=0 real=22s errors=0
+test_forest_fauna_v2_scope 30 exit=0 real=16s errors=0

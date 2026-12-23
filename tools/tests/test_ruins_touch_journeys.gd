@@ -148,3 +148,7 @@ func _board_ferry(ferry: ForestMovingPlatform) -> bool:
 			break
 	_input_clear()
 	return ferry.carries(hero)
+
+
+func _gate_input_mode() -> String:
+	return "touch"

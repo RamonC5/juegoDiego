@@ -1,4 +1,5 @@
 extends SceneTree
+const GATE_DRIVER := preload("res://tools/tests/exit_gate_driver.gd")
 ## Recorre cada tramo oceánico de punta a punta con controles y geometría reales.
 ## Por defecto solo recoloca en arena entre tramos. Con SUPER_DIEGO_TEST_CORAL_OCEAN_FULL=1
 ## y SUPER_DIEGO_TEST_CORAL_OCEAN=1 recorre 2-1 desde la aparición hasta la victoria sin recolocarse.
@@ -204,7 +205,7 @@ func _full_reef_route(id: String, path: String) -> void:
 		elif not _check(await _cross_open_pool(water), "%s: sale del canal abierto %.0f" % [id, left]):
 			return
 	var goal: Vector2 = stage.DEFINITION.goal
-	_check(await _walk_to(goal.x - 20.0) and stage.completed and stage.collected_keys.size() == 3
+	_check(await _walk_to(GATE_DRIVER.approach_x(stage)) and await GATE_DRIVER.finish(self,stage,hero) and stage.completed and stage.collected_keys.size() == 3
 		and LevelProgress.new(path).is_completed(id), id + ": desde la aparición hasta la victoria persistida")
 	_check(faroles == [0, 1] and not stage._secret_life_taken(), id + ": pisa en orden los dos guardados secos")
 	_check(covered / (goal.x - stage.DEFINITION.spawn.x) > 0.55,

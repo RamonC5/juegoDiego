@@ -116,7 +116,7 @@ func _traverse(number: int) -> bool:
 			if not check(await reach_canopy_key(index) and stage.collected_keys.size() == index + 1,
 					"1-%d: recoge físicamente la llave %d sin atajos de guardado" % [number, index + 1]):
 				return false
-	if not check(await walk_to(stage.DEFINITION.goal.x - 20.0) and stage.completed and not hero.dead,
+	if not check(await walk_to(GATE_DRIVER.approach_x(stage)) and await GATE_DRIVER.finish(self,stage,hero) and stage.completed and not hero.dead,
 			"1-%d: llega a la salida sin recolocar a Diego" % number):
 		return false
 	return true

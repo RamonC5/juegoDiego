@@ -47,8 +47,7 @@ func _run() -> void:
 			check(BossArsenal.unlocked(collection, id, number) and not collection.collect_item(route_id, permanent_id, "leaf"),
 				route_id + ": la última hoja desbloquea y no se puede contar otra vez")
 			# La propia lógica de salida prepara el resultado de fin de etapa.
-			stage.collected_keys.assign([0, 1, 2])
-			stage._on_goal(hero)
+			check(await GATE_DRIVER.collect_fixture_keys(self,stage,hero) and await GATE_DRIVER.fixture_at_approach(self,stage,hero) and await GATE_DRIVER.finish(self,stage,hero) and stage.completed, route_id + ": cierre físico prepara el resultado real del arsenal")
 			if world == 1 and number == 1:
 				await step(110)
 				check(main._arsenal_result.visible and "12/12" in main._arsenal_result_text.text

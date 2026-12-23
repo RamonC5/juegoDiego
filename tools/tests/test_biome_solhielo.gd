@@ -181,7 +181,7 @@ func _ice(number: int) -> void:
 	for slot in stage.level_keys.size():
 		if not await _ice_key(number, slot):
 			return
-	check(stage.exit_door.is_open, "4-%d las tres llaves de las crestas abren la salida" % number)
+	check(not stage.exit_door.is_open and stage.exit_door.get("inserted_slots").is_empty(), "4-%d tres llaves de las crestas: puerta aún cerrada sin encajes" % number)
 	stage.respawn_position = stage.checkpoint_positions()[0]
 	stage.respawn_player()
 	await step(3)
@@ -288,7 +288,7 @@ func _ice_key(number: int, slot: int) -> bool:
 			break
 		await step(1)
 	hero.controls.clear_virtual()
-	return check(gathered_sliding and stage.collected_keys.has(slot) and stage.exit_door.is_open == (slot == 2),
+	return check(gathered_sliding and stage.collected_keys.has(slot) and not stage.exit_door.is_open and stage.exit_door.get("inserted_slots").is_empty(),
 		"4-%d llave %d recogida físicamente deslizándose; sin atajo para la puerta" % [number, slot + 1])
 
 

@@ -1,0 +1,383 @@
+[
+  {
+    "level": "world_01_level_01",
+    "title": "Robledal de los faroles",
+    "height": 247,
+    "mechanism": "hinge",
+    "leaf": "wood",
+    "free_hardware": "wood",
+    "mask": [
+      0.502,
+      0.219,
+      0.381,
+      0.151,
+      0.969
+    ],
+    "plate": "mangrove",
+    "props": [
+      {
+        "texture": "game/assets/textures/remaster/world1.webp",
+        "region": [
+          0,
+          768,
+          384,
+          384
+        ],
+        "at": [
+          -97,
+          -28
+        ],
+        "h": 58,
+        "z": -2,
+        "flip": false,
+        "rot": 0,
+        "tint": "ffffff"
+      },
+      {
+        "texture": "game/assets/textures/environments/bosque_esmeralda/mechanisms/canopy_brace_v003.webp",
+        "region": [
+          0,
+          0,
+          480,
+          334
+        ],
+        "at": [
+          86,
+          -32
+        ],
+        "h": 64,
+        "z": -2,
+        "flip": true,
+        "rot": 0,
+        "tint": "ffffff"
+      },
+      {
+        "texture": "game/assets/textures/environments/bosque_esmeralda/mechanisms/canopy_knot_v003.webp",
+        "region": [
+          0,
+          0,
+          290,
+          249
+        ],
+        "at": [
+          0,
+          -255
+        ],
+        "h": 51,
+        "z": -2,
+        "flip": false,
+        "rot": 0,
+        "tint": "ffffff"
+      },
+      {
+        "texture": "game/assets/textures/environments/bosque_esmeralda/mechanisms/canopy_bud_v003.webp",
+        "region": [
+          0,
+          0,
+          140,
+          103
+        ],
+        "at": [
+          61,
+          -231
+        ],
+        "h": 31,
+        "z": 2,
+        "flip": false,
+        "rot": -16,
+        "tint": "ffffff"
+      },
+      {
+        "texture": "game/assets/textures/remaster/ornaments.webp",
+        "region": [
+          0,
+          320,
+          160,
+          160
+        ],
+        "at": [
+          73,
+          -169
+        ],
+        "h": 40,
+        "z": 3,
+        "flip": false,
+        "rot": 0,
+        "tint": "eadfbe"
+      }
+    ],
+    "note": "Marco permanente de raíces del atlas original; roble bajo con hongos, contrafuerte enraizado y una luminaria de la senda instalada sobre la jamba. Dos hojas de madera CC0 Fantasy Door Kit abaten sobre sus bisagras reales, sin desaparecer el arco. El nudo superior se apoya tras el dintel; la consola va delante de los hongos. No son plataformas nuevas. Luz filtrada cálida y motivos de hojas talladas propios de Bosque; fuente CC0 en FUENTES.md."
+  },
+  {
+    "level": "world_01_level_02",
+    "title": "Ascensor de la aldea de ramas",
+    "height": 275,
+    "mechanism": "lift",
+    "leaf": "iron",
+    "free_hardware": "iron",
+    "mask": [
+      0.502,
+      0.234,
+      0.381,
+      0.151,
+      0.969
+    ],
+    "plate": "mangrove",
+    "props": [
+      {
+        "texture": "game/assets/textures/environments/bosque_esmeralda/mechanisms/canopy_limb_v003.webp",
+        "region": [
+          0,
+          0,
+          550,
+          218
+        ],
+        "at": [
+          0,
+          -274
+        ],
+        "h": 78,
+        "z": -2,
+        "flip": false,
+        "rot": 0,
+        "tint": "ffffff"
+      },
+      {
+        "texture": "game/assets/textures/remaster/parts.webp",
+        "region": [
+          160,
+          160,
+          160,
+          160
+        ],
+        "at": [
+          94,
+          -260
+        ],
+        "h": 44,
+        "z": 3,
+        "flip": false,
+        "rot": 0,
+        "tint": "d9bb8d"
+      },
+      {
+        "texture": "game/assets/textures/environments/bosque_esmeralda/mechanisms/swinging_vine_v001.png",
+        "region": [
+          307,
+          0,
+          410,
+          1536
+        ],
+        "at": [
+          96,
+          -178
+        ],
+        "h": 146,
+        "z": -2,
+        "flip": false,
+        "rot": 0,
+        "tint": "d8cab1"
+      },
+      {
+        "texture": "game/assets/textures/remaster/parts.webp",
+        "region": [
+          320,
+          160,
+          160,
+          160
+        ],
+        "at": [
+          96,
+          -102
+        ],
+        "h": 43,
+        "z": 3,
+        "flip": false,
+        "rot": 0,
+        "tint": "b3ab8b"
+      },
+      {
+        "texture": "game/assets/textures/remaster/world1.webp",
+        "region": [
+          768,
+          768,
+          384,
+          384
+        ],
+        "at": [
+          -94,
+          -31
+        ],
+        "h": 66,
+        "z": -2,
+        "flip": false,
+        "rot": 0,
+        "tint": "ffffff"
+      },
+      {
+        "texture": "game/assets/textures/environments/bosque_esmeralda/mechanisms/canopy_brace_v003.webp",
+        "region": [
+          0,
+          0,
+          480,
+          334
+        ],
+        "at": [
+          88,
+          -27
+        ],
+        "h": 55,
+        "z": -2,
+        "flip": true,
+        "rot": 0,
+        "tint": "ffffff"
+      }
+    ],
+    "note": "Arquitectura de aldea arbórea: viga original de una rama sobre el marco, polea pintada de madera/cobre y liana tensada (recorte UV 30–70% del raster original usado por swinging_vine.gd) hacia contrapeso lateral. El peso toca el lazo inferior. Tras ver los primeros renders, una reja de hierro forjado CC0 (hoja más ligera visualmente que la madera lisa de 1-1) asciende por guías laterales a un cabezal de madera fijo, con más gálibo para Ramón; no hay segunda ruta ni placa de suelo inventada. Mantener el cabezal permanente y la hoja en movimiento detrás. Consola y acceso visibles por delante del tronco cercano."
+  },
+  {
+    "level": "world_01_level_03",
+    "title": "Pórtico de las raíces de Nudor",
+    "height": 275,
+    "mechanism": "split",
+    "leaf": "original",
+    "free_hardware": "iron",
+    "mask": [
+      0.502,
+      0.219,
+      0.381,
+      0.151,
+      0.969
+    ],
+    "plate": "mangrove",
+    "props": [
+      {
+        "texture": "game/assets/textures/environments/bosque_esmeralda/mechanisms/canopy_anchor_v003.webp",
+        "region": [
+          0,
+          0,
+          570,
+          347
+        ],
+        "at": [
+          -54,
+          -262
+        ],
+        "h": 81,
+        "z": -2,
+        "flip": true,
+        "rot": 0,
+        "tint": "ffffff"
+      },
+      {
+        "texture": "game/assets/textures/environments/bosque_esmeralda/mechanisms/canopy_anchor_v003.webp",
+        "region": [
+          0,
+          0,
+          570,
+          347
+        ],
+        "at": [
+          54,
+          -262
+        ],
+        "h": 81,
+        "z": -2,
+        "flip": false,
+        "rot": 0,
+        "tint": "ffffff"
+      },
+      {
+        "texture": "game/assets/textures/environments/bosque_esmeralda/mechanisms/canopy_brace_v003.webp",
+        "region": [
+          0,
+          0,
+          480,
+          334
+        ],
+        "at": [
+          -86,
+          -32
+        ],
+        "h": 63,
+        "z": -2,
+        "flip": false,
+        "rot": 0,
+        "tint": "ffffff"
+      },
+      {
+        "texture": "game/assets/textures/environments/bosque_esmeralda/mechanisms/canopy_brace_v003.webp",
+        "region": [
+          0,
+          0,
+          480,
+          334
+        ],
+        "at": [
+          86,
+          -32
+        ],
+        "h": 63,
+        "z": -2,
+        "flip": true,
+        "rot": 0,
+        "tint": "ffffff"
+      },
+      {
+        "texture": "game/assets/textures/remaster/cogs.webp",
+        "region": [
+          320,
+          0,
+          160,
+          160
+        ],
+        "at": [
+          -68,
+          -142
+        ],
+        "h": 34,
+        "z": 2,
+        "flip": true,
+        "rot": 0,
+        "tint": "bbb78f"
+      },
+      {
+        "texture": "game/assets/textures/remaster/cogs.webp",
+        "region": [
+          320,
+          0,
+          160,
+          160
+        ],
+        "at": [
+          68,
+          -142
+        ],
+        "h": 34,
+        "z": 2,
+        "flip": false,
+        "rot": 0,
+        "tint": "bbb78f"
+      },
+      {
+        "texture": "game/assets/textures/environments/bosque_esmeralda/mechanisms/canopy_knot_v003.webp",
+        "region": [
+          0,
+          0,
+          290,
+          249
+        ],
+        "at": [
+          0,
+          -279
+        ],
+        "h": 38,
+        "z": -2,
+        "flip": false,
+        "rot": 0,
+        "tint": "ffffff"
+      }
+    ],
+    "note": "Monumento de dos grandes horquillas retorcidas, contrafuertes vivos y tres amarres de fibra auténticos: dos laterales y corona de raíces. La hoja original oscura se separa en dos paneles pesados hacia las cavidades laterales del grueso entramado; herrajes de hierro CC0 atornillados al núcleo, no raíces arrancadas ni portal que se esfuma. Vano libre a la arboleda del guardián Nudor. Sin confundir amarres con ranuras de llaves; ambos inferiores son estructurales y el superior queda detrás de la placa."
+  }
+]

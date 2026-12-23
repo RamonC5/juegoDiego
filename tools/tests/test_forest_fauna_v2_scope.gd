@@ -4,6 +4,15 @@ extends "res://tools/tests/test_crystal_revision_scope.gd"
 ## tras Coral. Solo los parámetros de combate forestal pueden diferir.
 const FOREST_REFERENCE := "res://tools/tests/fixtures/forest_fauna_v2_scope.json"
 const FOREST_BASE := "74d5c7bd60ec57345044012be9d9acd6fbb8deb7"
+# Los portones son una segunda revisión autorizada, no una excepción
+# genérica de geometría/fauna. Campos exactos medidos en PR21 aislada y
+# territorios derivados del main 976f038, con las 32 referencias originales
+# intactas. Ninguna otra diferencia de alcance se acepta.
+const PORTONES_DELTA := "res://tools/tests/fixtures/forest_fauna_v2_portones_delta.json"
+const PORTONES_MAIN := "976f0387bb5cd38b969b0586c7e7c23624ee158d"
+const PORTONES_TREE := "9b409706aeddca1175899f947b23e95b61adb28f"
+const PORTONES_V3_MAIN := "a499424bd3af4638d6c7ccc68b5a6124aef4fab6"
+var _portones_delta: Dictionary = {}
 
 
 func _combat_profiles(stage: ForestStage) -> String:
@@ -23,6 +32,76 @@ func _combat_profiles(stage: ForestStage) -> String:
 		profiles.append([enemy.spawn_index, enemy.kind, enemy.get_script().resource_path,
 			record, _p(enemy.movement_bounds), str(enemy._big_tactic), str(enemy.encounter_role)])
 	return _digest(profiles)
+
+
+func _gate_territory(stage: ForestStage) -> Array:
+	# La fila incluye diseño completo de la fauna inteligente, origen,
+	# patrulla y ambos dominios físicos; comparar TODOS los índices,
+	# incluso aquellos alejados del portón. Las medidas son centésimas.
+	var rows: Array = []
+	for actor in stage.enemies:
+		var spec: Vector4 = stage.DEFINITION.enemy_spawns[actor.spawn_index]
+		var design: Dictionary = {}
+		if actor is BiomeEnemy:
+			for key in actor.design:
+				var value: Variant = actor.design[key]
+				design[str(key)] = value.resource_path if value is Resource else value
+		rows.append([actor.spawn_index, actor.kind, _p(actor._home), _p(Vector2(spec.x, spec.y)),
+			_p(Vector2(spec.z, spec.w)), _p(actor.patrol), _p(actor.pursuit_bounds), _p(actor.movement_bounds),
+			roundi(float(design.get("reach", 100.0)) * 100.0), str(design.get("attack", "")), _digest(design),
+			actor.get_script().resource_path, roundi(actor._height * 100.0), roundi(actor._half_width * 100.0),
+			roundi(actor._stomp_height * 100.0), roundi(actor._stomp.half_width * 100.0)])
+	return rows
+
+
+func _check_portones_delta(stage: ForestStage, id: String, delta: Dictionary) -> void:
+	var gate := stage.exit_door
+	var geom: Array = [_rect(gate.passage_rect_world()),
+		gate.physical_frame_rects().map(func(rect): return _rect(rect)),
+		gate.physical_leaf_rects().map(func(rect): return _rect(rect))]
+	_check(JSON.parse_string(JSON.stringify(geom)) == delta.gate_geometry,
+		id + " vano, dintel y hojas físicas idénticos a PR21 aislada")
+	var rows := _gate_territory(stage)
+	_check(rows.size() == int(delta.enemy_count) and _digest(rows) == delta.territory_digest,
+		id + " diseños, anatomía, orígenes y dominios de TODA fauna iguales a main salvo reserva calculada")
+	var roots := {}
+	for root_gate in stage.root_gates:
+		roots[str(root_gate.definition.gate_id)] = JSON.parse_string(JSON.stringify([
+			str(root_gate.definition.gate_id), _p(root_gate.position),
+			root_gate.definition.stations.map(func(station): return str(station.mechanism_id))]))
+	for root_delta: Dictionary in delta.roots:
+		var before: Array = root_delta.before
+		var after: Array = root_delta.after
+		_check(roots.get(str(after[0]), []) == after and before[0] == after[0] and before[2] == after[2]
+			and before[1][1] == after[1][1] and int(before[1][0]) == roundi(stage.DEFINITION.goal.x * 100.0) - 3000
+			and int(after[1][0]) == roundi(stage.DEFINITION.goal.x * 100.0) - 35000,
+			id + " única raíz final movida −320 px, IDs de dianas y altura preservados")
+	for cap: Dictionary in delta.caps:
+		var prior: Array = cap.before
+		var after: Array = cap.after
+		var idx := int(prior[0])
+		# Presupuesto independiente derivado del alcance que trae main,
+		# incluido el proyectil completo y el margen anterior al cierre.
+		var budget := maxi(10500, int(prior[8]))
+		match str(prior[9]):
+			"nut": budget = maxi(budget, 33700)
+			"banana": budget = maxi(budget, 43575)
+			"gust", "volley", "shards", "puff": budget = maxi(budget, 25000)
+		var goal := _p(stage.DEFINITION.goal)
+		var limit := maxi(int(prior[3][0]), int(goal[0]) - 25000 - budget)
+		var expected := prior.duplicate(true)
+		expected[5][1] = maxi(int(prior[5][0]), mini(int(prior[5][1]), limit))
+		expected[6][1] = mini(int(prior[6][1]), limit)
+		expected[7][1] = mini(int(prior[7][1]), limit)
+		var actual: Variant = JSON.parse_string(JSON.stringify(rows[idx])) if idx >= 0 and idx < rows.size() else []
+		var predicted: Variant = JSON.parse_string(JSON.stringify(expected))
+		_check(idx >= 0 and idx < rows.size() and actual == after and predicted == after
+			and budget == int(cap.budget) and limit == int(cap.limit)
+			and abs(int(prior[3][1]) - int(goal[1])) <= 12000
+			and int(prior[3][0]) > int(goal[0]) - 180000
+			and maxi(int(prior[5][1]), mini(int(prior[6][1]), int(prior[3][0]) + 57000)) > limit
+			and limit + budget + 5000 <= int(goal[0]) - 20000,
+			"%s #%d %s: solo borde territorial derecho; ataque completo fuera del cierre" % [id, idx, prior[1]])
 
 
 func _snapshot(stage: ForestStage) -> Dictionary:
@@ -56,6 +135,14 @@ func _run() -> void:
 			quit(2)
 			return
 		reference = parsed
+		var delta: Variant = JSON.parse_string(FileAccess.get_file_as_string(PORTONES_DELTA))
+		if not delta is Dictionary or delta.get("main_commit") != PORTONES_MAIN \
+				or delta.get("portones_tree") != PORTONES_TREE or delta.get("fauna_v3_main") != PORTONES_V3_MAIN \
+				or delta.get("adventures", {}).size() != 24:
+			push_error("Referencia acotada de portones inválida")
+			quit(2)
+			return
+		_portones_delta = delta.adventures
 	_check(ProjectSettings.get_setting("application/config/version") == "0.45.0", "Versión 0.45.0 sin cambios")
 	for world in range(1,9):
 		for phase in range(1,4):
@@ -84,10 +171,21 @@ func _run() -> void:
 				# excluye ningún campo de geometría, patrón de plaza o tamaño.
 				var current: Dictionary = JSON.parse_string(JSON.stringify(snap))
 				var previous: Dictionary = reference[id]
+				var delta: Dictionary = _portones_delta[id]
+				# Solo los hashes determinados por la PR21 independiente
+				# reemplazan su homólogo histórico. El resto sigue EXACTO.
+				var changes: Dictionary = delta.scope
+				var valid_changes := true
+				for key in changes:
+					valid_changes = valid_changes and key in ["static_geometry_digest",
+						"route_digest", "fauna_digest", "combat_profiles_digest"] and previous.has(key)
+				_check(valid_changes, id + " delta de portones limitado a geometría y territorio aprobados")
 				for key in previous:
 					if world == 1 and key == "combat_profiles_digest":
-						continue
-					_check(current.has(key) and current[key] == previous[key], "%s conserva %s" % [id, key])
+						continue # Ahora se comprueba todo diseño inteligente arriba, por índice.
+					var expected: Variant = changes.get(key, previous[key])
+					_check(current.has(key) and current[key] == expected, "%s conserva %s" % [id, key])
+				_check_portones_delta(stage, id, delta)
 				_check(current.size() == previous.size(), id + " campos de alcance completos")
 				if world != 1:
 					_check(not stage.enemies.any(func(e): return e is BiomeEnemy and bool(e.design.get("forest_combat_v2", false))),
@@ -124,6 +222,16 @@ func _run() -> void:
 				id + " conserva script, suministros, vida y terreno de la arena")
 		await _release(game)
 	_check(snapshots.size() == 32, "24 aventuras y 8 jefes abiertos realmente")
+	if export_file.is_empty():
+		var changes_count := 0
+		var cap_count := 0
+		var root_count := 0
+		for delta: Dictionary in _portones_delta.values():
+			changes_count += delta.scope.size()
+			cap_count += delta.caps.size()
+			root_count += delta.roots.size()
+		_check(changes_count == 39 and cap_count == 8 and root_count == 2,
+			"Delta independiente exacto: 39 hashes, 8 reservas territoriales y 2 raíces")
 	if not export_file.is_empty():
 		var file := FileAccess.open(export_file, FileAccess.WRITE)
 		if file == null:
@@ -194,6 +302,9 @@ func _check_forest_old_save(reference: Dictionary, scratch: String) -> void:
 
 
 func _release(game: Node2D) -> void:
+	# La ejecución Windows #417 pasó 719 comprobaciones pero el motor
+	# falló al cerrar. Retirar también los streams posicionales con sus
+	# nodos vivos (contrato de PR #17); nunca ocultar un cierre no cero.
 	await CLEANUP.retire_scene(self, game)
 	await physics_frame
 	await physics_frame

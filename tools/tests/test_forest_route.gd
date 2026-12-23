@@ -1,4 +1,5 @@
 extends SceneTree
+const GATE_DRIVER := preload("res://tools/tests/exit_gate_driver.gd")
 ## Ruta geométrica continua con controles y lanzamientos reales.
 ## Se excluye la colisión con enemigos para aislar geometría; combate se prueba aparte.
 
@@ -484,7 +485,8 @@ func _run() -> void:
 					"llave de copa %d recogida físicamente al subir y regresar" % (index / 3)):
 				_finish()
 				return
-	check(await walk_to(stage.DEFINITION.goal.x - 20), "recorrido continuo hasta la puerta")
+	check(await walk_to(GATE_DRIVER.approach_x(stage)), "recorrido continuo hasta el cierre")
+	check(await GATE_DRIVER.finish(self,stage,hero), "tres encajes voluntarios y cruce del portón")
 	check(stage.completed and stage.collected_keys.size() == 3 and not hero.dead, "salida y resultado de las tres rutas")
 	print("RUTA GEOMÉTRICA: %.1f s simulados con protección; no es una primera partida del público objetivo" % stage.seconds)
 	_finish()

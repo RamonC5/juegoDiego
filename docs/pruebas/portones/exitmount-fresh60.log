@@ -1,0 +1,26 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SUPER_DIEGO_LEVELS_READY first=0.2926,0.3306 world=world_01
+OK la montura está en la escena real Bosque 1-2
+OK Acción lejos del explorador no monta ni cambia la posición
+OK el botón visible monta con los pies en el suelo, sin teletransporte ni colisión extra
+OK el personaje queda en la silla; montar quieto no duplica «arre»
+OK Acción se ofrece una vez a la boca: fallar no desmonta
+OK voz: arranque al galopar y «shoo» al parar de verdad, una vez
+OK un paso breve o el cooldown no provocan voces repetidas
+OK mantener Salto da un vuelo corto tras el ápice (20 pasos de apoyo)
+OK flotar o tocar suelo quieto no anuncia otra parada
+OK Abajo + Acción baja y recupera la postura normal
+OK la montura prolonga solo la caída; conserva el salto y la ruta normal
+OK no se modifican las tres llaves ni los dos faroles
+OK el toque de Acción clásico y espejado también monta
+OK los gestos separados permiten bajar con Abajo + Acción
+OK monta de nuevo antes de simular un golpe
+OK el golpe separa los personajes sin alterar su colisión
+OK al reaparecer el explorador espera en el claro real, sin conceder otro guardado
+OK el botón de Acción del mando también monta
+OK el mando comparte la combinación explícita para bajar
+OK no hay montura fuera de Bosque 1-2: world_01_level_01
+OK no hay montura fuera de Bosque 1-2: world_01_level_03
+OK no hay montura fuera de Bosque 1-2: world_01_boss
+MONTURA DEL BOSQUE: 22 comprobaciones, 0 fallos

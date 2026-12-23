@@ -1,0 +1,27 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK 3-1 el primer giro real anticipa otro tramo y no abre el receptor erróneo · posición (2747.553, 599.9338)
+OK 3-1 el reflejo correcto abre la primera puerta física · posición (2747.553, 599.9338)
+OK 3-1 terrace: El umbral de las columnas · posición (3012.379, 599.9338)
+OK 3-1 crawl: La arcada baja · posición (4861.242, 599.9338)
+OK 3-1 single: La primera cara del reloj · posición (9232.508, 599.9338)
+OK 3-1 key_steps: La llave de la escalinata · posición (11757.44, 599.9338)
+OK 3-1 patrol: El patio del primer farol · posición (12785.49, 599.9338)
+OK Maniobra física instalada: vigia · posición (12785.49, 599.9338)
+OK 3-1 escala el pórtico, encuentra su corona y baja al mismo patio · posición (18167.44, 599.9337)
+OK 3-1 vigia: La hornacina inclinada · posición (18167.44, 599.9337)
+OK 3-1 double: La puerta de las dos sombras · posición (21832.45, 599.9338)
+OK 3-1 steps_gap: El canal seco · posición (24175.88, 599.9336)
+OK 3-1 key_lift: La llave del pórtico · posición (27677.38, 599.9338)
+OK 3-1 single_high: La escalera del arquero · posición (31617.51, 599.9338)
+OK Maniobra física instalada: patio_hundido · posición (31617.51, 599.9338)
+OK 3-1 enlaza cornisas altas y vuelve al mismo camino · posición (34232.6, 599.9338)
+OK 3-1 patio_hundido: El paseo de los pilares · posición (34232.6, 599.9338)
+OK 3-1 patrol: La plaza del último farol · posición (35170.75, 599.9338)
+OK 3-1 crawl_pair: Los dos arcos · posición (40466.4, 599.9338)
+OK 3-1 key_steps: La llave de la torre · posición (43592.63, 599.9338)
+OK 3-1 terrace: La puerta orientada al sol · posición (43592.63, 599.9338)
+OK Ruta continua, salas propias, tres llaves y victoria · posición (47466.99, 599.9337)
+OK Resultado guardado · posición (47466.99, 599.9337)
+RUINAS 3-1: 201.5 s simulados sin combate; no es duración observada de primera partida.
+RESULTADO RUTA AMPLIADA: 23 comprobaciones, 0 fallos

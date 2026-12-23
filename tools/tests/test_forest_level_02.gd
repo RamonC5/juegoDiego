@@ -112,7 +112,7 @@ func _run() -> void:
 		if index in [4, 8, 12]:
 			check(stage.active_checkpoint_index == {4: 0, 8: 0, 12: 1}[index] and hero.health == 2, "Contacto con farol conserva las dos vidas actuales")
 	check(stage.crystals == 3 and collection.count("crystal", "world_01_level_02") == 3, "Cristales opcionales persistentes y únicos")
-	check(await ground_to(stage.DEFINITION.goal.x - 20) and stage.completed and not hero.dead, "Ruta completa hasta la salida con tres llaves")
+	check(await ground_to(GATE_DRIVER.approach_x(stage)) and await GATE_DRIVER.finish(self,stage,hero) and stage.completed and not hero.dead, "Ruta completa hasta la salida con tres llaves")
 	check(progression.is_completed("world_01_level_02"), "Resultado independiente del segundo nivel")
 	var reopened := CollectionProgress.new(storage)
 	check(reopened.count("crystal", "world_01_level_02") == 3, "Colección conservada al reabrir")

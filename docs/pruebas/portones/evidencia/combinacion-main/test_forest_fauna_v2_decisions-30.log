@@ -1,0 +1,370 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK 1-1 lenguin x8640 izquierda inmóvil · cápsula libre y suelo real en (8510.0, 600.0)
+OK 1-1 lenguin x8640 izquierda inmóvil · apoyo físico antes del aviso
+OK 1-1 lenguin x8640 izquierda inmóvil · perfil activo exclusivamente en escena real de Bosque
+OK 1-1 lenguin x8640 izquierda inmóvil · detecta y avisa sin quitar corazón
+OK 1-1 lenguin x8640 izquierda inmóvil · pausa congela pose/plan y mundo
+OK 1-1 lenguin x8640 izquierda inmóvil · objetivo y origen reales en el lado de Diego
+OK 1-1 lenguin x8640 izquierda inmóvil · aviso geométrico del plan físico
+OK 1-1 lenguin x8640 izquierda inmóvil · intervalo fijo medible
+OK 1-1 lenguin x8640 izquierda inmóvil · objetivo/fin fijados no retargetean durante el ataque
+OK 1-1 lenguin x8640 izquierda inmóvil · un ataque anunciado y recuperación
+OK 1-1 lenguin x8640 izquierda inmóvil · desplazamiento/traza o proyectil reales
+MEDIDA 1-1 lenguin x8640 izquierda inmóvil { "told": true, "struck": true, "recover": true, "hp": 2, "target": (8510.0, 551.0), "end": (8495.401, 547.5542), "origin": (8605.671, 573.5814), &"latency": 1.0, &"kind": &"tongue", &"trace": 117.883224487305, &"projectile": 0.0, &"motion": 95.8584213256836, &"lock_seconds": 0.51999998092651, &"stable": true, &"changed": false, &"prelock_motion": 0.0, &"moved": true, &"enemy_travel": 0.0 }
+OK 1-1 lenguin x8640 derecha inmóvil · cápsula libre y suelo real en (8760.0, 600.0)
+OK 1-1 lenguin x8640 derecha inmóvil · apoyo físico antes del aviso
+OK 1-1 lenguin x8640 derecha inmóvil · perfil activo exclusivamente en escena real de Bosque
+OK 1-1 lenguin x8640 derecha inmóvil · detecta y avisa sin quitar corazón
+OK 1-1 lenguin x8640 derecha inmóvil · pausa congela pose/plan y mundo
+OK 1-1 lenguin x8640 derecha inmóvil · objetivo y origen reales en el lado de Diego
+OK 1-1 lenguin x8640 derecha inmóvil · aviso geométrico del plan físico
+OK 1-1 lenguin x8640 derecha inmóvil · intervalo fijo medible
+OK 1-1 lenguin x8640 derecha inmóvil · objetivo/fin fijados no retargetean durante el ataque
+OK 1-1 lenguin x8640 derecha inmóvil · un ataque anunciado y recuperación
+OK 1-1 lenguin x8640 derecha inmóvil · desplazamiento/traza o proyectil reales
+MEDIDA 1-1 lenguin x8640 derecha inmóvil { "told": true, "struck": true, "recover": true, "hp": 2, "target": (8760.0, 551.0), "end": (8750.668, 552.0897), "origin": (8569.896, 573.1982), &"latency": 1.7, &"kind": &"tongue", &"trace": 182.000015258789, &"projectile": 0.0, &"motion": 88.1924057006836, &"lock_seconds": 0.51999998092651, &"stable": true, &"changed": false, &"prelock_motion": 0.0, &"moved": true, &"enemy_travel": 104.383819580078 }
+OK 1-1 lenguin x8640 · dos destinos de ataque realmente distintos
+OK 1-1 lenguin x8640 · ignorar aviso causa exactamente un corazón al menos en un carril
+OK 1-1 lenguin x8640 derecha evasión · cápsula libre y suelo real en (8760.0, 600.0)
+OK 1-1 lenguin x8640 derecha evasión · apoyo físico antes del aviso
+OK 1-1 lenguin x8640 derecha evasión · perfil activo exclusivamente en escena real de Bosque
+OK 1-1 lenguin x8640 derecha evasión · detecta y avisa sin quitar corazón
+OK 1-1 lenguin x8640 derecha evasión · pausa congela pose/plan y mundo
+OK 1-1 lenguin x8640 derecha evasión · objetivo y origen reales en el lado de Diego
+OK 1-1 lenguin x8640 derecha evasión · aviso geométrico del plan físico
+OK 1-1 lenguin x8640 derecha evasión · intervalo fijo medible
+OK 1-1 lenguin x8640 derecha evasión · objetivo/fin fijados no retargetean durante el ataque
+OK 1-1 lenguin x8640 derecha evasión · un ataque anunciado y recuperación
+OK 1-1 lenguin x8640 derecha evasión · desplazamiento/traza o proyectil reales
+OK 1-1 lenguin x8640 derecha evasión · evasión con control físico, sin daño ni recolocación
+MEDIDA 1-1 lenguin x8640 derecha evasión { "told": true, "struck": true, "recover": true, "hp": 3, "target": (8760.0, 551.0), "end": (8750.668, 552.0897), "origin": (8569.896, 573.1982), &"latency": 1.7, &"kind": &"tongue", &"trace": 182.000015258789, &"projectile": 0.0, &"motion": 163.836822509766, &"lock_seconds": 0.51999998092651, &"stable": true, &"changed": false, &"prelock_motion": 0.0, &"moved": true, &"enemy_travel": 104.383819580078 }
+OK 1-1 lenguin x8640 izquierda reajuste y evasión · cápsula libre y suelo real en (8510.0, 600.0)
+OK 1-1 lenguin x8640 izquierda reajuste y evasión · apoyo físico antes del aviso
+OK 1-1 lenguin x8640 izquierda reajuste y evasión · perfil activo exclusivamente en escena real de Bosque
+OK 1-1 lenguin x8640 izquierda reajuste y evasión · detecta y avisa sin quitar corazón
+OK 1-1 lenguin x8640 izquierda reajuste y evasión · pausa congela pose/plan y mundo
+OK 1-1 lenguin x8640 izquierda reajuste y evasión · objetivo y origen reales en el lado de Diego
+OK 1-1 lenguin x8640 izquierda reajuste y evasión · aviso geométrico del plan físico
+OK 1-1 lenguin x8640 izquierda reajuste y evasión · intervalo fijo medible
+OK 1-1 lenguin x8640 izquierda reajuste y evasión · objetivo/fin fijados no retargetean durante el ataque
+OK 1-1 lenguin x8640 izquierda reajuste y evasión · un ataque anunciado y recuperación
+OK 1-1 lenguin x8640 izquierda reajuste y evasión · desplazamiento/traza o proyectil reales
+OK 1-1 lenguin x8640 izquierda reajuste y evasión · evasión con control físico, sin daño ni recolocación
+OK 1-1 lenguin x8640 izquierda reajuste y evasión · el objetivo cambia ante movimiento de Diego antes del bloqueo
+MEDIDA 1-1 lenguin x8640 izquierda reajuste y evasión { "told": true, "struck": true, "recover": true, "hp": 3, "target": (8550.58, 550.9338), "end": (8534.12, 554.4093), "origin": (8605.671, 573.5814), &"latency": 1.0, &"kind": &"tongue", &"trace": 78.9349670410156, &"projectile": 0.0, &"motion": 137.455490112305, &"lock_seconds": 0.51999998092651, &"stable": true, &"changed": true, &"prelock_motion": 40.580078125, &"moved": true, &"enemy_travel": 0.0 }
+OK 1-1 lenguin x8640 · distante · cápsula libre y suelo real en (8420.0, 600.0)
+OK 1-1 lenguin x8640 · distante · apoyo físico antes del aviso
+OK 1-1 lenguin x8640 · distante · sin daño previo al aviso
+OK 1-1 lenguin x8640 · distante · detección y decisión/ganancia de posición a mayor distancia
+DISTANTE 1-1 lenguin x8640 · distante p=(8420.0, 600.0) e=(8576.573, 599.9252) distancia inicial=220.694931030273 aproxima=63.155029296875 vio=true aviso=true latencia=0.03333333333333 plan=tongue
+OK 1-1 velaluz x16640 izquierda inmóvil · cápsula libre y suelo real en (16460.0, 600.0)
+OK 1-1 velaluz x16640 izquierda inmóvil · apoyo físico antes del aviso
+OK 1-1 velaluz x16640 izquierda inmóvil · perfil activo exclusivamente en escena real de Bosque
+OK 1-1 velaluz x16640 izquierda inmóvil · detecta y avisa sin quitar corazón
+OK 1-1 velaluz x16640 izquierda inmóvil · pausa congela pose/plan y mundo
+OK 1-1 velaluz x16640 izquierda inmóvil · objetivo y origen reales en el lado de Diego
+OK 1-1 velaluz x16640 izquierda inmóvil · aviso geométrico del plan físico
+OK 1-1 velaluz x16640 izquierda inmóvil · intervalo fijo medible
+OK 1-1 velaluz x16640 izquierda inmóvil · objetivo/fin fijados no retargetean durante el ataque
+OK 1-1 velaluz x16640 izquierda inmóvil · un ataque anunciado y recuperación
+OK 1-1 velaluz x16640 izquierda inmóvil · desplazamiento/traza o proyectil reales
+MEDIDA 1-1 velaluz x16640 izquierda inmóvil { "told": true, "struck": true, "recover": true, "hp": 2, "target": (16460.0, 551.0), "end": (16460.0, 551.0), "origin": (16607.92, 429.933), &"latency": 0.7, &"kind": &"dive", &"trace": 191.147888183594, &"projectile": 0.0, &"motion": 84.8784713745117, &"lock_seconds": 0.51999998092651, &"stable": true, &"changed": false, &"prelock_motion": 0.0, &"moved": true, &"enemy_travel": 203.085464477539 }
+OK 1-1 velaluz x16640 derecha inmóvil · cápsula libre y suelo real en (16770.0, 600.0)
+OK 1-1 velaluz x16640 derecha inmóvil · apoyo físico antes del aviso
+OK 1-1 velaluz x16640 derecha inmóvil · perfil activo exclusivamente en escena real de Bosque
+OK 1-1 velaluz x16640 derecha inmóvil · detecta y avisa sin quitar corazón
+OK 1-1 velaluz x16640 derecha inmóvil · pausa congela pose/plan y mundo
+OK 1-1 velaluz x16640 derecha inmóvil · objetivo y origen reales en el lado de Diego
+OK 1-1 velaluz x16640 derecha inmóvil · aviso geométrico del plan físico
+OK 1-1 velaluz x16640 derecha inmóvil · intervalo fijo medible
+OK 1-1 velaluz x16640 derecha inmóvil · objetivo/fin fijados no retargetean durante el ataque
+OK 1-1 velaluz x16640 derecha inmóvil · un ataque anunciado y recuperación
+OK 1-1 velaluz x16640 derecha inmóvil · desplazamiento/traza o proyectil reales
+MEDIDA 1-1 velaluz x16640 derecha inmóvil { "told": true, "struck": true, "recover": true, "hp": 2, "target": (16770.0, 551.0), "end": (16770.0, 551.0), "origin": (16646.62, 424.5336), &"latency": 0.7, &"kind": &"dive", &"trace": 176.680786132812, &"projectile": 0.0, &"motion": 93.0909576416016, &"lock_seconds": 0.51999998092651, &"stable": true, &"changed": false, &"prelock_motion": 0.0, &"moved": true, &"enemy_travel": 146.585052490234 }
+OK 1-1 velaluz x16640 · dos destinos de ataque realmente distintos
+OK 1-1 velaluz x16640 · ignorar aviso causa exactamente un corazón al menos en un carril
+OK 1-1 velaluz x16640 derecha evasión · cápsula libre y suelo real en (16770.0, 600.0)
+OK 1-1 velaluz x16640 derecha evasión · apoyo físico antes del aviso
+OK 1-1 velaluz x16640 derecha evasión · perfil activo exclusivamente en escena real de Bosque
+OK 1-1 velaluz x16640 derecha evasión · detecta y avisa sin quitar corazón
+OK 1-1 velaluz x16640 derecha evasión · pausa congela pose/plan y mundo
+OK 1-1 velaluz x16640 derecha evasión · objetivo y origen reales en el lado de Diego
+OK 1-1 velaluz x16640 derecha evasión · aviso geométrico del plan físico
+OK 1-1 velaluz x16640 derecha evasión · intervalo fijo medible
+OK 1-1 velaluz x16640 derecha evasión · objetivo/fin fijados no retargetean durante el ataque
+OK 1-1 velaluz x16640 derecha evasión · un ataque anunciado y recuperación
+OK 1-1 velaluz x16640 derecha evasión · desplazamiento/traza o proyectil reales
+OK 1-1 velaluz x16640 derecha evasión · evasión con control físico, sin daño ni recolocación
+MEDIDA 1-1 velaluz x16640 derecha evasión { "told": true, "struck": true, "recover": true, "hp": 3, "target": (16770.0, 551.0), "end": (16770.0, 551.0), "origin": (16646.62, 424.5336), &"latency": 0.7, &"kind": &"dive", &"trace": 176.680786132812, &"projectile": 0.0, &"motion": 194.248809814453, &"lock_seconds": 0.51999998092651, &"stable": true, &"changed": false, &"prelock_motion": 0.0, &"moved": true, &"enemy_travel": 146.585052490234 }
+OK 1-1 velaluz x16640 izquierda reajuste y evasión · cápsula libre y suelo real en (16460.0, 600.0)
+OK 1-1 velaluz x16640 izquierda reajuste y evasión · apoyo físico antes del aviso
+OK 1-1 velaluz x16640 izquierda reajuste y evasión · perfil activo exclusivamente en escena real de Bosque
+OK 1-1 velaluz x16640 izquierda reajuste y evasión · detecta y avisa sin quitar corazón
+OK 1-1 velaluz x16640 izquierda reajuste y evasión · pausa congela pose/plan y mundo
+OK 1-1 velaluz x16640 izquierda reajuste y evasión · objetivo y origen reales en el lado de Diego
+OK 1-1 velaluz x16640 izquierda reajuste y evasión · aviso geométrico del plan físico
+OK 1-1 velaluz x16640 izquierda reajuste y evasión · intervalo fijo medible
+OK 1-1 velaluz x16640 izquierda reajuste y evasión · objetivo/fin fijados no retargetean durante el ataque
+OK 1-1 velaluz x16640 izquierda reajuste y evasión · un ataque anunciado y recuperación
+OK 1-1 velaluz x16640 izquierda reajuste y evasión · desplazamiento/traza o proyectil reales
+OK 1-1 velaluz x16640 izquierda reajuste y evasión · evasión con control físico, sin daño ni recolocación
+OK 1-1 velaluz x16640 izquierda reajuste y evasión · el objetivo cambia ante movimiento de Diego antes del bloqueo
+MEDIDA 1-1 velaluz x16640 izquierda reajuste y evasión { "told": true, "struck": true, "recover": true, "hp": 3, "target": (16500.57, 550.9338), "end": (16500.57, 550.9338), "origin": (16607.92, 429.933), &"latency": 0.7, &"kind": &"dive", &"trace": 161.755126953125, &"projectile": 0.0, &"motion": 151.445327758789, &"lock_seconds": 0.51999998092651, &"stable": true, &"changed": true, &"prelock_motion": 40.57421875, &"moved": true, &"enemy_travel": 166.839141845703 }
+OK 1-1 velaluz x16640 · distante · cápsula libre y suelo real en (16330.0, 600.0)
+OK 1-1 velaluz x16640 · distante · apoyo físico antes del aviso
+OK 1-1 velaluz x16640 · distante · sin daño previo al aviso
+OK 1-1 velaluz x16640 · distante · detección y decisión/ganancia de posición a mayor distancia
+DISTANTE 1-1 velaluz x16640 · distante p=(16330.0, 600.0) e=(16596.93, 477.9036) distancia inicial=329.451232910156 aproxima=41.18603515625 vio=true aviso=true latencia=0.03333333333333 plan=dive
+OK 1-1 bananeco x9430 izquierda inmóvil · cápsula libre y suelo real en (9180.0, 515.0)
+OK 1-1 bananeco x9430 izquierda inmóvil · apoyo físico antes del aviso
+OK 1-1 bananeco x9430 izquierda inmóvil · perfil activo exclusivamente en escena real de Bosque
+OK 1-1 bananeco x9430 izquierda inmóvil · detecta y avisa sin quitar corazón
+OK 1-1 bananeco x9430 izquierda inmóvil · pausa congela pose/plan y mundo
+OK 1-1 bananeco x9430 izquierda inmóvil · objetivo y origen reales en el lado de Diego
+OK 1-1 bananeco x9430 izquierda inmóvil · aviso geométrico del plan físico
+OK 1-1 bananeco x9430 izquierda inmóvil · intervalo fijo medible
+OK 1-1 bananeco x9430 izquierda inmóvil · objetivo/fin fijados no retargetean durante el ataque
+OK 1-1 bananeco x9430 izquierda inmóvil · un ataque anunciado y recuperación
+OK 1-1 bananeco x9430 izquierda inmóvil · desplazamiento/traza o proyectil reales
+MEDIDA 1-1 bananeco x9430 izquierda inmóvil { "told": true, "struck": true, "recover": true, "hp": 2, "target": (9180.0, 466.0), "end": (9180.0, 466.0), "origin": (9408.009, 366.934), &"latency": 1.26666666666667, &"kind": &"banana", &"trace": 0.0, &"projectile": 201.590103149414, &"motion": 0.0, &"lock_seconds": 0.64999997615814, &"stable": true, &"changed": false, &"prelock_motion": 0.0, &"moved": false, &"enemy_travel": 31.9203548431396 }
+OK 1-1 bananeco x9430 derecha inmóvil · cápsula libre y suelo real en (9630.0, 345.0)
+OK 1-1 bananeco x9430 derecha inmóvil · apoyo físico antes del aviso
+OK 1-1 bananeco x9430 derecha inmóvil · perfil activo exclusivamente en escena real de Bosque
+OK 1-1 bananeco x9430 derecha inmóvil · detecta y avisa sin quitar corazón
+OK 1-1 bananeco x9430 derecha inmóvil · pausa congela pose/plan y mundo
+OK 1-1 bananeco x9430 derecha inmóvil · objetivo y origen reales en el lado de Diego
+OK 1-1 bananeco x9430 derecha inmóvil · aviso geométrico del plan físico
+OK 1-1 bananeco x9430 derecha inmóvil · intervalo fijo medible
+OK 1-1 bananeco x9430 derecha inmóvil · objetivo/fin fijados no retargetean durante el ataque
+OK 1-1 bananeco x9430 derecha inmóvil · un ataque anunciado y recuperación
+OK 1-1 bananeco x9430 derecha inmóvil · desplazamiento/traza o proyectil reales
+MEDIDA 1-1 bananeco x9430 derecha inmóvil { "told": true, "struck": true, "recover": true, "hp": 2, "target": (9630.0, 296.0), "end": (9630.0, 296.0), "origin": (9403.113, 347.5245), &"latency": 2.16666666666667, &"kind": &"banana", &"trace": 0.0, &"projectile": 205.616287231445, &"motion": 0.0, &"lock_seconds": 0.64999997615814, &"stable": true, &"changed": false, &"prelock_motion": 0.0, &"moved": false, &"enemy_travel": 31.9203548431396 }
+OK 1-1 bananeco x9430 · dos destinos de ataque realmente distintos
+OK 1-1 bananeco x9430 · ignorar aviso causa exactamente un corazón al menos en un carril
+OK 1-1 bananeco x9430 derecha evasión · cápsula libre y suelo real en (9630.0, 345.0)
+OK 1-1 bananeco x9430 derecha evasión · apoyo físico antes del aviso
+OK 1-1 bananeco x9430 derecha evasión · perfil activo exclusivamente en escena real de Bosque
+OK 1-1 bananeco x9430 derecha evasión · detecta y avisa sin quitar corazón
+OK 1-1 bananeco x9430 derecha evasión · pausa congela pose/plan y mundo
+OK 1-1 bananeco x9430 derecha evasión · objetivo y origen reales en el lado de Diego
+OK 1-1 bananeco x9430 derecha evasión · aviso geométrico del plan físico
+OK 1-1 bananeco x9430 derecha evasión · intervalo fijo medible
+OK 1-1 bananeco x9430 derecha evasión · objetivo/fin fijados no retargetean durante el ataque
+OK 1-1 bananeco x9430 derecha evasión · un ataque anunciado y recuperación
+OK 1-1 bananeco x9430 derecha evasión · desplazamiento/traza o proyectil reales
+OK 1-1 bananeco x9430 derecha evasión · evasión con control físico, sin daño ni recolocación
+MEDIDA 1-1 bananeco x9430 derecha evasión { "told": true, "struck": true, "recover": true, "hp": 3, "target": (9630.0, 296.0), "end": (9630.0, 296.0), "origin": (9403.113, 347.5245), &"latency": 2.16666666666667, &"kind": &"banana", &"trace": 0.0, &"projectile": 231.448379516602, &"motion": 159.007827758789, &"lock_seconds": 0.64999997615814, &"stable": true, &"changed": false, &"prelock_motion": 0.0, &"moved": true, &"enemy_travel": 31.9203548431396 }
+OK 1-1 bananeco x9430 izquierda reajuste y evasión · cápsula libre y suelo real en (9180.0, 515.0)
+OK 1-1 bananeco x9430 izquierda reajuste y evasión · apoyo físico antes del aviso
+OK 1-1 bananeco x9430 izquierda reajuste y evasión · perfil activo exclusivamente en escena real de Bosque
+OK 1-1 bananeco x9430 izquierda reajuste y evasión · detecta y avisa sin quitar corazón
+OK 1-1 bananeco x9430 izquierda reajuste y evasión · pausa congela pose/plan y mundo
+OK 1-1 bananeco x9430 izquierda reajuste y evasión · objetivo y origen reales en el lado de Diego
+OK 1-1 bananeco x9430 izquierda reajuste y evasión · aviso geométrico del plan físico
+OK 1-1 bananeco x9430 izquierda reajuste y evasión · intervalo fijo medible
+OK 1-1 bananeco x9430 izquierda reajuste y evasión · objetivo/fin fijados no retargetean durante el ataque
+OK 1-1 bananeco x9430 izquierda reajuste y evasión · un ataque anunciado y recuperación
+OK 1-1 bananeco x9430 izquierda reajuste y evasión · desplazamiento/traza o proyectil reales
+OK 1-1 bananeco x9430 izquierda reajuste y evasión · evasión con control físico, sin daño ni recolocación
+OK 1-1 bananeco x9430 izquierda reajuste y evasión · el objetivo cambia ante movimiento de Diego antes del bloqueo
+MEDIDA 1-1 bananeco x9430 izquierda reajuste y evasión { "told": true, "struck": true, "recover": true, "hp": 3, "target": (9139.42, 465.9338), "end": (9139.42, 465.9338), "origin": (9408.009, 366.934), &"latency": 1.26666666666667, &"kind": &"banana", &"trace": 0.0, &"projectile": 274.891723632812, &"motion": 190.940811157227, &"lock_seconds": 0.64999997615814, &"stable": true, &"changed": true, &"prelock_motion": 40.580078125, &"moved": true, &"enemy_travel": 31.9203548431396 }
+OK 1-1 bananeco x9430 · distante · cápsula libre y suelo real en (9080.0, 515.0)
+OK 1-1 bananeco x9430 · distante · apoyo físico antes del aviso
+OK 1-1 bananeco x9430 · distante · sin daño previo al aviso
+OK 1-1 bananeco x9430 · distante · detección y decisión/ganancia de posición a mayor distancia
+OK 1-1 bananeco x9430 · distante · conserva altura de la percha
+DISTANTE 1-1 bananeco x9430 · distante p=(9080.0, 515.0) e=(9412.979, 454.6601) distancia inicial=371.029144287109 aproxima=32.5344848632812 vio=true aviso=true latencia=1.16666666666667 plan=banana
+OK 1-2 avellanin x21100 izquierda inmóvil · cápsula libre y suelo real en (20930.0, 600.0)
+OK 1-2 avellanin x21100 izquierda inmóvil · apoyo físico antes del aviso
+OK 1-2 avellanin x21100 izquierda inmóvil · perfil activo exclusivamente en escena real de Bosque
+OK 1-2 avellanin x21100 izquierda inmóvil · detecta y avisa sin quitar corazón
+OK 1-2 avellanin x21100 izquierda inmóvil · pausa congela pose/plan y mundo
+OK 1-2 avellanin x21100 izquierda inmóvil · objetivo y origen reales en el lado de Diego
+OK 1-2 avellanin x21100 izquierda inmóvil · aviso geométrico del plan físico
+OK 1-2 avellanin x21100 izquierda inmóvil · intervalo fijo medible
+OK 1-2 avellanin x21100 izquierda inmóvil · objetivo/fin fijados no retargetean durante el ataque
+OK 1-2 avellanin x21100 izquierda inmóvil · un ataque anunciado y recuperación
+OK 1-2 avellanin x21100 izquierda inmóvil · desplazamiento/traza o proyectil reales
+MEDIDA 1-2 avellanin x21100 izquierda inmóvil { "told": true, "struck": true, "recover": true, "hp": 2, "target": (20930.0, 551.0), "end": (20916.0, 587.0), "origin": (21070.91, 570.6055), &"latency": 1.0, &"kind": &"nut_roll", &"trace": 0.0, &"projectile": 121.500053405762, &"motion": 5.73166704177856, &"lock_seconds": 0.64999997615814, &"stable": true, &"changed": false, &"prelock_motion": 0.0, &"moved": false, &"enemy_travel": 0.0 }
+OK 1-2 avellanin x21100 derecha inmóvil · cápsula libre y suelo real en (21280.0, 600.0)
+OK 1-2 avellanin x21100 derecha inmóvil · apoyo físico antes del aviso
+OK 1-2 avellanin x21100 derecha inmóvil · perfil activo exclusivamente en escena real de Bosque
+OK 1-2 avellanin x21100 derecha inmóvil · detecta y avisa sin quitar corazón
+OK 1-2 avellanin x21100 derecha inmóvil · pausa congela pose/plan y mundo
+OK 1-2 avellanin x21100 derecha inmóvil · objetivo y origen reales en el lado de Diego
+OK 1-2 avellanin x21100 derecha inmóvil · aviso geométrico del plan físico
+OK 1-2 avellanin x21100 derecha inmóvil · intervalo fijo medible
+OK 1-2 avellanin x21100 derecha inmóvil · objetivo/fin fijados no retargetean durante el ataque
+OK 1-2 avellanin x21100 derecha inmóvil · un ataque anunciado y recuperación
+OK 1-2 avellanin x21100 derecha inmóvil · desplazamiento/traza o proyectil reales
+MEDIDA 1-2 avellanin x21100 derecha inmóvil { "told": true, "struck": true, "recover": true, "hp": 2, "target": (21280.0, 551.0), "end": (21294.0, 587.0), "origin": (21007.05, 571.0361), &"latency": 1.5, &"kind": &"nut_roll", &"trace": 0.0, &"projectile": 244.432418823242, &"motion": 0.0, &"lock_seconds": 0.64999997615814, &"stable": true, &"changed": false, &"prelock_motion": 0.0, &"moved": false, &"enemy_travel": 58.6836433410645 }
+OK 1-2 avellanin x21100 · dos destinos de ataque realmente distintos
+OK 1-2 avellanin x21100 · ignorar aviso causa exactamente un corazón al menos en un carril
+OK 1-2 avellanin x21100 · mismo suelo elige rodadura, no arco
+OK 1-2 avellanin x21100 derecha evasión · cápsula libre y suelo real en (21280.0, 600.0)
+OK 1-2 avellanin x21100 derecha evasión · apoyo físico antes del aviso
+OK 1-2 avellanin x21100 derecha evasión · perfil activo exclusivamente en escena real de Bosque
+OK 1-2 avellanin x21100 derecha evasión · detecta y avisa sin quitar corazón
+OK 1-2 avellanin x21100 derecha evasión · pausa congela pose/plan y mundo
+OK 1-2 avellanin x21100 derecha evasión · objetivo y origen reales en el lado de Diego
+OK 1-2 avellanin x21100 derecha evasión · aviso geométrico del plan físico
+OK 1-2 avellanin x21100 derecha evasión · intervalo fijo medible
+OK 1-2 avellanin x21100 derecha evasión · objetivo/fin fijados no retargetean durante el ataque
+OK 1-2 avellanin x21100 derecha evasión · un ataque anunciado y recuperación
+OK 1-2 avellanin x21100 derecha evasión · desplazamiento/traza o proyectil reales
+OK 1-2 avellanin x21100 derecha evasión · evasión con control físico, sin daño ni recolocación
+MEDIDA 1-2 avellanin x21100 derecha evasión { "told": true, "struck": true, "recover": true, "hp": 3, "target": (21280.0, 551.0), "end": (21294.0, 587.0), "origin": (21007.05, 571.0361), &"latency": 1.5, &"kind": &"nut_roll", &"trace": 0.0, &"projectile": 293.825164794922, &"motion": 174.722671508789, &"lock_seconds": 0.64999997615814, &"stable": true, &"changed": false, &"prelock_motion": 0.0, &"moved": true, &"enemy_travel": 40.7070999145508 }
+OK 1-2 avellanin x21100 izquierda reajuste y evasión · cápsula libre y suelo real en (20930.0, 600.0)
+OK 1-2 avellanin x21100 izquierda reajuste y evasión · apoyo físico antes del aviso
+OK 1-2 avellanin x21100 izquierda reajuste y evasión · perfil activo exclusivamente en escena real de Bosque
+OK 1-2 avellanin x21100 izquierda reajuste y evasión · detecta y avisa sin quitar corazón
+OK 1-2 avellanin x21100 izquierda reajuste y evasión · pausa congela pose/plan y mundo
+OK 1-2 avellanin x21100 izquierda reajuste y evasión · objetivo y origen reales en el lado de Diego
+OK 1-2 avellanin x21100 izquierda reajuste y evasión · aviso geométrico del plan físico
+OK 1-2 avellanin x21100 izquierda reajuste y evasión · intervalo fijo medible
+OK 1-2 avellanin x21100 izquierda reajuste y evasión · objetivo/fin fijados no retargetean durante el ataque
+OK 1-2 avellanin x21100 izquierda reajuste y evasión · un ataque anunciado y recuperación
+OK 1-2 avellanin x21100 izquierda reajuste y evasión · desplazamiento/traza o proyectil reales
+OK 1-2 avellanin x21100 izquierda reajuste y evasión · evasión con control físico, sin daño ni recolocación
+OK 1-2 avellanin x21100 izquierda reajuste y evasión · el objetivo cambia ante movimiento de Diego antes del bloqueo
+MEDIDA 1-2 avellanin x21100 izquierda reajuste y evasión { "told": true, "struck": true, "recover": true, "hp": 3, "target": (20970.57, 550.9338), "end": (20956.57, 587.0), "origin": (21070.91, 570.6055), &"latency": 1.0, &"kind": &"nut_roll", &"trace": 0.0, &"projectile": 125.901092529297, &"motion": 136.716827392578, &"lock_seconds": 0.64999997615814, &"stable": true, &"changed": true, &"prelock_motion": 40.57421875, &"moved": true, &"enemy_travel": 0.0 }
+OK 1-2 avellanin x21100 · distante · cápsula libre y suelo real en (20740.0, 600.0)
+OK 1-2 avellanin x21100 · distante · apoyo físico antes del aviso
+OK 1-2 avellanin x21100 · distante · sin daño previo al aviso
+OK 1-2 avellanin x21100 · distante · detección y decisión/ganancia de posición a mayor distancia
+DISTANTE 1-2 avellanin x21100 · distante p=(20740.0, 600.0) e=(21023.04, 599.9252) distancia inicial=360.019226074219 aproxima=76.9527893066406 vio=true aviso=true latencia=0.4 plan=nut_roll
+OK 1-3 trompiz x29360 izquierda inmóvil · cápsula libre y suelo real en (29185.0, 600.0)
+OK 1-3 trompiz x29360 izquierda inmóvil · apoyo físico antes del aviso
+OK 1-3 trompiz x29360 izquierda inmóvil · perfil activo exclusivamente en escena real de Bosque
+OK 1-3 trompiz x29360 izquierda inmóvil · detecta y avisa sin quitar corazón
+OK 1-3 trompiz x29360 izquierda inmóvil · pausa congela pose/plan y mundo
+OK 1-3 trompiz x29360 izquierda inmóvil · objetivo y origen reales en el lado de Diego
+OK 1-3 trompiz x29360 izquierda inmóvil · aviso geométrico del plan físico
+OK 1-3 trompiz x29360 izquierda inmóvil · intervalo fijo medible
+OK 1-3 trompiz x29360 izquierda inmóvil · objetivo/fin fijados no retargetean durante el ataque
+OK 1-3 trompiz x29360 izquierda inmóvil · un ataque anunciado y recuperación
+OK 1-3 trompiz x29360 izquierda inmóvil · desplazamiento/traza o proyectil reales
+MEDIDA 1-3 trompiz x29360 izquierda inmóvil { "told": true, "struck": true, "recover": true, "hp": 2, "target": (29185.0, 551.0), "end": (29180.8, 567.14), "origin": (29360.0, 567.14), &"latency": 0.7, &"kind": &"charge", &"trace": 179.201187133789, &"projectile": 0.0, &"motion": 114.062515258789, &"lock_seconds": 0.50333331425985, &"stable": true, &"changed": false, &"prelock_motion": 0.0, &"moved": true, &"enemy_travel": 179.056655883789 }
+OK 1-3 trompiz x29360 derecha inmóvil · cápsula libre y suelo real en (29535.0, 600.0)
+OK 1-3 trompiz x29360 derecha inmóvil · apoyo físico antes del aviso
+OK 1-3 trompiz x29360 derecha inmóvil · perfil activo exclusivamente en escena real de Bosque
+OK 1-3 trompiz x29360 derecha inmóvil · detecta y avisa sin quitar corazón
+OK 1-3 trompiz x29360 derecha inmóvil · pausa congela pose/plan y mundo
+OK 1-3 trompiz x29360 derecha inmóvil · objetivo y origen reales en el lado de Diego
+OK 1-3 trompiz x29360 derecha inmóvil · aviso geométrico del plan físico
+OK 1-3 trompiz x29360 derecha inmóvil · intervalo fijo medible
+OK 1-3 trompiz x29360 derecha inmóvil · objetivo/fin fijados no retargetean durante el ataque
+OK 1-3 trompiz x29360 derecha inmóvil · un ataque anunciado y recuperación
+OK 1-3 trompiz x29360 derecha inmóvil · desplazamiento/traza o proyectil reales
+MEDIDA 1-3 trompiz x29360 derecha inmóvil { "told": true, "struck": true, "recover": true, "hp": 2, "target": (29535.0, 551.0), "end": (29528.47, 567.0652), "origin": (29233.47, 567.0652), &"latency": 1.3, &"kind": &"charge", &"trace": 294.998046875, &"projectile": 0.0, &"motion": 99.2051010131836, &"lock_seconds": 0.50333331425985, &"stable": true, &"changed": false, &"prelock_motion": 0.0, &"moved": true, &"enemy_travel": 168.472671508789 }
+OK 1-3 trompiz x29360 · dos destinos de ataque realmente distintos
+OK 1-3 trompiz x29360 · ignorar aviso causa exactamente un corazón al menos en un carril
+OK 1-3 trompiz x29360 derecha evasión · cápsula libre y suelo real en (29535.0, 600.0)
+OK 1-3 trompiz x29360 derecha evasión · apoyo físico antes del aviso
+OK 1-3 trompiz x29360 derecha evasión · perfil activo exclusivamente en escena real de Bosque
+OK 1-3 trompiz x29360 derecha evasión · detecta y avisa sin quitar corazón
+OK 1-3 trompiz x29360 derecha evasión · pausa congela pose/plan y mundo
+OK 1-3 trompiz x29360 derecha evasión · objetivo y origen reales en el lado de Diego
+OK 1-3 trompiz x29360 derecha evasión · aviso geométrico del plan físico
+OK 1-3 trompiz x29360 derecha evasión · intervalo fijo medible
+OK 1-3 trompiz x29360 derecha evasión · objetivo/fin fijados no retargetean durante el ataque
+OK 1-3 trompiz x29360 derecha evasión · un ataque anunciado y recuperación
+OK 1-3 trompiz x29360 derecha evasión · desplazamiento/traza o proyectil reales
+OK 1-3 trompiz x29360 derecha evasión · evasión con control físico, sin daño ni recolocación
+MEDIDA 1-3 trompiz x29360 derecha evasión { "told": true, "struck": true, "recover": true, "hp": 3, "target": (29535.0, 551.0), "end": (29528.47, 567.0652), "origin": (29233.47, 567.0652), &"latency": 1.3, &"kind": &"charge", &"trace": 294.998046875, &"projectile": 0.0, &"motion": 174.722671508789, &"lock_seconds": 0.50333331425985, &"stable": true, &"changed": false, &"prelock_motion": 0.0, &"moved": true, &"enemy_travel": 168.472671508789 }
+OK 1-3 trompiz x29360 izquierda reajuste y evasión · cápsula libre y suelo real en (29185.0, 600.0)
+OK 1-3 trompiz x29360 izquierda reajuste y evasión · apoyo físico antes del aviso
+OK 1-3 trompiz x29360 izquierda reajuste y evasión · perfil activo exclusivamente en escena real de Bosque
+OK 1-3 trompiz x29360 izquierda reajuste y evasión · detecta y avisa sin quitar corazón
+OK 1-3 trompiz x29360 izquierda reajuste y evasión · pausa congela pose/plan y mundo
+OK 1-3 trompiz x29360 izquierda reajuste y evasión · objetivo y origen reales en el lado de Diego
+OK 1-3 trompiz x29360 izquierda reajuste y evasión · aviso geométrico del plan físico
+OK 1-3 trompiz x29360 izquierda reajuste y evasión · intervalo fijo medible
+OK 1-3 trompiz x29360 izquierda reajuste y evasión · objetivo/fin fijados no retargetean durante el ataque
+OK 1-3 trompiz x29360 izquierda reajuste y evasión · un ataque anunciado y recuperación
+OK 1-3 trompiz x29360 izquierda reajuste y evasión · desplazamiento/traza o proyectil reales
+OK 1-3 trompiz x29360 izquierda reajuste y evasión · evasión con control físico, sin daño ni recolocación
+OK 1-3 trompiz x29360 izquierda reajuste y evasión · el objetivo cambia ante movimiento de Diego antes del bloqueo
+MEDIDA 1-3 trompiz x29360 izquierda reajuste y evasión { "told": true, "struck": true, "recover": true, "hp": 3, "target": (29225.57, 550.9338), "end": (29221.38, 567.14), "origin": (29360.0, 567.14), &"latency": 0.7, &"kind": &"charge", &"trace": 138.623062133789, &"projectile": 0.0, &"motion": 148.662551879883, &"lock_seconds": 0.50333331425985, &"stable": true, &"changed": true, &"prelock_motion": 40.57421875, &"moved": true, &"enemy_travel": 138.623062133789 }
+OK 1-3 trompiz x29360 · distante · cápsula libre y suelo real en (28990.0, 600.0)
+OK 1-3 trompiz x29360 · distante · apoyo físico antes del aviso
+OK 1-3 trompiz x29360 · distante · sin daño previo al aviso
+OK 1-3 trompiz x29360 · distante · detección y decisión/ganancia de posición a mayor distancia
+DISTANTE 1-3 trompiz x29360 · distante p=(28990.0, 600.0) e=(29304.13, 599.9252) distancia inicial=370.167663574219 aproxima=55.8380737304688 vio=true aviso=true latencia=0.4 plan=charge
+OK 1-1 lenguin x1390 · detrás de roca/rama · oclusión real desde ojo, cápsula libre
+OK 1-1 lenguin x1390 · detrás de roca/rama · cápsula libre y suelo real en (1258.0, 435.0)
+OK 1-1 lenguin x1390 · detrás de roca/rama · apoyo físico antes del aviso
+OK 1-1 lenguin x1390 · detrás de roca/rama · ningún golpe/aviso desde visión tapada
+OK 1-1 lenguin x1390 · detrás de roca/rama · sin recuerdo inventado de Diego detrás de roca
+OCLUSIÓN 1-1 lenguin x1390 · detrás de roca/rama p=(1258.0, 435.0) e=(1342.237, 599.9252) duración física=1.5 muestras=45
+OK 1-1 velaluz x18620 · detrás de roca/rama · oclusión real desde ojo, cápsula libre
+OK 1-1 velaluz x18620 · detrás de roca/rama · cápsula libre y suelo real en (18408.0, 600.0)
+OK 1-1 velaluz x18620 · detrás de roca/rama · apoyo físico antes del aviso
+OK 1-1 velaluz x18620 · detrás de roca/rama · ningún golpe/aviso desde visión tapada
+OK 1-1 velaluz x18620 · detrás de roca/rama · sin recuerdo inventado de Diego detrás de roca
+OCLUSIÓN 1-1 velaluz x18620 · detrás de roca/rama p=(18408.0, 600.0) e=(18646.63, 468.798) duración física=1.5 muestras=45
+OK 1-1 bananeco x9430 · detrás de roca/rama · oclusión real desde ojo, cápsula libre
+OK 1-1 bananeco x9430 · detrás de roca/rama · cápsula libre y suelo real en (9358.0, 600.0)
+OK 1-1 bananeco x9430 · detrás de roca/rama · apoyo físico antes del aviso
+OK 1-1 bananeco x9430 · detrás de roca/rama · ningún golpe/aviso desde visión tapada
+OK 1-1 bananeco x9430 · detrás de roca/rama · sin recuerdo inventado de Diego detrás de roca
+OCLUSIÓN 1-1 bananeco x9430 · detrás de roca/rama p=(9358.0, 600.0) e=(9391.094, 453.3992) duración física=1.5 muestras=45
+OK 1-2 avellanin x18205 · detrás de roca/rama · oclusión real desde ojo, cápsula libre
+OK 1-2 avellanin x18205 · detrás de roca/rama · cápsula libre y suelo real en (18377.0, 190.0)
+OK 1-2 avellanin x18205 · detrás de roca/rama · apoyo físico antes del aviso
+OK 1-2 avellanin x18205 · detrás de roca/rama · ningún golpe/aviso desde visión tapada
+OK 1-2 avellanin x18205 · detrás de roca/rama · sin recuerdo inventado de Diego detrás de roca
+OCLUSIÓN 1-2 avellanin x18205 · detrás de roca/rama p=(18377.0, 190.0) e=(18189.91, 344.9253) duración física=0.23333333333333 muestras=6
+OK 1-3 trompiz x58160 · detrás de roca/rama · oclusión real desde ojo, cápsula libre
+OK 1-3 trompiz x58160 · detrás de roca/rama · cápsula libre y suelo real en (58312.0, 515.0)
+OK 1-3 trompiz x58160 · detrás de roca/rama · apoyo físico antes del aviso
+OK 1-3 trompiz x58160 · detrás de roca/rama · ningún golpe/aviso desde visión tapada
+OK 1-3 trompiz x58160 · detrás de roca/rama · sin recuerdo inventado de Diego detrás de roca
+OCLUSIÓN 1-3 trompiz x58160 · detrás de roca/rama p=(58312.0, 515.0) e=(58112.95, 599.9252) duración física=0.46666666666667 muestras=13
+OK 1-2 avellanin x43760 · rama elevada inmóvil · cápsula libre y suelo real en (43840.0, 515.0)
+OK 1-2 avellanin x43760 · rama elevada inmóvil · apoyo físico antes del aviso
+OK 1-2 avellanin x43760 · rama elevada inmóvil · perfil activo exclusivamente en escena real de Bosque
+OK 1-2 avellanin x43760 · rama elevada inmóvil · detecta y avisa sin quitar corazón
+OK 1-2 avellanin x43760 · rama elevada inmóvil · pausa congela pose/plan y mundo
+OK 1-2 avellanin x43760 · rama elevada inmóvil · objetivo y origen reales en el lado de Diego
+OK 1-2 avellanin x43760 · rama elevada inmóvil · aviso geométrico del plan físico
+OK 1-2 avellanin x43760 · rama elevada inmóvil · intervalo fijo medible
+OK 1-2 avellanin x43760 · rama elevada inmóvil · objetivo/fin fijados no retargetean durante el ataque
+OK 1-2 avellanin x43760 · rama elevada inmóvil · un ataque anunciado y recuperación
+OK 1-2 avellanin x43760 · rama elevada inmóvil · desplazamiento/traza o proyectil reales
+MEDIDA 1-2 avellanin x43760 · rama elevada inmóvil { "told": true, "struck": true, "recover": true, "hp": 2, "target": (43840.0, 466.0), "end": (43840.0, 466.0), "origin": (43658.54, 555.6492), &"latency": 1.5, &"kind": &"nut_arc", &"trace": 0.0, &"projectile": 173.415191650391, &"motion": 0.0, &"lock_seconds": 0.40333332022031, &"stable": true, &"changed": false, &"prelock_motion": 0.0, &"moved": false, &"enemy_travel": 97.4453430175781 }
+OK 1-2 avellanin x43760 · rama elevada evasión · cápsula libre y suelo real en (43840.0, 515.0)
+OK 1-2 avellanin x43760 · rama elevada evasión · apoyo físico antes del aviso
+OK 1-2 avellanin x43760 · rama elevada evasión · perfil activo exclusivamente en escena real de Bosque
+OK 1-2 avellanin x43760 · rama elevada evasión · detecta y avisa sin quitar corazón
+OK 1-2 avellanin x43760 · rama elevada evasión · pausa congela pose/plan y mundo
+OK 1-2 avellanin x43760 · rama elevada evasión · objetivo y origen reales en el lado de Diego
+OK 1-2 avellanin x43760 · rama elevada evasión · aviso geométrico del plan físico
+OK 1-2 avellanin x43760 · rama elevada evasión · intervalo fijo medible
+OK 1-2 avellanin x43760 · rama elevada evasión · objetivo/fin fijados no retargetean durante el ataque
+OK 1-2 avellanin x43760 · rama elevada evasión · un ataque anunciado y recuperación
+OK 1-2 avellanin x43760 · rama elevada evasión · desplazamiento/traza o proyectil reales
+OK 1-2 avellanin x43760 · rama elevada evasión · evasión con control físico, sin daño ni recolocación
+MEDIDA 1-2 avellanin x43760 · rama elevada evasión { "told": true, "struck": true, "recover": true, "hp": 3, "target": (43840.0, 466.0), "end": (43840.0, 466.0), "origin": (43658.54, 555.6492), &"latency": 1.5, &"kind": &"nut_arc", &"trace": 0.0, &"projectile": 199.764572143555, &"motion": 170.333267211914, &"lock_seconds": 0.40333332022031, &"stable": true, &"changed": false, &"prelock_motion": 0.0, &"moved": true, &"enemy_travel": 85.4453430175781 }
+OK 1-2 avellanin x43760 · cota distinta elige arco real, golpe y salto esquivo
+OK 1-1 Bananeco x9430 · pérdida de visión · cápsula libre y suelo real en (9180.0, 515.0)
+OK 1-1 Bananeco x9430 · pérdida de visión · apoyo físico antes del aviso
+OK 1-1 Bananeco x9430 · pérdida de visión · avista y prepara desde rama
+OK 1-1 Bananeco x9430 · pérdida de visión · preparación aún reajustable
+OK 1-1 Bananeco x9430 · pérdida de visión · descenso físico tras obstáculo, no teleport
+OK 1-1 Bananeco x9430 · pérdida de visión · último punto visto, olvida memoria temporal sin seguir posición invisible
+OK 1-1 Bananeco x9430 · pérdida de visión · cancela preparación inviable y vuelve a patrulla sin daño
+MEMORIA 1-1 Bananeco x9430 · pérdida de visión pie inicial=(9180.0, 515.0) final=(9319.447, 599.9678) último=(9190.942, 465.9337) memoria 0.9 → 0.0 muestras=76 rayos tapados=74
+OK 1-1 lenguin x12640 · farol · cápsula libre y suelo real en (12445.0, 600.0)
+OK 1-1 lenguin x12640 · farol · apoyo físico antes del aviso
+OK 1-1 lenguin x12640 · farol · refugio verdadero del escenario
+OK 1-1 lenguin x12640 · farol · jugador protegido, sin proyectiles ni embestida
+OK 1-1 lenguin x12640 · farol · ausencia de objetivo dentro del refugio
+OK 1-1 lenguin x8640 · fuera de cámara · apoyo físico remoto
+OK 1-1 lenguin x8640 · fuera de cámara · cápsula libre y suelo real en (9840.0, 600.0)
+OK 1-1 lenguin x8640 · fuera de cámara · apoyo físico antes del aviso
+OK 1-1 lenguin x8640 · fuera de cámara · origen de criatura fuera de rectángulo de cámara efectivo
+OK 1-1 lenguin x8640 · fuera de cámara · sin inicio de ataque fuera de pantalla
+OK 1-1 lenguin x8640 · fuera de cámara · no mantiene objetivo fabricado fuera de cámara
+FAUNA INTELIGENTE BOSQUE: 334 comprobaciones, 0 fallos · base=false · 30 · tactil=true espejo=true

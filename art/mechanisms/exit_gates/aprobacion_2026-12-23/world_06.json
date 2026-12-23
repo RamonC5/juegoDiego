@@ -1,0 +1,380 @@
+[
+  {
+    "level": "world_06_level_01",
+    "title": "Rastillo del mangle",
+    "height": 245,
+    "mechanism": "lift",
+    "leaf": "wood",
+    "free_hardware": "wood",
+    "plate": "mangrove",
+    "props": [
+      {
+        "texture": "game/assets/textures/environments/bosque_esmeralda/mechanisms/canopy_limb_v003.webp",
+        "region": [
+          96,
+          62,
+          430,
+          107
+        ],
+        "at": [
+          -88,
+          -94
+        ],
+        "h": 46,
+        "z": -2,
+        "flip": false,
+        "rot": 90,
+        "tint": "829877"
+      },
+      {
+        "texture": "game/assets/textures/environments/bosque_esmeralda/mechanisms/canopy_limb_v003.webp",
+        "region": [
+          96,
+          62,
+          430,
+          107
+        ],
+        "at": [
+          88,
+          -94
+        ],
+        "h": 46,
+        "z": -2,
+        "flip": true,
+        "rot": -90,
+        "tint": "748f71"
+      },
+      {
+        "texture": "game/assets/textures/environments/bosque_esmeralda/mechanisms/canopy_limb_v003.webp",
+        "region": [
+          96,
+          62,
+          430,
+          107
+        ],
+        "at": [
+          0,
+          -242
+        ],
+        "h": 49,
+        "z": -2,
+        "flip": false,
+        "rot": 0,
+        "tint": "90a782"
+      },
+      {
+        "texture": "game/assets/textures/remaster/parts.webp",
+        "region": [
+          160,
+          160,
+          160,
+          160
+        ],
+        "at": [
+          98,
+          -231
+        ],
+        "h": 72,
+        "z": 2,
+        "flip": false,
+        "rot": 0,
+        "tint": "b7aa80"
+      },
+      {
+        "texture": "game/assets/textures/remaster/parts.webp",
+        "region": [
+          320,
+          160,
+          160,
+          160
+        ],
+        "at": [
+          99,
+          -169
+        ],
+        "h": 50,
+        "z": 2,
+        "flip": false,
+        "rot": 0,
+        "tint": "a0b0a1"
+      },
+      {
+        "texture": "game/assets/textures/remaster/world6.webp",
+        "region": [
+          10,
+          560,
+          266,
+          158
+        ],
+        "at": [
+          91,
+          -20
+        ],
+        "h": 40,
+        "z": -2,
+        "flip": false,
+        "rot": 0,
+        "tint": "c1cfad"
+      }
+    ],
+    "note": "Meta seca en la pasarela de raíces, no introducir agua donde no existe. Dos raíces de mangle húmedas sostienen la traviesa vista. Polea de cuerda original y pesa enlazada en la jamba derecha: la hoja de madera del kit CC0 sube por sus guías y se ve retenida por la traviesa. Brote de raíz atrás, huella sobre terreno real. Mantener el vano abierto y tres receptáculos de raíz visibles; colocar la polea y la pesa fuera del vano."
+  },
+  {
+    "level": "world_06_level_02",
+    "title": "Compuerta de bajamar del embarcadero",
+    "height": 258,
+    "mechanism": "hinge",
+    "leaf": "wood",
+    "free_hardware": "iron",
+    "plate": "mangrove",
+    "props": [
+      {
+        "texture": "game/assets/textures/environments/costa_de_coral/barca_v002.webp",
+        "region": [
+          145,
+          40,
+          430,
+          51
+        ],
+        "at": [
+          -95,
+          -114
+        ],
+        "h": 27,
+        "z": -2,
+        "flip": false,
+        "rot": 90,
+        "tint": "879d82"
+      },
+      {
+        "texture": "game/assets/textures/environments/costa_de_coral/barca_v002.webp",
+        "region": [
+          145,
+          40,
+          430,
+          51
+        ],
+        "at": [
+          95,
+          -114
+        ],
+        "h": 27,
+        "z": -2,
+        "flip": true,
+        "rot": -90,
+        "tint": "879b87"
+      },
+      {
+        "texture": "game/assets/textures/environments/bosque_esmeralda/mechanisms/root_bridge_v001.png",
+        "region": [
+          550,
+          225,
+          1100,
+          335
+        ],
+        "at": [
+          0,
+          -247
+        ],
+        "h": 52,
+        "z": -2,
+        "flip": false,
+        "rot": 0,
+        "tint": "9ba78a"
+      },
+      {
+        "texture": "game/assets/textures/remaster/cogs.webp",
+        "region": [
+          320,
+          0,
+          160,
+          160
+        ],
+        "at": [
+          99,
+          -183
+        ],
+        "h": 38,
+        "z": 2,
+        "flip": false,
+        "rot": 0,
+        "tint": "b6b18b"
+      },
+      {
+        "texture": "game/assets/textures/remaster/ornaments.webp",
+        "region": [
+          0,
+          320,
+          160,
+          160
+        ],
+        "at": [
+          99,
+          -111
+        ],
+        "h": 41,
+        "z": 2,
+        "flip": false,
+        "rot": 0,
+        "tint": "a7bba4"
+      },
+      {
+        "texture": "game/assets/textures/remaster/world6.webp",
+        "region": [
+          10,
+          560,
+          266,
+          158
+        ],
+        "at": [
+          -93,
+          -18
+        ],
+        "h": 34,
+        "z": -2,
+        "flip": true,
+        "rot": 0,
+        "tint": "95a98a"
+      }
+    ],
+    "note": "El muelle real es seco y su fondo reproduce el naufragio del pantano. Diferenciarlo de la 6-1: compuerta abatible de carpintería oscurecida por el agua, montantes largos extraídos de la madera pintada propia, traviesa horizontal trenzada sobre el arco, herraje CC0 de hierro en el bastidor y cuerda amarrada sobre la jamba. Farol de vigilancia colgado al soporte derecho, no flotante. Las dos hojas de madera pivotan hacia fuera y permanecen fijadas a bisagras; no forzar agua ni obstruir la consola izquierda."
+  },
+  {
+    "level": "world_06_level_03",
+    "title": "Atalaya del contrapeso",
+    "height": 271,
+    "mechanism": "lift",
+    "leaf": "original",
+    "free_hardware": "iron",
+    "plate": "mangrove",
+    "props": [
+      {
+        "texture": "game/assets/textures/environments/bosque_esmeralda/mechanisms/canopy_brace_v003.webp",
+        "region": [
+          0,
+          0,
+          480,
+          334
+        ],
+        "at": [
+          -77,
+          -36
+        ],
+        "h": 72,
+        "z": -2,
+        "flip": false,
+        "rot": 0,
+        "tint": "758e71"
+      },
+      {
+        "texture": "game/assets/textures/environments/bosque_esmeralda/mechanisms/canopy_brace_v003.webp",
+        "region": [
+          0,
+          0,
+          480,
+          334
+        ],
+        "at": [
+          77,
+          -36
+        ],
+        "h": 72,
+        "z": -2,
+        "flip": true,
+        "rot": 0,
+        "tint": "879672"
+      },
+      {
+        "texture": "game/assets/textures/environments/bosque_esmeralda/mechanisms/canopy_limb_v003.webp",
+        "region": [
+          96,
+          62,
+          430,
+          107
+        ],
+        "at": [
+          93,
+          -112
+        ],
+        "h": 55,
+        "z": -2,
+        "flip": true,
+        "rot": -90,
+        "tint": "778e68"
+      },
+      {
+        "texture": "game/assets/textures/environments/bosque_esmeralda/mechanisms/root_bridge_v001.png",
+        "region": [
+          250,
+          225,
+          1200,
+          340
+        ],
+        "at": [
+          0,
+          -267
+        ],
+        "h": 53,
+        "z": -2,
+        "flip": false,
+        "rot": 0,
+        "tint": "a6b492"
+      },
+      {
+        "texture": "game/assets/textures/remaster/parts.webp",
+        "region": [
+          160,
+          160,
+          160,
+          160
+        ],
+        "at": [
+          101,
+          -249
+        ],
+        "h": 53,
+        "z": 2,
+        "flip": false,
+        "rot": 0,
+        "tint": "ae9a77"
+      },
+      {
+        "texture": "game/assets/textures/remaster/parts.webp",
+        "region": [
+          320,
+          160,
+          160,
+          160
+        ],
+        "at": [
+          100,
+          -189
+        ],
+        "h": 62,
+        "z": 2,
+        "flip": false,
+        "rot": 0,
+        "tint": "97a99b"
+      },
+      {
+        "texture": "game/assets/textures/remaster/cogs.webp",
+        "region": [
+          320,
+          0,
+          160,
+          160
+        ],
+        "at": [
+          -94,
+          -229
+        ],
+        "h": 37,
+        "z": 2,
+        "flip": false,
+        "rot": 0,
+        "tint": "b6aa80"
+      }
+    ],
+    "note": "Meta seca junto al borde del cauce: escalada de aventura a una atalaya de mangle. Las ménsulas diagonales originales apoyan en la pasarela, el árbol vertical y una viga trenzada mucho más alta sostienen el contrapeso grande sobre guía lateral; cordaje anclado, hierro CC0 como herraje reforzado y hoja original oscura elevada. Dibujar hoja visible en el alojamiento superior o detrás de la viga, sin deformarla; el cuerpo de la pesa queda siempre junto a su montante. Una silueta más monumental por arriostres y maquinaria pesada, no por recolor; vanos, manos y tres receptores libres."
+  }
+]

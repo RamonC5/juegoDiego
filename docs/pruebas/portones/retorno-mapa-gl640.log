@@ -1,0 +1,105 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+SUPER_DIEGO_MAP_READY worlds=8 unlocked=world_01,world_02,world_03,world_04,world_05,world_06,world_07,world_08 forest=0.3751,0.5611 ruins=0.5416,0.5611
+SUPER_DIEGO_PROLOGUE_TILE center=0.5000,0.3528
+GATE_MAP_RELEASE map initial nodes=52 orphans=0.0 textureMiB=229.29133605957 videoMiB=235.719879150391 staticMiB=70.4938669204712
+SUPER_DIEGO_LEVELS_READY first=0.2734,0.4125 world=world_01
+GATE_MAP_RELEASE world_01_level_01 mode=hinge leaf=wood owned=["res://game/assets/textures/remaster/exit_gates/shared/wood-hinge.webp", "res://game/assets/textures/remaster/exit_gates/shared/wood-hardware.webp"] profile_cached=false
+GATE_MAP_RELEASE active world_01_level_01 nodes=1389 orphans=0.0 textureMiB=289.527453422546 videoMiB=298.250021934509 staticMiB=93.0264101028442
+SUPER_DIEGO_MAP_READY worlds=8 unlocked=world_01,world_02,world_03,world_04,world_05,world_06,world_07,world_08 forest=0.3751,0.5611 ruins=0.5416,0.5611
+SUPER_DIEGO_PROLOGUE_TILE center=0.5000,0.3528
+GATE_MAP_RELEASE map world_01_level_01 nodes=52 orphans=0.0 textureMiB=259.532687187195 videoMiB=268.143858909607 staticMiB=83.9806241989136
+SUPER_DIEGO_LEVELS_READY first=0.2734,0.4125 world=world_02
+GATE_MAP_RELEASE world_02_level_02 mode=hinge leaf=wood owned=["res://game/assets/textures/remaster/exit_gates/shared/wood-hinge.webp", "res://game/assets/textures/remaster/exit_gates/shared/wood-hardware.webp"] profile_cached=false
+GATE_MAP_RELEASE active world_02_level_02 nodes=1326 orphans=0.0 textureMiB=284.082909584045 videoMiB=294.079754829407 staticMiB=95.986400604248
+SUPER_DIEGO_MAP_READY worlds=8 unlocked=world_01,world_02,world_03,world_04,world_05,world_06,world_07,world_08 forest=0.3751,0.5611 ruins=0.5416,0.5611
+SUPER_DIEGO_PROLOGUE_TILE center=0.5000,0.3528
+GATE_MAP_RELEASE map world_02_level_02 nodes=52 orphans=0.0 textureMiB=259.324357032776 videoMiB=268.137021064758 staticMiB=85.5242109298706
+SUPER_DIEGO_LEVELS_READY first=0.2734,0.4125 world=world_04
+GATE_MAP_RELEASE world_04_level_02 mode=lift leaf=iron owned=["res://game/assets/textures/remaster/exit_gates/shared/iron-closed.webp", "res://game/assets/textures/remaster/exit_gates/shared/iron-hardware.webp"] profile_cached=false
+GATE_MAP_RELEASE active world_04_level_02 nodes=822 orphans=0.0 textureMiB=274.120568275452 videoMiB=284.323449134827 staticMiB=92.8903827667236
+SUPER_DIEGO_MAP_READY worlds=8 unlocked=world_01,world_02,world_03,world_04,world_05,world_06,world_07,world_08 forest=0.3751,0.5611 ruins=0.5416,0.5611
+SUPER_DIEGO_PROLOGUE_TILE center=0.5000,0.3528
+GATE_MAP_RELEASE map world_04_level_02 nodes=52 orphans=0.0 textureMiB=259.324357032776 videoMiB=268.338513374329 staticMiB=85.7508392333984
+SUPER_DIEGO_LEVELS_READY first=0.2734,0.4125 world=world_05
+GATE_MAP_RELEASE world_05_level_01 mode=hinge leaf=crystal owned=["res://game/assets/textures/remaster/exit_gates/shared/iron-hardware.webp"] profile_cached=false
+GATE_MAP_RELEASE active world_05_level_01 nodes=740 orphans=0.0 textureMiB=272.287247657776 videoMiB=281.763932228088 staticMiB=95.8602685928345
+SUPER_DIEGO_MAP_READY worlds=8 unlocked=world_01,world_02,world_03,world_04,world_05,world_06,world_07,world_08 forest=0.3751,0.5611 ruins=0.5416,0.5611
+SUPER_DIEGO_PROLOGUE_TILE center=0.5000,0.3528
+GATE_MAP_RELEASE map world_05_level_01 nodes=52 orphans=0.0 textureMiB=259.574357032776 videoMiB=268.739632606506 staticMiB=87.6771230697632
+SUPER_DIEGO_LEVELS_READY first=0.2734,0.4125 world=world_06
+GATE_MAP_RELEASE world_06_level_02 mode=hinge leaf=wood owned=["res://game/assets/textures/remaster/exit_gates/shared/wood-hinge.webp", "res://game/assets/textures/remaster/exit_gates/shared/iron-hardware.webp"] profile_cached=false
+GATE_MAP_RELEASE active world_06_level_02 nodes=876 orphans=0.0 textureMiB=284.248604774475 videoMiB=294.348622322083 staticMiB=96.2009534835815
+SUPER_DIEGO_MAP_READY worlds=8 unlocked=world_01,world_02,world_03,world_04,world_05,world_06,world_07,world_08 forest=0.3751,0.5611 ruins=0.5416,0.5611
+SUPER_DIEGO_PROLOGUE_TILE center=0.5000,0.3528
+GATE_MAP_RELEASE map world_06_level_02 nodes=52 orphans=0.0 textureMiB=259.574357032776 videoMiB=268.941124916077 staticMiB=88.4531354904175
+SUPER_DIEGO_LEVELS_READY first=0.2734,-0.2236 world=world_07
+GATE_MAP_RELEASE world_07_level_03 mode=hinge leaf=iron owned=["res://game/assets/textures/remaster/exit_gates/shared/iron-hinge.webp", "res://game/assets/textures/remaster/exit_gates/shared/iron-hardware.webp"] profile_cached=false
+GATE_MAP_RELEASE active world_07_level_03 nodes=794 orphans=0.0 textureMiB=289.742421150208 videoMiB=303.256539344788 staticMiB=99.013295173645
+SUPER_DIEGO_MAP_READY worlds=8 unlocked=world_01,world_02,world_03,world_04,world_05,world_06,world_07,world_08 forest=0.3751,0.5611 ruins=0.5416,0.5611
+SUPER_DIEGO_PROLOGUE_TILE center=0.5000,0.3528
+GATE_MAP_RELEASE map world_07_level_03 nodes=52 orphans=0.0 textureMiB=259.574357032776 videoMiB=269.19299030304 staticMiB=90.176661491394
+SUPER_DIEGO_LEVELS_READY first=0.2734,0.4125 world=world_08
+GATE_MAP_RELEASE world_08_level_01 mode=lift leaf=iron owned=["res://game/assets/textures/remaster/exit_gates/shared/iron-closed.webp", "res://game/assets/textures/remaster/exit_gates/shared/iron-hardware.webp"] profile_cached=false
+GATE_MAP_RELEASE active world_08_level_01 nodes=730 orphans=0.0 textureMiB=280.272103309631 videoMiB=290.592316627502 staticMiB=99.3881244659424
+SUPER_DIEGO_MAP_READY worlds=8 unlocked=world_01,world_02,world_03,world_04,world_05,world_06,world_07,world_08 forest=0.3751,0.5611 ruins=0.5416,0.5611
+SUPER_DIEGO_PROLOGUE_TILE center=0.5000,0.3528
+GATE_MAP_RELEASE map world_08_level_01 nodes=52 orphans=0.0 textureMiB=261.5630235672 videoMiB=271.332776069641 staticMiB=92.4742736816406
+SUPER_DIEGO_LEVELS_READY first=0.2734,0.4125 world=world_01
+GATE_MAP_RELEASE world_01_level_02 mode=lift leaf=iron owned=["res://game/assets/textures/remaster/exit_gates/shared/iron-closed.webp", "res://game/assets/textures/remaster/exit_gates/shared/iron-hardware.webp"] profile_cached=false
+GATE_MAP_RELEASE active world_01_level_02 nodes=1736 orphans=0.0 textureMiB=292.048127174377 videoMiB=302.072583198547 staticMiB=104.208155632019
+SUPER_DIEGO_MAP_READY worlds=8 unlocked=world_01,world_02,world_03,world_04,world_05,world_06,world_07,world_08 forest=0.3751,0.5611 ruins=0.5416,0.5611
+SUPER_DIEGO_PROLOGUE_TILE center=0.5000,0.3528
+GATE_MAP_RELEASE map world_01_level_02 nodes=52 orphans=0.0 textureMiB=277.554921150208 videoMiB=287.375046730042 staticMiB=93.1305780410767
+SUPER_DIEGO_LEVELS_READY first=0.2734,0.4125 world=world_01
+GATE_MAP_RELEASE world_01_level_01 mode=hinge leaf=wood owned=["res://game/assets/textures/remaster/exit_gates/shared/wood-hinge.webp", "res://game/assets/textures/remaster/exit_gates/shared/wood-hardware.webp"] profile_cached=false
+GATE_MAP_RELEASE active world_01_level_01 nodes=1389 orphans=0.0 textureMiB=308.008019447327 videoMiB=317.939541816711 staticMiB=102.381838798523
+SUPER_DIEGO_MAP_READY worlds=8 unlocked=world_01,world_02,world_03,world_04,world_05,world_06,world_07,world_08 forest=0.3751,0.5611 ruins=0.5416,0.5611
+SUPER_DIEGO_PROLOGUE_TILE center=0.5000,0.3528
+GATE_MAP_RELEASE map world_01_level_01 nodes=52 orphans=0.0 textureMiB=277.554921150208 videoMiB=287.375046730042 staticMiB=93.1295785903931
+SUPER_DIEGO_LEVELS_READY first=0.2734,0.4125 world=world_02
+GATE_MAP_RELEASE world_02_level_02 mode=hinge leaf=wood owned=["res://game/assets/textures/remaster/exit_gates/shared/wood-hinge.webp", "res://game/assets/textures/remaster/exit_gates/shared/wood-hardware.webp"] profile_cached=false
+GATE_MAP_RELEASE active world_02_level_02 nodes=1326 orphans=0.0 textureMiB=302.313473701477 videoMiB=313.31778049469 staticMiB=103.596555709839
+SUPER_DIEGO_MAP_READY worlds=8 unlocked=world_01,world_02,world_03,world_04,world_05,world_06,world_07,world_08 forest=0.3751,0.5611 ruins=0.5416,0.5611
+SUPER_DIEGO_PROLOGUE_TILE center=0.5000,0.3528
+GATE_MAP_RELEASE map world_02_level_02 nodes=52 orphans=0.0 textureMiB=277.554921150208 videoMiB=287.375046730042 staticMiB=93.1292276382446
+SUPER_DIEGO_LEVELS_READY first=0.2734,0.4125 world=world_04
+GATE_MAP_RELEASE world_04_level_02 mode=lift leaf=iron owned=["res://game/assets/textures/remaster/exit_gates/shared/iron-closed.webp", "res://game/assets/textures/remaster/exit_gates/shared/iron-hardware.webp"] profile_cached=false
+GATE_MAP_RELEASE active world_04_level_02 nodes=822 orphans=0.0 textureMiB=292.351132392883 videoMiB=303.35998249054 staticMiB=100.269766807556
+SUPER_DIEGO_MAP_READY worlds=8 unlocked=world_01,world_02,world_03,world_04,world_05,world_06,world_07,world_08 forest=0.3751,0.5611 ruins=0.5416,0.5611
+SUPER_DIEGO_PROLOGUE_TILE center=0.5000,0.3528
+GATE_MAP_RELEASE map world_04_level_02 nodes=52 orphans=0.0 textureMiB=277.554921150208 videoMiB=287.375046730042 staticMiB=93.1266107559204
+SUPER_DIEGO_LEVELS_READY first=0.2734,0.4125 world=world_05
+GATE_MAP_RELEASE world_05_level_01 mode=hinge leaf=crystal owned=["res://game/assets/textures/remaster/exit_gates/shared/iron-hardware.webp"] profile_cached=false
+GATE_MAP_RELEASE active world_05_level_01 nodes=740 orphans=0.0 textureMiB=290.267811775208 videoMiB=300.399346351624 staticMiB=101.313826560974
+SUPER_DIEGO_MAP_READY worlds=8 unlocked=world_01,world_02,world_03,world_04,world_05,world_06,world_07,world_08 forest=0.3751,0.5611 ruins=0.5416,0.5611
+SUPER_DIEGO_PROLOGUE_TILE center=0.5000,0.3528
+GATE_MAP_RELEASE map world_05_level_01 nodes=52 orphans=0.0 textureMiB=277.554921150208 videoMiB=287.375046730042 staticMiB=93.1241121292114
+SUPER_DIEGO_LEVELS_READY first=0.2734,0.4125 world=world_06
+GATE_MAP_RELEASE world_06_level_02 mode=hinge leaf=wood owned=["res://game/assets/textures/remaster/exit_gates/shared/wood-hinge.webp", "res://game/assets/textures/remaster/exit_gates/shared/iron-hardware.webp"] profile_cached=false
+GATE_MAP_RELEASE active world_06_level_02 nodes=876 orphans=0.0 textureMiB=302.229168891907 videoMiB=312.782544136047 staticMiB=100.8442735672
+SUPER_DIEGO_MAP_READY worlds=8 unlocked=world_01,world_02,world_03,world_04,world_05,world_06,world_07,world_08 forest=0.3751,0.5611 ruins=0.5416,0.5611
+SUPER_DIEGO_PROLOGUE_TILE center=0.5000,0.3528
+GATE_MAP_RELEASE map world_06_level_02 nodes=52 orphans=0.0 textureMiB=277.554921150208 videoMiB=287.375046730042 staticMiB=93.0928964614868
+SUPER_DIEGO_LEVELS_READY first=0.2734,-0.2236 world=world_07
+GATE_MAP_RELEASE world_07_level_03 mode=hinge leaf=iron owned=["res://game/assets/textures/remaster/exit_gates/shared/iron-hinge.webp", "res://game/assets/textures/remaster/exit_gates/shared/iron-hardware.webp"] profile_cached=false
+GATE_MAP_RELEASE active world_07_level_03 nodes=794 orphans=0.0 textureMiB=307.722985267639 videoMiB=321.43859577179 staticMiB=101.931231498718
+SUPER_DIEGO_MAP_READY worlds=8 unlocked=world_01,world_02,world_03,world_04,world_05,world_06,world_07,world_08 forest=0.3751,0.5611 ruins=0.5416,0.5611
+SUPER_DIEGO_PROLOGUE_TILE center=0.5000,0.3528
+GATE_MAP_RELEASE map world_07_level_03 nodes=52 orphans=0.0 textureMiB=277.554921150208 videoMiB=287.375046730042 staticMiB=93.0915613174438
+SUPER_DIEGO_LEVELS_READY first=0.2734,0.4125 world=world_08
+GATE_MAP_RELEASE world_08_level_01 mode=lift leaf=iron owned=["res://game/assets/textures/remaster/exit_gates/shared/iron-closed.webp", "res://game/assets/textures/remaster/exit_gates/shared/iron-hardware.webp"] profile_cached=false
+GATE_MAP_RELEASE active world_08_level_01 nodes=730 orphans=0.0 textureMiB=296.264000892639 videoMiB=306.634587287903 staticMiB=100.007563591003
+SUPER_DIEGO_MAP_READY worlds=8 unlocked=world_01,world_02,world_03,world_04,world_05,world_06,world_07,world_08 forest=0.3751,0.5611 ruins=0.5416,0.5611
+SUPER_DIEGO_PROLOGUE_TILE center=0.5000,0.3528
+GATE_MAP_RELEASE map world_08_level_01 nodes=52 orphans=0.0 textureMiB=277.554921150208 videoMiB=287.375046730042 staticMiB=93.0909280776978
+SUPER_DIEGO_LEVELS_READY first=0.2734,0.4125 world=world_01
+GATE_MAP_RELEASE world_01_level_02 mode=lift leaf=iron owned=["res://game/assets/textures/remaster/exit_gates/shared/iron-closed.webp", "res://game/assets/textures/remaster/exit_gates/shared/iron-hardware.webp"] profile_cached=false
+GATE_MAP_RELEASE active world_01_level_02 nodes=1736 orphans=0.0 textureMiB=292.048127174377 videoMiB=302.072583198547 staticMiB=104.184771537781
+SUPER_DIEGO_MAP_READY worlds=8 unlocked=world_01,world_02,world_03,world_04,world_05,world_06,world_07,world_08 forest=0.3751,0.5611 ruins=0.5416,0.5611
+SUPER_DIEGO_PROLOGUE_TILE center=0.5000,0.3528
+GATE_MAP_RELEASE map world_01_level_02 nodes=52 orphans=0.0 textureMiB=277.554921150208 videoMiB=287.375046730042 staticMiB=93.0982141494751
+GATE MAP MEM [229.29133605957, 259.532687187195, 259.324357032776, 259.324357032776, 259.574357032776, 259.574357032776, 259.574357032776, 261.5630235672, 277.554921150208, 277.554921150208, 277.554921150208, 277.554921150208, 277.554921150208, 277.554921150208, 277.554921150208, 277.554921150208, 277.554921150208] checks=369 failures=0

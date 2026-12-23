@@ -114,11 +114,11 @@ func _verify_ocean_keys_and_goal() -> void:
 				break
 		hero.controls.clear_virtual()
 		check(stage.collected_keys.has(index) and is_instance_valid(hero.swim_water)
-			and stage.exit_door.is_open == (index == 2), "Llave %d física bajo el mar y requisito de salida" % (index + 1))
+			and not stage.exit_door.is_open and stage.exit_door.get("inserted_slots").is_empty(), "Llave %d física bajo el mar y requisito de salida" % (index + 1))
 	var goal: Vector2 = stage.DEFINITION.goal
 	hero.respawn(goal - Vector2(220.0, 0.0))
 	await step(7)
-	check(await _move_to(goal.x - 20.0) and stage.completed, "Las tres llaves permiten cruzar la puerta y completar el nivel")
+	check(await _move_to(GATE_DRIVER.approach_x(stage)) and await GATE_DRIVER.finish(self,stage,hero) and stage.completed, "Tres llaves, tres pulsaciones y cruce físico completan el nivel")
 
 
 func _check_pinza_marea() -> void:

@@ -1,0 +1,142 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK 1-1 liana 1 · barrancos de autoría conservados · posición (180.0, 600.0)
+OK 1-1 liana 1 · cápsula y apoyo inicial real antes de la orilla · posición (180.0, 600.0)
+OK 1-1 liana 1 · salud y todas las criaturas de escena activa; sin máscara ni inmunidad de prueba · posición (25515.0, 600.0)
+GRIP 1-1 liana 1 tick=133 rope=(25900.0, 110.0) p=(25828.03, 589.0641) hp=3
+GRIP 1-1 liana 1 tick=281 rope=(26250.0, 110.0) p=(26319.62, 540.4274) hp=3
+GRIP 1-1 liana 1 tick=320 rope=(26600.0, 110.0) p=(26474.31, 474.5758) hp=3
+GRIP 1-1 liana 1 tick=452 rope=(26950.0, 110.0) p=(27018.98, 540.8505) hp=3
+GRIP 1-1 liana 1 tick=491 rope=(27300.0, 110.0) p=(27175.2, 474.3253) hp=3
+FINAL PRE 1-1 liana 1 p=(27306.4, 400.7744) climb=162.666666666667 attached=true
+FLIGHT 1-1 liana 1 p=(27347.28, 380.828) v=(420.7354, -490.5901) grounded=false
+FLIGHT 1-1 liana 1 p=(27487.52, 316.4647) v=(420.7354, 76.07661) grounded=false
+DOUBLE 1-1 liana 1 p=(27494.53, 318.2048) v=(420.7354, 104.41)
+FLIGHT 1-1 liana 1 p=(27627.75, 221.0937) v=(420.7354, -51.66664) grounded=false
+FLIGHT 1-1 liana 1 p=(27754.35, 303.0382) v=(330.0, 515.0001) grounded=false
+FLIGHT 1-1 liana 1 p=(27864.35, 562.5938) v=(330.0, 900.0) grounded=false
+FLIGHT 1-1 liana 1 p=(27916.6, 509.747) v=(0.0, 68.33338) grounded=false
+OK 1-1 liana 1 · cinco agarres distintos y aterrizaje real más allá del barranco · posición (27916.6, 599.9796)
+OK 1-1 liana 1 · contrajuego sin perder corazones ni recibir curación · posición (27916.6, 599.9796)
+OK 1-1 liana 1 · censo y máscaras íntegros; solo derrotas físicas observadas por señal normal · posición (27916.6, 599.9796)
+DERROTAS REALES 1-1 liana 1 { 28: { "thrown": false, "p": (27869.85, 568.8582), "enemy": (27867.85, 599.9252) } }
+RESULT 1-1 liana 1 passed=true hp=3 hits=0 grips=5 p=(27916.6, 599.9796)
+OK 1-2 liana 1 · barrancos de autoría conservados · posición (180.0, 600.0)
+OK 1-2 liana 1 · cápsula y apoyo inicial real antes de la orilla · posición (180.0, 600.0)
+OK 1-2 liana 1 · salud y todas las criaturas de escena activa; sin máscara ni inmunidad de prueba · posición (10915.0, 600.0)
+GRIP 1-2 liana 1 tick=134 rope=(11300.0, 110.0) p=(11233.48, 589.0641) hp=3
+GRIP 1-2 liana 1 tick=281 rope=(11650.0, 110.0) p=(11719.62, 540.4274) hp=3
+GRIP 1-2 liana 1 tick=320 rope=(12000.0, 110.0) p=(11874.31, 474.5758) hp=3
+GRIP 1-2 liana 1 tick=452 rope=(12350.0, 110.0) p=(12418.98, 540.8505) hp=3
+GRIP 1-2 liana 1 tick=491 rope=(12700.0, 110.0) p=(12575.19, 474.3253) hp=3
+FINAL PRE 1-2 liana 1 p=(12706.4, 400.7744) climb=162.666666666667 attached=true
+FLIGHT 1-2 liana 1 p=(12747.28, 380.828) v=(420.7128, -490.5901) grounded=false
+FLIGHT 1-2 liana 1 p=(12887.52, 316.4647) v=(420.7128, 76.07661) grounded=false
+DOUBLE 1-2 liana 1 p=(12894.53, 318.2048) v=(420.7128, 104.41)
+FLIGHT 1-2 liana 1 p=(13027.75, 221.0937) v=(420.7128, -51.66664) grounded=false
+FLIGHT 1-2 liana 1 p=(13154.35, 303.0382) v=(330.0, 515.0001) grounded=false
+FLIGHT 1-2 liana 1 p=(13264.35, 562.5938) v=(330.0, 900.0) grounded=false
+OK 1-2 liana 1 · cinco agarres distintos y aterrizaje real más allá del barranco · posición (13280.85, 599.9331)
+OK 1-2 liana 1 · contrajuego sin perder corazones ni recibir curación · posición (13280.85, 599.9331)
+OK 1-2 liana 1 · censo y máscaras íntegros; solo derrotas físicas observadas por señal normal · posición (13280.85, 599.9331)
+DERROTAS REALES 1-2 liana 1 {  }
+RESULT 1-2 liana 1 passed=true hp=3 hits=0 grips=5 p=(13280.85, 599.9331)
+OK 1-2 liana 2 · barrancos de autoría conservados · posición (180.0, 600.0)
+OK 1-2 liana 2 · cápsula y apoyo inicial real antes de la orilla · posición (180.0, 600.0)
+OK 1-2 liana 2 · salud y todas las criaturas de escena activa; sin máscara ni inmunidad de prueba · posición (39805.0, 600.0)
+GRIP 1-2 liana 2 tick=133 rope=(40190.0, 110.0) p=(40118.21, 589.0641) hp=3
+GRIP 1-2 liana 2 tick=281 rope=(40540.0, 110.0) p=(40609.69, 540.4274) hp=3
+GRIP 1-2 liana 2 tick=320 rope=(40890.0, 110.0) p=(40764.3, 474.5758) hp=3
+GRIP 1-2 liana 2 tick=452 rope=(41240.0, 110.0) p=(41309.05, 540.8504) hp=3
+GRIP 1-2 liana 2 tick=491 rope=(41590.0, 110.0) p=(41465.21, 474.3253) hp=3
+FINAL PRE 1-2 liana 2 p=(41596.4, 400.7744) climb=162.666666666667 attached=true
+FLIGHT 1-2 liana 2 p=(41637.29, 380.828) v=(420.7354, -490.5901) grounded=false
+FLIGHT 1-2 liana 2 p=(41777.52, 316.4647) v=(420.7354, 76.07661) grounded=false
+DOUBLE 1-2 liana 2 p=(41784.53, 318.2048) v=(420.7354, 104.41)
+FLIGHT 1-2 liana 2 p=(41917.75, 221.0937) v=(420.7354, -51.66664) grounded=false
+FLIGHT 1-2 liana 2 p=(42044.35, 303.0382) v=(330.0, 515.0001) grounded=false
+FLIGHT 1-2 liana 2 p=(42154.35, 562.5938) v=(330.0, 900.0) grounded=false
+OK 1-2 liana 2 · cinco agarres distintos y aterrizaje real más allá del barranco · posición (42170.85, 599.9331)
+OK 1-2 liana 2 · contrajuego sin perder corazones ni recibir curación · posición (42170.85, 599.9331)
+OK 1-2 liana 2 · censo y máscaras íntegros; solo derrotas físicas observadas por señal normal · posición (42170.85, 599.9331)
+DERROTAS REALES 1-2 liana 2 {  }
+RESULT 1-2 liana 2 passed=true hp=3 hits=0 grips=5 p=(42170.85, 599.9331)
+OK 1-2 liana 3 · barrancos de autoría conservados · posición (180.0, 600.0)
+OK 1-2 liana 3 · cápsula y apoyo inicial real antes de la orilla · posición (180.0, 600.0)
+OK 1-2 liana 3 · salud y todas las criaturas de escena activa; sin máscara ni inmunidad de prueba · posición (59005.0, 600.0)
+GRIP 1-2 liana 3 tick=133 rope=(59390.0, 110.0) p=(59318.21, 589.0641) hp=3
+GRIP 1-2 liana 3 tick=281 rope=(59740.0, 110.0) p=(59809.69, 540.4274) hp=3
+GRIP 1-2 liana 3 tick=320 rope=(60090.0, 110.0) p=(59964.3, 474.5758) hp=3
+GRIP 1-2 liana 3 tick=452 rope=(60440.0, 110.0) p=(60509.05, 540.8504) hp=3
+GRIP 1-2 liana 3 tick=491 rope=(60790.0, 110.0) p=(60665.21, 474.3253) hp=3
+FINAL PRE 1-2 liana 3 p=(60796.4, 400.7744) climb=162.666666666667 attached=true
+FLIGHT 1-2 liana 3 p=(60837.29, 380.828) v=(420.7354, -490.5901) grounded=false
+FLIGHT 1-2 liana 3 p=(60977.52, 316.4647) v=(420.7354, 76.07661) grounded=false
+DOUBLE 1-2 liana 3 p=(60984.53, 318.2048) v=(420.7354, 104.41)
+FLIGHT 1-2 liana 3 p=(61117.75, 221.0937) v=(420.7354, -51.66664) grounded=false
+FLIGHT 1-2 liana 3 p=(61244.35, 303.0382) v=(330.0, 515.0001) grounded=false
+FLIGHT 1-2 liana 3 p=(61354.35, 562.5938) v=(330.0, 900.0) grounded=false
+OK 1-2 liana 3 · cinco agarres distintos y aterrizaje real más allá del barranco · posición (61370.85, 599.9331)
+OK 1-2 liana 3 · contrajuego sin perder corazones ni recibir curación · posición (61370.85, 599.9331)
+OK 1-2 liana 3 · censo y máscaras íntegros; solo derrotas físicas observadas por señal normal · posición (61370.85, 599.9331)
+DERROTAS REALES 1-2 liana 3 {  }
+RESULT 1-2 liana 3 passed=true hp=3 hits=0 grips=5 p=(61370.85, 599.9331)
+OK 1-3 liana 1 · barrancos de autoría conservados · posición (180.0, 600.0)
+OK 1-3 liana 1 · cápsula y apoyo inicial real antes de la orilla · posición (180.0, 600.0)
+OK 1-3 liana 1 · salud y todas las criaturas de escena activa; sin máscara ni inmunidad de prueba · posición (15715.0, 600.0)
+GRIP 1-3 liana 1 tick=134 rope=(16100.0, 110.0) p=(16032.95, 589.0641) hp=3
+GRIP 1-3 liana 1 tick=273 rope=(16450.0, 110.0) p=(16495.93, 547.9544) hp=3
+GRIP 1-3 liana 1 tick=316 rope=(16800.0, 110.0) p=(16692.24, 497.1288) hp=3
+GRIP 1-3 liana 1 tick=460 rope=(17150.0, 110.0) p=(17208.1, 556.6169) hp=3
+GRIP 1-3 liana 1 tick=502 rope=(17500.0, 110.0) p=(17352.68, 496.8088) hp=3
+FINAL PRE 1-3 liana 1 p=(17531.36, 398.0154) climb=162.666666666667 attached=true
+FLIGHT 1-3 liana 1 p=(17547.02, 380.8391) v=(409.7938, -489.6776) grounded=false
+FLIGHT 1-3 liana 1 p=(17683.62, 316.7799) v=(409.7938, 76.98915) grounded=false
+DOUBLE 1-3 liana 1 p=(17690.45, 318.5353) v=(409.7938, 105.3225)
+FLIGHT 1-3 liana 1 p=(17820.22, 221.4242) v=(409.7938, -51.66664) grounded=false
+FLIGHT 1-3 liana 1 p=(17944.46, 303.3687) v=(330.0, 515.0001) grounded=false
+OK 1-3 liana 1 · cinco agarres distintos y aterrizaje real más allá del barranco · posición (17971.96, 344.9338)
+OK 1-3 liana 1 · contrajuego sin perder corazones ni recibir curación · posición (17971.96, 344.9338)
+OK 1-3 liana 1 · censo y máscaras íntegros; solo derrotas físicas observadas por señal normal · posición (17971.96, 344.9338)
+DERROTAS REALES 1-3 liana 1 {  }
+RESULT 1-3 liana 1 passed=true hp=3 hits=0 grips=5 p=(17971.96, 344.9338)
+OK 1-3 liana 2 · barrancos de autoría conservados · posición (180.0, 600.0)
+OK 1-3 liana 2 · cápsula y apoyo inicial real antes de la orilla · posición (180.0, 600.0)
+OK 1-3 liana 2 · salud y todas las criaturas de escena activa; sin máscara ni inmunidad de prueba · posición (30205.0, 600.0)
+GRIP 1-3 liana 2 tick=133 rope=(30590.0, 110.0) p=(30517.51, 589.0641) hp=3
+GRIP 1-3 liana 2 tick=267 rope=(30940.0, 110.0) p=(30994.09, 547.637) hp=3
+GRIP 1-3 liana 2 tick=309 rope=(31290.0, 110.0) p=(31198.92, 486.9191) hp=3
+GRIP 1-3 liana 2 tick=452 rope=(31640.0, 110.0) p=(31696.5, 555.148) hp=3
+GRIP 1-3 liana 2 tick=495 rope=(31990.0, 110.0) p=(31851.97, 502.4397) hp=3
+FINAL PRE 1-3 liana 2 p=(31998.28, 400.6944) climb=162.666666666667 attached=true
+FLIGHT 1-3 liana 2 p=(32036.3, 380.9474) v=(400.0277, -488.743) grounded=false
+FLIGHT 1-3 liana 2 p=(32169.66, 317.1998) v=(400.0277, 77.92378) grounded=false
+DOUBLE 1-3 liana 2 p=(32176.33, 318.9708) v=(400.0277, 106.2571)
+FLIGHT 1-3 liana 2 p=(32303.02, 221.8597) v=(400.0277, -51.66664) grounded=false
+FLIGHT 1-3 liana 2 p=(32425.2, 303.8042) v=(330.0, 515.0001) grounded=false
+OK 1-3 liana 2 · cinco agarres distintos y aterrizaje real más allá del barranco · posición (32452.7, 344.9324)
+OK 1-3 liana 2 · contrajuego sin perder corazones ni recibir curación · posición (32452.7, 344.9324)
+OK 1-3 liana 2 · censo y máscaras íntegros; solo derrotas físicas observadas por señal normal · posición (32452.7, 344.9324)
+DERROTAS REALES 1-3 liana 2 {  }
+RESULT 1-3 liana 2 passed=true hp=3 hits=0 grips=5 p=(32452.7, 344.9324)
+OK 1-3 liana 3 · barrancos de autoría conservados · posición (180.0, 600.0)
+OK 1-3 liana 3 · cápsula y apoyo inicial real antes de la orilla · posición (180.0, 600.0)
+OK 1-3 liana 3 · salud y todas las criaturas de escena activa; sin máscara ni inmunidad de prueba · posición (44605.0, 600.0)
+GRIP 1-3 liana 3 tick=133 rope=(44990.0, 110.0) p=(44917.68, 589.0641) hp=3
+GRIP 1-3 liana 3 tick=274 rope=(45340.0, 110.0) p=(45422.89, 534.3764) hp=3
+GRIP 1-3 liana 3 tick=316 rope=(45690.0, 110.0) p=(45490.68, 490.7031) hp=3
+GRIP 1-3 liana 3 tick=446 rope=(46040.0, 110.0) p=(46087.3, 551.4959) hp=3
+GRIP 1-3 liana 3 tick=489 rope=(46390.0, 110.0) p=(46282.2, 497.1675) hp=3
+FINAL PRE 1-3 liana 3 p=(46370.55, 399.7921) climb=162.666666666667 attached=true
+FLIGHT 1-3 liana 3 p=(46437.91, 380.6774) v=(416.0332, -490.4042) grounded=false
+FLIGHT 1-3 liana 3 p=(46576.59, 316.376) v=(416.0332, 76.26253) grounded=false
+DOUBLE 1-3 liana 3 p=(46583.52, 318.1192) v=(416.0332, 104.5959)
+FLIGHT 1-3 liana 3 p=(46715.26, 221.0081) v=(416.0332, -51.66664) grounded=false
+FLIGHT 1-3 liana 3 p=(46840.84, 302.9526) v=(330.0, 515.0001) grounded=false
+OK 1-3 liana 3 · cinco agarres distintos y aterrizaje real más allá del barranco · posición (46868.34, 344.9332)
+OK 1-3 liana 3 · contrajuego sin perder corazones ni recibir curación · posición (46868.34, 344.9332)
+OK 1-3 liana 3 · censo y máscaras íntegros; solo derrotas físicas observadas por señal normal · posición (46868.34, 344.9332)
+DERROTAS REALES 1-3 liana 3 {  }
+RESULT 1-3 liana 3 passed=true hp=3 hits=0 grips=5 p=(46868.34, 344.9332)
+OK Cruces físicos completos 7/7 · posición (0.0, 0.0)
+BOSQUE · SIETE BARRANCOS VIVOS: 43 comprobaciones, 0 fallos, 7/7 cruces.

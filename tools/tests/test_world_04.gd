@@ -101,8 +101,8 @@ func _ice_run(index: int) -> bool:
 			"canal", "isla", "relevo":
 				if not check(await _cross_descent(x + 730.0), "Descenso físico: %s" % def.region_names[i]):
 					return false
-		check(stage.exit_door.is_open == (i >= 10), "La salida no adelanta el requisito de llaves")
-	if not check(await _move_to(stage.DEFINITION.goal.x - 20) and stage.completed, "Recorrido completo 4-%d" % (index + 1)):
+		check(not stage.exit_door.is_open and stage.exit_door.get("inserted_slots").is_empty(), "Recoger llaves no libera ni adelanta las inserciones")
+	if not check(await _move_to(GATE_DRIVER.approach_x(stage)) and await GATE_DRIVER.finish(self,stage,hero) and stage.completed, "Recorrido completo 4-%d" % (index + 1)):
 		return false
 	check(LevelProgress.new(path + ".json").is_completed(def.level_id), "Victoria persistente por ID")
 	return true

@@ -1,0 +1,37 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SUPER_DIEGO_LEVELS_READY first=0.3145,0.3306 world=world_02
+OK Perfil nuevo: 2-1 y 2-2 disponibles · posición (0.0, 0.0)
+OK El selector abierto no guarda victorias · posición (0.0, 0.0)
+OK Guardar 2-1 con el esquema existente · posición (0.0, 0.0)
+SUPER_DIEGO_LEVELS_READY first=0.2926,0.3306 world=world_02
+OK La primera fase queda disponible para rejugar · posición (0.0, 0.0)
+OK El selector lee el guardado y enfoca 2-2 · posición (0.0, 0.0)
+OK El selector abre la escena de 2-2 · posición (0.0, 0.0)
+OK HUD e ID propios · posición (180.0, 600.0)
+OK Dos faroles y salida cerrada antes de recoger las tres llaves · posición (180.0, 600.0)
+OK Nueve elevadores y tres balsas · posición (180.0, 600.0)
+OK Canal conservado con balsa real · posición (180.0, 600.0)
+OK Primera llave por buceo real · posición (16280.61, 599.9337)
+OK Canal conservado con balsa real · posición (16280.61, 599.9337)
+OK Balsa física de orilla a orilla · posición (33833.74, 599.9338)
+OK Canal conservado con balsa real · posición (33833.74, 599.9338)
+OK Balsa física de orilla a orilla · posición (48464.61, 599.9338)
+OK Farol 1 seco y sin curación · posición (14184.01, 599.9338)
+OK Farol 2 seco y sin curación · posición (39204.1, 599.9338)
+OK Ruta seca sobre el muelle; el secreto sigue siendo opcional · posición (30481.63, 599.9337)
+OK Cristal original accesible dentro del arrecife · posición (30481.63, 599.9337)
+OK Cristal opcional recogido por contacto sin recolocarlo · posición (5416.322, 809.0)
+OK Cristal original accesible dentro del arrecife · posición (5416.322, 809.0)
+OK Cristal opcional recogido por contacto sin recolocarlo · posición (26681.43, 762.0087)
+OK Cristal original accesible dentro del arrecife · posición (26681.43, 762.0087)
+OK Cristal opcional recogido por contacto sin recolocarlo · posición (43758.18, 766.1131)
+OK Llave 2 física bajo el mar y requisito de salida · posición (26181.96, 881.0)
+OK Llave 3 física bajo el mar y requisito de salida · posición (44205.79, 881.0)
+OK Tres llaves, tres pulsaciones y cruce físico completan el nivel · posición (52877.19, 599.9337)
+OK La victoria de 2-2 se guarda por ID · posición (52877.19, 599.9337)
+OK Los tres cristales opcionales conservan su persistencia y no se duplican · posición (52877.19, 599.9337)
+OK 2-2 ofrece continuar al faro de 2-3 · posición (52877.19, 599.9337)
+COSTA 2-2: regresión de canales, faroles, colección y muelle secreto.
+OK Tótem, tres repisas, hojas, corazón único y regreso por las rocas · posición (14195.0, 600.0)
+RESULTADO RUTA AMPLIADA: 31 comprobaciones, 0 fallos

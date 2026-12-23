@@ -1,0 +1,27 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATRIZ world_01_level_01 casos acumulados=27 órdenes=6 fallos=0
+MATRIZ world_01_level_02 casos acumulados=54 órdenes=12 fallos=0
+MATRIZ world_01_level_03 casos acumulados=81 órdenes=18 fallos=0
+MATRIZ world_02_level_01 casos acumulados=108 órdenes=24 fallos=0
+MATRIZ world_02_level_02 casos acumulados=135 órdenes=30 fallos=0
+MATRIZ world_02_level_03 casos acumulados=162 órdenes=36 fallos=0
+MATRIZ world_03_level_01 casos acumulados=189 órdenes=42 fallos=0
+MATRIZ world_03_level_02 casos acumulados=216 órdenes=48 fallos=0
+MATRIZ world_03_level_03 casos acumulados=243 órdenes=54 fallos=0
+MATRIZ world_04_level_01 casos acumulados=270 órdenes=60 fallos=0
+MATRIZ world_04_level_02 casos acumulados=297 órdenes=66 fallos=0
+MATRIZ world_04_level_03 casos acumulados=324 órdenes=72 fallos=0
+MATRIZ world_05_level_01 casos acumulados=351 órdenes=78 fallos=0
+MATRIZ world_05_level_02 casos acumulados=378 órdenes=84 fallos=0
+MATRIZ world_05_level_03 casos acumulados=405 órdenes=90 fallos=0
+MATRIZ world_06_level_01 casos acumulados=432 órdenes=96 fallos=0
+MATRIZ world_06_level_02 casos acumulados=459 órdenes=102 fallos=0
+MATRIZ world_06_level_03 casos acumulados=486 órdenes=108 fallos=0
+MATRIZ world_07_level_01 casos acumulados=513 órdenes=114 fallos=0
+MATRIZ world_07_level_02 casos acumulados=540 órdenes=120 fallos=0
+MATRIZ world_07_level_03 casos acumulados=567 órdenes=126 fallos=0
+MATRIZ world_08_level_01 casos acumulados=594 órdenes=132 fallos=0
+MATRIZ world_08_level_02 casos acumulados=621 órdenes=138 fallos=0
+MATRIZ world_08_level_03 casos acumulados=648 órdenes=144 fallos=0
+PORTONES MATRIZ: 6457 comprobaciones, 0 fallos, 648/648 estados, 144/144 órdenes.

@@ -1,0 +1,39 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SUPER_DIEGO_MAP_READY worlds=8 unlocked=world_01,world_02,world_03,world_04,world_05,world_06,world_07,world_08 forest=0.2501,0.4056 ruins=0.5833,0.4056
+SUPER_DIEGO_PROLOGUE_TILE center=0.5000,0.1764
+SUPER_DIEGO_LEVELS_READY first=0.3145,0.3306 world=world_02
+OK El mapa abre el selector de Costa de Coral · posición (0.0, 0.0)
+OK El selector abre Costa de Coral 2-1 · posición (0.0, 0.0)
+OK Nivel 2–1 y llaves de coral · posición (180.0, 600.0)
+OK Exactamente tres llaves y dos faroles · posición (180.0, 600.0)
+OK Cinco balsas físicas · posición (180.0, 600.0)
+OK Pinzamarea es un cangrejo nativo jugable con pinza anunciada · posición (180.0, 600.0)
+OK Pinzamarea conserva el ciclo de aviso, ataque y recuperación · posición (180.0, 600.0)
+OK Pinzamarea patrulla de lado y no detecta a Diego desde la salida · posición (180.0, 600.0)
+OK Al detectar a Diego, primero anuncia hacia el lado correcto · posición (561.6398, 599.9252)
+OK La pinza avisa durante toda su ventana sin daño ni reorientación · posición (561.6398, 599.9252)
+OK Solo la pinza activa quita un corazón y deja una apertura · posición (500.3061, 589.4802)
+OK Pisotón real durante la recuperación: rebote y ningún daño a Diego · posición (616.2003, 556.8992)
+OK Canal conservado con balsa real · posición (180.0, 600.0)
+OK Primera llave por buceo real · posición (10949.87, 599.9337)
+OK Canal conservado con balsa real · posición (10949.87, 599.9337)
+OK Balsa física de orilla a orilla · posición (24618.48, 599.9338)
+OK Canal conservado con balsa real · posición (24618.48, 599.9338)
+OK Balsa física de orilla a orilla · posición (37218.47, 599.9338)
+OK Canal conservado con balsa real · posición (37218.47, 599.9338)
+OK Balsa física de orilla a orilla · posición (49818.47, 599.9338)
+OK Canal conservado con balsa real · posición (49818.47, 599.9338)
+OK Balsa física de orilla a orilla · posición (58329.38, 599.9338)
+OK Farol 1 seco y sin curación · posición (16984.03, 599.9338)
+OK Farol 2 seco y sin curación · posición (47239.1, 599.9338)
+OK La gruta conserva su cubierta opcional y ruta seca · posición (32618.91, 599.9337)
+OK Llave 2 física bajo el mar y requisito de salida · posición (28314.94, 870.9688)
+OK Llave 3 física bajo el mar y requisito de salida · posición (53514.98, 870.9688)
+OK Tres llaves, tres pulsaciones y cruce físico completan el nivel · posición (63706.69, 599.9337)
+OK La victoria se guarda por ID · posición (63706.69, 599.9337)
+OK El menú de victoria de 2-1 ofrece continuar a 2-2 · posición (63706.69, 599.9337)
+COSTA 2-1: regresión de canales, faroles, gruta y salida.
+OK Continuar abre Costa de Coral 2-2 · posición (0.0, 0.0)
+OK Entrada baja, vida única y retorno por las rocas · posición (31935.0, 855.0)
+RESULTADO RUTA AMPLIADA: 32 comprobaciones, 0 fallos

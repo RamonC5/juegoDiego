@@ -1,4 +1,5 @@
 extends SceneTree
+const GATE_DRIVER := preload("res://tools/tests/exit_gate_driver.gd")
 ## Recorrido continuo de cada fase, con teclas virtuales en la fuente real y
 ## fauna aislada, sin colocar a Diego en cada vuelo ni tocar sus colisiones.
 
@@ -89,9 +90,9 @@ func _run() -> void:
 						break
 					stops += 1
 		if solved:
-			await _walk(stage.DEFINITION.goal.x - 20)
+			var finished_gate := await _walk(GATE_DRIVER.approach_x(stage)) and await GATE_DRIVER.finish(self,stage,hero)
 			var recovered := LevelProgress.new(scratch)
-			_check(stage.completed and recovered.is_completed(id) and stage.collected_keys.size() == 3
+			_check(finished_gate and stage.completed and recovered.is_completed(id) and stage.collected_keys.size() == 3
 				and stage.exit_door.is_open and not (stage as CampaignStage).campaign_secret.solved and hero.health == 2,
 				id + ": meta y victoria guardadas sin resolver el secreto aprobado")
 			var stats: Dictionary = recovered.levels.get(id, {})

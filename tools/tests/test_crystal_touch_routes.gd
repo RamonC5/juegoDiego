@@ -139,3 +139,7 @@ func _input_clear() -> void:
 	_want_down=false
 	_last_axis=0.0
 	main.touch.release_all()
+
+
+func _gate_input_mode() -> String:
+	return "touch"

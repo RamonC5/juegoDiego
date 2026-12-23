@@ -52,7 +52,7 @@ func _run() -> void:
 			if not check(await _take_key(key_at, i + 1), "Llave física %d de 6-%d" % [i + 1, number]):
 				_finish()
 				return
-			check(stage.exit_door.is_open == (i == 2), "La salida responde exclusivamente a las tres llaves")
+			check(not stage.exit_door.is_open and stage.exit_door.get("inserted_slots").is_empty(), "Recoger llaves no inserta ni abre la salida")
 		for i in data.checkpoints.size():
 			var at: Vector2 = data.checkpoints[i]
 			hero.respawn(at + Vector2(-105, 0))
@@ -79,7 +79,7 @@ func _run() -> void:
 				"El puente abierto soporta un cruce real")
 		hero.respawn(data.goal + Vector2(-195, 0))
 		await step(10)
-		check(await _move_to(data.goal.x - 20) and stage.completed and LevelProgress.new(path).is_completed(data.level_id),
+		check(await _move_to(GATE_DRIVER.approach_x(stage)) and await GATE_DRIVER.finish(self,stage,hero) and stage.completed and LevelProgress.new(path).is_completed(data.level_id),
 			"Puerta, victoria y guardado v1 para 6-%d" % number)
 		main.queue_free()
 		paused = false

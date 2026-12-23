@@ -57,6 +57,7 @@ var _arms: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
 var _legs: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
 var _carrying: bool
 var _paraglider_gripping := false
+var _key_gripping := false
 var _scull: float
 var _head_pitch: float
 var _wind := Vector2.ZERO
@@ -89,6 +90,7 @@ func show_paraglider_pose(cycle: float, lean: float, gear: Material, reduced: bo
 		cycle = 0.0
 	_carrying = false
 	_paraglider_gripping = true
+	_key_gripping = false
 	_water_light = Color.WHITE
 	_far_light = Color("dce5ef")
 	_body_width = 0.94
@@ -111,6 +113,7 @@ func show_pose(cycle: float, effort: float, carrying: bool, gear: Material,
 	# Solo se duplica al cambiar equipo, no en cada cuadro.
 	_apply_gear(gear)
 	_paraglider_gripping = false
+	_key_gripping = false
 	_water_light = Color.WHITE.lerp(Color(0.86, 0.96, 1.0), immersion)
 	_far_light = _water_light.lerp(Color(0.77, 0.86, 0.94), 0.47)
 	_carrying = carrying
@@ -143,6 +146,43 @@ func show_pose(cycle: float, effort: float, carrying: bool, gear: Material,
 		_legs[side] = Vector3(hip, bend, ankle)
 	if carrying:
 		_arms[0] = _arm_angles(CARRY_REACH)
+	_measure()
+	visible = true
+	queue_redraw()
+
+
+## Gesto del cierre con la misma malla pintada, hombro y longitud de brazos.
+## La mano libre alcanza la llave; la otra conserva físicamente el objeto.
+func show_exit_key_pose(local_hand_target: Vector2, gear: Material, carrying: bool,
+		mounted: bool, swimming: bool, cycle: float, movement: float, reduced: bool) -> void:
+	_apply_gear(gear)
+	_carrying = carrying
+	_paraglider_gripping = false
+	_key_gripping = true
+	_body_width = 1.0
+	_scull = 0.0
+	_wind = Vector2.ZERO
+	_head_pitch = 0.07
+	_water_light = Color(0.91, 0.97, 1.0) if swimming else Color.WHITE
+	_far_light = _water_light.lerp(Color("dbdce3"), 0.32)
+	# Invertir exactamente la transformación del brazo lejano. No
+	# alargar el antebrazo ni ajustar el collider para llegar al cierre.
+	var source_target := local_hand_target / SCALE + BASE - FAR_SHOULDER_OFFSET
+	source_target.x = 2.0 * SHOULDER.x - source_target.x
+	_arms[1] = _arm_angles(source_target - SHOULDER)
+	# Recoger el bulto contra la cadera opuesta, fuera de la llave.
+	# Ambos siguen ligados a sus palmas; no ocultar ni soltar el objeto.
+	var carry_side := CARRY_REACH.lerp(Vector2(-94, 62), smoothstep(0.0, 0.30, cycle / TAU))
+	_arms[0] = _arm_angles(carry_side if carrying else Vector2(10, 136))
+	var pace := 0.0 if reduced else movement
+	for side in 2:
+		var step := sin(cycle + side * PI) * pace
+		if mounted:
+			_legs[side] = Vector3(-0.15 if side == 0 else 0.11, 0.54, -0.10)
+		elif swimming:
+			_legs[side] = Vector3(step * 0.12, 0.13 + step * 0.09, 0.19)
+		else:
+			_legs[side] = Vector3(step * 0.21, absf(step) * 0.12, -step * 0.08)
 	_measure()
 	visible = true
 	queue_redraw()
@@ -227,7 +267,7 @@ func _skin(at: Vector2, joint1: Vector2, joint2: Vector2, joint3: Vector2, angle
 
 
 func _draw() -> void:
-	_draw_arm(_arms[1], true, _paraglider_gripping)
+	_draw_arm(_arms[1], true, _paraglider_gripping or _key_gripping)
 	_strip(FAR_LEG, FAR_HIP, FAR_KNEE, FAR_ANKLE, _legs[1], false, true)
 	_strip(NEAR_LEG, NEAR_HIP, NEAR_KNEE, NEAR_ANKLE, _legs[0])
 	_face(HEAD)

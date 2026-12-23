@@ -34,6 +34,7 @@ func _run() -> void:
 			return
 		stage = main.stage
 		hero = main.player
+		main.progress = progress
 		side = n % 2 == 0
 		main.settings.classic_touch = true
 		main.settings.legacy_touch_zones = true
@@ -119,9 +120,9 @@ func _run() -> void:
 				_cleanup()
 				await _finish_suite()
 				return
-		check(stage.collected_keys.size() == 3 and stage.exit_door.is_open, "Las tres llaves se recogen al cruzar sus galerías reales")
+		check(stage.collected_keys.size() == 3 and not stage.exit_door.is_open and stage.exit_door.get("inserted_slots").is_empty(), "Las tres llaves se recogen al cruzar galerías; el portón espera tres encajes")
 		check(await _checkpoint_test(rooms), "3-%d: guarda lo anterior y rearma lo posterior sin cerrar a Diego" % n)
-		progress.record_completion(stage.DEFINITION.level_id, {})
+		check(await GATE_DRIVER.fixture_at_approach(self,stage,hero) and await GATE_DRIVER.finish(self,stage,hero,"touch") and progress.is_completed(stage.DEFINITION.level_id), "Tres inserciones y un cruce físicos guardan victoria")
 		await FLUSH.retire_scene(self, main)
 	_cleanup()
 	await _finish_suite()

@@ -1,0 +1,966 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK world_01_level_01: arte final, no marcador antiguo
+OK world_01_level_01 1280 llegada: arte completo en lienzo ([P: (912.9648, 291.7369), S: (297.875, 279.8855)])
+OK world_01_level_01 1280 llegada: corona por debajo del HUD
+OK world_01_level_01 1280 llegada: Diego visible de cabeza a pies
+OK world_01_level_01 1280 llegada: consola visible sin toque superpuesto
+OK world_01_level_01 1280 llegada: pies fuera de los botones
+OK world_01_level_01 1280 llegada: cámara efectiva, lienzo y fondo sincronizados
+OK world_01_level_01 640 cierre normal: arte completo en lienzo ([P: (444.8223, 99.12706), S: (158.3984, 148.8329)])
+OK world_01_level_01 640 cierre normal: corona por debajo del HUD
+OK world_01_level_01 640 cierre normal: Diego visible de cabeza a pies
+OK world_01_level_01 640 cierre normal: consola visible sin toque superpuesto
+OK world_01_level_01 640 cierre normal: pies fuera de los botones
+OK world_01_level_01 640 cierre normal: ranuras 18.6px, llaves 16.5px, contador 13.3px efectivos
+OK world_01_level_01 640 cierre normal: texto de acción fuera de la cara de Diego
+OK world_01_level_01 640 cierre normal: cuatro estadísticas y llaves recogidas visibles
+OK world_01_level_01 640 cierre normal: vestuario y Pausa enteros con blanco ≥48px
+OK world_01_level_01 640 cierre normal: cámara efectiva, lienzo y fondo sincronizados
+OK world_01_level_01 640 cierre espejo: arte completo en lienzo ([P: (444.8223, 99.12706), S: (158.3984, 148.8329)])
+OK world_01_level_01 640 cierre espejo: corona por debajo del HUD
+OK world_01_level_01 640 cierre espejo: Diego visible de cabeza a pies
+OK world_01_level_01 640 cierre espejo: consola visible sin toque superpuesto
+OK world_01_level_01 640 cierre espejo: pies fuera de los botones
+OK world_01_level_01 640 cierre espejo: ranuras 18.6px, llaves 16.5px, contador 13.3px efectivos
+OK world_01_level_01 640 cierre espejo: texto de acción fuera de la cara de Diego
+OK world_01_level_01 640 cierre espejo: cuatro estadísticas y llaves recogidas visibles
+OK world_01_level_01 640 cierre espejo: vestuario y Pausa enteros con blanco ≥48px
+OK world_01_level_01 640 cierre espejo: cámara efectiva, lienzo y fondo sincronizados
+OK world_01_level_01 640 salida posterior: arte completo en lienzo ([P: (444.8223, 99.12706), S: (158.3984, 148.8329)])
+OK world_01_level_01 640 salida posterior: corona por debajo del HUD
+OK world_01_level_01 640 salida posterior: Diego visible de cabeza a pies
+OK world_01_level_01 640 salida posterior: consola visible sin toque superpuesto
+OK world_01_level_01 640 salida posterior: pies fuera de los botones
+OK world_01_level_01 640 salida posterior: ranuras 18.6px, llaves 16.5px, contador 13.3px efectivos
+OK world_01_level_01 640 salida posterior: texto de acción fuera de la cara de Diego
+OK world_01_level_01 640 salida posterior: cuatro estadísticas y llaves recogidas visibles
+OK world_01_level_01 640 salida posterior: vestuario y Pausa enteros con blanco ≥48px
+OK world_01_level_01 640 salida posterior: cámara efectiva, lienzo y fondo sincronizados
+OK world_01_level_01: pausa conserva la cámara
+OK world_01_level_01: retirada fuera del portón retorna al zoom propio
+OK world_01_level_01: al ampliar conserva tamaños históricos de HUD
+OK world_01_level_02: arte final, no marcador antiguo
+OK world_01_level_02 1280 llegada: arte completo en lienzo ([P: (923.2109, 259.338), S: (303.3203, 312.2904)])
+OK world_01_level_02 1280 llegada: corona por debajo del HUD
+OK world_01_level_02 1280 llegada: Diego visible de cabeza a pies
+OK world_01_level_02 1280 llegada: consola visible sin toque superpuesto
+OK world_01_level_02 1280 llegada: pies fuera de los botones
+OK world_01_level_02 1280 llegada: cámara efectiva, lienzo y fondo sincronizados
+OK world_01_level_02 640 cierre normal: arte completo en lienzo ([P: (468.7188, 98.9203), S: (145.6133, 149.9214)])
+OK world_01_level_02 640 cierre normal: corona por debajo del HUD
+OK world_01_level_02 640 cierre normal: Diego visible de cabeza a pies
+OK world_01_level_02 640 cierre normal: consola visible sin toque superpuesto
+OK world_01_level_02 640 cierre normal: pies fuera de los botones
+OK world_01_level_02 640 cierre normal: ranuras 16.8px, llaves 14.9px, contador 12.0px efectivos
+OK world_01_level_02 640 cierre normal: texto de acción fuera de la cara de Diego
+OK world_01_level_02 640 cierre normal: cuatro estadísticas y llaves recogidas visibles
+OK world_01_level_02 640 cierre normal: vestuario y Pausa enteros con blanco ≥48px
+OK world_01_level_02 640 cierre normal: cámara efectiva, lienzo y fondo sincronizados
+OK world_01_level_02 640 cierre espejo: arte completo en lienzo ([P: (468.7188, 98.9203), S: (145.6133, 149.9214)])
+OK world_01_level_02 640 cierre espejo: corona por debajo del HUD
+OK world_01_level_02 640 cierre espejo: Diego visible de cabeza a pies
+OK world_01_level_02 640 cierre espejo: consola visible sin toque superpuesto
+OK world_01_level_02 640 cierre espejo: pies fuera de los botones
+OK world_01_level_02 640 cierre espejo: ranuras 16.8px, llaves 14.9px, contador 12.0px efectivos
+OK world_01_level_02 640 cierre espejo: texto de acción fuera de la cara de Diego
+OK world_01_level_02 640 cierre espejo: cuatro estadísticas y llaves recogidas visibles
+OK world_01_level_02 640 cierre espejo: vestuario y Pausa enteros con blanco ≥48px
+OK world_01_level_02 640 cierre espejo: cámara efectiva, lienzo y fondo sincronizados
+OK world_01_level_02 640 salida posterior: arte completo en lienzo ([P: (468.7188, 98.9203), S: (145.6133, 149.9214)])
+OK world_01_level_02 640 salida posterior: corona por debajo del HUD
+OK world_01_level_02 640 salida posterior: Diego visible de cabeza a pies
+OK world_01_level_02 640 salida posterior: consola visible sin toque superpuesto
+OK world_01_level_02 640 salida posterior: pies fuera de los botones
+OK world_01_level_02 640 salida posterior: ranuras 16.8px, llaves 14.9px, contador 12.0px efectivos
+OK world_01_level_02 640 salida posterior: texto de acción fuera de la cara de Diego
+OK world_01_level_02 640 salida posterior: cuatro estadísticas y llaves recogidas visibles
+OK world_01_level_02 640 salida posterior: vestuario y Pausa enteros con blanco ≥48px
+OK world_01_level_02 640 salida posterior: cámara efectiva, lienzo y fondo sincronizados
+OK world_01_level_02: pausa conserva la cámara
+OK world_01_level_02: retirada fuera del portón retorna al zoom propio
+OK world_01_level_02: al ampliar conserva tamaños históricos de HUD
+OK world_01_level_03: arte final, no marcador antiguo
+OK world_01_level_03 1280 llegada: arte completo en lienzo ([P: (923.2109, 266.6224), S: (306.9297, 305.0)])
+OK world_01_level_03 1280 llegada: corona por debajo del HUD
+OK world_01_level_03 1280 llegada: Diego visible de cabeza a pies
+OK world_01_level_03 1280 llegada: consola visible sin toque superpuesto
+OK world_01_level_03 1280 llegada: pies fuera de los botones
+OK world_01_level_03 1280 llegada: cámara efectiva, lienzo y fondo sincronizados
+OK world_01_level_03 640 cierre normal: arte completo en lienzo ([P: (464.8867, 98.96318), S: (150.6406, 149.6933)])
+OK world_01_level_03 640 cierre normal: corona por debajo del HUD
+OK world_01_level_03 640 cierre normal: Diego visible de cabeza a pies
+OK world_01_level_03 640 cierre normal: consola visible sin toque superpuesto
+OK world_01_level_03 640 cierre normal: pies fuera de los botones
+OK world_01_level_03 640 cierre normal: ranuras 17.2px, llaves 15.2px, contador 12.3px efectivos
+OK world_01_level_03 640 cierre normal: texto de acción fuera de la cara de Diego
+OK world_01_level_03 640 cierre normal: cuatro estadísticas y llaves recogidas visibles
+OK world_01_level_03 640 cierre normal: vestuario y Pausa enteros con blanco ≥48px
+OK world_01_level_03 640 cierre normal: cámara efectiva, lienzo y fondo sincronizados
+OK world_01_level_03 640 cierre espejo: arte completo en lienzo ([P: (464.8867, 98.96318), S: (150.6406, 149.6933)])
+OK world_01_level_03 640 cierre espejo: corona por debajo del HUD
+OK world_01_level_03 640 cierre espejo: Diego visible de cabeza a pies
+OK world_01_level_03 640 cierre espejo: consola visible sin toque superpuesto
+OK world_01_level_03 640 cierre espejo: pies fuera de los botones
+OK world_01_level_03 640 cierre espejo: ranuras 17.2px, llaves 15.2px, contador 12.3px efectivos
+OK world_01_level_03 640 cierre espejo: texto de acción fuera de la cara de Diego
+OK world_01_level_03 640 cierre espejo: cuatro estadísticas y llaves recogidas visibles
+OK world_01_level_03 640 cierre espejo: vestuario y Pausa enteros con blanco ≥48px
+OK world_01_level_03 640 cierre espejo: cámara efectiva, lienzo y fondo sincronizados
+OK world_01_level_03 640 salida posterior: arte completo en lienzo ([P: (464.8867, 98.96318), S: (150.6406, 149.6933)])
+OK world_01_level_03 640 salida posterior: corona por debajo del HUD
+OK world_01_level_03 640 salida posterior: Diego visible de cabeza a pies
+OK world_01_level_03 640 salida posterior: consola visible sin toque superpuesto
+OK world_01_level_03 640 salida posterior: pies fuera de los botones
+OK world_01_level_03 640 salida posterior: ranuras 17.2px, llaves 15.2px, contador 12.3px efectivos
+OK world_01_level_03 640 salida posterior: texto de acción fuera de la cara de Diego
+OK world_01_level_03 640 salida posterior: cuatro estadísticas y llaves recogidas visibles
+OK world_01_level_03 640 salida posterior: vestuario y Pausa enteros con blanco ≥48px
+OK world_01_level_03 640 salida posterior: cámara efectiva, lienzo y fondo sincronizados
+OK world_01_level_03: pausa conserva la cámara
+OK world_01_level_03: retirada fuera del portón retorna al zoom propio
+OK world_01_level_03: al ampliar conserva tamaños históricos de HUD
+OK world_02_level_01: arte final, no marcador antiguo
+OK world_02_level_01 1280 llegada: arte completo en lienzo ([P: (903.3164, 295.6224), S: (293.0234, 278.2252)])
+OK world_02_level_01 1280 llegada: corona por debajo del HUD
+OK world_02_level_01 1280 llegada: Diego visible de cabeza a pies
+OK world_02_level_01 1280 llegada: consola visible sin toque superpuesto
+OK world_02_level_01 1280 llegada: pies fuera de los botones
+OK world_02_level_01 1280 llegada: cámara efectiva, lienzo y fondo sincronizados
+OK world_02_level_01 640 cierre normal: arte completo en lienzo ([P: (437.0742, 99.15488), S: (157.8555, 149.8856)])
+OK world_02_level_01 640 cierre normal: corona por debajo del HUD
+OK world_02_level_01 640 cierre normal: Diego visible de cabeza a pies
+OK world_02_level_01 640 cierre normal: consola visible sin toque superpuesto
+OK world_02_level_01 640 cierre normal: pies fuera de los botones
+OK world_02_level_01 640 cierre normal: ranuras 18.9px, llaves 16.7px, contador 13.5px efectivos
+OK world_02_level_01 640 cierre normal: texto de acción fuera de la cara de Diego
+OK world_02_level_01 640 cierre normal: cuatro estadísticas y llaves recogidas visibles
+OK world_02_level_01 640 cierre normal: vestuario y Pausa enteros con blanco ≥48px
+OK world_02_level_01 640 cierre normal: cámara efectiva, lienzo y fondo sincronizados
+OK world_02_level_01 640 cierre espejo: arte completo en lienzo ([P: (437.0742, 99.15488), S: (157.8555, 149.8856)])
+OK world_02_level_01 640 cierre espejo: corona por debajo del HUD
+OK world_02_level_01 640 cierre espejo: Diego visible de cabeza a pies
+OK world_02_level_01 640 cierre espejo: consola visible sin toque superpuesto
+OK world_02_level_01 640 cierre espejo: pies fuera de los botones
+OK world_02_level_01 640 cierre espejo: ranuras 18.9px, llaves 16.7px, contador 13.5px efectivos
+OK world_02_level_01 640 cierre espejo: texto de acción fuera de la cara de Diego
+OK world_02_level_01 640 cierre espejo: cuatro estadísticas y llaves recogidas visibles
+OK world_02_level_01 640 cierre espejo: vestuario y Pausa enteros con blanco ≥48px
+OK world_02_level_01 640 cierre espejo: cámara efectiva, lienzo y fondo sincronizados
+OK world_02_level_01 640 salida posterior: arte completo en lienzo ([P: (437.0742, 99.15488), S: (157.8555, 149.8856)])
+OK world_02_level_01 640 salida posterior: corona por debajo del HUD
+OK world_02_level_01 640 salida posterior: Diego visible de cabeza a pies
+OK world_02_level_01 640 salida posterior: consola visible sin toque superpuesto
+OK world_02_level_01 640 salida posterior: pies fuera de los botones
+OK world_02_level_01 640 salida posterior: ranuras 18.9px, llaves 16.7px, contador 13.5px efectivos
+OK world_02_level_01 640 salida posterior: texto de acción fuera de la cara de Diego
+OK world_02_level_01 640 salida posterior: cuatro estadísticas y llaves recogidas visibles
+OK world_02_level_01 640 salida posterior: vestuario y Pausa enteros con blanco ≥48px
+OK world_02_level_01 640 salida posterior: cámara efectiva, lienzo y fondo sincronizados
+OK world_02_level_01: pausa conserva la cámara
+OK world_02_level_01: retirada fuera del portón retorna al zoom propio
+OK world_02_level_01: al ampliar conserva tamaños históricos de HUD
+OK world_02_level_02: arte final, no marcador antiguo
+OK world_02_level_02 1280 llegada: arte completo en lienzo ([P: (899.832, 285.6224), S: (297.9102, 286.0)])
+OK world_02_level_02 1280 llegada: corona por debajo del HUD
+OK world_02_level_02 1280 llegada: Diego visible de cabeza a pies
+OK world_02_level_02 1280 llegada: consola visible sin toque superpuesto
+OK world_02_level_02 1280 llegada: pies fuera de los botones
+OK world_02_level_02 1280 llegada: cámara efectiva, lienzo y fondo sincronizados
+OK world_02_level_02 640 cierre normal: arte completo en lienzo ([P: (441.8652, 99.08469), S: (155.2637, 149.0554)])
+OK world_02_level_02 640 cierre normal: corona por debajo del HUD
+OK world_02_level_02 640 cierre normal: Diego visible de cabeza a pies
+OK world_02_level_02 640 cierre normal: consola visible sin toque superpuesto
+OK world_02_level_02 640 cierre normal: pies fuera de los botones
+OK world_02_level_02 640 cierre normal: ranuras 18.2px, llaves 16.2px, contador 13.0px efectivos
+OK world_02_level_02 640 cierre normal: texto de acción fuera de la cara de Diego
+OK world_02_level_02 640 cierre normal: cuatro estadísticas y llaves recogidas visibles
+OK world_02_level_02 640 cierre normal: vestuario y Pausa enteros con blanco ≥48px
+OK world_02_level_02 640 cierre normal: cámara efectiva, lienzo y fondo sincronizados
+OK world_02_level_02 640 cierre espejo: arte completo en lienzo ([P: (441.8652, 99.08469), S: (155.2637, 149.0554)])
+OK world_02_level_02 640 cierre espejo: corona por debajo del HUD
+OK world_02_level_02 640 cierre espejo: Diego visible de cabeza a pies
+OK world_02_level_02 640 cierre espejo: consola visible sin toque superpuesto
+OK world_02_level_02 640 cierre espejo: pies fuera de los botones
+OK world_02_level_02 640 cierre espejo: ranuras 18.2px, llaves 16.2px, contador 13.0px efectivos
+OK world_02_level_02 640 cierre espejo: texto de acción fuera de la cara de Diego
+OK world_02_level_02 640 cierre espejo: cuatro estadísticas y llaves recogidas visibles
+OK world_02_level_02 640 cierre espejo: vestuario y Pausa enteros con blanco ≥48px
+OK world_02_level_02 640 cierre espejo: cámara efectiva, lienzo y fondo sincronizados
+OK world_02_level_02 640 salida posterior: arte completo en lienzo ([P: (441.8652, 99.08469), S: (155.2637, 149.0554)])
+OK world_02_level_02 640 salida posterior: corona por debajo del HUD
+OK world_02_level_02 640 salida posterior: Diego visible de cabeza a pies
+OK world_02_level_02 640 salida posterior: consola visible sin toque superpuesto
+OK world_02_level_02 640 salida posterior: pies fuera de los botones
+OK world_02_level_02 640 salida posterior: ranuras 18.2px, llaves 16.2px, contador 13.0px efectivos
+OK world_02_level_02 640 salida posterior: texto de acción fuera de la cara de Diego
+OK world_02_level_02 640 salida posterior: cuatro estadísticas y llaves recogidas visibles
+OK world_02_level_02 640 salida posterior: vestuario y Pausa enteros con blanco ≥48px
+OK world_02_level_02 640 salida posterior: cámara efectiva, lienzo y fondo sincronizados
+OK world_02_level_02: pausa conserva la cámara
+OK world_02_level_02: retirada fuera del portón retorna al zoom propio
+OK world_02_level_02: al ampliar conserva tamaños históricos de HUD
+OK world_02_level_03: arte final, no marcador antiguo
+OK world_02_level_03 1280 llegada: arte completo en lienzo ([P: (894.9531, 259.3917), S: (293.8086, 312.2308)])
+OK world_02_level_03 1280 llegada: corona por debajo del HUD
+OK world_02_level_03 1280 llegada: Diego visible de cabeza a pies
+OK world_02_level_03 1280 llegada: consola visible sin toque superpuesto
+OK world_02_level_03 1280 llegada: pies fuera de los botones
+OK world_02_level_03 1280 llegada: cámara efectiva, lienzo y fondo sincronizados
+OK world_02_level_03 640 cierre normal: arte completo en lienzo ([P: (455.1191, 98.92061), S: (141.0723, 149.9169)])
+OK world_02_level_03 640 cierre normal: corona por debajo del HUD
+OK world_02_level_03 640 cierre normal: Diego visible de cabeza a pies
+OK world_02_level_03 640 cierre normal: consola visible sin toque superpuesto
+OK world_02_level_03 640 cierre normal: pies fuera de los botones
+OK world_02_level_03 640 cierre normal: ranuras 16.8px, llaves 14.9px, contador 12.0px efectivos
+OK world_02_level_03 640 cierre normal: texto de acción fuera de la cara de Diego
+OK world_02_level_03 640 cierre normal: cuatro estadísticas y llaves recogidas visibles
+OK world_02_level_03 640 cierre normal: vestuario y Pausa enteros con blanco ≥48px
+OK world_02_level_03 640 cierre normal: cámara efectiva, lienzo y fondo sincronizados
+OK world_02_level_03 640 cierre espejo: arte completo en lienzo ([P: (455.1191, 98.92061), S: (141.0723, 149.9169)])
+OK world_02_level_03 640 cierre espejo: corona por debajo del HUD
+OK world_02_level_03 640 cierre espejo: Diego visible de cabeza a pies
+OK world_02_level_03 640 cierre espejo: consola visible sin toque superpuesto
+OK world_02_level_03 640 cierre espejo: pies fuera de los botones
+OK world_02_level_03 640 cierre espejo: ranuras 16.8px, llaves 14.9px, contador 12.0px efectivos
+OK world_02_level_03 640 cierre espejo: texto de acción fuera de la cara de Diego
+OK world_02_level_03 640 cierre espejo: cuatro estadísticas y llaves recogidas visibles
+OK world_02_level_03 640 cierre espejo: vestuario y Pausa enteros con blanco ≥48px
+OK world_02_level_03 640 cierre espejo: cámara efectiva, lienzo y fondo sincronizados
+OK world_02_level_03 640 salida posterior: arte completo en lienzo ([P: (455.1191, 98.92061), S: (141.0723, 149.9169)])
+OK world_02_level_03 640 salida posterior: corona por debajo del HUD
+OK world_02_level_03 640 salida posterior: Diego visible de cabeza a pies
+OK world_02_level_03 640 salida posterior: consola visible sin toque superpuesto
+OK world_02_level_03 640 salida posterior: pies fuera de los botones
+OK world_02_level_03 640 salida posterior: ranuras 16.8px, llaves 14.9px, contador 12.0px efectivos
+OK world_02_level_03 640 salida posterior: texto de acción fuera de la cara de Diego
+OK world_02_level_03 640 salida posterior: cuatro estadísticas y llaves recogidas visibles
+OK world_02_level_03 640 salida posterior: vestuario y Pausa enteros con blanco ≥48px
+OK world_02_level_03 640 salida posterior: cámara efectiva, lienzo y fondo sincronizados
+OK world_02_level_03: pausa conserva la cámara
+OK world_02_level_03: retirada fuera del portón retorna al zoom propio
+OK world_02_level_03: al ampliar conserva tamaños históricos de HUD
+OK world_03_level_01: arte final, no marcador antiguo
+OK world_03_level_01 1280 llegada: arte completo en lienzo ([P: (933.3164, 295.6224), S: (291.9961, 276.2969)])
+OK world_03_level_01 1280 llegada: corona por debajo del HUD
+OK world_03_level_01 1280 llegada: Diego visible de cabeza a pies
+OK world_03_level_01 1280 llegada: consola visible sin toque superpuesto
+OK world_03_level_01 1280 llegada: pies fuera de los botones
+OK world_03_level_01 1280 llegada: cámara efectiva, lienzo y fondo sincronizados
+OK world_03_level_01 640 cierre normal: arte completo en lienzo ([P: (459.7227, 104.64), S: (151.8379, 143.6744)])
+OK world_03_level_01 640 cierre normal: corona por debajo del HUD
+OK world_03_level_01 640 cierre normal: Diego visible de cabeza a pies
+OK world_03_level_01 640 cierre normal: consola visible sin toque superpuesto
+OK world_03_level_01 640 cierre normal: pies fuera de los botones
+OK world_03_level_01 640 cierre normal: ranuras 18.2px, llaves 16.1px, contador 13.0px efectivos
+OK world_03_level_01 640 cierre normal: texto de acción fuera de la cara de Diego
+OK world_03_level_01 640 cierre normal: cuatro estadísticas y llaves recogidas visibles
+OK world_03_level_01 640 cierre normal: vestuario y Pausa enteros con blanco ≥48px
+OK world_03_level_01 640 cierre normal: cámara efectiva, lienzo y fondo sincronizados
+OK world_03_level_01 640 cierre espejo: arte completo en lienzo ([P: (459.7227, 104.64), S: (151.8379, 143.6744)])
+OK world_03_level_01 640 cierre espejo: corona por debajo del HUD
+OK world_03_level_01 640 cierre espejo: Diego visible de cabeza a pies
+OK world_03_level_01 640 cierre espejo: consola visible sin toque superpuesto
+OK world_03_level_01 640 cierre espejo: pies fuera de los botones
+OK world_03_level_01 640 cierre espejo: ranuras 18.2px, llaves 16.1px, contador 13.0px efectivos
+OK world_03_level_01 640 cierre espejo: texto de acción fuera de la cara de Diego
+OK world_03_level_01 640 cierre espejo: cuatro estadísticas y llaves recogidas visibles
+OK world_03_level_01 640 cierre espejo: vestuario y Pausa enteros con blanco ≥48px
+OK world_03_level_01 640 cierre espejo: cámara efectiva, lienzo y fondo sincronizados
+OK world_03_level_01 640 salida posterior: arte completo en lienzo ([P: (459.7227, 104.64), S: (151.8379, 143.6744)])
+OK world_03_level_01 640 salida posterior: corona por debajo del HUD
+OK world_03_level_01 640 salida posterior: Diego visible de cabeza a pies
+OK world_03_level_01 640 salida posterior: consola visible sin toque superpuesto
+OK world_03_level_01 640 salida posterior: pies fuera de los botones
+OK world_03_level_01 640 salida posterior: ranuras 18.2px, llaves 16.1px, contador 13.0px efectivos
+OK world_03_level_01 640 salida posterior: texto de acción fuera de la cara de Diego
+OK world_03_level_01 640 salida posterior: cuatro estadísticas y llaves recogidas visibles
+OK world_03_level_01 640 salida posterior: vestuario y Pausa enteros con blanco ≥48px
+OK world_03_level_01 640 salida posterior: cámara efectiva, lienzo y fondo sincronizados
+OK world_03_level_01: pausa conserva la cámara
+OK world_03_level_01: retirada fuera del portón retorna al zoom propio
+OK world_03_level_01: al ampliar conserva tamaños históricos de HUD
+OK world_03_level_02: arte final, no marcador antiguo
+OK world_03_level_02 1280 llegada: arte completo en lienzo ([P: (930.5273, 287.6224), S: (294.2656, 284.4323)])
+OK world_03_level_02 1280 llegada: corona por debajo del HUD
+OK world_03_level_02 1280 llegada: Diego visible de cabeza a pies
+OK world_03_level_02 1280 llegada: consola visible sin toque superpuesto
+OK world_03_level_02 1280 llegada: pies fuera de los botones
+OK world_03_level_02 1280 llegada: cámara efectiva, lienzo y fondo sincronizados
+OK world_03_level_02 640 cierre normal: arte completo en lienzo ([P: (458.2715, 100.48), S: (153.0176, 147.9048)])
+OK world_03_level_02 640 cierre normal: corona por debajo del HUD
+OK world_03_level_02 640 cierre normal: Diego visible de cabeza a pies
+OK world_03_level_02 640 cierre normal: consola visible sin toque superpuesto
+OK world_03_level_02 640 cierre normal: pies fuera de los botones
+OK world_03_level_02 640 cierre normal: ranuras 18.2px, llaves 16.1px, contador 13.0px efectivos
+OK world_03_level_02 640 cierre normal: texto de acción fuera de la cara de Diego
+OK world_03_level_02 640 cierre normal: cuatro estadísticas y llaves recogidas visibles
+OK world_03_level_02 640 cierre normal: vestuario y Pausa enteros con blanco ≥48px
+OK world_03_level_02 640 cierre normal: cámara efectiva, lienzo y fondo sincronizados
+OK world_03_level_02 640 cierre espejo: arte completo en lienzo ([P: (458.2715, 100.48), S: (153.0176, 147.9048)])
+OK world_03_level_02 640 cierre espejo: corona por debajo del HUD
+OK world_03_level_02 640 cierre espejo: Diego visible de cabeza a pies
+OK world_03_level_02 640 cierre espejo: consola visible sin toque superpuesto
+OK world_03_level_02 640 cierre espejo: pies fuera de los botones
+OK world_03_level_02 640 cierre espejo: ranuras 18.2px, llaves 16.1px, contador 13.0px efectivos
+OK world_03_level_02 640 cierre espejo: texto de acción fuera de la cara de Diego
+OK world_03_level_02 640 cierre espejo: cuatro estadísticas y llaves recogidas visibles
+OK world_03_level_02 640 cierre espejo: vestuario y Pausa enteros con blanco ≥48px
+OK world_03_level_02 640 cierre espejo: cámara efectiva, lienzo y fondo sincronizados
+OK world_03_level_02 640 salida posterior: arte completo en lienzo ([P: (458.2715, 100.48), S: (153.0176, 147.9048)])
+OK world_03_level_02 640 salida posterior: corona por debajo del HUD
+OK world_03_level_02 640 salida posterior: Diego visible de cabeza a pies
+OK world_03_level_02 640 salida posterior: consola visible sin toque superpuesto
+OK world_03_level_02 640 salida posterior: pies fuera de los botones
+OK world_03_level_02 640 salida posterior: ranuras 18.2px, llaves 16.1px, contador 13.0px efectivos
+OK world_03_level_02 640 salida posterior: texto de acción fuera de la cara de Diego
+OK world_03_level_02 640 salida posterior: cuatro estadísticas y llaves recogidas visibles
+OK world_03_level_02 640 salida posterior: vestuario y Pausa enteros con blanco ≥48px
+OK world_03_level_02 640 salida posterior: cámara efectiva, lienzo y fondo sincronizados
+OK world_03_level_02: pausa conserva la cámara
+OK world_03_level_02: retirada fuera del portón retorna al zoom propio
+OK world_03_level_02: al ampliar conserva tamaños históricos de HUD
+OK world_03_level_03: arte final, no marcador antiguo
+OK world_03_level_03 1280 llegada: arte completo en lienzo ([P: (923.5625, 267.6224), S: (304.707, 304.3516)])
+OK world_03_level_03 1280 llegada: corona por debajo del HUD
+OK world_03_level_03 1280 llegada: Diego visible de cabeza a pies
+OK world_03_level_03 1280 llegada: consola visible sin toque superpuesto
+OK world_03_level_03 1280 llegada: pies fuera de los botones
+OK world_03_level_03 1280 llegada: cámara efectiva, lienzo y fondo sincronizados
+OK world_03_level_03 640 cierre normal: arte completo en lienzo ([P: (464.5234, 98.96924), S: (150.0078, 149.8346)])
+OK world_03_level_03 640 cierre normal: corona por debajo del HUD
+OK world_03_level_03 640 cierre normal: Diego visible de cabeza a pies
+OK world_03_level_03 640 cierre normal: consola visible sin toque superpuesto
+OK world_03_level_03 640 cierre normal: pies fuera de los botones
+OK world_03_level_03 640 cierre normal: ranuras 17.2px, llaves 15.3px, contador 12.3px efectivos
+OK world_03_level_03 640 cierre normal: texto de acción fuera de la cara de Diego
+OK world_03_level_03 640 cierre normal: cuatro estadísticas y llaves recogidas visibles
+OK world_03_level_03 640 cierre normal: vestuario y Pausa enteros con blanco ≥48px
+OK world_03_level_03 640 cierre normal: cámara efectiva, lienzo y fondo sincronizados
+OK world_03_level_03 640 cierre espejo: arte completo en lienzo ([P: (464.5234, 98.96924), S: (150.0078, 149.8346)])
+OK world_03_level_03 640 cierre espejo: corona por debajo del HUD
+OK world_03_level_03 640 cierre espejo: Diego visible de cabeza a pies
+OK world_03_level_03 640 cierre espejo: consola visible sin toque superpuesto
+OK world_03_level_03 640 cierre espejo: pies fuera de los botones
+OK world_03_level_03 640 cierre espejo: ranuras 17.2px, llaves 15.3px, contador 12.3px efectivos
+OK world_03_level_03 640 cierre espejo: texto de acción fuera de la cara de Diego
+OK world_03_level_03 640 cierre espejo: cuatro estadísticas y llaves recogidas visibles
+OK world_03_level_03 640 cierre espejo: vestuario y Pausa enteros con blanco ≥48px
+OK world_03_level_03 640 cierre espejo: cámara efectiva, lienzo y fondo sincronizados
+OK world_03_level_03 640 salida posterior: arte completo en lienzo ([P: (464.5234, 98.96924), S: (150.0078, 149.8346)])
+OK world_03_level_03 640 salida posterior: corona por debajo del HUD
+OK world_03_level_03 640 salida posterior: Diego visible de cabeza a pies
+OK world_03_level_03 640 salida posterior: consola visible sin toque superpuesto
+OK world_03_level_03 640 salida posterior: pies fuera de los botones
+OK world_03_level_03 640 salida posterior: ranuras 17.2px, llaves 15.3px, contador 12.3px efectivos
+OK world_03_level_03 640 salida posterior: texto de acción fuera de la cara de Diego
+OK world_03_level_03 640 salida posterior: cuatro estadísticas y llaves recogidas visibles
+OK world_03_level_03 640 salida posterior: vestuario y Pausa enteros con blanco ≥48px
+OK world_03_level_03 640 salida posterior: cámara efectiva, lienzo y fondo sincronizados
+OK world_03_level_03: pausa conserva la cámara
+OK world_03_level_03: retirada fuera del portón retorna al zoom propio
+OK world_03_level_03: al ampliar conserva tamaños históricos de HUD
+OK world_04_level_01: arte final, no marcador antiguo
+OK world_04_level_01 1280 llegada: arte completo en lienzo ([P: (901.6621, 296.6224), S: (270.4746, 275.0455)])
+OK world_04_level_01 1280 llegada: corona por debajo del HUD
+OK world_04_level_01 1280 llegada: Diego visible de cabeza a pies
+OK world_04_level_01 1280 llegada: consola visible sin toque superpuesto
+OK world_04_level_01 1280 llegada: pies fuera de los botones
+OK world_04_level_01 1280 llegada: cámara efectiva, lienzo y fondo sincronizados
+OK world_04_level_01 640 cierre normal: arte completo en lienzo ([P: (435.4932, 99.16217), S: (146.2031, 148.6732)])
+OK world_04_level_01 640 cierre normal: corona por debajo del HUD
+OK world_04_level_01 640 cierre normal: Diego visible de cabeza a pies
+OK world_04_level_01 640 cierre normal: consola visible sin toque superpuesto
+OK world_04_level_01 640 cierre normal: pies fuera de los botones
+OK world_04_level_01 640 cierre normal: ranuras 18.9px, llaves 16.8px, contador 13.5px efectivos
+OK world_04_level_01 640 cierre normal: texto de acción fuera de la cara de Diego
+OK world_04_level_01 640 cierre normal: cuatro estadísticas y llaves recogidas visibles
+OK world_04_level_01 640 cierre normal: vestuario y Pausa enteros con blanco ≥48px
+OK world_04_level_01 640 cierre normal: cámara efectiva, lienzo y fondo sincronizados
+OK world_04_level_01 640 cierre espejo: arte completo en lienzo ([P: (435.4932, 99.16217), S: (146.2031, 148.6732)])
+OK world_04_level_01 640 cierre espejo: corona por debajo del HUD
+OK world_04_level_01 640 cierre espejo: Diego visible de cabeza a pies
+OK world_04_level_01 640 cierre espejo: consola visible sin toque superpuesto
+OK world_04_level_01 640 cierre espejo: pies fuera de los botones
+OK world_04_level_01 640 cierre espejo: ranuras 18.9px, llaves 16.8px, contador 13.5px efectivos
+OK world_04_level_01 640 cierre espejo: texto de acción fuera de la cara de Diego
+OK world_04_level_01 640 cierre espejo: cuatro estadísticas y llaves recogidas visibles
+OK world_04_level_01 640 cierre espejo: vestuario y Pausa enteros con blanco ≥48px
+OK world_04_level_01 640 cierre espejo: cámara efectiva, lienzo y fondo sincronizados
+OK world_04_level_01 640 salida posterior: arte completo en lienzo ([P: (435.4932, 99.16217), S: (146.2031, 148.6732)])
+OK world_04_level_01 640 salida posterior: corona por debajo del HUD
+OK world_04_level_01 640 salida posterior: Diego visible de cabeza a pies
+OK world_04_level_01 640 salida posterior: consola visible sin toque superpuesto
+OK world_04_level_01 640 salida posterior: pies fuera de los botones
+OK world_04_level_01 640 salida posterior: ranuras 18.9px, llaves 16.8px, contador 13.5px efectivos
+OK world_04_level_01 640 salida posterior: texto de acción fuera de la cara de Diego
+OK world_04_level_01 640 salida posterior: cuatro estadísticas y llaves recogidas visibles
+OK world_04_level_01 640 salida posterior: vestuario y Pausa enteros con blanco ≥48px
+OK world_04_level_01 640 salida posterior: cámara efectiva, lienzo y fondo sincronizados
+OK world_04_level_01: pausa conserva la cámara
+OK world_04_level_01: retirada fuera del portón retorna al zoom propio
+OK world_04_level_01: al ampliar conserva tamaños históricos de HUD
+OK world_04_level_02: arte final, no marcador antiguo
+OK world_04_level_02 1280 llegada: arte completo en lienzo ([P: (895.0449, 269.1224), S: (308.9961, 302.5455)])
+OK world_04_level_02 1280 llegada: corona por debajo del HUD
+OK world_04_level_02 1280 llegada: Diego visible de cabeza a pies
+OK world_04_level_02 1280 llegada: consola visible sin toque superpuesto
+OK world_04_level_02 1280 llegada: pies fuera de los botones
+OK world_04_level_02 1280 llegada: cámara efectiva, lienzo y fondo sincronizados
+OK world_04_level_02 640 cierre normal: arte completo en lienzo ([P: (449.6045, 98.97836), S: (152.8262, 149.6361)])
+OK world_04_level_02 640 cierre normal: corona por debajo del HUD
+OK world_04_level_02 640 cierre normal: Diego visible de cabeza a pies
+OK world_04_level_02 640 cierre normal: consola visible sin toque superpuesto
+OK world_04_level_02 640 cierre normal: pies fuera de los botones
+OK world_04_level_02 640 cierre normal: ranuras 17.3px, llaves 15.3px, contador 12.4px efectivos
+OK world_04_level_02 640 cierre normal: texto de acción fuera de la cara de Diego
+OK world_04_level_02 640 cierre normal: cuatro estadísticas y llaves recogidas visibles
+OK world_04_level_02 640 cierre normal: vestuario y Pausa enteros con blanco ≥48px
+OK world_04_level_02 640 cierre normal: cámara efectiva, lienzo y fondo sincronizados
+OK world_04_level_02 640 cierre espejo: arte completo en lienzo ([P: (449.6045, 98.97836), S: (152.8262, 149.6361)])
+OK world_04_level_02 640 cierre espejo: corona por debajo del HUD
+OK world_04_level_02 640 cierre espejo: Diego visible de cabeza a pies
+OK world_04_level_02 640 cierre espejo: consola visible sin toque superpuesto
+OK world_04_level_02 640 cierre espejo: pies fuera de los botones
+OK world_04_level_02 640 cierre espejo: ranuras 17.3px, llaves 15.3px, contador 12.4px efectivos
+OK world_04_level_02 640 cierre espejo: texto de acción fuera de la cara de Diego
+OK world_04_level_02 640 cierre espejo: cuatro estadísticas y llaves recogidas visibles
+OK world_04_level_02 640 cierre espejo: vestuario y Pausa enteros con blanco ≥48px
+OK world_04_level_02 640 cierre espejo: cámara efectiva, lienzo y fondo sincronizados
+OK world_04_level_02 640 salida posterior: arte completo en lienzo ([P: (449.6045, 98.97836), S: (152.8262, 149.6361)])
+OK world_04_level_02 640 salida posterior: corona por debajo del HUD
+OK world_04_level_02 640 salida posterior: Diego visible de cabeza a pies
+OK world_04_level_02 640 salida posterior: consola visible sin toque superpuesto
+OK world_04_level_02 640 salida posterior: pies fuera de los botones
+OK world_04_level_02 640 salida posterior: ranuras 17.3px, llaves 15.3px, contador 12.4px efectivos
+OK world_04_level_02 640 salida posterior: texto de acción fuera de la cara de Diego
+OK world_04_level_02 640 salida posterior: cuatro estadísticas y llaves recogidas visibles
+OK world_04_level_02 640 salida posterior: vestuario y Pausa enteros con blanco ≥48px
+OK world_04_level_02 640 salida posterior: cámara efectiva, lienzo y fondo sincronizados
+OK world_04_level_02: pausa conserva la cámara
+OK world_04_level_02: retirada fuera del portón retorna al zoom propio
+OK world_04_level_02: al ampliar conserva tamaños históricos de HUD
+OK world_04_level_03: arte final, no marcador antiguo
+OK world_04_level_03 1280 llegada: arte completo en lienzo ([P: (891.9102, 268.6224), S: (299.8652, 303.311)])
+OK world_04_level_03 1280 llegada: corona por debajo del HUD
+OK world_04_level_03 1280 llegada: Diego visible de cabeza a pies
+OK world_04_level_03 1280 llegada: consola visible sin toque superpuesto
+OK world_04_level_03 1280 llegada: pies fuera de los botones
+OK world_04_level_03 1280 llegada: cámara efectiva, lienzo y fondo sincronizados
+OK world_04_level_03 640 cierre normal: arte completo en lienzo ([P: (448.3506, 98.97531), S: (148.082, 149.7832)])
+OK world_04_level_03 640 cierre normal: corona por debajo del HUD
+OK world_04_level_03 640 cierre normal: Diego visible de cabeza a pies
+OK world_04_level_03 640 cierre normal: consola visible sin toque superpuesto
+OK world_04_level_03 640 cierre normal: pies fuera de los botones
+OK world_04_level_03 640 cierre normal: ranuras 17.3px, llaves 15.3px, contador 12.3px efectivos
+OK world_04_level_03 640 cierre normal: texto de acción fuera de la cara de Diego
+OK world_04_level_03 640 cierre normal: cuatro estadísticas y llaves recogidas visibles
+OK world_04_level_03 640 cierre normal: vestuario y Pausa enteros con blanco ≥48px
+OK world_04_level_03 640 cierre normal: cámara efectiva, lienzo y fondo sincronizados
+OK world_04_level_03 640 cierre espejo: arte completo en lienzo ([P: (448.3506, 98.97531), S: (148.082, 149.7832)])
+OK world_04_level_03 640 cierre espejo: corona por debajo del HUD
+OK world_04_level_03 640 cierre espejo: Diego visible de cabeza a pies
+OK world_04_level_03 640 cierre espejo: consola visible sin toque superpuesto
+OK world_04_level_03 640 cierre espejo: pies fuera de los botones
+OK world_04_level_03 640 cierre espejo: ranuras 17.3px, llaves 15.3px, contador 12.3px efectivos
+OK world_04_level_03 640 cierre espejo: texto de acción fuera de la cara de Diego
+OK world_04_level_03 640 cierre espejo: cuatro estadísticas y llaves recogidas visibles
+OK world_04_level_03 640 cierre espejo: vestuario y Pausa enteros con blanco ≥48px
+OK world_04_level_03 640 cierre espejo: cámara efectiva, lienzo y fondo sincronizados
+OK world_04_level_03 640 salida posterior: arte completo en lienzo ([P: (448.3506, 98.97531), S: (148.082, 149.7832)])
+OK world_04_level_03 640 salida posterior: corona por debajo del HUD
+OK world_04_level_03 640 salida posterior: Diego visible de cabeza a pies
+OK world_04_level_03 640 salida posterior: consola visible sin toque superpuesto
+OK world_04_level_03 640 salida posterior: pies fuera de los botones
+OK world_04_level_03 640 salida posterior: ranuras 17.3px, llaves 15.3px, contador 12.3px efectivos
+OK world_04_level_03 640 salida posterior: texto de acción fuera de la cara de Diego
+OK world_04_level_03 640 salida posterior: cuatro estadísticas y llaves recogidas visibles
+OK world_04_level_03 640 salida posterior: vestuario y Pausa enteros con blanco ≥48px
+OK world_04_level_03 640 salida posterior: cámara efectiva, lienzo y fondo sincronizados
+OK world_04_level_03: pausa conserva la cámara
+OK world_04_level_03: retirada fuera del portón retorna al zoom propio
+OK world_04_level_03: al ampliar conserva tamaños históricos de HUD
+OK world_05_level_01: arte final, no marcador antiguo
+OK world_05_level_01 1280 llegada: arte completo en lienzo ([P: (891.5742, 287.0037), S: (290.4023, 284.6187)])
+OK world_05_level_01 1280 llegada: corona por debajo del HUD
+OK world_05_level_01 1280 llegada: Diego visible de cabeza a pies
+OK world_05_level_01 1280 llegada: consola visible sin toque superpuesto
+OK world_05_level_01 1280 llegada: pies fuera de los botones
+OK world_05_level_01 1280 llegada: cámara efectiva, lienzo y fondo sincronizados
+OK world_05_level_01 640 cierre normal: arte completo en lienzo ([P: (436.6484, 99.0941), S: (152.0332, 149.0059)])
+OK world_05_level_01 640 cierre normal: corona por debajo del HUD
+OK world_05_level_01 640 cierre normal: Diego visible de cabeza a pies
+OK world_05_level_01 640 cierre normal: consola visible sin toque superpuesto
+OK world_05_level_01 640 cierre normal: pies fuera de los botones
+OK world_05_level_01 640 cierre normal: ranuras 18.3px, llaves 16.2px, contador 13.1px efectivos
+OK world_05_level_01 640 cierre normal: texto de acción fuera de la cara de Diego
+OK world_05_level_01 640 cierre normal: cuatro estadísticas y llaves recogidas visibles
+OK world_05_level_01 640 cierre normal: vestuario y Pausa enteros con blanco ≥48px
+OK world_05_level_01 640 cierre normal: cámara efectiva, lienzo y fondo sincronizados
+OK world_05_level_01 640 cierre espejo: arte completo en lienzo ([P: (436.6484, 99.0941), S: (152.0332, 149.0059)])
+OK world_05_level_01 640 cierre espejo: corona por debajo del HUD
+OK world_05_level_01 640 cierre espejo: Diego visible de cabeza a pies
+OK world_05_level_01 640 cierre espejo: consola visible sin toque superpuesto
+OK world_05_level_01 640 cierre espejo: pies fuera de los botones
+OK world_05_level_01 640 cierre espejo: ranuras 18.3px, llaves 16.2px, contador 13.1px efectivos
+OK world_05_level_01 640 cierre espejo: texto de acción fuera de la cara de Diego
+OK world_05_level_01 640 cierre espejo: cuatro estadísticas y llaves recogidas visibles
+OK world_05_level_01 640 cierre espejo: vestuario y Pausa enteros con blanco ≥48px
+OK world_05_level_01 640 cierre espejo: cámara efectiva, lienzo y fondo sincronizados
+OK world_05_level_01 640 salida posterior: arte completo en lienzo ([P: (436.6484, 99.0941), S: (152.0332, 149.0059)])
+OK world_05_level_01 640 salida posterior: corona por debajo del HUD
+OK world_05_level_01 640 salida posterior: Diego visible de cabeza a pies
+OK world_05_level_01 640 salida posterior: consola visible sin toque superpuesto
+OK world_05_level_01 640 salida posterior: pies fuera de los botones
+OK world_05_level_01 640 salida posterior: ranuras 18.3px, llaves 16.2px, contador 13.1px efectivos
+OK world_05_level_01 640 salida posterior: texto de acción fuera de la cara de Diego
+OK world_05_level_01 640 salida posterior: cuatro estadísticas y llaves recogidas visibles
+OK world_05_level_01 640 salida posterior: vestuario y Pausa enteros con blanco ≥48px
+OK world_05_level_01 640 salida posterior: cámara efectiva, lienzo y fondo sincronizados
+OK world_05_level_01: pausa conserva la cámara
+OK world_05_level_01: retirada fuera del portón retorna al zoom propio
+OK world_05_level_01: al ampliar conserva tamaños históricos de HUD
+OK world_05_level_02: arte final, no marcador antiguo
+OK world_05_level_02 1280 llegada: arte completo en lienzo ([P: (886.3477, 275.6224), S: (297.6289, 296.0)])
+OK world_05_level_02 1280 llegada: corona por debajo del HUD
+OK world_05_level_02 1280 llegada: Diego visible de cabeza a pies
+OK world_05_level_02 1280 llegada: consola visible sin toque superpuesto
+OK world_05_level_02 1280 llegada: pies fuera de los botones
+OK world_05_level_02 1280 llegada: cámara efectiva, lienzo y fondo sincronizados
+OK world_05_level_02 640 cierre normal: arte completo en lienzo ([P: (441.3105, 99.01892), S: (150.2246, 149.4006)])
+OK world_05_level_02 640 cierre normal: corona por debajo del HUD
+OK world_05_level_02 640 cierre normal: Diego visible de cabeza a pies
+OK world_05_level_02 640 cierre normal: consola visible sin toque superpuesto
+OK world_05_level_02 640 cierre normal: pies fuera de los botones
+OK world_05_level_02 640 cierre normal: ranuras 17.7px, llaves 15.6px, contador 12.6px efectivos
+OK world_05_level_02 640 cierre normal: texto de acción fuera de la cara de Diego
+OK world_05_level_02 640 cierre normal: cuatro estadísticas y llaves recogidas visibles
+OK world_05_level_02 640 cierre normal: vestuario y Pausa enteros con blanco ≥48px
+OK world_05_level_02 640 cierre normal: cámara efectiva, lienzo y fondo sincronizados
+OK world_05_level_02 640 cierre espejo: arte completo en lienzo ([P: (441.3105, 99.01892), S: (150.2246, 149.4006)])
+OK world_05_level_02 640 cierre espejo: corona por debajo del HUD
+OK world_05_level_02 640 cierre espejo: Diego visible de cabeza a pies
+OK world_05_level_02 640 cierre espejo: consola visible sin toque superpuesto
+OK world_05_level_02 640 cierre espejo: pies fuera de los botones
+OK world_05_level_02 640 cierre espejo: ranuras 17.7px, llaves 15.6px, contador 12.6px efectivos
+OK world_05_level_02 640 cierre espejo: texto de acción fuera de la cara de Diego
+OK world_05_level_02 640 cierre espejo: cuatro estadísticas y llaves recogidas visibles
+OK world_05_level_02 640 cierre espejo: vestuario y Pausa enteros con blanco ≥48px
+OK world_05_level_02 640 cierre espejo: cámara efectiva, lienzo y fondo sincronizados
+OK world_05_level_02 640 salida posterior: arte completo en lienzo ([P: (441.3105, 99.01892), S: (150.2246, 149.4006)])
+OK world_05_level_02 640 salida posterior: corona por debajo del HUD
+OK world_05_level_02 640 salida posterior: Diego visible de cabeza a pies
+OK world_05_level_02 640 salida posterior: consola visible sin toque superpuesto
+OK world_05_level_02 640 salida posterior: pies fuera de los botones
+OK world_05_level_02 640 salida posterior: ranuras 17.7px, llaves 15.6px, contador 12.6px efectivos
+OK world_05_level_02 640 salida posterior: texto de acción fuera de la cara de Diego
+OK world_05_level_02 640 salida posterior: cuatro estadísticas y llaves recogidas visibles
+OK world_05_level_02 640 salida posterior: vestuario y Pausa enteros con blanco ≥48px
+OK world_05_level_02 640 salida posterior: cámara efectiva, lienzo y fondo sincronizados
+OK world_05_level_02: pausa conserva la cámara
+OK world_05_level_02: retirada fuera del portón retorna al zoom propio
+OK world_05_level_02: al ampliar conserva tamaños históricos de HUD
+OK world_05_level_03: arte final, no marcador antiguo
+OK world_05_level_03 1280 llegada: arte completo en lienzo ([P: (883.2148, 260.8855), S: (299.1445, 310.737)])
+OK world_05_level_03 1280 llegada: corona por debajo del HUD
+OK world_05_level_03 1280 llegada: Diego visible de cabeza a pies
+OK world_05_level_03 1280 llegada: consola visible sin toque superpuesto
+OK world_05_level_03 1280 llegada: pies fuera de los botones
+OK world_05_level_03 1280 llegada: cámara efectiva, lienzo y fondo sincronizados
+OK world_05_level_03 640 cierre normal: arte completo en lienzo ([P: (448.625, 98.92923), S: (144.2812, 149.8715)])
+OK world_05_level_03 640 cierre normal: corona por debajo del HUD
+OK world_05_level_03 640 cierre normal: Diego visible de cabeza a pies
+OK world_05_level_03 640 cierre normal: consola visible sin toque superpuesto
+OK world_05_level_03 640 cierre normal: pies fuera de los botones
+OK world_05_level_03 640 cierre normal: ranuras 16.9px, llaves 15.0px, contador 12.1px efectivos
+OK world_05_level_03 640 cierre normal: texto de acción fuera de la cara de Diego
+OK world_05_level_03 640 cierre normal: cuatro estadísticas y llaves recogidas visibles
+OK world_05_level_03 640 cierre normal: vestuario y Pausa enteros con blanco ≥48px
+OK world_05_level_03 640 cierre normal: cámara efectiva, lienzo y fondo sincronizados
+OK world_05_level_03 640 cierre espejo: arte completo en lienzo ([P: (448.625, 98.92923), S: (144.2812, 149.8715)])
+OK world_05_level_03 640 cierre espejo: corona por debajo del HUD
+OK world_05_level_03 640 cierre espejo: Diego visible de cabeza a pies
+OK world_05_level_03 640 cierre espejo: consola visible sin toque superpuesto
+OK world_05_level_03 640 cierre espejo: pies fuera de los botones
+OK world_05_level_03 640 cierre espejo: ranuras 16.9px, llaves 15.0px, contador 12.1px efectivos
+OK world_05_level_03 640 cierre espejo: texto de acción fuera de la cara de Diego
+OK world_05_level_03 640 cierre espejo: cuatro estadísticas y llaves recogidas visibles
+OK world_05_level_03 640 cierre espejo: vestuario y Pausa enteros con blanco ≥48px
+OK world_05_level_03 640 cierre espejo: cámara efectiva, lienzo y fondo sincronizados
+OK world_05_level_03 640 salida posterior: arte completo en lienzo ([P: (448.625, 98.92923), S: (144.2812, 149.8715)])
+OK world_05_level_03 640 salida posterior: corona por debajo del HUD
+OK world_05_level_03 640 salida posterior: Diego visible de cabeza a pies
+OK world_05_level_03 640 salida posterior: consola visible sin toque superpuesto
+OK world_05_level_03 640 salida posterior: pies fuera de los botones
+OK world_05_level_03 640 salida posterior: ranuras 16.9px, llaves 15.0px, contador 12.1px efectivos
+OK world_05_level_03 640 salida posterior: texto de acción fuera de la cara de Diego
+OK world_05_level_03 640 salida posterior: cuatro estadísticas y llaves recogidas visibles
+OK world_05_level_03 640 salida posterior: vestuario y Pausa enteros con blanco ≥48px
+OK world_05_level_03 640 salida posterior: cámara efectiva, lienzo y fondo sincronizados
+OK world_05_level_03: pausa conserva la cámara
+OK world_05_level_03: retirada fuera del portón retorna al zoom propio
+OK world_05_level_03: al ampliar conserva tamaños históricos de HUD
+OK world_06_level_01: arte final, no marcador antiguo
+OK world_06_level_01 1280 llegada: arte completo en lienzo ([P: (923.6641, 296.6224), S: (291.0078, 275.0)])
+OK world_06_level_01 1280 llegada: corona por debajo del HUD
+OK world_06_level_01 1280 llegada: Diego visible de cabeza a pies
+OK world_06_level_01 1280 llegada: consola visible sin toque superpuesto
+OK world_06_level_01 1280 llegada: pies fuera de los botones
+OK world_06_level_01 1280 llegada: cámara efectiva, lienzo y fondo sincronizados
+OK world_06_level_01 640 cierre normal: arte completo en lienzo ([P: (447.3867, 99.16217), S: (157.3008, 148.6486)])
+OK world_06_level_01 640 cierre normal: corona por debajo del HUD
+OK world_06_level_01 640 cierre normal: Diego visible de cabeza a pies
+OK world_06_level_01 640 cierre normal: consola visible sin toque superpuesto
+OK world_06_level_01 640 cierre normal: pies fuera de los botones
+OK world_06_level_01 640 cierre normal: ranuras 18.9px, llaves 16.8px, contador 13.5px efectivos
+OK world_06_level_01 640 cierre normal: texto de acción fuera de la cara de Diego
+OK world_06_level_01 640 cierre normal: cuatro estadísticas y llaves recogidas visibles
+OK world_06_level_01 640 cierre normal: vestuario y Pausa enteros con blanco ≥48px
+OK world_06_level_01 640 cierre normal: cámara efectiva, lienzo y fondo sincronizados
+OK world_06_level_01 640 cierre espejo: arte completo en lienzo ([P: (447.3867, 99.16217), S: (157.3008, 148.6486)])
+OK world_06_level_01 640 cierre espejo: corona por debajo del HUD
+OK world_06_level_01 640 cierre espejo: Diego visible de cabeza a pies
+OK world_06_level_01 640 cierre espejo: consola visible sin toque superpuesto
+OK world_06_level_01 640 cierre espejo: pies fuera de los botones
+OK world_06_level_01 640 cierre espejo: ranuras 18.9px, llaves 16.8px, contador 13.5px efectivos
+OK world_06_level_01 640 cierre espejo: texto de acción fuera de la cara de Diego
+OK world_06_level_01 640 cierre espejo: cuatro estadísticas y llaves recogidas visibles
+OK world_06_level_01 640 cierre espejo: vestuario y Pausa enteros con blanco ≥48px
+OK world_06_level_01 640 cierre espejo: cámara efectiva, lienzo y fondo sincronizados
+OK world_06_level_01 640 salida posterior: arte completo en lienzo ([P: (447.3867, 99.16217), S: (157.3008, 148.6486)])
+OK world_06_level_01 640 salida posterior: corona por debajo del HUD
+OK world_06_level_01 640 salida posterior: Diego visible de cabeza a pies
+OK world_06_level_01 640 salida posterior: consola visible sin toque superpuesto
+OK world_06_level_01 640 salida posterior: pies fuera de los botones
+OK world_06_level_01 640 salida posterior: ranuras 18.9px, llaves 16.8px, contador 13.5px efectivos
+OK world_06_level_01 640 salida posterior: texto de acción fuera de la cara de Diego
+OK world_06_level_01 640 salida posterior: cuatro estadísticas y llaves recogidas visibles
+OK world_06_level_01 640 salida posterior: vestuario y Pausa enteros con blanco ≥48px
+OK world_06_level_01 640 salida posterior: cámara efectiva, lienzo y fondo sincronizados
+OK world_06_level_01: pausa conserva la cámara
+OK world_06_level_01: retirada fuera del portón retorna al zoom propio
+OK world_06_level_01: al ampliar conserva tamaños históricos de HUD
+OK world_06_level_02: arte final, no marcador antiguo
+OK world_06_level_02 1280 llegada: arte completo en lienzo ([P: (919.1367, 283.6224), S: (285.0625, 288.0)])
+OK world_06_level_02 1280 llegada: corona por debajo del HUD
+OK world_06_level_02 1280 llegada: Diego visible de cabeza a pies
+OK world_06_level_02 1280 llegada: consola visible sin toque superpuesto
+OK world_06_level_02 1280 llegada: pies fuera de los botones
+OK world_06_level_02 1280 llegada: cámara efectiva, lienzo y fondo sincronizados
+OK world_06_level_02 640 cierre normal: arte completo en lienzo ([P: (453.1445, 99.07118), S: (147.6055, 149.1262)])
+OK world_06_level_02 640 cierre normal: corona por debajo del HUD
+OK world_06_level_02 640 cierre normal: Diego visible de cabeza a pies
+OK world_06_level_02 640 cierre normal: consola visible sin toque superpuesto
+OK world_06_level_02 640 cierre normal: pies fuera de los botones
+OK world_06_level_02 640 cierre normal: ranuras 18.1px, llaves 16.1px, contador 12.9px efectivos
+OK world_06_level_02 640 cierre normal: texto de acción fuera de la cara de Diego
+OK world_06_level_02 640 cierre normal: cuatro estadísticas y llaves recogidas visibles
+OK world_06_level_02 640 cierre normal: vestuario y Pausa enteros con blanco ≥48px
+OK world_06_level_02 640 cierre normal: cámara efectiva, lienzo y fondo sincronizados
+OK world_06_level_02 640 cierre espejo: arte completo en lienzo ([P: (453.1445, 99.07118), S: (147.6055, 149.1262)])
+OK world_06_level_02 640 cierre espejo: corona por debajo del HUD
+OK world_06_level_02 640 cierre espejo: Diego visible de cabeza a pies
+OK world_06_level_02 640 cierre espejo: consola visible sin toque superpuesto
+OK world_06_level_02 640 cierre espejo: pies fuera de los botones
+OK world_06_level_02 640 cierre espejo: ranuras 18.1px, llaves 16.1px, contador 12.9px efectivos
+OK world_06_level_02 640 cierre espejo: texto de acción fuera de la cara de Diego
+OK world_06_level_02 640 cierre espejo: cuatro estadísticas y llaves recogidas visibles
+OK world_06_level_02 640 cierre espejo: vestuario y Pausa enteros con blanco ≥48px
+OK world_06_level_02 640 cierre espejo: cámara efectiva, lienzo y fondo sincronizados
+OK world_06_level_02 640 salida posterior: arte completo en lienzo ([P: (453.1445, 99.07118), S: (147.6055, 149.1262)])
+OK world_06_level_02 640 salida posterior: corona por debajo del HUD
+OK world_06_level_02 640 salida posterior: Diego visible de cabeza a pies
+OK world_06_level_02 640 salida posterior: consola visible sin toque superpuesto
+OK world_06_level_02 640 salida posterior: pies fuera de los botones
+OK world_06_level_02 640 salida posterior: ranuras 18.1px, llaves 16.1px, contador 12.9px efectivos
+OK world_06_level_02 640 salida posterior: texto de acción fuera de la cara de Diego
+OK world_06_level_02 640 salida posterior: cuatro estadísticas y llaves recogidas visibles
+OK world_06_level_02 640 salida posterior: vestuario y Pausa enteros con blanco ≥48px
+OK world_06_level_02 640 salida posterior: cámara efectiva, lienzo y fondo sincronizados
+OK world_06_level_02: pausa conserva la cámara
+OK world_06_level_02: retirada fuera del portón retorna al zoom propio
+OK world_06_level_02: al ampliar conserva tamaños históricos de HUD
+OK world_06_level_03: arte final, no marcador antiguo
+OK world_06_level_03 1280 llegada: arte completo en lienzo ([P: (914.6055, 270.6224), S: (302.8359, 301.0)])
+OK world_06_level_03 1280 llegada: corona por debajo del HUD
+OK world_06_level_03 1280 llegada: Diego visible de cabeza a pies
+OK world_06_level_03 1280 llegada: consola visible sin toque superpuesto
+OK world_06_level_03 1280 llegada: pies fuera de los botones
+OK world_06_level_03 1280 llegada: cámara efectiva, lienzo y fondo sincronizados
+OK world_06_level_03 640 cierre normal: arte completo en lienzo ([P: (458.4375, 98.98756), S: (150.4766, 149.5652)])
+OK world_06_level_03 640 cierre normal: corona por debajo del HUD
+OK world_06_level_03 640 cierre normal: Diego visible de cabeza a pies
+OK world_06_level_03 640 cierre normal: consola visible sin toque superpuesto
+OK world_06_level_03 640 cierre normal: pies fuera de los botones
+OK world_06_level_03 640 cierre normal: ranuras 17.4px, llaves 15.4px, contador 12.4px efectivos
+OK world_06_level_03 640 cierre normal: texto de acción fuera de la cara de Diego
+OK world_06_level_03 640 cierre normal: cuatro estadísticas y llaves recogidas visibles
+OK world_06_level_03 640 cierre normal: vestuario y Pausa enteros con blanco ≥48px
+OK world_06_level_03 640 cierre normal: cámara efectiva, lienzo y fondo sincronizados
+OK world_06_level_03 640 cierre espejo: arte completo en lienzo ([P: (458.4375, 98.98756), S: (150.4766, 149.5652)])
+OK world_06_level_03 640 cierre espejo: corona por debajo del HUD
+OK world_06_level_03 640 cierre espejo: Diego visible de cabeza a pies
+OK world_06_level_03 640 cierre espejo: consola visible sin toque superpuesto
+OK world_06_level_03 640 cierre espejo: pies fuera de los botones
+OK world_06_level_03 640 cierre espejo: ranuras 17.4px, llaves 15.4px, contador 12.4px efectivos
+OK world_06_level_03 640 cierre espejo: texto de acción fuera de la cara de Diego
+OK world_06_level_03 640 cierre espejo: cuatro estadísticas y llaves recogidas visibles
+OK world_06_level_03 640 cierre espejo: vestuario y Pausa enteros con blanco ≥48px
+OK world_06_level_03 640 cierre espejo: cámara efectiva, lienzo y fondo sincronizados
+OK world_06_level_03 640 salida posterior: arte completo en lienzo ([P: (458.4375, 98.98756), S: (150.4766, 149.5652)])
+OK world_06_level_03 640 salida posterior: corona por debajo del HUD
+OK world_06_level_03 640 salida posterior: Diego visible de cabeza a pies
+OK world_06_level_03 640 salida posterior: consola visible sin toque superpuesto
+OK world_06_level_03 640 salida posterior: pies fuera de los botones
+OK world_06_level_03 640 salida posterior: ranuras 17.4px, llaves 15.4px, contador 12.4px efectivos
+OK world_06_level_03 640 salida posterior: texto de acción fuera de la cara de Diego
+OK world_06_level_03 640 salida posterior: cuatro estadísticas y llaves recogidas visibles
+OK world_06_level_03 640 salida posterior: vestuario y Pausa enteros con blanco ≥48px
+OK world_06_level_03 640 salida posterior: cámara efectiva, lienzo y fondo sincronizados
+OK world_06_level_03: pausa conserva la cámara
+OK world_06_level_03: retirada fuera del portón retorna al zoom propio
+OK world_06_level_03: al ampliar conserva tamaños históricos de HUD
+OK world_07_level_01: arte final, no marcador antiguo
+OK world_07_level_01 1280 llegada: arte completo en lienzo ([P: (924.707, 291.4647), S: (292.6055, 272.0)])
+OK world_07_level_01 1280 llegada: corona por debajo del HUD
+OK world_07_level_01 1280 llegada: Diego visible de cabeza a pies
+OK world_07_level_01 1280 llegada: consola visible sin toque superpuesto
+OK world_07_level_01 1280 llegada: pies fuera de los botones
+OK world_07_level_01 1280 llegada: cámara efectiva, lienzo y fondo sincronizados
+OK world_07_level_01 640 cierre normal: arte completo en lienzo ([P: (445.9844, 99.18431), S: (159.7832, 148.5324)])
+OK world_07_level_01 640 cierre normal: corona por debajo del HUD
+OK world_07_level_01 640 cierre normal: Diego visible de cabeza a pies
+OK world_07_level_01 640 cierre normal: consola visible sin toque superpuesto
+OK world_07_level_01 640 cierre normal: pies fuera de los botones
+OK world_07_level_01 640 cierre normal: ranuras 19.1px, llaves 16.9px, contador 13.7px efectivos
+OK world_07_level_01 640 cierre normal: texto de acción fuera de la cara de Diego
+OK world_07_level_01 640 cierre normal: cuatro estadísticas y llaves recogidas visibles
+OK world_07_level_01 640 cierre normal: vestuario y Pausa enteros con blanco ≥48px
+OK world_07_level_01 640 cierre normal: cámara efectiva, lienzo y fondo sincronizados
+OK world_07_level_01 640 cierre espejo: arte completo en lienzo ([P: (445.9844, 99.18431), S: (159.7832, 148.5324)])
+OK world_07_level_01 640 cierre espejo: corona por debajo del HUD
+OK world_07_level_01 640 cierre espejo: Diego visible de cabeza a pies
+OK world_07_level_01 640 cierre espejo: consola visible sin toque superpuesto
+OK world_07_level_01 640 cierre espejo: pies fuera de los botones
+OK world_07_level_01 640 cierre espejo: ranuras 19.1px, llaves 16.9px, contador 13.7px efectivos
+OK world_07_level_01 640 cierre espejo: texto de acción fuera de la cara de Diego
+OK world_07_level_01 640 cierre espejo: cuatro estadísticas y llaves recogidas visibles
+OK world_07_level_01 640 cierre espejo: vestuario y Pausa enteros con blanco ≥48px
+OK world_07_level_01 640 cierre espejo: cámara efectiva, lienzo y fondo sincronizados
+OK world_07_level_01 640 salida posterior: arte completo en lienzo ([P: (445.9844, 99.18431), S: (159.7832, 148.5324)])
+OK world_07_level_01 640 salida posterior: corona por debajo del HUD
+OK world_07_level_01 640 salida posterior: Diego visible de cabeza a pies
+OK world_07_level_01 640 salida posterior: consola visible sin toque superpuesto
+OK world_07_level_01 640 salida posterior: pies fuera de los botones
+OK world_07_level_01 640 salida posterior: ranuras 19.1px, llaves 16.9px, contador 13.7px efectivos
+OK world_07_level_01 640 salida posterior: texto de acción fuera de la cara de Diego
+OK world_07_level_01 640 salida posterior: cuatro estadísticas y llaves recogidas visibles
+OK world_07_level_01 640 salida posterior: vestuario y Pausa enteros con blanco ≥48px
+OK world_07_level_01 640 salida posterior: cámara efectiva, lienzo y fondo sincronizados
+OK world_07_level_01: pausa conserva la cámara
+OK world_07_level_01: retirada fuera del portón retorna al zoom propio
+OK world_07_level_01: al ampliar conserva tamaños históricos de HUD
+OK world_07_level_02: arte final, no marcador antiguo
+OK world_07_level_02 1280 llegada: arte completo en lienzo ([P: (918.4375, 273.4647), S: (298.6445, 290.0)])
+OK world_07_level_02 1280 llegada: corona por debajo del HUD
+OK world_07_level_02 1280 llegada: Diego visible de cabeza a pies
+OK world_07_level_02 1280 llegada: consola visible sin toque superpuesto
+OK world_07_level_02 1280 llegada: pies fuera de los botones
+OK world_07_level_02 1280 llegada: cámara efectiva, lienzo y fondo sincronizados
+OK world_07_level_02 640 cierre normal: arte completo en lienzo ([P: (453.9863, 99.05789), S: (153.6445, 149.1961)])
+OK world_07_level_02 640 cierre normal: corona por debajo del HUD
+OK world_07_level_02 640 cierre normal: Diego visible de cabeza a pies
+OK world_07_level_02 640 cierre normal: consola visible sin toque superpuesto
+OK world_07_level_02 640 cierre normal: pies fuera de los botones
+OK world_07_level_02 640 cierre normal: ranuras 18.0px, llaves 15.9px, contador 12.9px efectivos
+OK world_07_level_02 640 cierre normal: texto de acción fuera de la cara de Diego
+OK world_07_level_02 640 cierre normal: cuatro estadísticas y llaves recogidas visibles
+OK world_07_level_02 640 cierre normal: vestuario y Pausa enteros con blanco ≥48px
+OK world_07_level_02 640 cierre normal: cámara efectiva, lienzo y fondo sincronizados
+OK world_07_level_02 640 cierre espejo: arte completo en lienzo ([P: (453.9863, 99.05789), S: (153.6445, 149.1961)])
+OK world_07_level_02 640 cierre espejo: corona por debajo del HUD
+OK world_07_level_02 640 cierre espejo: Diego visible de cabeza a pies
+OK world_07_level_02 640 cierre espejo: consola visible sin toque superpuesto
+OK world_07_level_02 640 cierre espejo: pies fuera de los botones
+OK world_07_level_02 640 cierre espejo: ranuras 18.0px, llaves 15.9px, contador 12.9px efectivos
+OK world_07_level_02 640 cierre espejo: texto de acción fuera de la cara de Diego
+OK world_07_level_02 640 cierre espejo: cuatro estadísticas y llaves recogidas visibles
+OK world_07_level_02 640 cierre espejo: vestuario y Pausa enteros con blanco ≥48px
+OK world_07_level_02 640 cierre espejo: cámara efectiva, lienzo y fondo sincronizados
+OK world_07_level_02 640 salida posterior: arte completo en lienzo ([P: (453.9863, 99.05789), S: (153.6445, 149.1961)])
+OK world_07_level_02 640 salida posterior: corona por debajo del HUD
+OK world_07_level_02 640 salida posterior: Diego visible de cabeza a pies
+OK world_07_level_02 640 salida posterior: consola visible sin toque superpuesto
+OK world_07_level_02 640 salida posterior: pies fuera de los botones
+OK world_07_level_02 640 salida posterior: ranuras 18.0px, llaves 15.9px, contador 12.9px efectivos
+OK world_07_level_02 640 salida posterior: texto de acción fuera de la cara de Diego
+OK world_07_level_02 640 salida posterior: cuatro estadísticas y llaves recogidas visibles
+OK world_07_level_02 640 salida posterior: vestuario y Pausa enteros con blanco ≥48px
+OK world_07_level_02 640 salida posterior: cámara efectiva, lienzo y fondo sincronizados
+OK world_07_level_02: pausa conserva la cámara
+OK world_07_level_02: retirada fuera del portón retorna al zoom propio
+OK world_07_level_02: al ampliar conserva tamaños históricos de HUD
+OK world_07_level_03: arte final, no marcador antiguo
+OK world_07_level_03 1280 llegada: arte completo en lienzo ([P: (913.2148, 258.4647), S: (302.4297, 305.0)])
+OK world_07_level_03 1280 llegada: corona por debajo del HUD
+OK world_07_level_03 1280 llegada: Diego visible de cabeza a pies
+OK world_07_level_03 1280 llegada: consola visible sin toque superpuesto
+OK world_07_level_03 1280 llegada: pies fuera de los botones
+OK world_07_level_03 1280 llegada: cámara efectiva, lienzo y fondo sincronizados
+OK world_07_level_03 640 cierre normal: arte completo en lienzo ([P: (459.9824, 98.96318), S: (148.4316, 149.6933)])
+OK world_07_level_03 640 cierre normal: corona por debajo del HUD
+OK world_07_level_03 640 cierre normal: Diego visible de cabeza a pies
+OK world_07_level_03 640 cierre normal: consola visible sin toque superpuesto
+OK world_07_level_03 640 cierre normal: pies fuera de los botones
+OK world_07_level_03 640 cierre normal: ranuras 17.2px, llaves 15.2px, contador 12.3px efectivos
+OK world_07_level_03 640 cierre normal: texto de acción fuera de la cara de Diego
+OK world_07_level_03 640 cierre normal: cuatro estadísticas y llaves recogidas visibles
+OK world_07_level_03 640 cierre normal: vestuario y Pausa enteros con blanco ≥48px
+OK world_07_level_03 640 cierre normal: cámara efectiva, lienzo y fondo sincronizados
+OK world_07_level_03 640 cierre espejo: arte completo en lienzo ([P: (459.9824, 98.96318), S: (148.4316, 149.6933)])
+OK world_07_level_03 640 cierre espejo: corona por debajo del HUD
+OK world_07_level_03 640 cierre espejo: Diego visible de cabeza a pies
+OK world_07_level_03 640 cierre espejo: consola visible sin toque superpuesto
+OK world_07_level_03 640 cierre espejo: pies fuera de los botones
+OK world_07_level_03 640 cierre espejo: ranuras 17.2px, llaves 15.2px, contador 12.3px efectivos
+OK world_07_level_03 640 cierre espejo: texto de acción fuera de la cara de Diego
+OK world_07_level_03 640 cierre espejo: cuatro estadísticas y llaves recogidas visibles
+OK world_07_level_03 640 cierre espejo: vestuario y Pausa enteros con blanco ≥48px
+OK world_07_level_03 640 cierre espejo: cámara efectiva, lienzo y fondo sincronizados
+OK world_07_level_03 640 salida posterior: arte completo en lienzo ([P: (459.9824, 98.96318), S: (148.4316, 149.6933)])
+OK world_07_level_03 640 salida posterior: corona por debajo del HUD
+OK world_07_level_03 640 salida posterior: Diego visible de cabeza a pies
+OK world_07_level_03 640 salida posterior: consola visible sin toque superpuesto
+OK world_07_level_03 640 salida posterior: pies fuera de los botones
+OK world_07_level_03 640 salida posterior: ranuras 17.2px, llaves 15.2px, contador 12.3px efectivos
+OK world_07_level_03 640 salida posterior: texto de acción fuera de la cara de Diego
+OK world_07_level_03 640 salida posterior: cuatro estadísticas y llaves recogidas visibles
+OK world_07_level_03 640 salida posterior: vestuario y Pausa enteros con blanco ≥48px
+OK world_07_level_03 640 salida posterior: cámara efectiva, lienzo y fondo sincronizados
+OK world_07_level_03: pausa conserva la cámara
+OK world_07_level_03: retirada fuera del portón retorna al zoom propio
+OK world_07_level_03: al ampliar conserva tamaños históricos de HUD
+OK world_08_level_01: arte final, no marcador antiguo
+OK world_08_level_01 1280 llegada: arte completo en lienzo ([P: (886.2266, 289.6224), S: (279.8789, 282.0)])
+OK world_08_level_01 1280 llegada: corona por debajo del HUD
+OK world_08_level_01 1280 llegada: Diego visible de cabeza a pies
+OK world_08_level_01 1280 llegada: consola visible sin toque superpuesto
+OK world_08_level_01 1280 llegada: pies fuera de los botones
+OK world_08_level_01 1280 llegada: cámara efectiva, lienzo y fondo sincronizados
+OK world_08_level_01 640 cierre normal: arte completo en lienzo ([P: (432.0684, 99.11221), S: (147.791, 148.9109)])
+OK world_08_level_01 640 cierre normal: corona por debajo del HUD
+OK world_08_level_01 640 cierre normal: Diego visible de cabeza a pies
+OK world_08_level_01 640 cierre normal: consola visible sin toque superpuesto
+OK world_08_level_01 640 cierre normal: pies fuera de los botones
+OK world_08_level_01 640 cierre normal: ranuras 18.5px, llaves 16.4px, contador 13.2px efectivos
+OK world_08_level_01 640 cierre normal: texto de acción fuera de la cara de Diego
+OK world_08_level_01 640 cierre normal: cuatro estadísticas y llaves recogidas visibles
+OK world_08_level_01 640 cierre normal: vestuario y Pausa enteros con blanco ≥48px
+OK world_08_level_01 640 cierre normal: cámara efectiva, lienzo y fondo sincronizados
+OK world_08_level_01 640 cierre espejo: arte completo en lienzo ([P: (432.0684, 99.11221), S: (147.791, 148.9109)])
+OK world_08_level_01 640 cierre espejo: corona por debajo del HUD
+OK world_08_level_01 640 cierre espejo: Diego visible de cabeza a pies
+OK world_08_level_01 640 cierre espejo: consola visible sin toque superpuesto
+OK world_08_level_01 640 cierre espejo: pies fuera de los botones
+OK world_08_level_01 640 cierre espejo: ranuras 18.5px, llaves 16.4px, contador 13.2px efectivos
+OK world_08_level_01 640 cierre espejo: texto de acción fuera de la cara de Diego
+OK world_08_level_01 640 cierre espejo: cuatro estadísticas y llaves recogidas visibles
+OK world_08_level_01 640 cierre espejo: vestuario y Pausa enteros con blanco ≥48px
+OK world_08_level_01 640 cierre espejo: cámara efectiva, lienzo y fondo sincronizados
+OK world_08_level_01 640 salida posterior: arte completo en lienzo ([P: (432.0684, 99.11221), S: (147.791, 148.9109)])
+OK world_08_level_01 640 salida posterior: corona por debajo del HUD
+OK world_08_level_01 640 salida posterior: Diego visible de cabeza a pies
+OK world_08_level_01 640 salida posterior: consola visible sin toque superpuesto
+OK world_08_level_01 640 salida posterior: pies fuera de los botones
+OK world_08_level_01 640 salida posterior: ranuras 18.5px, llaves 16.4px, contador 13.2px efectivos
+OK world_08_level_01 640 salida posterior: texto de acción fuera de la cara de Diego
+OK world_08_level_01 640 salida posterior: cuatro estadísticas y llaves recogidas visibles
+OK world_08_level_01 640 salida posterior: vestuario y Pausa enteros con blanco ≥48px
+OK world_08_level_01 640 salida posterior: cámara efectiva, lienzo y fondo sincronizados
+OK world_08_level_01: pausa conserva la cámara
+OK world_08_level_01: retirada fuera del portón retorna al zoom propio
+OK world_08_level_01: al ampliar conserva tamaños históricos de HUD
+OK world_08_level_02: arte final, no marcador antiguo
+OK world_08_level_02 1280 llegada: arte completo en lienzo ([P: (886.9219, 291.6224), S: (293.9297, 280.0)])
+OK world_08_level_02 1280 llegada: corona por debajo del HUD
+OK world_08_level_02 1280 llegada: Diego visible de cabeza a pies
+OK world_08_level_02 1280 llegada: consola visible sin toque superpuesto
+OK world_08_level_02 1280 llegada: pies fuera de los botones
+OK world_08_level_02 1280 llegada: cámara efectiva, lienzo y fondo sincronizados
+OK world_08_level_02 640 cierre normal: arte completo en lienzo ([P: (431.0547, 99.12626), S: (156.2422, 148.8372)])
+OK world_08_level_02 640 cierre normal: corona por debajo del HUD
+OK world_08_level_02 640 cierre normal: Diego visible de cabeza a pies
+OK world_08_level_02 640 cierre normal: consola visible sin toque superpuesto
+OK world_08_level_02 640 cierre normal: pies fuera de los botones
+OK world_08_level_02 640 cierre normal: ranuras 18.6px, llaves 16.5px, contador 13.3px efectivos
+OK world_08_level_02 640 cierre normal: texto de acción fuera de la cara de Diego
+OK world_08_level_02 640 cierre normal: cuatro estadísticas y llaves recogidas visibles
+OK world_08_level_02 640 cierre normal: vestuario y Pausa enteros con blanco ≥48px
+OK world_08_level_02 640 cierre normal: cámara efectiva, lienzo y fondo sincronizados
+OK world_08_level_02 640 cierre espejo: arte completo en lienzo ([P: (431.0547, 99.12626), S: (156.2422, 148.8372)])
+OK world_08_level_02 640 cierre espejo: corona por debajo del HUD
+OK world_08_level_02 640 cierre espejo: Diego visible de cabeza a pies
+OK world_08_level_02 640 cierre espejo: consola visible sin toque superpuesto
+OK world_08_level_02 640 cierre espejo: pies fuera de los botones
+OK world_08_level_02 640 cierre espejo: ranuras 18.6px, llaves 16.5px, contador 13.3px efectivos
+OK world_08_level_02 640 cierre espejo: texto de acción fuera de la cara de Diego
+OK world_08_level_02 640 cierre espejo: cuatro estadísticas y llaves recogidas visibles
+OK world_08_level_02 640 cierre espejo: vestuario y Pausa enteros con blanco ≥48px
+OK world_08_level_02 640 cierre espejo: cámara efectiva, lienzo y fondo sincronizados
+OK world_08_level_02 640 salida posterior: arte completo en lienzo ([P: (431.0547, 99.12626), S: (156.2422, 148.8372)])
+OK world_08_level_02 640 salida posterior: corona por debajo del HUD
+OK world_08_level_02 640 salida posterior: Diego visible de cabeza a pies
+OK world_08_level_02 640 salida posterior: consola visible sin toque superpuesto
+OK world_08_level_02 640 salida posterior: pies fuera de los botones
+OK world_08_level_02 640 salida posterior: ranuras 18.6px, llaves 16.5px, contador 13.3px efectivos
+OK world_08_level_02 640 salida posterior: texto de acción fuera de la cara de Diego
+OK world_08_level_02 640 salida posterior: cuatro estadísticas y llaves recogidas visibles
+OK world_08_level_02 640 salida posterior: vestuario y Pausa enteros con blanco ≥48px
+OK world_08_level_02 640 salida posterior: cámara efectiva, lienzo y fondo sincronizados
+OK world_08_level_02: pausa conserva la cámara
+OK world_08_level_02: retirada fuera del portón retorna al zoom propio
+OK world_08_level_02: al ampliar conserva tamaños históricos de HUD
+OK world_08_level_03: arte final, no marcador antiguo
+OK world_08_level_03 1280 llegada: arte completo en lienzo ([P: (878.2148, 266.6224), S: (304.9453, 305.0)])
+OK world_08_level_03 1280 llegada: corona por debajo del HUD
+OK world_08_level_03 1280 llegada: Diego visible de cabeza a pies
+OK world_08_level_03 1280 llegada: consola visible sin toque superpuesto
+OK world_08_level_03 1280 llegada: pies fuera de los botones
+OK world_08_level_03 1280 llegada: cámara efectiva, lienzo y fondo sincronizados
+OK world_08_level_03 640 cierre normal: arte completo en lienzo ([P: (442.8047, 98.96318), S: (149.666, 149.6933)])
+OK world_08_level_03 640 cierre normal: corona por debajo del HUD
+OK world_08_level_03 640 cierre normal: Diego visible de cabeza a pies
+OK world_08_level_03 640 cierre normal: consola visible sin toque superpuesto
+OK world_08_level_03 640 cierre normal: pies fuera de los botones
+OK world_08_level_03 640 cierre normal: ranuras 17.2px, llaves 15.2px, contador 12.3px efectivos
+OK world_08_level_03 640 cierre normal: texto de acción fuera de la cara de Diego
+OK world_08_level_03 640 cierre normal: cuatro estadísticas y llaves recogidas visibles
+OK world_08_level_03 640 cierre normal: vestuario y Pausa enteros con blanco ≥48px
+OK world_08_level_03 640 cierre normal: cámara efectiva, lienzo y fondo sincronizados
+OK world_08_level_03 640 cierre espejo: arte completo en lienzo ([P: (442.8047, 98.96318), S: (149.666, 149.6933)])
+OK world_08_level_03 640 cierre espejo: corona por debajo del HUD
+OK world_08_level_03 640 cierre espejo: Diego visible de cabeza a pies
+OK world_08_level_03 640 cierre espejo: consola visible sin toque superpuesto
+OK world_08_level_03 640 cierre espejo: pies fuera de los botones
+OK world_08_level_03 640 cierre espejo: ranuras 17.2px, llaves 15.2px, contador 12.3px efectivos
+OK world_08_level_03 640 cierre espejo: texto de acción fuera de la cara de Diego
+OK world_08_level_03 640 cierre espejo: cuatro estadísticas y llaves recogidas visibles
+OK world_08_level_03 640 cierre espejo: vestuario y Pausa enteros con blanco ≥48px
+OK world_08_level_03 640 cierre espejo: cámara efectiva, lienzo y fondo sincronizados
+OK world_08_level_03 640 salida posterior: arte completo en lienzo ([P: (442.8047, 98.96318), S: (149.666, 149.6933)])
+OK world_08_level_03 640 salida posterior: corona por debajo del HUD
+OK world_08_level_03 640 salida posterior: Diego visible de cabeza a pies
+OK world_08_level_03 640 salida posterior: consola visible sin toque superpuesto
+OK world_08_level_03 640 salida posterior: pies fuera de los botones
+OK world_08_level_03 640 salida posterior: ranuras 17.2px, llaves 15.2px, contador 12.3px efectivos
+OK world_08_level_03 640 salida posterior: texto de acción fuera de la cara de Diego
+OK world_08_level_03 640 salida posterior: cuatro estadísticas y llaves recogidas visibles
+OK world_08_level_03 640 salida posterior: vestuario y Pausa enteros con blanco ≥48px
+OK world_08_level_03 640 salida posterior: cámara efectiva, lienzo y fondo sincronizados
+OK world_08_level_03: pausa conserva la cámara
+OK world_08_level_03: retirada fuera del portón retorna al zoom propio
+OK world_08_level_03: al ampliar conserva tamaños históricos de HUD
+OK 8-3: entrada y regreso con movimiento físico, 123 muestras
+OK 8-3: giro sin bloqueo/latigazo, escala 0.567/s, pantalla 483.6px/s, fondo 0.000px
+OK 8-3: al salir recupera zoom original sin cambiar tramo
+ENCUADRE PORTONES: 963 comprobaciones, 0 fallos

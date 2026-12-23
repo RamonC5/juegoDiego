@@ -144,13 +144,13 @@ func _journey(phase: int) -> bool:
 			"key":
 				passed = await _climb_key(int(event.index))
 				passed = check(passed, "6-%d recoge llave %d sin trasladar a Diego" % [phase, int(event.index) + 1])
-				check(stage.exit_door.is_open == (int(event.index) == 2), "La salida responde solo a las tres llaves")
+				check(not stage.exit_door.is_open and stage.exit_door.get("inserted_slots").is_empty(), "Incluso tres llaves recogidas no abren sin insertar")
 			"checkpoint":
 				passed = await _reach_checkpoint(int(event.index))
 		if not passed:
 			print("ITINERARIO detenido: ", event, " pie=", hero.position, " velocidad=", hero.velocity)
 			return false
-	return await _navigate(stage.DEFINITION.goal.x - 12.0) and stage.completed
+	return await _navigate(GATE_DRIVER.approach_x(stage)) and await GATE_DRIVER.finish(self,stage,hero,_gate_input_mode()) and stage.completed
 
 
 func _guide(target: float, limit := 1.0) -> void:
@@ -531,3 +531,7 @@ func _cross_remanso(crossing: RootSwamp) -> bool:
 			break
 	hero.controls.clear_virtual()
 	return check(high_pass and crossing.travel >= 0.998 and crossing.raft.carries(hero), "6-3 ruta del remanso supera la rama de pie y reúne los cauces") 		and await _land_on(crossing.far_bank.x + 42.0, 600.0)
+
+
+func _gate_input_mode() -> String:
+	return "virtual"

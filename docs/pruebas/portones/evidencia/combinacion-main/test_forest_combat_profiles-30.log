@@ -1,0 +1,6 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PERFILES world_01_level_01 { "lenguin": 35, "velaluz": 8, "bananeco": 2 } alturas={ 39: 30, 58: 9, 50: 5, 84: 1 }
+PERFILES world_01_level_02 { "lenguin": 25, "avellanin": 29, "bananeco": 3, "velaluz": 9 } alturas={ 39: 21, 50: 4, 54: 28, 76: 1, 68: 2, 58: 10 }
+PERFILES world_01_level_03 { "lenguin": 15, "avellanin": 15, "trompiz": 24, "bananeco": 4, "velaluz": 8 } alturas={ 39: 15, 54: 15, 49: 16, 62: 7, 106: 1, 68: 3, 58: 9 }
+ALCANCE ANATÓMICO BOSQUE: 1273 comprobaciones; 0 fallos.

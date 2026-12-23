@@ -16,6 +16,12 @@ var swimming: bool = false:
 		_virtual_swim = Vector2.ZERO
 		swimming_changed.emit(value)
 var aquatic_items: bool = false
+# El contexto del cierre se toma al empezar la pulsación; arrastrar o
+# mantener Acción desde fuera del alcance no inserta una llave al llegar.
+var gate_action_context: Callable
+var consumed_gate_action := false
+var _virtual_gate_edge := false
+var _touch_gate_edge := false
 var _held: Dictionary = {}
 var _touch_held: Dictionary = {}
 var _presses: Dictionary = {}
@@ -51,11 +57,19 @@ func set_virtual_swim_direction(value: Vector2) -> void:
 	_virtual_swim = value.limit_length() if enabled and swimming else Vector2.ZERO
 
 
+func gate_action_available() -> bool:
+	return enabled and gate_action_context.is_valid() and bool(gate_action_context.call())
+
+
 func set_virtual_action(action: StringName, down: bool) -> void:
+	if action == &"grab_throw" and down and not bool(_held.get(action, false)):
+		_virtual_gate_edge = gate_action_available()
 	_set_action(_held, _presses, action, down)
 
 
-func set_touch_action(action: StringName, down: bool) -> void:
+func set_touch_action(action: StringName, down: bool, gate_context: int = -1) -> void:
+	if action == &"grab_throw" and down and not bool(_touch_held.get(action, false)):
+		_touch_gate_edge = gate_action_available() if gate_context < 0 else bool(gate_context)
 	_set_action(_touch_held, _touch_presses, action, down)
 
 
@@ -80,10 +94,17 @@ func consume(action: StringName) -> bool:
 		if enabled and not _tap_jumps.is_empty():
 			consumed_tap_jump = _tap_jumps.pop_front()
 			return true
-	var virtual_press: bool = bool(_presses.get(action, false)) or bool(_touch_presses.get(action, false))
+	var virtual_edge := bool(_presses.get(action, false))
+	var touch_edge := bool(_touch_presses.get(action, false))
+	var virtual_press := virtual_edge or touch_edge
 	_presses.erase(action)
 	_touch_presses.erase(action)
 	var physical_press: bool = _physical_held(action) and Input.is_action_just_pressed(action)
+	if action == &"grab_throw":
+		consumed_gate_action = enabled and ((virtual_edge and _virtual_gate_edge) or
+			(touch_edge and _touch_gate_edge) or (physical_press and gate_action_available()))
+		_virtual_gate_edge = false
+		_touch_gate_edge = false
 	return enabled and (virtual_press or physical_press)
 
 
@@ -132,6 +153,8 @@ func _strength(action: StringName) -> float:
 func clear_virtual() -> void:
 	_held.clear()
 	_presses.clear()
+	_virtual_gate_edge = false
+	consumed_gate_action = false
 	_virtual_axis = 0.0
 	clear_touch()
 	virtual_reset.emit()
@@ -144,6 +167,8 @@ func clear_touch() -> void:
 	consumed_tap_jump = false
 	_touch_held.clear()
 	_touch_presses.clear()
+	_touch_gate_edge = false
+	consumed_gate_action = false
 	_touch_axis = 0.0
 	_virtual_swim = Vector2.ZERO
 
