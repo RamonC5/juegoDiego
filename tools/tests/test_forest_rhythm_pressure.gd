@@ -99,27 +99,13 @@ func _start(phase: int) -> void:
 
 func _end() -> void:
 	var leaving := main
-	# El mezclador puede conservar voces durante varios bloques. Detener
-	# primero el mapa aún vivo; al terminar las 18 escenas ya es tarde.
-	leaving.process_mode = Node.PROCESS_MODE_DISABLED
-	paused = false
-	_stop_positional_audio(leaving)
-	await CLEANUP.flush(self)
-	current_scene = null
+	# Misma retirada comprobada en las rutas de Ruinas: desvincular
+	# los streams con sus nodos vivos antes de liberar la escena.
+	await CLEANUP.retire_scene(self, leaving)
 	stage = null
 	hero = null
 	main = null
-	leaving.queue_free()
-	await process_frame
 	await step(2)
-
-func _stop_positional_audio(node: Node) -> void:
-	if node is AudioStreamPlayer2D:
-		(node as AudioStreamPlayer2D).stop()
-	elif node is AudioStreamPlayer3D:
-		(node as AudioStreamPlayer3D).stop()
-	for child in node.get_children():
-		_stop_positional_audio(child)
 
 
 func _isolate(foes: Array) -> void:
@@ -262,10 +248,10 @@ func _trompiz(running: bool, delay: int) -> void:
 			var close_top := big.position.x - hero.position.x
 			if big.action == BiomeEnemy.Action.TELL and big._turn < 0:
 				told = true
-			# La carrera ahora puede comenzar desde distancias distintas.
-			# Saltar cuando el cuerpo anunciado esté cerca, no por el
-			# reloj antiguo: el aleteo tardío no pisa accidentalmente al gigante.
-			if not jumped and told and ((big.action == BiomeEnemy.Action.STRIKE and close_top <= 164.0) or (big.action == BiomeEnemy.Action.TELL and close_top <= 138.0 and big.remaining <= 0.125)):
+			# V3: el gigante todavía puede corregir o cancelar durante TELL.
+			# Saltar al inicio físico de la embestida, no al reloj de una
+			# trayectoria hipotética: saltar antes acaba pisándolo al caer.
+			if not jumped and told and big.action == BiomeEnemy.Action.STRIKE and close_top <= 164.0:
 				if hero.is_on_floor():
 					jumped = true
 					hero.controls.request_tap_jump()

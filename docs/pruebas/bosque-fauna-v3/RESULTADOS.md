@@ -51,3 +51,24 @@ Se mantuvieron los límites de las lianas originales tras ensayar una ampliació
 ## Perfil puntual en el mismo encuadre
 
 Cinco escenas A/B de preparación, GL Compatibility Mesa llvmpipe 1280×720. Draw calls por especie, base→v3: Lengüín 108→101; Velaluz 125→106; Bananeco 99→78; Avellanín 103→84; Trompiz 115→96. Mediana 108→96. Memoria de texturas en las mismas escenas idéntica (257.152.005 bytes para las tres primeras; 273.877.035 y 276.737.891 en las restantes). Se conservan todos los raster. La cifra de CPU instantánea es variable y aumenta en algunos fotogramas bajo carga concurrente; **no** se afirma una mejora universal de rendimiento o 60 FPS en móvil. Son cinco muestras puntuales, no un perfil sostenido de teléfono.
+
+### Seguimiento CI #423 (23/12, 16:40 CET)
+
+El APK no se exportó: Linux falló 4 de 24 comprobaciones de presión (los
+saltos prematuros en 1-3 pisaban accidentalmente a Trompiz; Diego conservaba
+3 corazones, pero el contrato exige que el enemigo siga vivo). En V3 la
+preparación todavía permite reajustar/cancelar la carga: disparar el salto
+por el reloj de TELL ya no representa una maniobra válida. Se reprodujo
+con los seis retrasos/modos en Godot 4.7.2. La sonda espera el compromiso
+STRIKE y la misma distancia física de 164 px, sin editar ninguna aserción,
+inmunidad, alcance, geometría, enemigo ni control del juego.
+
+Resultado local con la sonda corregida: **24/24 a 30 y 24/24 a 60**;
+seis cruces de Trompiz por cadencia con tres corazones, recuperación
+observada, enemigo vivo y destino superado; techo y liana conservan
+los resultados. Windows #423 había terminado las 12/12 aserciones
+de liana pero salió con 0xC0000005 al cerrar el proceso; se reutiliza el
+helper de retirada de audio ya empleado en Ruinas para desasociar
+los streams mientras los nodos siguen vivos. Sin ignorar el código de
+salida; queda confirmar Windows y APK en nueva Action. Solo pruebas
+y este informe cambian; no es una nueva implementación jugable.
