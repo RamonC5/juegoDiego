@@ -1,0 +1,281 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK lenguin/39px/izquierda/esquiva: ataque viable con objetivo lejano
+OK lenguin/39px/izquierda/esquiva: aviso fijado e inocuo
+OK lenguin/39px/izquierda/esquiva: tramo de aviso comprometido completo para esta talla
+OK lenguin/39px/izquierda/esquiva: anuncio 143.00 / 143.00
+OK lenguin/39px/izquierda/esquiva: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK lenguin/39px/izquierda/esquiva: alcance físico 143.00 / 143.00 (100.0%)
+OK lenguin/39px/izquierda/impacto: ataque viable con objetivo lejano
+OK lenguin/39px/izquierda/impacto: aviso fijado e inocuo
+OK lenguin/39px/izquierda/impacto: tramo de aviso comprometido completo para esta talla
+OK lenguin/39px/izquierda/impacto: anuncio 143.00 / 143.00
+OK lenguin/39px/izquierda/impacto: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK lenguin/50px/izquierda/esquiva: ataque viable con objetivo lejano
+OK lenguin/50px/izquierda/esquiva: aviso fijado e inocuo
+OK lenguin/50px/izquierda/esquiva: tramo de aviso comprometido completo para esta talla
+OK lenguin/50px/izquierda/esquiva: anuncio 182.00 / 182.00
+OK lenguin/50px/izquierda/esquiva: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK lenguin/50px/izquierda/esquiva: alcance físico 182.00 / 182.00 (100.0%)
+OK lenguin/50px/izquierda/impacto: ataque viable con objetivo lejano
+OK lenguin/50px/izquierda/impacto: aviso fijado e inocuo
+OK lenguin/50px/izquierda/impacto: tramo de aviso comprometido completo para esta talla
+OK lenguin/50px/izquierda/impacto: anuncio 182.00 / 182.00
+OK lenguin/50px/izquierda/impacto: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK lenguin/50/-1.0: alcance físico vs habitual 127.3%
+OK lenguin/39px/derecha/esquiva: ataque viable con objetivo lejano
+OK lenguin/39px/derecha/esquiva: aviso fijado e inocuo
+OK lenguin/39px/derecha/esquiva: tramo de aviso comprometido completo para esta talla
+OK lenguin/39px/derecha/esquiva: anuncio 143.00 / 143.00
+OK lenguin/39px/derecha/esquiva: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK lenguin/39px/derecha/esquiva: alcance físico 143.00 / 143.00 (100.0%)
+OK lenguin/39px/derecha/impacto: ataque viable con objetivo lejano
+OK lenguin/39px/derecha/impacto: aviso fijado e inocuo
+OK lenguin/39px/derecha/impacto: tramo de aviso comprometido completo para esta talla
+OK lenguin/39px/derecha/impacto: anuncio 143.00 / 143.00
+OK lenguin/39px/derecha/impacto: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK lenguin/50px/derecha/esquiva: ataque viable con objetivo lejano
+OK lenguin/50px/derecha/esquiva: aviso fijado e inocuo
+OK lenguin/50px/derecha/esquiva: tramo de aviso comprometido completo para esta talla
+OK lenguin/50px/derecha/esquiva: anuncio 182.00 / 182.00
+OK lenguin/50px/derecha/esquiva: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK lenguin/50px/derecha/esquiva: alcance físico 182.00 / 182.00 (100.0%)
+OK lenguin/50px/derecha/impacto: ataque viable con objetivo lejano
+OK lenguin/50px/derecha/impacto: aviso fijado e inocuo
+OK lenguin/50px/derecha/impacto: tramo de aviso comprometido completo para esta talla
+OK lenguin/50px/derecha/impacto: anuncio 182.00 / 182.00
+OK lenguin/50px/derecha/impacto: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK lenguin/50/1.0: alcance físico vs habitual 127.3%
+OK bananeco/58px/izquierda/esquiva: ataque viable con objetivo lejano
+OK bananeco/58px/izquierda/esquiva: aviso fijado e inocuo
+OK bananeco/58px/izquierda/esquiva: tramo de aviso comprometido completo para esta talla
+OK bananeco/58px/izquierda/esquiva: anuncio 303.92 / 320.00
+OK bananeco/58px/izquierda/esquiva: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK bananeco/58px/izquierda/esquiva: alcance físico 304.31 / 320.00 (95.1%)
+OK bananeco/58px/izquierda/impacto: ataque viable con objetivo lejano
+OK bananeco/58px/izquierda/impacto: aviso fijado e inocuo
+OK bananeco/58px/izquierda/impacto: tramo de aviso comprometido completo para esta talla
+OK bananeco/58px/izquierda/impacto: anuncio 303.92 / 320.00
+OK bananeco/58px/izquierda/impacto: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK bananeco/68px/izquierda/esquiva: ataque viable con objetivo lejano
+OK bananeco/68px/izquierda/esquiva: aviso fijado e inocuo
+OK bananeco/68px/izquierda/esquiva: tramo de aviso comprometido completo para esta talla
+OK bananeco/68px/izquierda/esquiva: anuncio 366.67 / 382.00
+OK bananeco/68px/izquierda/esquiva: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK bananeco/68px/izquierda/esquiva: alcance físico 364.12 / 382.00 (95.3%)
+OK bananeco/68px/izquierda/impacto: ataque viable con objetivo lejano
+OK bananeco/68px/izquierda/impacto: aviso fijado e inocuo
+OK bananeco/68px/izquierda/impacto: tramo de aviso comprometido completo para esta talla
+OK bananeco/68px/izquierda/impacto: anuncio 366.67 / 382.00
+OK bananeco/68px/izquierda/impacto: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK bananeco/68/-1.0: alcance físico vs habitual 119.7%
+OK bananeco/84px/izquierda/esquiva: ataque viable con objetivo lejano
+OK bananeco/84px/izquierda/esquiva: aviso fijado e inocuo
+OK bananeco/84px/izquierda/esquiva: tramo de aviso comprometido completo para esta talla
+OK bananeco/84px/izquierda/esquiva: anuncio 425.59 / 440.00
+OK bananeco/84px/izquierda/esquiva: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK bananeco/84px/izquierda/esquiva: alcance físico 421.90 / 440.00 (95.9%)
+OK bananeco/84px/izquierda/impacto: ataque viable con objetivo lejano
+OK bananeco/84px/izquierda/impacto: aviso fijado e inocuo
+OK bananeco/84px/izquierda/impacto: tramo de aviso comprometido completo para esta talla
+OK bananeco/84px/izquierda/impacto: anuncio 425.59 / 440.00
+OK bananeco/84px/izquierda/impacto: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK bananeco/84/-1.0: alcance físico vs habitual 138.6%
+OK bananeco/58px/derecha/esquiva: ataque viable con objetivo lejano
+OK bananeco/58px/derecha/esquiva: aviso fijado e inocuo
+OK bananeco/58px/derecha/esquiva: tramo de aviso comprometido completo para esta talla
+OK bananeco/58px/derecha/esquiva: anuncio 303.92 / 320.00
+OK bananeco/58px/derecha/esquiva: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK bananeco/58px/derecha/esquiva: alcance físico 304.32 / 320.00 (95.1%)
+OK bananeco/58px/derecha/impacto: ataque viable con objetivo lejano
+OK bananeco/58px/derecha/impacto: aviso fijado e inocuo
+OK bananeco/58px/derecha/impacto: tramo de aviso comprometido completo para esta talla
+OK bananeco/58px/derecha/impacto: anuncio 303.92 / 320.00
+OK bananeco/58px/derecha/impacto: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK bananeco/68px/derecha/esquiva: ataque viable con objetivo lejano
+OK bananeco/68px/derecha/esquiva: aviso fijado e inocuo
+OK bananeco/68px/derecha/esquiva: tramo de aviso comprometido completo para esta talla
+OK bananeco/68px/derecha/esquiva: anuncio 366.67 / 382.00
+OK bananeco/68px/derecha/esquiva: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK bananeco/68px/derecha/esquiva: alcance físico 364.12 / 382.00 (95.3%)
+OK bananeco/68px/derecha/impacto: ataque viable con objetivo lejano
+OK bananeco/68px/derecha/impacto: aviso fijado e inocuo
+OK bananeco/68px/derecha/impacto: tramo de aviso comprometido completo para esta talla
+OK bananeco/68px/derecha/impacto: anuncio 366.67 / 382.00
+OK bananeco/68px/derecha/impacto: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK bananeco/68/1.0: alcance físico vs habitual 119.7%
+OK bananeco/84px/derecha/esquiva: ataque viable con objetivo lejano
+OK bananeco/84px/derecha/esquiva: aviso fijado e inocuo
+OK bananeco/84px/derecha/esquiva: tramo de aviso comprometido completo para esta talla
+OK bananeco/84px/derecha/esquiva: anuncio 425.59 / 440.00
+OK bananeco/84px/derecha/esquiva: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK bananeco/84px/derecha/esquiva: alcance físico 421.90 / 440.00 (95.9%)
+OK bananeco/84px/derecha/impacto: ataque viable con objetivo lejano
+OK bananeco/84px/derecha/impacto: aviso fijado e inocuo
+OK bananeco/84px/derecha/impacto: tramo de aviso comprometido completo para esta talla
+OK bananeco/84px/derecha/impacto: anuncio 425.59 / 440.00
+OK bananeco/84px/derecha/impacto: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK bananeco/84/1.0: alcance físico vs habitual 138.6%
+OK velaluz/47px/izquierda/esquiva: ataque viable con objetivo lejano
+OK velaluz/47px/izquierda/esquiva: aviso fijado e inocuo
+OK velaluz/47px/izquierda/esquiva: tramo de aviso comprometido completo para esta talla
+OK velaluz/47px/izquierda/esquiva: anuncio 225.78 / 230.00
+OK velaluz/47px/izquierda/esquiva: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK velaluz/47px/izquierda/esquiva: alcance físico 225.78 / 230.00 (98.2%)
+OK velaluz/47px/izquierda/impacto: ataque viable con objetivo lejano
+OK velaluz/47px/izquierda/impacto: aviso fijado e inocuo
+OK velaluz/47px/izquierda/impacto: tramo de aviso comprometido completo para esta talla
+OK velaluz/47px/izquierda/impacto: anuncio 225.78 / 230.00
+OK velaluz/47px/izquierda/impacto: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK velaluz/58px/izquierda/esquiva: ataque viable con objetivo lejano
+OK velaluz/58px/izquierda/esquiva: aviso fijado e inocuo
+OK velaluz/58px/izquierda/esquiva: tramo de aviso comprometido completo para esta talla
+OK velaluz/58px/izquierda/esquiva: anuncio 271.77 / 276.00
+OK velaluz/58px/izquierda/esquiva: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK velaluz/58px/izquierda/esquiva: alcance físico 271.77 / 276.00 (98.5%)
+OK velaluz/58px/izquierda/impacto: ataque viable con objetivo lejano
+OK velaluz/58px/izquierda/impacto: aviso fijado e inocuo
+OK velaluz/58px/izquierda/impacto: tramo de aviso comprometido completo para esta talla
+OK velaluz/58px/izquierda/impacto: anuncio 271.77 / 276.00
+OK velaluz/58px/izquierda/impacto: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK velaluz/58/-1.0: alcance físico vs habitual 120.4%
+OK velaluz/47px/derecha/esquiva: ataque viable con objetivo lejano
+OK velaluz/47px/derecha/esquiva: aviso fijado e inocuo
+OK velaluz/47px/derecha/esquiva: tramo de aviso comprometido completo para esta talla
+OK velaluz/47px/derecha/esquiva: anuncio 225.78 / 230.00
+OK velaluz/47px/derecha/esquiva: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK velaluz/47px/derecha/esquiva: alcance físico 225.78 / 230.00 (98.2%)
+OK velaluz/47px/derecha/impacto: ataque viable con objetivo lejano
+OK velaluz/47px/derecha/impacto: aviso fijado e inocuo
+OK velaluz/47px/derecha/impacto: tramo de aviso comprometido completo para esta talla
+OK velaluz/47px/derecha/impacto: anuncio 225.78 / 230.00
+OK velaluz/47px/derecha/impacto: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK velaluz/58px/derecha/esquiva: ataque viable con objetivo lejano
+OK velaluz/58px/derecha/esquiva: aviso fijado e inocuo
+OK velaluz/58px/derecha/esquiva: tramo de aviso comprometido completo para esta talla
+OK velaluz/58px/derecha/esquiva: anuncio 271.77 / 276.00
+OK velaluz/58px/derecha/esquiva: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK velaluz/58px/derecha/esquiva: alcance físico 271.77 / 276.00 (98.5%)
+OK velaluz/58px/derecha/impacto: ataque viable con objetivo lejano
+OK velaluz/58px/derecha/impacto: aviso fijado e inocuo
+OK velaluz/58px/derecha/impacto: tramo de aviso comprometido completo para esta talla
+OK velaluz/58px/derecha/impacto: anuncio 271.77 / 276.00
+OK velaluz/58px/derecha/impacto: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK velaluz/58/1.0: alcance físico vs habitual 120.4%
+OK avellanin/54px/izquierda/esquiva: ataque viable con objetivo lejano
+OK avellanin/54px/izquierda/esquiva: aviso fijado e inocuo
+OK avellanin/54px/izquierda/esquiva: tramo de aviso comprometido completo para esta talla
+OK avellanin/54px/izquierda/esquiva: anuncio 240.00 / 240.00
+OK avellanin/54px/izquierda/esquiva: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK avellanin/54px/izquierda/esquiva: alcance físico 240.00 / 240.00 (100.0%)
+OK avellanin/54px/izquierda/impacto: ataque viable con objetivo lejano
+OK avellanin/54px/izquierda/impacto: aviso fijado e inocuo
+OK avellanin/54px/izquierda/impacto: tramo de aviso comprometido completo para esta talla
+OK avellanin/54px/izquierda/impacto: anuncio 240.00 / 240.00
+OK avellanin/54px/izquierda/impacto: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK avellanin/76px/izquierda/esquiva: ataque viable con objetivo lejano
+OK avellanin/76px/izquierda/esquiva: aviso fijado e inocuo
+OK avellanin/76px/izquierda/esquiva: tramo de aviso comprometido completo para esta talla
+OK avellanin/76px/izquierda/esquiva: anuncio 312.00 / 312.00
+OK avellanin/76px/izquierda/esquiva: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK avellanin/76px/izquierda/esquiva: alcance físico 312.00 / 312.00 (100.0%)
+OK avellanin/76px/izquierda/impacto: ataque viable con objetivo lejano
+OK avellanin/76px/izquierda/impacto: aviso fijado e inocuo
+OK avellanin/76px/izquierda/impacto: tramo de aviso comprometido completo para esta talla
+OK avellanin/76px/izquierda/impacto: anuncio 312.00 / 312.00
+OK avellanin/76px/izquierda/impacto: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK avellanin/76/-1.0: alcance físico vs habitual 130.0%
+OK avellanin/54px/derecha/esquiva: ataque viable con objetivo lejano
+OK avellanin/54px/derecha/esquiva: aviso fijado e inocuo
+OK avellanin/54px/derecha/esquiva: tramo de aviso comprometido completo para esta talla
+OK avellanin/54px/derecha/esquiva: anuncio 240.00 / 240.00
+OK avellanin/54px/derecha/esquiva: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK avellanin/54px/derecha/esquiva: alcance físico 240.00 / 240.00 (100.0%)
+OK avellanin/54px/derecha/impacto: ataque viable con objetivo lejano
+OK avellanin/54px/derecha/impacto: aviso fijado e inocuo
+OK avellanin/54px/derecha/impacto: tramo de aviso comprometido completo para esta talla
+OK avellanin/54px/derecha/impacto: anuncio 240.00 / 240.00
+OK avellanin/54px/derecha/impacto: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK avellanin/76px/derecha/esquiva: ataque viable con objetivo lejano
+OK avellanin/76px/derecha/esquiva: aviso fijado e inocuo
+OK avellanin/76px/derecha/esquiva: tramo de aviso comprometido completo para esta talla
+OK avellanin/76px/derecha/esquiva: anuncio 312.00 / 312.00
+OK avellanin/76px/derecha/esquiva: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK avellanin/76px/derecha/esquiva: alcance físico 312.00 / 312.00 (100.0%)
+OK avellanin/76px/derecha/impacto: ataque viable con objetivo lejano
+OK avellanin/76px/derecha/impacto: aviso fijado e inocuo
+OK avellanin/76px/derecha/impacto: tramo de aviso comprometido completo para esta talla
+OK avellanin/76px/derecha/impacto: anuncio 312.00 / 312.00
+OK avellanin/76px/derecha/impacto: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK avellanin/76/1.0: alcance físico vs habitual 130.0%
+OK trompiz/49px/izquierda/esquiva: ataque viable con objetivo lejano
+OK trompiz/49px/izquierda/esquiva: aviso fijado e inocuo
+OK trompiz/49px/izquierda/esquiva: tramo de aviso comprometido completo para esta talla
+OK trompiz/49px/izquierda/esquiva: anuncio 235.00 / 235.00
+OK trompiz/49px/izquierda/esquiva: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK trompiz/49px/izquierda/esquiva: alcance físico 235.00 / 235.00 (100.0%)
+OK trompiz/49px/izquierda/impacto: ataque viable con objetivo lejano
+OK trompiz/49px/izquierda/impacto: aviso fijado e inocuo
+OK trompiz/49px/izquierda/impacto: tramo de aviso comprometido completo para esta talla
+OK trompiz/49px/izquierda/impacto: anuncio 235.00 / 235.00
+OK trompiz/49px/izquierda/impacto: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK trompiz/62px/izquierda/esquiva: ataque viable con objetivo lejano
+OK trompiz/62px/izquierda/esquiva: aviso fijado e inocuo
+OK trompiz/62px/izquierda/esquiva: tramo de aviso comprometido completo para esta talla
+OK trompiz/62px/izquierda/esquiva: anuncio 295.00 / 295.00
+OK trompiz/62px/izquierda/esquiva: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK trompiz/62px/izquierda/esquiva: alcance físico 295.00 / 295.00 (100.0%)
+OK trompiz/62px/izquierda/impacto: ataque viable con objetivo lejano
+OK trompiz/62px/izquierda/impacto: aviso fijado e inocuo
+OK trompiz/62px/izquierda/impacto: tramo de aviso comprometido completo para esta talla
+OK trompiz/62px/izquierda/impacto: anuncio 295.00 / 295.00
+OK trompiz/62px/izquierda/impacto: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK trompiz/62/-1.0: alcance físico vs habitual 125.5%
+OK trompiz/106px/izquierda/esquiva: ataque viable con objetivo lejano
+OK trompiz/106px/izquierda/esquiva: aviso fijado e inocuo
+OK trompiz/106px/izquierda/esquiva: tramo de aviso comprometido completo para esta talla
+OK trompiz/106px/izquierda/esquiva: anuncio 355.00 / 355.00
+OK trompiz/106px/izquierda/esquiva: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK trompiz/106px/izquierda/esquiva: alcance físico 355.00 / 355.00 (100.0%)
+OK trompiz/106px/izquierda/impacto: ataque viable con objetivo lejano
+OK trompiz/106px/izquierda/impacto: aviso fijado e inocuo
+OK trompiz/106px/izquierda/impacto: tramo de aviso comprometido completo para esta talla
+OK trompiz/106px/izquierda/impacto: anuncio 355.00 / 355.00
+OK trompiz/106px/izquierda/impacto: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK trompiz/106/-1.0: alcance físico vs habitual 151.1%
+OK trompiz/49px/derecha/esquiva: ataque viable con objetivo lejano
+OK trompiz/49px/derecha/esquiva: aviso fijado e inocuo
+OK trompiz/49px/derecha/esquiva: tramo de aviso comprometido completo para esta talla
+OK trompiz/49px/derecha/esquiva: anuncio 235.00 / 235.00
+OK trompiz/49px/derecha/esquiva: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK trompiz/49px/derecha/esquiva: alcance físico 235.00 / 235.00 (100.0%)
+OK trompiz/49px/derecha/impacto: ataque viable con objetivo lejano
+OK trompiz/49px/derecha/impacto: aviso fijado e inocuo
+OK trompiz/49px/derecha/impacto: tramo de aviso comprometido completo para esta talla
+OK trompiz/49px/derecha/impacto: anuncio 235.00 / 235.00
+OK trompiz/49px/derecha/impacto: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK trompiz/62px/derecha/esquiva: ataque viable con objetivo lejano
+OK trompiz/62px/derecha/esquiva: aviso fijado e inocuo
+OK trompiz/62px/derecha/esquiva: tramo de aviso comprometido completo para esta talla
+OK trompiz/62px/derecha/esquiva: anuncio 295.00 / 295.00
+OK trompiz/62px/derecha/esquiva: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK trompiz/62px/derecha/esquiva: alcance físico 295.00 / 295.00 (100.0%)
+OK trompiz/62px/derecha/impacto: ataque viable con objetivo lejano
+OK trompiz/62px/derecha/impacto: aviso fijado e inocuo
+OK trompiz/62px/derecha/impacto: tramo de aviso comprometido completo para esta talla
+OK trompiz/62px/derecha/impacto: anuncio 295.00 / 295.00
+OK trompiz/62px/derecha/impacto: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK trompiz/62/1.0: alcance físico vs habitual 125.5%
+OK trompiz/106px/derecha/esquiva: ataque viable con objetivo lejano
+OK trompiz/106px/derecha/esquiva: aviso fijado e inocuo
+OK trompiz/106px/derecha/esquiva: tramo de aviso comprometido completo para esta talla
+OK trompiz/106px/derecha/esquiva: anuncio 355.00 / 355.00
+OK trompiz/106px/derecha/esquiva: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK trompiz/106px/derecha/esquiva: alcance físico 355.00 / 355.00 (100.0%)
+OK trompiz/106px/derecha/impacto: ataque viable con objetivo lejano
+OK trompiz/106px/derecha/impacto: aviso fijado e inocuo
+OK trompiz/106px/derecha/impacto: tramo de aviso comprometido completo para esta talla
+OK trompiz/106px/derecha/impacto: anuncio 355.00 / 355.00
+OK trompiz/106px/derecha/impacto: un solo ataque; 0 corazones si esquiva / 1 corazón si permanece
+OK trompiz/106/1.0: alcance físico vs habitual 151.1%
+ALCANCE FÍSICO BOSQUE: 278 comprobaciones, 0 fallos

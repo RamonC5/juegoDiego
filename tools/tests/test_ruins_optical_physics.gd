@@ -69,12 +69,7 @@ func _load(number: int) -> void:
 
 func _close() -> void:
 	hero.controls.clear_virtual()
-	main.process_mode = Node.PROCESS_MODE_DISABLED
-	await FLUSH.flush(self)
-	current_scene = null
-	main.queue_free()
-	await step(5)
-	await process_frame
+	await FLUSH.retire_scene(self, main)
 
 
 func _walk(at: Vector2) -> bool:

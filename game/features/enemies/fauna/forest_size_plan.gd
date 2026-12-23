@@ -3,9 +3,10 @@ extends RefCounted
 ## Las plazas compactas conservan el ejemplar habitual. Las alternativas de
 ## mayor tamaño son decisiones de autoría (no azar ni otra especie). El mismo
 ## índice vuelve a tener el mismo cuerpo al reaparecer tras un farol.
+## El alcance y el aviso definitivos se calculan después, en forest_combat_profile.
 
 # Algunas plazas terrestres de aprendizaje muestran que Lengüín puede variar de
-# tamaño sin cambiar la altura baja de su lengua. No agrandamos los que ya
+# tamaño, conservando el carácter bajo de su lengua. No agrandamos los que ya
 # patrullan ramas estrechas ni el primer Lengüín que presenta su ataque.
 const MEDIUM_LENGUIN := {
 	1: [2450, 8640, 20640, 30100, 37090],

@@ -1,0 +1,7 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PRE-RETREAT world_01_level_02 seen=true action=1 locked=true remaining=0.10333332022031 enemy=(71286.38, 599.9252) actor=(71370.0, 600.0)
+TERMINAL world_01_level_02 salud entrada/final=3/3 máximo enemigo rel=-489.859375 límite=-393.0 máximo proyectil rel=-inf
+PRE-RETREAT world_01_level_03 seen=true action=1 locked=true remaining=0.10333332022031 enemy=(71179.69, 599.9252) actor=(71420.0, 600.0)
+TERMINAL world_01_level_03 salud entrada/final=3/3 máximo enemigo rel=-587.8515625 límite=-587.0 máximo proyectil rel=-476.0
+EXTERM LIVE 22 checks 0 failures

@@ -126,10 +126,7 @@ func _run() -> void:
 			check(stage.collected_keys.size() == index + 1 and not stage.exit_door.is_open and stage.exit_door.get("inserted_slots").is_empty(),
 				"Recogida automática de llave %d y estado correcto de puerta" % (index + 1))
 		check(await GATE_DRIVER.fixture_at_approach(self,stage,hero) and await GATE_DRIVER.finish(self,stage,hero) and stage.completed and LevelProgress.new(storage + ".progress").is_completed(expected), "La meta guarda la victoria independiente de %s" % expected)
-		await preload("res://tools/tests/audio_cleanup.gd").flush(self)
-		main.queue_free()
-		paused = false
-		await step(5)
+		await preload("res://tools/tests/audio_cleanup.gd").retire_scene(self, main)
 	for path in scratch_paths:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(path)

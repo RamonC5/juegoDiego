@@ -65,10 +65,7 @@ func _run() -> void:
 			_touch_event(3, drag, false)
 			_check(hero.health == 3 and not hero.controls.touch_jump_held and hero.controls.horizontal() == 0.0,
 				"el salto táctil termina con tres vidas y suelta ambas entradas")
-		await CLEAN.flush(self)
-		current_scene = null
-		main.queue_free()
-		await _step(4)
+		await CLEAN.retire_scene(self, main)
 	for suffix in ["", ".bak", ".tmp", ".collection", ".collection.bak", ".collection.tmp"]:
 		DirAccess.remove_absolute(scratch + suffix)
 	await CLEAN.flush(self)

@@ -262,7 +262,10 @@ func _trompiz(running: bool, delay: int) -> void:
 			var close_top := big.position.x - hero.position.x
 			if big.action == BiomeEnemy.Action.TELL and big._turn < 0:
 				told = true
-			if not jumped and told and (big.action == BiomeEnemy.Action.STRIKE or (big.action == BiomeEnemy.Action.TELL and big.remaining <= 0.125)):
+			# La carrera ahora puede comenzar desde distancias distintas.
+			# Saltar cuando el cuerpo anunciado esté cerca, no por el
+			# reloj antiguo: el aleteo tardío no pisa accidentalmente al gigante.
+			if not jumped and told and ((big.action == BiomeEnemy.Action.STRIKE and close_top <= 164.0) or (big.action == BiomeEnemy.Action.TELL and close_top <= 138.0 and big.remaining <= 0.125)):
 				if hero.is_on_floor():
 					jumped = true
 					hero.controls.request_tap_jump()
@@ -270,8 +273,10 @@ func _trompiz(running: bool, delay: int) -> void:
 				hero.controls.set_virtual_axis(1.0)
 			elif not told:
 				hero.controls.set_virtual_axis(1.0 if close_top > 152 else 0.0)
+			elif big.action == BiomeEnemy.Action.STRIKE:
+				hero.controls.set_virtual_axis(1.0)
 			else:
-				hero.controls.set_virtual_axis(0.75 if close_top > 114 and big.remaining >= 0.32 else 0.0)
+				hero.controls.set_virtual_axis(0.75 if close_top > 114 and big.remaining >= 0.08 else 0.0)
 		await step(1)
 		max_high = minf(max_high,hero.position.y)
 		after = after or (is_instance_valid(big) and big.action == BiomeEnemy.Action.RECOVER)

@@ -294,13 +294,9 @@ func _stop_positional_audio(node: Node) -> void:
 func _release(game: Node2D) -> void:
 	# La pausa y el drenaje de audio preceden a destruir cada escena completa.
 	# Una excepción de cierre nativa es un fallo real de CI, no se suprime.
-	game.process_mode = Node.PROCESS_MODE_DISABLED
-	_stop_positional_audio(game)
-	await CLEANUP.flush(self)
-	current_scene = null
-	game.queue_free()
-	await process_frame
-	await physics_frame
+	await CLEANUP.retire_scene(self, game)
+	# La referencia mide la escena siguiente desde el mismo límite de
+	# tick físico que el arnés histórico, no un frame de render.
 	await physics_frame
 
 

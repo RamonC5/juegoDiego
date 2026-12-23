@@ -1,0 +1,87 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "id": "alcance_anatomico_bosque",
+  "nombre": "Alcance anatómico y tiempo de reacción de las tallas",
+  "estado": "implementada",
+  "fuentes": [
+    {
+      "ruta": "docs/specs/gameplay/01-bosque-fauna-v2.md",
+      "revision": "ba9c22c307c0d91ae34cbe6c8da3b8471056b582",
+      "observacion": "Spec v2 aprobada: cinco especies, alcance efectivo por talla, percepción distinta del alcance, mayor tiempo de aviso y recuperación; no modificar plazas ni otros biomas."
+    },
+    {
+      "ruta": "docs/PROMPT_REMASTER_DEFINITIVA.md",
+      "revision": "74d5c7bd60ec57345044012be9d9acd6fbb8deb7",
+      "observacion": "Apartados 9,10,15 y19: escala física real, señales legibles, arte y física separados, pruebas y rendimiento."
+    }
+  ],
+  "objetivo": "Que los individuos grandes dispongan de un presupuesto físico de ataque mayor, con más tiempo de contrajuego. Separar visión, acercamiento y alcance, conservando el repertorio, plaza y cuerpo de las cinco especies.",
+  "dependencias": [
+    {
+      "id": "enlazar_alturas_bosque",
+      "estado": "implementada",
+      "detalle": "Mantener las dos cotas existentes de entrada, ejecución y retorno."
+    },
+    {
+      "id": "cobertura_contrapeso_bosque",
+      "estado": "implementada",
+      "detalle": "Conservar las alternativas de tronco, suelo y montura."
+    },
+    {
+      "id": "paso_red_bosque",
+      "estado": "implementada",
+      "detalle": "No cerrar la recuperación por la copa ni cambiar el gigante de posición."
+    }
+  ],
+  "controles": {
+    "tactil": "Mantener movimiento, salto, Acción y orientación espejo existentes.",
+    "teclado": "Mantener las acciones y entradas originales.",
+    "mando": "Mantener la misma configuración y acciones."
+  },
+  "aprendizaje": {
+    "presentacion": "Presentar las especies base de las plazas existentes con la misma señal y alcance de referencia. Los medianos y grandes nuevos perfiles conservan su anatomía.",
+    "practica": "Leer las señales de talla, esquivar y usar el descanso de la criatura.",
+    "combinacion": "Alternar árbol y suelo, ramas, cobertura y escape con individuos de distinto alcance en las plazas existentes."
+  },
+  "reglas": {
+    "activacion": "Aplicar perfil de alcance sólo a una instancia nativa de los tres niveles de autoría del Bosque. Conservar diseño stock y tamaño previamente fijado.",
+    "exito": "En corredor comparable despejado, entregar un presupuesto de alcance mayor de 15% mediano, 25% grande y 40% gigante, junto al aviso y recuperación adicionales. La ejecución real debe usar su alcance y recortar en obstáculos.",
+    "fallo": "No prolongar trayectoria a través de obstáculos, refugios o precipicios. No aumentar el daño, salud ni añadir enemigos. El plan de combate descarta ataques imposibles.",
+    "recuperacion": "Conservar el descanso de contraataque y reconstruir mismo perfil de talla al reaparecer."
+  },
+  "feedback": [
+    "El presupuesto mayor debe verse en el ataque ejecutado desde su anclaje anatómico real; la forma de aviso y recuperación dura más. No es un área invisible adicional."
+  ],
+  "recompensa": "El contrajuego de los enemigos ya presentes. No añade moneda, llave, recompensa, bloqueo, secreto o farol nuevo.",
+  "minutos_estimados": [
+    0.01,
+    0.03
+  ],
+  "dificultad": "Intervalo orientativo de un gesto, no tiempo sumable al recorrido. La talla grande permite esquiva, salto o ruta de recuperación; no convierte la primera fase en un examen de reacción perfecta.",
+  "persistencia": {
+    "al_morir": "Restituir según las reglas actuales de farol, con el mismo índice y talla aprobados.",
+    "al_cerrar": "No guardar decisiones de combate ni estados temporales.",
+    "al_rejugar": "El perfil procede de la plaza, no es aleatorio."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Conservar anticipación mediante forma y movimiento; ampliar tiempos de talla.",
+    "equivalencia_visual_sonora": "No depender de sonidos ni de color para distinguir la preparación.",
+    "legibilidad_movil": "Revisar el alcance visible y su trayecto en 1280x720 y 640x360 durante la integración de geometría/arte y comportamiento.",
+    "ajustes_control": "Sin cambios en los mandos ni en movimiento reducido; el estado temporal debe pausar."
+  },
+  "validacion": {
+    "funcional": [
+      "1273/1273 por tasa a 30 y60: perfiles de177 plazas de las escenas reales, progresión3/4/5, aviso, protección del arranque, tamaño, mismos ID/posiciones y aislamiento de planes grandes de otros siete biomas.",
+      "6457/6457 a60 en test_biome_fauna: 24 aventuras, progresión, población y reaparición. El presupuesto no es una medida de ejecución de ataque; requiere trazas físicas del núcleo integrado."
+    ],
+    "jugando": [
+      "Pendiente confirmación humana en dispositivo real. La prueba de perfil local de Godot no mide FPS, diversión ni efectividad del ataque físico por sí sola. La aceptación de trayectoria, esquiva y las tres aventuras con fauna viva se registra en la integración."
+    ],
+    "evidencias": [
+      "tools/tests/test_forest_combat_profiles.gd",
+      "tools/tests/test_biome_fauna.gd",
+      "docs/pruebas/bosque/fauna-v2/alcance-anatomico.md"
+    ]
+  }
+}

@@ -1,0 +1,137 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK mundo1-farol-false: carrera inicial real 330
+OK mundo1-farol-false: corrección breve mientras aún avanza, sin tirón (5.1 px)
+OK mundo1-farol-false: retroceso físico (12719→12443)
+OK mundo1-farol-false: mientras Diego avanza frenando, cámara no retrocede (0.00 px)
+OK mundo1-farol-false: corrección sin latigazo (540 px/s)
+OK mundo1-farol-false: lienzo, cámara efectiva y fondo coinciden (0.000 px)
+OK mundo1-farol-false: mira hacia el regreso sostenido, sin quedar atrás (-157.9 px)
+OK borde de mapa: fondo se mantiene con cámara limitada (false)
+OK pausa detiene encuadre (false)
+OK farol: no arrastra el vistazo del tramo anterior (false; 0.0 px)
+OK mundo1-farol-true: carrera inicial real 330
+OK mundo1-farol-true: corrección breve mientras aún avanza, sin tirón (5.1 px)
+OK mundo1-farol-true: retroceso físico (12719→12443)
+OK mundo1-farol-true: mientras Diego avanza frenando, cámara no retrocede (0.00 px)
+OK mundo1-farol-true: corrección sin latigazo (540 px/s)
+OK mundo1-farol-true: lienzo, cámara efectiva y fondo coinciden (0.000 px)
+OK mundo1-farol-true: mira hacia el regreso sostenido, sin quedar atrás (-157.9 px)
+OK borde de mapa: fondo se mantiene con cámara limitada (true)
+OK pausa detiene encuadre (true)
+OK farol: no arrastra el vistazo del tramo anterior (true; 0.0 px)
+OK bosque-en-aire: carrera inicial real 330
+OK bosque-en-aire: inversión durante salto
+OK bosque-en-aire: retroceso físico (12617→12425)
+OK bosque-en-aire: mientras Diego avanza frenando, cámara no retrocede (0.00 px)
+OK bosque-en-aire: corrección sin latigazo (540 px/s)
+OK bosque-en-aire: lienzo, cámara efectiva y fondo coinciden (0.000 px)
+OK bosque-en-aire: mira hacia el regreso sostenido, sin quedar atrás (-148.5 px)
+OK cambiar mano y movimiento reducido desde pausa no mueve el mundo
+OK reanudar tras cambiar mano no conserva el pulgar previo
+OK tres inversiones sucesivas tras cambiar mano: 0.00 px de contramovimiento y regreso real
+OK mundo2-farol-false: carrera inicial real 330
+OK mundo2-farol-false: retroceso físico (17134→16858)
+OK mundo2-farol-false: mientras Diego avanza frenando, cámara no retrocede (0.00 px)
+OK mundo2-farol-false: corrección sin latigazo (540 px/s)
+OK mundo2-farol-false: lienzo, cámara efectiva y fondo coinciden (0.000 px)
+OK mundo2-farol-false: mira hacia el regreso sostenido, sin quedar atrás (-158.5 px)
+OK mundo2-farol-true: carrera inicial real 330
+OK mundo2-farol-true: retroceso físico (17134→16858)
+OK mundo2-farol-true: mientras Diego avanza frenando, cámara no retrocede (0.00 px)
+OK mundo2-farol-true: corrección sin latigazo (540 px/s)
+OK mundo2-farol-true: lienzo, cámara efectiva y fondo coinciden (0.000 px)
+OK mundo2-farol-true: mira hacia el regreso sostenido, sin quedar atrás (-158.4 px)
+OK coral: Diego realmente sumergido
+OK coral-buceo: carrera inicial real 244
+OK coral-buceo: retroceso físico (6729→6584)
+OK coral-buceo: mientras Diego avanza frenando, cámara no retrocede (0.00 px)
+OK coral-buceo: corrección sin latigazo (484 px/s)
+OK coral-buceo: lienzo, cámara efectiva y fondo coinciden (0.000 px)
+OK mundo3-farol-false: carrera inicial real 330
+OK mundo3-farol-false: retroceso físico (12954→12678)
+OK mundo3-farol-false: mientras Diego avanza frenando, cámara no retrocede (0.00 px)
+OK mundo3-farol-false: corrección sin latigazo (540 px/s)
+OK mundo3-farol-false: lienzo, cámara efectiva y fondo coinciden (0.000 px)
+OK mundo3-farol-false: mira hacia el regreso sostenido, sin quedar atrás (-158.5 px)
+OK mundo3-farol-true: carrera inicial real 330
+OK mundo3-farol-true: retroceso físico (12954→12678)
+OK mundo3-farol-true: mientras Diego avanza frenando, cámara no retrocede (0.00 px)
+OK mundo3-farol-true: corrección sin latigazo (540 px/s)
+OK mundo3-farol-true: lienzo, cámara efectiva y fondo coinciden (0.001 px)
+OK mundo3-farol-true: mira hacia el regreso sostenido, sin quedar atrás (-158.4 px)
+OK mundo4-farol-false: carrera inicial real 356
+OK mundo4-farol-false: conserva deslizamiento físico a pesar de pulsar atrás (6320→6661)
+OK mundo4-farol-false: el encuadre sigue mirando hacia el descenso mientras no puede girar
+OK mundo4-farol-false: mientras Diego avanza frenando, cámara no retrocede (0.00 px)
+OK mundo4-farol-false: corrección sin latigazo (86 px/s)
+OK mundo4-farol-false: lienzo, cámara efectiva y fondo coinciden (0.000 px)
+OK mundo4-farol-true: carrera inicial real 356
+OK mundo4-farol-true: conserva deslizamiento físico a pesar de pulsar atrás (6320→6661)
+OK mundo4-farol-true: el encuadre sigue mirando hacia el descenso mientras no puede girar
+OK mundo4-farol-true: mientras Diego avanza frenando, cámara no retrocede (0.00 px)
+OK mundo4-farol-true: corrección sin latigazo (82 px/s)
+OK mundo4-farol-true: lienzo, cámara efectiva y fondo coinciden (0.000 px)
+OK hielo-deslizamiento: carrera inicial real 356
+OK hielo-deslizamiento: conserva deslizamiento físico a pesar de pulsar atrás (1146→1473)
+OK hielo-deslizamiento: el encuadre sigue mirando hacia el descenso mientras no puede girar
+OK hielo-deslizamiento: mientras Diego avanza frenando, cámara no retrocede (0.00 px)
+OK hielo-deslizamiento: corrección sin latigazo (82 px/s)
+OK hielo-deslizamiento: lienzo, cámara efectiva y fondo coinciden (0.000 px)
+OK hielo: prueba sobre pista activa
+OK mundo5-farol-false: carrera inicial real 330
+OK mundo5-farol-false: retroceso físico (11549→11273)
+OK mundo5-farol-false: mientras Diego avanza frenando, cámara no retrocede (0.00 px)
+OK mundo5-farol-false: corrección sin latigazo (540 px/s)
+OK mundo5-farol-false: lienzo, cámara efectiva y fondo coinciden (0.000 px)
+OK mundo5-farol-false: mira hacia el regreso sostenido, sin quedar atrás (-158.5 px)
+OK mundo5-farol-true: carrera inicial real 330
+OK mundo5-farol-true: retroceso físico (11549→11273)
+OK mundo5-farol-true: mientras Diego avanza frenando, cámara no retrocede (0.00 px)
+OK mundo5-farol-true: corrección sin latigazo (540 px/s)
+OK mundo5-farol-true: lienzo, cámara efectiva y fondo coinciden (0.001 px)
+OK mundo5-farol-true: mira hacia el regreso sostenido, sin quedar atrás (-158.4 px)
+OK mundo6-farol-false: carrera inicial real 330
+OK mundo6-farol-false: retroceso físico (9559→9283)
+OK mundo6-farol-false: mientras Diego avanza frenando, cámara no retrocede (0.00 px)
+OK mundo6-farol-false: corrección sin latigazo (540 px/s)
+OK mundo6-farol-false: lienzo, cámara efectiva y fondo coinciden (0.000 px)
+OK mundo6-farol-false: mira hacia el regreso sostenido, sin quedar atrás (-158.5 px)
+OK mundo6-farol-true: carrera inicial real 330
+OK mundo6-farol-true: retroceso físico (9559→9283)
+OK mundo6-farol-true: mientras Diego avanza frenando, cámara no retrocede (0.00 px)
+OK mundo6-farol-true: corrección sin latigazo (540 px/s)
+OK mundo6-farol-true: lienzo, cámara efectiva y fondo coinciden (0.000 px)
+OK mundo6-farol-true: mira hacia el regreso sostenido, sin quedar atrás (-158.4 px)
+OK mundo7-farol-false: carrera inicial real 330
+OK mundo7-farol-false: retroceso físico (11134→10858)
+OK mundo7-farol-false: mientras Diego avanza frenando, cámara no retrocede (0.00 px)
+OK mundo7-farol-false: corrección sin latigazo (540 px/s)
+OK mundo7-farol-false: lienzo, cámara efectiva y fondo coinciden (0.000 px)
+OK mundo7-farol-false: mira hacia el regreso sostenido, sin quedar atrás (-158.5 px)
+OK mundo7-farol-true: carrera inicial real 330
+OK mundo7-farol-true: retroceso físico (11134→10858)
+OK mundo7-farol-true: mientras Diego avanza frenando, cámara no retrocede (0.00 px)
+OK mundo7-farol-true: corrección sin latigazo (540 px/s)
+OK mundo7-farol-true: lienzo, cámara efectiva y fondo coinciden (0.001 px)
+OK mundo7-farol-true: mira hacia el regreso sostenido, sin quedar atrás (-158.4 px)
+OK mundo8-farol-false: carrera inicial real 330
+OK mundo8-farol-false: retroceso físico (8509→8233)
+OK mundo8-farol-false: mientras Diego avanza frenando, cámara no retrocede (0.00 px)
+OK mundo8-farol-false: corrección sin latigazo (540 px/s)
+OK mundo8-farol-false: lienzo, cámara efectiva y fondo coinciden (0.000 px)
+OK mundo8-farol-false: mira hacia el regreso sostenido, sin quedar atrás (-158.5 px)
+OK mundo8-farol-true: carrera inicial real 330
+OK mundo8-farol-true: retroceso físico (8509→8233)
+OK mundo8-farol-true: mientras Diego avanza frenando, cámara no retrocede (0.00 px)
+OK mundo8-farol-true: corrección sin latigazo (540 px/s)
+OK mundo8-farol-true: lienzo, cámara efectiva y fondo coinciden (0.000 px)
+OK mundo8-farol-true: mira hacia el regreso sostenido, sin quedar atrás (-158.4 px)
+OK cielo: frente que se opone al avance
+OK cielo-frente: carrera inicial real 330
+OK cielo-frente: retroceso físico (16437→16289)
+OK cielo-frente: mientras Diego avanza frenando, cámara no retrocede (0.00 px)
+OK cielo-frente: corrección sin latigazo (540 px/s)
+OK cielo-frente: lienzo, cámara efectiva y fondo coinciden (0.000 px)
+OK cielo: ala desplegada en la prueba
+GIRO DE CÁMARA: 134 comprobaciones, 0 fallos.

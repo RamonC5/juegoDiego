@@ -1,0 +1,639 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK Versión 0.45.0 sin cambios
+OK world_01_level_01 disponible sin victoria
+OK world_01_level_01 llaves, faroles, claros y meta intactos
+OK world_01_level_01 opcionales y progresión 3/4/5 intactos
+OK world_01_level_01 referencia del main exacto
+OK world_01_level_01 conserva bodies_digest
+OK world_01_level_01 conserva fauna_count
+OK world_01_level_01 conserva fauna_digest
+OK world_01_level_01 conserva keys_digest
+OK world_01_level_01 conserva manifest
+OK world_01_level_01 conserva mission_digest
+OK world_01_level_01 conserva optional_count
+OK world_01_level_01 conserva optional_digest
+OK world_01_level_01 conserva optional_distinct
+OK world_01_level_01 conserva optional_ids
+OK world_01_level_01 conserva route_digest
+OK world_01_level_01 conserva scene_script
+OK world_01_level_01 conserva species_count
+OK world_01_level_01 conserva stage_script
+FALLO world_01_level_01 conserva static_geometry_digest
+OK world_01_level_01 conserva static_platforms_digest
+OK world_01_level_01 conserva tuning_digest
+OK world_01_level_01 conserva unique_slots
+OK world_01_level_01 campos de alcance completos
+OK world_01_level_02 disponible sin victoria
+OK world_01_level_02 llaves, faroles, claros y meta intactos
+OK world_01_level_02 opcionales y progresión 3/4/5 intactos
+OK world_01_level_02 referencia del main exacto
+OK world_01_level_02 conserva bodies_digest
+OK world_01_level_02 conserva fauna_count
+OK world_01_level_02 conserva fauna_digest
+OK world_01_level_02 conserva keys_digest
+OK world_01_level_02 conserva manifest
+OK world_01_level_02 conserva mission_digest
+OK world_01_level_02 conserva optional_count
+OK world_01_level_02 conserva optional_digest
+OK world_01_level_02 conserva optional_distinct
+OK world_01_level_02 conserva optional_ids
+FALLO world_01_level_02 conserva route_digest
+OK world_01_level_02 conserva scene_script
+OK world_01_level_02 conserva species_count
+OK world_01_level_02 conserva stage_script
+FALLO world_01_level_02 conserva static_geometry_digest
+OK world_01_level_02 conserva static_platforms_digest
+OK world_01_level_02 conserva tuning_digest
+OK world_01_level_02 conserva unique_slots
+OK world_01_level_02 campos de alcance completos
+OK world_01_level_03 disponible sin victoria
+OK world_01_level_03 llaves, faroles, claros y meta intactos
+OK world_01_level_03 opcionales y progresión 3/4/5 intactos
+OK world_01_level_03 referencia del main exacto
+OK world_01_level_03 conserva bodies_digest
+OK world_01_level_03 conserva fauna_count
+FALLO world_01_level_03 conserva fauna_digest
+OK world_01_level_03 conserva keys_digest
+OK world_01_level_03 conserva manifest
+OK world_01_level_03 conserva mission_digest
+OK world_01_level_03 conserva optional_count
+OK world_01_level_03 conserva optional_digest
+OK world_01_level_03 conserva optional_distinct
+OK world_01_level_03 conserva optional_ids
+FALLO world_01_level_03 conserva route_digest
+OK world_01_level_03 conserva scene_script
+OK world_01_level_03 conserva species_count
+OK world_01_level_03 conserva stage_script
+FALLO world_01_level_03 conserva static_geometry_digest
+OK world_01_level_03 conserva static_platforms_digest
+OK world_01_level_03 conserva tuning_digest
+OK world_01_level_03 conserva unique_slots
+OK world_01_level_03 campos de alcance completos
+OK world_02_level_01 disponible sin victoria
+OK world_02_level_01 llaves, faroles, claros y meta intactos
+OK world_02_level_01 opcionales y progresión 3/4/5 intactos
+OK world_02_level_01 referencia del main exacto
+OK world_02_level_01 conserva bodies_digest
+FALLO world_02_level_01 conserva combat_profiles_digest
+OK world_02_level_01 conserva fauna_count
+FALLO world_02_level_01 conserva fauna_digest
+OK world_02_level_01 conserva keys_digest
+OK world_02_level_01 conserva manifest
+OK world_02_level_01 conserva mission_digest
+OK world_02_level_01 conserva optional_count
+OK world_02_level_01 conserva optional_digest
+OK world_02_level_01 conserva optional_distinct
+OK world_02_level_01 conserva optional_ids
+OK world_02_level_01 conserva route_digest
+OK world_02_level_01 conserva scene_script
+OK world_02_level_01 conserva species_count
+OK world_02_level_01 conserva stage_script
+FALLO world_02_level_01 conserva static_geometry_digest
+OK world_02_level_01 conserva static_platforms_digest
+OK world_02_level_01 conserva tuning_digest
+OK world_02_level_01 conserva unique_slots
+OK world_02_level_01 campos de alcance completos
+OK world_02_level_01 no adopta el perfil inteligente del Bosque
+OK world_02_level_02 disponible sin victoria
+OK world_02_level_02 llaves, faroles, claros y meta intactos
+OK world_02_level_02 opcionales y progresión 3/4/5 intactos
+OK world_02_level_02 referencia del main exacto
+OK world_02_level_02 conserva bodies_digest
+FALLO world_02_level_02 conserva combat_profiles_digest
+OK world_02_level_02 conserva fauna_count
+FALLO world_02_level_02 conserva fauna_digest
+OK world_02_level_02 conserva keys_digest
+OK world_02_level_02 conserva manifest
+OK world_02_level_02 conserva mission_digest
+OK world_02_level_02 conserva optional_count
+OK world_02_level_02 conserva optional_digest
+OK world_02_level_02 conserva optional_distinct
+OK world_02_level_02 conserva optional_ids
+OK world_02_level_02 conserva route_digest
+OK world_02_level_02 conserva scene_script
+OK world_02_level_02 conserva species_count
+OK world_02_level_02 conserva stage_script
+FALLO world_02_level_02 conserva static_geometry_digest
+OK world_02_level_02 conserva static_platforms_digest
+OK world_02_level_02 conserva tuning_digest
+OK world_02_level_02 conserva unique_slots
+OK world_02_level_02 campos de alcance completos
+OK world_02_level_02 no adopta el perfil inteligente del Bosque
+OK world_02_level_03 disponible sin victoria
+OK world_02_level_03 llaves, faroles, claros y meta intactos
+OK world_02_level_03 opcionales y progresión 3/4/5 intactos
+OK world_02_level_03 referencia del main exacto
+OK world_02_level_03 conserva bodies_digest
+FALLO world_02_level_03 conserva combat_profiles_digest
+OK world_02_level_03 conserva fauna_count
+FALLO world_02_level_03 conserva fauna_digest
+OK world_02_level_03 conserva keys_digest
+OK world_02_level_03 conserva manifest
+OK world_02_level_03 conserva mission_digest
+OK world_02_level_03 conserva optional_count
+OK world_02_level_03 conserva optional_digest
+OK world_02_level_03 conserva optional_distinct
+OK world_02_level_03 conserva optional_ids
+OK world_02_level_03 conserva route_digest
+OK world_02_level_03 conserva scene_script
+OK world_02_level_03 conserva species_count
+OK world_02_level_03 conserva stage_script
+FALLO world_02_level_03 conserva static_geometry_digest
+OK world_02_level_03 conserva static_platforms_digest
+OK world_02_level_03 conserva tuning_digest
+OK world_02_level_03 conserva unique_slots
+OK world_02_level_03 campos de alcance completos
+OK world_02_level_03 no adopta el perfil inteligente del Bosque
+OK world_03_level_01 disponible sin victoria
+OK world_03_level_01 llaves, faroles, claros y meta intactos
+OK world_03_level_01 opcionales y progresión 3/4/5 intactos
+OK world_03_level_01 referencia del main exacto
+OK world_03_level_01 conserva bodies_digest
+FALLO world_03_level_01 conserva combat_profiles_digest
+OK world_03_level_01 conserva fauna_count
+FALLO world_03_level_01 conserva fauna_digest
+OK world_03_level_01 conserva keys_digest
+OK world_03_level_01 conserva manifest
+OK world_03_level_01 conserva mission_digest
+OK world_03_level_01 conserva optional_count
+OK world_03_level_01 conserva optional_digest
+OK world_03_level_01 conserva optional_distinct
+OK world_03_level_01 conserva optional_ids
+OK world_03_level_01 conserva route_digest
+OK world_03_level_01 conserva scene_script
+OK world_03_level_01 conserva species_count
+OK world_03_level_01 conserva stage_script
+FALLO world_03_level_01 conserva static_geometry_digest
+OK world_03_level_01 conserva static_platforms_digest
+OK world_03_level_01 conserva tuning_digest
+OK world_03_level_01 conserva unique_slots
+OK world_03_level_01 campos de alcance completos
+OK world_03_level_01 no adopta el perfil inteligente del Bosque
+OK world_03_level_02 disponible sin victoria
+OK world_03_level_02 llaves, faroles, claros y meta intactos
+OK world_03_level_02 opcionales y progresión 3/4/5 intactos
+OK world_03_level_02 referencia del main exacto
+OK world_03_level_02 conserva bodies_digest
+FALLO world_03_level_02 conserva combat_profiles_digest
+OK world_03_level_02 conserva fauna_count
+FALLO world_03_level_02 conserva fauna_digest
+OK world_03_level_02 conserva keys_digest
+OK world_03_level_02 conserva manifest
+OK world_03_level_02 conserva mission_digest
+OK world_03_level_02 conserva optional_count
+OK world_03_level_02 conserva optional_digest
+OK world_03_level_02 conserva optional_distinct
+OK world_03_level_02 conserva optional_ids
+OK world_03_level_02 conserva route_digest
+OK world_03_level_02 conserva scene_script
+OK world_03_level_02 conserva species_count
+OK world_03_level_02 conserva stage_script
+FALLO world_03_level_02 conserva static_geometry_digest
+OK world_03_level_02 conserva static_platforms_digest
+OK world_03_level_02 conserva tuning_digest
+OK world_03_level_02 conserva unique_slots
+OK world_03_level_02 campos de alcance completos
+OK world_03_level_02 no adopta el perfil inteligente del Bosque
+OK world_03_level_03 disponible sin victoria
+OK world_03_level_03 llaves, faroles, claros y meta intactos
+OK world_03_level_03 opcionales y progresión 3/4/5 intactos
+OK world_03_level_03 referencia del main exacto
+OK world_03_level_03 conserva bodies_digest
+FALLO world_03_level_03 conserva combat_profiles_digest
+OK world_03_level_03 conserva fauna_count
+FALLO world_03_level_03 conserva fauna_digest
+OK world_03_level_03 conserva keys_digest
+OK world_03_level_03 conserva manifest
+OK world_03_level_03 conserva mission_digest
+OK world_03_level_03 conserva optional_count
+OK world_03_level_03 conserva optional_digest
+OK world_03_level_03 conserva optional_distinct
+OK world_03_level_03 conserva optional_ids
+OK world_03_level_03 conserva route_digest
+OK world_03_level_03 conserva scene_script
+OK world_03_level_03 conserva species_count
+OK world_03_level_03 conserva stage_script
+FALLO world_03_level_03 conserva static_geometry_digest
+OK world_03_level_03 conserva static_platforms_digest
+OK world_03_level_03 conserva tuning_digest
+OK world_03_level_03 conserva unique_slots
+OK world_03_level_03 campos de alcance completos
+OK world_03_level_03 no adopta el perfil inteligente del Bosque
+OK world_04_level_01 disponible sin victoria
+OK world_04_level_01 llaves, faroles, claros y meta intactos
+OK world_04_level_01 opcionales y progresión 3/4/5 intactos
+OK world_04_level_01 referencia del main exacto
+OK world_04_level_01 conserva bodies_digest
+OK world_04_level_01 conserva combat_profiles_digest
+OK world_04_level_01 conserva fauna_count
+OK world_04_level_01 conserva fauna_digest
+OK world_04_level_01 conserva keys_digest
+OK world_04_level_01 conserva manifest
+OK world_04_level_01 conserva mission_digest
+OK world_04_level_01 conserva optional_count
+OK world_04_level_01 conserva optional_digest
+OK world_04_level_01 conserva optional_distinct
+OK world_04_level_01 conserva optional_ids
+OK world_04_level_01 conserva route_digest
+OK world_04_level_01 conserva scene_script
+OK world_04_level_01 conserva species_count
+OK world_04_level_01 conserva stage_script
+FALLO world_04_level_01 conserva static_geometry_digest
+OK world_04_level_01 conserva static_platforms_digest
+OK world_04_level_01 conserva tuning_digest
+OK world_04_level_01 conserva unique_slots
+OK world_04_level_01 campos de alcance completos
+OK world_04_level_01 no adopta el perfil inteligente del Bosque
+OK world_04_level_02 disponible sin victoria
+OK world_04_level_02 llaves, faroles, claros y meta intactos
+OK world_04_level_02 opcionales y progresión 3/4/5 intactos
+OK world_04_level_02 referencia del main exacto
+OK world_04_level_02 conserva bodies_digest
+OK world_04_level_02 conserva combat_profiles_digest
+OK world_04_level_02 conserva fauna_count
+OK world_04_level_02 conserva fauna_digest
+OK world_04_level_02 conserva keys_digest
+OK world_04_level_02 conserva manifest
+OK world_04_level_02 conserva mission_digest
+OK world_04_level_02 conserva optional_count
+OK world_04_level_02 conserva optional_digest
+OK world_04_level_02 conserva optional_distinct
+OK world_04_level_02 conserva optional_ids
+OK world_04_level_02 conserva route_digest
+OK world_04_level_02 conserva scene_script
+OK world_04_level_02 conserva species_count
+OK world_04_level_02 conserva stage_script
+FALLO world_04_level_02 conserva static_geometry_digest
+OK world_04_level_02 conserva static_platforms_digest
+OK world_04_level_02 conserva tuning_digest
+OK world_04_level_02 conserva unique_slots
+OK world_04_level_02 campos de alcance completos
+OK world_04_level_02 no adopta el perfil inteligente del Bosque
+OK world_04_level_03 disponible sin victoria
+OK world_04_level_03 llaves, faroles, claros y meta intactos
+OK world_04_level_03 opcionales y progresión 3/4/5 intactos
+OK world_04_level_03 referencia del main exacto
+OK world_04_level_03 conserva bodies_digest
+OK world_04_level_03 conserva combat_profiles_digest
+OK world_04_level_03 conserva fauna_count
+OK world_04_level_03 conserva fauna_digest
+OK world_04_level_03 conserva keys_digest
+OK world_04_level_03 conserva manifest
+OK world_04_level_03 conserva mission_digest
+OK world_04_level_03 conserva optional_count
+OK world_04_level_03 conserva optional_digest
+OK world_04_level_03 conserva optional_distinct
+OK world_04_level_03 conserva optional_ids
+OK world_04_level_03 conserva route_digest
+OK world_04_level_03 conserva scene_script
+OK world_04_level_03 conserva species_count
+OK world_04_level_03 conserva stage_script
+FALLO world_04_level_03 conserva static_geometry_digest
+OK world_04_level_03 conserva static_platforms_digest
+OK world_04_level_03 conserva tuning_digest
+OK world_04_level_03 conserva unique_slots
+OK world_04_level_03 campos de alcance completos
+OK world_04_level_03 no adopta el perfil inteligente del Bosque
+OK world_05_level_01 disponible sin victoria
+OK world_05_level_01 llaves, faroles, claros y meta intactos
+OK world_05_level_01 opcionales y progresión 3/4/5 intactos
+OK world_05_level_01 referencia del main exacto
+OK world_05_level_01 conserva bodies_digest
+OK world_05_level_01 conserva combat_profiles_digest
+OK world_05_level_01 conserva fauna_count
+OK world_05_level_01 conserva fauna_digest
+OK world_05_level_01 conserva keys_digest
+OK world_05_level_01 conserva manifest
+OK world_05_level_01 conserva mission_digest
+OK world_05_level_01 conserva optional_count
+OK world_05_level_01 conserva optional_digest
+OK world_05_level_01 conserva optional_distinct
+OK world_05_level_01 conserva optional_ids
+OK world_05_level_01 conserva route_digest
+OK world_05_level_01 conserva scene_script
+OK world_05_level_01 conserva species_count
+OK world_05_level_01 conserva stage_script
+FALLO world_05_level_01 conserva static_geometry_digest
+OK world_05_level_01 conserva static_platforms_digest
+OK world_05_level_01 conserva tuning_digest
+OK world_05_level_01 conserva unique_slots
+OK world_05_level_01 campos de alcance completos
+OK world_05_level_01 no adopta el perfil inteligente del Bosque
+OK world_05_level_02 disponible sin victoria
+OK world_05_level_02 llaves, faroles, claros y meta intactos
+OK world_05_level_02 opcionales y progresión 3/4/5 intactos
+OK world_05_level_02 referencia del main exacto
+OK world_05_level_02 conserva bodies_digest
+OK world_05_level_02 conserva combat_profiles_digest
+OK world_05_level_02 conserva fauna_count
+OK world_05_level_02 conserva fauna_digest
+OK world_05_level_02 conserva keys_digest
+OK world_05_level_02 conserva manifest
+OK world_05_level_02 conserva mission_digest
+OK world_05_level_02 conserva optional_count
+OK world_05_level_02 conserva optional_digest
+OK world_05_level_02 conserva optional_distinct
+OK world_05_level_02 conserva optional_ids
+OK world_05_level_02 conserva route_digest
+OK world_05_level_02 conserva scene_script
+OK world_05_level_02 conserva species_count
+OK world_05_level_02 conserva stage_script
+FALLO world_05_level_02 conserva static_geometry_digest
+OK world_05_level_02 conserva static_platforms_digest
+OK world_05_level_02 conserva tuning_digest
+OK world_05_level_02 conserva unique_slots
+OK world_05_level_02 campos de alcance completos
+OK world_05_level_02 no adopta el perfil inteligente del Bosque
+OK world_05_level_03 disponible sin victoria
+OK world_05_level_03 llaves, faroles, claros y meta intactos
+OK world_05_level_03 opcionales y progresión 3/4/5 intactos
+OK world_05_level_03 referencia del main exacto
+OK world_05_level_03 conserva bodies_digest
+OK world_05_level_03 conserva combat_profiles_digest
+OK world_05_level_03 conserva fauna_count
+OK world_05_level_03 conserva fauna_digest
+OK world_05_level_03 conserva keys_digest
+OK world_05_level_03 conserva manifest
+OK world_05_level_03 conserva mission_digest
+OK world_05_level_03 conserva optional_count
+OK world_05_level_03 conserva optional_digest
+OK world_05_level_03 conserva optional_distinct
+OK world_05_level_03 conserva optional_ids
+OK world_05_level_03 conserva route_digest
+OK world_05_level_03 conserva scene_script
+OK world_05_level_03 conserva species_count
+OK world_05_level_03 conserva stage_script
+FALLO world_05_level_03 conserva static_geometry_digest
+OK world_05_level_03 conserva static_platforms_digest
+OK world_05_level_03 conserva tuning_digest
+OK world_05_level_03 conserva unique_slots
+OK world_05_level_03 campos de alcance completos
+OK world_05_level_03 no adopta el perfil inteligente del Bosque
+OK world_06_level_01 disponible sin victoria
+OK world_06_level_01 llaves, faroles, claros y meta intactos
+OK world_06_level_01 opcionales y progresión 3/4/5 intactos
+OK world_06_level_01 referencia del main exacto
+OK world_06_level_01 conserva bodies_digest
+OK world_06_level_01 conserva combat_profiles_digest
+OK world_06_level_01 conserva fauna_count
+OK world_06_level_01 conserva fauna_digest
+OK world_06_level_01 conserva keys_digest
+OK world_06_level_01 conserva manifest
+OK world_06_level_01 conserva mission_digest
+OK world_06_level_01 conserva optional_count
+OK world_06_level_01 conserva optional_digest
+OK world_06_level_01 conserva optional_distinct
+OK world_06_level_01 conserva optional_ids
+OK world_06_level_01 conserva route_digest
+OK world_06_level_01 conserva scene_script
+OK world_06_level_01 conserva species_count
+OK world_06_level_01 conserva stage_script
+FALLO world_06_level_01 conserva static_geometry_digest
+OK world_06_level_01 conserva static_platforms_digest
+OK world_06_level_01 conserva tuning_digest
+OK world_06_level_01 conserva unique_slots
+OK world_06_level_01 campos de alcance completos
+OK world_06_level_01 no adopta el perfil inteligente del Bosque
+OK world_06_level_02 disponible sin victoria
+OK world_06_level_02 llaves, faroles, claros y meta intactos
+OK world_06_level_02 opcionales y progresión 3/4/5 intactos
+OK world_06_level_02 referencia del main exacto
+OK world_06_level_02 conserva bodies_digest
+OK world_06_level_02 conserva combat_profiles_digest
+OK world_06_level_02 conserva fauna_count
+OK world_06_level_02 conserva fauna_digest
+OK world_06_level_02 conserva keys_digest
+OK world_06_level_02 conserva manifest
+OK world_06_level_02 conserva mission_digest
+OK world_06_level_02 conserva optional_count
+OK world_06_level_02 conserva optional_digest
+OK world_06_level_02 conserva optional_distinct
+OK world_06_level_02 conserva optional_ids
+OK world_06_level_02 conserva route_digest
+OK world_06_level_02 conserva scene_script
+OK world_06_level_02 conserva species_count
+OK world_06_level_02 conserva stage_script
+FALLO world_06_level_02 conserva static_geometry_digest
+OK world_06_level_02 conserva static_platforms_digest
+OK world_06_level_02 conserva tuning_digest
+OK world_06_level_02 conserva unique_slots
+OK world_06_level_02 campos de alcance completos
+OK world_06_level_02 no adopta el perfil inteligente del Bosque
+OK world_06_level_03 disponible sin victoria
+OK world_06_level_03 llaves, faroles, claros y meta intactos
+OK world_06_level_03 opcionales y progresión 3/4/5 intactos
+OK world_06_level_03 referencia del main exacto
+OK world_06_level_03 conserva bodies_digest
+OK world_06_level_03 conserva combat_profiles_digest
+OK world_06_level_03 conserva fauna_count
+OK world_06_level_03 conserva fauna_digest
+OK world_06_level_03 conserva keys_digest
+OK world_06_level_03 conserva manifest
+OK world_06_level_03 conserva mission_digest
+OK world_06_level_03 conserva optional_count
+OK world_06_level_03 conserva optional_digest
+OK world_06_level_03 conserva optional_distinct
+OK world_06_level_03 conserva optional_ids
+OK world_06_level_03 conserva route_digest
+OK world_06_level_03 conserva scene_script
+OK world_06_level_03 conserva species_count
+OK world_06_level_03 conserva stage_script
+FALLO world_06_level_03 conserva static_geometry_digest
+OK world_06_level_03 conserva static_platforms_digest
+OK world_06_level_03 conserva tuning_digest
+OK world_06_level_03 conserva unique_slots
+OK world_06_level_03 campos de alcance completos
+OK world_06_level_03 no adopta el perfil inteligente del Bosque
+OK world_07_level_01 disponible sin victoria
+OK world_07_level_01 llaves, faroles, claros y meta intactos
+OK world_07_level_01 opcionales y progresión 3/4/5 intactos
+OK world_07_level_01 referencia del main exacto
+OK world_07_level_01 conserva bodies_digest
+OK world_07_level_01 conserva combat_profiles_digest
+OK world_07_level_01 conserva fauna_count
+OK world_07_level_01 conserva fauna_digest
+OK world_07_level_01 conserva keys_digest
+OK world_07_level_01 conserva manifest
+OK world_07_level_01 conserva mission_digest
+OK world_07_level_01 conserva optional_count
+OK world_07_level_01 conserva optional_digest
+OK world_07_level_01 conserva optional_distinct
+OK world_07_level_01 conserva optional_ids
+OK world_07_level_01 conserva route_digest
+OK world_07_level_01 conserva scene_script
+OK world_07_level_01 conserva species_count
+OK world_07_level_01 conserva stage_script
+FALLO world_07_level_01 conserva static_geometry_digest
+OK world_07_level_01 conserva static_platforms_digest
+OK world_07_level_01 conserva tuning_digest
+OK world_07_level_01 conserva unique_slots
+OK world_07_level_01 campos de alcance completos
+OK world_07_level_01 no adopta el perfil inteligente del Bosque
+OK world_07_level_02 disponible sin victoria
+OK world_07_level_02 llaves, faroles, claros y meta intactos
+OK world_07_level_02 opcionales y progresión 3/4/5 intactos
+OK world_07_level_02 referencia del main exacto
+OK world_07_level_02 conserva bodies_digest
+OK world_07_level_02 conserva combat_profiles_digest
+OK world_07_level_02 conserva fauna_count
+OK world_07_level_02 conserva fauna_digest
+OK world_07_level_02 conserva keys_digest
+OK world_07_level_02 conserva manifest
+OK world_07_level_02 conserva mission_digest
+OK world_07_level_02 conserva optional_count
+OK world_07_level_02 conserva optional_digest
+OK world_07_level_02 conserva optional_distinct
+OK world_07_level_02 conserva optional_ids
+OK world_07_level_02 conserva route_digest
+OK world_07_level_02 conserva scene_script
+OK world_07_level_02 conserva species_count
+OK world_07_level_02 conserva stage_script
+FALLO world_07_level_02 conserva static_geometry_digest
+OK world_07_level_02 conserva static_platforms_digest
+OK world_07_level_02 conserva tuning_digest
+OK world_07_level_02 conserva unique_slots
+OK world_07_level_02 campos de alcance completos
+OK world_07_level_02 no adopta el perfil inteligente del Bosque
+OK world_07_level_03 disponible sin victoria
+OK world_07_level_03 llaves, faroles, claros y meta intactos
+OK world_07_level_03 opcionales y progresión 3/4/5 intactos
+OK world_07_level_03 referencia del main exacto
+OK world_07_level_03 conserva bodies_digest
+OK world_07_level_03 conserva combat_profiles_digest
+OK world_07_level_03 conserva fauna_count
+OK world_07_level_03 conserva fauna_digest
+OK world_07_level_03 conserva keys_digest
+OK world_07_level_03 conserva manifest
+OK world_07_level_03 conserva mission_digest
+OK world_07_level_03 conserva optional_count
+OK world_07_level_03 conserva optional_digest
+OK world_07_level_03 conserva optional_distinct
+OK world_07_level_03 conserva optional_ids
+OK world_07_level_03 conserva route_digest
+OK world_07_level_03 conserva scene_script
+OK world_07_level_03 conserva species_count
+OK world_07_level_03 conserva stage_script
+FALLO world_07_level_03 conserva static_geometry_digest
+OK world_07_level_03 conserva static_platforms_digest
+OK world_07_level_03 conserva tuning_digest
+OK world_07_level_03 conserva unique_slots
+OK world_07_level_03 campos de alcance completos
+OK world_07_level_03 no adopta el perfil inteligente del Bosque
+OK world_08_level_01 disponible sin victoria
+OK world_08_level_01 llaves, faroles, claros y meta intactos
+OK world_08_level_01 opcionales y progresión 3/4/5 intactos
+OK world_08_level_01 referencia del main exacto
+OK world_08_level_01 conserva bodies_digest
+OK world_08_level_01 conserva combat_profiles_digest
+OK world_08_level_01 conserva fauna_count
+OK world_08_level_01 conserva fauna_digest
+OK world_08_level_01 conserva keys_digest
+OK world_08_level_01 conserva manifest
+OK world_08_level_01 conserva mission_digest
+OK world_08_level_01 conserva optional_count
+OK world_08_level_01 conserva optional_digest
+OK world_08_level_01 conserva optional_distinct
+OK world_08_level_01 conserva optional_ids
+OK world_08_level_01 conserva route_digest
+OK world_08_level_01 conserva scene_script
+OK world_08_level_01 conserva species_count
+OK world_08_level_01 conserva stage_script
+FALLO world_08_level_01 conserva static_geometry_digest
+OK world_08_level_01 conserva static_platforms_digest
+OK world_08_level_01 conserva tuning_digest
+OK world_08_level_01 conserva unique_slots
+OK world_08_level_01 campos de alcance completos
+OK world_08_level_01 no adopta el perfil inteligente del Bosque
+OK world_08_level_02 disponible sin victoria
+OK world_08_level_02 llaves, faroles, claros y meta intactos
+OK world_08_level_02 opcionales y progresión 3/4/5 intactos
+OK world_08_level_02 referencia del main exacto
+OK world_08_level_02 conserva bodies_digest
+OK world_08_level_02 conserva combat_profiles_digest
+OK world_08_level_02 conserva fauna_count
+OK world_08_level_02 conserva fauna_digest
+OK world_08_level_02 conserva keys_digest
+OK world_08_level_02 conserva manifest
+OK world_08_level_02 conserva mission_digest
+OK world_08_level_02 conserva optional_count
+OK world_08_level_02 conserva optional_digest
+OK world_08_level_02 conserva optional_distinct
+OK world_08_level_02 conserva optional_ids
+OK world_08_level_02 conserva route_digest
+OK world_08_level_02 conserva scene_script
+OK world_08_level_02 conserva species_count
+OK world_08_level_02 conserva stage_script
+FALLO world_08_level_02 conserva static_geometry_digest
+OK world_08_level_02 conserva static_platforms_digest
+OK world_08_level_02 conserva tuning_digest
+OK world_08_level_02 conserva unique_slots
+OK world_08_level_02 campos de alcance completos
+OK world_08_level_02 no adopta el perfil inteligente del Bosque
+OK world_08_level_03 disponible sin victoria
+OK world_08_level_03 llaves, faroles, claros y meta intactos
+OK world_08_level_03 opcionales y progresión 3/4/5 intactos
+OK world_08_level_03 referencia del main exacto
+OK world_08_level_03 conserva bodies_digest
+OK world_08_level_03 conserva combat_profiles_digest
+OK world_08_level_03 conserva fauna_count
+OK world_08_level_03 conserva fauna_digest
+OK world_08_level_03 conserva keys_digest
+OK world_08_level_03 conserva manifest
+OK world_08_level_03 conserva mission_digest
+OK world_08_level_03 conserva optional_count
+OK world_08_level_03 conserva optional_digest
+OK world_08_level_03 conserva optional_distinct
+OK world_08_level_03 conserva optional_ids
+OK world_08_level_03 conserva route_digest
+OK world_08_level_03 conserva scene_script
+OK world_08_level_03 conserva species_count
+OK world_08_level_03 conserva stage_script
+FALLO world_08_level_03 conserva static_geometry_digest
+OK world_08_level_03 conserva static_platforms_digest
+OK world_08_level_03 conserva tuning_digest
+OK world_08_level_03 conserva unique_slots
+OK world_08_level_03 campos de alcance completos
+OK world_08_level_03 no adopta el perfil inteligente del Bosque
+OK world_01_boss arena disponible sin victoria
+OK world_01_boss contrato arena y objetos lanzables
+OK world_01_boss conserva script, suministros, vida y terreno de la arena
+OK world_02_boss arena disponible sin victoria
+OK world_02_boss contrato arena y objetos lanzables
+OK world_02_boss conserva script, suministros, vida y terreno de la arena
+OK world_03_boss arena disponible sin victoria
+OK world_03_boss contrato arena y objetos lanzables
+OK world_03_boss conserva script, suministros, vida y terreno de la arena
+OK world_04_boss arena disponible sin victoria
+OK world_04_boss contrato arena y objetos lanzables
+OK world_04_boss conserva script, suministros, vida y terreno de la arena
+OK world_05_boss arena disponible sin victoria
+OK world_05_boss contrato arena y objetos lanzables
+OK world_05_boss conserva script, suministros, vida y terreno de la arena
+OK world_06_boss arena disponible sin victoria
+OK world_06_boss contrato arena y objetos lanzables
+OK world_06_boss conserva script, suministros, vida y terreno de la arena
+OK world_07_boss arena disponible sin victoria
+OK world_07_boss contrato arena y objetos lanzables
+OK world_07_boss conserva script, suministros, vida y terreno de la arena
+OK world_08_boss arena disponible sin victoria
+OK world_08_boss contrato arena y objetos lanzables
+OK world_08_boss conserva script, suministros, vida y terreno de la arena
+OK 24 aventuras y 8 jefes abiertos realmente
+OK world_01_level_01 inventario anterior para guardado
+OK world_01_level_02 inventario anterior para guardado
+OK world_01_level_03 inventario anterior para guardado
+OK Guardado anterior escrito con el esquema publicado
+OK world_01_level_01 conserva marcas, completaciones y secreto v1
+OK world_01_level_01 conserva colección y equipo
+OK world_01_level_01 los premios ya recogidos no reaparecen
+OK world_01_level_01 manifiesto igual y nuevo intento sin llaves
+OK world_01_level_02 conserva marcas, completaciones y secreto v1
+OK world_01_level_02 conserva colección y equipo
+OK world_01_level_02 los premios ya recogidos no reaparecen
+OK world_01_level_02 manifiesto igual y nuevo intento sin llaves
+OK world_01_level_03 conserva marcas, completaciones y secreto v1
+OK world_01_level_03 conserva colección y equipo
+OK world_01_level_03 los premios ya recogidos no reaparecen
+OK world_01_level_03 manifiesto igual y nuevo intento sin llaves
+ALCANCE FAUNA BOSQUE V2: 636 comprobaciones, 39 fallos · base 74d5c7bd60ec57345044012be9d9acd6fbb8deb7

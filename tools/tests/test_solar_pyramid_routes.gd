@@ -123,11 +123,7 @@ func _run() -> void:
 		check(stage.collected_keys.size() == 3 and not stage.exit_door.is_open and stage.exit_door.get("inserted_slots").is_empty(), "Las tres llaves se recogen al cruzar galerías; el portón espera tres encajes")
 		check(await _checkpoint_test(rooms), "3-%d: guarda lo anterior y rearma lo posterior sin cerrar a Diego" % n)
 		check(await GATE_DRIVER.fixture_at_approach(self,stage,hero) and await GATE_DRIVER.finish(self,stage,hero,"touch") and progress.is_completed(stage.DEFINITION.level_id), "Tres inserciones y un cruce físicos guardan victoria")
-		await FLUSH.flush(self)
-		main.queue_free()
-		paused = false
-		await step(5)
-		await FLUSH.flush(self)
+		await FLUSH.retire_scene(self, main)
 	_cleanup()
 	await _finish_suite()
 
@@ -392,10 +388,8 @@ func _cleanup() -> void:
 
 
 func _finish_suite() -> void:
-	await FLUSH.flush(self)
 	if is_instance_valid(main):
-		main.queue_free()
-		await step(5)
-		await FLUSH.flush(self)
+		await FLUSH.retire_scene(self, main)
+	await FLUSH.flush(self)
 	print("PIRÁMIDE SOLAR: %d comprobaciones, %d fallos." % [checks, failures])
 	quit(0 if failures == 0 else 1)
