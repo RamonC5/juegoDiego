@@ -3,6 +3,8 @@ extends RefCounted
 ## RoutePacing), las Y son centros de cuerpo en el mar actual, como en WRECKS.
 ## Las patrullas terminan antes de los apoyos, orillas y paredes de cada sala.
 
+const FAUNA_LAYOUT := preload("res://game/features/enemies/fauna/coral_fauna_layout.gd")
+
 var _stage: CoralStage
 var _hunters: Array[Dictionary] = []
 var _shelters: Array[Vector2] = []
@@ -26,7 +28,9 @@ func _swordfish() -> void:
 	_patrol("sword", Vector2(5190, 947), 4570, 5490)
 	_guide(5460, Vector2(4260, 733))
 	_guide(5645, Vector2(5040, 1085))
-	_patrol("sword", Vector2(8440, 1060), 8010, 8910)
+	# Este pez conserva su hogar, y puede seguir a Diego hacia el
+	# nuevo extremo de la rompiente sólo si cabe su cuerpo completo.
+	_patrol("sword", Vector2(8440, 1060), _sword_reef_approach(), 8910)
 	# El canal abierto admite volver por abajo con la primera llave.
 	_rest(10445, 893)
 	_patrol("sword", Vector2(10655, 798), 10175, 10710)
@@ -45,6 +49,38 @@ func _swordfish() -> void:
 	_patrol("sword", Vector2(58740, 1050), 58340, 59200)
 	_patrol("sword", Vector2(63700, 934), 62950, 64350)
 	_guide(62470, Vector2(63540, 803))
+
+
+func _sword_reef_approach()->float:
+	const PREVIOUS:=8010.0
+	const NEW_LEFT:=7500.0
+	const SWIM_Y:=1060.0
+	var left:=_x(NEW_LEFT)
+	var right:=_x(PREVIOUS)
+	var water:=_stage.water_at(_x(8440.0))
+	if water==null or not water.covers_x(left-52.0) or not FAUNA_LAYOUT._relief_at(_stage,left,0.0):
+		return PREVIOUS
+	# Rectángulo conservador que contiene la cápsula anatómica de
+	# espada horizontal (±43, ±15). Sondear todo el trayecto, no sólo
+	# los dos extremos. No ampliar hacia un refugio ni tapar la salida.
+	var shape:=RectangleShape2D.new()
+	shape.size=Vector2(102.0,46.0)
+	var query:=PhysicsShapeQueryParameters2D.new()
+	query.shape=shape
+	query.collision_mask=1
+	for index in range(ceili((right-left)/28.0)+1):
+		var x:=minf(right,left+float(index)*28.0)
+		var at:=Vector2(x,SWIM_Y)
+		if at.y-23.0<=water.play_surface_y(x)+2.0 or at.y+23.0>=minf(water.floor_y_at(x-51.0),water.floor_y_at(x+51.0)):
+			return PREVIOUS
+		if _shelters.any(func(nook:Vector2)->bool:return absf(at.x-nook.x)<136.0 and absf(at.y-nook.y)<95.0):
+			return PREVIOUS
+		if not FAUNA_LAYOUT.relief_clear(_stage,Rect2(at-shape.size*.5,shape.size)):
+			return PREVIOUS
+		query.transform=Transform2D(0.0,_stage.to_global(at))
+		if not _stage.get_world_2d().direct_space_state.intersect_shape(query,1).is_empty():
+			return PREVIOUS
+	return NEW_LEFT
 
 
 func _harbour() -> void:
@@ -118,7 +154,13 @@ func _x(x: float) -> float:
 
 
 func _rest(x: float, y: float) -> void:
-	_shelters.append(Vector2(_x(x), y))
+	var point:=Vector2(_x(x),y)
+	var water:=_stage.water_at(point.x)
+	if water!=null and FAUNA_LAYOUT._relief_at(_stage,point.x,90.0):
+		var adjusted:=_free_center(water,point,Vector2(point.x-140.0,point.x+140.0),Vector2(70.0,62.0),false)
+		if adjusted.is_finite():point=adjusted
+		else:push_error("Coral: refugio sin cavidad física x%.0f"%point.x)
+	_shelters.append(point)
 
 
 func _patrol(kind: String, home: Vector2, left: float, right: float) -> void:
@@ -131,7 +173,7 @@ func _chase(home: Vector2, left: float, right: float, reef: Vector2, vent: float
 	if water == null:
 		return
 	_add("shark", start, Vector2(_x(left), _x(right)), Vector2(_x(reef.x), reef.y))
-	var bed := CoralWater.BEACH_BED + _stage.OCEAN.sea_offset(3)
+	var bed := minf(CoralWater.BEACH_BED + _stage.OCEAN.sea_offset(3),water.floor_y_at(_x(vent)))
 	water.vents.append(Vector4(_x(vent) - water.position.x, bed, 124.0, _hunters.size() * 0.41))
 
 
@@ -139,7 +181,43 @@ func _add(kind: String, home: Vector2, limits: Vector2, reef := Vector2.INF) -> 
 	var water := _stage.water_at(home.x)
 	if water == null or not water.covers_x(limits.x) or not water.covers_x(limits.y):
 		return
+	if FAUNA_LAYOUT._relief_at(_stage,home.x,70.0):
+		var extents:=Vector2(49.0,22.0)
+		if kind=="shark":extents=Vector2(69.0,29.0)
+		elif kind=="jelly":extents=Vector2(28.0,47.0)
+		var site:=_free_center(water,home,limits,extents,true)
+		if not site.is_finite():
+			# Conservar el corredor si existe, ampliando sólo hacia un
+			# recodo adyacente cuando el autorado queda tapado.
+			var enlarged:=Vector2(maxf(water.global_position.x+extents.x+12.0,limits.x-190.0),minf(water.global_position.x+water.width-extents.x-12.0,limits.y+190.0))
+			site=_free_center(water,home,enlarged,extents,true)
+			if site.is_finite():limits=enlarged
+		if site.is_finite():
+			home=site
+			if reef.is_finite():
+				var adjusted_reef:=_free_center(water,reef,Vector2(reef.x-90.0,reef.x+90.0),Vector2(58.0,52.0),true)
+				if adjusted_reef.is_finite():reef=adjusted_reef
+		else:push_error("Coral: predador sin corredor físico %s x%.0f"%[kind,home.x])
 	_hunters.append({"kind": kind, "home": home, "limits": limits, "water": water, "reef": reef})
+
+
+func _free_center(water:CoralWater,preferred:Vector2,limits:Vector2,half:Vector2,avoid_shelters:bool)->Vector2:
+	var min_x:=maxf(limits.x,water.global_position.x+half.x+5.0)
+	var max_x:=minf(limits.y,water.global_position.x+water.width-half.x-5.0)
+	if min_x>max_x:return Vector2.INF
+	for r in range(0,ceili(limits.y-limits.x)+1,28):
+		for dir:float in [-1.0,1.0]:
+			var x:=clampf(preferred.x+float(r)*dir,min_x,max_x)
+			var top:=maxf(water.play_surface_y(x-half.x),water.play_surface_y(x+half.x))+half.y+4.0
+			var floor:=minf(water.floor_y_at(x),minf(water.floor_y_at(x-half.x),water.floor_y_at(x+half.x)))-half.y-4.0
+			if top>floor:continue
+			for offset:float in [0.0,-52.0,52.0,-104.0,104.0,-156.0,156.0,-208.0,208.0]:
+				var candidate:=Vector2(x,clampf(preferred.y+offset,top,floor))
+				if avoid_shelters and _shelters.any(func(nook:Vector2)->bool:return absf(candidate.x-nook.x)<78.0+half.x and absf(candidate.y-nook.y)<65.0+half.y):
+					continue
+				if FAUNA_LAYOUT.relief_clear(_stage,Rect2(candidate-half,half*2.0)):
+					return candidate
+	return Vector2.INF
 
 
 func _guide(source_x: float, target: Vector2) -> void:

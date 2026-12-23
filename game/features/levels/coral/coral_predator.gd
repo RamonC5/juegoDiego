@@ -166,8 +166,9 @@ func _domain(at: Vector2, face: Vector2) -> Vector2:
 	var left := maxf(limits.x,water.global_position.x+overhang.x)
 	var right := minf(limits.y,water.global_position.x+water.width-overhang.x)
 	var x := clampf(at.x,left,maxf(left,right))
-	return Vector2(x,clampf(at.y,water.play_surface_y(x)+overhang.y,
-		maxf(water.play_surface_y(x)+overhang.y,water.floor_y()-overhang.y)))
+	var top:=maxf(water.play_surface_y(x),maxf(water.play_surface_y(x-overhang.x),water.play_surface_y(x+overhang.x)))+overhang.y
+	var bottom:=minf(water.floor_y_at(x),minf(water.floor_y_at(x-overhang.x),water.floor_y_at(x+overhang.x)))-overhang.y
+	return Vector2(x,clampf(at.y,top,maxf(top,bottom)))
 
 
 func _shelter_motion(at: Vector2) -> bool:

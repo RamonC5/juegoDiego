@@ -52,6 +52,8 @@ var _physical_beaches: Array[Vector2] = [] # x de inicio, hacia el mar (+1 o −
 var _trenches: Array[Vector2] = []
 var _sea_offset := 0.0
 var _beach_shape := PackedVector2Array()
+var _relief_chapters: Array[Dictionary] = []
+var _relief_painter: Script
 var _dive_hint_shown: bool
 var _ocean_hint_shown: bool
 var _wreck_hint_shown: bool
@@ -76,6 +78,10 @@ func _ready() -> void:
 		_sea_offset = OCEAN.sea_offset(number)
 		_beach_shape = _beach_profile(CoralWater.BEACH_BED + _sea_offset)
 		_adjust_offshore_definition()
+		if _authored_campaign:
+			_relief_chapters.assign(load("res://game/features/levels/coral/coral_relief_layout.gd").plan(self))
+			set_meta(&"coral_relief_chapters", _relief_chapters)
+			_relief_relocate_fragments()
 	super._ready()
 	_install_ocean_passages()
 	if _authored_campaign and DEFINITION.world_id == "world_02":
@@ -154,6 +160,21 @@ func _install_route_dynamics() -> void:
 		# directions. Touch inputs or rewards aren't prerequisites.
 		ocean_passages.append({"point": at + Vector2(0, 86), "deep": false,
 			"trench": Vector2.ZERO, "habitat": &"wreck"})
+	# Una concha de ruta alternativa por capítulo cuando existe una
+	# cavidad real más allá de la trayectoria principal. No crear IDs.
+	var awarded: Array[int] = []
+	for chapter in _relief_chapters:
+		var ordinal := int(chapter.chapter)
+		if awarded.has(ordinal):
+			continue
+		var p: Vector2 = chapter.lane
+		for dy: float in [-125.0,126.0,-190.0,190.0]:
+			var alternate := p + Vector2(70.0,dy)
+			if alternate.y <= CoralWater.BEACH_SURFACE+90.0 or not _relief_item_clear(chapter,alternate,38.0):
+				continue
+			pickups[alternate] = "relieve"
+			awarded.append(ordinal)
+			break
 	if not pickups.is_empty():
 		set_meta(&"route_feature_pickups", pickups)
 
@@ -239,7 +260,66 @@ func _add_collectible(at: Vector2, crystal: bool = false, legacy: Vector2 = Vect
 	var old_at := at if legacy == Vector2.INF else legacy
 	if legacy == Vector2.INF and original_definition != null:
 		old_at.x = snappedf(route_pacing.original_x(at.x), 0.0001)
-	super._add_collectible(_lift_pickup_above_shore(ocean_point(at), 44.0), crystal, old_at)
+	super._add_collectible(_relief_safe_pickup(_lift_pickup_above_shore(ocean_point(at), 44.0)), crystal, old_at)
+
+
+## V8: las coordenadas del plan ya están compactadas y son locales al stage.
+func relief_at(x: float, margin: float = 0.0) -> Dictionary:
+	for chapter in _relief_chapters:
+		var span: Vector2 = chapter.span
+		if x >= span.x - margin and x <= span.y + margin:
+			return chapter
+	return {}
+
+
+func _relief_floor_at(x: float) -> float:
+	var chapter := relief_at(x)
+	if chapter.is_empty():
+		return INF
+	var top: PackedVector2Array = chapter.floor
+	for i in range(1, top.size()):
+		if x <= top[i].x + 0.01:
+			return lerpf(top[i-1].y, top[i].y, clampf(inverse_lerp(top[i-1].x, top[i].x, x),0.0,1.0))
+	return top[-1].y
+
+
+func _relief_item_clear(chapter: Dictionary, point: Vector2, radius: float = 30.0) -> bool:
+	for offset in [-radius, 0.0, radius]:
+		if point.y + radius > _relief_floor_at(point.x + offset):
+			return false
+	for solid: Dictionary in chapter.solids:
+		var polygon: PackedVector2Array = solid.polygon
+		if Geometry2D.is_point_in_polygon(point, polygon):
+			return false
+		for i in polygon.size():
+			if Geometry2D.get_closest_point_to_segment(point, polygon[i], polygon[(i+1)%polygon.size()]).distance_to(point) < radius:
+				return false
+	return true
+
+
+func _relief_safe_pickup(point: Vector2) -> Vector2:
+	var chapter := relief_at(point.x)
+	if chapter.is_empty() or _relief_item_clear(chapter, point):
+		return point
+	# Sólo las piezas que ahora intersectarían el relieve. El ID sigue
+	# derivándose de la coordenada anterior, no de esta corrección.
+	var best := Vector2.INF
+	var dist := INF
+	for dx: float in [0.0,-32.0,32.0,-64.0,64.0,-96.0,96.0,-144.0,144.0]:
+		for dy: float in [-38.0,38.0,-76.0,76.0,-114.0,114.0,-152.0,152.0,-210.0,210.0,-300.0,300.0]:
+			var candidate := point + Vector2(dx,dy)
+			var span: Vector2 = chapter.span
+			if candidate.x < span.x+32.0 or candidate.x > span.y-32.0 or candidate.y < CoralWater.BEACH_SURFACE+65.0:
+				continue
+			if candidate.distance_to(point) < dist and _relief_item_clear(chapter,candidate):
+				best=candidate
+				dist=candidate.distance_to(point)
+	return best if best.is_finite() else point
+
+
+func _relief_relocate_fragments() -> void:
+	for i in DEFINITION.fragment_positions.size():
+		DEFINITION.fragment_positions[i] = _relief_safe_pickup(DEFINITION.fragment_positions[i])
 
 
 func _lift_pickup_above_shore(point: Vector2, gap: float) -> Vector2:
@@ -288,8 +368,12 @@ func _add_ground_with_tunnel(rect: Rect2) -> void:
 				beach.x + beach.y * CoralWater.BEACH_WET_RUNOUT),
 				maxf(beach.x - beach.y * CoralWater.BEACH_DRY_RUNOUT, beach.x + beach.y * CoralWater.BEACH_WET_RUNOUT)))
 		beds.assign(_ocean_spans)
+	var relief_cuts: Array[Vector2] = []
+	if absf(rect.position.y - 600.0) < 0.1:
+		for chapter in _relief_chapters:
+			relief_cuts.append(chapter.span)
 	var limits: Array[float] = [rect.position.x, rect.end.x]
-	for cut in beaches + beds + _trenches:
+	for cut in beaches + beds + _trenches + relief_cuts:
 		for limit: float in [cut.x, cut.y]:
 			if limit > rect.position.x and limit < rect.end.x:
 				limits.append(limit)
@@ -298,7 +382,7 @@ func _add_ground_with_tunnel(rect: Rect2) -> void:
 		var left := limits[i]
 		var right := limits[i + 1]
 		var center := (left + right) * 0.5
-		if right - left < 0.001 or _in_spans(beaches, center):
+		if right - left < 0.001 or _in_spans(beaches, center) or _in_spans(relief_cuts, center):
 			continue
 		var height := rect.position.y
 		if _in_spans(_trenches, center):
@@ -519,7 +603,7 @@ func coral_combat_turn_available(actor: Node2D, committing: bool = false) -> boo
 
 func _combat_point_wet(water: CoralWater, at: Vector2) -> bool:
 	return water.covers_x(at.x) and at.y > water.play_surface_y(at.x) + 2.0 \
-		and at.y < water.floor_y() + 2.0
+		and at.y < water.floor_y_at(at.x) + 2.0
 
 
 func _combat_clear(from: Vector2, to: Vector2) -> bool:
@@ -552,6 +636,8 @@ func _physics_process(delta: float) -> void:
 		var water := water_at(player.position.x)
 		if water != null and water.sealed:
 			player.fall_limit_y = water.floor_y() + 80.0
+			if _authored_campaign and DEFINITION.world_id == "world_02":
+				return # enseñar por geometría, sin texto durante aventura
 			if not _reef_tide_hint_shown and player.swim_water == water:
 				for reef in water.reef_flows:
 					if absf(player.position.x - reef.center.x) < 510.0:
@@ -680,6 +766,126 @@ func _build_shore_ramp(at: Vector2, direction: float) -> void:
 	add_child(shore)
 
 
+func _relief_solid(polygon: PackedVector2Array, material: StringName, floor := false,
+		profile: PackedVector2Array = PackedVector2Array(), id: StringName = &"reef", support: StringName = &"") -> void:
+	if polygon.size() < 3:
+		return
+	var body := StaticBody2D.new()
+	body.name = "Relieve_%s" % id
+	body.collision_layer = 1
+	body.collision_mask = 0
+	body.z_index = -1
+	body.position = polygon[0]
+	var points := PackedVector2Array()
+	for point in polygon:
+		points.append(point - polygon[0])
+	if floor:
+		# Línea superior única, sin costuras internas de triangulación.
+		var segments := PackedVector2Array()
+		for i in range(1, profile.size()):
+			segments.append(profile[i-1] - polygon[0])
+			segments.append(profile[i] - polygon[0])
+		var shape := ConcavePolygonShape2D.new()
+		shape.segments = segments
+		var collision := CollisionShape2D.new()
+		collision.shape = shape
+		body.add_child(collision)
+		body.add_to_group(&"coral_relief_floor")
+	else:
+		var collision := CollisionPolygon2D.new()
+		collision.polygon = points
+		collision.build_mode = CollisionPolygon2D.BUILD_SOLIDS
+		body.add_child(collision)
+	body.set_meta(&"relief_polygon", polygon)
+	body.set_meta(&"relief_material", material)
+	body.set_meta(&"relief_chapter", id)
+	body.add_to_group(&"coral_relief_solid")
+	if _relief_painter == null:
+		_relief_painter = load("res://game/features/levels/coral/coral_relief_art.gd")
+	var painter := _relief_painter
+	if not support.is_empty():
+		var left := INF
+		var right := -INF
+		for point in polygon:
+			left=minf(left,point.x)
+			right=maxf(right,point.x)
+		var foot_left := _relief_floor_at(lerpf(left,right,0.17))-polygon[0].y
+		var foot_right := _relief_floor_at(lerpf(left,right,0.83))-polygon[0].y
+		body.add_child(painter.make_support(points,foot_left,foot_right,support,DEFINITION.level_number))
+	var art: Node2D = painter.make(points, material, DEFINITION.level_number)
+	body.add_child(art)
+	add_child(body)
+
+
+func _register_relief_landings(water: CoralWater, polygon: PackedVector2Array, floor := false) -> void:
+	var count := polygon.size()-1 if floor else polygon.size()
+	for i in count:
+		var a := polygon[i]
+		var b := polygon[(i+1)%polygon.size()]
+		if absf(a.x-b.x) < 35.0 or absf(a.y-b.y) > absf(a.x-b.x)*0.625:
+			continue
+		# Registrar sólo superficie pisable que efectivamente emerge.
+		if not floor and not Geometry2D.is_point_in_polygon((a+b)*0.5+Vector2(0,5),polygon):
+			continue
+		var ga := to_global(a)
+		var gb := to_global(b)
+		var sea := water.surface_y()
+		if minf(ga.y,gb.y) > sea+0.01:
+			continue
+		if ga.y > sea:
+			ga=ga.lerp(gb, inverse_lerp(ga.y,gb.y,sea))
+		if gb.y > sea:
+			gb=gb.lerp(ga, inverse_lerp(gb.y,ga.y,sea))
+		if absf(ga.x-gb.x) < 30.0:
+			continue
+		water.surface_landings.append(Vector3(minf(ga.x,gb.x),maxf(ga.x,gb.x),maxf(ga.y,gb.y)))
+
+
+func _install_relief_in_water(water: CoralWater) -> void:
+	for chapter in _relief_chapters:
+		var span: Vector2 = chapter.span
+		if not water.covers_x((span.x+span.y)*0.5):
+			continue
+		var profile: PackedVector2Array = chapter.floor
+		var polygon := profile.duplicate()
+		polygon.append(Vector2(span.y,water.floor_y()+98.0))
+		polygon.append(Vector2(span.x,water.floor_y()+98.0))
+		_relief_solid(polygon, &"sand" if DEFINITION.level_number == 1 else &"rock", true, profile, chapter.id)
+		var global_profile := PackedVector2Array()
+		for point in profile:
+			global_profile.append(to_global(point))
+		water.relief_profiles.append(global_profile)
+		_register_relief_landings(water,profile,true)
+		for solid: Dictionary in chapter.solids:
+			_relief_solid(solid.polygon,solid.material,false,PackedVector2Array(),chapter.id,solid.get("support",&""))
+			_register_relief_landings(water,solid.polygon)
+		var flow: Dictionary = chapter.get("flow",{})
+		var stream := not flow.is_empty() and Vector2(flow.push).y >= 0.0
+		if not flow.is_empty():
+			var source: Vector2 = flow.at
+			var push: Vector2 = flow.push
+			if push.y < 0.0:
+				# Surgencia sobre el lecho real, no corriente de toda la pantalla.
+				water.vents.append(Vector4(source.x-water.position.x,source.y,92.0,float(chapter.chapter)*0.63))
+				var socket := Sprite2D.new()
+				socket.texture = SHELL
+				socket.position = source
+				socket.scale = Vector2.ONE * (42.0/SHELL.get_width())
+				socket.z_index = -1
+				add_child(socket)
+			var wake: Vector2 = flow.wake
+			water.wake_shelters.append(Vector4(wake.x-water.position.x,wake.y,146.0,94.0))
+		var points: Array = chapter.get("points",[chapter.lane])
+		for point: Vector2 in points:
+			ocean_passages.append({"point":point,"deep":false,"trench":Vector2.ZERO,"habitat":&"relief","relief_chapter":chapter.id,"relief_flow":stream and point.is_equal_approx(chapter.lane)})
+		# Un arco visible y no texto en la decisión principal. Los demás
+		# puntos sólo permiten validar el recorrido, no forman balizas.
+		var reef := REEF.new()
+		reef.passage = chapter.lane - Vector2(0,53)
+		reef.adventure = DEFINITION.level_number
+		add_child(reef)
+
+
 func _build_ocean_paths() -> void:
 	for index in _ocean_spans.size():
 		var span := _ocean_spans[index]
@@ -692,6 +898,7 @@ func _build_ocean_paths() -> void:
 		# Cubre también los huecos antiguos del sustrato. Dentro de las
 		# zanjas, el fondo físico local es 930, antes de este límite visual.
 		_add_platform(Rect2(span.x, water.floor_y(), water.width, 100.0), true)
+		_install_relief_in_water(water)
 	if not ocean_paths.is_empty():
 		var first := ocean_paths[0]
 		set_meta("biome_view", ocean_point(Vector2(first.position.x + 940.0, 400.0)))
@@ -720,7 +927,7 @@ func _install_ocean_passages() -> void:
 		var at := water.position.x + 920.0
 		while at < water.position.x + water.width - 780.0:
 			var replaced := water.wrecks.any(func(wreck: CoralWreck) -> bool: return absf(at - wreck.position.x) < 280.0)
-			if replaced or _try_reef_near(water, at, sequence):
+			if replaced or (relief_at(at,150.0).is_empty() and _try_reef_near(water, at, sequence)):
 				sequence += 1
 			at += stride
 	for trench in _trenches:
@@ -775,6 +982,8 @@ func _install_reef_tides() -> void:
 	var phase_index := 0
 	for passage in ocean_passages:
 		var at: Vector2 = passage.point
+		if passage.habitat == &"relief" and not bool(passage.get("relief_flow",false)):
+			continue
 		var water := water_at(at.x)
 		if water == null or not water.sealed or passage.habitat == &"wreck" 				or water.shore_distance(at.x) < 750.0:
 			continue
@@ -817,6 +1026,8 @@ func _try_reef_near(water: CoralWater, at: float, sequence: int, infill := false
 	var number := DEFINITION.level_number
 	for offset: float in [0.0, -54.0, 54.0, -108.0, 108.0, -162.0, 162.0, -216.0, 216.0]:
 		var x := at + offset
+		if not relief_at(x,150.0).is_empty():
+			continue
 		if water.wrecks.any(func(wreck: CoralWreck) -> bool: return absf(x - wreck.position.x) < 410.0):
 			continue
 		if _trenches.any(func(at_trench: Vector2) -> bool: return x > at_trench.x - 145.0 and x < at_trench.y + 145.0):
@@ -888,10 +1099,23 @@ func _free_reef_space(rock: Rect2) -> bool:
 
 func _add_passage(rocks: Array[Rect2], point: Vector2, deep := false, trench := Vector2.ZERO,
 		habitat: StringName = &"reef", has_vent := false) -> void:
+	var legacy_rocks: Array[Rect2] = []
 	for rock in rocks:
-		_add_platform(rock, true, false)
+		if _relief_chapters.is_empty() or habitat != &"reef" or deep or has_vent or rock.size.y < 55.0:
+			_add_platform(rock, true, false)
+			legacy_rocks.append(rock)
+			continue
+		# Cambiar la silueta y colisión de las antiguas columnas lisas
+		# por estratos erosionados dentro de su envolvente aprobada.
+		var hanging := rock.position.y < point.y
+		var side := 1.0 if roundi(rock.position.x/127.0)%2==0 else -1.0
+		var top := PackedVector2Array([Vector2(0.0,0.0),Vector2(.25,.03),Vector2(.48,.14),Vector2(.76,.19),Vector2(1.0,.38),Vector2(.96,1.0),Vector2(.04,1.0)])
+		var poly := PackedVector2Array()
+		for v in top:
+			poly.append(rock.position+Vector2((v.x if side>0.0 else 1.0-v.x)*rock.size.x,(1.0-v.y if hanging else v.y)*rock.size.y))
+		_relief_solid(poly,&"coral",false,PackedVector2Array(),&"reef")
 	var reef := REEF.new()
-	reef.rocks = rocks
+	reef.rocks = legacy_rocks
 	reef.passage = point - Vector2(0, 53.0)
 	reef.adventure = DEFINITION.level_number
 	reef.deep_passage = deep

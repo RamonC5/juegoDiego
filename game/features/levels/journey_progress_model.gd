@@ -266,7 +266,7 @@ func sample() -> Dictionary:
 			and hero.global_position.y<=hero.swim_water.floor_y()+24.0:
 		mode="swim"
 		var water:=hero.swim_water
-		var deep:=hero.global_position.y>lerpf(water.play_surface_y(hero.global_position.x),water.floor_y(),0.53)
+		var deep:=hero.global_position.y>lerpf(water.play_surface_y(hero.global_position.x),water.floor_y_at(hero.global_position.x),0.53)
 		lane="water:%s:%s" % [water.get_instance_id(),"deep" if deep else "shallow"]
 		position=corridor.canonical_position(next,at)
 	elif is_instance_valid(hero.attached_vine):

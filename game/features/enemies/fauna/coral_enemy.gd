@@ -11,6 +11,11 @@ var _lane_end: Vector2
 var _bank_pitch: float
 var _pulse_radius := 0.0
 var _bubble_live := false
+var _relief_ground := false
+var _roll_face := 0.0
+var _roll_origin := 0.0
+var _roll_finished := false
+var _roll_visual_angle := 0.0
 
 
 func _ready() -> void:
@@ -18,7 +23,7 @@ func _ready() -> void:
 	var body_height := float(design.height)
 	var center := global_position - Vector2(0, body_height * 0.55)
 	for volume: CoralWater in scene.get("dive_waters"):
-		if volume.covers_x(center.x) and center.y >= volume.surface_y() + 6.0 and center.y < volume.floor_y():
+		if volume.covers_x(center.x) and center.y >= volume.surface_y() + 6.0 and center.y < volume.floor_y_at(center.x):
 			if water == null or volume.surface_y() > water.surface_y():
 				water = volume
 	if is_instance_valid(water):
@@ -50,6 +55,12 @@ func _ready() -> void:
 			movement_bounds = Vector2(maxf(movement_bounds.x, lane.x), minf(movement_bounds.y, lane.y))
 			patrol = Vector2(maxf(patrol.x, lane.x), minf(patrol.y, lane.y))
 	super._ready()
+	# Sólo las nuevas pendientes de las aventuras de Coral: conservar
+	# el contacto de las patas al bajar escalones inclinados. Los
+	# animales sumergidos no usan agarre ni ajuste de cuerpo a suelo.
+	_relief_ground = not is_flyer() and get_parent().has_meta(&"coral_relief_chapters")
+	if _relief_ground:
+		floor_snap_length = 18.0
 
 
 func flight_position(seconds: float) -> Vector2:
@@ -225,11 +236,38 @@ func _reactive_air_steer(goal: Vector2, speed: float, delta: float, accel: float
 		elif absf(next[axis]-here[axis])>absf(position[axis]-here[axis]):
 			next[axis]=position[axis]
 	next.x=clampf(next.x,reactive_domain.x,reactive_domain.y)
-	var motion:=next-position
+	# Un talud puede exigir una corrección en Y mayor que el paso
+	# actual: nunca convertir ese límite en una proyección instantánea.
+	var motion:=(next-position).limit_length(velocity.length()*delta)
 	var before:=global_position
 	if _can_approach_sanctuary(global_position+motion):
 		move_and_collide(motion)
 	velocity=(global_position-before)/maxf(delta,.001)
+
+
+func _reactive_ground_step(face:float,advance:float)->bool:
+	if not _relief_ground:return super._reactive_ground_step(face,advance)
+	if absf(face)<.001:return true
+	var span:=_reactive_body_span()
+	var target_x:=position.x+face*advance
+	if target_x<span.x or target_x>span.y:return false
+	if not _can_approach_sanctuary(global_position+Vector2(face*advance,0)):return false
+	if not is_on_floor():return false
+	var ahead:=_half_width+advance+8.0
+	var reach:=maxf(20.0,ahead*tan(deg_to_rad(33.0))+8.0)
+	var query:=PhysicsRayQueryParameters2D.create(global_position+Vector2(face*ahead,-reach),global_position+Vector2(face*ahead,reach),TERRAIN_MASK)
+	query.exclude=[get_rid()]
+	var hit:=get_world_2d().direct_space_state.intersect_ray(query)
+	return not hit.is_empty() and Vector2(hit.normal).y<=-cos(deg_to_rad(33.0)) \
+		and absf(Vector2(hit.position).y-global_position.y)<=reach-3.0
+
+
+func _can_step(face:float,advance:float)->bool:
+	if not _relief_ground:return super._can_step(face,advance)
+	if action==Action.ROAM and behaviour==Behaviour.PATROL and reactive_memory<=0.0:
+		var bounds:=_ground_bounds()
+		if position.x+face*advance<bounds.x or position.x+face*advance>bounds.y:return false
+	return _reactive_ground_step(face,advance)
 
 
 func _reactive_move(delta: float) -> void:
@@ -278,7 +316,17 @@ func _check_contact() -> void:
 	super._check_contact()
 
 
+func reset_awareness()->void:
+	_roll_face=0.0
+	_roll_finished=false
+	_roll_visual_angle=0.0
+	if _relief_ground:_bank_pitch=0.0
+	super.reset_awareness()
+
+
 func _begin_tell() -> void:
+	_roll_face=0.0
+	_roll_finished=false
 	super._begin_tell()
 	_lane_start=Vector2.ZERO
 	_lane_end=Vector2.ZERO
@@ -290,6 +338,14 @@ func _begin_tell() -> void:
 func _reactive_commit_plan() -> bool:
 	if not super._reactive_commit_plan():
 		return false
+	if _relief_ground and kind=="erifaro" and is_on_floor():
+		var normal:=get_floor_normal()
+		var downhill:=signf(normal.x)
+		if absf(normal.x)>=sin(deg_to_rad(10.0)) and absf(normal.x)<=sin(deg_to_rad(33.0)) \
+				and (aimed_at.x-global_position.x)*downhill>12.0 and _reactive_ground_step(downhill,18.0):
+			_roll_face=downhill
+			_roll_origin=global_position.x
+			_roll_finished=false
 	if not deep_ambush and not swimming_ray:
 		return true
 	_lane_start = _source()
@@ -302,6 +358,28 @@ func _reactive_commit_plan() -> bool:
 	var destination := _water_position(_lane_start + aim - source_offset) + source_offset
 	_lane_end = _clip(_lane_start, destination)
 	return _lane_end.distance_to(_lane_start) >= 28.0
+
+
+func _run_strike(delta:float)->void:
+	if kind!="erifaro" or is_zero_approx(_roll_face):
+		super._run_strike(delta)
+		return
+	var u:=clampf(1.0-remaining/duration,0.0,1.0)
+	# Un rodar corto, comprometido al soltar las púas; ni seguimiento
+	# durante la carga ni movimiento después del final del apoyo.
+	if not _roll_finished and absf(global_position.x-_roll_origin)<70.0 and u<.66 and is_on_floor() and _reactive_ground_step(_roll_face,8.0):
+		_advance_ground_movement(delta,_roll_face*165.0)
+	else:
+		_roll_finished=true
+		velocity.x=0.0
+		_hold(delta)
+	_pulse("spikes",u)
+
+
+func _recover()->void:
+	_roll_face=0.0
+	_roll_finished=false
+	super._recover()
 
 
 func _body_strike(attack: String, u: float, delta: float) -> void:
@@ -319,9 +397,10 @@ func _body_strike(attack: String, u: float, delta: float) -> void:
 func _water_position(at: Vector2) -> Vector2:
 	var left := water.global_position.x + _half_width + 9.0
 	var right := water.global_position.x + water.width - _half_width - 9.0
-	var top := water.play_surface_y(clampf(at.x,left,maxf(left,right))) + _height + 7.0
-	var bottom := water.floor_y() - 8.0
-	return Vector2(clampf(at.x, left, maxf(left, right)), clampf(at.y, top, maxf(top, bottom)))
+	var x := clampf(at.x,left,maxf(left,right))
+	var top := maxf(water.play_surface_y(x),maxf(water.play_surface_y(x-_half_width),water.play_surface_y(x+_half_width))) + _height + 7.0
+	var bottom := minf(water.floor_y_at(x),minf(water.floor_y_at(x-_half_width),water.floor_y_at(x+_half_width))) - 8.0
+	return Vector2(x, clampf(at.y, top, maxf(top, bottom)))
 
 
 func _travel_air(goal: Vector2, speed: float, delta: float) -> void:
@@ -432,6 +511,23 @@ func _draw() -> void:
 
 func _animate(delta: float) -> void:
 	super._animate(delta)
+	if _relief_ground:
+		if not entrance_ready:return
+		var slope:=atan2(get_floor_normal().x,-get_floor_normal().y) if is_on_floor() else 0.0
+		var gesture:=-.10*_turn*smoothstep(0.0,duration,duration-remaining) if action==Action.TELL else 0.0
+		_bank_pitch=lerpf(_bank_pitch,clampf(slope,-.42,.42)+gesture,1.0-exp(-delta*9.0))
+		if kind=="erifaro":
+			# Rodar el raster alrededor del centro anatómico, no alrededor
+			# del pie ni por un reloj independiente del desplazamiento.
+			var turn:=(global_position.x-_roll_origin)/maxf(18.0,_height*.48) if action==Action.STRIKE and not is_zero_approx(_roll_face) else 0.0
+			_roll_visual_angle=lerpf(_roll_visual_angle,turn,1.0-exp(-delta*15.0))
+			var spin:=clampf(_roll_visual_angle,-.22,.22) if player.reduced_actor_motion else _roll_visual_angle
+			var pivot:=Vector2(0.0,-_height*.52)
+			_visual.position=_visual_home+pivot-pivot.rotated(spin)
+			_visual.rotation=_bank_pitch+spin
+		else:
+			_visual.rotation=_bank_pitch
+		return
 	if not swimming_ray and not deep_ambush:
 		return
 	var motion := velocity

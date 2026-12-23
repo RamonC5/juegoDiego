@@ -289,6 +289,7 @@ func _swim_span(water: CoralWater, reposition: bool) -> Vector2:
 		await _step(7)
 	var depth := 0.0
 	var route: Array[Dictionary] = []
+	var relief_added: Array[StringName] = []
 	for gate: Dictionary in stage.ocean_passages:
 		var p: Vector2 = gate.point
 		if not water.covers_x(p.x):
@@ -300,10 +301,33 @@ func _swim_span(water: CoralWater, reposition: bool) -> Vector2:
 			route.append({"at": Vector2(p.x, p.y), "at_key": -1})
 			route.append({"at": Vector2(trench.y - 78.0, p.y), "at_key": -1})
 			route.append({"at": stage.ocean_point(Vector2(trench.y - 62.0, 508.0)), "at_key": -1})
+		elif gate.habitat == &"relief":
+			var id: StringName = gate.get("relief_chapter",&"")
+			if not relief_added.has(id):
+				relief_added.append(id)
+				var chapter: Dictionary = stage.relief_at(p.x)
+				# Puntos de tránsito comprobados con cápsula y obstáculos.
+				# No teletransportar ni fabricar objetivos dentro de taludes.
+				var real_points: Array = chapter.get("route_points",[])
+				# La ruta alta de las costillas evita la pinza/erizo de fondo;
+				# es una decisión del jugador, no un salto del escenario.
+				if id == &"costillas_del_pecio" and not chapter.get("alternate_route_points",[]).is_empty():
+					real_points = chapter.alternate_route_points
+				if real_points.is_empty():
+					real_points = chapter.get("points",[p])
+				for at: Vector2 in real_points:
+					route.append({"at":at,"at_key":-1})
 		elif gate.habitat == &"wreck":
-			# Descender antes del casco y recuperar cota después de la borda.
+			# El pecio inclinado de 2-2 conserva el carril inferior real
+			# y166 respecto al casco. El antiguo y120 cruza la tabla
+			# y el apoyo hundido: elegir la abertura visible, no la roca.
+			var y := p.y + 34.0
+			for wreck in water.wrecks:
+				if absf(wreck.position.x-p.x)<5.0 and wreck.uses_inclined_deck():
+					y = wreck.position.y+166.0
+					break
 			for delta in [-315.0, 0.0, 315.0]:
-				route.append({"at": p + Vector2(delta, 34.0), "at_key": -1})
+				route.append({"at": Vector2(p.x+delta,y), "at_key": -1})
 		else:
 			for delta in [-118.0, 0.0, 105.0]:
 				route.append({"at": p + Vector2(delta, 0.0), "at_key": -1})
@@ -312,6 +336,11 @@ func _swim_span(water: CoralWater, reposition: bool) -> Vector2:
 			continue
 		var y := pillar.position.y - 32.0
 		for x in [pillar.position.x - 100.0, pillar.get_center().x, pillar.end.x + 56.0]:
+			# Si el talud nuevo ya ofrece un corredor alrededor de la
+			# plataforma, la antigua cota intermedia puede caer debajo
+			# de una repisa unilateral desde el nuevo sentido de llegada.
+			if not stage.relief_at(x).is_empty():
+				continue
 			route.append({"at": Vector2(x, y), "at_key": -1})
 	if stage.has_meta(&"route_choice_swim_lanes"):
 		var fork: Rect2 = stage.get_meta(&"route_choice_bounds")

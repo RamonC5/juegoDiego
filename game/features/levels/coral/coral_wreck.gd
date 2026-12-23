@@ -8,6 +8,15 @@ const MATERIAL := preload("res://game/features/levels/biomes/mechanism_material.
 const TIMBER := preload("res://game/assets/textures/environments/costa_de_coral/barca_v002.webp")
 const NET := preload("res://game/assets/textures/environments/costa_de_coral/red_v002.webp")
 const ANCHOR := preload("res://game/assets/textures/environments/costa_de_coral/ancla_v002.webp")
+const ROCK := preload("res://game/assets/textures/environments/costa_de_coral/penasco_v002.webp")
+const REAR_RELIEF := preload("res://game/features/levels/coral/coral_relief_art.gd")
+# La inclinación del casco de 2-2 no se aplica al agua, carga ni rueda.
+# Perfil único (12,4°): extremo de salida alto; se reserva el gálibo de
+# la red abierta, el canal inferior y el hueco de la escotilla original.
+const DECK_SLOPE := 0.22
+const DECK_LEVEL := -50.0
+const ROOF_LEVEL := -275.0
+const GRAIN_CROP := Rect2(100, 44, 528, 42)
 const EFFECT_REACH := 355.0
 const WHEEL := Vector2(-4.0, -104.0)
 const WHEEL_REACH := 82.0
@@ -36,6 +45,7 @@ var _cargo_lift := 0.0
 var _cargo_target := 0.0
 var _cargo_departed := false
 var _cargo_stage: CoralStage
+var _relief_profiles: Array[PackedVector2Array] = []
 
 
 func _ready() -> void:
@@ -50,15 +60,98 @@ func _ready() -> void:
 	frame.collision_layer = 1
 	frame.collision_mask = 0
 	add_child(frame)
-	for board in BOARDS:
-		var shape := RectangleShape2D.new()
-		shape.size = board.size
-		var collider := CollisionShape2D.new()
-		collider.shape = shape
-		collider.position = board.get_center()
-		frame.add_child(collider)
+	if uses_inclined_deck():
+		# Solo 2-2 de campaña (controllable), no pecios históricos ni arena.
+		for index in BOARDS.size():
+			_add_relief_polygon(frame, _inclined_board(index), "InclinedBoard%d" % index)
+		var shoulder := _rock_shoulder()
+		_add_relief_polygon(frame, shoulder, "RockShoulder")
+		_install_rear_foundation(shoulder)
+	else:
+		for board in BOARDS:
+			var shape := RectangleShape2D.new()
+			shape.size = board.size
+			var collider := CollisionShape2D.new()
+			collider.shape = shape
+			collider.position = board.get_center()
+			frame.add_child(collider)
 	if cargo_rigged:
 		_install_anchor(frame)
+
+
+func uses_inclined_deck() -> bool:
+	return boarded and controllable
+
+
+func _profile_y(x: float, roof := false) -> float:
+	return (ROOF_LEVEL if roof else DECK_LEVEL) - x * direction * DECK_SLOPE
+
+
+func _inclined_board(index: int) -> PackedVector2Array:
+	var board: Rect2 = BOARDS[index]
+	var a := Vector2(board.position.x, _profile_y(board.position.x, index == 2))
+	var b := Vector2(board.end.x, _profile_y(board.end.x, index == 2))
+	var edge := b - a
+	var normal := Vector2(-edge.y, edge.x).normalized() * board.size.y
+	return PackedVector2Array([a, b, b + normal, a + normal])
+
+
+func _rock_shoulder() -> PackedVector2Array:
+	# Labio real de la repisa del fondo, debajo de la parte hundida del
+	# casco. El canal principal (y=166) pasa por debajo con 13 px
+	# adicionales a la cápsula vertical completa de Diego (98 px).
+	var outer_x := -251.0 * direction
+	var inner_x := -195.0 * direction
+	return PackedVector2Array([
+		Vector2(outer_x, _profile_y(outer_x) + 34.0),
+		Vector2(inner_x, _profile_y(inner_x) + 34.0),
+		Vector2(-178.0 * direction, 42.0), Vector2(-190.0 * direction, 52.0),
+		Vector2(-248.0 * direction, 55.0), Vector2(-264.0 * direction, 49.0)])
+
+
+func _install_rear_foundation(shoulder: PackedVector2Array) -> void:
+	# La roca sólida es el labio de un estrato que llega al lecho en
+	# un plano posterior. No hay un pilar nuevo en el corredor físico.
+	var stage := get_parent() as CoralStage
+	if stage == null:
+		return
+	var water := stage.water_at(position.x)
+	if water == null:
+		return
+	var left := INF
+	var right := -INF
+	for point in shoulder:
+		left = minf(left, point.x)
+		right = maxf(right, point.x)
+	var left_x := to_global(Vector2(lerpf(left, right, 0.17), 0)).x
+	var right_x := to_global(Vector2(lerpf(left, right, 0.83), 0)).x
+	var floor_left := to_local(Vector2(left_x, water.floor_y_at(left_x))).y
+	var floor_right := to_local(Vector2(right_x, water.floor_y_at(right_x))).y
+	# La oclusión de contacto cae debajo del labio y los pies se
+	# entierran en el suelo real. Color mate y apertura del arco hacen
+	# legible que Diego puede cruzar por delante, sin colisión oculta.
+	var support := REAR_RELIEF.make_support(shoulder, floor_left, floor_right, &"rear_arch", 2)
+	support.name = "WreckRearFoundation"
+	support.z_index = -2 # plano final −5, detrás del casco (−3), sobre mar (−7)
+	support.set_meta(&"wreck_floor_contacts", Vector2(floor_left, floor_right))
+	add_child(support)
+
+
+func _add_relief_polygon(frame: StaticBody2D, points: PackedVector2Array, collider_name: String) -> void:
+	var shape := ConvexPolygonShape2D.new()
+	shape.points = points
+	var collider := CollisionShape2D.new()
+	collider.name = collider_name
+	collider.shape = shape
+	frame.add_child(collider)
+	_relief_profiles.append(points)
+
+
+func _inside_relief(at: Vector2) -> bool:
+	for points in _relief_profiles:
+		if Geometry2D.is_point_in_polygon(at, points):
+			return true
+	return false
 
 
 func _install_anchor(frame: StaticBody2D) -> void:
@@ -256,6 +349,8 @@ func draw_flow(canvas: Node2D, offset: Vector2, time: float) -> void:
 		var fade := smoothstep(-313.0, -216.0, along) * (1.0 - smoothstep(208.0, 313.0, along))
 		var tail_x := along - lerpf(10.0, 22.0, intensity)
 		var tail := offset + Vector2(direction * tail_x, _stream_y(tail_x) + separation)
+		if not _relief_profiles.is_empty() and (_inside_relief(at - offset) or _inside_relief(tail - offset)):
+			continue
 		var color := Color(0.72, 0.98, 0.91, fade * (0.25 + 0.29 * pulse))
 		canvas.draw_line(tail, at, Color(color, color.a * 0.61), 1.6, true)
 		canvas.draw_arc(at, 2.0 + fposmod(i * 0.67, 2.0), -2.91, 1.2, 9, color, 1.35, true)
@@ -282,6 +377,9 @@ func _draw() -> void:
 		_draw_rib(RIBS[1], -185.0, 56.0, Color("89987e"))
 		draw_texture_rect(TIMBER, Rect2(-238.0, -207.0, 476.0, 94.0), false, Color("879f85"))
 		draw_texture_rect(ANCHOR, Rect2(161.0, -205.0, 78.0, 159.0), false, Color("729a91"))
+		return
+	if uses_inclined_deck():
+		_draw_inclined_wreck()
 		return
 	# Costillas del fondo. La silueta curva acaba en las dos tablas
 	# sólidas; nunca tapa la abertura lateral ni la escotilla transitables.
@@ -324,11 +422,124 @@ func _draw() -> void:
 		_wood_chip(Vector2(edge + inward * 8.0, -59.0), inward)
 
 
+func _draw_inclined_wreck() -> void:
+	if _relief_profiles.size() != 4:
+		return
+	# Casco partido sobre la repisa del fondo, con dos fragmentos
+	# fotométricamente subordinados a los tablones sólidos y el borde
+	# brillante de contacto. No escalar una barca entera sobre la rampa.
+	_draw_rock_shoulder(_relief_profiles[3])
+	for rib in RIBS:
+		var upper_x: float = rib * 0.72
+		var lower_x: float = rib * 0.86
+		var upper := Vector2(upper_x, _profile_y(upper_x, true) + 19.0)
+		var knee := Vector2(rib, lerpf(upper.y, _profile_y(lower_x) + 14.0, 0.68))
+		var lower := Vector2(lower_x, _profile_y(lower_x) + 14.0)
+		_draw_hollow_rib(upper, knee, lower)
+	for side in 2:
+		var points := _relief_profiles[side]
+		_draw_hull_fragment(points[0], points[1], side)
+	# Tablas, techo y roca son las cuatro mismas mallas de colisión.
+	_draw_solid_board(_relief_profiles[2], stage_color.darkened(0.13))
+	if cargo_rigged:
+		_draw_rigged_anchor()
+		_draw_cargo()
+	else:
+		# Ancla de aparejo de fondo, sujeta al techo y no presentada como
+		# otra pared invisible. Tamaño isotrópico del raster original.
+		var eye := Vector2(219.0 * direction, -98.0)
+		var pin := Vector2(182.0 * direction, _profile_y(182.0 * direction, true) + 33.0)
+		_draw_rope(PackedVector2Array([pin, Vector2(242.0 * direction, -172.0), eye]), Color("777762"), 4.8)
+		var width := 62.0
+		draw_texture_rect(ANCHOR, Rect2(eye - Vector2(width * 0.5, 6), Vector2(width, width * ANCHOR.get_height() / ANCHOR.get_width())), false, Color("879b8bac"))
+	_draw_hatch_crank()
+	for side in 2:
+		var points := _relief_profiles[side]
+		_draw_solid_board(points, stage_color)
+		var inward := -1.0 if side == 0 else 1.0
+		var edge := points[1] if side == 0 else points[0]
+		var along := (points[1] - points[0]).normalized()
+		var normal := Vector2(-along.y, along.x)
+		# Borde real de la escotilla: el perno y su cuerda rota quedan
+		# dentro del material, no se dibuja un puente sobre su hueco.
+		var eye := edge + along * inward * 15.0 + normal * 10.0
+		MATERIAL.rivet(self, eye, 5.2, Color("b9a875"))
+		_draw_rope(PackedVector2Array([eye, eye + along * inward * 11.0 + normal * 7.0,
+			eye + along * inward * 25.0 + normal * 14.0]), Color("ba9e72"), 3.2)
+
+
+func _draw_grain_rect(length: float, thickness: float, tint: Color) -> void:
+	# Recorte opaco de auténtica madera. Misma escala en X e Y: piezas
+	# largas repiten recortes del tablón, nunca estiran el casco original.
+	var factor := thickness / GRAIN_CROP.size.y
+	var cursor := 0.0
+	while cursor < length - 0.01:
+		var width := minf(length - cursor, GRAIN_CROP.size.x * factor)
+		var crop_width := width / factor
+		var crop := Rect2(GRAIN_CROP.position + Vector2((GRAIN_CROP.size.x - crop_width) * 0.5, 0),
+			Vector2(crop_width, GRAIN_CROP.size.y))
+		draw_texture_rect_region(TIMBER, Rect2(cursor, 0, width, thickness), crop, tint)
+		cursor += width
+
+
+func _draw_solid_board(points: PackedVector2Array, tint: Color) -> void:
+	var a := points[0]
+	var along := points[1] - a
+	var length := along.length()
+	var thickness := (points[3] - a).length()
+	draw_colored_polygon(points, Color("5d4c37"))
+	draw_set_transform(a, along.angle())
+	_draw_grain_rect(length, thickness, tint)
+	draw_line(Vector2(1.5, 1.5), Vector2(length - 1.5, 1.5), Color("ddc18d"), 2.8, true)
+	draw_line(Vector2(1.5, thickness - 1.4), Vector2(length - 1.5, thickness - 1.4), Color("443d32"), 2.6, true)
+	for x in [14.0, length - 14.0]:
+		MATERIAL.rivet(self, Vector2(x, 10.0), 3.7, Color("bfab80"))
+	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_hull_fragment(a: Vector2, b: Vector2, side: int) -> void:
+	var size := TIMBER.get_size()
+	var crop := Rect2(size.x * 0.59 if side == 1 else 0.0, 0, size.x * 0.41, size.y)
+	var span := (b - a).length()
+	var raster_scale := span / crop.size.x
+	var height := crop.size.y * raster_scale
+	draw_set_transform(a, (b - a).angle())
+	draw_texture_rect_region(TIMBER, Rect2(0, -height * 0.72, span, height), crop, Color("9d9882a9"))
+	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_hollow_rib(upper: Vector2, knee: Vector2, lower: Vector2) -> void:
+	for line in [[upper,knee],[knee,lower]]:
+		var a: Vector2 = line[0]
+		var span: Vector2 = line[1] - a
+		var normal := Vector2(-span.y, span.x).normalized()
+		draw_set_transform(a - normal * 9.0, span.angle())
+		_draw_grain_rect(span.length(), 18.0, Color("8d9280b5"))
+		draw_set_transform(Vector2.ZERO)
+
+
+func _draw_rock_shoulder(points: PackedVector2Array) -> void:
+	var bounds := Rect2(points[0], Vector2.ZERO)
+	for point in points:
+		bounds = bounds.expand(point)
+	var source := Rect2(295, 89, 408, 155)
+	var raster_scale := minf(source.size.x / bounds.size.x, source.size.y / bounds.size.y)
+	var uv := PackedVector2Array()
+	var colors := PackedColorArray()
+	for point in points:
+		uv.append((source.position + (point - bounds.position) * raster_scale) / ROCK.get_size())
+		colors.append(Color("b5c5a5").lerp(Color("6a847d"), (point.y - bounds.position.y) / bounds.size.y))
+	draw_colored_polygon(points, Color("52665b"))
+	draw_polygon(points, colors, uv, ROCK)
+
+
 func _draw_rigged_anchor() -> void:
 	# La parte mate del extremo es óxido y barro. Los travesaños
 	# visibles ocupan las cotas reales de la caña y las uñas.
 	var eye := Vector2(direction * 219.0, -51.0 - CARGO_ANCHOR_RISE)
 	var pin := Vector2(direction * 195.0, -271.0)
+	if uses_inclined_deck():
+		pin.y = _profile_y(pin.x, true) + 33.0
 	_draw_rope(PackedVector2Array([pin, Vector2(direction * 243.0, -180.0),
 		Vector2(direction * 248.0, -135.0), eye]), Color("716954"), 6.4)
 	var bounds := Rect2(direction * 219.0 - 31.0, eye.y - 7.0, 62.0, 123.0)
@@ -342,6 +553,8 @@ func _draw_cargo() -> void:
 	var bottom := center.y + _cargo_height() * 0.5
 	var top := center + Vector2(0, -_cargo_height() * 0.5)
 	var rail := Vector2(180.0 * direction, -278.0)
+	if uses_inclined_deck():
+		rail.y = _profile_y(rail.x, true) + 33.0
 	var tackle := rail + Vector2(0.0, 12.0)
 	_draw_rope(PackedVector2Array([rail + Vector2(-26 * direction, -13), rail, tackle,
 		top + Vector2(-9.0, 1.0)]), Color("b69a73"), 6.2)
@@ -434,6 +647,8 @@ func _draw_board(board: Rect2, tint: Color) -> void:
 func _draw_hatch_crank() -> void:
 	var wheel := Vector2(WHEEL.x * direction, WHEEL.y)
 	var pivot := Vector2(-63.0 * direction, -59.0)
+	if uses_inclined_deck():
+		pivot = Vector2(-73.0 * direction, _profile_y(-73.0 * direction) + 8.0)
 	var flap := pivot + (Vector2(direction, 0.0) if hatch_routed_low else Vector2(0.25 * direction, -0.97)) * 55.0
 	_grained_beam(pivot, flap, 11.0)
 	draw_line(pivot, wheel, Color("8ba69f"), 3.5, true)

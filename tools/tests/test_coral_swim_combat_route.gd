@@ -18,6 +18,7 @@ var _retries := 0
 var _death_count := 0
 var _counting_campaign := false
 var _already_dead := false
+var _driver_goal := Vector2.INF
 
 
 func _run() -> void:
@@ -148,15 +149,26 @@ func _visible_foe(at: Vector2) -> bool:
 func _clear_swim_path(center: Vector2, aim: Vector2, length: float) -> bool:
 	var end := center + aim * length
 	if not hero.swim_water.covers_x(end.x) or end.y < hero.swim_water.play_surface_y(end.x) + 60.0 \
-			or end.y > hero.swim_water.floor_y() - 47.0:
+			or end.y > hero.swim_water.floor_y_at(end.x) - 47.0:
 		return false
 	var query := PhysicsRayQueryParameters2D.create(center,end,1)
-	return stage.get_world_2d().direct_space_state.intersect_ray(query).is_empty()
+	if not stage.get_world_2d().direct_space_state.intersect_ray(query).is_empty():
+		return false
+	if not stage.relief_at(center.x,260.0).is_empty():
+		# En relieve no basta el rayo del centro: una brazada corta
+		# contra una esquina puede parar la cápsula. Prever el ancho/alto
+		# visible del cuerpo antes de intentar atacar con el mando.
+		for offset: Vector2 in [Vector2(-16,-28),Vector2(16,-28),Vector2(-16,28),Vector2(16,28)]:
+			var flank := PhysicsRayQueryParameters2D.create(center+offset,end+offset,1)
+			if not stage.get_world_2d().direct_space_state.intersect_ray(flank).is_empty():
+				return false
+	return true
 
 
 func _observed_threat(center: Vector2, wanted: Vector2) -> Dictionary:
 	var best := INF
 	var chosen := {}
+	var relief_mode: bool = not stage.relief_at(center.x,260.0).is_empty()
 	for family in [stage.enemies, stage.hunters]:
 		for actor in family:
 			if not is_instance_valid(actor):
@@ -186,7 +198,7 @@ func _observed_threat(center: Vector2, wanted: Vector2) -> Dictionary:
 			var ray := PhysicsRayQueryParameters2D.create(center,point,1)
 			if not stage.get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
 				continue
-			if offset.dot(wanted) < -35.0 and not dangerous:
+			if offset.dot(wanted) < -35.0 and (not dangerous or (relief_mode and not actor.kind in ["jelly","tintapop","erifaro"] and distance>95.0)):
 				continue
 			var rank := distance - (38.0 if dangerous else 0.0)
 			if rank < best:
@@ -221,7 +233,9 @@ func _steer_to(water: CoralWater,target: Vector2,key_index: int) -> bool:
 		_manual_recess=false
 		print("TINTA ZANJA: paso físico bajo el guardián ",clear_pass," vidas ",hero.health)
 		return clear_pass
+	_driver_goal=target
 	var reached:=await super._steer_to(water,target,key_index)
+	_driver_goal=Vector2.INF
 	if not reached and not hero.dead:
 		var collisions:=[]
 		for i in hero.get_slide_collision_count():
@@ -278,7 +292,11 @@ func _step(frames: int) -> void:
 				if _block_origin.is_finite() and hero.global_position.distance_to(_block_origin)>190.0:
 					_block_until=0
 				var center := hero.global_position - Vector2(0,49)
-				if not _manual_recess and original.length() > 0.25 and not stage.sheltered(center) and (hero.swim_water.sealed or hero.global_position.y > hero.swim_water.play_surface_y(hero.global_position.x)+135.0):
+				var near_goal := _driver_goal.is_finite() and hero.global_position.distance_to(_driver_goal)<100.0
+				# No perseguir un foe que siempre se retira al acercarse a una
+				# recepción libre: el jugador puede sencillamente ganar el paso.
+				var pass_now := near_goal and _clear_swim_path(center,(Vector2(_driver_goal)-hero.global_position).normalized(),minf(72.0,hero.global_position.distance_to(_driver_goal)))
+				if not _manual_recess and not pass_now and original.length() > 0.25 and not stage.sheltered(center) and (hero.swim_water.sealed or hero.global_position.y > hero.swim_water.play_surface_y(hero.global_position.x)+135.0):
 					var threat := _observed_threat(center,original)
 					if not threat.is_empty():
 						var offset: Vector2 = threat.offset
@@ -305,9 +323,12 @@ func _step(frames: int) -> void:
 							# En preparación guardamos distancia con el mando
 							# normal. La ráfaga se reserva para el peligro ya
 							# visible, no para el reloj privado de un ataque.
-							var evade := (vertical*0.90+original*0.24).normalized()
+							var relief_mode: bool = not stage.relief_at(center.x,260.0).is_empty()
+							var evade := (vertical*0.90+original*(0.65 if relief_mode else 0.24)).normalized()
 							if not _clear_swim_path(center,evade,86.0):
 								evade = (vertical*-0.82+original*0.45).normalized() if not pulse else (vertical.rotated(0.8)*0.82+original*0.22).normalized()
+							if relief_mode and evade.dot(original)<0.18 and _clear_swim_path(center,original,86.0):
+								evade=original.normalized()
 							if _clear_swim_path(center,evade,86.0) and (threat.committed or distance < (220.0 if pulse else 160.0)):
 								hero.controls.set_virtual_swim_direction(evade)
 								changed = true

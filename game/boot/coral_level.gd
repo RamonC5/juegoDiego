@@ -4,6 +4,7 @@ const INTRO_SCENES: Texture2D = preload("res://game/assets/textures/entrance/adv
 
 
 var _dive_guide: Label
+var _relief_camera_bias := 0.0
 
 
 
@@ -165,7 +166,18 @@ func _update_camera(delta: float) -> void:
 			# gradual a 720 y dejar el cuerpo legible en 640×360.
 			if height < 720.0:
 				framing = maxf(framing, feet - 49.0 - height * 0.5 + 54.0)
-			_camera.position.y = framing
+			# Anticipar la siguiente terraza sólo dentro del relieve de
+			# campaña. Derivar el vistazo de la velocidad física, no del
+			# sentido pulsado; amortiguar tanto al entrar como al salir.
+			var target := 0.0
+			if stage._authored_campaign and not coast.relief_at(player.position.x,160.0).is_empty() \
+				and player.position.y > water.surface_y()+110.0 and player.swim_water == water:
+				target = clampf(player.velocity.y * 0.17, -48.0, 62.0)
+			_relief_camera_bias = move_toward(_relief_camera_bias,target,delta*140.0)
+			var half := height * 0.5
+			_camera.position.y = clampf(framing+_relief_camera_bias,feet-half+35.0,feet-49.0+half-65.0)
+		else:
+			_relief_camera_bias = move_toward(_relief_camera_bias,0.0,delta*140.0)
 
 
 

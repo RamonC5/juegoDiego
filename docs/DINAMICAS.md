@@ -380,3 +380,7 @@ El selector libre, los jefes y el prólogo tienen su contrato anterior.
 la preparación de ataques en los siete mundos excepto Costa de Coral,
 con mínimos por talla, rol y gesto físico. No cambia la persecución,
 el daño, la trayectoria comprometida, los refugios ni el rearme.
+
+## Costa de Coral V8 · relevo de profundidad, roca y muelles inclinados
+
+[Especificación aprobada](specs/gameplay/02-coral-relieve-plataformas.md) y [evidencia](pruebas/coral-relieve/RESULTADOS.md). 26 parcelas de relieve físico de autoría (9/8/9), perfiles continuos ligados al arte, pasos de roca por distintas alturas y plataformas emergidas en 2-1 y 2-2; los tres pecios de 2-2 tienen cubierta inclinada real, escotilla y paso inferior. El mar conserva cota horizontal y el impulso de delfín V5. La fauna consulta soporte/volumen reales; Erifaro puede rodar por talud tras compromiso y un pez espada explora la rompiente sin cambiar la guarida. No se toca Corazán ni otros mundos. El diseño mantiene 3 llaves, 2 faroles, censo por especie, 74/80/86 opcionales e IDs guardados; el conjunto completo de pruebas de Actions queda manual.

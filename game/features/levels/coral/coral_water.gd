@@ -19,6 +19,13 @@ const FAR_HAZE := [Color("e4f4f4"), Color("a6cfdc"), Color("829eb5"), Color("637
 const DEEP_PAINT := [Color("e4f4f4"), Color("85aebc"), Color("60919e"), Color("4a5e87")]
 var width: float
 var depth: float = FLOOR - SURFACE
+## Sólo aventura de Coral: perfiles monotónicos por X del lecho físico de
+## base, en coordenadas mundiales. Arcos, techos y pecios superpuestos
+## siguen siendo colliders 2D; no se representan por una sola altura.
+var relief_profiles: Array[PackedVector2Array] = []
+## Labios emergidos registrados junto a su collider: X inicial/final y
+## cota superior real. No modifican la línea horizontal de la superficie.
+var surface_landings: Array[Vector3] = []
 ## Una sección sellada mantiene a Diego dentro de la cámara submarina.
 var sealed: bool = false
 var allow_items: bool = false
@@ -89,11 +96,62 @@ func visible_surface_y() -> float:
 	return surface_y()
 
 
+## Envolvente máxima, para salvamento/caída y extensión del medio. No
+## representa necesariamente el soporte bajo una criatura.
 func floor_y() -> float:
 	return surface_y() + depth
 
 
+## Cota física del lecho continuo. La colisión real sigue teniendo
+## autoridad en pendientes y cavidades; no usar este valor para cargar
+## un personaje por encima de un techo o para teletransportar su pie.
+func floor_y_at(world_x: float) -> float:
+	var floor := floor_y()
+	if not is_finite(world_x):
+		return floor
+	for profile in relief_profiles:
+		if profile.size() < 2 or world_x < profile[0].x or world_x > profile[-1].x:
+			continue
+		# Los perfiles de autoría son monótonos en X. Búsqueda binaria
+		# para el héroe, las corrientes y varios nadadores por frame.
+		var low := 0
+		var high := profile.size()-1
+		while high-low>1:
+			var middle := (low+high)/2
+			if profile[middle].x <= world_x:
+				low=middle
+			else:
+				high=middle
+		var a := profile[low]
+		var b := profile[high]
+		if absf(b.x-a.x)>0.001:
+			floor=minf(floor,lerpf(a.y,b.y,(world_x-a.x)/(b.x-a.x)))
+		else:
+			floor=minf(floor,minf(a.y,b.y))
+	return floor
+
+
+## Hay una recepción emergida en esta X o a distancia horizontal del
+## borde. El resultado nunca prueba un camino libre hasta ella: el
+## cuerpo debe alcanzar la superficie por agua real y pisar su collider.
+func surface_walkable(world_x: float, margin: float = 0.0) -> bool:
+	for landing in surface_landings:
+		if landing.z <= surface_y() + 0.1 and world_x >= landing.x - margin \
+				and world_x <= landing.y + margin:
+			return true
+	return false
+
+
+## Prueba de columna del medio. Para cavidades superpuestas o un arco
+## hay que añadir la consulta 2D del collider correspondiente.
+func water_column_contains(at: Vector2, margin: float = 0.0) -> bool:
+	return covers_x(at.x) and at.y >= play_surface_y(at.x) - margin \
+		and at.y <= floor_y_at(at.x) + margin
+
+
 func current_at(world_y: float, world_x: float = INF) -> float:
+	if not relief_profiles.is_empty() and is_finite(world_x) and not water_column_contains(Vector2(world_x,world_y), 4.0):
+		return 0.0
 	var layer := clampf((world_y - surface_y() - minf(68.0, depth * 0.21)) / minf(160.0, depth * 0.48), 0.0, 1.0)
 	var base := lerpf(surface_current, deep_current, layer)
 	var jet := 0.0
@@ -122,6 +180,9 @@ func current_at(world_y: float, world_x: float = INF) -> float:
 
 
 func vertical_current_at(world_x: float, world_y: float = INF) -> float:
+	if not relief_profiles.is_empty() and is_finite(world_x) and is_finite(world_y) \
+			and not water_column_contains(Vector2(world_x,world_y), 4.0):
+		return 0.0
 	var reef := _reef_flow(world_x, world_y)
 	var lift := _band_flow(world_x).y + reef.y
 	# El chorro sale de una abertura visible, no de toda la columna de mar.

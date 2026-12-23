@@ -5,11 +5,11 @@ extends SceneTree
 const CLEANUP:=preload("res://tools/tests/audio_cleanup.gd")
 const CASES:=[
 	[1,"pinzamarea",4870.0,Vector2(-1,0)],
-	[1,"brincamar",22525.0,Vector2(-1,0)],
+	[1,"brincamar",22486.0,Vector2(-1,0)], # V8: 22525 → 22486 (misma plaza reubicada al agua libre)
 	[1,"rayaleta",25487.36,Vector2(-1,0)],
 	[2,"erifaro",18220.0,Vector2(-1,0)],
-	[3,"tintapop",15474.0,Vector2(-1,0)],
-	[2,"pinzamarea",10220.0,Vector2(-1,0)],
+	[3,"tintapop",15646.0,Vector2(1,0)], # V8: 15474 → 15646 (anclaje de relieve; acceso por derecha)
+	[2,"pinzamarea",11259.0,Vector2(1,0)], # V8: 10220 → 11259 (apoyo físico, talla original; acceso por derecha)
 ]
 var rate:=60.0
 var checks:=0

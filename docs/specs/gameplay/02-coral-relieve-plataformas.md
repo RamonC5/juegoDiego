@@ -1,6 +1,6 @@
 # 2 · Costa de Coral — Arrecifes escalonados, plataformas y aventura vertical
 
-**Propuesta de especificación · 23/12/2026 · pendiente de aprobación de Ramón.** Base de análisis: main `4e04d0cbcd666fbfa1c183cbb519eb7517014253`, APK #438. No autoriza aún cambiar código, arte, niveles ni generar APK. Complementa [Costa de Coral](02-coral.md), [combate submarino aprobado](02-coral-combate-submarino.md), [fauna reactiva](fauna-persecucion-reactiva.md), [altura V7](fauna-altura-combate-v7.md) y [dirección de arte 0.45](../../PROMPT_REMASTER_DEFINITIVA.md).
+**Especificación aprobada por Ramón · 23/12/2026, 21:33 CET.** Base de análisis: main `4e04d0cbcd666fbfa1c183cbb519eb7517014253`, APK #438. Aprobación: «Haz los ajustes»; autoriza implementar esta revisión acotada, pruebas focales y APK automática. Complementa [Costa de Coral](02-coral.md), [combate submarino aprobado](02-coral-combate-submarino.md), [fauna reactiva](fauna-persecucion-reactiva.md), [altura V7](fauna-altura-combate-v7.md) y [dirección de arte 0.45](../../PROMPT_REMASTER_DEFINITIVA.md).
 
 ## 1. Objetivo y diagnóstico
 
@@ -83,7 +83,7 @@ Aplicar especificación visual: original cartoon 2.5D, luz superior izquierda y 
 
 Antes de integrar arte: producir una lámina de referencia original por aventura (orilla/terrazas, pecio diagonal, cañón/faro), inventario de piezas reutilizables con alfa y pivotes, boceto de colliders superpuestos; comprobar coherencia con arte inicial de Super Diego. Crear imágenes nuevas sólo para lo que falte; pedir aprobación si el aspecto cambia sensiblemente. Ninguna textura de juego ajeno. Las formas visibles del terreno coinciden con la geometría y los trazos de colisión, no puentes fantasma. Probar capturas en los mismos puntos y modo reducido/grises, música activa de Coral preservada.
 
-## 6. Implementación tras aprobación
+## 6. Implementación autorizada
 
 1. **Auditoría y mapa base.** Sincronizar último origin/main y leer AGENTS.md, ARQUITECTURA, diseño 0.45, ficha de las tres fases, specs aprobadas. Medir duración y porcentaje de nado, tramos sin decisión, terreno, rutas, fauna por profundidad, cámara y 60 FPS reales en los puntos comparados. Registrar hashes y capturas previas; no asumir que el diagnóstico estático equivale a resultado.
 2. **Core físico de terreno Coral.** Datos locales de segmentos autorados por capítulo, colliders y visuales enlazados, envolvente del agua/suelo local y consultas para héroe/objetos/fauna/cámara. Revisar `coral_stage.gd` (ocean, pasajes, tierra y colisión), `coral_ocean_layout.gd`, `coral_water.gd`, `coral_reef.gd`, `coral_wreck.gd`, `coral_fauna_layout.gd`, `coral_enemy.gd`, `coral_predator.gd`, `diego.gd` y consumidores de `floor_y`, `play_surface_y` y `water_at`. Si se modifica código compartido, habilitación únicamente W2 aventuras, no Corazán ni otros mundos. No reescribir todo el juego ni eliminar las mecánicas aprobadas.
@@ -102,4 +102,8 @@ No se considera completo por el mero número de plataformas, porcentaje de nado 
 - **Móvil y visual:** 1280×720 y 640×360 modo clásico/espejo, mantener dedo direccional, pulsar brazada/Acción simultáneamente, saltar/volver a agua, cambiar rumbo, llegar a recepción visible, pausar en corriente; capturas de color/grises y reducido, comparar relieve y arte auténticos, no UI invasiva. Perfilar 60 FPS en hardware disponible, documentar limitación si no hay medición en teléfono.
 - **Regresiones:** contratos de agua (superficie natural, contornos y cámara), combate submarino V5 y fauna V7, balsas, pecios, secretos, llaves/faroles, predadores, Coral y Corazán, alcance de los ocho mundos. Crear pruebas focales de perfiles, planos de tierra/agua, ruta bifurcada y apoyos inclinados. Pruebas completas CI sólo manual. Entregar resultado por fase indicando qué se confirmó y qué sigue pendiente.
 
-**Decisión a aprobar:** transformar las tres aventuras mediante los diseños descritos. Mantener el combate submarino ya aprobado y diseñar el escenario alrededor de la habilidad de nadar, saltar y contraatacar, no sustituir la aventura acuática por una colección de plataformas terrestres.
+**Decisión aprobada:** transformar las tres aventuras mediante los diseños descritos. Mantener el combate submarino ya aprobado y diseñar el escenario alrededor de la habilidad de nadar, saltar y contraatacar, no sustituir la aventura acuática por una colección de plataformas terrestres.
+
+## Evidencia de implementación
+
+[Informe de la revisión V8](../../pruebas/coral-relieve/RESULTADOS.md). Incluye recorridos completos, pruebas focales, deltas de aislamiento, comparativas de arte y limitaciones, no una declaración de rendimiento en teléfono físico.

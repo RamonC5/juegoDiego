@@ -165,8 +165,8 @@ func _nominal_y(x: float) -> float:
 		for passage: Dictionary in _passages:
 			var at: Vector2 = passage.get("point", Vector2.INF)
 			if absf(at.x-x)<0.25:
-				return clampf(at.y,water.play_surface_y(x)+20.0,water.floor_y()-15.0)
-		return lerpf(water.play_surface_y(x),water.floor_y(),0.48)
+				return clampf(at.y,water.play_surface_y(x)+20.0,water.floor_y_at(x)-15.0)
+		return lerpf(water.play_surface_y(x),water.floor_y_at(x),0.48)
 	return _surface_y(x)
 
 

@@ -1224,6 +1224,35 @@ jobs:
             done
           done
 
+      - name: Validar relieve y plataformas de Costa de Coral V8
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        shell: bash
+        run: |
+          set -euo pipefail
+          for fps in 30 60; do
+            for suite in test_coral_relief_routes test_coral_relief_swim test_coral_inclined_wreck test_coral_relief_fauna test_coral_relief_fauna_motion test_coral_relief_predator_motion; do
+              export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/coral-relief.XXXXXX")"
+              log=".godot-logs/$suite-v8-$fps.log"
+              options=()
+              args=("--ticks=$fps" "--fps=$fps")
+              if [[ "$fps" == 30 ]]; then
+                case "$suite" in
+                  test_coral_relief_routes) options+=(CORAL_RELIEF_COMPACT=1 CORAL_RELIEF_CHAPTER=rompiente_coral,jardin_del_arco,muelles_escalonados,costillas_del_pecio,arco_del_puerto,acantilado_de_espuma,ascenso_final_del_faro) ;;
+                  test_coral_relief_swim) args+=(--compact) ;;
+                  test_coral_inclined_wreck) options+=(SUPER_DIEGO_CORAL_WRECK_COMPACT=1) ;;
+                  test_coral_relief_fauna|test_coral_relief_predator_motion) args+=(--compacto) ;;
+                esac
+              fi
+              env "${options[@]}" timeout 650s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
+                --script "tools/tests/$suite.gd" -- "${args[@]}" 2>&1 | tee "$log"
+              if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
+            done
+          done
+          export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/coral-relief-art.XXXXXX")"
+          timeout 120s "$GODOT_BIN" --headless --audio-driver Dummy --path . \
+            --script tools/tests/test_coral_relief_art.gd 2>&1 | tee .godot-logs/coral-relief-art.log
+          if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' .godot-logs/coral-relief-art.log; then exit 1; fi
+
       - name: Capturar avisos encadenados y apertura de los ocho jefes
         if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         shell: bash

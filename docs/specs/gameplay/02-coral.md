@@ -6,9 +6,9 @@ Propuesta para Work · Super Diego 0.45 · referencia inicial 05d3843. El invent
 
 [Combate submarino reactivo y control de profundidad](02-coral-combate-submarino.md). Aprobada el 23/12/2026 a las 20:20 CET. Su contrato de Salto/Brazada y preparación reactiva prevalece sobre la antigua limitación a esquivar y los avisos de trayectoria del encargo original. Se conservan mecanismos y rutas.
 
-## Propuesta pendiente · relieve y plataformas acuáticas
+## Ampliación aprobada · relieve y plataformas acuáticas
 
-[Arrecifes escalonados, plataformas y aventura vertical](02-coral-relieve-plataformas.md). Propuesta de 23/12/2026, pendiente de aprobación de Ramón; no modifica ni sustituye aún el contrato aprobado de combate submarino.
+[Arrecifes escalonados, plataformas y aventura vertical](02-coral-relieve-plataformas.md). Aprobada por Ramón el 23/12/2026 a las 21:33 CET; conserva el contrato anterior de combate submarino y define el nuevo relieve físico de las tres aventuras.
 
 ## Encargo independiente
 

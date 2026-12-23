@@ -25,6 +25,12 @@ var _rest_fauna_delta: Dictionary = {}
 const CORAL_COMBAT_DELTA := "res://tools/tests/fixtures/coral_combat_text_delta.json"
 const CORAL_COMBAT_BASE := "de3f192d4bd47492a5de3c0c0ff7e0ef36873b89"
 var _coral_combat_delta: Dictionary = {}
+# V8 sólo autoriza relieve/posiciones de las tres aventuras de Costa.
+# La fixture conserva los hashes previos y registra diferencias exactas,
+# sin sustituir el inventario histórico ni los otros 29 escenarios.
+const CORAL_RELIEF_DELTA := "res://tools/tests/fixtures/coral_relief_v8_global_delta.json"
+const CORAL_RELIEF_BASE := "fd09cbb348bc155923096addbce953078e335fd6"
+var _coral_relief_delta: Dictionary = {}
 
 
 func _coral_entry(enemy: BiomeEnemy) -> Dictionary:
@@ -54,8 +60,13 @@ func _check_coral_contract(stage: ForestStage, id: String) -> void:
 		_check(not bool(enemy.get("_reactive_air_ceiling_enabled")),
 			"%s #%d conserva libertad vertical submarina V7" % [id, enemy.spawn_index])
 		var entry := _coral_entry(enemy)
-		_check(not entry.is_empty() and enemy.design.get("warning") == entry.get("after", {}).get("warning")
-			and enemy.design.get("counter") == entry.get("after", {}).get("counter"),
+		var v8: Dictionary = _coral_relief_delta.get(id,{}).get("text",{}).get(str(enemy.spawn_index),{})
+		var approved: Dictionary = v8 if not v8.is_empty() else entry.get("after",{})
+		if not v8.is_empty():
+			var prior: Dictionary = expected.get(str(enemy.spawn_index),{})
+			_check(prior.get("kind") == v8.previous_kind and prior.get("after",{}) == v8.previous, "%s #%d V8 sólo redistribuye una especie con texto aprobado" % [id,enemy.spawn_index])
+		_check(not approved.is_empty() and (v8.is_empty() or v8.kind == enemy.kind) and enemy.design.get("warning") == approved.get("warning")
+			and enemy.design.get("counter") == approved.get("counter"),
 			"%s #%d %s: texto corporal aprobado exacto" % [id,enemy.spawn_index,enemy.kind])
 
 
@@ -210,8 +221,10 @@ func _check_portones_delta(stage: ForestStage, id: String, delta: Dictionary) ->
 	_check(JSON.parse_string(JSON.stringify(geom)) == delta.gate_geometry,
 		id + " vano, dintel y hojas físicas idénticos a PR21 aislada")
 	var rows := _gate_territory(stage)
-	_check(rows.size() == int(delta.enemy_count) and _digest(rows) == delta.territory_digest,
-		id + " diseños, anatomía, orígenes y dominios de TODA fauna iguales a main salvo reserva calculada")
+	var v8: Dictionary = _coral_relief_delta.get(id,{})
+	var territory: String = v8.get("territory_after",delta.territory_digest)
+	_check(rows.size() == int(delta.enemy_count) and _digest(rows) == territory and (v8.is_empty() or v8.territory_before == delta.territory_digest),
+		id + " diseños, anatomía, orígenes y dominios de TODA fauna según delta exacto aprobado")
 	var roots := {}
 	for root_gate in stage.root_gates:
 		roots[str(root_gate.definition.gate_id)] = JSON.parse_string(JSON.stringify([
@@ -312,6 +325,12 @@ func _run() -> void:
 			quit(2)
 			return
 		_coral_combat_delta = coral
+		var relief: Variant = JSON.parse_string(FileAccess.get_file_as_string(CORAL_RELIEF_DELTA))
+		if not relief is Dictionary or relief.get("base") != CORAL_RELIEF_BASE or relief.get("levels",{}).size()!=3:
+			push_error("Delta específico de relieve V8 inválido")
+			quit(2)
+			return
+		_coral_relief_delta=relief.levels
 	_check(ProjectSettings.get_setting("application/config/version") == "0.45.0", "Versión 0.45.0 sin cambios")
 	for world in range(1,9):
 		for phase in range(1,4):
@@ -353,6 +372,10 @@ func _run() -> void:
 					if world == 1 and key == "combat_profiles_digest":
 						continue # Ahora se comprueba todo diseño inteligente arriba, por índice.
 					var expected: Variant = changes.get(key, previous[key])
+					var v8: Dictionary = _coral_relief_delta.get(id,{}).get("scope",{}).get(key,{})
+					if not v8.is_empty():
+						_check(world == 2 and key in ["static_geometry_digest","static_platforms_digest","route_digest", "optional_digest", "fauna_digest","unique_slots","combat_profiles_digest","bodies_digest"] and v8.before == expected, "%s delta V8 %s acotado a revisión aprobada" % [id,key])
+						expected = v8.after
 					_check(current.has(key) and current[key] == expected, "%s conserva %s" % [id, key])
 				_check_portones_delta(stage, id, delta)
 				_check_reactive_text(stage, id)

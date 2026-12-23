@@ -67,7 +67,7 @@ static func prepare(stage: ForestStage) -> void:
 			continue
 		if world == 2:
 			if not stage.get("ocean_paths").any(func(water: CoralWater):
-				return water.covers_x(at.x) and at.y > water.surface_y() + 215.0 and at.y < water.floor_y() - 3.0):
+				return water.covers_x(at.x) and at.y > water.surface_y() + 215.0 and at.y < water.floor_y_at(at.x) - 3.0):
 				continue
 		elif not layout.ground_sections.any(func(ground: Rect2):
 				return absf(at.y - ground.position.y) <= 2.0 and at.x > ground.position.x + 110.0 \

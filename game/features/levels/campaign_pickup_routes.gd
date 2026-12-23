@@ -305,7 +305,7 @@ func _offer_dive(at: Vector2) -> void:
 	if not water.sealed or not water.covers_x(at.x - 270.0) or not water.covers_x(at.x + 270.0):
 		return
 	var surface := water.play_surface_y(at.x)
-	var depth := water.floor_y() - surface
+	var depth := water.floor_y_at(at.x) - surface
 	if depth < 210.0:
 		return
 	var fractions := [0.36, 0.56, 0.75]

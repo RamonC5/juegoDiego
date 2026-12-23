@@ -1,0 +1,108 @@
+{
+  "base": "fd09cbb348bc155923096addbce953078e335fd6",
+  "reason": "Relieve V8 aprobado; conservar misión, censo/tallas, manifest/IDs, mandos, boss y portón; hashes previos no se reemplazan fuera de W2.",
+  "levels": {
+    "world_02_level_01": {
+      "scope": {
+        "fauna_digest": {
+          "before": "d06691f349e25dab36dae6bf4b8d8208a234c9cdeee06b2a3cdbb91f84460421",
+          "after": "a1afdfe5863411502aae70a586da00d3125d13c6e02025974d1dbc390608fd0e"
+        },
+        "optional_digest": {
+          "before": "80490ea664a68fc7cb9977bf276129d1bae15e5d75207cc8b38180afc20a0353",
+          "after": "e97f0aa298ba6da47492941a59b821b32297883ad5bb29fcb5216fcde1515b88"
+        },
+        "static_geometry_digest": {
+          "before": "8880cc8d83d4eb9d5541b004b9a54050915609eefa2150b9c65ff8cb565b6847",
+          "after": "1dad2f780df4ef98230e62885343e4537137f20e290a75684f15917aec7a4eea"
+        },
+        "static_platforms_digest": {
+          "before": "c3d89b629f57d3903ce001c96108d2c85c642a20156a4710a4266c229e303692",
+          "after": "8915d140a8e27a3f106e22cfe4784ed86d6a44722ee46fb42893340d31854988"
+        }
+      },
+      "territory_before": "0ed48d83efca9a94d4bed02598fa42641965fd7f6f78169cc5d844e945680b15",
+      "territory_after": "08f431b698bfdb28dc16737697c762671ea5522084e0078dd69e8da12d7fff86",
+      "text": {}
+    },
+    "world_02_level_02": {
+      "scope": {
+        "bodies_digest": {
+          "before": "368c669dfc83b80381c281f73a033a740877b8d96ca03f2377ade1362ec146a0",
+          "after": "04f230cbc37119e9a078e8ed1adab42d50861e216418b820f9e56eaa97dc1732"
+        },
+        "combat_profiles_digest": {
+          "before": "5ea5a50be02cfc9dfc9af54cbbe545b101385f60b6fff936422356d48d2854ef",
+          "after": "2ed7af5b424d6eb7cf4e4cc92a9de4b8ed4697baf645cf891c6a9dce14443b6f"
+        },
+        "fauna_digest": {
+          "before": "1b8f643ce814b18e56c574ffa5c21ffc5182da9ee841e91c830043a39e7fd5c8",
+          "after": "c147333cfda98b687689182bc014008eca8abdeae5b04042f481601f1e13c0d0"
+        },
+        "optional_digest": {
+          "before": "8c90cb49f00214edb9726c8a952dd484e0b12fabe43870277d75b7a792eb8822",
+          "after": "db4488d697eb47d538d248b2b7559b60afe248d1344c31e73f10a49217d438e3"
+        },
+        "static_geometry_digest": {
+          "before": "566e3ca5b6a7f5c33f653894137b3241781b38c34097ab01912a0fd7795eb14d",
+          "after": "a083fab9bdbd7de0ee32484dba46eb8fca48676b5ae0d15ac18a9d56cc0d50f2"
+        },
+        "static_platforms_digest": {
+          "before": "2f3edd42706e5eac0e62c862c5aedc49dbfd76453719b8f9fd8b148fdac9b605",
+          "after": "894e8fb8097f93a628ff647d0062286f6f2282ef303c4e0e0fe9857522e43262"
+        },
+        "unique_slots": {
+          "before": "65c70ea12ae10194c07cd6bc9d47cf858c0dda62e43494aebd4ce7586ef3c3e6",
+          "after": "6f4d8452e1154ad0fc2cf1c5e0e06bcf1f51a68f96880278b035fe1909adfc76"
+        }
+      },
+      "territory_before": "b1fc048d0c4575d082d4181577c3c5e041414c0c0d9d30b8264707f3b31fdcbc",
+      "territory_after": "04719d3ac00ecfab045fdb534ea327e15fe649525561b419b7f0111e32fc2134",
+      "text": {
+        "36": {
+          "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar.",
+          "kind": "rayaleta",
+          "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar.",
+          "previous_kind": "brincamar",
+          "previous": {
+            "warning": "Las aletas se repliegan y nacen burbujas sobre el cuerpo.",
+            "counter": "Nada hacia un lado y cruza al regresar al fondo."
+          }
+        },
+        "37": {
+          "counter": "Nada hacia un lado y cruza al regresar al fondo.",
+          "kind": "brincamar",
+          "warning": "Las aletas se repliegan y nacen burbujas sobre el cuerpo.",
+          "previous_kind": "rayaleta",
+          "previous": {
+            "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar.",
+            "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar."
+          }
+        }
+      }
+    },
+    "world_02_level_03": {
+      "scope": {
+        "fauna_digest": {
+          "before": "ae29fc8af3d65cd767a7cd29117e002772d2c165460a08d7a5a1c0f17088a7a2",
+          "after": "748c272f78240339d66f388ccf2efaeaf736b422df5adced332454bab5f8b6ab"
+        },
+        "optional_digest": {
+          "before": "4b8ae05fd9bdbf9b40789b58a2e86834594c58d8b205c56e469d092c91def097",
+          "after": "fd4d190776a11481a3b2ea7f19ad7b9e1c33137f91b840538bfe50b9559262a6"
+        },
+        "static_geometry_digest": {
+          "before": "d05211b3236b85ebd6b8328c73cd267b3adcbdeec06405bba726495e3f896641",
+          "after": "1da05ce42a8cf6aabac6f37db45fe4edd10f3e53244ef32932216d6c8850b9e6"
+        },
+        "static_platforms_digest": {
+          "before": "f645adcd628da39be2bb06017239097792ee8a721c14c3ada285c244e13f03ec",
+          "after": "8b848f4fa14af6d3dc6141d4575456d48e79c2ae256713eaa5c19c8a4905261c"
+        }
+      },
+      "territory_before": "36a47dc8d0b1c361ae7d1e311401eb8f76a4c2d079118dc68d86a11c274a04ad",
+      "territory_after": "2a9c501b7b367f835bf3a08393291ee463f5307cce0e090ddddd73db3d3dcfd3",
+      "text": {}
+    }
+  }
+}

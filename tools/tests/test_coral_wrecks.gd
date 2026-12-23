@@ -139,7 +139,13 @@ func _verify_wreck(water: CoralWater, wreck: CoralWreck, id: String, number: int
 		_touch(MOVE, MOVE_AT, false)
 		return
 	var hatch := at + Vector2(-29.0 * direction, 39.0)
+	# La nueva repisa de 2-2 obliga a pasar por su carril inferior
+	# antes de subir por el hueco; las demás aventuras no cambian.
+	var center_below := true
+	if wreck.uses_inclined_deck():
+		center_below = await _go(water, at + Vector2(-29.0 * direction, 166.0))
 	var under_hatch := await _go(water, at + Vector2(-29.0 * direction, 96.0))
+	under_hatch = center_below and under_hatch
 	if under_hatch:
 		await _go(water, hatch)
 		_steer(Vector2(direction * 0.46, 0.0))
@@ -158,6 +164,8 @@ func _verify_wreck(water: CoralWater, wreck: CoralWreck, id: String, number: int
 			await _step(14)
 			await RenderingServer.frame_post_draw
 			_check(root.get_texture().get_image().save_png(path) == OK, "captura real 2-2")
+	var high_lane_y := -114.0 if wreck.uses_inclined_deck() else -126.0
+	var side_direction: float = direction if wreck.uses_inclined_deck() else 1.0
 	if wreck.cargo_rigged:
 		var net := wreck.get_node_or_null("SuspendedCargoNet") as AnimatableBody2D
 		_check(is_instance_valid(net) and net.collision_layer == 1 and net.position.y > -170.0,
@@ -173,12 +181,12 @@ func _verify_wreck(water: CoralWater, wreck: CoralWreck, id: String, number: int
 		_check(reached_wheel and wreck.hatch_routed_low and net.position.y < -234.0,
 			label + ": Acción en la rueda iza la red física antes del cruce")
 		_touch(MOVE, MOVE_AT, true)
-		var rose := await _go(water, at + Vector2(18.0, -126.0))
+		var rose := await _go(water, at + Vector2(18.0, high_lane_y))
 		_touch(MOVE, MOVE_AT, false)
 		_check(rose and hero.swim_water == water, label + ": sube a la ruta alta sin salir del agua")
 	_touch(MOVE, MOVE_AT, true)
-	var side := await _go(water, at + Vector2(305.0, -126.0))
-	var returned := await _go(water, at + Vector2(320.0, 166.0))
+	var side := await _go(water, at + Vector2(305.0 * side_direction, high_lane_y))
+	var returned := await _go(water, at + Vector2(320.0 * side_direction, 166.0))
 	_touch(MOVE, MOVE_AT, false)
 	_check(side and returned and not hero.dead and hero.swim_water == water,
 		label + ": salida lateral de la escotilla de vuelta al trayecto, sin reiniciar")

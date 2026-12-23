@@ -439,7 +439,14 @@ func _try_swim(delta: float) -> bool:
 		if not channel.covers_x(global_position.x) or global_position.y > channel.floor_y() + 4.0:
 			continue
 		var top := channel.play_surface_y(global_position.x)
-		var shoreline := channel.physical_shore_at(global_position.x) or top > channel.surface_y() + 2.0
+		# Una recepción emergida requiere un apoyo físico. No mantener
+		# a Diego nadando por estar dentro de la X del océano sobre roca.
+		if _on_emerged_coral_support(channel):
+			continue
+		var local_bed := channel.floor_y_at(global_position.x)
+		var relief_shoal := not channel.relief_profiles.is_empty() and is_on_floor() \
+			and local_bed <= top + 72.0 and absf(local_bed - global_position.y) <= 8.0
+		var shoreline := channel.physical_shore_at(global_position.x) or top > channel.surface_y() + 2.0 or relief_shoal
 		var depth := global_position.y - top
 		if shoreline and depth > 0.0:
 			_wade_depth = maxf(_wade_depth, smoothstep(0.0, 72.0, depth))
@@ -495,6 +502,18 @@ func _try_swim(delta: float) -> bool:
 
 	_swim_step(delta)
 	return true
+
+
+func _on_emerged_coral_support(water: CoralWater) -> bool:
+	if water.surface_landings.is_empty() or not water.surface_walkable(global_position.x, 2.0) \
+			or global_position.y > water.play_surface_y(global_position.x) + 0.7 or not is_on_floor():
+		return false
+	for i in get_slide_collision_count():
+		var contact := get_slide_collision(i)
+		if contact.get_normal().y < -0.55 and contact.get_collider() is PhysicsBody2D \
+				and contact.get_position().y <= water.surface_y() + 0.7:
+			return true
+	return false
 
 
 func _swim_step(delta: float) -> void:
@@ -576,7 +595,13 @@ func _swim_step(delta: float) -> void:
 	# Cuerpo aún en el bajío o entrando desde la balsa: recuperar el
 	# calado con velocidad, sin trasladar el jugador ni el plano de agua.
 	# Una brazada en un canal abierto es una salida voluntaria al aire.
-	var breach := kick and not swim_water.sealed and not is_instance_valid(_swim_ferry)
+	# En un océano sellado sólo se habilita el salto voluntario desde
+	# agua somera junto al labio de un apoyo emergido registrado. No
+	# modificar la superficie ni franquear colliders; en el resto del
+	# mar y en Corazán permanece la prohibición de salir espontáneamente.
+	var landing_breach := swim_water.surface_walkable(global_position.x, 106.0) \
+		and global_position.y <= top + 130.0
+	var breach := kick and (not swim_water.sealed or landing_breach) and not is_instance_valid(_swim_ferry)
 	if not breach and global_position.y < float_line:
 		target_y = maxf(target_y, clampf((float_line - global_position.y) * 7.0, 0.0, 120.0))
 	if is_instance_valid(_swim_ferry):
@@ -610,7 +635,8 @@ func _swim_step(delta: float) -> void:
 	# El mismo fotograma en que emerge recupera cápsula/pose y acciones
 	# terrestres. La gravedad del siguiente paso resuelve el salto real.
 	if not swim_water.covers_x(global_position.x) or (not is_instance_valid(_swim_ferry) \
-			and global_position.y < swim_water.play_surface_y(global_position.x)):
+			and (global_position.y < swim_water.play_surface_y(global_position.x) \
+			or _on_emerged_coral_support(swim_water))):
 		_leave_water()
 		_update_animation()
 		if exit_key_insertion_active:
@@ -688,7 +714,9 @@ func _swim_combat_depth_ok(water: CoralWater, entering: bool) -> bool:
 	# No usar allow_items como permiso de combate: los canales y salas
 	# con objetos deshabilitados siguen siendo agua navegable.
 	var limit := _swim_combat_depth_limit(water, global_position.x, entering)
-	return global_position.y >= limit - 0.2 and global_position.y <= water.floor_y() + 1.0
+	# Sólo el lecho base limita la validez del barrido. No clampa Y por
+	# X: move_and_slide resuelve la normal del talud a alta velocidad.
+	return global_position.y >= limit - 0.2 and global_position.y <= water.floor_y_at(global_position.x) + 1.0
 
 
 func _swim_combat_input(direction: Vector2, edge: bool, action_used: bool, delta: float) -> void:
