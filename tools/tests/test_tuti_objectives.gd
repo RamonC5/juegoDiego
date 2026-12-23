@@ -36,18 +36,18 @@ func _run() -> void:
 			var stage: ForestStage = main.stage
 			await process_frame
 			var initial := OBJECTIVES.headline(entry.id)
-			_check(not initial.is_empty() and main._objective.text == initial and not arrived.has(initial), entry.id + ": objetivo específico en la escena real")
+			_check(not initial.is_empty() and main._objective.text.is_empty() and not main._objective.visible and not arrived.has(initial), entry.id + ": objetivo específico conservado como diseño sin carteles imperativos")
 			arrived[initial] = true
-			_check(main._pause_objective.text.contains("Rescata a la abuela Tuti") and main._pause_objective.text.contains(initial), entry.id + ": la misión también se lee en pausa")
+			_check(main._pause_objective.text.contains("Rescata a la abuela Tuti") and main._pause_objective.text.contains("Llaves recogidas: 0 de 3") and not main._pause_objective.text.contains(initial), entry.id + ": la misión también se lee en pausa")
 			_check(main._objective.mouse_filter == Control.MOUSE_FILTER_IGNORE and not stage.exit_door.is_open,
 				entry.id + ": anuncio compatible con el tacto y puerta cerrada")
 			for index in stage.level_keys.size():
 				stage.level_keys[index]._on_body_entered(main.player)
-				_check(main._objective.text == OBJECTIVES.step(entry.id, index + 1),
-					entry.id + ": la pista avanza al recuperar una llave real")
+				_check(main._objective.text.is_empty() and not main._objective.visible and stage.collected_keys.size() == index+1,
+					entry.id + ": la recogida real cambia el inventario sin mostrar una orden")
 			_check(stage.collected_keys.size() == 3 and stage.exit_door.is_open
-				and main._objective.text == OBJECTIVES.headline(entry.id, true) and main._objective.text != initial,
-				entry.id + ": la tercera llave anuncia exactamente hacia dónde seguir")
+				and main._objective.text.is_empty() and not main._objective.visible and "Llaves recogidas: 3 de 3" in main._pause_objective.text and not stage.completed,
+				entry.id + ": tercera llave abre el cierre histórico sin declarar victoria ni mostrar órdenes")
 			if world == 1 and stage.DEFINITION.level_number == 1:
 				var hero: DiegoPlayer = main.player
 				hero.position.x = 1700.0
@@ -61,9 +61,7 @@ func _run() -> void:
 					await process_frame
 				var behind: float = main._camera.position.x - hero.position.x
 				_check(ahead > 80.0 and behind < -80.0, "la cámara anticipa por ambos lados sin cambiar la física")
-			main.queue_free()
-			await process_frame
-			await physics_frame
+			await preload("res://tools/tests/audio_cleanup.gd").retire_scene(self,main)
 	for suffix in ["", ".bak", ".tmp"]:
 		DirAccess.remove_absolute(scratch + suffix)
 	await preload("res://tools/tests/audio_cleanup.gd").flush(self)

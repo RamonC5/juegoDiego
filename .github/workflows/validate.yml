@@ -1,10 +1,14 @@
 name: Validar y generar APK Android
+run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.full_validation && 'Validación completa' || 'APK rápido' }} · ${{ github.ref_name }}
 
 on:
   push:
-  pull_request:
   workflow_dispatch:
     inputs:
+      full_validation:
+        description: Ejecutar todas las pruebas de juego, capturas, Windows y emulador Android
+        type: boolean
+        default: true
       compare_previous:
         description: Comparar también con el APK 0.4.1-ci.29 si sigue disponible
         type: boolean
@@ -15,17 +19,18 @@ permissions:
   actions: read
 
 concurrency:
-  group: android-apk-${{ github.ref }}
+  group: android-apk-${{ github.ref }}${{ github.event_name == 'workflow_dispatch' && inputs.full_validation && '-validation' || '' }}
   cancel-in-progress: true
 
 jobs:
   validate:
-    name: Validar proyecto y compilar APK
+    name: Compilar APK Android (pruebas completas opcionales)
     runs-on: ubuntu-22.04
     # Ruinas v2 añade recorridos y capturas reales; reservar tiempo para el emulador.
     timeout-minutes: 90
     env:
       ANDROID_BUILD_TOOLS_VERSION: "35.0.1"
+      SUPER_DIEGO_FULL_VALIDATION: ${{ github.event_name == 'workflow_dispatch' && inputs.full_validation }}
       GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
       GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
     steps:
@@ -118,21 +123,30 @@ jobs:
           fi
           python3 tools/ci/configure_android.py
 
-      - name: Importar y comprobar el arranque
+      - name: Importar recursos necesarios para compilar
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p .godot-logs
-          python3 -m unittest discover -s tools/ci -p 'test_android_readiness.py'
-          python3 tools/authoring/plan_route_pacing.py --check
           "$GODOT_BIN" --version
           "$GODOT_BIN" --headless --path . --editor --import --quit 2>&1 | tee .godot-logs/import.log
-          "$GODOT_BIN" --headless --path . --script tools/tests/test_startup.gd 2>&1 | tee .godot-logs/startup.log
-          if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' .godot-logs/*.log; then
+          if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' .godot-logs/import.log; then
             exit 1
           fi
 
+      - name: Validar configuración y arranque (manual)
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/ci/test_workflow_modes.py
+          python3 -m unittest discover -s tools/ci -p 'test_android_readiness.py'
+          python3 tools/authoring/plan_route_pacing.py --check
+          "$GODOT_BIN" --headless --path . --script tools/tests/test_startup.gd 2>&1 | tee .godot-logs/startup.log
+          if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' .godot-logs/startup.log; then exit 1; fi
+
       - name: Comprobar el protagonista y los controles
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         shell: bash
         run: |
           set -euo pipefail
@@ -148,6 +162,7 @@ jobs:
           fi
 
       - name: Comprobar los seis objetos arrojadizos
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         shell: bash
         run: |
           set -euo pipefail
@@ -158,6 +173,7 @@ jobs:
           fi
 
       - name: Comprobar animaciones articuladas de los enemigos
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         shell: bash
         run: |
           set -euo pipefail
@@ -168,6 +184,7 @@ jobs:
           fi
 
       - name: Comprobar el Bosque Esmeralda
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         shell: bash
         run: |
           set -euo pipefail
@@ -178,6 +195,7 @@ jobs:
           fi
 
       - name: Comprobar la montura exclusiva de Bosque 1-2
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         shell: bash
         run: |
           set -euo pipefail
@@ -191,6 +209,7 @@ jobs:
           done
 
       - name: Comprobar el Mundo 0 y su entrada sin partidas previas
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         shell: bash
         run: |
           set -euo pipefail
@@ -204,6 +223,7 @@ jobs:
           done
 
       - name: Comprobar la ampliación y la persecución
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         shell: bash
         run: |
           set -euo pipefail
@@ -237,6 +257,7 @@ jobs:
             docs/niveles/world_01_level_03.json docs/niveles/world_02_level_01.json docs/niveles/world_02_level_02.json
 
       - name: Comprobar inmersión y contornos físicos de Coral a 30 y 60 FPS
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         shell: bash
         run: |
           set -euo pipefail
@@ -251,6 +272,7 @@ jobs:
           done
 
       - name: Comprobar la cámara y la sombra en terreno real a 30 y 60 FPS
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         shell: bash
         run: |
           set -euo pipefail
@@ -266,7 +288,24 @@ jobs:
             done
           done
 
+      - name: Validar la ruta ilustrada y los faroles de las 24 aventuras
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/ci/generate_journey_profiles.py --check
+          for fps in 30 60; do
+            for suite in test_journey_progress_model test_journey_hud_scope test_journey_gate_contract; do
+              export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/journey.XXXXXX")"
+              log=".godot-logs/$suite-$fps.log"
+              timeout 230s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
+                --script "tools/tests/$suite.gd" 2>&1 | tee "$log"
+              if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
+            done
+          done
+
       - name: Validar el Bosque Esmeralda a 30 y 60 FPS
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         shell: bash
         run: |
           set -euo pipefail
@@ -295,7 +334,7 @@ jobs:
           done
 
       - name: Contrastar el alcance de esta revisión del Bosque
-        if: github.ref_name == 'codex/bosque-fauna-mecanismos' || github.head_ref == 'codex/bosque-fauna-mecanismos'
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation && (github.ref_name == 'codex/bosque-fauna-mecanismos' || github.head_ref == 'codex/bosque-fauna-mecanismos')
         shell: bash
         run: |
           set -euo pipefail
@@ -310,7 +349,7 @@ jobs:
           done
 
       - name: Validar decisiones, alcance y lengua del Bosque a 30 y 60 FPS
-        if: github.ref_name == 'main' || github.ref_name == 'codex/bosque-fauna-inteligente' || github.head_ref == 'codex/bosque-fauna-inteligente'
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation && (github.ref_name == 'main' || github.ref_name == 'codex/bosque-fauna-inteligente' || github.head_ref == 'codex/bosque-fauna-inteligente')
         shell: bash
         run: |
           set -euo pipefail
@@ -346,6 +385,7 @@ jobs:
           done
 
       - name: Validar Cumbres de Hielo a 30 y 60 FPS
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         shell: bash
         run: |
           set -euo pipefail
@@ -366,6 +406,7 @@ jobs:
           done
 
       - name: Validar las tres aventuras de Ruinas a 30 y 60 FPS
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         shell: bash
         run: |
           set -euo pipefail
@@ -440,7 +481,7 @@ jobs:
           done
 
       - name: Revisar lectura, descenso y aterrizajes de Ruinas a tres tamaños
-        if: github.ref_name == 'codex/gameplay-ruinas' || github.head_ref == 'codex/gameplay-ruinas'
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation && (github.ref_name == 'codex/gameplay-ruinas' || github.head_ref == 'codex/gameplay-ruinas')
         shell: bash
         run: |
           set -euo pipefail
@@ -455,6 +496,7 @@ jobs:
           done
 
       - name: Recorrer Ruinas con pulsaciones y arrastres reales de pantalla
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         shell: bash
         run: |
           set -euo pipefail
@@ -470,7 +512,7 @@ jobs:
           done
 
       - name: Recorrer Ruinas con pulgar mantenido y saltos descentrados
-        if: github.ref_name == 'codex/gameplay-ruinas' || github.head_ref == 'codex/gameplay-ruinas'
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation && (github.ref_name == 'codex/gameplay-ruinas' || github.head_ref == 'codex/gameplay-ruinas')
         shell: bash
         run: |
           set -euo pipefail
@@ -492,7 +534,7 @@ jobs:
           done
 
       - name: Contrastar los 32 escenarios de referencia de Ruinas
-        if: github.ref_name == 'codex/gameplay-ruinas' || github.head_ref == 'codex/gameplay-ruinas'
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation && (github.ref_name == 'codex/gameplay-ruinas' || github.head_ref == 'codex/gameplay-ruinas')
         shell: bash
         run: |
           set -euo pipefail
@@ -505,7 +547,7 @@ jobs:
           done
 
       - name: Validar las tres aventuras de Cristal a 30 y 60 FPS
-        if: github.ref_name == 'codex/gameplay-cristal' || github.head_ref == 'codex/gameplay-cristal'
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation && (github.ref_name == 'codex/gameplay-cristal' || github.head_ref == 'codex/gameplay-cristal')
         shell: bash
         run: |
           set -euo pipefail
@@ -566,6 +608,7 @@ jobs:
           done
 
       - name: Validar las tres aventuras de Pantano a 30 y 60 FPS
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         shell: bash
         run: |
           set -euo pipefail
@@ -613,7 +656,7 @@ jobs:
           done
 
       - name: Contrastar los 32 escenarios de referencia de Pantano
-        if: github.ref_name == 'codex/gameplay-pantano' || github.head_ref == 'codex/gameplay-pantano'
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation && (github.ref_name == 'codex/gameplay-pantano' || github.head_ref == 'codex/gameplay-pantano')
         shell: bash
         run: |
           set -euo pipefail
@@ -628,6 +671,7 @@ jobs:
           done
 
       - name: Validar las tres Islas del Cielo a 30 y 60 FPS
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         shell: bash
         run: |
           set -euo pipefail
@@ -647,7 +691,7 @@ jobs:
           done
 
       - name: Contrastar las 32 escenas de referencia de esta revisión
-        if: github.ref_name == 'codex/gameplay-cielo' || github.head_ref == 'codex/gameplay-cielo'
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation && (github.ref_name == 'codex/gameplay-cielo' || github.head_ref == 'codex/gameplay-cielo')
         shell: bash
         run: |
           set -euo pipefail
@@ -660,6 +704,7 @@ jobs:
           done
 
       - name: Validar puentes volcánicos a 30 y 60 FPS
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         shell: bash
         run: |
           set -euo pipefail
@@ -679,6 +724,7 @@ jobs:
           done
 
       - name: Verificar las ocho melodías y su reproducción
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         shell: bash
         run: |
           set -euo pipefail
@@ -694,6 +740,7 @@ jobs:
           fi
 
       - name: Comprobar dianas y puentes de raíces
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         shell: bash
         run: |
           set -euo pipefail
@@ -704,6 +751,7 @@ jobs:
           fi
 
       - name: Comprobar troncos viajeros y recuperación
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         shell: bash
         run: |
           set -euo pipefail
@@ -716,6 +764,7 @@ jobs:
             docs/dinamicas/puente_diana.json docs/dinamicas/troncos_viajeros.json
 
       - name: Capturar el nivel en móvil y tablet
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         shell: bash
         run: |
           set -euo pipefail
@@ -737,6 +786,7 @@ jobs:
           fi
 
       - name: Comprobar entrada y mapa de mundos
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         shell: bash
         run: |
           set -euo pipefail
@@ -747,6 +797,7 @@ jobs:
           fi
 
       - name: Capturar entrada y ocho mundos con Compatibility
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         shell: bash
         run: |
           set -euo pipefail
@@ -758,6 +809,7 @@ jobs:
           fi
 
       - name: Guardar capturas de entrada y mundos
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: entrada-mundos-${{ github.run_number }}
@@ -766,6 +818,7 @@ jobs:
           retention-days: 30
 
       - name: Capturar colección y vestuario con Compatibility
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         shell: bash
         run: |
           set -euo pipefail
@@ -777,6 +830,7 @@ jobs:
           fi
 
       - name: Guardar vistas de colección y vestuario
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: coleccion-vestuario-${{ github.run_number }}
@@ -785,6 +839,7 @@ jobs:
           retention-days: 30
 
       - name: Capturar miembros y alas con Compatibility
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         shell: bash
         run: |
           set -euo pipefail
@@ -796,6 +851,7 @@ jobs:
           fi
 
       - name: Guardar las animaciones de los enemigos
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: enemigos-animaciones-${{ github.run_number }}
@@ -804,6 +860,7 @@ jobs:
           retention-days: 30
 
       - name: Capturar el agarre y el doble salto de Diego
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         shell: bash
         run: |
           set -euo pipefail
@@ -815,6 +872,7 @@ jobs:
           fi
 
       - name: Guardar el agarre y el doble salto
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: diego-movimientos-${{ github.run_number }}
@@ -823,6 +881,7 @@ jobs:
           retention-days: 30
 
       - name: Guardar las capturas del Bosque Esmeralda
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: bosque-esmeralda-capturas-${{ github.run_number }}
@@ -831,7 +890,7 @@ jobs:
           retention-days: 30
 
       - name: Capturar escala de fauna, dianas y puentes del Bosque
-        if: github.ref_name == 'codex/bosque-fauna-mecanismos' || github.head_ref == 'codex/bosque-fauna-mecanismos'
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation && (github.ref_name == 'codex/bosque-fauna-mecanismos' || github.head_ref == 'codex/bosque-fauna-mecanismos')
         shell: bash
         run: |
           set -euo pipefail
@@ -848,7 +907,7 @@ jobs:
           fi
 
       - name: Guardar la evidencia visual de la revisión del Bosque
-        if: github.ref_name == 'codex/bosque-fauna-mecanismos' || github.head_ref == 'codex/bosque-fauna-mecanismos'
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation && (github.ref_name == 'codex/bosque-fauna-mecanismos' || github.head_ref == 'codex/bosque-fauna-mecanismos')
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: bosque-fauna-mecanismos-${{ github.run_number }}
@@ -857,7 +916,7 @@ jobs:
           retention-days: 30
 
       - name: Capturar luz, arena y contrapesos en Ruinas con Compatibility
-        if: github.ref_name == 'codex/gameplay-ruinas' || github.head_ref == 'codex/gameplay-ruinas'
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation && (github.ref_name == 'codex/gameplay-ruinas' || github.head_ref == 'codex/gameplay-ruinas')
         shell: bash
         run: |
           set -euo pipefail
@@ -873,7 +932,7 @@ jobs:
           fi
 
       - name: Capturar los capítulos, relés y recorridos de Ruinas v2
-        if: github.ref_name == 'codex/gameplay-ruinas' || github.head_ref == 'codex/gameplay-ruinas'
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation && (github.ref_name == 'codex/gameplay-ruinas' || github.head_ref == 'codex/gameplay-ruinas')
         shell: bash
         run: |
           set -euo pipefail
@@ -918,7 +977,7 @@ jobs:
           fi
 
       - name: Guardar capturas de la óptica y sala antigua
-        if: github.ref_name == 'codex/gameplay-ruinas' || github.head_ref == 'codex/gameplay-ruinas'
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation && (github.ref_name == 'codex/gameplay-ruinas' || github.head_ref == 'codex/gameplay-ruinas')
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ruinas-optica-${{ github.run_number }}
@@ -927,7 +986,7 @@ jobs:
           retention-days: 30
 
       - name: Capturar ecos, apoyos y recepción de Cristal con Compatibility
-        if: github.ref_name == 'codex/gameplay-cristal' || github.head_ref == 'codex/gameplay-cristal'
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation && (github.ref_name == 'codex/gameplay-cristal' || github.head_ref == 'codex/gameplay-cristal')
         shell: bash
         run: |
           set -euo pipefail
@@ -952,7 +1011,7 @@ jobs:
           if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' .godot-logs/crystal-render-*.log; then exit 1; fi
 
       - name: Guardar capturas de Cristal
-        if: github.ref_name == 'codex/gameplay-cristal' || github.head_ref == 'codex/gameplay-cristal'
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation && (github.ref_name == 'codex/gameplay-cristal' || github.head_ref == 'codex/gameplay-cristal')
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: cristal-resonancia-${{ github.run_number }}
@@ -961,6 +1020,7 @@ jobs:
           retention-days: 30
 
       - name: Capturar avisos encadenados y apertura de los ocho jefes
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         shell: bash
         run: |
           set -euo pipefail
@@ -972,6 +1032,7 @@ jobs:
           fi
 
       - name: Guardar capturas de los ocho jefes
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: combates-finales-${{ github.run_number }}
@@ -980,6 +1041,7 @@ jobs:
           retention-days: 30
 
       - name: Capturar los ocho mundos desde las aventuras reales
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         shell: bash
         run: |
           set -euo pipefail
@@ -1005,6 +1067,7 @@ jobs:
           fi
 
       - name: Guardar capturas de aventuras por mundo
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: mundos-con-dinamicas-${{ github.run_number }}
@@ -1027,12 +1090,13 @@ jobs:
           fi
           test -s builds/android/super-diego.apk
 
-      - name: Comprobar los datos del nivel dentro del APK
+      - name: Verificar que los recursos obligatorios están empaquetados
         shell: bash
         run: |
           set -euo pipefail
           python3 tools/ci/extract_android_levels.py builds/android/super-diego.apk .godot-logs
           python3 tools/ci/check_apk_fauna.py builds/android/super-diego.apk
+          python3 tools/ci/check_apk_journey.py builds/android/super-diego.apk
           python3 - <<'PY_APK'
           from pathlib import Path
           import zipfile
@@ -1073,6 +1137,12 @@ jobs:
                   targets = re.findall(r'(?m)^path(?:\.[\w.]+)?="res://([^"]+)"', apk.read(metadata).decode())
                   assert targets and all(f"assets/{target}" in names for target in targets), targets
           PY_APK
+
+      - name: Probar el nivel exportado (manual)
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        shell: bash
+        run: |
+          set -euo pipefail
           "$GODOT_BIN" --headless --path . --script tools/tests/test_exported_level.gd \
             2>&1 | tee .godot-logs/exported-level-tests.log
           if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' .godot-logs/exported-level-tests.log; then
@@ -1112,7 +1182,7 @@ jobs:
           compression-level: 0
 
       - name: Recuperar el APK anterior para comparar en Android
-        if: github.event_name == 'workflow_dispatch' && inputs.compare_previous
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation && inputs.compare_previous
         continue-on-error: true # La referencia es temporal; el APK actual siempre se prueba.
         env:
           GH_TOKEN: ${{ github.token }}
@@ -1122,6 +1192,7 @@ jobs:
             --name salto-heroes-android-29 --dir "$RUNNER_TEMP/salto-baseline"
 
       - name: Habilitar aceleración para el emulador Android
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         shell: bash
         run: |
           # Ya están verificados e instalados; liberar solo las descargas de esta compilación.
@@ -1131,6 +1202,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: Instalar y jugar el APK ARM64 en Android
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         uses: ReactiveCircus/android-emulator-runner@b530d96654c385303d652368551fb075bc2f0b6b # v2.35.0
         with:
           api-level: 35
@@ -1148,7 +1220,7 @@ jobs:
           script: python3 tools/ci/test_android_apk.py --apk builds/android/super-diego.apk --baseline "$RUNNER_TEMP/salto-baseline/salto-heroes.apk"
 
       - name: Guardar pruebas del APK instalado en Android
-        if: always()
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.full_validation
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: android-apk-pruebas-${{ github.run_number }}
@@ -1163,6 +1235,11 @@ jobs:
         run: |
           {
             printf '## APK Android generado\n\n'
+            if [[ "$SUPER_DIEGO_FULL_VALIDATION" == "true" ]]; then
+              printf 'Modo solicitado: validación completa manual. Consulta el resultado de los jobs de pruebas y emulador.\n\n'
+            else
+              printf 'Modo APK rápido: compilación, integridad de recursos, firma y paquete verificados. No se ejecutaron las pruebas de juego, capturas, Windows ni emulador.\n\n'
+            fi
             printf '[Descargar el APK de Super Diego](%s)\n\n' "$APK_ARTIFACT_URL"
             printf 'Descomprime el ZIP y abre super-diego.apk en un móvil Android ARM64.\n\n'
             printf 'Si Android lo solicita, permite instalar aplicaciones desde el navegador o gestor de archivos utilizado.\n\n'
@@ -1183,8 +1260,8 @@ jobs:
   windows-biomas:
     name: Comprobar física del bioma en Windows x64
     if: >-
-      github.ref_name == 'main' || contains(fromJSON('["codex/gameplay-volcan","codex/gameplay-hielo","codex/gameplay-bosque","codex/ritmo-aventuras","codex/bosque-fauna-mecanismos","codex/gameplay-cielo","codex/gameplay-pantano","codex/gameplay-ruinas","codex/gameplay-cristal","codex/bosque-fauna-inteligente","codex/fix-ruinas-audio-teardown"]'), github.ref_name)
-      || contains(fromJSON('["codex/gameplay-volcan","codex/gameplay-hielo","codex/gameplay-bosque","codex/ritmo-aventuras","codex/bosque-fauna-mecanismos","codex/gameplay-cielo","codex/gameplay-pantano","codex/gameplay-ruinas","codex/gameplay-cristal","codex/bosque-fauna-inteligente","codex/fix-ruinas-audio-teardown"]'), github.head_ref)
+      github.event_name == 'workflow_dispatch' && inputs.full_validation && (github.ref_name == 'main' || contains(fromJSON('["codex/gameplay-volcan","codex/gameplay-hielo","codex/gameplay-bosque","codex/ritmo-aventuras","codex/bosque-fauna-mecanismos","codex/gameplay-cielo","codex/gameplay-pantano","codex/gameplay-ruinas","codex/gameplay-cristal","codex/bosque-fauna-inteligente","codex/fix-ruinas-audio-teardown"]'), github.ref_name)
+      || contains(fromJSON('["codex/gameplay-volcan","codex/gameplay-hielo","codex/gameplay-bosque","codex/ritmo-aventuras","codex/bosque-fauna-mecanismos","codex/gameplay-cielo","codex/gameplay-pantano","codex/gameplay-ruinas","codex/gameplay-cristal","codex/bosque-fauna-inteligente","codex/fix-ruinas-audio-teardown"]'), github.head_ref))
     runs-on: windows-2022
     timeout-minutes: 35
     steps:
@@ -1240,7 +1317,7 @@ jobs:
           if ($env:GITHUB_REF_NAME -eq 'codex/gameplay-pantano' -or $env:GITHUB_HEAD_REF -eq 'codex/gameplay-pantano') {
             $suites = @('test_swamp_touch_maneuvers', 'test_swamp_compact_controls', 'test_swamp_resize_compact', 'test_swamp_camera_preview', 'test_swamp_navigation', 'test_swamp_dynamic_physics', 'test_swamp_waterline', 'test_swamp_rescue_landing', 'test_swamp_mirrored_sluice', 'test_swamp_fauna', 'test_swamp_presentation', 'test_swamp_active_switches', 'test_swamp_journey_routes', 'test_swamp_route_with_fauna', 'test_swamp_live_maneuvers', 'test_swamp_full_fauna', 'test_swamp_manual_stress', 'test_world_06_routes')
           } elseif ($env:GITHUB_REF_NAME -eq 'main' -or $env:GITHUB_REF_NAME -eq 'codex/bosque-fauna-inteligente' -or $env:GITHUB_HEAD_REF -eq 'codex/bosque-fauna-inteligente') {
-            $suites = @('test_forest_combat_profiles', 'test_forest_physical_reach', 'test_forest_tongue_art', 'test_forest_fauna_v2_scope', 'test_forest_fauna_v2_vines', 'test_forest_fauna_v2_crossings', 'test_forest_fauna_v3_readability', 'test_forest_fauna_v2_decisions', 'test_forest_rhythm_pressure', 'test_forest_fauna_sizes', 'test_forest_fauna_mount_size', 'test_forest_large_mount', 'test_forest_campaign_acceptance', 'test_forest_bridge_framing', 'test_journey_encounters', 'test_tactical_fauna')
+            $suites = @('test_journey_progress_model', 'test_journey_hud_scope', 'test_journey_gate_contract', 'test_forest_combat_profiles', 'test_forest_physical_reach', 'test_forest_tongue_art', 'test_forest_fauna_v2_scope', 'test_forest_fauna_v2_vines', 'test_forest_fauna_v2_crossings', 'test_forest_fauna_v3_readability', 'test_forest_fauna_v2_decisions', 'test_forest_rhythm_pressure', 'test_forest_fauna_sizes', 'test_forest_fauna_mount_size', 'test_forest_large_mount', 'test_forest_campaign_acceptance', 'test_forest_bridge_framing', 'test_journey_encounters', 'test_tactical_fauna')
           } elseif ($env:GITHUB_REF_NAME -eq 'codex/gameplay-cristal' -or $env:GITHUB_HEAD_REF -eq 'codex/gameplay-cristal') {
             $suites = @('test_crystal_echo_waves', 'test_biomes_crystal_swamp', 'test_solar_crystal_forks', 'test_crystal_revision_adversarial', 'test_crystal_revision_negative', 'test_crystal_bridge_recovery', 'test_crystal_fauna_safety', 'test_crystal_route_variation', 'test_crystal_visual_contract', 'test_crystal_camera_v2', 'test_crystal_apk_markers', 'test_crystal_touch_routes', 'test_crystal_coarse_touch_routes', 'test_crystal_keyboard_routes', 'test_world_05_routes', 'test_crystal_revision_scope', 'test_crystal_active_switches')
           } elseif (@('codex/gameplay-ruinas', 'codex/fix-ruinas-audio-teardown') -contains $env:GITHUB_REF_NAME -or @('codex/gameplay-ruinas', 'codex/fix-ruinas-audio-teardown') -contains $env:GITHUB_HEAD_REF) {

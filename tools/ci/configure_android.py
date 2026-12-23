@@ -73,6 +73,7 @@ def main() -> None:
             f'/actions/runs/{os.environ["GITHUB_RUN_ID"]}'
         ),
         "build_type": "debug",
+        "validation_requested": os.environ.get("SUPER_DIEGO_FULL_VALIDATION", "false").lower() == "true",
         "level_id": "world_01_level_01",
         "level_name": "Bosque Esmeralda - El despertar del bosque",
         "architecture": "arm64-v8a",
