@@ -56,7 +56,6 @@ var _cross_previous := Rect2()
 var _cross_previous_valid := false
 var _cross_armed := false
 var _cross_inside := false
-var _last_hint := ""
 var _cue: AudioStreamPlayer2D
 var _slot_sound: AudioStreamWAV
 var _unlock_sound: AudioStreamWAV
@@ -182,7 +181,6 @@ func restore_attempt(collected_slots: Array[int]) -> void:
 			_found[slot] = true
 	inserted_slots.assign(inserted_slots.filter(func(slot: int) -> bool: return _found.has(slot)))
 	_crossed_actor = null
-	_last_hint = ""
 	if is_instance_valid(_cue):
 		_cue.stop()
 	_restore_gate()
@@ -706,33 +704,6 @@ func crossed_by(actor: DiegoPlayer) -> bool:
 		and actor == _player and is_open and _found.size() == REQUIRED_KEYS and inserted_slots.size() == REQUIRED_KEYS
 
 
-func _tick_hint() -> void:
-	if not _actor_live(_player) or absf(_player.global_position.x - global_position.x) > 330.0 \
-			or absf(_player.global_position.y - global_position.y) > 260.0:
-		_last_hint = ""
-		return
-	var hint := ""
-	match state:
-		State.LOCKED:
-			if can_insert(_player):
-				hint = "Acción: introducir llave · %d/3 insertadas" % inserted_slots.size()
-			elif _next_slot() >= 0:
-				hint = "Acércate al cierre. Acción: introducir llave" if _found.size() < REQUIRED_KEYS else "3 llaves recogidas. Introdúcelas en el cierre"
-			elif _found.size() == 0:
-				hint = "Necesitas 3 llaves. Puedes volver a buscarlas"
-			elif _found.size() == 2:
-				hint = "Te falta 1 llave. Puedes volver a buscarla"
-			else:
-				hint = "Te faltan 2 llaves. Puedes volver a buscarlas"
-		State.UNLATCHING, State.OPENING:
-			hint = "Deja espacio para que se abra el portón" if _opening_waiting else "3/3 llaves insertadas. El portón se está abriendo"
-		State.PASSABLE:
-			hint = "Puerta abierta: atraviesa el portón"
-	if not hint.is_empty() and hint != _last_hint:
-		_last_hint = hint
-		hint_requested.emit(hint)
-
-
 func _play_gate_cue(unlock: bool, slot: int = 0) -> void:
 	# Clic mecánico local y breve, no otro tema de música. El relieve y
 	# contador del portón siempre dan exactamente la misma confirmación
@@ -822,7 +793,6 @@ func _physics_process(delta: float) -> void:
 		State.CROSSED:
 			if opening_progress < 1.0:
 				_tick_opening(delta)
-	_tick_hint()
 
 
 # — Entrenamiento/laboratorio (contrato histórico, no las 24 aventuras) —

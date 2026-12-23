@@ -64,7 +64,6 @@ var _upper_points: Array[Vector2] = []
 var _lock_texture: Texture2D
 var _ring_texture: Texture2D
 var _count: Label
-var _cue: Label
 var _found_bits := 0
 var _inserted_bits := 0
 var _pending := -1
@@ -459,13 +458,11 @@ func _build_console(material: Texture2D, parts: Texture2D, cogs: Texture2D, kind
 	_plate(material,_console,48,24,kind,3).name = "CierreAccesible"
 	for i in 3:
 		_add_slot(i,closure_point(i),14.0,12.0,4,false)
-	_cue = _label(_console+Vector2(-52,-_cue_offset()),Vector2(104,27),23,5,"ACCIÓN")
-	_cue.name = "PistaDeAccion"
 
 
 func _cue_offset() -> float:
-	# La pista nunca tapa ojos/cara de Diego al introducir una llave,
-	# incluso sobre Ramón. Sigue junto al cierre, no dentro del HUD.
+	# Mantener el margen de composición probado para el cierre,
+	# incluso cuando se llega montado en Ramón. No se dibuja texto.
 	return 96.0 if level_id == "world_01_level_02" else 90.0
 
 
@@ -562,8 +559,6 @@ func _update_slots() -> void:
 		else:
 			_lower_available[i].modulate = Color.WHITE
 	_count.text = "%d/3" % inserted_count
-	_cue.text = "SIGUE" if _passable else "ACCIÓN"
-	_cue.visible = _passable or ((_found_bits & ~_inserted_bits)!=0 and _pending<0)
 
 
 func _update_motion() -> void:

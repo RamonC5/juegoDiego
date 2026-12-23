@@ -103,22 +103,22 @@ func _framing(label: String, compact: bool) -> void:
 			var sockets: Array = gate.gate_art.get("_upper_sockets")
 			var keys: Array = gate.gate_art.get("_upper_keys")
 			var count_label := gate.gate_art.get("_count") as Label
-			var cue := gate.gate_art.get("_cue") as Label
 			if sockets.size() == 3 and keys.size() == 3 and is_instance_valid(count_label):
 				var socket: Sprite2D = sockets[0]
 				var key: Sprite2D = keys[0]
 				slot_px = socket.get_rect().size.x * absf(socket.global_scale.x) * camera.zoom.x
 				key_px = key.get_rect().size.y * absf(key.global_scale.y) * camera.zoom.y
 				counter_px = count_label.get_theme_font_size("font_size") * absf(count_label.scale.x) * camera.zoom.x
-			if is_instance_valid(cue):
-				var cue_area := _screen_rect(cue.get_rect(), gate.gate_art)
-				var face_area := Rect2(_screen(hero.global_position + Vector2(-20.0,-109.0)),
-					Vector2(40.0,28.0) * camera.zoom)
-				cue_clear = safe.has_point(cue_area.get_center()) and not cue_area.intersects(face_area)
-				if not cue_clear: print("DETALLE CUE ",label," cue=",cue_area," cara=",face_area)
+			cue_clear = not gate.gate_art.has_node("PistaDeAccion")
+			if is_instance_valid(scene._gate_guide) and scene._gate_guide.visible:
+				var guide: Rect2 = scene._gate_guide.get_global_rect()
+				var face_area := Rect2(_screen(hero.global_position + Vector2(-20.0,-109.0)), Vector2(40.0,28.0) * camera.zoom)
+				cue_clear = cue_clear and safe.encloses(guide) and not guide.intersects(face_area) \
+					and not guide.intersects(hud) and not guide.intersects(action) and not guide.intersects(jump) and not guide.intersects(visual)
+				if not cue_clear: print("DETALLE CONSEJO ",label," guía=",guide," cara=",face_area," arte=",visual)
 		_check(slot_px >= 14.0 and counter_px >= 11.0 and key_px >= 14.0,
 			label + ": ranuras %.1fpx, llaves %.1fpx, contador %.1fpx efectivos" % [slot_px,key_px,counter_px])
-		_check(cue_clear, label + ": texto de acción fuera de la cara de Diego")
+		_check(cue_clear, label + ": sin texto flotante; guía de 1-1 fuera de cara, puerta, HUD y controles")
 		# Comprobar la fila real; una placa perfectamente encuadrada no
 		# compensa que Pausa quede recortada fuera de la pantalla.
 		var cards_fit := true

@@ -4,6 +4,7 @@ extends "res://game/boot/practice.gd"
 const OBJECTIVES := preload("res://game/features/story/campaign_objectives.gd")
 const STORY := preload("res://game/features/story/campaign_story.gd")
 const REPLAY := preload("res://game/features/replay/replay_challenge.gd")
+const GATE_GUIDE := preload("res://game/features/levels/keys/exit_gate_guide.gd")
 const EXIT_GATE_CAMERA := preload("res://game/features/levels/keys/exit_gate_camera.gd")
 const REVIEW_HUD_WORLDS := ["world_01", "world_04", "world_07", "world_08"]
 
@@ -50,6 +51,7 @@ var _forest_bridge_framing := 0.0
 var _ice_course: Node2D
 var _objective: Label
 var _pause_objective: Label
+var _gate_guide: GATE_GUIDE
 var _next_level_button: Button
 var _audit_map_button: Button
 var _arsenal_result: HBoxContainer
@@ -126,10 +128,10 @@ func _ready() -> void:
 	_layout_hud()
 	_update_counts(stage.leaves, stage.crystals)
 	_update_keys(0, KeyExitDoor.REQUIRED_KEYS)
-	var gate_hint := "Las llaves abren el paso, pero lo que buscas es el rastro de Tuti."
 	if is_instance_valid(stage.exit_door) and stage.exit_door.campaign_rules:
-		gate_hint = "Recoge las llaves e introdúcelas en el cierre con Acción. Busca el rastro de Tuti."
-	_show_hint("%s · %s. %s. %s Puedes invertir los lados en pausa." % [_level_label(), level_definition.subtitle, OBJECTIVES.headline(level_definition.level_id), gate_hint])
+		_show_hint("%s · %s. Rescata a la abuela Tuti." % [_level_label(), level_definition.subtitle])
+	else:
+		_show_hint("%s · %s. %s. Las llaves abren el paso, pero lo que buscas es el rastro de Tuti. Puedes invertir los lados en pausa." % [_level_label(), level_definition.subtitle, OBJECTIVES.headline(level_definition.level_id)])
 	STORY.install(self)
 	# Limit the shared presentation change to the worlds being reviewed.
 	if _review_hud_applies():
@@ -155,6 +157,13 @@ func _process(delta: float) -> void:
 	backdrop.camera_x = center.x
 	backdrop.camera_y = center.y
 	_distance.value = clampf(player.position.x / stage.DEFINITION.goal.x * 100.0, 0.0, 100.0)
+	if is_instance_valid(_gate_guide):
+		_gate_guide.present(stage.exit_door, player, stage.completed or _story_notice_visible
+			or (is_instance_valid(_reward_toast) and _reward_toast.visible and not _intro_toast))
+		# La invitación genérica a coleccionar no debe competir con la
+		# explicación del cierre. Los premios reales no se silencian.
+		if _gate_guide.visible and _intro_toast and is_instance_valid(_reward_toast):
+			_reward_toast.hide()
 	if not get_tree().paused:
 		_tip_seconds = maxf(0.0, _tip_seconds - delta)
 		_message.visible = false
@@ -357,34 +366,24 @@ func _update_objective(ready_for_exit: bool) -> void:
 		return
 	var headline := OBJECTIVES.step(stage.DEFINITION.level_id, stage.collected_keys.size())
 	var campaign_gate := is_instance_valid(stage.exit_door) and stage.exit_door.campaign_rules
-	if campaign_gate and ready_for_exit and stage.exit_door.state != KeyExitDoor.State.CROSSED:
-		if stage.exit_door.is_open:
-			headline = "Puerta abierta: atraviesa el portón"
-		elif stage.exit_door.inserted_slots.size() == KeyExitDoor.REQUIRED_KEYS:
-			headline = "El portón se está abriendo"
-		else:
-			headline = "Introduce tus llaves en el cierre"
+	if campaign_gate:
+		# La arquitectura da la información sin órdenes en el HUD.
+		# Únicamente Ramón enseña a usar el primer portón.
+		_objective.text = ""
+		_objective.hide()
+		_objective.accessibility_name = ""
+		if is_instance_valid(_pause_objective):
+			_pause_objective.text = "Rescata a la abuela Tuti\nSalida: %d de 3 llaves insertadas; %d de 3 recogidas." % [
+				stage.exit_door.inserted_slots.size(), stage.collected_keys.size()]
+		return
 	_objective.text = headline
 	_objective.visible = not _compact_review_hud and not headline.is_empty()
 	_objective.accessibility_name = "Rescatar a la abuela Tuti. " + headline
 	if is_instance_valid(_pause_objective):
-		var gate: String
+		var gate := "Ya tienes las tres llaves: puedes abrir el paso." if ready_for_exit \
+			else "Las tres llaves abren el paso. La colección es opcional."
 		if stage.DEFINITION.level_id.ends_with("_boss"):
 			gate = "Lee el aviso, esquiva y lanza un objeto al punto débil. Puedes reintentar aquí."
-		elif campaign_gate:
-			gate = "Salida: %d de 3 llaves insertadas; %d de 3 recogidas. " % [
-				stage.exit_door.inserted_slots.size(), stage.collected_keys.size()]
-			if stage.exit_door.is_open:
-				gate += "Puerta abierta, atraviesa el paso."
-			elif stage.exit_door.inserted_slots.size() == KeyExitDoor.REQUIRED_KEYS:
-				gate += "El portón se está abriendo."
-			elif stage.exit_door.inserted_slots.size() < stage.collected_keys.size():
-				gate += "Introduce las llaves con Acción."
-			elif not ready_for_exit:
-				gate += "Te faltan %d." % (KeyExitDoor.REQUIRED_KEYS - stage.collected_keys.size())
-		else:
-			gate = "Ya tienes las tres llaves: puedes abrir el paso." if ready_for_exit \
-				else "Las tres llaves abren el paso. La colección es opcional."
 		_pause_objective.text = "Rescata a la abuela Tuti\n%s\n%s" % [headline, gate]
 
 
@@ -743,6 +742,11 @@ func _layout_hud() -> void:
 	_top_panel.size = Vector2(safe.size.x - 32, 70)
 	_message.position = _top_panel.position + Vector2(0, _top_panel.size.y + 10)
 	_message.size = Vector2(minf(760, safe.size.x - 32), 0)
+	if stage.DEFINITION.level_id == GATE_GUIDE.FIRST_LEVEL and is_instance_valid(stage.exit_door) and stage.exit_door.campaign_rules:
+		if not is_instance_valid(_gate_guide):
+			_gate_guide = GATE_GUIDE.new()
+			_ui.add_child(_gate_guide)
+		_gate_guide.place(safe, _top_panel.get_global_rect())
 	_layout_reward_toast()
 	if is_instance_valid(_story_trail):
 		_layout_reward_toast.call_deferred()

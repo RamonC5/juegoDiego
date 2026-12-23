@@ -201,3 +201,28 @@ Crear suites específicas `test_exit_gate_key_states.gd`, `test_exit_gate_insert
 **Criterio de terminado:** al llegar a cualquiera de las 24 metas, un niño reconoce la puerta de ese mundo, comprueba cuáles ha recogido y cuáles ha insertado, pone las tres llaves físicamente por separado, ve cómo se abre después del último encaje y atraviesa físicamente una salida que conduce al siguiente capítulo. Las 24 mantienen su aspecto profesional, se respetan el contenido, la historia y los guardados, el rendimiento permanece medido y el arte ha sido aprobado antes de integrarlo.
 
 **Estado actual:** 24 conceptos visuales aprobados. Implementación, pruebas jugables y APK se documentan aparte; no confundir maquetas con resultados de juego.
+
+## Revisión de presentación v3 (23/12/2026)
+
+La revisión de Ramón sustituye las órdenes del HUD y las etiquetas
+flotantes «ACCIÓN»/«SIGUE» de §§4–6 y la ayuda repetida de §UX. En las
+24 aventuras la lectura del portón es física: cavidades, llaves reales,
+contador X/3 de insertadas, hoja cerrada/abierta, gesto de encajar y
+sonido opcional. **No se imprime una orden encima de la consola ni un
+objetivo imperativo que cambie al recoger/insertar llaves.** La pausa
+conserva únicamente el propósito del rescate y el estado factual
+recogidas/insertadas; los mandos configurables y los nombres de los
+botones reales se conservan.
+
+Solo en **Bosque 1-1** se introduce el uso de los portones: al acercarse
+al cierre en el mismo plano, Ramón habla desde un retrato elaborado con
+su ilustración aprobada, en una tarjeta breve con jerarquía tipográfica y
+marco acorde al HUD. Explica las tres pulsaciones y la travesía; tras
+abrirse el vano, confirma la salida. No altera su presentación como
+montura en 1-2, no introduce NPC físico ni modal, no detiene la acción ni
+captura los toques. Ocultar al alejarse, en pausa, durante encaje/apertura
+y tras completar. No cargar el retrato ni instanciar la tarjeta en las
+otras 23 fases. No eliminar pistas ambientales de peligros, narrativa
+de Tuti, contadores ni respuesta física. Verificar los 24 estados con
+la misma lógica de recogida/encaje/cruce y las dos resoluciones, incluyendo
+tacto espejo, gris, sin audio, sin cubrir el portón, Diego o los mandos.
