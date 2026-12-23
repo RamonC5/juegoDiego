@@ -1,0 +1,85 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "id": "fauna_inteligente_bosque_v2",
+  "nombre": "Detección, decisiones, alcance anatómico y evasión en Bosque Esmeralda",
+  "estado": "implementada",
+  "fuentes": [
+    {
+      "ruta": "docs/specs/gameplay/01-bosque-fauna-v2.md",
+      "revision": "ba9c22c307c0d91ae34cbe6c8da3b8471056b582",
+      "observacion": "Aprobada por Ramón el 23/12/2026 12:10 CET, implementación autorizada y PR sin fusionar."
+    },
+    {
+      "ruta": "RamonC5/juegoDiego",
+      "revision": "74d5c7bd60ec57345044012be9d9acd6fbb8deb7",
+      "observacion": "Base main actual. Se conservan 177 plazas y 3/4/5 especies, tallas aprobadas, rutas y objetivos. El gigante tiene reach nominal 215 frente a base 276; lengua anclada al centro de personaje en vez del hocico."
+    }
+  ],
+  "objetivo": "Leer la intención de una criatura que detecta, toma una posición real y escoge distancia, altura y dirección del ataque; esquivar su compromiso final y aprovechar su descanso, sin matar obligatoriamente.",
+  "dependencias": [
+    {
+      "id": "fauna_bosque",
+      "estado": "implementada",
+      "detalle": "Lengüín, Bananeco y Velaluz; luego Avellanín y Trompiz. Arte raster, contacto y turnos existentes."
+    },
+    {
+      "id": "tallas_fauna_bosque",
+      "estado": "implementada",
+      "detalle": "Las variantes de tamaño y la plaza grande, rutas y perfiles ya aprobados; no se añade población."
+    }
+  ],
+  "controles": {
+    "tactil": "Mantener mandos clásicos, movimiento, salto, Acción derecha y espejo. Ramón y su lengua funcionan como antes.",
+    "teclado": "Direcciones, salto, acción y pausa existentes.",
+    "mando": "Direcciones, salto y acción equivalentes, sin nuevo botón."
+  },
+  "aprendizaje": {
+    "presentacion": "1-1 detecta y elige una distancia útil; los tres primeros tipos anticipan lengua, plátano y picado con forma y movimiento.",
+    "practica": "1-2 incorpora Avellanín después de la progresión prevista; en suelo y rama se distingue rodadura de arco y se conserva la montura.",
+    "combinacion": "1-3 Trompiz robusto y gigante de la plaza existente, aviso y recuperación más largos, evaluar la ruta alta o el paso por suelo sin perder ninguna llave."
+  },
+  "reglas": {
+    "activacion": "Detecta al jugador vivo, visible y en el territorio; reacción, memoria breve y posición real. Elegir ataque según altura, lado y movimiento observado. Fijar objetivo después de preaviso dinámico; nunca iniciar daño fuera de cámara.",
+    "exito": "Eludir o vencer con controles originales. Ataques, ruta y daño físicos, lengua unida a la boca. Adulto alcanza más con margen justo de evasión.",
+    "fallo": "Fallar salto o quedarse dentro de ataque real resta corazón según inmunidad existente; no perseguir a Diego a través del terreno, ni dañar al aparecer, ni aumentar daño/vida por talla.",
+    "recuperacion": "Perder objetivo o quedar protegido cancela/recupera; vuelve por soporte real. Pausa congela estados, ataques y visuales. Reintento reconstruye enemigos posteriores sin duplicaciones."
+  },
+  "feedback": [
+    "Mirada, desplazamiento y gesto de alerta reales antes de iniciar ataque.",
+    "Pista específica por especie y trayectoria final bloqueada que coincide con colisión.",
+    "Origen anatómico y movimiento de mandíbula, lengua, alas, brazos y patas; material pintado coherente y aviso legible sin sonido."
+  ],
+  "recompensa": "Paso seguro y ventanas de pisotón/objeto; se preservan exactamente premios, IDs, llaves, faroles y desbloqueos.",
+  "minutos_estimados": [
+    0.05,
+    0.2
+  ],
+  "dificultad": "Oportunidad local de lectura/decisión, incluida en presupuestos existentes y no sumable a duración. La dificultad se mide jugando; adulto con alcance y recuperación superiores, ruta alternativa y refugios.",
+  "persistencia": {
+    "al_morir": "Conservar las llaves, colección y mecanismos consolidados y restaurar fauna posterior; retirar memoria de objetivo, proyectiles y avisos antiguos.",
+    "al_cerrar": "Mismos resultados, colección y ajustes; intento reinicia sin guardar estado de combate.",
+    "al_rejugar": "Todas las apariciones, premios y mecanismos mantienen sus IDs."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Formas, soporte, orientación, rostro y trayectoria estable durante compromiso; no depender solo de color.",
+    "equivalencia_visual_sonora": "Visibilidad e identificación sin audio.",
+    "legibilidad_movil": "Capturas actual/base 1280×720 y 640×360 en color y gris, raíz visible de la lengua y señales sin tapar controles.",
+    "ajustes_control": "Táctil original normal/espejo, teclado/mando, movimiento reducido y pausa existentes."
+  },
+  "validacion": {
+    "funcional": [
+      "Matriz de decisiones: 334/334 por modo/cadencia, perfiles 1273/1273, alcance físico 278/278 y anatomía 3909/3909 por cadencia.",
+      "Siete barrancos vivos 43/43 y margen de orilla 24/24 por cadencia; conserva 177 plazas y 636/636 alcance de cambios.",
+      "Recorrido completo 1-2 con fauna activa 12/12 a 60; 1-1/1-3 completos con fauna y validación física humana todavía pendientes."
+    ],
+    "jugando": [
+      "Pendientes APK de la rama y prueba humana de diez años/dispositivo físico; cadencias simuladas no equivalen a FPS reales."
+    ],
+    "evidencias": [
+      "docs/specs/gameplay/01-bosque-fauna-v2.md",
+      "docs/pruebas/bosque-fauna-inteligente/ENCARGO.md",
+      "docs/pruebas/bosque-fauna-inteligente/RESULTADOS.md"
+    ]
+  }
+}

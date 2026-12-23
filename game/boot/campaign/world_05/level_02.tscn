@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3]
 
-[ext_resource type="Script" path="res://game/boot/campaign_level.gd" id="1"]
+[ext_resource type="Script" path="res://game/boot/campaign/world_05/crystal_level.gd" id="1"]
 [ext_resource type="Resource" path="res://game/data/worlds/world_05/level_02.tres" id="2"]
 
 [node name="Adventure" type="Node2D"]

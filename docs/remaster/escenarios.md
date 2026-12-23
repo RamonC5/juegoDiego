@@ -36,13 +36,18 @@ Corte del mar y fondo submarino vacío.
 
 #934639 · #EDB466 · #4DAEAE
 
-El reflector se lee como remache, muros repetidos.
+La segunda revisión sustituye muros repetidos por una arquitectura de
+capítulos. El fresco es fondo, las aberturas recortan hacia parallax real;
+las piezas que soportan al jugador conservan su forma física exacta. La
+luz, los símbolos grabados y los apoyos tienen contraste incluso en gris y
+pantalla compacta. El acabado de las seis nuevas decisiones de ruta emplea
+raster original de piedra y bronce con color/material propio de la fase.
 
-|Fase|Referencia|Motivo ilustrado|
+|Fase|Referencia histórica|Motivo de capítulo vigente|
 |---|---|---|
-|3-1|world_03_level_01.png|Pirámides y dinteles|
-|3-2|world_03_level_02.png|Acantilados y halcón|
-|3-3|world_03_level_03.png|Zigurat y obeliscos|
+|3-1|world_03_level_01.png|Patios, pórtico del vigía, ventanas solares, fresco de símbolos|
+|3-2|world_03_level_02.png|Galería erosionada, cantera, dunas, contrafuerte y pesa suspendida|
+|3-3|world_03_level_03.png|Cámaras profundas de poleas, gradas y desembarco del templo|
 
 ### Cumbres de Hielo
 

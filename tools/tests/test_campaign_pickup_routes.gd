@@ -136,6 +136,21 @@ func _jump(id: String) -> void:
 		if floors.size() != 3 or floors.max() - floors.min() > 2.0 or floors[0] - item.global_position.y > 174.0:
 			continue
 		var at := Vector2(item.global_position.x - 68.0, floors[0])
+		# El ensayo de recogida necesita atravesar el punto sin abrir
+		# un mecanismo. Tres sondas verticales prueban suelo, no que
+		# no haya un portón o pilar delante del cuerpo. Comprobar el
+		# corredor horizontal completo, incluido el radio de Diego.
+		# Las pruebas de cada bioma sí recorren las puertas activas.
+		var clear := true
+		for height in [16.0, 49.0, 78.0]:
+			var horizontal := PhysicsRayQueryParameters2D.create(
+				at - Vector2(20.0, height),
+				Vector2(item.global_position.x + 55.0, floors[0] - height), 1)
+			if not spaces.intersect_ray(horizontal).is_empty():
+				clear = false
+				break
+		if not clear:
+			continue
 		hero.respawn(at)
 		hero.invulnerability = 10.0
 		await step(4)

@@ -2,6 +2,7 @@ extends ForestThrowTarget
 ## Las losas leen las pisadas de Diego. El cuerpo no intercepta proyectiles.
 
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
+const RESONANCE := preload("res://game/features/levels/biomes/crystal_resonance_art.gd")
 const NOTE_X := [0.0, 76.0]
 const NOTE_HALF := 23.0
 const TONE = preload("res://game/assets/audio/sfx/corazan_bell_v001.wav")
@@ -16,6 +17,8 @@ var _noticed: bool
 var _strike: float
 var _error: bool
 var _sound: AudioStreamPlayer2D
+var _visual_note := -1
+var _visual_slot := 0
 
 
 func _ready() -> void:
@@ -44,6 +47,11 @@ func break_apart() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	# La última onda también debe terminar tras activar el portón.
+	# Este reloj es sólo presentación, pausable, no cambia los contactos.
+	if _strike > 0.0:
+		_strike = maxf(0.0, _strike - delta)
+		queue_redraw()
 	if not active:
 		return
 	var hero := stage.player
@@ -56,9 +64,6 @@ func _physics_process(delta: float) -> void:
 	if not _noticed and absf(at.y) <= 68.0:
 		_noticed = true
 		stage.hint_requested.emit("La piedra grabada marca el orden. Pisa las losas con esas formas para hacer resonar el paso.")
-	if _strike > 0.0:
-		_strike = maxf(0.0, _strike - delta)
-		queue_redraw()
 	var note := -1
 	if hero.is_on_floor() and absf(at.y) < 8.0:
 		for i in NOTE_X.size():
@@ -73,6 +78,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _play_note(note: int) -> void:
+	_visual_note = note
+	_visual_slot = progress
 	_error = note != sequence[progress]
 	_strike = 0.38
 	_sound.pitch_scale = 0.67 if _error else (0.90 if note == 0 else 1.24)
@@ -91,6 +98,7 @@ func restore_activated() -> void:
 	active = false
 	progress = sequence.size()
 	_strike = 0.0
+	_visual_note = -1
 	queue_redraw()
 
 
@@ -100,43 +108,34 @@ func reset_to_intact() -> void:
 	_previous = -1
 	_strike = 0.0
 	_error = false
+	_visual_note = -1
 	queue_redraw()
 
 
+func _reduced() -> bool:
+	var host := stage.get_parent()
+	return (is_instance_valid(stage.player) and stage.player.reduced_actor_motion) or \
+		(is_instance_valid(host) and "settings" in host and is_instance_valid(host.settings) and host.settings.menu_reduced_motion)
+
+
 func _draw() -> void:
-	# La partitura va tallada en una veta vertical que nace en el suelo.
-	var face := PackedVector2Array([Vector2(-55, 0), Vector2(-65, -58), Vector2(-53, -89),
-		Vector2(57, -89), Vector2(67, -63), Vector2(56, 0)])
-	ART.facet(self, face, Rect2(-65, -91, 132, 91), ART.AMETHYST,
-		Color("c1add5"), Color("78648a"))
-	draw_polyline(face, Color("b6a2cd"), 2.2, true)
-	var tablet := PackedVector2Array([Vector2(-47, -82), Vector2(47, -82), Vector2(54, -70),
-		Vector2(51, -48), Vector2(-51, -48), Vector2(-54, -70)])
-	draw_colored_polygon(tablet, Color("251a3ade"))
-	draw_line(Vector2(-43, -80), Vector2(44, -80), Color("c5b7d493"), 1.5, true)
-	var spacing := 31.0
-	for i in sequence.size():
-		var ink := Color("c2aecf")
-		if i < progress:
-			ink = AQUA if sequence[i] == 0 else LILAC
-		if i == progress and _strike > 0.0 and _error:
-			ink = Color("ffc19b")
-		var at := Vector2((i - (sequence.size() - 1) * 0.5) * spacing, -65)
-		ART.resonance(self, at, sequence[i], ink, 10.0, i < progress, i < progress)
+	if sequence.is_empty():
+		return
+	# El atril se talla verticalmente en la veta; por debajo se une
+	# a la roca. El mismo símbolo vuelve a aparecer en su losa.
+	var board:=Vector2(38,-89)
+	var width:=float(sequence.size())*46.0+18.0
+	for side:float in [-1,1]:
+		var x:=board.x+side*(width*0.5-16.0)
+		var stem:=PackedVector2Array([Vector2(x-5,-65),Vector2(x+5,-65),Vector2(x+11,0),Vector2(x-12,0)])
+		ART.facet(self,stem,Rect2(x-12,-65,23,65),ART.AMETHYST,Color("a492c1"),Color("49375c"))
+	RESONANCE.score(self,board,sequence,progress)
 	for i in NOTE_X.size():
-		var offset := float(NOTE_X[i])
-		var lit := not active or sequence[progress] == i
-		var tint := AQUA if i == 0 else LILAC
-		if not lit:
-			tint = tint.darkened(0.37)
-		var tile := PackedVector2Array([Vector2(offset - NOTE_HALF, -10), Vector2(offset + NOTE_HALF, -10),
-			Vector2(offset + NOTE_HALF - 3.0, 3), Vector2(offset - NOTE_HALF + 4.0, 3)])
-		ART.facet(self, tile, Rect2(offset - NOTE_HALF, -10, NOTE_HALF * 2, 13), ART.AMETHYST,
-			tint.lightened(0.12), Color("8c759e"))
-		draw_line(tile[0], tile[1], tint, 2.9, true)
-		ART.resonance(self, Vector2(offset, -25), i, tint, 12.0, lit)
-		if _previous == i and _error and _strike > 0.0:
-			ART.fractured_note(self, Vector2(offset, -25))
-		if _previous == i and not _error and _strike > 0.0:
-			draw_arc(Vector2(offset, -22), 18.0 + (0.38 - _strike) * 55.0, -PI, 0.0,
-				15, Color(tint, _strike / 0.38), 3.0, true)
+		var point:=Vector2(float(NOTE_X[i]),0)
+		var lit:=not active or (progress<sequence.size() and sequence[progress]==i)
+		var wrong:=_visual_note==i and _error and _strike>0.0
+		RESONANCE.plate(self,point,NOTE_HALF,i,0.0,lit,not active,wrong)
+	if _strike>0.0 and _visual_note>=0 and not _error:
+		var from:=Vector2(float(NOTE_X[_visual_note])-NOTE_HALF*0.68,-34)
+		var to:=board+Vector2((float(_visual_slot)-(float(sequence.size())-1.0)*0.5)*46.0,0)
+		RESONANCE.pulse(self,from,to,_visual_note,1.0-_strike/0.38,_reduced())

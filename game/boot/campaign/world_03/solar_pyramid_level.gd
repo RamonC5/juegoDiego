@@ -4,6 +4,7 @@ extends "res://game/boot/campaign_level.gd"
 ## vertical y la escala fija de lienzos excepcionalmente pequeños.
 
 const PREVIEW := preload("res://game/features/levels/biomes/solar_camera_preview.gd")
+const PAUSE_GUIDE := preload("res://game/features/levels/biomes/solar_pause_guide.gd")
 var _ruins_camera_preview: PREVIEW
 var _ruins_last_position := Vector2(INF, INF)
 var _ruins_last_view := Vector2.ZERO
@@ -14,6 +15,8 @@ var _ruins_pause_parent: Control
 var _ruins_pause_minflags: int
 var _ruins_deferred_reward := false
 var _ruins_puzzle_notice := false
+var _ruins_help_label: Label
+var _ruins_toast_passive := false
 
 
 func _create_stage() -> ForestStage:
@@ -57,7 +60,7 @@ func _process(delta: float) -> void:
 	if not is_instance_valid(_ruins_camera_preview):
 		return
 	var room := _ruins_camera_preview.active_room
-	var optics := is_instance_valid(room) and room.has_method("camera_preview_points") and (not room is SunRuinsStation or bool(room.get("optical_enabled")))
+	var optics: bool = _ruins_camera_preview.hazard_reading or (is_instance_valid(room) and room.has_method("camera_preview_points") and (not room is SunRuinsStation or room.optical_enabled or room.relay_enabled))
 	if optics != _ruins_puzzle_notice:
 		_ruins_puzzle_notice = optics
 		_layout_reward_toast()
@@ -78,6 +81,42 @@ func _process(delta: float) -> void:
 
 func _ruins_side_notices() -> bool:
 	return get_viewport_rect().size.y < 440.0 or _ruins_puzzle_notice
+
+
+func _build_ui() -> void:
+	super._build_ui()
+	# En 640×360 la ayuda general queda detrás de tres filas de
+	# botones. Una sola pista contextual se coloca antes de la rejilla;
+	# Continuar y Colección conservan su blanco de toque y el resto
+	# sigue en el mismo scroll. Nada aparece durante el juego.
+	var actions := _resume_button.get_parent()
+	if not is_instance_valid(actions):
+		return
+	var column := actions.get_parent()
+	_ruins_help_label = Label.new()
+	_ruins_help_label.name = "PistaRuinas"
+	_ruins_help_label.accessibility_live = AccessibilityServer.LIVE_POLITE
+	_ruins_help_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_ruins_help_label.add_theme_font_size_override("font_size", 18)
+	_ruins_help_label.add_theme_color_override("font_color", Color("ffe7ba"))
+	_ruins_help_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_ruins_help_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(_ruins_help_label)
+	column.move_child(_ruins_help_label, actions.get_index())
+	_ruins_help_label.hide()
+
+
+func _ruins_refresh_pause_guide() -> void:
+	if not is_instance_valid(_ruins_help_label):
+		return
+	var room: Node2D
+	if is_instance_valid(_ruins_camera_preview):
+		room = _ruins_camera_preview.active_room
+	var site: Dictionary = _ruins_camera_preview.active_site if is_instance_valid(_ruins_camera_preview) else {}
+	var clue := PAUSE_GUIDE.read(stage, player, room, site)
+	_ruins_help_label.text = ("Pista · " + clue) if not clue.is_empty() else ""
+	_ruins_help_label.accessibility_name = _ruins_help_label.text
+	_ruins_help_label.visible = not clue.is_empty()
 
 
 func _review_hud_applies() -> bool:
@@ -176,6 +215,7 @@ func _ruins_center_pause() -> void:
 
 
 func _open_menu(title: String, allow_resume: bool = true) -> void:
+	_ruins_refresh_pause_guide()
 	super._open_menu(title, allow_resume)
 	if is_instance_valid(_ruins_pause_scroll):
 		_ruins_pause_scroll.set_deferred("scroll_vertical", 0)
@@ -252,15 +292,66 @@ func _layout_reward_toast() -> void:
 	if not is_instance_valid(_reward_toast) or not is_instance_valid(_top_panel):
 		return
 	var small := get_viewport_rect().size.y < 440.0
+	# Incluso fuera de una óptica, la tarjeta alta podía absorber el
+	# pulgar en cada uno de los seis nuevos recorridos y al empezar.
+	# La navegación compacta completa de Ruinas usa aviso informativo.
+	var compact_play := small
+	_ruins_update_notice_interaction(compact_play)
 	_reward_toast.add_theme_font_size_override("font_size", 17 if small else 20)
+	# El mismo texto completo sigue en accesibilidad y ayuda de ratón.
+	# Solo en la lectura muy compacta se presenta el nombre esencial:
+	# el antiguo párrafo de 100px ocupaba el comienzo del arrastre y
+	# podía abrir Colección en la mitad de Acción al invertir manos.
+	var full := _reward_toast.accessibility_name
+	if not full.is_empty():
+		_reward_toast.text = _ruins_short_notice(full) if compact_play else full
+		_reward_toast.tooltip_text = full
+	var short_notice := not full.is_empty() and _reward_toast.text != full
 	if _ruins_side_notices():
 		# La banda completa tapa la cabeza o una fuente alta de una óptica.
 		# El mismo mensaje sigue siendo un botón de colección; usar una
 		# banda lateral lejos de Diego y conservar el centro jugable.
 		var width := _ruins_notice_width()
-		_reward_toast.size = Vector2(width, 72.0)
+		_reward_toast.size = Vector2(width, 58.0 if short_notice else 72.0)
 		var y := _top_panel.get_global_rect().end.y + 12.0
 		_reward_toast.position = Vector2(_ruins_notice_x(width, _reward_toast.size.y, y), y)
+
+
+func _ruins_short_notice(full: String) -> String:
+	if full.begins_with("Reúne 12 coleccionables"):
+		return "Pañuelo: 12 piezas · Colección"
+	if full.begins_with("¡Traje ") and full.contains(" desbloqueado! ") and full.ends_with(" · Ver colección"):
+		var name := full.get_slice(" desbloqueado! ", 1).trim_suffix(" · Ver colección")
+		return "¡%s! · Colección" % name
+	if full.begins_with("¡") and full.ends_with(" · Toca para ver tu colección"):
+		return full.trim_suffix(" · Toca para ver tu colección") + " · Colección"
+	# Un error de guardado y cualquier aviso imprevisto no se abrevian.
+	return full
+
+
+func _ruins_update_notice_interaction(passive: bool) -> void:
+	if _ruins_toast_passive == passive or not is_instance_valid(touch):
+		return
+	_ruins_toast_passive = passive
+	# En una pantalla lógica estrecha el aviso es informativo durante
+	# las tres aventuras de Ruinas, también en pasillos y cornisas. Los
+	# dos accesos inequívocos a Colección (arriba y pausa) siguen
+	# presentes. Pasar por él no roba un gesto; al ampliar el lienzo
+	# vuelve a ser el botón original.
+	if passive:
+		_reward_toast.release_focus()
+		_reward_toast.focus_mode = Control.FOCUS_NONE
+		_reward_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_reward_toast.accessibility_description = "Aviso informativo. Abre Colección desde el botón superior o en pausa."
+		_reward_toast.accessibility_live = AccessibilityServer.LIVE_POLITE
+		touch.excluded_controls.erase(_reward_toast)
+	else:
+		_reward_toast.focus_mode = Control.FOCUS_ALL
+		_reward_toast.mouse_filter = Control.MOUSE_FILTER_STOP
+		_reward_toast.accessibility_description = ""
+		_reward_toast.accessibility_live = AccessibilityServer.LIVE_OFF
+		if not touch.excluded_controls.has(_reward_toast):
+			touch.excluded_controls.append(_reward_toast)
 
 
 func _ruins_notice_width() -> float:

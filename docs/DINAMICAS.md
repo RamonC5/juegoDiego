@@ -21,6 +21,10 @@ para dejar libre la ruta de lianas. [Ficha v2](dinamicas/acabado_mecanismos_bosq
 [Pruebas de mecanismos](pruebas/revision-bosque-mecanismos/README.md) ·
 [Escalas de fauna](pruebas/bosque/tamanos-fauna/README.md).
 
+## Bosque Esmeralda · decisiones y anatomía de fauna (23-12-2026)
+
+[Especificación v2](specs/gameplay/01-bosque-fauna-v2.md) · [Ficha](dinamicas/fauna_inteligente_bosque_v2.json) · [Alcance anatómico](dinamicas/alcance_anatomico_bosque.json) · [Resultados y pendientes](pruebas/bosque-fauna-inteligente/RESULTADOS.md). Cinco especies con decisiones, alcance físico por talla y lengua desde la boca; mantiene el reparto y las rutas. Revisión en rama, sin fusionar.
+
 ## Identidad jugable de los ocho mundos · 0.35
 
 [Diseño, progresión y evidencias](worlds/dinamicas-ocho-mundos-035.md). Cada mundo distingue una acción, no solo el decorado. No se añaden fases, botones ni secretos.
@@ -51,9 +55,25 @@ El ensayo del rebote en 1-1 enseña a ganar altura sin cerrar el camino bajo. En
 
 ## Ruinas del Sol · Leer la luz, esperar la arena, fijar el peso
 
-La intervención de `docs/specs/gameplay/03-ruinas.md` separa las tres decisiones: 3-1 prueba tres orientaciones y empareja símbolo con receptor en el umbral; las galerías siguientes reutilizan relés reales de aprendizaje, elección por círculo/rombo y dos alturas sin repetir el puzzle de tres giros; 3-2 cambia el trayecto según qué lente cubra la arena y usa un nicho firme; 3-3 exige elevar la lente, alinear los dos haces y fijar el contrapeso antes de subir. Conserva los otros retos, tres llaves, dos faroles jugables y tres claros de autoría. No introduce botones, premios obligatorios ni nuevos secretos.
+La [segunda revisión](worlds/ruinas-piramide.md#segunda-revisión-de-la-especificación-03--estado-vigente)
+de la especificación 03 conserva las decisiones principales y añade
+variedad en toda la aventura, en lugar de repetir sus cámaras. 3-1 lee la
+próxima orientación antes de girar, elige pórtico o altura y explora un patio
+hundido; 3-2 elige caminos reversibles con arena que modifica el apoyo y
+una pesa antigua de exploración opcional; 3-3 sostiene, fija y usa contrapesos
+para ascender, con gradas de recuperación y la losa diagonal. Los relés
+históricos tienen rayos locales reales y las hojas mantienen su colisión
+hasta despejarla físicamente. Se conservan las tres llaves, dos faroles sin
+cura, tres claros, los ID de colección, secretos aprobados y mandos clásicos.
 
-[Fichas de 3-1](niveles/world_03_level_01.json), [3-2](niveles/world_03_level_02.json) y [3-3](niveles/world_03_level_03.json) · [Reflejo de símbolos gemelos](dinamicas/reflejo_simbolos_gemelos.json), [desvío por arena](dinamicas/desvio_arena_reflectores.json), [doble alineación con contrapeso](dinamicas/alineacion_doble_contrapeso.json) · [Matriz de aceptación independiente](pruebas/ruinas/aceptacion.md).
+[Fichas de 3-1](niveles/world_03_level_01.json), [3-2](niveles/world_03_level_02.json)
+y [3-3](niveles/world_03_level_03.json) ·
+[Reflejo de símbolos gemelos](dinamicas/reflejo_simbolos_gemelos.json),
+[desvío por arena](dinamicas/desvio_arena_reflectores.json),
+[alineación con contrapeso](dinamicas/alineacion_doble_contrapeso.json),
+[pesa solar](dinamicas/pesa_solar_contrafuerte.json) ·
+[Revisión independiente](pruebas/ruinas/revision2-auditoria-independiente.md)
+y [evidencias de mecanismos](pruebas/ruinas/v2-mecanismos.md).
 
 ## Cumbres de Hielo · Una decisión por fase
 
@@ -295,3 +315,15 @@ se diferencia la oportunidad de las tres aventuras sin añadir nuevos mandos.
 La fauna local anuncia el barro y el agua; el jugador puede evitar el ataque.
 No se cambia el secreto, el premio, la llave, el guardado o el jefe de otro mundo.
 [Integración y pruebas](pruebas/pantano/README.md).
+
+## Cuevas de Cristal · revisión interactiva de la resonancia
+
+[Spec 05](specs/gameplay/05-cristal.md): tres aventuras distinguen la pareja
+emisor-receptor, la fijación de altura y la bifurcación por dirección.
+Las ondas modifican apoyos físicos, se pueden repetir sin sonido, avisan
+antes de retirarse y conservan la recuperación; las geodas no se unen por
+un reloj autónomo. [Fichas v2 de seis recorridos](dinamicas/cristal_recorridos_v2.json),
+[5-1](niveles/world_05_level_01.json), [5-2](niveles/world_05_level_02.json),
+[5-3](niveles/world_05_level_03.json) y [encargo y pruebas](pruebas/cristal/ENCARGO.md).
+Se conservan IDs, secretos, dos guardados sin cura, las tres llaves, Amatista
+y los mandos de campaña. El cambio no introduce otro requisito para salir.

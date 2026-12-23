@@ -5,15 +5,18 @@ extends SceneTree
 const AUDIO := preload("res://tools/tests/audio_cleanup.gd")
 const PROBE := ["res://game/assets/textures/remaster/mural.webp",
 	"res://game/assets/textures/mechanisms/solar_lens.png",
-	"res://game/assets/textures/mechanisms/sun_relief.webp"]
+	"res://game/assets/textures/mechanisms/sun_relief.webp",
+	"res://game/assets/textures/environments/ruinas_del_sol/arena_grano_v001.webp"]
 var failures := 0
 var strict_relief := false
+var strict_sand := false
 
 func _initialize() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
 	strict_relief = "require_lazy_relief" in OS.get_cmdline_user_args()
+	strict_sand = "require_dry_sand" in OS.get_cmdline_user_args()
 	root.size = Vector2i(1280,720)
 	root.content_scale_size = root.size
 	AudioServer.set_bus_mute(0,true)
@@ -37,10 +40,14 @@ func _run() -> void:
 				await _frames(14)
 		_report("world_%02d activo" % world)
 		if world != 3 and (ResourceLoader.has_cached(PROBE[0]) or ResourceLoader.has_cached(PROBE[1])
-			or (strict_relief and ResourceLoader.has_cached(PROBE[2]))):
+			or (strict_relief and ResourceLoader.has_cached(PROBE[2])) \
+			or (strict_sand and ResourceLoader.has_cached(PROBE[3]))):
 			push_error("Texturas exclusivas de Ruinas retenidas fuera de sus aventuras")
 			failures += 1
 		if world == 3:
+			if strict_sand and not ResourceLoader.has_cached(PROBE[3]):
+				push_error("No se cargó textura granular de arena en estación activa")
+				failures += 1
 			if not ResourceLoader.has_cached(PROBE[0]) or not ResourceLoader.has_cached(PROBE[2]):
 				push_error("No se cargó el fresco de Ruinas")
 				failures += 1
@@ -61,8 +68,9 @@ func _run() -> void:
 		if Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT) > base_orphans:
 			push_error("Nodos huérfanos al salir de mundo %d" % world)
 			failures += 1
-		if ResourceLoader.has_cached(PROBE[0]) or ResourceLoader.has_cached(PROBE[1]) 			or (strict_relief and ResourceLoader.has_cached(PROBE[2])):
-			push_error("Fresco/espejo sigue cacheado después de liberar escena")
+		if ResourceLoader.has_cached(PROBE[0]) or ResourceLoader.has_cached(PROBE[1]) 			or (strict_relief and ResourceLoader.has_cached(PROBE[2])) \
+				or (strict_sand and ResourceLoader.has_cached(PROBE[3])):
+			push_error("Fresco/espejo/arena sigue cacheado después de liberar escena")
 			failures += 1
 	print("PERFIL ARTE RUINAS: %d fallos." % failures)
 	quit(0 if failures == 0 else 1)

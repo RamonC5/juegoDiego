@@ -150,3 +150,14 @@ del Bosque con Ramón también encontró una referencia a fauna ya liberada, cor
 y verificada al reaparecer. Son problemas que no se detectan contando únicamente pasos
 completos, dianas o metros. El APK en emulador y el juego en dispositivo físico se
 distinguen de las comprobaciones a 30 y 60 imágenes simuladas.
+
+## Cuevas de Cristal · acabado local de la resonancia
+
+El [diagnóstico de la base](pruebas/cristal/qa/diagnostico-base.md) separa las
+losas y símbolos físicos de la decoración. El [encuadre comparado](pruebas/cristal/camara.md)
+comprueba pies, puntos de acción reales, huecos, pausa y mandos a tres tamaños.
+Se elimina de la ilustración de mapa la calzada que parecía suelo falso en
+los fosos, conservando el raster original de sus bóvedas, cascadas y lago.
+Los receptores y soportes usan los materiales originales 0.45, relieves y
+formas reconocibles sin sonido o color; el brillo no sustituye la colisión.
+Se documentan muestras y carga medidos en Compatibility, no en hardware móvil.

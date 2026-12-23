@@ -1,0 +1,2513 @@
+{
+  "base_sha": "3a6d527d8252974ddca93929a2e1a76c778f3629",
+  "candidate_sha": "2f54e83e48a8b265e2cbdb10c930fd0e8ff4b449",
+  "base_captures": 48,
+  "candidate_captures": 48,
+  "measures": {
+    "1280x720": {
+      "paired": 20,
+      "median_delta": 8.0,
+      "min_delta": -106.0,
+      "max_delta": 41.0,
+      "median_base": 187.0,
+      "median_candidate": 155.0
+    },
+    "640x360": {
+      "paired": 14,
+      "median_delta": -26.5,
+      "min_delta": -101.0,
+      "max_delta": 24.0,
+      "median_base": 196.5,
+      "median_candidate": 168.5
+    }
+  },
+  "rows": [
+    {
+      "name": "1280x720-5-1-estacion",
+      "same_view": true,
+      "same_actor": true,
+      "base": {
+        "requested": [
+          35525.0,
+          600.0
+        ],
+        "feet": [
+          35525.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          35635.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 143.0,
+        "textureMiB": 249.253798484802
+      },
+      "candidate": {
+        "requested": [
+          35525.0,
+          600.0
+        ],
+        "feet": [
+          35525.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          35635.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 115.0,
+        "textureMiB": 249.253798484802
+      },
+      "delta_calls": -28.0
+    },
+    {
+      "name": "1280x720-5-1-foso",
+      "same_view": true,
+      "same_actor": true,
+      "base": {
+        "requested": [
+          35811.0,
+          600.0
+        ],
+        "feet": [
+          35811.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          35921.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 177.0,
+        "textureMiB": 249.253798484802
+      },
+      "candidate": {
+        "requested": [
+          35811.0,
+          600.0
+        ],
+        "feet": [
+          35811.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          35921.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 149.0,
+        "textureMiB": 249.253798484802
+      },
+      "delta_calls": -28.0
+    },
+    {
+      "name": "1280x720-5-1-geoda-placa",
+      "same_view": true,
+      "same_actor": true,
+      "base": {
+        "requested": [
+          29015.0,
+          600.0
+        ],
+        "feet": [
+          29015.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          29125.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 201.0,
+        "textureMiB": 249.253798484802
+      },
+      "candidate": {
+        "requested": [
+          29015.0,
+          600.0
+        ],
+        "feet": [
+          29015.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          29125.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 209.0,
+        "textureMiB": 249.253798484802
+      },
+      "delta_calls": 8.0
+    },
+    {
+      "name": "1280x720-5-1-geoda-reposo",
+      "same_view": true,
+      "same_actor": true,
+      "base": {
+        "requested": [
+          28941.0,
+          600.0
+        ],
+        "feet": [
+          28941.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          29051.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 196.0,
+        "textureMiB": 249.253798484802
+      },
+      "candidate": {
+        "requested": [
+          28941.0,
+          600.0
+        ],
+        "feet": [
+          28941.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          29051.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 209.0,
+        "textureMiB": 249.253798484802
+      },
+      "delta_calls": 13.0
+    },
+    {
+      "name": "1280x720-5-1-porton",
+      "same_view": true,
+      "same_actor": true,
+      "base": {
+        "requested": [
+          4980.0,
+          600.0
+        ],
+        "feet": [
+          4980.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          5090.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 194.0,
+        "textureMiB": 249.253798484802
+      },
+      "candidate": {
+        "requested": [
+          4980.0,
+          600.0
+        ],
+        "feet": [
+          4980.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          5090.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 161.0,
+        "textureMiB": 249.253798484802
+      },
+      "delta_calls": -33.0
+    },
+    {
+      "name": "1280x720-5-1-ruta-0",
+      "same_view": true,
+      "same_actor": true,
+      "base": {
+        "requested": [
+          15985.0,
+          600.0
+        ],
+        "feet": [
+          15985.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          16095.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 124.0,
+        "textureMiB": 249.253798484802
+      },
+      "candidate": {
+        "requested": [
+          15985.0,
+          600.0
+        ],
+        "feet": [
+          15985.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          16095.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 132.0,
+        "textureMiB": 249.253798484802
+      },
+      "delta_calls": 8.0
+    },
+    {
+      "name": "1280x720-5-1-ruta-1",
+      "same_view": true,
+      "same_actor": false,
+      "base": {
+        "requested": [
+          16465.0,
+          430.0
+        ],
+        "feet": [
+          16465.0,
+          429.9896
+        ],
+        "health": 3,
+        "center": [
+          16575.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 118.0,
+        "textureMiB": 249.253798484802
+      },
+      "candidate": {
+        "requested": [
+          16465.0,
+          445.0
+        ],
+        "feet": [
+          16465.0,
+          444.9896
+        ],
+        "health": 3,
+        "center": [
+          16575.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 159.0,
+        "textureMiB": 249.253798484802
+      },
+      "delta_calls": 41.0
+    },
+    {
+      "name": "1280x720-5-1-ruta-2",
+      "same_view": true,
+      "same_actor": true,
+      "base": {
+        "requested": [
+          30605.0,
+          600.0
+        ],
+        "feet": [
+          30605.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          30715.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 118.0,
+        "textureMiB": 249.253798484802
+      },
+      "candidate": {
+        "requested": [
+          30605.0,
+          600.0
+        ],
+        "feet": [
+          30605.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          30715.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 159.0,
+        "textureMiB": 249.253798484802
+      },
+      "delta_calls": 41.0
+    },
+    {
+      "name": "1280x720-5-1-ruta-3",
+      "same_view": true,
+      "same_actor": false,
+      "base": {
+        "requested": [
+          31245.0,
+          345.0
+        ],
+        "feet": [
+          31245.0,
+          344.9896
+        ],
+        "health": 3,
+        "center": [
+          31355.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 118.0,
+        "textureMiB": 249.253798484802
+      },
+      "candidate": {
+        "requested": [
+          31245.0,
+          350.0
+        ],
+        "feet": [
+          31245.0,
+          349.9896
+        ],
+        "health": 3,
+        "center": [
+          31355.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 165.0,
+        "textureMiB": 249.253798484802
+      },
+      "delta_calls": 47.0
+    },
+    {
+      "name": "1280x720-5-2-estacion",
+      "same_view": true,
+      "same_actor": true,
+      "base": {
+        "requested": [
+          6750.0,
+          600.0
+        ],
+        "feet": [
+          6750.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          6860.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 145.0,
+        "textureMiB": 249.212132453918
+      },
+      "candidate": {
+        "requested": [
+          6750.0,
+          600.0
+        ],
+        "feet": [
+          6750.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          6860.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 110.0,
+        "textureMiB": 249.212132453918
+      },
+      "delta_calls": -35.0
+    },
+    {
+      "name": "1280x720-5-2-foso",
+      "same_view": true,
+      "same_actor": true,
+      "base": {
+        "requested": [
+          7036.0,
+          600.0
+        ],
+        "feet": [
+          7036.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          7146.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 180.0,
+        "textureMiB": 249.212132453918
+      },
+      "candidate": {
+        "requested": [
+          7036.0,
+          600.0
+        ],
+        "feet": [
+          7036.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          7146.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 142.0,
+        "textureMiB": 249.212132453918
+      },
+      "delta_calls": -38.0
+    },
+    {
+      "name": "1280x720-5-2-geoda-placa",
+      "same_view": true,
+      "same_actor": false,
+      "base": {
+        "requested": [
+          32322.0,
+          600.0
+        ],
+        "feet": [
+          32322.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          32432.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 217.0,
+        "textureMiB": 249.212132453918
+      },
+      "candidate": {
+        "requested": [
+          32322.0,
+          534.0
+        ],
+        "feet": [
+          32322.0,
+          533.9896
+        ],
+        "health": 3,
+        "center": [
+          32432.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 228.0,
+        "textureMiB": 249.212132453918
+      },
+      "delta_calls": 11.0
+    },
+    {
+      "name": "1280x720-5-2-geoda-reposo",
+      "same_view": true,
+      "same_actor": true,
+      "base": {
+        "requested": [
+          32248.0,
+          600.0
+        ],
+        "feet": [
+          32248.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          32358.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 206.0,
+        "textureMiB": 249.212132453918
+      },
+      "candidate": {
+        "requested": [
+          32248.0,
+          600.0
+        ],
+        "feet": [
+          32248.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          32358.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 222.0,
+        "textureMiB": 249.212132453918
+      },
+      "delta_calls": 16.0
+    },
+    {
+      "name": "1280x720-5-2-porton",
+      "same_view": true,
+      "same_actor": true,
+      "base": {
+        "requested": [
+          12610.0,
+          600.0
+        ],
+        "feet": [
+          12610.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          12720.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 214.0,
+        "textureMiB": 249.212132453918
+      },
+      "candidate": {
+        "requested": [
+          12610.0,
+          600.0
+        ],
+        "feet": [
+          12610.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          12720.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 187.0,
+        "textureMiB": 249.212132453918
+      },
+      "delta_calls": -27.0
+    },
+    {
+      "name": "1280x720-5-2-ruta-0",
+      "same_view": true,
+      "same_actor": true,
+      "base": {
+        "requested": [
+          13970.0,
+          600.0
+        ],
+        "feet": [
+          13970.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          14080.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 118.0,
+        "textureMiB": 249.212132453918
+      },
+      "candidate": {
+        "requested": [
+          13970.0,
+          600.0
+        ],
+        "feet": [
+          13970.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          14080.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 136.0,
+        "textureMiB": 249.212132453918
+      },
+      "delta_calls": 18.0
+    },
+    {
+      "name": "1280x720-5-2-ruta-1",
+      "same_view": true,
+      "same_actor": false,
+      "base": {
+        "requested": [
+          14540.0,
+          345.0
+        ],
+        "feet": [
+          14540.0,
+          344.9896
+        ],
+        "health": 3,
+        "center": [
+          14650.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 112.0,
+        "textureMiB": 249.212132453918
+      },
+      "candidate": {
+        "requested": [
+          14540.0,
+          392.0
+        ],
+        "feet": [
+          14540.0,
+          391.9896
+        ],
+        "health": 3,
+        "center": [
+          14650.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 136.0,
+        "textureMiB": 249.212132453918
+      },
+      "delta_calls": 24.0
+    },
+    {
+      "name": "1280x720-5-2-ruta-2",
+      "same_view": true,
+      "same_actor": true,
+      "base": {
+        "requested": [
+          33720.0,
+          600.0
+        ],
+        "feet": [
+          33720.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          33830.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 131.0,
+        "textureMiB": 249.212132453918
+      },
+      "candidate": {
+        "requested": [
+          33720.0,
+          600.0
+        ],
+        "feet": [
+          33720.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          33830.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 155.0,
+        "textureMiB": 249.212132453918
+      },
+      "delta_calls": 24.0
+    },
+    {
+      "name": "1280x720-5-2-ruta-3",
+      "same_view": true,
+      "same_actor": false,
+      "base": {
+        "requested": [
+          34775.0,
+          245.0
+        ],
+        "feet": [
+          34775.0,
+          244.9896
+        ],
+        "health": 3,
+        "center": [
+          34885.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 128.0,
+        "textureMiB": 249.212132453918
+      },
+      "candidate": {
+        "requested": [
+          34775.0,
+          390.0
+        ],
+        "feet": [
+          34775.0,
+          389.9896
+        ],
+        "health": 3,
+        "center": [
+          34885.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 167.0,
+        "textureMiB": 249.212132453918
+      },
+      "delta_calls": 39.0
+    },
+    {
+      "name": "1280x720-5-3-estacion",
+      "same_view": true,
+      "same_actor": true,
+      "base": {
+        "requested": [
+          3550.0,
+          600.0
+        ],
+        "feet": [
+          3550.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          3660.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 220.0,
+        "textureMiB": 249.212132453918
+      },
+      "candidate": {
+        "requested": [
+          3550.0,
+          600.0
+        ],
+        "feet": [
+          3550.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          3660.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 114.0,
+        "textureMiB": 249.212132453918
+      },
+      "delta_calls": -106.0
+    },
+    {
+      "name": "1280x720-5-3-foso",
+      "same_view": true,
+      "same_actor": true,
+      "base": {
+        "requested": [
+          3836.0,
+          600.0
+        ],
+        "feet": [
+          3836.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          3946.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 261.0,
+        "textureMiB": 249.212132453918
+      },
+      "candidate": {
+        "requested": [
+          3836.0,
+          600.0
+        ],
+        "feet": [
+          3836.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          3946.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 155.0,
+        "textureMiB": 249.212132453918
+      },
+      "delta_calls": -106.0
+    },
+    {
+      "name": "1280x720-5-3-geoda-placa",
+      "same_view": true,
+      "same_actor": true,
+      "base": {
+        "requested": [
+          33940.0,
+          600.0
+        ],
+        "feet": [
+          33940.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          34050.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 209.0,
+        "textureMiB": 249.212132453918
+      },
+      "candidate": {
+        "requested": [
+          33940.0,
+          600.0
+        ],
+        "feet": [
+          33940.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          34050.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 223.0,
+        "textureMiB": 249.212132453918
+      },
+      "delta_calls": 14.0
+    },
+    {
+      "name": "1280x720-5-3-geoda-reposo",
+      "same_view": true,
+      "same_actor": true,
+      "base": {
+        "requested": [
+          33866.0,
+          600.0
+        ],
+        "feet": [
+          33866.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          33976.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 201.0,
+        "textureMiB": 249.212132453918
+      },
+      "candidate": {
+        "requested": [
+          33866.0,
+          600.0
+        ],
+        "feet": [
+          33866.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          33976.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 220.0,
+        "textureMiB": 249.212132453918
+      },
+      "delta_calls": 19.0
+    },
+    {
+      "name": "1280x720-5-3-porton",
+      "same_view": true,
+      "same_actor": true,
+      "base": {
+        "requested": [
+          9640.0,
+          600.0
+        ],
+        "feet": [
+          9640.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          9750.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 223.0,
+        "textureMiB": 249.212132453918
+      },
+      "candidate": {
+        "requested": [
+          9640.0,
+          600.0
+        ],
+        "feet": [
+          9640.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          9750.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 190.0,
+        "textureMiB": 249.212132453918
+      },
+      "delta_calls": -33.0
+    },
+    {
+      "name": "1280x720-5-3-ruta-0",
+      "same_view": true,
+      "same_actor": true,
+      "base": {
+        "requested": [
+          1055.0,
+          600.0
+        ],
+        "feet": [
+          1055.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          1165.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 118.0,
+        "textureMiB": 249.212132453918
+      },
+      "candidate": {
+        "requested": [
+          1055.0,
+          600.0
+        ],
+        "feet": [
+          1055.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          1165.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 132.0,
+        "textureMiB": 249.212132453918
+      },
+      "delta_calls": 14.0
+    },
+    {
+      "name": "1280x720-5-3-ruta-1",
+      "same_view": false,
+      "same_actor": false,
+      "base": {
+        "requested": [
+          1540.0,
+          430.0
+        ],
+        "feet": [
+          1540.0,
+          429.9896
+        ],
+        "health": 3,
+        "center": [
+          1650.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 127.0,
+        "textureMiB": 249.212132453918
+      },
+      "candidate": {
+        "requested": [
+          1580.0,
+          425.0
+        ],
+        "feet": [
+          1580.0,
+          424.9896
+        ],
+        "health": 3,
+        "center": [
+          1690.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 153.0,
+        "textureMiB": 249.212132453918
+      },
+      "delta_calls": 26.0
+    },
+    {
+      "name": "1280x720-5-3-ruta-2",
+      "same_view": true,
+      "same_actor": true,
+      "base": {
+        "requested": [
+          49730.0,
+          600.0
+        ],
+        "feet": [
+          49730.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          49840.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 110.0,
+        "textureMiB": 249.212132453918
+      },
+      "candidate": {
+        "requested": [
+          49730.0,
+          600.0
+        ],
+        "feet": [
+          49730.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          49840.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 135.0,
+        "textureMiB": 249.212132453918
+      },
+      "delta_calls": 25.0
+    },
+    {
+      "name": "1280x720-5-3-ruta-3",
+      "same_view": false,
+      "same_actor": false,
+      "base": {
+        "requested": [
+          50310.0,
+          345.0
+        ],
+        "feet": [
+          50310.0,
+          344.9896
+        ],
+        "health": 3,
+        "center": [
+          50420.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 132.0,
+        "textureMiB": 249.212132453918
+      },
+      "candidate": {
+        "requested": [
+          50295.0,
+          350.0
+        ],
+        "feet": [
+          50295.0,
+          349.9896
+        ],
+        "health": 3,
+        "center": [
+          50405.0,
+          415.0
+        ],
+        "zoom": [
+          1.0,
+          1.0
+        ],
+        "calls": 157.0,
+        "textureMiB": 249.212132453918
+      },
+      "delta_calls": 25.0
+    },
+    {
+      "name": "640x360-5-1-estacion",
+      "same_view": true,
+      "same_actor": true,
+      "base": {
+        "requested": [
+          35525.0,
+          600.0
+        ],
+        "feet": [
+          35525.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          35635.0,
+          415.0
+        ],
+        "zoom": [
+          0.56,
+          0.56
+        ],
+        "calls": 138.0,
+        "textureMiB": 244.188694953918
+      },
+      "candidate": {
+        "requested": [
+          35525.0,
+          600.0
+        ],
+        "feet": [
+          35525.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          35635.0,
+          415.0
+        ],
+        "zoom": [
+          0.56,
+          0.56
+        ],
+        "calls": 113.0,
+        "textureMiB": 244.397028923035
+      },
+      "delta_calls": -25.0
+    },
+    {
+      "name": "640x360-5-1-foso",
+      "same_view": true,
+      "same_actor": true,
+      "base": {
+        "requested": [
+          35811.0,
+          600.0
+        ],
+        "feet": [
+          35811.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          35921.0,
+          415.0
+        ],
+        "zoom": [
+          0.56,
+          0.56
+        ],
+        "calls": 170.0,
+        "textureMiB": 244.188694953918
+      },
+      "candidate": {
+        "requested": [
+          35811.0,
+          600.0
+        ],
+        "feet": [
+          35811.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          35921.0,
+          415.0
+        ],
+        "zoom": [
+          0.56,
+          0.56
+        ],
+        "calls": 142.0,
+        "textureMiB": 244.397028923035
+      },
+      "delta_calls": -28.0
+    },
+    {
+      "name": "640x360-5-1-geoda-placa",
+      "same_view": true,
+      "same_actor": true,
+      "base": {
+        "requested": [
+          29015.0,
+          600.0
+        ],
+        "feet": [
+          29015.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          29125.0,
+          415.0
+        ],
+        "zoom": [
+          0.56,
+          0.56
+        ],
+        "calls": 197.0,
+        "textureMiB": 244.188694953918
+      },
+      "candidate": {
+        "requested": [
+          29015.0,
+          600.0
+        ],
+        "feet": [
+          29015.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          29125.0,
+          415.0
+        ],
+        "zoom": [
+          0.56,
+          0.56
+        ],
+        "calls": 207.0,
+        "textureMiB": 244.397028923035
+      },
+      "delta_calls": 10.0
+    },
+    {
+      "name": "640x360-5-1-geoda-reposo",
+      "same_view": true,
+      "same_actor": true,
+      "base": {
+        "requested": [
+          28941.0,
+          600.0
+        ],
+        "feet": [
+          28941.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          29051.0,
+          415.0
+        ],
+        "zoom": [
+          0.56,
+          0.56
+        ],
+        "calls": 188.0,
+        "textureMiB": 244.188694953918
+      },
+      "candidate": {
+        "requested": [
+          28941.0,
+          600.0
+        ],
+        "feet": [
+          28941.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          29051.0,
+          415.0
+        ],
+        "zoom": [
+          0.56,
+          0.56
+        ],
+        "calls": 204.0,
+        "textureMiB": 244.397028923035
+      },
+      "delta_calls": 16.0
+    },
+    {
+      "name": "640x360-5-1-porton",
+      "same_view": true,
+      "same_actor": true,
+      "base": {
+        "requested": [
+          4980.0,
+          600.0
+        ],
+        "feet": [
+          4980.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          5090.0,
+          415.0
+        ],
+        "zoom": [
+          0.56,
+          0.56
+        ],
+        "calls": 183.0,
+        "textureMiB": 244.188694953918
+      },
+      "candidate": {
+        "requested": [
+          4980.0,
+          600.0
+        ],
+        "feet": [
+          4980.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          5090.0,
+          415.0
+        ],
+        "zoom": [
+          0.56,
+          0.56
+        ],
+        "calls": 153.0,
+        "textureMiB": 244.397028923035
+      },
+      "delta_calls": -30.0
+    },
+    {
+      "name": "640x360-5-1-ruta-1",
+      "same_view": true,
+      "same_actor": false,
+      "base": {
+        "requested": [
+          16465.0,
+          430.0
+        ],
+        "feet": [
+          16465.0,
+          429.9896
+        ],
+        "health": 3,
+        "center": [
+          16575.0,
+          415.0
+        ],
+        "zoom": [
+          0.56,
+          0.56
+        ],
+        "calls": 110.0,
+        "textureMiB": 244.188694953918
+      },
+      "candidate": {
+        "requested": [
+          16465.0,
+          445.0
+        ],
+        "feet": [
+          16465.0,
+          444.9896
+        ],
+        "health": 3,
+        "center": [
+          16575.0,
+          415.0
+        ],
+        "zoom": [
+          0.56,
+          0.56
+        ],
+        "calls": 154.0,
+        "textureMiB": 244.397028923035
+      },
+      "delta_calls": 44.0
+    },
+    {
+      "name": "640x360-5-1-ruta-3",
+      "same_view": true,
+      "same_actor": false,
+      "base": {
+        "requested": [
+          31245.0,
+          345.0
+        ],
+        "feet": [
+          31245.0,
+          344.9896
+        ],
+        "health": 3,
+        "center": [
+          31355.0,
+          415.0
+        ],
+        "zoom": [
+          0.56,
+          0.56
+        ],
+        "calls": 110.0,
+        "textureMiB": 244.188694953918
+      },
+      "candidate": {
+        "requested": [
+          31245.0,
+          350.0
+        ],
+        "feet": [
+          31245.0,
+          349.9896
+        ],
+        "health": 3,
+        "center": [
+          31355.0,
+          415.0
+        ],
+        "zoom": [
+          0.56,
+          0.56
+        ],
+        "calls": 160.0,
+        "textureMiB": 244.397028923035
+      },
+      "delta_calls": 50.0
+    },
+    {
+      "name": "640x360-5-2-estacion",
+      "same_view": true,
+      "same_actor": true,
+      "base": {
+        "requested": [
+          6750.0,
+          600.0
+        ],
+        "feet": [
+          6750.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          6860.0,
+          415.0
+        ],
+        "zoom": [
+          0.56,
+          0.56
+        ],
+        "calls": 140.0,
+        "textureMiB": 244.188694953918
+      },
+      "candidate": {
+        "requested": [
+          6750.0,
+          600.0
+        ],
+        "feet": [
+          6750.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          6860.0,
+          415.0
+        ],
+        "zoom": [
+          0.56,
+          0.56
+        ],
+        "calls": 110.0,
+        "textureMiB": 244.397028923035
+      },
+      "delta_calls": -30.0
+    },
+    {
+      "name": "640x360-5-2-foso",
+      "same_view": true,
+      "same_actor": true,
+      "base": {
+        "requested": [
+          7036.0,
+          600.0
+        ],
+        "feet": [
+          7036.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          7146.0,
+          415.0
+        ],
+        "zoom": [
+          0.56,
+          0.56
+        ],
+        "calls": 175.0,
+        "textureMiB": 244.188694953918
+      },
+      "candidate": {
+        "requested": [
+          7036.0,
+          600.0
+        ],
+        "feet": [
+          7036.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          7146.0,
+          415.0
+        ],
+        "zoom": [
+          0.56,
+          0.56
+        ],
+        "calls": 142.0,
+        "textureMiB": 244.397028923035
+      },
+      "delta_calls": -33.0
+    },
+    {
+      "name": "640x360-5-2-geoda-placa",
+      "same_view": true,
+      "same_actor": false,
+      "base": {
+        "requested": [
+          32322.0,
+          600.0
+        ],
+        "feet": [
+          32322.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          32432.0,
+          415.0
+        ],
+        "zoom": [
+          0.56,
+          0.56
+        ],
+        "calls": 210.0,
+        "textureMiB": 244.188694953918
+      },
+      "candidate": {
+        "requested": [
+          32322.0,
+          534.0
+        ],
+        "feet": [
+          32322.0,
+          533.9896
+        ],
+        "health": 3,
+        "center": [
+          32432.0,
+          415.0
+        ],
+        "zoom": [
+          0.56,
+          0.56
+        ],
+        "calls": 225.0,
+        "textureMiB": 244.397028923035
+      },
+      "delta_calls": 15.0
+    },
+    {
+      "name": "640x360-5-2-geoda-reposo",
+      "same_view": true,
+      "same_actor": true,
+      "base": {
+        "requested": [
+          32248.0,
+          600.0
+        ],
+        "feet": [
+          32248.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          32358.0,
+          415.0
+        ],
+        "zoom": [
+          0.56,
+          0.56
+        ],
+        "calls": 201.0,
+        "textureMiB": 244.188694953918
+      },
+      "candidate": {
+        "requested": [
+          32248.0,
+          600.0
+        ],
+        "feet": [
+          32248.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          32358.0,
+          415.0
+        ],
+        "zoom": [
+          0.56,
+          0.56
+        ],
+        "calls": 225.0,
+        "textureMiB": 244.397028923035
+      },
+      "delta_calls": 24.0
+    },
+    {
+      "name": "640x360-5-2-porton",
+      "same_view": true,
+      "same_actor": true,
+      "base": {
+        "requested": [
+          12610.0,
+          600.0
+        ],
+        "feet": [
+          12610.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          12720.0,
+          415.0
+        ],
+        "zoom": [
+          0.56,
+          0.56
+        ],
+        "calls": 209.0,
+        "textureMiB": 244.188694953918
+      },
+      "candidate": {
+        "requested": [
+          12610.0,
+          600.0
+        ],
+        "feet": [
+          12610.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          12720.0,
+          415.0
+        ],
+        "zoom": [
+          0.56,
+          0.56
+        ],
+        "calls": 184.0,
+        "textureMiB": 244.397028923035
+      },
+      "delta_calls": -25.0
+    },
+    {
+      "name": "640x360-5-2-ruta-1",
+      "same_view": true,
+      "same_actor": false,
+      "base": {
+        "requested": [
+          14540.0,
+          345.0
+        ],
+        "feet": [
+          14540.0,
+          344.9896
+        ],
+        "health": 3,
+        "center": [
+          14650.0,
+          415.0
+        ],
+        "zoom": [
+          0.56,
+          0.56
+        ],
+        "calls": 104.0,
+        "textureMiB": 244.188694953918
+      },
+      "candidate": {
+        "requested": [
+          14540.0,
+          392.0
+        ],
+        "feet": [
+          14540.0,
+          391.9896
+        ],
+        "health": 3,
+        "center": [
+          14650.0,
+          415.0
+        ],
+        "zoom": [
+          0.56,
+          0.56
+        ],
+        "calls": 133.0,
+        "textureMiB": 244.397028923035
+      },
+      "delta_calls": 29.0
+    },
+    {
+      "name": "640x360-5-2-ruta-3",
+      "same_view": true,
+      "same_actor": false,
+      "base": {
+        "requested": [
+          34775.0,
+          245.0
+        ],
+        "feet": [
+          34775.0,
+          244.9896
+        ],
+        "health": 3,
+        "center": [
+          34885.0,
+          415.0
+        ],
+        "zoom": [
+          0.56,
+          0.56
+        ],
+        "calls": 123.0,
+        "textureMiB": 244.188694953918
+      },
+      "candidate": {
+        "requested": [
+          34775.0,
+          390.0
+        ],
+        "feet": [
+          34775.0,
+          389.9896
+        ],
+        "health": 3,
+        "center": [
+          34885.0,
+          415.0
+        ],
+        "zoom": [
+          0.56,
+          0.56
+        ],
+        "calls": 167.0,
+        "textureMiB": 244.397028923035
+      },
+      "delta_calls": 44.0
+    },
+    {
+      "name": "640x360-5-3-estacion",
+      "same_view": true,
+      "same_actor": true,
+      "base": {
+        "requested": [
+          3550.0,
+          600.0
+        ],
+        "feet": [
+          3550.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          3660.0,
+          415.0
+        ],
+        "zoom": [
+          0.56,
+          0.56
+        ],
+        "calls": 215.0,
+        "textureMiB": 244.188694953918
+      },
+      "candidate": {
+        "requested": [
+          3550.0,
+          600.0
+        ],
+        "feet": [
+          3550.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          3660.0,
+          415.0
+        ],
+        "zoom": [
+          0.56,
+          0.56
+        ],
+        "calls": 114.0,
+        "textureMiB": 244.397028923035
+      },
+      "delta_calls": -101.0
+    },
+    {
+      "name": "640x360-5-3-foso",
+      "same_view": true,
+      "same_actor": true,
+      "base": {
+        "requested": [
+          3836.0,
+          600.0
+        ],
+        "feet": [
+          3836.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          3946.0,
+          415.0
+        ],
+        "zoom": [
+          0.56,
+          0.56
+        ],
+        "calls": 253.0,
+        "textureMiB": 244.188694953918
+      },
+      "candidate": {
+        "requested": [
+          3836.0,
+          600.0
+        ],
+        "feet": [
+          3836.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          3946.0,
+          415.0
+        ],
+        "zoom": [
+          0.56,
+          0.56
+        ],
+        "calls": 152.0,
+        "textureMiB": 244.397028923035
+      },
+      "delta_calls": -101.0
+    },
+    {
+      "name": "640x360-5-3-geoda-placa",
+      "same_view": true,
+      "same_actor": true,
+      "base": {
+        "requested": [
+          33940.0,
+          600.0
+        ],
+        "feet": [
+          33940.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          34050.0,
+          415.0
+        ],
+        "zoom": [
+          0.56,
+          0.56
+        ],
+        "calls": 205.0,
+        "textureMiB": 244.188694953918
+      },
+      "candidate": {
+        "requested": [
+          33940.0,
+          600.0
+        ],
+        "feet": [
+          33940.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          34050.0,
+          415.0
+        ],
+        "zoom": [
+          0.56,
+          0.56
+        ],
+        "calls": 223.0,
+        "textureMiB": 244.397028923035
+      },
+      "delta_calls": 18.0
+    },
+    {
+      "name": "640x360-5-3-geoda-reposo",
+      "same_view": true,
+      "same_actor": true,
+      "base": {
+        "requested": [
+          33866.0,
+          600.0
+        ],
+        "feet": [
+          33866.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          33976.0,
+          415.0
+        ],
+        "zoom": [
+          0.56,
+          0.56
+        ],
+        "calls": 196.0,
+        "textureMiB": 244.188694953918
+      },
+      "candidate": {
+        "requested": [
+          33866.0,
+          600.0
+        ],
+        "feet": [
+          33866.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          33976.0,
+          415.0
+        ],
+        "zoom": [
+          0.56,
+          0.56
+        ],
+        "calls": 220.0,
+        "textureMiB": 244.397028923035
+      },
+      "delta_calls": 24.0
+    },
+    {
+      "name": "640x360-5-3-porton",
+      "same_view": true,
+      "same_actor": true,
+      "base": {
+        "requested": [
+          9640.0,
+          600.0
+        ],
+        "feet": [
+          9640.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          9750.0,
+          415.0
+        ],
+        "zoom": [
+          0.56,
+          0.56
+        ],
+        "calls": 215.0,
+        "textureMiB": 244.188694953918
+      },
+      "candidate": {
+        "requested": [
+          9640.0,
+          600.0
+        ],
+        "feet": [
+          9640.0,
+          599.9896
+        ],
+        "health": 3,
+        "center": [
+          9750.0,
+          415.0
+        ],
+        "zoom": [
+          0.56,
+          0.56
+        ],
+        "calls": 187.0,
+        "textureMiB": 244.397028923035
+      },
+      "delta_calls": -28.0
+    },
+    {
+      "name": "640x360-5-3-ruta-1",
+      "same_view": false,
+      "same_actor": false,
+      "base": {
+        "requested": [
+          1540.0,
+          430.0
+        ],
+        "feet": [
+          1540.0,
+          429.9896
+        ],
+        "health": 3,
+        "center": [
+          1650.0,
+          415.0
+        ],
+        "zoom": [
+          0.56,
+          0.56
+        ],
+        "calls": 120.0,
+        "textureMiB": 244.188694953918
+      },
+      "candidate": {
+        "requested": [
+          1580.0,
+          425.0
+        ],
+        "feet": [
+          1580.0,
+          424.9896
+        ],
+        "health": 3,
+        "center": [
+          1690.0,
+          415.0
+        ],
+        "zoom": [
+          0.56,
+          0.56
+        ],
+        "calls": 151.0,
+        "textureMiB": 244.397028923035
+      },
+      "delta_calls": 31.0
+    },
+    {
+      "name": "640x360-5-3-ruta-3",
+      "same_view": false,
+      "same_actor": false,
+      "base": {
+        "requested": [
+          50310.0,
+          345.0
+        ],
+        "feet": [
+          50310.0,
+          344.9896
+        ],
+        "health": 3,
+        "center": [
+          50420.0,
+          415.0
+        ],
+        "zoom": [
+          0.56,
+          0.56
+        ],
+        "calls": 127.0,
+        "textureMiB": 244.188694953918
+      },
+      "candidate": {
+        "requested": [
+          50295.0,
+          350.0
+        ],
+        "feet": [
+          50295.0,
+          349.9896
+        ],
+        "health": 3,
+        "center": [
+          50405.0,
+          415.0
+        ],
+        "zoom": [
+          0.56,
+          0.56
+        ],
+        "calls": 157.0,
+        "textureMiB": 244.397028923035
+      },
+      "delta_calls": 30.0
+    }
+  ],
+  "scope": [
+    {
+      "world": "alcance-mundo-2",
+      "size": [
+        1280,
+        720
+      ],
+      "changed_pixels": 0,
+      "moving_crop": [
+        460,
+        420,
+        820,
+        560
+      ],
+      "changed_pixels_mover_crop": 0,
+      "sha_base": "a4b843bbdaafebf6083b821dda5b1611230cfa883c1b1e5f0715c971388cc558",
+      "sha_candidate": "a4b843bbdaafebf6083b821dda5b1611230cfa883c1b1e5f0715c971388cc558"
+    },
+    {
+      "world": "alcance-mundo-3",
+      "size": [
+        1280,
+        720
+      ],
+      "changed_pixels": 0,
+      "moving_crop": [
+        460,
+        420,
+        820,
+        560
+      ],
+      "changed_pixels_mover_crop": 0,
+      "sha_base": "d439ddbdc89881d9a2d1357b4db167be6a0b9b8037ab67f589210bffe2a2dbf4",
+      "sha_candidate": "d439ddbdc89881d9a2d1357b4db167be6a0b9b8037ab67f589210bffe2a2dbf4"
+    },
+    {
+      "world": "alcance-mundo-6",
+      "size": [
+        1280,
+        720
+      ],
+      "changed_pixels": 0,
+      "moving_crop": [
+        460,
+        420,
+        820,
+        560
+      ],
+      "changed_pixels_mover_crop": 0,
+      "sha_base": "30c94bf86f2ba04557a700275697363e2980c190ffdc1bb8223d4a7088e445c3",
+      "sha_candidate": "30c94bf86f2ba04557a700275697363e2980c190ffdc1bb8223d4a7088e445c3"
+    }
+  ],
+  "scope_base": {
+    "alcance-mundo-2": {
+      "requested": [
+        4720.0,
+        1260.0
+      ],
+      "feet": [
+        4639.969,
+        1397.0
+      ],
+      "health": 3,
+      "center": [
+        4720.0,
+        1160.0
+      ],
+      "zoom": [
+        1.0,
+        1.0
+      ],
+      "calls": 217.0,
+      "textureMiB": 254.294696807861
+    },
+    "alcance-mundo-3": {
+      "requested": [
+        1288.0,
+        586.0
+      ],
+      "feet": [
+        1173.0,
+        586.1642
+      ],
+      "health": 3,
+      "center": [
+        1288.0,
+        486.0
+      ],
+      "zoom": [
+        1.0,
+        1.0
+      ],
+      "calls": 150.0,
+      "textureMiB": 259.732824325562
+    },
+    "alcance-mundo-6": {
+      "requested": [
+        1446.0,
+        615.0
+      ],
+      "feet": [
+        1270.0,
+        599.9896
+      ],
+      "health": 3,
+      "center": [
+        1446.0,
+        515.0
+      ],
+      "zoom": [
+        1.0,
+        1.0
+      ],
+      "calls": 166.0,
+      "textureMiB": 247.418748855591
+    }
+  },
+  "scope_candidate": {
+    "alcance-mundo-2": {
+      "requested": [
+        4720.0,
+        1260.0
+      ],
+      "feet": [
+        4639.969,
+        1397.0
+      ],
+      "health": 3,
+      "center": [
+        4720.0,
+        1160.0
+      ],
+      "zoom": [
+        1.0,
+        1.0
+      ],
+      "calls": 217.0,
+      "textureMiB": 254.294696807861
+    },
+    "alcance-mundo-3": {
+      "requested": [
+        1288.0,
+        586.0
+      ],
+      "feet": [
+        1173.0,
+        586.1642
+      ],
+      "health": 3,
+      "center": [
+        1288.0,
+        486.0
+      ],
+      "zoom": [
+        1.0,
+        1.0
+      ],
+      "calls": 150.0,
+      "textureMiB": 259.732824325562
+    },
+    "alcance-mundo-6": {
+      "requested": [
+        1446.0,
+        615.0
+      ],
+      "feet": [
+        1270.0,
+        599.9896
+      ],
+      "health": 3,
+      "center": [
+        1446.0,
+        515.0
+      ],
+      "zoom": [
+        1.0,
+        1.0
+      ],
+      "calls": 166.0,
+      "textureMiB": 247.418748855591
+    }
+  }
+}

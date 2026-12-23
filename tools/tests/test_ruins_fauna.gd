@@ -131,9 +131,15 @@ func _test_gallery(actor: BiomeEnemy) -> void:
 	_check(geometry and actor.patrol.y < PLAN.GALLERY_REFUGE_X - 175.0 		and PLAN.GALLERY_LIMITS.y < PLAN.GALLERY_ROOM_X - 100.0,
 		"3-2: galería de vuelo libre, límites de golpe fuera del nicho óptico")
 	# Moverse a la galería por gravedad, con todo el reparto activo.
+	var scarab_hints: Array[String] = []
+	stage.hint_requested.connect(func(text: String):
+		if text.begins_with("Escarabajo:"):
+			scarab_hints.append(text))
 	await _start_at(actor, 27525.0)
 	if not _check(await _wait_warning(actor), "3-2: al llegar, el escarabajo avisa antes de atacar"):
 		return
+	_check(scarab_hints == ["Escarabajo: salta o espera en el nicho."],
+		"3-2: el primer aviso real explica una vez la maniobra en lenguaje breve")
 	var initial := actor.get("_gallery_start") as Vector2
 	var end := actor.get("_gallery_end") as Vector2
 	_check(actor.duration >= 1.25 and hero.health == 3 and absf(hero.position.x - end.x) < 30.0 		and bool(actor.call("_point_visible", end - Vector2(0, actor._height * 0.53))),
@@ -167,6 +173,9 @@ func _test_gallery(actor: BiomeEnemy) -> void:
 	await _start_at(actor, 27755.0)
 	if _check(await _wait_warning(actor), "3-2: otra aproximación rearma el descenso"):
 		var projected: Vector2 = actor.get("_gallery_end")
+		_check(scarab_hints.size() == 1 and actor.duration >= 1.25
+			and bool(actor.call("_point_visible", projected - Vector2(0, actor._height * 0.53))),
+			"3-2: el segundo aviso dibuja su curva real con el mismo tiempo, sin repetir texto")
 		hero.controls.set_virtual_axis(1.0)
 		for tick in 150:
 			await _step(1)
@@ -211,6 +220,7 @@ func _test_gallery(actor: BiomeEnemy) -> void:
 				break
 		hero.controls.clear_virtual()
 		_check(hero.health == 3, "3-2: el ciclo termina sin golpe al saltar")
+	_check(scarab_hints.size() == 1, "3-2: la ayuda inicial no se repite al reintentar desde el farol")
 
 func _capture(name: String) -> void:
 	var path := OS.get_environment("SUPER_DIEGO_RUINS_FAUNA_CAPTURE")

@@ -49,11 +49,17 @@ func step(count: int) -> void:
 			_only_touch = _only_touch and is_zero_approx(hero.controls._virtual_axis) and hero.controls._held.is_empty()
 
 
+func _minimum_touch_events() -> int:
+	# La suite continua original corrige casi por tick; una sonda
+	# de tolerancia separada prueba gestos menos frecuentes.
+	return 1000
+
+
 func _close_scene() -> void:
 	if stage.DEFINITION.level_number in [1, 2, 3]:
-		check(_only_touch and _events > 1000, "Solo contactos de pantalla; sin eje ni acciones virtuales durante el recorrido")
+		check(_only_touch and _events > _minimum_touch_events(), "Solo contactos de pantalla; sin eje ni acciones virtuales durante el recorrido")
 		print("GESTOS RUINAS ", stage.DEFINITION.level_id, " espejo=", OS.get_environment("RUINAS_TOUCH_MIRROR") == "1",
-			" eventos=", _events, " (correcciones automatizadas por tick, no cantidad de gestos humana)")
+			" eventos=", _events, " (contactos automatizados, no cantidad de gestos humana)")
 	await super._close_scene()
 
 

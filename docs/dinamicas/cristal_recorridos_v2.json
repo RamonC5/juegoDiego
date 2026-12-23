@@ -1,0 +1,90 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "id": "cristal_recorridos_v2",
+  "nombre": "Vetas abiertas, apoyos y retornos de las Cuevas",
+  "estado": "implementada",
+  "fuentes": [
+    {
+      "ruta": "docs/specs/gameplay/05-cristal.md",
+      "revision": "3a6d527d8252974ddca93929a2e1a76c778f3629",
+      "observacion": "Intervención de las tres aventuras sin repetir itinerarios; recorrido real y puzles accesibles."
+    },
+    {
+      "ruta": "docs/PROMPT_REMASTER_DEFINITIVA.md",
+      "revision": "3a6d527d8252974ddca93929a2e1a76c778f3629",
+      "observacion": "Apartados 7, 9, 13 y 15: piedra y cristales pintados, apoyos auténticos, lectura de formas, claridad."
+    },
+    {
+      "ruta": "game/features/levels/biomes/crystal_route_variation.gd",
+      "revision": "codex/gameplay-cristal",
+      "observacion": "Seis sustituciones en el itinerario compactado. Sin variar las coordenadas históricas de colección."
+    }
+  ],
+  "objetivo": "Que el trayecto entre retos de resonancia ofrezca decisiones corporales diferentes: bajar a la veta firme, ganar altura, agacharse, alternar bancos y viajar en diagonal.",
+  "dependencias": [
+    {
+      "id": "controles_existentes",
+      "estado": "implementada",
+      "detalle": "Movimiento, salto, doble salto y agachado; no añadir botones."
+    },
+    {
+      "id": "pasarela_de_resonancia",
+      "estado": "implementada",
+      "detalle": "Se conserva el contrato de activación y recuperación de los pasos de cristal existentes."
+    }
+  ],
+  "controles": {
+    "tactil": "Mover, saltar o mantener abajo con los controles clásicos o espejo; quedarse quieto en la geoda para acelerar su desplazamiento.",
+    "teclado": "Dirección, salto y abajo; sin acción nueva.",
+    "mando": "Dirección, salto y abajo; sin asignación nueva."
+  },
+  "aprendizaje": {
+    "presentacion": "En la galería hay suelo firme visible a ambos lados de la mica; el descenso es corto y su recuperación por peldaños se comprende sin sonido.",
+    "practica": "En la cámara intermedia se combinan dos alturas y el movimiento de la geoda; detenerse sobre ella no exige precisión temporal para desembarcar.",
+    "combinacion": "El corazón alterna las alturas físicas del tridente y ofrece la bifurcación resonante, y antes de meta un descenso por las cornisas. La última llave conserva su posición."
+  },
+  "reglas": {
+    "activacion": "La piedra es siempre física; no hay interruptor añadido. La geoda diagonal usa su tramo de viaje original, con destino cambiado y el mismo ID. El arco bajo solo admite la postura de agachado por la hendidura.",
+    "exito": "Cruzar por la vía elegida, salir sobre suelo firme y continuar hacia las tres llaves originales. La senda superior permite tocar el cristal reubicado sin afectar el cierre de meta.",
+    "fallo": "Un salto fallido cae a suelo seguro o a la recuperación de la propia hendidura; no añade daño ni bloqueo. Se puede volver desde cualquier lado.",
+    "recuperacion": "Los peldaños del fondo conducen a ambas orillas. Los bancos y pilares se remontan por saltos existentes. Reaparecer conserva las reglas del farol y reinicia el transporte según su posición, sin nuevo dato de guardado."
+  },
+  "feedback": [
+    "La altura visible coincide con el cuerpo físico de cada banco.",
+    "Las vetas y cantos de piedra distinguen los apoyos y el hueco; una corona sobre el arco indica el camino alto sin depender de un color.",
+    "Las cornisas de retorno y el destino del transporte permanecen visibles."
+  ],
+  "recompensa": "Tres cristales históricos de colección: exactamente uno trasladado por fase, mismos IDs y dificultad. También se sitúan premios de hoja existentes cerca de los apoyos. Ninguna recompensa es obligatoria.",
+  "minutos_estimados": [
+    0.5,
+    1.3
+  ],
+  "dificultad": "Aprendizaje desde suelo firme en fase 1, decisión de altura y transporte en fase 2, combinación de altura y dirección en fase 3. No exige acciones nuevas. Estimación del tramo, ya incluida en el presupuesto histórico.",
+  "persistencia": {
+    "al_morir": "Mantener las llaves recogidas y colección por ID. Los mecanismos anteriores al farol no bloquean la vuelta; los posteriores se rearman.",
+    "al_cerrar": "Nuevo intento, conservar colección y equipo; no guarda posición.",
+    "al_rejugar": "El recurso original y las coordenadas-ID permanecen intactos."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Formas y alturas físicas, alternancia de largo/corto, suelo firme visible y hueco de arco reconocible.",
+    "equivalencia_visual_sonora": "Recorrido y puzles realizables en silencio; los relés representan sus figuras visualmente.",
+    "legibilidad_movil": "Apoyos anchos, descenso y recuperación sin salto ciego; contrastar encuadre y escala de grises.",
+    "ajustes_control": "Controles clásicos, espejo y pausa. Movimiento reducido no altera la colisión ni el viaje."
+  },
+  "validacion": {
+    "funcional": [
+      "Comparar seis sustituciones con la geometría original y comprobar que la salida conserva tres llaves y dos faroles.",
+      "Recorrer las tres escenas reales con control virtual normal, pausas, retorno desde los faroles; atravesar apoyos físicos.",
+      "Comprobar el manifiesto histórico y los 74/80/86 opcionales por aventura, y el contacto de los cristales recolocados."
+    ],
+    "jugando": [
+      "Pendiente primera partida de un niño de diez años y dispositivo físico. Las cadencias de simulación no son FPS de móvil."
+    ],
+    "evidencias": [
+      "tools/tests/test_world_05_routes.gd",
+      "docs/pruebas/cristal/recorridos.md",
+      "tools/tests/test_campaign_dynamics_contract.gd"
+    ]
+  }
+}

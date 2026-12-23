@@ -32,6 +32,11 @@ func _dress_actual_shores(active_stage: CoralStage) -> void:
 	slope_light.set_shader_parameter("slope_mesh", true)
 	for bank in active_stage.get_children():
 		if bank is ForestPlatform and bank.sand_texture != null and bank.visible:
+			if active_stage.DEFINITION.secret_grove.x >= 0.0 and CoralStage.SECRET_ART.dress_platform(
+					bank, active_stage.DEFINITION.secret_grove, active_stage.DEFINITION.level_number):
+				continue
+			if CoralStage.SECRET_ART.dress_trench_lip(bank, active_stage, light):
+				continue
 			if _short_coast_shelf(bank, active_stage):
 				_dress_shelf(bank)
 			else:

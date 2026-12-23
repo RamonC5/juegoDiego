@@ -136,7 +136,11 @@ func _verify_attack(id: String, stage: CoralStage, hero: DiegoPlayer, enemy: Bio
 		"pinzamarea":
 			displacement = Vector2(57.0, -8.0)
 		"erifaro":
-			displacement = Vector2(-54.0, -8.0)
+			# En 2-3 el lado izquierdo de la alta repisa es una pared real.
+			# La antigua posición de prueba (-54,-8) nace dentro de ella y
+			# dependía de que Godot expulsara la cápsula al lado visible.
+			# Entrar por el lado libre y por encima del suelo desde el inicio.
+			displacement = Vector2(54.0, -65.0) if id.ends_with("03") else Vector2(-54.0, -8.0)
 	hero.set_physics_process(true)
 	hero.respawn(enemy._home + displacement)
 	await _step(4)
@@ -144,6 +148,18 @@ func _verify_attack(id: String, stage: CoralStage, hero: DiegoPlayer, enemy: Bio
 	var label := "%s %s" % [id, enemy.kind]
 	if not _check(hero.swim_water == water, label + ": el jugador entró en el mismo medio"):
 		return
+	if id.ends_with("03") and enemy.kind == "erifaro":
+		# No permitimos que el fixture pase por una pared o aparezca
+		# solapado: el aviso solo se exige desde un carril libre y sumergido.
+		var capsule := PhysicsShapeQueryParameters2D.new()
+		capsule.shape = hero.body_collision.shape
+		capsule.transform = hero.body_collision.global_transform
+		capsule.collision_mask = 1
+		capsule.exclude = [hero.get_rid()]
+		var solid := stage.get_world_2d().direct_space_state.intersect_shape(capsule, 1)
+		if not _check(solid.is_empty() and enemy._clear(enemy._source(), enemy._player_center()),
+				label + ": aproximación física libre, sin atravesar el arrecife"):
+			return
 	var initial_health := hero.health
 	for frame in 90:
 		await _step(1)

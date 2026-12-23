@@ -17,6 +17,11 @@
       "ruta": "game/features/levels/biomes/solar_optical_room.gd",
       "revision": "fa162f3",
       "observacion": "Mecanismo real integrado y ensayado por la revisión independiente; traza, collider, avance y retorno."
+    },
+    {
+      "ruta": "docs/pruebas/ruinas/v2-mecanismos.md",
+      "revision": "e461ed0",
+      "observacion": "Segunda revisión de la mecánica existente, con física, anticipación y regresión."
     }
   ],
   "dependencias": [
@@ -55,7 +60,8 @@
       "docs/pruebas/ruinas/aceptacion.md",
       "tools/tests/test_ruins_optical_stress.gd · 76/76 a 30 y 60 imágenes en fa162f3 (Godot 4.7.2; fauna aislada en esta prueba de geometría).",
       "docs/pruebas/ruinas/aceptacion.md#resultado-independiente",
-      "docs/pruebas/ruinas/fauna.md · evidencia de la patrulla y refugio, independiente de esta prueba geométrica."
+      "docs/pruebas/ruinas/fauna.md · evidencia de la patrulla y refugio, independiente de esta prueba geométrica.",
+      "tools/tests/test_ruins_optical_physics.gd · 148/148 a30/60 y 447/447 contactos en bandeja móvil; test_ruins_legacy_stress.gd · 127/127 ambas tasas, cero invasión de cápsula en los dinteles."
     ]
   },
   "id": "desvio_arena_reflectores",
@@ -63,7 +69,7 @@
   "objetivo": "Leer el próximo derrame, esperar en el nicho y orientar la luz hacia el reflector libre; abrir la galería de la segunda llave sin depender de un cronómetro perfecto.",
   "aprendizaje": {
     "presentacion": "La sombra del canal y los respiraderos anticipan cuál de los dos reflectores quedará cubierto. El nicho es repisa física fuera de la patrulla y permite observar un ciclo.",
-    "practica": "Cambiar el selector a un reflector despejado; reconocer que un rayo que termina en arena no puede activar la puerta.",
+    "practica": "Cambiar el selector a un reflector despejado; reconocer que un rayo que termina en arena no puede activar la puerta. Las dos bandejas físicas de arena cambian 32/34 px de altura según cobertura incluso después de abrir.",
     "combinacion": "Probar el cambio tardío, rectificar la ruta desde el mando de suelo o el nicho y volver desde la repisa de salida. La patrulla exterior se esquiva con avisos legibles."
   },
   "reglas": {
@@ -74,7 +80,8 @@
   },
   "feedback": [
     "Sombra previa y caída de granos que cubren la lente real; el tramo queda interrumpido en el punto obstruido.",
-    "Siluetas distintas de los dos trayectos y receptor; repisa de refugio con apoyo físico separado de la patrulla exterior."
+    "Siluetas distintas de los dos trayectos y receptor; repisa de refugio con apoyo físico separado de la patrulla exterior.",
+    "Conducción y drenaje anclados, superficie y forma física en la misma cota, nicho y cresta fijos. Pronóstico de rama antes del giro sin conceder recepción."
   ],
   "recompensa": "Elección de recorrido hacia llave existente; se señalan rutas con piezas presupuestadas de IDs históricos, sin nuevo bloqueo.",
   "minutos_estimados": [

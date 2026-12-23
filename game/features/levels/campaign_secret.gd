@@ -213,15 +213,24 @@ func _ramp(from: Vector2, to: Vector2, thickness: float, overpass := false) -> v
 		var shape := CollisionPolygon2D.new()
 		shape.polygon = vertices
 		slope.add_child(shape)
-	var fill := Polygon2D.new()
-	fill.polygon = vertices
-	fill.color = world_palette[0]
-	slope.add_child(fill)
-	var rim := Line2D.new()
-	rim.points = PackedVector2Array([from, to])
-	rim.width = 8.0
-	rim.default_color = world_palette[1]
-	slope.add_child(rim)
+	if stage._authored_campaign and stage.DEFINITION.world_id=="world_03" and stage.DEFINITION.level_number in [1,2,3]:
+		# Cambia únicamente la representación de la rampa histórica.
+		# Su polígono, cota, modo de colisión, ID y premio son iguales.
+		var profile:=PackedVector2Array([from,to,to+Vector2(0,12),from+Vector2(0,12)]) if overpass else vertices
+		slope.set_meta(&"ruins_ramp_finish",profile)
+		var painter:=load("res://game/features/levels/biomes/solar_route_surface.gd") as GDScript
+		slope.draw.connect(painter.ramp.bind(slope,from,to,profile))
+	else:
+		var fill := Polygon2D.new()
+		fill.polygon = vertices
+		fill.color = world_palette[0]
+		slope.add_child(fill)
+		var rim := Line2D.new()
+		rim.points = PackedVector2Array([from, to])
+		rim.width = 8.0
+		rim.default_color = world_palette[1]
+		slope.add_child(rim)
+
 	add_child(slope)
 
 

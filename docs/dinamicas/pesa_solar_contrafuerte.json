@@ -1,0 +1,78 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "estado": "implementada",
+  "fuentes": [
+    {
+      "ruta": "docs/specs/gameplay/03-ruinas.md",
+      "revision": "f2a25b494c92c7a5039e77f40be47e929ac3af1d",
+      "observacion": "Segunda revisión solicitada: más variedad de plataformas, trampas y mecanismos antiguos, sin cambiar secretos ni llaves."
+    },
+    {
+      "ruta": "game/features/levels/biomes/solar_pendulum_trap.gd",
+      "revision": "e0c084eec52ca144f2f8cc98b973b917f2c2e6f6",
+      "observacion": "Masa física consultada en la misma ubicación que el contrapeso raster, aviso y rearmado por farol."
+    }
+  ],
+  "dependencias": [
+    {
+      "id": "controles_existentes",
+      "estado": "implementada",
+      "detalle": "Mover, Salto y pausa, mismo tacto clásico normal/espejo."
+    }
+  ],
+  "controles": {
+    "tactil": "Dirección y Salto en regiones existentes; dejar descansar el pulgar en el borde y avanzar al parar.",
+    "teclado": "Dirección y Salto, sin teclas nuevas.",
+    "mando": "Dirección, Salto y pausa sin reasignaciones."
+  },
+  "dificultad": "Desafío intermedio opcional de 3-2. Aviso completo antes de una oscilación. Repisa de 210 px con extremos de espera, camino inferior seguro. Un error cuesta un corazón, no obliga a repetir la fase ni conseguir todas las piezas.",
+  "persistencia": {
+    "al_morir": "El farol rearma el ciclo del péndulo, mantiene las llaves y premios históricos conforme al sistema existente.",
+    "al_cerrar": "El ciclo es local a la escena, no crea campos en guardado.",
+    "al_rejugar": "Pesa inicial y premios históricos ya recogidos no reaparecen."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Relieves en la repisa, tensión del eje y anillo de aviso por forma; la pesa cambia de postura.",
+    "equivalencia_visual_sonora": "El aviso funciona con sonido quitado; la forma indica espera y reposo.",
+    "legibilidad_movil": "Pivote y ambos extremos visibles antes de activar cuenta; no golpear fuera del cuadro.",
+    "ajustes_control": "Tacto normal y espejo, pausa congela, movimiento reducido elimina la vibración ornamental, no altera física."
+  },
+  "validacion": {
+    "funcional": [
+      "Entrar a la galería desde suelo y atravesar por debajo sin activar la pesa; llegar a borde seguro, observar aviso 1,35 s, esperar oscilación y recoger premio existente.",
+      "Mantenerse en el centro causa un corazón real durante oscilación, nunca antes ni otra vez al quedar en reposo; verificar forma circular junto a raster y que no atraviesa repisa o suelo.",
+      "Pausa durante el aviso y movimiento, rearme al alejarse y por farol; comprobar alcance exclusivo."
+    ],
+    "jugando": [
+      "Ensayo focal táctil normal/espejo 30/60: 19/19 en cada combinación, 76 comprobaciones en total. Recorrido continuo e integración con fauna se validan aparte; primera partida humana y dispositivo físico pendientes."
+    ],
+    "evidencias": [
+      "tools/tests/test_ruins_pendulum_trap.gd",
+      "docs/pruebas/ruinas-v2/ENCARGO.md"
+    ]
+  },
+  "id": "pesa_solar_contrafuerte",
+  "nombre": "Péndulo solar del contrafuerte",
+  "objetivo": "Observar la pesa antigua y decidir si continuar por suelo firme o esperar su oscilación para explorar la repisa opcional.",
+  "aprendizaje": {
+    "presentacion": "Una marca grabada en la repisa y la ménsula anclada muestran su área; el eje indica aviso al aproximarse desde altura.",
+    "practica": "Esperar en el borde seguro sin calcular un salto perfecto, ver la oscilación única y el reposo.",
+    "combinacion": "Saltar al contrafuerte, explorar la repisa tras la pesa y alcanzar los premios existentes, o continuar por la alternativa baja."
+  },
+  "reglas": {
+    "activacion": "Solo 3-2, repisa original de la variación del contrafuerte; aproximación elevada y pivote/trayecto visibles. Aviso 1,35 s y oscilación 1,05 s; sin amenaza fuera de la zona activa.",
+    "exito": "Cruzar después del reposo o evitar la pesa usando el extremo seguro o el suelo continuo.",
+    "fallo": "Contacto de la masa visible con cápsula física durante la oscilación resta como máximo un corazón. No daña durante aviso, reposo ni por caminar debajo.",
+    "recuperacion": "Aterrizaje en suelo o borde de repisa, esperar reposo; rearmar al alejarse (>630 px) o volver al farol. No cierra el paso principal ni bloquea llaves."
+  },
+  "feedback": [
+    "Peso solar original de bronce, cuerda y soporte al sustrato; ángulo de oscilación sincronizado con masa física.",
+    "Aviso por relieve, muesca, tensión y arco visible; modo reducido conserva progresión y gesto, sin depender de color."
+  ],
+  "recompensa": "La repisa conserva la posibilidad de recoger premios existentes; no hay ID nuevo, secreto nuevo ni condición de victoria.",
+  "minutos_estimados": [
+    0.05,
+    0.2
+  ]
+}

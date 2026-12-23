@@ -1,0 +1,37 @@
+{
+  "base": "546ace43c25d95c13f095580cc038e40a30bd00b",
+  "escenas": 32,
+  "sin_cambios": 29,
+  "diferencias": {
+    "world_02_level_01": {
+      "static_geometry_digest": {
+        "base": "bf0b4077d21158d7cb5e4b4a65b32a8777e3010010a9020fd05253b05120e619",
+        "actual": "4279089033347a9db923a747afee820926d787b5a2101ffb7270d0d1822aa5dc"
+      },
+      "static_platforms_digest": {
+        "base": "d860270fd58a9b29babf21193fcfd573b0fad5ff7411b3a32761017c71bae4ce",
+        "actual": "c3d89b629f57d3903ce001c96108d2c85c642a20156a4710a4266c229e303692"
+      }
+    },
+    "world_02_level_02": {
+      "static_geometry_digest": {
+        "base": "e6cb214663bb4a347849959309446016abb4e4fcf21bd73e34a47ee14cb82aff",
+        "actual": "b4a328601fdfb409defee43aa48274685fcf251baaf93634e496cd1d02daa42d"
+      },
+      "static_platforms_digest": {
+        "base": "7583b0cb855a9325755ab4a1d443cf15d3beec2b6fea9b419d9ea378555312c3",
+        "actual": "2f3edd42706e5eac0e62c862c5aedc49dbfd76453719b8f9fd8b148fdac9b605"
+      }
+    },
+    "world_02_level_03": {
+      "static_geometry_digest": {
+        "base": "e9c5db227eee632abfef13b90968ebd9810c86cbb79e7d280a27f0621be834f3",
+        "actual": "d9dec1b76c13d776d1ed20dbda6431e4c8b63f138abd64b942eda5eb97947559"
+      },
+      "static_platforms_digest": {
+        "base": "9ca0077b40f2ffe69f8dc3e5017c584e3b8c69d5b81baadd98d13e4b779cba40",
+        "actual": "f645adcd628da39be2bb06017239097792ee8a721c14c3ada285c244e13f03ec"
+      }
+    }
+  }
+}

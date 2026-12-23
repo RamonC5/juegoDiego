@@ -96,10 +96,17 @@ func _tongue(main: Node2D, teacher: BiomeEnemy, monkey: BiomeEnemy) -> void:
 		await _step(1)
 		if teacher.action == BiomeEnemy.Action.TELL:
 			break
+	# La nueva preparación puede ajustar un ángulo bajo según Diego. El
+	# aviso final se fija con margen de reacción, no en el primer cuadro.
+	while teacher.action == BiomeEnemy.Action.TELL and teacher.forest_ai and not teacher.forest_plan_locked:
+		await _step(1)
 	var line := teacher._locked_lateral_tip
+	var root := teacher._locked_lateral_origin
+	var angle := atan2(absf(line.y - root.y), absf(line.x - root.x))
 	_check(teacher.action == BiomeEnemy.Action.TELL and teacher.duration >= 0.90
-		and line.x < teacher._locked_lateral_origin.x and line.y == teacher._locked_lateral_origin.y,
-		"Lengüín: avisa en el mismo carril bajo antes de atacar")
+		and line.x < root.x and angle <= PI / 12.0 + 0.001
+		and (not teacher.forest_ai or (teacher.forest_plan_locked and teacher.forest_lock_seconds >= 0.42 - 0.0001 and teacher.remaining >= 0.42 - 1.0 / Engine.physics_ticks_per_second - 0.001)),
+		"Lengüín: compromete el carril bajo (máximo 15°) con tiempo de reaccionar")
 	_check(not monkey._local_turn_available(),
 		"Bosque 1-1: la patrulla de rama cede el turno a la lengua, no atacan las dos a la vez")
 	var health := hero.health

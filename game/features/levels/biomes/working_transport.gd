@@ -12,12 +12,16 @@ var _trim: float = 0.0
 var _braked := false
 var _rate: float = 1.0
 var _swamp_art: GDScript
+var _crystal_art: GDScript
+var _crystal_draw_charge := -1
 
 
 func _ready() -> void:
 	super._ready()
 	if stage != null and stage._authored_campaign and stage.DEFINITION.world_id == "world_06" and stage.DEFINITION.level_number in [1, 2, 3]:
 		_swamp_art = load(SWAMP_ART_PATH) as GDScript
+	if stage != null and stage._authored_campaign and stage.DEFINITION.world_id == "world_05" and stage.DEFINITION.level_number in [1,2,3]:
+		_crystal_art = load("res://game/features/levels/biomes/crystal_resonance_art.gd") as GDScript
 
 
 func _physics_process(delta: float) -> void:
@@ -53,10 +57,20 @@ func _physics_process(delta: float) -> void:
 	_rate = move_toward(_rate, target_rate, delta * 5.0)
 	super._physics_process(delta * _rate)
 	if is_instance_valid(stage.player) and absf(stage.player.position.x - position.x) < 1480.0:
-		queue_redraw()
+		# La pintura de la geoda viaja con el cuerpo. Si la carga no
+		# cambia de escalón visual, basta su transformación física. No
+		# se reconstruye el raster en cada tick y ningún otro mundo cambia.
+		if _crystal_art == null:
+			queue_redraw()
+		else:
+			var signature := floori(_charge*20.0+0.001) + (100 if _quartz_reduced() else 0)
+			if signature != _crystal_draw_charge:
+				_crystal_draw_charge = signature
+				queue_redraw()
 
 
 func reset_cycle() -> void:
+	_crystal_draw_charge = -1
 	_charge = 0.0
 	_trim = 0.0
 	_braked = false
@@ -141,7 +155,16 @@ func _draw_sun(w: float) -> void:
 		draw_line(Vector2(w - 9, 0), Vector2(w - 22, 24), Color("fff0b0"), 6.0, true)
 
 
+func _quartz_reduced() -> bool:
+	var host := stage.get_parent()
+	return (is_instance_valid(stage.player) and stage.player.reduced_actor_motion) or \
+		(is_instance_valid(host) and "settings" in host and is_instance_valid(host.settings) and host.settings.menu_reduced_motion)
+
+
 func _draw_quartz(w: float) -> void:
+	if _crystal_art != null:
+		_crystal_art.moving_geode(self,w*2.0,_charge,_quartz_reduced())
+		return
 	var rim := PackedVector2Array([Vector2(-w, 0), Vector2(w, 0), Vector2(w - 9, 17),
 		Vector2(w * 0.55, 37), Vector2(0, 59), Vector2(-w * 0.55, 37), Vector2(-w + 9, 17)])
 	var bounds := Rect2(-w, 0, w * 2.0, 59)

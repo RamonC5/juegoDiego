@@ -4,7 +4,7 @@
 |---|---|---|
 | Bosque | El fruto y el torno distinguen pestillo y puente. Se conserva el apoyo durante el crecimiento. | test_forest_canopy_keys, test_bridges |
 | Coral | Poleas y cierres sobre el pecio, detrás de la ruta de buceo. | test_coral_wrecks, test_coral_ocean_route |
-| Ruinas | Símbolos gemelos de bronce, polvo iluminado y reflejos limitados por piedra y arena. Derrame que alterna reflectores, lente sobre losa de contrapeso y dos receptores. Puertas sincronizadas con su colisión, guías físicas y nicho protegido. | test_ruins_optical_physics, test_ruins_optical_stress, test_ruins_presentation, test_ruins_journey_routes |
+| Ruinas | Símbolos gemelos y reflejos locales sin atravesar piedra; previsión antes de giro. Derrame alterno con bandejas de arena físicas, drenaje y dintel transitable; contrapeso reversiblemente alzado y apoyo auxiliar descensor. Las nueve hojas históricas suben con sus formas; la pesa solar opcional se anuncia y oscila sobre la repisa real. | test_ruins_optical_physics, test_ruins_legacy_stress, test_ruins_heliostat_relays, test_ruins_pendulum_trap, test_ruins_journey_routes |
 | Hielo | El accionamiento del transporte emplea símbolos de hielo. El labio nevado del apoyo se rompe con la cornisa. | test_highland_transport, test_ice_descents |
 | Cristal | Cristales y cierres de resonancia en la puerta. Se mantienen los símbolos de los pulsos y la caducidad de cada apoyo. | test_crystal_echo_waves, test_world_05_routes |
 | Pantano | Cesta, amarre y polea acompañan la inclinación física de los contrapesos. | test_swamp_counterweights, test_swamp_navigation |

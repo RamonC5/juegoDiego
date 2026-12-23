@@ -1,0 +1,49 @@
+Motor oficial 4.7.2, cabeza exacta e1759e37278eb2edc52a56799a42fff48f60a9a2 / árbol game/ 2c602a...
+8 procesos, 8 códigos de retorno=0, 2658 comprobaciones; todos sin ERROR/SCRIPT ERROR.
+
+e175-final-adversarial-30.log : CRISTAL ADN ADVERSARIA: 288 comprobaciones, 0 fallos, 0 capturas, compacto=false espejo=false
+ERROR/SCRIPT ERROR= 0
+e175-final-adversarial-60.log : CRISTAL ADN ADVERSARIA: 288 comprobaciones, 0 fallos, 0 capturas, compacto=false espejo=false
+ERROR/SCRIPT ERROR= 0
+e175-final-mirrored-30.log : CRISTAL ADN ADVERSARIA: 288 comprobaciones, 0 fallos, 0 capturas, compacto=true espejo=true
+ERROR/SCRIPT ERROR= 0
+e175-final-mirrored-60.log : CRISTAL ADN ADVERSARIA: 288 comprobaciones, 0 fallos, 0 capturas, compacto=true espejo=true
+ERROR/SCRIPT ERROR= 0
+e175-final-negative-30.log : CRISTAL ADN ADVERSARIA: 340 comprobaciones, 0 fallos, 0 capturas, compacto=true espejo=true
+ERROR/SCRIPT ERROR= 0
+CRISTAL RETENCION geoda 5-1 { "rendered": 0, "elapsed": 3.01666666666681 }
+CRISTAL RETENCION fork 5-1 { "rendered": 0, "elapsed": 3.0166666666665 }
+CRISTAL RETENCION bridge cuevas_01_bridge13 { "rendered": 0, "elapsed": 3.03333333333316 }
+CRISTAL RETENCION geoda 5-2 { "rendered": 0, "elapsed": 3.01666666666682 }
+CRISTAL RETENCION fork 5-2 { "rendered": 0, "elapsed": 3.03333333333316 }
+CRISTAL RETENCION bridge cuevas_02_bridge02 { "rendered": 0, "elapsed": 3.0166666666665 }
+CRISTAL RETENCION bridge cuevas_02_bridge09 { "rendered": 0, "elapsed": 3.0166666666665 }
+CRISTAL RETENCION geoda 5-3 { "rendered": 0, "elapsed": 3.01666666666682 }
+CRISTAL RETENCION fork 5-3 { "rendered": 0, "elapsed": 3.03333333333316 }
+CRISTAL RETENCION bridge cuevas_03_bridge01 { "rendered": 0, "elapsed": 3.03333333333316 }
+CRISTAL RETENCION bridge cuevas_03_bridge06 { "rendered": 0, "elapsed": 3.0166666666665 }
+CRISTAL RETENCION bridge cuevas_03_bridge10 { "rendered": 0, "elapsed": 3.01666666666907 }
+CRISTAL RETENCION bridge cuevas_03_bridge13 { "rendered": 0, "elapsed": 3.01666666666907 }
+e175-final-negative-60.log : CRISTAL ADN ADVERSARIA: 340 comprobaciones, 0 fallos, 0 capturas, compacto=true espejo=true
+ERROR/SCRIPT ERROR= 0
+CRISTAL RETENCION geoda 5-1 { "rendered": 0, "elapsed": 3.00000000000014 }
+CRISTAL RETENCION fork 5-1 { "rendered": 0, "elapsed": 3.0166666666665 }
+CRISTAL RETENCION bridge cuevas_01_bridge13 { "rendered": 0, "elapsed": 3.0166666666665 }
+CRISTAL RETENCION geoda 5-2 { "rendered": 0, "elapsed": 3.00000000000015 }
+CRISTAL RETENCION fork 5-2 { "rendered": 0, "elapsed": 3.0166666666665 }
+CRISTAL RETENCION bridge cuevas_02_bridge02 { "rendered": 0, "elapsed": 3.0166666666665 }
+CRISTAL RETENCION bridge cuevas_02_bridge09 { "rendered": 0, "elapsed": 3.0166666666665 }
+CRISTAL RETENCION geoda 5-3 { "rendered": 0, "elapsed": 3.00000000000015 }
+CRISTAL RETENCION fork 5-3 { "rendered": 0, "elapsed": 3.0166666666665 }
+CRISTAL RETENCION bridge cuevas_03_bridge01 { "rendered": 0, "elapsed": 3.0166666666665 }
+CRISTAL RETENCION bridge cuevas_03_bridge06 { "rendered": 0, "elapsed": 3.0166666666665 }
+CRISTAL RETENCION bridge cuevas_03_bridge10 { "rendered": 0, "elapsed": 3.00000000000239 }
+CRISTAL RETENCION bridge cuevas_03_bridge13 { "rendered": 0, "elapsed": 3.00000000000239 }
+e175-final-scope-30.log : ALCANCE CRISTAL: 413 comprobaciones, 0 fallos.
+ERROR/SCRIPT ERROR= 0
+e175-final-scope-60.log : ALCANCE CRISTAL: 413 comprobaciones, 0 fallos.
+ERROR/SCRIPT ERROR= 0
+final-e175-recovery-30.log : CRISTAL RECUPERACIÓN FÍSICA: 70 comprobaciones, 0 fallos.
+ERROR/SCRIPT ERROR= 0
+final-e175-recovery-60.log : CRISTAL RECUPERACIÓN FÍSICA: 70 comprobaciones, 0 fallos.
+ERROR/SCRIPT ERROR= 0

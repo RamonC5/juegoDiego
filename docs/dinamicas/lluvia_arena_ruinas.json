@@ -7,6 +7,11 @@
       "ruta": "docs/worlds/recorridos-campana-8020.md",
       "revision": "c4e95adaeefb1c9793d0f29ce7ff0f51942ba037",
       "observacion": "Base comprobada de geometría, controles y persistencia 0.39."
+    },
+    {
+      "ruta": "docs/pruebas/ruinas/v2-mecanismos.md",
+      "revision": "ff3a911",
+      "observacion": "Revisión física de cámaras de arena antigua, tiempo de elección real, retorno y guardia de dintel."
     }
   ],
   "controles": {
@@ -42,13 +47,13 @@
   ],
   "aprendizaje": {
     "presentacion": "Observar granos caer antes de que la primera duna cambie el borde.",
-    "practica": "Subir por la duna o elegir el acceso bajo cuando esté libre.",
+    "practica": "Primera sala: aviso de 1,30 s y llenado escalonado de 2,60 s. Cruzar abajo y enclavar retorno o esperar arriba. Última sala: elegir camino bajo sin activar torno o abrir altura, con torno también al regresar.",
     "combinacion": "Conectar altura y peso en etapas distintas, con aperturas reversibles."
   },
   "reglas": {
-    "activacion": "Una abertura visible avisa antes de que la arena cambie el terreno.",
+    "activacion": "La primera sala anuncia y llena con ventana transitable. La última requiere torno explícito, ambos lados accesibles. Dos dunas alternan descenso y relleno después de fijar la galería.",
     "exito": "Cruzar la cámara aprovechando su cota y dejar acceso de retorno.",
-    "fallo": "Escoger un acceso demasiado bajo; no sepultar al personaje ni bloquearlo.",
+    "fallo": "No llegar al vano antes del derrame obliga a esperar/subir; la última duna protege la cápsula que encuentra bajo dintel, no la eleva contra techo ni cierra sobre quien está dentro.",
     "recuperacion": "Mantener suficiente espacio para retirarse y rearmar tras la reaparición."
   },
   "feedback": [
@@ -65,6 +70,9 @@
       "Leer la arena en la primera pantalla móvil",
       "Completar la etapa sin acumular esperas"
     ],
-    "evidencias": []
+    "evidencias": [
+      "tools/tests/test_solar_pyramid_routes.gd · 91/91 30/60",
+      "tools/tests/test_ruins_legacy_stress.gd · 127/127 30/60; 0 intersecciones de cápsula bajo dintel, espera y retorno físico."
+    ]
   }
 }

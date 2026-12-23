@@ -16,4 +16,4 @@ static func install(stage: ForestStage, anchor: float) -> void:
 	if solar:
 		stage.set_meta("biome_help", "Ruinas del Sol · Agáchate en el disco iluminado. Aterriza sobre los pedales para girar los espejos. En el desvío, cambiar la luz levanta una losa y baja la otra; se puede seguir por debajo.")
 	else:
-		stage.set_meta("biome_help", "Cuevas de Cristal · Detente en las placas siguiendo las figuras. En la veta luminosa, espera en la repisa: cuando las cubiertas encajan, cruza entre ellas.")
+		stage.set_meta("biome_help", "Cuevas de Cristal · Detente en las figuras a su altura. Pisa el primer apoyo del eco para enlazar el segundo; puedes elegir la ruta baja o alta.")

@@ -8,6 +8,7 @@ const SHELL_TOTEM: Texture2D = preload("res://game/assets/textures/environments/
 var _heart := BiomeCollectionArt.item(BiomeCollectionArt.HEART)
 const OCEAN := preload("res://game/features/levels/coral/coral_ocean_layout.gd")
 const REEF := preload("res://game/features/levels/coral/coral_reef.gd")
+const SECRET_ART := preload("res://game/features/levels/coral/coral_secret_art.gd")
 const GROTTO_WIDTH: float = 1540.0
 const PIER_WIDTH: float = 1515.0
 const TIDE_CAVE_WIDTH: float = 1530.0
@@ -407,6 +408,8 @@ func _build_scenery() -> void:
 	shore.z_index = -9
 	shore.draw.connect(_draw_shore.bind(shore))
 	add_child(shore)
+	if DEFINITION.secret_grove.x >= 0.0 and DEFINITION.level_number in [1, 2, 3]:
+		add_child(SECRET_ART.make_background(DEFINITION.secret_grove, DEFINITION.level_number))
 
 
 func start(hero: DiegoPlayer) -> void:
@@ -800,16 +803,6 @@ func _draw_shore(shore: Node2D) -> void:
 		shore.draw_rect(Rect2(left, 710, width, 860), Color("2b8891"))
 		shore.draw_rect(Rect2(left, 710, width, 17), Color("9de0cf"))
 		shore.draw_rect(Rect2(left, 745, width, 825), Color("246878"))
-	if cave.x >= 0.0:
-		if DEFINITION.level_number == 2:
-			shore.draw_rect(Rect2(cave, Vector2(PIER_WIDTH, 370)), Color("386d71"))
-			shore.draw_rect(Rect2(cave + Vector2(0, 220), Vector2(PIER_WIDTH, 150)), Color("275961"))
-		elif DEFINITION.level_number == 3:
-			shore.draw_rect(Rect2(cave, Vector2(TIDE_CAVE_WIDTH, 355)), Color("285163"))
-			shore.draw_rect(Rect2(cave + Vector2(0, 237), Vector2(TIDE_CAVE_WIDTH, 118)), Color("386d71"))
-		else:
-			shore.draw_rect(Rect2(cave + Vector2(0, -65), Vector2(GROTTO_WIDTH, 400)), Color("23545b"))
-			shore.draw_rect(Rect2(cave + Vector2(212, 95), Vector2(1270, 240)), Color("1f444c"))
 
 
 func _build_secret() -> void:
@@ -847,15 +840,7 @@ func _build_tide_cave(entrance: Vector2) -> void:
 	var shape := CollisionPolygon2D.new()
 	shape.polygon = vertices
 	ramp.add_child(shape)
-	var sand := Polygon2D.new()
-	sand.polygon = vertices
-	sand.color = Color("a47757")
-	ramp.add_child(sand)
-	var edge := Line2D.new()
-	edge.points = PackedVector2Array([vertices[0], vertices[1]])
-	edge.width = 8.0
-	edge.default_color = Color("e6c692")
-	ramp.add_child(edge)
+	SECRET_ART.dress_ramp(ramp, vertices)
 	add_child(ramp)
 
 
@@ -927,15 +912,7 @@ func _build_pier_secret(entrance: Vector2) -> void:
 
 
 func _draw_pier(timber: Node2D, deck: Rect2) -> void:
-	var wood := ForestMovingPlatform.TEXTURE
-	var source := Rect2(wood.get_size() * Vector2(0.007, 0.26), wood.get_size() * Vector2(0.987, 0.52))
-	for offset in [56, 370, 684, 998, 1168]:
-		var beam := Rect2(deck.position + Vector2(offset, 16), Vector2(26, 312))
-		timber.draw_rect(beam, Color("594e44"))
-		timber.draw_rect(Rect2(beam.position, Vector2(6, beam.size.y)), Color("81684e"))
-	for index in 5:
-		var planks := Rect2(deck.position + Vector2(index * 246, -3), Vector2(246, 40))
-		timber.draw_texture_rect_region(wood, planks, source, Color("e5b88d"))
+	SECRET_ART.paint_pier(timber, deck)
 
 
 func _place_bonus(reward: Vector2) -> void:

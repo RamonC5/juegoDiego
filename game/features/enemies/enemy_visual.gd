@@ -47,9 +47,18 @@ var _weight: float = 1.0
 var _settled_speed: float = 0.0
 var _drive: float = 0.0
 var _stride := Vector4(60.0, 0.60, 0.047, 0.05)
+# Los sockets anatómicos comparten los valores reales que recibe la malla
+# (incluida la lámina de actuación). Solo se consultan durante su ataque.
+var _mouth_sockets: Array = []
+var _throw_sockets: Array = []
+var _socket_extent := Vector2.ZERO
+var _socket_pivots := PackedVector2Array()
+var _socket_zones := PackedVector4Array()
 
 
 func configure(id: String, source: Texture2D, custom: Dictionary = {}) -> void:
+	_mouth_sockets = ACTING.MOUTH_SOCKETS.get(id, [])
+	_throw_sockets = ACTING.THROW_SOCKETS.get(id, [])
 	profile = EnemyMotionProfiles.get_profile(id) if custom.is_empty() else custom
 	_natural = profile.natural
 	_stride = profile.gait
@@ -125,6 +134,10 @@ func _bind_raster(sheet: Texture2D, area: Rect2, zoom: float) -> void:
 	_motion_material.set_shader_parameter("joint_count", profile.joints.size())
 	_motion_material.set_shader_parameter("pivots", pivots)
 	_motion_material.set_shader_parameter("zones", zones)
+	if _has_attack_socket():
+		_socket_extent = area.size * zoom
+		_socket_pivots = pivots
+		_socket_zones = zones
 
 
 func _act() -> void:
@@ -133,14 +146,19 @@ func _act() -> void:
 	# Mantener la extensión de las alas durante ese cruce.
 	var effort := clampf(action_tell + action_strike, 0.0, 1.0)
 	var wants_cue := _notice_blend >= .54 if gallery else effort >= .42
-	if wants_cue != _show_cue:
+	if not _mouth_sockets.is_empty() and action_tag == "tongue":
+		# La boca permanece abierta durante extensión y recogida. El gesto
+		# no cambia a la sonrisa cerrada a media trayectoria de la lengua.
+		wants_cue = wants_cue or action_strike > 0.001
+	var switched := wants_cue != _show_cue
+	if switched:
 		_show_cue = wants_cue
 		if _show_cue:
 			_bind_raster(_cue_sheet, _cue_rect, _cue_zoom)
 		else:
 			var atlas := texture as AtlasTexture
 			_bind_raster(atlas.atlas, atlas.region, 1.0)
-	if not gallery and effort != _cue_weight:
+	if not gallery and (effort != _cue_weight or (switched and _has_attack_socket())):
 		_cue_weight = effort
 		# La silueta se repliega antes del cambio de lámina y termina
 		# después. Ambas poses comparten extensión y apoyo en el cruce.
@@ -148,6 +166,9 @@ func _act() -> void:
 		if _show_cue:
 			span = span / _cue_ratio * _cue_zoom
 		_motion_material.set_shader_parameter("source_size", _mesh.texture.get_size() * span)
+		if _has_attack_socket():
+			var area := _cue_rect if _show_cue else (texture as AtlasTexture).region
+			_socket_extent = area.size * span
 	if _blink_period > 0.0:
 		var lid := 0.0
 		if not _show_cue and not reduced_motion and _blink_clock < .17:
@@ -155,6 +176,64 @@ func _act() -> void:
 		if lid != _blink:
 			_blink = lid
 			_motion_material.set_shader_parameter("blink", lid)
+
+
+## Posición de la boca en la geometría *realmente pintada*; las posiciones
+## lógicas del ataque y la caja no requieren leer un uniforme del GPU.
+## El shader deforma vértices de una cuadrícula, por eso interpolamos el
+## triángulo exacto que contiene el punto del raster (no solo el pivot).
+func mouth_socket_world() -> Vector2:
+	return _attack_socket_world(_mouth_sockets)
+
+
+func throw_socket_world() -> Vector2:
+	return _attack_socket_world(_throw_sockets)
+
+
+func _has_attack_socket() -> bool:
+	return not _mouth_sockets.is_empty() or not _throw_sockets.is_empty()
+
+
+func _attack_socket_world(sockets: Array) -> Vector2:
+	if sockets.is_empty() or _mesh == null:
+		return Vector2.INF
+	var uv: Vector2 = sockets[int(_show_cue)]
+	var cell := uv * float(GRID)
+	var x := clampi(floori(cell.x), 0, GRID - 1)
+	var y := clampi(floori(cell.y), 0, GRID - 1)
+	var base := Vector2(x, y) / float(GRID)
+	var f := cell - Vector2(x, y)
+	var step := 1.0 / float(GRID)
+	var p: Vector2
+	if f.x + f.y <= 1.0:
+		p = _socket_vertex(base) * (1.0 - f.x - f.y)
+		p += _socket_vertex(base + Vector2(step, 0.0)) * f.x
+		p += _socket_vertex(base + Vector2(0.0, step)) * f.y
+	else:
+		p = _socket_vertex(base + Vector2(step, 0.0)) * (1.0 - f.y)
+		p += _socket_vertex(base + Vector2(step, step)) * (f.x + f.y - 1.0)
+		p += _socket_vertex(base + Vector2(0.0, step)) * (1.0 - f.x)
+	# Incluye giro del MeshInstance2D, escala, inclinación, compresión y
+	# transformación de los antecesores del sprite.
+	return _mesh.to_global(p)
+
+
+func _socket_vertex(uv: Vector2) -> Vector2:
+	# En CPU se evalúa únicamente el punto anatómico consultado. Misma
+	# función de desplazamiento de enemy_limb_motion.gdshader.
+	var displacement := Vector2.ZERO
+	for i in profile.joints.size():
+		var zone := _socket_zones[i]
+		var local := (uv - Vector2(zone.x, zone.y)) / Vector2(maxf(zone.z, 0.00001), maxf(zone.w, 0.00001))
+		var weight := 1.0 - smoothstep(0.30, 1.08, local.length())
+		var relative := (uv - _socket_pivots[i]) * _socket_extent
+		displacement += ((relative.rotated(pose_angles[i]) - relative) / _socket_extent + pose_offsets[i]) * weight
+	if _blink > 0.0:
+		for i in range(5, _role.size()):
+			var eye: Vector4 = _role[i]
+			var dist := (uv - Vector2(eye.x, eye.y)) / Vector2(maxf(eye.z, 0.0001), maxf(eye.w, 0.0001))
+			displacement.y += 0.87 * _blink * (eye.y - uv.y) * (1.0 - smoothstep(0.65, 1.5, dist.length()))
+	return (uv - Vector2(0.5, 1.0) + displacement) * _socket_extent
 
 
 static func _reflected_light(id: String) -> Color:

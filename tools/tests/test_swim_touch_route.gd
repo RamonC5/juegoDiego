@@ -184,9 +184,10 @@ func _verify_channel(id: String, mirrored: bool) -> void:
 				_touch(PENDING_FINGER, short_touch, false)
 				pending_is_clean = pending_is_clean and not hero.controls._presses.has(&"grab_throw")
 				pending_released = true
-		elif (pending_ticks < 0 and hero.swim_water == water and hero.position.x > far_beach - 55.0
+		elif (pending_ticks < 0 and hero.swim_water == water and hero.position.x > far_beach - 105.0
 				and hero.position.y <= CoralWater.SURFACE + 17.0):
 			# Contacto corto y quieto en la zona de dirección, iniciado aún en agua.
+			# La rampa física aflora unos 65 px antes del límite horizontal del canal.
 			# Se suelta en el primer paso seco para descubrir un toque de recoger fantasma.
 			_touch(PENDING_FINGER, short_touch, true)
 			pending_ticks = 0

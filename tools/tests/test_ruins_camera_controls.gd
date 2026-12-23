@@ -181,6 +181,51 @@ func _land_on(target: Vector2, tolerance: float = 34.0) -> bool:
 	return false
 
 
+func _on_sand_tray(room: Node2D, index: int, x: float, tolerance: float) -> bool:
+	var deck: AnimatableBody2D = room._sand_trays[index]
+	var rect: Rect2 = room.call("sand_tray_rect", index)
+	var local := room.to_local(hero.global_position)
+	if not hero.is_on_floor() or absf(local.y - rect.position.y) > 6.0 or absf(local.x - x) >= tolerance:
+		return false
+	for i in hero.get_slide_collision_count():
+		var contact := hero.get_slide_collision(i)
+		if contact.get_collider() == deck and contact.get_normal().dot(Vector2.UP) > 0.6:
+			return true
+	return false
+
+
+func _land_on_sand_tray(room: Node2D, index: int, x: float, tolerance: float) -> bool:
+	# La cota no es una constante después de la segunda revisión: la
+	# bandeja pesa más cuando recibe arena. Seguir su cara actual por
+	# contacto físico, con salto y dirección reales, nunca cambiarla.
+	for attempt in 3:
+		if _on_sand_tray(room,index,x,tolerance):
+			return true
+		if not hero.is_on_floor():
+			return false
+		_jump(true)
+		var airborne := false
+		for i in 115:
+			var rect: Rect2 = room.call("sand_tray_rect", index)
+			var target := _world(room,Vector2(x,rect.position.y))
+			var error := target.x - hero.position.x - hero.velocity.x * 0.09
+			_axis(clampf(error / 50.0,-0.88,0.88))
+			await _ticks(1)
+			if i == 11:
+				_jump(false)
+			airborne = airborne or not hero.is_on_floor()
+			if hero.dead or (airborne and hero.is_on_floor() and i > 5):
+				break
+		_jump(false)
+		_axis(0.0)
+		if _on_sand_tray(room,index,x,tolerance):
+			return true
+		if hero.dead:
+			break
+	print("NO ATERRIZA BANDEJA ",_tag," índice=",index," pie=",hero.position," rect=",room.call("sand_tray_rect",index))
+	return false
+
+
 func _place(at: Vector2) -> void:
 	stage.respawn_position = at
 	stage.respawn_player()
@@ -500,7 +545,7 @@ func _sand() -> void:
 			"rectificación por lado libre permite apertura física estable"):
 		return
 	# Llegada real a la llave del reto, sin mover a Diego a la galería.
-	if not _check(await _land_on(_world(room,Vector2(283,454)),36.0) and
+	if not _check(await _land_on_sand_tray(room,1,283.0,36.0) and
 			await _land_on(_world(room,Vector2(395,378)),36.0), "salta sobre los dos apoyos de salida"):
 		return
 	var far_control: Vector2 = _world(room,Vector2(613,378))

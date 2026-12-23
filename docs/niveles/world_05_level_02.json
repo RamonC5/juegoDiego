@@ -9,6 +9,16 @@
       "ruta": "docs/worlds/world_05.md",
       "revision": "world_05_main_routes",
       "observacion": "Ruta principal recorrida en Godot; ubicación y actividad del secreto aprobadas."
+    },
+    {
+      "ruta": "docs/specs/gameplay/05-cristal.md",
+      "revision": "3a6d527d8252974ddca93929a2e1a76c778f3629",
+      "observacion": "Especificación de las tres aventuras: lectura, altura, dirección, recuperación y misma colección/guardado."
+    },
+    {
+      "ruta": "game/features/levels/biomes/crystal_route_variation.gd",
+      "revision": "codex/gameplay-cristal",
+      "observacion": "Dos sustituciones y un cristal de recorrido resituado; longitud, llaves, faroles, secretos y IDs intactos."
     }
   ],
   "mundo_id": "world_05",
@@ -47,7 +57,7 @@
     },
     {
       "id": "tramo_03",
-      "nombre": "Puente suspendido",
+      "nombre": "Puente de dos alturas",
       "principal": true,
       "minutos_estimados": [
         1.226,
@@ -56,7 +66,7 @@
       "dinamicas": [
         "pasarela_de_resonancia"
       ],
-      "proposito": "Pisar las losas de la orilla en el orden grabado, cruzar y volver por el mismo puente."
+      "proposito": "La primera recepción eleva una faceta; otra pisada la fija antes del resto de apoyos. Leer el vuelo y la ventana segura; recuperación en ambas orillas."
     },
     {
       "id": "tramo_04",
@@ -74,16 +84,17 @@
     },
     {
       "id": "tramo_05",
-      "nombre": "El balcón del primer farol",
+      "nombre": "Estratos gemelos",
       "principal": true,
       "minutos_estimados": [
         0.883,
         1.068
       ],
       "dinamicas": [
+        "cristal_recorridos_v2",
         "doble_salto"
       ],
-      "proposito": "Ganar altura en tres peldaños visibles o conservar el camino a nivel del suelo."
+      "proposito": "Dos bancos de cuarzo sólidos y la veta superior: elegir el desembarco por dos cotas tras el primer farol."
     },
     {
       "id": "tramo_06",
@@ -140,7 +151,7 @@
     },
     {
       "id": "tramo_10",
-      "nombre": "Pasarela de cuarzo",
+      "nombre": "Pasarela de cuarzo fijada",
       "principal": true,
       "minutos_estimados": [
         1.226,
@@ -149,7 +160,7 @@
       "dinamicas": [
         "pasarela_de_resonancia"
       ],
-      "proposito": "Pisar las losas de la orilla en el orden grabado, cruzar y volver por el mismo puente."
+      "proposito": "Alternar placa inferior y apoyo elevado, fijar la altura y continuar hasta la otra orilla."
     },
     {
       "id": "tramo_11",
@@ -167,16 +178,17 @@
     },
     {
       "id": "tramo_12",
-      "nombre": "Alturas del mineral",
+      "nombre": "Geoda de ascenso diagonal",
       "principal": true,
       "minutos_estimados": [
         1.079,
         1.306
       ],
       "dinamicas": [
+        "cristal_recorridos_v2",
         "troncos_viajeros"
       ],
-      "proposito": "Probar el ascenso en plataforma móvil desde terreno seguro."
+      "proposito": "Tomar la misma geoda desde x33915,y540 y desembarcar en la repisa de x34645,y390; debajo continúa el terreno. Cristal opcional tercero en esta repisa."
     },
     {
       "id": "tramo_13",
@@ -366,9 +378,9 @@
       "dificultad": "intermedia",
       "opcional": true,
       "segmento_id": "tramo_12",
-      "obtencion": "Subir a las repisas opcionales del tramo.",
+      "obtencion": "Viajar sobre la geoda diagonal hasta el banco elevado.",
       "recompensa": "Cristal de colección sin efecto en el acceso a la salida.",
-      "persistencia": "Guardar una sola vez por ID de nivel y coordenadas."
+      "persistencia": "Mismo ID histórico basado en las coordenadas originales; la ubicación jugable cambia."
     }
   ]
 }
