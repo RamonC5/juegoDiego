@@ -19,6 +19,52 @@ var _portones_delta: Dictionary = {}
 const REACTIVE_TEXT_DELTA := "res://tools/tests/fixtures/reactive_fauna_text_delta.json"
 const REACTIVE_BASE := "af227f1eeae420dcd53276200c42d4e3c2598a65"
 var _reactive_text: Dictionary = {}
+const REST_FAUNA_DELTA := "res://tools/tests/fixtures/reactive_fauna_rest_delta.json"
+const REST_FAUNA_BASE := "1abda89301224c3bc851918679612e1be8b55823"
+var _rest_fauna_delta: Dictionary = {}
+
+
+func _rest_entry(enemy: BiomeEnemy) -> Dictionary:
+	var stage := enemy.get_parent() as ForestStage
+	if stage == null:
+		return {}
+	var id := "%s_level_%02d" % [stage.DEFINITION.world_id, stage.DEFINITION.level_number]
+	var entry: Dictionary = _rest_fauna_delta.get("levels", {}).get(id, {}).get(str(enemy.spawn_index), {})
+	return entry if entry.get("kind") == enemy.kind else {}
+
+
+func _reference_script(actor: ForestEnemy) -> String:
+	var path: String = actor.get_script().resource_path
+	if actor is BiomeEnemy:
+		var entry := _rest_entry(actor)
+		if not entry.is_empty() and path == entry.new_script:
+			return entry.old_script
+	return path
+
+
+func _check_rest_fauna(stage: ForestStage, id: String) -> void:
+	var expected: Dictionary = _rest_fauna_delta.get("levels", {}).get(id, {})
+	if expected.is_empty():
+		return
+	_check(expected.size() == stage.enemies.size(), id + " conserva todas las plazas de la revisión v5")
+	for actor in stage.enemies:
+		var enemy := actor as BiomeEnemy
+		if enemy == null:
+			_check(false, id + " perfil inteligente desapareció")
+			continue
+		var entry := _rest_entry(enemy)
+		_check(not entry.is_empty() and enemy.design.get("warning") == entry.get("after", {}).get("warning")
+			and enemy.design.get("counter") == entry.get("after", {}).get("counter")
+			and enemy.get_script().resource_path == entry.get("new_script"),
+			"%s #%d %s: texto y adaptador aprobados exactos" % [id, enemy.spawn_index, enemy.kind])
+		var phase := stage.DEFINITION.level_number
+		var roster: Array = BiomeFauna.INTRODUCTIONS[int(stage.DEFINITION.world_id.right(2))]
+		if phase > 1 and enemy.kind == str(roster[phase + 1]):
+			var threshold := lerpf(stage.DEFINITION.spawn.x, stage.DEFINITION.goal.x, BiomeFauna.MIN_NEWCOMER_PROGRESS)
+			var early := stage.to_global(Vector2(threshold - 1.0, enemy.position.y))
+			_check(is_equal_approx(float(enemy.get("_reactive_earliest_world")),
+				stage.to_global(Vector2(threshold, 0)).x) and not bool(enemy.call("_reactive_target_allowed", early)),
+				"%s #%d no adelanta el descubrimiento de la especie nueva" % [id, enemy.spawn_index])
 
 
 func _text_key(enemy: BiomeEnemy) -> String:
@@ -40,6 +86,11 @@ func _reference_design(enemy: BiomeEnemy) -> Dictionary:
 			for key in ["warning", "counter"]:
 				if record.get(key) == delta.after.get(key):
 					record[key] = delta.before[key]
+	var rest_delta := _rest_entry(enemy)
+	if not rest_delta.is_empty():
+		for key in ["warning", "counter"]:
+			if record.get(key) == rest_delta.after.get(key):
+				record[key] = rest_delta.before[key]
 	return record
 
 
@@ -71,7 +122,7 @@ func _combat_profiles(stage: ForestStage) -> String:
 			profiles.append([actor.kind, actor.get_script().resource_path])
 			continue
 		var record := _reference_design(enemy)
-		profiles.append([enemy.spawn_index, enemy.kind, enemy.get_script().resource_path,
+		profiles.append([enemy.spawn_index, enemy.kind, _reference_script(enemy),
 			record, _p(enemy.movement_bounds), str(enemy._big_tactic), str(enemy.encounter_role)])
 	return _digest(profiles)
 
@@ -89,7 +140,7 @@ func _gate_territory(stage: ForestStage) -> Array:
 		rows.append([actor.spawn_index, actor.kind, _p(actor._home), _p(Vector2(spec.x, spec.y)),
 			_p(Vector2(spec.z, spec.w)), _p(actor.patrol), _p(actor.pursuit_bounds), _p(actor.movement_bounds),
 			roundi(float(design.get("reach", 100.0)) * 100.0), str(design.get("attack", "")), _digest(design),
-			actor.get_script().resource_path, roundi(actor._height * 100.0), roundi(actor._half_width * 100.0),
+			_reference_script(actor), roundi(actor._height * 100.0), roundi(actor._half_width * 100.0),
 			roundi(actor._stomp_height * 100.0), roundi(actor._stomp.half_width * 100.0)])
 	return rows
 
@@ -189,6 +240,12 @@ func _run() -> void:
 			quit(2)
 			return
 		_reactive_text = reactive
+		var rest: Variant = JSON.parse_string(FileAccess.get_file_as_string(REST_FAUNA_DELTA))
+		if not rest is Dictionary or rest.get("base") != REST_FAUNA_BASE or rest.get("levels", {}).size() != 15:
+			push_error("Referencia acotada de fauna v5 de los cinco biomas inválida")
+			quit(2)
+			return
+		_rest_fauna_delta = rest
 	_check(ProjectSettings.get_setting("application/config/version") == "0.45.0", "Versión 0.45.0 sin cambios")
 	for world in range(1,9):
 		for phase in range(1,4):
@@ -233,6 +290,7 @@ func _run() -> void:
 					_check(current.has(key) and current[key] == expected, "%s conserva %s" % [id, key])
 				_check_portones_delta(stage, id, delta)
 				_check_reactive_text(stage, id)
+				_check_rest_fauna(stage, id)
 				_check(current.size() == previous.size(), id + " campos de alcance completos")
 				if world != 1:
 					_check(not stage.enemies.any(func(e): return e is BiomeEnemy and bool(e.design.get("forest_combat_v2", false))),

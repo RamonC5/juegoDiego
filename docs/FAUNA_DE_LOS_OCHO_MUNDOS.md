@@ -4,7 +4,7 @@
 
 Cinco malvados normales exclusivos de cada mundo, con cinco formas de moverse y cinco ataques distintos por mundo. Los sprites son diseños originales. La fauna mantiene el pisotón y el arrojadizo; los jefes y el progreso de campaña siguen sus reglas anteriores.
 
-Los ataques tienen preparación, compromiso físico y recuperación. Los faroles conservan su zona segura. En Bosque y Ruinas se aplica el [contrato reactivo](specs/gameplay/fauna-persecucion-reactiva.md): persecución continua y acelerada de especies móviles, durante preparación y rearme si siguen viendo a Diego, guardias anclados reactivos y preparación corporal sin indicadores de detección ni predictores de ataque. Los demás mundos conservan sus contratos vigentes hasta revisión específica.
+Los ataques tienen preparación, compromiso físico y recuperación. Los faroles conservan su zona segura. En Bosque, Ruinas, Hielo, Cristal, Pantano, Cielo y Volcán se aplica el [contrato reactivo](specs/gameplay/fauna-persecucion-reactiva.md): persecución continua y acelerada de especies móviles, durante preparación y rearme si siguen viendo a Diego, guardias anclados reactivos y preparación corporal sin indicadores de detección ni predictores de ataque. Costa de Coral conserva su contrato acuático vigente hasta revisión específica. Los cinco últimos biomas tienen [especificaciones independientes](specs/gameplay/fauna-persecucion-reactiva.md).
 
 ## Bosque Esmeralda
 
@@ -42,31 +42,31 @@ Los ataques tienen preparación, compromiso físico y recuperación. Los faroles
 
 | Malvado (sprite) | Movimiento | Qué anuncia | Cómo esquivarlo |
 | --- | --- | --- | --- |
-| [Patifilo](../game/assets/textures/characters/patifilo/idle_v001.png) | Deslizamiento | Se inclina con el pico al frente antes de enviar una ráfaga recta. | Salta sobre la ráfaga; el aterrizaje junto a su lomo permite un pisotón. |
-| [Copalud](../game/assets/textures/characters/copalud/idle_v001.png) | Brincos cortos | Se detiene al caer y marca el punto al que lanzará dos bolitas. | Muévete antes de que suelte el par y aprovéchalo cuando vuelva al suelo. |
-| [Balumba](../game/assets/textures/characters/balumba/idle_v001.png) | Avance por impulsos | Deja de rodar y marca a Diego antes de abrir un abanico de tres trozos de hielo. | Sal por arriba o retrocede fuera del abanico; luego puedes pisar su lomo. |
-| [Estalino](../game/assets/textures/characters/estalino/idle_v001.png) | Planeo | Se queda suspendido; una raya vertical marca la columna donde caerá. | Sal de la columna hacia un lado. El planeador tardará en recuperar su altura. |
-| [Ventón](../game/assets/textures/characters/venton/idle_v001.png) | Avance sigiloso | Se agacha sobre sus puños y dibuja el borde de un golpe corto. | Sal fuera del borde corto; puedes pisar sobre la melena durante la pausa. |
+| [Patifilo](../game/assets/textures/characters/patifilo/idle_v001.png) | Patina y acelera sobre su pista | Patina hacia Diego e inclina el pico antes de soltar una ráfaga recta. | Salta sobre la ráfaga; el aterrizaje junto a su lomo permite un pisotón. |
+| [Copalud](../game/assets/textures/characters/copalud/idle_v001.png) | Brincos de persecución | Mientras se acerca a saltitos, prepara dos bolitas y las lanza hacia Diego al soltar. | Muévete antes de que suelte el par y aprovéchalo cuando vuelva al suelo. |
+| [Balumba](../game/assets/textures/characters/balumba/idle_v001.png) | Impulsos y acecho sobre nieve/hielo | Se acerca por impulsos, gira la coraza hacia Diego y abre tres trozos de hielo al soltar. | Sal por arriba o retrocede fuera del abanico; luego puedes pisar su lomo. |
+| [Estalino](../game/assets/textures/characters/estalino/idle_v001.png) | Planeo y recolocación aérea | Planea hacia Diego, ajusta altura y se deja caer cuando tiene una trayectoria física. | Sigue avanzando o cambia de altura al comenzar su descenso; recuperará altura tras el ataque. |
+| [Ventón](../game/assets/textures/characters/venton/idle_v001.png) | Acecho pesado y apoyo real | Avanza con sus puños preparados y golpea el suelo al alcanzar su distancia. | Salta el golpe y aprovecha la recuperación. |
 
 ## Cuevas de Cristal
 
 | Malvado (sprite) | Movimiento | Qué anuncia | Cómo esquivarlo |
 | --- | --- | --- | --- |
-| [Geodín](../game/assets/textures/characters/geodin/idle_v001.png) | Deslizamiento | Se tensa y marca en el suelo la línea de su embestida. | Salta por encima; su corona vuelve a quedar quieta al frenar. |
-| [Pulsarra](../game/assets/textures/characters/pulsarra/idle_v001.png) | Aleteo suspendido | Las lengüetas se tensan y aparece el círculo de resonancia. | Aléjate del círculo y vuelve cuando se desvanezca. |
-| [Prismaleta](../game/assets/textures/characters/prismaleta/idle_v001.png) | Planeo | Frena y señala su trayectoria de picado con una diagonal. | No sigas la diagonal; cambia de lado cuando planee de nuevo. |
-| [Resonajo](../game/assets/textures/characters/resonajo/idle_v001.png) | Brincos cortos | Se agazapa y marca la zona que recibirán dos botes de cristal. | Cambia de dirección tras fijarse los arcos y pisa después del segundo disparo. |
-| [Esquirlín](../game/assets/textures/characters/esquirlin/idle_v001.png) | Pasos laterales a pulsos | Levanta la pinza frontal y anuncia solo el lado que mira. | Da un paso atrás o salta detrás de la pinza. |
+| [Geodín](../game/assets/textures/characters/geodin/idle_v001.png) | Deslizamiento y embestida | Se orienta hacia Diego, tensa el caparazón y toma impulso. | Salta por encima al embestir o retrocede cuando arranque. |
+| [Pulsarra](../game/assets/textures/characters/pulsarra/idle_v001.png) | Aleteo y separación táctica | Se acerca y tensa sus lengüetas antes de emitir un pulso real. | Evita la onda al emitirse o usa la piedra como refugio. |
+| [Prismaleta](../game/assets/textures/characters/prismaleta/idle_v001.png) | Planeo y picado; eco ligado al mecanismo | Inclina su cuerpo y alas mientras se aproxima antes de picar. | Cambia de lado al plegar las alas y picar. |
+| [Resonajo](../game/assets/textures/characters/resonajo/idle_v001.png) | Brincos tras Diego | Avanza preparando el cuerpo; suelta dos esquirlas separadas, una baja y otra alta. | Levanta los pies o retrocede fuera de ambas curvas. Sólo salen dos esquirlas. |
+| [Esquirlín](../game/assets/textures/characters/esquirlin/idle_v001.png) | Pasos laterales rápidos | Avanza, alza la pinza frontal y la extiende al actuar. | Da un paso atrás o salta detrás de la pinza. |
 
 ## Pantano de Raíces
 
 | Malvado (sprite) | Movimiento | Qué anuncia | Cómo esquivarlo |
 | --- | --- | --- | --- |
-| [Lodolapo](../game/assets/textures/characters/lodolapo/idle_v001.png) | Avance por impulsos | Se tensa la papada y una línea baja anticipa la lengua. | Salta sobre la lengua y aprovecha que se la recoge. |
-| [Raizanco](../game/assets/textures/characters/raizanco/idle_v001.png) | Pasos de patrulla | Se afianza y marca los dos lados de su pisotón. | Salta mientras pasan las ondas y cae sobre su copa quieta. |
-| [Nenúflig](../game/assets/textures/characters/nenuflig/idle_v001.png) | Vuelo en óvalo | Suspende su giro y prepara una ráfaga recta con las alas abiertas. | Abandona esa altura; la ráfaga no gira después de salir. |
-| [Turbiona](../game/assets/textures/characters/turbiona/idle_v001.png) | Nado oscilante | Marca una línea sumergida justo antes de acelerar en el agua. | Mantente sobre la balsa; si caes, no cruces su trayectoria marcada. |
-| [Cascarisco](../game/assets/textures/characters/cascarisco/idle_v001.png) | Avance sigiloso | Se agazapa y marca dónde lanza su terrón de barro. | Retrocede fuera del arco o salta sobre el terrón. |
+| [Lodolapo](../game/assets/textures/characters/lodolapo/idle_v001.png) | Acecho de superficie; emergencia en su pozo | Infla la papada y orienta la boca. | Salta su lengua cuando se extienda. |
+| [Raizanco](../game/assets/textures/characters/raizanco/idle_v001.png) | Marcha pesada de persecución | Afianza raíces y alza sus apoyos. | Salta las ondas al pisar y aprovecha la recuperación. |
+| [Nenúflig](../game/assets/textures/characters/nenuflig/idle_v001.png) | Vuelo de aproximación | Extiende alas de hoja y cambia de orientación. | Cambia de altura al salir la ráfaga. |
+| [Turbiona](../game/assets/textures/characters/turbiona/idle_v001.png) | Nado de caza junto a balsa y cauce | La cola se tensa; el agua burbujea sobre su cuerpo. | El tronco protege del torpedo; en 6-3 frena ante el gesto de salto. |
+| [Cascarisco](../game/assets/textures/characters/cascarisco/idle_v001.png) | Acecho y recolocación | Levanta las pinzas con barro. | Salta el terrón o cambia de lado después de la suelta. |
 
 ## Islas del Cielo
 
@@ -74,21 +74,21 @@ Revisión jugable de aterrizajes, curvas barridas, encuentros de vela y aviso si
 
 | Malvado (sprite) | Movimiento | Qué anuncia | Cómo esquivarlo |
 | --- | --- | --- | --- |
-| [Cometín](../game/assets/textures/characters/cometin/idle_v001.png) | Planeo | Se ladea, orienta el morro y marca la diagonal del planeo. | Sal de la diagonal; espera al final del planeo para pisarlo o acertarle al pasar. |
-| [Nubalto](../game/assets/textures/characters/nubalto/idle_v001.png) | Brincos cortos | Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar. | Pasa bajo el arco o salta detrás de su aterrizaje. |
-| [Giravela](../game/assets/textures/characters/giravela/idle_v001.png) | Deslizamiento | Clava el pie, inclina la vela y anuncia con una flecha su carrera recta. | Salta la carrera o sube a una terraza; no cambia de dirección a mitad de camino. |
-| [Trompaviento](../game/assets/textures/characters/trompaviento/idle_v001.png) | Pasos de patrulla | Hincha el fuelle y apunta la boca; suelta una ráfaga recta fácil de seguir. | Salta por encima de la ráfaga lenta y aprovecha la pausa; el proyectil no sigue a Diego. |
-| [Paracaidita](../game/assets/textures/characters/paracaidita/idle_v001.png) | Balanceo | Deja de desplazarse de lado y aparece la columna de caída. | Da un paso al lado de la columna y aprovecha el rebote para pasar o atacar. |
+| [Cometín](../game/assets/textures/characters/cometin/idle_v001.png) | Planeo y caza; maniobra ligada a vela | Ladea cuerpo y alas mientras se aproxima; fija la diagonal solo al salir. | Esquiva el picado ya iniciado cambiando altura o pasando por detrás. |
+| [Nubalto](../game/assets/textures/characters/nubalto/idle_v001.png) | Brincos con aproximación | Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar. | Pasa bajo el arco o salta detrás de su aterrizaje. |
+| [Giravela](../game/assets/textures/characters/giravela/idle_v001.png) | Deslizamiento con impulso | Inclina su vela y afirma el pie mientras acelera. | Salta la carrera o sube a una terraza; no cambia de dirección a mitad de camino. |
+| [Trompaviento](../game/assets/textures/characters/trompaviento/idle_v001.png) | Marcha y orientación del fuelle | Hincha el fuelle y apunta la boca; suelta una ráfaga recta fácil de seguir. | Salta por encima de la ráfaga lenta y aprovecha la pausa; el proyectil no sigue a Diego. |
+| [Paracaidita](../game/assets/textures/characters/paracaidita/idle_v001.png) | Balanceo y descenso | Recoge pies y tirantes al recolocarse sobre Diego; pliega la tela al caer. | Sal de debajo antes de la caída; aprovecha que se abre la tela para pasar. |
 
 ## Volcán de Obsidiana
 
 | Malvado (sprite) | Movimiento | Qué anuncia | Cómo esquivarlo |
 | --- | --- | --- | --- |
-| [Carbonujo](../game/assets/textures/characters/carbonujo/idle_v001.png) | Avance sigiloso | Encorva sus placas y sacude el suelo antes de soltar dos ondas bajas. | Salta las ondas terrestres; al desplegar las placas puede recibir un pisotón. |
-| [Forjillo](../game/assets/textures/characters/forjillo/idle_v001.png) | Pasos laterales a pulsos | Se inclina con el horno de frente; la escoria sale en un arco corto. | Queda fuera de la caída corta o salta el proyectil cuando descienda. |
-| [Obsidionte](../game/assets/textures/characters/obsidionte/idle_v001.png) | Pasos de patrulla | Se encoge y marca un círculo antes de erizar las placas de vidrio. | Sal de su círculo y vuelve por arriba o lanza un objeto cuando se relaje. |
-| [Magmalandra](../game/assets/textures/characters/magmalandra/idle_v001.png) | Avance por impulsos | Se estira y marca una línea baja justo donde sacará la lengua. | Salta la lengua recta, sin colocarte delante hasta que la recoja. |
-| [Cenizal](../game/assets/textures/characters/cenizal/idle_v001.png) | Aleteo suspendido | Se queda quieto, señala su objetivo y suelta un abanico de chispas. | Cambia de altura o queda a su espalda cuando fija la dirección de las chispas. |
+| [Carbonujo](../game/assets/textures/characters/carbonujo/idle_v001.png) | Acecho de placas y pasos pesados | Encorva sus placas y sacude el suelo antes de soltar dos ondas bajas. | Salta las ondas terrestres; al desplegar las placas puede recibir un pisotón. |
+| [Forjillo](../game/assets/textures/characters/forjillo/idle_v001.png) | Pasos laterales y arco de escoria | Se inclina con el horno de frente; la escoria sale en un arco corto. | Queda fuera de la caída corta o salta el proyectil cuando descienda. |
+| [Obsidionte](../game/assets/textures/characters/obsidionte/idle_v001.png) | Marcha sobre apoyo real | Afianza sus patas y eriza las placas de vidrio. | Sal de su alcance y vuelve por arriba o lanza un objeto cuando se relaje. |
+| [Magmalandra](../game/assets/textures/characters/magmalandra/idle_v001.png) | Acecho rápido sobre roca | Se acerca, abre la boca y extiende la lengua al actuar. | Salta la lengua recta, sin colocarte delante hasta que la recoja. |
+| [Cenizal](../game/assets/textures/characters/cenizal/idle_v001.png) | Vuelo y recolocación | Se orienta mientras vuela y prepara un abanico de chispas. | Cambia de altura o queda a su espalda después de soltar las chispas. |
 
 ## Origen del arte y pruebas
 

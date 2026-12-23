@@ -32,3 +32,7 @@ Salir por ambos bordes, perder una ráfaga y caer al rescate. Comprobar que no s
 Recorre las tres escenas reales con controles normales. Registra por aventura duración, llaves, ambos guardados, pausa en plena acción, recuperación desde cada farol y llegada a meta. Comprueba persistencia al recargar y acceso al jefe. Contrasta a 30 y 60 FPS. Ejecuta las pruebas del repositorio pertinentes y comprueba Android y Windows donde estén disponibles.
 
 Entrega una PR hacia main sin fusionar. Incluye cambios por fase, comandos y resultados, captura o vídeo del momento principal y pruebas pendientes. Distingue dispositivo real de simulación.
+
+### Fauna normal: revisión independiente V5
+
+El contrato vinculante de persecución y de ataque de las cinco especies se detalla en [su especificación propia](07-cielo-fauna-v5.md). Se mantienen recorridos, plazas y guardianes.

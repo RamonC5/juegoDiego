@@ -1,10 +1,15 @@
 # Fauna normal · persecución continua, acelerada y verificable (v5)
 
 **Decisión de Ramón, 23/12/2026:** los malvados no deben limitarse a recorrer
-A–B cuando ven a Diego. Esta revisión aplica al Bosque Esmeralda (1-1/2/3)
-y Ruinas del Sol (3-1/2/3); el contrato sirve de aceptación obligatoria para
-futuras revisiones de fauna. No modifica por sí solo otros seis mundos,
-guardianes finales, galería, niveles, recompensas ni mandos.
+A–B cuando ven a Diego. Este contrato se aplica al Bosque Esmeralda
+y Ruinas del Sol, y desde el encargo de las 19:36 CET también de forma
+independiente a las quince aventuras de los mundos 4–8:
+[Hielo](04-hielo-fauna-v5.md), [Cristal](05-cristal-fauna-v5.md),
+[Pantano](06-pantano-fauna-v5.md), [Cielo](07-cielo-fauna-v5.md) y
+[Volcán](08-volcan-fauna-v5.md). Costa de Coral conserva su física acuática
+y contrato vigente; no se modifican guardianes, galería, geometría,
+recompensas ni mandos. Cada bioma tiene su adaptador, su spec y sus pruebas
+independientes; solo se comparte la política de percepción y continuidad.
 
 **Revisión vinculante 23/12/2026, 19:05 CET:** Ramón probó la versión
 anterior y la persecución todavía no se sentía real. No se acepta una

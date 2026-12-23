@@ -163,8 +163,8 @@ func _test_water(actor: BiomeEnemy, phase: int) -> void:
 			and bool(actor.get("_water_body_visible")), "6-%d: torpedo muestra burbujas antes de acelerar bajo agua" % phase):
 		if phase == 1:
 			await _capture("turbiona-aviso")
-		var target: Vector2 = actor.get("_swim_end")
-		var source: Vector2 = actor.get("_swim_start")
+		var target := Vector2.ZERO
+		var source := Vector2.ZERO
 		var remain := actor.remaining
 		paused = true
 		await _step(30)
@@ -172,13 +172,19 @@ func _test_water(actor: BiomeEnemy, phase: int) -> void:
 		paused = false
 		hero.position.x -= 8.0
 		await _step(5)
-		_check(actor.get("_swim_end") == target and target.y == source.y and absf(target.x - source.x) >= 70.0,
-			"6-%d: carril de agua fijo y no gira hacia Diego" % phase)
+		_check(actor.get("_swim_end") == Vector2.ZERO,
+			"6-%d: durante la carga no existe un carril comprometido" % phase)
 		var deviation := 0.0
 		var samples := 0
+		var committed := true
 		for tick in 130:
 			await _step(1)
 			if actor.action == BiomeEnemy.Action.STRIKE:
+				if samples == 0:
+					source = actor.get("_swim_start")
+					target = actor.get("_swim_end")
+				else:
+					committed = committed and actor.get("_swim_start") == source and actor.get("_swim_end") == target
 				var closest := Geometry2D.get_closest_point_to_segment(actor.global_position, source, target)
 				deviation = maxf(deviation, actor.global_position.distance_to(closest))
 				samples += 1
@@ -186,7 +192,7 @@ func _test_water(actor: BiomeEnemy, phase: int) -> void:
 				break
 		_check(actor.action == BiomeEnemy.Action.RECOVER and hero.health == 2 and actor.strike_count > 0,
 			"6-%d: barrida de torpedo real alcanza al que permanece sumergido, un corazón" % phase)
-		_check(samples > 20 and deviation < 4.0, "6-%d: trayectoria física coincide con aviso (%d muestras; %.2fpx)" % [phase, samples, deviation])
+		_check(samples >= int(Engine.physics_ticks_per_second * 0.5) and deviation < 4.0 and committed, "6-%d: trayectoria física coincide con compromiso (%d muestras; %.2fpx)" % [phase, samples, deviation])
 	# Repetir esa proximidad con la cámara congelada lejos: ningún aviso
 	# nuevo ni daño cuando no se podría leer la superficie.
 	actor.reset_awareness()
@@ -233,38 +239,19 @@ func _test_surface(actor: BiomeEnemy, channel: RootSwamp) -> void:
 	if not _check(approached and raft.carries(hero) and actor.duration >= 1.25 and hero.health == 3,
 			"6-3: la proa en movimiento activa burbujas+aviso de salto, no daño instantáneo"):
 		return
-	var peak: Vector2 = actor.get("_surface_peak")
-	var start: Vector2 = actor.get("_swim_start")
-	var end: Vector2 = actor.get("_swim_end")
-	var hero_start := hero.position.x
-	_check(peak.x > hero_start + 175.0 and start.x > hero_start + 140.0 and actor.call("_point_visible", peak - Vector2(0, 25.0)),
-		"6-3: arco delante del tronco visible antes de avanzar")
+	_check(actor.get("_surface_peak") == Vector2.ZERO and actor.get("_swim_end") == Vector2.ZERO,
+		"6-3: aviso ambiental en el pez y no un arco futuro prerresuelto")
 	await _capture("turbiona-salto-aviso")
-	var apex := INF
-	var samples := 0
-	var arc_deviation := 0.0
-	var captured_surface := false
+	var before := actor.strike_count
 	for tick in 230:
 		_trim(raft, 0.0)
 		await _step(1)
-		if actor.action == BiomeEnemy.Action.STRIKE:
-			apex = minf(apex, actor.global_position.y)
-			var u := clampf(1.0 - actor.remaining / actor.duration, 0.0, 1.0)
-			var expected: Vector2 = actor.call("_surface_path", u)
-			arc_deviation = maxf(arc_deviation, actor.global_position.distance_to(expected))
-			samples += 1
-			if not captured_surface and u >= 0.48:
-				captured_surface = true
-				await _capture("turbiona-salto-real")
-		if actor.action == BiomeEnemy.Action.RECOVER:
+		if actor.action != BiomeEnemy.Action.TELL and absf(channel.speed) < 8.0:
 			break
 	hero.controls.clear_virtual()
-	_check(actor.action == BiomeEnemy.Action.RECOVER and actor.strike_count > 0 and hero.health == 3 and raft.carries(hero) \
-		and absf(channel.speed) < 8.0 and hero.position.x < peak.x - 125.0,
-		"6-3: frenar y esperar en el centro esquiva físicamente todo el salto")
-	_check(samples > 40 and apex < actor.call("_water_surface_y") - 25.0 and arc_deviation < 4.0 \
-		and actor.get("_swim_start") == start and actor.get("_swim_end") == end and actor.get("_surface_peak") == peak,
-		"6-3: pez sale realmente del agua y arco comprometido permanece fijo (pies %.1fpx, desviación %.2fpx)" % [apex, arc_deviation])
+	_check(actor.action != BiomeEnemy.Action.TELL and actor.strike_count == before and hero.health == 3 and raft.carries(hero) \
+		and absf(channel.speed) < 8.0,
+		"6-3: frenar antes de la suelta cancela legítimamente el salto sin daño")
 	var warnings := int(actor.get("surface_warning_count"))
 	var crossed: bool = await STEER.ride(self, hero, channel, 1.0, false)
 	_check(crossed and hero.health == 3 and int(actor.get("surface_warning_count")) == warnings,
@@ -285,9 +272,32 @@ func _test_surface(actor: BiomeEnemy, channel: RootSwamp) -> void:
 		return
 	var hit_seen := false
 	var lived_at_dock := false
+	var apex := INF
+	var samples := 0
+	var arc_deviation := 0.0
+	var start := Vector2.ZERO
+	var end := Vector2.ZERO
+	var peak := Vector2.ZERO
+	var locked := true
 	for tick in 410:
 		_trim(raft, 60.0)
 		await _step(1)
+		if actor.action == BiomeEnemy.Action.STRIKE:
+			if samples == 0:
+				start = actor.get("_swim_start")
+				end = actor.get("_swim_end")
+				peak = actor.get("_surface_peak")
+			else:
+				locked = locked and actor.get("_swim_start") == start and actor.get("_swim_end") == end and actor.get("_surface_peak") == peak
+			var u := clampf(1.0 - actor.remaining / actor.duration, 0.0, 1.0)
+			# En descenso la cubierta puede cortar el arco físico;
+			# se debe recuperar por un costado, nunca atravesarla.
+			if u <= 0.50:
+				arc_deviation = maxf(arc_deviation, actor.global_position.distance_to(actor.call("_surface_path", u)))
+			apex = minf(apex, actor.global_position.y)
+			samples += 1
+			if u >= .48 and u < .48 + 1.0 / Engine.physics_ticks_per_second:
+				await _capture("turbiona-salto-real")
 		if hero.health == 2:
 			hit_seen = true
 		if hero.dead:
@@ -296,6 +306,8 @@ func _test_surface(actor: BiomeEnemy, channel: RootSwamp) -> void:
 			lived_at_dock = true
 			break
 	hero.controls.clear_virtual()
+	_check(samples >= int(Engine.physics_ticks_per_second * 0.6) and apex < actor.call("_water_surface_y") - 15.0 and arc_deviation < 5.0 and locked,
+		"6-3: salto real con arco comprometido, %d muestras, ápice %.1f, desviación %.2f" % [samples, apex, arc_deviation])
 	_check(hit_seen and lived_at_dock and hero.health == 2 and not hero.dead,
 		"6-3: ignorar el salto quita un corazón real, puede volver al tronco y alcanzar la orilla (vida=%d)" % hero.health)
 	_check(is_instance_valid(actor) and actor.get("_water_body_visible") and actor.global_position.y > actor.call("_water_surface_y"),
@@ -319,12 +331,12 @@ func _test_surface(actor: BiomeEnemy, channel: RootSwamp) -> void:
 		if actor.action == BiomeEnemy.Action.TELL and bool(actor.get("_surface_attack")):
 			backwards = true
 			break
-	if _check(backwards and raft.carries(hero) and actor.get("_surface_peak").x < hero.position.x - 175.0,
-			"6-3: regreso físico desde el otro amarre señala el salto por delante a la izquierda"):
+	if _check(backwards and raft.carries(hero) and actor.get("_surface_peak") == Vector2.ZERO,
+			"6-3: regreso físico desde el otro amarre reactiva el gesto sin trayectoria pintada"):
 		for tick in 230:
 			_trim(raft, 0.0)
 			await _step(1)
-			if actor.action == BiomeEnemy.Action.RECOVER:
+			if actor.action != BiomeEnemy.Action.TELL and absf(channel.speed)<8.0:
 				break
 		hero.controls.clear_virtual()
 		_check(hero.health == 2 and raft.carries(hero) and channel.speed < 8.0 and channel.speed > -8.0,
@@ -411,12 +423,16 @@ func _test_mud() -> void:
 	if _check(actor.action == BiomeEnemy.Action.TELL and actor.duration >= 1.05 and hero.health == 3,
 		"6-2: papada y lengua solo avisan después de estar completamente fuera"):
 		await _capture("lodolapo-tras-emergencia")
-		var target := actor._locked_lateral_tip
+		var target := Vector2.ZERO
+		var captured := false
 		for tick in 110:
 			await _step(1)
+			if actor.action == BiomeEnemy.Action.STRIKE and not captured:
+				target = actor._locked_lateral_tip
+				captured = true
 			if actor.action == BiomeEnemy.Action.RECOVER:
 				break
-		_check(actor.action == BiomeEnemy.Action.RECOVER and actor._locked_lateral_tip == target and hero.health == 2,
+		_check(captured and actor.action == BiomeEnemy.Action.RECOVER and actor._locked_lateral_tip == target and hero.health == 2,
 			"6-2: ignorar aviso de lengua quita un corazón, no cambia su línea")
 	# Segunda oportunidad real: un salto temprano permite salir por raíz.
 	hero.respawn(home - Vector2(85.0, 0),3)

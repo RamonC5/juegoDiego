@@ -10,6 +10,12 @@ const TILE := 192
 const MOUTH_SOCKETS := {
 	"lenguin": [Vector2(151.5, 55.5) / Vector2(177.0, 102.0),
 		Vector2(147.5, 73.5) / Vector2(178.0, 109.0)],
+	# Magmalandra: comisura de lava del hocico, reposo y lámina de carga.
+	"magmalandra": [Vector2(220.5, 95.5) / Vector2(232.0, 144.0),
+		Vector2(170.5, 125.5) / Vector2(178.0, 147.0)],
+	# Lodolapo: borde anterior de la comisura, medido en reposo y gesto.
+	"lodolapo": [Vector2(321.0, 79.0) / Vector2(392.0, 188.0),
+		Vector2(158.0, 42.0) / Vector2(178.0, 108.0)],
 }
 # El centro de la fruta sostenida, antes de soltarla. Los recortes de
 # actuación tienen dos píxeles transparentes; el del mono empieza en x=6.5.
@@ -24,6 +30,12 @@ const THROW_SOCKETS := {
 		Vector2(170.5, 54.5) / Vector2(178.0, 163.0)],
 	"tablizo": [Vector2(221.5, 90.5) / Vector2(256.0, 225.0),
 		Vector2(156.5, 66.5) / Vector2(178.0, 144.0)],
+	# Volcán: el horno emite por el centro de la rejilla y la polilla
+	# por el frente inferior de la cabeza (reposo y preparación).
+	"forjillo": [Vector2(135.5, 136.5) / Vector2(230.0, 232.0),
+		Vector2(115.5, 116.5) / Vector2(155.0, 179.0)],
+	"cenizal": [Vector2(209.5, 143.5) / Vector2(232.0, 194.0),
+		Vector2(158.5, 156.5) / Vector2(176.0, 178.0)],
 }
 # Índice, ancho y alto opacos del gesto (alfa > 18%), Hz de respiración,
 # Hz de vuelo/nado o zancada en px. Las dos últimas columnas son los ojos

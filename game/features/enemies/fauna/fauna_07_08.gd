@@ -10,8 +10,8 @@ static func roster(world: int) -> Array[Dictionary]:
 				{
 					"id": "cometin", "name": "Cometín", "habitat": "air", "movement": "glide", "attack": "dive",
 					"texture": preload("res://game/assets/textures/characters/cometin/idle_v002.webp"),
-					"warning": "Se ladea, orienta el morro y marca la diagonal del planeo.",
-					"counter": "Sal de la diagonal; espera al final del planeo para pisarlo o acertarle al pasar.",
+					"warning": "Ladea cuerpo y alas mientras se aproxima; fija la diagonal solo al salir.",
+					"counter": "Esquiva el picado ya iniciado cambiando altura o pasando por detrás.",
 					"color": Color("55dfe3"), "windup": 0.68, "reach": 178.0, "speed": 114.0,
 					"recovery": 1.84, "height": 38.0, "half_width": 25.0,
 					"joints": [
@@ -44,7 +44,7 @@ static func roster(world: int) -> Array[Dictionary]:
 				{
 					"id": "giravela", "name": "Giravela", "habitat": "ground", "movement": "skate", "attack": "charge",
 					"texture": preload("res://game/assets/textures/characters/giravela/idle_v002.webp"),
-					"warning": "Clava el pie, inclina la vela y anuncia con una flecha su carrera recta.",
+					"warning": "Inclina su vela y afirma el pie mientras acelera.",
 					"counter": "Salta la carrera o sube a una terraza; no cambia de dirección a mitad de camino.",
 					"color": Color("ffe17b"), "windup": 0.77, "reach": 174.0, "speed": 107.0,
 					"recovery": 2.00, "height": 46.0, "half_width": 27.0,
@@ -79,8 +79,8 @@ static func roster(world: int) -> Array[Dictionary]:
 				{
 					"id": "paracaidita", "name": "Paracaidita", "habitat": "air", "movement": "swing", "attack": "drop",
 					"texture": preload("res://game/assets/textures/characters/paracaidita/idle_v002.webp"),
-					"warning": "Deja de desplazarse de lado y aparece la columna de caída.",
-					"counter": "Da un paso al lado de la columna y aprovecha el rebote para pasar o atacar.",
+					"warning": "Recoge pies y tirantes al recolocarse sobre Diego; pliega la tela al caer.",
+					"counter": "Sal de debajo antes de la caída; aprovecha que se abre la tela para pasar.",
 					"color": Color("ffcbdc"), "windup": 0.79, "reach": 153.0, "speed": 76.0,
 					"recovery": 1.98, "height": 46.0, "half_width": 22.0,
 					"joints": [
@@ -134,8 +134,8 @@ static func roster(world: int) -> Array[Dictionary]:
 				{
 					"id": "obsidionte", "name": "Obsidionte", "habitat": "ground", "movement": "walk", "attack": "spikes",
 					"texture": preload("res://game/assets/textures/characters/obsidionte/idle_v002.webp"),
-					"warning": "Se encoge y marca un círculo antes de erizar las placas de vidrio.",
-					"counter": "Sal de su círculo y vuelve por arriba o lanza un objeto cuando se relaje.",
+					"warning": "Afianza sus patas y eriza las placas de vidrio.",
+					"counter": "Sal de su alcance y vuelve por arriba o lanza un objeto cuando se relaje.",
 					"color": Color("d6b7ff"), "windup": 0.92, "reach": 115.0, "speed": 78.0,
 					"recovery": 2.37, "height": 47.0, "half_width": 29.0,
 					"joints": [
@@ -152,7 +152,7 @@ static func roster(world: int) -> Array[Dictionary]:
 				{
 					"id": "magmalandra", "name": "Magmalandra", "habitat": "ground", "movement": "burrow", "attack": "tongue",
 					"texture": preload("res://game/assets/textures/characters/magmalandra/idle_v002.webp"),
-					"warning": "Se estira y marca una línea baja justo donde sacará la lengua.",
+					"warning": "Se acerca, abre la boca y extiende la lengua al actuar.",
 					"counter": "Salta la lengua recta, sin colocarte delante hasta que la recoja.",
 					"color": Color("ff916c"), "windup": 0.62, "reach": 131.0, "speed": 113.0,
 					"recovery": 1.60, "height": 43.0, "half_width": 27.0,
@@ -170,8 +170,8 @@ static func roster(world: int) -> Array[Dictionary]:
 				{
 					"id": "cenizal", "name": "Cenizal", "habitat": "air", "movement": "hover", "attack": "shards",
 					"texture": preload("res://game/assets/textures/characters/cenizal/idle_v002.webp"),
-					"warning": "Se queda quieto, señala su objetivo y suelta un abanico de chispas.",
-					"counter": "Cambia de altura o queda a su espalda cuando fija la dirección de las chispas.",
+					"warning": "Se orienta mientras vuela y prepara un abanico de chispas.",
+					"counter": "Cambia de altura o queda a su espalda después de soltar las chispas.",
 					"color": Color("ffcf87"), "windup": 0.74, "reach": 188.0, "speed": 97.0,
 					"recovery": 2.07, "height": 41.0, "half_width": 24.0,
 					"joints": [

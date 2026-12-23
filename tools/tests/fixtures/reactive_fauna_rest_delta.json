@@ -1,0 +1,3337 @@
+{
+  "base": "1abda89301224c3bc851918679612e1be8b55823",
+  "levels": {
+    "world_04_level_01": {
+      "0": {
+        "kind": "patifilo",
+        "before": {
+          "warning": "Se inclina con el pico al frente antes de enviar una ráfaga recta.",
+          "counter": "Salta sobre la ráfaga; el aterrizaje junto a su lomo permite un pisotón."
+        },
+        "after": {
+          "warning": "Patina hacia Diego e inclina el pico antes de soltar una ráfaga recta.",
+          "counter": "Salta sobre la ráfaga; el aterrizaje junto a su lomo permite un pisotón."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      },
+      "1": {
+        "kind": "estalino",
+        "before": {
+          "warning": "Se queda suspendido; una raya vertical marca la columna donde caerá.",
+          "counter": "Sal de la columna hacia un lado. El planeador tardará en recuperar su altura."
+        },
+        "after": {
+          "warning": "Planea hacia Diego, ajusta altura y se deja caer cuando tiene una trayectoria física.",
+          "counter": "Sigue avanzando o cambia de altura al comenzar su descenso; recuperará altura tras el ataque."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      },
+      "2": {
+        "kind": "copalud",
+        "before": {
+          "warning": "Se detiene al caer y marca el punto al que lanzará dos bolitas.",
+          "counter": "Muévete antes de que suelte el par y aprovéchalo cuando vuelva al suelo."
+        },
+        "after": {
+          "warning": "Mientras se acerca a saltitos, prepara dos bolitas y las lanza hacia Diego al soltar.",
+          "counter": "Muévete antes de que suelte el par y aprovéchalo cuando vuelva al suelo."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      },
+      "3": {
+        "kind": "copalud",
+        "before": {
+          "warning": "Se detiene al caer y marca el punto al que lanzará dos bolitas.",
+          "counter": "Muévete antes de que suelte el par y aprovéchalo cuando vuelva al suelo."
+        },
+        "after": {
+          "warning": "Mientras se acerca a saltitos, prepara dos bolitas y las lanza hacia Diego al soltar.",
+          "counter": "Muévete antes de que suelte el par y aprovéchalo cuando vuelva al suelo."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      },
+      "4": {
+        "kind": "estalino",
+        "before": {
+          "warning": "Se queda suspendido; una raya vertical marca la columna donde caerá.",
+          "counter": "Sal de la columna hacia un lado. El planeador tardará en recuperar su altura."
+        },
+        "after": {
+          "warning": "Planea hacia Diego, ajusta altura y se deja caer cuando tiene una trayectoria física.",
+          "counter": "Sigue avanzando o cambia de altura al comenzar su descenso; recuperará altura tras el ataque."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      },
+      "5": {
+        "kind": "patifilo",
+        "before": {
+          "warning": "Se inclina con el pico al frente antes de enviar una ráfaga recta.",
+          "counter": "Salta sobre la ráfaga; el aterrizaje junto a su lomo permite un pisotón."
+        },
+        "after": {
+          "warning": "Patina hacia Diego e inclina el pico antes de soltar una ráfaga recta.",
+          "counter": "Salta sobre la ráfaga; el aterrizaje junto a su lomo permite un pisotón."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      },
+      "6": {
+        "kind": "copalud",
+        "before": {
+          "warning": "Se detiene al caer y marca el punto al que lanzará dos bolitas.",
+          "counter": "Muévete antes de que suelte el par y aprovéchalo cuando vuelva al suelo."
+        },
+        "after": {
+          "warning": "Mientras se acerca a saltitos, prepara dos bolitas y las lanza hacia Diego al soltar.",
+          "counter": "Muévete antes de que suelte el par y aprovéchalo cuando vuelva al suelo."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      },
+      "7": {
+        "kind": "copalud",
+        "before": {
+          "warning": "Se detiene al caer y marca el punto al que lanzará dos bolitas.",
+          "counter": "Muévete antes de que suelte el par y aprovéchalo cuando vuelva al suelo."
+        },
+        "after": {
+          "warning": "Mientras se acerca a saltitos, prepara dos bolitas y las lanza hacia Diego al soltar.",
+          "counter": "Muévete antes de que suelte el par y aprovéchalo cuando vuelva al suelo."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      },
+      "8": {
+        "kind": "patifilo",
+        "before": {
+          "warning": "Se inclina con el pico al frente antes de enviar una ráfaga recta.",
+          "counter": "Salta sobre la ráfaga; el aterrizaje junto a su lomo permite un pisotón."
+        },
+        "after": {
+          "warning": "Patina hacia Diego e inclina el pico antes de soltar una ráfaga recta.",
+          "counter": "Salta sobre la ráfaga; el aterrizaje junto a su lomo permite un pisotón."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      },
+      "9": {
+        "kind": "estalino",
+        "before": {
+          "warning": "Se queda suspendido; una raya vertical marca la columna donde caerá.",
+          "counter": "Sal de la columna hacia un lado. El planeador tardará en recuperar su altura."
+        },
+        "after": {
+          "warning": "Planea hacia Diego, ajusta altura y se deja caer cuando tiene una trayectoria física.",
+          "counter": "Sigue avanzando o cambia de altura al comenzar su descenso; recuperará altura tras el ataque."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      },
+      "10": {
+        "kind": "patifilo",
+        "before": {
+          "warning": "Se inclina con el pico al frente antes de enviar una ráfaga recta.",
+          "counter": "Salta sobre la ráfaga; el aterrizaje junto a su lomo permite un pisotón."
+        },
+        "after": {
+          "warning": "Patina hacia Diego e inclina el pico antes de soltar una ráfaga recta.",
+          "counter": "Salta sobre la ráfaga; el aterrizaje junto a su lomo permite un pisotón."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      },
+      "11": {
+        "kind": "patifilo",
+        "before": {
+          "warning": "Se inclina con el pico al frente antes de enviar una ráfaga recta.",
+          "counter": "Salta sobre la ráfaga; el aterrizaje junto a su lomo permite un pisotón."
+        },
+        "after": {
+          "warning": "Patina hacia Diego e inclina el pico antes de soltar una ráfaga recta.",
+          "counter": "Salta sobre la ráfaga; el aterrizaje junto a su lomo permite un pisotón."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      }
+    },
+    "world_04_level_02": {
+      "0": {
+        "kind": "patifilo",
+        "before": {
+          "warning": "Se inclina con el pico al frente antes de enviar una ráfaga recta.",
+          "counter": "Salta sobre la ráfaga; el aterrizaje junto a su lomo permite un pisotón."
+        },
+        "after": {
+          "warning": "Patina hacia Diego e inclina el pico antes de soltar una ráfaga recta.",
+          "counter": "Salta sobre la ráfaga; el aterrizaje junto a su lomo permite un pisotón."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      },
+      "1": {
+        "kind": "copalud",
+        "before": {
+          "warning": "Se detiene al caer y marca el punto al que lanzará dos bolitas.",
+          "counter": "Muévete antes de que suelte el par y aprovéchalo cuando vuelva al suelo."
+        },
+        "after": {
+          "warning": "Mientras se acerca a saltitos, prepara dos bolitas y las lanza hacia Diego al soltar.",
+          "counter": "Muévete antes de que suelte el par y aprovéchalo cuando vuelva al suelo."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      },
+      "2": {
+        "kind": "estalino",
+        "before": {
+          "warning": "Se queda suspendido; una raya vertical marca la columna donde caerá.",
+          "counter": "Sal de la columna hacia un lado. El planeador tardará en recuperar su altura."
+        },
+        "after": {
+          "warning": "Planea hacia Diego, ajusta altura y se deja caer cuando tiene una trayectoria física.",
+          "counter": "Sigue avanzando o cambia de altura al comenzar su descenso; recuperará altura tras el ataque."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      },
+      "3": {
+        "kind": "balumba",
+        "before": {
+          "warning": "Deja de rodar y marca a Diego antes de abrir un abanico de tres trozos de hielo.",
+          "counter": "Sal por arriba o retrocede fuera del abanico; luego puedes pisar su lomo."
+        },
+        "after": {
+          "warning": "Se acerca por impulsos, gira la coraza hacia Diego y abre tres trozos de hielo al soltar.",
+          "counter": "Sal por arriba o retrocede fuera del abanico; luego puedes pisar su lomo."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      },
+      "4": {
+        "kind": "balumba",
+        "before": {
+          "warning": "Deja de rodar y marca a Diego antes de abrir un abanico de tres trozos de hielo.",
+          "counter": "La onda de nieve va a ras de hielo; sáltala conservando impulso."
+        },
+        "after": {
+          "warning": "Se acerca por impulsos, gira la coraza hacia Diego y abre tres trozos de hielo al soltar.",
+          "counter": "La onda de nieve va a ras de hielo; sáltala conservando impulso."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      },
+      "5": {
+        "kind": "estalino",
+        "before": {
+          "warning": "Se queda suspendido; una raya vertical marca la columna donde caerá.",
+          "counter": "Sal de la columna hacia un lado. El planeador tardará en recuperar su altura."
+        },
+        "after": {
+          "warning": "Planea hacia Diego, ajusta altura y se deja caer cuando tiene una trayectoria física.",
+          "counter": "Sigue avanzando o cambia de altura al comenzar su descenso; recuperará altura tras el ataque."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      },
+      "6": {
+        "kind": "balumba",
+        "before": {
+          "warning": "Deja de rodar y marca a Diego antes de abrir un abanico de tres trozos de hielo.",
+          "counter": "Sal por arriba o retrocede fuera del abanico; luego puedes pisar su lomo."
+        },
+        "after": {
+          "warning": "Se acerca por impulsos, gira la coraza hacia Diego y abre tres trozos de hielo al soltar.",
+          "counter": "Sal por arriba o retrocede fuera del abanico; luego puedes pisar su lomo."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      },
+      "7": {
+        "kind": "balumba",
+        "before": {
+          "warning": "Deja de rodar y marca a Diego antes de abrir un abanico de tres trozos de hielo.",
+          "counter": "Sal por arriba o retrocede fuera del abanico; luego puedes pisar su lomo."
+        },
+        "after": {
+          "warning": "Se acerca por impulsos, gira la coraza hacia Diego y abre tres trozos de hielo al soltar.",
+          "counter": "Sal por arriba o retrocede fuera del abanico; luego puedes pisar su lomo."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      },
+      "8": {
+        "kind": "patifilo",
+        "before": {
+          "warning": "Se inclina con el pico al frente antes de enviar una ráfaga recta.",
+          "counter": "Salta sobre la ráfaga; el aterrizaje junto a su lomo permite un pisotón."
+        },
+        "after": {
+          "warning": "Patina hacia Diego e inclina el pico antes de soltar una ráfaga recta.",
+          "counter": "Salta sobre la ráfaga; el aterrizaje junto a su lomo permite un pisotón."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      },
+      "9": {
+        "kind": "balumba",
+        "before": {
+          "warning": "Deja de rodar y marca a Diego antes de abrir un abanico de tres trozos de hielo.",
+          "counter": "Sal por arriba o retrocede fuera del abanico; luego puedes pisar su lomo."
+        },
+        "after": {
+          "warning": "Se acerca por impulsos, gira la coraza hacia Diego y abre tres trozos de hielo al soltar.",
+          "counter": "Sal por arriba o retrocede fuera del abanico; luego puedes pisar su lomo."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      },
+      "10": {
+        "kind": "balumba",
+        "before": {
+          "warning": "Deja de rodar y marca a Diego antes de abrir un abanico de tres trozos de hielo.",
+          "counter": "Sal por arriba o retrocede fuera del abanico; luego puedes pisar su lomo."
+        },
+        "after": {
+          "warning": "Se acerca por impulsos, gira la coraza hacia Diego y abre tres trozos de hielo al soltar.",
+          "counter": "Sal por arriba o retrocede fuera del abanico; luego puedes pisar su lomo."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      },
+      "11": {
+        "kind": "estalino",
+        "before": {
+          "warning": "Se queda suspendido; una raya vertical marca la columna donde caerá.",
+          "counter": "Sal de la columna hacia un lado. El planeador tardará en recuperar su altura."
+        },
+        "after": {
+          "warning": "Planea hacia Diego, ajusta altura y se deja caer cuando tiene una trayectoria física.",
+          "counter": "Sigue avanzando o cambia de altura al comenzar su descenso; recuperará altura tras el ataque."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      },
+      "12": {
+        "kind": "patifilo",
+        "before": {
+          "warning": "Se inclina con el pico al frente antes de enviar una ráfaga recta.",
+          "counter": "Salta sobre la ráfaga; el aterrizaje junto a su lomo permite un pisotón."
+        },
+        "after": {
+          "warning": "Patina hacia Diego e inclina el pico antes de soltar una ráfaga recta.",
+          "counter": "Salta sobre la ráfaga; el aterrizaje junto a su lomo permite un pisotón."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      },
+      "13": {
+        "kind": "copalud",
+        "before": {
+          "warning": "Se detiene al caer y marca el punto al que lanzará dos bolitas.",
+          "counter": "Muévete antes de que suelte el par y aprovéchalo cuando vuelva al suelo."
+        },
+        "after": {
+          "warning": "Mientras se acerca a saltitos, prepara dos bolitas y las lanza hacia Diego al soltar.",
+          "counter": "Muévete antes de que suelte el par y aprovéchalo cuando vuelva al suelo."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      },
+      "14": {
+        "kind": "copalud",
+        "before": {
+          "warning": "Se detiene al caer y marca el punto al que lanzará dos bolitas.",
+          "counter": "Muévete antes de que suelte el par y aprovéchalo cuando vuelva al suelo."
+        },
+        "after": {
+          "warning": "Mientras se acerca a saltitos, prepara dos bolitas y las lanza hacia Diego al soltar.",
+          "counter": "Muévete antes de que suelte el par y aprovéchalo cuando vuelva al suelo."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      }
+    },
+    "world_04_level_03": {
+      "0": {
+        "kind": "patifilo",
+        "before": {
+          "warning": "Se inclina con el pico al frente antes de enviar una ráfaga recta.",
+          "counter": "Salta sobre la ráfaga; el aterrizaje junto a su lomo permite un pisotón."
+        },
+        "after": {
+          "warning": "Patina hacia Diego e inclina el pico antes de soltar una ráfaga recta.",
+          "counter": "Salta sobre la ráfaga; el aterrizaje junto a su lomo permite un pisotón."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      },
+      "1": {
+        "kind": "copalud",
+        "before": {
+          "warning": "Se detiene al caer y marca el punto al que lanzará dos bolitas.",
+          "counter": "Muévete antes de que suelte el par y aprovéchalo cuando vuelva al suelo."
+        },
+        "after": {
+          "warning": "Mientras se acerca a saltitos, prepara dos bolitas y las lanza hacia Diego al soltar.",
+          "counter": "Muévete antes de que suelte el par y aprovéchalo cuando vuelva al suelo."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      },
+      "2": {
+        "kind": "patifilo",
+        "before": {
+          "warning": "Se inclina con el pico al frente antes de enviar una ráfaga recta.",
+          "counter": "Salta sobre la ráfaga; el aterrizaje junto a su lomo permite un pisotón."
+        },
+        "after": {
+          "warning": "Patina hacia Diego e inclina el pico antes de soltar una ráfaga recta.",
+          "counter": "Salta sobre la ráfaga; el aterrizaje junto a su lomo permite un pisotón."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      },
+      "3": {
+        "kind": "venton",
+        "before": {
+          "warning": "Se agacha sobre sus puños y dibuja el borde de un golpe corto.",
+          "counter": "Sal fuera del borde corto; puedes pisar sobre la melena durante la pausa."
+        },
+        "after": {
+          "warning": "Avanza con sus puños preparados y golpea el suelo al alcanzar su distancia.",
+          "counter": "Salta el golpe y aprovecha la recuperación."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      },
+      "4": {
+        "kind": "venton",
+        "before": {
+          "warning": "Se agacha sobre sus puños y dibuja el borde de un golpe corto.",
+          "counter": "Sal fuera del borde corto; puedes pisar sobre la melena durante la pausa."
+        },
+        "after": {
+          "warning": "Avanza con sus puños preparados y golpea el suelo al alcanzar su distancia.",
+          "counter": "Salta el golpe y aprovecha la recuperación."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      },
+      "5": {
+        "kind": "estalino",
+        "before": {
+          "warning": "Se queda suspendido; una raya vertical marca la columna donde caerá.",
+          "counter": "Sal de la columna hacia un lado. El planeador tardará en recuperar su altura."
+        },
+        "after": {
+          "warning": "Planea hacia Diego, ajusta altura y se deja caer cuando tiene una trayectoria física.",
+          "counter": "Sigue avanzando o cambia de altura al comenzar su descenso; recuperará altura tras el ataque."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      },
+      "6": {
+        "kind": "estalino",
+        "before": {
+          "warning": "Se queda suspendido; una raya vertical marca la columna donde caerá.",
+          "counter": "Sal de la columna hacia un lado. El planeador tardará en recuperar su altura."
+        },
+        "after": {
+          "warning": "Planea hacia Diego, ajusta altura y se deja caer cuando tiene una trayectoria física.",
+          "counter": "Sigue avanzando o cambia de altura al comenzar su descenso; recuperará altura tras el ataque."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      },
+      "7": {
+        "kind": "venton",
+        "before": {
+          "warning": "Se agacha sobre sus puños y dibuja el borde de un golpe corto.",
+          "counter": "Sal fuera del borde corto; puedes pisar sobre la melena durante la pausa."
+        },
+        "after": {
+          "warning": "Avanza con sus puños preparados y golpea el suelo al alcanzar su distancia.",
+          "counter": "Salta el golpe y aprovecha la recuperación."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      },
+      "8": {
+        "kind": "copalud",
+        "before": {
+          "warning": "Se detiene al caer y marca el punto al que lanzará dos bolitas.",
+          "counter": "Muévete antes de que suelte el par y aprovéchalo cuando vuelva al suelo."
+        },
+        "after": {
+          "warning": "Mientras se acerca a saltitos, prepara dos bolitas y las lanza hacia Diego al soltar.",
+          "counter": "Muévete antes de que suelte el par y aprovéchalo cuando vuelva al suelo."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      },
+      "9": {
+        "kind": "estalino",
+        "before": {
+          "warning": "Se queda suspendido; una raya vertical marca la columna donde caerá.",
+          "counter": "Sal de la columna hacia un lado. El planeador tardará en recuperar su altura."
+        },
+        "after": {
+          "warning": "Planea hacia Diego, ajusta altura y se deja caer cuando tiene una trayectoria física.",
+          "counter": "Sigue avanzando o cambia de altura al comenzar su descenso; recuperará altura tras el ataque."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      },
+      "10": {
+        "kind": "venton",
+        "before": {
+          "warning": "Se agacha sobre sus puños y dibuja el borde de un golpe corto.",
+          "counter": "Sal fuera del borde corto; puedes pisar sobre la melena durante la pausa."
+        },
+        "after": {
+          "warning": "Avanza con sus puños preparados y golpea el suelo al alcanzar su distancia.",
+          "counter": "Salta el golpe y aprovecha la recuperación."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      },
+      "11": {
+        "kind": "venton",
+        "before": {
+          "warning": "Se agacha sobre sus puños y dibuja el borde de un golpe corto.",
+          "counter": "Sal fuera del borde corto; puedes pisar sobre la melena durante la pausa."
+        },
+        "after": {
+          "warning": "Avanza con sus puños preparados y golpea el suelo al alcanzar su distancia.",
+          "counter": "Salta el golpe y aprovecha la recuperación."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      },
+      "12": {
+        "kind": "venton",
+        "before": {
+          "warning": "Se agacha sobre sus puños y dibuja el borde de un golpe corto.",
+          "counter": "Sal fuera del borde corto; puedes pisar sobre la melena durante la pausa."
+        },
+        "after": {
+          "warning": "Avanza con sus puños preparados y golpea el suelo al alcanzar su distancia.",
+          "counter": "Salta el golpe y aprovecha la recuperación."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      },
+      "13": {
+        "kind": "balumba",
+        "before": {
+          "warning": "Deja de rodar y marca a Diego antes de abrir un abanico de tres trozos de hielo.",
+          "counter": "Sal por arriba o retrocede fuera del abanico; luego puedes pisar su lomo."
+        },
+        "after": {
+          "warning": "Se acerca por impulsos, gira la coraza hacia Diego y abre tres trozos de hielo al soltar.",
+          "counter": "Sal por arriba o retrocede fuera del abanico; luego puedes pisar su lomo."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      },
+      "14": {
+        "kind": "estalino",
+        "before": {
+          "warning": "Se queda suspendido; una raya vertical marca la columna donde caerá.",
+          "counter": "Sal de la columna hacia un lado. El planeador tardará en recuperar su altura."
+        },
+        "after": {
+          "warning": "Planea hacia Diego, ajusta altura y se deja caer cuando tiene una trayectoria física.",
+          "counter": "Sigue avanzando o cambia de altura al comenzar su descenso; recuperará altura tras el ataque."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      },
+      "15": {
+        "kind": "balumba",
+        "before": {
+          "warning": "Deja de rodar y marca a Diego antes de abrir un abanico de tres trozos de hielo.",
+          "counter": "Sal por arriba o retrocede fuera del abanico; luego puedes pisar su lomo."
+        },
+        "after": {
+          "warning": "Se acerca por impulsos, gira la coraza hacia Diego y abre tres trozos de hielo al soltar.",
+          "counter": "Sal por arriba o retrocede fuera del abanico; luego puedes pisar su lomo."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/ice_enemy.gd"
+      }
+    },
+    "world_05_level_01": {
+      "0": {
+        "kind": "geodin",
+        "before": {
+          "warning": "Se tensa y marca en el suelo la línea de su embestida.",
+          "counter": "Salta por encima; su corona vuelve a quedar quieta al frenar."
+        },
+        "after": {
+          "warning": "Se orienta hacia Diego, tensa el caparazón y toma impulso.",
+          "counter": "Salta por encima al embestir o retrocede cuando arranque."
+        },
+        "old_script": "res://game/features/enemies/fauna/crystal_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/crystal_enemy.gd"
+      },
+      "1": {
+        "kind": "prismaleta",
+        "before": {
+          "warning": "Frena y señala su trayectoria de picado con una diagonal.",
+          "counter": "No sigas la diagonal; cambia de lado cuando planee de nuevo."
+        },
+        "after": {
+          "warning": "Inclina su cuerpo y alas mientras se aproxima antes de picar.",
+          "counter": "Cambia de lado al plegar las alas y picar."
+        },
+        "old_script": "res://game/features/enemies/fauna/crystal_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/crystal_enemy.gd"
+      },
+      "2": {
+        "kind": "geodin",
+        "before": {
+          "warning": "Se tensa y marca en el suelo la línea de su embestida.",
+          "counter": "Salta por encima; su corona vuelve a quedar quieta al frenar."
+        },
+        "after": {
+          "warning": "Se orienta hacia Diego, tensa el caparazón y toma impulso.",
+          "counter": "Salta por encima al embestir o retrocede cuando arranque."
+        },
+        "old_script": "res://game/features/enemies/fauna/crystal_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/crystal_enemy.gd"
+      },
+      "3": {
+        "kind": "prismaleta",
+        "before": {
+          "warning": "Frena y señala su trayectoria de picado con una diagonal.",
+          "counter": "No sigas la diagonal; cambia de lado cuando planee de nuevo."
+        },
+        "after": {
+          "warning": "Inclina su cuerpo y alas mientras se aproxima antes de picar.",
+          "counter": "Cambia de lado al plegar las alas y picar."
+        },
+        "old_script": "res://game/features/enemies/fauna/crystal_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/crystal_enemy.gd"
+      },
+      "4": {
+        "kind": "pulsarra",
+        "before": {
+          "warning": "Las lengüetas se tensan y aparece el círculo de resonancia.",
+          "counter": "Aléjate del círculo y vuelve cuando se desvanezca."
+        },
+        "after": {
+          "warning": "Se acerca y tensa sus lengüetas antes de emitir un pulso real.",
+          "counter": "Evita la onda al emitirse o usa la piedra como refugio."
+        },
+        "old_script": "res://game/features/enemies/fauna/crystal_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/crystal_enemy.gd"
+      },
+      "5": {
+        "kind": "geodin",
+        "before": {
+          "warning": "Se tensa y marca en el suelo la línea de su embestida.",
+          "counter": "Salta por encima; su corona vuelve a quedar quieta al frenar."
+        },
+        "after": {
+          "warning": "Se orienta hacia Diego, tensa el caparazón y toma impulso.",
+          "counter": "Salta por encima al embestir o retrocede cuando arranque."
+        },
+        "old_script": "res://game/features/enemies/fauna/crystal_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/crystal_enemy.gd"
+      },
+      "6": {
+        "kind": "geodin",
+        "before": {
+          "warning": "Se tensa y marca en el suelo la línea de su embestida.",
+          "counter": "Salta por encima; su corona vuelve a quedar quieta al frenar."
+        },
+        "after": {
+          "warning": "Se orienta hacia Diego, tensa el caparazón y toma impulso.",
+          "counter": "Salta por encima al embestir o retrocede cuando arranque."
+        },
+        "old_script": "res://game/features/enemies/fauna/crystal_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/crystal_enemy.gd"
+      },
+      "7": {
+        "kind": "pulsarra",
+        "before": {
+          "warning": "Las lengüetas se tensan y aparece el círculo de resonancia.",
+          "counter": "Aléjate del círculo y vuelve cuando se desvanezca."
+        },
+        "after": {
+          "warning": "Se acerca y tensa sus lengüetas antes de emitir un pulso real.",
+          "counter": "Evita la onda al emitirse o usa la piedra como refugio."
+        },
+        "old_script": "res://game/features/enemies/fauna/crystal_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/crystal_enemy.gd"
+      },
+      "8": {
+        "kind": "prismaleta",
+        "before": {
+          "warning": "Frena y señala su trayectoria de picado con una diagonal.",
+          "counter": "No sigas la diagonal; cambia de lado cuando planee de nuevo."
+        },
+        "after": {
+          "warning": "Inclina su cuerpo y alas mientras se aproxima antes de picar.",
+          "counter": "Cambia de lado al plegar las alas y picar."
+        },
+        "old_script": "res://game/features/enemies/fauna/crystal_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/crystal_enemy.gd"
+      },
+      "9": {
+        "kind": "geodin",
+        "before": {
+          "warning": "Se tensa y marca en el suelo la línea de su embestida.",
+          "counter": "Salta por encima; su corona vuelve a quedar quieta al frenar."
+        },
+        "after": {
+          "warning": "Se orienta hacia Diego, tensa el caparazón y toma impulso.",
+          "counter": "Salta por encima al embestir o retrocede cuando arranque."
+        },
+        "old_script": "res://game/features/enemies/fauna/crystal_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/crystal_enemy.gd"
+      },
+      "10": {
+        "kind": "pulsarra",
+        "before": {
+          "warning": "Las lengüetas se tensan y aparece el círculo de resonancia.",
+          "counter": "Aléjate del círculo y vuelve cuando se desvanezca."
+        },
+        "after": {
+          "warning": "Se acerca y tensa sus lengüetas antes de emitir un pulso real.",
+          "counter": "Evita la onda al emitirse o usa la piedra como refugio."
+        },
+        "old_script": "res://game/features/enemies/fauna/crystal_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/crystal_enemy.gd"
+      }
+    },
+    "world_05_level_02": {
+      "0": {
+        "kind": "geodin",
+        "before": {
+          "warning": "Se tensa y marca en el suelo la línea de su embestida.",
+          "counter": "Salta por encima; su corona vuelve a quedar quieta al frenar."
+        },
+        "after": {
+          "warning": "Se orienta hacia Diego, tensa el caparazón y toma impulso.",
+          "counter": "Salta por encima al embestir o retrocede cuando arranque."
+        },
+        "old_script": "res://game/features/enemies/fauna/crystal_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/crystal_enemy.gd"
+      },
+      "1": {
+        "kind": "geodin",
+        "before": {
+          "warning": "Se tensa y marca en el suelo la línea de su embestida.",
+          "counter": "Esquiva la embestida y cruza cuando deje de brillar la corona."
+        },
+        "after": {
+          "warning": "Se orienta hacia Diego, tensa el caparazón y toma impulso.",
+          "counter": "Esquiva la embestida y cruza cuando deje de brillar la corona."
+        },
+        "old_script": "res://game/features/enemies/fauna/crystal_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/crystal_enemy.gd"
+      },
+      "2": {
+        "kind": "resonajo",
+        "before": {
+          "warning": "Se agazapa y anuncia dos trayectorias de esquirlas, una baja y otra arqueada.",
+          "counter": "Levanta los pies o retrocede fuera de ambas curvas. Sólo salen dos esquirlas."
+        },
+        "after": {
+          "warning": "Avanza preparando el cuerpo; suelta dos esquirlas separadas, una baja y otra alta.",
+          "counter": "Levanta los pies o retrocede fuera de ambas curvas. Sólo salen dos esquirlas."
+        },
+        "old_script": "res://game/features/enemies/fauna/crystal_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/crystal_enemy.gd"
+      },
+      "3": {
+        "kind": "resonajo",
+        "before": {
+          "warning": "Se agazapa y anuncia dos trayectorias de esquirlas, una baja y otra arqueada.",
+          "counter": "Levanta los pies o retrocede fuera de ambas curvas. Sólo salen dos esquirlas."
+        },
+        "after": {
+          "warning": "Avanza preparando el cuerpo; suelta dos esquirlas separadas, una baja y otra alta.",
+          "counter": "Levanta los pies o retrocede fuera de ambas curvas. Sólo salen dos esquirlas."
+        },
+        "old_script": "res://game/features/enemies/fauna/crystal_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/crystal_enemy.gd"
+      },
+      "4": {
+        "kind": "prismaleta",
+        "before": {
+          "warning": "El pulso inferior hace desplegar las alas: la línea indica hacia dónde cruzará.",
+          "counter": "Espera su cruce y salta a la figura que acaba de elevarse. La recepción queda libre."
+        },
+        "after": {
+          "warning": "El pulso inferior hace desplegar las alas antes del cruce.",
+          "counter": "Espera su cruce y salta a la figura que acaba de elevarse. La recepción queda libre."
+        },
+        "old_script": "res://game/features/enemies/fauna/crystal_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/crystal_enemy.gd"
+      },
+      "5": {
+        "kind": "prismaleta",
+        "before": {
+          "warning": "Frena y señala su trayectoria de picado con una diagonal.",
+          "counter": "No sigas la diagonal; cambia de lado cuando planee de nuevo."
+        },
+        "after": {
+          "warning": "Inclina su cuerpo y alas mientras se aproxima antes de picar.",
+          "counter": "Cambia de lado al plegar las alas y picar."
+        },
+        "old_script": "res://game/features/enemies/fauna/crystal_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/crystal_enemy.gd"
+      },
+      "6": {
+        "kind": "resonajo",
+        "before": {
+          "warning": "Se agazapa y anuncia dos trayectorias de esquirlas, una baja y otra arqueada.",
+          "counter": "Levanta los pies o retrocede fuera de ambas curvas. Sólo salen dos esquirlas."
+        },
+        "after": {
+          "warning": "Avanza preparando el cuerpo; suelta dos esquirlas separadas, una baja y otra alta.",
+          "counter": "Levanta los pies o retrocede fuera de ambas curvas. Sólo salen dos esquirlas."
+        },
+        "old_script": "res://game/features/enemies/fauna/crystal_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/crystal_enemy.gd"
+      },
+      "7": {
+        "kind": "resonajo",
+        "before": {
+          "warning": "Se agazapa y anuncia dos trayectorias de esquirlas, una baja y otra arqueada.",
+          "counter": "Levanta los pies o retrocede fuera de ambas curvas. Sólo salen dos esquirlas."
+        },
+        "after": {
+          "warning": "Avanza preparando el cuerpo; suelta dos esquirlas separadas, una baja y otra alta.",
+          "counter": "Levanta los pies o retrocede fuera de ambas curvas. Sólo salen dos esquirlas."
+        },
+        "old_script": "res://game/features/enemies/fauna/crystal_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/crystal_enemy.gd"
+      },
+      "8": {
+        "kind": "pulsarra",
+        "before": {
+          "warning": "Las lengüetas se tensan y aparece el círculo de resonancia.",
+          "counter": "Aléjate del círculo y vuelve cuando se desvanezca."
+        },
+        "after": {
+          "warning": "Se acerca y tensa sus lengüetas antes de emitir un pulso real.",
+          "counter": "Evita la onda al emitirse o usa la piedra como refugio."
+        },
+        "old_script": "res://game/features/enemies/fauna/crystal_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/crystal_enemy.gd"
+      },
+      "9": {
+        "kind": "pulsarra",
+        "before": {
+          "warning": "Las lengüetas se tensan y aparece el círculo de resonancia.",
+          "counter": "Aléjate del círculo y vuelve cuando se desvanezca."
+        },
+        "after": {
+          "warning": "Se acerca y tensa sus lengüetas antes de emitir un pulso real.",
+          "counter": "Evita la onda al emitirse o usa la piedra como refugio."
+        },
+        "old_script": "res://game/features/enemies/fauna/crystal_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/crystal_enemy.gd"
+      },
+      "10": {
+        "kind": "prismaleta",
+        "before": {
+          "warning": "Frena y señala su trayectoria de picado con una diagonal.",
+          "counter": "No sigas la diagonal; cambia de lado cuando planee de nuevo."
+        },
+        "after": {
+          "warning": "Inclina su cuerpo y alas mientras se aproxima antes de picar.",
+          "counter": "Cambia de lado al plegar las alas y picar."
+        },
+        "old_script": "res://game/features/enemies/fauna/crystal_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/crystal_enemy.gd"
+      },
+      "11": {
+        "kind": "pulsarra",
+        "before": {
+          "warning": "Las lengüetas se tensan y aparece el círculo de resonancia.",
+          "counter": "Aléjate del círculo y vuelve cuando se desvanezca."
+        },
+        "after": {
+          "warning": "Se acerca y tensa sus lengüetas antes de emitir un pulso real.",
+          "counter": "Evita la onda al emitirse o usa la piedra como refugio."
+        },
+        "old_script": "res://game/features/enemies/fauna/crystal_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/crystal_enemy.gd"
+      },
+      "12": {
+        "kind": "resonajo",
+        "before": {
+          "warning": "Se agazapa y anuncia dos trayectorias de esquirlas, una baja y otra arqueada.",
+          "counter": "Levanta los pies o retrocede fuera de ambas curvas. Sólo salen dos esquirlas."
+        },
+        "after": {
+          "warning": "Avanza preparando el cuerpo; suelta dos esquirlas separadas, una baja y otra alta.",
+          "counter": "Levanta los pies o retrocede fuera de ambas curvas. Sólo salen dos esquirlas."
+        },
+        "old_script": "res://game/features/enemies/fauna/crystal_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/crystal_enemy.gd"
+      },
+      "13": {
+        "kind": "geodin",
+        "before": {
+          "warning": "Se tensa y marca en el suelo la línea de su embestida.",
+          "counter": "Salta por encima; su corona vuelve a quedar quieta al frenar."
+        },
+        "after": {
+          "warning": "Se orienta hacia Diego, tensa el caparazón y toma impulso.",
+          "counter": "Salta por encima al embestir o retrocede cuando arranque."
+        },
+        "old_script": "res://game/features/enemies/fauna/crystal_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/crystal_enemy.gd"
+      }
+    },
+    "world_05_level_03": {
+      "0": {
+        "kind": "geodin",
+        "before": {
+          "warning": "Se tensa y marca en el suelo la línea de su embestida.",
+          "counter": "Salta por encima; su corona vuelve a quedar quieta al frenar."
+        },
+        "after": {
+          "warning": "Se orienta hacia Diego, tensa el caparazón y toma impulso.",
+          "counter": "Salta por encima al embestir o retrocede cuando arranque."
+        },
+        "old_script": "res://game/features/enemies/fauna/crystal_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/crystal_enemy.gd"
+      },
+      "1": {
+        "kind": "resonajo",
+        "before": {
+          "warning": "Se agazapa y anuncia dos trayectorias de esquirlas, una baja y otra arqueada.",
+          "counter": "Levanta los pies o retrocede fuera de ambas curvas. Sólo salen dos esquirlas."
+        },
+        "after": {
+          "warning": "Avanza preparando el cuerpo; suelta dos esquirlas separadas, una baja y otra alta.",
+          "counter": "Levanta los pies o retrocede fuera de ambas curvas. Sólo salen dos esquirlas."
+        },
+        "old_script": "res://game/features/enemies/fauna/crystal_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/crystal_enemy.gd"
+      },
+      "2": {
+        "kind": "esquirlin",
+        "before": {
+          "warning": "Levanta la pinza frontal y anuncia solo el lado que mira.",
+          "counter": "Da un paso atrás o salta detrás de la pinza."
+        },
+        "after": {
+          "warning": "Avanza, alza la pinza frontal y la extiende al actuar.",
+          "counter": "Da un paso atrás o salta detrás de la pinza."
+        },
+        "old_script": "res://game/features/enemies/fauna/crystal_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/crystal_enemy.gd"
+      },
+      "3": {
+        "kind": "prismaleta",
+        "before": {
+          "warning": "Frena y señala su trayectoria de picado con una diagonal.",
+          "counter": "No sigas la diagonal; cambia de lado cuando planee de nuevo."
+        },
+        "after": {
+          "warning": "Inclina su cuerpo y alas mientras se aproxima antes de picar.",
+          "counter": "Cambia de lado al plegar las alas y picar."
+        },
+        "old_script": "res://game/features/enemies/fauna/crystal_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/crystal_enemy.gd"
+      },
+      "4": {
+        "kind": "esquirlin",
+        "before": {
+          "warning": "Levanta la pinza frontal y anuncia solo el lado que mira.",
+          "counter": "Da un paso atrás o salta detrás de la pinza."
+        },
+        "after": {
+          "warning": "Avanza, alza la pinza frontal y la extiende al actuar.",
+          "counter": "Da un paso atrás o salta detrás de la pinza."
+        },
+        "old_script": "res://game/features/enemies/fauna/crystal_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/crystal_enemy.gd"
+      },
+      "5": {
+        "kind": "prismaleta",
+        "before": {
+          "warning": "Frena y señala su trayectoria de picado con una diagonal.",
+          "counter": "No sigas la diagonal; cambia de lado cuando planee de nuevo."
+        },
+        "after": {
+          "warning": "Inclina su cuerpo y alas mientras se aproxima antes de picar.",
+          "counter": "Cambia de lado al plegar las alas y picar."
+        },
+        "old_script": "res://game/features/enemies/fauna/crystal_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/crystal_enemy.gd"
+      },
+      "6": {
+        "kind": "esquirlin",
+        "before": {
+          "warning": "Levanta la pinza frontal y anuncia solo el lado que mira.",
+          "counter": "Da un paso atrás o salta detrás de la pinza."
+        },
+        "after": {
+          "warning": "Avanza, alza la pinza frontal y la extiende al actuar.",
+          "counter": "Da un paso atrás o salta detrás de la pinza."
+        },
+        "old_script": "res://game/features/enemies/fauna/crystal_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/crystal_enemy.gd"
+      },
+      "7": {
+        "kind": "resonajo",
+        "before": {
+          "warning": "Se agazapa y anuncia dos trayectorias de esquirlas, una baja y otra arqueada.",
+          "counter": "Levanta los pies o retrocede fuera de ambas curvas. Sólo salen dos esquirlas."
+        },
+        "after": {
+          "warning": "Avanza preparando el cuerpo; suelta dos esquirlas separadas, una baja y otra alta.",
+          "counter": "Levanta los pies o retrocede fuera de ambas curvas. Sólo salen dos esquirlas."
+        },
+        "old_script": "res://game/features/enemies/fauna/crystal_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/crystal_enemy.gd"
+      },
+      "8": {
+        "kind": "esquirlin",
+        "before": {
+          "warning": "Levanta la pinza frontal y anuncia solo el lado que mira.",
+          "counter": "Da un paso atrás o salta detrás de la pinza."
+        },
+        "after": {
+          "warning": "Avanza, alza la pinza frontal y la extiende al actuar.",
+          "counter": "Da un paso atrás o salta detrás de la pinza."
+        },
+        "old_script": "res://game/features/enemies/fauna/crystal_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/crystal_enemy.gd"
+      },
+      "9": {
+        "kind": "pulsarra",
+        "before": {
+          "warning": "Las lengüetas se tensan y aparece el círculo de resonancia.",
+          "counter": "Aléjate del círculo y vuelve cuando se desvanezca."
+        },
+        "after": {
+          "warning": "Se acerca y tensa sus lengüetas antes de emitir un pulso real.",
+          "counter": "Evita la onda al emitirse o usa la piedra como refugio."
+        },
+        "old_script": "res://game/features/enemies/fauna/crystal_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/crystal_enemy.gd"
+      },
+      "10": {
+        "kind": "pulsarra",
+        "before": {
+          "warning": "Las lengüetas se tensan y aparece el círculo de resonancia.",
+          "counter": "Aléjate del círculo y vuelve cuando se desvanezca."
+        },
+        "after": {
+          "warning": "Se acerca y tensa sus lengüetas antes de emitir un pulso real.",
+          "counter": "Evita la onda al emitirse o usa la piedra como refugio."
+        },
+        "old_script": "res://game/features/enemies/fauna/crystal_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/crystal_enemy.gd"
+      },
+      "11": {
+        "kind": "prismaleta",
+        "before": {
+          "warning": "Frena y señala su trayectoria de picado con una diagonal.",
+          "counter": "No sigas la diagonal; cambia de lado cuando planee de nuevo."
+        },
+        "after": {
+          "warning": "Inclina su cuerpo y alas mientras se aproxima antes de picar.",
+          "counter": "Cambia de lado al plegar las alas y picar."
+        },
+        "old_script": "res://game/features/enemies/fauna/crystal_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/crystal_enemy.gd"
+      },
+      "12": {
+        "kind": "pulsarra",
+        "before": {
+          "warning": "Las lengüetas se tensan y aparece el círculo de resonancia.",
+          "counter": "Aléjate del círculo y vuelve cuando se desvanezca."
+        },
+        "after": {
+          "warning": "Se acerca y tensa sus lengüetas antes de emitir un pulso real.",
+          "counter": "Evita la onda al emitirse o usa la piedra como refugio."
+        },
+        "old_script": "res://game/features/enemies/fauna/crystal_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/crystal_enemy.gd"
+      },
+      "13": {
+        "kind": "geodin",
+        "before": {
+          "warning": "Se tensa y marca en el suelo la línea de su embestida.",
+          "counter": "Salta por encima; su corona vuelve a quedar quieta al frenar."
+        },
+        "after": {
+          "warning": "Se orienta hacia Diego, tensa el caparazón y toma impulso.",
+          "counter": "Salta por encima al embestir o retrocede cuando arranque."
+        },
+        "old_script": "res://game/features/enemies/fauna/crystal_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/crystal_enemy.gd"
+      },
+      "14": {
+        "kind": "geodin",
+        "before": {
+          "warning": "Se tensa y marca en el suelo la línea de su embestida.",
+          "counter": "Salta por encima; su corona vuelve a quedar quieta al frenar."
+        },
+        "after": {
+          "warning": "Se orienta hacia Diego, tensa el caparazón y toma impulso.",
+          "counter": "Salta por encima al embestir o retrocede cuando arranque."
+        },
+        "old_script": "res://game/features/enemies/fauna/crystal_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/crystal_enemy.gd"
+      }
+    },
+    "world_06_level_01": {
+      "0": {
+        "kind": "lodolapo",
+        "before": {
+          "warning": "Se tensa la papada y una línea baja anticipa la lengua.",
+          "counter": "Salta sobre la lengua y aprovecha que se la recoge."
+        },
+        "after": {
+          "warning": "Infla la papada y orienta la boca.",
+          "counter": "Salta su lengua cuando se extienda."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "1": {
+        "kind": "lodolapo",
+        "before": {
+          "warning": "Se tensa la papada y una línea baja anticipa la lengua.",
+          "counter": "Salta sobre la lengua y aprovecha que se la recoge."
+        },
+        "after": {
+          "warning": "Infla la papada y orienta la boca.",
+          "counter": "Salta su lengua cuando se extienda."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "2": {
+        "kind": "lodolapo",
+        "before": {
+          "warning": "Se tensa la papada y una línea baja anticipa la lengua.",
+          "counter": "Salta sobre la lengua y aprovecha que se la recoge."
+        },
+        "after": {
+          "warning": "Infla la papada y orienta la boca.",
+          "counter": "Salta su lengua cuando se extienda."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "3": {
+        "kind": "nenuflig",
+        "before": {
+          "warning": "Suspende su giro y prepara una ráfaga recta con las alas abiertas.",
+          "counter": "Abandona esa altura; la ráfaga no gira después de salir."
+        },
+        "after": {
+          "warning": "Extiende alas de hoja y cambia de orientación.",
+          "counter": "Cambia de altura al salir la ráfaga."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "4": {
+        "kind": "lodolapo",
+        "before": {
+          "warning": "Se tensa la papada y una línea baja anticipa la lengua.",
+          "counter": "Salta sobre la lengua y aprovecha que se la recoge."
+        },
+        "after": {
+          "warning": "Infla la papada y orienta la boca.",
+          "counter": "Salta su lengua cuando se extienda."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "5": {
+        "kind": "lodolapo",
+        "before": {
+          "warning": "Se tensa la papada y una línea baja anticipa la lengua.",
+          "counter": "Salta sobre la lengua y aprovecha que se la recoge."
+        },
+        "after": {
+          "warning": "Infla la papada y orienta la boca.",
+          "counter": "Salta su lengua cuando se extienda."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "6": {
+        "kind": "nenuflig",
+        "before": {
+          "warning": "Suspende su giro y prepara una ráfaga recta con las alas abiertas.",
+          "counter": "Abandona esa altura; la ráfaga no gira después de salir."
+        },
+        "after": {
+          "warning": "Extiende alas de hoja y cambia de orientación.",
+          "counter": "Cambia de altura al salir la ráfaga."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "7": {
+        "kind": "lodolapo",
+        "before": {
+          "warning": "Se tensa la papada y una línea baja anticipa la lengua.",
+          "counter": "Salta sobre la lengua y aprovecha que se la recoge."
+        },
+        "after": {
+          "warning": "Infla la papada y orienta la boca.",
+          "counter": "Salta su lengua cuando se extienda."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "8": {
+        "kind": "lodolapo",
+        "before": {
+          "warning": "Se tensa la papada y una línea baja anticipa la lengua.",
+          "counter": "Salta sobre la lengua y aprovecha que se la recoge."
+        },
+        "after": {
+          "warning": "Infla la papada y orienta la boca.",
+          "counter": "Salta su lengua cuando se extienda."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "9": {
+        "kind": "nenuflig",
+        "before": {
+          "warning": "Suspende su giro y prepara una ráfaga recta con las alas abiertas.",
+          "counter": "Abandona esa altura; la ráfaga no gira después de salir."
+        },
+        "after": {
+          "warning": "Extiende alas de hoja y cambia de orientación.",
+          "counter": "Cambia de altura al salir la ráfaga."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "10": {
+        "kind": "lodolapo",
+        "before": {
+          "warning": "Se tensa la papada y una línea baja anticipa la lengua.",
+          "counter": "Salta sobre la lengua y aprovecha que se la recoge."
+        },
+        "after": {
+          "warning": "Infla la papada y orienta la boca.",
+          "counter": "Salta su lengua cuando se extienda."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "11": {
+        "kind": "lodolapo",
+        "before": {
+          "warning": "Se tensa la papada y una línea baja anticipa la lengua.",
+          "counter": "Salta sobre la lengua y aprovecha que se la recoge."
+        },
+        "after": {
+          "warning": "Infla la papada y orienta la boca.",
+          "counter": "Salta su lengua cuando se extienda."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "12": {
+        "kind": "lodolapo",
+        "before": {
+          "warning": "Se tensa la papada y una línea baja anticipa la lengua.",
+          "counter": "Salta sobre la lengua y aprovecha que se la recoge."
+        },
+        "after": {
+          "warning": "Infla la papada y orienta la boca.",
+          "counter": "Salta su lengua cuando se extienda."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "13": {
+        "kind": "nenuflig",
+        "before": {
+          "warning": "Suspende su giro y prepara una ráfaga recta con las alas abiertas.",
+          "counter": "Abandona esa altura; la ráfaga no gira después de salir."
+        },
+        "after": {
+          "warning": "Extiende alas de hoja y cambia de orientación.",
+          "counter": "Cambia de altura al salir la ráfaga."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "14": {
+        "kind": "lodolapo",
+        "before": {
+          "warning": "Se tensa la papada y una línea baja anticipa la lengua.",
+          "counter": "Salta sobre la lengua y aprovecha que se la recoge."
+        },
+        "after": {
+          "warning": "Infla la papada y orienta la boca.",
+          "counter": "Salta su lengua cuando se extienda."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "15": {
+        "kind": "lodolapo",
+        "before": {
+          "warning": "Se tensa la papada y una línea baja anticipa la lengua.",
+          "counter": "Salta sobre la lengua y aprovecha que se la recoge."
+        },
+        "after": {
+          "warning": "Infla la papada y orienta la boca.",
+          "counter": "Salta su lengua cuando se extienda."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "16": {
+        "kind": "lodolapo",
+        "before": {
+          "warning": "Se tensa la papada y una línea baja anticipa la lengua.",
+          "counter": "Salta sobre la lengua y aprovecha que se la recoge."
+        },
+        "after": {
+          "warning": "Infla la papada y orienta la boca.",
+          "counter": "Salta su lengua cuando se extienda."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "17": {
+        "kind": "nenuflig",
+        "before": {
+          "warning": "Suspende su giro y prepara una ráfaga recta con las alas abiertas.",
+          "counter": "Abandona esa altura; la ráfaga no gira después de salir."
+        },
+        "after": {
+          "warning": "Extiende alas de hoja y cambia de orientación.",
+          "counter": "Cambia de altura al salir la ráfaga."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "18": {
+        "kind": "lodolapo",
+        "before": {
+          "warning": "Se tensa la papada y una línea baja anticipa la lengua.",
+          "counter": "Salta sobre la lengua y aprovecha que se la recoge."
+        },
+        "after": {
+          "warning": "Infla la papada y orienta la boca.",
+          "counter": "Salta su lengua cuando se extienda."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "19": {
+        "kind": "lodolapo",
+        "before": {
+          "warning": "Se tensa la papada y una línea baja anticipa la lengua.",
+          "counter": "Salta sobre la lengua y aprovecha que se la recoge."
+        },
+        "after": {
+          "warning": "Infla la papada y orienta la boca.",
+          "counter": "Salta su lengua cuando se extienda."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "20": {
+        "kind": "lodolapo",
+        "before": {
+          "warning": "Se tensa la papada y una línea baja anticipa la lengua.",
+          "counter": "Salta sobre la lengua y aprovecha que se la recoge."
+        },
+        "after": {
+          "warning": "Infla la papada y orienta la boca.",
+          "counter": "Salta su lengua cuando se extienda."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "21": {
+        "kind": "lodolapo",
+        "before": {
+          "warning": "Se tensa la papada y una línea baja anticipa la lengua.",
+          "counter": "Salta sobre la lengua y aprovecha que se la recoge."
+        },
+        "after": {
+          "warning": "Infla la papada y orienta la boca.",
+          "counter": "Salta su lengua cuando se extienda."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "22": {
+        "kind": "turbiona",
+        "before": {
+          "warning": "Marca una línea sumergida justo antes de acelerar en el agua.",
+          "counter": "Mantente sobre la balsa; si caes, no cruces su trayectoria marcada."
+        },
+        "after": {
+          "warning": "La cola se tensa; el agua burbujea sobre su cuerpo.",
+          "counter": "El tronco protege del torpedo; en 6-3 frena ante el gesto de salto."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      }
+    },
+    "world_06_level_02": {
+      "0": {
+        "kind": "lodolapo",
+        "before": {
+          "warning": "Se tensa la papada y una línea baja anticipa la lengua.",
+          "counter": "Salta sobre la lengua y aprovecha que se la recoge."
+        },
+        "after": {
+          "warning": "Infla la papada y orienta la boca.",
+          "counter": "Salta su lengua cuando se extienda."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "1": {
+        "kind": "lodolapo",
+        "before": {
+          "warning": "Se tensa la papada y una línea baja anticipa la lengua.",
+          "counter": "Salta sobre la lengua y aprovecha que se la recoge."
+        },
+        "after": {
+          "warning": "Infla la papada y orienta la boca.",
+          "counter": "Salta su lengua cuando se extienda."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "2": {
+        "kind": "lodolapo",
+        "before": {
+          "warning": "Se tensa la papada y una línea baja anticipa la lengua.",
+          "counter": "Salta sobre la lengua y aprovecha que se la recoge."
+        },
+        "after": {
+          "warning": "Infla la papada y orienta la boca.",
+          "counter": "Salta su lengua cuando se extienda."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "3": {
+        "kind": "lodolapo",
+        "before": {
+          "warning": "Se tensa la papada y una línea baja anticipa la lengua.",
+          "counter": "Salta sobre la lengua y aprovecha que se la recoge."
+        },
+        "after": {
+          "warning": "Infla la papada y orienta la boca.",
+          "counter": "Salta su lengua cuando se extienda."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "4": {
+        "kind": "nenuflig",
+        "before": {
+          "warning": "Suspende su giro y prepara una ráfaga recta con las alas abiertas.",
+          "counter": "Abandona esa altura; la ráfaga no gira después de salir."
+        },
+        "after": {
+          "warning": "Extiende alas de hoja y cambia de orientación.",
+          "counter": "Cambia de altura al salir la ráfaga."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "5": {
+        "kind": "lodolapo",
+        "before": {
+          "warning": "Se tensa la papada y una línea baja anticipa la lengua.",
+          "counter": "Salta sobre la lengua y aprovecha que se la recoge."
+        },
+        "after": {
+          "warning": "Infla la papada y orienta la boca.",
+          "counter": "Salta su lengua cuando se extienda."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "6": {
+        "kind": "raizanco",
+        "before": {
+          "warning": "Se afianza y marca los dos lados de su pisotón.",
+          "counter": "Salta mientras pasan las ondas y cae sobre su copa quieta."
+        },
+        "after": {
+          "warning": "Afianza raíces y alza sus apoyos.",
+          "counter": "Salta las ondas al pisar y aprovecha la recuperación."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "7": {
+        "kind": "raizanco",
+        "before": {
+          "warning": "Se afianza y marca los dos lados de su pisotón.",
+          "counter": "Salta mientras pasan las ondas y cae sobre su copa quieta."
+        },
+        "after": {
+          "warning": "Afianza raíces y alza sus apoyos.",
+          "counter": "Salta las ondas al pisar y aprovecha la recuperación."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "8": {
+        "kind": "raizanco",
+        "before": {
+          "warning": "Se afianza y marca los dos lados de su pisotón.",
+          "counter": "Levanta los pies o alcanza la raíz alta antes del pisotón."
+        },
+        "after": {
+          "warning": "Afianza raíces y alza sus apoyos.",
+          "counter": "Levanta los pies o alcanza la raíz alta antes del pisotón."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "9": {
+        "kind": "lodolapo",
+        "before": {
+          "warning": "Burbujas en el barro, sale la cabeza; después hincha la papada.",
+          "counter": "Espera a que salga, salta su lengua o asciende a una raíz."
+        },
+        "after": {
+          "warning": "Burbujas en el barro, sale la cabeza; después hincha la papada.",
+          "counter": "Espera a que salga, salta su lengua o asciende a una raíz."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "10": {
+        "kind": "raizanco",
+        "before": {
+          "warning": "Se afianza y marca los dos lados de su pisotón.",
+          "counter": "Salta mientras pasan las ondas y cae sobre su copa quieta."
+        },
+        "after": {
+          "warning": "Afianza raíces y alza sus apoyos.",
+          "counter": "Salta las ondas al pisar y aprovecha la recuperación."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "11": {
+        "kind": "raizanco",
+        "before": {
+          "warning": "Se afianza y marca los dos lados de su pisotón.",
+          "counter": "Salta mientras pasan las ondas y cae sobre su copa quieta."
+        },
+        "after": {
+          "warning": "Afianza raíces y alza sus apoyos.",
+          "counter": "Salta las ondas al pisar y aprovecha la recuperación."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "12": {
+        "kind": "raizanco",
+        "before": {
+          "warning": "Se afianza y marca los dos lados de su pisotón.",
+          "counter": "Salta mientras pasan las ondas y cae sobre su copa quieta."
+        },
+        "after": {
+          "warning": "Afianza raíces y alza sus apoyos.",
+          "counter": "Salta las ondas al pisar y aprovecha la recuperación."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "13": {
+        "kind": "nenuflig",
+        "before": {
+          "warning": "Suspende su giro y prepara una ráfaga recta con las alas abiertas.",
+          "counter": "Abandona esa altura; la ráfaga no gira después de salir."
+        },
+        "after": {
+          "warning": "Extiende alas de hoja y cambia de orientación.",
+          "counter": "Cambia de altura al salir la ráfaga."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "14": {
+        "kind": "lodolapo",
+        "before": {
+          "warning": "Se tensa la papada y una línea baja anticipa la lengua.",
+          "counter": "Salta sobre la lengua y aprovecha que se la recoge."
+        },
+        "after": {
+          "warning": "Infla la papada y orienta la boca.",
+          "counter": "Salta su lengua cuando se extienda."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "15": {
+        "kind": "nenuflig",
+        "before": {
+          "warning": "Suspende su giro y prepara una ráfaga recta con las alas abiertas.",
+          "counter": "Abandona esa altura; la ráfaga no gira después de salir."
+        },
+        "after": {
+          "warning": "Extiende alas de hoja y cambia de orientación.",
+          "counter": "Cambia de altura al salir la ráfaga."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "16": {
+        "kind": "raizanco",
+        "before": {
+          "warning": "Se afianza y marca los dos lados de su pisotón.",
+          "counter": "Salta mientras pasan las ondas y cae sobre su copa quieta."
+        },
+        "after": {
+          "warning": "Afianza raíces y alza sus apoyos.",
+          "counter": "Salta las ondas al pisar y aprovecha la recuperación."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "17": {
+        "kind": "nenuflig",
+        "before": {
+          "warning": "Suspende su giro y prepara una ráfaga recta con las alas abiertas.",
+          "counter": "Abandona esa altura; la ráfaga no gira después de salir."
+        },
+        "after": {
+          "warning": "Extiende alas de hoja y cambia de orientación.",
+          "counter": "Cambia de altura al salir la ráfaga."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "18": {
+        "kind": "raizanco",
+        "before": {
+          "warning": "Se afianza y marca los dos lados de su pisotón.",
+          "counter": "Salta mientras pasan las ondas y cae sobre su copa quieta."
+        },
+        "after": {
+          "warning": "Afianza raíces y alza sus apoyos.",
+          "counter": "Salta las ondas al pisar y aprovecha la recuperación."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "19": {
+        "kind": "nenuflig",
+        "before": {
+          "warning": "Suspende su giro y prepara una ráfaga recta con las alas abiertas.",
+          "counter": "Abandona esa altura; la ráfaga no gira después de salir."
+        },
+        "after": {
+          "warning": "Extiende alas de hoja y cambia de orientación.",
+          "counter": "Cambia de altura al salir la ráfaga."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "20": {
+        "kind": "raizanco",
+        "before": {
+          "warning": "Se afianza y marca los dos lados de su pisotón.",
+          "counter": "Salta mientras pasan las ondas y cae sobre su copa quieta."
+        },
+        "after": {
+          "warning": "Afianza raíces y alza sus apoyos.",
+          "counter": "Salta las ondas al pisar y aprovecha la recuperación."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "21": {
+        "kind": "lodolapo",
+        "before": {
+          "warning": "Se tensa la papada y una línea baja anticipa la lengua.",
+          "counter": "Salta sobre la lengua y aprovecha que se la recoge."
+        },
+        "after": {
+          "warning": "Infla la papada y orienta la boca.",
+          "counter": "Salta su lengua cuando se extienda."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "22": {
+        "kind": "lodolapo",
+        "before": {
+          "warning": "Se tensa la papada y una línea baja anticipa la lengua.",
+          "counter": "Salta sobre la lengua y aprovecha que se la recoge."
+        },
+        "after": {
+          "warning": "Infla la papada y orienta la boca.",
+          "counter": "Salta su lengua cuando se extienda."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "23": {
+        "kind": "raizanco",
+        "before": {
+          "warning": "Se afianza y marca los dos lados de su pisotón.",
+          "counter": "Salta mientras pasan las ondas y cae sobre su copa quieta."
+        },
+        "after": {
+          "warning": "Afianza raíces y alza sus apoyos.",
+          "counter": "Salta las ondas al pisar y aprovecha la recuperación."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "24": {
+        "kind": "nenuflig",
+        "before": {
+          "warning": "Suspende su giro y prepara una ráfaga recta con las alas abiertas.",
+          "counter": "Abandona esa altura; la ráfaga no gira después de salir."
+        },
+        "after": {
+          "warning": "Extiende alas de hoja y cambia de orientación.",
+          "counter": "Cambia de altura al salir la ráfaga."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "25": {
+        "kind": "turbiona",
+        "before": {
+          "warning": "Marca una línea sumergida justo antes de acelerar en el agua.",
+          "counter": "Mantente sobre la balsa; si caes, no cruces su trayectoria marcada."
+        },
+        "after": {
+          "warning": "La cola se tensa; el agua burbujea sobre su cuerpo.",
+          "counter": "El tronco protege del torpedo; en 6-3 frena ante el gesto de salto."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "26": {
+        "kind": "turbiona",
+        "before": {
+          "warning": "Marca una línea sumergida justo antes de acelerar en el agua.",
+          "counter": "Mantente sobre la balsa; si caes, no cruces su trayectoria marcada."
+        },
+        "after": {
+          "warning": "La cola se tensa; el agua burbujea sobre su cuerpo.",
+          "counter": "El tronco protege del torpedo; en 6-3 frena ante el gesto de salto."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      }
+    },
+    "world_06_level_03": {
+      "0": {
+        "kind": "lodolapo",
+        "before": {
+          "warning": "Se tensa la papada y una línea baja anticipa la lengua.",
+          "counter": "Salta sobre la lengua y aprovecha que se la recoge."
+        },
+        "after": {
+          "warning": "Infla la papada y orienta la boca.",
+          "counter": "Salta su lengua cuando se extienda."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "1": {
+        "kind": "lodolapo",
+        "before": {
+          "warning": "Se tensa la papada y una línea baja anticipa la lengua.",
+          "counter": "Salta sobre la lengua y aprovecha que se la recoge."
+        },
+        "after": {
+          "warning": "Infla la papada y orienta la boca.",
+          "counter": "Salta su lengua cuando se extienda."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "2": {
+        "kind": "raizanco",
+        "before": {
+          "warning": "Se afianza y marca los dos lados de su pisotón.",
+          "counter": "Salta mientras pasan las ondas y cae sobre su copa quieta."
+        },
+        "after": {
+          "warning": "Afianza raíces y alza sus apoyos.",
+          "counter": "Salta las ondas al pisar y aprovecha la recuperación."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "3": {
+        "kind": "lodolapo",
+        "before": {
+          "warning": "Se tensa la papada y una línea baja anticipa la lengua.",
+          "counter": "Salta sobre la lengua y aprovecha que se la recoge."
+        },
+        "after": {
+          "warning": "Infla la papada y orienta la boca.",
+          "counter": "Salta su lengua cuando se extienda."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "4": {
+        "kind": "raizanco",
+        "before": {
+          "warning": "Se afianza y marca los dos lados de su pisotón.",
+          "counter": "Salta mientras pasan las ondas y cae sobre su copa quieta."
+        },
+        "after": {
+          "warning": "Afianza raíces y alza sus apoyos.",
+          "counter": "Salta las ondas al pisar y aprovecha la recuperación."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "5": {
+        "kind": "cascarisco",
+        "before": {
+          "warning": "Se agazapa y marca dónde lanza su terrón de barro.",
+          "counter": "Retrocede fuera del arco o salta sobre el terrón."
+        },
+        "after": {
+          "warning": "Levanta las pinzas con barro.",
+          "counter": "Salta el terrón o cambia de lado después de la suelta."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "6": {
+        "kind": "cascarisco",
+        "before": {
+          "warning": "Se agazapa y marca dónde lanza su terrón de barro.",
+          "counter": "Retrocede fuera del arco o salta sobre el terrón."
+        },
+        "after": {
+          "warning": "Levanta las pinzas con barro.",
+          "counter": "Salta el terrón o cambia de lado después de la suelta."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "7": {
+        "kind": "nenuflig",
+        "before": {
+          "warning": "Suspende su giro y prepara una ráfaga recta con las alas abiertas.",
+          "counter": "Abandona esa altura; la ráfaga no gira después de salir."
+        },
+        "after": {
+          "warning": "Extiende alas de hoja y cambia de orientación.",
+          "counter": "Cambia de altura al salir la ráfaga."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "8": {
+        "kind": "cascarisco",
+        "before": {
+          "warning": "Se agazapa y marca dónde lanza su terrón de barro.",
+          "counter": "Retrocede fuera del arco o salta sobre el terrón."
+        },
+        "after": {
+          "warning": "Levanta las pinzas con barro.",
+          "counter": "Salta el terrón o cambia de lado después de la suelta."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "9": {
+        "kind": "nenuflig",
+        "before": {
+          "warning": "Suspende su giro y prepara una ráfaga recta con las alas abiertas.",
+          "counter": "Abandona esa altura; la ráfaga no gira después de salir."
+        },
+        "after": {
+          "warning": "Extiende alas de hoja y cambia de orientación.",
+          "counter": "Cambia de altura al salir la ráfaga."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "10": {
+        "kind": "cascarisco",
+        "before": {
+          "warning": "Se agazapa y marca dónde lanza su terrón de barro.",
+          "counter": "Retrocede fuera del arco o salta sobre el terrón."
+        },
+        "after": {
+          "warning": "Levanta las pinzas con barro.",
+          "counter": "Salta el terrón o cambia de lado después de la suelta."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "11": {
+        "kind": "nenuflig",
+        "before": {
+          "warning": "Suspende su giro y prepara una ráfaga recta con las alas abiertas.",
+          "counter": "Abandona esa altura; la ráfaga no gira después de salir."
+        },
+        "after": {
+          "warning": "Extiende alas de hoja y cambia de orientación.",
+          "counter": "Cambia de altura al salir la ráfaga."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "12": {
+        "kind": "cascarisco",
+        "before": {
+          "warning": "Se agazapa y marca dónde lanza su terrón de barro.",
+          "counter": "Retrocede fuera del arco o salta sobre el terrón."
+        },
+        "after": {
+          "warning": "Levanta las pinzas con barro.",
+          "counter": "Salta el terrón o cambia de lado después de la suelta."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "13": {
+        "kind": "raizanco",
+        "before": {
+          "warning": "Se afianza y marca los dos lados de su pisotón.",
+          "counter": "Salta mientras pasan las ondas y cae sobre su copa quieta."
+        },
+        "after": {
+          "warning": "Afianza raíces y alza sus apoyos.",
+          "counter": "Salta las ondas al pisar y aprovecha la recuperación."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "14": {
+        "kind": "cascarisco",
+        "before": {
+          "warning": "Se agazapa y marca dónde lanza su terrón de barro.",
+          "counter": "Retrocede fuera del arco o salta sobre el terrón."
+        },
+        "after": {
+          "warning": "Levanta las pinzas con barro.",
+          "counter": "Salta el terrón o cambia de lado después de la suelta."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "15": {
+        "kind": "nenuflig",
+        "before": {
+          "warning": "Suspende su giro y prepara una ráfaga recta con las alas abiertas.",
+          "counter": "Abandona esa altura; la ráfaga no gira después de salir."
+        },
+        "after": {
+          "warning": "Extiende alas de hoja y cambia de orientación.",
+          "counter": "Cambia de altura al salir la ráfaga."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "16": {
+        "kind": "cascarisco",
+        "before": {
+          "warning": "Se agazapa y marca dónde lanza su terrón de barro.",
+          "counter": "Retrocede fuera del arco o salta sobre el terrón."
+        },
+        "after": {
+          "warning": "Levanta las pinzas con barro.",
+          "counter": "Salta el terrón o cambia de lado después de la suelta."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "17": {
+        "kind": "cascarisco",
+        "before": {
+          "warning": "Se agazapa y marca dónde lanza su terrón de barro.",
+          "counter": "Retrocede fuera del arco o salta sobre el terrón."
+        },
+        "after": {
+          "warning": "Levanta las pinzas con barro.",
+          "counter": "Salta el terrón o cambia de lado después de la suelta."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "18": {
+        "kind": "nenuflig",
+        "before": {
+          "warning": "Suspende su giro y prepara una ráfaga recta con las alas abiertas.",
+          "counter": "Abandona esa altura; la ráfaga no gira después de salir."
+        },
+        "after": {
+          "warning": "Extiende alas de hoja y cambia de orientación.",
+          "counter": "Cambia de altura al salir la ráfaga."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "19": {
+        "kind": "cascarisco",
+        "before": {
+          "warning": "Se agazapa y marca dónde lanza su terrón de barro.",
+          "counter": "Retrocede fuera del arco o salta sobre el terrón."
+        },
+        "after": {
+          "warning": "Levanta las pinzas con barro.",
+          "counter": "Salta el terrón o cambia de lado después de la suelta."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "20": {
+        "kind": "raizanco",
+        "before": {
+          "warning": "Se afianza y marca los dos lados de su pisotón.",
+          "counter": "Salta mientras pasan las ondas y cae sobre su copa quieta."
+        },
+        "after": {
+          "warning": "Afianza raíces y alza sus apoyos.",
+          "counter": "Salta las ondas al pisar y aprovecha la recuperación."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "21": {
+        "kind": "raizanco",
+        "before": {
+          "warning": "Se afianza y marca los dos lados de su pisotón.",
+          "counter": "Salta mientras pasan las ondas y cae sobre su copa quieta."
+        },
+        "after": {
+          "warning": "Afianza raíces y alza sus apoyos.",
+          "counter": "Salta las ondas al pisar y aprovecha la recuperación."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "22": {
+        "kind": "lodolapo",
+        "before": {
+          "warning": "Se tensa la papada y una línea baja anticipa la lengua.",
+          "counter": "Salta sobre la lengua y aprovecha que se la recoge."
+        },
+        "after": {
+          "warning": "Infla la papada y orienta la boca.",
+          "counter": "Salta su lengua cuando se extienda."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "23": {
+        "kind": "lodolapo",
+        "before": {
+          "warning": "Se tensa la papada y una línea baja anticipa la lengua.",
+          "counter": "Salta sobre la lengua y aprovecha que se la recoge."
+        },
+        "after": {
+          "warning": "Infla la papada y orienta la boca.",
+          "counter": "Salta su lengua cuando se extienda."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      },
+      "24": {
+        "kind": "turbiona",
+        "before": {
+          "warning": "Marca una línea sumergida justo antes de acelerar en el agua.",
+          "counter": "Mantente sobre la balsa; si caes, no cruces su trayectoria marcada."
+        },
+        "after": {
+          "warning": "La cola se tensa; el agua burbujea sobre su cuerpo.",
+          "counter": "El tronco protege del torpedo; en 6-3 frena ante el gesto de salto."
+        },
+        "old_script": "res://game/features/enemies/fauna/swamp_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/swamp_enemy.gd"
+      }
+    },
+    "world_07_level_01": {
+      "0": {
+        "kind": "nubalto",
+        "before": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "after": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "1": {
+        "kind": "nubalto",
+        "before": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "after": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "2": {
+        "kind": "nubalto",
+        "before": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "after": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "3": {
+        "kind": "nubalto",
+        "before": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "after": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "4": {
+        "kind": "nubalto",
+        "before": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "after": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "5": {
+        "kind": "nubalto",
+        "before": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "after": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "6": {
+        "kind": "nubalto",
+        "before": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "after": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "7": {
+        "kind": "nubalto",
+        "before": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "after": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "8": {
+        "kind": "cometin",
+        "before": {
+          "warning": "Se ladea, orienta el morro y marca la diagonal del planeo.",
+          "counter": "Sal de la diagonal; espera al final del planeo para pisarlo o acertarle al pasar."
+        },
+        "after": {
+          "warning": "Ladea cuerpo y alas mientras se aproxima; fija la diagonal solo al salir.",
+          "counter": "Esquiva el picado ya iniciado cambiando altura o pasando por detrás."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "9": {
+        "kind": "nubalto",
+        "before": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "after": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "10": {
+        "kind": "nubalto",
+        "before": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "after": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "11": {
+        "kind": "nubalto",
+        "before": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "after": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "12": {
+        "kind": "cometin",
+        "before": {
+          "warning": "Se ladea, orienta el morro y marca la diagonal del planeo.",
+          "counter": "Sal de la diagonal; espera al final del planeo para pisarlo o acertarle al pasar."
+        },
+        "after": {
+          "warning": "Ladea cuerpo y alas mientras se aproxima; fija la diagonal solo al salir.",
+          "counter": "Esquiva el picado ya iniciado cambiando altura o pasando por detrás."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "13": {
+        "kind": "cometin",
+        "before": {
+          "warning": "Se ladea, orienta el morro y marca la diagonal del planeo.",
+          "counter": "Sal de la diagonal; espera al final del planeo para pisarlo o acertarle al pasar."
+        },
+        "after": {
+          "warning": "Ladea cuerpo y alas mientras se aproxima; fija la diagonal solo al salir.",
+          "counter": "Esquiva el picado ya iniciado cambiando altura o pasando por detrás."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "14": {
+        "kind": "paracaidita",
+        "before": {
+          "warning": "Deja de desplazarse de lado y aparece la columna de caída.",
+          "counter": "Da un paso al lado de la columna y aprovecha el rebote para pasar o atacar."
+        },
+        "after": {
+          "warning": "Recoge pies y tirantes al recolocarse sobre Diego; pliega la tela al caer.",
+          "counter": "Sal de debajo antes de la caída; aprovecha que se abre la tela para pasar."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "15": {
+        "kind": "nubalto",
+        "before": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "after": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "16": {
+        "kind": "paracaidita",
+        "before": {
+          "warning": "Deja de desplazarse de lado y aparece la columna de caída.",
+          "counter": "Da un paso al lado de la columna y aprovecha el rebote para pasar o atacar."
+        },
+        "after": {
+          "warning": "Recoge pies y tirantes al recolocarse sobre Diego; pliega la tela al caer.",
+          "counter": "Sal de debajo antes de la caída; aprovecha que se abre la tela para pasar."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "17": {
+        "kind": "nubalto",
+        "before": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "after": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "18": {
+        "kind": "paracaidita",
+        "before": {
+          "warning": "Deja de desplazarse de lado y aparece la columna de caída.",
+          "counter": "Da un paso al lado de la columna y aprovecha el rebote para pasar o atacar."
+        },
+        "after": {
+          "warning": "Recoge pies y tirantes al recolocarse sobre Diego; pliega la tela al caer.",
+          "counter": "Sal de debajo antes de la caída; aprovecha que se abre la tela para pasar."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      }
+    },
+    "world_07_level_02": {
+      "0": {
+        "kind": "nubalto",
+        "before": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "after": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "1": {
+        "kind": "nubalto",
+        "before": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "after": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "2": {
+        "kind": "giravela",
+        "before": {
+          "warning": "Clava el pie, inclina la vela y anuncia con una flecha su carrera recta.",
+          "counter": "Salta la carrera o sube a una terraza; no cambia de dirección a mitad de camino."
+        },
+        "after": {
+          "warning": "Inclina su vela y afirma el pie mientras acelera.",
+          "counter": "Salta la carrera o sube a una terraza; no cambia de dirección a mitad de camino."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "3": {
+        "kind": "cometin",
+        "before": {
+          "warning": "Se ladea, orienta el morro y marca la diagonal del planeo.",
+          "counter": "Sal de la diagonal; espera al final del planeo para pisarlo o acertarle al pasar."
+        },
+        "after": {
+          "warning": "Ladea cuerpo y alas mientras se aproxima; fija la diagonal solo al salir.",
+          "counter": "Esquiva el picado ya iniciado cambiando altura o pasando por detrás."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "4": {
+        "kind": "giravela",
+        "before": {
+          "warning": "Clava el pie, inclina la vela y anuncia con una flecha su carrera recta.",
+          "counter": "Salta la carrera o sube a una terraza; no cambia de dirección a mitad de camino."
+        },
+        "after": {
+          "warning": "Inclina su vela y afirma el pie mientras acelera.",
+          "counter": "Salta la carrera o sube a una terraza; no cambia de dirección a mitad de camino."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "5": {
+        "kind": "paracaidita",
+        "before": {
+          "warning": "Deja de desplazarse de lado y aparece la columna de caída.",
+          "counter": "Da un paso al lado de la columna y aprovecha el rebote para pasar o atacar."
+        },
+        "after": {
+          "warning": "Recoge pies y tirantes al recolocarse sobre Diego; pliega la tela al caer.",
+          "counter": "Sal de debajo antes de la caída; aprovecha que se abre la tela para pasar."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "6": {
+        "kind": "giravela",
+        "before": {
+          "warning": "Clava el pie, inclina la vela y anuncia con una flecha su carrera recta.",
+          "counter": "Deja pasar la embestida o gana altura antes de cruzarte."
+        },
+        "after": {
+          "warning": "Inclina su vela y afirma el pie mientras acelera.",
+          "counter": "Deja pasar la embestida o gana altura antes de cruzarte."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "7": {
+        "kind": "nubalto",
+        "before": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "after": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "8": {
+        "kind": "paracaidita",
+        "before": {
+          "warning": "Deja de desplazarse de lado y aparece la columna de caída.",
+          "counter": "Da un paso al lado de la columna y aprovecha el rebote para pasar o atacar."
+        },
+        "after": {
+          "warning": "Recoge pies y tirantes al recolocarse sobre Diego; pliega la tela al caer.",
+          "counter": "Sal de debajo antes de la caída; aprovecha que se abre la tela para pasar."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "9": {
+        "kind": "giravela",
+        "before": {
+          "warning": "Clava el pie, inclina la vela y anuncia con una flecha su carrera recta.",
+          "counter": "Salta la carrera o sube a una terraza; no cambia de dirección a mitad de camino."
+        },
+        "after": {
+          "warning": "Inclina su vela y afirma el pie mientras acelera.",
+          "counter": "Salta la carrera o sube a una terraza; no cambia de dirección a mitad de camino."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "10": {
+        "kind": "paracaidita",
+        "before": {
+          "warning": "Deja de desplazarse de lado y aparece la columna de caída.",
+          "counter": "Da un paso al lado de la columna y aprovecha el rebote para pasar o atacar."
+        },
+        "after": {
+          "warning": "Recoge pies y tirantes al recolocarse sobre Diego; pliega la tela al caer.",
+          "counter": "Sal de debajo antes de la caída; aprovecha que se abre la tela para pasar."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "11": {
+        "kind": "giravela",
+        "before": {
+          "warning": "Clava el pie, inclina la vela y anuncia con una flecha su carrera recta.",
+          "counter": "Salta la carrera o sube a una terraza; no cambia de dirección a mitad de camino."
+        },
+        "after": {
+          "warning": "Inclina su vela y afirma el pie mientras acelera.",
+          "counter": "Salta la carrera o sube a una terraza; no cambia de dirección a mitad de camino."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "12": {
+        "kind": "cometin",
+        "before": {
+          "warning": "Se ladea, orienta el morro y marca la diagonal del planeo.",
+          "counter": "Sal de la diagonal; espera al final del planeo para pisarlo o acertarle al pasar."
+        },
+        "after": {
+          "warning": "Ladea cuerpo y alas mientras se aproxima; fija la diagonal solo al salir.",
+          "counter": "Esquiva el picado ya iniciado cambiando altura o pasando por detrás."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "13": {
+        "kind": "nubalto",
+        "before": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "after": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "14": {
+        "kind": "nubalto",
+        "before": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "after": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "15": {
+        "kind": "cometin",
+        "before": {
+          "warning": "Se ladea, orienta el morro y marca la diagonal del planeo.",
+          "counter": "Sal de la diagonal; espera al final del planeo para pisarlo o acertarle al pasar."
+        },
+        "after": {
+          "warning": "Ladea cuerpo y alas mientras se aproxima; fija la diagonal solo al salir.",
+          "counter": "Esquiva el picado ya iniciado cambiando altura o pasando por detrás."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "16": {
+        "kind": "giravela",
+        "before": {
+          "warning": "Clava el pie, inclina la vela y anuncia con una flecha su carrera recta.",
+          "counter": "Salta la carrera o sube a una terraza; no cambia de dirección a mitad de camino."
+        },
+        "after": {
+          "warning": "Inclina su vela y afirma el pie mientras acelera.",
+          "counter": "Salta la carrera o sube a una terraza; no cambia de dirección a mitad de camino."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      }
+    },
+    "world_07_level_03": {
+      "0": {
+        "kind": "nubalto",
+        "before": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "after": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "1": {
+        "kind": "cometin",
+        "before": {
+          "warning": "Se ladea, orienta el morro y marca la diagonal del planeo.",
+          "counter": "Sal de la diagonal; espera al final del planeo para pisarlo o acertarle al pasar."
+        },
+        "after": {
+          "warning": "Ladea cuerpo y alas mientras se aproxima; fija la diagonal solo al salir.",
+          "counter": "Esquiva el picado ya iniciado cambiando altura o pasando por detrás."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "2": {
+        "kind": "nubalto",
+        "before": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "after": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "3": {
+        "kind": "giravela",
+        "before": {
+          "warning": "Clava el pie, inclina la vela y anuncia con una flecha su carrera recta.",
+          "counter": "Salta la carrera o sube a una terraza; no cambia de dirección a mitad de camino."
+        },
+        "after": {
+          "warning": "Inclina su vela y afirma el pie mientras acelera.",
+          "counter": "Salta la carrera o sube a una terraza; no cambia de dirección a mitad de camino."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "4": {
+        "kind": "trompaviento",
+        "before": {
+          "warning": "Hincha el fuelle y apunta la boca; suelta una ráfaga recta fácil de seguir.",
+          "counter": "Salta por encima de la ráfaga lenta y aprovecha la pausa; el proyectil no sigue a Diego."
+        },
+        "after": {
+          "warning": "Hincha el fuelle y apunta la boca; suelta una ráfaga recta fácil de seguir.",
+          "counter": "Salta por encima de la ráfaga lenta y aprovecha la pausa; el proyectil no sigue a Diego."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "5": {
+        "kind": "paracaidita",
+        "before": {
+          "warning": "Deja de desplazarse de lado y aparece la columna de caída.",
+          "counter": "Da un paso al lado de la columna y aprovecha el rebote para pasar o atacar."
+        },
+        "after": {
+          "warning": "Recoge pies y tirantes al recolocarse sobre Diego; pliega la tela al caer.",
+          "counter": "Sal de debajo antes de la caída; aprovecha que se abre la tela para pasar."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "6": {
+        "kind": "trompaviento",
+        "before": {
+          "warning": "Hincha el fuelle y apunta la boca; suelta una ráfaga recta fácil de seguir.",
+          "counter": "Salta por encima de la ráfaga lenta y aprovecha la pausa; el proyectil no sigue a Diego."
+        },
+        "after": {
+          "warning": "Hincha el fuelle y apunta la boca; suelta una ráfaga recta fácil de seguir.",
+          "counter": "Salta por encima de la ráfaga lenta y aprovecha la pausa; el proyectil no sigue a Diego."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "7": {
+        "kind": "trompaviento",
+        "before": {
+          "warning": "Hincha el fuelle y apunta la boca; suelta una ráfaga recta fácil de seguir.",
+          "counter": "Salta por encima de la ráfaga lenta y aprovecha la pausa; el proyectil no sigue a Diego."
+        },
+        "after": {
+          "warning": "Hincha el fuelle y apunta la boca; suelta una ráfaga recta fácil de seguir.",
+          "counter": "Salta por encima de la ráfaga lenta y aprovecha la pausa; el proyectil no sigue a Diego."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "8": {
+        "kind": "nubalto",
+        "before": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "after": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "9": {
+        "kind": "paracaidita",
+        "before": {
+          "warning": "Deja de desplazarse de lado y aparece la columna de caída.",
+          "counter": "Da un paso al lado de la columna y aprovecha el rebote para pasar o atacar."
+        },
+        "after": {
+          "warning": "Recoge pies y tirantes al recolocarse sobre Diego; pliega la tela al caer.",
+          "counter": "Sal de debajo antes de la caída; aprovecha que se abre la tela para pasar."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "10": {
+        "kind": "cometin",
+        "before": {
+          "warning": "Se ladea, orienta el morro y marca la diagonal del planeo.",
+          "counter": "Sal de la diagonal; espera al final del planeo para pisarlo o acertarle al pasar."
+        },
+        "after": {
+          "warning": "Ladea cuerpo y alas mientras se aproxima; fija la diagonal solo al salir.",
+          "counter": "Esquiva el picado ya iniciado cambiando altura o pasando por detrás."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "11": {
+        "kind": "trompaviento",
+        "before": {
+          "warning": "Hincha el fuelle y apunta la boca; suelta una ráfaga recta fácil de seguir.",
+          "counter": "Salta por encima de la ráfaga lenta y aprovecha la pausa; el proyectil no sigue a Diego."
+        },
+        "after": {
+          "warning": "Hincha el fuelle y apunta la boca; suelta una ráfaga recta fácil de seguir.",
+          "counter": "Salta por encima de la ráfaga lenta y aprovecha la pausa; el proyectil no sigue a Diego."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "12": {
+        "kind": "trompaviento",
+        "before": {
+          "warning": "Hincha el fuelle y apunta la boca; suelta una ráfaga recta fácil de seguir.",
+          "counter": "Salta por encima de la ráfaga lenta y aprovecha la pausa; el proyectil no sigue a Diego."
+        },
+        "after": {
+          "warning": "Hincha el fuelle y apunta la boca; suelta una ráfaga recta fácil de seguir.",
+          "counter": "Salta por encima de la ráfaga lenta y aprovecha la pausa; el proyectil no sigue a Diego."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "13": {
+        "kind": "paracaidita",
+        "before": {
+          "warning": "Deja de desplazarse de lado y aparece la columna de caída.",
+          "counter": "Da un paso al lado de la columna y aprovecha el rebote para pasar o atacar."
+        },
+        "after": {
+          "warning": "Recoge pies y tirantes al recolocarse sobre Diego; pliega la tela al caer.",
+          "counter": "Sal de debajo antes de la caída; aprovecha que se abre la tela para pasar."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "14": {
+        "kind": "cometin",
+        "before": {
+          "warning": "Se ladea, orienta el morro y marca la diagonal del planeo.",
+          "counter": "Sal de la diagonal; espera al final del planeo para pisarlo o acertarle al pasar."
+        },
+        "after": {
+          "warning": "Ladea cuerpo y alas mientras se aproxima; fija la diagonal solo al salir.",
+          "counter": "Esquiva el picado ya iniciado cambiando altura o pasando por detrás."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "15": {
+        "kind": "trompaviento",
+        "before": {
+          "warning": "Hincha el fuelle y apunta la boca; suelta una ráfaga recta fácil de seguir.",
+          "counter": "Salta por encima de la ráfaga lenta y aprovecha la pausa; el proyectil no sigue a Diego."
+        },
+        "after": {
+          "warning": "Hincha el fuelle y apunta la boca; suelta una ráfaga recta fácil de seguir.",
+          "counter": "Salta por encima de la ráfaga lenta y aprovecha la pausa; el proyectil no sigue a Diego."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "16": {
+        "kind": "trompaviento",
+        "before": {
+          "warning": "Hincha el fuelle y apunta la boca; suelta una ráfaga recta fácil de seguir.",
+          "counter": "Salta por encima de la ráfaga lenta y aprovecha la pausa; el proyectil no sigue a Diego."
+        },
+        "after": {
+          "warning": "Hincha el fuelle y apunta la boca; suelta una ráfaga recta fácil de seguir.",
+          "counter": "Salta por encima de la ráfaga lenta y aprovecha la pausa; el proyectil no sigue a Diego."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "17": {
+        "kind": "nubalto",
+        "before": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "after": {
+          "warning": "Recoge el cuerpo y echa hacia atrás sus largas orejas antes de saltar.",
+          "counter": "Pasa bajo el arco o salta detrás de su aterrizaje."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "18": {
+        "kind": "giravela",
+        "before": {
+          "warning": "Clava el pie, inclina la vela y anuncia con una flecha su carrera recta.",
+          "counter": "Salta la carrera o sube a una terraza; no cambia de dirección a mitad de camino."
+        },
+        "after": {
+          "warning": "Inclina su vela y afirma el pie mientras acelera.",
+          "counter": "Salta la carrera o sube a una terraza; no cambia de dirección a mitad de camino."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "19": {
+        "kind": "cometin",
+        "before": {
+          "warning": "Se ladea, orienta el morro y marca la diagonal del planeo.",
+          "counter": "Sal de la diagonal; espera al final del planeo para pisarlo o acertarle al pasar."
+        },
+        "after": {
+          "warning": "Ladea cuerpo y alas mientras se aproxima; fija la diagonal solo al salir.",
+          "counter": "Esquiva el picado ya iniciado cambiando altura o pasando por detrás."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      },
+      "20": {
+        "kind": "giravela",
+        "before": {
+          "warning": "Clava el pie, inclina la vela y anuncia con una flecha su carrera recta.",
+          "counter": "Salta la carrera o sube a una terraza; no cambia de dirección a mitad de camino."
+        },
+        "after": {
+          "warning": "Inclina su vela y afirma el pie mientras acelera.",
+          "counter": "Salta la carrera o sube a una terraza; no cambia de dirección a mitad de camino."
+        },
+        "old_script": "res://game/features/enemies/fauna/sky_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/sky_enemy.gd"
+      }
+    },
+    "world_08_level_01": {
+      "0": {
+        "kind": "forjillo",
+        "before": {
+          "warning": "Se inclina con el horno de frente; la escoria sale en un arco corto.",
+          "counter": "Queda fuera de la caída corta o salta el proyectil cuando descienda."
+        },
+        "after": {
+          "warning": "Se inclina con el horno de frente; la escoria sale en un arco corto.",
+          "counter": "Queda fuera de la caída corta o salta el proyectil cuando descienda."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/volcan_enemy.gd"
+      },
+      "1": {
+        "kind": "carbonujo",
+        "before": {
+          "warning": "Encorva sus placas y sacude el suelo antes de soltar dos ondas bajas.",
+          "counter": "Salta las ondas terrestres; al desplegar las placas puede recibir un pisotón."
+        },
+        "after": {
+          "warning": "Encorva sus placas y sacude el suelo antes de soltar dos ondas bajas.",
+          "counter": "Salta las ondas terrestres; al desplegar las placas puede recibir un pisotón."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/volcan_enemy.gd"
+      },
+      "2": {
+        "kind": "forjillo",
+        "before": {
+          "warning": "Se inclina con el horno de frente; la escoria sale en un arco corto.",
+          "counter": "Queda fuera de la caída corta o salta el proyectil cuando descienda."
+        },
+        "after": {
+          "warning": "Se inclina con el horno de frente; la escoria sale en un arco corto.",
+          "counter": "Queda fuera de la caída corta o salta el proyectil cuando descienda."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/volcan_enemy.gd"
+      },
+      "3": {
+        "kind": "carbonujo",
+        "before": {
+          "warning": "Encorva sus placas y sacude el suelo antes de soltar dos ondas bajas.",
+          "counter": "Salta las ondas terrestres; al desplegar las placas puede recibir un pisotón."
+        },
+        "after": {
+          "warning": "Encorva sus placas y sacude el suelo antes de soltar dos ondas bajas.",
+          "counter": "Salta las ondas terrestres; al desplegar las placas puede recibir un pisotón."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/volcan_enemy.gd"
+      },
+      "4": {
+        "kind": "forjillo",
+        "before": {
+          "warning": "Se inclina con el horno de frente; la escoria sale en un arco corto.",
+          "counter": "Queda fuera de la caída corta o salta el proyectil cuando descienda."
+        },
+        "after": {
+          "warning": "Se inclina con el horno de frente; la escoria sale en un arco corto.",
+          "counter": "Queda fuera de la caída corta o salta el proyectil cuando descienda."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/volcan_enemy.gd"
+      },
+      "5": {
+        "kind": "cenizal",
+        "before": {
+          "warning": "Se queda quieto, señala su objetivo y suelta un abanico de chispas.",
+          "counter": "Cambia de altura o queda a su espalda cuando fija la dirección de las chispas."
+        },
+        "after": {
+          "warning": "Se orienta mientras vuela y prepara un abanico de chispas.",
+          "counter": "Cambia de altura o queda a su espalda después de soltar las chispas."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/volcan_enemy.gd"
+      },
+      "6": {
+        "kind": "forjillo",
+        "before": {
+          "warning": "Se inclina con el horno de frente; la escoria sale en un arco corto.",
+          "counter": "Queda fuera de la caída corta o salta el proyectil cuando descienda."
+        },
+        "after": {
+          "warning": "Se inclina con el horno de frente; la escoria sale en un arco corto.",
+          "counter": "Queda fuera de la caída corta o salta el proyectil cuando descienda."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/volcan_enemy.gd"
+      },
+      "7": {
+        "kind": "carbonujo",
+        "before": {
+          "warning": "Encorva sus placas y sacude el suelo antes de soltar dos ondas bajas.",
+          "counter": "Salta las ondas terrestres; al desplegar las placas puede recibir un pisotón."
+        },
+        "after": {
+          "warning": "Encorva sus placas y sacude el suelo antes de soltar dos ondas bajas.",
+          "counter": "Salta las ondas terrestres; al desplegar las placas puede recibir un pisotón."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/volcan_enemy.gd"
+      },
+      "8": {
+        "kind": "forjillo",
+        "before": {
+          "warning": "Se inclina con el horno de frente; la escoria sale en un arco corto.",
+          "counter": "Queda fuera de la caída corta o salta el proyectil cuando descienda."
+        },
+        "after": {
+          "warning": "Se inclina con el horno de frente; la escoria sale en un arco corto.",
+          "counter": "Queda fuera de la caída corta o salta el proyectil cuando descienda."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/volcan_enemy.gd"
+      },
+      "9": {
+        "kind": "cenizal",
+        "before": {
+          "warning": "Se queda quieto, señala su objetivo y suelta un abanico de chispas.",
+          "counter": "Cambia de altura o queda a su espalda cuando fija la dirección de las chispas."
+        },
+        "after": {
+          "warning": "Se orienta mientras vuela y prepara un abanico de chispas.",
+          "counter": "Cambia de altura o queda a su espalda después de soltar las chispas."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/volcan_enemy.gd"
+      },
+      "10": {
+        "kind": "carbonujo",
+        "before": {
+          "warning": "Encorva sus placas y sacude el suelo antes de soltar dos ondas bajas.",
+          "counter": "Salta las ondas terrestres; al desplegar las placas puede recibir un pisotón."
+        },
+        "after": {
+          "warning": "Encorva sus placas y sacude el suelo antes de soltar dos ondas bajas.",
+          "counter": "Salta las ondas terrestres; al desplegar las placas puede recibir un pisotón."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/volcan_enemy.gd"
+      },
+      "11": {
+        "kind": "carbonujo",
+        "before": {
+          "warning": "Encorva sus placas y sacude el suelo antes de soltar dos ondas bajas.",
+          "counter": "Salta las ondas terrestres; al desplegar las placas puede recibir un pisotón."
+        },
+        "after": {
+          "warning": "Encorva sus placas y sacude el suelo antes de soltar dos ondas bajas.",
+          "counter": "Salta las ondas terrestres; al desplegar las placas puede recibir un pisotón."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/volcan_enemy.gd"
+      },
+      "12": {
+        "kind": "cenizal",
+        "before": {
+          "warning": "Se queda quieto, señala su objetivo y suelta un abanico de chispas.",
+          "counter": "Cambia de altura o queda a su espalda cuando fija la dirección de las chispas."
+        },
+        "after": {
+          "warning": "Se orienta mientras vuela y prepara un abanico de chispas.",
+          "counter": "Cambia de altura o queda a su espalda después de soltar las chispas."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/volcan_enemy.gd"
+      }
+    },
+    "world_08_level_02": {
+      "0": {
+        "kind": "forjillo",
+        "before": {
+          "warning": "Se inclina con el horno de frente; la escoria sale en un arco corto.",
+          "counter": "Queda fuera de la caída corta o salta el proyectil cuando descienda."
+        },
+        "after": {
+          "warning": "Se inclina con el horno de frente; la escoria sale en un arco corto.",
+          "counter": "Queda fuera de la caída corta o salta el proyectil cuando descienda."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/volcan_enemy.gd"
+      },
+      "1": {
+        "kind": "carbonujo",
+        "before": {
+          "warning": "Encorva sus placas y sacude el suelo antes de soltar dos ondas bajas.",
+          "counter": "Se enrolla y rueda sin girar; lánzale al salir del caparazón."
+        },
+        "after": {
+          "warning": "Encorva sus placas y sacude el suelo antes de soltar dos ondas bajas.",
+          "counter": "Se enrolla y rueda sin girar; lánzale al salir del caparazón."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/volcan_enemy.gd"
+      },
+      "2": {
+        "kind": "magmalandra",
+        "before": {
+          "warning": "Se estira y marca una línea baja justo donde sacará la lengua.",
+          "counter": "Salta la lengua recta, sin colocarte delante hasta que la recoja."
+        },
+        "after": {
+          "warning": "Se acerca, abre la boca y extiende la lengua al actuar.",
+          "counter": "Salta la lengua recta, sin colocarte delante hasta que la recoja."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/volcan_enemy.gd"
+      },
+      "3": {
+        "kind": "magmalandra",
+        "before": {
+          "warning": "Se estira y marca una línea baja justo donde sacará la lengua.",
+          "counter": "Salta la lengua recta, sin colocarte delante hasta que la recoja."
+        },
+        "after": {
+          "warning": "Se acerca, abre la boca y extiende la lengua al actuar.",
+          "counter": "Salta la lengua recta, sin colocarte delante hasta que la recoja."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/volcan_enemy.gd"
+      },
+      "4": {
+        "kind": "forjillo",
+        "before": {
+          "warning": "Se inclina con el horno de frente; la escoria sale en un arco corto.",
+          "counter": "Queda fuera de la caída corta o salta el proyectil cuando descienda."
+        },
+        "after": {
+          "warning": "Se inclina con el horno de frente; la escoria sale en un arco corto.",
+          "counter": "Queda fuera de la caída corta o salta el proyectil cuando descienda."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/volcan_enemy.gd"
+      },
+      "5": {
+        "kind": "cenizal",
+        "before": {
+          "warning": "Se queda quieto, señala su objetivo y suelta un abanico de chispas.",
+          "counter": "Cambia de altura o queda a su espalda cuando fija la dirección de las chispas."
+        },
+        "after": {
+          "warning": "Se orienta mientras vuela y prepara un abanico de chispas.",
+          "counter": "Cambia de altura o queda a su espalda después de soltar las chispas."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/volcan_enemy.gd"
+      },
+      "6": {
+        "kind": "magmalandra",
+        "before": {
+          "warning": "Se estira y marca una línea baja justo donde sacará la lengua.",
+          "counter": "Salta la lengua recta, sin colocarte delante hasta que la recoja."
+        },
+        "after": {
+          "warning": "Se acerca, abre la boca y extiende la lengua al actuar.",
+          "counter": "Salta la lengua recta, sin colocarte delante hasta que la recoja."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/volcan_enemy.gd"
+      },
+      "7": {
+        "kind": "carbonujo",
+        "before": {
+          "warning": "Encorva sus placas y sacude el suelo antes de soltar dos ondas bajas.",
+          "counter": "Salta las ondas terrestres; al desplegar las placas puede recibir un pisotón."
+        },
+        "after": {
+          "warning": "Encorva sus placas y sacude el suelo antes de soltar dos ondas bajas.",
+          "counter": "Salta las ondas terrestres; al desplegar las placas puede recibir un pisotón."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/volcan_enemy.gd"
+      },
+      "8": {
+        "kind": "forjillo",
+        "before": {
+          "warning": "Se inclina con el horno de frente; la escoria sale en un arco corto.",
+          "counter": "Queda fuera de la caída corta o salta el proyectil cuando descienda."
+        },
+        "after": {
+          "warning": "Se inclina con el horno de frente; la escoria sale en un arco corto.",
+          "counter": "Queda fuera de la caída corta o salta el proyectil cuando descienda."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/volcan_enemy.gd"
+      },
+      "9": {
+        "kind": "cenizal",
+        "before": {
+          "warning": "Se queda quieto, señala su objetivo y suelta un abanico de chispas.",
+          "counter": "Cambia de altura o queda a su espalda cuando fija la dirección de las chispas."
+        },
+        "after": {
+          "warning": "Se orienta mientras vuela y prepara un abanico de chispas.",
+          "counter": "Cambia de altura o queda a su espalda después de soltar las chispas."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/volcan_enemy.gd"
+      },
+      "10": {
+        "kind": "carbonujo",
+        "before": {
+          "warning": "Encorva sus placas y sacude el suelo antes de soltar dos ondas bajas.",
+          "counter": "Salta las ondas terrestres; al desplegar las placas puede recibir un pisotón."
+        },
+        "after": {
+          "warning": "Encorva sus placas y sacude el suelo antes de soltar dos ondas bajas.",
+          "counter": "Salta las ondas terrestres; al desplegar las placas puede recibir un pisotón."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/volcan_enemy.gd"
+      },
+      "11": {
+        "kind": "magmalandra",
+        "before": {
+          "warning": "Se estira y marca una línea baja justo donde sacará la lengua.",
+          "counter": "Salta la lengua recta, sin colocarte delante hasta que la recoja."
+        },
+        "after": {
+          "warning": "Se acerca, abre la boca y extiende la lengua al actuar.",
+          "counter": "Salta la lengua recta, sin colocarte delante hasta que la recoja."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/volcan_enemy.gd"
+      },
+      "12": {
+        "kind": "magmalandra",
+        "before": {
+          "warning": "Se estira y marca una línea baja justo donde sacará la lengua.",
+          "counter": "Salta la lengua recta, sin colocarte delante hasta que la recoja."
+        },
+        "after": {
+          "warning": "Se acerca, abre la boca y extiende la lengua al actuar.",
+          "counter": "Salta la lengua recta, sin colocarte delante hasta que la recoja."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/volcan_enemy.gd"
+      },
+      "13": {
+        "kind": "cenizal",
+        "before": {
+          "warning": "Se queda quieto, señala su objetivo y suelta un abanico de chispas.",
+          "counter": "Cambia de altura o queda a su espalda cuando fija la dirección de las chispas."
+        },
+        "after": {
+          "warning": "Se orienta mientras vuela y prepara un abanico de chispas.",
+          "counter": "Cambia de altura o queda a su espalda después de soltar las chispas."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/volcan_enemy.gd"
+      }
+    },
+    "world_08_level_03": {
+      "0": {
+        "kind": "forjillo",
+        "before": {
+          "warning": "Se inclina con el horno de frente; la escoria sale en un arco corto.",
+          "counter": "Queda fuera de la caída corta o salta el proyectil cuando descienda."
+        },
+        "after": {
+          "warning": "Se inclina con el horno de frente; la escoria sale en un arco corto.",
+          "counter": "Queda fuera de la caída corta o salta el proyectil cuando descienda."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/volcan_enemy.gd"
+      },
+      "1": {
+        "kind": "magmalandra",
+        "before": {
+          "warning": "Se estira y marca una línea baja justo donde sacará la lengua.",
+          "counter": "Salta la lengua recta, sin colocarte delante hasta que la recoja."
+        },
+        "after": {
+          "warning": "Se acerca, abre la boca y extiende la lengua al actuar.",
+          "counter": "Salta la lengua recta, sin colocarte delante hasta que la recoja."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/volcan_enemy.gd"
+      },
+      "2": {
+        "kind": "obsidionte",
+        "before": {
+          "warning": "Se encoge y marca un círculo antes de erizar las placas de vidrio.",
+          "counter": "Sal de su círculo y vuelve por arriba o lanza un objeto cuando se relaje."
+        },
+        "after": {
+          "warning": "Afianza sus patas y eriza las placas de vidrio.",
+          "counter": "Sal de su alcance y vuelve por arriba o lanza un objeto cuando se relaje."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/volcan_enemy.gd"
+      },
+      "3": {
+        "kind": "obsidionte",
+        "before": {
+          "warning": "Se encoge y marca un círculo antes de erizar las placas de vidrio.",
+          "counter": "Sal de su círculo y vuelve por arriba o lanza un objeto cuando se relaje."
+        },
+        "after": {
+          "warning": "Afianza sus patas y eriza las placas de vidrio.",
+          "counter": "Sal de su alcance y vuelve por arriba o lanza un objeto cuando se relaje."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/volcan_enemy.gd"
+      },
+      "4": {
+        "kind": "carbonujo",
+        "before": {
+          "warning": "Encorva sus placas y sacude el suelo antes de soltar dos ondas bajas.",
+          "counter": "Salta las ondas terrestres; al desplegar las placas puede recibir un pisotón."
+        },
+        "after": {
+          "warning": "Encorva sus placas y sacude el suelo antes de soltar dos ondas bajas.",
+          "counter": "Salta las ondas terrestres; al desplegar las placas puede recibir un pisotón."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/volcan_enemy.gd"
+      },
+      "5": {
+        "kind": "cenizal",
+        "before": {
+          "warning": "Se queda quieto, señala su objetivo y suelta un abanico de chispas.",
+          "counter": "Cambia de altura o queda a su espalda cuando fija la dirección de las chispas."
+        },
+        "after": {
+          "warning": "Se orienta mientras vuela y prepara un abanico de chispas.",
+          "counter": "Cambia de altura o queda a su espalda después de soltar las chispas."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/volcan_enemy.gd"
+      },
+      "6": {
+        "kind": "obsidionte",
+        "before": {
+          "warning": "Se encoge y marca un círculo antes de erizar las placas de vidrio.",
+          "counter": "Sal de su círculo y vuelve por arriba o lanza un objeto cuando se relaje."
+        },
+        "after": {
+          "warning": "Afianza sus patas y eriza las placas de vidrio.",
+          "counter": "Sal de su alcance y vuelve por arriba o lanza un objeto cuando se relaje."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/volcan_enemy.gd"
+      },
+      "7": {
+        "kind": "obsidionte",
+        "before": {
+          "warning": "Se encoge y marca un círculo antes de erizar las placas de vidrio.",
+          "counter": "Cuando eriza las placas, deja que cargue el puente y espera o baja a la repisa fría."
+        },
+        "after": {
+          "warning": "Afianza sus patas y eriza las placas de vidrio.",
+          "counter": "Cuando eriza las placas, deja que cargue el puente y espera o baja a la repisa fría."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/volcan_enemy.gd"
+      },
+      "8": {
+        "kind": "cenizal",
+        "before": {
+          "warning": "Se queda quieto, señala su objetivo y suelta un abanico de chispas.",
+          "counter": "Cambia de altura o queda a su espalda cuando fija la dirección de las chispas."
+        },
+        "after": {
+          "warning": "Se orienta mientras vuela y prepara un abanico de chispas.",
+          "counter": "Cambia de altura o queda a su espalda después de soltar las chispas."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/volcan_enemy.gd"
+      },
+      "9": {
+        "kind": "carbonujo",
+        "before": {
+          "warning": "Encorva sus placas y sacude el suelo antes de soltar dos ondas bajas.",
+          "counter": "Salta las ondas terrestres; al desplegar las placas puede recibir un pisotón."
+        },
+        "after": {
+          "warning": "Encorva sus placas y sacude el suelo antes de soltar dos ondas bajas.",
+          "counter": "Salta las ondas terrestres; al desplegar las placas puede recibir un pisotón."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/volcan_enemy.gd"
+      },
+      "10": {
+        "kind": "cenizal",
+        "before": {
+          "warning": "Se queda quieto, señala su objetivo y suelta un abanico de chispas.",
+          "counter": "Cambia de altura o queda a su espalda cuando fija la dirección de las chispas."
+        },
+        "after": {
+          "warning": "Se orienta mientras vuela y prepara un abanico de chispas.",
+          "counter": "Cambia de altura o queda a su espalda después de soltar las chispas."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/volcan_enemy.gd"
+      },
+      "11": {
+        "kind": "forjillo",
+        "before": {
+          "warning": "Se inclina con el horno de frente; la escoria sale en un arco corto.",
+          "counter": "Queda fuera de la caída corta o salta el proyectil cuando descienda."
+        },
+        "after": {
+          "warning": "Se inclina con el horno de frente; la escoria sale en un arco corto.",
+          "counter": "Queda fuera de la caída corta o salta el proyectil cuando descienda."
+        },
+        "old_script": "res://game/features/enemies/fauna/biome_enemy.gd",
+        "new_script": "res://game/features/enemies/fauna/volcan_enemy.gd"
+      }
+    }
+  }
+}

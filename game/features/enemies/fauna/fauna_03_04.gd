@@ -82,7 +82,7 @@ static func _ice() -> Array[Dictionary]:
 		_entry("patifilo", "Patifilo",
 			preload("res://game/assets/textures/characters/patifilo/idle_v002.webp"),
 			"ground", "skate", "gust",
-			"Se inclina con el pico al frente antes de enviar una ráfaga recta.",
+			"Patina hacia Diego e inclina el pico antes de soltar una ráfaga recta.",
 			"Salta sobre la ráfaga; el aterrizaje junto a su lomo permite un pisotón.",
 			Color("#82e9fc"), 0.78, 157.0, 97.0, 1.7, 37.0, 22.0, [
 				_j("aleta de equilibrio", .55, .37, .29, .25, .26, .23, .21, 0, "wing"),
@@ -93,7 +93,7 @@ static func _ice() -> Array[Dictionary]:
 		_entry("copalud", "Copalud",
 			preload("res://game/assets/textures/characters/copalud/idle_v002.webp"),
 			"ground", "hop", "volley",
-			"Se detiene al caer y marca el punto al que lanzará dos bolitas.",
+			"Mientras se acerca a saltitos, prepara dos bolitas y las lanza hacia Diego al soltar.",
 			"Muévete antes de que suelte el par y aprovéchalo cuando vuelva al suelo.",
 			Color("#c6b7ef"), 0.83, 169.0, 72.0, 2.15, 56.0, 23.0, [
 				_j("base de la cola", .27, .73, .20, .48, .19, .25, .21, 0, "tail"),
@@ -108,7 +108,7 @@ static func _ice() -> Array[Dictionary]:
 		_entry("balumba", "Balumba",
 			preload("res://game/assets/textures/characters/balumba/idle_v002.webp"),
 			"ground", "burrow", "shards",
-			"Deja de rodar y marca a Diego antes de abrir un abanico de tres trozos de hielo.",
+			"Se acerca por impulsos, gira la coraza hacia Diego y abre tres trozos de hielo al soltar.",
 			"Sal por arriba o retrocede fuera del abanico; luego puedes pisar su lomo.",
 			Color("#7dd7fb"), 0.99, 164.0, 58.0, 2.30, 55.0, 24.0, [
 				_j("junta de escarcha baja", .48, .58, .36, .76, .30, .20, .23, 0, "soft"),
@@ -117,8 +117,8 @@ static func _ice() -> Array[Dictionary]:
 		_entry("estalino", "Estalino",
 			preload("res://game/assets/textures/characters/estalino/idle_v002.webp"),
 			"air", "glide", "drop",
-			"Se queda suspendido; una raya vertical marca la columna donde caerá.",
-			"Sal de la columna hacia un lado. El planeador tardará en recuperar su altura.",
+			"Planea hacia Diego, ajusta altura y se deja caer cuando tiene una trayectoria física.",
+			"Sigue avanzando o cambia de altura al comenzar su descenso; recuperará altura tras el ataque.",
 			Color("#74d5f3"), 1.04, 112.0, 90.0, 2.50, 30.0, 25.0, [
 				_j("aleta cercana", .56, .58, .23, .32, .28, .30, .08, 0, "wing"),
 				_j("extremo de aleta cercana", .33, .36, .12, .23, .16, .19, .07, -.46, "tip"),
@@ -128,8 +128,8 @@ static func _ice() -> Array[Dictionary]:
 		_entry("venton", "Ventón",
 			preload("res://game/assets/textures/characters/venton/idle_v002.webp"),
 			"ground", "creep", "slam",
-			"Se agacha sobre sus puños y dibuja el borde de un golpe corto.",
-			"Sal fuera del borde corto; puedes pisar sobre la melena durante la pausa.",
+			"Avanza con sus puños preparados y golpea el suelo al alcanzar su distancia.",
+			"Salta el golpe y aprovecha la recuperación.",
 			Color("#93aeff"), 1.02, 75.0, 48.0, 2.55, 62.0, 27.0, [
 				_j("hombro cercano", .37, .56, .25, .74, .20, .22, .25, 0, "limb"),
 				_j("puño cercano", .23, .80, .22, .86, .15, .13, .23, .49, "hand"),

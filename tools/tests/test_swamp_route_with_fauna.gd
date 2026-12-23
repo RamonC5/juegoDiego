@@ -9,6 +9,9 @@ var _damage_count := 0
 var _last_health := 0
 
 func _run() -> void:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--fps="):
+			Engine.physics_ticks_per_second = int(arg.trim_prefix("--fps="))
 	root.size = Vector2i(1280, 720)
 	root.content_scale_size = root.size
 	var scratch := "user://swamp-fauna-route-%d-%d" % [OS.get_process_id(), Time.get_ticks_usec()]
@@ -127,3 +130,42 @@ func _navigate(x: float, timeout := 2500) -> bool:
 		await step(1)
 	hero.controls.clear_virtual()
 	return false
+
+
+func _cross_root(crossing: RootSwamp, phase: int) -> bool:
+	# La Turbiona realmente saltadora de 6-3 ha dejado de anunciar un
+	# dibujo de arco prefijado. Leer solo su gesto físico y las burbujas
+	# que nacen sobre el pez: frenar el tronco hasta que termine.
+	var fish: BiomeEnemy
+	if phase == 3:
+		for enemy in stage.enemies:
+			if is_instance_valid(enemy) and enemy.kind == "turbiona" and enemy.get("_water_channel") == crossing:
+				fish = enemy
+				break
+	if not is_instance_valid(fish):
+		return await super._cross_root(crossing, phase)
+	if not await _board_root(crossing):
+		return false
+	var moving := false
+	var braked := false
+	for tick in 2200:
+		var gesture := is_instance_valid(fish) and fish.active and fish.action in [BiomeEnemy.Action.TELL,BiomeEnemy.Action.STRIKE] \
+			and fish._visual.modulate.a > .5 and bool(fish.call("_point_visible",fish.call("_cue_point")))
+		# La maniobra es accesible: volver al centro con el mismo mando.
+		# No consulta el destino del salto, la IA ni temporizadores.
+		var relative := 0.0 if gesture else crossing.raft.definition.width * .23
+		braked = braked or gesture
+		var offset := hero.position.x - crossing.raft.position.x
+		hero.controls.set_virtual_axis(clampf((relative-offset-hero.velocity.x*.075)/33.0,-.85,.85))
+		await step(1)
+		if crossing.travel > .08 and crossing.travel < .88 and crossing.raft.carries(hero):
+			moving = true
+			if not await _pause_while_loading(crossing.raft):
+				return false
+		if crossing.travel>=.998 or hero.dead:
+			break
+	hero.controls.clear_virtual()
+	if not check(braked and moving and crossing.travel >= .995 and crossing.raft.carries(hero) and not hero.dead,
+			"6-3 la estela de Turbiona permite frenar y cruzar el cauce real sin mirar su destino"):
+		return false
+	return await _land_on(crossing.far_bank.x+42.0,600.0)

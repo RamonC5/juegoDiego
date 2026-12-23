@@ -1071,6 +1071,61 @@ jobs:
             --script tools/tests/test_exit_gate_map_release.gd 2>&1 | tee .godot-logs/test_exit_gate_map_release-60.log
           if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' .godot-logs/test_exit_gate_map_release-60.log; then exit 1; fi
 
+      - name: Validar persecución V5 independiente de los cinco biomas
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        shell: bash
+        run: |
+          set -euo pipefail
+          for fps in 30 60; do
+            for biome in ice crystal swamp sky volcan; do
+              for variant in normal compact; do
+                export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/reactive-fauna.XXXXXX")"
+                suite="test_${biome}_reactive_pursuit"
+                args=("--ticks=$fps")
+                options=()
+                case "$biome" in
+                  ice) args=("--fps=$fps"); [[ "$variant" == normal ]] || args+=(--touch --mirror) ;;
+                  swamp) args=("--fps=$fps" --tactil); [[ "$variant" == normal ]] || args+=(--compacto --espejo) ;;
+                  crystal) [[ "$variant" == normal ]] || options+=("CRYSTAL_FAUNA_COMPACT=1" "CRYSTAL_FAUNA_TOUCH=1" "CRYSTAL_FAUNA_MIRROR=1" "CRYSTAL_FAUNA_REDUCED=1") ;;
+                  sky) [[ "$variant" == normal ]] || options+=("SUPER_DIEGO_SKY_FAUNA_COMPACT=1") ;;
+                  volcan) [[ "$variant" == normal ]] || options+=("SUPER_DIEGO_VOLCAN_REACTIVE_COMPACT=1") ;;
+                esac
+                log=".godot-logs/$suite-$variant-$fps.log"
+                env "${options[@]}" timeout 300s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
+                  --script "tools/tests/$suite.gd" -- "${args[@]}" 2>&1 | tee "$log"
+                if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
+              done
+            done
+          done
+
+          # Recorridos vivos conservados por separado de las pruebas que aíslan combate.
+          for fps in 30 60; do
+            export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/reactive-live.XXXXXX")"
+            log=".godot-logs/test_swamp_route_with_fauna-v5-$fps.log"
+            timeout 360s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
+              --script tools/tests/test_swamp_route_with_fauna.gd -- "--fps=$fps" 2>&1 | tee "$log"
+            if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
+            export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/reactive-live.XXXXXX")"
+            log=".godot-logs/test_volcan_reactive_live_crossings-$fps.log"
+            options=()
+            if [[ "$fps" == 30 ]]; then options+=("SUPER_DIEGO_VOLCAN_REACTIVE_COMPACT=1"); fi
+            env "${options[@]}" timeout 360s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
+              --script tools/tests/test_volcan_reactive_live_crossings.gd 2>&1 | tee "$log"
+            if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
+          done
+          for suite in test_ice_live_route_v5 test_sky_live_route_v5 test_crystal_touch_routes; do
+            export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/reactive-live.XXXXXX")"
+            log=".godot-logs/$suite-v5-live-60.log"
+            timeout 650s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps 60 \
+              --script "tools/tests/$suite.gd" -- --ticks=60 2>&1 | tee "$log"
+            if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
+          done
+          export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/reactive-live.XXXXXX")"
+          log=".godot-logs/test_crystal_touch_routes-v5-compact-60.log"
+          CRISTAL_TOUCH_COMPACT=1 CRISTAL_TOUCH_MIRROR=1 timeout 650s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps 60 \
+            --script tools/tests/test_crystal_touch_routes.gd 2>&1 | tee "$log"
+          if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
+
       - name: Capturar avisos encadenados y apertura de los ocho jefes
         if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         shell: bash
@@ -1364,6 +1419,44 @@ jobs:
             $env:CRYSTAL_CONTINUITY_RATE = "$fps"
             foreach ($suite in @('test_camera_reversal', 'test_forest_mount_shadow', 'test_crystal_camera_continuity')) {
               Invoke-Godot "$env:RUNNER_TEMP\$suite-$fps.log" @('--headless', '--audio-driver', 'Dummy', '--path', '.', '--fixed-fps', "$fps", '--script', "tools/tests/$suite.gd")
+            }
+          }
+          # Solo en validación manual de main: cinco contratos autónomos.
+          if ($env:GITHUB_REF_NAME -eq 'main') {
+            foreach ($fps in @(30,60)) {
+              foreach ($biome in @('ice','crystal','swamp','sky','volcan')) {
+                foreach ($variant in @('normal','compact')) {
+                  $suite = "test_${biome}_reactive_pursuit"
+                  $options = @('--headless','--audio-driver','Dummy','--path','.','--fixed-fps',"$fps",'--script',"tools/tests/$suite.gd",'--')
+                  $flag = $null
+                  if ($biome -in @('ice','swamp')) {
+                    $options += "--fps=$fps"
+                    if ($biome -eq 'swamp') { $options += '--tactil' }
+                    if ($variant -eq 'compact') {
+                      if ($biome -eq 'ice') { $options += @('--touch','--mirror') }
+                      else { $options += @('--compacto','--espejo') }
+                    }
+                  } else {
+                    $options += "--ticks=$fps"
+                    if ($variant -eq 'compact') {
+                      $flag = @{crystal='CRYSTAL_FAUNA_COMPACT';sky='SUPER_DIEGO_SKY_FAUNA_COMPACT';volcan='SUPER_DIEGO_VOLCAN_REACTIVE_COMPACT'}[$biome]
+                      Set-Item "Env:$flag" '1'
+                      if ($biome -eq 'crystal') {
+                        $env:CRYSTAL_FAUNA_TOUCH='1'
+                        $env:CRYSTAL_FAUNA_MIRROR='1'
+                        $env:CRYSTAL_FAUNA_REDUCED='1'
+                      }
+                    }
+                  }
+                  try { Invoke-Godot "$env:RUNNER_TEMP\$suite-$variant-$fps.log" $options }
+                  finally {
+                    if ($flag) { Remove-Item "Env:$flag" -ErrorAction SilentlyContinue }
+                    if ($biome -eq 'crystal') {
+                      Remove-Item Env:CRYSTAL_FAUNA_TOUCH,Env:CRYSTAL_FAUNA_MIRROR,Env:CRYSTAL_FAUNA_REDUCED -ErrorAction SilentlyContinue
+                    }
+                  }
+                }
+              }
             }
           }
           $suites = @('test_volcan_tilting_bridges', 'test_world_08')

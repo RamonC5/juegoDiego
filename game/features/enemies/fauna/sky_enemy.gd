@@ -1,7 +1,7 @@
-extends BiomeEnemy
-## Los voladores de campaña del Cielo no apuntan al aire que Diego ocupará
-## en el futuro ni aparecen en su aterrizaje. El aviso y la barrida son la
-## misma trayectoria geométrica; las velas anuncian el cruce al tensarse.
+extends "res://game/features/enemies/fauna/reactive_biome_enemy.gd"
+## Enemigos de las tres aventuras de Cielo. Cazan en una isla o travesía
+## real, sin invadir el aterrizaje ni fijar la maniobra antes de la salida.
+## Los guardianes de vela conservan el evento ambiental de la estación.
 
 const PATH_STEPS := 12
 const MIN_LANDING_GRACE := 0.38
@@ -15,6 +15,9 @@ var _locked_air_path := PackedVector2Array()
 var _flight_progress := 0.0
 var _relay_warned_count := 0
 var _visibility_cancels := 0
+var _sky_span := Vector2(-INF, INF)
+var _sky_altitude := Vector2(158.0, 575.0)
+var _sky_flight_course: Node
 
 
 func _ready() -> void:
@@ -22,6 +25,42 @@ func _ready() -> void:
 	var stage := get_parent() as ForestStage
 	if stage == null:
 		return
+	_sky_flight_course = stage.get_node_or_null("SkyFlightCourse")
+	# El límite real no es la pequeña patrulla A/B. Dejar las últimas
+	# franjas del banco/travesía libres para preparar el próximo salto.
+	if is_flyer() and is_instance_valid(_sky_flight_course):
+		for index in _sky_flight_course.crossings.size():
+			var gap: Vector2 = _sky_flight_course.crossings[index]
+			if _home.x < gap.x or _home.x > gap.y:
+				continue
+			_sky_span = Vector2(gap.x + 194.0, gap.y - 194.0)
+			# Las zonas de recuperación no son una plaza de caza. Limitar
+			# el carril contiguo a este lado del mecanismo, no cruzarlo.
+			var forbidden: Array[Vector2] = []
+			if _sky_flight_course.soaring_lanes.has(index):
+				var pivot: float = _sky_flight_course.soaring_lanes[index]
+				forbidden.append(Vector2(pivot - 290.0, pivot + 290.0))
+			var front: Rect2 = _sky_flight_course.fronts.get(index, Rect2())
+			if front.has_area():
+				forbidden.append(Vector2(front.position.x - 180.0, front.end.x + 180.0))
+			var rescue: Rect2 = _sky_flight_course.rescue_sails.get(index, Rect2())
+			if rescue.has_area():
+				forbidden.append(Vector2(rescue.position.x - 150.0, rescue.end.x + 150.0))
+			for span in forbidden:
+				if _home.x <= span.x:
+					_sky_span.y = minf(_sky_span.y, span.x)
+				elif _home.x >= span.y:
+					_sky_span.x = maxf(_sky_span.x, span.y)
+			break
+	else:
+		for bank in stage.DEFINITION.ground_sections:
+			if absf(bank.position.y - _home.y) < 2.0 and bank.position.x <= _home.x and bank.end.x >= _home.x:
+				var clear_edge := 116.0 if bank.size.x >= 360.0 else maxf(52.0, _half_width + 19.0)
+				var low := minf(patrol.x, bank.position.x + clear_edge)
+				var high := maxf(patrol.y, bank.end.x - clear_edge)
+				_sky_span = Vector2(maxf(bank.position.x + _half_width + 10.0, low),
+					minf(bank.end.x - _half_width - 10.0, high))
+				break
 	var birds: Dictionary = stage.get_meta(&"sky_relay_birds", {})
 	if birds.has(spawn_index):
 		var course := stage.get_node_or_null("SkyFlightCourse")
@@ -29,6 +68,7 @@ func _ready() -> void:
 			relay = course.relays.get(birds[spawn_index]) as ForestMovingPlatform
 	if is_instance_valid(relay) and relay.has_signal(&"gust_warned"):
 		relay.connect(&"gust_warned", _on_relay_warning)
+	reactive_domain = _reactive_body_span()
 
 
 func _point_visible(point: Vector2, margin: float = 0.0) -> bool:
@@ -43,22 +83,93 @@ func _source_visible() -> bool:
 	return _point_visible(_source())
 
 
+func _reactive_scripted() -> bool:
+	return is_instance_valid(relay)
+
+
+func _reactive_speed() -> float:
+	match kind:
+		"cometin": return 370.0
+		"nubalto": return 350.0
+		"giravela": return 380.0
+		"trompaviento": return 305.0
+		"paracaidita": return 345.0
+	return super._reactive_speed()
+
+
+func _reactive_body_span() -> Vector2:
+	var span := super._reactive_body_span()
+	return Vector2(maxf(span.x, _sky_span.x), minf(span.y, _sky_span.y))
+
+
+func _reactive_air_goal(target: Vector2) -> Vector2:
+	# En vuelo mantener una separación lateral/vertical real para dejar
+	# dos vías de paso. Paracaidita ajusta su columna al héroe observado,
+	# Cometín busca una diagonal. El origen se adapta hasta la suelta.
+	var goal := position + target - global_position
+	var gap := goal.x - position.x
+	var spacing := 84.0 if kind == "cometin" else 14.0
+	goal.x -= clampf(gap, -spacing, spacing)
+	goal.y -= 74.0 if kind == "cometin" else 104.0
+	var span := _reactive_body_span()
+	goal.x = clampf(goal.x, span.x, span.y)
+	goal.y = clampf(goal.y, _sky_altitude.x, _sky_altitude.y - 85.0)
+	return goal
+
+
+func _reactive_ground_goal(target: Vector2) -> float:
+	var gap := target.x - global_position.x
+	if kind != "trompaviento" and absf(gap) <= _reactive_spacing():
+		# Saltador y vela no se retiran indefinidamente ante quien se
+		# aproxima. Pueden cruzarse y rectificar tras pasar al otro lado.
+		return position.x
+	return super._reactive_ground_goal(target)
+
+
+func _reactive_move(delta: float) -> void:
+	if kind != "giravela" and kind != "nubalto" and kind != "trompaviento":
+		super._reactive_move(delta)
+		return
+	behaviour = Behaviour.CHASE
+	_reactive_face(reactive_last_seen, action == Action.TELL)
+	var speed := _reactive_speed() * (1.0 if reactive_seen else 0.68)
+	var accel := 980.0 if kind == "giravela" else (1480.0 if kind == "nubalto" else 1150.0)
+	_reactive_ground_steer(_reactive_ground_goal(reactive_last_feet), speed, delta, accel)
+
+
+func _reactive_can_prepare() -> bool:
+	# El gesto continúa cuando Diego salta y cambia el rumbo. Si está
+	# en aire el compromiso espera a la recepción + gracia; no cancela
+	# la caza ni congela al actor durante ese salto.
+	return super._reactive_can_prepare()
+
+
+func _sky_attack_lane() -> bool:
+	# Esta geometría se exige al iniciar y al comprometer, no durante
+	# cada paso de preparación: Diego puede subir/bajar y el cuerpo
+	# sigue recolocándose hasta tener un carril físicamente viable.
+	if not is_flyer():
+		if _landing_age < MIN_LANDING_GRACE:
+			return false
+		if kind == "trompaviento" and absf(_player_center().y - _source().y + 4.0) > 40.0:
+			return false
+	else:
+		var gap := _player_center() - _source()
+		if gap.y < -15.0 or gap.y > float(design.reach) + 32.0:
+			return false
+		if kind == "paracaidita" and absf(gap.x) > _half_width + 45.0:
+			return false
+	return true
+
+
 func _eligible() -> bool:
-	if not _source_visible() or not is_instance_valid(player) or not _point_visible(_player_center()):
-		return false
-	if is_instance_valid(relay):
-		return false # su único ataque es el cruce anunciado de la vela
-	if not is_flyer() and _landing_age < MIN_LANDING_GRACE:
-		return false
-	return super._eligible()
+	if _reactive_scripted():
+		return false # único ataque: el cruce anunciado de la vela
+	return _sky_attack_lane() and super._eligible()
 
 
 func _follow_between_attacks() -> bool:
-	if not is_instance_valid(player) or not _source_visible() or is_instance_valid(relay):
-		return false
-	if not is_flyer() and _landing_age < MIN_LANDING_GRACE:
-		return false
-	return super._follow_between_attacks()
+	return false # El seguimiento nuevo se guía por el dato percibido.
 
 
 func _physics_process(delta: float) -> void:
@@ -66,9 +177,7 @@ func _physics_process(delta: float) -> void:
 		_landing_age += delta
 	else:
 		_landing_age = 0.0
-	if active and action == Action.TELL and not _source_visible():
-		# Si sale por arriba o abajo de las islas, no repicar una carga
-		# que solo avanzó su tiempo fuera de pantalla.
+	if _reactive_scripted() and active and action == Action.TELL and not _source_visible():
 		_visibility_cancels += 1
 		_recover()
 	super._physics_process(delta)
@@ -100,19 +209,24 @@ func _on_relay_warning() -> void:
 
 func _begin_tell() -> void:
 	super._begin_tell()
-	if not is_flyer():
-		return
-	duration = maxf(0.94, duration)
-	if is_instance_valid(relay) and crossing_warned:
-		# El ave atraviesa la salida de barlovento fijada, nunca se vuelve
-		# a orientar hacia la opción que tome el jugador sobre la cubierta.
+	if is_flyer():
+		duration = maxf(0.94, duration)
+		remaining = duration
+	if _reactive_scripted() and crossing_warned:
 		aimed_at = relay.global_position + Vector2(0, -75.0)
-		_turn = signf(aimed_at.x - global_position.x)
-		if is_zero_approx(_turn):
-			_turn = -1.0
+		_turn = -1.0 if aimed_at.x < global_position.x else 1.0
 		_direction = _turn
-	remaining = duration
+	_locked_air_path.clear()
+
+
+func _reactive_commit_plan() -> bool:
+	if not super._reactive_commit_plan() or not _reactive_can_prepare():
+		return false
+	if not is_flyer():
+		return true
+	takeoff = global_position
 	_lock_path()
+	return _locked_air_path.size() >= 3
 
 
 func _lock_path() -> void:
@@ -120,6 +234,7 @@ func _lock_path() -> void:
 	_locked_air_path.append(global_position)
 	var previous := global_position
 	var reach := minf(220.0, float(design.reach))
+	var target := aimed_at - _source()
 	for n in range(1, PATH_STEPS + 1):
 		var u := float(n) / PATH_STEPS
 		var offset := Vector2.ZERO
@@ -127,18 +242,21 @@ func _lock_path() -> void:
 			offset = Vector2(0, minf(reach, 174.0) * u)
 		elif design.attack == "dive":
 			if is_instance_valid(relay) and crossing_warned:
-				# Un arco corto cruza por encima de la primera salida. No
-				# barre toda la cubierta ni sigue al héroe hasta sotavento.
 				offset = Vector2(_turn * 214.0 * u, 54.0 * sin(u * PI * 0.5))
 			else:
-				offset = Vector2(_turn * reach * u, minf(reach * 0.59, 106.0) * sin(PI * u * 0.5))
+				var downward := clampf(target.y + 24.0, 36.0, minf(reach * 0.75, 130.0))
+				offset = Vector2(_turn * reach * u, downward * sin(PI * u * 0.5))
 		else:
 			return
 		var at := takeoff + offset
+		if not _reactive_scripted():
+			var span := _reactive_body_span()
+			if at.x < span.x or at.x > span.y or at.y > _sky_altitude.y \
+					or not _can_approach_sanctuary(at):
+				break
 		var from_transform := global_transform
 		from_transform.origin = previous
-		# Barrer el cuerpo rectangular completo, no un solo rayo por el
-		# centro. Si hay una aguja, el aviso termina antes del impacto.
+		# Barrer el volumen real de alas/cuerpo contra piedras y repisas.
 		if test_move(from_transform, at - previous):
 			break
 		_locked_air_path.append(at)
@@ -146,13 +264,21 @@ func _lock_path() -> void:
 
 
 func _begin_strike() -> void:
-	if is_flyer() and (_locked_air_path.size() < 3 or not _source_visible()):
-		_recover()
-		return
+	if is_flyer():
+		# Guardia de vela: su objetivo es el cruce local de barlovento,
+		# no la posición del jugador; fijarlo sólo al salir.
+		if _reactive_scripted():
+			aimed_at = relay.global_position + Vector2(0, -75.0)
+			_turn = -1.0 if aimed_at.x < global_position.x else 1.0
+			_direction = _turn
+			takeoff = global_position
+			_lock_path()
+		if _locked_air_path.size() < 3 or not _source_visible() or not _point_visible(_player_center()):
+			_visibility_cancels += 1
+			_recover()
+			return
 	super._begin_strike()
 	if is_flyer():
-		# El mismo número de segundos a 30 o 60; velocidad en px/s y no
-		# muestras sincrónicas con la velocidad de render.
 		duration = DIVE_SECONDS if design.attack == "dive" else DROP_SECONDS
 		remaining = duration
 		_flight_progress = 0.0
@@ -211,39 +337,12 @@ func _hit_point(from: Vector2, to: Vector2, radius: float, source: Vector2) -> b
 
 
 func _check_contact() -> void:
+	if is_instance_valid(relay) and relay.carries(player) \
+			and absf(player.global_position.x - relay.global_position.x) < 48.0:
+		return
 	if _source_visible() and (is_flyer() or _landing_age >= MIN_LANDING_GRACE):
 		super._check_contact()
 
 
-func _draw_warning(attack: String, progress: float) -> void:
-	var warm := Color(WARNING, 0.66 + progress * 0.26)
-	var dark := Color("352618c9")
-	if is_flyer() and _locked_air_path.size() >= 2:
-		# El carril aéreo se lee incluso en gris: trazo discontinuo con
-		# dirección y extremo abierto. Su curva procede de la colisión.
-		var line := PackedVector2Array()
-		for at in _locked_air_path:
-			line.append(to_local(at - Vector2(0, _height * 0.53)))
-		for n in range(1, line.size()):
-			if n % 2 == 0:
-				continue
-			draw_line(line[n - 1], line[n], dark, 6.0, true)
-			draw_line(line[n - 1], line[n], warm, 2.7, true)
-		var end := line[-1]
-		var backward := end.direction_to(line[-2])
-		var side := backward.orthogonal()
-		var arrow := PackedVector2Array([end + backward * 16.0 + side * 9.0, end,
-			end + backward * 16.0 - side * 9.0])
-		draw_polyline(arrow, dark, 6.0, true)
-		draw_polyline(arrow, warm, 2.7, true)
-		return
-	if attack == "gust":
-		# Trompaviento apunta al carril horizontal del proyectil, y no a
-		# una diana que pudiera estar sobre otra isla por la altura.
-		var source := _source() + Vector2(_turn * 15.0, -4.0)
-		var from := to_local(source)
-		var end := to_local(_clip(source, source + Vector2(_turn * 204.0, 0)))
-		draw_dashed_line(from, end, dark, 6.0, 12.0, true, true)
-		draw_dashed_line(from, end, warm, 2.7, 12.0, true, true)
-		return
-	super._draw_warning(attack, progress)
+func _natural_tell() -> bool:
+	return true

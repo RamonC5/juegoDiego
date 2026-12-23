@@ -25,7 +25,7 @@ para dejar libre la ruta de lianas. [Ficha v2](dinamicas/acabado_mecanismos_bosq
 
 [Especificación v2](specs/gameplay/01-bosque-fauna-v2.md) · [Ficha](dinamicas/fauna_inteligente_bosque_v2.json) · [Alcance anatómico](dinamicas/alcance_anatomico_bosque.json) · [Resultados y pendientes](pruebas/bosque-fauna-inteligente/RESULTADOS.md). Cinco especies con decisiones, alcance físico por talla y lengua desde la boca; mantiene el reparto y las rutas. Revisión en rama, sin fusionar.
 
-## Bosque y Ruinas · persecución reactiva (23-12-2026)
+## Fauna normal · persecución reactiva (23-12-2026)
 
 La persecución es locomoción física y reactiva, no el vaivén A–B
 con la bandera de detección activada. La criatura aprovecha su
@@ -41,7 +41,13 @@ lee en el cuerpo, sin dianas ni trazas anticipadas.
 [Ruinas](specs/gameplay/03-ruinas-fauna-v3.md) ·
 [Diagnóstico v4](pruebas/fauna-persecucion-reactiva/RESULTADOS.md) ·
 [Diagnóstico v5, velocidad y continuidad](pruebas/fauna-persecucion-v5/RESULTADOS.md).
-Esta revisión no cambia otros biomas, jefes o controles.
+Ampliación independiente a los cinco biomas restantes solicitados:
+[Hielo](specs/gameplay/04-hielo-fauna-v5.md) ·
+[Cristal](specs/gameplay/05-cristal-fauna-v5.md) ·
+[Pantano](specs/gameplay/06-pantano-fauna-v5.md) ·
+[Cielo](specs/gameplay/07-cielo-fauna-v5.md) ·
+[Volcán](specs/gameplay/08-volcan-fauna-v5.md).
+Costa de Coral, jefes, terreno y controles quedan fuera de alcance.
 
 ## Identidad jugable de los ocho mundos · 0.35
 

@@ -313,6 +313,12 @@ func _spawn_enemy(index: int) -> ForestEnemy:
 			native = load("res://game/features/enemies/fauna/swamp_enemy.gd").new()
 			native.design = load("res://game/features/enemies/fauna/swamp_fauna_plan.gd").profile(self, index,
 				BIG_FAUNA.profile(self, index, design))
+		elif _authored_campaign and DEFINITION.world_id == "world_04" and DEFINITION.level_number in [1, 2, 3]:
+			native = load("res://game/features/enemies/fauna/ice_enemy.gd").new()
+			native.design = BIG_FAUNA.profile(self, index, design)
+		elif _authored_campaign and DEFINITION.world_id == "world_08" and DEFINITION.level_number in [1, 2, 3]:
+			native = load("res://game/features/enemies/fauna/volcan_enemy.gd").new()
+			native.design = BIG_FAUNA.profile(self, index, design)
 		elif _authored_campaign and DEFINITION.world_id == "world_03" and DEFINITION.level_number in [1, 2, 3]:
 			native = load("res://game/features/enemies/fauna/ruins_enemy.gd").new()
 			native.design = load("res://game/features/enemies/fauna/ruins_fauna_plan.gd").profile(self, index,

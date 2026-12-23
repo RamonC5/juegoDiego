@@ -130,10 +130,10 @@ static func profile(stage: ForestStage, index: int, design: Dictionary) -> Dicti
 			"windup": maxf(1.13, float(result.windup)), "recovery": maxf(2.28, float(result.recovery)),
 			"speed": float(design.speed) * 0.9}, true)
 	if id == "resonajo":
-		result = result.merged({"warning": "Se agazapa y anuncia dos trayectorias de esquirlas, una baja y otra arqueada.",
+		result = result.merged({"warning": "Avanza preparando el cuerpo; suelta dos esquirlas separadas, una baja y otra alta.",
 			"counter": "Levanta los pies o retrocede fuera de ambas curvas. Sólo salen dos esquirlas."}, true)
 	if index == int(stage.get_meta(BIRD, -1)):
 		return result.merged({"echo_crossing": true, "windup": 1.14, "recovery": 2.40,
-			"warning": "El pulso inferior hace desplegar las alas: la línea indica hacia dónde cruzará.",
+			"warning": "El pulso inferior hace desplegar las alas antes del cruce.",
 			"counter": "Espera su cruce y salta a la figura que acaba de elevarse. La recepción queda libre."}, true)
 	return result

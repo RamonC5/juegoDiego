@@ -1,4 +1,4 @@
-extends BiomeEnemy
+extends "res://game/features/enemies/fauna/reactive_biome_enemy.gd"
 ## Solamente las aventuras del Pantano. El cuerpo que sale del fango no
 ## puede tocar, bloquear ni recibir un pisotón hasta que termina de emerger.
 ## Las Turbionas conservan su ataque de torpedo, anunciado ahora desde la
@@ -12,7 +12,6 @@ const DOCK_GRACE := 0.42
 const WATER_WARNING := 1.18
 const SURFACE_WARNING := 1.25
 const SURFACE_DURATION := 0.96
-const SURFACE_PATH_STEPS := 16
 const WATER_COLOR := Color("d9e8ca")
 const MUD_COLOR := Color("e8d2a2")
 const DARK := Color("30443be6")
@@ -27,6 +26,7 @@ var _water_channel: RootSwamp
 var _body_mask := 1
 var _dock_age := 0.0
 var _supported_by_raft := false
+var _supported_on_refuge := false
 var _emergence_grace := 0.0
 var _water_ripple := 0.0
 var _water_ripple_clock := 0.0
@@ -86,12 +86,28 @@ func _real_raft_support() -> bool:
 	return false
 
 
-func _water_surface_y() -> float:
+func _real_refuge_support() -> bool:
+	if not player.is_on_floor():
+		return false
+	for i in player.get_slide_collision_count():
+		var hit := player.get_slide_collision(i)
+		if hit.get_normal().y > -0.65:
+			continue
+		var support := hit.get_collider() as Node
+		if support != null and support.get_parent() is RootSwamp:
+			if support.name in [&"RaizDelRemanso", &"RaizDelRaudal", &"RaizDeAmarre", &"RaizAntesDelRaudal"] or String(support.name).begins_with("RaizBajaDeSocorro"):
+				return true
+	return false
+
+
+func _water_surface_at(x: float) -> float:
 	if not is_instance_valid(_water_channel):
 		return _home_global.y - 100.0
-	if _water_channel.has_method("water_surface"):
-		return float(_water_channel.call("water_surface"))
-	return _water_channel.global_position.y + RootSwamp.MUD_LINE
+	return _water_channel.water_surface_at(x)
+
+
+func _water_surface_y() -> float:
+	return _water_surface_at(global_position.x)
 
 
 func _mud_is_exposed() -> bool:
@@ -115,6 +131,8 @@ func _hide_in_mud() -> void:
 	remaining = 0.0
 	_attacks.clear()
 	_trace.clear()
+	reactive_seen = false
+	reactive_memory = 0.0
 	collision_mask = 0
 	set_collision_layer_value(3, false)
 	_stomp.enabled = false
@@ -161,8 +179,6 @@ func _advance_mud(delta: float) -> void:
 		_entrance_running = true
 		_entrance_side = 1.0 if player.global_position.x < point.x else -1.0
 		_direction = -_entrance_side
-		var stage := get_parent() as ForestStage
-		stage.hint_requested.emit("¡Burbujea el barro! Espera a que salga Lodolapo o salta a una raíz.")
 	if mud_state != MudState.EMERGING:
 		return
 	entrance_progress = minf(1.0, entrance_progress + delta / MUD_WARNING)
@@ -190,6 +206,7 @@ func _advance_mud(delta: float) -> void:
 func reset_awareness() -> void:
 	super.reset_awareness()
 	_supported_by_raft = false
+	_supported_on_refuge = false
 	_dock_age = 0.0
 	_swim_start = Vector2.ZERO
 	_swim_end = Vector2.ZERO
@@ -214,7 +231,7 @@ func _tick_entrance(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if not active or not is_instance_valid(player):
 		return
-	var close := absf(player.global_position.x - _home_global.x) < SIMULATION_RANGE
+	var close := absf(player.global_position.x - global_position.x) < SIMULATION_RANGE
 	if not close and _mud_hunter:
 		if mud_state != MudState.HIDDEN:
 			_hide_in_mud()
@@ -226,23 +243,23 @@ func _physics_process(delta: float) -> void:
 		else:
 			_dock_age = maxf(0.0, _dock_age - delta)
 		_supported_by_raft = supported
+		_supported_on_refuge = _real_refuge_support()
 		_emergence_grace = maxf(0.0, _emergence_grace - delta)
 	if _mud_hunter and (mud_state != MudState.EXPOSED or not _mud_is_exposed()):
 		_advance_mud(delta)
 		return
-	if action == Action.TELL:
-		var cue_lost := not _point_visible(_cue_point()) or not _point_visible(_player_center())
-		if _surface_attack:
-			cue_lost = cue_lost or not _point_visible(_surface_peak - Vector2(0, _height * 0.45))
-		if cue_lost or _raft_blocks_attack():
-			_recover()
-	if _raft_blocks_attack() and action == Action.STRIKE:
+	# El encuadre no reinicia la percepción adquirida: el motor reactivo
+	# conserva la persecución hasta pérdida de LOS. Un golpe sí termina
+	# si Diego consigue el resguardo real de las tablas.
+	if (action == Action.STRIKE or action == Action.TELL) and _raft_blocks_attack():
 		_recover()
 	super._physics_process(delta)
 	if is_instance_valid(_water_channel):
 		if action == Action.ROAM:
 			_surface_attack = false
 		_update_water_pose()
+		if action == Action.TELL:
+			queue_redraw()
 		# Dibujar una estela de reposo barata solo cerca de la cámara; no
 		# redibujar todos los canales largos con cada paso físico.
 		var water_effect := close and _point_visible(_cue_point(), 60.0)
@@ -264,7 +281,7 @@ func _cue_point() -> Vector2:
 func _raft_blocks_attack() -> bool:
 	# La madera protege de las amenazas SUMERGIDAS. Los que vuelan o
 	# atacan desde la orilla conservan su golpe anunciado. La variante
-	# saltadora también puede impactar el carril aéreo que ha señalado.
+	# saltadora también puede impactar al salir físicamente de la lámina.
 	return _supported_by_raft and (_mud_hunter or (is_instance_valid(_water_channel) and not _surface_attack))
 
 
@@ -272,30 +289,132 @@ func _on_dock_grace() -> bool:
 	return not _supported_by_raft and _dock_age > 0.0 and not _surface_attack
 
 
+# El refugio y las raíces son apoyos de descanso, no terreno de caza de
+# las criaturas acuáticas. La fauna terrestre tampoco baja a un cauce para
+# perseguir un objetivo que realmente está separado por agua.
+func _channel_bounds() -> Vector2:
+	return Vector2(_water_channel.near_bank.x + _half_width + 12.0,
+		_water_channel.far_bank.x - _half_width - 12.0)
+
+
+func _can_surface_now() -> bool:
+	return _can_surface and _supported_by_raft and _water_channel.raft.carries(player) \
+		and absf(_water_channel.speed) >= 70.0
+
+
+func _reactive_target_allowed(at: Vector2) -> bool:
+	if not super._reactive_target_allowed(at) or _on_dock_grace() or _supported_on_refuge:
+		return false
+	if _mud_hunter:
+		return mud_state == MudState.EXPOSED and _mud_is_exposed() and not _supported_by_raft
+	if not is_instance_valid(_water_channel):
+		return true
+	if at.x <= _water_channel.near_bank.x + 82.0 or at.x >= _water_channel.far_bank.x - 82.0:
+		return false
+	if _supported_by_raft:
+		return _can_surface and _water_channel.raft.carries(player)
+	return at.y >= _water_surface_at(at.x) + 3.0
+
+
+func _reactive_line_of_sight(from: Vector2, to: Vector2) -> bool:
+	if not is_instance_valid(_water_channel) or not _can_surface or not _supported_by_raft or to.y >= from.y:
+		return _clear(from, to)
+	# La Turbiona saltadora percibe la estela y el movimiento de SU tronco
+	# por debajo de las tablas; el tronco no se vuelve transparente para
+	# daño ni para otra criatura. Raíces, roca y compuerta conservan LOS.
+	var query := PhysicsRayQueryParameters2D.create(from, to, TERRAIN_MASK)
+	query.exclude = [get_rid(), _water_channel.raft.get_rid()]
+	return get_world_2d().direct_space_state.intersect_ray(query).is_empty()
+
+
+func _reactive_speed() -> float:
+	# La talla varía el alcance del gesto y la aceleración, no el daño.
+	match kind:
+		"lodolapo": return 300.0 if _height < 60.0 else 265.0
+		"raizanco": return 280.0 if _height < 80.0 else 240.0
+		"nenuflig": return 350.0
+		"turbiona": return 335.0
+		"cascarisco": return 280.0 if _height < 60.0 else 250.0
+	return super._reactive_speed()
+
+
+func _reactive_body_span() -> Vector2:
+	return _channel_bounds() if is_instance_valid(_water_channel) else super._reactive_body_span()
+
+
+func _reactive_ground_step(face: float, advance: float) -> bool:
+	if not super._reactive_ground_step(face, advance):
+		return false
+	if absf(face) < 0.001 or not is_on_floor():
+		return true
+	var probe := global_position + Vector2(face * (_half_width + advance + 8.0), -18.0)
+	var query := PhysicsRayQueryParameters2D.create(probe, probe + Vector2(0, 48.0), TERRAIN_MASK)
+	query.exclude = [get_rid()]
+	var floor_hit := get_world_2d().direct_space_state.intersect_ray(query)
+	var support := floor_hit.get("collider") as Node
+	if support is ForestMovingPlatform and (support.is_ferry or String(support.definition.platform_id).begins_with("pantano_")):
+		return false
+	if support != null and support.get_parent() is RootSwamp and String(support.name).begins_with("Raiz"):
+		return false
+	return true
+
+
+func _reactive_air_goal(target: Vector2) -> Vector2:
+	if not is_instance_valid(_water_channel):
+		# Nenúflig persigue por su carril aéreo, dejando un paso libre
+		# bajo sus alas. Un pie de vuelo demasiado cercano bloqueaba
+		# físicamente la carrera: el niño quedaba inmóvil al pie de la
+		# escalera de llave por el cuerpo que continuaba persiguiendo.
+		# Volar por encima no impide orientar la ráfaga hacia el torso.
+		var goal := super._reactive_air_goal(target)
+		if kind == "nenuflig":
+			goal.y = minf(goal.y, position.y + target.y - global_position.y - 133.0)
+		return goal
+	var bounds := _channel_bounds()
+	var x := target.x
+	if _can_surface_now() and reactive_seen:
+		# Aproxima el pez por delante del tronco, sin salir aún del agua
+		# ni colocar un cuerpo sólido justo debajo del pie del jugador.
+		x = target.x + signf(_water_channel.speed) * 196.0
+	else:
+		x -= signf(target.x - global_position.x) * minf(63.0, absf(target.x - global_position.x))
+	x = clampf(x, bounds.x, bounds.y)
+	var depth := _water_surface_at(x) + _height + 17.0
+	return position + Vector2(x, clampf(target.y - 44.0 + _height * 0.53, depth, maxf(depth, _home_global.y + 32.0))) - global_position
+
+
 func _surface_target() -> Vector2:
-	if not _can_surface or not _supported_by_raft or not is_instance_valid(_water_channel) \
-			or not _water_channel.raft.carries(player) or player.dead or player.celebrating:
+	if not _can_surface_now():
 		return Vector2.INF
 	var speed := _water_channel.speed
-	if absf(speed) < 70.0:
-		return Vector2.INF
-	var direction := signf(speed)
+	var face := signf(speed)
 	var x := player.global_position.x
-	var ahead := (global_position.x - x) * direction
-	# No saltar saliendo directamente bajo los pies: todo el arco queda
-	# delante del jugador que se frena al ver el agua moverse. El aviso
-	# se produce en travesía, no justo encima del amarre.
-	if ahead < 145.0 or ahead > 380.0:
+	var ahead := (global_position.x - x) * face
+	if ahead < 128.0 or ahead > 380.0:
 		return Vector2.INF
-	# El tronco todavía está acelerando al entrar en el corredor. Una
-	# proa sostenida ronda 190–220 px/s; apuntar a lo que alcanzará, no
-	# a su primer instante de salida (que deja el arco detrás del avance).
-	var next := clampf(x + direction * clampf(maxf(absf(speed), 180.0) * 1.64 + 66.0, 205.0, 375.0),
+	# Solo en la suelta se compromete este arco de salto. Usa dirección
+	# y velocidad del tronco observadas EN ESE INSTANTE, jamás sus mandos.
+	var next := clampf(x + face * clampf(absf(speed) * (SURFACE_DURATION * 0.5) + 18.0, 88.0, 170.0),
 		_water_channel.near_bank.x + 132.0, _water_channel.far_bank.x - 132.0)
-	if (next - x) * direction < 175.0 or absf(next - global_position.x) > 225.0:
+	if (next - x) * face < 82.0 or absf(next - global_position.x) > 225.0:
 		return Vector2.INF
-	var peak := Vector2(next, _water_surface_y() - 34.0)
+	var peak := Vector2(next, _water_surface_at(next) - 34.0)
 	return peak if _point_visible(peak - Vector2(0, _height * 0.5)) else Vector2.INF
+
+
+func _reactive_can_prepare() -> bool:
+	# La pausa física del tronco durante la carga es la salida justa:
+	# cancelar el golpe, no la locomoción ni la información adquirida.
+	if action == Action.TELL and _surface_attack and not _can_surface_now():
+		return false
+	return super._reactive_can_prepare()
+
+
+func _reactive_cancel() -> void:
+	var braked := _surface_attack and action == Action.TELL and not _can_surface_now()
+	super._reactive_cancel()
+	if braked:
+		_rest = maxf(_rest, 3.8)
 
 
 func _eligible() -> bool:
@@ -307,38 +426,49 @@ func _eligible() -> bool:
 		return false
 	if is_instance_valid(_water_channel):
 		if _supported_by_raft:
-			return _surface_target().is_finite()
-		var surface := _water_surface_y()
-		if _player_center().y < surface + 3.0 or player.global_position.x < _water_channel.near_bank.x \
-				or player.global_position.x > _water_channel.far_bank.x:
+			return reactive_seen and _reactive_reaction_left <= 0.0 and _reactive_can_prepare() and _surface_target().is_finite()
+		if not _reactive_target_allowed(_player_center()):
 			return false
 	return super._eligible()
-
-
-func _follow_between_attacks() -> bool:
-	return not _raft_blocks_attack() and not _on_dock_grace() and _point_visible(_source()) and super._follow_between_attacks()
 
 
 func _begin_tell() -> void:
 	super._begin_tell()
 	if is_instance_valid(_water_channel):
 		water_warning_count += 1
-		var peak := _surface_target()
-		_surface_attack = peak.is_finite()
+		_surface_attack = _can_surface_now()
 		duration = maxf(SURFACE_WARNING if _surface_attack else WATER_WARNING, duration)
 		remaining = duration
-		_swim_start = global_position
-		var lo := _water_channel.near_bank.x + _half_width + 12.0
-		var hi := _water_channel.far_bank.x - _half_width - 12.0
 		if _surface_attack:
 			surface_warning_count += 1
-			_surface_peak = peak
+		# Mientras prepara, no existe ningún carril comprometido. Las
+		# burbujas siguen únicamente al cuerpo que las produce.
+		_swim_start = global_position
+		_swim_end = Vector2.ZERO
+		_surface_peak = Vector2.ZERO
+
+
+func _reactive_commit_plan() -> bool:
+	if not super._reactive_commit_plan():
+		return false
+	if not is_instance_valid(_water_channel):
+		return true
+	var bounds := _channel_bounds()
+	_swim_start = global_position
+	if _surface_attack:
+		var peak := _surface_target()
+		if not peak.is_finite():
+			return false
+		_surface_peak = peak
+		_turn = signf(peak.x - global_position.x)
+		if is_zero_approx(_turn):
 			_turn = signf(_water_channel.speed)
-			_direction = _turn
-			_swim_end = Vector2(clampf(peak.x + _turn * 78.0, lo, hi), _swim_start.y)
-			(get_parent() as ForestStage).hint_requested.emit("¡Turbiona salta delante del tronco! Frena y deja que vuelva al agua, o salta por encima.")
-		else:
-			_swim_end = Vector2(clampf(_swim_start.x + _turn * float(design.reach), lo, hi), _swim_start.y)
+		_direction = _turn
+		_swim_end = Vector2(clampf(peak.x + signf(_water_channel.speed) * 78.0, bounds.x, bounds.y), _swim_start.y)
+	else:
+		var end_x := clampf(_swim_start.x + _turn * float(design.reach), bounds.x, bounds.y)
+		_swim_end = Vector2(end_x, maxf(_swim_start.y, _water_surface_at(end_x) + _height + 15.0))
+	return absf(_swim_end.x - _swim_start.x) > 20.0 or _surface_attack
 
 
 func _begin_strike() -> void:
@@ -357,16 +487,67 @@ func _surface_path(u: float) -> Vector2:
 	return Vector2(x, lerpf(_swim_start.y, _surface_peak.y, sin(PI * u)))
 
 
+func _horizontal_origin() -> Vector2:
+	if kind == "lodolapo":
+		var mouth := _visual.mouth_socket_world()
+		if mouth.is_finite():
+			mouth.x = global_position.x + _turn * absf(mouth.x - global_position.x)
+			return mouth
+		return global_position + Vector2(_turn * _half_width * 0.88, -_height * 0.61)
+	return super._horizontal_origin()
+
+
+func _run_strike(delta: float) -> void:
+	if kind != "lodolapo":
+		super._run_strike(delta)
+		return
+	_hold(delta)
+	var u := clampf(1.0 - remaining / duration, 0.0, 1.0)
+	var root := _horizontal_origin()
+	var fraction := smoothstep(0.0, 0.28, u) * (1.0 - smoothstep(0.67, 1.0, u))
+	var tip := _clip(root, root.lerp(_locked_lateral_tip, fraction))
+	var curve := _forest_tongue_curve(root, tip)
+	_trace.clear()
+	for sample in curve:
+		_trace.append(to_local(sample))
+	if not _struck and u > 0.1:
+		for i in range(1, curve.size()):
+			if _hit_point(curve[i-1], curve[i], 20.0, root):
+				_struck = true
+				break
+
+
+func _throw(attack: String) -> void:
+	# La ráfaga recta y el terrón parabólico nacen del gesto actual;
+	# después de emitirse conservan velocidad y gravedad.
+	if attack not in ["gust", "puff"]:
+		super._throw(attack)
+		return
+	var origin := _source() + Vector2(_turn * 15.0, -4.0)
+	var socket := _visual.throw_socket_world()
+	if socket.is_finite():
+		socket.x = global_position.x + _turn * absf(socket.x - global_position.x)
+		origin = socket
+	var aim := aimed_at - origin
+	if attack == "gust":
+		var vector := Vector2(_turn, clampf(aim.y / (absf(aim.x) + 30.0), -0.72, 0.72)).normalized()
+		_add_projectile(origin, vector * 225.0, 0.0, 1.02, 16.0)
+	else:
+		var trip := clampf(absf(aim.x) / 215.0, 0.46, 0.90)
+		var launch := Vector2(clampf(aim.x / trip, -235.0, 235.0), clampf(aim.y / trip - 230.0 * trip, -285.0, -85.0))
+		_add_projectile(origin, launch, 460.0, 1.07, 15.0)
+
+
 func _body_strike(attack: String, u: float, delta: float) -> void:
 	if attack != "torpedo" or not is_instance_valid(_water_channel):
 		super._body_strike(attack, u, delta)
 		return
-	# La línea del aviso y la barrida se calculan con el mismo destino
-	# fijado (el jugador puede salir de ella). Mantiene el pez en el agua.
+	# La barrida usa únicamente el compromiso de STRIKE y el jugador
+	# puede salir de ella. El torpedo normal no sale de la superficie.
 	var before := _source()
 	var goal := to_local(_surface_path(u) if _surface_attack else _swim_start.lerp(_swim_end, u)) + position
 	if not _surface_attack:
-		goal.y = maxf(goal.y, _water_surface_y() + _height + 15.0)
+		goal.y = maxf(goal.y, _water_surface_at(goal.x) + _height + 15.0)
 	_travel_air(goal, 710.0 if _surface_attack else 670.0, delta)
 	if not _struck:
 		_struck = _hit_point(before, _source(), maxf(25.0, _half_width + 7.0), _source())
@@ -374,13 +555,15 @@ func _body_strike(attack: String, u: float, delta: float) -> void:
 
 func _recover() -> void:
 	super._recover()
-	if _surface_attack:
+	if _surface_attack and _surface_peak != Vector2.ZERO:
 		# El jugador que frenó tiene tiempo de reemprender toda la travesía
 		# sin otro salto encadenado. El pez se sumerge de verdad al recuperarse.
 		remaining = maxf(remaining, 3.8)
+	else:
+		_surface_attack = false
 
 
-func _reposition(delta: float) -> void:
+func _reactive_recovery_motion(delta: float) -> void:
 	if _surface_attack and is_instance_valid(_water_channel):
 		var deck := _water_channel.raft
 		var range_x := deck.definition.width * 0.5 + _half_width + 10.0
@@ -402,7 +585,7 @@ func _reposition(delta: float) -> void:
 				_travel_air(to_local(Vector2(global_position.x, _water_surface_y() + _height + 18.0)) + position, 235.0, delta)
 			remaining = maxf(remaining, 0.3)
 			return
-	super._reposition(delta)
+	super._reactive_recovery_motion(delta)
 
 
 func _update_water_pose() -> void:
@@ -413,7 +596,7 @@ func _update_water_pose() -> void:
 	_visual.modulate = Color(0.70, 0.86, 0.74, 0.96) if exposed else Color(0.27, 0.43, 0.39, 0.22)
 	var clear := not _contact.overlaps_body(player) and global_position.distance_to(player.global_position) > _half_width + 12.0
 	# El cuerpo de patrulla oculto no bloquea, no pisa y no recibe tiros;
-	# la barrida física calculada sí puede impactar después de su aviso.
+	# la barrida física comprometida sí puede impactar después de su gesto.
 	var deck := _water_channel.raft
 	var under_deck := _supported_by_raft and absf(global_position.x - deck.global_position.x) < deck.definition.width * 0.5 + _half_width \
 		and global_position.y - _stomp_height > deck.global_position.y - 16.0
@@ -442,6 +625,9 @@ func defeat_by_mount(mouth: Vector2) -> bool:
 
 
 func _hit_point(from: Vector2, to: Vector2, radius: float, source: Vector2) -> bool:
+	if is_instance_valid(_water_channel) and _player_center().y < _water_surface_at(_player_center().x) + 3.0 \
+			and (not _surface_attack or action != Action.STRIKE or source.y >= _water_surface_y()):
+		return false
 	if not _point_visible(source) or not _point_visible(_player_center()) or _raft_blocks_attack() or _on_dock_grace() \
 			or _emergence_grace > 0.0 or (_mud_hunter and mud_state != MudState.EXPOSED):
 		return false
@@ -451,7 +637,9 @@ func _hit_point(from: Vector2, to: Vector2, radius: float, source: Vector2) -> b
 func _check_contact() -> void:
 	if not _raft_blocks_attack() and not _on_dock_grace() and _emergence_grace <= 0.0 and _point_visible(_source()) \
 			and (not _mud_hunter or mud_state == MudState.EXPOSED) \
-			and (not is_instance_valid(_water_channel) or _water_body_visible):
+			and (not is_instance_valid(_water_channel) or (_water_body_visible and \
+				(_player_center().y >= _water_surface_at(_player_center().x) + 3.0 or \
+				(_surface_attack and action == Action.STRIKE and _source().y < _water_surface_y())))):
 		super._check_contact()
 
 
@@ -464,36 +652,16 @@ func _draw() -> void:
 			# cuerpo que hay debajo avanza hacia arriba. Geometría y no color.
 			_draw_burble(to_local(_home_global), entrance_progress, 1.0, MUD_COLOR)
 		return
+	if kind == "lodolapo" and action == Action.STRIKE and _trace.size() >= 2:
+		FOREST_TONGUE_ART.draw_strike(self, _trace, clampf(_height * 0.25, 10.0, 16.0), design.color)
+		return
 	if is_instance_valid(_water_channel):
 		if _water_effect_live and action == Action.ROAM and _visual.modulate.a < 0.5:
 			var surface := to_local(Vector2(global_position.x, _water_surface_y()))
 			_draw_burble(surface, _water_ripple * 0.5, 0.53, WATER_COLOR)
 		if action == Action.TELL:
 			var u := 1.0 - remaining / maxf(duration, 0.001)
-			var a := to_local(Vector2(_swim_start.x, _water_surface_y()))
-			var b := to_local(Vector2(_swim_end.x, _water_surface_y()))
-			_draw_burble(a, u, 1.0, WATER_COLOR)
-			if _surface_attack:
-				var mark := to_local(Vector2(_surface_peak.x, _water_surface_y()))
-				_draw_burble(mark, u, 0.95, WATER_COLOR)
-				# Arco del centro físico del pez, no una flecha hacia el
-				# jugador. El agua empieza a moverse en las dos posiciones.
-				var path := PackedVector2Array()
-				for step in range(SURFACE_PATH_STEPS + 1):
-					path.append(to_local(_surface_path(float(step) / SURFACE_PATH_STEPS) - Vector2(0, _height * 0.53)))
-				for step in range(1, path.size()):
-					if step % 2 == 0:
-						draw_line(path[step - 1], path[step], DARK, 6.0, true)
-						draw_line(path[step - 1], path[step], WATER_COLOR, 2.8, true)
-				return
-			draw_dashed_line(a + Vector2(0, -4.0), b + Vector2(0, -4.0), DARK, 6.0, 12.0, true, true)
-			draw_dashed_line(a + Vector2(0, -4.0), b + Vector2(0, -4.0), WATER_COLOR, 2.8, 12.0, true, true)
-			var tip := b + Vector2(0, -4.0)
-			var arrow := PackedVector2Array([tip - Vector2(_turn * 11.0, 6.0), tip, tip + Vector2(-_turn * 11.0, 6.0)])
-			draw_polyline(arrow, DARK, 6.0, true)
-			draw_polyline(arrow, WATER_COLOR, 2.8, true)
-			# No dibujar una segunda trayectoria inventada por el aviso genérico.
-			return
+			_draw_burble(to_local(Vector2(global_position.x, _water_surface_y())), u, 1.0, WATER_COLOR)
 	super._draw()
 
 

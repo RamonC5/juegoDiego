@@ -1,7 +1,6 @@
-extends BiomeEnemy
-## En el cristal sólo empieza un peligro que Diego puede leer en cámara.
-## Las trazas del aviso y del recorrido usan los mismos puntos físicos,
-## no el color de una nota ni un sonido para indicar la próxima amenaza.
+extends "res://game/features/enemies/fauna/reactive_biome_enemy.gd"
+## Cristal v5: persecución por contacto visual y ataque comprometido al
+## salir; la resonancia del puente sigue siendo un evento del escenario.
 const PLAN := preload("res://game/features/enemies/fauna/crystal_fauna_plan.gd")
 const PATH_STEPS := 16
 const PULSE_STEPS := 20
@@ -20,7 +19,6 @@ var echo_crossings := 0
 var echo_warnings := 0
 var _echo_perch := Vector2.ZERO
 var _echo_pending := 0.0
-var _echo_first_hint := false
 var _entry_grace := 0.0
 var _body_path := PackedVector2Array() # posiciones globales de los pies
 var _pulse_origin := Vector2.ZERO
@@ -30,11 +28,12 @@ var _volley_origin := Vector2.ZERO
 var _volley_launches: Array[Vector2] = []
 var _volley_paths: Array[PackedVector2Array] = []
 var _volley_emitted := 0
-var _visibility_cancels := 0
+var _receiver_lanes: Array[Rect2] = []
 
 
 func _ready() -> void:
 	super._ready()
+	_cache_receiver_lanes()
 	if not bool(design.get("echo_crossing", false)):
 		return
 	_echo_perch = _home
@@ -75,7 +74,117 @@ func _eligible() -> bool:
 
 
 func _follow_between_attacks() -> bool:
-	return not _echo_bird() and _point_visible(_source()) and super._follow_between_attacks()
+	# La patrulla antigua no añade un sesgo de 30px hacia Diego.
+	# La persecución reactiva se ejecuta por separado.
+	return false
+
+
+func _reactive_scripted() -> bool:
+	return _echo_bird()
+
+
+func _reactive_speed() -> float:
+	var speed := 0.0
+	match kind:
+		"geodin": speed = 305.0
+		"pulsarra": speed = 248.0
+		"prismaleta": speed = 320.0
+		"resonajo": speed = 270.0
+		"esquirlin": speed = 285.0
+		_: speed = 250.0
+	if design.get("crystal_size_rank") == &"mediano" or _big_tactic == &"faceta":
+		speed *= 0.92
+	return speed
+
+
+func _reactive_can_prepare() -> bool:
+	return _entry_grace <= 0.0 and not _echo_bird() and super._reactive_can_prepare()
+
+
+func _reactive_observe() -> bool:
+	# La recepción no se convierte en arena. Una esquirla ya lanzada
+	# conserva su física: esta restricción sólo decide nuevas cazas,
+	# no vuelve invulnerable a Diego al entrar en una zona.
+	if is_instance_valid(player) and _receiver_protected(player.global_position):
+		return false
+	return super._reactive_observe()
+
+
+func _cache_receiver_lanes() -> void:
+	# Las recepciones son puzles de equilibrio, no arenas: los enemigos
+	# ordinarios pueden acechar desde la orilla, pero no interrumpir el
+	# contacto requerido ni ocupar el espacio de salto de una placa.
+	var stage := get_parent() as ForestStage
+	if stage != null:
+		for bridge in stage.bridges:
+			var width := bridge.definition.bridge_rect.size.x
+			var zone := Rect2(bridge.global_position - Vector2(_half_width + 16.0, 226.0),
+				Vector2(width + 2.0 * (_half_width + 16.0), 270.0))
+			_receiver_lanes.append(zone)
+		# La estación elevada exige completar una secuencia sobre
+		# peldaños. La fauna aérea no ocupa el volumen inmediatamente
+		# encima de esas repisas; el pasillo inferior sigue jugable.
+		# Se deduce de los apoyos y las losas de la escena, sin X fijas.
+		for station in stage.throw_targets:
+			if not station.has_method("_play_note"):
+				continue
+			if station.global_position.y >= 555.0:
+				# Dos placas contiguas requieren detenerse entre ellas.
+				# Reservar su área física y margen del cuerpo/ataque,
+				# no la calle de combate que conduce hasta ellas.
+				var margin := _half_width + 108.0
+				_receiver_lanes.append(Rect2(station.global_position - Vector2(margin, 130.0),
+					Vector2(76.0 + margin * 2.0, 156.0)))
+				continue
+			for slab in stage.DEFINITION.raised_platforms:
+				var lip := stage.to_global(slab.position)
+				var gap := station.global_position - lip
+				if gap.x < -slab.size.x - 100.0 or gap.x > 690.0 or gap.y > 55.0:
+					continue
+				var lane := Rect2(lip - Vector2(_half_width + 16.0, 155.0),
+					Vector2(slab.size.x + 2.0 * (_half_width + 16.0), 180.0))
+				if not _receiver_lanes.has(lane):
+					_receiver_lanes.append(lane)
+
+
+func _receiver_protected(at: Vector2) -> bool:
+	for lane in _receiver_lanes:
+		if lane.has_point(at):
+			return true
+	return false
+
+
+func _reactive_ground_step(face: float, advance: float) -> bool:
+	var next := global_position + Vector2(face * advance, 0)
+	return (not _receiver_protected(next) or _receiver_protected(global_position)) and super._reactive_ground_step(face, advance)
+
+
+func _reactive_air_steer(goal: Vector2, speed: float, delta: float, accel: float = 1200.0) -> void:
+	if not _receiver_protected(global_position):
+		var next := global_position + (goal - position).limit_length(speed * delta + 2.0)
+		var inertial := global_position + velocity * delta
+		if _receiver_protected(next) or _receiver_protected(inertial):
+			velocity = Vector2.ZERO
+			return
+	super._reactive_air_steer(goal, speed, delta, accel)
+
+
+func _reactive_air_goal(target: Vector2) -> Vector2:
+	# Pulsarra se aproxima a la altura de Diego para resonar; Prismaleta
+	# conserva espacio encima para plegar las alas y picar en diagonal.
+	var offset := 105.0 if kind == "pulsarra" else 122.0
+	var desired := super._reactive_air_goal(target)
+	if kind in ["prismaleta", "pulsarra"]:
+		# La altura permite pasar por debajo y concede espacio al
+		# picado / onda. No huir lateralmente de Diego durante el
+		# gesto como si un radio invisible los uniera.
+		var gap := target.x - global_position.x
+		desired.x = position.x + gap - signf(gap) * (22.0 if kind == "prismaleta" else 25.0)
+	desired.y = clampf(position.y + target.y - global_position.y - offset, _home.y - 95.0, _home.y + 105.0)
+	var next := global_position + (desired - position).limit_length(18.0)
+	if _receiver_protected(next) and not _receiver_protected(global_position):
+		return position
+	return desired
 
 
 func _tick_entrance(delta: float) -> void:
@@ -113,34 +222,40 @@ func _physics_process(delta: float) -> void:
 				and _local_turn_available():
 			_echo_pending = 0.0
 			_begin_tell()
-	if action == Action.TELL and (not _point_visible(_source()) or not _point_visible(_player_center())):
-		_visibility_cancels += 1
+	if _echo_bird() and action == Action.TELL and (not _point_visible(_source()) or not _point_visible(_player_center())):
 		_recover()
 	super._physics_process(delta)
 
 
 func _begin_tell() -> void:
 	super._begin_tell()
-	# Detener el pie antes de fijar la salida, incluido el deslizamiento
-	# de Geodín y la pequeña carrera de Resonajo. Nunca recalcular al girar Diego.
-	velocity.x = 0.0
-	if kind == "geodin" or kind == "prismaleta":
-		_lock_body_path()
-		if _body_path.size() < 3:
-			_recover()
-			return
-		if _echo_bird():
-			duration = maxf(1.14, duration)
-			remaining = duration
-			echo_warnings += 1
-			if not _echo_first_hint:
-				_echo_first_hint = true
-				(get_parent() as ForestStage).hint_requested.emit("Prismaleta cruza arriba. Espera o salta a la figura elevada para fijar el eco.")
-	elif kind == "pulsarra":
-		_pulse_origin = _source()
-		_set_ring(float(design.reach))
-	elif kind == "resonajo":
-		_plan_volley()
+	_body_path.clear()
+	_volley_paths.clear()
+	_pulse_contour.clear()
+	# El eco es la única excepción de locomoción: cruce ambiental
+	# de orilla a orilla. No se fabrica un carril antes de la salida.
+	if _echo_bird():
+		duration = maxf(1.14, duration)
+		remaining = duration
+		echo_warnings += 1
+
+
+func _reactive_commit_plan() -> bool:
+	if not super._reactive_commit_plan():
+		return false
+	match kind:
+		"geodin", "prismaleta":
+			_lock_body_path()
+			return _body_path.size() >= 3
+		"pulsarra":
+			_pulse_origin = _source()
+		"resonajo":
+			_plan_volley()
+		"esquirlin":
+			_locked_lateral_origin = _horizontal_origin()
+			_locked_lateral_tip = _clip(_locked_lateral_origin,
+				_locked_lateral_origin + _attack_ray(_locked_lateral_origin) * float(design.reach))
+	return true
 
 
 func _lock_body_path() -> void:
@@ -156,12 +271,15 @@ func _lock_body_path() -> void:
 		_direction = _turn
 		aimed_at = end - Vector2(0, _height * 0.53)
 	else:
-		var reach := minf(215.0, float(design.reach))
+		var reach := minf(240.0, float(design.reach))
 		if is_flyer():
-			end = origin + Vector2(_turn * minf(reach, 205.0), minf(reach * 0.52, 98.0))
+			var target_feet := aimed_at + Vector2(0, _height * 0.53)
+			var shift := target_feet - origin
+			end = origin + Vector2(clampf(shift.x + _turn * 36.0, -reach, reach),
+				clampf(shift.y + 18.0, 0.0, 120.0))
 		else:
 			var bounds := _ground_bounds()
-			var limit := minf(180.0, reach)
+			var limit := minf(220.0, reach)
 			var x := clampf(position.x + _turn * limit, bounds.x, bounds.y)
 			end = origin + Vector2(x - position.x, 0.0)
 	var previous := origin
@@ -179,6 +297,8 @@ func _lock_body_path() -> void:
 			# giro a través del foso o de una pared recién incorporada.
 			if not _supported(at) or not _can_approach_sanctuary(at):
 				break
+		if not _echo_bird() and (not _reactive_target_allowed(at) or _receiver_protected(at)):
+			break
 		var tr := global_transform
 		tr.origin = previous
 		if test_move(tr, at - previous, null, 0.02, false):
@@ -207,10 +327,19 @@ func _path_point(fraction: float) -> Vector2:
 
 
 func _begin_strike() -> void:
+	if _echo_bird():
+		if not _point_visible(_source()) or not _point_visible(_player_center()) 				or _inside_sanctuary(player.global_position):
+			_recover()
+			return
+		_lock_body_path()
 	if kind in ["geodin", "prismaleta"] and _body_path.size() < 3:
 		_recover()
 		return
 	super._begin_strike()
+	# Al comprometerse, enraizar la postura del lanzador y de la pinza
+	# en el punto físico desde el que salen el cristal y la articulación.
+	if kind in ["resonajo", "esquirlin"]:
+		velocity.x = 0.0
 	if kind == "geodin":
 		duration = CHARGE_SECONDS
 	elif kind == "prismaleta":
@@ -253,7 +382,7 @@ func _swept_body_hit(from: Vector2, to: Vector2) -> bool:
 	# al saltar sobre una cabeza; el sensor de pisotón conserva prioridad.
 	if not is_instance_valid(player) or player.dead or player.celebrating or _entry_grace > 0.0 \
 			or not _point_visible(_source()) or not _point_visible(_player_center()) \
-			or _inside_sanctuary(player.global_position):
+			or not _reactive_target_allowed(player.global_position):
 		return false
 	var body := get_child(0) as CollisionShape2D
 	var rectangle := body.shape as RectangleShape2D
@@ -322,11 +451,9 @@ func reset_awareness() -> void:
 	_volley_launches.clear()
 	_volley_emitted = 0
 	_echo_pending = 0.0
-	_echo_first_hint = false
 	_entry_grace = 0.0
 	echo_crossings = 0
 	echo_warnings = 0
-	_visibility_cancels = 0
 
 
 func _set_ring(radius: float) -> void:
@@ -356,7 +483,16 @@ func _pulse(attack: String, u: float) -> void:
 
 func _plan_volley() -> void:
 	_volley_origin = _source() + Vector2(_turn * 15.0, -4.0)
-	_volley_launches.assign([Vector2(_turn * 215.0, -48.0), Vector2(_turn * 205.0, -195.0)])
+	# Ajustar desde el cuerpo y observación más reciente; no predecir
+	# botones ni rectificar un objeto que ya está en el aire.
+	var dx := aimed_at.x - _volley_origin.x
+	var dy := aimed_at.y - _volley_origin.y
+	var flat_time := clampf(absf(dx) / 265.0, 0.24, 0.68)
+	var high_time := minf(0.94, flat_time + 0.26)
+	_volley_launches.assign([Vector2(_turn * clampf(absf(dx) / flat_time, 105.0, 325.0),
+		clampf(dy / flat_time - 0.5 * VOLLEY_GRAVITY * flat_time, -155.0, 44.0)),
+		Vector2(_turn * clampf(absf(dx) / high_time, 100.0, 295.0),
+		clampf(dy / high_time - 0.5 * VOLLEY_GRAVITY * high_time, -265.0, -195.0))])
 	_volley_paths.clear()
 	for launch in _volley_launches:
 		var path := PackedVector2Array([_volley_origin])
@@ -400,51 +536,22 @@ func _update_attack_drawing() -> void:
 func _draw() -> void:
 	super._draw()
 	if active and _pulse_live and _pulse_contour.size() > 2:
-		_draw_locked(_pulse_contour, false, false)
+		_draw_ring(_pulse_contour)
 
 
-func _draw_warning(attack: String, progress: float) -> void:
-	if kind in ["geodin", "prismaleta"] and _body_path.size() >= 2:
-		var centers := PackedVector2Array()
-		for at in _body_path:
-			centers.append(at - Vector2(0, _height * 0.53))
-		_draw_locked(centers, true, true)
-		return
-	if kind == "pulsarra" and _pulse_contour.size() > 2:
-		_draw_locked(_pulse_contour, true, false)
-		return
-	if kind == "resonajo" and not _volley_paths.is_empty():
-		# Reducir las muestras visuales sin perder la última colisión.
-		for curve in _volley_paths:
-			var compact := PackedVector2Array()
-			for i in range(0, curve.size(), 5):
-				compact.append(curve[i])
-			if not compact.is_empty() and compact[-1] != curve[-1]:
-				compact.append(curve[-1])
-			_draw_locked(compact, true, true)
-		return
-	super._draw_warning(attack, progress)
+func _natural_tell() -> bool:
+	# Tanto la criatura independiente como el murciélago del puente
+	# anticipan con anatomía y movimiento, no con interfaz táctica.
+	return true
 
 
-func _draw_locked(points: PackedVector2Array, dashed: bool, arrow: bool) -> void:
+func _draw_ring(points: PackedVector2Array) -> void:
+	# Únicamente la onda ya emitida: contorno visible del daño real,
+	# recortado por geometría. No simula la onda de una placa.
 	if points.size() < 2:
 		return
-	# Trazo oscuro y claro para mantener contraste en monocromo. No usa
-	# los tres glifos de una placa: distingue el peligro de la solución.
 	var line := PackedVector2Array()
 	for at in points:
 		line.append(to_local(at))
-	if dashed:
-		for i in range(1, line.size(), 2):
-			draw_line(line[i - 1], line[i], SHADOW, 6.0, true)
-			draw_line(line[i - 1], line[i], INK, 2.6, true)
-	else:
-		draw_polyline(line, SHADOW, 6.0, true)
-		draw_polyline(line, INK, 3.2, true)
-	if arrow and line[-1].distance_squared_to(line[-2]) > 0.01:
-		var tip := line[-1]
-		var back := tip.direction_to(line[-2]) * 13.0
-		var side := back.orthogonal() * 0.57
-		var signpost := PackedVector2Array([tip + back + side, tip, tip + back - side])
-		draw_polyline(signpost, SHADOW, 6.0, true)
-		draw_polyline(signpost, INK, 2.6, true)
+	draw_polyline(line, SHADOW, 6.0, true)
+	draw_polyline(line, INK, 3.2, true)
