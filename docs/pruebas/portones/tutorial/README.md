@@ -33,3 +33,14 @@ matriz de las 648 combinaciones y 144 órdenes, 86/86 acción,
 Total 17.158 comprobaciones positivas. No se toca el juego
 físico, llaves ni geometría; se mantienen las aserciones de cruce
 y apertura. Pendiente APK/CI de la nueva rama.
+
+### Action #426
+
+La suite histórica de prioridad de avisos seguía esperando un objetivo
+imperativo visible a 1280×720, precisamente retirado por la revisión
+aprobada. Se actualiza esa expectativa para exigir ausencia de órdenes
+en ambas resoluciones, manteniendo las otras aserciones de colocación,
+narrativa, pausa y premios. 48/48 a 30 y 48/48 a 60 local.
+Windows #426 terminó las aserciones de alcance de fauna y registró
+0xC0000005 al cerrar el proceso; se conserva el control del código
+de salida. Pendiente nueva Action.

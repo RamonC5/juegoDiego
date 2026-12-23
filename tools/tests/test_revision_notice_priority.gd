@@ -49,8 +49,8 @@ func _sample(world: int, seq: int) -> void:
 	var reward: Button = main.get("_reward_toast")
 	var goal_text: Label = main.get("_objective")
 	var phase_text: Label = main.get("_hud_title")
-	_check(phase_text.is_visible_in_tree() and goal_text.is_visible_in_tree() == (root.size.x >= 1100),
-		id + ": HUD compacto sin objetivo recortado y con el número de fase")
+	_check(phase_text.is_visible_in_tree() and not goal_text.is_visible_in_tree(),
+		id + ": HUD sin objetivo imperativo y con el número de fase")
 	# Enter from the actual spawn with movement. The campaign trail handles its
 	# own trigger and text; no synthetic banner or paused camera is painted.
 	hero.controls.set_virtual_axis(1.0)
