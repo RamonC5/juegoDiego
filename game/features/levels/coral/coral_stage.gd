@@ -165,6 +165,7 @@ func _install_route_dynamics() -> void:
 		wreck.intensity = spec[3]
 		wreck.pulsed = spec[4]
 		wreck.boarded = spec[5]
+		wreck.v9_rounded_boards = number==3 and has_meta(&"coral_v9_dive_spans") and wreck.boarded
 		wreck.controllable = number == 2 and _authored_campaign
 		# Una bodega de carga especial, no tres copias de la red.
 		wreck.cargo_rigged = wreck.controllable and is_equal_approx(original_x, 9840.0)
@@ -573,7 +574,8 @@ func _build_surface_coast() -> void:
 		outline.append(Vector2(span.y,1120.0))
 		outline.append(Vector2(span.x,1120.0))
 		var material: StringName = chapter.material
-		_relief_solid(outline,&"rock" if material==&"wood" else material,true,profile,chapter.id)
+		var joins:=Vector2(to_global(Vector2(span.x,0)).x,to_global(Vector2(span.y,0)).x)
+		_relief_solid(outline,&"rock" if material==&"wood" else material,true,profile,chapter.id,&"",joins)
 		var cliff := get_child(-1)
 		if material==&"wood":
 			# La cubierta tabloneada asienta sobre un malecón de piedra:
@@ -583,7 +585,7 @@ func _build_surface_coast() -> void:
 				trim.append(at-profile[0])
 			for i in range(profile.size()-1,-1,-1):
 				trim.append(profile[i]-profile[0]+Vector2(0,39))
-			cliff.add_child(_relief_painter.make(trim,&"wood",DEFINITION.level_number))
+			cliff.add_child(_relief_painter.make(trim,&"wood",DEFINITION.level_number,joins,true))
 		cliff.add_to_group(&"coral_v9_dry_profile")
 		var top_rect:=Rect2(Vector2(span.x,profile[0].y),Vector2.ZERO)
 		for point in profile:
@@ -640,6 +642,8 @@ func _build_open_pool(span:Vector2, authored:bool) -> void:
 	water.position=Vector2(span.x,CoralWater.BEACH_SURFACE)
 	water.width=span.y-span.x
 	water.depth=CoralWater.FLOOR-CoralWater.BEACH_SURFACE
+	water.painted_ocean=true
+	water.visual_profile=DEFINITION.level_number
 	water.surface_current=20.0 if DEFINITION.level_number==1 else -22.0 if DEFINITION.level_number==2 else 31.0
 	water.deep_current=-14.0 if DEFINITION.level_number==1 else 28.0
 	water.allow_items=true
@@ -667,7 +671,24 @@ func _build_open_pool(span:Vector2, authored:bool) -> void:
 	_relief_solid(contour,material,false,PackedVector2Array(),&"isleta_espuma")
 	var body:=get_child(-1) as Node2D
 	body.add_to_group(&"coral_v9_surface_deck")
-	body.add_child(_relief_painter.make_support(PackedVector2Array(Array(contour).map(func(p:Vector2)->Vector2:return p-contour[0])),CoralWater.FLOOR-contour[0].y,CoralWater.FLOOR-contour[0].y,&"float" if material==&"wood" else &"rear_arch",DEFINITION.level_number))
+	if material==&"wood":
+		body.add_child(_relief_painter.make_support(PackedVector2Array(Array(contour).map(func(p:Vector2)->Vector2:return p-contour[0])),
+			CoralWater.FLOOR-contour[0].y,CoralWater.FLOOR-contour[0].y,&"float",DEFINITION.level_number))
+	else:
+		# Columna de coral original de la remaster. Escala uniforme,
+		# anclada debajo de la cubierta y al verdadero lecho; detrás se
+		# distingue como soporte lejano, no una pared rectangular falsa.
+		var column:=Sprite2D.new()
+		column.name="PilarDeCoralDelFondo"
+		column.texture=preload("res://game/assets/textures/environments/costa_de_coral/columna_v002.webp")
+		var top:=y+34.0
+		var bottom:=CoralWater.FLOOR+7.0
+		var size_scale:=(bottom-top)/float(column.texture.get_height())
+		column.scale=Vector2.ONE*size_scale
+		column.position=Vector2(mid,(top+bottom)*0.5)-body.position
+		column.z_index=-4
+		column.modulate=Color(0.52,0.77,0.76,0.73)
+		body.add_child(column)
 	_register_relief_landings(water,contour)
 	surface_route_supports.append(Rect2(mid-half,y-4,2*half,63))
 
@@ -933,6 +954,9 @@ func _build_dive_channels() -> void:
 		water.surface_current = channel[2]
 		water.deep_current = channel[3]
 		water.has_key = DEFINITION.key_positions[0].x > left and DEFINITION.key_positions[0].x < right
+		if has_meta(&"coral_v9_dive_spans"):
+			water.painted_ocean=true
+			water.visual_profile=DEFINITION.level_number
 		if water.has_key:
 			set_meta("biome_view", Vector2(left - 66.0, 600.0))
 			set_meta("biome_water_view", Vector2(DEFINITION.key_positions[0].x - 150.0, CoralWater.SURFACE + 224.0))
@@ -992,7 +1016,7 @@ func _build_shore_ramp(at: Vector2, direction: float, runout: float=149.0) -> vo
 
 
 func _relief_solid(polygon: PackedVector2Array, material: StringName, floor := false,
-		profile: PackedVector2Array = PackedVector2Array(), id: StringName = &"reef", support: StringName = &"") -> void:
+		profile: PackedVector2Array = PackedVector2Array(), id: StringName = &"reef", support: StringName = &"", dry_join:=Vector2.ZERO) -> void:
 	if polygon.size() < 3:
 		return
 	var body := StaticBody2D.new()
@@ -1037,7 +1061,7 @@ func _relief_solid(polygon: PackedVector2Array, material: StringName, floor := f
 		var foot_left := _relief_floor_at(lerpf(left,right,0.17))-polygon[0].y
 		var foot_right := _relief_floor_at(lerpf(left,right,0.83))-polygon[0].y
 		body.add_child(painter.make_support(points,foot_left,foot_right,support,DEFINITION.level_number))
-	var art: Node2D = painter.make(points, material, DEFINITION.level_number)
+	var art: Node2D = painter.make(points, material, DEFINITION.level_number,dry_join)
 	body.add_child(art)
 	add_child(body)
 

@@ -42,7 +42,11 @@ func _run() -> void:
 					"2-%d %s y%.0f cuerpo/ pies dentro: %s %s" % [level,size,y,center,feet])
 				if size.y == 720:
 					var expected := lerpf(360.0+maxf(0.0,y-712.0),y-240.0,smoothstep(712.0,965.0,y))
-					_check(is_equal_approx(game._camera.position.y,expected),"2-%d y%.0f ancla histórica 720" % [level,y])
+					# El encuadre de V8 ya limita el pie a 35 px del borde.
+					# La cota 712 queda en 387, no en 360; conservar el
+					# margen físico y comprobar la fórmula completa.
+					expected=clampf(expected,y-360.0+35.0,y-49.0+360.0-65.0)
+					_check(is_equal_approx(game._camera.position.y,expected),"2-%d y%.0f ancla histórica 720 con margen seguro" % [level,y])
 		await CLEANUP.retire_scene(self,game)
 	await CLEANUP.flush(self)
 	print("CÁMARA CORAL V5: ",checks," comprobaciones, ",failures," fallos")

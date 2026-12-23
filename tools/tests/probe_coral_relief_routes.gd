@@ -60,8 +60,13 @@ func _run() -> void:
 					matches=matches and Vector2(baked[i]).distance_to(route[i])<0.015
 				failures+=int(not matches)
 			print("BAKE ",data.id," ruta=",points.size())
-			if not alt_out.is_empty() and ALT_PREFERENCES.has(data.id):
-				var selected:=_alternate(data,route,navigation,game.player,stage,int(ALT_PREFERENCES[data.id]))
+			var v9:=stage.has_meta(&"coral_v9_dive_spans")
+			if not alt_out.is_empty() and (v9 or ALT_PREFERENCES.has(data.id)):
+				# En V9 las parcelas cambiaron; ensayar también las nuevas,
+				# comenzando por el carril superior que es recuperable desde
+				# la playa y sin exigir un segundo camino inexistente.
+				var preferred: int = -1 if v9 else int(ALT_PREFERENCES[data.id])
+				var selected:=_alternate(data,route,navigation,game.player,stage,preferred)
 				if selected.is_empty():
 					print("BAKE ALT ",data.id," · no existe ruta separada con margen")
 				else:
@@ -70,6 +75,12 @@ func _run() -> void:
 						coordinates.append([p.x,p.y])
 					alternates[str(data.id)]=coordinates
 					alt_count+=1
+					if verify and v9:
+						var baked_alt:Array=data.alternate_route_points
+						var alt_matches:=baked_alt.size()==coordinates.size()
+						for i in mini(baked_alt.size(),coordinates.size()):
+							alt_matches=alt_matches and Vector2(baked_alt[i]).distance_to(Vector2(coordinates[i][0],coordinates[i][1]))<0.015
+						failures+=int(not alt_matches)
 					print("BAKE ALT ",data.id," ruta=",coordinates.size()," separación=",selected.mean,
 						" muestras>=110 ",selected.count," sentido=",selected.direction)
 		if not alt_out.is_empty():

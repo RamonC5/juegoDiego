@@ -14,7 +14,7 @@ const KINDS := {&"rock": 0, &"coral": 1, &"wood": 2, &"sand": 3}
 static var _shared_materials: Dictionary = {}
 
 
-static func make(points: PackedVector2Array, material: StringName, phase: int) -> Node2D:
+static func make(points: PackedVector2Array, material: StringName, phase: int, dry_join:=Vector2.ZERO, dry_cap:=false) -> Node2D:
 	var result := Node2D.new()
 	result.name = "PaintedRelief"
 	result.set_meta(&"relief_outline", points.duplicate())
@@ -34,11 +34,18 @@ static func make(points: PackedVector2Array, material: StringName, phase: int) -
 	face.name = "SurfaceRaster"
 	face.mesh = _mesh(clean, indices, uv, PackedColorArray())
 	face.material = _face_material(kind, clampi(phase, 1, 3))
+	if dry_join.y>dry_join.x:
+		var mixed := face.material.duplicate() as ShaderMaterial
+		mixed.set_shader_parameter(&"dry_bank_join",true)
+		mixed.set_shader_parameter(&"dry_bank_cap",dry_cap)
+		mixed.set_shader_parameter(&"dry_bank_bounds",dry_join)
+		mixed.set_shader_parameter(&"bank_sediment",SAND)
+		face.material=mixed
 	result.add_child(face)
 	# Segundo (y último) lote de triángulos: luces/oclusiones de canto
 	# recortadas por la geología real. No hay una línea exterior que
 	# convierta decoración no sólida en un falso apoyo.
-	var bevel := _beveled_edges(clean, kind)
+	var bevel := _beveled_edges(clean, kind,dry_join.y>dry_join.x)
 	if bevel != null:
 		result.add_child(bevel)
 	return result
@@ -228,11 +235,17 @@ static func _edge_style(inward: Vector2, kind: int) -> Array:
 	return [shadow, lerpf(0.22, 0.54, clampf(-lit, 0.0, 1.0)), 9.0 if kind == 2 else 19.0]
 
 
-static func _beveled_edges(outline: PackedVector2Array, kind: int) -> MeshInstance2D:
+static func _beveled_edges(outline: PackedVector2Array, kind: int, dry_join:=false) -> MeshInstance2D:
 	var area_twice := 0.0
 	for i in outline.size():
 		area_twice += outline[i].cross(outline[(i + 1) % outline.size()])
 	var orientation := 1.0 if area_twice >= 0.0 else -1.0
+	var left:=INF
+	var right:=-INF
+	if dry_join:
+		for p in outline:
+			left=minf(left,p.x)
+			right=maxf(right,p.x)
 	var vertices := PackedVector2Array()
 	var colors := PackedColorArray()
 	var indices := PackedInt32Array()
@@ -258,7 +271,8 @@ static func _beveled_edges(outline: PackedVector2Array, kind: int) -> MeshInstan
 			for p in clipped:
 				vertices.append(p)
 				var falloff := 1.0 - clampf((p - a).dot(inward) / width, 0.0, 1.0)
-				colors.append(Color(ink, density * falloff * falloff))
+				var seam_alpha:=smoothstep(0.0,100.0,minf(p.x-left,right-p.x)) if dry_join else 1.0
+				colors.append(Color(ink, density * falloff * falloff * seam_alpha))
 			for index in triangles:
 				indices.append(first + index)
 	if indices.is_empty():

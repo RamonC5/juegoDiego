@@ -15,7 +15,7 @@ const BAYS := [
 ## con las mismas coordenadas.
 const POOLS := [
 	[Vector2(15540,16100),Vector2(17480,17980),Vector2(28330,28900),Vector2(42250,42810),Vector2(57720,58240)],
-	[Vector2(14570,15080),Vector2(21600,22160),Vector2(37400,37960),Vector2(51420,51950)],
+	[Vector2(14570,15080),Vector2(21600,22160),Vector2(37400,37960),Vector2(51600,52170)],
 	[Vector2(17260,17780),Vector2(39130,39410),Vector2(44500,45040)],
 ]
 
@@ -30,7 +30,7 @@ const LAND := [
 		[&"costa_de_arcos",24650.0,26480.0,&"rock",[[0,600],[.13,600],[.27,510],[.41,456],[.58,456],[.70,532],[.84,538],[1,600]]],
 		[&"escalones_de_conchas",36500.0,39250.0,&"coral",[[0,600],[.10,568],[.24,474],[.31,474],[.34,367],[.49,367],[.52,448],[.66,448],[.81,558],[1,600]]],
 		[&"paseo_de_la_ensenada",40670.0,41930.0,&"sand",[[0,600],[.28,519],[.48,519],[.65,469],[.82,552],[1,600]]],
-		[&"mirador_de_arena",50300.0,51860.0,&"sand",[[0,600],[.15,580],[.34,493],[.48,477],[.63,477],[.82,552],[1,600]]],
+		[&"mirador_de_arena",50960.0,51860.0,&"sand",[[0,600],[.15,580],[.34,493],[.48,477],[.63,477],[.82,552],[1,600]]],
 		[&"rocas_de_laguna",53450.0,55680.0,&"rock",[[0,600],[.12,583],[.22,494],[.39,494],[.42,389],[.59,389],[.64,475],[.79,475],[.92,600],[1,600]]],
 		[&"cabo_de_regreso",62020.0,64450.0,&"rock",[[0,600],[.17,520],[.34,442],[.46,440],[.56,509],[.73,517],[.87,575],[1,600]]],
 	],
@@ -47,7 +47,6 @@ const LAND := [
 	[
 		[&"espolon_del_temporal",3020.0,3720.0,&"rock",[[0,600],[.17,548],[.34,491],[.60,491],[.83,545],[1,600]]],
 		[&"cantil_de_los_abanicos",9750.0,11520.0,&"rock",[[0,600],[.17,521],[.33,453],[.37,347],[.50,347],[.61,412],[.67,471],[.8,471],[1,600]]],
-		[&"playa_del_resguardo",14190.0,14850.0,&"sand",[[0,600],[.22,540],[.50,524],[.80,540],[1,600]]],
 		[&"duna_inclinada",27080.0,27780.0,&"sand",[[0,600],[.23,525],[.46,491],[.68,513],[1,600]]],
 		[&"acantilado_de_espuma",30550.0,32140.0,&"rock",[[0,600],[.15,600],[.30,505],[.34,406],[.49,406],[.53,305],[.64,305],[.77,438],[.91,562],[1,600]]],
 		[&"ladera_de_la_torre",34400.0,36100.0,&"rock",[[0,600],[.13,541],[.24,486],[.28,386],[.46,386],[.50,488],[.67,488],[.88,570],[1,600]]],
@@ -77,6 +76,11 @@ static func plan(stage: CoralStage) -> Array[Dictionary]:
 		var right := _x(stage.route_pacing,float(rec[2]))
 		var span := Vector2(left,right)
 		if right-left < 390.0 or not _continuous_bank(level,span):
+			continue
+		# Los tres claros de autoría mantienen suelo plano y altura de
+		# recuperación histórica. El farol guarda a +55 px: no permitir
+		# que su reaparición se solape con un macizo ascendente.
+		if level.checkpoints.any(func(p:Vector2)->bool:return p.x>left-340.0 and p.x<right+340.0):
 			continue
 		if stage._ocean_spans.any(func(w:Vector2)->bool:return w.x-80<right and w.y+80>left):
 			continue

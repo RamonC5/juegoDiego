@@ -41,8 +41,8 @@ func _run() -> void:
 			hunter.defeated = true
 		_verify_profiles(coral, number)
 		await _verify_bed_contact(coral, number)
-		if number < 3:
-			await _verify_landing(coral, number)
+		# V9 incorpora recepciones emergidas también en 2-3.
+		await _verify_landing(coral, number)
 		await CLEANUP.retire_scene(self, main)
 		main = null
 		hero = null
@@ -140,7 +140,39 @@ func _verify_bed_contact(coral: CoralStage, number: int) -> void:
 func _pick_landing(coral: CoralStage) -> Dictionary:
 	# Una recepción somera permite subir sólo con una brazada voluntaria.
 	# No inventar un punto de plataforma: verificar rayo y canal junto al labio.
+	# V9: probar primero una poza de escollera fija. No tomar la
+	# posición inicial de una balsa móvil como si fuese roca estática.
+	var candidates: Array[CoralWater] = []
+	for span: Vector2 in coral._surface_pools:
+		var mid := (span.x+span.y)*0.5
+		var water := coral.water_at(mid)
+		if not is_instance_valid(water) or water.surface_landings.is_empty():
+			continue
+		# Cada borde escalonado se registra por segmento; calcular la
+		# unión del apoyo central entero para no elegir su junta interna.
+		var left := INF
+		var right := -INF
+		for part: Vector3 in water.surface_landings:
+			if part.x>span.x+12.0 and part.y<span.y-12.0:
+				left=minf(left,part.x)
+				right=maxf(right,part.y)
+		if right<=left: continue
+		var support := _ray(Vector2(mid,water.surface_y()-110),Vector2(mid,water.surface_y()))
+		if support.is_empty() or Vector2(support.normal).y>-.65:
+			continue
+		for side: float in [-1.0,1.0]:
+			var edge := left if side<0.0 else right
+			var outside := edge+side*58.0
+			if not water.covers_x(outside+side*22.0) or water.surface_walkable(outside):
+				continue
+			var pose:=hero.global_transform
+			pose.origin=Vector2(outside,water.surface_y()+160.0)
+			if not hero.test_move(pose,Vector2.UP*138.0):
+				return {"water":water,"point":Vector2(mid,Vector2(support.position).y),"side":side,"edge":edge,"outside":outside}
+		candidates.append(water)
 	for water in coral.ocean_paths:
+		if not candidates.has(water): candidates.append(water)
+	for water in candidates:
 		for landing in water.surface_landings:
 			if landing.y - landing.x < 30.0 or landing.z < water.surface_y() - 70.0:
 				continue

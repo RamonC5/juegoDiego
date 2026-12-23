@@ -1,0 +1,1712 @@
+{
+  "base": "72fd00616ccdef8354930c0565f606fa6b9ed0f3",
+  "boss": {
+    "start": {
+      "after": [18700,39200],
+      "before": [18700,50700],
+      "reason": "Corazán V9 comienza en apoyo emergido para entrar voluntariamente al agua."
+    },
+    "static_geometry_digest": {
+      "after": "b9258db33cae0860e197f4fe3bc33e6149a9cea5bd3f10a4bf5827bcaa8f18b0",
+      "before": "6121cec8642e2f94db5ad8a8a46347a437cf6af756e8ae612130b011f3ec25eb",
+      "reason": "Añadir plataformas de superficie y mecanismos submarinos de arena mixta; resto de jefes intocable."
+    },
+    "supplies": {
+      "after": [["pina_bosque",[19100,37096]],["pina_bosque",[76800,37096]],["pina_bosque",[85400,37096]]],
+      "before": [["pina_bosque",[19100,47200]],["pina_bosque",[76800,45400]],["pina_bosque",[85400,45400]]],
+      "reason": "Reanclar los tres objetos lanzables en apoyos secos; mismos IDs, sin coste."
+    }
+  },
+  "levels": {
+    "world_02_level_01": {
+      "anatomy_before": [
+        ["brincamar",4200,2700,3500,3400],
+        ["brincamar",4200,2700,3500,3400],
+        ["brincamar",4200,2700,3500,3400],
+        ["brincamar",4200,2700,3500,3400],
+        ["brincamar",4200,2700,3500,3400],
+        ["brincamar",4200,2700,3500,3400],
+        ["brincamar",4200,2700,3500,3400],
+        ["brincamar",4200,2700,3500,3400],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["rayaleta",4500,2900,3800,3600],
+        ["rayaleta",4500,2900,3800,3600],
+        ["rayaleta",4500,2900,3800,3600],
+        ["rayaleta",4500,2900,3800,3600],
+        ["rayaleta",4500,2900,3800,3600],
+        ["rayaleta",4500,2900,3800,3600],
+        ["rayaleta",4500,2900,3800,3600],
+        ["rayaleta",4500,2900,3800,3600]
+      ],
+      "reason": "Reordenación y dominios de fauna en nuevos apoyos/volúmenes reales; mismos censo/tallas/ID y reserva terminal.",
+      "scope": {
+        "bodies_digest": {
+          "after": "6fe1328ac24e0f3a8eccc5369bad889762f0d92e1f5f5c72f2821a1ace04386b",
+          "before": "1c2863431e6bc5dfca2e1f332774edf6d92f7337772fba294d86aac061b0729c",
+          "reason": "Reordenación de las plazas: multiconjunto de anatomías, tamaños y pisotón idéntico."
+        },
+        "combat_profiles_digest": {
+          "after": "470940e35577de5651536d2fd2dd398c21715fa9d47af4c9c5be264d9bac6001",
+          "before": "81fc5ea1dacdda199dfbfc1084a5df88624756868a348478725ef03dd6d94ca0",
+          "reason": "Adaptadores de ataque de pinza y salto emergente, preparación reactiva y hábitat."
+        },
+        "fauna_digest": {
+          "after": "3f3c5a049df039768cbaeb7b249a8887e407fb29b844b9e3d0a18006d2a56bf6",
+          "before": "a1afdfe5863411502aae70a586da00d3125d13c6e02025974d1dbc390608fd0e",
+          "reason": "Reasignación de las mismas especies al apoyo terrestre y bolsas reales de nado."
+        },
+        "keys_digest": {
+          "after": "44eac72305ea2997d3515aba22a9f572b628b842ec5e97df44fcd19d4058f6da",
+          "before": "d03ec8c503fbeed776cb27a78e707055f6d6b62dcf99cb7308fa28d2aac206cd",
+          "reason": "Mismas llaves y X o posición aprobada; cota sobre recorrido físico V9."
+        },
+        "optional_digest": {
+          "after": "14eef19424ec858d8c215a8385a4e5ff3cb0ba8141e991af1bdac9479a54113a",
+          "before": "e97f0aa298ba6da47492941a59b821b32297883ad5bb29fcb5216fcde1515b88",
+          "reason": "Los mismos identificadores persistentes se recolocan a cotas/hábitat de acceso real."
+        },
+        "route_digest": {
+          "after": "7e35cab714d99c78bc4c6e754a698a9fd2ee44d6720c69a63d252d16be24e197",
+          "before": "4af2ec34d134d3bee575c85642c33e1b8112c654ac77f7b026d8bc6caec4ccc1",
+          "reason": "Secuencia mixta por fases; reanclaje de plataformas, estaciones y llaves al recorrido físico."
+        },
+        "static_geometry_digest": {
+          "after": "c9a405acb75778dc8e5d32f29637e9016d2f53d497d5bfa9d5b03b391a1eae2f",
+          "before": "1dad2f780df4ef98230e62885343e4537137f20e290a75684f15917aec7a4eea",
+          "reason": "Costa V9 sustituye corredor submarino por relieve físico seco, canales y apoyos."
+        },
+        "static_platforms_digest": {
+          "after": "df1306de423de9e54f5143fad476fd3221c282ef11ca1e20032f2cc4fa4e29a6",
+          "before": "8915d140a8e27a3f106e22cfe4784ed86d6a44722ee46fb42893340d31854988",
+          "reason": "Apoyos sobre rocas, madera, acantilados y desembarcos de V9."
+        },
+        "unique_slots": {
+          "after": "0cbe604f1ae02fa1fb4fa932e61442716c6b858dc5323d9f509f48fa4b230db7",
+          "before": "dab503d767fbb1deb081070b1410357ddc14aafd5c915e2e30e2400e3a9bda64",
+          "reason": "Índices redistribuidos por progreso y hábitat, manteniendo censo por especie."
+        }
+      },
+      "territory_after": "7271a06572c124601095230dc1da80e21df658ebae42d617751b2b8ed712b59b",
+      "territory_before": "08f431b698bfdb28dc16737697c762671ea5522084e0078dd69e8da12d7fff86",
+      "text": {
+        "1": {
+          "after": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Nada por encima de la pinza abierta o da marcha atrás.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "10": {
+          "after": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Nada por encima de la pinza abierta o da marcha atrás.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "11": {
+          "after": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Nada por encima de la pinza abierta o da marcha atrás.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "12": {
+          "after": {
+            "counter": "Nada hacia un lado y cruza al regresar al fondo.",
+            "kind": "brincamar",
+            "warning": "Las aletas se repliegan y nacen burbujas sobre el cuerpo."
+          },
+          "before": {
+            "counter": "Nada por encima de la pinza abierta o da marcha atrás.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "14": {
+          "after": {
+            "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar.",
+            "kind": "rayaleta",
+            "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar."
+          },
+          "before": {
+            "counter": "Nada por encima de la pinza abierta o da marcha atrás.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "15": {
+          "after": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Nada por encima de la pinza abierta o da marcha atrás.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "16": {
+          "after": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Nada por encima de la pinza abierta o da marcha atrás.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "17": {
+          "after": {
+            "counter": "Esquiva al salir y alcanza su costado al bajar.",
+            "kind": "brincamar",
+            "warning": "Recoge las aletas y burbujea sobre su cuerpo antes de salir."
+          },
+          "before": {
+            "counter": "Nada por encima de la pinza abierta o da marcha atrás.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "2": {
+          "after": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Nada por encima de la pinza abierta o da marcha atrás.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "20": {
+          "after": {
+            "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar.",
+            "kind": "rayaleta",
+            "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar."
+          },
+          "before": {
+            "counter": "Nada por encima de la pinza abierta o da marcha atrás.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "21": {
+          "after": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Nada por encima de la pinza abierta o da marcha atrás.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "22": {
+          "after": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Nada por encima de la pinza abierta o da marcha atrás.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "23": {
+          "after": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Nada por encima de la pinza abierta o da marcha atrás.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "24": {
+          "after": {
+            "counter": "Esquiva al salir y alcanza su costado al bajar.",
+            "kind": "brincamar",
+            "warning": "Recoge las aletas y burbujea sobre su cuerpo antes de salir."
+          },
+          "before": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "25": {
+          "after": {
+            "counter": "Esquiva al salir y alcanza su costado al bajar.",
+            "kind": "brincamar",
+            "warning": "Recoge las aletas y burbujea sobre su cuerpo antes de salir."
+          },
+          "before": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "28": {
+          "after": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Nada por encima de la pinza abierta o da marcha atrás.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "3": {
+          "after": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Nada por encima de la pinza abierta o da marcha atrás.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "30": {
+          "after": {
+            "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar.",
+            "kind": "rayaleta",
+            "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar."
+          },
+          "before": {
+            "counter": "Nada por encima de la pinza abierta o da marcha atrás.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "31": {
+          "after": {
+            "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar.",
+            "kind": "rayaleta",
+            "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar."
+          },
+          "before": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "33": {
+          "after": {
+            "counter": "Nada hacia un lado y cruza al regresar al fondo.",
+            "kind": "brincamar",
+            "warning": "Las aletas se repliegan y nacen burbujas sobre el cuerpo."
+          },
+          "before": {
+            "counter": "Esquiva al salir y alcanza su costado al bajar.",
+            "kind": "brincamar",
+            "warning": "Recoge las aletas y burbujea sobre su cuerpo antes de salir."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "35": {
+          "after": {
+            "counter": "Nada por encima de la pinza abierta o da marcha atrás.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Nada hacia un lado y cruza al regresar al fondo.",
+            "kind": "brincamar",
+            "warning": "Las aletas se repliegan y nacen burbujas sobre el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "36": {
+          "after": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar.",
+            "kind": "rayaleta",
+            "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "37": {
+          "after": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Nada hacia un lado y cruza al regresar al fondo.",
+            "kind": "brincamar",
+            "warning": "Las aletas se repliegan y nacen burbujas sobre el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "38": {
+          "after": {
+            "counter": "Esquiva al salir y alcanza su costado al bajar.",
+            "kind": "brincamar",
+            "warning": "Recoge las aletas y burbujea sobre su cuerpo antes de salir."
+          },
+          "before": {
+            "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar.",
+            "kind": "rayaleta",
+            "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "39": {
+          "after": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Nada hacia un lado y cruza al regresar al fondo.",
+            "kind": "brincamar",
+            "warning": "Las aletas se repliegan y nacen burbujas sobre el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "40": {
+          "after": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar.",
+            "kind": "rayaleta",
+            "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "41": {
+          "after": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Nada hacia un lado y cruza al regresar al fondo.",
+            "kind": "brincamar",
+            "warning": "Las aletas se repliegan y nacen burbujas sobre el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "43": {
+          "after": {
+            "counter": "Esquiva al salir y alcanza su costado al bajar.",
+            "kind": "brincamar",
+            "warning": "Recoge las aletas y burbujea sobre su cuerpo antes de salir."
+          },
+          "before": {
+            "counter": "Nada hacia un lado y cruza al regresar al fondo.",
+            "kind": "brincamar",
+            "warning": "Las aletas se repliegan y nacen burbujas sobre el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "44": {
+          "after": {
+            "counter": "Esquiva al salir y alcanza su costado al bajar.",
+            "kind": "brincamar",
+            "warning": "Recoge las aletas y burbujea sobre su cuerpo antes de salir."
+          },
+          "before": {
+            "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar.",
+            "kind": "rayaleta",
+            "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "45": {
+          "after": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Nada hacia un lado y cruza al regresar al fondo.",
+            "kind": "brincamar",
+            "warning": "Las aletas se repliegan y nacen burbujas sobre el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "46": {
+          "after": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar.",
+            "kind": "rayaleta",
+            "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "47": {
+          "after": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Nada hacia un lado y cruza al regresar al fondo.",
+            "kind": "brincamar",
+            "warning": "Las aletas se repliegan y nacen burbujas sobre el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "48": {
+          "after": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar.",
+            "kind": "rayaleta",
+            "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "5": {
+          "after": {
+            "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar.",
+            "kind": "rayaleta",
+            "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar."
+          },
+          "before": {
+            "counter": "Nada por encima de la pinza abierta o da marcha atrás.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "6": {
+          "after": {
+            "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar.",
+            "kind": "rayaleta",
+            "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar."
+          },
+          "before": {
+            "counter": "Nada por encima de la pinza abierta o da marcha atrás.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "7": {
+          "after": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Nada por encima de la pinza abierta o da marcha atrás.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "8": {
+          "after": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Nada por encima de la pinza abierta o da marcha atrás.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "9": {
+          "after": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Nada por encima de la pinza abierta o da marcha atrás.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        }
+      }
+    },
+    "world_02_level_02": {
+      "anatomy_before": [
+        ["brincamar",4200,2700,3500,3400],
+        ["brincamar",4200,2700,3500,3400],
+        ["brincamar",4200,2700,3500,3400],
+        ["brincamar",4200,2700,3500,3400],
+        ["erifaro",4900,2500,4200,2700],
+        ["erifaro",4900,2500,4200,2700],
+        ["erifaro",4900,2500,4200,2700],
+        ["erifaro",4900,2500,4200,2700],
+        ["erifaro",4900,2500,4200,2700],
+        ["erifaro",4900,2500,4200,2700],
+        ["erifaro",4900,2500,4200,2700],
+        ["erifaro",4900,2500,4200,2700],
+        ["erifaro",4900,2500,4200,2700],
+        ["erifaro",4900,2500,4200,2700],
+        ["erifaro",4900,2500,4200,2700],
+        ["erifaro",4900,2500,4200,2700],
+        ["erifaro",4900,2500,4200,2700],
+        ["erifaro",4900,2500,4200,2700],
+        ["erifaro",4900,2500,4200,2700],
+        ["erifaro",4900,2500,4200,2700],
+        ["erifaro",4900,2500,4200,2700],
+        ["erifaro",4900,2500,4200,2700],
+        ["erifaro",4900,2500,4200,2700],
+        ["erifaro",4900,2500,4200,2700],
+        ["pinzamarea",10600,4300,9900,4500],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["rayaleta",4500,2900,3800,3600],
+        ["rayaleta",4500,2900,3800,3600],
+        ["rayaleta",4500,2900,3800,3600],
+        ["rayaleta",4500,2900,3800,3600]
+      ],
+      "reason": "Reordenación y dominios de fauna en nuevos apoyos/volúmenes reales; mismos censo/tallas/ID y reserva terminal.",
+      "scope": {
+        "bodies_digest": {
+          "after": "76d1de84d528ad7e0b84ed264d09127ed04ec95b711e3f528eb2cd4a97746035",
+          "before": "04f230cbc37119e9a078e8ed1adab42d50861e216418b820f9e56eaa97dc1732",
+          "reason": "Reordenación de las plazas: multiconjunto de anatomías, tamaños y pisotón idéntico."
+        },
+        "combat_profiles_digest": {
+          "after": "e25cb62d570b473ca6213e9b507f50bba5acc9777779a6874bdc50cf01b208d4",
+          "before": "2ed7af5b424d6eb7cf4e4cc92a9de4b8ed4697baf645cf891c6a9dce14443b6f",
+          "reason": "Adaptadores de ataque de pinza y salto emergente, preparación reactiva y hábitat."
+        },
+        "fauna_digest": {
+          "after": "9ab40ece4f13826e35e942fc5992af196d3a2f27553e68647361d1eb7fdcadd8",
+          "before": "c147333cfda98b687689182bc014008eca8abdeae5b04042f481601f1e13c0d0",
+          "reason": "Reasignación de las mismas especies al apoyo terrestre y bolsas reales de nado."
+        },
+        "keys_digest": {
+          "after": "2fe831d41bd01869a62e4f4d52c213f79b293a304230f0fc3d7d355dcffdb5d7",
+          "before": "168bc9681947b23bebfc8cec102a3e83f4d89b5a46d622182ea6ef9e7d10bfde",
+          "reason": "Mismas llaves y X o posición aprobada; cota sobre recorrido físico V9."
+        },
+        "optional_digest": {
+          "after": "390e4a8bc3a431fcdaade87fcaeee4c51d6eca482fea7d6501992b7631669f16",
+          "before": "db4488d697eb47d538d248b2b7559b60afe248d1344c31e73f10a49217d438e3",
+          "reason": "Los mismos identificadores persistentes se recolocan a cotas/hábitat de acceso real."
+        },
+        "route_digest": {
+          "after": "037c8660a908f5e45e5609c9319a711bd13ca95c5944cd7ba76c46fda6b23e7e",
+          "before": "33e466c727de25f70e06497268f1f00a37e29f822d470c9e20a295f571931dbf",
+          "reason": "Secuencia mixta por fases; reanclaje de plataformas, estaciones y llaves al recorrido físico."
+        },
+        "static_geometry_digest": {
+          "after": "287339df74cca5374df1000f3ca711ce5fc3a889562d1a6aabe862bc728f91e8",
+          "before": "a083fab9bdbd7de0ee32484dba46eb8fca48676b5ae0d15ac18a9d56cc0d50f2",
+          "reason": "Costa V9 sustituye corredor submarino por relieve físico seco, canales y apoyos."
+        },
+        "static_platforms_digest": {
+          "after": "0a5f1f3b5fbe363a2e1d481f55d194c8cad32302e07faf38e7c088d46bbb9bf5",
+          "before": "894e8fb8097f93a628ff647d0062286f6f2282ef303c4e0e0fe9857522e43262",
+          "reason": "Apoyos sobre rocas, madera, acantilados y desembarcos de V9."
+        },
+        "unique_slots": {
+          "after": "e292ad026600e82b6d71f0181e29a94ceb7659da857cecbf1076dd7870a1a910",
+          "before": "6f4d8452e1154ad0fc2cf1c5e0e06bcf1f51a68f96880278b035fe1909adfc76",
+          "reason": "Índices redistribuidos por progreso y hábitat, manteniendo censo por especie."
+        }
+      },
+      "territory_after": "feeb08b9cca209aa2d8519a6b9a496fb629b2f829285751232db83f2316160c0",
+      "territory_before": "04719d3ac00ecfab045fdb534ea327e15fe649525561b419b7f0111e32fc2134",
+      "text": {
+        "1": {
+          "after": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Nada por encima de la pinza abierta o da marcha atrás.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "10": {
+          "after": {
+            "counter": "Nada por encima de la pinza abierta o da marcha atrás.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "11": {
+          "after": {
+            "counter": "Nada hacia un lado y cruza al regresar al fondo.",
+            "kind": "brincamar",
+            "warning": "Las aletas se repliegan y nacen burbujas sobre el cuerpo."
+          },
+          "before": {
+            "counter": "Nada por encima de la pinza abierta o da marcha atrás.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "13": {
+          "after": {
+            "counter": "Rodéalo por arriba; ataca con las púas retraídas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "before": {
+            "counter": "Nada por encima de la pinza abierta o da marcha atrás.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "14": {
+          "after": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "15": {
+          "after": {
+            "counter": "Rodéalo por arriba; ataca con las púas retraídas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "before": {
+            "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "16": {
+          "after": {
+            "counter": "Rodéalo por arriba; ataca con las púas retraídas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "before": {
+            "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "17": {
+          "after": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "18": {
+          "after": {
+            "counter": "Rodéalo por arriba; ataca con las púas retraídas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "before": {
+            "counter": "Nada por encima de la pinza abierta o da marcha atrás.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "19": {
+          "after": {
+            "counter": "Rodéalo por arriba; ataca con las púas retraídas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "before": {
+            "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "2": {
+          "after": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Nada por encima de la pinza abierta o da marcha atrás.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "20": {
+          "after": {
+            "counter": "Rodéalo por arriba; ataca con las púas retraídas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "before": {
+            "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "21": {
+          "after": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "22": {
+          "after": {
+            "counter": "Rodéalo por arriba; ataca con las púas retraídas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "before": {
+            "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "23": {
+          "after": {
+            "counter": "Esquiva al salir y alcanza su costado al bajar.",
+            "kind": "brincamar",
+            "warning": "Recoge las aletas y burbujea sobre su cuerpo antes de salir."
+          },
+          "before": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "24": {
+          "after": {
+            "counter": "Rodéalo por arriba; ataca con las púas retraídas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "before": {
+            "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "25": {
+          "after": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Rodéalo por arriba; ataca con las púas retraídas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "26": {
+          "after": {
+            "counter": "Rodéalo por arriba; ataca con las púas retraídas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "before": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "27": {
+          "after": {
+            "counter": "Rodéalo por arriba; ataca con las púas retraídas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "before": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "28": {
+          "after": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "29": {
+          "after": {
+            "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar.",
+            "kind": "rayaleta",
+            "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar."
+          },
+          "before": {
+            "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "31": {
+          "after": {
+            "counter": "Nada por encima de la pinza abierta o da marcha atrás.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "32": {
+          "after": {
+            "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar.",
+            "kind": "rayaleta",
+            "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar."
+          },
+          "before": {
+            "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "33": {
+          "after": {
+            "counter": "Rodéalo por arriba; ataca con las púas retraídas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "before": {
+            "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "34": {
+          "after": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Esquiva al salir y alcanza su costado al bajar.",
+            "kind": "brincamar",
+            "warning": "Recoge las aletas y burbujea sobre su cuerpo antes de salir."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "35": {
+          "after": {
+            "counter": "Rodéalo por arriba; ataca con las púas retraídas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "before": {
+            "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar.",
+            "kind": "rayaleta",
+            "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "36": {
+          "after": {
+            "counter": "Rodéalo por arriba; ataca con las púas retraídas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "before": {
+            "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar.",
+            "kind": "rayaleta",
+            "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "37": {
+          "after": {
+            "counter": "Esquiva al salir y alcanza su costado al bajar.",
+            "kind": "brincamar",
+            "warning": "Recoge las aletas y burbujea sobre su cuerpo antes de salir."
+          },
+          "before": {
+            "counter": "Nada hacia un lado y cruza al regresar al fondo.",
+            "kind": "brincamar",
+            "warning": "Las aletas se repliegan y nacen burbujas sobre el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "38": {
+          "after": {
+            "counter": "Esquiva al salir y alcanza su costado al bajar.",
+            "kind": "brincamar",
+            "warning": "Recoge las aletas y burbujea sobre su cuerpo antes de salir."
+          },
+          "before": {
+            "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar.",
+            "kind": "rayaleta",
+            "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "39": {
+          "after": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Nada hacia un lado y cruza al regresar al fondo.",
+            "kind": "brincamar",
+            "warning": "Las aletas se repliegan y nacen burbujas sobre el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "4": {
+          "after": {
+            "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar.",
+            "kind": "rayaleta",
+            "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar."
+          },
+          "before": {
+            "counter": "Nada por encima de la pinza abierta o da marcha atrás.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "40": {
+          "after": {
+            "counter": "Rodéalo por arriba; ataca con las púas retraídas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "before": {
+            "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar.",
+            "kind": "rayaleta",
+            "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "41": {
+          "after": {
+            "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "before": {
+            "counter": "Nada hacia un lado y cruza al regresar al fondo.",
+            "kind": "brincamar",
+            "warning": "Las aletas se repliegan y nacen burbujas sobre el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "5": {
+          "after": {
+            "counter": "Rodéalo por arriba; ataca con las púas retraídas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "before": {
+            "counter": "Nada por encima de la pinza abierta o da marcha atrás.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "6": {
+          "after": {
+            "counter": "Rodéalo por arriba; ataca con las púas retraídas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "before": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "7": {
+          "after": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "9": {
+          "after": {
+            "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar.",
+            "kind": "rayaleta",
+            "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar."
+          },
+          "before": {
+            "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        }
+      }
+    },
+    "world_02_level_03": {
+      "anatomy_before": [
+        ["brincamar",4200,2700,3500,3400],
+        ["brincamar",4200,2700,3500,3400],
+        ["brincamar",4200,2700,3500,3400],
+        ["brincamar",4200,2700,3500,3400],
+        ["erifaro",4900,2500,4200,2700],
+        ["erifaro",4900,2500,4200,2700],
+        ["erifaro",4900,2500,4200,2700],
+        ["erifaro",4900,2500,4200,2700],
+        ["erifaro",4900,2500,4200,2700],
+        ["erifaro",4900,2500,4200,2700],
+        ["erifaro",4900,2500,4200,2700],
+        ["erifaro",4900,2500,4200,2700],
+        ["erifaro",4900,2500,4200,2700],
+        ["erifaro",4900,2500,4200,2700],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["pinzamarea",5100,2600,4400,2800],
+        ["rayaleta",4500,2900,3800,3600],
+        ["rayaleta",4500,2900,3800,3600],
+        ["rayaleta",4500,2900,3800,3600],
+        ["rayaleta",4500,2900,3800,3600],
+        ["rayaleta",4500,2900,3800,3600],
+        ["tintapop",4800,2600,4100,3300],
+        ["tintapop",4800,2600,4100,3300],
+        ["tintapop",4800,2600,4100,3300],
+        ["tintapop",4800,2600,4100,3300],
+        ["tintapop",4800,2600,4100,3300],
+        ["tintapop",4800,2600,4100,3300],
+        ["tintapop",4800,2600,4100,3300],
+        ["tintapop",4800,2600,4100,3300],
+        ["tintapop",4800,2600,4100,3300],
+        ["tintapop",4800,2600,4100,3300],
+        ["tintapop",4800,2600,4100,3300],
+        ["tintapop",4800,2600,4100,3300]
+      ],
+      "reason": "Reordenación y dominios de fauna en nuevos apoyos/volúmenes reales; mismos censo/tallas/ID y reserva terminal.",
+      "scope": {
+        "bodies_digest": {
+          "after": "3402f1949e8e5f7d702baf500bc89d754a768775948b6ff06de0c96a097fc675",
+          "before": "d94545b735584ce7f884dc9e1f10d2c650fe2f56b80ad62a73ce2a911cd16192",
+          "reason": "Reordenación de las plazas: multiconjunto de anatomías, tamaños y pisotón idéntico."
+        },
+        "combat_profiles_digest": {
+          "after": "1af1b618e9854e6d2ec628f17faa63c4fdd2997badd7e0ccde7e78c842aae9b1",
+          "before": "357fd8aa51cddc0e2e40c11c3f6546e543efb7f51c439b471e8c0a7998c3fb1d",
+          "reason": "Adaptadores de ataque de pinza y salto emergente, preparación reactiva y hábitat."
+        },
+        "fauna_digest": {
+          "after": "1becc983c12d54cbed5c5b68df9098856be4e4a3cee15003453820740ac985c8",
+          "before": "748c272f78240339d66f388ccf2efaeaf736b422df5adced332454bab5f8b6ab",
+          "reason": "Reasignación de las mismas especies al apoyo terrestre y bolsas reales de nado."
+        },
+        "keys_digest": {
+          "after": "7ebf41871746e6229c08266bf78ba5b547f2383fa42dc89eaad5799d174e3081",
+          "before": "072dc7ff7e63f24348b4f68e559e8e9d3530a19f7196ca111bb48b34e3201a0e",
+          "reason": "Mismas llaves y X o posición aprobada; cota sobre recorrido físico V9."
+        },
+        "optional_digest": {
+          "after": "2ffb79f5bc9ff03439854c990278f0612b50834a60954c29223b831376b903c1",
+          "before": "fd4d190776a11481a3b2ea7f19ad7b9e1c33137f91b840538bfe50b9559262a6",
+          "reason": "Los mismos identificadores persistentes se recolocan a cotas/hábitat de acceso real."
+        },
+        "route_digest": {
+          "after": "b1300dc854047b2ea09f2be96fa0cb7b8527958bc50aaa8a3e98c21189fc49c7",
+          "before": "bb8f7b5c6eacc85df4eb0e6d5672f53dfdf97a9474b512953d3b6aec94040fc4",
+          "reason": "Secuencia mixta por fases; reanclaje de plataformas, estaciones y llaves al recorrido físico."
+        },
+        "static_geometry_digest": {
+          "after": "3ffdbc9c7236a67cdb127fbf3061113a9f3c10acb642662c3f0d0695c6f0f409",
+          "before": "1da05ce42a8cf6aabac6f37db45fe4edd10f3e53244ef32932216d6c8850b9e6",
+          "reason": "Costa V9 sustituye corredor submarino por relieve físico seco, canales y apoyos."
+        },
+        "static_platforms_digest": {
+          "after": "c7643522764caa5850db25a140ebde5af72090c1377568431cdd7d5c921d827d",
+          "before": "8b848f4fa14af6d3dc6141d4575456d48e79c2ae256713eaa5c19c8a4905261c",
+          "reason": "Apoyos sobre rocas, madera, acantilados y desembarcos de V9."
+        },
+        "unique_slots": {
+          "after": "ff6fc76d244ea484cf22c5ad8f006842ce6cb625f3f273fbc2ec506ccfa29d9d",
+          "before": "f57f5c200ce2816675542c9a743430a995cfd6580b68077e55715f58911a77f3",
+          "reason": "Índices redistribuidos por progreso y hábitat, manteniendo censo por especie."
+        }
+      },
+      "territory_after": "1bb414279bd853e7107ac0c3fece986998a0b2e6c2941af773549317fe02bbbc",
+      "territory_before": "2a9c501b7b367f835bf3a08393291ee463f5307cce0e090ddddd73db3d3dcfd3",
+      "text": {
+        "0": {
+          "after": {
+            "counter": "Rodéalo por arriba; ataca con las púas retraídas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "before": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "1": {
+          "after": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "10": {
+          "after": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Rodea la nube real y ataca al disiparse.",
+            "kind": "tintapop",
+            "warning": "Recoge los tentáculos para expulsar tinta."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "11": {
+          "after": {
+            "counter": "Esquiva al salir y alcanza su costado al bajar.",
+            "kind": "brincamar",
+            "warning": "Recoge las aletas y burbujea sobre su cuerpo antes de salir."
+          },
+          "before": {
+            "counter": "Rodéalo por arriba; ataca con las púas retraídas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "12": {
+          "after": {
+            "counter": "Rodea la nube real y ataca al disiparse.",
+            "kind": "tintapop",
+            "warning": "Recoge los tentáculos para expulsar tinta."
+          },
+          "before": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "13": {
+          "after": {
+            "counter": "Rodea la nube real y ataca al disiparse.",
+            "kind": "tintapop",
+            "warning": "Recoge los tentáculos para expulsar tinta."
+          },
+          "before": {
+            "counter": "Rodéalo por arriba; ataca con las púas retraídas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "14": {
+          "after": {
+            "counter": "Nada hacia un lado y cruza al regresar al fondo.",
+            "kind": "brincamar",
+            "warning": "Las aletas se repliegan y nacen burbujas sobre el cuerpo."
+          },
+          "before": {
+            "counter": "Rodea la nube real y ataca al disiparse.",
+            "kind": "tintapop",
+            "warning": "Recoge los tentáculos para expulsar tinta."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "15": {
+          "after": {
+            "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar.",
+            "kind": "rayaleta",
+            "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar."
+          },
+          "before": {
+            "counter": "Rodea la nube real y ataca al disiparse.",
+            "kind": "tintapop",
+            "warning": "Recoge los tentáculos para expulsar tinta."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "17": {
+          "after": {
+            "counter": "Rodea la nube real y ataca al disiparse.",
+            "kind": "tintapop",
+            "warning": "Recoge los tentáculos para expulsar tinta."
+          },
+          "before": {
+            "counter": "Rodéalo por arriba; ataca con las púas retraídas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "18": {
+          "after": {
+            "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar.",
+            "kind": "rayaleta",
+            "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar."
+          },
+          "before": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "2": {
+          "after": {
+            "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar.",
+            "kind": "rayaleta",
+            "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar."
+          },
+          "before": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "21": {
+          "after": {
+            "counter": "Rodea la nube real y ataca al disiparse.",
+            "kind": "tintapop",
+            "warning": "Recoge los tentáculos para expulsar tinta."
+          },
+          "before": {
+            "counter": "Rodéalo por arriba; ataca con las púas retraídas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "22": {
+          "after": {
+            "counter": "Rodéalo por arriba; ataca con las púas retraídas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "before": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "23": {
+          "after": {
+            "counter": "Esquiva al salir y alcanza su costado al bajar.",
+            "kind": "brincamar",
+            "warning": "Recoge las aletas y burbujea sobre su cuerpo antes de salir."
+          },
+          "before": {
+            "counter": "Rodéalo por arriba; ataca con las púas retraídas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "24": {
+          "after": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Rodea la nube real y ataca al disiparse.",
+            "kind": "tintapop",
+            "warning": "Recoge los tentáculos para expulsar tinta."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "25": {
+          "after": {
+            "counter": "Rodéalo por arriba; ataca con las púas retraídas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "before": {
+            "counter": "Rodea la nube real y ataca al disiparse.",
+            "kind": "tintapop",
+            "warning": "Recoge los tentáculos para expulsar tinta."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "26": {
+          "after": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Rodea la nube real y ataca al disiparse.",
+            "kind": "tintapop",
+            "warning": "Recoge los tentáculos para expulsar tinta."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "28": {
+          "after": {
+            "counter": "Esquiva al salir y alcanza su costado al bajar.",
+            "kind": "brincamar",
+            "warning": "Recoge las aletas y burbujea sobre su cuerpo antes de salir."
+          },
+          "before": {
+            "counter": "Nada por encima de la pinza abierta o da marcha atrás.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "29": {
+          "after": {
+            "counter": "Rodea la nube real y ataca al disiparse.",
+            "kind": "tintapop",
+            "warning": "Recoge los tentáculos para expulsar tinta."
+          },
+          "before": {
+            "counter": "Esquiva al salir y alcanza su costado al bajar.",
+            "kind": "brincamar",
+            "warning": "Recoge las aletas y burbujea sobre su cuerpo antes de salir."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "30": {
+          "after": {
+            "counter": "Nada por encima de la pinza abierta o da marcha atrás.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Rodea la nube real y ataca al disiparse.",
+            "kind": "tintapop",
+            "warning": "Recoge los tentáculos para expulsar tinta."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "32": {
+          "after": {
+            "counter": "Rodea la nube real y ataca al disiparse.",
+            "kind": "tintapop",
+            "warning": "Recoge los tentáculos para expulsar tinta."
+          },
+          "before": {
+            "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar.",
+            "kind": "rayaleta",
+            "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "33": {
+          "after": {
+            "counter": "Rodea la nube real y ataca al disiparse.",
+            "kind": "tintapop",
+            "warning": "Recoge los tentáculos para expulsar tinta."
+          },
+          "before": {
+            "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar.",
+            "kind": "rayaleta",
+            "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "34": {
+          "after": {
+            "counter": "Rodea la nube real y ataca al disiparse.",
+            "kind": "tintapop",
+            "warning": "Recoge los tentáculos para expulsar tinta."
+          },
+          "before": {
+            "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar.",
+            "kind": "rayaleta",
+            "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "35": {
+          "after": {
+            "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "before": {
+            "counter": "Nada hacia un lado y cruza al regresar al fondo.",
+            "kind": "brincamar",
+            "warning": "Las aletas se repliegan y nacen burbujas sobre el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "36": {
+          "after": {
+            "counter": "Rodea la nube real y ataca al disiparse.",
+            "kind": "tintapop",
+            "warning": "Recoge los tentáculos para expulsar tinta."
+          },
+          "before": {
+            "counter": "Nada hacia un lado y cruza al regresar al fondo.",
+            "kind": "brincamar",
+            "warning": "Las aletas se repliegan y nacen burbujas sobre el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "37": {
+          "after": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar.",
+            "kind": "rayaleta",
+            "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "38": {
+          "after": {
+            "counter": "Rodéalo por arriba; ataca con las púas retraídas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "before": {
+            "counter": "Nada hacia un lado y cruza al regresar al fondo.",
+            "kind": "brincamar",
+            "warning": "Las aletas se repliegan y nacen burbujas sobre el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "4": {
+          "after": {
+            "counter": "Cambia de profundidad al salir la carga; alcanza su flanco al remontar.",
+            "kind": "rayaleta",
+            "warning": "La raya inclina las aletas y recoge las puntas antes de acelerar."
+          },
+          "before": {
+            "counter": "Rodea la nube real y ataca al disiparse.",
+            "kind": "tintapop",
+            "warning": "Recoge los tentáculos para expulsar tinta."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "5": {
+          "after": {
+            "counter": "Nada por encima de la pinza abierta o da marcha atrás.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Rodea la nube real y ataca al disiparse.",
+            "kind": "tintapop",
+            "warning": "Recoge los tentáculos para expulsar tinta."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "6": {
+          "after": {
+            "counter": "Rodéalo por arriba; ataca con las púas retraídas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "before": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "8": {
+          "after": {
+            "counter": "Rodea por arriba o detrás de la pinza, aprovecha que se recoge.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "before": {
+            "counter": "Nada por encima de la pinza abierta o da marcha atrás.",
+            "kind": "pinzamarea",
+            "warning": "Abre la pinza grande y orienta el cuerpo."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        },
+        "9": {
+          "after": {
+            "counter": "Rodéalo por arriba; ataca con las púas retraídas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "before": {
+            "counter": "Rodea el erizo por arriba y espera a que vuelva a esconder las púas.",
+            "kind": "erifaro",
+            "warning": "Se encoge y las púas empiezan a temblar."
+          },
+          "reason": "Plaza redistribuida a hábitat/variante V9; conserva preparación corporal y respuesta física."
+        }
+      }
+    }
+  },
+  "reason": "Aventura mixta V9 aprobada 23/12 23:07 CET; deltas sólo W2, sin sustituir referencia histórica ni portones/V8."
+}

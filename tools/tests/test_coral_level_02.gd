@@ -72,7 +72,7 @@ func _run() -> void:
 	check(await _move_to(pier - 25.0) and await jump_to(pier + 205.0, 600.0)
 		and await _move_to(pier + 1342.0) and await jump_to(pier + 1555.0, 600.0)
 		and not stage._secret_life_taken(), "Ruta seca sobre el muelle; el secreto sigue siendo opcional")
-	await _verify_sunken_crystals()
+	await _verify_optional_crystals()
 	await _verify_ocean_keys_and_goal()
 	check(LevelProgress.new(_storage).is_completed(LEVEL), "La victoria de 2-2 se guarda por ID")
 	check(CollectionProgress.new(_storage + ".collection").count("crystal", LEVEL) == 3,
@@ -93,26 +93,86 @@ func _run() -> void:
 	_finish()
 
 
-func _verify_sunken_crystals() -> void:
-	for at: Vector2 in stage.DEFINITION.crystal_positions:
+func _verify_optional_crystals() -> void:
+	var crystals: Array = stage.collectibles.filter(func(item):return item.crystal)
+	check(crystals.size()==3,"Se conservan los tres cristales originales con sus IDs")
+	var wet_count:=0
+	var dry_count:=0
+	for item: ForestCollectible in crystals:
+		var at:=item.position
+		var before: int=stage.crystals
+		var pid:=item.persistent_id
 		var water := (stage as CoralStage).water_at(at.x)
-		if not check(water != null and water.sealed, "Cristal original accesible dentro del arrecife"):
+		var wet:=water!=null and water.sealed and at.y>water.surface_y()
+		var collected:=false
+		if wet:
+			wet_count+=1
+			# La repisa unilateral puede frenar al nadar pegado a su borde.
+			# Acércate por debajo y sube con la brazada al estar bajo el brillo.
+			var feet := maxf(at.y+43.0,water.surface_y()+100.0)
+			hero.respawn(Vector2(at.x-112.0,feet+91.0))
+			await step(6)
+			for frame in 160:
+				var dx:float=at.x-hero.position.x
+				var rise:float=0.0 if absf(dx)>24.0 else -1.0
+				hero.controls.set_virtual_swim_direction(Vector2(clampf(dx/45.0,-1.0,1.0),rise).limit_length())
+				await step(1)
+				if stage.crystals>before:
+					break
+			hero.controls.clear_virtual()
+			collected=stage.crystals==before+1
+		else:
+			dry_count+=1
+			collected=await _collect_dry_crystal(item)
+		check(collected and item.taken and main.collection_progress.has_item(pid)
+			and stage.crystals==before+1 and not hero.dead,
+			"Cristal %s recogido por contacto sin moverlo; ID persistente" % ["submarino" if wet else "de muelle elevado"])
+	check(wet_count==1 and dry_count==2,"V9 conserva un cristal submarino y dos de plataformas elevadas")
+
+
+func _collect_dry_crystal(item: ForestCollectible) -> bool:
+	# Los antiguos elevadores preservan sus IDs y el área de práctica del
+	# primer muelle o las repisas del gran muelle oriental. No se reaparece
+	# junto al cristal alto: se empieza abajo del elevador y se sube en él.
+	var at:=item.position
+	var lift:ForestMovingPlatform=null
+	for candidate in stage.moving_platforms:
+		if absf(candidate.definition.start_position.x-candidate.definition.end_position.x)>1.0:
 			continue
-		var before: int = stage.crystals
-		var feet := maxf(at.y + 43.0, water.surface_y() + 100.0)
-		# La repisa unilateral puede frenar al nadar pegado a su borde.
-		# Acércate por debajo y sube con la brazada al estar bajo el brillo.
-		hero.respawn(Vector2(at.x - 112.0, feet + 91.0))
-		await step(6)
-		for frame in 160:
-			var dx: float = at.x - hero.position.x
-			var rise: float = 0.0 if absf(dx) > 24.0 else -1.0
-			hero.controls.set_virtual_swim_direction(Vector2(clampf(dx / 45.0, -1.0, 1.0), rise).limit_length())
-			await step(1)
-			if stage.crystals > before:
-				break
-		hero.controls.clear_virtual()
-		check(stage.crystals == before + 1 and not hero.dead, "Cristal opcional recogido por contacto sin recolocarlo")
+		if candidate.definition.start_position.y-candidate.definition.end_position.y<150.0:
+			continue
+		var pool:CoralWater=(stage as CoralStage).water_at(candidate.definition.start_position.x)
+		if pool!=null and candidate.definition.start_position.y>=pool.surface_y():
+			continue # ascensor submarino, no hoist que asoma por la orilla
+		if lift==null or absf(candidate.definition.start_position.x-at.x)<absf(lift.definition.start_position.x-at.x):
+			lift=candidate
+	if lift==null or absf(lift.definition.start_position.x-at.x)>900:
+		return false
+	var base:=lift.definition.start_position
+	var approach_x:=base.x-120.0
+	if str(lift.definition.platform_id)=="coral_02_platform_10":
+		# Este ascensor se alza sobre el extremo de la bahía; llegar
+		# desde el malecón oriental es la entrada seca prevista.
+		approach_x=base.x+120.0
+	var dry_floor:float=(stage as CoralStage).surface_floor_at(approach_x)
+	hero.respawn(Vector2(approach_x,dry_floor if is_finite(dry_floor) else 600.0))
+	lift.reset_cycle()
+	await step(8)
+	var before:=stage.crystals
+	if str(lift.definition.platform_id)=="coral_02_platform_01":
+		if not await _board_lift(lift) or not await _rise(lift):
+			return false
+		return await jump_to(at.x-540.0,265.0) and await _move_to(at.x-285.0) \
+			and await jump_to(at.x-90.0,190.0) and await _move_to(at.x) and stage.crystals==before+1
+	if str(lift.definition.platform_id)=="coral_02_platform_10":
+		if not await _board_lift(lift) or not await _rise(lift):
+			return false
+		if not await jump_to(base.x+190.0,lift.definition.end_position.y-35.0):
+			return false
+		if not await _move_to(at.x+250.0) or not await jump_to(at.x+250.0,108.0):
+			return false
+		return await jump_to(at.x,30.0) and await _move_to(at.x) and stage.crystals==before+1
+	return false
 
 
 func _board_lift(lift: ForestMovingPlatform) -> bool:

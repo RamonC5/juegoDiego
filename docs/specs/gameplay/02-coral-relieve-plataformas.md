@@ -1,5 +1,7 @@
 # 2 · Costa de Coral — Arrecifes escalonados, plataformas y aventura vertical
 
+> **Revisión posterior V9 (23/12, 23:07 CET):** [Aventura entre las olas](02-coral-aventura-olas-v9.md) sustituye el reparto mayoritariamente submarino de esta revisión y autoriza una arena mixta de Corazán. V8 queda como referencia de la física de relieve y evidencia histórica.
+
 **Especificación aprobada por Ramón · 23/12/2026, 21:33 CET.** Base de análisis: main `4e04d0cbcd666fbfa1c183cbb519eb7517014253`, APK #438. Aprobación: «Haz los ajustes»; autoriza implementar esta revisión acotada, pruebas focales y APK automática. Complementa [Costa de Coral](02-coral.md), [combate submarino aprobado](02-coral-combate-submarino.md), [fauna reactiva](fauna-persecucion-reactiva.md), [altura V7](fauna-altura-combate-v7.md) y [dirección de arte 0.45](../../PROMPT_REMASTER_DEFINITIVA.md).
 
 ## 1. Objetivo y diagnóstico

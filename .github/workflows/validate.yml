@@ -227,7 +227,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for suite in test_graphics_preview test_actor_gestures test_fauna_acting test_render_retention test_boss_framing test_fauna_visual_budget test_collection_rewards test_biome_pickup_identity test_reward_presentation test_forest_expansion test_gameplay_polish test_audio_respawn test_checkpoint_recovery test_real_recovery test_breakable_targets test_lianas_dianas test_bat_flights test_secret_grove test_forest_route test_forest_level_02 test_canopy_secret test_forest_level_03 test_nudor test_coral_level_01 test_coral_level_02 test_coral_level_03 test_coral_rhythm test_coral_ferry_fauna test_coral_ocean_fauna test_coral_ocean_route test_coral_natural_shore test_corazan test_campaign_routes test_route_pacing test_biome_route_markers test_route_choices test_campaign_dynamics_contract test_campaign_phase_switches test_tuti_objectives test_tuti_story test_campaign_replay test_adventure_paper_layout test_guardian_tactics test_act_finales_swamp_volcano test_sky_soaring_lanes test_visible_campaign_controls test_journey_encounters test_fauna_entrances test_tactical_fauna test_campaign_main_rhythm test_forest_spring_route test_forest_canopy_keys test_ice_banked_routes test_ice_descents test_ice_phase_variation test_crystal_echo_waves test_crystal_fauna_safety test_crystal_route_variation test_crystal_visual_contract test_swamp_navigation test_sky_kite test_sky_front_steering test_paraglider_visual test_solar_crystal_forks test_swamp_volcanic_machines test_coral_wrecks test_campaign_secrets test_campaign_guardians test_early_guardian_roles test_late_guardian_arenas test_boss_pose test_boss_arsenal test_campaign_pickup_routes test_enemy_encounters test_biome_fauna test_fauna_raster_finish test_fauna_combat test_enemy_pursuit test_campaign_biome_identity test_world_transport_identity test_highland_transport test_swamp_counterweights test_world_03_routes test_solar_pyramid_routes test_world_05_routes test_world_06_routes test_world_07_routes test_volcano_lava test_coral_swim test_coral_swim_guidance test_coral_aquatic_items test_swim_orientation test_touch_swim_controls test_swim_touch_route test_touch_coral_shore test_biome_solhielo test_world_04 test_biomes_crystal_swamp test_biome_wind_heat; do
+          for suite in test_graphics_preview test_actor_gestures test_fauna_acting test_render_retention test_boss_framing test_fauna_visual_budget test_collection_rewards test_biome_pickup_identity test_reward_presentation test_forest_expansion test_gameplay_polish test_audio_respawn test_checkpoint_recovery test_real_recovery test_breakable_targets test_lianas_dianas test_bat_flights test_secret_grove test_forest_route test_forest_level_02 test_canopy_secret test_forest_level_03 test_nudor test_coral_level_01 test_coral_level_02 test_coral_level_03 test_coral_natural_shore test_corazan test_campaign_routes test_route_pacing test_biome_route_markers test_route_choices test_campaign_dynamics_contract test_campaign_phase_switches test_tuti_objectives test_tuti_story test_campaign_replay test_adventure_paper_layout test_guardian_tactics test_act_finales_swamp_volcano test_sky_soaring_lanes test_visible_campaign_controls test_journey_encounters test_fauna_entrances test_tactical_fauna test_campaign_main_rhythm test_forest_spring_route test_forest_canopy_keys test_ice_banked_routes test_ice_descents test_ice_phase_variation test_crystal_echo_waves test_crystal_fauna_safety test_crystal_route_variation test_crystal_visual_contract test_swamp_navigation test_sky_kite test_sky_front_steering test_paraglider_visual test_solar_crystal_forks test_swamp_volcanic_machines test_coral_wrecks test_campaign_secrets test_campaign_guardians test_early_guardian_roles test_late_guardian_arenas test_boss_pose test_boss_arsenal test_campaign_pickup_routes test_enemy_encounters test_biome_fauna test_fauna_raster_finish test_fauna_combat test_enemy_pursuit test_campaign_biome_identity test_world_transport_identity test_highland_transport test_swamp_counterweights test_world_03_routes test_solar_pyramid_routes test_world_05_routes test_world_06_routes test_world_07_routes test_volcano_lava test_coral_swim test_coral_swim_guidance test_coral_aquatic_items test_swim_orientation test_touch_swim_controls test_swim_touch_route test_touch_coral_shore test_biome_solhielo test_world_04 test_biomes_crystal_swamp test_biome_wind_heat; do
             export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/campana-tests.XXXXXX")"
             timeout 180s "$GODOT_BIN" --headless --fixed-fps 60 --path . \
               --script "tools/tests/$suite.gd" 2>&1 | tee ".godot-logs/$suite.log"
@@ -1133,7 +1133,7 @@ jobs:
           set -euo pipefail
           for fps in 30 60; do
             for variant in normal compact; do
-              for suite in test_coral_swim_impulse test_coral_catalogue_combat test_coral_predator_combat; do
+              for suite in test_coral_swim_impulse test_coral_v9_predator_combat; do
                 export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/coral-combat.XXXXXX")"
                 log=".godot-logs/$suite-$variant-$fps.log"
                 args=("--ticks=$fps")
@@ -1142,11 +1142,7 @@ jobs:
                   test_coral_swim_impulse)
                     [[ "$variant" == normal ]] || options+=("SUPER_DIEGO_CORAL_IMPULSE_COMPACT=1")
                     ;;
-                  test_coral_catalogue_combat)
-                    args=("--fps=$fps" --tactil)
-                    [[ "$variant" == normal ]] || args+=(--compacto)
-                    ;;
-                  test_coral_predator_combat)
+                  test_coral_v9_predator_combat)
                     [[ "$variant" == normal ]] || options+=("SUPER_DIEGO_CORAL_PREDATOR_COMPACT=1")
                     ;;
                 esac
@@ -1155,7 +1151,7 @@ jobs:
                 if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
               done
             done
-            for suite in test_coral_combat_scope test_coral_combat_camera test_coral_predators test_coral_ocean_fauna test_coral_ferry_fauna; do
+            for suite in test_coral_combat_scope test_coral_combat_camera; do
               export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/coral-combat.XXXXXX")"
               log=".godot-logs/$suite-combat-$fps.log"
               # Estas regresiones históricas mantienen su reloj físico original.
@@ -1163,22 +1159,12 @@ jobs:
                 --script "tools/tests/$suite.gd" 2>&1 | tee "$log"
               if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
             done
-            for subtest in --solo-patrulla --solo-zanja; do
-              export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/coral-combat.XXXXXX")"
-              log=".godot-logs/test_coral_catalogue_combat${subtest}-$fps.log"
-              args=("--fps=$fps" --tactil "$subtest")
-              if [[ "$fps" == 30 ]]; then args+=(--compacto); fi
-              timeout 360s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
-                --script tools/tests/test_coral_catalogue_combat.gd -- "${args[@]}" 2>&1 | tee "$log"
-              if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
-            done
-            for phase in 1 2 3; do
-              export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/coral-live.XXXXXX")"
-              log=".godot-logs/test_coral_swim_combat_route-$phase-$fps.log"
-              SUPER_DIEGO_TEST_CORAL_OCEAN="$phase" timeout 650s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
-                --script tools/tests/test_coral_swim_combat_route.gd -- "--ticks=$fps" 2>&1 | tee "$log"
-              if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
-            done
+            # El banco V9 de fauna revalida patrulla, caza durante la
+            # preparación, defensa, escape vertical y entradas físicas
+            # usando estaciones de la nueva geometría.
+            # La ruta viva V9 se ejecuta en su propio paso de validación.
+            # Las rutas V5/V8 siguen en el repositorio como evidencias históricas;
+            # su trazado submarino obligatorio se sustituyó explícitamente.
           done
 
       - name: Validar preparación rápida de fauna V6
@@ -1230,17 +1216,15 @@ jobs:
         run: |
           set -euo pipefail
           for fps in 30 60; do
-            for suite in test_coral_relief_routes test_coral_relief_swim test_coral_inclined_wreck test_coral_relief_fauna test_coral_relief_fauna_motion test_coral_relief_predator_motion; do
+            for suite in test_coral_relief_swim test_coral_inclined_wreck; do
               export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/coral-relief.XXXXXX")"
               log=".godot-logs/$suite-v8-$fps.log"
               options=()
               args=("--ticks=$fps" "--fps=$fps")
               if [[ "$fps" == 30 ]]; then
                 case "$suite" in
-                  test_coral_relief_routes) options+=(CORAL_RELIEF_COMPACT=1 CORAL_RELIEF_CHAPTER=rompiente_coral,jardin_del_arco,muelles_escalonados,costillas_del_pecio,arco_del_puerto,acantilado_de_espuma,ascenso_final_del_faro) ;;
                   test_coral_relief_swim) args+=(--compact) ;;
                   test_coral_inclined_wreck) options+=(SUPER_DIEGO_CORAL_WRECK_COMPACT=1) ;;
-                  test_coral_relief_fauna|test_coral_relief_predator_motion) args+=(--compacto) ;;
                 esac
               fi
               env "${options[@]}" timeout 650s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
@@ -1252,6 +1236,53 @@ jobs:
           timeout 120s "$GODOT_BIN" --headless --audio-driver Dummy --path . \
             --script tools/tests/test_coral_relief_art.gd 2>&1 | tee .godot-logs/coral-relief-art.log
           if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' .godot-logs/coral-relief-art.log; then exit 1; fi
+
+      - name: Validar aventuras mixtas y cámara de Costa de Coral V9
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        shell: bash
+        run: |
+          set -euo pipefail
+          for fps in 30 60; do
+            for suite in test_coral_v9_geometry test_coral_v9_camera test_coral_v9_fauna test_coral_v9_fauna_motion test_coral_v9_predator_contract test_coral_surface_mechanics_v9 test_corazan test_corazan_mixed_arsenal; do
+              export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/coral-v9.XXXXXX")"
+              log=".godot-logs/$suite-$fps.log"
+              args=("--ticks=$fps" "--fps=$fps")
+              options=()
+              if [[ "$suite" == test_corazan ]]; then options+=("CORAZAN_RATE=$fps"); fi
+              if [[ "$suite" == test_coral_v9_fauna_motion ]]; then args+=(--tactil); fi
+              if [[ "$fps" == 30 ]]; then
+                case "$suite" in
+                  test_coral_v9_fauna|test_coral_v9_fauna_motion) args+=(--compacto --tactil) ;;
+                  test_coral_v9_predator_contract) args+=(--compacto) ;;
+                  test_coral_surface_mechanics_v9) args+=(--compact) ;;
+                  test_corazan) options+=(CORAZAN_COMPACT=1) ;;
+                esac
+              fi
+              env "${options[@]}" timeout 230s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
+                --script "tools/tests/$suite.gd" -- "${args[@]}" 2>&1 | tee "$log"
+              if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
+            done
+            for phase in 1 2 3; do
+              export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/coral-v9-live.XXXXXX")"
+              log=".godot-logs/test_coral_v9_route-$phase-$fps.log"
+              options=()
+              [[ "$fps" != 30 ]] || options+=(CORAL_ROUTE_COMPACT=1)
+              env "${options[@]}" SUPER_DIEGO_TEST_CORAL_OCEAN="$phase" timeout 900s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
+                --script tools/tests/test_coral_v9_route.gd -- "--ticks=$fps" 2>&1 | tee "$log"
+              if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
+            done
+          done
+
+      - name: Comprobar gestos simultáneos de la arena mixta de Corazán
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/corazan-v9-touch.XXXXXX")"
+          log=".godot-logs/test_corazan_touch_mixed.log"
+          timeout 230s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps 30 \
+            --script tools/tests/test_corazan_touch_mixed.gd 2>&1 | tee "$log"
+          if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
 
       - name: Capturar avisos encadenados y apertura de los ocho jefes
         if: github.event_name == 'workflow_dispatch' && inputs.full_validation

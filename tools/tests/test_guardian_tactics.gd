@@ -66,38 +66,49 @@ func _root_seam() -> void:
 func _wake() -> void:
 	var arena := stage as CoralBossStage
 	var boss := arena.boss
-	hero.respawn(Vector2(656, 495))
+	var target := Vector2(600, 582)
+	hero.respawn(target)
 	hero.invulnerability = 0.0
 	for tick in 160:
 		if boss.state == CorazanBoss.State.CLAW_WARNING:
 			break
+		hero.controls.set_virtual_swim_direction(Vector2(0, clampf(0.13 + (target.y - hero.position.y) / 18.0, -0.8, 0.8)))
 		await step(1)
-	check(boss.state == CorazanBoss.State.CLAW_WARNING, "Corazán anuncia el carril de pinza")
+	check(boss.state == CorazanBoss.State.CLAW_WARNING and not boss._surface_attack,
+		"Corazán anuncia el carril de pinza submarino")
 	var wake := boss.flank_route()
-	check(not wake.intersects(boss.warning_bounds()), "El corredor recomendado está fuera de la franja peligrosa")
-	# Se busca la estela por arriba, con dirección táctil como en la cámara.
-	hero.controls.set_virtual_swim_direction(Vector2.UP)
-	for tick in 72:
-		if hero.position.y - 60 < wake.get_center().y + 3:
+	check(not wake.intersects(boss.warning_bounds()) and wake.get_center().y > arena.pool.surface_y(),
+		"Estela practicable en agua fuera de la franja peligrosa")
+	# Orientar a Diego en la banda superior real antes de la embestida.
+	target.y = wake.get_center().y + 60.0
+	for tick in 100:
+		var difference := target - hero.position
+		var steer := (difference / 18.0 + Vector2(0, 0.09)).limit_length()
+		if absf(difference.y) < 14.0:
+			steer.x = 0.42
+		hero.controls.set_virtual_swim_direction(steer.limit_length())
+		if boss.state == CorazanBoss.State.CLAW:
 			break
 		await step(1)
-	hero.controls.set_virtual_swim_direction(Vector2.ZERO)
-	for tick in 170:
+	for tick in 125:
 		if boss.state == CorazanBoss.State.CLAW and boss.position.x < 520:
 			break
+		hero.controls.set_virtual_swim_direction(Vector2(0.42, clampf((target.y - hero.position.y) / 18.0, -0.38, 0.38)))
 		await step(1)
 	var hp := hero.health
-	hero.controls.set_virtual_axis(1)
 	for tick in 65:
 		if boss.flanked or boss.state != CorazanBoss.State.CLAW:
 			break
+		hero.controls.set_virtual_swim_direction(Vector2(1, clampf((target.y - hero.position.y) / 18.0, -0.4, 0.4)))
 		await step(1)
-	hero.controls.set_virtual_axis(0)
-	check(boss.flanked and boss.opening_time() > boss.opening_seconds and hero.health == hp,
-		"Nadar por la estela recorre el flanco sin inmunidad y obtiene más tiempo")
+	hero.controls.set_virtual_swim_direction(Vector2.ZERO)
+	print("Estela: ", boss.flanked, " distancia=", boss._wake_distance, " salud=", hero.health, " inicial=", hp,
+		" jefe=", boss.position, " tiempo=", boss.elapsed, " banda=", wake, " centro=", hero.position + Vector2(0,-60))
+	check(boss.flanked and boss.opening_time() > boss.opening_seconds and hero.health == hp and hp == hero.maximum_health,
+		"Nadar por la estela recorre el flanco sin inmunidad y gana tiempo")
 	check(boss.health == boss.maximum_health, "La estela no daña la perla")
 	arena.respawn_player()
-	check(not boss.flanked, "El flanco se rearma al reintentar")
+	check(not boss.flanked and not boss.valve_latched, "El flanco y la bomba se rearman al reintentar")
 
 
 func _both_reflectors() -> void:

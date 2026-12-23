@@ -7,10 +7,14 @@ const LAYOUT := preload("res://game/features/enemies/fauna/coral_fauna_layout.gd
 # las familias y tallas; se redistribuye su presencia por el nuevo terreno.
 const CENSUS := [[33, 8, 8, 0, 0], [14, 4, 4, 20, 0], [8, 4, 5, 10, 12]]
 const SPECIES := ["pinzamarea", "brincamar", "rayaleta", "erifaro", "tintapop"]
+# V8 tenía 13/17/11 encuentros especiales en un mar casi continuo.
+# La ruta mixta tiene menos tiempo sumergido y sus primeras pruebas
+# revelaron estocadas repetidas dentro de la misma cala. Eliminar
+# repeticiones, no especies ni poder de combate: 8/12/9.
 const HUNTERS := [
-	{"sword": 13},
-	{"eel": 7, "jelly": 8, "sword": 2},
-	{"shark": 4, "eel": 3, "jelly": 3, "sword": 1},
+	{"sword": 8},
+	{"eel": 5, "jelly": 5, "sword": 2},
+	{"shark": 4, "eel": 2, "jelly": 2, "sword": 1},
 ]
 const DEEP_GROUND := [[6, 0], [3, 4], [2, 2]]
 const BREACH_TARGETS := [6, 3, 3]
@@ -464,13 +468,37 @@ static func encounters(stage: ForestStage) -> Dictionary:
 		if total==0:
 			continue
 		var sites:=refuge_sites if kind=="jelly" else _predator_sites(stage,kind)
+		var bays:Dictionary={}
 		for index in total:
 			var target:=_target(sites,index,total,start,.5)
-			var site:=_best(sites,target,occupied,start,292.0,145.0)
+			var eligible:Array[Dictionary]=[]
+			var unused:Array[Dictionary]=[]
+			var cap:=2 if kind in ["sword","shark"] else 2
+			for candidate:Dictionary in sites:
+				var water_key:int=candidate.water.get_instance_id()
+				if int(bays.get(water_key,0))>=cap:
+					continue
+				eligible.append(candidate)
+				if not bays.has(water_key):
+					unused.append(candidate)
+			# Estratos separados permiten cruzar por arriba o abajo;
+			# no apilar dos estocadas en la misma trayectoria. Repartir
+			# primero por calas distintas y conservar la segunda salida.
+			var separation:=600.0 if kind in ["sword","shark"] else 410.0
+			var depth:=370.0 if kind in ["sword","shark"] else 240.0
+			var site:=_best(unused,target,occupied,start,separation,depth)
+			if site.is_empty():
+				site=_best(eligible,target,occupied,start,separation,depth)
+			if site.is_empty():
+				# Algunos recodos de medusa/morena son mucho más cortos
+				# que un carril de espada, pero conservan dos cotas.
+				site=_best(eligible,target,occupied,start,335.0,225.0)
 			if site.is_empty():
 				continue
 			var home:Vector2=site.point
 			var limits:Vector2=site.limits
+			var key:int=site.water.get_instance_id()
+			bays[key]=int(bays.get(key,0))+1
 			var reef:=Vector2.INF
 			var water:CoralWater=site.water
 			if kind=="shark":

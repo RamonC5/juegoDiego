@@ -41,7 +41,10 @@ func _run():
 		print('FASE ',phase,' sólidos=',solids,' repisas=',ledges,' cantos=',cliffs)
 		check(solids==[4,3,3][phase-1], 'exact secret solids')
 		check(ledges==[4,6,2][phase-1], 'exact ledges')
-		check(cliffs==0 if phase!=3 else cliffs==11,'cliff scope')
+		# V9 reduce la longitud submarina y reasigna zanjas dentro de los
+		# nuevos sectores; exigir contornos comprobados en 2-3, no el
+		# número de labios de un trazado que ya no existe.
+		check(cliffs==0 if phase!=3 else cliffs>=2 and not stage._trenches.is_empty(), 'cliff scope V9')
 		await preload('res://tools/tests/audio_cleanup.gd').retire_scene(self,scene)
 	print('CORAL CONTORNO FÍSICO ',checks,' comprobaciones, ',errors,' fallos')
 	quit(0 if errors==0 else 1)

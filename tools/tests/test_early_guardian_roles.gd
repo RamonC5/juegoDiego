@@ -51,23 +51,32 @@ func _unload() -> void:
 func _coral() -> void:
 	var arena := stage as CoralBossStage
 	var boss := arena.boss
-	check(hero.swim_water == arena.pool and boss.breakwaters.size() == 2, "Corazán: escena sumergida con dos rompientes físicas")
-	hero.respawn(Vector2(397, 588))
+	check(hero.swim_water == null and boss.breakwaters.size() == 2 and arena.pool.surface_landings.size() == 4,
+		"Corazán: escena mixta con cuatro cornisas y dos rompientes físicas")
+	# Se coloca el nadador antes del aviso para aislar el remanso real.
+	var target := Vector2(248, 584)
+	hero.respawn(target)
 	hero.invulnerability = 99
 	for t in 700:
 		if boss.state == CorazanBoss.State.BELL_WARNING:
 			break
+		hero.controls.set_virtual_swim_direction(Vector2(0, clampf(0.13 + (target.y - hero.position.y) / 18.0, -0.8, 0.8)))
 		await step(1)
-	check(boss.state == CorazanBoss.State.BELL_WARNING and boss.lane_y > 501, "Onda profunda anunciada")
-	hero.respawn(Vector2(397, boss.lane_y + 60.0))
+	check(boss.state == CorazanBoss.State.BELL_WARNING and not boss._surface_attack,
+		"Onda de profundidad anunciada al ver a Diego sumergido")
+	# Ahora la exposición es real, sin inmunidad y sin recolocar durante
+	# el frente. El centro permanece a sotavento de la roca física.
 	hero.invulnerability = 0.0
 	var hp := hero.health
 	check(boss.is_in_breakwater_lee(hero.position + Vector2(0, -60)), "La roca frena la onda por la parte protegida")
 	for t in 700:
-		if boss.state == CorazanBoss.State.OPEN:
+		if boss.state == CorazanBoss.State.VALVE:
 			break
+		hero.controls.set_virtual_swim_direction(Vector2(0, clampf(0.13 + (target.y - hero.position.y) / 18.0, -0.8, 0.8)))
 		await step(1)
-	check(boss.state == CorazanBoss.State.OPEN and hero.health == hp and hero.swim_water == arena.pool, "La onda pasa y Diego sale ileso sin dejar de nadar")
+	hero.controls.set_virtual_swim_direction(Vector2.ZERO)
+	check(boss.state == CorazanBoss.State.VALVE and hero.health == hp and hero.swim_water == arena.pool
+		and not boss.valve_latched, "El remanso protege; aún falta accionar la bomba")
 
 
 func _ruins() -> void:

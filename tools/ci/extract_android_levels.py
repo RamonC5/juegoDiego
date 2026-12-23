@@ -61,6 +61,16 @@ BIOME_SCRIPTS = tuple(
     for name in ("sun_ruins", "ice_peaks", "crystal_caves", "root_swamp", "sky_islands", "obsidian_volcano")
 ) + (
     "game/features/levels/coral/coral_water.gd",
+    "game/features/levels/coral/coral_surface_layout.gd",
+    "game/features/levels/coral/coral_surface_dynamics.gd",
+    "game/features/levels/coral/coral_foundation_mask.gdshader",
+    "game/features/levels/coral/coral_surface_transport.gd",
+    "game/features/levels/coral/coral_relief_layout.gd",
+    "game/features/levels/coral/coral_wreck.gd",
+    "game/features/enemies/fauna/coral_v9_fauna_sites.gd",
+    "game/features/bosses/corazan_pool.gd",
+    "game/features/bosses/corazan_pump_art.gd",
+    "game/features/bosses/corazan_ammo.gd",
     "game/features/levels/biomes/sky_atmosphere.gdshader",
     "game/features/levels/biomes/sky_camera_preview.gd",
     "game/features/levels/biomes/sky_flight_course.gd",

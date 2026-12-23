@@ -11,6 +11,7 @@ const DECKS: Array[Rect2] = [Rect2(34, 392, 305, 42), Rect2(418, 365, 199, 46),
 const BREAKWATERS: Array[Rect2] = [Rect2(306, 529, 55, 109), Rect2(1106, 529, 57, 109)]
 const VALVES: Array[Vector2] = [Vector2(379, 554), Vector2(665, 554)]
 const POOL := preload("res://game/features/bosses/corazan_pool.gd")
+const AMMO := preload("res://game/features/bosses/corazan_ammo.gd")
 const PUMP := preload("res://game/features/bosses/corazan_pump_art.gd")
 const ROCK := preload("res://game/assets/textures/environments/costa_de_coral/penasco_v002.webp")
 const PILLAR := preload("res://game/assets/textures/environments/costa_de_coral/columna_v002.webp")
@@ -139,7 +140,7 @@ func _refresh_hydraulics(_state: CorazanBoss.State) -> void:
 
 
 func _add_boss_ammo(definition: ThrowableDefinition, at: Vector2, delay: float, bounds: Rect2) -> ThrowableObject:
-	var object := ThrowableObject.new()
+	var object := AMMO.new()
 	object.definition = definition
 	object.position = at
 	object.respawn_delay = delay
@@ -176,8 +177,9 @@ func _physics_process(delta: float) -> void:
 		# Si una pieza libre cayó al mar al rodar, vuelve al pedestal.
 		# Nunca se recoloca un objeto sostenido o un proyectil en vuelo.
 		for object in pine_stations + object_stations:
-			if object.state == ThrowableObject.State.FREE and object.position.y > SURFACE_Y + 30.0 and object._return_time < 0.0:
-				object._return_time = object.respawn_delay
+			if object.state == ThrowableObject.State.FREE and object._return_time < 0.0:
+				if object.position.y > SURFACE_Y + 30.0 or absf(object.position.x - object._spawn_position.x) > 16.0:
+					object._return_time = object.respawn_delay
 
 
 func respawn_player() -> void:

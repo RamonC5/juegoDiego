@@ -56,8 +56,11 @@ func _run() -> void:
 				_check(stage.has_meta("biome_view") and is_instance_valid(ocean) and ocean.sealed
 					and view.y > ocean.surface_y() and view.y < ocean.floor_y(),
 					id + ": la vista pertenece al arrecife jugable y no a un canal de ensayo")
-				_check(coral.submerged_route_share() > 0.5 and not coral.ocean_passages.is_empty(),
-					id + ": el recorrido principal es mayoritariamente submarino y tiene pasos físicos")
+				# V9: no confundir ancho en X con tiempo activo de nado.
+				# El recorrido vivo de Coral mide el reparto temporal 60/40.
+				_check(coral.ocean_paths.size() >= 2 and not coral.ocean_passages.is_empty()
+					and coral.submerged_route_share() > 0.0 and coral.submerged_route_share() < 0.60,
+					id + ": al menos dos sectores acuáticos y terreno seco entre ellos")
 				var protected := coral.water_at(compact.spawn.x) == null and coral.water_at(compact.goal.x) == null
 				for farol in stage.checkpoint_positions():
 					protected = protected and coral.water_at(farol.x + 55.0) == null

@@ -1,14 +1,27 @@
 extends SceneTree
 ## Inventario fijo de las tres aventuras de Costa y sus encuentros especiales.
 ## La referencia previa al combate V5 queda intacta. V8 autoriza únicamente
-## deltas de relieve identificados en el manifiesto delta, además de preservar
-## el inventario independiente de fd09cbb previo a esta intervención.
+## deltas de relieve identificados en el manifiesto delta. V9 altera la
+## estructura de Costa de forma explícita; enlazar exactamente a la captura
+## de #439 y comprobar identidad/censo antes de aceptar los nuevos dominios.
 const CLEANUP := preload("res://tools/tests/audio_cleanup.gd")
 const REFERENCE := "res://tools/tests/fixtures/coral_combat_scope.json"
 const BASE := "de3f192d4bd47492a5de3c0c0ff7e0ef36873b89"
 const RELIEF_BASE := "fd09cbb"
 const RELIEF_REFERENCE := "res://tools/tests/fixtures/coral_relief_scope.json"
 const RELIEF_DELTA := "res://tools/tests/fixtures/coral_relief_scope_delta.json"
+const V9_BASE := "72fd00616ccdef8354930c0565f606fa6b9ed0f3"
+const V9_DELTA := "res://tools/tests/fixtures/coral_v9_scope_delta.json"
+# El agua ocupa menos recorrido. Una pasada completa activa encontró
+# acumulación de espadas/anguilas/medusas en bahías comprimidas. Cuota
+# V9 explícita, no se acepta que desaparezca una especie de depredador.
+const V9_HUNTER_CENSUS := [
+	{"sword":8},
+	{"eel":5,"jelly":5,"sword":2},
+	{"shark":4,"eel":2,"jelly":2,"sword":1},
+]
+
+
 var checks := 0
 var failures := 0
 
@@ -123,56 +136,130 @@ func _vector_rows(raw: Array) -> Array:
 	return JSON.parse_string(JSON.stringify(raw.map(func(row):return _p(Vector2(row[0],row[1])))))
 
 
-func _assert_scope(stage: CoralStage, old: Dictionary, pre_relief: Dictionary,
-		current: Dictionary, delta: Dictionary, id: String) -> void:
+# La referencia V8 de #439 se prueba contra las referencias anteriores:
+# no se sustituye el histórico V5 ni el delta V8 al introducir V9.
+func _assert_v8_baseline(old: Dictionary, pre_relief: Dictionary,
+		before: Dictionary, delta: Dictionary, id: String) -> void:
 	for key: String in ["keys","faroles","objects"]:
-		_check(old[key]==current[key],id+" "+key+" exactos de V5")
-	_check(current["keys"].map(func(row):return row[1])==_vector_rows(pre_relief["keys"])
-		and current.faroles==_vector_rows(pre_relief.checkpoints),id+" llaves y faroles exactos de fd09cbb")
-	var definition_objects := stage.DEFINITION.object_spawns.map(func(at: Vector3):return [_p(Vector2(at.x,at.y)),roundi(at.z)])
-	var base_objects: Array = pre_relief.objects.map(func(at):return [_p(Vector2(at[0],at[1])),roundi(at[2])])
-	_check(definition_objects==base_objects,id+" identidad de objetos de definición fd09cbb")
-	_check(_water_static(old.water)==_water_static(current.water),id+" envolventes, corrientes base y pecios V5 exactos")
-	_check(stage.ocean_paths.size()==int(pre_relief.sealed_water_count)
-		and stage.dive_waters.size()-stage.ocean_paths.size()==int(pre_relief.open_water_count),id+" censo de volúmenes fd09cbb")
+		_check(old[key]==before[key],id+" #439 preservaba "+key+" de V5")
+	_check(before["keys"].map(func(row):return row[1])==_vector_rows(pre_relief["keys"])
+		and before.faroles==_vector_rows(pre_relief.checkpoints),id+" #439 llaves y faroles exactos de fd09cbb")
+	_check(_water_static(old.water)==_water_static(before.water),id+" #439 envolventes, corrientes base y pecios V5 exactos")
+	var sealed_count := int(before.water.filter(func(row):return row[3]).size())
+	_check(sealed_count==int(pre_relief.sealed_water_count)
+		and before.water.size()-sealed_count==int(pre_relief.open_water_count),id+" #439 censo de volúmenes fd09cbb")
+	var wreck_count := 0
+	var cargo_count := 0
+	for row in before.water:
+		for wreck in row[11]:
+			wreck_count+=1
+			cargo_count+=int(bool(wreck[4]))
+	_check(wreck_count==int(pre_relief.wreck_count) and cargo_count==int(pre_relief.cargo_count),
+		id+" #439 pecios/carga V8")
+	_check(_census_equal(_counts(old.hunters),_counts(before.hunters))
+		and _census_equal(_counts(before.hunters),pre_relief.hunters),id+" #439 censo de depredadores V5 y fd09cbb exactos")
+	_check(_census_equal(_counts(old.enemy_slots),_counts(before.enemy_slots))
+		and _census_equal(_counts(before.enemy_slots),pre_relief.fauna),id+" #439 censo de fauna V5 y fd09cbb exactos")
+	_check(_bag(old.enemy_slots.map(func(row):return [row[0],row[4],row[5]]))==
+		_bag(before.enemy_slots.map(func(row):return [row[0],row[4],row[5]])),id+" #439 tallas físicas por especie conservadas")
+	_check(before.shelters.size()==int(pre_relief.shelters_count),id+" #439 refugios fd09cbb conservados")
+	_indexed_delta(old.shelters,before.shelters,delta.get("shelters",[]),id+" #439 refugios")
+	_indexed_delta(old.hunters,before.hunters,delta.get("hunters",[]),id+" #439 plazas de cazadores")
+	_indexed_delta(old.enemy_slots,before.enemy_slots,delta.get("enemy_slots",[]),id+" #439 plazas de fauna")
+	_indexed_delta(_water_dynamics(old.water),_water_dynamics(before.water),delta.get("water_dynamics",[]),id+" #439 corrientes/respiraderos")
+	_passage_delta(old.passages,before.passages,delta.get("passages",{}),id+" #439 pasos de relieve")
+	_check(not before.relief_spans.is_empty(),id+" #439 relieve documentado")
+
+
+func _identity(stage: CoralStage) -> Dictionary:
+	return {"spawn":_p(stage.DEFINITION.spawn),"goal":_p(stage.DEFINITION.goal),"width":stage.DEFINITION.width,
+		"secret":_p(stage.DEFINITION.secret_grove),"key_identity":stage.level_keys.map(func(k):return [k.slot,str(k.definition.theme_id),k.definition.resource_path]),
+		"secret_totem":_p(stage.secret_totem.global_position) if is_instance_valid(stage.secret_totem) else [],
+		"rest":stage.authored_rest_positions().map(func(p):return _p(p)),
+		"lights":stage.checkpoint_positions().map(func(p):return _p(p)),
+		"stations":stage.object_stations.map(func(o):return str(o.definition.object_id))}
+
+
+func _manifest(stage: CoralStage) -> Dictionary:
+	var manifest := {}
+	for item in stage.collectibles+stage.fragments:
+		manifest[item.persistent_id] = "fragment" if item is ForestFragment else ("crystal" if item.crystal else "leaf")
+	return manifest
+
+
+func _assert_v9_scope(stage: CoralStage, current: Dictionary, pre_relief: Dictionary,
+		entry: Dictionary, id: String) -> void:
+	var before: Dictionary = entry.before
+	var changes: Dictionary = entry.changes
+	# Cada excepción enumera el campo permitido y su valor después. Antes
+	# se toma de la captura real #439, cuyo enlace se verifica arriba.
+	_check(before.keys().all(func(k):return current.has(k)) and changes.keys().all(func(k):return before.has(k)),
+		id+" campos completos, sin excepciones desconocidas")
+	for key in before:
+		var expected: Variant = before[key]
+		if changes.has(key):
+			var change: Dictionary = changes[key]
+			_check(key in ["hunters","shelters","water","passages","keys","faroles","enemy_slots","objects","relief_spans"]
+				and change.before == expected and change.after != expected and not str(change.reason).is_empty(),
+				id+" V9 cambio autorizado documentado de "+key)
+			expected = change.after
+		_check(current.get(key)==expected,id+" V9 valor exacto de "+key)
+	_check(_census_equal(_counts(before.enemy_slots),_counts(current.enemy_slots)),
+		id+" conserva 3/4/5 especies y censo de fauna normal")
+	_check(_bag(before.enemy_slots.map(func(row):return [row[0],row[4],row[5]]))==
+		_bag(current.enemy_slots.map(func(row):return [row[0],row[4],row[5]])),id+" conserva tallas físicas por especie")
+	_check(_census_equal(_counts(current.hunters),V9_HUNTER_CENSUS[stage.DEFINITION.level_number-1])
+		and _counts(before.hunters).keys().all(func(kind):return _counts(current.hunters).has(kind)),
+		id+" cuota expresa de depredadores V9 (8/12/9) sin perder especie")
+	_check(current.shelters.size()==before.shelters.size(),id+" conserva cantidad de refugios")
+	_check(current.keys.map(func(row):return int(row[0]))==[0,1,2] and current.faroles.size()==2
+		and stage.authored_rest_positions().size()==3 and not stage.exit_door.is_open,
+		id+" tres llaves distintas, dos faroles, tres claros y portón cerrado")
+	var identity: Dictionary = JSON.parse_string(JSON.stringify(_identity(stage)))
+	var expected_identity: Dictionary = entry.identity_before.duplicate(true)
+	_check(expected_identity.get("key_identity",[]).size()==3 and expected_identity.get("lights",[]).size()==2
+		and expected_identity.get("rest",[]).size()==3 and expected_identity.get("spawn",[])==_vector_rows([pre_relief.spawn])[0]
+		and expected_identity.get("goal",[])==_vector_rows([pre_relief.goal])[0]
+		and expected_identity.get("secret",[])==_vector_rows([pre_relief.secret])[0]
+		and expected_identity.get("width")==pre_relief.world_width,
+		id+" referencia de identidad #439 enlazada a fd09cbb")
+	for field in entry.identity_changes:
+		var change: Dictionary = entry.identity_changes[field]
+		_check(field in ["lights","rest","stations"] and expected_identity.has(field)
+			and change.before==expected_identity[field] and change.before!=change.after and not str(change.reason).is_empty(),
+			id+" identidad V9 sólo cambia posición/orden autorizados: "+field)
+		if field=="stations":
+			_check(_bag(change.before)==_bag(change.after),id+" mismos IDs de suministros normales")
+		expected_identity[field] = change.after
+	_check(identity==expected_identity,id+" conserva inicio/meta/ancho, secreto/tótem, IDs de llaves y suministros")
+	_check(_manifest(stage)==pre_relief.collection_ids and stage.collectibles.size()+stage.fragments.size()==pre_relief.collection_ids.size(),
+		id+" conserva TODOS los IDs de colección y 74/80/86 opcionales")
+	# Agua rediseñada, no exigir extensión de océano ni sumar tramos rectos
+	# para simular el 60/40: la proporción temporal se verifica en la ruta viva.
+	_check(stage.ocean_paths.size()>=2 and stage.ocean_paths.all(func(w: CoralWater):return w.width>0.0 and w.floor_y()>w.surface_y()),
+		id+" dos o más zonas oceánicas con superficie/fondo reales")
 	var wreck_count := 0
 	var cargo_count := 0
 	for row in current.water:
 		for wreck in row[11]:
 			wreck_count+=1
 			cargo_count+=int(bool(wreck[4]))
-	_check(wreck_count==int(pre_relief.wreck_count) and cargo_count==int(pre_relief.cargo_count),id+" pecios y cargas fd09cbb")
-	_check(_census_equal(_counts(old.hunters),_counts(current.hunters))
-		and _census_equal(_counts(current.hunters),pre_relief.hunters),id+" censo de depredadores V5 y fd09cbb exactos")
-	_check(_census_equal(_counts(old.enemy_slots),_counts(current.enemy_slots))
-		and _census_equal(_counts(current.enemy_slots),pre_relief.fauna),id+" censo de fauna V5 y fd09cbb exactos")
-	_check(_bag(old.enemy_slots.map(func(row):return [row[0],row[4],row[5]]))==
-		_bag(current.enemy_slots.map(func(row):return [row[0],row[4],row[5]])),id+" tallas físicas por especie conservadas")
-	_check(current.shelters.size()==int(pre_relief.shelters_count),id+" refugios fd09cbb conservados")
-	var hunter_identity: bool = old.hunters.size()==current.hunters.size()
-	if hunter_identity:
-		for i in old.hunters.size():
-			hunter_identity=hunter_identity and old.hunters[i][0]==current.hunters[i][0] \
-				and old.hunters[i][4]==current.hunters[i][4]
-	_check(hunter_identity,id+" depredador original y volumen correspondiente")
-	var wreck_passages: Array = old.passages.filter(func(row):return row[1]=="wreck")
-	_check(wreck_passages.all(func(row):return current.passages.has(row)),id+" pasos de pecio preservados")
+	_check(cargo_count==int(pre_relief.cargo_count),id+" mantiene la bodega de carga reversible")
+	# No descartar silenciosamente pecios: si un apoyo nuevo sustituye a
+	# uno antiguo, fixture V9 registra posiciones/identidades explícitas.
+	_check(wreck_count==int(entry.wreck_count_after) and (wreck_count==int(pre_relief.wreck_count)
+		or not str(entry.get("wreck_count_reason","")).is_empty()),id+" censo de pecios explícito")
+	_check(not stage.get_meta(&"coral_relief_chapters",[]).is_empty()
+		and stage.ocean_paths.any(func(w: CoralWater):return not w.relief_profiles.is_empty()),id+" relieve submarino V8/V9 real")
 	var relief_passages := stage.ocean_passages.filter(func(row):return row.habitat==&"relief")
 	_check(not relief_passages.is_empty() and relief_passages.all(func(row):
 		return not stage.relief_at(row.point.x).is_empty() and stage.relief_at(row.point.x).id==row.relief_chapter),
-		id+" pasos de relieve en su capítulo físico")
-	# Los cambios permitidos son una enumeración de entradas anteriores y
-	# nuevas, no una referencia tomada indiscriminadamente de la candidata.
-	_indexed_delta(old.shelters,current.shelters,delta.get("shelters",[]),id+" refugios")
-	_indexed_delta(old.hunters,current.hunters,delta.get("hunters",[]),id+" plazas de cazadores")
-	_indexed_delta(old.enemy_slots,current.enemy_slots,delta.get("enemy_slots",[]),id+" plazas de fauna")
-	_indexed_delta(_water_dynamics(old.water),_water_dynamics(current.water),delta.get("water_dynamics",[]),id+" corrientes/respiraderos")
-	_passage_delta(old.passages,current.passages,delta.get("passages",{}),id+" pasos de relieve")
-	print("SCOPE V8 ",id," refugios=",delta.get("shelters",[]).size()," predadores=",delta.get("hunters",[]).size(),
-		" plazas=",delta.get("enemy_slots",[]).size()," agua dinámica=",delta.get("water_dynamics",[]).size(),
-		" pasos −/+ =",delta.get("passages",{}).get("removed",[]).size(),"/",delta.get("passages",{}).get("added",[]).size())
-	_check(not stage.get_meta(&"coral_relief_chapters",[]).is_empty()
-		and stage.ocean_paths.any(func(w: CoralWater):return not w.relief_profiles.is_empty()),id+" relieve físico opt-in presente")
+		id+" cada carril submarino pertenece a su parcela física")
+	_check(stage.DEFINITION.object_spawns.size()==entry.identity_before.stations.size(),
+		id+" no elimina ni duplica estaciones de objetos de definición")
+
+	print("SCOPE V9 ",id," volumenes=",current.water.size()," fauna=",current.enemy_slots.size()," depredadores=",current.hunters.size(),
+		" columnas modificadas=",changes.keys())
 
 
 func _run() -> void:
@@ -182,6 +269,7 @@ func _run() -> void:
 	var expected := {}
 	var pre_relief := {}
 	var deltas := {}
+	var v9 := {}
 	if capture.is_empty():
 		if not FileAccess.file_exists(RELIEF_REFERENCE) or not FileAccess.file_exists(RELIEF_DELTA):
 			push_error("Inventario o delta V8 ausente")
@@ -190,8 +278,10 @@ func _run() -> void:
 		expected = JSON.parse_string(FileAccess.get_file_as_string(REFERENCE))
 		pre_relief = JSON.parse_string(FileAccess.get_file_as_string(RELIEF_REFERENCE))
 		deltas = JSON.parse_string(FileAccess.get_file_as_string(RELIEF_DELTA))
+		v9 = JSON.parse_string(FileAccess.get_file_as_string(V9_DELTA))
 		if expected.get("base") != BASE or pre_relief.get("base")!=RELIEF_BASE \
-				or deltas.get("base")!=RELIEF_BASE or deltas.get("historical")!=BASE:
+				or deltas.get("base")!=RELIEF_BASE or deltas.get("historical")!=BASE \
+				or v9.get("base")!=V9_BASE or v9.get("levels",{}).size()!=3:
 			push_error("Referencia de Coral inválida")
 			quit(2)
 			return
@@ -212,7 +302,9 @@ func _run() -> void:
 		var normalized = JSON.parse_string(JSON.stringify(snapshot))
 		result.levels[id] = normalized
 		if capture.is_empty():
-			_assert_scope(stage,expected.levels[id],pre_relief.phases[str(phase)],normalized,deltas.levels[id],id)
+			var entry: Dictionary = v9.levels.get(id,{})
+			_assert_v8_baseline(expected.levels[id],pre_relief.phases[str(phase)],entry.before,deltas.levels[id],id)
+			_assert_v9_scope(stage,normalized,pre_relief.phases[str(phase)],entry,id)
 			_check(bool(game.player.get("coral_combat_enabled")) and game.player.get("swim_combat_resolver").is_valid(),
 				id+" opt-in de impulso presente")
 		print(id," censo ",stage.enemies.size()," cazadores ",stage.hunters.size()," aguas ",stage.dive_waters.size())
@@ -233,11 +325,69 @@ func _run() -> void:
 		_check(not bool(arena.player.get("coral_combat_enabled")) and not arena.player.get("swim_combat_resolver").is_valid(),
 			"Corazán conserva objetos, sin impulso ofensivo")
 		var boss_waters: Array = arena.player.swim_waters
-		_check(not boss_waters.is_empty() and boss_waters.all(func(w: CoralWater):
-			return w.relief_profiles.is_empty() and w.surface_landings.is_empty() \
+		_check(boss_waters.size()==1 and boss_waters.all(func(w: CoralWater):
+			return not w.sealed and w.allow_items and w.relief_profiles.is_empty() \
+				and w.surface_landings.size()==4 and w.surface_y()>arena.player.global_position.y \
 				and is_equal_approx(w.floor_y(),w.floor_y_at(w.global_position.x+50.0))),
-			"Corazán sin perfiles ni salidas emergidas nuevos")
+			"Corazán V9 poza abierta y cuatro salidas emergidas; aparición seca")
 		await CLEANUP.retire_scene(self,arena)
+		await _check_old_collection(pre_relief,scratch)
 	await CLEANUP.flush(self)
 	print("ALCANCE COMBATE CORAL: ",checks," comprobaciones, ",failures," fallos")
 	quit(int(failures>0))
+
+# Abrir un perfil del esquema publicado en las nuevas escenas, no escribir
+# en datos reales del jugador y no simular la recogida de estos premios.
+func _check_old_collection(pre_relief: Dictionary,scratch: String) -> void:
+	var collected := {}
+	var records := {}
+	for phase in [1,2,3]:
+		var id := "world_02_level_%02d" % phase
+		for item_id: String in pre_relief.phases[str(phase)].collection_ids:
+			collected[item_id]={"level":id,"kind":pre_relief.phases[str(phase)].collection_ids[item_id]}
+		records[id]={"completed":true,"unlocked":true,"completions":2,"best_leaves":37,
+			"best_crystals":3,"best_keys":3,"best_seconds":126.5,"secret_discovered":true}
+	var inventory_path := scratch+".legacy_inventory"
+	var progress_path := scratch+".legacy_progress"
+	var f := FileAccess.open(inventory_path,FileAccess.WRITE)
+	if f == null:
+		_check(false,"No se pudo escribir perfil temporal de #439")
+		return
+	f.store_string(JSON.stringify({"schema_version":1,"collected":collected,"equipped":"ladybug_legend",
+		"helper_enabled":false,"golden_forest":false}))
+	f.close()
+	f=FileAccess.open(progress_path,FileAccess.WRITE)
+	if f==null:
+		_check(false,"No se pudo escribir progreso temporal de #439")
+		return
+	f.store_string(JSON.stringify({"schema_version":1,"levels":records}))
+	f.close()
+	for phase in [1,2,3]:
+		var id := "world_02_level_%02d" % phase
+		var profile := CollectionProgress.new(inventory_path)
+		var progress := LevelProgress.new(progress_path)
+		var record: Dictionary = progress.levels.get(id,{})
+		_check(progress.is_completed(id) and record.get("secret_discovered",false)
+			and int(record.get("completions",-1))==2 and int(record.get("best_keys",-1))==3
+			and is_equal_approx(float(record.get("best_seconds",-1)),126.5),
+			id+" perfil anterior conserva victoria, secreto y marca")
+		_check(profile.collected==collected and profile.equipped=="ladybug_legend" and not profile.helper_enabled,
+			id+" perfil anterior conserva inventario, vestuario y ayudante")
+		var game := (load(ForestAdventureCatalog.scene_for(id,progress)) as PackedScene).instantiate()
+		game.collection_progress=profile
+		game.progress=progress
+		root.add_child(game)
+		current_scene=game
+		await physics_frame
+		await physics_frame
+		var stage: CoralStage = game.stage
+		_check(stage.collectibles.size()+stage.fragments.size()==pre_relief.phases[str(phase)].collection_ids.size()
+			and (stage.collectibles+stage.fragments).all(func(item):return profile.has_item(item.persistent_id) and item.taken and not item.visible),
+			id+" premios de #439 no reaparecen tras cambio de cota")
+		_check(stage.collected_keys.is_empty() and not stage.exit_door.is_open,
+			id+" rejugar no regala las llaves nuevas del intento")
+		await CLEANUP.retire_scene(self,game)
+	for suffix in [".legacy_inventory",".legacy_inventory.bak",".legacy_inventory.tmp",
+			".legacy_progress",".legacy_progress.tmp",".legacy_progress.new"]:
+		if FileAccess.file_exists(scratch+suffix):
+			DirAccess.remove_absolute(scratch+suffix)

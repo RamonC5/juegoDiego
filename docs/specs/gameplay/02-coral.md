@@ -10,6 +10,10 @@ Propuesta para Work · Super Diego 0.45 · referencia inicial 05d3843. El invent
 
 [Arrecifes escalonados, plataformas y aventura vertical](02-coral-relieve-plataformas.md). Aprobada por Ramón el 23/12/2026 a las 21:33 CET; conserva el contrato anterior de combate submarino y define el nuevo relieve físico de las tres aventuras.
 
+## Ampliación aprobada · aventura mixta V9
+
+[Aventura entre las olas (V9)](02-coral-aventura-olas-v9.md). Aprobada el 23/12/2026 a las 23:07 CET: 60% de tiempo activo en superficie, 40% buceando por aventura; dos ciclos como mínimo, acción y exploración, y arena mixta de Corazán. Prevalece sobre las proporciones submarinas anteriores.
+
 ## Encargo independiente
 
 En RamonC5/juegoDiego actualiza origin y crea `codex/gameplay-coral` desde origin/main. Registra el SHA. Lee AGENTS.md, docs/ARQUITECTURA.md, docs/DINAMICAS.md y docs/worlds/ritmo-entre-fases.md. Revisa `game/features/levels/coral/coral_water.gd`, sus consumidores y la fauna local. Sigue el proceso de fichas v2 del proyecto y valida con --actual. Implementa y prueba estas tres intervenciones en la ruta jugable. Reutiliza comportamientos existentes donde encajen.

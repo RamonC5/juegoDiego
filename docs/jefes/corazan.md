@@ -1,43 +1,36 @@
-# Corazán, guardián del faro
+# Corazán, guardián del faro · Rompientes y bombas hidráulicas V9
 
 **Concepto validado el 12-12-2026:** «Sí, Corazán». Cangrejo acorazado de coral con una gran pinza y una campana de bronce. Conserva su atlas y la identidad de guardián tras las tres aventuras de Costa de Coral. El encuentro no necesita llaves, colección ni equipo.
 
-## Cámara sumergida
+**Cambio de dirección aprobado el 23-12-2026:** Ramón eligió «Alternando agua y plataformas emergidas» para el guardián, 60 % superficie / 40 % buceo para cada aventura, y aprobó la spec V9 a las 23:07 CET. El guardián deja de estar encerrado permanentemente bajo el agua. Conserva la resistencia de seis impactos y las dos fases; el dominio de los dos medios es ahora requisito de victoria, no una bonificación cosmética al combate previo.
 
-Diego entra nadando en la cámara cerrada bajo el faro. La superficie está en
-y=205 y el fondo en y=638; no hay cronómetro de aire, corriente obligatoria
-ni vía seca desde la que combatir. Se usa el nado de Coral en todas las
-direcciones. En táctil, arrastrar en la mitad de movimiento orienta a Diego;
-un toque corto en esa mitad recoge o lanza en la dirección apuntada. La otra
-mitad conserva la brazada hacia arriba. Con teclado y mando se usan las
-direcciones y la acción habitual de recoger/lanzar.
+## Arena mixta
+
+Diego comienza de pie en la cornisa izquierda (x187, y392). El agua tiene un plano fijo y horizontal y410; la arena conserva el fondo sólido y638. Cuatro islas de piedra con colisión de una cara, a cotas y392/365/392/340, ofrecen rutas de salto visibles y entradas/salidas del agua. Las columnas pintadas son estratos de segundo plano, anclados visualmente al fondo, dejando pasar a Diego por delante. Las dos rompientes de primer plano sí son sólidas y protegen de las ondas profundas en su sotavento.
+
+Dos bombas de bronce montadas sobre las esclusas originales, a x379/y554 y x665/y554, transforman el agua al accionar sus ruedas. No requieren un botón adicional: nadar junto a la rueda con las manos libres y usar Acción. La rueda gira, la aguja de presión cambia, una rejilla pintada se eleva y un campo local ascendente de hasta 58 px/s ayuda a llegar al aire. Las burbujas salen de la boca, no de toda la pantalla. La cámara fija contiene los apoyos, las bombas y Corazán. No hay cronómetro de aire.
 
 ## Combate
 
 | Estado | Señal | Resolución |
 | --- | --- | --- |
-| Embestida de pinza | Eleva la pinza y se coloca en una franja punteada con flechas, fijada a la altura de Diego al comenzar el aviso. | Nadar por encima o por debajo. El cuerpo cruza de derecha a izquierda durante 1,12 s (0,92 s en fase 2). Regresa a su puesto sin daño. |
-| Onda de presión | La campana se mueve y suena dos veces. Una banda de flechas marca la profundidad y la dirección; no sigue a Diego. | Nadar fuera de la banda antes del frente de presión. En la segunda fase, el frente puede venir desde cualquiera de los lados. |
-| Caparazón abierto | El cuerpo vuelve a su puesto y una pose raster revela la perla. | Lanzar un objeto a la perla. Tiene 4,8 s y admite hasta dos lanzamientos diferentes; un cambio de fase cierra la apertura. |
+| Pinza | Alza la pinza; la franja se fija en superficie o profundidad al empezar el aviso. | Si Diego estaba en seco, saltar la pinza baja. Si estaba sumergido, cambiar de profundidad, nadar horizontal por la estela o salir del agua voluntariamente. El cuerpo cruza en 1,12 s (0,92 s en fase 2) y vuelve sin daño. |
+| Onda de presión | La campana se mueve dos veces y anuncia dirección y altura. | Saltar la cresta de la ola sobre las cornisas o cambiar de profundidad; las rompientes frenan las ondas profundas. El frente puede venir de ambos lados en fase 2. |
+| Bomba de fase | Termina la cadena y queda activa la rueda de la fase, iluminada y sin ataque simultáneo. | Bucear con las manos libres hasta la rueda real; Acción dentro de alcance y con línea de paso libre. No resta salud. |
+| Retorno | La rueda gira, se eleva la rejilla y ascienden burbujas; el caparazón todavía está cerrado. | Salir con brazada a la cornisa de x716–914, piso y392. El tiempo de tiro no se consume durante el regreso. |
+| Perla abierta | Al pisar la cornisa de las dos piñas, el jefe va a la pose de apertura raster. | Recoger y lanzar **desde seco**, con ventana de 7,5 s (+1 s por flanco submarino) y hasta dos lanzamientos diferentes. Los tiros sumergidos, pisotones, contacto y objetos sostenidos no dañan. |
 
-Los ataques se encadenan, pero nunca se solapan. El aviso de embestida da
-1,43–1,65 s para cubrir como máximo 75 píxeles en vertical desde el centro
-de su franja; la onda deja además 0,42 s para alejarse. La segunda fase
-endurece el ritmo sin reducir el espacio seguro. Los avisos y el regreso
-no causan daño. El contacto fuera de una embestida, el pisotón y cualquier
-objeto sostenido o lanzado contra el caparazón cerrado tampoco lo dañan.
+La dirección y altura de la amenaza se mantienen fijas mientras se ejecuta; los avisos no causan daño. La colisión de daño seca toma la cápsula del héroe y, durante la braza horizontal, usa la orientación de la pose para no castigar piernas que ya no están verticales. La estela de flanco conserva un carril físicamente navegable en el menor calado de la nueva arena. Se mantienen los avisos de jefe por postura y campana, distinguibles sin sonido; no hay nuevos mensajes emergentes de instrucciones durante el juego. La ayuda detallada está en pausa.
 
-Hacen falta seis impactos. Hay tres piñas básicas renovables y hasta tres
-objetos adicionales desbloqueados por hojas, todos en puestos sumergidos.
-Si se pierde un objeto, regresa a su puesto. Si Diego pierde, reintenta
-desde el inicio de la cámara: se restablecen el jefe, sus avisos y la
-munición, sin repetir 2-3 ni perder colección. La victoria sigue usando
-`world_02_boss`, abre Ruinas según las reglas existentes y permite rejugar.
+La primera bomba permanece activa si falla un lanzamiento o se agota la ventana: vuelve una cadena de ataques y se recupera la apertura al pisar el puesto de tiro. Al tercer impacto cambia a fase 2 y exige la segunda bomba. La fase 2 acelera la pinza y admite cadenas de tres ataques, conservando el espacio seguro. Al sexto impacto, victoria única.
+
+Hay tres piñas básicas renovables y hasta tres premios por hojas (con los mismos ID y umbrales), todos en posiciones con apoyo real fuera del agua. Los objetos libres no chocan con el cuerpo móvil de Corazán: conserva la colisión contra el jefe **sólo durante un lanzamiento**. Si caen al fondo o salen del área vuelven a sus puestos. Al perder una vida, la arena reinicia salud del jefe, estado de las dos ruedas, corrientes, reloj de ataque y objetos sostenidos o perdidos, sin repetir 2-3 ni perder colección. La victoria sigue usando `world_02_boss`, abre Ruinas según las reglas existentes y permite rejugar.
 
 ## Evidencia y límites
 
-- `tools/tests/test_corazan.gd`: selector real, cámara cerrada, evasiones en las dos alturas, daño, pausa, reintento, seis impactos con objetos y guardado de victoria.
-- `tools/tests/test_boss_arsenal.gd`: recogida y lanzamientos de objetos desbloqueados, reposición y compatibilidad en las ocho arenas.
-- `tools/tests/capture_corazan.gd`: avisos y perla abierta con Compatibility.
-- [Ficha de arte](../../art/characters/corazan/character.json) y [prompt](../../art/characters/corazan/prompts.md). La campana se oye según el volumen de música, pero la señal no depende del sonido.
-- Sin medición de primera partida en Android o Windows físicos.
+- `tools/tests/test_corazan.gd`: selector real, pinza real que hiere al quedarse inmóvil, ambos tipos de ataque esquivados mediante salto, dos bombas activadas bajo el agua, propulsión física, llegada seca al puesto de tiro y seis impactos físicos. Carrera completa desde el reinicio sin recolocar a Diego ni usar invulnerabilidad de prueba; las sondas de caparazón cerrado, tiro mojado y fallo de turno son explícitamente separadas.
+- `tools/tests/test_corazan_mixed_arsenal.gd` y la rama Coral de `test_boss_arsenal.gd`: los tres premios originales se recogen, se transportan mediante saltos reales entre cornisas y alcanzan la perla. Reposición y conservación de colección después de perder.
+- `tools/tests/test_early_guardian_roles.gd` y `test_guardian_tactics.gd`: remanso sumergido que protege y flanco nadado sin daño ni inmunidad artificial; el resto de jefes se verifica en esas suites.
+- `tools/tests/capture_corazan.gd` y `capture_boss_chains.gd`: la perla no se fotografía saltándose la rueda; la sonda visual usa Acción en la bomba real y aterrizaje.
+- [Ficha de arte original](../../art/characters/corazan/character.json) y [prompt](../../art/characters/corazan/prompts.md). Se reutiliza arte original del faro, roca, conchas, mecanismo y guardián sin introducir un atlas provisional.
+- Las pruebas locales se ejecutan en Godot 4.7.2; no equivalen a una primera partida en un teléfono físico ni a una prueba humana infantil. Capturas y resultados específicos en [evidencia V9](../pruebas/coral-v9-jefe/RESULTADOS.md).

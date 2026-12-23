@@ -323,7 +323,28 @@ func _idle_move(delta: float) -> void:
 
 func _turn_available(committing:bool=false)->bool:
 	var stage:=get_parent()
-	return not stage.has_method("coral_combat_turn_available") or bool(stage.call("coral_combat_turn_available",self,committing))
+	if stage.has_method("coral_combat_turn_available") and not bool(stage.call("coral_combat_turn_available",self,committing)):
+		return false
+	if not stage.has_meta(&"coral_v9_dive_spans"):
+		return true
+	# Dos ataques especiales no se solapan sobre el mismo niño en una
+	# boca estrecha. Conservan visión, caza y velocidad; sólo esperan
+	# turno al comprometer un golpe. Primar aviso que empezó antes.
+	var coast:=stage as CoralStage
+	if coast==null or not is_instance_valid(coast.player):
+		return true
+	var center:=coast.player.global_position-CENTER
+	for other in coast.hunters:
+		if other==self or not is_instance_valid(other) or other.water!=water or other.defeated or other.broken:
+			continue
+		if other.global_position.distance_to(center)>maxf(float(RANGE[other.kind]),320.0)+40.0:
+			continue
+		if other.state=="attack":
+			return false
+		if other.state=="warn" and (not committing or other.clock-other.elapsed<clock-elapsed-.005 \
+				or (absf(other.clock-other.elapsed-(clock-elapsed))<=.005 and coast.hunters.find(other)<coast.hunters.find(self))):
+			return false
+	return true
 
 
 func _prepare_ready(center: Vector2) -> bool:

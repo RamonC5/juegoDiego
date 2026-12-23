@@ -57,6 +57,11 @@ func _verify_relief_wrecks(scratch:String)->void:
 		enemy.set_physics_process(false)
 		enemy.collision_layer=0
 		enemy._contact.monitoring=false
+	# Este ensayo se declara aislado de fauna: los depredadores ahora
+	# patrullan cerca de los pecios V9 y deben aislarse también aquí.
+	# La ruta viva V9 conserva todos los ataques y la salud normal.
+	for hunter in (stage as CoralStage).hunters:
+		hunter.defeated=true
 	var count:=0
 	for water:CoralWater in stage.ocean_paths:
 		for wreck:CoralWreck in water.wrecks:

@@ -75,6 +75,16 @@ func _ready() -> void:
 
 
 func flight_position(seconds: float) -> Vector2:
+	if _v9_breach_limits.is_finite() and is_instance_valid(water):
+		# Nace debajo del calado del bote (posición segura). Después se
+		# acerca a la lámina con la natación real para poder verse en
+		# pantalla pequeña antes de emerger. El objetivo nunca sustituye
+		# el movimiento ni cancela la colisión del cuerpo.
+		var point:=super.flight_position(seconds)
+		var surface:=water.surface_y()
+		var lifted:=smoothstep(0.0,0.82,seconds)*35.0
+		point.y=maxf(surface+_height+26.0,point.y-lifted)
+		return point
 	if not swimming_ray:
 		return super.flight_position(seconds)
 	# La raya nada de banco a banco con una onda vertical más amplia que

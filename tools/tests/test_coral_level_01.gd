@@ -74,11 +74,25 @@ func _run() -> void:
 
 
 func _verify_banks_and_lanterns() -> void:
-	# Las balsas y faroles siguen siendo pruebas locales de los apoyos antiguos;
-	# en la nueva ruta se nada entre estas islas en vez de caminar por encima.
-	for water: CoralWater in (stage as CoralStage).dive_waters:
+	# Los canales históricos y sus balsas siguen siendo pruebas físicas.
+	# V9 agrega pozas saltables de escollera; no son las balsas aprobadas
+	# antiguamente. La ruta viva V9 cruza ambas familias sin reposición.
+	var coral := stage as CoralStage
+	var classic_count := 0
+	var authored_channels: Array = CoralStage.CHANNELS[coral.DEFINITION.level_number]
+	for water: CoralWater in coral.dive_waters:
 		if water.sealed:
 			continue
+		var classic := authored_channels.any(func(ch):
+			return is_equal_approx(coral.route_pacing.project(ch[0]),water.position.x) \
+				and is_equal_approx(coral.route_pacing.project(ch[1]),water.position.x+water.width))
+		if not classic:
+			var gap := Vector2(water.position.x,water.position.x+water.width)
+			check(coral.has_meta(&"coral_v9_dive_spans") and coral.get_meta(&"coral_v9_surface_gaps",[]).has(gap)
+				and water.floor_y()>water.surface_y() and not water.has_key,
+				"Poza nueva V9, distinta de los canales de balsa históricos")
+			continue
+		classic_count+=1
 		var ferry: ForestMovingPlatform
 		for platform in stage.moving_platforms:
 			if platform.is_ferry and water.covers_x(platform.definition.start_position.x) \
@@ -93,6 +107,7 @@ func _verify_banks_and_lanterns() -> void:
 		await step(7)
 		var crossed := await _dive_for_first_key(ferry) if water.has_key else await _cross_ferry(ferry)
 		check(crossed and hero.health == 2, "Primera llave por buceo real" if water.has_key else "Balsa física de orilla a orilla")
+	check(classic_count==authored_channels.size(),"Todos los canales de balsas históricos siguen presentes")
 	for index in stage.checkpoint_positions().size():
 		var at: Vector2 = stage.checkpoint_positions()[index]
 		hero.respawn(at - Vector2(115.0, 0.0))
@@ -113,8 +128,15 @@ func _verify_ocean_keys_and_goal() -> void:
 			if stage.collected_keys.has(index):
 				break
 		hero.controls.clear_virtual()
-		check(stage.collected_keys.has(index) and is_instance_valid(hero.swim_water)
-			and not stage.exit_door.is_open and stage.exit_door.get("inserted_slots").is_empty(), "Llave %d física bajo el mar y requisito de salida" % (index + 1))
+		# La cota real de la llave determina su medio, no la antigua
+		# hipótesis de que las tres son submarinas. V9 exige 2ª bajo el
+		# mar y 3ª en superficie, ambas por contacto con el objeto real.
+		var water := (stage as CoralStage).water_at(at.x)
+		var expected_wet := water!=null and at.y>water.surface_y()
+		check(expected_wet==(index==1) and stage.collected_keys.has(index)
+			and is_instance_valid(hero.swim_water)==expected_wet
+			and not stage.exit_door.is_open and stage.exit_door.get("inserted_slots").is_empty(),
+			"Llave %d física %s y requisito de salida" % [index+1,"bajo el mar" if expected_wet else "en apoyo emergido"])
 	var goal: Vector2 = stage.DEFINITION.goal
 	hero.respawn(goal - Vector2(220.0, 0.0))
 	await step(7)

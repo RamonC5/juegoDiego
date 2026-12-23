@@ -1,5 +1,7 @@
 # Super Diego · Ocho guardianes, ocho formas de vencer · Rediseño visual y jugable
 
+> **Revisión específica de Corazán:** [Costa de Coral V9](02-coral-aventura-olas-v9.md), aprobada el 23/12 a las 23:07 CET, sustituye la cámara totalmente sellada de su ficha por un combate mixto con plataformas emergidas, buceo y arrojadizos. No cambia la planificación de los otros siete guardianes.
+
 **Especificación de diseño y producción · 22 de diciembre de 2026 · Propuesta para revisión**
 
 Base consultada en [RamonC5/juegoDiego, main · deaf71d7](https://github.com/RamonC5/juegoDiego/tree/deaf71d78e0ef5726d43fc5181e071b7a03fdb7b), versión 0.45.0. Destino sugerido en el proyecto `docs/specs/gameplay/jefes-finales.md`. El documento define cambios futuros. Las cifras de ajuste requieren partidas de prueba.

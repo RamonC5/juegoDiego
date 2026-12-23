@@ -1,5 +1,7 @@
 # Costa de Coral bajo el mar
 
+> **Documento histórico:** la [especificación V9](../specs/gameplay/02-coral-aventura-olas-v9.md) aprobada el 23/12/2026 cambia la proporción temporal a 60% superficie / 40% buceo, e incorpora una arena mixta de Corazán. Las descripciones de la versión 0.26 no definen el nuevo recorrido.
+
 La arena ya no une casi toda la Costa. La mayor parte de cada ruta se juega dentro de volúmenes submarinos, no sobre balsas ni por encima de una cubierta seca. Se conservan las playas de entrada y salida, las islas de descanso de los tres faroles, los embarcaderos originales y los tres desvíos opcionales. El combate con [Corazán](../jefes/corazan.md) se juega íntegramente dentro de una cámara submarina al pie del faro.
 
 | Aventura | Qué se juega bajo el agua | Parte del avance horizontal dentro de corredores sellados |

@@ -23,9 +23,23 @@ func _capture() -> void:
 	if output.is_empty():
 		output = "user://corazan-captures"
 	DirAccess.make_dir_recursive_absolute(output)
-	for wanted in [CorazanBoss.State.CLAW_WARNING, CorazanBoss.State.OPEN, CorazanBoss.State.BELL_WARNING]:
-		while boss.state != wanted:
-			await physics_frame
+	for wanted in [CorazanBoss.State.CLAW_WARNING, CorazanBoss.State.BELL_WARNING, CorazanBoss.State.OPEN]:
+		if wanted == CorazanBoss.State.OPEN:
+			if not await preload("res://tools/tests/corazan_fixture_driver.gd").open_from_fixture(self, main.stage, main.player):
+				push_error("No se abrió la bomba de Corazán en la captura")
+				quit(1)
+				return
+		else:
+			var found := false
+			for i in 950:
+				if boss.state == wanted:
+					found = true
+					break
+				await physics_frame
+			if not found:
+				push_error("No se alcanzó el estado de captura de Corazán")
+				quit(1)
+				return
 		for i in (57 if wanted == CorazanBoss.State.CLAW_WARNING else 20):
 			await physics_frame
 		await RenderingServer.frame_post_draw

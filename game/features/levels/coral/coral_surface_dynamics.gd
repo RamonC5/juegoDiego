@@ -8,7 +8,9 @@ extends AnimatableBody2D
 const MATERIAL := preload("res://game/features/levels/coral/coral_relief_art.gd")
 const TRANSPORT := preload("res://game/features/levels/coral/coral_surface_transport.gd")
 const FX := preload("res://game/core/components/painted_fx.gd")
-const ROCK := preload("res://game/assets/textures/environments/costa_de_coral/repisa_v002.webp")
+const COLUMN := preload("res://game/assets/textures/environments/costa_de_coral/columna_v002.webp")
+const REAR_MASK := preload("res://game/features/levels/coral/coral_foundation_mask.gdshader")
+const WATER_PAINT := preload("res://game/assets/textures/environments/campaign/mechanism_material_v001.webp")
 const SHELL := preload("res://game/assets/textures/environments/costa_de_coral/concha_v002.webp")
 const CYCLE := 3.8
 const WAVE_PUSH := 150.0
@@ -267,10 +269,12 @@ func _install_rock() -> void:
 	shape.polygon=_shape
 	shape.build_mode=CollisionPolygon2D.BUILD_SOLIDS
 	add_child(shape)
-	var bed_left:=medium.floor_y_at(global_position.x-w*0.66)-global_position.y
-	var bed_right:=medium.floor_y_at(global_position.x+w*0.66)-global_position.y
-	var art:=MATERIAL.make_support(_shape,bed_left,bed_right,&"rear_arch",adventure)
-	add_child(art)
+	# Una columna coralina del raster original, con incrustaciones y
+	# contorno erosionado, en segundo plano desde el propio lecho.
+	# Sustituye la antigua pareja de pilares estrechos. La proporción
+	# del PNG es intocable; se entierra el pie y se tapa su coronación
+	# tras la repisa física.
+	_painted_foundation(30.0,seabed-global_position.y+18.0,deck_width,deck_width>130.0)
 	add_child(MATERIAL.make(_shape,&"rock",adventure))
 	var top:=global_position.y+2.0
 	if top<=medium.surface_y()+0.1:
@@ -288,12 +292,7 @@ func _install_spout() -> void:
 	medium.vents.append(Vector4(local_x-17.0,global_position.y,99.0,phase_offset))
 	medium.vents.append(Vector4(local_x+17.0,global_position.y+12.0,94.0,phase_offset))
 	_sync_vents()
-	var bottom:=maxf(48.0,seabed-global_position.y+12.0)
-	var contour:=PackedVector2Array([Vector2(-48,16),Vector2(-29,3),Vector2(14,0),Vector2(38,13),
-		Vector2(35,bottom*0.36),Vector2(61,bottom),Vector2(-66,bottom),Vector2(-43,bottom*0.48)])
-	var crevice:=MATERIAL.make(contour,&"coral",adventure)
-	crevice.modulate=Color(0.37,0.64,0.67,0.70)
-	add_child(crevice)
+	_painted_foundation(10.0,seabed-global_position.y+18.0,100.0,true)
 	for side: float in [-1,1]:
 		var shell:=Sprite2D.new()
 		shell.texture=SHELL
@@ -301,6 +300,50 @@ func _install_spout() -> void:
 		shell.scale=Vector2.ONE*(36.0/SHELL.get_width())
 		shell.modulate=Color(0.68,0.91,0.92,0.86)
 		add_child(shell)
+
+
+func _painted_foundation(top: float,bottom: float,span: float,mirror: bool) -> void:
+	# La proporción de la pintura se conserva. El alfa del atlas
+	# sigue siendo la silueta; la corona se funde suavemente antes
+	# de llegar al agua, bajo la cara real que Diego puede pisar.
+	var backing:=Sprite2D.new()
+	backing.name="EstratoCoralinoAlFondo"
+	backing.texture=COLUMN
+	var height:=maxf(62.0,bottom-top)
+	var scale_value:=height/COLUMN.get_height()
+	backing.scale=Vector2.ONE*scale_value
+	backing.position=Vector2((-1.0 if mirror else 1.0)*span*0.06,top+height*0.5)
+	backing.flip_h=mirror
+	backing.z_as_relative=false
+	backing.z_index=-5
+	backing.modulate=Color(0.50,0.72,0.76,0.58)
+	var mask:=ShaderMaterial.new()
+	mask.shader=REAR_MASK
+	mask.set_shader_parameter(&"crown_half",clampf(span*0.40/(COLUMN.get_width()*scale_value),0.07,0.49))
+	backing.material=mask
+	add_child(backing)
+	# Un contrafuerte corto, a la misma proporción del raster,
+	# enlaza visualmente el intradós físico con la formación amplia.
+	# Se queda detrás y dentro del ancho de la roca: no aparenta
+	# otro borde transitable ni un pilar suspendido en el aire.
+	var neck:=Sprite2D.new()
+	neck.name="ContrafuerteDeLaRepisa"
+	neck.texture=COLUMN
+	neck.region_enabled=true
+	neck.region_rect=Rect2(0,55,COLUMN.get_width(),COLUMN.get_height()-55)
+	var neck_scale:=span*0.76/neck.region_rect.size.x
+	neck.scale=Vector2.ONE*neck_scale
+	neck.position=Vector2(0,top-12.0+neck.region_rect.size.y*neck_scale*0.5)
+	neck.flip_h=not mirror
+	neck.z_as_relative=false
+	neck.z_index=-4
+	neck.modulate=Color(0.52,0.70,0.70,0.84)
+	var merge:=ShaderMaterial.new()
+	merge.shader=REAR_MASK
+	merge.set_shader_parameter(&"crown_half",0.52)
+	merge.set_shader_parameter(&"foot_fade",0.38)
+	neck.material=merge
+	add_child(neck)
 
 
 func _sync_outlet() -> void:
@@ -400,37 +443,50 @@ func _draw_breaker() -> void:
 	var strength:=_wave_strength()
 	if strength<0.015:
 		return
-	var fore:=_front()
+	var fore:=_front()-38.0
 	var sea:=medium.surface_y()-global_position.y
-	var crest_height:=maxf(43.0,sea+29.0)*strength
-	var base:=PackedVector2Array()
+	var crest_height:=maxf(43.0,sea+30.0)*strength
+	# El mismo alcance del empuje forma la cresta asimétrica: el
+	# frente se curva hacia la orilla, en lugar de una pirámide de
+	# vértices. La pintura de agua y espuma es del atlas original.
+	var profile:=PackedVector2Array([Vector2(-1.27,0.0),Vector2(-1.04,-0.05),
+		Vector2(-0.80,-0.15),Vector2(-0.58,-0.42),Vector2(-0.39,-0.71),
+		Vector2(-0.16,-0.93),Vector2(0.06,-0.89),Vector2(0.29,-0.68),
+		Vector2(0.46,-0.39),Vector2(0.61,-0.13),Vector2(0.83,0.0)])
+	var body:=PackedVector2Array()
 	var colors:=PackedColorArray()
-	# Cresta translúcida con volumen, dos capas de espuma pintada y
-	# un contorno muy claro también sin distinguir turquesa/blanco.
-	for i in range(13):
-		var ratio:=float(i)/12.0
-		var shape:=pow(sin(ratio*PI),1.9)
-		var x:=fore-111.0+ratio*127.0
-		var y:=sea-crest_height*shape*(0.62+0.48*ratio)
-		base.append(Vector2(x,y))
-		colors.append(Color(0.76,0.97,0.94,0.78*strength))
-	base.append(Vector2(fore+16.0,sea+12.0))
-	colors.append(Color(0.20,0.58,0.69,0.48*strength))
-	base.append(Vector2(fore-111.0,sea+12.0))
-	colors.append(Color(0.30,0.66,0.74,0.22*strength))
-	draw_polygon(base,colors)
-	var edge:=PackedVector2Array()
-	for i in range(13):
-		edge.append(base[i])
-	draw_polyline(edge,Color(0.90,1.0,0.96,0.86*strength),3.7,true)
+	for i in profile.size():
+		var p:=profile[i]
+		body.append(Vector2(fore+p.x*86.0,sea+p.y*crest_height))
+		colors.append(Color(0.47,0.86,0.92,0.55*strength))
+	body.append(Vector2(fore+71.0,sea+13.0))
+	colors.append(Color(0.24,0.60,0.72,0.45*strength))
+	body.append(Vector2(fore-109.0,sea+13.0))
+	colors.append(Color(0.31,0.70,0.76,0.26*strength))
+	_paint_water(body,colors)
+	# El sprite SPLASH del atlas es una ola rizada pintada a mano.
+	# Conserva su proporción, se orienta hacia el avance y no vuelve
+	# a dibujar una silueta artificial blanca alrededor del polígono.
+	FX.stamp(self,FX.SPLASH,Vector2(fore+10.0,sea-crest_height*0.46),
+		maxf(65.0,crest_height*1.48),Color(0.93,1.0,0.99,0.92*strength))
 	var hero: DiegoPlayer=host.get("player")
 	var reduced:=is_instance_valid(hero) and hero.reduced_actor_motion
-	FX.stamp(self,FX.SPLASH,Vector2(fore-27.0,sea-crest_height*0.72),42.0*strength,
-		Color(0.87,1.0,0.97,0.77*strength))
 	if not reduced:
 		for i in 3:
-			var at:=Vector2(fore-18.0*i,sea-crest_height*(0.62+0.15*sin(i+clock*4.0))-i*4.0)
-			FX.stamp(self,FX.SPLASH,at,14.0+i*5.0,Color(0.84,0.99,0.96,0.38*strength))
+			var at:=Vector2(fore-21.0*i,sea-crest_height*(0.62+0.15*sin(i+clock*4.0))-i*4.0)
+			FX.stamp(self,FX.SPLASH,at,19.0+i*4.0,Color(0.84,0.99,0.96,0.36*strength))
+
+
+func _paint_water(points: PackedVector2Array,colors: PackedColorArray) -> void:
+	var bounds:=Rect2(points[0],Vector2.ZERO)
+	for p in points:
+		bounds=bounds.expand(p)
+	var uvs:=PackedVector2Array()
+	var tex_size:=WATER_PAINT.get_size()
+	for p in points:
+		var ratio:=(p-bounds.position)/bounds.size
+		uvs.append((Vector2(9,8)+ratio*Vector2(233,236))/tex_size)
+	draw_polygon(points,colors,uvs,WATER_PAINT)
 
 
 func _draw_cascade() -> void:
@@ -447,7 +503,10 @@ func _draw_cascade() -> void:
 		tip.lerp(bottom,0.33)+Vector2(15,-3),tip.lerp(bottom,0.66)+Vector2(18,3),
 		bottom+Vector2(26,0),bottom-Vector2(29,0),tip.lerp(bottom,0.67)-Vector2(15,-4),
 		tip.lerp(bottom,0.35)-Vector2(11,0)])
-	draw_colored_polygon(trail,Color(0.46,0.81,0.85,0.48))
+	var hues:=PackedColorArray()
+	for p in trail:
+		hues.append(Color(0.56,0.88,0.92,0.53))
+	_paint_water(trail,hues)
 	for i in 5:
 		var u:=float(i)/4.0
 		var line:=PackedVector2Array()
@@ -459,4 +518,5 @@ func _draw_cascade() -> void:
 				p.x+=sin(clock*2.7+t*16.0+u*10.0)*2.4*t
 			line.append(p)
 		draw_polyline(line,Color(0.90,0.99,0.96,0.33+0.17*u),2.1,true)
-	FX.stamp(self,FX.SPLASH,bottom-Vector2(0,12.0),72.0,Color(0.83,0.99,0.97,0.62))
+	FX.stamp(self,FX.SPLASH,tip+Vector2(1.0,9.0),33.0,Color(0.90,1.0,0.97,0.58))
+	FX.stamp(self,FX.SPLASH,bottom-Vector2(0,12.0),72.0,Color(0.83,0.99,0.97,0.75))

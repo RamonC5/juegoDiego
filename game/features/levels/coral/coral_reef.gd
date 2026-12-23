@@ -14,9 +14,11 @@ var adventure: int
 var deep_passage := false
 var habitat: StringName = &"reef"
 var has_vent := false
+var _natural_tiles := false
 
 
 func _ready() -> void:
+	_natural_tiles=get_parent().has_meta(&"coral_v9_dive_spans")
 	z_index = -2
 	queue_redraw()
 
@@ -75,9 +77,27 @@ func _draw_three_parts(art: Texture2D, box: Rect2, tint: Color, invert_y: bool) 
 		var src := Rect2(0, size.y * source_starts[slice], size.x,
 			size.y * (source_starts[slice + 1] - source_starts[slice]))
 		var dst := Rect2(box.position.x, y_starts[i], box.size.x, y_starts[i + 1] - y_starts[i])
+		if _natural_tiles and i==1:
+			# Las antiguas columnas profundas multiplicaban por cinco
+			# la franja del centro en vertical. Repetir sólo textura de
+			# roca/cuerda, con proporción uniforme de ancho, manteniendo
+			# el mismo límite de colisión, cabeza y cimiento originales.
+			_draw_middle_tiles(art,dst,src,tint)
+			continue
 		if invert_y:
 			dst.size.y = -dst.size.y
 		draw_texture_rect_region(art, dst, src, tint, false, true)
+
+
+func _draw_middle_tiles(art:Texture2D, area:Rect2, source:Rect2, tint:Color)->void:
+	var ratio:=area.size.x/source.size.x
+	var tile_h:=maxf(1.0,source.size.y*ratio)
+	var at:=0.0
+	while at<area.size.y-0.01:
+		var h:=minf(tile_h,area.size.y-at)
+		var clip:=Rect2(source.position,Vector2(source.size.x,h/ratio))
+		draw_texture_rect_region(art,Rect2(area.position+Vector2(0,at),Vector2(area.size.x,h)),clip,tint,false,true)
+		at+=h
 
 
 func _draw_vent(at: Vector2) -> void:

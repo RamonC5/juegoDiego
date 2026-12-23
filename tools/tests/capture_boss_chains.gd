@@ -43,6 +43,10 @@ func _run() -> void:
 			or not await _frame_at(boss, true, id + "-aviso-2"):
 			await _finish(game, false)
 			return
+		if boss is CorazanBoss:
+			if not await preload("res://tools/tests/corazan_fixture_driver.gd").open_from_fixture(self, game.stage, game.player):
+				await _finish(game, false)
+				return
 		if not await _frame_at(boss, false, id + "-apertura"):
 			await _finish(game, false)
 			return

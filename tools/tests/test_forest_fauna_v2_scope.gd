@@ -31,6 +31,13 @@ var _coral_combat_delta: Dictionary = {}
 const CORAL_RELIEF_DELTA := "res://tools/tests/fixtures/coral_relief_v8_global_delta.json"
 const CORAL_RELIEF_BASE := "fd09cbb348bc155923096addbce953078e335fd6"
 var _coral_relief_delta: Dictionary = {}
+# V9: las tres aventuras y Corazán expresamente autorizados. No regenerar
+# los 32 escenarios: cada campo que cambia enlaza el after de V8 como before.
+const CORAL_V9_DELTA := "res://tools/tests/fixtures/coral_v9_global_delta.json"
+const CORAL_V9_BASE := "72fd00616ccdef8354930c0565f606fa6b9ed0f3"
+var _coral_v9_levels: Dictionary = {}
+var _coral_v9_boss: Dictionary = {}
+
 
 
 func _coral_entry(enemy: BiomeEnemy) -> Dictionary:
@@ -59,15 +66,33 @@ func _check_coral_contract(stage: ForestStage, id: String) -> void:
 			"%s #%d conserva la preparación acuática V5" % [id, enemy.spawn_index])
 		_check(not bool(enemy.get("_reactive_air_ceiling_enabled")),
 			"%s #%d conserva libertad vertical submarina V7" % [id, enemy.spawn_index])
-		var entry := _coral_entry(enemy)
+		# La aprobación V5 se busca por el índice histórico; V9 documenta
+		# cualquier reasignación de especie/medio en lugar de omitir el texto.
+		var entry: Dictionary = expected.get(str(enemy.spawn_index),{})
 		var v8: Dictionary = _coral_relief_delta.get(id,{}).get("text",{}).get(str(enemy.spawn_index),{})
 		var approved: Dictionary = v8 if not v8.is_empty() else entry.get("after",{})
 		if not v8.is_empty():
 			var prior: Dictionary = expected.get(str(enemy.spawn_index),{})
 			_check(prior.get("kind") == v8.previous_kind and prior.get("after",{}) == v8.previous, "%s #%d V8 sólo redistribuye una especie con texto aprobado" % [id,enemy.spawn_index])
-		_check(not approved.is_empty() and (v8.is_empty() or v8.kind == enemy.kind) and enemy.design.get("warning") == approved.get("warning")
-			and enemy.design.get("counter") == approved.get("counter"),
+		var historical: Dictionary = expected.get(str(enemy.spawn_index),{})
+		var prior_text := {"kind":v8.get("kind",historical.get("kind")), "warning":approved.get("warning"), "counter":approved.get("counter")}
+		var v9: Dictionary = _coral_v9_levels.get(id,{}).get("text",{}).get(str(enemy.spawn_index),{})
+		var current_text := {"kind":enemy.kind, "warning":enemy.design.get("warning"), "counter":enemy.design.get("counter")}
+		if not v9.is_empty():
+			_check(v9.before == prior_text and v9.before != v9.after and not str(v9.reason).is_empty(),
+				"%s #%d V9 adapta explícitamente el texto al hábitat, sin reemplazar V5/V8" % [id,enemy.spawn_index])
+			prior_text = v9.after
+		_check(current_text == prior_text,
 			"%s #%d %s: texto corporal aprobado exacto" % [id,enemy.spawn_index,enemy.kind])
+		var phase := stage.DEFINITION.level_number
+		var roster: Array = BiomeFauna.INTRODUCTIONS[2]
+		if phase > 1 and enemy.kind == str(roster[phase+1]):
+			var threshold := lerpf(stage.DEFINITION.spawn.x,stage.DEFINITION.goal.x,BiomeFauna.MIN_NEWCOMER_PROGRESS)
+			var early := stage.to_global(Vector2(threshold-1.0,enemy.position.y))
+			_check(enemy._home.x>=threshold and is_equal_approx(float(enemy.get("_reactive_earliest_world")),
+				stage.to_global(Vector2(threshold,0)).x) and not bool(enemy.call("_reactive_target_allowed",early)),
+				"%s #%d V9 no adelanta el descubrimiento de nueva especie" % [id,enemy.spawn_index])
+
 
 
 func _rest_entry(enemy: BiomeEnemy) -> Dictionary:
@@ -223,6 +248,15 @@ func _check_portones_delta(stage: ForestStage, id: String, delta: Dictionary) ->
 	var rows := _gate_territory(stage)
 	var v8: Dictionary = _coral_relief_delta.get(id,{})
 	var territory: String = v8.get("territory_after",delta.territory_digest)
+	var v9: Dictionary = _coral_v9_levels.get(id,{})
+	if not v9.is_empty():
+		_check(str(v9.territory_before) == territory and not str(v9.reason).is_empty(),
+			id+" territorio V9 enlazado exactamente a V8")
+		territory = str(v9.territory_after)
+		var anatomy := rows.map(func(row):return [row[1],row[12],row[13],row[14],row[15]])
+		anatomy.sort_custom(func(a,b):return JSON.stringify(a)<JSON.stringify(b))
+		_check(JSON.parse_string(JSON.stringify(anatomy))==v9.anatomy_before,
+			id+" mismas tallas y anatomía COMPLETA por especie antes/después, incluso pisotón")
 	_check(rows.size() == int(delta.enemy_count) and _digest(rows) == territory and (v8.is_empty() or v8.territory_before == delta.territory_digest),
 		id + " diseños, anatomía, orígenes y dominios de TODA fauna según delta exacto aprobado")
 	var roots := {}
@@ -237,6 +271,13 @@ func _check_portones_delta(stage: ForestStage, id: String, delta: Dictionary) ->
 			and before[1][1] == after[1][1] and int(before[1][0]) == roundi(stage.DEFINITION.goal.x * 100.0) - 3000
 			and int(after[1][0]) == roundi(stage.DEFINITION.goal.x * 100.0) - 35000,
 			id + " única raíz final movida −320 px, IDs de dianas y altura preservados")
+	# V9 redistribuye los índices de fauna según la geometría. En Costa
+	# el antiguo índice de última patrulla deja de identificar ese cuerpo;
+	# probar TODOS sus dominios efectivos y reserva terminal, no sólo el
+	# sucesor de un índice antiguo. Los otros siete biomas retienen su cap.
+	if not v9.is_empty():
+		_check_v9_gate_safety(stage,id)
+		return
 	for cap: Dictionary in delta.caps:
 		var prior: Array = cap.before
 		var after: Array = cap.after
@@ -263,6 +304,29 @@ func _check_portones_delta(stage: ForestStage, id: String, delta: Dictionary) ->
 			and maxi(int(prior[5][1]), mini(int(prior[6][1]), int(prior[3][0]) + 57000)) > limit
 			and limit + budget + 5000 <= int(goal[0]) - 20000,
 			"%s #%d %s: solo borde territorial derecho; ataque completo fuera del cierre" % [id, idx, prior[1]])
+
+
+func _check_v9_gate_safety(stage: ForestStage, id: String) -> void:
+	var terminal := stage.DEFINITION.goal.x - 200.0
+	for actor in stage.enemies:
+		var enemy := actor as BiomeEnemy
+		if not _check(enemy != null and enemy.has_method("_reactive_body_span"),
+				"%s #%d fauna reactiva con dominio físico" % [id,actor.spawn_index]):
+			continue
+		var budget := maxf(105.0,float(enemy.design.get("reach",100.0)))
+		match str(enemy.design.get("attack","")):
+			"nut": budget = maxf(budget,337.0)
+			"banana": budget = maxf(budget,435.75)
+			"gust","volley","shards","puff": budget = maxf(budget,250.0)
+		var body: Vector2 = enemy.call("_reactive_body_span")
+		var far: float = maxf(enemy._home.x,maxf(body.y,enemy.patrol.y))
+		var approach := stage.to_global(Vector2(terminal,stage.DEFINITION.goal.y))
+		_check(far + budget + 50.0 <= terminal + 0.02 and not bool(enemy.call("_reactive_target_allowed",approach)),
+			"%s #%d cuerpo + alcance + margen fuera de reserva final (%.2f ≤ %.2f)" % [id,enemy.spawn_index,far+budget+50.0,terminal])
+	if stage is CoralStage:
+		for hunter in stage.hunters:
+			_check(hunter.limits.y + 150.0 <= terminal + 0.02 and not hunter.water.covers_x(terminal),
+				"%s %s depredador confinado antes del portón" % [id,hunter.kind])
 
 
 func _snapshot(stage: ForestStage) -> Dictionary:
@@ -331,6 +395,15 @@ func _run() -> void:
 			quit(2)
 			return
 		_coral_relief_delta=relief.levels
+		var v9: Variant = JSON.parse_string(FileAccess.get_file_as_string(CORAL_V9_DELTA))
+		if not v9 is Dictionary or v9.get("base")!=CORAL_V9_BASE or v9.get("levels",{}).size()!=3 or v9.get("boss",{}).is_empty():
+			push_error("Delta de aventura mixta V9 inválido")
+			quit(2)
+			return
+		_coral_v9_levels=v9.levels
+		_coral_v9_boss=v9.boss
+		_check(_coral_v9_levels.keys().all(func(k): return k in ["world_02_level_01","world_02_level_02","world_02_level_03"]),
+			"V9 tiene deltas sólo para las tres aventuras de Costa")
 	_check(ProjectSettings.get_setting("application/config/version") == "0.45.0", "Versión 0.45.0 sin cambios")
 	for world in range(1,9):
 		for phase in range(1,4):
@@ -376,7 +449,14 @@ func _run() -> void:
 					if not v8.is_empty():
 						_check(world == 2 and key in ["static_geometry_digest","static_platforms_digest","route_digest", "optional_digest", "fauna_digest","unique_slots","combat_profiles_digest","bodies_digest"] and v8.before == expected, "%s delta V8 %s acotado a revisión aprobada" % [id,key])
 						expected = v8.after
+					var v9: Dictionary = _coral_v9_levels.get(id,{}).get("scope",{}).get(key,{})
+					if not v9.is_empty():
+						_check(world == 2 and key in ["static_geometry_digest","static_platforms_digest","route_digest","optional_digest","fauna_digest","unique_slots","combat_profiles_digest","bodies_digest","keys_digest","mission_digest"] and v9.before == expected and v9.before != v9.after and not str(v9.reason).is_empty(),
+							"%s V9 %s enlazado a la geometría/posición autorizada" % [id,key])
+						expected = v9.after
 					_check(current.has(key) and current[key] == expected, "%s conserva %s" % [id, key])
+				var v9_fields: Dictionary = _coral_v9_levels.get(id,{}).get("scope",{})
+				_check(v9_fields.keys().all(func(key):return previous.has(key)), id+" sin campos de delta desconocidos")
 				_check_portones_delta(stage, id, delta)
 				_check_reactive_text(stage, id)
 				_check_rest_fauna(stage, id)
@@ -417,8 +497,17 @@ func _run() -> void:
 		_check(snap.no_farols and snap.no_stomp and supplies.size() == 3, id + " contrato arena y objetos lanzables")
 		if export_file.is_empty():
 			_check(not stage.player.coral_combat_enabled and not stage.player.swim_combat_resolver.is_valid(),id+" guardián sin impulso ofensivo")
-			_check(reference.has(id) and JSON.parse_string(JSON.stringify(snap)) == reference.get(id, {}),
-				id + " conserva script, suministros, vida y terreno de la arena")
+			var expected: Dictionary = reference.get(id,{}).duplicate(true)
+			if id == "world_02_boss":
+				for field in _coral_v9_boss:
+					var v9: Dictionary = _coral_v9_boss[field]
+					_check(field in ["supplies","ground","start","static_geometry_digest"] and expected.has(field) and v9.before == expected.get(field) and v9.before != v9.after and not str(v9.reason).is_empty(),
+						id+" delta arena mixta V9 explícito: "+field)
+					if field == "supplies":
+						_check(v9.before.map(func(row): return row[0])==v9.after.map(func(row): return row[0]),id+" mismos IDs de arrojadizos")
+					expected[field] = v9.after
+			_check(reference.has(id) and JSON.parse_string(JSON.stringify(snap)) == expected,
+				id + " conserva script, suministros, vida y terreno de la arena según alcance autorizado")
 		await _release(game)
 	_check(snapshots.size() == 32, "24 aventuras y 8 jefes abiertos realmente")
 	if export_file.is_empty():

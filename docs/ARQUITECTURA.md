@@ -561,3 +561,7 @@ bronce, piedra, arena y frescos raster de la remasterización, con relojes
 de escena pausables y modo reducido. La fauna de Ruinas adapta una plaza
 histórica al escarabajo de la galería, con aviso antes del ataque y
 lectura de cámara; Escaral conserva arena y repertorio. [Registro y pruebas](pruebas/ruinas/README.md).
+
+### Costa de Coral V9: superficies jugables y ensenadas
+
+`coral_surface_layout.gd` define en coordenadas de autoría los sectores profundos, perfiles de costa y pozas saltables; `CoralStage` los compacta una sola vez y materializa sus colisiones y arte concordantes. Los tramos secos protegidos (incluidos los claros de farol y secretos) conservan una recepción física. `coral_surface_dynamics.gd` aplica rompiente e impulso de agua acotados, y `coral_surface_transport.gd` adapta el soporte móvil, arte y reacción al contacto sólo en el opt-in V9. La cota del mar es fija; las nuevas pozas dejan espacio real de rescate, y los materiales pintados no añaden colisión falsa. `coral_v9_fauna_sites.gd` selecciona hábitats según obstáculos, agua real y apoyos, evitando concentración y penetración. La presentación de `coral_level.gd` anticipa la recepción junto al agua sin modificar movimiento ni horizonte y conserva el encuadre del nado. `CoralBossStage`/ `CorazanBoss` y la bomba del faro conectan interacción sumergida, flujo, regreso a seco y ventana de lanzamiento. Los controladores y escenas de otros mundos no reciben el opt-in. Véase [V9](specs/gameplay/02-coral-aventura-olas-v9.md).

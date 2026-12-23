@@ -7,6 +7,12 @@ uniform vec2 atlas_size = vec2(1024.0, 310.0);
 uniform vec4 crop_px = vec4(150.0, 75.0, 725.0, 150.0);
 uniform int material_kind = 0; // 0 piedra, 1 coral, 2 madera, 3 arena
 uniform int chapter = 1;
+// Sólo montículos secos V9. El estrato en el extremo se muestrea con
+// las mismas coordenadas que el banco de arena plano contiguo.
+uniform bool dry_bank_join = false;
+uniform bool dry_bank_cap = false;
+uniform vec2 dry_bank_bounds = vec2(0.0);
+uniform sampler2D bank_sediment : source_color, filter_linear;
 varying vec2 world_point;
 varying vec2 grain_point;
 
@@ -101,5 +107,25 @@ void fragment() {
 	color *= mix(vec3(1.0), haze, deep);
 	float glint = sin(world_point.x * 0.033 + sin(world_point.y * 0.022) * 1.8) * cos(world_point.x * 0.051 + world_point.y * 0.018);
 	color += vec3(0.025, 0.039, 0.035) * smoothstep(0.66, 0.96, glint) * wet * (1.0 - deep);
-	COLOR = vec4(color, 1.0) * COLOR;
+	float opacity = 1.0;
+	if (dry_bank_join) {
+		float margin = min(world_point.x - dry_bank_bounds.x, dry_bank_bounds.y - world_point.x);
+		// Irregularidad de veta en el contacto, no una columna recta ni
+		// una máscara que cambie el borde físico. En el extremo, cero.
+		float wiggle = (10.0 * sin(world_point.y * 0.051) + 6.0 * sin(world_point.y * 0.117 + world_point.x * 0.018)) * smoothstep(0.0, 30.0, margin);
+		float material_mix = smoothstep(0.0, 100.0, margin + wiggle);
+		if (dry_bank_cap) {
+			// Los tablones se integran gradualmente con la misma
+			// fundación; el apoyo sólido no pierde ni gana volumen.
+			opacity = material_mix;
+		} else {
+			float sand_u = 1.0 - abs(mod(world_point.x / 1040.0, 2.0) - 1.0);
+			float sand_depth = max(0.0, world_point.y - 600.0);
+			float pattern = 1.0 - abs(mod((sand_depth - 410.0) / 370.0, 2.0) - 1.0);
+			float sand_v = sand_depth <= 410.0 ? sand_depth / 490.0 : mix(0.55, 410.0 / 490.0, 1.0 - pattern);
+			vec3 bank = texture(bank_sediment, vec2(sand_u, clamp(sand_v, 0.002, 0.998))).rgb;
+			color = mix(bank, color, material_mix);
+		}
+	}
+	COLOR = vec4(color, opacity) * COLOR;
 }

@@ -39,6 +39,10 @@ var controllable := false
 var hatch_routed_low := false
 var _crank := 0.0
 var cargo_rigged := false
+## Los dos pecios planos de 2-3 V9 conservan el canto superior y su
+## posición, pero sus extremos erosionados no aprisionan la cápsula
+## al nadar diagonalmente bajo el tablón.
+var v9_rounded_boards := false
 var _cargo: AnimatableBody2D
 var _cargo_shape: RectangleShape2D
 var _cargo_lift := 0.0
@@ -67,6 +71,9 @@ func _ready() -> void:
 		var shoulder := _rock_shoulder()
 		_add_relief_polygon(frame, shoulder, "RockShoulder")
 		_install_rear_foundation(shoulder)
+	elif v9_rounded_boards:
+		for i in BOARDS.size():
+			_add_relief_polygon(frame,_rounded_flat_board(BOARDS[i]),"RoundedBoard%d"%i)
 	else:
 		for board in BOARDS:
 			var shape := RectangleShape2D.new()
@@ -81,6 +88,19 @@ func _ready() -> void:
 
 func uses_inclined_deck() -> bool:
 	return boarded and controllable
+
+
+func _rounded_flat_board(board:Rect2)->PackedVector2Array:
+	# Los 22 px de la esquina inferior forman una normal oblicua
+	# continua hacia la escotilla (en vez del rincón a 90 grados
+	# que mantenía cuatro deslizamientos horizontales consecutivos).
+	var a:=board.position
+	var b:=board.end
+	var cap:=minf(6.0,board.size.y*0.18)
+	var bevel:=minf(24.0,board.size.y*0.64)
+	return PackedVector2Array([a+Vector2(cap,0),Vector2(b.x-cap,a.y),
+		Vector2(b.x,a.y+cap),Vector2(b.x,b.y-bevel),Vector2(b.x-bevel,b.y),
+		Vector2(a.x+bevel,b.y),Vector2(a.x,b.y-bevel),Vector2(a.x,a.y+cap)])
 
 
 func _profile_y(x: float, roof := false) -> float:
@@ -394,10 +414,17 @@ func _draw() -> void:
 		draw_texture_rect(NET, Rect2(120.0, -261.0, 76.0, 182.0), false, Color("7a9389"))
 	var size := TIMBER.get_size()
 	var hull_tint := Color("bbb187") if not pulsed else Color("8ba3ab")
-	draw_texture_rect_region(TIMBER, Rect2(-253.0, -147.0, 179.0, 114.0),
-		Rect2(0, 0, size.x * 0.41, size.y), hull_tint)
-	draw_texture_rect_region(TIMBER, Rect2(74.0, -147.0, 179.0, 114.0),
-		Rect2(size.x * 0.59, 0, size.x * 0.41, size.y), hull_tint)
+	if v9_rounded_boards:
+		# Fragmento posterior proporcional, termina antes del nuevo
+		# bisel de la cara sólida; no dibuja madera fantasma en el hueco.
+		for side in 2:
+			var points:=_relief_profiles[side]
+			_draw_hull_fragment(points[0],points[1],side)
+	else:
+		draw_texture_rect_region(TIMBER, Rect2(-253.0, -147.0, 179.0, 114.0),
+			Rect2(0, 0, size.x * 0.41, size.y), hull_tint)
+		draw_texture_rect_region(TIMBER, Rect2(74.0, -147.0, 179.0, 114.0),
+			Rect2(size.x * 0.59, 0, size.x * 0.41, size.y), hull_tint)
 	_draw_board(BOARDS[2], stage_color)
 	if cargo_rigged:
 		_draw_rigged_anchor()
@@ -411,8 +438,14 @@ func _draw() -> void:
 		_draw_board(board, stage_color.darkened(0.08))
 		var edge := board.end.x if side == 0 else board.position.x
 		var inward := -1.0 if side == 0 else 1.0
-		draw_line(Vector2(edge + inward * 2.0, -69.0), Vector2(edge + inward * 2.0, -43.0),
-			Color("9aab93"), 2.8, true)
+		if v9_rounded_boards:
+			var bevel:=minf(24.0,board.size.y*0.64)
+			draw_polyline(PackedVector2Array([Vector2(edge+inward*2.0,board.position.y+7.0),
+				Vector2(edge+inward*2.0,board.end.y-bevel-1.0),Vector2(edge+inward*(bevel+1.0),board.end.y-2.0)]),
+				Color("9aab93"),2.8,true)
+		else:
+			draw_line(Vector2(edge + inward * 2.0, -69.0), Vector2(edge + inward * 2.0, -43.0),
+				Color("9aab93"), 2.8, true)
 		# A small safety ring and frayed line frame the broken decking.
 		var eye := Vector2(edge + inward * 13.0, -81.0)
 		draw_arc(eye, 6.0, PI * 0.18, PI * 1.88, 13, Color("b0a380"), 2.5, true)
@@ -630,14 +663,25 @@ func _draw_board(board: Rect2, tint: Color) -> void:
 	var d := Vector2(a.x + 5.0, board.end.y)
 	var outline := PackedVector2Array([a, b, b + Vector2(0, board.size.y * 0.59), c, d,
 		a + Vector2(0, board.size.y * 0.67)])
+	if v9_rounded_boards:
+		outline=_rounded_flat_board(board)
 	if pulsed:
 		MATERIAL.facet(self, outline, board, MATERIAL.IRON, tint, Color("5e7588"))
-		MATERIAL.slab(self, Rect2(a + Vector2(4, 2), Vector2(board.size.x - 8.0, 4.5)), MATERIAL.BRONZE, Color("ac9b89"))
+		var margin:=9.0 if v9_rounded_boards else 4.0
+		MATERIAL.slab(self, Rect2(a + Vector2(margin, 2), Vector2(board.size.x - 2*margin, 4.5)), MATERIAL.BRONZE, Color("ac9b89"))
 	else:
 		var uv := PackedVector2Array([Vector2(0.18, 0.57), Vector2(0.84, 0.57), Vector2(0.84, 0.8),
 			Vector2(0.82, 0.93), Vector2(0.20, 0.93), Vector2(0.18, 0.8)])
 		var shade := tint.darkened(0.36)
-		draw_polygon(outline, PackedColorArray([tint, tint, tint.darkened(0.24), shade, shade, shade]), uv, TIMBER)
+		var tones:=PackedColorArray([tint,tint,tint.darkened(0.24),shade,shade,shade])
+		if v9_rounded_boards:
+			uv.clear()
+			tones.clear()
+			for p in outline:
+				var factor:Vector2=(p-board.position)/board.size
+				uv.append(Vector2(lerpf(0.18,0.84,factor.x),lerpf(0.57,0.93,factor.y)))
+				tones.append(tint.lerp(shade,factor.y))
+		draw_polygon(outline, tones, uv, TIMBER)
 		draw_line(a + Vector2(3.0, 2.0), b - Vector2(3.0, -2.0), Color("c6b182"), 2.5, true)
 		draw_line(a + Vector2(6.0, 13.0), b + Vector2(-6.0, 13.0), Color(0.18, 0.19, 0.13, 0.46), 2, true)
 	for x in [a.x + 14.0, b.x - 14.0]:
