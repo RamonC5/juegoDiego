@@ -103,7 +103,7 @@ Diego mantiene sus movimientos, 14 estados de animación y controles por gestos 
 2. Descarga el artefacto `super-diego-android-<número>`, descomprime el ZIP y abre `super-diego.apk` en el móvil Android ARM64.
 3. Si Android lo solicita, permite instalar aplicaciones desde el navegador o gestor de archivos utilizado.
 
-El APK es una compilación de pruebas firmada, con versión y commit en `build-info.json`, y se conserva durante 30 días. La CI comprueba su firma, paquete y arquitectura. Las capturas de la escena real se descargan en `bosque-esmeralda-capturas-<número>`. Las claves y binarios no se incluyen en Git.
+El APK es una compilación de pruebas firmada, con versión y commit en `build-info.json`, y se conserva durante 30 días. La compilación automática comprueba su firma, recursos empaquetados y arquitectura, sin ejecutar la batería de pruebas. Para validar el juego completo, pulsa **Run workflow**, selecciona la rama y marca **full_validation**; las capturas de esa ejecución manual se descargan en `bosque-esmeralda-capturas-<número>`. Las claves y binarios no se incluyen en Git.
 
 ## Jugar y abrir el proyecto
 

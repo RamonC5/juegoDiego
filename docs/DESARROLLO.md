@@ -76,7 +76,7 @@ La distribución por Google Play necesitará una configuración posterior de Gra
 
 ## Integración continua
 
-`.github/workflows/validate.yml` (**Validar y generar APK Android**) se ejecuta en cada envío, pull request y ejecución manual con **Run workflow**. Necesita permiso de lectura del repositorio y publica el resultado como un artefacto de la ejecución.
+`.github/workflows/validate.yml` (**Validar y generar APK Android**) se ejecuta automáticamente en cada envío (**APK rápido**) y de forma manual en **Run workflow**. Un PR no duplica el envío de su rama. Las pruebas completas se ejecutan **solo** al marcar `full_validation` en la ejecución manual (activado por defecto al solicitar manualmente). Necesita permiso de lectura del repositorio y publica el APK como un artefacto.
 
 El flujo realiza estas operaciones:
 
@@ -84,11 +84,15 @@ El flujo realiza estas operaciones:
 2. Descarga Godot con la versión de `.godot-version` y comprueba el SHA-512 registrado en `tools/godot-linux-x86_64.sha512`.
 3. Descarga las plantillas de esa misma versión, comprueba `tools/godot-export-templates.sha256` e instala las plantillas APK Android. El checksum procede del campo `digest` de la [publicación oficial de Godot 4.7.2](https://github.com/godotengine/godot-builds/releases/tag/4.7.2-stable).
 4. Recupera o crea una clave de depuración fuera del repositorio y configura las rutas de Java, SDK y firma en un directorio temporal mediante `tools/ci/configure_android.py`.
-5. Importa el proyecto, comprueba el arranque, ejecuta las suites del protagonista, objetos, mecanismos, persecución y recorrido ampliado (469 comprobaciones) y exporta con `--headless --export-debug Android`. Falla ante errores de Godot y pruebas fallidas.
+5. Importa los recursos imprescindibles y exporta con `--headless --export-debug Android`. Comprueba únicamente la integridad del contenido empaquetado. Las suites de juego, capturas, Windows y emulador son pasos opcionales reservados a la validación manual.
 6. Verifica el APK con `apksigner`, comprueba el paquete `com.ramonc5.saltoheroes` y la biblioteca ARM64, y calcula el SHA-256 del archivo.
 7. Publica el APK, su checksum y los metadatos de compilación durante 30 días. Si falla la compilación, conserva los registros disponibles durante 7 días.
 
-Se usan las plantillas APK precompiladas, sin compilar código nativo ni ejecutar Gradle; este flujo no necesita descargar NDK ni CMake. Las acciones de GitHub están fijadas por SHA. Una compilación nueva en la misma referencia cancela la anterior si todavía está en curso.
+Se usan las plantillas APK precompiladas, sin compilar código nativo ni ejecutar Gradle; este flujo no necesita descargar NDK ni CMake. Las acciones de GitHub están fijadas por SHA. Una compilación rápida nueva de la misma referencia cancela solamente otra compilación rápida. Una validación manual tiene su propio grupo de concurrencia y un push de documentación/código no la cancela. El resumen y `build-info.json` indican si se solicitó validación; una compilación rápida verde **no** significa que se hayan ejecutado pruebas de juego ni instalado el APK en emulador.
+
+### Ejecutar todas las pruebas cuando se necesiten
+
+En GitHub: **Actions → Validar y generar APK Android → Run workflow → seleccionar rama → full_validation** (marcado) → **Run workflow**. Con GitHub CLI: `gh workflow run validate.yml --ref main -f full_validation=true`. Para ejecutar manualmente solo la compilación, desmarca la casilla. Las suites específicas conservan las guardas de alcance de la rama; las pruebas históricas de geometría/de referencia no se fuerzan sobre un árbol incompatible.
 
 ### Descargar el resultado
 
