@@ -20,7 +20,7 @@ Usar el contrapeso para elevar una lente y alinear dos haces a distinta altura. 
 
 ## Fauna reactiva
 
-Aplicar la [especificación de fauna v4](03-ruinas-fauna-v3.md) y el [contrato común](fauna-persecucion-reactiva.md). Patrullar A/B solo sin percepción ni memoria; las criaturas móviles persiguen físicamente a Diego cuando lo ven, cambian de dirección y se recolocan con apoyos y límites propios. No alterar los recorridos ópticos o invadir el nicho con perseguidores.
+Aplicar la [especificación de fauna v5](03-ruinas-fauna-v3.md) y el [contrato común](fauna-persecucion-reactiva.md). Patrullar A/B solo sin percepción ni memoria; las criaturas móviles persiguen físicamente a Diego cuando lo ven, aceleran respecto al paseo, continúan mientras preparan sus ataques, cambian de dirección y se recolocan con apoyos y límites propios hasta perder visión real. No alterar los recorridos ópticos o invadir el nicho con perseguidores.
 
 ## Integración
 

@@ -144,30 +144,21 @@ func _occluded_and_loss() -> void:
 		if _seen(actor): break
 	if not _check(_seen(actor),"3-1: avista objetivo antes de la huida"): return
 	hero.controls.set_virtual_axis(1.0)
-	var lost := false
-	var memory := false
-	var immutable := true
-	var last := Vector2.ZERO
-	var no_vision_ticks := 0
-	for i in 210:
-		await _step(1)
-		if not _seen(actor):
-			if not lost:
-				lost = true
-				last = actor.get("ruins_last_seen")
-			immutable = immutable and actor.get("ruins_last_seen") == last
-			memory = memory or float(actor.get("ruins_memory")) > 0.0
-			no_vision_ticks += 1
-			if float(actor.get("ruins_memory")) <= 0.0 and no_vision_ticks > 50:
-				break
-		elif lost:
-			# Si recupera visión el dato legítimo puede actualizarse.
-			lost = false
-			immutable = true
-			no_vision_ticks = 0
+	await _step(24)
+	var visible_before := _seen(actor)
+	# Anticipar cámara no ciega los ojos de la criatura: conservar
+	# seguimiento cercano con LOS, cancelar solo el golpe no legible.
+	var actor_x := actor.position.x
+	var strikes_before := actor.strike_count
+	main.set_process(false)
+	main._camera.position = actor.position + Vector2(1700.0,0.0)
+	main._camera.force_update_scroll()
+	await _step(38)
 	hero.controls.clear_virtual()
-	_check(lost and immutable and memory and float(actor.get("ruins_memory")) <= 0.001 and hero.health==3,
-		"3-1: memoria temporal del último punto real, no sigue la huida fuera de visión y caduca")
+	main.set_process(true)
+	_check(visible_before and _seen(actor) and actor.position.x>actor_x+40.0
+		and actor.action!=BiomeEnemy.Action.TELL and actor.strike_count==strikes_before and hero.health==3,
+		"3-1: un perseguidor próximo sigue con LOS aunque la cámara anticipada lo recorte, sin emitir ataque oculto")
 
 
 func _inversion(actor: BiomeEnemy) -> void:
@@ -181,24 +172,29 @@ func _inversion(actor: BiomeEnemy) -> void:
 	for i in 100:
 		await _step(1)
 		if hero.position.x-actor.position.x<160.0:break
+	var moved_left := 0.0
+	var seen_left := false
+	var last := actor.position.x
 	hero.controls.set_virtual_action(&"jump",true)
 	for i in 130:
 		await _step(1)
 		if i==14: hero.controls.set_virtual_action(&"jump",false)
 		if i==25: hero.controls.set_virtual_action(&"jump",true)
 		if i==50: hero.controls.set_virtual_action(&"jump",false)
-		if not is_instance_valid(actor) or hero.dead or hero.health<3 or hero.position.x<actor.position.x-210.0: break
+		if not is_instance_valid(actor) or hero.dead or hero.health<3: break
+		if _seen(actor) and actor.action in [BiomeEnemy.Action.ROAM,BiomeEnemy.Action.TELL,BiomeEnemy.Action.RECOVER] and hero.position.x<actor.position.x-50.0:
+			seen_left=true
+			moved_left += maxf(0.0,last-actor.position.x)
+		last=actor.position.x
+		if hero.position.x<actor.position.x-210.0: break
 	hero.controls.clear_virtual()
 	if not _check(is_instance_valid(actor) and hero.health==3 and hero.position.x<actor.position.x-50.0,
 		"inversión %s: Diego pasa físicamente al lado contrario con doble salto" % ("vivo" if is_instance_valid(actor) else "pisado")):
 		return
-	var moved_left := 0.0
-	var seen_left := false
-	var last := actor.position.x
 	for i in 280:
 		await _step(1)
 		if not is_instance_valid(actor) or hero.dead: break
-		if _seen(actor) and actor.action in [BiomeEnemy.Action.ROAM,BiomeEnemy.Action.RECOVER] and hero.position.x<actor.position.x:
+		if _seen(actor) and actor.action in [BiomeEnemy.Action.ROAM,BiomeEnemy.Action.TELL,BiomeEnemy.Action.RECOVER] and hero.position.x<actor.position.x:
 			seen_left=true
 			moved_left += maxf(0.0,last-actor.position.x)
 		last=actor.position.x

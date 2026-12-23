@@ -68,6 +68,10 @@ func _fox() -> void:
 	for i in 145:
 		await _step(1)
 		if actor.action==BiomeEnemy.Action.STRIKE:
+			if samples==0:
+				path=actor.get("_leap_path")
+				start=path[0]
+				end=path[-1]
 			var index := clampi(int(actor.get("_leap_tick"))-1,0,path.size()-1)
 			max_error=maxf(max_error,actor.global_position.distance_to(path[index]))
 			samples+=1
@@ -115,16 +119,16 @@ func _fox() -> void:
 		main.set_process(true)
 	await _isolated_start(actor,100.0)
 	if _check(await _wait_tell(actor),"cuarto aviso prueba una lectura ya completada"):
+		while actor.action==BiomeEnemy.Action.TELL: await _step(1)
 		var committed: PackedVector2Array=actor.get("_leap_path")
-		while actor.action==BiomeEnemy.Action.TELL and actor.remaining>0.15: await _step(1)
 		var count:=actor.strike_count
 		_away_camera(actor)
 		for i in 145:
 			await _step(1)
 			if actor.action==BiomeEnemy.Action.RECOVER: break
-		_check(actor.strike_count>count and hero.health==3 and actor.is_on_floor()
+		_check(actor.strike_count==count and hero.health==3 and actor.is_on_floor()
 			and actor.global_position.distance_to(committed[-1])<2.0,
-			"aviso leído completa aterrizaje físico aun fuera de cámara, nunca golpe invisible")
+			"salto ya comprometido completa aterrizaje físico aun fuera de cámara, nunca golpe invisible")
 		main.set_process(true)
 
 
@@ -269,7 +273,7 @@ func _giant() -> void:
 		"gigante conserva daño, duración y ambos frentes exactos (%d muestras %.2fpx)" % [samples,max_error])
 	await _isolated_start(actor,95.0)
 	if _check(await _wait_tell(actor),"otra aproximación anuncia de nuevo ambos lados"):
-		while actor.action==BiomeEnemy.Action.TELL and actor.remaining>0.19: await _step(1)
+		while actor.action==BiomeEnemy.Action.TELL: await _step(1)
 		hero.controls.set_virtual_action(&"jump",true)
 		for i in 80:
 			await _step(1)
@@ -279,14 +283,14 @@ func _giant() -> void:
 			"salto clásico esquiva la doble onda del gigante y conserva tres vidas")
 	await _isolated_start(actor,95.0)
 	if _check(await _wait_tell(actor),"tercera onda para ocultación tras lectura completa"):
-		while actor.action==BiomeEnemy.Action.TELL and actor.remaining>0.16: await _step(1)
+		while actor.action==BiomeEnemy.Action.TELL: await _step(1)
 		var count:=actor.strike_count
 		_away_camera(actor)
 		for i in 100:
 			await _step(1)
 			if actor.action==BiomeEnemy.Action.RECOVER: break
-		_check(actor.strike_count>count and hero.health==3 and actor.action==BiomeEnemy.Action.RECOVER,
-			"onda leída conserva su reloj pero no daña con fuente fuera del cuadro")
+		_check(actor.strike_count==count and hero.health==3 and actor.action==BiomeEnemy.Action.RECOVER,
+			"onda ya emitida conserva su reloj pero no daña con fuente fuera del cuadro")
 		main.set_process(true)
 	# En la repisa histórica no se dibuja ni golpea más allá del apoyo.
 	var normal:=stage.enemies[13] as BiomeEnemy

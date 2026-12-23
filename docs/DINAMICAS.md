@@ -29,15 +29,18 @@ para dejar libre la ruta de lianas. [Ficha v2](dinamicas/acabado_mecanismos_bosq
 
 La persecución es locomoción física y reactiva, no el vaivén A–B
 con la bandera de detección activada. La criatura aprovecha su
-apoyo, rango y anatomía, reacciona al cambio de rumbo y vuelve a
-perseguir al terminar la apertura de recuperación si sigue viendo a
-Diego. El terreno y los refugios prevalecen; los ataques ya
+apoyo, rango y anatomía, acelera mucho respecto al paseo tranquilo y
+sigue a Diego aun durante la preparación del golpe mientras lo vea.
+Tras la ejecución se asienta físicamente y continúa sin volver a A/B.
+La velocidad y el desplazamiento se contrastan con la marcha y carrera
+normales de Diego, no con una entrada artificialmente lenta. El terreno y los refugios prevalecen; los ataques ya
 comprometidos no cambian de destino mágicamente. La preparación se
 lee en el cuerpo, sin dianas ni trazas anticipadas.
 [Contrato común](specs/gameplay/fauna-persecucion-reactiva.md) ·
 [Bosque](specs/gameplay/01-bosque-fauna-v2.md) ·
 [Ruinas](specs/gameplay/03-ruinas-fauna-v3.md) ·
-[Diagnóstico integrado](pruebas/fauna-persecucion-reactiva/RESULTADOS.md).
+[Diagnóstico v4](pruebas/fauna-persecucion-reactiva/RESULTADOS.md) ·
+[Diagnóstico v5, velocidad y continuidad](pruebas/fauna-persecucion-v5/RESULTADOS.md).
 Esta revisión no cambia otros biomas, jefes o controles.
 
 ## Identidad jugable de los ocho mundos · 0.35

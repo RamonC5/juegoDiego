@@ -266,8 +266,13 @@ func _pursue(spec: Array, right: bool, isolated := true) -> void:
 		await _ticks(1)
 		var d := enemy.global_position.x-last.x
 		max_single_step=maxf(max_single_step,last.distance_to(enemy.global_position))
-		bounded=bounded and absf(enemy.global_position.x-enemy._home_global.x) <= enemy.CHASE_LEASH+2.0 \
-			and enemy.position.x >= enemy.pursuit_bounds.x-2.0 and enemy.position.x <= enemy.pursuit_bounds.y+2.0
+		# V5 no limita por distancia al origen. Mantener el apoyo real
+		# (plataforma si existe), límites de escena y reserva terminal.
+		var terminal: Variant = enemy.get("_forest_terminal_limit")
+		var upper := minf(enemy.pursuit_bounds.y,float(terminal)) if terminal is float else enemy.pursuit_bounds.y
+		bounded=bounded and enemy.position.x >= enemy.pursuit_bounds.x-2.0 and enemy.position.x <= upper+2.0
+		if enemy.platform_guard:
+			bounded=bounded and enemy.position.x>=enemy.movement_bounds.x-2.0 and enemy.position.x<=enemy.movement_bounds.y+2.0
 		if enemy.kind=="bananeco":
 			bounded=bounded and enemy.position.x>=enemy.patrol.x-3.0 and enemy.position.x<=enemy.patrol.y+3.0 \
 				and enemy.position.y>=enemy._home.y-2.0 and enemy.position.y<=enemy._home.y+30.0
@@ -296,7 +301,16 @@ func _pursue(spec: Array, right: bool, isolated := true) -> void:
 	_check(hero.global_position.distance_to(hero0)>20.0 and not hero.dead,label+" · Diego se mueve mediante sus controles físicos")
 	# Se exige un avance real y medible durante el descanso con objetivo
 	# visible, no el estado CHASE, orientación ni un ataque que vuela.
-	_check(recovery_toward>=10.0 and recovery_toward>recovery_away+5.0,label+" · avance hacia Diego en rearme, no retorno automático a A/B")
+	# V5 puede llegar al borde de la rama ANTES de lanzar. No exigir
+	# que Bananeco vuele fuera de su apoyo para ganar otros 10 px.
+	# Solo admitir inmovilidad si alcanzó el extremo físicamente válido
+	# en dirección a Diego y no reemprende el vaivén contrario.
+	var branch_end := enemy.kind=="bananeco" and entered_recovery \
+		and ((side<0.0 and recovery_start.x<=enemy.patrol.x+2.0) \
+			or (side>0.0 and recovery_start.x>=enemy.patrol.y-2.0)) \
+		and recovery_away<2.0 and signf(hero.global_position.x-enemy.global_position.x)==side
+	_check((recovery_toward>=10.0 and recovery_toward>recovery_away+5.0) or branch_end,
+		label+" · avance hacia Diego en rearme o extremo real de la copa, no retorno automático a A/B")
 	_check(bounded and max_single_step<=36.0 and no_early_attack,label+" · territorio, inercia y ventana de contraataque")
 	print("MEDICION ",label," visible=",seen," roam=",seen_roam," avanza=",travel_toward," retrocede=",travel_away," prog=",free_progress," rec_visible=",recovery_seen," rec_avanza=",recovery_toward," rec_retroceso=",recovery_away," rec_origen=",recovery_start," rec_hero=",hero_recovery_start," fin=",enemy.global_position," hero=",hero.global_position," hp=",hero.health)
 	await _end()

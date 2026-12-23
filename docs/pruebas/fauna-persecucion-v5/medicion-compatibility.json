@@ -1,0 +1,51 @@
+{
+  "base": "d2f26117f92b32f53cb4c8d16bb396704f735d5a",
+  "conditions": "Godot 4.7.2, 60 FPS y 60 Hz físicos, Compatibility, 640×360, censo activo, toque clásico simulado con arrastre completo (330 px/s reales), 0.85 s desde TELL, solo muestras TELL con visión real",
+  "note": "Distancia por posición real, no velocidad solicitada. El arrastre completo genera carrera 330 px/s incluso al pedir modo walk; por ello solo se conserva el caso run por plaza. La marcha 210 px/s se mide por controlador normal en las suites físicas. Sin evasión deliberada. Sonda diagnóstica, no APK instalado.",
+  "cases": {
+    "world_01_level_01-lenguin-8640-run": {
+      "base": {
+        "tell_visible_steps": 32,
+        "diego_path_px": 150.01,
+        "body_toward_px": 0.0,
+        "diego_peak_px_s": 330.0,
+        "body_peak_px_s": 0.0,
+        "heart_end": 3,
+        "tell_started": true,
+        "census": 45
+      },
+      "v5": {
+        "tell_visible_steps": 51,
+        "diego_path_px": 254.49,
+        "body_toward_px": 201.93,
+        "diego_peak_px_s": 330.0,
+        "body_peak_px_s": 305.04,
+        "heart_end": 3,
+        "tell_started": true,
+        "census": 45
+      }
+    },
+    "world_03_level_02-pilastron-37205-run": {
+      "base": {
+        "tell_visible_steps": 48,
+        "diego_path_px": 238.17,
+        "body_toward_px": 0.0,
+        "diego_peak_px_s": 330.0,
+        "body_peak_px_s": 0.0,
+        "heart_end": 3,
+        "tell_started": true,
+        "census": 19
+      },
+      "v5": {
+        "tell_visible_steps": 51,
+        "diego_path_px": 254.68,
+        "body_toward_px": 185.11,
+        "diego_peak_px_s": 330.0,
+        "body_peak_px_s": 285.0,
+        "heart_end": 3,
+        "tell_started": true,
+        "census": 19
+      }
+    }
+  }
+}

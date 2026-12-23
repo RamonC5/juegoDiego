@@ -259,6 +259,9 @@ func _roll() -> void:
 	for tick in 260:
 		await _step(1)
 		if actor.action == BiomeEnemy.Action.STRIKE:
+			if sample==0:
+				first_start=actor.get("_roll_start")
+				first_end=actor.get("_roll_end")
 			var u := clampf(1.0-actor.remaining/actor.duration,0,1)
 			var expected := first_start.lerp(first_end,smoothstep(0.0,1.0,u))
 			deviation = maxf(deviation, actor.global_position.distance_to(expected))
@@ -304,7 +307,7 @@ func _roll() -> void:
 	if returned:
 		# Repetir paso físico tras suelte; el retorno no actualiza rumbo
 		# aunque Diego invierta. Permanecer fuera de la calle es seguro.
-		while actor.action == BiomeEnemy.Action.TELL and actor.remaining > 0.12:
+		while actor.action == BiomeEnemy.Action.TELL:
 			await _step(1)
 		hero.controls.set_virtual_axis(-d * 0.80)
 		var return_start: Vector2 = actor.get("_roll_start")
@@ -316,6 +319,9 @@ func _roll() -> void:
 			if not is_instance_valid(actor):
 				break
 			if actor.action == BiomeEnemy.Action.STRIKE:
+				if return_samples==0:
+					return_start=actor.get("_roll_start")
+					return_end=actor.get("_roll_end")
 				var u := clampf(1.0 - actor.remaining / actor.duration,0,1)
 				return_deviation = maxf(return_deviation, actor.global_position.distance_to(return_start.lerp(return_end,smoothstep(0.0,1.0,u))))
 				return_samples += 1
@@ -332,7 +338,7 @@ func _roll() -> void:
 	await _isolated_start(actor,132.0)
 	if not _check(await _wait_tell(actor), "3-3: tercer intento para ensayar el salto"):
 		return
-	while actor.action == BiomeEnemy.Action.TELL and actor.remaining > 0.18:
+	while actor.action == BiomeEnemy.Action.TELL:
 		await _step(1)
 	hero.controls.set_virtual_action(&"jump",true)
 	await _step(34)

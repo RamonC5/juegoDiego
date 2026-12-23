@@ -46,7 +46,7 @@ func _run() -> void:
 		main.touch.release_all()
 		await _start_at(actor, 27525.0)
 		if _check(await _wait_warning(actor), "segundo aviso, salto táctil"):
-			while actor.action == BiomeEnemy.Action.TELL and actor.remaining > 0.21:
+			while actor.action == BiomeEnemy.Action.TELL:
 				await _step(1)
 			var point := _movement_point(mirror)
 			var drag := point + Vector2(main.touch._travel * 1.5,0)

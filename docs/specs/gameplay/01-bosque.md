@@ -20,11 +20,12 @@ Enlazar rama, liana y copa mientras un ave cambia de postura y cruza el hueco; s
 
 ## Fauna reactiva
 
-Aplicar la [especificación de fauna v4](01-bosque-fauna-v2.md) y el
+Aplicar la [especificación de fauna v5](01-bosque-fauna-v2.md) y el
 [contrato común](fauna-persecucion-reactiva.md). El trayecto A/B
 es patrulla sin objetivo; los enemigos móviles persiguen físicamente
-a Diego cuando lo ven, rectifican el rumbo, y se recolocan tras la
-ventana de recuperación sin regresar automáticamente al origen.
+a Diego cuando lo ven a ritmo claramente mayor que patrulla, rectifican
+el rumbo y mantienen persecución durante la preparación del ataque, sin
+regresar automáticamente al origen mientras la visión siga siendo válida.
 Conservar ramas, refugios, barrancos, lianas, montura y apoyos.
 
 ## Integración

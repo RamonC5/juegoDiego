@@ -356,7 +356,7 @@ jobs:
           python3 .agents/skills/crear-dinamicas-salto-heroes/scripts/validar_dinamicas.py --actual \
             docs/dinamicas/{fauna_inteligente_bosque_v2,alcance_anatomico_bosque}.json docs/niveles/world_01_level_0{1,2,3}.json
           for fps in 30 60; do
-            for suite in test_forest_combat_profiles test_forest_physical_reach test_forest_fauna_v2_scope test_forest_fauna_v2_vines test_forest_fauna_v2_crossings test_forest_fauna_v3_readability test_forest_fauna_pursuit; do
+            for suite in test_forest_combat_profiles test_forest_physical_reach test_forest_fauna_v2_scope test_forest_fauna_v2_vines test_forest_fauna_v2_crossings test_forest_fauna_v3_readability test_forest_fauna_pursuit test_forest_fauna_v5_pursuit; do
               export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/forest-ai.XXXXXX")"
               log=".godot-logs/$suite-$fps.log"
               timeout 230s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
@@ -381,6 +381,13 @@ jobs:
             log=".godot-logs/test_forest_fauna_pursuit-compact-$fps.log"
             timeout 350s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
               --script tools/tests/test_forest_fauna_pursuit.gd -- "--fps=$fps" --compacto --espejo 2>&1 | tee "$log"
+            if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then
+              exit 1
+            fi
+            export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/forest-v5-pursuit-compact.XXXXXX")"
+            log=".godot-logs/test_forest_fauna_v5_pursuit-compact-$fps.log"
+            timeout 350s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
+              --script tools/tests/test_forest_fauna_v5_pursuit.gd -- "--fps=$fps" --compacto --espejo 2>&1 | tee "$log"
             if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then
               exit 1
             fi
@@ -421,11 +428,13 @@ jobs:
             docs/dinamicas/{reflejo_simbolos_gemelos,desvio_arena_reflectores,alineacion_doble_contrapeso,lluvia_arena_ruinas,pesa_solar_contrafuerte}.json \
             docs/niveles/world_03_level_0{1,2,3}.json
           for fps in 30 60; do
-            for suite in test_ruins_optical_physics test_ruins_optical_stress test_ruins_heliostat_relays test_ruins_relay_pickup_clearance test_ruins_legacy_stress test_ruins_legacy_render_retention test_ruins_optical_retention test_ruins_optical_offscreen test_ruins_reduced_beam_retention test_ruins_fast_warning_readability test_ruins_totem_layering test_ruins_pendulum_trap test_ruins_pendulum_adversarial test_ruins_route_variation test_ruins_tactical_routes test_ruins_remaining_fauna test_ruins_landing_guards test_ruins_dust_touch test_ruins_notice_touch_v2 test_ruins_tactical_pause_v2 test_ruins_reactive_pursuit test_ruins_fauna test_ruins_scarab_touch test_ruins_imperfect_touch test_ruins_presentation test_ruins_camera_controls test_ruins_resize_compact test_ruins_active_switches test_ruins_legacy_active_switches test_world_03_routes test_solar_pyramid_routes test_solar_crystal_forks; do
+            for suite in test_ruins_optical_physics test_ruins_optical_stress test_ruins_heliostat_relays test_ruins_relay_pickup_clearance test_ruins_legacy_stress test_ruins_legacy_render_retention test_ruins_optical_retention test_ruins_optical_offscreen test_ruins_reduced_beam_retention test_ruins_fast_warning_readability test_ruins_totem_layering test_ruins_pendulum_trap test_ruins_pendulum_adversarial test_ruins_route_variation test_ruins_tactical_routes test_ruins_remaining_fauna test_ruins_landing_guards test_ruins_dust_touch test_ruins_notice_touch_v2 test_ruins_tactical_pause_v2 test_ruins_reactive_pursuit test_ruins_sustained_pursuit test_ruins_fauna test_ruins_scarab_touch test_ruins_imperfect_touch test_ruins_presentation test_ruins_camera_controls test_ruins_resize_compact test_ruins_active_switches test_ruins_legacy_active_switches test_world_03_routes test_solar_pyramid_routes test_solar_crystal_forks; do
               export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/ruins-tests.XXXXXX")"
               log=".godot-logs/$suite-$fps.log"
+              args=()
+              if [ "$suite" = test_ruins_sustained_pursuit ]; then args+=(-- "--ticks=$fps"); fi
               RUINS_SWITCH_PROFILE_ROOT="$XDG_DATA_HOME" timeout 230s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
-                --script "tools/tests/$suite.gd" 2>&1 | tee "$log"
+                --script "tools/tests/$suite.gd" "${args[@]}" 2>&1 | tee "$log"
               if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then
                 exit 1
               fi
@@ -441,6 +450,13 @@ jobs:
             log=".godot-logs/test_ruins_reactive_pursuit-compact-$fps.log"
             SUPER_DIEGO_RUINS_REACTIVE_COMPACT=1 timeout 230s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
               --script tools/tests/test_ruins_reactive_pursuit.gd 2>&1 | tee "$log"
+            if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then
+              exit 1
+            fi
+            export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/ruins-sustained-compact.XXXXXX")"
+            log=".godot-logs/test_ruins_sustained_pursuit-compact-$fps.log"
+            SUPER_DIEGO_RUINS_REACTIVE_COMPACT=1 timeout 230s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
+              --script tools/tests/test_ruins_sustained_pursuit.gd -- "--ticks=$fps" 2>&1 | tee "$log"
             if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then
               exit 1
             fi
@@ -1354,11 +1370,11 @@ jobs:
           if ($env:GITHUB_REF_NAME -eq 'codex/gameplay-pantano' -or $env:GITHUB_HEAD_REF -eq 'codex/gameplay-pantano') {
             $suites = @('test_swamp_touch_maneuvers', 'test_swamp_compact_controls', 'test_swamp_resize_compact', 'test_swamp_camera_preview', 'test_swamp_navigation', 'test_swamp_dynamic_physics', 'test_swamp_waterline', 'test_swamp_rescue_landing', 'test_swamp_mirrored_sluice', 'test_swamp_fauna', 'test_swamp_presentation', 'test_swamp_active_switches', 'test_swamp_journey_routes', 'test_swamp_route_with_fauna', 'test_swamp_live_maneuvers', 'test_swamp_full_fauna', 'test_swamp_manual_stress', 'test_world_06_routes')
           } elseif ($env:GITHUB_REF_NAME -eq 'main' -or $env:GITHUB_REF_NAME -eq 'codex/gameplay-portones-final-fase' -or $env:GITHUB_HEAD_REF -eq 'codex/gameplay-portones-final-fase' -or $env:GITHUB_REF_NAME -eq 'codex/bosque-fauna-inteligente' -or $env:GITHUB_HEAD_REF -eq 'codex/bosque-fauna-inteligente') {
-            $suites = @('test_exit_gate_key_states', 'test_exit_gate_physical_crossing', 'test_exit_gate_insert_actions', 'test_exit_gate_art_geometry', 'test_exit_gate_camera_scope', 'test_forest_physical_reach', 'test_forest_fauna_v2_scope', 'test_forest_fauna_v2_crossings', 'test_exit_gate_forest_terminal_live', 'test_world_03_routes', 'test_solar_pyramid_routes', 'test_journey_progress_model', 'test_journey_hud_scope', 'test_journey_gate_contract', 'test_forest_combat_profiles', 'test_forest_tongue_art', 'test_forest_fauna_v2_vines', 'test_forest_fauna_v3_readability', 'test_forest_fauna_pursuit', 'test_forest_fauna_v2_decisions', 'test_forest_rhythm_pressure', 'test_forest_fauna_sizes', 'test_forest_fauna_mount_size', 'test_forest_large_mount', 'test_forest_campaign_acceptance', 'test_forest_bridge_framing', 'test_journey_encounters', 'test_tactical_fauna')
+            $suites = @('test_exit_gate_key_states', 'test_exit_gate_physical_crossing', 'test_exit_gate_insert_actions', 'test_exit_gate_art_geometry', 'test_exit_gate_camera_scope', 'test_forest_physical_reach', 'test_forest_fauna_v2_scope', 'test_forest_fauna_v2_crossings', 'test_exit_gate_forest_terminal_live', 'test_world_03_routes', 'test_solar_pyramid_routes', 'test_journey_progress_model', 'test_journey_hud_scope', 'test_journey_gate_contract', 'test_forest_combat_profiles', 'test_forest_tongue_art', 'test_forest_fauna_v2_vines', 'test_forest_fauna_v3_readability', 'test_forest_fauna_pursuit', 'test_forest_fauna_v5_pursuit', 'test_forest_fauna_v2_decisions', 'test_forest_rhythm_pressure', 'test_forest_fauna_sizes', 'test_forest_fauna_mount_size', 'test_forest_large_mount', 'test_forest_campaign_acceptance', 'test_forest_bridge_framing', 'test_journey_encounters', 'test_tactical_fauna')
           } elseif ($env:GITHUB_REF_NAME -eq 'codex/gameplay-cristal' -or $env:GITHUB_HEAD_REF -eq 'codex/gameplay-cristal') {
             $suites = @('test_crystal_echo_waves', 'test_biomes_crystal_swamp', 'test_solar_crystal_forks', 'test_crystal_revision_adversarial', 'test_crystal_revision_negative', 'test_crystal_bridge_recovery', 'test_crystal_fauna_safety', 'test_crystal_route_variation', 'test_crystal_visual_contract', 'test_crystal_camera_v2', 'test_crystal_apk_markers', 'test_crystal_touch_routes', 'test_crystal_coarse_touch_routes', 'test_crystal_keyboard_routes', 'test_world_05_routes', 'test_crystal_revision_scope', 'test_crystal_active_switches')
           } elseif (@('codex/gameplay-ruinas', 'codex/fix-ruinas-audio-teardown') -contains $env:GITHUB_REF_NAME -or @('codex/gameplay-ruinas', 'codex/fix-ruinas-audio-teardown') -contains $env:GITHUB_HEAD_REF) {
-            $suites = @('test_ruins_optical_physics', 'test_ruins_optical_stress', 'test_ruins_heliostat_relays', 'test_ruins_relay_pickup_clearance', 'test_ruins_optical_pickup_corridor', 'test_ruins_optical_reward_collection', 'test_ruins_legacy_stress', 'test_ruins_legacy_render_retention', 'test_ruins_optical_retention', 'test_ruins_optical_offscreen', 'test_ruins_reduced_beam_retention', 'test_ruins_fast_warning_readability', 'test_ruins_totem_layering', 'test_ruins_pendulum_trap', 'test_ruins_pendulum_adversarial', 'test_ruins_route_variation', 'test_ruins_tactical_routes', 'test_ruins_remaining_fauna', 'test_ruins_landing_guards', 'test_ruins_dust_touch', 'test_ruins_notice_touch_v2', 'test_ruins_tactical_pause_v2', 'test_ruins_reactive_pursuit', 'test_ruins_readability_v2', 'test_ruins_route_camera_v2', 'test_ruins_ground_jump_camera_v2', 'test_ruins_fauna', 'test_ruins_scarab_touch', 'test_ruins_imperfect_touch', 'test_ruins_presentation', 'test_ruins_camera_controls', 'test_ruins_resize_compact', 'test_ruins_active_switches', 'test_ruins_legacy_active_switches', 'test_ruins_journey_routes', 'test_ruins_touch_journeys', 'test_ruins_coarse_touch_journeys', 'test_ruins_variable_touch_journeys', 'test_world_03_routes', 'test_solar_pyramid_routes', 'test_solar_crystal_forks', 'test_ruins_revision_scope')
+            $suites = @('test_ruins_optical_physics', 'test_ruins_optical_stress', 'test_ruins_heliostat_relays', 'test_ruins_relay_pickup_clearance', 'test_ruins_optical_pickup_corridor', 'test_ruins_optical_reward_collection', 'test_ruins_legacy_stress', 'test_ruins_legacy_render_retention', 'test_ruins_optical_retention', 'test_ruins_optical_offscreen', 'test_ruins_reduced_beam_retention', 'test_ruins_fast_warning_readability', 'test_ruins_totem_layering', 'test_ruins_pendulum_trap', 'test_ruins_pendulum_adversarial', 'test_ruins_route_variation', 'test_ruins_tactical_routes', 'test_ruins_remaining_fauna', 'test_ruins_landing_guards', 'test_ruins_dust_touch', 'test_ruins_notice_touch_v2', 'test_ruins_tactical_pause_v2', 'test_ruins_reactive_pursuit', 'test_ruins_sustained_pursuit', 'test_ruins_readability_v2', 'test_ruins_route_camera_v2', 'test_ruins_ground_jump_camera_v2', 'test_ruins_fauna', 'test_ruins_scarab_touch', 'test_ruins_imperfect_touch', 'test_ruins_presentation', 'test_ruins_camera_controls', 'test_ruins_resize_compact', 'test_ruins_active_switches', 'test_ruins_legacy_active_switches', 'test_ruins_journey_routes', 'test_ruins_touch_journeys', 'test_ruins_coarse_touch_journeys', 'test_ruins_variable_touch_journeys', 'test_world_03_routes', 'test_solar_pyramid_routes', 'test_solar_crystal_forks', 'test_ruins_revision_scope')
           } elseif ($env:GITHUB_REF_NAME -eq 'codex/gameplay-cielo' -or $env:GITHUB_HEAD_REF -eq 'codex/gameplay-cielo') {
             $suites = @('test_sky_gusts', 'test_sky_route_shelters', 'test_sky_front_steering', 'test_sky_camera_preview', 'test_sky_fauna_crossings', 'test_sky_presentation', 'test_world_07_routes')
           } elseif ($env:GITHUB_REF_NAME -eq 'codex/gameplay-hielo' -or $env:GITHUB_HEAD_REF -eq 'codex/gameplay-hielo') {
@@ -1377,6 +1393,7 @@ jobs:
             foreach ($suite in $suites) {
               $options = @('--headless', '--audio-driver', 'Dummy', '--path', '.', '--fixed-fps', "$fps", '--script', "tools/tests/$suite.gd")
               if ($suite -eq 'test_exit_gate_art_geometry') { $options += @('--', "$fps") }
+              if ($suite -eq 'test_ruins_sustained_pursuit') { $options += @('--', "--ticks=$fps") }
               if ($suite -eq 'test_ruins_imperfect_touch') {
                 # El motor nativo Windows ha salido intermitentemente con
                 # 0xC0000005 DESPUÉS de 29/29. Mantener fixed-fps, dar un
@@ -1396,7 +1413,7 @@ jobs:
                 Invoke-Godot "$env:RUNNER_TEMP\$suite-$fps.log" ($options + @('--', "$fps"))
               } elseif ($suite -eq 'test_forest_fauna_v2_vines') {
                 Invoke-Godot "$env:RUNNER_TEMP\$suite-$fps.log" ($options + @('--', "--fps=$fps"))
-              } elseif ($suite -in @('test_forest_fauna_v2_decisions','test_forest_fauna_v3_readability','test_forest_fauna_pursuit')) {
+              } elseif ($suite -in @('test_forest_fauna_v2_decisions','test_forest_fauna_v3_readability','test_forest_fauna_pursuit','test_forest_fauna_v5_pursuit')) {
                 Invoke-Godot "$env:RUNNER_TEMP\$suite-normal-$fps.log" ($options + @('--', "--fps=$fps"))
                 Invoke-Godot "$env:RUNNER_TEMP\$suite-compacto-$fps.log" ($options + @('--', "--fps=$fps", '--compacto', '--espejo'))
               } elseif ($suite -in @('test_ruins_touch_journeys', 'test_ruins_coarse_touch_journeys', 'test_ruins_variable_touch_journeys')) {
@@ -1508,7 +1525,7 @@ jobs:
                   try { Invoke-Godot "$env:RUNNER_TEMP\$suite-compact-$fps.log" $options }
                   finally { Remove-Item Env:SUPER_DIEGO_RUINS_FAUNA_COMPACT -ErrorAction SilentlyContinue }
                 }
-                if ($suite -eq 'test_ruins_reactive_pursuit') {
+                if ($suite -in @('test_ruins_reactive_pursuit','test_ruins_sustained_pursuit')) {
                   $env:SUPER_DIEGO_RUINS_REACTIVE_COMPACT = '1'
                   try { Invoke-Godot "$env:RUNNER_TEMP\$suite-compact-$fps.log" $options }
                   finally { Remove-Item Env:SUPER_DIEGO_RUINS_REACTIVE_COMPACT -ErrorAction SilentlyContinue }

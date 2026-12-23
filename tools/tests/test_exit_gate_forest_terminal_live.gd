@@ -51,7 +51,9 @@ func run_stage(phase:int)->void:
 		max_enemy_x=maxf(max_enemy_x,last.global_position.x)
 		if last.forest_seen or last.action in [BiomeEnemy.Action.TELL,BiomeEnemy.Action.STRIKE]:
 			observed=true
-		if (last.action==BiomeEnemy.Action.TELL and last.forest_plan_locked and last.remaining<=0.11) or h.dead:
+		# El plan no se compromete durante TELL: esperar el gesto
+		# físico, no la bandera del antiguo objetivo prefijado.
+		if (last.action==BiomeEnemy.Action.TELL and last.remaining<=0.11) or h.dead:
 			break
 	check(observed and last.action==BiomeEnemy.Action.TELL,id+" IA ve a Diego y avisa antes de atacar")
 	print("PRE-RETREAT ",id," seen=",last.forest_seen," action=",last.action," locked=",last.forest_plan_locked," remaining=",last.remaining," enemy=",last.position," actor=",h.position)

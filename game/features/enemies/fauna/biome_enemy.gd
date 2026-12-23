@@ -76,6 +76,7 @@ var _forest_scan_remaining := 0.0
 var _forest_notice := 0.0
 var _forest_turn_hold := 0.0
 var _forest_gate := -INF
+var _forest_terminal_limit := INF
 var _forest_dive_blocked := false
 var _forest_recovery_age := 0.0
 var _forest_return_idle := 0.0
@@ -105,6 +106,15 @@ func _ready() -> void:
 		if forest_ai:
 			forest_tongue_width = clampf(12.0 + (_height - 39.0) * 3.0 / 11.0, 12.0, 15.0)
 			_forest_gate = float(design.get("earliest_target_x", -INF))
+			# Mismo presupuesto que ForestStage._reserve_gate_approach,
+			# aplicado incluso a quien parte mucho antes del terminal.
+			# Conserva la cap original de la plaza y no modifica sus datos.
+			var budget := maxf(105.0, FOREST_COMBAT.attack_reach(self))
+			if kind == "avellanin":
+				budget = maxf(budget, 195.0 * 1.6 + 25.0)
+			elif kind == "bananeco":
+				budget = maxf(budget, 265.0 * 1.55 + 25.0)
+			_forest_terminal_limit = maxf(_home.x, stage.DEFINITION.goal.x - 250.0 - budget)
 			if (kind == "avellanin" and stage.DEFINITION.level_number == 2) or (kind == "trompiz" and stage.DEFINITION.level_number == 3):
 				_forest_gate = maxf(_forest_gate, lerpf(stage.DEFINITION.spawn.x, stage.DEFINITION.goal.x, 0.20))
 		var entrances: Dictionary = stage.get_meta(&"fauna_entrances", {})
@@ -328,6 +338,14 @@ func _eligible() -> bool:
 
 
 func _local_turn_available() -> bool:
+	return _turn_available(false)
+
+
+func _forest_commit_turn_available() -> bool:
+	return _turn_available(true)
+
+
+func _turn_available(committing: bool) -> bool:
 	var stage := get_parent()
 	# Las escenas reales ya tienen un índice de cuerpos; no recrear el
 	# resultado del grupo para cada contacto. Los bancos aislados usan grupo.
@@ -345,8 +363,16 @@ func _local_turn_available() -> bool:
 			queue_gap = maxf(queue_gap, minf(650.0, FOREST_COMBAT.attack_reach(self) + float(other.design.get("attack_reach", other.design.reach)) * 0.45))
 		if distance >= queue_gap or absf(other.global_position.y - global_position.y) >= 320.0:
 			continue
-		if other.action in [Action.TELL, Action.STRIKE]:
+		if other.action == Action.STRIKE:
 			return false
+		if other.action == Action.TELL:
+			if not committing:
+				return false
+			# Dos avisos separados pueden converger ahora que sus cuerpos
+			# persiguen a Diego. Arbitrar el instante de salida sin hacer
+			# que ambas criaturas se bloqueen mutuamente o dejen de andar.
+			if other.remaining <= 0.045 and other.spawn_index < spawn_index:
+				return false
 		if other.entrance_first and other._entrance_running and other.entrance_progress < 1.0:
 			return false
 		# Una banana sigue en el aire cuando el mono ya está recogiendo
@@ -1050,8 +1076,17 @@ func _draw_surface_bubbles(progress: float, ghost: Color) -> void:
 
 # — Combate de Bosque 0.45 v2 —
 func _forest_target_allowed(at: Vector2) -> bool:
-	return at.x >= _forest_gate and not _inside_sanctuary(at) \
-		and absf(at.x - _home_global.x) <= CHASE_LEASH + FOREST_COMBAT.attack_reach(self)
+	if at.x < _forest_gate or _inside_sanctuary(at):
+		return false
+	var stage := get_parent() as ForestStage
+	if stage != null:
+		# La reserva de portones sigue gobernando tanto el cuerpo como el
+		# daño de cada acción. No convertir la llegada final en una trampa
+		# por permitir perseguir más allá del punto de aparición.
+		var goal := stage.DEFINITION.goal + stage.global_position
+		if at.x >= goal.x - 200.0 and absf(at.y - goal.y) <= 144.0:
+			return false
+	return true
 
 
 func _forest_visible_now(at: Vector2, margin: float = 0.0) -> bool:
@@ -1063,29 +1098,38 @@ func _forest_visible_now(at: Vector2, margin: float = 0.0) -> bool:
 
 func _forest_perceive() -> bool:
 	if not is_instance_valid(player) or player.dead or player.celebrating \
-			or not _forest_target_allowed(player.global_position) or not _forest_visible_now(_source(), 18.0):
+			or not _forest_target_allowed(player.global_position):
+		return false
+	var tracked := forest_seen or forest_memory > 0.0
+	# La cámara limita una adquisición NUEVA y la legibilidad del
+	# ataque, no los ojos de la criatura que ya estaba persiguiendo.
+	# La anticipación de cámara compacta puede recortar al enemigo en
+	# cuestión de un paso; mientras conserve LOS/alcance físico sigue.
+	if not tracked and not _forest_visible_now(_source(), 18.0):
 		return false
 	var center := player.body_collision.global_position
 	var eye := global_position + Vector2(_direction * minf(10.0, _half_width * 0.23), -_height * 0.72)
 	var gap := center - eye
 	# La visión es mayor que la zona de ataque. Una criatura que ya
 	# mira a Diego conserva el seguimiento en una banda algo más amplia;
-	# en ambos casos necesita cámara, altura y raycast de terreno.
+	# en ambos casos necesita altura y raycast de terreno.
 	var reach := FOREST_COMBAT.attack_reach(self)
-	var tracked := forest_seen or forest_memory > 0.0
-	var limit := minf(620.0, maxf(FOREST_COMBAT.vision_range(self),
-		reach + (180.0 if tracked else 100.0)))
+	# Campo de percepción relativo al cuerpo, no alrededor del hogar.
+	# El seguimiento conserva un radio mayor que la adquisición inicial:
+	# alejarse corriendo de A no corta un avistamiento legítimo.
+	var limit := minf(900.0, maxf(FOREST_COMBAT.vision_range(self),
+		reach + (430.0 if tracked else 240.0)))
 	# Velaluz puede VER desde arriba aunque su picado no alcance esa
 	# cota. En particular sigue mirando a Diego desde fuera del arco
 	# protegido de la liana; eso no habilita una acción en el cruce.
-	var vertical := 400.0 if kind == "bananeco" else (maxf(285.0, reach + 40.0) if is_flyer() else 140.0)
+	var vertical := 410.0 if kind == "bananeco" else (maxf(350.0, reach + 90.0) if is_flyer() else 245.0)
 	if absf(gap.x) > limit or absf(gap.y) > vertical:
 		return false
 	# Campo frontal; un movimiento cercano atrae la mirada también desde
 	# detrás, pero no atraviesa paredes. El último avistamiento no da visión nueva.
 	var front := gap.x * _direction >= -20.0
-	var close := gap.length() < maxf(120.0, _half_width + 78.0)
-	var step_heard := absf(player.velocity.x) > 30.0 and absf(gap.x) < minf(limit, 230.0) and absf(gap.y) < 90.0
+	var close := gap.length() < maxf(150.0, _half_width + 96.0)
+	var step_heard := absf(player.velocity.x) > 30.0 and absf(gap.x) < minf(limit, 300.0) and absf(gap.y) < 125.0
 	if not (front or close or step_heard or tracked):
 		return false
 	return _clear(eye, center)
@@ -1219,9 +1263,37 @@ func _forest_yield_rope(delta: float) -> bool:
 	return true
 
 
+func _forest_on_vine_bank(foot: Vector2) -> bool:
+	# La orilla obligatoria tiene una aproximación y un único acceso a
+	# las cuerdas. Reconocer esa geometría, no una coordenada de examen.
+	if kind != "velaluz" or foot.y < 380.0:
+		return false
+	var stage := get_parent() as ForestStage
+	if stage == null:
+		return false
+	for crossing in stage.vine_crossings:
+		var x := foot.x - crossing.global_position.x
+		if (x >= ForestVineCrossing.FIRST_VINE_X - 430.0 and x <= ForestVineCrossing.RAVINE_LEFT) \
+				or (x >= ForestVineCrossing.RAVINE_RIGHT and x <= ForestVineCrossing.RAVINE_RIGHT + 380.0):
+			return true
+	return false
+
+
 func _forest_choose_plan() -> Dictionary:
+	# La caza puede alcanzar a Diego desde fuera del encuadre, pero
+	# NUNCA comprometer un ataque nuevo que no se pueda leer en pantalla.
+	if not _forest_visible_now(_source(), 18.0):
+		return {}
 	if _forest_rope_lane_reserved():
 		return {} # Una trayectoria nueva necesita un carril con salida real.
+	if _forest_on_vine_bank(forest_last_seen + Vector2(0, _forest_seen_foot_offset)):
+		# En una orilla de paso obligado, un picado corto directamente
+		# encima de Diego después de seguirlo sería inesquivable al
+		# compromiso. Mantener el movimiento hacia una posición de
+		# ataque diagonal con caída legible; si no cabe, no disparar.
+		var gap := forest_last_seen - _source()
+		if absf(gap.x) < 70.0 or gap.y < 138.0:
+			return {}
 	var face := _forest_face(forest_last_seen)
 	var anchor := _source()
 	if kind == "lenguin":
@@ -1248,31 +1320,52 @@ func _forest_tick(delta: float) -> void:
 				if not _forest_sampled_plan.is_empty():
 					_forest_begin_tell()
 		Action.TELL:
-			_hold(delta)
 			forest_preparation_seconds += delta
 			if not _forest_target_allowed(player.global_position) or player.dead or player.celebrating \
-					or not _forest_visible_now(_source(), 18.0) or not forest_seen:
+					or not _forest_visible_now(_source(), 18.0) or not forest_seen or _forest_rope_lane_reserved():
+				# Perder visión/resguardo cancela el golpe; el último
+				# avistamiento legítimo sigue guiando la búsqueda.
 				_forest_cancel()
-			elif remaining <= 0.0001:
-				# Última observación legítima justo al comenzar la acción física.
-				if not scanned and not _forest_perceive():
-					_forest_cancel()
-				else:
-					forest_last_seen = player.body_collision.global_position
-					_forest_seen_foot_offset = player.global_position.y - forest_last_seen.y
-					_forest_seen_velocity = player.velocity
-					var final_plan := _forest_choose_plan()
-					if final_plan.is_empty() or float(final_plan.facing) != _turn:
-						# Sin giro instantáneo al soltar. Volver a armar.
+				_forest_react(delta)
+			else:
+				# Preparar NO es congelar el cuerpo. Continúa la carrera,
+				# el vuelo o el avance por copa, salvo distancia útil o
+				# una colisión auténtica. La pose acompaña la dirección.
+				_forest_react(delta)
+				if _turn != _direction:
+					_turn = _direction
+					# Dar tiempo a girar el gesto, no sostener la mirada
+					# anterior hasta llegar a A/B ni soltar de espaldas.
+					remaining = maxf(remaining, 0.18)
+				if remaining <= 0.0001:
+					# La caza activa puede reunir dos actores que armaron
+					# su acción lejos. Mantener el movimiento y reservar
+					# una única salida ofensiva por carril.
+					if not _forest_commit_turn_available():
+						remaining = 0.15
+					# El origen y el objetivo deben corresponder al cuerpo
+					# que efectivamente acaba de desplazarse.
+					elif not _forest_perceive():
 						_forest_cancel()
 					else:
-						_forest_apply_plan(final_plan)
-						forest_plan_locked = true
-						_forest_begin_strike()
-			elif scanned:
-				var correction := _forest_choose_plan()
-				if not correction.is_empty():
-					_forest_apply_plan(correction)
+						forest_last_seen = player.body_collision.global_position
+						_forest_seen_foot_offset = player.global_position.y - forest_last_seen.y
+						_forest_seen_velocity = player.velocity
+						var final_plan := _forest_choose_plan()
+						if final_plan.is_empty() or float(final_plan.facing) != _turn:
+							# Mantener la persecución sin disparar fuera de
+							# alcance. Tras esta nueva reacción puede armar
+							# otro gesto; no volver a una patrulla fija.
+							_forest_cancel()
+						else:
+							_forest_apply_plan(final_plan)
+							forest_plan_locked = true
+							_forest_begin_strike()
+				elif scanned:
+					var correction := _forest_choose_plan()
+					if not correction.is_empty():
+						_forest_apply_plan(correction)
+
 		Action.STRIKE:
 			_forest_run_strike(delta)
 			if remaining <= 0.0001:
@@ -1298,7 +1391,7 @@ func _forest_tick(delta: float) -> void:
 	elif kind in ["bananeco", "avellanin"] and action == Action.STRIKE and not _emitted:
 		_emitted = true
 		_forest_emit()
-	if not _safe_from_passive_hit() and not _struck and _forest_visible_now(_source(), 12.0):
+	if not _safe_from_passive_hit() and not _struck and _forest_target_allowed(player.global_position) and _forest_visible_now(_source(), 12.0):
 		# El contacto de una carga no da otro golpe independiente del barrido.
 		var health_before := player.health
 		_check_contact()
@@ -1323,59 +1416,96 @@ func _forest_react(delta: float, pace := 1.0) -> void:
 	behaviour = Behaviour.NOTICE if _forest_notice > 0.0 else Behaviour.CHASE
 	var reach := FOREST_COMBAT.attack_reach(self)
 	var gap := forest_last_seen - _source()
-	var desired := reach * 0.56
+	# Separación útil anatómica y velocidad de la criatura: el ritmo de
+	# patrulla no es una velocidad de caza. Una presa que YA huye influye
+	# en la velocidad de locomoción, no en la trayectoria del ataque.
+	var desired := maxf(_half_width + 29.0, reach * 0.46)
 	match kind:
-		"lenguin": desired = reach * 0.58
-		"bananeco": desired = reach * 0.52
-		"avellanin": desired = reach * 0.53
-		"trompiz": desired = reach * 0.58
-		"velaluz": desired = reach * 0.38
-	# No esperar a que el jugador que YA se está alejando cruce un
-	# segundo umbral fijo: seguirlo mientras mantenga campo visual.
-	# La distancia de parada se conserva ante un Diego quieto.
-	if forest_seen and signf(gap.x) * _forest_seen_velocity.x > 24.0:
-		desired *= 0.74
-	# Investigar el último punto VISTO, no perseguir a Diego a través del
-	# tronco. Si llega cerca, espera allí hasta agotar el recuerdo.
+		"lenguin": desired = maxf(_half_width + 24.0, reach * 0.45)
+		"bananeco": desired = reach * 0.44
+		"avellanin": desired = maxf(_half_width + 30.0, reach * 0.43)
+		"trompiz": desired = maxf(_half_width + 32.0, reach * 0.48)
+		"velaluz": desired = reach * 0.34
+	var fleeing := signf(gap.x) * _forest_seen_velocity.x if forest_seen else 0.0
 	if not forest_seen:
 		desired = maxf(_half_width + 20.0, desired * 0.62)
-	var speed := float(design.speed) * (0.50 if _forest_notice > 0.0 else pace)
+	var speed := _forest_chase_speed() * pace
+	if _forest_notice > 0.0:
+		# El golpe espera la reacción natural, pero las patas/alas
+		# empiezan a seguir inmediatamente.
+		speed *= 0.92
+	if not forest_seen:
+		speed *= 0.65 # investigar el último recuerdo, no inventar una presa
 	if kind == "bananeco":
-		# La copa es un carril de autoría. El mono puede desplazarse por
-		# toda su rama, nunca volar tras Diego ni dejar su anclaje.
+		# Una rama sí es un dominio físico real; no volar tras Diego.
 		var lower := maxf(patrol.x, pursuit_bounds.x)
-		var upper := minf(patrol.y, pursuit_bounds.y)
+		var upper := minf(patrol.y, minf(pursuit_bounds.y, _forest_terminal_limit))
 		var delta_x := forest_last_seen.x - _home_global.x
 		var perch_x := clampf(_home.x + delta_x - look * desired, lower, upper)
-		# Mantener el semiciclo físico de la rama en lugar de regresar al
-		# centro entre lanzamientos. El apoyo/colisión recorta el recorrido.
 		var perch_y := clampf(position.y, _home.y, _home.y + 28.0)
 		_forest_fly(delta, Vector2(perch_x, perch_y), speed)
 		return
 	if kind == "velaluz":
-		# Extensión limitada alrededor de su vuelo de autoría, no una
-		# sinusoidal trasladada ni persecución ilimitada. Un borde, una
-		# liana ocupada o una pared conservan prioridad sobre la presa.
-		var excursion := minf(165.0, reach * 0.72)
-		var left := maxf(maxf(pursuit_bounds.x, _home.x - CHASE_LEASH), patrol.x - excursion)
-		var right := minf(minf(pursuit_bounds.y, _home.x + CHASE_LEASH), patrol.y + excursion)
+		# El volador ya no está atado a una sinusoidal ni a 165 píxeles
+		# del inicio. Busca una cota por encima de Diego DENTRO de la
+		# geometría existente, sin invadir las lianas. Si una pared lo
+		# separa, la colisión/rayo manda sobre el objetivo.
 		var target := position + forest_last_seen - global_position
-		var x := clampf(target.x - look * desired, left, right)
-		var altitude := clampf(target.y - reach * 0.36 + _height * 0.53, _home.y - 60.0, _home.y + 62.0)
-		_forest_fly(delta, Vector2(x, altitude), speed * 1.12)
+		var bank := _forest_on_vine_bank(forest_last_seen + Vector2(0, _forest_seen_foot_offset))
+		if bank:
+			desired = maxf(desired, reach * 0.43)
+		var x_goal := target.x - look * desired
+		# Si Diego se acerca, no escapar de espaldas delante de él
+		# manteniendo un desplazamiento artificialmente constante. Frenar
+		# el vuelo lateral y dejar que pueda pasar por debajo; al ganar el
+		# otro lado, el nuevo avistamiento orienta y vuelve a aproximar.
+		if not bank and fleeing <= 24.0 and absf(gap.x) <= desired + 12.0:
+			x_goal = position.x
+		var x := clampf(x_goal, pursuit_bounds.x, minf(pursuit_bounds.y, _forest_terminal_limit))
+		var altitude := target.y - (maxf(160.0, reach * 0.64) if bank else maxf(78.0, reach * 0.40)) + _height * 0.53
+		_forest_fly(delta, Vector2(x, maxf(52.0, altitude)), speed)
 		return
-	# Terrícolas: perseguir a la velocidad de cada animal, no convertirlos
-	# en el mismo corredor. El error cambia continuamente con Diego;
-	# la franja de frenada evita microgiros y una aproximación pegada.
+	# Acoplar velocidad a la retirada real de Diego: cuando conserva
+	# distancia pero se aleja corriendo, mantener paso. Si se aproxima,
+	# frenar con inercia antes de invadir su cápsula. El acto ofensivo
+	# sigue condicionado por el rango y su gesto.
 	var error := absf(gap.x) - desired
 	var moving := 0.0
-	if error > 11.0 or (absf(gap.y) > 57.0 and absf(gap.x) > desired * 0.52):
-		moving = signf(gap.x) * minf(speed * 1.18, maxf(speed * 0.42, error * 3.2))
-	elif forest_seen and absf(gap.x) < minf(desired * 0.36, _half_width + 16.0):
-		moving = -look * speed * 0.53
+	var min_gap := _half_width + 23.0
+	# La ardilla no se mete debajo de una repisa que ocultaría a Diego
+	# si ya puede arrojar su avellana hacia esa cota. Si corre, sí ajusta.
+	var elevated_throw := kind == "avellanin" and gap.y < -57.0 \
+		and absf(gap.x) <= reach * 0.68 and fleeing <= 24.0
+	if elevated_throw:
+		# Desde justo debajo de una rama, alejarse unos pasos abre un
+		# arco físico que llega a la copa; no perseguir contra el techo.
+		var arc_gap := reach * 0.58
+		if absf(gap.x) < arc_gap - 12.0:
+			moving = -look * minf(speed * 0.48,(arc_gap - absf(gap.x)) * 3.2)
+	elif absf(gap.x) < min_gap and forest_seen:
+		moving = -look * minf(speed * 0.40, maxf(40.0, (min_gap - absf(gap.x)) * 4.0))
+	elif error > 5.0 or fleeing > 24.0 or (absf(gap.y) > 57.0 and absf(gap.x) > min_gap):
+		var pace_speed := maxf(0.0, fleeing + error * 4.0)
+		if absf(gap.y) > 57.0 and absf(gap.x) > min_gap:
+			pace_speed = maxf(pace_speed, minf(speed, (absf(gap.x) - min_gap) * 4.0))
+		moving = signf(gap.x) * minf(speed, pace_speed)
+	# Las patas de Lengüín siguen marcando las zancadas, pero en caza
+	# la oscilación no reduce la velocidad a la de un paseo lento.
 	if kind == "lenguin":
-		moving *= 0.76 + 0.24 * absf(sin(clock * 2.8))
+		moving *= 0.95 + 0.05 * absf(sin(clock * 5.2))
 	_forest_walk(delta, moving)
+
+
+func _forest_chase_speed() -> float:
+	# Valores de locomoción, independientes de vida, daño y ritmo de
+	# ataques. Talla altera inercia/velocidad, no añade una caja de daño.
+	match kind:
+		"lenguin": return 322.0 if _height <= 39.0 else 305.0
+		"avellanin": return 335.0 if _height <= 54.0 else 318.0
+		"trompiz": return 282.0 if _height <= 49.0 else (250.0 if _height >= 100.0 else 270.0)
+		"velaluz": return 382.0 if _height <= 47.0 else 365.0
+		"bananeco": return 212.0
+	return float(design.speed)
 
 
 func _forest_return(delta: float) -> void:
@@ -1400,29 +1530,21 @@ func _forest_return(delta: float) -> void:
 
 func _forest_recover_motion(delta: float) -> void:
 	_forest_recovery_age += delta
-	# Hay una ventana vulnerable real tras la acción. El ave primero
-	# recupera ALTURA donde terminó el picado, no vuela hacia A porque
-	# haya soltado el ataque. Las otras especies recuperan el equilibrio.
-	var settle := 0.55 + float(design.get("forest_combat_tier", 0)) * 0.09
-	if _forest_recovery_age < settle:
-		if kind == "velaluz":
-			if not _forest_yield_rope(delta):
-				var altitude := minf(position.y, _home.y + 18.0)
-				_forest_fly(delta, Vector2(position.x, altitude), 158.0)
-		else:
-			_hold(delta)
+	# Separar la recuperación ofensiva (completa) del breve apoyo de
+	# patas/alas. No obligar a un enemigo que ve a Diego a esperar dos
+	# segundos ni a regresar al origen entre ataques.
+	var settle := 0.14 + float(design.get("forest_combat_tier", 0)) * 0.045
+	if _forest_recovery_age < settle and not is_flyer():
+		_forest_walk(delta, 0.0, 1700.0)
 		return
 	if forest_seen or forest_memory > 0.0:
-		# Sigue sin poder atacar hasta agotar TODO su descanso. Perseguir
-		# a paso moderado no equivale a volver a causar daño o comprometer
-		# el siguiente disparo antes de tiempo.
-		_forest_react(delta, 0.84)
+		_forest_react(delta, 0.84 if _forest_recovery_age < settle else 1.0)
 	else:
 		_forest_return(delta)
 
 
-func _forest_walk(delta: float, desired_speed: float) -> void:
-	velocity.x = move_toward(velocity.x, desired_speed, 520.0 * delta)
+func _forest_walk(delta: float, desired_speed: float, acceleration := 1480.0) -> void:
+	velocity.x = move_toward(velocity.x, desired_speed, acceleration * delta)
 	# Comprobar el movimiento REAL incluida la inercia de una inversión,
 	# no únicamente el sentido deseado. Nunca caer de una plataforma
 	# siguiendo un último avistamiento.
@@ -1434,8 +1556,9 @@ func _forest_walk(delta: float, desired_speed: float) -> void:
 
 func _forest_fly(delta: float, target: Vector2, speed: float) -> void:
 	var offset := target - position
-	var desired_velocity := offset.normalized() * minf(speed, sqrt(offset.length() * 2.0 * 440.0))
-	velocity = velocity.move_toward(desired_velocity, 440.0 * delta)
+	var acceleration := 1050.0 if kind == "bananeco" else 1560.0
+	var desired_velocity := offset.normalized() * minf(speed, sqrt(offset.length() * 2.0 * acceleration))
+	velocity = velocity.move_toward(desired_velocity, acceleration * delta)
 	var motion := velocity * delta
 	if motion.dot(offset) > 0.0 and motion.length() > offset.length():
 		motion = offset
@@ -1457,8 +1580,7 @@ func _forest_fly(delta: float, target: Vector2, speed: float) -> void:
 func _forest_air_step_allowed(motion: Vector2) -> bool:
 	var next := global_position + motion
 	var local_x := position.x + motion.x
-	if local_x < pursuit_bounds.x or local_x > pursuit_bounds.y \
-			or absf(next.x - _home_global.x) > CHASE_LEASH \
+	if not _forest_in_or_returning(local_x, position.x, pursuit_bounds.x, minf(pursuit_bounds.y, _forest_terminal_limit)) \
 			or not _can_approach_sanctuary(next) or not _forest_vine_path_allowed(next):
 		return false
 	if kind == "bananeco":
@@ -1553,10 +1675,16 @@ func _forest_ground_step(face: float, amount: float) -> bool:
 	if is_zero_approx(face):
 		return true
 	var next := global_position + Vector2(face * amount, 0)
-	if not _can_approach_sanctuary(next) or absf(next.x - _home_global.x) > CHASE_LEASH:
+	if not _can_approach_sanctuary(next):
 		return false
 	var local_x := position.x + face * amount
-	if local_x < maxf(movement_bounds.x, pursuit_bounds.x) or local_x > minf(movement_bounds.y, pursuit_bounds.y):
+	var limits := Vector2(pursuit_bounds.x, minf(pursuit_bounds.y, _forest_terminal_limit))
+	# Una plataforma elevada es un dominio auténtico de apoyo. Para el
+	# suelo continuo, movement_bounds contiene el viejo +/-950 artificial
+	# de autoría: en caza decide el apoyo real comprobado bajo las patas.
+	if platform_guard:
+		limits = Vector2(maxf(movement_bounds.x, limits.x), minf(movement_bounds.y, limits.y))
+	if not _forest_in_or_returning(local_x, position.x, limits.x, limits.y):
 		return false
 	if is_on_floor():
 		return not _forest_floor_at(next.x + face * (_half_width + 8.0), global_position.y, 26.0).is_empty()
@@ -1689,10 +1817,11 @@ func _forest_run_strike(delta: float) -> void:
 		remaining = 0.0
 		return
 	match StringName(forest_attack_plan.kind):
-		&"tongue":
-			_hold(delta)
-		&"banana", &"nut_roll", &"nut_arc":
-			_hold(delta)
+		&"tongue", &"banana", &"nut_roll", &"nut_arc":
+			if is_flyer():
+				velocity = Vector2.ZERO
+			else:
+				_forest_walk(delta, 0.0, 1800.0)
 		&"dive", &"charge":
 			_forest_body_attack(delta)
 

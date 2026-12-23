@@ -135,7 +135,11 @@ func _shared_landing() -> void:
 	await _step(6)
 	var wheel := stage.enemies[11] as BiomeEnemy
 	var flag := stage.enemies[19] as BiomeEnemy
-	hero.respawn(Vector2(37262,600),3)
+	# V5: los actores se aproximan físicamente con mayor velocidad, así
+	# que desplazamos solo la colocación inicial de Diego dentro de la
+	# MISMA calle (78px más cerca del punto medio). Conserva una ventana
+	# de cruce >280px y >8 ticks, sin congelar ni mover a los enemigos.
+	hero.respawn(Vector2(37340,600),3)
 	hero.invulnerability = 0.0
 	var simultaneous := 0
 	var both_eligible := 0
@@ -158,5 +162,5 @@ func _shared_landing() -> void:
 		if hero.health < 3 and both_eligible > 8:
 			break
 	_check(both_eligible > 8 and separation > 280.0 and saw_attack and simultaneous == 0,
-		"3-3: dos alcances se cruzan (%d ticks, centros %.0fpx), ningún aviso/golpe simultáneo" %
-		[both_eligible,separation])
+		"3-3: dos alcances se cruzan (%d ticks, centros %.0fpx), simultáneos %d (debe ser cero)" %
+		[both_eligible,separation,simultaneous])

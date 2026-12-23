@@ -4,7 +4,7 @@
 
 Cinco malvados normales exclusivos de cada mundo, con cinco formas de moverse y cinco ataques distintos por mundo. Los sprites son diseños originales. La fauna mantiene el pisotón y el arrojadizo; los jefes y el progreso de campaña siguen sus reglas anteriores.
 
-Los ataques tienen preparación, compromiso físico y recuperación. Los faroles conservan su zona segura. En Bosque y Ruinas se aplica el [contrato reactivo](specs/gameplay/fauna-persecucion-reactiva.md): persecución real de las especies móviles, guardias anclados reactivos y preparación corporal sin indicadores de detección ni predictores de ataque. Los demás mundos conservan sus contratos vigentes hasta revisión específica.
+Los ataques tienen preparación, compromiso físico y recuperación. Los faroles conservan su zona segura. En Bosque y Ruinas se aplica el [contrato reactivo](specs/gameplay/fauna-persecucion-reactiva.md): persecución continua y acelerada de especies móviles, durante preparación y rearme si siguen viendo a Diego, guardias anclados reactivos y preparación corporal sin indicadores de detección ni predictores de ataque. Los demás mundos conservan sus contratos vigentes hasta revisión específica.
 
 ## Bosque Esmeralda
 

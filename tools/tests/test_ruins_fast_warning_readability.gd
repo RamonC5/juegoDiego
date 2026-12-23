@@ -89,7 +89,9 @@ func _approach(actor:BiomeEnemy,start:Vector2,label:String,mirror:bool,revisit:=
 			break
 		if hero.health<3 or hero.dead or hero.position.x>actor._home.x+80.0: break
 	var entry_stop:=hidden and visible_entrance and became_solid_on_run and absf(hero.velocity.x)<280.0
-	if not _check(seen and hero.health==3 and fast>=300.0 and (absf(hero.velocity.x)>=280.0 or entry_stop) and hero.controls.horizontal()>0.65,
+	var capsule := hero.body_collision.shape as CapsuleShape2D
+	var body_stop := absf(hero.position.x-actor.position.x) <= actor._half_width + (capsule.radius if capsule != null else 19.0) + 10.0
+	if not _check(seen and hero.health==3 and fast>=300.0 and (absf(hero.velocity.x)>=280.0 or entry_stop or body_stop) and hero.controls.horizontal()>0.65,
 		label+": "+("entrada visible a %.1fpx/s, cuerpo se consolida con gracia y parada inocua"%fast if entry_stop else "aviso real entrando a %.1fpx/s (máxima %.1f), sin golpe"%[absf(hero.velocity.x),fast])):
 		print("DEBUG ",label," seen ",seen," hero ",hero.position," health ",hero.health," actor ",actor.position," state ",actor.action," hidden ",hidden," visible ",visible_entrance," solid ",became_solid_on_run)
 		_touch_event(2,drag,false)
@@ -156,26 +158,43 @@ func _approach(actor:BiomeEnemy,start:Vector2,label:String,mirror:bool,revisit:=
 	_check(hero.health==3 and not hero.dead and retreat and locked and reaction_visible and hero.controls.horizontal()==0.0,
 		label+": reacción tardía, %.1fpx antes de invertir; retirada %.1fpx, gesto íntegro, rumbo comprometido al actuar y 3/3"%[read-center,center-hero.position.x])
 	if entry_stop and not revisit and hero.health==3:
-		# Llegar inicialmente sobre un cuerpo recién consolidado NO es una
-		# falta de aviso. Volver de verdad por suelo, esperar su apertura y
-		# reaproximarse al mismo animal ya emergido mide la anticipación en
-		# carrera sin acortar la gracia ni forzar un estado.
+		# La retirada anterior abrió espacio. En v5 no exigir que el
+		# animal vuelva a A/B ni que Diego espere quieto varios segundos
+		# si todavía le sigue. Medir un segundo tramo real del mismo
+		# encuentro: correr/evadir durante la aproximación y solo reposar
+		# si ha perdido visión, sin colocar ni desactivar actores.
+		var old_x := actor.position.x
 		_touch_event(4,point,true)
 		_drag_event(4,reverse)
-		for tick in 260:
+		var jump_point: Vector2 = main.touch.control_rect(&"jump").get_center()
+		var jumped := false
+		var continued := false
+		for tick in 78:
 			await _step(1)
-			# Un enemigo que persigue puede haberse desplazado respecto a
-			# su A/B. Retroceder físicamente hasta recuperar una carrera
-			# medible, no suponer que el punto histórico de inicio basta.
-			if hero.position.x<start.x-100.0 and actor.position.x-hero.position.x>float(actor.design.reach)+145.0:
+			if not is_instance_valid(actor) or hero.dead or hero.health<3:
+				break
+			if bool(actor.get("ruins_seen")) and actor.behaviour==ForestEnemy.Behaviour.CHASE:
+				continued = continued or absf(actor.position.x-old_x)>20.0
+			if actor.action==BiomeEnemy.Action.STRIKE and not jumped:
+				_touch_event(5,jump_point,true)
+				jumped=true
+			if not bool(actor.get("ruins_seen")) and float(actor.get("ruins_memory"))<=0.0:
 				break
 		_touch_event(4,reverse,false)
-		for tick in 420:
-			await _step(1)
-			if actor.action==BiomeEnemy.Action.ROAM and actor._rest<=0.01 and hero.is_on_floor(): break
-		if _check(hero.health==3 and actor.action==BiomeEnemy.Action.ROAM and actor._rest<=0.01 and hero.is_on_floor(),
-			label+": regreso real a zona segura, gracia/recuperación agotadas"):
-			await _approach(actor,hero.position,label+"-reaproximacion",mirror,true)
+		if jumped:
+			_touch_event(5,jump_point,false)
+		var lost := not bool(actor.get("ruins_seen")) if is_instance_valid(actor) else false
+		_check(hero.health==3 and not hero.dead and (continued or lost),
+			label+": retirada física adicional/loss de visión sin golpe; no se espera regreso prefijado")
+		# Si la retirada realmente perdió visión, permitir que el cuerpo
+		# se asiente en su apoyo antes de la reaproximación histórica.
+		if lost and is_instance_valid(actor):
+			for tick in 70:
+				await _step(1)
+				if hero.health<3 or bool(actor.get("ruins_seen")):break
+				if actor.action==BiomeEnemy.Action.ROAM and actor._rest<=0.01 and hero.is_on_floor():break
+			if hero.health==3 and actor.action==BiomeEnemy.Action.ROAM and actor._rest<=0.01 and hero.is_on_floor() and not bool(actor.get("ruins_seen")):
+				await _approach(actor,hero.position,label+"-reaproximacion",mirror,true)
 
 
 func _body_points(actor:BiomeEnemy)->PackedVector2Array:

@@ -143,7 +143,7 @@ func _test_gallery(actor: BiomeEnemy) -> void:
 	var initial := actor.get("_gallery_start") as Vector2
 	var end := actor.get("_gallery_end") as Vector2
 	_check(actor.duration >= 1.25 and hero.health == 3 and absf(hero.position.x - end.x) < 30.0 		and bool(actor.call("_point_visible", end - Vector2(0, actor._height * 0.53))),
-		"3-2: destino comprometido y legible, un segundo de aviso sin daño")
+		"3-2: candidato privado de descenso, un segundo de gesto sin daño")
 	if OS.has_environment("SUPER_DIEGO_RUINS_FAUNA_CAPTURE"):
 		await _capture("escarabajo-aviso")
 	var before := actor.remaining
@@ -156,6 +156,9 @@ func _test_gallery(actor: BiomeEnemy) -> void:
 	for tick in 230:
 		await _step(1)
 		if actor.action == BiomeEnemy.Action.STRIKE:
+			if points==0:
+				initial=actor.get("_gallery_start")
+				end=actor.get("_gallery_end")
 			var u := clampf(1.0 - actor.remaining / actor.duration, 0.0, 1.0)
 			var expected: Vector2 = actor.call("_gallery_path", u)
 			deviation = maxf(deviation, expected.distance_to(actor.global_position))
@@ -165,7 +168,7 @@ func _test_gallery(actor: BiomeEnemy) -> void:
 	_check(actor.action == BiomeEnemy.Action.RECOVER and hero.health == 2 and actor.strike_count > 0,
 		"3-2: ignorar el descenso causa un corazón real, no daño invisible (vida %d acción %d golpes %d struck=%s héroe=%s origen=%s fin=%s)" % [hero.health, actor.action, actor.strike_count, str(actor._struck), hero.position, initial, end])
 	_check(actor.get("_gallery_start") == initial and actor.get("_gallery_end") == end and points > 30 and deviation < 4.0,
-		"3-2: el cuerpo sigue su trayectoria fija (%d muestras, %.2fpx)" % [points,deviation])
+		"3-2: el cuerpo sigue la trayectoria comprometida al despegar (%d muestras, %.2fpx)" % [points,deviation])
 
 	# Segunda oportunidad desde proa de la galería: el jugador entra en
 	# el nicho por mandos reales. Se puede leer/accionar el mecanismo sin
@@ -207,7 +210,7 @@ func _test_gallery(actor: BiomeEnemy) -> void:
 	# Última oportunidad: salta o pasa por encima con control clásico.
 	await _start_at(actor, 27525.0)
 	if _check(await _wait_warning(actor), "3-2: reintento permite el salto"):
-		while actor.action == BiomeEnemy.Action.TELL and actor.remaining > 0.21:
+		while actor.action == BiomeEnemy.Action.TELL:
 			await _step(1)
 		hero.controls.set_virtual_action(&"jump", true)
 		hero.controls.set_virtual_axis(1.0)
