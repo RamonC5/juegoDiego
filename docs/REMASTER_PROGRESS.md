@@ -174,3 +174,14 @@ ruta. Véanse [cámara y control](pruebas/portones/camara.md) y
 [validación del retorno al mapa](pruebas/portones/retorno-mapa.md). La
 [especificación](specs/gameplay/portones-final-de-fase.md) separa autoría,
 pruebas de lógica/física, capturas Compatibility y verificación Android/Windows.
+
+## Indicador ilustrado de avance v1.1 (23/12/2026)
+
+[Especificación](specs/gameplay/avance-dentro-de-fase.md) y
+[aprobación/evidencia de 24 fases](pruebas/avance-fase/README.md):
+placas individuales, faroles del arte efectivo, ruta de hitos y retrato
+con posición real independiente de las llaves. Se sustituyó la línea
+lineal x/meta y se corrigió el recorte histórico de pies y botones en
+lienzo compacto sin cambiar zoom ni física. Arte 0.45 reutilizado con
+formas propias; aprobación explícita de Ramón. Resultados y mediciones
+de host, exportación de datos y limitaciones quedan registrados.

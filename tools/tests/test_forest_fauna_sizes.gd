@@ -205,7 +205,7 @@ func _encounter(m: Node2D, spec: Array, timing: float, check_stomp: bool) -> voi
 	await _step(8)
 	_check(is_equal_approx(before, selected.remaining) and fixed == selected.aimed_at, label + ": pausa congela el aviso")
 	paused = false
-	# V2: el aviso inicialmente acompaña a Diego; solo el compromiso
+	# V3: la pose inicialmente acompaña a Diego; solo el compromiso
 	# final debe quedar fijo. Esperar esa transición real antes de medir
 	# la evasión e impedir que una retirada temprana solo cancele el ataque.
 	var elapsed_to_lock := 0.0
@@ -215,8 +215,8 @@ func _encounter(m: Node2D, spec: Array, timing: float, check_stomp: bool) -> voi
 				break
 			await _step(1)
 			elapsed_to_lock += 1.0 / Engine.physics_ticks_per_second
-		if not selected.forest_plan_locked or selected.action != BiomeEnemy.Action.TELL:
-			_check(false,label + ": ataque viable con objetivo fijo y aviso comprometido")
+		if not selected.forest_plan_locked or selected.action != BiomeEnemy.Action.STRIKE:
+			_check(false,label + ": ataque viable con compromiso al comenzar el movimiento")
 			return
 		fixed = selected.aimed_at
 	var jumped := false

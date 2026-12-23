@@ -288,6 +288,22 @@ jobs:
             done
           done
 
+      - name: Validar la ruta ilustrada y los faroles de las 24 aventuras
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/ci/generate_journey_profiles.py --check
+          for fps in 30 60; do
+            for suite in test_journey_progress_model test_journey_hud_scope test_journey_gate_contract; do
+              export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/journey.XXXXXX")"
+              log=".godot-logs/$suite-$fps.log"
+              timeout 230s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
+                --script "tools/tests/$suite.gd" 2>&1 | tee "$log"
+              if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
+            done
+          done
+
       - name: Validar el Bosque Esmeralda a 30 y 60 FPS
         if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         shell: bash
@@ -333,14 +349,14 @@ jobs:
           done
 
       - name: Validar decisiones, alcance y lengua del Bosque a 30 y 60 FPS
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation && (github.ref_name == 'codex/bosque-fauna-inteligente' || github.head_ref == 'codex/bosque-fauna-inteligente')
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation && (github.ref_name == 'main' || github.ref_name == 'codex/gameplay-portones-final-fase' || github.head_ref == 'codex/gameplay-portones-final-fase' || github.ref_name == 'codex/bosque-fauna-inteligente' || github.head_ref == 'codex/bosque-fauna-inteligente')
         shell: bash
         run: |
           set -euo pipefail
           python3 .agents/skills/crear-dinamicas-salto-heroes/scripts/validar_dinamicas.py --actual \
             docs/dinamicas/{fauna_inteligente_bosque_v2,alcance_anatomico_bosque}.json docs/niveles/world_01_level_0{1,2,3}.json
           for fps in 30 60; do
-            for suite in test_forest_combat_profiles test_forest_physical_reach test_forest_fauna_v2_scope test_forest_fauna_v2_vines test_forest_fauna_v2_crossings; do
+            for suite in test_forest_combat_profiles test_forest_physical_reach test_forest_fauna_v2_scope test_forest_fauna_v2_vines test_forest_fauna_v2_crossings test_forest_fauna_v3_readability; do
               export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/forest-ai.XXXXXX")"
               log=".godot-logs/$suite-$fps.log"
               timeout 230s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
@@ -361,6 +377,11 @@ jobs:
                 --script tools/tests/test_forest_fauna_v2_decisions.gd -- "${args[@]}" 2>&1 | tee "$log"
               if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
             done
+            export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/forest-v3-compact.XXXXXX")"
+            log=".godot-logs/test_forest_fauna_v3_readability-compacto-$fps.log"
+            timeout 230s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
+              --script tools/tests/test_forest_fauna_v3_readability.gd -- "--fps=$fps" --compacto --espejo --reduced 2>&1 | tee "$log"
+            if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
           done
 
       - name: Validar Cumbres de Hielo a 30 y 60 FPS
@@ -999,7 +1020,7 @@ jobs:
           retention-days: 30
 
       - name: Validar las 24 salidas físicas, identidades, manos y cámara
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation && (github.ref_name == 'codex/gameplay-portones-final-fase' || github.head_ref == 'codex/gameplay-portones-final-fase')
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation && (github.ref_name == 'main' || github.ref_name == 'codex/gameplay-portones-final-fase' || github.head_ref == 'codex/gameplay-portones-final-fase')
         shell: bash
         run: |
           set -euo pipefail
@@ -1019,43 +1040,6 @@ jobs:
           timeout 300s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps 60 \
             --script tools/tests/test_exit_gate_map_release.gd 2>&1 | tee .godot-logs/test_exit_gate_map_release-60.log
           if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' .godot-logs/test_exit_gate_map_release-60.log; then exit 1; fi
-
-      - name: Comprobar convivencia de portones con fauna inteligente ya fusionada
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation && (github.ref_name == 'codex/gameplay-portones-final-fase' || github.head_ref == 'codex/gameplay-portones-final-fase')
-        shell: bash
-        run: |
-          set -euo pipefail
-          for fps in 30 60; do
-            for suite in test_forest_combat_profiles test_forest_physical_reach test_forest_fauna_v2_scope test_forest_fauna_v2_vines test_forest_fauna_v2_crossings; do
-              export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/exit-gate-forest.XXXXXX")"
-              log=".godot-logs/portones-$suite-$fps.log"
-              timeout 230s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
-                --script "tools/tests/$suite.gd" -- "--fps=$fps" 2>&1 | tee "$log"
-              if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
-            done
-            for mode in normal compacto; do
-              export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/exit-gate-forest-decisions.XXXXXX")"
-              log=".godot-logs/portones-test_forest_fauna_v2_decisions-$mode-$fps.log"
-              args=("--fps=$fps")
-              if [ "$mode" = compacto ]; then args+=(--compacto --espejo); fi
-              timeout 350s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
-                --script tools/tests/test_forest_fauna_v2_decisions.gd -- "${args[@]}" 2>&1 | tee "$log"
-              if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
-            done
-          done
-
-      - name: Conservar el contrato físico de salida en main
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation && (github.ref_name == 'main')
-        shell: bash
-        run: |
-          set -euo pipefail
-          for suite in test_exit_gate_physical_crossing test_exit_gate_insert_actions; do
-            export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/exit-gate-main.XXXXXX")"
-            log=".godot-logs/$suite-60.log"
-            timeout 720s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps 60 \
-              --script "tools/tests/$suite.gd" 2>&1 | tee "$log"
-            if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
-          done
 
       - name: Capturar avisos encadenados y apertura de los ocho jefes
         if: github.event_name == 'workflow_dispatch' && inputs.full_validation
@@ -1135,6 +1119,7 @@ jobs:
           python3 tools/ci/extract_android_levels.py builds/android/super-diego.apk .godot-logs
           python3 tools/ci/check_apk_fauna.py builds/android/super-diego.apk
           python3 tools/ci/check_apk_exit_gates.py builds/android/super-diego.apk
+          python3 tools/ci/check_apk_journey.py builds/android/super-diego.apk
           python3 - <<'PY_APK'
           from pathlib import Path
           import zipfile
@@ -1298,10 +1283,10 @@ jobs:
   windows-biomas:
     name: Comprobar física del bioma en Windows x64
     if: >-
-      github.event_name == 'workflow_dispatch' && inputs.full_validation && (contains(fromJSON('["codex/gameplay-volcan","codex/gameplay-hielo","codex/gameplay-bosque","codex/ritmo-aventuras","codex/bosque-fauna-mecanismos","codex/gameplay-cielo","codex/gameplay-pantano","codex/gameplay-ruinas","codex/gameplay-cristal","codex/bosque-fauna-inteligente","codex/fix-ruinas-audio-teardown","codex/gameplay-portones-final-fase"]'), github.ref_name)
+      github.event_name == 'workflow_dispatch' && inputs.full_validation && (github.ref_name == 'main' || contains(fromJSON('["codex/gameplay-volcan","codex/gameplay-hielo","codex/gameplay-bosque","codex/ritmo-aventuras","codex/bosque-fauna-mecanismos","codex/gameplay-cielo","codex/gameplay-pantano","codex/gameplay-ruinas","codex/gameplay-cristal","codex/bosque-fauna-inteligente","codex/fix-ruinas-audio-teardown","codex/gameplay-portones-final-fase"]'), github.ref_name)
       || contains(fromJSON('["codex/gameplay-volcan","codex/gameplay-hielo","codex/gameplay-bosque","codex/ritmo-aventuras","codex/bosque-fauna-mecanismos","codex/gameplay-cielo","codex/gameplay-pantano","codex/gameplay-ruinas","codex/gameplay-cristal","codex/bosque-fauna-inteligente","codex/fix-ruinas-audio-teardown","codex/gameplay-portones-final-fase"]'), github.head_ref))
     runs-on: windows-2022
-    timeout-minutes: 35
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -1354,12 +1339,8 @@ jobs:
           $suites = @('test_volcan_tilting_bridges', 'test_world_08')
           if ($env:GITHUB_REF_NAME -eq 'codex/gameplay-pantano' -or $env:GITHUB_HEAD_REF -eq 'codex/gameplay-pantano') {
             $suites = @('test_swamp_touch_maneuvers', 'test_swamp_compact_controls', 'test_swamp_resize_compact', 'test_swamp_camera_preview', 'test_swamp_navigation', 'test_swamp_dynamic_physics', 'test_swamp_waterline', 'test_swamp_rescue_landing', 'test_swamp_mirrored_sluice', 'test_swamp_fauna', 'test_swamp_presentation', 'test_swamp_active_switches', 'test_swamp_journey_routes', 'test_swamp_route_with_fauna', 'test_swamp_live_maneuvers', 'test_swamp_full_fauna', 'test_swamp_manual_stress', 'test_world_06_routes')
-          } elseif ($env:GITHUB_REF_NAME -eq 'codex/gameplay-portones-final-fase' -or $env:GITHUB_HEAD_REF -eq 'codex/gameplay-portones-final-fase') {
-            $suites = @('test_exit_gate_key_states', 'test_exit_gate_physical_crossing', 'test_exit_gate_insert_actions', 'test_exit_gate_art_geometry', 'test_exit_gate_camera_scope',
-              'test_forest_physical_reach', 'test_forest_fauna_v2_scope', 'test_forest_fauna_v2_crossings', 'test_exit_gate_forest_terminal_live',
-              'test_world_03_routes', 'test_solar_pyramid_routes')
-          } elseif ($env:GITHUB_REF_NAME -eq 'codex/bosque-fauna-inteligente' -or $env:GITHUB_HEAD_REF -eq 'codex/bosque-fauna-inteligente') {
-            $suites = @('test_forest_combat_profiles', 'test_forest_physical_reach', 'test_forest_tongue_art', 'test_forest_fauna_v2_scope', 'test_forest_fauna_v2_vines', 'test_forest_fauna_v2_crossings', 'test_forest_fauna_v2_decisions', 'test_forest_rhythm_pressure', 'test_forest_fauna_sizes', 'test_forest_fauna_mount_size', 'test_forest_large_mount', 'test_forest_campaign_acceptance', 'test_forest_bridge_framing', 'test_journey_encounters', 'test_tactical_fauna')
+          } elseif ($env:GITHUB_REF_NAME -eq 'main' -or $env:GITHUB_REF_NAME -eq 'codex/gameplay-portones-final-fase' -or $env:GITHUB_HEAD_REF -eq 'codex/gameplay-portones-final-fase' -or $env:GITHUB_REF_NAME -eq 'codex/bosque-fauna-inteligente' -or $env:GITHUB_HEAD_REF -eq 'codex/bosque-fauna-inteligente') {
+            $suites = @('test_exit_gate_key_states', 'test_exit_gate_physical_crossing', 'test_exit_gate_insert_actions', 'test_exit_gate_art_geometry', 'test_exit_gate_camera_scope', 'test_forest_physical_reach', 'test_forest_fauna_v2_scope', 'test_forest_fauna_v2_crossings', 'test_exit_gate_forest_terminal_live', 'test_world_03_routes', 'test_solar_pyramid_routes', 'test_journey_progress_model', 'test_journey_hud_scope', 'test_journey_gate_contract', 'test_forest_combat_profiles', 'test_forest_tongue_art', 'test_forest_fauna_v2_vines', 'test_forest_fauna_v3_readability', 'test_forest_fauna_v2_decisions', 'test_forest_rhythm_pressure', 'test_forest_fauna_sizes', 'test_forest_fauna_mount_size', 'test_forest_large_mount', 'test_forest_campaign_acceptance', 'test_forest_bridge_framing', 'test_journey_encounters', 'test_tactical_fauna')
           } elseif ($env:GITHUB_REF_NAME -eq 'codex/gameplay-cristal' -or $env:GITHUB_HEAD_REF -eq 'codex/gameplay-cristal') {
             $suites = @('test_crystal_echo_waves', 'test_biomes_crystal_swamp', 'test_solar_crystal_forks', 'test_crystal_revision_adversarial', 'test_crystal_revision_negative', 'test_crystal_bridge_recovery', 'test_crystal_fauna_safety', 'test_crystal_route_variation', 'test_crystal_visual_contract', 'test_crystal_camera_v2', 'test_crystal_apk_markers', 'test_crystal_touch_routes', 'test_crystal_coarse_touch_routes', 'test_crystal_keyboard_routes', 'test_world_05_routes', 'test_crystal_revision_scope', 'test_crystal_active_switches')
           } elseif (@('codex/gameplay-ruinas', 'codex/fix-ruinas-audio-teardown') -contains $env:GITHUB_REF_NAME -or @('codex/gameplay-ruinas', 'codex/fix-ruinas-audio-teardown') -contains $env:GITHUB_HEAD_REF) {
@@ -1401,7 +1382,7 @@ jobs:
                 Invoke-Godot "$env:RUNNER_TEMP\$suite-$fps.log" ($options + @('--', "$fps"))
               } elseif ($suite -eq 'test_forest_fauna_v2_vines') {
                 Invoke-Godot "$env:RUNNER_TEMP\$suite-$fps.log" ($options + @('--', "--fps=$fps"))
-              } elseif ($suite -eq 'test_forest_fauna_v2_decisions') {
+              } elseif ($suite -in @('test_forest_fauna_v2_decisions','test_forest_fauna_v3_readability')) {
                 Invoke-Godot "$env:RUNNER_TEMP\$suite-normal-$fps.log" ($options + @('--', "--fps=$fps"))
                 Invoke-Godot "$env:RUNNER_TEMP\$suite-compacto-$fps.log" ($options + @('--', "--fps=$fps", '--compacto', '--espejo'))
               } elseif ($suite -in @('test_ruins_touch_journeys', 'test_ruins_coarse_touch_journeys', 'test_ruins_variable_touch_journeys')) {

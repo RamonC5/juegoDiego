@@ -53,7 +53,7 @@
       "scope": {
         "static_geometry_digest": "18f9d061f3a4288e5aeb0eb50185a1dc0501cf4ee5c16c68214e70eba55bb532"
       },
-      "territory_digest": "f1b678db7162bd0d67fc21bc37769502aa431536d772fece32ef2689f78bbd7e"
+      "territory_digest": "ef4b01b093293ae90bc55269f083a5d5b02072d9a9cbe846eab6d3aec1f495c4"
     },
     "world_01_level_02": {
       "caps": [
@@ -87,7 +87,7 @@
             ],
             14300,
             "tongue",
-            "28540c4460259e75c3e6f65ee5dce5dec73ddcbb787a2b54edbe05a9367d2217",
+            "ad0ff57b0cc592af0ff8716df0ed6aeb3d74698e0e235216857711d06841df91",
             "res://game/features/enemies/fauna/biome_enemy.gd",
             3900,
             2800,
@@ -123,7 +123,7 @@
             ],
             14300,
             "tongue",
-            "28540c4460259e75c3e6f65ee5dce5dec73ddcbb787a2b54edbe05a9367d2217",
+            "ad0ff57b0cc592af0ff8716df0ed6aeb3d74698e0e235216857711d06841df91",
             "res://game/features/enemies/fauna/biome_enemy.gd",
             3900,
             2800,
@@ -211,7 +211,7 @@
         "route_digest": "cd9bee251ba2afc5b9661d1e50eb780c4c755e88c00f3e128577aa7fe1341569",
         "static_geometry_digest": "a38360e227f1d1c58845157db44d264cea4894d6f957fc29a1f38ed7a57474d0"
       },
-      "territory_digest": "f9825f9dc956387cfc250ed2a3e140dfd482ff3a0432ed33aef41544c6031d12"
+      "territory_digest": "853250ce1bcbccdc249a0a2c50f9d57aba3b63b6cf471f5ca54f84aa9e82a191"
     },
     "world_01_level_03": {
       "caps": [
@@ -380,7 +380,7 @@
         "route_digest": "b71f67a003e783b2bc8e4ce3f96531bbb69dd7cb83ea422c1a4e3967d0f3e529",
         "static_geometry_digest": "41373f9a52c570db631a798ba3b11cd01f79ba2918a34bde808aeff8bb016cb3"
       },
-      "territory_digest": "e500871dbcf3e085163d411b2b6865476e967e8acf2595ce96ecfeccbfcffa66"
+      "territory_digest": "deda0ebc37e563d4bf5b5006ed4eab52931c95d1bef66ec45b992424f9c16249"
     },
     "world_02_level_01": {
       "caps": [
@@ -2092,6 +2092,7 @@
       "territory_digest": "de4804c1c85086fbb052b063592584b89945505d806d525fbb2996ad0bd3c493"
     }
   },
+  "fauna_v3_main": "a499424bd3af4638d6c7ccc68b5a6124aef4fab6",
   "main_commit": "976f0387bb5cd38b969b0586c7e7c23624ee158d",
   "original_fauna_reference": "74d5c7bd60ec57345044012be9d9acd6fbb8deb7",
   "portones_commit": "140b87cb524098c456e8c7c90175c01efc122eaa",

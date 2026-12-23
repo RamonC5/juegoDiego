@@ -7,6 +7,11 @@
   "fuentes": [
     {
       "ruta": "docs/specs/gameplay/01-bosque-fauna-v2.md",
+      "revision": "cc99b9200a70c7340774e0a327de146ed0e6df2e",
+      "observacion": "Spec v3: preparación natural sin aviso extra ni congelación de objetivo antes de ejecutar."
+    },
+    {
+      "ruta": "docs/specs/gameplay/01-bosque-fauna-v2.md",
       "revision": "ba9c22c307c0d91ae34cbe6c8da3b8471056b582",
       "observacion": "Spec v2 aprobada: cinco especies, alcance efectivo por talla, percepción distinta del alcance, mayor tiempo de aviso y recuperación; no modificar plazas ni otros biomas."
     },
@@ -46,12 +51,12 @@
   },
   "reglas": {
     "activacion": "Aplicar perfil de alcance sólo a una instancia nativa de los tres niveles de autoría del Bosque. Conservar diseño stock y tamaño previamente fijado.",
-    "exito": "En corredor comparable despejado, entregar un presupuesto de alcance mayor de 15% mediano, 25% grande y 40% gigante, junto al aviso y recuperación adicionales. La ejecución real debe usar su alcance y recortar en obstáculos.",
+    "exito": "En corredor comparable despejado, entregar un presupuesto de alcance mayor de 15% mediano, 25% grande y 40% gigante, junto al tiempo de preparación natural y recuperación adicionales. La ejecución real debe usar su alcance y recortar en obstáculos.",
     "fallo": "No prolongar trayectoria a través de obstáculos, refugios o precipicios. No aumentar el daño, salud ni añadir enemigos. El plan de combate descarta ataques imposibles.",
     "recuperacion": "Conservar el descanso de contraataque y reconstruir mismo perfil de talla al reaparecer."
   },
   "feedback": [
-    "El presupuesto mayor debe verse en el ataque ejecutado desde su anclaje anatómico real; la forma de aviso y recuperación dura más. No es un área invisible adicional."
+    "Alcance efectivo desde el anclaje real; preparación corporal y recuperación mayores por talla, sin dibujar el área futura."
   ],
   "recompensa": "El contrajuego de los enemigos ya presentes. No añade moneda, llave, recompensa, bloqueo, secreto o farol nuevo.",
   "minutos_estimados": [

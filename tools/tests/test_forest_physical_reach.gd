@@ -108,20 +108,20 @@ func _sample(kind: String, variant: Array, face: float, hero: DiegoPlayer, stage
 	while enemy.action == BiomeEnemy.Action.TELL and not enemy.forest_plan_locked and elapsed < 4.0:
 		await _step(1)
 		elapsed += 1.0 / float(Engine.physics_ticks_per_second)
-	_check(enemy.forest_plan_locked and hero.health == 3, label + ": aviso fijado e inocuo")
+	_check(enemy.action == BiomeEnemy.Action.STRIKE and enemy.forest_plan_locked and hero.health == 3, label + ": compromiso físico tras gesto inocuo")
 	if not enemy.forest_plan_locked:
 		print("DETALLE %s plan=%s suelo=%s origen=%s meta=%s" % [label, enemy.forest_attack_plan, enemy.is_on_floor(), enemy._source(), hero.global_position])
 		enemy.queue_free()
 		await _step(2)
 		return 0.0
-	_check(enemy.forest_lock_seconds + 0.0001 >= float(data.fixed_warning),
-		label + ": tramo de aviso comprometido completo para esta talla")
+	_check(enemy.forest_lock_seconds == 0.0 and enemy.forest_preparation_seconds + 0.0001 >= float(data.fixed_warning),
+		label + ": preparación natural completa sin objetivo congelado para esta talla")
 	var plan: Dictionary = enemy.forest_attack_plan.duplicate(true)
 	var reach := float(data.attack_reach)
 	var is_projectile: bool = plan.kind in [&"banana", &"nut_roll", &"nut_arc"]
 	var is_tongue: bool = plan.kind == &"tongue"
 	var announced: float = absf(Vector2(plan.end).x - Vector2(plan.origin).x) if is_projectile else Vector2(plan.origin).distance_to(plan.end)
-	_check(announced >= reach * 0.94 and announced <= reach + 0.1, "%s: anuncio %.2f / %.2f" % [label, announced, reach])
+	_check(announced >= reach * 0.94 and announced <= reach + 0.1, "%s: alcance elegido %.2f / %.2f" % [label, announced, reach])
 	# Esquiva tras el compromiso para que la colisión del personaje no corte
 	# prematuramente la medición. La ejecución sigue siendo física, incluye
 	# rayos, cápsulas, curvas y desplazamiento CharacterBody2D sin máscaras.

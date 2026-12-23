@@ -279,39 +279,34 @@ func _scenario(spec: Array, target: Vector2, label: String, dodge: bool, moving:
 	for i in ceili(rate*5.0):
 		if enemy.action == BiomeEnemy.Action.TELL:
 			var plan_now := _plan()
-			if _locked():
-				if not locked_before:
-					locked_before = true
-					lock_data = plan_now
-					lock_target = plan_now.get("target",enemy.aimed_at)
-					lock_end = plan_now.get("end",Vector2.ZERO)
-					lock_origin = plan_now.get("origin",enemy._source())
-					locked_seconds = enemy.remaining
-					origin_on_floor = enemy.global_position
-				if not paused_checked:
-					var ep := enemy.global_position
-					var pl := hero.global_position
-					var rem := enemy.remaining
-					var saved := _plan()
-					paused = true
-					await _seconds(.15)
-					_check(ep.is_equal_approx(enemy.global_position) and pl.is_equal_approx(hero.global_position)
-						and is_equal_approx(rem,enemy.remaining) and saved == _plan(),label+" · pausa congela pose/plan y mundo")
-					paused = false
-					paused_checked = true
-				stable = stable and plan_now.get("target",enemy.aimed_at) == lock_target and plan_now.get("end",Vector2.ZERO) == lock_end
-			elif moved:
+			if _has_ai():
+				stable = stable and not _locked()
+			if moved:
 				changed = changed or plan_now.get("target",enemy.aimed_at).distance_to(initial_target) > 5.0
 			if moving and not locked_before:
-				# Acercamiento corto, siempre dentro del carril de visión. Solo
-				# una orden horizontal; no colocación suplementaria ni impulso.
 				if absf(hero.global_position.x - initial_hero.x) < 32.0:
-					# El borde derecho de la rama del mono termina justo
-					# después de x9180: pisar hacia el interior (izquierda).
 					var direction := side if enemy.kind=="bananeco" else -side
 					_axis(direction * .55)
 				else:
 					_axis(0)
+		if enemy.action == BiomeEnemy.Action.STRIKE and not locked_before:
+			locked_before = true
+			lock_data = _plan()
+			lock_target = lock_data.get("target",enemy.aimed_at)
+			lock_end = lock_data.get("end",Vector2.ZERO)
+			lock_origin = lock_data.get("origin",enemy._source())
+			locked_seconds = enemy.forest_preparation_seconds if _has_ai() else enemy.duration
+			origin_on_floor = enemy.global_position
+			var ep := enemy.global_position
+			var pl := hero.global_position
+			var rem := enemy.remaining
+			paused = true
+			await _seconds(.15)
+			_check(ep.is_equal_approx(enemy.global_position) and pl.is_equal_approx(hero.global_position)
+				and is_equal_approx(rem,enemy.remaining) and lock_data == _plan(),label+" · pausa congela pose/plan y mundo")
+			paused = false
+			paused_checked = true
+
 		if dodge and locked_before:
 			if enemy.kind in ["lenguin","trompiz","avellanin"]:
 				# Saltar al acercarse el golpe (no al inicio de un largo aviso).
@@ -372,18 +367,18 @@ func _scenario(spec: Array, target: Vector2, label: String, dodge: bool, moving:
 	if _has_ai():
 		var plan_path: PackedVector2Array = lock_data.get("path",PackedVector2Array())
 		_check(plan_path.size() >= 2 and lock_end.is_finite() and plan_path[0].distance_to(lock_origin) < 12.0
-			and plan_path[-1].distance_to(lock_end) < 12.0,label+" · aviso geométrico del plan físico")
+			and plan_path[-1].distance_to(lock_end) < 12.0,label+" · geometría privada coherente con plan físico")
 		var required_lock := float(enemy.design.get("windup_lock",.42))
-		_check(locked_seconds + (2.0/rate) >= required_lock,label+" · intervalo fijo medible")
+		_check(locked_seconds + (2.0/rate) >= required_lock,label+" · margen de preparación medible sin bloqueo anticipado")
 	_candidate_check(stable,label+" · objetivo/fin fijados no retargetean durante el ataque")
 	_candidate_check(results.struck and results.recover and enemy.strike_count == strike_count_before+1,
-		label+" · un ataque anunciado y recuperación")
+		label+" · un ataque físico y recuperación")
 	_candidate_check((has_projectile and projectile_travel > 20.0) if enemy.kind in ["bananeco","avellanin"] else trace_extent > 20.0,
 		label+" · desplazamiento/traza o proyectil reales")
 	if dodge:
 		_candidate_check(hero.health == 3 and not hero.dead and maximum_motion < 80.0,label+" · evasión con control físico, sin daño ni recolocación")
 	if moving:
-		_candidate_check(prelock_motion > 9.0 and changed,label+" · el objetivo cambia ante movimiento de Diego antes del bloqueo")
+		_candidate_check(prelock_motion > 9.0 and changed,label+" · el objetivo cambia ante movimiento de Diego antes del ataque")
 	print("MEDIDA ",label," ",results)
 	await _end()
 	return results

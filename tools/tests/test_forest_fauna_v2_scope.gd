@@ -11,6 +11,7 @@ const FOREST_BASE := "74d5c7bd60ec57345044012be9d9acd6fbb8deb7"
 const PORTONES_DELTA := "res://tools/tests/fixtures/forest_fauna_v2_portones_delta.json"
 const PORTONES_MAIN := "976f0387bb5cd38b969b0586c7e7c23624ee158d"
 const PORTONES_TREE := "9b409706aeddca1175899f947b23e95b61adb28f"
+const PORTONES_V3_MAIN := "a499424bd3af4638d6c7ccc68b5a6124aef4fab6"
 var _portones_delta: Dictionary = {}
 
 
@@ -136,7 +137,8 @@ func _run() -> void:
 		reference = parsed
 		var delta: Variant = JSON.parse_string(FileAccess.get_file_as_string(PORTONES_DELTA))
 		if not delta is Dictionary or delta.get("main_commit") != PORTONES_MAIN \
-				or delta.get("portones_tree") != PORTONES_TREE or delta.get("adventures", {}).size() != 24:
+				or delta.get("portones_tree") != PORTONES_TREE or delta.get("fauna_v3_main") != PORTONES_V3_MAIN \
+				or delta.get("adventures", {}).size() != 24:
 			push_error("Referencia acotada de portones inválida")
 			quit(2)
 			return

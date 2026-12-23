@@ -187,7 +187,7 @@ func _all_levels() -> void:
 			await _sample(8)
 			_check(scene._health_counter.custom_minimum_size.x == 108.0 \
 				and scene._keys_card.value_label.get_theme_font_size("font_size") == 28 \
-				and scene._wardrobe_button.custom_minimum_size.x == 100.0 and not scene._exit_gate_tiny_hud,
+				and scene._wardrobe_button.custom_minimum_size.x == 100.0 and not scene._journey_tiny,
 				id + ": al ampliar conserva tamaños históricos de HUD")
 			await _retire()
 

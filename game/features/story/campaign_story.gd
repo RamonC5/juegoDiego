@@ -19,12 +19,12 @@ const MILESTONES := {
 }
 
 const TRAIL_LINES := {
-	"world_01": "Los faroles encendidos marcan el camino que cuidaba Tuti.",
+	"world_01": "Los faroles guardan el camino de Tuti. Si caes, volverás al último que enciendas.",
 	"world_02": "Tuti dejó una cinta en la boya. El faro está al otro lado.",
-	"world_03": "En la piedra está la marca de Tuti. Busca la luz del espejo.",
+	"world_03": "En la piedra solar está grabada la marca de Tuti.",
 	"world_04": "La última señal de Tuti apunta cuesta abajo, hacia las cuevas.",
-	"world_05": "Los cristales devuelven un eco distinto. Escucha a Tuti.",
-	"world_06": "Sigue el agua tranquila hasta el embarcadero que te indicó Tuti.",
+	"world_05": "Los cristales devuelven un eco distinto: la voz de Tuti.",
+	"world_06": "En el agua tranquila aparece el antiguo embarcadero de Tuti.",
 	"world_07": "Desde arriba podrás ver qué esconde la nube sobre el volcán.",
 	"world_08": "La luz de Tuti se ve entre el vapor. Está cerca.",
 }

@@ -365,8 +365,10 @@ func _build() -> void:
 	for i in 3:
 		var point := Vector2((i-1)*39,crown_y+12.0)
 		_upper_points.append(point)
-		_add_slot(i,point,35.0,31.0,4,true)
-	_count = _label(Vector2(-25,crown_y-30),Vector2(50,27),25,5,"")
+		# La cabecera ilustrada ocupa unos píxeles más en móvil; mantener
+		# los 35 px del aro aprobado, aumentar solo la llave legible.
+		_add_slot(i,point,35.0,36.0,4,true)
+	_count = _label(Vector2(-28,crown_y-33),Vector2(56,32),28,5,"")
 	_count.name = "LlavesInsertadas"
 	_build_console(material,parts,cogs,kind)
 

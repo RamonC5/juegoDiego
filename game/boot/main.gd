@@ -6,6 +6,9 @@ const STORY := preload("res://game/features/story/campaign_story.gd")
 const REPLAY := preload("res://game/features/replay/replay_challenge.gd")
 const GATE_GUIDE := preload("res://game/features/levels/keys/exit_gate_guide.gd")
 const EXIT_GATE_CAMERA := preload("res://game/features/levels/keys/exit_gate_camera.gd")
+const JOURNEY_MODEL := preload("res://game/features/levels/journey_progress_model.gd")
+const JOURNEY_HUD := preload("res://game/ui/hud/journey_progress_hud.gd")
+const PHASE_PLATE := preload("res://game/ui/hud/journey_phase_plate.gd")
 const REVIEW_HUD_WORLDS := ["world_01", "world_04", "world_07", "world_08"]
 
 @export var level_definition: ForestLevelDefinition = preload("res://game/data/worlds/world_01/level_01.tres")
@@ -23,7 +26,6 @@ var _story_notice_visible := false
 var _intro_toast := false
 var _story_trail: Node2D
 var _compact_review_hud := false
-var _exit_gate_tiny_hud := false
 var _applied_outfit: String = ""
 var backdrop: ForestBackdrop
 var _leaves_counter: HudCounter
@@ -31,6 +33,12 @@ var _crystals_counter: HudCounter
 var _keys_card: HudCounter
 var _hud_title: Label
 var _distance: ProgressBar
+var _journey_mode := false
+var _journey_trial := false
+var _journey_tiny := false
+var _journey_model: JOURNEY_MODEL
+var _journey_hud: JOURNEY_HUD
+var _phase_plate: PHASE_PLATE
 var _tip_seconds: float = 9.0
 var _result: Dictionary = {}
 var _top_panel: PanelContainer
@@ -101,8 +109,14 @@ func _ready() -> void:
 	_camera.limit_top = -600
 	_camera.limit_bottom = 1550
 	add_child(_camera)
-	_build_ui()
 	var trial := REPLAY.take_request(get_tree(), stage.DEFINITION.level_id, progress)
+	_journey_mode = stage._authored_campaign and REPLAY.PROFILE.is_adventure(stage.DEFINITION.level_id)
+	_journey_trial = trial
+	if _journey_mode:
+		var model := JOURNEY_MODEL.new()
+		if model.setup(stage):
+			_journey_model = model
+	_build_ui()
 	if REPLAY.PROFILE.is_adventure(stage.DEFINITION.level_id):
 		_replay = REPLAY.new()
 		_replay.setup(stage, trial, _hud_title, _menu_title.get_parent() as VBoxContainer)
@@ -128,13 +142,13 @@ func _ready() -> void:
 	_layout_hud()
 	_update_counts(stage.leaves, stage.crystals)
 	_update_keys(0, KeyExitDoor.REQUIRED_KEYS)
-	if is_instance_valid(stage.exit_door) and stage.exit_door.campaign_rules:
+	if _journey_mode:
 		_show_hint("%s · %s. Rescata a la abuela Tuti." % [_level_label(), level_definition.subtitle])
 	else:
 		_show_hint("%s · %s. %s. Las llaves abren el paso, pero lo que buscas es el rastro de Tuti. Puedes invertir los lados en pausa." % [_level_label(), level_definition.subtitle, OBJECTIVES.headline(level_definition.level_id)])
 	STORY.install(self)
 	# Limit the shared presentation change to the worlds being reviewed.
-	if _review_hud_applies():
+	if _journey_mode or _review_hud_applies():
 		_story_trail = stage.get_node_or_null("TutiStoryTrail") as Node2D
 		if is_instance_valid(_story_trail):
 			_story_trail.connect("notice_visibility_changed", _on_story_notice_visibility)
@@ -156,7 +170,8 @@ func _process(delta: float) -> void:
 	var center := _camera.get_screen_center_position()
 	backdrop.camera_x = center.x
 	backdrop.camera_y = center.y
-	_distance.value = clampf(player.position.x / stage.DEFINITION.goal.x * 100.0, 0.0, 100.0)
+	if not _journey_mode:
+		_distance.value = clampf(player.position.x / stage.DEFINITION.goal.x * 100.0, 0.0, 100.0)
 	if is_instance_valid(_gate_guide):
 		_gate_guide.present(stage.exit_door, player, stage.completed or _story_notice_visible
 			or (is_instance_valid(_reward_toast) and _reward_toast.visible and not _intro_toast))
@@ -236,6 +251,12 @@ func _update_camera(delta: float) -> void:
 			var desired := _forest_bridge_preview(at_y, half_height)
 			_forest_bridge_framing = move_toward(_forest_bridge_framing, desired, delta * 400.0)
 			at_y += _forest_bridge_framing
+		# La cabecera ilustrada hace más evidente un recorte histórico
+		# del actor en lienzos lógicos de 360: conservar el ancla normal
+		# y el encuadre de cada mecanismo, pero no dejar el pie bajo el
+		# borde. No afecta zoom, vistazo horizontal ni física.
+		if _journey_mode and get_viewport_rect().size.y < 540.0:
+			at_y = maxf(at_y, player.position.y - get_viewport_rect().size.y / 3.0)
 		_camera.position.y = clampf(at_y, -170.0, 1020.0)
 
 
@@ -364,6 +385,21 @@ func _update_keys(collected: int, required: int) -> void:
 func _update_objective(ready_for_exit: bool) -> void:
 	if not is_instance_valid(_objective):
 		return
+	if _journey_mode:
+		_objective.text = ""
+		_objective.hide()
+		_objective.accessibility_name = ""
+		if is_instance_valid(_pause_objective):
+			var snap: Dictionary = _journey_model.sample() if is_instance_valid(_journey_model) else {}
+			var active := int(snap.get("checkpoint_active_index",stage.active_checkpoint_index))
+			var farol := "Sin farol activo" if active < 0 else "Farol activo: %d" % (active+1)
+			var tramo := "Tramo %d de 3 · " % clampi(int(snap.get("segment",0))+1,1,3) if not snap.is_empty() else ""
+			var keys := "Llaves recogidas: %d de 3." % stage.collected_keys.size()
+			if is_instance_valid(stage.exit_door) and stage.exit_door.campaign_rules:
+				keys = "%d de 3 llaves insertadas; %d de 3 recogidas." % [
+					stage.exit_door.inserted_slots.size(), stage.collected_keys.size()]
+			_pause_objective.text = "Rescata a la abuela Tuti\n%s%s · %s" % [tramo,farol,keys]
+		return
 	var headline := OBJECTIVES.step(stage.DEFINITION.level_id, stage.collected_keys.size())
 	var campaign_gate := is_instance_valid(stage.exit_door) and stage.exit_door.campaign_rules
 	if campaign_gate:
@@ -451,7 +487,12 @@ func _build_ui() -> void:
 	_hud_title.add_theme_font_size_override("font_size", 17 if is_instance_valid(_objective) else 23)
 	_hud_title.add_theme_color_override("font_color", Color("d7e5cd"))
 	_hud_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	title_column.add_child(_hud_title)
+	if _journey_mode and not _journey_trial:
+		_phase_plate = PHASE_PLATE.new()
+		title_column.add_child(_phase_plate)
+		_phase_plate.configure(int(level_definition.world_id.right(2)),level_definition.level_number,_hud_title)
+	else:
+		title_column.add_child(_hud_title)
 	_health_counter = HudCounter.new()
 	_health_counter.configure(MARK.texture_for(MARK.Kind.HEART), "Energía")
 	row.add_child(_health_counter)
@@ -490,6 +531,13 @@ func _build_ui() -> void:
 	fill.set_corner_radius_all(2)
 	_distance.add_theme_stylebox_override("fill", fill)
 	column.add_child(_distance)
+	if _journey_mode:
+		_distance.hide()
+		column.add_theme_constant_override("separation",4)
+		if is_instance_valid(_journey_model):
+			_journey_hud = JOURNEY_HUD.new()
+			column.add_child(_journey_hud)
+			_journey_hud.configure(_journey_model,level_definition.world_id,level_definition.level_number)
 	_message = Label.new()
 	_message.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -689,37 +737,38 @@ func _review_hud_applies() -> bool:
 		and not (level_definition.world_id == "world_07" and level_definition.level_id.ends_with("_boss"))
 
 
-func _fit_exit_gate_tiny_hud(tiny: bool) -> void:
-	# Ruinas, Cristal y Pantano ya usan este mismo tamaño compacto (y
-	# conservan sus propios umbrales de redimensión). Los cinco biomas que
-	# aún no lo usan necesitan las cuatro estadísticas y los dos botones en
-	# una ventana lógica real de 640×360. No escalar todo el HUD, quitar el
-	# contador de recogidas o reducir el blanco táctil de Pausa.
-	if not is_instance_valid(stage) or not stage._authored_campaign \
-			or stage.DEFINITION.level_number not in [1, 2, 3] \
-			or stage.DEFINITION.world_id in ["world_03", "world_05", "world_06"]:
+func _fit_journey_tiny_hud(tiny: bool) -> void:
+	# Los tres subtipos existentes ajustan sus propios contadores.
+	if not _journey_mode or level_definition.world_id in ["world_03","world_05","world_06"] or tiny == _journey_tiny:
 		return
-	if tiny == _exit_gate_tiny_hud:
-		return
-	_exit_gate_tiny_hud = tiny
-	for counter: HudCounter in [_health_counter, _keys_card, _leaves_counter, _crystals_counter]:
-		if not is_instance_valid(counter):
-			continue
-		counter.custom_minimum_size = Vector2(84.0 if tiny else 108.0, 48.0)
-		counter.icon.custom_minimum_size = Vector2.ONE * (26.0 if tiny else 34.0)
-		var strong := counter in [_health_counter, _keys_card]
-		counter.value_label.add_theme_font_size_override("font_size", (21 if strong else 19) if tiny else (28 if strong else 26))
+	_journey_tiny = tiny
+	for counter: HudCounter in [_health_counter,_keys_card,_leaves_counter,_crystals_counter]:
+		counter.custom_minimum_size = Vector2(84.0 if tiny else 108.0,48.0)
+		counter.icon.custom_minimum_size = Vector2.ONE*(26.0 if tiny else 34.0)
+		var strong := counter in [_health_counter,_keys_card]
+		counter.value_label.add_theme_font_size_override("font_size",(21 if strong else 19) if tiny else (28 if strong else 26))
 		var row := counter.get_child(0) as HBoxContainer
-		row.add_theme_constant_override("separation", 5 if tiny else 7)
+		row.add_theme_constant_override("separation",5 if tiny else 7)
 		var style := counter.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
 		style.content_margin_left = 5.0 if tiny else 9.0
 		style.content_margin_right = 5.0 if tiny else 9.0
-		counter.add_theme_stylebox_override("panel", style)
-	if is_instance_valid(_wardrobe_button):
-		_wardrobe_button.custom_minimum_size = Vector2(82.0 if tiny else 100.0, 54.0)
-	# Recalcular la caja mínima una vez después de cambiar los estilos.
-	# El siguiente _layout_hud ya ve el estado aplicado y no vuelve a encolar.
+		counter.add_theme_stylebox_override("panel",style)
+	_wardrobe_button.custom_minimum_size = Vector2(82.0 if tiny else 100.0,54.0)
 	_layout_hud.call_deferred()
+
+
+func _place_journey_story() -> void:
+	if not _journey_mode or not is_instance_valid(_story_trail):
+		return
+	var banner: CanvasLayer = _story_trail.get("_banner")
+	if not is_instance_valid(banner):
+		return
+	var panel: Control = banner.get("panel")
+	if not is_instance_valid(panel) or not panel.visible:
+		return
+	var min_y := _top_panel.get_global_rect().end.y + 4.0
+	if panel.position.y < min_y:
+		panel.position.y = min_y
 
 
 func _layout_hud() -> void:
@@ -731,15 +780,24 @@ func _layout_hud() -> void:
 		safe = inverse * Rect2(physical)
 	_top_panel.position = safe.position + Vector2(16, 12)
 	var revised := _review_hud_applies()
-	var was_gate_tiny := _exit_gate_tiny_hud
-	_fit_exit_gate_tiny_hud(view.x <= 720.0 and safe.size.x <= 720.0)
-	_compact_review_hud = (revised or _exit_gate_tiny_hud) and safe.size.x < 1100
-	_hud_title.visible = revised or _exit_gate_tiny_hud or safe.size.x >= 1100 or (is_instance_valid(_replay) and _replay.trial)
-	if (revised or _exit_gate_tiny_hud or was_gate_tiny) and is_instance_valid(_objective):
+	_fit_journey_tiny_hud(safe.size.x < 790.0)
+	_compact_review_hud = (revised or _journey_mode) and safe.size.x < 1100
+	_hud_title.visible = _journey_mode or revised or safe.size.x >= 1100 or (is_instance_valid(_replay) and _replay.trial)
+	if _journey_mode:
+		if is_instance_valid(_phase_plate):
+			_phase_plate.set_compact(safe.size.x < 790.0)
+		if is_instance_valid(_journey_hud):
+			_journey_hud.set_compact(safe.size.x < 790.0)
+		if is_instance_valid(_objective):
+			_objective.hide()
+	elif revised and is_instance_valid(_objective):
 		# Keep the short phase identity, not a cropped mission sentence.
 		# The full objective remains on the pause screen and accessible.
 		_objective.visible = not _compact_review_hud and not _objective.text.is_empty()
-	_top_panel.size = Vector2(safe.size.x - 32, 70)
+	var height := 104.0 if _journey_mode else 70.0
+	if _journey_mode and safe.size.x < 790.0:
+		height = 99.0
+	_top_panel.size = Vector2(safe.size.x - 32,height)
 	_message.position = _top_panel.position + Vector2(0, _top_panel.size.y + 10)
 	_message.size = Vector2(minf(760, safe.size.x - 32), 0)
 	if stage.DEFINITION.level_id == GATE_GUIDE.FIRST_LEVEL and is_instance_valid(stage.exit_door) and stage.exit_door.campaign_rules:
@@ -747,9 +805,16 @@ func _layout_hud() -> void:
 			_gate_guide = GATE_GUIDE.new()
 			_ui.add_child(_gate_guide)
 		_gate_guide.place(safe, _top_panel.get_global_rect())
+		_place_gate_guide.call_deferred(safe)
 	_layout_reward_toast()
 	if is_instance_valid(_story_trail):
+		_place_journey_story.call_deferred()
 		_layout_reward_toast.call_deferred()
+
+
+func _place_gate_guide(safe: Rect2) -> void:
+	if is_instance_valid(_gate_guide) and is_instance_valid(_top_panel):
+		_gate_guide.place(safe, _top_panel.get_global_rect())
 
 
 func _layout_reward_toast() -> void:
@@ -786,6 +851,8 @@ func _toggle_pause() -> void:
 
 
 func _open_menu(title: String, allow_resume: bool = true) -> void:
+	if _journey_mode:
+		_update_objective(stage.collected_keys.size()==KeyExitDoor.REQUIRED_KEYS)
 	if is_instance_valid(_reward_toast):
 		_reward_toast.hide()
 	if is_instance_valid(_collection_menu):
@@ -857,6 +924,8 @@ func _on_reward_unlocked(id: String) -> void:
 
 func _on_story_notice_visibility(visible: bool) -> void:
 	_story_notice_visible = visible
+	if visible:
+		_place_journey_story.call_deferred()
 	if not is_instance_valid(_reward_toast) or not is_instance_valid(player) or not is_instance_valid(stage):
 		return
 	# Keep the onboarding message and its remaining time. An earned
@@ -898,6 +967,8 @@ func _notification(what: int) -> void:
 
 func _on_level_completed(level_id: String, result: Dictionary) -> void:
 	_result = result
+	if is_instance_valid(_journey_hud):
+		_journey_hud.refresh(true)
 	if is_instance_valid(_replay):
 		_replay.finish(result)
 	var trial := is_instance_valid(_replay) and _replay.trial
