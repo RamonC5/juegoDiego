@@ -7,6 +7,7 @@ const SAND: Texture2D = preload("res://game/assets/textures/environments/costa_d
 const SHELL_TOTEM: Texture2D = preload("res://game/assets/textures/environments/costa_de_coral/shell_totem_v001.webp")
 var _heart := BiomeCollectionArt.item(BiomeCollectionArt.HEART)
 const OCEAN := preload("res://game/features/levels/coral/coral_ocean_layout.gd")
+const SURFACE_LAYOUT := preload("res://game/features/levels/coral/coral_surface_layout.gd")
 const REEF := preload("res://game/features/levels/coral/coral_reef.gd")
 const SECRET_ART := preload("res://game/features/levels/coral/coral_secret_art.gd")
 const GROTTO_WIDTH: float = 1540.0
@@ -53,6 +54,11 @@ var _trenches: Array[Vector2] = []
 var _sea_offset := 0.0
 var _beach_shape := PackedVector2Array()
 var _relief_chapters: Array[Dictionary] = []
+## V9 only: actual land profile and open jumping pools.
+var _surface_chapters: Array[Dictionary] = []
+var _surface_pools: Array[Vector2] = []
+var surface_route_spans: Array[Vector2] = []
+var surface_route_supports: Array[Rect2] = []
 var _relief_painter: Script
 var _dive_hint_shown: bool
 var _ocean_hint_shown: bool
@@ -74,6 +80,16 @@ func _ready() -> void:
 		var secret_width: float = [GROTTO_WIDTH, PIER_WIDTH, TIDE_CAVE_WIDTH][number - 1]
 		_ocean_spans = OCEAN.spans(DEFINITION, route_pacing, CHANNELS[number], secret_width)
 		_trenches = OCEAN.trenches(number, route_pacing)
+		if _authored_campaign:
+			_ocean_spans = SURFACE_LAYOUT.authored_bays(_ocean_spans, route_pacing, number)
+			var active_trenches: Array[Vector2] = []
+			for trench: Vector2 in _trenches:
+				if _ocean_spans.any(func(w:Vector2)->bool:return trench.x >= w.x+CoralWater.BEACH_WET_RUNOUT and trench.y <= w.y-CoralWater.BEACH_WET_RUNOUT):
+					active_trenches.append(trench)
+			_trenches=active_trenches
+			_surface_chapters=SURFACE_LAYOUT.plan(self)
+			_surface_pools=SURFACE_LAYOUT.pools(self)
+			set_meta(&"coral_v9_dive_spans",_ocean_spans.duplicate())
 		_physical_beaches = _select_physical_beaches()
 		_sea_offset = OCEAN.sea_offset(number)
 		_beach_shape = _beach_profile(CoralWater.BEACH_BED + _sea_offset)
@@ -84,6 +100,11 @@ func _ready() -> void:
 			_relief_relocate_fragments()
 	super._ready()
 	_install_ocean_passages()
+	if _authored_campaign and has_meta(&"coral_v9_dive_spans"):
+		# La obra móvil necesita conocer arrecifes/pecios definitivos
+		# antes de elegir una columna de ascenso libre.
+		load("res://game/features/levels/coral/coral_surface_dynamics.gd").install(self)
+		_publish_mixed_route()
 	if _authored_campaign and DEFINITION.world_id == "world_02":
 		var layout := ENCOUNTERS.build(self)
 		shelters.assign(layout.shelters)
@@ -179,6 +200,17 @@ func _install_route_dynamics() -> void:
 		set_meta(&"route_feature_pickups", pickups)
 
 
+func _new_transport(visual_only: bool = false) -> ForestMovingPlatform:
+	# La cueva de marea aprobada conserva sus transportes y acabado
+	# anteriores; sus planos visual_only no son nuevos muelles abiertos.
+	if has_meta(&"coral_v9_dive_spans") and not visual_only:
+		var transport = load("res://game/features/levels/coral/coral_surface_transport.gd").new()
+		transport.stage=self
+		transport.visual_only=visual_only
+		return transport
+	return super._new_transport(visual_only)
+
+
 func _wreck_fits(water: CoralWater, at: Vector2) -> bool:
 	if water == null or not water.sealed or water.shore_distance(at.x) < 805.0:
 		return false
@@ -233,7 +265,11 @@ func _adjust_offshore_definition() -> void:
 		var track := local.moving_platforms[i]
 		var left := minf(track.start_position.x, track.end_position.x)
 		var right := maxf(track.start_position.x, track.end_position.x)
-		if _ocean_spans.any(func(span: Vector2) -> bool: return left > span.x and right < span.y):
+		# En V9 una grúa de un malecón puede cruzar la orilla con
+		# su cubierta. No hundir ese elevador porque sólo su eje esté
+		# dentro de la X marina: su recorrido completo debe caber.
+		var border:=track.width*0.5+70.0 if has_meta(&"coral_v9_dive_spans") else 0.0
+		if _ocean_spans.any(func(span: Vector2) -> bool: return left-border > span.x and right+border < span.y):
 			var shifted := track.duplicate() as MovingPlatformDefinition
 			shifted.start_position.y += _sea_offset
 			shifted.end_position.y += _sea_offset
@@ -245,7 +281,7 @@ func _adjust_offshore_definition() -> void:
 	local.object_spawns = DEFINITION.object_spawns.duplicate()
 	for i in local.object_spawns.size():
 		var at := local.object_spawns[i]
-		var point := _lift_pickup_above_shore(ocean_point(Vector2(at.x, at.y)), 28.0)
+		var point := _surface_safe_pickup(_lift_pickup_above_shore(ocean_point(Vector2(at.x, at.y)), 28.0),28.0)
 		local.object_spawns[i] = Vector3(point.x, point.y, at.z)
 	local.enemy_spawns = DEFINITION.enemy_spawns.duplicate()
 	for i in local.enemy_spawns.size():
@@ -260,7 +296,7 @@ func _add_collectible(at: Vector2, crystal: bool = false, legacy: Vector2 = Vect
 	var old_at := at if legacy == Vector2.INF else legacy
 	if legacy == Vector2.INF and original_definition != null:
 		old_at.x = snappedf(route_pacing.original_x(at.x), 0.0001)
-	super._add_collectible(_relief_safe_pickup(_lift_pickup_above_shore(ocean_point(at), 44.0)), crystal, old_at)
+	super._add_collectible(_surface_safe_pickup(_relief_safe_pickup(_lift_pickup_above_shore(ocean_point(at), 44.0)),44.0), crystal, old_at)
 
 
 ## V8: las coordenadas del plan ya están compactadas y son locales al stage.
@@ -319,7 +355,7 @@ func _relief_safe_pickup(point: Vector2) -> Vector2:
 
 func _relief_relocate_fragments() -> void:
 	for i in DEFINITION.fragment_positions.size():
-		DEFINITION.fragment_positions[i] = _relief_safe_pickup(DEFINITION.fragment_positions[i])
+		DEFINITION.fragment_positions[i] = _surface_safe_pickup(_relief_safe_pickup(DEFINITION.fragment_positions[i]),44.0)
 
 
 func _lift_pickup_above_shore(point: Vector2, gap: float) -> Vector2:
@@ -372,6 +408,9 @@ func _add_ground_with_tunnel(rect: Rect2) -> void:
 	if absf(rect.position.y - 600.0) < 0.1:
 		for chapter in _relief_chapters:
 			relief_cuts.append(chapter.span)
+		for chapter in _surface_chapters:
+			relief_cuts.append(chapter.span)
+		relief_cuts.append_array(_surface_pools)
 	var limits: Array[float] = [rect.position.x, rect.end.x]
 	for cut in beaches + beds + _trenches + relief_cuts:
 		for limit: float in [cut.x, cut.y]:
@@ -486,6 +525,8 @@ static func _smooth_beach_profile(points: PackedVector2Array) -> PackedVector2Ar
 func _build_scenery() -> void:
 	_build_dive_channels()
 	_build_ocean_paths()
+	if has_meta(&"coral_v9_dive_spans"):
+		_build_surface_coast()
 	for at in _physical_beaches:
 		_add_physical_beach(at)
 	var shore := Node2D.new()
@@ -494,6 +535,186 @@ func _build_scenery() -> void:
 	add_child(shore)
 	if DEFINITION.secret_grove.x >= 0.0 and DEFINITION.level_number in [1, 2, 3]:
 		add_child(SECRET_ART.make_background(DEFINITION.secret_grove, DEFINITION.level_number))
+
+
+## Cota física del macizo seco por X. Sólo los tramos sustituidos
+## se consultan aquí; los apoyos antiguos conservan su propio collider.
+func surface_floor_at(x: float) -> float:
+	for chapter: Dictionary in _surface_chapters:
+		var span: Vector2 = chapter.span
+		if x<span.x or x>span.y:
+			continue
+		var top: PackedVector2Array=chapter.top
+		for i in range(1,top.size()):
+			if x<=top[i].x+0.001:
+				return lerpf(top[i-1].y,top[i].y,clampf(inverse_lerp(top[i-1].x,top[i].x,x),0.0,1.0))
+		return top[-1].y
+	return INF
+
+
+func _surface_safe_pickup(point: Vector2, gap: float) -> Vector2:
+	var floor := surface_floor_at(point.x)
+	if is_finite(floor):
+		point.y=minf(point.y,floor-gap)
+	# Si una antigua concha cae en una poza nueva, conservar su ID y
+	# colocarla sobre el apoyo del salto. Un premio no se vuelve muro.
+	for span: Vector2 in _surface_pools:
+		if point.x>span.x+35.0 and point.x<span.y-35.0:
+			point.y=minf(point.y,550.0-gap)
+	return point
+
+
+func _build_surface_coast() -> void:
+	var land_sites: Array[Vector4]=[]
+	for chapter: Dictionary in _surface_chapters:
+		var profile: PackedVector2Array=chapter.top
+		var span: Vector2=chapter.span
+		var outline:=profile.duplicate()
+		outline.append(Vector2(span.y,1120.0))
+		outline.append(Vector2(span.x,1120.0))
+		var material: StringName = chapter.material
+		_relief_solid(outline,&"rock" if material==&"wood" else material,true,profile,chapter.id)
+		var cliff := get_child(-1)
+		if material==&"wood":
+			# La cubierta tabloneada asienta sobre un malecón de piedra:
+			# no fingir una pared maciza de madera de ocho metros.
+			var trim := PackedVector2Array()
+			for at:Vector2 in profile:
+				trim.append(at-profile[0])
+			for i in range(profile.size()-1,-1,-1):
+				trim.append(profile[i]-profile[0]+Vector2(0,39))
+			cliff.add_child(_relief_painter.make(trim,&"wood",DEFINITION.level_number))
+		cliff.add_to_group(&"coral_v9_dry_profile")
+		var top_rect:=Rect2(Vector2(span.x,profile[0].y),Vector2.ZERO)
+		for point in profile:
+			top_rect=top_rect.expand(point)
+		surface_route_supports.append(top_rect.grow_individual(0.0,0.0,0.0,1.0))
+		# Las zonas de patrulla son apoyos horizontales largos del perfil,
+		# no la caja delimitadora de la ladera ni los lados verticales.
+		for i in range(1,profile.size()):
+			var a:=profile[i-1]
+			var b:=profile[i]
+			if b.x-a.x>145.0 and absf(a.y-b.y)<8.0:
+				land_sites.append(Vector4((a.x+b.x)*0.5,(a.y+b.y)*0.5,a.x+32,b.x-32))
+	# Pozas explícitas de diseño, y antiguas brechas de saltos que en V8
+	# estaban bajo el océano. No añadir agua a un secreto aprobado.
+	var gaps: Array[Vector2]=_surface_pools.duplicate()
+	var secret_x:=DEFINITION.secret_grove.x
+	var secret_width:float=[GROTTO_WIDTH,PIER_WIDTH,TIDE_CAVE_WIDTH][DEFINITION.level_number-1]
+	for i in range(1,DEFINITION.ground_sections.size()):
+		var left:float=DEFINITION.ground_sections[i-1].end.x
+		var right:float=DEFINITION.ground_sections[i].position.x
+		if right-left<225 or right-left>1300:
+			continue
+		var mid:float=(left+right)*0.5
+		if (secret_x>=0 and mid>secret_x-100 and mid<secret_x+secret_width+100) or water_at(mid)!=null:
+			continue
+		gaps.append(Vector2(left,right))
+	for gap: Vector2 in gaps:
+		if water_at((gap.x+gap.y)*0.5)!=null:
+			continue
+		_build_open_pool(gap,_surface_pools.has(gap))
+	for water:CoralWater in dive_waters:
+		if not water.sealed:
+			var route_gap:=Vector2(water.position.x,water.position.x+water.width)
+			if not gaps.has(route_gap):
+				gaps.append(route_gap)
+	gaps.sort_custom(func(a:Vector2,b:Vector2)->bool:return a.x<b.x)
+	set_meta(&"coral_v9_surface_gaps",gaps)
+	set_meta(&"coral_v9_land_sites",land_sites)
+	# Complemento seco de las ensenadas principales: aquí están también
+	# las pozas saltables. No marca artificialmente tiempo de juego.
+	var left:=0.0
+	for span:Vector2 in _ocean_spans:
+		if span.x>left:
+			surface_route_spans.append(Vector2(left,span.x))
+		left=span.y
+	if left<DEFINITION.width:
+		surface_route_spans.append(Vector2(left,DEFINITION.width))
+	set_meta(&"surface_route_spans",surface_route_spans.duplicate())
+
+
+func _build_open_pool(span:Vector2, authored:bool) -> void:
+	var water:=CoralWater.new()
+	water.name="Poza_de_escollera"
+	water.position=Vector2(span.x,CoralWater.BEACH_SURFACE)
+	water.width=span.y-span.x
+	water.depth=CoralWater.FLOOR-CoralWater.BEACH_SURFACE
+	water.surface_current=20.0 if DEFINITION.level_number==1 else -22.0 if DEFINITION.level_number==2 else 31.0
+	water.deep_current=-14.0 if DEFINITION.level_number==1 else 28.0
+	water.allow_items=true
+	add_child(water)
+	dive_waters.append(water)
+	_add_platform(Rect2(span.x-2,CoralWater.FLOOR,water.width+4,100),true)
+	# Pozas de salto: dos taludes demasiado anchos junto a la isla
+	# cerrarían la columna de rescate bajo el agua. Conserva al menos
+	# 76 px libres a cada lado de la cubierta para el cuerpo completo.
+	var half:=clampf(water.width*0.19,64.0,106.0)
+	var slope_run:=149.0 if not authored else clampf((water.width-2.0*half-152.0)*0.5,55.0,82.0)
+	_build_shore_ramp(Vector2(span.x,600),1.0,slope_run)
+	_build_shore_ramp(Vector2(span.y,600),-1.0,slope_run)
+	if not authored:
+		# Los antiguos tramos con rocas/empujes mantienen pasos y altura.
+		return
+	var mid:float=(span.x+span.y)*0.5
+	# Roca de descanso o cubierta real, visible antes de saltar.
+	# La altura se adapta al capítulo y deja un paso de nado por debajo.
+	var y:=550.0+float(DEFINITION.level_number-1)*11.0
+	var contour:=PackedVector2Array([Vector2(mid-half,y+10),Vector2(mid-half+14,y+3),
+		Vector2(mid-half*.3,y),Vector2(mid+half*.7,y-4),Vector2(mid+half,y+9),
+		Vector2(mid+half-14,y+48),Vector2(mid+half*.2,y+59),Vector2(mid-half*.6,y+52)])
+	var material:=&"wood" if DEFINITION.level_number==2 else &"coral" if DEFINITION.level_number==1 else &"rock"
+	_relief_solid(contour,material,false,PackedVector2Array(),&"isleta_espuma")
+	var body:=get_child(-1) as Node2D
+	body.add_to_group(&"coral_v9_surface_deck")
+	body.add_child(_relief_painter.make_support(PackedVector2Array(Array(contour).map(func(p:Vector2)->Vector2:return p-contour[0])),CoralWater.FLOOR-contour[0].y,CoralWater.FLOOR-contour[0].y,&"float" if material==&"wood" else &"rear_arch",DEFINITION.level_number))
+	_register_relief_landings(water,contour)
+	surface_route_supports.append(Rect2(mid-half,y-4,2*half,63))
+
+
+func _publish_mixed_route() -> void:
+	# Marcas de AUTORÍA, no piloto en el juego. La prueba atraviesa la
+	# escena con las entradas reales; posición y medio se observan después.
+	var marks: Array[Dictionary]=[]
+	for water:CoralWater in ocean_paths:
+		var left:=water.position.x
+		var right:=left+water.width
+		marks.append({"at":Vector2(left-65,600),"action":&"walk"})
+		marks.append({"at":Vector2(left+365,water.surface_y()+154),"action":&"dive"})
+		marks.append({"at":Vector2(right-365,water.surface_y()+154),"action":&"swim"})
+		marks.append({"at":Vector2(right+65,600),"action":&"exit"})
+	# Cada poza abierta tiene orillas separadas. Un objetivo lejano
+	# bajo el agua nunca convierte la poza anterior en parte de esa
+	# inmersión: se debe alcanzar primero su banco de salida.
+	for water:CoralWater in dive_waters:
+		if water.sealed:
+			continue
+		var left:=water.position.x
+		var right:=left+water.width
+		var before:=Vector2(left-55.0,600.0)
+		var after:=Vector2(right+55.0,600.0)
+		var before_floor:=surface_floor_at(before.x)
+		var after_floor:=surface_floor_at(after.x)
+		if is_finite(before_floor):
+			before.y=before_floor
+		if is_finite(after_floor):
+			after.y=after_floor
+		marks.append({"at":before,"action":&"walk"})
+		marks.append({"at":after,"action":&"exit"})
+	for passage:Dictionary in ocean_passages:
+		var at:Vector2=passage.point
+		var water:=water_at(at.x)
+		if water!=null and water.sealed and water.shore_distance(at.x)>450:
+			marks.append({"at":at,"action":&"swim"})
+	for i in DEFINITION.key_positions.size():
+		var at:=DEFINITION.key_positions[i]
+		var water:=water_at(at.x)
+		marks.append({"at":at+Vector2(0,32),"action":&"swim" if water!=null and at.y>water.surface_y() else &"walk","key":i})
+	for lamp:Vector2 in DEFINITION.checkpoints:
+		marks.append({"at":lamp,"action":&"walk"})
+	marks.append({"at":DEFINITION.goal,"action":&"walk"})
+	marks.sort_custom(func(a:Dictionary,b:Dictionary)->bool:return a.at.x<b.at.x)
+	set_meta(&"coral_v9_route",marks)
 
 
 func start(hero: DiegoPlayer) -> void:
@@ -723,7 +944,7 @@ func _build_dive_channels() -> void:
 			_build_shore_ramp(Vector2(right, right_bank_y), -1.0)
 
 
-func _build_shore_ramp(at: Vector2, direction: float) -> void:
+func _build_shore_ramp(at: Vector2, direction: float, runout: float=149.0) -> void:
 	var shore := StaticBody2D.new()
 	shore.name = "SandShelf"
 	shore.position = at
@@ -734,8 +955,12 @@ func _build_shore_ramp(at: Vector2, direction: float) -> void:
 	var edge := PackedVector2Array([Vector2(-2, 0), Vector2(31, 8),
 		Vector2(67, 25), Vector2(109, 57), Vector2(149, 94)])
 	# La arena y el cuerpo sólido comparten el mismo contorno; no hay pared invisible.
+	# El mismo escalado afecta al perfil físico y al dibujo de arena.
+	# El extremo seco sigue solapando dos píxeles con su vecino.
+	for i in range(1,edge.size()):
+		edge[i].x*=runout/149.0
 	var vertices := edge.duplicate()
-	vertices.append(Vector2(149, CoralWater.FLOOR - at.y + 3.0))
+	vertices.append(Vector2(runout, CoralWater.FLOOR - at.y + 3.0))
 	vertices.append(Vector2(-2, CoralWater.FLOOR - at.y + 3.0))
 	for index in vertices.size():
 		vertices[index].x *= direction

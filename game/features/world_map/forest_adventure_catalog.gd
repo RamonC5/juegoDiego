@@ -15,7 +15,7 @@ const CORAL_LEVELS: Array[Dictionary] = [
 	{"id": "world_02_level_01", "name": "2–1 · La ruta de la marea", "scene": "res://game/boot/coral_level_01.tscn", "detail": "Bucea entre refugios y busca la boya de Tuti"},
 	{"id": "world_02_level_02", "name": "2–2 · Los muelles de la marea", "scene": "res://game/boot/coral_level_02.tscn", "detail": "Atraviesa el pecio: compuerta, red y ancla"},
 	{"id": "world_02_level_03", "name": "2–3 · El faro de las mareas", "scene": "res://game/boot/coral_level_03.tscn", "detail": "Cruza los pulsos del faro bajo el agua"},
-	{"id": "world_02_boss", "name": "Corazán · Guardián del faro", "scene": "res://game/boot/coral_boss.tscn", "detail": "Lee sus corrientes y alcanza la perla bajo el agua"},
+	{"id": "world_02_boss", "name": "Corazán · Guardián del faro", "scene": "res://game/boot/coral_boss.tscn", "detail": "Salta las olas, acciona la bomba y lanza a la perla"},
 ]
 
 

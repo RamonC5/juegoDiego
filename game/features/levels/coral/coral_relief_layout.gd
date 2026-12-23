@@ -53,6 +53,37 @@ const PLOTS := [
 			[[.58,880,278,&"coral",17]], [.73,13,-59]],
 	],
 ]
+## V9 sustituye tramos de océano por paseos de costa. Estas parcelas
+## conservan bajo el agua una geología distinta en las ensenadas nuevas.
+## Las reservas, la colisión y la pintura siguen el mismo contrato V8.
+const V9_PLOTS := [
+	[
+		[&"bajio_de_los_abanicos",1,&"terraces",6550.0,8110.0,
+			[[0,0],[.14,-48],[.28,-140],[.43,-156],[.59,-60],[.71,80],[.86,37],[1,0]], [], [.58,12,-35]],
+		[&"poza_del_regreso",3,&"basin",58900.0,59500.0,
+			[[0,0],[.22,71],[.52,128],[.76,59],[1,0]], [], []],
+	],
+	[
+		[&"boca_inclinada_del_astillero",1,&"basin",10280.0,10700.0,
+			[[0,0],[.28,-73],[.48,62],[.73,93],[1,0]], [], []],
+		[&"costillas_escalonadas_v9",2,&"wreck_approach",18320.0,20180.0,
+			[[0,0],[.12,-80],[.29,-137],[.46,-30],[.57,98],[.68,105],[.83,-88],[1,0]],
+			[[.74,937,234,&"wood",-17]], [.58,-26,13]],
+		[&"salida_del_mirador",2,&"terraces",26720.0,27180.0,
+			[[0,0],[.22,-52],[.48,-109],[.77,-51],[1,0]], [], []],
+		[&"rocas_de_la_bocana",3,&"arch",43220.0,44160.0,
+			[[0,0],[.22,-68],[.45,-142],[.64,75],[.79,70],[1,0]], [], []],
+		[&"remanente_del_oleaje",3,&"vent",53220.0,54150.0,
+			[[0,0],[.2,68],[.42,123],[.56,-46],[.77,-92],[1,0]], [], [.66,9,-50]],
+	],
+	[
+		[&"escalones_de_la_escarpa",1,&"cliff",4430.0,6150.0,
+			[[0,0],[.15,-100],[.28,-70],[.43,45],[.58,145],[.73,82],[.86,-61],[1,0]], [], []],
+		[&"desfiladero_de_las_corrientes",2,&"basin",23180.0,23830.0,
+			[[0,0],[.2,89],[.49,151],[.70,74],[.85,-62],[1,0]], [], [.48,-14,-44]],
+	],
+]
+
 ## Coordenadas compactadas de la bifurcación anterior, medidas en el
 ## inventario del último main. La elección antigua permanece físicamente
 ## intacta, y no se vincula al nuevo relieve.
@@ -219,6 +250,170 @@ const ALTERNATE_ROUTES := {
 	],
 }
 
+## Horneado offline con la escena real (Godot 4.7.2), no se busca
+## ruta en Android. 13 corredores principales y 11 alternativas cuya
+## separación media supera 110 px y se comprobaron por cápsula real.
+const V9_ROUTES := {
+	&"bajio_de_los_abanicos":[
+		Vector2(6598.000000000,818.000000000),
+		Vector2(6671.200195312,818.000000000),
+		Vector2(6817.600097656,950.000000000),
+		Vector2(7037.200195312,950.000000000),
+		Vector2(7183.600097656,1064.988037109),
+		Vector2(7403.200195312,1083.706054688),
+		Vector2(7842.399902344,1233.360473633),
+		Vector2(8062.000000000,1233.360473633),
+	],
+	&"boca_inclinada_del_astillero":[
+		Vector2(10328.000000000,1258.000000000),
+		Vector2(10587.200195312,1383.100585938),
+		Vector2(10652.000000000,1386.526489258),
+	],
+	&"cascada_de_burbujas":[
+		Vector2(41943.000000000,1102.228881836),
+		Vector2(42527.000000000,1038.114013672),
+		Vector2(42819.000000000,1013.441772461),
+		Vector2(43476.000000000,1103.085449219),
+		Vector2(43622.000000000,994.000000000),
+	],
+	&"costillas_escalonadas_v9":[
+		Vector2(18368.000000000,1174.000000000),
+		Vector2(18735.500000000,1126.000000000),
+		Vector2(18882.500000000,1038.000000000),
+		Vector2(19103.000000000,1038.000000000),
+		Vector2(19250.000000000,950.000000000),
+		Vector2(19617.500000000,950.000000000),
+		Vector2(19691.000000000,1082.000000000),
+		Vector2(19838.000000000,1126.000000000),
+		Vector2(20132.000000000,1126.000000000),
+	],
+	&"desfiladero_de_las_corrientes":[
+		Vector2(23228.000000000,906.000000000),
+		Vector2(23366.500000000,906.000000000),
+		Vector2(23435.750000000,950.000000000),
+		Vector2(23643.500000000,1309.892578125),
+		Vector2(23782.000000000,1340.130004883),
+	],
+	&"escalones_de_la_escarpa":[
+		Vector2(4478.000000000,1126.000000000),
+		Vector2(4773.272949219,1126.000000000),
+		Vector2(4847.090820312,1082.000000000),
+		Vector2(5142.363769531,1082.000000000),
+		Vector2(5216.181640625,994.000000000),
+		Vector2(5511.454589844,994.000000000),
+		Vector2(5659.090820312,1126.000000000),
+		Vector2(6102.000000000,1126.000000000),
+	],
+	&"espolon_del_tiburon":[
+		Vector2(22428.000000000,906.000000000),
+		Vector2(22575.000000000,862.000000000),
+		Vector2(22648.500000000,774.000000000),
+		Vector2(22722.000000000,774.000000000),
+	],
+	&"jardin_orilla":[
+		Vector2(27293.000000000,1043.622680664),
+		Vector2(27658.455078125,1011.986206055),
+		Vector2(27804.636718750,906.000000000),
+		Vector2(28097.000000000,906.000000000),
+	],
+	&"poza_del_regreso":[
+		Vector2(55603.000000000,1240.678588867),
+		Vector2(55891.000000000,1281.466064453),
+		Vector2(56107.000000000,1233.315917969),
+	],
+	&"remanente_del_oleaje":[
+		Vector2(50288.000000000,1372.744262695),
+		Vector2(50667.089843750,1385.301635742),
+		Vector2(50818.726562500,1285.949340820),
+		Vector2(50894.546875000,1170.000000000),
+		Vector2(51122.000000000,1170.000000000),
+	],
+	&"remanso_de_la_cueva":[
+		Vector2(47633.000000000,862.000000000),
+		Vector2(47775.000000000,818.000000000),
+		Vector2(47846.000000000,730.000000000),
+		Vector2(47917.000000000,730.000000000),
+	],
+	&"rocas_de_la_bocana":[
+		Vector2(40288.000000000,863.000000000),
+		Vector2(40639.667968750,863.000000000),
+		Vector2(40850.667968750,950.000000000),
+		Vector2(41132.000000000,950.000000000),
+	],
+	&"salida_del_mirador":[
+		Vector2(26768.000000000,867.793334961),
+		Vector2(26913.599609375,862.000000000),
+		Vector2(27059.199218750,1082.000000000),
+		Vector2(27132.000000000,1126.000000000),
+	],
+}
+
+const V9_ALTERNATES := {
+	&"bajio_de_los_abanicos":[
+		Vector2(6598.000000000,740.000000000),
+		Vector2(7256.799804688,740.000000000),
+		Vector2(7915.600097656,740.000000000),
+		Vector2(8062.000000000,740.000000000),
+	],
+	&"boca_inclinada_del_astillero":[
+		Vector2(10328.000000000,740.000000000),
+		Vector2(10652.000000000,740.000000000),
+	],
+	&"cascada_de_burbujas":[
+		Vector2(41943.000000000,740.000000000),
+		Vector2(42016.000000000,740.000000000),
+		Vector2(42089.000000000,804.000000000),
+		Vector2(42162.000000000,818.000000000),
+		Vector2(42381.000000000,818.000000000),
+		Vector2(42527.000000000,772.000000000),
+		Vector2(42673.000000000,772.000000000),
+		Vector2(43257.000000000,740.000000000),
+		Vector2(43622.000000000,740.000000000),
+	],
+	&"costillas_escalonadas_v9":[
+		Vector2(18368.000000000,740.000000000),
+		Vector2(19029.500000000,740.000000000),
+		Vector2(19691.000000000,740.000000000),
+		Vector2(20132.000000000,740.000000000),
+	],
+	&"desfiladero_de_las_corrientes":[
+		Vector2(23228.000000000,740.000000000),
+		Vector2(23782.000000000,740.000000000),
+	],
+	&"escalones_de_la_escarpa":[
+		Vector2(4478.000000000,740.000000000),
+		Vector2(5142.363769531,740.000000000),
+		Vector2(5806.727050781,740.000000000),
+		Vector2(6102.000000000,740.000000000),
+	],
+	&"jardin_orilla":[
+		Vector2(27293.000000000,740.000000000),
+		Vector2(27950.818359375,740.000000000),
+		Vector2(28097.000000000,740.000000000),
+	],
+	&"poza_del_regreso":[
+		Vector2(55603.000000000,788.000000000),
+		Vector2(56107.000000000,788.000000000),
+	],
+	&"remanente_del_oleaje":[
+		Vector2(50288.000000000,740.000000000),
+		Vector2(50894.546875000,740.000000000),
+		Vector2(51122.000000000,740.000000000),
+	],
+	&"rocas_de_la_bocana":[
+		Vector2(40288.000000000,740.000000000),
+		Vector2(40921.000000000,740.000000000),
+		Vector2(41132.000000000,740.000000000),
+	],
+	&"salida_del_mirador":[
+		Vector2(26768.000000000,862.000000000),
+		Vector2(26840.800781250,862.000000000),
+		Vector2(26986.400390625,740.000000000),
+		Vector2(27132.000000000,740.000000000),
+	],
+}
+
+
 static func plan(stage: CoralStage) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var phase := stage.DEFINITION.level_number
@@ -227,11 +422,16 @@ static func plan(stage: CoralStage) -> Array[Dictionary]:
 	var bed := CoralWater.BEACH_BED + stage._sea_offset
 	var obstacles := _obstacles(stage)
 	var navigation := _navigation_obstacles(stage)
-	for record in PLOTS[phase - 1]:
+	var records: Array = PLOTS[phase - 1].duplicate()
+	if stage.has_meta(&"coral_v9_dive_spans"):
+		records.append_array(V9_PLOTS[phase - 1])
+	for record in records:
 		var start := _project(stage,float(record[3]))
 		var end := _project(stage,float(record[4]))
 		var span := Vector2(start,end)
 		if end-start < 280.0 or not _span_available(stage,span,phase):
+			continue
+		if result.any(func(previous:Dictionary)->bool:return previous.span.x < span.y and previous.span.y > span.x):
 			continue
 		var floor := _profile(span,bed,record[5],obstacles)
 		var solids: Array[Dictionary] = []
@@ -251,7 +451,8 @@ static func plan(stage: CoralStage) -> Array[Dictionary]:
 				y=minf(y,CoralWater.BEACH_SURFACE+245.0)
 			y=_clear_lane(Vector2(x,y),floor,solids,navigation)
 			points.append(Vector2(x,y))
-		var baked_route:=_baked_route(record[0],span)
+		var v9:=stage.has_meta(&"coral_v9_dive_spans")
+		var baked_route:=_baked_route(record[0],span,false,v9)
 		var intent:=points.duplicate()
 		# La cápsula real del ensayo detectó un apoyo antiguo junto al
 		# punto medio previsto de la bodega. Su corredor ya comprobado
@@ -262,7 +463,7 @@ static func plan(stage: CoralStage) -> Array[Dictionary]:
 		var plot := {"id":record[0],"chapter":record[1],"phase":phase,"kind":record[2],
 			"span":span,"floor":floor,"solids":solids,"lane":points[1],"points":points,
 			"route_points":baked_route,"route_intent":intent,
-			"alternate_route_points":_baked_route(record[0],span,true)}
+			"alternate_route_points":_baked_route(record[0],span,true,v9)}
 		if not record[7].is_empty():
 			var fx := lerpf(start,end,float(record[7][0]))
 			var fy := _height_at(floor,fx)
@@ -272,9 +473,11 @@ static func plan(stage: CoralStage) -> Array[Dictionary]:
 	return result
 
 
-static func _baked_route(id: StringName, span: Vector2, alternate:=false) -> Array[Vector2]:
+static func _baked_route(id: StringName, span: Vector2, alternate:=false,v9:=false) -> Array[Vector2]:
 	var route: Array[Vector2]=[]
 	var catalog: Dictionary=ALTERNATE_ROUTES if alternate else ROUTES
+	if v9:
+		catalog=V9_ALTERNATES if alternate else V9_ROUTES
 	route.assign(catalog.get(id,[]))
 	# Una compactación nueva obliga a regenerar los datos de auditoría,
 	# nunca a buscar caminos en el móvil. La geometría sí permanece libre.

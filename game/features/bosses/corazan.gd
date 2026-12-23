@@ -1,13 +1,14 @@
 class_name CorazanBoss
 extends StaticBody2D
-## Ataques en carriles de profundidad, fijados al avisar. Solo la perla abierta recibe lanzamientos.
+## La pinza y las olas alternan superficie y profundidad. La bomba sumergida
+## abre el cerrojo de fase; sólo un objeto lanzado desde seco daña la perla.
 
 signal health_changed(remaining: int, maximum: int)
 signal state_changed(next: State)
 signal defeated
 
 const PAINT := preload("res://game/core/components/painted_fx.gd")
-enum State { WAITING, INTRO, CLAW_WARNING, CLAW, BELL_WARNING, WAVE, OPEN, HURT, DEFEATED }
+enum State { WAITING, INTRO, CLAW_WARNING, CLAW, BELL_WARNING, WAVE, OPEN, HURT, DEFEATED, VALVE, RETURN }
 
 const LANE_LEFT := 58.0
 const LANE_RIGHT := 1222.0
@@ -16,7 +17,8 @@ const CHARGE_HALF_HEIGHT := 52.0
 const WAVE_HALF_HEIGHT := 38.0
 const BODY_CENTER_OFFSET := Vector2(0.0, -117.0)
 const HERO_CENTER_OFFSET := Vector2(0.0, -60.0)
-const HERO_HALF_SIZE := Vector2(20.0, 23.0)
+const SWIM_HALF_LENGTH := 36.0
+const SWIM_HALF_WIDTH := 18.0
 const CHARGE_RETURN := 0.68
 const WAKE_BONUS := 1.0
 const WAKE_LEFT := 564.0
@@ -24,9 +26,15 @@ const WAKE_RIGHT := 936.0
 
 @export var maximum_health: int = BossRhythm.HEALTH["corazan"]
 @export var warning_seconds: float = 1.65
-@export var opening_seconds: float = 4.8
-var minimum_lane_y: float = 313.0
-var maximum_lane_y: float = 534.0
+@export var opening_seconds: float = 7.5
+var surface_y := 410.0
+var pool: CoralWater
+var valve_positions: Array[Vector2] = []
+var firing_deck := Rect2()
+var valve_latched := false
+var _surface_attack := true
+var minimum_lane_y: float = 475.0
+var maximum_lane_y: float = 520.0
 var health: int
 var state: State = State.WAITING
 var elapsed: float = 0.0
@@ -51,6 +59,7 @@ var _previous_swim_center := Vector2.ZERO
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
+	z_index = -2
 	_dock = global_position
 	collision_layer = 64
 	collision_mask = 0
@@ -72,6 +81,8 @@ func _ready() -> void:
 
 func reset_encounter() -> void:
 	cycle = 0
+	valve_latched = false
+	_surface_attack = true
 	flanked = false
 	_wake_distance = 0.0
 	health = maximum_health
@@ -97,12 +108,18 @@ func _enter(next: State) -> void:
 	state = next
 	elapsed = 0.0
 	if state in [State.CLAW_WARNING, State.BELL_WARNING]:
-		# La banda se fija en la profundidad del pecho al anunciarla, no lo sigue.
+		# Señal fija: si Diego está sobre las plataformas o vadeando, se
+		# anuncia un golpe bajo que puede saltar. Si bucea, la pinza
+		# o presión recorre el carril del agua, no una altura imposible.
+		_surface_attack = not is_instance_valid(hero) or not is_instance_valid(hero.swim_water) \
+			or hero.global_position.y < surface_y + 112.0
 		var target := (hero.global_position + HERO_CENTER_OFFSET).y if is_instance_valid(hero) else lane_y
-		lane_y = clampf(target, minimum_lane_y, maximum_lane_y)
-		if state == State.BELL_WARNING and combat_phase() == 2:
-			# Dos bandas reconocibles (no teletransporte ni puntería tardía).
-			lane_y = minimum_lane_y + 19.0 if target < (minimum_lane_y + maximum_lane_y) * 0.5 else maximum_lane_y - 19.0
+		if _surface_attack:
+			lane_y = surface_y - (36.0 if state == State.CLAW_WARNING else 19.0)
+		else:
+			lane_y = clampf(target, minimum_lane_y, maximum_lane_y)
+			if state == State.BELL_WARNING and combat_phase() == 2:
+				lane_y = minimum_lane_y + 8.0 if target < (minimum_lane_y + maximum_lane_y) * 0.5 else maximum_lane_y - 8.0
 		_alarm_start = global_position
 		_attack_hit = false
 	if state == State.BELL_WARNING:
@@ -151,13 +168,52 @@ func _warn(pattern: String) -> void:
 func _finish_attack() -> void:
 	var pattern := rhythm.following()
 	if pattern.is_empty():
-		_enter(State.OPEN)
+		_enter(State.RETURN if valve_latched else State.VALVE)
 	else:
 		_warn(pattern)
 
 
+func valve_position() -> Vector2:
+	if valve_positions.is_empty():
+		return Vector2.INF
+	return valve_positions[mini(combat_phase() - 1, valve_positions.size() - 1)]
+
+
+func try_activate_valve(at: Vector2) -> bool:
+	# La acción normal la entrega CoralWater sólo cuando el jugador está
+	# nadando y tiene ambas manos libres. No basta pasar cerca del icono.
+	if state != State.VALVE or valve_latched or not is_instance_valid(hero) \
+			or not is_instance_valid(pool) or hero.swim_water != pool or is_instance_valid(hero.held_object):
+		return false
+	var center := hero.body_collision.global_position
+	if center.distance_to(at) > 5.0 or hero.global_position.y < surface_y + 118.0:
+		return false
+	var position_of_wheel := valve_position()
+	if at.distance_to(position_of_wheel) > 69.0:
+		return false
+	if not at.is_equal_approx(position_of_wheel):
+		var ray := PhysicsRayQueryParameters2D.create(at, position_of_wheel, 1)
+		ray.hit_from_inside = true
+		if not get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
+			return false
+	valve_latched = true
+	_enter(State.RETURN)
+	return true
+
+
+func ready_to_fire() -> bool:
+	# El reloj de la perla empieza al alcanzar el puesto de tiro en aire,
+	# no durante el regreso desde la bomba ni en una caída bajo el agua.
+	if not is_instance_valid(hero) or hero.swim_water != null or not hero.is_on_floor():
+		return false
+	var feet := hero.global_position
+	return feet.x >= firing_deck.position.x + 14.0 and feet.x <= firing_deck.end.x - 14.0 \
+		and absf(feet.y - firing_deck.position.y) <= 6.0
+
+
 func receive_thrown_hit(object: ThrowableObject) -> void:
-	if state != State.OPEN or not is_instance_valid(object) or not object.can_cause_thrown_damage():
+	if state != State.OPEN or not valve_latched or not is_instance_valid(object) \
+			or not object.can_cause_thrown_damage() or object._thrown_wet:
 		return
 	var point := to_local(object.global_position)
 	if absf(point.x) > 110.0 or point.y < -163.0 or point.y > -66.0:
@@ -166,6 +222,8 @@ func receive_thrown_hit(object: ThrowableObject) -> void:
 		return
 	var before := combat_phase()
 	health = maxi(0, health - 1)
+	if health > 0 and combat_phase() != before:
+		valve_latched = false
 	health_changed.emit(health, maximum_health)
 	if health == 0:
 		_enter(State.DEFEATED)
@@ -230,19 +288,38 @@ func _physics_process(delta: float) -> void:
 			wave_x = move_toward(wave_x, end, delta * (478.0 if combat_phase() == 2 else 422.0))
 			if is_equal_approx(wave_x, end):
 				_finish_attack()
+		State.VALVE:
+			# Cadena superada. El agua queda libre para actuar sobre la
+			# rueda; no hay un ataque simultáneo cuando se aprende el mecanismo.
+			pass
+		State.RETURN:
+			if ready_to_fire():
+				_enter(State.OPEN)
 		State.OPEN, State.HURT:
 			if elapsed >= (opening_time() if state == State.OPEN else 0.9):
 				cycle += 1
 				_next_attack()
 	var threat := attack_bounds()
-	if threat.has_area() and not _attack_hit and is_instance_valid(hero.swim_water):
-		var center := hero.global_position + HERO_CENTER_OFFSET
-		var covered := state == State.WAVE and is_in_breakwater_lee(center)
-		if not covered and threat.intersects(Rect2(center - HERO_HALF_SIZE, HERO_HALF_SIZE * 2.0)):
+	if threat.has_area() and not _attack_hit:
+		var center := hero.body_collision.global_position
+		var capsule := hero.body_collision.shape as CapsuleShape2D
+		# La cápsula se comprueba tanto en aire como en agua: saltar salva
+		# si los pies rebasan la cresta, no por una inmunidad de estado.
+		var half := Vector2(capsule.radius, capsule.height * 0.5)
+		if is_instance_valid(hero.swim_water) and hero.swim_rig.visible:
+			# Hereda la orientación dibujada del nadador. No castigar unas
+			# piernas que ya están horizontales como si siguiera de pie.
+			center = hero.global_position + HERO_CENTER_OFFSET
+			var axis := hero.facing_node.transform.basis_xform(Vector2.UP).normalized().abs()
+			half = axis * SWIM_HALF_LENGTH + Vector2(axis.y, axis.x) * SWIM_HALF_WIDTH
+		var hurtbox := Rect2(center - half, 2.0 * half)
+		var covered := not _surface_attack and state == State.WAVE and is_in_breakwater_lee(center)
+		if not covered and threat.intersects(hurtbox):
 			_attack_hit = hero.take_damage(threat.get_center())
 	_open_recoil = maxf(0.0, _open_recoil - delta)
 	var showing_hit := state == State.OPEN and _open_recoil > 0.0
-	visual.advance_pose(delta, State.HURT if showing_hit else state,
+	var pose_state := State.HURT if showing_hit else (State.WAITING if state in [State.VALVE, State.RETURN] else state)
+	visual.advance_pose(delta, pose_state,
 		0.32 - _open_recoil if showing_hit else elapsed, _warning_time(), bell_beats, combat_phase())
 	queue_redraw()
 
@@ -252,11 +329,14 @@ func opening_time() -> float:
 
 
 func flank_route() -> Rect2:
-	# La estela va por fuera del volumen de daño que ve el jugador.
-	# Siempre hay una banda en profundidad navegable.
-	var offset_y := -101.0 if lane_y > 390.0 else 101.0
-	var y := lane_y + offset_y
-	return Rect2(WAKE_LEFT, y - (59.0 if offset_y < 0.0 else 20.0), WAKE_RIGHT - WAKE_LEFT, 79.0)
+	# La cámara mixta tiene menos calado. Elegir la estela de verdad
+	# navegable, a >=74 píxeles de la pinza, nunca "por encima del mar".
+	var floor_center := pool.floor_y() - 60.0 if is_instance_valid(pool) else 578.0
+	var below := lane_y + CHARGE_HALF_HEIGHT + 22.0
+	var above := lane_y - CHARGE_HALF_HEIGHT - 22.0
+	var preferred := below if below <= floor_center - 7.0 else above
+	var y := clampf(preferred, surface_y + 24.0, floor_center - 4.0)
+	return Rect2(WAKE_LEFT, y - 10.0, WAKE_RIGHT - WAKE_LEFT, 20.0)
 
 
 func _tick_wake() -> void:
@@ -265,7 +345,7 @@ func _tick_wake() -> void:
 	var wake := flank_route()
 	# La punta junto a la pinza no cuenta. Hay que nadar a la derecha
 	# por el agua ya cruzada por Corazán, en sentido opuesto a la pinza.
-	if is_instance_valid(hero.swim_water) and wake.has_point(center) and center.x >= global_position.x + 123.0:
+	if not _surface_attack and is_instance_valid(hero.swim_water) and wake.has_point(center) and center.x >= global_position.x + 123.0:
 		_wake_distance = maxf(0.0, _wake_distance + advanced)
 		if _wake_distance >= 64.0:
 			flanked = true
@@ -294,7 +374,7 @@ func _draw() -> void:
 		_draw_warning_lane(guide, -1.0 if state == State.CLAW_WARNING or _wave_from_right else 1.0)
 		if state == State.BELL_WARNING:
 			_draw_shelter_marks()
-	if state == State.CLAW_WARNING or (state == State.CLAW and elapsed < _charge_time()):
+	if not _surface_attack and (state == State.CLAW_WARNING or (state == State.CLAW and elapsed < _charge_time())):
 		_draw_flank_route()
 	var active := attack_bounds()
 	if active.has_area():

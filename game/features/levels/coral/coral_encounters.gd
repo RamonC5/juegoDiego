@@ -11,6 +11,10 @@ var _shelters: Array[Vector2] = []
 
 
 static func build(stage: CoralStage) -> Dictionary:
+	if stage.has_meta(&"coral_v9_dive_spans"):
+		var mixed: Script = load("res://game/features/enemies/fauna/coral_v9_fauna_sites.gd")
+		if mixed.active(stage):
+			return mixed.encounters(stage)
 	var layout := new()
 	layout._stage = stage
 	match stage.DEFINITION.level_number:

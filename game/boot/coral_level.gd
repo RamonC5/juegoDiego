@@ -5,6 +5,8 @@ const INTRO_SCENES: Texture2D = preload("res://game/assets/textures/entrance/adv
 
 var _dive_guide: Label
 var _relief_camera_bias := 0.0
+var _surface_camera_bias := 0.0
+var _surface_camera_last := Vector2.INF
 
 
 
@@ -178,6 +180,49 @@ func _update_camera(delta: float) -> void:
 			_camera.position.y = clampf(framing+_relief_camera_bias,feet-half+35.0,feet-49.0+half-65.0)
 		else:
 			_relief_camera_bias = move_toward(_relief_camera_bias,0.0,delta*140.0)
+		if coast.has_meta(&"coral_v9_dive_spans"):
+			_preview_surface_receivers(coast, delta)
+
+
+## V9 · Mirar la recepción y el agua desde las plataformas altas, no
+## perseguir la línea de flotación al invertir el mando. El vistazo sólo
+## afecta a la cámara de las tres aventuras mixtas; conserva el encuadre
+## histórico una vez sumergido y la física del jugador en todo momento.
+func _preview_surface_receivers(coast: CoralStage, delta: float) -> void:
+	var feet := player.position
+	var half := get_viewport_rect().size.y * 0.5
+	if _surface_camera_last.is_finite() and feet.distance_to(_surface_camera_last) > 400.0:
+		_surface_camera_bias = 0.0
+	_surface_camera_last = feet
+	var nearby := 0.0
+	var sea_y := CoralWater.BEACH_SURFACE
+	# Incluso al saltar desde el borde seco, mostrar la caída al canal.
+	# Buscar por distancia a agua real (no a un sprite de fondo).
+	for channel in coast.dive_waters:
+		var distance := maxf(channel.position.x-feet.x, feet.x-channel.position.x-channel.width)
+		var proximity := 1.0-smoothstep(0.0, 360.0, maxf(0.0,distance))
+		if proximity > nearby:
+			nearby = proximity
+			sea_y = channel.surface_y()
+	var weight := nearby * (1.0-smoothstep(sea_y-96.0, sea_y-18.0, feet.y))
+	var base := _camera.position.y
+	var maximum := maxf(0.0, feet.y-94.0+half-56.0-base)
+	var desired := clampf(sea_y+36.0-half-base,0.0,minf(maximum,190.0))
+	var target := desired * weight if not player.controls.swimming else 0.0
+	_surface_camera_bias = move_toward(_surface_camera_bias,target,delta*300.0)
+	# Fade continuo a la altura de entrada, incluso con una recepción
+	# rápida: nunca aplicar el vistazo seco a un nadador sumergido.
+	_camera.position.y += clampf(_surface_camera_bias,0.0,maximum)*weight
+
+
+
+## El aviso inicial genérico de colección era una instrucción sobre la
+## partida (y ocupaba media pantalla compacta). En las aventuras mixtas
+## no se repite el tutorial del Bosque. Los avisos de premio real siguen.
+func _show_reward_toast(text: String, introduction := false) -> void:
+	if introduction and is_instance_valid(stage) and stage.has_meta(&"coral_v9_dive_spans"):
+		return
+	super._show_reward_toast(text, introduction)
 
 
 

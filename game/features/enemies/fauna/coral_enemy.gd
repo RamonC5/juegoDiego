@@ -16,10 +16,21 @@ var _roll_face := 0.0
 var _roll_origin := 0.0
 var _roll_finished := false
 var _roll_visual_angle := 0.0
+# V9: una rompiente tiene columna de salida propia, aunque su volumen
+# forme parte de un océano profundo. El cuerpo nunca sale bajo una roca.
+var _v9_breach_limits := Vector2.INF
+var _v9_ground := false
+var _breach_shift := 0.0
+var _breach_rise := 0.0
 
 
 func _ready() -> void:
 	var scene := get_parent() as Node2D
+	if scene.has_meta(&"coral_v9_dive_spans"):
+		_v9_ground = kind in ["pinzamarea","erifaro"]
+		var gaps: Dictionary = scene.get_meta(&"coral_v9_breach_limits",{})
+		if kind=="brincamar":
+			_v9_breach_limits=gaps.get(spawn_index,Vector2.INF)
 	var body_height := float(design.height)
 	var center := global_position - Vector2(0, body_height * 0.55)
 	for volume: CoralWater in scene.get("dive_waters"):
@@ -27,7 +38,7 @@ func _ready() -> void:
 			if water == null or volume.surface_y() > water.surface_y():
 				water = volume
 	if is_instance_valid(water):
-		deep_ambush = kind == "brincamar" and (water.sealed or global_position.y - water.surface_y() > 137.0)
+		deep_ambush = kind == "brincamar" and not _v9_breach_limits.is_finite() and (water.sealed or global_position.y - water.surface_y() > 137.0)
 		swimming_ray = kind == "rayaleta"
 		design = design.duplicate()
 		if deep_ambush:
@@ -48,7 +59,7 @@ func _ready() -> void:
 			design["counter"] = "Nada por encima de la pinza abierta o da marcha atrás."
 		elif kind == "erifaro":
 			design["counter"] = "Rodea el erizo por arriba y espera a que vuelva a esconder las púas."
-		if not is_flyer():
+		if not is_flyer() and not _v9_ground:
 			# Seguir agarrado a la misma repisa, sin caminar fuera de su agua.
 			var margin := ground_edge_margin()
 			var lane := Vector2(water.global_position.x + margin, water.global_position.x + water.width - margin)
@@ -81,7 +92,7 @@ func _entrance_depth_matches() -> bool:
 
 
 func _needs_same_water() -> bool:
-	return is_instance_valid(water) and (kind != "brincamar" or deep_ambush)
+	return not _v9_ground and is_instance_valid(water) and (kind != "brincamar" or deep_ambush)
 
 
 func _inside_sanctuary(at: Vector2) -> bool:
@@ -90,6 +101,13 @@ func _inside_sanctuary(at: Vector2) -> bool:
 
 
 func _physics_process(delta:float) -> void:
+	if _v9_ground and active and is_instance_valid(player) and absf(player.global_position.x-global_position.x)<=SIMULATION_RANGE:
+		# La pinza de la orilla conserva el medio de su centro actual.
+		# Puede salir del agua andando por la pendiente soportada, no
+		# persigue en el aire ni se teletransporta a otro volumen.
+		var coast := get_parent() as CoralStage
+		var candidate: CoralWater = coast.water_at(global_position.x) if coast != null else null
+		water = candidate if candidate != null and candidate.water_column_contains(_source(),1.0) else null
 	if _surface_hunter() and active and entrance_ready:
 		# La cubierta queda entre el pie y la aleta mientras el pez aún
 		# está sumergido. Un pisotón solo existe tras aparecer de verdad.
@@ -106,6 +124,20 @@ func _surface_hunter() -> bool:
 func _reactive_target_allowed(at: Vector2) -> bool:
 	if not super._reactive_target_allowed(at):
 		return false
+	if _v9_ground:
+		# En la rompiente hay continuidad de patas y de visión.
+		# Un crustáceo del fondo sólo combate en su agua; uno de
+		# superficie sólo alcanza el primer calado físicamente visible.
+		var target_water := player.swim_water
+		if target_water == water:
+			return true
+		if is_instance_valid(water) and target_water == null:
+			return _source().y <= water.surface_y()+105.0 and absf(at.y-global_position.y)<128.0
+		if water == null and is_instance_valid(target_water):
+			return at.y <= target_water.surface_y()+112.0 \
+				and absf(global_position.y-target_water.surface_y()) < 112.0 \
+				and (target_water.covers_x(global_position.x-90.0) or target_water.covers_x(global_position.x+90.0))
+		return false
 	if not is_instance_valid(water):
 		return player.swim_water == null
 	if player.swim_water == water:
@@ -121,6 +153,11 @@ func _reactive_line_of_sight(from: Vector2, to: Vector2) -> bool:
 
 func _reactive_body_span() -> Vector2:
 	var span := super._reactive_body_span()
+	if _v9_ground:
+		return span # el suelo real, no el límite X del medio, decide la marcha.
+	if _v9_breach_limits.is_finite():
+		return Vector2(maxf(span.x,_v9_breach_limits.x),
+			maxf(maxf(span.x,_v9_breach_limits.x),minf(span.y,_v9_breach_limits.y)))
 	if not is_instance_valid(water):
 		return span
 	var parent := get_parent() as Node2D
@@ -320,6 +357,8 @@ func reset_awareness()->void:
 	_roll_face=0.0
 	_roll_finished=false
 	_roll_visual_angle=0.0
+	_breach_shift=0.0
+	_breach_rise=0.0
 	if _relief_ground:_bank_pitch=0.0
 	super.reset_awareness()
 
@@ -327,6 +366,8 @@ func reset_awareness()->void:
 func _begin_tell() -> void:
 	_roll_face=0.0
 	_roll_finished=false
+	_breach_shift=0.0
+	_breach_rise=0.0
 	super._begin_tell()
 	_lane_start=Vector2.ZERO
 	_lane_end=Vector2.ZERO
@@ -346,6 +387,8 @@ func _reactive_commit_plan() -> bool:
 			_roll_face=downhill
 			_roll_origin=global_position.x
 			_roll_finished=false
+	if _v9_breach_limits.is_finite():
+		return _plan_open_breach()
 	if not deep_ambush and not swimming_ray:
 		return true
 	_lane_start = _source()
@@ -358,6 +401,40 @@ func _reactive_commit_plan() -> bool:
 	var destination := _water_position(_lane_start + aim - source_offset) + source_offset
 	_lane_end = _clip(_lane_start, destination)
 	return _lane_end.distance_to(_lane_start) >= 28.0
+
+
+# Elegir un arco realmente libre para el cuerpo, con la última posición
+# vista al soltar. El trayecto no se vuelve a calcular durante el salto.
+func _plan_open_breach() -> bool:
+	var start := global_position
+	var gap := _reactive_body_span()
+	var drift := clampf((aimed_at.x-start.x)*1.8,gap.x-position.x,gap.y-position.x)
+	drift=clampf(drift,-145.0,145.0)
+	var rise := clampf(_source().y-aimed_at.y+22.0,105.0,230.0)
+	# Si un tablón corta la diagonal, el pez sólo puede emerger de su
+	# abertura. Nunca atraviesa el tablón ni lo convierte en falso piso.
+	for shift:float in [drift,drift*.5,0.0]:
+		var previous := start
+		var clear := true
+		# Planificar la subida que realmente ofrece la amenaza. Un
+		# bote unilateral puede estar bajo el pez *después* de la
+		# cúspide; el descenso se resuelve por contacto y regreso por
+		# el costado, no cancela una salida válida mirando un cuerpo
+		# móvil como si fuera el techo permanente de una cueva.
+		for i in range(1,6):
+			var u := float(i)*.1
+			var target := start + Vector2(shift*u,-sin(PI*u)*rise)
+			var at := global_transform
+			at.origin=previous
+			if test_move(at,target-previous):
+				clear=false
+				break
+			previous=target
+		if clear:
+			_breach_shift=shift
+			_breach_rise=rise
+			return true
+	return false
 
 
 func _run_strike(delta:float)->void:
@@ -383,6 +460,13 @@ func _recover()->void:
 
 
 func _body_strike(attack: String, u: float, delta: float) -> void:
+	if _v9_breach_limits.is_finite():
+		var before := _source()
+		var target := (get_parent() as Node2D).to_local(takeoff+Vector2(_breach_shift*u,-sin(PI*u)*_breach_rise))
+		_travel_air(target,670.0,delta)
+		if not _struck:
+			_struck=_hit_point(before,_source(),maxf(25.0,_half_width+13.0),_source())
+		return
 	if not deep_ambush and not swimming_ray:
 		super._body_strike(attack, u, delta)
 		return
@@ -528,15 +612,15 @@ func _animate(delta: float) -> void:
 		else:
 			_visual.rotation=_bank_pitch
 		return
-	if not swimming_ray and not deep_ambush:
+	if not swimming_ray and not deep_ambush and not _v9_breach_limits.is_finite():
 		return
 	var motion := velocity
 	if action == Action.TELL and reactive_seen:
 		motion = reactive_last_seen - _source()
-	elif action == Action.STRIKE:
+	elif action == Action.STRIKE and not _v9_breach_limits.is_finite():
 		motion=_lane_end-_lane_start
 	var face := _turn if action in [Action.TELL, Action.STRIKE] else _direction
-	var max_pitch := 0.94 if deep_ambush else 0.53
+	var max_pitch := 0.94 if deep_ambush or _v9_breach_limits.is_finite() else 0.53
 	var pitch := clampf(atan2(motion.y, maxf(22.0, absf(motion.x))), -max_pitch, max_pitch) * face
 	if motion.length_squared() < 36.0: pitch=0.0
 	_bank_pitch = lerpf(_bank_pitch, pitch, 1.0 - exp(-delta * 9.0))

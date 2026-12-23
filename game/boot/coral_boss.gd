@@ -14,7 +14,7 @@ func _build_ui() -> void:
 	var guide_box: Node = _key_hint.get_parent()
 	guide_box.get_child(0).queue_free()
 	var help := Label.new()
-	help.text = "CORAZÁN · CÁMARA SUMERGIDA\nUsa la dirección para nadar y apuntar, Salto para la brazada y la acción de recoger o lanzar. Nada por encima o por debajo de la pinza. Si la campana anuncia una onda profunda y ves el remanso marcado tras una roca, también puedes refugiarte allí. Tras pasar la pinza, nada a la derecha por las flechas de la estela para que el caparazón quede abierto más tiempo. Lanza a la perla cuando se abra el caparazón. Los objetos se reponen y no hay límite de aire."
+	help.text = "CORAZÁN · ROMPIENTES DEL FARO\nSalta las pinzas y las olas bajas desde las cornisas. Si buceas, cambia de altura o busca el remanso tras una roca. Al acabar la cadena, una bomba de bronce ilumina su rueda: bucea hasta ella y usa Acción con las manos libres. La corriente te ayuda a volver a las cornisas. Pisa el puesto de tiro junto a las dos piñas para que Corazán abra la perla. Desde el aire, recoge y lanza a la perla. En la segunda fase se activa la otra rueda. No hay límite de aire y los objetos se reponen."
 	help.text += "\n\n" + _boss_arsenal_help()
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	guide_box.add_child(help)
@@ -60,7 +60,7 @@ func _ready() -> void:
 	boss.health_changed.connect(_boss_health)
 	boss.state_changed.connect(_corazan_state)
 	_boss_health(boss.health, boss.maximum_health)
-	_show_hint("Cámara sumergida · Nada fuera de las franjas; las rocas ofrecen abrigo de las ondas profundas.")
+	_corazan_state(boss.state)
 	_layout_hud()
 
 
@@ -72,16 +72,18 @@ func _boss_health(remaining: int, maximum: int) -> void:
 
 
 func _corazan_state(state: CorazanBoss.State) -> void:
+	# La rueda, las burbujas y la postura de Corazán son los avisos de
+	# juego. No repetir bocadillos ni rótulos de acción sobre la escena.
+	var boss := (stage as CoralBossStage).boss
 	match state:
-		CorazanBoss.State.CLAW_WARNING:
-			_show_hint("Pinza · Sal de la franja. Tras pasar el cangrejo, sigue las flechas de la estela hacia la derecha.")
-		CorazanBoss.State.BELL_WARNING:
-			_show_hint("Onda de presión · Cambia de altura o busca el remanso detrás de la roca.")
+		CorazanBoss.State.VALVE:
+			_boss_bar.accessibility_description = "Acciona la bomba sumergida %d." % boss.combat_phase()
+		CorazanBoss.State.RETURN:
+			_boss_bar.accessibility_description = "Vuelve a la cornisa de las dos piñas para lanzar."
 		CorazanBoss.State.OPEN:
-			if (stage as CoralBossStage).boss.flanked:
-				_show_hint("¡Flanco ganado! La perla queda a la vista más tiempo. Apunta nadando y lanza.")
-			else:
-				_show_hint("Perla expuesta · Apunta nadando y lanza. Si sigue abierta, prueba otro objeto.")
+			_boss_bar.accessibility_description = "Perla abierta. %d impactos restantes." % boss.health
+		_:
+			_boss_bar.accessibility_description = "Corazán. Fase %d, %d impactos restantes." % [boss.combat_phase(), boss.health]
 
 
 func _process(delta: float) -> void:

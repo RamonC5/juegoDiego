@@ -1,0 +1,56 @@
+name: Comparativa de Costa de Coral V9
+# Sólo la rama temporal dedicada a esta revisión o ejecución manual.
+# Los pushes ordinarios a main continúan exclusivamente con APK rápida.
+on:
+  push:
+    branches: [codex/coral-v9-evidencia]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  coral:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          path: propuesta
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 72fd00616ccdef8354930c0565f606fa6b9ed0f3
+          persist-credentials: false
+          path: base
+      - name: Preparar Godot y Xvfb
+        run: |
+          set -euo pipefail
+          v="$(tr -d '\r\n' < propuesta/.godot-version)"
+          archive="Godot_v${v}-stable_linux.x86_64.zip"
+          curl -fsSL --retry 3 "https://github.com/godotengine/godot/releases/download/${v}-stable/$archive" -o "$archive"
+          sha512sum -c propuesta/tools/godot-linux-x86_64.sha512
+          unzip -q "$archive"
+          mv "Godot_v${v}-stable_linux.x86_64" godot
+          cp propuesta/tools/tests/capture_coral_v9_ab.gd base/tools/tests/
+          command -v xvfb-run || (sudo apt-get update && sudo apt-get install -y xvfb)
+      - name: Capturar antes y después en Compatibility
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          set -euo pipefail
+          mkdir -p evidencia/base evidencia/propuesta
+          for rev in base propuesta; do
+            export XDG_DATA_HOME="$(mktemp -d)"
+            ./godot --headless --path "$rev" --import > "evidencia/$rev-import.log" 2>&1
+            xvfb-run -a ./godot --path "$rev" --audio-driver Dummy --rendering-method gl_compatibility \
+              --fixed-fps 30 --script tools/tests/capture_coral_v9_ab.gd -- "$PWD/evidencia/$rev" \
+              2>&1 | tee "evidencia/$rev-capturas.log"
+            test "$(find "evidencia/$rev" -name '*.webp' | wc -l)" -eq 12
+          done
+          if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' evidencia/*.log; then exit 1; fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: coral-v9-capturas-ab
+          path: evidencia
+          retention-days: 30
+          if-no-files-found: error

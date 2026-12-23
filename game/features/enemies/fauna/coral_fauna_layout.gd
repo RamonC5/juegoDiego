@@ -9,6 +9,11 @@ const LAND_SPECIES := ["pinzamarea", "erifaro"]
 
 
 static func prepare(stage: ForestStage) -> void:
+	if stage.has_meta(&"coral_v9_dive_spans"):
+		var mixed: Script = load("res://game/features/enemies/fauna/coral_v9_fauna_sites.gd")
+		if mixed.active(stage):
+			mixed.prepare(stage)
+			return
 	var ocean: Variant = stage.get("ocean_paths")
 	if not ocean is Array or ocean.is_empty():
 		return
