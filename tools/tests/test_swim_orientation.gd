@@ -191,14 +191,16 @@ func _verify_edges(id: String, stage: CoralStage, hero: DiegoPlayer, water: Cora
 	_check(_heading(hero).dot(across) > 0.998 and before.dot(_heading(hero)) > 0.95,
 		id + ": atraviesa ±PI con un giro corto, sin dar una vuelta larga")
 
-	await _start_at(hero, Vector2(at.x, CoralWater.SURFACE + 32.0))
+	await _start_at(hero, Vector2(at.x, CoralWater.SURFACE + DiegoPlayer.SWIM_SURFACE_DRAFT))
 	hero.controls.set_virtual_swim_direction(Vector2.RIGHT)
 	await _step(20)
 	before = _heading(hero)
 	hero.controls.set_virtual_swim_direction(Vector2.ZERO)
 	await _step(20)
-	_check(_heading(hero).dot(before) > 0.999 and absf(hero.position.y - CoralWater.SURFACE - 32.0) < 9.0,
-		id + ": en reposo a flote la corriente no provoca vaivenes de la pose")
+	_check(_heading(hero).dot(before) > 0.999
+		and absf(hero.position.y - CoralWater.SURFACE - DiegoPlayer.SWIM_SURFACE_DRAFT) < 9.0
+		and hero.body_collision.global_position.y > CoralWater.SURFACE + 20.0,
+		id + ": en reposo a flote el centro sigue sumergido y la corriente no provoca vaivenes de la pose")
 
 	await _start_at(hero, at + Vector2(0, 41))
 	hero.controls.set_virtual_swim_direction(Vector2.DOWN)

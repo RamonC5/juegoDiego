@@ -85,6 +85,7 @@ var swim_water: CoralWater
 var _swim_ferry: ForestMovingPlatform
 var _swim_kick_seconds: float
 var _swim_angle: float
+var _swim_visible_angle: float
 var _swim_stroke: float
 var _swim_effort: float
 var _swim_aim := Vector2.RIGHT
@@ -100,6 +101,13 @@ const SWIM_HEADING_DEAD_ZONE := 0.10
 # Punto del pecho de la pose aprobada de caída, en píxeles de escena.
 # Está por encima del origen de los pies; también ancla la mano que lleva objetos.
 const SWIM_PIVOT := Vector2(0, -60)
+# Calado de los pies a flote: el pecho gira en -60 y el centro de la
+# cápsula está en -49. La cabeza puede respirar, pero el torso y las
+# extremidades no pueden avanzar horizontalmente sobre el plano del mar.
+const SWIM_SURFACE_DRAFT := 84.0
+const SWIM_SHALLOW_DRAFT := 12.0
+const SWIM_BEACH_BLEND := 340.0
+const SWIM_CHANNEL_BLEND := 260.0
 const VINE_TOP_MARGIN: float = 48.0
 const VINE_HAND_OFFSET: Vector2 = Vector2(0, -118.56)
 const VINE_SPRITE_GRIP: Vector2 = Vector2(697, 149)
@@ -372,7 +380,10 @@ func _try_swim(delta: float) -> bool:
 			_wade_depth = maxf(_wade_depth, smoothstep(0.0, 72.0, depth))
 		var threshold := 54.0 if shoreline else (4.0 if channel.sealed else 16.0)
 		var is_deep := depth >= threshold
-		var already_wet := swim_water == channel and depth >= (25.0 if shoreline else -28.0)
+		# La brazada puede sacar al jugador de un canal abierto. Desde que
+		# los pies salen del agua no hay retención del estado de natación.
+		var ferry_dive := swim_water == channel and is_instance_valid(_swim_ferry)
+		var already_wet := swim_water == channel and (depth >= (25.0 if shoreline else 0.0) or ferry_dive)
 		if not is_deep and not already_wet and controls.held(&"crouch") and is_on_floor():
 			for index in get_slide_collision_count():
 				var contact := get_slide_collision(index)
@@ -433,6 +444,7 @@ func _swim_step(delta: float) -> void:
 		if is_instance_valid(held_object) or not swim_water.route_wreck_current(global_position - Vector2(0.0, 49.0)):
 			_interact()
 	var top := swim_water.play_surface_y(global_position.x)
+	var float_line := _swim_float_line(swim_water, global_position.x)
 	var floor_y := swim_water.floor_y()
 	var drift := swim_water.current_at(global_position.y, global_position.x)
 	var x := global_position.x - swim_water.global_position.x
@@ -443,7 +455,7 @@ func _swim_step(delta: float) -> void:
 		or (direction.x < -0.25 and swim_water.shore_banks.y > 0.0 and swim_water.width - x < 420.0)
 	var returning_to_beach := (direction.x < -0.25 and swim_water.shore_banks.x > 0.0 and x < 505.0) \
 		or (direction.x > 0.25 and swim_water.shore_banks.y > 0.0 and swim_water.width - x < 505.0)
-	var exit_bank := not swim_water.sealed and approaching_bank and global_position.y <= top + 57.0
+	var exit_bank := not swim_water.sealed and approaching_bank and global_position.y <= top + 105.0
 	var target_y := 0.0
 	var heading := direction
 	if kick:
@@ -458,7 +470,10 @@ func _swim_step(delta: float) -> void:
 	elif direction.y < 0.0:
 		# Arriba llega a la línea del agua sin encadenar saltos involuntarios.
 		# El toque de salto y la ayuda de orilla sí permiten salir del agua.
-		var brake_at_surface := minf(0.0, (top + 12.0 - global_position.y) * 7.0)
+		# La cámara de Corazán ya tenía un límite sumergido correcto.
+		# Conserva allí la misma curva de empuje de la versión anterior.
+		var rise_line := top + 12.0 if swim_water.sealed and swim_water.shore_banks.is_zero_approx() else float_line
+		var brake_at_surface := minf(0.0, (rise_line - global_position.y) * 7.0)
 		target_y = maxf(direction.y * SWIM_RISE, brake_at_surface)
 	elif returning_to_beach and not shore:
 		# Acercarse de lado a playa permite recuperar el fondo sin saltar.
@@ -472,19 +487,36 @@ func _swim_step(delta: float) -> void:
 	elif is_zero_approx(direction.x) and not swim_water.sealed:
 		# En aguas abiertas se flota al soltar. Una cámara cerrada permite
 		# quedarse quieto a media profundidad para preparar un lanzamiento.
-		target_y = clampf((top + 32.0 - global_position.y) * 4.4, -140.0, 95.0)
+		target_y = clampf((top + SWIM_SURFACE_DRAFT - global_position.y) * 4.4, -140.0, 95.0)
 	target_y += swim_water.vertical_current_at(global_position.x, global_position.y)
 	if kick:
 		var from_current := swim_water.wreck_stroke_at(global_position, direction)
 		drift += from_current.x
 		target_y += from_current.y
+	# Cuerpo aún en el bajío o entrando desde la balsa: recuperar el
+	# calado con velocidad, sin trasladar el jugador ni el plano de agua.
+	# Una brazada en un canal abierto es una salida voluntaria al aire.
+	var breach := kick and not swim_water.sealed and not is_instance_valid(_swim_ferry)
+	if not breach and global_position.y < float_line:
+		target_y = maxf(target_y, clampf((float_line - global_position.y) * 7.0, 0.0, 120.0))
+	if is_instance_valid(_swim_ferry):
+		target_y = maxf(150.0, target_y)
 	velocity.x = move_toward(velocity.x, direction.x * SWIM_HORIZONTAL + drift, 940.0 * delta)
 	velocity.y = move_toward(velocity.y, target_y, 1160.0 * delta)
+	if not breach:
+		# Limitar únicamente el impulso hacia arriba; no hay pared sólida
+		# nueva, ni salto de posición cuando aún falta profundidad.
+		velocity.y = maxf(velocity.y, minf(0.0, float_line - global_position.y) / delta)
 	if swim_water.sealed:
-		var ceiling := top + (16.0 if not is_zero_approx(swim_water.shore_banks.length_squared()) else 96.0)
-		velocity.y = clampf(velocity.y, minf(0, ceiling - global_position.y) / delta,
-			maxf(0, floor_y - 4.0 - global_position.y) / delta)
+		velocity.y = minf(velocity.y, maxf(0, floor_y - 4.0 - global_position.y) / delta)
 	move_and_slide()
+	# El mismo fotograma en que emerge recupera cápsula/pose y acciones
+	# terrestres. La gravedad del siguiente paso resuelve el salto real.
+	if not swim_water.covers_x(global_position.x) or (not is_instance_valid(_swim_ferry) \
+			and global_position.y < swim_water.play_surface_y(global_position.x)):
+		_leave_water()
+		_update_animation()
+		return
 	if direction.length() >= SWIM_HEADING_DEAD_ZONE:
 		_swim_aim = direction.normalized()
 	if _action == &"throw":
@@ -498,7 +530,25 @@ func _swim_step(delta: float) -> void:
 	var pose: StringName = &"carry_idle" if is_instance_valid(held_object) else &"fall"
 	_play(pose if _action.is_empty() else _action)
 	_update_swim_pose(heading, delta)
-	sprite.speed_scale = 0.65 if _action.is_empty() else 1.0
+	if not swim_rig.visible and _action.is_empty():
+		# La transición por poca profundidad sigue siendo un paso sobre la
+		# arena (o salto/caída); no congelar una pose aérea sobre el apoyo.
+		_update_animation()
+	else:
+		sprite.speed_scale = 0.65 if _action.is_empty() else 1.0
+
+
+## La cámara sellada de Corazán conserva su límite. En la costa el calado
+## se suaviza únicamente en los últimos metros de la arena, de forma que
+## el retorno a pie y la entrada gradual mantienen sus colisiones reales.
+func _swim_float_line(water: CoralWater, world_x: float) -> float:
+	var top := water.play_surface_y(world_x)
+	if water.sealed and water.shore_banks.is_zero_approx():
+		return top + 96.0
+	var blend := SWIM_BEACH_BLEND if water.sealed else SWIM_CHANNEL_BLEND
+	var draft := lerpf(SWIM_SHALLOW_DRAFT, SWIM_SURFACE_DRAFT,
+		smoothstep(0.0, blend, water.shore_distance(world_x)))
+	return top + draft
 
 
 ## Solo usa la malla de Diego y su material. La cápsula y los sensores
@@ -553,28 +603,45 @@ func _update_swim_pose(heading: Vector2, delta: float) -> void:
 		# Flotabilidad fuerte: cabeza arriba. Corrientes o ruido horizontal a
 		# baja velocidad no cambian la mirada al soltar el pulgar.
 		_swim_angle = rotate_toward(_swim_angle, 0.0, SWIM_TURN_SPEED * delta)
-	var head := Vector2.UP.rotated(_swim_angle)
+	var depth := global_position.y - swim_water.play_surface_y(global_position.x)
+	# Mientras solo están mojadas las piernas, Diego mantiene el tronco
+	# erguido. El giro de 360° entra de forma progresiva con la inmersión;
+	# no se ve una figura horizontal flotando en el aire sobre la orilla.
+	var turn := smoothstep(44.0, SWIM_SURFACE_DRAFT - 2.0, depth)
+	var desired_angle := lerp_angle(0.0, _swim_angle, turn)
+	if turn >= 1.0:
+		_swim_visible_angle = rotate_toward(_swim_visible_angle, desired_angle, SWIM_TURN_SPEED * delta)
+	else:
+		# La interpolación desde arriba cambia de rama al cruzar ±PI.
+		# En poca profundidad no espejar o girar instantáneamente la pose:
+		# volver por el arco erguido, a la velocidad normal de giro.
+		_swim_visible_angle = move_toward(wrapf(_swim_visible_angle, -PI, PI),
+			desired_angle, SWIM_TURN_SPEED * delta)
+	var visible_angle := _swim_visible_angle
+	if depth < 44.0:
+		visible_angle = 0.0
+		_swim_visible_angle = 0.0
+	var head := Vector2.UP.rotated(visible_angle)
 	if absf(head.x) > 0.20:
 		# Espejar el arte antes de girar conserva la misma postura natural
 		# en ambos sentidos. Cerca de la vertical se conserva el último lado.
 		facing = signf(head.x)
+	elif turn < 0.5 and absf(heading.x) > 0.1:
+		facing = signf(heading.x)
 	_swim_effort = move_toward(_swim_effort, effort, delta * (3.4 if effort > _swim_effort else 1.9))
 	_swim_stroke = fposmod(_swim_stroke + delta * lerpf(2.1, 7.3, _swim_effort), TAU)
-	var pose := Transform2D(_swim_angle, Vector2(facing, 1.0), 0.0, Vector2.ZERO)
+	var pose := Transform2D(visible_angle, Vector2(facing, 1.0), 0.0, Vector2.ZERO)
 	pose.origin = SWIM_PIVOT - pose.basis_xform(SWIM_PIVOT)
 	# Facing contiene solo dibujo y mano; cuerpo, pisotón y sensor no giran.
 	facing_node.transform = pose
 	# Las animaciones de lanzar, recoger y daño conservan todos sus fotogramas
 	# y marcadores. Las brazadas actúan en nado normal, también con un objeto.
-	var rig_active := _action.is_empty()
+	var rig_active := _action.is_empty() and depth >= 44.0
 	sprite.visible = not rig_active
 	swim_rig.visible = rig_active
 	if rig_active:
 		var carrying := is_instance_valid(held_object)
-		var immersion := 0.0
-		if is_instance_valid(swim_water):
-			var depth := global_position.y - 54.0 - swim_water.play_surface_y(global_position.x)
-			immersion = smoothstep(0.0, 490.0, depth)
+		var immersion := smoothstep(0.0, 490.0, depth - 54.0)
 		swim_rig.show_pose(_swim_stroke, _swim_effort, carrying, sprite.material, immersion, reduced_actor_motion)
 		hand.position = swim_rig.grip_position if carrying else _standing_hand_position
 	else:
@@ -593,6 +660,7 @@ func _leave_water() -> void:
 	controls.swimming = false
 	_swim_kick_seconds = 0.0
 	_swim_angle = 0.0
+	_swim_visible_angle = 0.0
 	_swim_stroke = 0.0
 	_swim_effort = 0.0
 	swim_rig.hide()

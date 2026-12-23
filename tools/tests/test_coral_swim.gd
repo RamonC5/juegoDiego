@@ -33,8 +33,9 @@ func _run() -> void:
 		hero.respawn(Vector2(key_x + 42.0, CoralWater.SURFACE + 23.0))
 		await step(48)
 		check(hero.swim_water == water and not key.taken and hero.health == hero.maximum_health
-				and hero.position.y < CoralWater.SURFACE + 62.0,
-			"2-%d: flotar no recoge la llave ni quita vidas" % number)
+				and absf(hero.position.y - CoralWater.SURFACE - DiegoPlayer.SWIM_SURFACE_DRAFT) < 10.0
+				and hero.body_collision.global_position.y > CoralWater.SURFACE + 20.0,
+				"2-%d: flotar sumerge el centro del cuerpo sin recoger la llave ni quitar vidas" % number)
 		if number == 2:
 			check(water.current_at(CoralWater.SURFACE) < 0 and water.current_at(CoralWater.FLOOR) > 0,
 				"2-2: corriente opuesta arriba y abajo")

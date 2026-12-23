@@ -236,6 +236,20 @@ jobs:
           python3 .agents/skills/crear-dinamicas-salto-heroes/scripts/validar_dinamicas.py --actual \
             docs/niveles/world_01_level_03.json docs/niveles/world_02_level_01.json docs/niveles/world_02_level_02.json
 
+      - name: Comprobar inmersión y contornos físicos de Coral a 30 y 60 FPS
+        shell: bash
+        run: |
+          set -euo pipefail
+          for fps in 30 60; do
+            for suite in test_coral_surface_integrity test_coral_contour_contract; do
+              export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/coral-superficie.XXXXXX")"
+              log=".godot-logs/$suite-$fps.log"
+              CORAL_SURFACE_RATE="$fps" timeout 230s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
+                --script "tools/tests/$suite.gd" 2>&1 | tee "$log"
+              if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
+            done
+          done
+
       - name: Comprobar la cámara y la sombra en terreno real a 30 y 60 FPS
         shell: bash
         run: |
