@@ -128,10 +128,7 @@ func _run() -> void:
 		hero.respawn(stage.DEFINITION.goal - Vector2(20, 0))
 		await step(25)
 		check(stage.completed and LevelProgress.new(storage + ".progress").is_completed(expected), "La meta guarda la victoria independiente de %s" % expected)
-		await preload("res://tools/tests/audio_cleanup.gd").flush(self)
-		main.queue_free()
-		paused = false
-		await step(5)
+		await preload("res://tools/tests/audio_cleanup.gd").retire_scene(self, main)
 	for path in scratch_paths:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(path)

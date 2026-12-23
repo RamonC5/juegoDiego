@@ -137,12 +137,7 @@ func _run() -> void:
 
 
 func _close_scene() -> void:
-	await CLEANUP.flush(self)
-	main.process_mode = Node.PROCESS_MODE_DISABLED
-	current_scene = null
-	main.queue_free()
-	await process_frame
-	await step(2)
+	await CLEANUP.retire_scene(self, main)
 
 
 func _health_change(health: int) -> void:

@@ -424,14 +424,7 @@ func _run() -> void:
 				var hero_screen_height := _screen(hero.position).distance_to(_screen(hero.position - Vector2(0,104.0)))
 				_check(absf(game._camera.position.x - expected_x) <= 1.0 and hero_screen_height >= (50.0 if size.y == 360 else 90.0),
 					"seguimiento X compartido sin giro brusco ni actor diminuto (%.1f px lógicos)" % hero_screen_height)
-				game.process_mode = Node.PROCESS_MODE_DISABLED
-				_stop_positional_audio(game)
-				await CLEANUP.flush(self)
-				current_scene = null
-				game.queue_free()
-				await process_frame
-				await physics_frame
-				await physics_frame
+				await CLEANUP.retire_scene(self, game)
 	for suffix in ["", ".bak", ".tmp", ".collection", ".collection.bak", ".collection.tmp"]:
 		if FileAccess.file_exists(scratch + suffix):
 			DirAccess.remove_absolute(scratch + suffix)
