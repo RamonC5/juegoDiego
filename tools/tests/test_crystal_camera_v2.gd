@@ -119,7 +119,13 @@ func _screen(at: Vector2) -> Vector2:
 
 func _visible(at: Vector2) -> bool:
 	var p := _screen(at)
-	return root.get_visible_rect().grow(-5.0).has_point(p) and not game._top_panel.get_global_rect().has_point(p)
+	if not root.get_visible_rect().grow(-5.0).has_point(p) or game._top_panel.get_global_rect().has_point(p):
+		return false
+	if game._reward_toast.visible and game._reward_toast.get_global_rect().has_point(p):
+		return false
+	if is_instance_valid(game._story_trail) and game._story_trail.notice_rect().has_point(p):
+		return false
+	return true
 
 func _hero_visible() -> bool:
 	return _visible(hero.position+Vector2(0,-95)) and _visible(hero.position)
@@ -247,7 +253,12 @@ func _geode_case(phase:int) -> void:
 		if is_instance_valid(preview):
 			for p in preview.get("cue_points"):
 				selected+=1
-				visible+=int(_visible(p))
+				var free:bool=_visible(p)
+				if pad.visible and game.settings.show_touch:
+					free=free and not pad.control_rect(&"jump").has_point(_screen(p)) and not pad.control_rect(&"action").has_point(_screen(p))
+				visible+=int(free)
+				if not free:
+					print("FIGURA TAPADA ",_tag," ",p," pantalla=",_screen(p)," aviso=",game._reward_toast.get_global_rect())
 		_check(selected>0 and visible==selected,"figuras de próxima recepción legibles en el marco")
 	if _take_capture:
 		await _capture("%s-geoda"%_tag.replace(" ","-"))
@@ -293,9 +304,8 @@ func _run() -> void:
 				_tag="5-%d %dx%d %s"%[phase,size.x,size.y,mode]
 				_take_capture=mode=="normal"
 				await _ticks(15)
-				# Apartar únicamente los avisos introductorios de prueba de cámara:
-				# siguen presentes durante las pruebas de recorrido real.
-				game._reward_toast.hide()
+				if root.size.y<440:
+					_check(game._reward_toast.mouse_filter==Control.MOUSE_FILTER_IGNORE and not pad.excluded_controls.has(game._reward_toast),"aviso compacto no roba gesto")
 				await _ground_case(phase)
 				await _shore_case(phase)
 				await _geode_case(phase)

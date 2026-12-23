@@ -12,6 +12,8 @@ var _crystal_pause_minflags: int
 var _crystal_deferred_reward := false
 var _crystal_pause_clue: Label
 var _crystal_last_clue := ""
+var _crystal_toast_passive := false
+var _crystal_puzzle_notice := false
 
 func _create_stage() -> ForestStage:
 	return CampaignStage.new()
@@ -39,6 +41,29 @@ func _update_camera(delta: float) -> void:
 		_top_panel.get_global_rect().end.y,delta,settings.menu_reduced_motion,reset), -170.0,1020.0)
 	_crystal_last_position = player.position
 	_crystal_last_view = view
+
+func _crystal_side_notices() -> bool:
+	return get_viewport_rect().size.y<440.0 or _crystal_puzzle_notice
+
+func _process(delta:float) -> void:
+	super._process(delta)
+	if not is_instance_valid(_crystal_camera_preview):
+		return
+	var puzzle := is_instance_valid(_crystal_camera_preview.active_mechanism) and not _crystal_camera_preview.cue_points.is_empty()
+	if puzzle!=_crystal_puzzle_notice:
+		_crystal_puzzle_notice=puzzle
+		_layout_reward_toast()
+		_crystal_refresh_story_slot()
+		if not _crystal_side_notices() and is_instance_valid(_story_trail) and _story_notice_visible:
+			var banner: CanvasLayer = _story_trail.get("_banner")
+			if is_instance_valid(banner):
+				banner.call("_layout")
+	if _crystal_side_notices() and is_instance_valid(_reward_toast) and _reward_toast.visible:
+		_crystal_keep_notice_clear(_reward_toast)
+	if _crystal_side_notices() and _story_notice_visible and is_instance_valid(_story_trail):
+		var banner:CanvasLayer=_story_trail.get("_banner")
+		if is_instance_valid(banner):
+			_crystal_keep_notice_clear(banner.get("panel"))
 
 func _build_ui() -> void:
 	super._build_ui()
@@ -172,7 +197,7 @@ func _on_reward_unlocked(id: String) -> void:
 	# En 640×360 no hay un segundo carril para los dos avisos. Reusar
 	# la retención del aviso introductorio mientras habla Tuti. El
 	# premio se encola sin perder su texto ni su tiempo de lectura.
-	var wait_for_story := get_viewport_rect().size.y < 440.0 and _story_notice_visible
+	var wait_for_story := _crystal_side_notices() and _story_notice_visible
 	if wait_for_story and _crystal_deferred_reward:
 		_intro_toast = false
 	super._on_reward_unlocked(id)
@@ -183,7 +208,7 @@ func _on_reward_unlocked(id: String) -> void:
 
 
 func _on_story_notice_visibility(visible: bool) -> void:
-	var small := get_viewport_rect().size.y < 440.0
+	var small := _crystal_side_notices()
 	if _crystal_deferred_reward and (not visible or not small):
 		_crystal_deferred_reward = false
 		_intro_toast = false
@@ -196,7 +221,7 @@ func _on_story_notice_visibility(visible: bool) -> void:
 
 
 func _crystal_story_below_hud() -> void:
-	if not is_instance_valid(_story_trail) or not _story_notice_visible or get_viewport_rect().size.y >= 440.0:
+	if not is_instance_valid(_story_trail) or not _story_notice_visible or not _crystal_side_notices():
 		return
 	var banner: CanvasLayer = _story_trail.get("_banner")
 	if not is_instance_valid(banner):
@@ -210,7 +235,7 @@ func _crystal_story_below_hud() -> void:
 	var line: Label = banner.get("line_label")
 	if is_instance_valid(title) and is_instance_valid(line):
 		panel.size.x = _crystal_notice_width()
-		panel.position.x = _crystal_notice_x(panel.size.x)
+		panel.position.x = _crystal_notice_x(panel.size.x,panel.size.y,panel.position.y)
 		var text_width := panel.size.x - 34.0
 		title.add_theme_font_size_override("font_size", 19)
 		line.add_theme_font_size_override("font_size", 17)
@@ -236,23 +261,117 @@ func _layout_reward_toast() -> void:
 	if not is_instance_valid(_reward_toast) or not is_instance_valid(_top_panel):
 		return
 	var small := get_viewport_rect().size.y < 440.0
+	# Incluso fuera de una geoda, la tarjeta alta podía absorber el
+	# pulgar en cada uno de los seis nuevos recorridos y al empezar.
+	# La navegación compacta completa de Cristal usa aviso informativo.
+	var compact_play := _crystal_side_notices()
+	_crystal_update_notice_interaction(compact_play)
 	_reward_toast.add_theme_font_size_override("font_size", 17 if small else 20)
-	if small:
-		# La banda de ancho completo tapa la cabeza en un lienzo de 360px.
+	# El mismo texto completo sigue en accesibilidad y ayuda de ratón.
+	# Solo en la lectura muy compacta se presenta el nombre esencial:
+	# el antiguo párrafo de 100px ocupaba el comienzo del arrastre y
+	# podía abrir Colección en la mitad de Acción al invertir manos.
+	var full := _reward_toast.accessibility_name
+	if not full.is_empty():
+		_reward_toast.text = _crystal_short_notice(full) if compact_play else full
+		_reward_toast.tooltip_text = full
+	var short_notice := not full.is_empty() and _reward_toast.text != full
+	if _crystal_side_notices():
+		# La banda completa tapa la cabeza o una fuente alta de una geoda.
 		# El mismo mensaje sigue siendo un botón de colección; usar una
 		# banda lateral lejos de Diego y conservar el centro jugable.
 		var width := _crystal_notice_width()
-		_reward_toast.position = Vector2(_crystal_notice_x(width), _top_panel.get_global_rect().end.y + 12.0)
-		_reward_toast.size = Vector2(width, 72.0)
+		_reward_toast.size = Vector2(width, 58.0 if short_notice else 72.0)
+		var y := _top_panel.get_global_rect().end.y + 12.0
+		_reward_toast.position = Vector2(_crystal_notice_x(width, _reward_toast.size.y, y), y)
+
+
+func _crystal_short_notice(full: String) -> String:
+	if full.begins_with("Reúne 12 coleccionables"):
+		return "Pañuelo: 12 piezas · Colección"
+	if full.begins_with("¡Traje ") and full.contains(" desbloqueado! ") and full.ends_with(" · Ver colección"):
+		var name := full.get_slice(" desbloqueado! ", 1).trim_suffix(" · Ver colección")
+		return "¡%s! · Colección" % name
+	if full.begins_with("¡") and full.ends_with(" · Toca para ver tu colección"):
+		return full.trim_suffix(" · Toca para ver tu colección") + " · Colección"
+	# Un error de guardado y cualquier aviso imprevisto no se abrevian.
+	return full
+
+
+func _crystal_update_notice_interaction(passive: bool) -> void:
+	if _crystal_toast_passive == passive or not is_instance_valid(touch):
+		return
+	_crystal_toast_passive = passive
+	# En una pantalla lógica estrecha el aviso es informativo durante
+	# las tres aventuras de Cristal, también en pasillos y cornisas. Los
+	# dos accesos inequívocos a Colección (arriba y pausa) siguen
+	# presentes. Pasar por él no roba un gesto; al ampliar el lienzo
+	# vuelve a ser el botón original.
+	if passive:
+		_reward_toast.release_focus()
+		_reward_toast.focus_mode = Control.FOCUS_NONE
+		_reward_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_reward_toast.accessibility_description = "Aviso informativo. Abre Colección desde el botón superior o en pausa."
+		_reward_toast.accessibility_live = AccessibilityServer.LIVE_POLITE
+		touch.excluded_controls.erase(_reward_toast)
+	else:
+		_reward_toast.focus_mode = Control.FOCUS_ALL
+		_reward_toast.mouse_filter = Control.MOUSE_FILTER_STOP
+		_reward_toast.accessibility_description = ""
+		_reward_toast.accessibility_live = AccessibilityServer.LIVE_OFF
+		if not touch.excluded_controls.has(_reward_toast):
+			touch.excluded_controls.append(_reward_toast)
 
 
 func _crystal_notice_width() -> float:
-	return minf(320.0, get_viewport_rect().size.x * 0.42)
+	return minf(320.0, get_viewport_rect().size.x * (0.34 if get_viewport_rect().size.y < 440.0 else 0.42))
 
 
-func _crystal_notice_x(width: float) -> float:
+func _crystal_notice_score(candidate: Rect2) -> float:
+	var score := 0.0
+	if is_instance_valid(player) and is_instance_valid(_camera):
+		var at := player.get_global_transform_with_canvas().origin
+		var silhouette := Rect2(at - Vector2(28.0, 108.0) * _camera.zoom.x, Vector2(56.0, 112.0) * _camera.zoom.x)
+		if candidate.grow(6.0).intersects(silhouette):
+			score += 100.0
+	if is_instance_valid(_crystal_camera_preview):
+		for point in _crystal_camera_preview.cue_points + _crystal_camera_preview.support_points:
+			var at: Vector2 = stage.get_global_transform_with_canvas() * point
+			var radius := 24.0
+			var visible_radius := radius * _camera.zoom.x
+			var part := Rect2(at - Vector2.ONE * visible_radius, Vector2.ONE * visible_radius * 2.0)
+			if candidate.grow(4.0).intersects(part):
+				score += 8.0
+	return score
+
+
+func _crystal_notice_x(width: float, height: float = 124.0, y: float = -1.0) -> float:
 	var view := get_viewport_rect()
-	var at := view.get_center().x
+	var at := view.get_center()
 	if is_instance_valid(player):
-		at = player.get_global_transform_with_canvas().origin.x
-	return view.position.x + 16.0 if at > view.get_center().x else view.end.x - width - 16.0
+		at = player.get_global_transform_with_canvas().origin
+	var left := view.position.x + 16.0
+	var right := view.end.x - width - 16.0
+	if y < 0.0:
+		y = _top_panel.get_global_rect().end.y + 12.0
+	var left_score := _crystal_notice_score(Rect2(Vector2(left,y),Vector2(width,height)))
+	var right_score := _crystal_notice_score(Rect2(Vector2(right,y),Vector2(width,height)))
+	if not is_equal_approx(left_score,right_score):
+		return left if left_score < right_score else right
+	return left if at.x > view.get_center().x else right
+
+
+func _crystal_keep_notice_clear(panel: Control) -> void:
+	if not is_instance_valid(panel) or not panel.visible:
+		return
+	var actual := panel.get_global_rect()
+	var score := _crystal_notice_score(actual)
+	if score <= 0.0:
+		return
+	var alternate := _crystal_notice_x(actual.size.x, actual.size.y, actual.position.y)
+	var candidate := Rect2(Vector2(alternate, actual.position.y), actual.size)
+	# Solo cambiar de carril si despeja un punto real. En un lienzo
+	# estrecho, al subir la lente puede entrar una fuente que antes
+	# estaba fuera del encuadre; la banda no debe taparla después.
+	if _crystal_notice_score(candidate) < score:
+		panel.position.x = alternate
