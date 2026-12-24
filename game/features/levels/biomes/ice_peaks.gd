@@ -10,6 +10,10 @@ const ALCOVE := preload("res://game/features/levels/biomes/ice_icicle_alcove.gd"
 const CORNICE := preload("res://game/features/levels/biomes/ice_cracking_cornice.gd")
 const CHOICE_CREST := preload("res://game/features/levels/biomes/ice_choice_crest.gd")
 const SHELTER_CROSSING := preload("res://game/features/levels/biomes/ice_sheltered_crossing.gd")
+const GLACIAL_FORK := preload("res://game/features/levels/biomes/ice_glacial_fork.gd")
+const FORK_SITES := [[Vector2(3380,4250),Vector2(16560,17680)],
+	[Vector2(3900,4510),Vector2(16050,16920)],
+	[Vector2(4240,4930),Vector2(19870,20510)]]
 const GLAZE_SEGMENT := 410.0
 const GLAZE_SECTOR := 1024.0
 # Coordenadas de autoría, no del mapa después de compactar. Los seis
@@ -24,6 +28,7 @@ const PHASE_HELP := [
 var stage: ForestStage
 var regions: Array[Rect2] = []
 var snow_bays: Array[Rect2] = []
+var forks: Array[GLACIAL_FORK] = []
 var bank: ICE_BANK
 var descents: Array[DESCENT] = []
 var alcoves: Array[ALCOVE] = []
@@ -84,6 +89,7 @@ static func install(target: ForestStage) -> void:
 	course.add_child(course.bank)
 	course._build_descents()
 	course._build_phase_features(layout.level_number)
+	course._build_forks(layout.level_number)
 
 
 func _build_descents() -> void:
@@ -168,6 +174,41 @@ func _build_phase_features(number: int) -> void:
 			cornice.configure(stage, descent.position, descent.jump_gaps[0], index == 0, descent, index == 2)
 			add_child(cornice)
 			cornices.append(cornice)
+
+
+func _build_forks(number: int) -> void:
+	var descriptions: Array[Dictionary] = []
+	for i in FORK_SITES[number - 1].size():
+		var extent: Vector2 = FORK_SITES[number - 1][i]
+		var fork := GLACIAL_FORK.new()
+		fork.name = "EspolonesGlaciares%d" % (i + 1)
+		fork.configure(stage, number, i, extent.x, extent.y, number == 3 and i == 0)
+		add_child(fork)
+		forks.append(fork)
+		descriptions.append(fork.describe())
+	stage.set_meta(&"campaign_forks_v1", descriptions)
+	_place_fork_prizes.call_deferred()
+
+
+func _place_fork_prizes() -> void:
+	# La distribución general ya eligió sus IDs históricos: mover solo
+	# una pieza de derrape de la ventana local evita reasignar los premios
+	# de cresta, refugio, llave, etc. que pertenecen a los mecanismos previos.
+	for fork in forks:
+		var at: Vector2 = fork.position + fork.profiles[1][1] - Vector2(0, 46)
+		var nearest: ForestCollectible
+		var distance := INF
+		for prize in stage.collectibles:
+			if prize.position.x < fork.start.x or prize.position.x > fork.merge.x \
+					or prize.get_meta(&"route_pickup", "") != "derrape":
+				continue
+			var d := absf(prize.position.x - at.x)
+			if d < distance:
+				distance = d
+				nearest = prize
+		if is_instance_valid(nearest):
+			nearest.position = at
+			nearest.set_meta(&"route_pickup", "espolón de hielo")
 
 
 func _install_choice_crest() -> void:
@@ -287,6 +328,12 @@ func _physics_process(delta: float) -> void:
 	player.ice_rink_active = sliding
 	if sliding and player.controls.enabled:
 		bank.accelerate_descent(player, delta)
+		for fork in forks:
+			if fork.contact_index(player) >= 0:
+				var upper_grade := fork.slope_at(player.global_position)
+				if upper_grade != Vector2.INF:
+					fork.push_downhill(player, upper_grade.y, delta)
+				break
 		if choice_crest != null:
 			var grade := choice_crest.slope_at(player.global_position)
 			if grade != Vector2.INF:
@@ -317,6 +364,9 @@ func _region_at(feet: Vector2) -> bool:
 	if snow_at(feet):
 		return false
 	var world_feet := stage.to_global(feet)
+	for fork in forks:
+		if is_instance_valid(_hero) and _hero.is_on_floor() and fork.slope_at(world_feet) != Vector2.INF:
+			return true
 	if choice_crest != null:
 		if choice_crest.rough_at(world_feet):
 			return false
