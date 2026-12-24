@@ -32,7 +32,7 @@ func setup(level: ForestStage) -> void:
 	for node in stage.get_children():
 		_register(node)
 	for enemy in stage.enemies:
-		if enemy.has_method(&"sky_falling_threat_rect"):
+		if enemy.has_method(&"is_nimbon") and enemy.call(&"is_nimbon") and enemy.has_method(&"sky_falling_threat_rect"):
 			_falling_actors.append(enemy)
 	if is_instance_valid(course):
 		for node in course.get_children():
