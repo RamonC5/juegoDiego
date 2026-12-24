@@ -40,7 +40,7 @@ var _base_ramon := Vector2.ZERO
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = true
-	accessibility_name = "Diego lleva el farol y corre junto a Ramón. Sobre los ocho mundos recuerda a su abuela Tuti."
+	accessibility_name = "Diego salta alegremente junto a Ramón y al farol. Sobre los ocho mundos recuerda a su abuela Tuti."
 	ocean = _layer(OCEAN, "Archipielago")
 	var mat := ShaderMaterial.new()
 	mat.shader = EDGE_SHADER
@@ -79,7 +79,7 @@ func _ready() -> void:
 		ramon.add_child(chunk)
 		_rig.append(material)
 	diego = AnimatedSprite2D.new()
-	diego.name = "DiegoConFarol"
+	diego.name = "DiegoAventura"
 	diego.sprite_frames = FRAMES
 	diego.centered = false
 	diego.offset = Vector2(-512,-906)
@@ -89,9 +89,15 @@ func _ready() -> void:
 	diego.material = actor_mat
 	add_child(diego)
 	lamp = Sprite2D.new()
-	lamp.texture = MARK.texture_for(MARK.Kind.LANTERN)
+	var post:=AtlasTexture.new()
+	post.atlas=PROPS
+	post.region=Rect2(752,650,454,594)
+	post.filter_clip=true
+	lamp.texture=post
 	lamp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	lamp.material=actor_mat
 	add_child(lamp)
+	move_child(lamp,ramon.get_index())
 	_shadow = _gradient(Color("112826a0"), Color.TRANSPARENT, true)
 
 	_shade = _gradient(Color("142e39bb"),Color.TRANSPARENT,false)
@@ -177,10 +183,10 @@ func _arrange()->void:
 	_glow.position=tuti.position+tuti.size*Vector2(0.5,0.35)-_glow.size*0.5
 	# El mismo ciclo de poses de Diego y rig articulado de Ramón del juego,
 	# con cámara y apoyo independientes. No se modifica la física de juego.
-	var hero_h:=h*0.38
-	var ramon_h:=h*0.43
-	var hero_x:=safe.position.x+w*(0.62+0.037*k)
-	var ramon_x:=safe.position.x+w*(0.42+0.037*k)
+	var hero_h:=h*0.45
+	var ramon_h:=h*0.41
+	var hero_x:=safe.position.x+w*(0.68+0.025*k)
+	var ramon_x:=safe.position.x+w*(0.42+0.030*k)
 	_base_hero=Vector2(hero_x,_ground_y(hero_x))
 	_base_ramon=Vector2(ramon_x,_ground_y(ramon_x))
 	ramon.scale=Vector2.ONE*(ramon_h/1258.0)
@@ -195,21 +201,45 @@ func _arrange()->void:
 		m.set_shader_parameter("right_step",leg_b)
 		m.set_shader_parameter("run_swing",sin(cycle*TAU)*0.17 if running else 0.0)
 		m.set_shader_parameter("bounce",-12.0*absf(sin(cycle*TAU)) if running else 0.0)
-	# Se usan poses reales de transporte, no se deforma el dibujo del niño.
-	var pose:=&"carry_run" if running else &"carry_idle"
+	# Pose de portada tridimensional expresiva: salto abierto, con pie adelantado.
+	# La altura usa una parábola de duración limitada, con caída, aterrizaje y saludo.
+	# Se conservan el atlas y raíz comunes: no estirar, recentrar ni agrandar cada pose.
+	var t:=fposmod(clock+0.10,4.0)
+	var pose:=&"jump_up"
+	var index:=0
+	var lift:=0.0
+	# La altura se adapta a la caja reservada del logotipo sin cortar el arco.
+	var jump_height:=minf(h*0.055,maxf(0.0,_base_hero.y-(safe.position.y+h*0.282)-hero_h))
+	if reduced_motion:
+		# Fotograma editorial estable del salto (sombra sigue en el suelo).
+		lift=jump_height
+	elif t<1.10:
+		var u:=t/1.10
+		lift=jump_height*4.0*u*(1.0-u)
+		if u>=0.85:
+			pose=&"fall"
+			index=0
+	elif t<1.30:
+		pose=&"land"
+	elif t<3.80:
+		pose=&"victory"
+		index=1 if t<2.1 else 3
+	else:
+		pose=&"land"
 	diego.animation=pose
-	var count:=FRAMES.get_frame_count(pose)
-	diego.set_frame_and_progress(int(clock*10.0)%count if running else 0,0.0)
+	diego.set_frame_and_progress(mini(index,FRAMES.get_frame_count(pose)-1),0.0)
 	diego.pause()
 	var atlas:AtlasTexture=FRAMES.get_frame_texture(pose,diego.frame)
-	var factor:=hero_h/atlas.region.size.y
-	# Un pequeño impulso durante la carrera deja el suelo visible bajo el cuerpo.
-	var lift:=h*0.028*pow(maxf(0.0,sin(clock*TAU/4.0)),3.0) if running else 0.0
+	var factor:=hero_h/574.0
 	diego.scale=Vector2.ONE*factor
 	diego.position=_base_hero-Vector2(0,lift)
 	hero_rect=Rect2(diego.position+(atlas.margin.position+diego.offset)*factor,atlas.region.size*factor)
-	lamp.scale=Vector2.ONE*(hero_h*0.25/lamp.texture.get_width())
-	lamp.position=Vector2(hero_rect.end.x-hero_rect.size.x*0.18,hero_rect.position.y+hero_rect.size.y*0.43)
+	# El farol permanece como motivo narrativo real, en su poste original anclado,
+	# en vez de añadirlo a una mano cerrada de una pose de salto.
+	var post_h:=h*0.30
+	lamp.scale=Vector2.ONE*(post_h/lamp.texture.get_height())
+	var post_x:=safe.position.x+w*0.88
+	lamp.position=Vector2(post_x,_ground_y(post_x)-post_h*0.48)
 	lantern_rect=Rect2(lamp.position-lamp.texture.get_size()*lamp.scale*0.5,lamp.texture.get_size()*lamp.scale)
 	_ground.queue_redraw()
 	queue_redraw()

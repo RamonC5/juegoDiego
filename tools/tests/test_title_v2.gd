@@ -57,20 +57,26 @@ func _run()->void:
 		var frames_seen:Dictionary={}
 		var valid_poses:=true
 		var support:=true
+		var title_clear:=true
 		var previous:Vector2=cover.diego.position
 		var continuity:=true
 		# Muestrear un ciclo de 16 segundos a paso 1/60 sin carga de niveles.
 		for tick in range(961):
 			cover.clock=fposmod(tick/60.0,16.0)
 			cover._arrange()
-			frames_seen[cover.diego.frame]=true
+			frames_seen["%s:%d"%[cover.diego.animation,cover.diego.frame]]=true
 			valid_poses=valid_poses and title._safe.encloses(cover.hero_rect) and title._safe.encloses(cover.ramon_rect) and title._safe.encloses(cover.tuti_rect)
+			title_clear=title_clear and not cover.hero_rect.intersects(title._hero_title.get_global_rect().grow(-2.0))
 			support=support and is_equal_approx(cover._base_ramon.y,cover._ground_y(cover._base_ramon.x)) and is_equal_approx(cover._base_hero.y,cover._ground_y(cover._base_hero.x))
 			if tick>0: continuity=continuity and previous.distance_to(cover.diego.position)<4.0
 			previous=cover.diego.position
-		check(frames_seen.size()>=2,label+"poses articuladas reales")
+		check(frames_seen.size()>=4,label+"salto, caída, aterrizaje y saludo reales")
 		check(valid_poses,label+"personajes dentro de zona segura durante ciclo entero")
+		cover.clock=0.45
+		cover._arrange()
+		check(cover.diego.animation==&"jump_up" and cover.hero_rect.size.y>cover.ramon_rect.size.y and cover.diego.position.y<cover._base_hero.y,label+"Diego es protagonista en salto, mayor que Ramón y separado del suelo")
 		check(support and continuity,label+"contactos y movimiento continuo")
+		check(title_clear,label+"Diego no tapa el logo aprobado durante todo el ciclo")
 		var unchanged:=true
 		for i in buttons.size(): unchanged=unchanged and boxes[i]==buttons[i].get_global_rect()
 		check(unchanged and cover.visible and not title.intro.is_processing(),label+"controles inmóviles durante ciclo completo")
