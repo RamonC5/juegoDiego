@@ -7,6 +7,7 @@ const OPTICAL_ROOM_PATH := "res://game/features/levels/biomes/solar_optical_room
 const RELIEF_PATH := "res://game/assets/textures/mechanisms/sun_relief.webp"
 const STONE := preload("res://game/features/levels/biomes/campaign_stone_edges.gd")
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
+const ROOFS := preload("res://game/features/levels/biomes/solar_roof_forks.gd")
 const GALLERY_V2 := preload("res://game/features/levels/biomes/solar_gallery_v2.gd")
 # Paletas por cámara: el primer plano conserva la luz dorada de interacción;
 # el fresco distante recibe bruma de arena y oclusión violeta.
@@ -158,6 +159,11 @@ func _draw_gallery(panel: Node2D, width: float, is_entrance: bool, phase: int, l
 		_draw_entry_portal(panel, entry_x, chapter)
 	else:
 		var panel_id := floori((panel.position.x - ENTRY) / SPAN)
+		# Las azoteas reales tienen cielo sobre los sillares. El mismo
+		# fondo exterior sigue visible; sin muro alto pintado detrás.
+		if ROOFS.roof_panel(get_parent(), panel_id):
+			_wall_course(panel, Rect2(0,600,width,670),h,Vector2.ZERO,false)
+			return
 		var style_id := gallery_style(phase,panel_id)
 		var motif := gallery_motif(phase, panel_id)
 		if style_id==GALLERY_V2.WINDOW or style_id==GALLERY_V2.BREACH:

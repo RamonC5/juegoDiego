@@ -6,6 +6,7 @@ const PYRAMID := preload("res://game/features/levels/biomes/solar_pyramid.gd")
 const VARIATION := preload("res://game/features/levels/biomes/ruins_route_variation.gd")
 const V2_ART_PATH := "res://game/features/levels/biomes/solar_ruins_v2_art.gd"
 const PENDULUM := preload("res://game/features/levels/biomes/solar_pendulum_trap.gd")
+const ROOFS := preload("res://game/features/levels/biomes/solar_roof_forks.gd")
 
 
 func apply_route_pacing() -> void:
@@ -25,6 +26,7 @@ func apply_route_pacing() -> void:
 			solid.append(rect)
 	DEFINITION.recovery_platforms = solid
 	VARIATION.apply(self)
+	ROOFS.plan(self)
 
 
 
@@ -102,6 +104,7 @@ func _build_campaign_collectibles() -> void:
 			sites.erase(planned[1])
 			sites[planned[2]] = label
 	set_meta(&"route_feature_pickups", sites)
+	ROOFS.install(self)
 
 
 func _route_collectible(legacy: Vector2, crystal: bool = false) -> void:

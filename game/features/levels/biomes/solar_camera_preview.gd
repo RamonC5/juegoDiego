@@ -104,6 +104,20 @@ func setup(level: ForestStage) -> void:
 				_find_support_shapes(mover, shapes, true)
 		_route_sites.append(site)
 		_support_shapes[site.id] = shapes
+	# Las nuevas cubiertas declaran sus cuerpos, no un supuesto punto
+	# de aterrizaje. Incluir también los soportes de los tajos inferiores.
+	for site: Dictionary in stage.get_meta(&"campaign_forks_v1", []):
+		var shapes: Array[CollisionShape2D] = []
+		for child in stage.get_children():
+			if child.get_meta(&"ruins_roof_site", &"") == site.id:
+				_find_support_shapes(child, shapes, true)
+			elif child is ForestPlatform and Rect2(child.position, child.dimensions).intersects(site.bounds.grow(180.0)):
+				_find_support_shapes(child, shapes, true)
+		for mover: ForestMovingPlatform in stage.moving_platforms:
+			if mover.definition.platform_id in site.moving_ids:
+				_find_support_shapes(mover, shapes, true)
+		_route_sites.append(site)
+		_support_shapes[site.id] = shapes
 
 
 func room_span(node: Node2D) -> Vector2:
@@ -435,9 +449,29 @@ func _approaching_landing(hero: DiegoPlayer, room: Node2D, site: Dictionary, at:
 	return best
 
 
-func _route_recovery(site: Dictionary, at: Vector2, primary: Vector2) -> Vector2:
+func _route_recovery(site: Dictionary, at: Vector2, primary: Vector2, max_roof_drop: float = 405.0) -> Vector2:
 	if site.is_empty():
 		return Vector2.INF
+	# Desde la azotea se debe poder elegir volver a la galería incluso
+	# al soltar el mando. Leer únicamente los cuerpos reales, incluidos
+	# los dos estribos y las losas actuales de los tajos.
+	if site.has("panels") and at.y < 550.0:
+		var low := Vector2.INF
+		var cost := INF
+		for rect: Rect2 in _physical_supports(site.id):
+			var drop := rect.position.y - at.y
+			if drop < 38.0 or drop > minf(max_roof_drop,405.0):
+				continue
+			var inset := minf(26.0,rect.size.x*0.25)
+			var x := clampf(at.x+_landing_heading*95.0,rect.position.x+inset,rect.end.x-inset)
+			var distance := absf(x-at.x)
+			if distance > 255.0:
+				continue
+			var rank := distance*0.45 - drop
+			if rank < cost:
+				cost = rank
+				low = Vector2(x,rect.position.y)
+		return low
 	# El fondo de la cantera/patio ya debe leerse al llegar a la cornisa,
 	# incluso con el pulgar suelto. Así no se exige correr más despacio
 	# con cámara reducida para que alcance una repisa profunda.
@@ -529,7 +563,9 @@ func update(hero: DiegoPlayer, view: Vector2, camera_x: float, base_y: float, sc
 	if landing_point.is_finite():
 		landing_targets.append(landing_point)
 	if _site_has_player(active_site, at):
-		var recovery := _route_recovery(active_site, at, landing_point)
+		var roof_pad := 5.0 if view.y < 440.0 else 22.0
+		var roof_drop := (view.y - top_margin - bottom_margin) / scale - HERO_HEIGHT - roof_pad
+		var recovery := _route_recovery(active_site, at, landing_point, roof_drop)
 		if recovery.is_finite():
 			landing_targets.append(recovery)
 	# No sustituye una repisa prevista de las ópticas o del recorrido.
@@ -541,7 +577,8 @@ func update(hero: DiegoPlayer, view: Vector2, camera_x: float, base_y: float, sc
 			continue
 		# Mostrar la cara superior y parte del canto antes de abandonar
 		# el apoyo. La silueta conserva prioridad sobre la repisa.
-		var landing_bottom := target.y + 22.0
+		var pad := 5.0 if active_site.has("panels") and view.y < 440.0 else 22.0
+		var landing_bottom := target.y + pad
 		var span_capacity := (view.y - top_margin - bottom_margin) / scale
 		if landing_bottom - min_y <= span_capacity:
 			visible_points.append(target)
