@@ -145,3 +145,7 @@ Crear un conjunto original y versionado exclusivo de Cielo: vela inflada con alf
 - Medir rendimiento/recursos con el mismo equipo, contabilizar coste de dibujo/malla, evitar emitir texturas/mallas por fotograma. Conservar objetivo 60 FPS medido, no inferirlo a partir de --fixed-fps. Añadir comprobaciones focales al flujo manual de CI e inclusión de los recursos reales en APK rápida, sin lanzar suite completa automáticamente.
 
 **Aceptación:** la vela debe reconocerse como parapente realista a primera vista, Diego debe parecer sostenido de un arnés y controlarlo de manera natural, y el conjunto debe mantener las dinámicas de vuelo jugables y justas ya aprobadas. Esta ampliación se incluye en V8 antes de implementar.
+
+## 9. Revisión V9 aprobada (24/12/2026, 14:52 CET)
+
+[Maniobras, corrientes multidireccionales, rutas alternativas y daño efectivo](07-cielo-maniobras-rutas-v9.md). Sustituye el contrato de navegación exclusivamente vertical u horizontal recta y amplía la aceptación de combate y rutas. Se mantienen los objetivos, IDs, arte y física de soporte existentes; el 60/40 es referencia flexible según elección del jugador. Ramón autoriza su implementación directa en main.

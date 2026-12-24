@@ -41,3 +41,5 @@ El contrato vinculante de persecución y de ataque de las cinco especies se deta
 ### Revisión V8: arte aéreo y enemigos de caída
 
 La [spec V8](07-cielo-islas-nube-v8.md) amplía esta dirección con formas orgánicas, plataformas aterrazadas, Nimbón y encuentros de caída. Documento propuesto el 24/12; su implementación se realizará tras aprobación, sin perder las velas, corrientes, cámara y rutas existentes.
+
+- [Cielo V9 · Maniobras, corrientes vectoriales, rutas con elección y daño efectivo](07-cielo-maniobras-rutas-v9.md): revisión aprobada el 24/12/2026, 14:52 CET, sobre V8; modifica navegación y combate sin duplicar misión ni tocar otros mundos.
