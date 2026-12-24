@@ -9,6 +9,7 @@ const EXIT_GATE_CAMERA := preload("res://game/features/levels/keys/exit_gate_cam
 const JOURNEY_MODEL := preload("res://game/features/levels/journey_progress_model.gd")
 const JOURNEY_HUD := preload("res://game/ui/hud/journey_progress_hud.gd")
 const PHASE_PLATE := preload("res://game/ui/hud/journey_phase_plate.gd")
+const CAMPAIGN_EXTENSION := preload("res://game/features/levels/campaign_extension.gd")
 const FORK_PRESENTATION := preload("res://game/features/levels/biomes/fork_route_presentation.gd")
 const REVIEW_HUD_WORLDS := ["world_01", "world_04", "world_07", "world_08"]
 
@@ -97,7 +98,7 @@ func _ready() -> void:
 	player = PLAYER_SCENE.instantiate()
 	stage.add_child(player)
 	stage.start(player)
-	load("res://game/features/levels/campaign_extension.gd").install(stage)
+	CAMPAIGN_EXTENSION.install(stage)
 	if level_definition.world_id == "world_04" and level_definition.level_number in [1,2,3]:
 		_ice_course = stage.get_node_or_null("IcePeaksRuns") as Node2D
 	_fork_presentation = FORK_PRESENTATION.install(stage)

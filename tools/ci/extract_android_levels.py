@@ -64,6 +64,12 @@ BIOME_SCRIPTS = tuple(
     f"game/features/levels/biomes/{name}.gd"
     for name in ("sun_ruins", "ice_peaks", "crystal_caves", "root_swamp", "sky_islands", "obsidian_volcano")
 ) + (
+    # V4: el controlador común es obligatorio incluso para los guardianes:
+    # main.gd lo invoca antes de inicializar música, cámara y controles.
+    "game/features/levels/campaign_extension.gd",
+    *tuple(f"game/features/levels/biomes/{name}_expansion_v4.gd" for name in (
+        "forest", "coral", "solar", "ice", "crystal", "swamp", "sky", "volcan"
+    )),
     "game/ui/menus/title_cover_b.gd",
     "game/ui/menus/title_layer_fade.gdshader",
     "game/ui/menus/superhero_title.gd",

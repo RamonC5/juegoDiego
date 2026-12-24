@@ -1489,6 +1489,24 @@ jobs:
                   assert targets and all(f"assets/{target}" in names for target in targets), targets
           PY_APK
 
+      - name: Comprobar el arranque básico del juego empaquetado
+        shell: bash
+        run: |
+          set -euo pipefail
+          smoke="$RUNNER_TEMP/apk-boot-smoke"
+          mkdir -p "$smoke/empty" "$smoke/profile"
+          python3 tools/ci/pack_android_assets.py builds/android/super-diego.apk "$smoke/game.zip"
+          # El directorio vacío evita que un archivo local no versionado o un
+          # import del editor enmascare la ausencia de recursos en el APK.
+          (cd "$smoke/empty" && XDG_DATA_HOME="$smoke/profile" timeout 180 "$GODOT_BIN" \
+            --headless --audio-driver Dummy --fixed-fps 60 --main-pack "$smoke/game.zip" \
+            --script "$GITHUB_WORKSPACE/tools/tests/test_packaged_level_boot.gd") \
+            2>&1 | tee .godot-logs/packaged-level-boot.log
+          grep -Fq 'PACKAGED BOOT: 233 checks, 0 failures' .godot-logs/packaged-level-boot.log
+          if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' .godot-logs/packaged-level-boot.log; then
+            exit 1
+          fi
+
       - name: Probar el nivel exportado (manual)
         if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         shell: bash
