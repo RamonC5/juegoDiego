@@ -13,13 +13,14 @@ static func install(stage: ForestStage) -> void:
 	if not is_instance_valid(stage) or not stage._authored_campaign \
 		or stage.DEFINITION.world_id != "world_05" or stage.DEFINITION.level_number not in [1,2,3]:
 		return
-	if stage.get_node_or_null("CrystalRouteDecoration") != null:
-		return
-	var sites: Array = stage.get_meta(&"crystal_route_variation", [])
-	if sites.is_empty():
+	install_sites(stage,stage.get_meta(&"crystal_route_variation", []),&"CrystalRouteDecoration")
+
+
+static func install_sites(stage: ForestStage, sites: Array, group_name: StringName) -> void:
+	if sites.is_empty() or stage.get_node_or_null(NodePath(String(group_name))) != null:
 		return
 	var group := Node2D.new()
-	group.name = "CrystalRouteDecoration"
+	group.name = group_name
 	group.add_to_group(&"crystal_route_art")
 	stage.add_child(group)
 	# Referencia sólo local a la escena, ligada a la señal de cada
@@ -108,6 +109,9 @@ static func _draw_site(canvas: Node2D, site: Dictionary, plan: Dictionary, textu
 	if site.id == &"mica_hendida":
 		# La pequeña geoda queda en el fondo físico de la grieta.
 		_cluster(canvas,texture,Vector2(16635,680)-origin,Vector2i(0,1),88.0)
+	elif site.id in [&"veta_de_amatista",&"muelle_de_geoda",&"pasaje_de_resonancia"]:
+		# Inclusión a ras de suelo: nunca dibujar una falsa colisión.
+		_cluster(canvas,texture,Vector2(site.bounds.get_center().x,600)-origin,Vector2i(0,1),104.0)
 	elif site.id == &"estratos_gemelos":
 		_cluster(canvas,texture,Vector2(14320,600)-origin,Vector2i(0,1),78.0)
 	elif site.id == &"tridente_de_cuarzo":
