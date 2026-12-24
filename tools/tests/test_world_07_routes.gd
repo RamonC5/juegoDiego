@@ -13,6 +13,9 @@ var flight: Node
 var retried: Dictionary = {}
 var paused_in_flight := false
 var peak_speed := 0.0
+var tick_rate := 60
+var route_seconds := 0.0
+var flight_seconds := 0.0
 
 
 func _initialize() -> void:
@@ -26,7 +29,13 @@ func _run() -> void:
 	var progress := LevelProgress.new(scratch)
 	ProjectSettings.set_setting("super_diego/preview_routes", true)
 	var args := OS.get_cmdline_user_args()
-	var numbers := [1, 2, 3] if args.is_empty() else [args[0].to_int()]
+	var numbers := [1, 2, 3]
+	for arg in args:
+		if arg in ["--ticks=30", "--ticks=60"]:
+			tick_rate = int(arg.trim_prefix("--ticks="))
+		elif arg in ["1", "2", "3"]:
+			numbers = [arg.to_int()]
+	Engine.physics_ticks_per_second = tick_rate
 	for n: int in numbers:
 		var id := "world_07_level_%02d" % n
 		var path := ForestAdventureCatalog.scene_for(id, progress, true)
@@ -41,6 +50,8 @@ func _run() -> void:
 		retried.clear()
 		paused_in_flight = false
 		peak_speed = 0.0
+		route_seconds = 0.0
+		flight_seconds = 0.0
 		hero.collision_mask = 1
 		hero.foot_sensor.collision_mask = 0
 		hero.controls.full_jump = true
@@ -62,8 +73,9 @@ func _run() -> void:
 		for cp in stage.checkpoint_positions():
 			objectives.append({"x": cp.x, "type": "farol"})
 		objectives.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a.x) < float(b.x))
-		_check(span_air / (stage.DEFINITION.goal.x - stage.DEFINITION.spawn.x) > 0.71,
-			id + ": la mayoría del trayecto horizontal no tiene suelo")
+		_check(span_air / (stage.DEFINITION.goal.x - stage.DEFINITION.spawn.x) >= 0.35 \
+			and span_air / (stage.DEFINITION.goal.x - stage.DEFINITION.spawn.x) <= 0.75,
+			id + ": alterna desplazamiento sobre bancos y travesías reales V8")
 		var visits := 0
 		var stops := 0
 		var solved := true
@@ -106,6 +118,7 @@ func _run() -> void:
 		print("%s · pico %.1f px/s · %d reintentos y pausa %s" % [id, peak_speed, retried.size(), paused_in_flight])
 		print("%s · %d/%d vuelos · %.1f %% de tramo aéreo · %.1f s simulados" %
 			[id, visits, flight.crossings.size(), 100.0 * span_air / stage.DEFINITION.goal.x, stage.seconds])
+		print("%s · %.1f %% de tiempo de navegación aérea (%.2f/%.2fs, sin pausa)" % [id, 100.0 * flight_seconds / maxf(0.01, route_seconds), flight_seconds, route_seconds])
 		await AUDIO.flush(self)
 		game.queue_free()
 		paused = false
@@ -258,12 +271,12 @@ func _fly(index: int) -> bool:
 		if hero.is_on_floor() and hero.position.x >= gap.y + 22.0:
 			_hold(false)
 			hero.controls.set_virtual_axis(0)
-			var exercise: bool = (not is_instance_valid(relay) or (boarded_sail and relay.linked and carried >= 12
+			var exercise: bool = (not is_instance_valid(relay) or (boarded_sail and relay.linked and carried >= ceili(0.20 * tick_rate)
 				and relay.launch_count > starting_launches and relay.last_launch_direction > 0.0)) 				and (not flight.fronts.has(index) or dropped_leeward)
 			if is_instance_valid(relay):
 				print("  VELA %d · apoyo %d ticks, ráfagas %d, lanzamiento hacia derecha %s" %
 					[index, carried, relay.gust_count, relay.last_launch_direction > 0.0])
-			return exercise and sustained >= (102 if is_instance_valid(relay) else 115) and hero.position.x - original_x >= gap.y - gap.x
+			return exercise and sustained >= ceili((1.70 if is_instance_valid(relay) else 115.0 / 60.0) * tick_rate) and hero.position.x - original_x >= gap.y - gap.x
 	_hold(false)
 	print("Vuelo detenido en %s para %s, contacto=%s y bloque=%d, apoyo=%s" %
 		[hero.position, gap, hero.is_on_wall(), at_rock, hero.is_on_floor()])
@@ -288,12 +301,12 @@ func _key(slot: int) -> bool:
 			continue
 		var obtained := false
 		hero.controls.request_tap_jump()
-		for i in 95:
+		for i in ceili(95.0 / 60.0 * tick_rate):
 			_guide(tile.get_center().x)
 			await _step(1)
 			if slot in stage.collected_keys:
 				return true
-			if i > 5 and hero.is_on_floor():
+			if i > ceili(5.0 / 60.0 * tick_rate) and hero.is_on_floor():
 				obtained = hero.position.y - tile.position.y < 3.0
 				break
 		if not obtained:
@@ -305,6 +318,14 @@ func _key(slot: int) -> bool:
 func _step(count: int) -> void:
 	for i in count:
 		await physics_frame
+		if not paused and is_instance_valid(hero) and is_instance_valid(flight) and not hero.dead and not stage.completed:
+			var dt := 1.0 / float(Engine.physics_ticks_per_second)
+			route_seconds += dt
+			if not hero.is_on_floor():
+				for pair: Vector2 in flight.crossings:
+					if hero.position.x > pair.x and hero.position.x < pair.y:
+						flight_seconds += dt
+						break
 
 
 func _check(ok: bool, label: String) -> bool:

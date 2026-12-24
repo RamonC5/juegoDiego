@@ -720,6 +720,33 @@ jobs:
             done
           done
 
+      - name: Validar Cielo V8, vuelo 40/60, fauna y rig
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        shell: bash
+        run: |
+          set -euo pipefail
+          run_sky() {
+            local suite="$1" fps="$2" suffix="$3"
+            shift 3
+            export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/sky-v8.XXXXXX")"
+            local log=".godot-logs/$suite-v8-$fps-$suffix.log"
+            timeout 360s "$GODOT_BIN" --headless --audio-driver Dummy --path . --fixed-fps "$fps" \
+              --script "tools/tests/$suite.gd" -- "$@" 2>&1 | tee "$log"
+            if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
+          }
+          for fps in 30 60; do
+            run_sky test_sky_cloud_banks_v8 "$fps" terreno "--ticks=$fps"
+            run_sky test_sky_v8_threat_framing "$fps" encuadre
+            run_sky test_sky_nimbon_v8 "$fps" normal "--ticks=$fps"
+            run_sky test_sky_nimbon_v8 "$fps" compacto "--ticks=$fps" --compact --mirror
+            run_sky test_paraglider_v8_physics "$fps" rig "--ticks=$fps"
+            SUPER_DIEGO_FLIGHT_COMPACT=1 SUPER_DIEGO_FLIGHT_REDUCED=1 run_sky test_paraglider_visual "$fps" compacto "--ticks=$fps"
+            for phase in 1 2 3; do
+              run_sky test_sky_live_route_v5 "$fps" "fase-$phase-compacta" "--ticks=$fps" "--phase=$phase" --compact --mirror
+            done
+          done
+          run_sky test_sky_revision_scope 60 alcance --v8
+
       - name: Contrastar las 32 escenas de referencia de esta revisión
         if: github.event_name == 'workflow_dispatch' && inputs.full_validation && (github.ref_name == 'codex/gameplay-cielo' || github.head_ref == 'codex/gameplay-cielo')
         shell: bash
