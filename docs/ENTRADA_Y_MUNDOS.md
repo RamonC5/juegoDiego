@@ -1,5 +1,7 @@
 # Entrada y mapa de Super Diego · 0.11.0
 
+> Actualización 24/12/2026: [portada V1](specs/ui/portada-super-diego-v1.md) sustituye la presentación inicial por una portada estática con Diego y el farol; el avance de ocho mundos se inicia tras 12 s de reposo y es opcional. Todos los mundos y fases siguen desbloqueados. El contenido siguiente describe el diseño histórico de 0.11.0.
+
 La aplicación abre ocho escenas laterales de aventura de cuatro segundos cada una. El fondo ocupa la pantalla y muestra caminos cercanos, vegetación, mar, ruinas, nieve, cristales, manglares, nubes y lava; no utiliza la ilustración del mapa. Un degradado oscuro protege la lectura del título y los controles. «Jugar ahora» está disponible desde el primer momento y abre el mapa completo.
 
 Diego utiliza ocho poses nuevas de carrera únicamente en la entrada. Los fotogramas siguen la distancia recorrida y una zancada de 132 unidades de referencia; el reloj no mantiene una carrera rápida mientras el cuerpo apenas avanza. Se elimina la superposición de dos dibujos que duplicaba manos y botas. Los recortes tienen lienzo virtual 1024 × 1024 y una raíz común por fila, sin recentrar cada silueta.

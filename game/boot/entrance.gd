@@ -5,6 +5,9 @@ const MARK := preload("res://game/ui/menus/phase_picker_icon.gd")
 const PAPER_ART := preload("res://game/ui/menus/adventure_paper.gd")
 const FILM := preload("res://game/boot/entrance_film.gd")
 const STORY := preload("res://game/features/story/campaign_story.gd")
+const TITLE_COVER := preload("res://game/ui/menus/title_cover.gd")
+const COVER_REST_SECONDS := 12.0
+const SHOWCASE_SECONDS := AdventureIntro.BEAT_SECONDS * 8.0
 const PROLOGUE_SCENE := "res://game/boot/tuti_prologue.tscn"
 const PROLOGUE_LAMP := preload("res://game/assets/textures/environments/campaign/markers/faroles_v002.webp")
 const PROLOGUE_HEIGHT := 62.0
@@ -33,6 +36,9 @@ var _subtitle: Label
 var _status: Label
 var _loading: bool = false
 var _safe := Rect2()
+var _cover: TITLE_COVER
+var _cover_clock := 0.0
+var _showcase := false
 
 
 func _ready() -> void:
@@ -52,16 +58,24 @@ func _ready() -> void:
 	intro = AdventureIntro.new()
 	intro.accessibility_name = "Diego explora ocho escenarios de aventura, escapa de Moflete y esquiva a Nóctilo. Corre, salta y se balancea en una liana. Puedes ir al mapa en cualquier momento."
 	add_child(intro)
+	_cover = TITLE_COVER.new()
+	_cover.name = "TitleCover"
+	add_child(_cover)
 	world_map = AdventureWorldMap.new()
 	add_child(world_map)
 	world_map.world_requested.connect(_request_world)
 	_title = _label("", 88, Color("fff2cd"))
 	_title.add_theme_font_override("font", PAPER_ART.title_font())
 	_hero_title = SuperheroTitle.new()
+	_hero_title.name = "SuperDiegoTitle"
 	add_child(_hero_title)
 	_eyebrow = _label("OCHO MUNDOS · UNA GRAN AVENTURA", 19, Color("e4b968"))
+	_eyebrow.name = "TitleEyebrow"
 	_subtitle = _label("", 24, Color("c4dcd9"))
-	_subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_subtitle.name = "TitleSubtitle"
+	_subtitle.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_subtitle.clip_text = true
+	_subtitle.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_status = _label("", 19, Color("e0e6d9"))
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -90,6 +104,7 @@ func _ready() -> void:
 	motion_button = _button("", _toggle_motion)
 	motion_button.name = "ReducedMotion"
 	_replay_button = _button("Ver historia de Tuti", _play_film)
+	_replay_button.name = "ReplayStory"
 	MARK.on_button(_replay_button, MARK.Kind.FILM, 34)
 	_replay_button.accessibility_name = "Ver la película de Diego y Tuti subtitulada"
 	_build_prologue_button()
@@ -187,10 +202,9 @@ func show_intro() -> void:
 	_eyebrow.show()
 	_subtitle.show()
 	_status.show()
-	# El ciclo explícito del mapa no debe atrapar Tab cuando las islas están ocultas.
-	motion_button.focus_next = NodePath()
-	motion_button.focus_previous = NodePath()
+	# La marca y acciones permanecen estables aun cuando empiece el avance.
 	intro.show()
+	_show_title_cover()
 	_title.hide()
 	_hero_title.show()
 	world_map.hide()
@@ -201,10 +215,11 @@ func show_intro() -> void:
 	_prologue_button.hide()
 	_map_final_button.hide()
 	_hero_title.restart()
-	_subtitle.text = "Sigue los faroles.\nRescata a la abuela Tuti."
-	_eyebrow.text = "OCHO MUNDOS · EL RESCATE DE TUTI"
+	_subtitle.text = "El rescate de Tuti"
+	_eyebrow.text = "OCHO MUNDOS · 24 AVENTURAS"
 	_status.text = ""
 	_layout()
+	_link_intro_focus()
 	play_button.grab_focus()
 	_log_intro_ready.call_deferred()
 
@@ -213,6 +228,8 @@ func show_map() -> void:
 	if _loading:
 		return
 	page = &"map"
+	_cover.hide()
+	intro.set_process(false)
 	motion_button.show()
 	_eyebrow.show()
 	_status.show()
@@ -293,7 +310,8 @@ func _play_film() -> void:
 		return
 	page = &"film"
 	intro.set_reduced_motion(true)
-	for control: Control in [intro, _hero_title, play_button, _replay_button, motion_button, _subtitle, _eyebrow, _status]:
+	intro.set_process(false)
+	for control: Control in [intro, _cover, _hero_title, play_button, _replay_button, motion_button, _subtitle, _eyebrow, _status]:
 		control.hide()
 	_film = FILM.new()
 	_film.name = "StoryFilm"
@@ -312,6 +330,7 @@ func _finish_film(viewed: bool) -> void:
 	_replay_button.grab_focus()
 	if not viewed:
 		_status.text = "No se pudo reproducir la historia. Puedes jugar ahora."
+		_layout()
 
 
 func _open_prologue() -> void:
@@ -337,6 +356,52 @@ func _apply_motion() -> void:
 	motion_button.text = "Movimiento reducido: sí" if settings.menu_reduced_motion else "Movimiento reducido: no"
 	motion_button.accessibility_name = motion_button.text + ". Cambiar animación del menú"
 	_replay_button.visible = page == &"intro"
+	if page == &"intro" and is_instance_valid(_cover):
+		_show_title_cover()
+
+
+func _link_intro_focus() -> void:
+	var ordered: Array[Button] = [play_button, _replay_button, motion_button]
+	for i in ordered.size():
+		var button := ordered[i]
+		var before := ordered[posmod(i-1,ordered.size())]
+		var after := ordered[(i+1)%ordered.size()]
+		button.focus_next = button.get_path_to(after)
+		button.focus_previous = button.get_path_to(before)
+		button.focus_neighbor_top = button.get_path_to(before)
+		button.focus_neighbor_bottom = button.get_path_to(after)
+		button.focus_neighbor_left = NodePath()
+		button.focus_neighbor_right = NodePath()
+
+
+func _show_title_cover() -> void:
+	_showcase = false
+	_cover_clock = 0.0
+	_cover.show()
+	intro.set_process(false)
+
+
+func _process(delta: float) -> void:
+	if page != &"intro" or settings.menu_reduced_motion or _loading:
+		return
+	_cover_clock += delta
+	if not _showcase and _cover_clock >= COVER_REST_SECONDS:
+		_showcase = true
+		_cover_clock = 0.0
+		intro.restart()
+		intro.set_process(true)
+		_cover.hide()
+	elif _showcase and _cover_clock >= SHOWCASE_SECONDS:
+		_show_title_cover()
+
+
+func _input(event: InputEvent) -> void:
+	if page != &"intro":
+		return
+	# La primera acción vuelve a la portada sin consumir la pulsación;
+	# los botones mantienen exactamente la misma geometría durante el avance.
+	if (event is InputEventScreenTouch or event is InputEventMouseButton or event is InputEventKey or event is InputEventJoypadButton) and event.is_pressed():
+		_show_title_cover()
 
 
 func _layout() -> void:
@@ -354,6 +419,9 @@ func _layout() -> void:
 	_status.position = Vector2(area.position.x, area.end.y - 44)
 	_status.size = Vector2(area.size.x, 44)
 	if page == &"map":
+		motion_button.add_theme_font_size_override("font_size", 19)
+		_eyebrow.add_theme_font_size_override("font_size", 19)
+		_status.add_theme_font_size_override("font_size", 19)
 		_title.add_theme_font_size_override("font_size", 36)
 		_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		var header_inset := motion_button.size.x + 16.0
@@ -377,23 +445,66 @@ func _layout() -> void:
 			_map_final_button.size = Vector2(200, 54)
 			_status.size.x -= 219.0
 	else:
-		_title.add_theme_font_size_override("font_size", 88)
-		_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		_title.position = area.position + Vector2(30, area.size.y * 0.20)
-		_title.size = Vector2(area.size.x * 0.43, 220)
-		_hero_title.position = _title.position - Vector2(18, 10)
-		_hero_title.size = Vector2(area.size.x * 0.43, 230)
-		_eyebrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		_eyebrow.position = _title.position - Vector2(0, 40)
-		_eyebrow.size = Vector2(480, 30)
-		_subtitle.position = _title.position + Vector2(0, 225)
-		_subtitle.size = Vector2(area.size.x * 0.42, 75)
-		play_button.position = _subtitle.position + Vector2(0, 88)
-		play_button.size = Vector2(330, 72)
-		_replay_button.position = play_button.position + Vector2(0, 87)
-		_replay_button.size = Vector2(292, 54)
-		intro.position = _safe.position
-		intro.size = _safe.size
+		_layout_title()
+
+
+func _layout_title() -> void:
+	# La ilustración cubre el lienzo, los blancos táctiles y el personaje
+	# se sitúan dentro del área segura. No usar offsets fijos de escritorio.
+	var screen := get_viewport_rect().size
+	_cover.position = Vector2.ZERO
+	_cover.size = screen
+	_cover.reflow(_safe)
+	intro.position = _safe.position
+	intro.size = _safe.size
+	var inset:=Vector2(clampf(_safe.size.x*0.042,14.0,56.0),clampf(_safe.size.y*0.034,9.0,25.0))
+	var area:=Rect2(_safe.position+inset,_safe.size-inset*2.0)
+	var compact:=area.size.y<460.0
+	var width:=minf(468.0,area.size.x*0.50)
+	var gap:=clampf(area.size.y*0.014,5.0,10.0)
+	var eyebrow_height:=clampf(area.size.y*0.037,16.0,27.0)
+	var subtitle_height:=clampf(area.size.y*0.052,25.0,40.0)
+	var play_height:=clampf(area.size.y*0.107,52.0,76.0)
+	var replay_height:=clampf(area.size.y*0.09,52.0,62.0)
+	var motion_height:=52.0
+	var status_height:=0.0 if _status.text.is_empty() else (34.0 if compact else 46.0)
+	var gaps:=5.0*gap + (gap if status_height>0 else 0.0)
+	var reserved:=eyebrow_height+subtitle_height+play_height+replay_height+motion_height+status_height+gaps
+	var title_height:=minf(width*216.0/510.0,minf(area.size.y*0.34,maxf(42.0,area.size.y-reserved)))
+	var block_height:=reserved+title_height
+	var at:=Vector2(area.position.x,area.position.y+maxf(0.0,(area.size.y-block_height)*0.46))
+	_eyebrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_eyebrow.add_theme_font_size_override("font_size",12 if compact else 18)
+	_eyebrow.add_theme_color_override("font_color",Color("f3d28e"))
+	_eyebrow.position=at
+	_eyebrow.size=Vector2(width,eyebrow_height)
+	at.y+=eyebrow_height+gap
+	_hero_title.position=at
+	_hero_title.size=Vector2(width,title_height)
+	at.y+=title_height+gap
+	_subtitle.add_theme_font_size_override("font_size",18 if compact else 27)
+	_subtitle.add_theme_color_override("font_color",Color("ffefca"))
+	_subtitle.position=at
+	_subtitle.size=Vector2(width,subtitle_height)
+	at.y+=subtitle_height+gap
+	play_button.add_theme_font_size_override("font_size",21 if compact else 30)
+	play_button.add_theme_constant_override("icon_max_width",32 if compact else 46)
+	play_button.position=at
+	play_button.size=Vector2(width,play_height)
+	at.y+=play_height+gap
+	_replay_button.add_theme_font_size_override("font_size",16 if compact else 21)
+	_replay_button.add_theme_constant_override("icon_max_width",27 if compact else 34)
+	_replay_button.position=at
+	_replay_button.size=Vector2(width,replay_height)
+	at.y+=replay_height+gap
+	motion_button.add_theme_font_size_override("font_size",14 if compact else 19)
+	motion_button.position=at
+	motion_button.size=Vector2(minf(width,325.0),motion_height)
+	at.y+=motion_height+gap
+	_status.add_theme_font_size_override("font_size",12 if compact else 17)
+	_status.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT
+	_status.position=at
+	_status.size=Vector2(width,status_height)
 
 
 func _request_world(world_id: String) -> void:

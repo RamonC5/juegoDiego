@@ -64,6 +64,8 @@ func _capture() -> void:
 	entrance.settings.menu_reduced_motion = false
 	entrance._apply_motion()
 	await frames(8)
+	entrance.set_process(false)
+	entrance._cover.hide() # captura editorial del avance histórico, no de la portada V1
 	entrance.intro.set_process(false)
 	entrance.intro.set_reduced_motion(false)
 	entrance._hero_title.set_process(false)

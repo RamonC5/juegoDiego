@@ -825,6 +825,13 @@ jobs:
           if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' .godot-logs/entrance-tests.log; then
             exit 1
           fi
+          for fps in 30 60; do
+            "$GODOT_BIN" --headless --fixed-fps "$fps" --path . \
+              --script tools/tests/test_title_v1.gd 2>&1 | tee ".godot-logs/title-v1-$fps.log"
+            if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' ".godot-logs/title-v1-$fps.log"; then
+              exit 1
+            fi
+          done
 
       - name: Capturar entrada y ocho mundos con Compatibility
         if: github.event_name == 'workflow_dispatch' && inputs.full_validation

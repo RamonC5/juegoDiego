@@ -53,6 +53,7 @@ IMPORTED_ASSETS += (
     "game/assets/textures/remaster/mural.webp",
     "game/assets/textures/remaster/world5.webp",
     "game/assets/textures/entrance/adventure_scenes_v001.png",
+    "game/assets/textures/entrance/diego_title_v001.png",
 )
 
 # Cargados por ruta en ejecución, no solo por dependencia directa de una escena.
@@ -60,6 +61,8 @@ BIOME_SCRIPTS = tuple(
     f"game/features/levels/biomes/{name}.gd"
     for name in ("sun_ruins", "ice_peaks", "crystal_caves", "root_swamp", "sky_islands", "obsidian_volcano")
 ) + (
+    "game/ui/menus/title_cover.gd",
+    "game/ui/menus/superhero_title.gd",
     "game/features/levels/coral/coral_water.gd",
     "game/features/levels/coral/coral_surface_layout.gd",
     "game/features/levels/coral/coral_surface_dynamics.gd",
