@@ -118,6 +118,16 @@ func _physics_process(delta:float) -> void:
 		var coast := get_parent() as CoralStage
 		var candidate: CoralWater = coast.water_at(global_position.x) if coast != null else null
 		water = candidate if candidate != null and candidate.water_column_contains(_source(),1.0) else null
+	# En una repisa húmeda la fauna móvil puede rodear a Diego por
+	# arriba. Antes sus cuerpos sólidos consultaban sólo terreno: si
+	# el nadador avanzaba hasta solapar la cápsula desde arriba, Godot
+	# no hallaba separación posible entre ambos y el lecho. La oposición
+	# es recíproca exclusivamente dentro del mismo medio V9. No se toca
+	# la máscara de Diego, los sensores, daño, velocidad ni tiempos.
+	if kind in ["erifaro","rayaleta","brincamar","pinzamarea"] and get_parent().has_meta(&"campaign_forks_v1"):
+		var shared_water := is_instance_valid(player) and is_instance_valid(water) and player.swim_water==water
+		if get_collision_mask_value(2)!=shared_water:
+			set_collision_mask_value(2,shared_water)
 	if _surface_hunter() and active and entrance_ready:
 		# La cubierta queda entre el pie y la aleta mientras el pez aún
 		# está sumergido. Un pisotón solo existe tras aparecer de verdad.

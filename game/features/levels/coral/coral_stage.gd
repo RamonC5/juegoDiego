@@ -740,6 +740,11 @@ func _publish_mixed_route() -> void:
 
 func start(hero: DiegoPlayer) -> void:
 	super.start(hero)
+	# La plantilla V9 selecciona plazas por rayos al arrancar. Conservar
+	# exactamente sus slots, tallas y refugios antes de abrir nuevas
+	# cubiertas; la fauna reactiva puede alcanzarlas durante el juego.
+	if _authored_campaign and has_meta(&"coral_v9_dive_spans"):
+		load("res://game/features/levels/coral/coral_bifurcation_layout.gd").install(self)
 	hero.swim_waters.assign(dive_waters)
 	# La brazada ofensiva pertenece solo a las 3 aventuras de Coral.
 	# Corazán, otros mundos y escenas de entrenamiento no reciben
