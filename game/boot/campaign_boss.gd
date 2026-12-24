@@ -51,7 +51,7 @@ func _ready() -> void:
 	instructions.text = "%s\n%s\n%s\nFíjate en cada aviso: puede encadenar ataques. Lanza al punto débil cuando se abra; si sigue expuesto, prueba otro objeto. Perder reinicia solo el combate." % [
 		level_definition.subtitle, boss.config.warning[0], boss.config.warning[1]]
 	instructions.text += "\n\n" + _boss_arsenal_help()
-	var box: Node = _key_hint.get_parent()
+	var box: Node = _pause_details
 	box.add_child(instructions)
 	box.move_child(instructions, 0)
 	_layout_hud()

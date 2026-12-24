@@ -6,10 +6,6 @@ var _swamp_camera_preview: PREVIEW
 var _swamp_last_position := Vector2(INF, INF)
 var _swamp_last_view := Vector2.ZERO
 var _swamp_tiny_hud := false
-var _swamp_pause_scroll: ScrollContainer
-var _swamp_pause_inner: ScrollContainer
-var _swamp_pause_parent: Control
-var _swamp_pause_minflags: int
 var _swamp_deferred_reward := false
 
 
@@ -88,65 +84,8 @@ func _layout_hud() -> void:
 		_swamp_refresh_story_slot.call_deferred()
 
 
-func _layout_menu() -> void:
-	if not is_instance_valid(_panel) or not is_instance_valid(_menu_title):
-		return
-	var small := get_viewport_rect().size.y < 520.0
-	# En una ventana de 360px las tres filas de acciones y los avisos
-	# exceden ya el alto del menú, aunque el scroll de ajustes mida cero.
-	# Solo aquí hacemos desplazable la columna completa, con continuar
-	# como primera acción y el tamaño físico de todos los botones intacto.
-	var column := _menu_title.get_parent() as VBoxContainer
-	if small and not is_instance_valid(_swamp_pause_scroll):
-		var inside: ScrollContainer
-		for child in column.get_children():
-			if child is ScrollContainer:
-				inside = child
-				break
-		if is_instance_valid(inside):
-			_swamp_pause_inner = inside
-			_swamp_pause_parent = column.get_parent()
-			_swamp_pause_minflags = column.size_flags_horizontal
-			_swamp_pause_scroll = ScrollContainer.new()
-			_swamp_pause_scroll.name = "PausaPantanoCompacta"
-			_swamp_pause_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-			_swamp_pause_scroll.follow_focus = true
-			_swamp_pause_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-			_swamp_pause_parent.add_child(_swamp_pause_scroll)
-			column.reparent(_swamp_pause_scroll)
-			column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			inside.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	elif not small and is_instance_valid(_swamp_pause_scroll):
-		var outer := _swamp_pause_scroll
-		column.reparent(_swamp_pause_parent)
-		column.size_flags_horizontal = _swamp_pause_minflags
-		_swamp_pause_inner.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-		outer.get_parent().remove_child(outer)
-		outer.queue_free()
-		_swamp_pause_scroll = null
-		_swamp_pause_parent = null
-		_swamp_pause_inner = null
-	super._layout_menu()
-	if small and is_instance_valid(_swamp_pause_scroll):
-		# El mínimo de la columna cambia al moverla; esperar su nueva
-		# medición antes de centrar para no conservar la altura antigua.
-		_swamp_center_pause.call_deferred()
-
-
-func _swamp_center_pause() -> void:
-	if not is_instance_valid(_panel) or not is_instance_valid(_swamp_pause_scroll):
-		return
-	var view := get_viewport_rect().size
-	if view.y < 520.0:
-		_panel.size = Vector2(minf(720.0, view.x - 40.0), minf(650.0, view.y - 40.0))
-		_panel.position = (view - _panel.size) * 0.5
-
-
 func _open_menu(title: String, allow_resume: bool = true) -> void:
 	super._open_menu(title, allow_resume)
-	if is_instance_valid(_swamp_pause_scroll):
-		_swamp_pause_scroll.set_deferred("scroll_vertical", 0)
-		_swamp_center_pause.call_deferred()
 
 
 

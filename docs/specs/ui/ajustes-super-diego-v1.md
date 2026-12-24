@@ -1,6 +1,6 @@
 # Super Diego · Ajustes a pantalla completa, sin scroll (V1)
 
-**Estado:** propuesta de especificación para aprobación de Ramón, 24/12/2026. **Solo documentación**: no autoriza todavía cambios de runtime, nuevos sonidos, controles ni una compilación. Base auditada: `e204c54fb056c7578f271e7488eae5fde7d8d990` (0.45.0, campaña ampliada V4). El objetivo es que un niño de diez años encuentre y cambie una opción de inmediato, con un acabado de videojuego comercial y sin deslizar una lista.
+**Estado:** Ramón aprobó la implementación sobre main el 24/12/2026 a las 19:20 CET. Se implementa exclusivamente el rediseño de ajustes y separación de pausa, sin nuevos sonidos ni nuevas físicas. Base auditada: `e204c54fb056c7578f271e7488eae5fde7d8d990` (0.45.0, campaña ampliada V4). El objetivo es que un niño de diez años encuentre y cambie una opción de inmediato, con un acabado de videojuego comercial y sin deslizar una lista.
 
 ## 1. Referencias y diagnóstico
 

@@ -6,6 +6,7 @@ const PAPER_ART := preload("res://game/ui/menus/adventure_paper.gd")
 const FILM := preload("res://game/boot/entrance_film.gd")
 const STORY := preload("res://game/features/story/campaign_story.gd")
 const TITLE_COVER := preload("res://game/ui/menus/title_cover_b.gd")
+const SETTINGS_SCREEN := preload("res://game/ui/menus/settings_screen.gd")
 const SETTINGS_ICON := preload("res://game/assets/textures/entrance/settings_icon.svg")
 const PROLOGUE_SCENE := "res://game/boot/tuti_prologue.tscn"
 const PROLOGUE_LAMP := preload("res://game/assets/textures/environments/campaign/markers/faroles_v002.webp")
@@ -39,9 +40,8 @@ var _cover: TITLE_COVER
 var _cover_clock := 0.0
 var _showcase := false
 var _settings_button: Button
-var _settings_panel: Panel
+var _settings_panel: SETTINGS_SCREEN
 var _settings_done: Button
-var _settings_label: Label
 
 
 func _ready() -> void:
@@ -374,7 +374,7 @@ func _apply_motion() -> void:
 	world_map.reduced_motion = settings.menu_reduced_motion
 	motion_button.text = "Movimiento reducido: sí" if settings.menu_reduced_motion else "Movimiento reducido: no"
 	motion_button.accessibility_name = motion_button.text + ". Cambiar animación del menú"
-	_replay_button.visible = page == &"intro"
+	_replay_button.visible = page == &"intro" and not (is_instance_valid(_settings_panel) and _settings_panel.visible)
 	if page == &"intro" and is_instance_valid(_cover):
 		_cover.set_reduced(settings.menu_reduced_motion)
 
@@ -401,48 +401,30 @@ func _show_title_cover() -> void:
 
 
 func _build_settings() -> void:
-	_settings_panel = Panel.new()
+	_settings_panel = SETTINGS_SCREEN.new()
 	_settings_panel.name = "TitleSettingsPanel"
-	_settings_panel.add_theme_stylebox_override("panel", PAPER_ART.enamel(Color("142e42f5"),Color("e1c68a")))
+	_settings_panel.settings = settings
 	add_child(_settings_panel)
-	_settings_label = Label.new()
-	_settings_label.text="Ajustes"
-	_settings_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_settings_label.add_theme_font_size_override("font_size",24)
-	_settings_panel.add_child(_settings_label)
-	_settings_done = Button.new()
-	_settings_done.text="Volver"
-	_settings_done.custom_minimum_size = Vector2(90,52)
-	_settings_done.pressed.connect(_close_settings)
-	_settings_panel.add_child(_settings_done)
-	_settings_panel.hide()
+	_settings_panel.closed.connect(_close_settings)
+	settings.changed.connect(_apply_motion)
 
 
 func _open_settings() -> void:
-	if page!=&"intro":
+	if page != &"intro" or _loading or _settings_panel.visible:
 		return
 	_cover.set_suspended(true)
-	for b:Button in [play_button,_replay_button,_settings_button]:
+	for b: Button in [play_button, _replay_button, _settings_button]:
 		b.hide()
-	motion_button.reparent(_settings_panel,false)
-	motion_button.show()
-	_settings_panel.show()
-	_layout_title()
-	motion_button.focus_next=motion_button.get_path_to(_settings_done)
-	motion_button.focus_previous=motion_button.get_path_to(_settings_done)
-	_settings_done.focus_next=_settings_done.get_path_to(motion_button)
-	_settings_done.focus_previous=_settings_done.get_path_to(motion_button)
-	motion_button.grab_focus()
+	_settings_panel.open()
+	_settings_done = _settings_panel.back_button
 
 
 func _close_settings() -> void:
-	if not _settings_panel.visible:
+	if _settings_panel.visible:
+		_settings_panel.close()
 		return
-	motion_button.reparent(self,false)
-	motion_button.hide()
-	_settings_panel.hide()
 	_cover.set_suspended(false)
-	for b:Button in [play_button,_replay_button,_settings_button]:
+	for b: Button in [play_button, _replay_button, _settings_button]:
 		b.show()
 	_layout_title()
 	_link_intro_focus()
@@ -529,18 +511,6 @@ func _layout_title() -> void:
 	_status.position=Vector2(area.position.x,area.end.y-30.0)
 	_status.size=Vector2(area.size.x,30.0)
 	_status.add_theme_font_size_override("font_size",13 if compact else 17)
-	if _settings_panel.visible:
-		var pw:=minf(380.0,area.size.x-16.0)
-		var ph:=minf(224.0,area.size.y-16.0)
-		_settings_panel.position=area.get_center()-Vector2(pw,ph)*0.5
-		_settings_panel.size=Vector2(pw,ph)
-		_settings_label.position=Vector2(12,9)
-		_settings_label.size=Vector2(pw-24,36)
-		motion_button.position=Vector2(14,56)
-		motion_button.size=Vector2(pw-28,52)
-		motion_button.add_theme_font_size_override("font_size",16 if compact else 20)
-		_settings_done.position=Vector2(14,ph-66)
-		_settings_done.size=Vector2(pw-28,52)
 
 
 func _request_world(world_id: String) -> void:
@@ -581,7 +551,7 @@ func _open_map_scene(target: String, wait_text: String, error_text: String) -> v
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"pause"):
 		if page == &"intro" and _settings_panel.visible:
-			_close_settings()
+			_settings_panel.handle_back()
 		elif page == &"map":
 			show_intro()
 		get_viewport().set_input_as_handled()
@@ -592,7 +562,7 @@ func _notification(what: int) -> void:
 		if page == &"map":
 			show_intro()
 		elif page == &"intro" and _settings_panel.visible:
-			_close_settings()
+			_settings_panel.handle_back()
 		elif page == &"intro" and OS.has_feature("android"):
 			get_tree().quit()
 

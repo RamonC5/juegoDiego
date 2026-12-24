@@ -114,7 +114,7 @@ func _build_ui() -> void:
 		# Ayuda voluntaria en pausa, nunca sobre la partida.
 		guide.text += "Nado: mueve en cualquier dirección. Salto con dirección: impulso al estar sumergido; sin dirección, brazada ascendente. Acción: objetos, ruedas y portones."
 		guide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		var pause_box: Node = _key_hint.get_parent()
+		var pause_box: Node = _pause_details
 		pause_box.add_child(guide)
 		pause_box.move_child(guide, 0)
 		return
@@ -124,7 +124,7 @@ func _build_ui() -> void:
 		2: guide.text += "La morena asoma antes de morder. Al abrirse la medusa, sal del círculo. Descansa junto a la rueda o sube a la superficie."
 		3: guide.text += "Atrae al tiburón hacia la roca agrietada. Sube con las burbujas para esquivarlo. Entre dos conchas puedes descansar y volver a intentarlo."
 	guide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var guide_box: Node = _key_hint.get_parent()
+	var guide_box: Node = _pause_details
 	guide_box.add_child(guide)
 	guide_box.move_child(guide, 0)
 

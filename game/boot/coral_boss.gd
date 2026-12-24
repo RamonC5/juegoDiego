@@ -11,7 +11,7 @@ func _create_stage() -> ForestStage:
 func _build_ui() -> void:
 	# El HUD de aventura se reutiliza sin enseñar la guía de tres llaves.
 	super._build_ui()
-	var guide_box: Node = _key_hint.get_parent()
+	var guide_box: Node = _pause_details
 	guide_box.get_child(0).queue_free()
 	var help := Label.new()
 	help.text = "CORAZÁN · ROMPIENTES DEL FARO\nSalta las pinzas y las olas bajas desde las cornisas. Si buceas, cambia de altura o busca el remanso tras una roca. Al acabar la cadena, una bomba de bronce ilumina su rueda: bucea hasta ella y usa Acción con las manos libres. La corriente te ayuda a volver a las cornisas. Pisa el puesto de tiro junto a las dos piñas para que Corazán abra la perla. Desde el aire, recoge y lanza a la perla. En la segunda fase se activa la otra rueda. No hay límite de aire y los objetos se reponen."

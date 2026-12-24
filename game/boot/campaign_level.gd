@@ -20,7 +20,7 @@ func _build_ui() -> void:
 	guide.text = str(stage.get_meta("biome_help", instructions))
 	guide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	guide.add_theme_font_size_override("font_size", 20)
-	var box: Node = _key_hint.get_parent()
+	var box: Node = _pause_details
 	box.add_child(guide)
 	box.move_child(guide, 0)
 

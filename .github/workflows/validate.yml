@@ -1507,6 +1507,17 @@ jobs:
             exit 1
           fi
 
+      - name: Validar ajustes compartidos a pantalla completa (manual)
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        shell: bash
+        run: |
+          set -euo pipefail
+          for suite in test_settings_screen_layout test_settings_navigation test_settings_persistence; do
+            XDG_DATA_HOME="$RUNNER_TEMP/$suite-profile" "$GODOT_BIN" --headless --audio-driver Dummy --fixed-fps 60 --path . \
+              --script "tools/tests/$suite.gd" 2>&1 | tee ".godot-logs/$suite.log"
+            if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' ".godot-logs/$suite.log"; then exit 1; fi
+          done
+
       - name: Probar el nivel exportado (manual)
         if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         shell: bash

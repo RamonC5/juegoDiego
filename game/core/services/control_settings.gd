@@ -3,6 +3,8 @@ extends Node
 ## Ajustes locales separados del futuro progreso de niveles.
 
 signal changed
+signal save_finished(error: Error)
+var last_save_error: Error = OK
 
 const PATH: String = "user://controls.cfg"
 const TOUCH_LAYOUT_REVISION := 1
@@ -26,7 +28,12 @@ var _default_keys: Dictionary = {}
 
 func _ready() -> void:
 	for action in ACTIONS:
-		_default_keys[action] = _key_codes(action)
+		var authored: Dictionary = ProjectSettings.get_setting("input/" + String(action), {})
+		var keys: Array = []
+		for event in authored.get("events", []):
+			if event is InputEventKey:
+				keys.append(int(event.physical_keycode))
+		_default_keys[action] = keys if not keys.is_empty() else _key_codes(action)
 	var config := ConfigFile.new()
 	if config.load(storage_path) == OK:
 		automatic_run = bool(config.get_value("controls", "automatic_run", true))
@@ -48,8 +55,17 @@ func _ready() -> void:
 				_replace_keys(action, keys)
 
 
-func save() -> void:
+func save() -> Error:
 	var config := ConfigFile.new()
+	# No eliminar secciones o claves de una versión posterior. Un archivo
+	# ilegible no se pisa silenciosamente con preferencias predeterminadas.
+	if FileAccess.file_exists(storage_path):
+		var read_error := config.load(storage_path)
+		if read_error != OK:
+			last_save_error = read_error
+			changed.emit()
+			save_finished.emit(read_error)
+			return read_error
 	for property in ["automatic_run", "full_jump", "show_touch", "left_handed", "gesture_scale", "show_gesture_hints", "classic_touch", "legacy_touch_zones"]:
 		config.set_value("controls", property, get(property))
 	config.set_value("controls", "touch_layout_revision", TOUCH_LAYOUT_REVISION)
@@ -57,9 +73,12 @@ func save() -> void:
 	config.set_value("accessibility", "menu_reduced_motion", menu_reduced_motion)
 	for action in ACTIONS:
 		config.set_value("keys", String(action), _key_codes(action))
-	if config.save(storage_path) != OK:
+	last_save_error = config.save(storage_path)
+	if last_save_error != OK:
 		push_warning("No se pudieron guardar los ajustes de control.")
 	changed.emit()
+	save_finished.emit(last_save_error)
+	return last_save_error
 
 
 func key_label(action: StringName) -> String:

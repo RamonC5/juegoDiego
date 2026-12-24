@@ -81,11 +81,13 @@ func _run()->void:
 		for i in buttons.size(): unchanged=unchanged and boxes[i]==buttons[i].get_global_rect()
 		check(unchanged and cover.visible and not title.intro.is_processing(),label+"controles inmóviles durante ciclo completo")
 		await tap(title._settings_button)
-		check(title._settings_panel.visible and title.motion_button.has_focus() and not title.play_button.visible and not cover.is_processing(),label+"ajustes modal pausa portada")
-		check(title._safe.encloses(title.motion_button.get_global_rect()) and title._safe.encloses(title._settings_done.get_global_rect()),label+"ajustes y retorno dentro del área segura")
-		await tap(title.motion_button)
+		var settings_screen = title._settings_panel
+		check(settings_screen.visible and settings_screen.tabs[0].has_focus() and not title.play_button.visible and not cover.is_processing(),label+"ajustes modal pausa portada")
+		check(title._safe.encloses(settings_screen.tabs[0].get_global_rect()) and title._safe.encloses(settings_screen.back_button.get_global_rect()),label+"ajustes y retorno dentro del área segura")
+		await tap(settings_screen.tabs[3])
+		await tap(settings_screen._switches["menu_reduced_motion"])
 		check(title.settings.menu_reduced_motion and cover.reduced_motion and not cover.is_processing(),label+"movimiento reducido desde modal")
-		await tap(title._settings_done)
+		await tap(settings_screen.back_button)
 		check(not title._settings_panel.visible and title._settings_button.has_focus() and cover.visible and not cover.is_processing(),label+"retorno al icono y escena estática")
 		var clock:float=cover.clock
 		await frames(20)

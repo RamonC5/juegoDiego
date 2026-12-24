@@ -70,6 +70,7 @@ BIOME_SCRIPTS = tuple(
     *tuple(f"game/features/levels/biomes/{name}_expansion_v4.gd" for name in (
         "forest", "coral", "solar", "ice", "crystal", "swamp", "sky", "volcan"
     )),
+    "game/ui/menus/settings_screen.gd",
     "game/ui/menus/title_cover_b.gd",
     "game/ui/menus/title_layer_fade.gdshader",
     "game/ui/menus/superhero_title.gd",

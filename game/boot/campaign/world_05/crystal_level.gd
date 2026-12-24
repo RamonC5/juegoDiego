@@ -5,10 +5,6 @@ var _crystal_camera_preview: PREVIEW
 var _crystal_last_position := Vector2(INF, INF)
 var _crystal_last_view := Vector2.ZERO
 var _crystal_tiny_hud := false
-var _crystal_pause_scroll: ScrollContainer
-var _crystal_pause_inner: ScrollContainer
-var _crystal_pause_parent: Control
-var _crystal_pause_minflags: int
 var _crystal_deferred_reward := false
 var _crystal_pause_clue: Label
 var _crystal_last_clue := ""
@@ -163,60 +159,6 @@ func _layout_hud() -> void:
 		_crystal_refresh_story_slot.call_deferred()
 
 
-func _layout_menu() -> void:
-	if not is_instance_valid(_panel) or not is_instance_valid(_menu_title):
-		return
-	var small := get_viewport_rect().size.y < 520.0
-	# En una ventana de 360px las tres filas de acciones y los avisos
-	# exceden ya el alto del menú, aunque el scroll de ajustes mida cero.
-	# Solo aquí hacemos desplazable la columna completa, con continuar
-	# como primera acción y el tamaño físico de todos los botones intacto.
-	var column := _menu_title.get_parent() as VBoxContainer
-	if small and not is_instance_valid(_crystal_pause_scroll):
-		var inside: ScrollContainer
-		for child in column.get_children():
-			if child is ScrollContainer:
-				inside = child
-				break
-		if is_instance_valid(inside):
-			_crystal_pause_inner = inside
-			_crystal_pause_parent = column.get_parent()
-			_crystal_pause_minflags = column.size_flags_horizontal
-			_crystal_pause_scroll = ScrollContainer.new()
-			_crystal_pause_scroll.name = "PausaCristalCompacta"
-			_crystal_pause_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-			_crystal_pause_scroll.follow_focus = true
-			_crystal_pause_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-			_crystal_pause_parent.add_child(_crystal_pause_scroll)
-			column.reparent(_crystal_pause_scroll)
-			column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			inside.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	elif not small and is_instance_valid(_crystal_pause_scroll):
-		var outer := _crystal_pause_scroll
-		column.reparent(_crystal_pause_parent)
-		column.size_flags_horizontal = _crystal_pause_minflags
-		_crystal_pause_inner.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-		outer.get_parent().remove_child(outer)
-		outer.queue_free()
-		_crystal_pause_scroll = null
-		_crystal_pause_parent = null
-		_crystal_pause_inner = null
-	super._layout_menu()
-	if small and is_instance_valid(_crystal_pause_scroll):
-		# El mínimo de la columna cambia al moverla; esperar su nueva
-		# medición antes de centrar para no conservar la altura antigua.
-		_crystal_center_pause.call_deferred()
-
-
-func _crystal_center_pause() -> void:
-	if not is_instance_valid(_panel) or not is_instance_valid(_crystal_pause_scroll):
-		return
-	var view := get_viewport_rect().size
-	if view.y < 520.0:
-		_panel.size = Vector2(minf(720.0, view.x - 40.0), minf(650.0, view.y - 40.0))
-		_panel.position = (view - _panel.size) * 0.5
-
-
 func _open_menu(title: String, allow_resume: bool = true) -> void:
 	if is_instance_valid(_crystal_pause_clue):
 		_crystal_pause_clue.text = "Pista · " + _crystal_last_clue
@@ -225,9 +167,6 @@ func _open_menu(title: String, allow_resume: bool = true) -> void:
 	super._open_menu(title, allow_resume)
 	if is_instance_valid(_audit_map_button):
 		_log_rhythm_pause.call_deferred()
-	if is_instance_valid(_crystal_pause_scroll):
-		_crystal_pause_scroll.set_deferred("scroll_vertical", 0)
-		_crystal_center_pause.call_deferred()
 
 
 

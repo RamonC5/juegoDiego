@@ -56,40 +56,17 @@ func _run() -> void:
 			root.get_visible_rect().encloses(game._resume_button.get_global_rect()) and game._resume_button.size.y >= 48.0,
 			"6-%d: clic de pausa abre panel y Continuar visible" % phase)
 		if paused:
-			var scroll := game._swamp_pause_scroll as ScrollContainer
-			var start_scroll := scroll.scroll_vertical
-			if phase == 1:
-				await _capture("640-pausa")
-			var wheel := InputEventMouseButton.new()
-			wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
-			wheel.pressed = true
-			wheel.position = scroll.get_global_rect().get_center()
-			wheel.global_position = wheel.position
-			var option := game._check_boxes["left_handed"] as CheckBox
-			var reachable := false
-			for i in 48:
-				root.push_input(wheel, true)
-				var release := wheel.duplicate() as InputEventMouseButton
-				release.pressed = false
-				root.push_input(release, true)
-				await _ticks(3)
-				if scroll.get_global_rect().encloses(option.get_global_rect()):
-					reachable = true
-					break
-			if phase == 1:
-				await _capture("640-ajustes")
-			_check(reachable and scroll.scroll_vertical > start_scroll, "6-%d: el menú pequeño permite desplazarse hasta opciones" % phase)
-			wheel.button_index = MOUSE_BUTTON_WHEEL_UP
-			for i in 50:
-				root.push_input(wheel, true)
-				var release := wheel.duplicate() as InputEventMouseButton
-				release.pressed = false
-				root.push_input(release, true)
-				await _ticks(3)
-				if scroll.scroll_vertical == 0:
-					break
+			if phase == 1: await _capture("640-pausa")
+			_mouse_click(game._settings_action.get_global_rect().get_center())
 			await _ticks(6)
-			print("SCROLL BACK ",scroll.scroll_vertical," resume=",game._resume_button.get_global_rect())
+			var options = game._settings_screen
+			_mouse_click(options.find_child("PageNext",true,false).get_global_rect().get_center())
+			await _ticks(4)
+			var option: Button = options._switches["left_handed"]
+			if phase == 1: await _capture("640-ajustes")
+			_check(paused and options.visible and root.get_visible_rect().encloses(option.get_global_rect()) and options.find_children("*","ScrollContainer",true,false).is_empty(), "6-%d: opciones accesibles por página explícita sin scroll" % phase)
+			_mouse_click(options.back_button.get_global_rect().get_center())
+			await _ticks(6)
 			_mouse_click(game._resume_button.get_global_rect().get_center())
 			await _ticks(6)
 		_check(not paused and not game._menu.visible, "6-%d: clic de Continuar devuelve al control" % phase)
@@ -103,7 +80,7 @@ func _run() -> void:
 		_mouse_click(button.get_global_rect().get_center())
 		await _ticks(8)
 		print("PAUSA AMPLIA ",game._panel.get_global_rect()," resume=",game._resume_button.get_global_rect()," paused=",paused)
-		_check(paused and not is_instance_valid(game._swamp_pause_scroll) and root.get_visible_rect().encloses(game._panel.get_global_rect())
+		_check(paused and game._menu.find_children("*","ScrollContainer",true,false).is_empty() and root.get_visible_rect().encloses(game._panel.get_global_rect())
 			and root.get_visible_rect().encloses(game._resume_button.get_global_rect()), "6-%d: al ampliar se vuelve a abrir la pausa del modo normal" % phase)
 		if paused:
 			_mouse_click(game._resume_button.get_global_rect().get_center())

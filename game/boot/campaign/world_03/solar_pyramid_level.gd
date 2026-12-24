@@ -9,10 +9,6 @@ var _ruins_camera_preview: PREVIEW
 var _ruins_last_position := Vector2(INF, INF)
 var _ruins_last_view := Vector2.ZERO
 var _ruins_tiny_hud := false
-var _ruins_pause_scroll: ScrollContainer
-var _ruins_pause_inner: ScrollContainer
-var _ruins_pause_parent: Control
-var _ruins_pause_minflags: int
 var _ruins_deferred_reward := false
 var _ruins_puzzle_notice := false
 var _ruins_help_label: Label
@@ -85,10 +81,8 @@ func _ruins_side_notices() -> bool:
 
 func _build_ui() -> void:
 	super._build_ui()
-	# En 640×360 la ayuda general queda detrás de tres filas de
-	# botones. Una sola pista contextual se coloca antes de la rejilla;
-	# Continuar y Colección conservan su blanco de toque y el resto
-	# sigue en el mismo scroll. Nada aparece durante el juego.
+	# La pista contextual permanece visible antes de las acciones,
+	# también en 640×360; los detalles viven en páginas de información.
 	var actions := _resume_button.get_parent()
 	if not is_instance_valid(actions):
 		return
@@ -160,66 +154,9 @@ func _layout_hud() -> void:
 		_ruins_refresh_story_slot.call_deferred()
 
 
-func _layout_menu() -> void:
-	if not is_instance_valid(_panel) or not is_instance_valid(_menu_title):
-		return
-	var small := get_viewport_rect().size.y < 520.0
-	# En una ventana de 360px las tres filas de acciones y los avisos
-	# exceden ya el alto del menú, aunque el scroll de ajustes mida cero.
-	# Solo aquí hacemos desplazable la columna completa, con continuar
-	# como primera acción y el tamaño físico de todos los botones intacto.
-	var column := _menu_title.get_parent() as VBoxContainer
-	if small and not is_instance_valid(_ruins_pause_scroll):
-		var inside: ScrollContainer
-		for child in column.get_children():
-			if child is ScrollContainer:
-				inside = child
-				break
-		if is_instance_valid(inside):
-			_ruins_pause_inner = inside
-			_ruins_pause_parent = column.get_parent()
-			_ruins_pause_minflags = column.size_flags_horizontal
-			_ruins_pause_scroll = ScrollContainer.new()
-			_ruins_pause_scroll.name = "PausaRuinasCompacta"
-			_ruins_pause_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-			_ruins_pause_scroll.follow_focus = true
-			_ruins_pause_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-			_ruins_pause_parent.add_child(_ruins_pause_scroll)
-			column.reparent(_ruins_pause_scroll)
-			column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			inside.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	elif not small and is_instance_valid(_ruins_pause_scroll):
-		var outer := _ruins_pause_scroll
-		column.reparent(_ruins_pause_parent)
-		column.size_flags_horizontal = _ruins_pause_minflags
-		_ruins_pause_inner.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-		outer.get_parent().remove_child(outer)
-		outer.queue_free()
-		_ruins_pause_scroll = null
-		_ruins_pause_parent = null
-		_ruins_pause_inner = null
-	super._layout_menu()
-	if small and is_instance_valid(_ruins_pause_scroll):
-		# El mínimo de la columna cambia al moverla; esperar su nueva
-		# medición antes de centrar para no conservar la altura antigua.
-		_ruins_center_pause.call_deferred()
-
-
-func _ruins_center_pause() -> void:
-	if not is_instance_valid(_panel) or not is_instance_valid(_ruins_pause_scroll):
-		return
-	var view := get_viewport_rect().size
-	if view.y < 520.0:
-		_panel.size = Vector2(minf(720.0, view.x - 40.0), minf(650.0, view.y - 40.0))
-		_panel.position = (view - _panel.size) * 0.5
-
-
 func _open_menu(title: String, allow_resume: bool = true) -> void:
 	_ruins_refresh_pause_guide()
 	super._open_menu(title, allow_resume)
-	if is_instance_valid(_ruins_pause_scroll):
-		_ruins_pause_scroll.set_deferred("scroll_vertical", 0)
-		_ruins_center_pause.call_deferred()
 
 
 

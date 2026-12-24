@@ -126,7 +126,7 @@ func _ready() -> void:
 	_build_ui()
 	if REPLAY.PROFILE.is_adventure(stage.DEFINITION.level_id):
 		_replay = REPLAY.new()
-		_replay.setup(stage, trial, _hud_title, _menu_title.get_parent() as VBoxContainer)
+		_replay.setup(stage, trial, _hud_title, _pause_details)
 	collection_progress.changed.connect(_apply_collection)
 	collection_progress.reward_unlocked.connect(_on_reward_unlocked)
 	collection_progress.save_failed.connect(func(_error: Error):
@@ -592,15 +592,14 @@ func _build_ui() -> void:
 	version.text = "Super Diego · Versión " + _build_version()
 	version.add_theme_font_size_override("font_size", 18)
 	version.add_theme_color_override("font_color", Color("d6dfcf"))
-	var menu_column: Container = _menu_title.get_parent()
-	menu_column.add_child(version)
-	menu_column.move_child(version, 1)
+	_pause_details.add_child(version)
+	_pause_version.text = version.text
 	if is_instance_valid(_objective):
 		_pause_objective = Label.new()
 		_pause_objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_pause_objective.add_theme_font_size_override("font_size", 19)
 		_pause_objective.add_theme_color_override("font_color", Color("fff3cf"))
-		var objective_box := _key_hint.get_parent()
+		var objective_box := _pause_details
 		objective_box.add_child(_pause_objective)
 		objective_box.move_child(_pause_objective, 0)
 		if stage.has_meta(&"canopy_key_routes"):
@@ -609,8 +608,8 @@ func _build_ui() -> void:
 			canopy_guide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			objective_box.add_child(canopy_guide)
 			objective_box.move_child(canopy_guide, 1)
-	_build_arsenal_result(menu_column)
-	var buttons: Container = _resume_button.get_parent()
+	_build_arsenal_result(_pause_details)
+	var buttons: Container = _actions
 	var collection_button := _button("Colección", _open_wardrobe)
 	MARK.on_button(collection_button, MARK.Kind.BOOK)
 	buttons.add_child(collection_button)
@@ -647,17 +646,6 @@ func _build_ui() -> void:
 	_next_level_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_next_level_button.hide()
 	buttons.add_child(_next_level_button)
-	var actions := GridContainer.new()
-	actions.columns = 2
-	actions.add_theme_constant_override("h_separation", 12)
-	actions.add_theme_constant_override("v_separation", 10)
-	var actions_column: Container = buttons.get_parent()
-	actions_column.add_child(actions)
-	actions_column.move_child(actions, buttons.get_index())
-	for button in buttons.get_children():
-		button.reparent(actions)
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	buttons.queue_free()
 
 
 func _build_arsenal_result(menu_column: Container) -> void:
@@ -863,6 +851,7 @@ func _layout_reward_toast() -> void:
 
 
 func _toggle_pause() -> void:
+	if _handle_pause_overlay(): return
 	if is_instance_valid(_collection_menu) and _collection_menu.visible:
 		_close_wardrobe()
 	elif stage.completed:
@@ -890,9 +879,17 @@ func _open_menu(title: String, allow_resume: bool = true) -> void:
 	_refresh_arsenal_result()
 	if is_instance_valid(stage):
 		_update_objective(stage.collected_keys.size() == KeyExitDoor.REQUIRED_KEYS)
+	if is_instance_valid(_pause_objective):
+		_pause_summary.text = "Rescata a la abuela Tuti · %d / 3 llaves" % stage.collected_keys.size() if not stage.DEFINITION.level_id.ends_with("_boss") else "Rescata a la abuela Tuti · Guardián"
+		if stage.completed: _pause_summary.text = "Aventura completada · Ver detalles del resultado"
+	if is_instance_valid(_next_level_button) and _next_level_button.visible and stage.completed:
+		_actions.move_child(_next_level_button,0)
 	super._open_menu(title, allow_resume)
+	if stage.completed:
+		_menu_title.text = "¡Guardián vencido!" if stage.DEFINITION.level_id.ends_with("_boss") else "¡Aventura completada!"
 	_resume_button.text = "Volver al farol" if player.dead else "Continuar"
 	MARK.on_button(_resume_button, MARK.Kind.LANTERN if player.dead else MARK.Kind.PLAY)
+	_layout_menu()
 	if is_instance_valid(_audit_map_button) and stage.DEFINITION.level_id in ["world_01_level_02", "world_01_level_03", "world_03_level_01", "world_03_level_02", "world_03_level_03", "world_04_level_02", "world_06_level_01", "world_06_level_02", "world_06_level_03", "world_07_level_01", "world_07_level_02", "world_07_level_03", "world_08_level_03"]:
 		_log_rhythm_pause.call_deferred()
 
