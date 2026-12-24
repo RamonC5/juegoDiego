@@ -1,4 +1,6 @@
 # Super Diego · Portada principal: el rescate de Tuti
+
+> **Histórico (APK #443):** el usuario rechazó la composición de esta versión. La [spec de portada V2](portada-super-diego-v2.md) recoge las decisiones nuevas y gobierna el siguiente rediseño. No aplicar V1 como dirección artística futura.
 **Encargo de Ramón, 24/12/2026, 08:29 CET.** Elaborar especificación y después implementar. Base `d9ff56f80cf376bd9ff784c73aed817b86aca671` (#442). Referencia obligatoria [remasterización gráfica 0.45](../../PROMPT_REMASTER_DEFINITIVA.md), §§3–6, 8, 12, 14–16, 18–20. Alcance estricto: escena de título/entrada antes de elegir mundo; no mapa, selector, niveles, sonido ni película de carga.
 
 ## 1. Diagnóstico
