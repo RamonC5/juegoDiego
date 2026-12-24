@@ -104,3 +104,5 @@ Evidencia local de implementación: [mediciones y pruebas](../../pruebas/hielo-f
 Evidencia de la revisión de carga: [comparativa de tiempos](../../pruebas/hielo-carga-v6/RESULTADOS.md).
 
 Evidencia de altura alcanzable: [pisotón físico y techo de combate](../../pruebas/hielo-altitud-v7/RESULTADOS.md).
+
+**Actualización 24/12/2026:** [V8 · margen de reacción equilibrado](fauna-carga-equilibrada-v8.md) prevalece en la duración de preparación. Persecución, anatomía, cota física y ataque comprometido permanecen.

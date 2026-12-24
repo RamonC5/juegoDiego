@@ -174,3 +174,5 @@ Las cinco especies y la variante de galería perciben y deciden según Diego sin
 Evidencia específica de tiempos: [medición V6 de Ruinas](../../pruebas/ruinas-carga-v6/RESULTADOS.md).
 
 Evidencia específica de cota de vuelo: [V7 de Ruinas](../../pruebas/ruinas-vuelo-v7/RESULTADOS.md).
+
+**Actualización 24/12/2026:** [V8 · margen de reacción equilibrado](fauna-carga-equilibrada-v8.md) prevalece en la duración de preparación. Persecución, anatomía, cota física y ataque comprometido permanecen.

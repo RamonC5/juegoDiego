@@ -402,3 +402,7 @@ el daño, la trayectoria comprometida, los refugios ni el rearme.
 ## Costa de Coral V9 · aventura mixta entre las olas
 
 [Spec aprobada](specs/gameplay/02-coral-aventura-olas-v9.md) y [autoría de recorridos](pruebas/coral-superficie-v9/AUTORIA-RUTAS.md). La nueva prioridad es **60% superficie y 40% movimiento acuático medidos por tiempo activo** de cada aventura, no por extensión en X. Alterna pozas saltables, isletas, laderas, muelles, balsas con peso, polipastos, descensos, corriente ascendente y recuperación por agua. Conserva el impulso ofensivo V5 bajo el agua, el perfil físico V8 allí donde sigue existiendo, los secretos aprobados, tres llaves, dos faroles temáticos, portón real y todos los IDs de colección. Las tres aventuras tienen variantes propias y Corazán una arena mixta; su vulnerabilidad exige pasar por un mecanismo sumergido y regresar a la plataforma para lanzar. Las reglas de fauna y tipo de ataque se ajustan a los nuevos hábitats. Los otros siete mundos son ajenos a la revisión. [Pruebas y alcance](pruebas/coral-superficie-v9/RESULTADOS.md).
+
+## Fauna normal V8 · margen de reacción (24-12-2026)
+
+[Especificación](specs/gameplay/fauna-carga-equilibrada-v8.md) · [Mediciones y límites](pruebas/fauna-carga-equilibrada-v8/RESULTADOS.md). La preparación aumenta 20% sobre la acelerada V6 (con tope anterior) y 100 ms en Coral. El avance y persecución, compromiso, defensa, cota de vuelo, daño, recuperaciones, 24 aventuras y jefes mantienen su contrato. Se conserva el gesto corporal sin indicadores de objetivo o de trayectorias futuras.

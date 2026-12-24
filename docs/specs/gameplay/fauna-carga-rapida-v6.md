@@ -78,3 +78,5 @@ APK rápida automática. No atribuir una simulación local a
 un móvil físico.
 
 La fauna aérea V7 respeta el [techo físico de combate y acceso al pisotón](fauna-altura-combate-v7.md), sin variar rapidez de V6.
+
+**24/12/2026:** [V8 · margen de reacción equilibrado](fauna-carga-equilibrada-v8.md) actualiza el intervalo ofensivo; no invalida los otros contratos ni las pruebas históricas.

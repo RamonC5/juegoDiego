@@ -137,3 +137,5 @@ Evidencia: [salto, cota y pisotones reales](../../pruebas/cielo-carga-v6/ALTURA.
 [Islas de nube y Nimbón](07-cielo-islas-nube-v8.md) propone una nueva variante física de la familia Paracaidita; no rompe el censo 3/4/5 ni sustituye sus perfiles existentes. Mantiene V5/V6/V7, con caída comprometida, recuperación, lectura visible y posibilidad de pisotón. Pendiente de aprobación e implementación.
 
 - [Cielo V9 · Daño efectivo, rutas alternativas y corrientes](07-cielo-maniobras-rutas-v9.md#5-contrato-de-daño-de-los-malvados): contacto visible y barrido físico, pérdida efectiva de un corazón ante golpe válido, negativos de esquiva/protección y una sola aplicación por ataque.
+
+**Actualización 24/12/2026:** [V8 · margen de reacción equilibrado](fauna-carga-equilibrada-v8.md) prevalece en la duración de preparación. Persecución, anatomía, cota física y ataque comprometido permanecen.

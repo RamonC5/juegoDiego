@@ -98,3 +98,5 @@ distinguir limitación por suelo, refugio o anclaje.
 [Revisión del ritmo de ataque del 23/12](../../pruebas/pantano-fauna-v5/CARGA-23-DIC.md).
 
 [Prueba física del techo de vuelo y pisotón de Nenúflig](../../pruebas/pantano-fauna-v5/TECHO-VUELO-23-DIC.md).
+
+**Actualización 24/12/2026:** [V8 · margen de reacción equilibrado](fauna-carga-equilibrada-v8.md) prevalece en la duración de preparación. Persecución, anatomía, cota física y ataque comprometido permanecen.

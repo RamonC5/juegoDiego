@@ -124,3 +124,5 @@ Validar el salto desde apoyo real, avance del animal mientras prepara,
 techo y pisotón con el sensor de la escena, y ambas recepciones desde
 las orillas de 5-2. No mover al enemigo ni desactivar su colisión;
 duraciones V6, geometría, número de ejemplares y arte se conservan.
+
+**Actualización 24/12/2026:** [V8 · margen de reacción equilibrado](fauna-carga-equilibrada-v8.md) prevalece en la duración de preparación. Persecución, anatomía, cota física y ataque comprometido permanecen.

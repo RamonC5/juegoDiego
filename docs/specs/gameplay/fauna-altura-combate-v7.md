@@ -14,3 +14,5 @@
 [Bosque](01-bosque-fauna-v2.md) · [Coral](02-coral-combate-submarino.md) · [Ruinas](03-ruinas-fauna-v3.md) · [Hielo](04-hielo-fauna-v5.md) · [Cristal](05-cristal-fauna-v5.md) · [Pantano](06-pantano-fauna-v5.md) · [Cielo](07-cielo-fauna-v5.md) · [Volcán](08-volcan-fauna-v5.md).
 
 Verificar adquisiciones en escenas reales, salto/doble salto con mandos clásicos, movimiento horizontal real, límites de altura antes/durante ataque, recuperación, muerte por sensor de pisotón o ataque a distancia y rutas de soporte. Probar 30/60 Hz y compacto de forma focal. La prueba completa en CI sigue siendo manual; push a main compila y comprueba la integridad del APK. No atribuir una simulación a un teléfono físico.
+
+**24/12/2026:** [V8 · margen de reacción equilibrado](fauna-carga-equilibrada-v8.md) actualiza el intervalo ofensivo; no invalida los otros contratos ni las pruebas históricas.

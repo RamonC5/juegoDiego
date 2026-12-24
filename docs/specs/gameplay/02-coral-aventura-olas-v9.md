@@ -55,3 +55,5 @@ Arte cartoon 2.5D HD original, materiales de arena mojada, roca erosionada, made
 - Comparativas de escena real antes/después, superficie y buceo en cada fase; inspeccionar y corregir problemas gráficos. Capturas no sustituyen ruta real ni prueba del rendimiento en móvil.
 - Confirmar alcance e IDs; cambios sólo World 02, pruebas focales locales. Mantener CI: suite completa sólo cuando el usuario la lance manualmente, exportación e integridad/firma automáticas.
 - Entrega de cambios en GitHub con fuente y pruebas, APK sólo tras exportación verificada, indicando qué se probó y qué no.
+
+**24/12/2026:** [V8 · margen de reacción equilibrado](fauna-carga-equilibrada-v8.md) actualiza el intervalo ofensivo; no invalida los otros contratos ni las pruebas históricas.
