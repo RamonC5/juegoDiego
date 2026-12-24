@@ -15,6 +15,9 @@ var stage: ForestStage
 var course: Node2D
 var _supports: Array[Node2D] = []
 var _falling_actors: Array[Node2D] = []
+var _route_forks: Array[Dictionary] = []
+var route_choice: StringName = &"none"
+var route_fork_id: StringName = &""
 var falling_threat := Rect2()
 var target := Rect2()
 var aim := Vector2.ZERO
@@ -26,6 +29,7 @@ var vertical_shift := 0.0
 func setup(level: ForestStage) -> void:
 	stage = level
 	course = level.get_node_or_null("SkyFlightCourse") as Node2D
+	_route_forks.assign(stage.get_meta(&"sky_route_forks_v9", []))
 	# _ready del escenario ya ha construido las islas, las repisas añadidas
 	# por la ruta y los relevos. Los huecos en la gruta y los límites no se
 	# deducen del recurso antiguo. Las velas se consultan en posición actual.
@@ -83,8 +87,46 @@ func _crossing_strength(x: float) -> float:
 	return result
 
 
+func _near_fork(at: Vector2) -> Dictionary:
+	# La posición real, no una elección persistente ni un botón, decide
+	# qué rama se está usando. Las dos rutas vuelven al mismo objetivo.
+	for fork in _route_forks:
+		var span: Vector2 = fork.get("span", Vector2.ZERO)
+		if at.x >= span.x - 180.0 and at.x <= span.y + 180.0:
+			return fork
+	return {}
+
+
+func _is_fork_deck(fork: Dictionary, rect: Rect2) -> bool:
+	for deck: Rect2 in fork.get("decks", []):
+		if rect.is_equal_approx(deck):
+			return true
+	return false
+
+
+func _route_mode(fork: Dictionary, hero: DiegoPlayer, at: Vector2) -> StringName:
+	if fork.is_empty():
+		return &"none"
+	var span: Vector2 = fork.span
+	if at.x < span.x or at.x > span.y:
+		return &"approach"
+	var close_deck := false
+	for deck: Rect2 in fork.get("decks", []):
+		if deck.position.x - 126.0 <= at.x and at.x <= deck.end.x + 126.0 and absf(deck.position.y - at.y) < 172.0:
+			close_deck = true
+			break
+	if close_deck and not hero.paraglider_pose_active:
+		return &"platform"
+	if hero.paraglider_pose_active:
+		return &"air"
+	return &"approach"
+
+
 func update(hero: DiegoPlayer, half: Vector2, reduced_motion: bool, view_scale: float, hud_bottom: float) -> void:
 	var at := stage.to_local(hero.global_position)
+	var fork := _near_fork(at)
+	route_choice = _route_mode(fork, hero, at)
+	route_fork_id = StringName(fork.get("id", &""))
 	var intent := hero.controls.horizontal()
 	var direction := 0.0
 	# Igual que el encuadre base: mientras Diego frena, cuenta su velocidad
@@ -148,6 +190,15 @@ func update(hero: DiegoPlayer, half: Vector2, reduced_motion: bool, view_scale: 
 			score += 42.0
 		if rect.size.x < 130.0:
 			score += 24.0
+		if not fork.is_empty():
+			var lower := _is_fork_deck(fork, rect)
+			# En la rama baja, el próximo peldaño real prima sobre el
+			# puerto alto remoto. Con ala y ascenso, no perseguir el banco
+			# inferior decorativamente; en descenso sí cuenta como rescate.
+			if lower and route_choice == &"platform" and dy >= -190.0 and dy <= 155.0:
+				score -= 90.0
+			elif lower and route_choice == &"air" and hero.velocity.y < 35.0 and dy > 125.0:
+				score += minf(170.0, dy * 0.5)
 		if score < best:
 			best = score
 			target = rect

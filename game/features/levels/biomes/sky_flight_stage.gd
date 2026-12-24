@@ -1,12 +1,16 @@
 extends CampaignStage
 ## El terreno antiguo queda como origen de IDs, no como pasarela bajo el vuelo.
-## Se intercalan islas solas entre los lugares a preservar; la ruta es reversible.
+## Se intercalan islas y bifurcaciones entre los lugares a preservar; la ruta es reversible.
 
 const FLIGHT_PATH := "res://game/features/levels/biomes/sky_flight_course.gd"
 const PRACTICE := preload("res://game/features/levels/biomes/highland_transport.gd")
 const PICKUP_IDS := preload("res://game/features/levels/campaign_pickup_roster.gd")
 const FORKS := preload("res://game/features/levels/route_choices.gd")
 const AIRPORT_Y := 600.0
+# Cruces ordinarios de cada aventura: ni enseñanza, ni velas, ni frentes,
+# ni aguja ni travesía larga. Los ordinales no se renumeran: conservar
+# estos pasos permite elegir sin hacer optativas las estaciones principales.
+const WALK_FORKS_V9 := [[1, 6, 11], [3, 8, 11], [5, 8, 14]]
 const STAGE_TIP := "Islas del Cielo · Salta cerca del borde y mantén Salto para abrir el parapente. Dirige a Diego hacia las corrientes para subir. Suelta y vuelve a mantener para bajar y retomar el vuelo."
 const SIGNS := [
 	"Mantén Salto para abrir el parapente. Busca las cintas blancas para recuperar altura.",
@@ -19,6 +23,7 @@ var flight: Node2D
 var soaring_lanes := {}
 var crossing_ordinals: Array[int] = []
 var crossing_arrivals: Array[Vector2] = []
+var walking_banks_v9: Array[Rect2] = []
 
 
 func apply_route_pacing() -> void:
@@ -131,7 +136,8 @@ func apply_route_pacing() -> void:
 		crossing_arrivals.append(Vector2(departure, arrival))
 	layout.ground_sections = ground
 	layout.raised_platforms = ledges
-	layout.recovery_platforms = []
+	_author_walking_forks(layout.level_id, layout.level_number)
+	layout.recovery_platforms = walking_banks_v9
 	layout.moving_platforms = []
 	layout.route_hints = hints
 	# Los mismos cinco tipos por la misma curva de introducción. Las especies
@@ -238,6 +244,63 @@ func _author_cloud_banks(layout: ForestLevelDefinition, ground: Array[Rect2],
 			hints[snappedf(crossings[i].x - 128, 1)] = SIGNS[phase - 1] if ordinal > 0 else STAGE_TIP
 
 
+func _author_walking_forks(level_id: String, phase: int) -> void:
+	# El cruce sigue siendo un corredor aéreo de origen a destino. Los
+	# apoyos inferiores no alteran su separación, las térmicas, los
+	# aterrizajes precedentes ni la elección de las plazas de fauna.
+	# Son convexos sólidos (también sus laterales); no dibujamos un
+	# puente plano en el aire con un collider invisible diferente.
+	walking_banks_v9.clear()
+	var forks: Array[Dictionary] = []
+	for index: int in WALK_FORKS_V9[phase - 1]:
+		var pair := crossings[index]
+		var heights := crossing_arrivals[index]
+		var span := pair.y - pair.x
+		# Dos cotas de salida independientes. Los pasos inferiores son
+		# accesibles con un salto normal o el doble salto sin mantenerlo.
+		# El primero queda cerca del borde, como una bajada natural;
+		# el último regresa a la cota del banco común antes del próximo
+		# objetivo. Los centros bajos alternan caída y peldaños de subida.
+		var count := maxi(3, ceili(span / 300.0))
+		var gutter := [62.0, 72.0, 78.0][phase - 1] as float
+		var first_gap := 60.0
+		var last_gap := 63.0
+		var width := (span - first_gap - last_gap - gutter * (count - 1)) / count
+		var widths: Array[float] = []
+		var total_width := 0.0
+		for k in range(count - 1):
+			# Variar longitud de los trechos de carrera, pero nunca hacer
+			# una recepción estrecha y punitiva en pantalla pequeña.
+			var w := maxf(135.0, width + 24.0 * sin((k + 1) * 2.2 + index * 0.5))
+			widths.append(w)
+			total_width += w
+		widths.append(span - first_gap - last_gap - gutter * (count - 1) - total_width)
+		var decks: Array[Rect2] = []
+		var left := pair.x + first_gap
+		for k in count:
+			var w := widths[k]
+			var t := float(k) / maxf(1.0, float(count - 1))
+			var base := lerpf(heights.x, heights.y, t)
+			var lower := 48.0 + sin(PI * t) * (102.0 if phase == 1 else (117.0 if phase == 2 else 133.0))
+			# El arco bajo no es una rampa decorativa: son escalones
+			# independientes, con saltos y descansos en las islas anchas.
+			# Mantener cota siempre recuperable, con salidas de 48px
+			# respecto del banco de entrada/llegada.
+			var top := minf(732.0, base + lower)
+			var thick := 76.0 + float(posmod(index * 3 + k * 5 + phase, 4)) * 13.0
+			decks.append(Rect2(left, top, w, thick))
+			left += w + gutter
+		walking_banks_v9.append_array(decks)
+		forks.append({
+			"id": StringName("%s/paso_bajo_%02d" % [level_id, crossing_ordinals[index]]),
+			"index": index, "gap_index": index, "ordinal": crossing_ordinals[index], "span": pair,
+			"start": Vector2(pair.x - 34.0, heights.x), "end": Vector2(pair.y + 34.0, heights.y),
+			"merge": Vector2(pair.y + 34.0, heights.y), "decks": decks,
+			"air": Rect2(pair.x, 170.0, span, 370.0),
+		})
+	set_meta(&"sky_route_forks_v9", forks)
+
+
 func _transit_height(phase: int, ordinal: int) -> float:
 	# La primera llegada continúa ancha y al mismo nivel que el despegue.
 	# Solo cambian puertos intermedios sin llave, farol, tótem ni secreto.
@@ -256,12 +319,13 @@ func _add_platform(rect: Rect2, ground: bool, visible_art: bool = true) -> void:
 	# cortes de gruta permanecen exactamente como antes. Solo bancos íntegros
 	# y las nuevas terrazas usan esta geometría y material de soporte.
 	var terraces: Array = get_meta(&"sky_terraces_v8", [])
-	var bank := ground and rect in DEFINITION.ground_sections and rect.size.x >= 240.0
+	var low_fork := ground and rect in walking_banks_v9
+	var bank := ground and (rect in DEFINITION.ground_sections and rect.size.x >= 240.0 or low_fork)
 	if not visible_art or (not bank and rect not in terraces) or _biome_terrain == null:
 		super._add_platform(rect, ground, visible_art)
 		return
 	var tile := preload("res://game/features/levels/biomes/sky_cloud_bank.gd").new()
-	tile.name = "IslaDeNube" if bank else "TerrazaDeNube"
+	tile.name = "PasoBajoDeNube" if low_fork else ("IslaDeNube" if bank else "TerrazaDeNube")
 	tile.position = rect.position
 	tile.dimensions = rect.size
 	tile.is_ground = ground
@@ -270,6 +334,10 @@ func _add_platform(rect: Rect2, ground: bool, visible_art: bool = true) -> void:
 	tile.biome_cell = _biome_cell
 	tile.biome_underlayer = _biome_underlayer
 	tile.chapter = DEFINITION.level_number
+	if low_fork:
+		tile.add_to_group(&"route_choice_support")
+		tile.add_to_group(&"sky_camera_landings")
+		tile.set_meta(&"sky_walk_fork_v9", true)
 	if not bank:
 		for support in DEFINITION.ground_sections:
 			if rect.position.x >= support.position.x and rect.end.x <= support.end.x:
@@ -345,6 +413,66 @@ func _build_campaign_collectibles() -> void:
 		places.append(at)
 		_add_collectible(at, false, legacy)
 		collectibles[-1].set_meta(&"route_pickup", "corriente de cometa")
+	_place_fork_rewards_v9()
+
+
+func _place_fork_rewards_v9() -> void:
+	# Reasignar hojas del roster de la fase, nunca crear un ID ni duplicar
+	# una recompensa. La rama baja merece un salto voluntario y la alta
+	# conserva su pluma en una manga de viento. No tocar las especiales.
+	var forks: Array = get_meta(&"sky_route_forks_v9", [])
+	var sites: Array[Vector2] = flight.get_reward_sites()
+	for fork: Dictionary in forks:
+		var decks: Array = fork.decks
+		var deck: Rect2 = decks[decks.size() / 2]
+		var low := deck.get_center() - Vector2(0, deck.size.y * 0.5 + 177.0)
+		if not _fork_has_reward_near(low):
+			_move_fork_leaf(low, forks, "rama baja")
+		var span: Vector2 = fork.span
+		var high_exists := false
+		for item in collectibles:
+			if not item.crystal and span.x + 65.0 < item.position.x and item.position.x < span.y - 65.0 and item.position.y < 495.0:
+				high_exists = true
+				break
+		if high_exists:
+			continue
+		var choice := Vector2.INF
+		var score := INF
+		for site in sites:
+			if site.x <= span.x + 65.0 or site.x >= span.y - 65.0 or site.y >= 495.0 or _fork_has_reward_near(site):
+				continue
+			var distance := absf(site.x - (span.x + span.y) * 0.5)
+			if distance < score:
+				choice = site
+				score = distance
+		if choice.is_finite():
+			_move_fork_leaf(choice, forks, "rama aérea")
+
+
+func _fork_has_reward_near(at: Vector2) -> bool:
+	return collectibles.any(func(item: ForestCollectible): return item.position.distance_squared_to(at) < 82.0 * 82.0)
+
+
+func _move_fork_leaf(at: Vector2, forks: Array, label: String) -> void:
+	var chosen: ForestCollectible
+	var distance := INF
+	for item in collectibles:
+		if item.crystal or str(item.get_meta(&"route_pickup", "")) not in ["salto", ""]:
+			continue
+		# No robar una pluma de la alternativa alta existente ni el
+		# primer ejemplo de recogida. La elección es independiente de
+		# si el mismo ID ya está recogido en el guardado del jugador.
+		if item.position.x < DEFINITION.spawn.x + 1000.0 or item.position.x > DEFINITION.goal.x - 350.0:
+			continue
+		if forks.any(func(f: Dictionary): return item.position.x > f.span.x - 25.0 and item.position.x < f.span.y + 25.0):
+			continue
+		var dx := absf(item.position.x - at.x)
+		if dx < distance:
+			distance = dx
+			chosen = item
+	if is_instance_valid(chosen):
+		chosen.position = at
+		chosen.set_meta(&"route_pickup", label)
 
 
 func _route_collectible(legacy: Vector2, crystal: bool = false) -> void:
