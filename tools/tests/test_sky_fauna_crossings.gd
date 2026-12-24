@@ -35,7 +35,7 @@ func _run() -> void:
 			await _relay_crossing(game, course)
 			await _landing_grace(game)
 		else:
-			var flier: BiomeEnemy = stage.enemies.filter(func(e): return e.kind == "paracaidita")[0]
+			var flier: BiomeEnemy = stage.enemies.filter(func(e): return e.kind == "paracaidita" and not e.is_nimbon())[0]
 			await _read_path(game, flier)
 		game.queue_free()
 		await _step(3)
@@ -85,8 +85,13 @@ func _layout(stage: ForestStage, phase: int) -> void:
 			_check(def.ground_sections.any(func(bank: Rect2): return absf(bank.position.y - p.y) < 1.0 and \
 				p.z - enemy._half_width > bank.position.x and p.w + enemy._half_width < bank.end.x),
 				"7-%d #%d: ambos bordes sobre tierra real" % [phase, enemy.spawn_index])
-	_check(def.enemy_spawns.size() == baseline.enemy_spawns.size() and roster.size() == phase + 2,
-		"7-%d: mismo censo, progresión 3/4/5 (%s)" % [phase, str(roster)])
+	# V8 conserva los IDs existentes y el primer Paracaidita, añade sólo
+	# un hueco en 7-2 y dos en 7-3 si la familia no tiene suficientes plazas.
+	_check(def.enemy_spawns.size() == baseline.enemy_spawns.size() + (phase - 1) and roster.size() == phase + 2,
+		"7-%d: censo V8 acotado, progresión 3/4/5 (%s)" % [phase, str(roster)])
+	_check(stage.enemies.filter(func(e): return e.is_nimbon()).size() == phase + 1 and
+		stage.enemies.any(func(e): return e.kind == "paracaidita" and not e.is_nimbon()),
+		"7-%d: nueva variante sin eliminar el vuelo histórico" % phase)
 	if phase == 1:
 		_check(stage.enemies.all(func(e): return e._home.x > course.crossings[0].y + 40.0),
 			"7-1: aproximación y primer aterrizaje anchos sin criaturas")

@@ -23,17 +23,25 @@ func _run() -> void:
 	root.size = Vector2i(640, 360) if compact else Vector2i(1280, 720)
 	root.content_scale_size = root.size
 	for phase in [1, 2, 3]:
-		var fixtures := [[1, 1.0, 130.0], [12, -1.0, 120.0], [18, -1.0, 42.0]] if phase == 1 			else ([[6, 1.0, 135.0]] if phase == 2 else [[15, 1.0, 120.0]])
+		var fixtures := [[-1, 1.0, 130.0], [12, -1.0, 120.0], [18, -1.0, 42.0]] if phase == 1 			else ([[6, 1.0, 135.0]] if phase == 2 else [[15, 1.0, 120.0]])
 		for fixture in fixtures:
 			for run in [false, true]:
 				var game := await _new_scene(phase)
-				var enemy: BiomeEnemy = game.stage.enemies[int(fixture[0])]
+				var enemy: BiomeEnemy = _open_bank_nubalto(game.stage) if int(fixture[0]) < 0 else game.stage.enemies[int(fixture[0])]
+				if enemy == null:
+					_check(false, "7-1: existe plaza de persecución sin techos")
+					await _close_scene(game)
+					continue
 				await _measure(game, enemy, float(fixture[1]), float(fixture[2]), run)
 				await _close_scene(game)
 		if not baseline_only:
 			var timed_game := await _new_scene(phase)
 			var ground_index := [1, 6, 15][phase - 1] as int
-			await _ground_commit_timing(timed_game, timed_game.stage.enemies[ground_index])
+			var ground: BiomeEnemy = _open_bank_nubalto(timed_game.stage) if phase == 1 else timed_game.stage.enemies[ground_index]
+			if ground != null:
+				await _ground_commit_timing(timed_game, ground)
+			else:
+				_check(false, "7-1: existe plaza abierta para medir carga real")
 			await _close_scene(timed_game)
 		if phase == 1 and not baseline_only:
 			var game := await _new_scene(phase)
@@ -240,9 +248,35 @@ func _flight_commit(game: Node2D, enemy: BiomeEnemy, side: float, gap: float) ->
 		"%s: curva comprometida no telegira, %d muestras, error %.2fpx, corazones=%d" % [enemy.kind, samples, max_error, hero.health])
 
 
+# El banco abierto es el contrato espacial de estos ensayos, no el
+# índice antiguo que ahora pertenece a una isla con escalones de llave.
+func _bank_for(stage: ForestStage, enemy: BiomeEnemy) -> Rect2:
+	for box: Rect2 in stage.DEFINITION.ground_sections:
+		if absf(box.position.y - enemy._home.y) < 1.0 and box.has_point(enemy._home + Vector2(0.0, 1.0)):
+			return box
+	return Rect2()
+
+
+func _open_bank_nubalto(stage: ForestStage) -> BiomeEnemy:
+	for foe: BiomeEnemy in stage.enemies:
+		if foe.kind != "nubalto":
+			continue
+		var bank := _bank_for(stage, foe)
+		if not bank.has_area() or foe._home.x - bank.position.x < 480.0 or bank.end.x - foe._home.x < 480.0:
+			continue
+		var corridor := Rect2(foe._home - Vector2(430.0, 190.0), Vector2(860.0, 190.0))
+		if stage.DEFINITION.raised_platforms.any(func(box: Rect2): return box.intersects(corridor)):
+			continue
+		return foe
+	return null
+
+
 func _reverse_and_recover(game: Node2D) -> void:
 	var hero: DiegoPlayer = game.player
-	var enemy: BiomeEnemy = game.stage.enemies[1]
+	var enemy: BiomeEnemy = _open_bank_nubalto(game.stage)
+	if enemy == null:
+		_check(false, "7-1: existe plaza abierta para invertir y rearmar")
+		return
 	_isolate(game.stage, enemy)
 	hero.respawn(enemy._home + Vector2(115.0, 0), 3)
 	hero.invulnerability = 0.0
@@ -304,16 +338,27 @@ func _reverse_and_recover(game: Node2D) -> void:
 
 func _bank_limit(game: Node2D) -> void:
 	var hero: DiegoPlayer = game.player
-	var enemy: BiomeEnemy = game.stage.enemies[5]
-	_isolate(game.stage, enemy)
+	var enemy: BiomeEnemy
 	var bank := Rect2()
-	for rect: Rect2 in game.stage.DEFINITION.ground_sections:
-		if absf(rect.position.y - enemy._home.y) < 1.0 and rect.has_point(enemy._home + Vector2(0, 1)):
-			bank = rect
-			break
-	_check(bank.has_area(), "7-1: Nubalto de isla corta tiene suelo concreto")
+	# El puerto histórico de 220 px se amplió en V8. Buscar de nuevo
+	# una criatura al alcance visual del labio, no ubicar al jugador a
+	# 1200 px del índice antiguo y atribuirlo a una IA que no ve.
+	for foe: BiomeEnemy in game.stage.enemies:
+		if foe.kind != "nubalto":
+			continue
+		var support := _bank_for(game.stage, foe)
+		if not support.has_area() or support.end.x - foe._home.x > 190.0:
+			continue
+		var outside := Vector2(support.end.x + 95.0, support.position.y - 35.0)
+		if not foe._clear(foe._source(), outside - Vector2(0,44.0)):
+			continue
+		if not bank.has_area() or support.size.x < bank.size.x:
+			enemy = foe
+			bank = support
+	_check(bank.has_area(), "7-1: Nubalto cerca de una orilla visible tiene suelo concreto")
 	if not bank.has_area():
 		return
+	_isolate(game.stage, enemy)
 	# El héroe ya está en el aire al otro lado del labio. La criatura
 	# puede verlo y acompañarlo hasta su banco, nunca continuar en vacío.
 	hero.set_physics_process(false)

@@ -2,9 +2,9 @@ extends SceneTree
 const GATE_DRIVER := preload("res://tools/tests/exit_gate_driver.gd")
 ## Recorrido continuo de las tres aventuras con entrada real simulada:
 ## fauna íntegra, colisiones y salud originales. Ejecución MANUAL a 60 Hz
-## (el conductor de travesías se calibró en pasos de 60).
+## (V8 admite también física de 30 Hz con umbrales en segundos).
 ## --headless --path . --fixed-fps 60 --script tools/tests/test_sky_live_route_v5.gd
-## Opcional tras --: --phase=1, --phase=2 o --phase=3.
+## Opcional tras --: --phase=1|2|3 --ticks=30|60.
 
 const AUDIO := preload("res://tools/tests/audio_cleanup.gd")
 var checks := 0
@@ -15,6 +15,11 @@ var hero: DiegoPlayer
 var flight: Node
 var paused_in_flight := false
 var peak_speed := 0.0
+var tick_rate := 60
+var compact := false
+var mirrored := false
+var route_seconds := 0.0
+var flight_seconds := 0.0
 var prior_health := 3
 
 
@@ -32,11 +37,20 @@ func _run() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg in ["--phase=1", "--phase=2", "--phase=3"]:
 			numbers = [int(arg.trim_prefix("--phase="))]
-		elif arg != "--ticks=60":
-			push_error("Uso: --fixed-fps 60 -- [--phase=1|2|3] [--ticks=60]")
+		elif arg == "--compact":
+			compact = true
+		elif arg == "--mirror":
+			mirrored = true
+		elif arg in ["--ticks=30", "--ticks=60"]:
+			tick_rate = int(arg.trim_prefix("--ticks="))
+		else:
+			push_error("Uso: -- [--phase=1|2|3] [--ticks=30|60]")
 			quit(2)
 			return
-	Engine.physics_ticks_per_second = 60
+	Engine.physics_ticks_per_second = tick_rate
+	if compact:
+		root.size = Vector2i(640,360)
+		root.content_scale_size = root.size
 	for n: int in numbers:
 		var id := "world_07_level_%02d" % n
 		var path := ForestAdventureCatalog.scene_for(id, progress, true)
@@ -45,11 +59,17 @@ func _run() -> void:
 		root.add_child(game)
 		current_scene = game
 		game.progress = progress
+		game.settings.left_handed = mirrored
+		game.settings.show_touch = true
+		game._apply_settings()
+		game.touch.refresh()
 		stage = game.stage
 		hero = game.player
 		flight = stage.get_node("SkyFlightCourse")
 		paused_in_flight = false
 		peak_speed = 0.0
+		route_seconds = 0.0
+		flight_seconds = 0.0
 		hero.controls.full_jump = true
 		hero.controls.automatic_run = n != 2
 		prior_health = hero.health
@@ -69,8 +89,9 @@ func _run() -> void:
 		for cp in stage.checkpoint_positions():
 			objectives.append({"x": cp.x, "type": "farol"})
 		objectives.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a.x) < float(b.x))
-		_check(span_air / (stage.DEFINITION.goal.x - stage.DEFINITION.spawn.x) > 0.71,
-			id + ": la mayoría del trayecto horizontal no tiene suelo")
+		_check(span_air / (stage.DEFINITION.goal.x - stage.DEFINITION.spawn.x) >= 0.35 \
+			and span_air / (stage.DEFINITION.goal.x - stage.DEFINITION.spawn.x) <= 0.75,
+			id + ": alterna desplazamiento sobre bancos y travesías reales V8")
 		var visits := 0
 		var stops := 0
 		var solved := true
@@ -110,6 +131,10 @@ func _run() -> void:
 		print("%s · pico %.1f px/s · salud final %d/3 · pausa %s" % [id, peak_speed, hero.health, paused_in_flight])
 		print("%s · %d/%d vuelos · %.1f %% de tramo aéreo · %.1f s simulados" %
 			[id, visits, flight.crossings.size(), 100.0 * span_air / stage.DEFINITION.goal.x, stage.seconds])
+		var flight_ratio := flight_seconds / maxf(0.01, route_seconds)
+		print("%s · %.1f %% de tiempo de navegación aérea (%.2f/%.2fs, sin pausa)" % [id, 100.0 * flight_ratio, flight_seconds, route_seconds])
+		if solved:
+			_check(flight_ratio >= 0.35 and flight_ratio <= 0.45, id + ": objetivo 40% vuelo/60% plataforma (±5 puntos)")
 		await AUDIO.flush(self)
 		current_scene = null
 		game.queue_free()
@@ -178,6 +203,8 @@ func _fly(index: int) -> bool:
 	var boarded_sail := false
 	var dropped_leeward := false
 	var carried := 0
+	var evading: BiomeEnemy
+	var recovering_height := false
 	hero.controls.request_tap_jump()
 	_hold(true)
 	for tick in 1850:
@@ -227,13 +254,46 @@ func _fly(index: int) -> bool:
 		# bajar brevemente soltando la cometa y reabrir al pasar por debajo.
 		# Esquiva por su cuerpo presente, no por una ruta interna.
 		if keep and not hero.is_on_floor():
-			for foe in stage.enemies:
-				if not is_instance_valid(foe) or not foe.active or not foe.is_flyer() or not foe._point_visible(foe._source()):
-					continue
-				var offset: Vector2 = foe._source() - (hero.position - Vector2(0, 44.0))
-				if offset.x > -22.0 and offset.x < 140.0 and offset.y > -66.0 and offset.y < 72.0 and hero.position.y < 520.0:
+			if is_instance_valid(evading):
+				var separation := hero.position.y - evading.position.y
+				if not evading.active or evading.position.x < hero.position.x - 75.0 \
+						or separation >= 120.0 or hero.position.y >= 614.0:
+					evading = null
+				else:
 					keep = false
-					break
+			if keep and not is_instance_valid(evading):
+				for foe in stage.enemies:
+					if not is_instance_valid(foe) or not foe.active or not foe.is_flyer() or not foe._point_visible(foe._source()):
+						continue
+					var offset: Vector2 = foe._source() - (hero.position - Vector2(0, 44.0))
+					if offset.x > -22.0 and offset.x < 140.0 and offset.y > -66.0 and offset.y < 72.0:
+						# Si el propio cuerpo impide avanzar, sostener una esquiva
+						# hasta pasar debajo; en el resto, descenso breve histórico.
+						if hero.is_on_wall() and absf(hero.velocity.x) < 30.0 and hero.position.y < 555.0 and hero.position.x < gap.y - 180.0:
+							evading = foe
+							keep = false
+						elif hero.position.y < 520.0:
+							keep = false
+						if not keep:
+							break
+		# Si la esquiva deja a Diego bajo la cota de llegada, no sueltes
+		# Salto y te estrelles bajo la isla. El jugador puede frenar en la
+		# última columna visible y subir antes de salir hacia el borde.
+		if not is_instance_valid(relay) and blockers.is_empty() and not flight.fronts.has(index) and not hero.is_on_floor():
+			var landing_y: float = flight.crossing_arrivals[index].y
+			if hero.position.x >= gap.y - 290.0 and hero.position.x < gap.y + 6.0 and hero.position.y > landing_y - 40.0:
+				recovering_height = true
+			if recovering_height:
+				if hero.position.y <= landing_y - 108.0:
+					recovering_height = false
+				else:
+					var last_x := gap.x
+					for vent: Rect2 in flight.jets[index]:
+						var x := vent.get_center().x
+						if x < gap.y - 45.0 and x > last_x:
+							last_x = x
+					aim = last_x
+					keep = true
 		_hold(keep)
 		_guide(aim)
 		# Si aterrizó sobre el comienzo de la isla y el escalón de la
@@ -257,13 +317,13 @@ func _fly(index: int) -> bool:
 		if hero.is_on_floor() and hero.position.x >= gap.y + 22.0:
 			_hold(false)
 			hero.controls.set_virtual_axis(0)
-			var exercise: bool = (not is_instance_valid(relay) or (boarded_sail and relay.linked and carried >= 12
+			var exercise: bool = (not is_instance_valid(relay) or (boarded_sail and relay.linked and carried >= ceili(0.20 * tick_rate)
 				and relay.launch_count > starting_launches and relay.last_launch_direction > 0.0)) \
 				and (not flight.fronts.has(index) or dropped_leeward)
 			if is_instance_valid(relay):
 				print("  VELA %d · apoyo %d ticks, ráfagas %d, lanzamiento hacia derecha %s" %
 					[index, carried, relay.gust_count, relay.last_launch_direction > 0.0])
-			return exercise and sustained >= (102 if is_instance_valid(relay) else 115) and hero.position.x - original_x >= gap.y - gap.x
+			return exercise and sustained >= ceili((1.70 if is_instance_valid(relay) else 115.0 / 60.0) * tick_rate) and hero.position.x - original_x >= gap.y - gap.x
 	_hold(false)
 	print("Vuelo detenido en %s para %s, contacto=%s y bloque=%d, apoyo=%s" %
 		[hero.position, gap, hero.is_on_wall(), at_rock, hero.is_on_floor()])
@@ -294,12 +354,12 @@ func _key(slot: int) -> bool:
 			continue
 		var obtained := false
 		hero.controls.request_tap_jump()
-		for i in 95:
+		for i in ceili(95.0 / 60.0 * tick_rate):
 			_guide(tile.get_center().x)
 			await _step(1)
 			if slot in stage.collected_keys:
 				return true
-			if i > 5 and hero.is_on_floor():
+			if i > ceili(5.0 / 60.0 * tick_rate) and hero.is_on_floor():
 				obtained = hero.position.y - tile.position.y < 3.0
 				break
 		if not obtained:
@@ -311,6 +371,14 @@ func _key(slot: int) -> bool:
 func _step(count: int) -> void:
 	for i in count:
 		await physics_frame
+		if not paused and is_instance_valid(hero) and is_instance_valid(flight) and not hero.dead and not stage.completed:
+			var dt := 1.0 / float(Engine.physics_ticks_per_second)
+			route_seconds += dt
+			if not hero.is_on_floor():
+				for pair: Vector2 in flight.crossings:
+					if hero.position.x > pair.x and hero.position.x < pair.y:
+						flight_seconds += dt
+						break
 		if is_instance_valid(hero) and prior_health != hero.health:
 			var near: Array[String] = []
 			for e in stage.enemies:

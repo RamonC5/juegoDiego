@@ -53,14 +53,19 @@ var airborne_age := 0.0
 var _flight_art_clock := 0.0
 var _briefed := false
 var _near := -1
+var _adventure_flight_art := false
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	process_physics_priority = -6
 	z_index = -2
+	_adventure_flight_art = not is_instance_valid(arena_boss) and stage != null \
+		and stage.DEFINITION.world_id == "world_07" and stage.DEFINITION.level_number in [1, 2, 3]
 	canopy = Node2D.new()
-	canopy.z_index = 4
+	# Adventure cords behind actors, so a nearby falling creature remains
+	# legible. Keep the legacy arena layering unchanged.
+	canopy.z_index = 1 if _adventure_flight_art else 4
 	canopy.draw.connect(_draw_canopy)
 	add_child(canopy)
 	if is_instance_valid(arena_boss):
@@ -501,7 +506,7 @@ func _glide(at: Vector2, delta: float) -> void:
 	if hero.velocity.y > pre_gravity:
 		hero.velocity.y = move_toward(hero.velocity.y, pre_gravity, LIFT_ACCEL * delta)
 	bank = move_toward(bank, hero.controls.horizontal(), delta * 6.0)
-	hero.set_paraglider_pose(true, delta)
+	hero.set_paraglider_pose(true, delta, _adventure_flight_art, lift)
 	canopy.position = at
 	canopy.queue_redraw()
 
@@ -582,8 +587,14 @@ func _reset_after_respawn(at: Vector2) -> void:
 
 func _draw_canopy() -> void:
 	if opened and is_instance_valid(hero) and hero.paraglider_pose_active:
-		PARAGLIDER.draw(canopy, bank, _flight_art_clock,
-			canopy.to_local(hero.paraglider_grip(0)), canopy.to_local(hero.paraglider_grip(1)))
+		if hero.paraglider_realistic:
+			PARAGLIDER.draw_supported(canopy, hero.paraglider_bank,
+				hero._paraglider_cycle if not hero.reduced_actor_motion else 0.0, hero.paraglider_deploy,
+				canopy.to_local(hero.paraglider_load_anchor(0)), canopy.to_local(hero.paraglider_load_anchor(1)),
+				canopy.to_local(hero.paraglider_grip(0)), canopy.to_local(hero.paraglider_grip(1)))
+		else:
+			PARAGLIDER.draw(canopy, bank, _flight_art_clock,
+				canopy.to_local(hero.paraglider_grip(0)), canopy.to_local(hero.paraglider_grip(1)))
 
 
 func _paint(surface: Node2D, index: int) -> void:

@@ -29,13 +29,20 @@ const SWAMP_INKS := [Color("94b6a1"), Color("9ebfb9"), Color("81977b")]
 const SWAMP_TINTS := [Color("f1e7c9"), Color("d3f0f3"), Color("e8c792")]
 const SWAMP_ATMOSPHERE := "res://game/features/levels/biomes/swamp_scenery.gdshader"
 const SKY_RATES := [0.072, 0.21, 0.43]
-const SKY_SPACING := [1135.0, 1270.0, 730.0]
+# Originales del atlas 0.45: amanecer abierto, archipiélago de arcos
+# y molinos, ciudad distante a sotavento. La composición (no solo el
+# tinte) es propia de cada capítulo. Las capas no son superficies sólidas.
+const SKY_SPACING := [
+	[1270.0, 1490.0, 920.0],
+	[1020.0, 1150.0, 800.0],
+	[1460.0, 1560.0, 1070.0],
+]
 const SKY_OPACITY := [0.73, 0.76, 0.34]
 const SKY_HAZE := [0.24, 0.20, 0.17]
 const SKY_MIST := [Color("c4d9e3"), Color("a6cfe1"), Color("93a6c4")]
 const SKY_TINT := [Color("eae8dd"), Color("dcebf0"), Color("b2c0d8")]
-const SKY_SCALE := [0.91, 0.94, 0.84]
-const SKY_ANCHOR := [0.0, 25.0, 65.0]
+const SKY_SCALE := [[0.92, 0.94, 0.84], [0.83, 1.04, 0.89], [0.98, 0.79, 0.92]]
+const SKY_ANCHOR := [[0.0, 25.0, 65.0], [-32.0, 9.0, 58.0], [52.0, -26.0, 79.0]]
 # Altura del motivo lejano, intermedio y pie de escena en el encuadre de 720.
 const HEIGHTS := [
 	Vector3(425, 482, 150), Vector3(308, 292, 132), Vector3(375, 418, 141),
@@ -106,7 +113,7 @@ func follow(view: Vector2, camera: Vector2, still: bool, clock: float) -> void:
 	var offset := Vector2.ZERO if still else camera - Vector2(640, 360)
 	for depth in 3:
 		var band := _bands[depth]
-		var step: float = SKY_SPACING[depth] if _sky_adventure else SPACING[depth]
+		var step: float = SKY_SPACING[_chapter][depth] if _sky_adventure else SPACING[depth]
 		if _swamp_adventure:
 			step = SWAMP_SPACING[_chapter][depth]
 		var travel: float = offset.x * (SKY_RATES[depth] if _sky_adventure else RATES[depth])
@@ -133,7 +140,7 @@ func follow(view: Vector2, camera: Vector2, still: bool, clock: float) -> void:
 
 func _compose(depth: int) -> void:
 	var band := _bands[depth]
-	var step: float = SKY_SPACING[depth] if _sky_adventure else SPACING[depth]
+	var step: float = SKY_SPACING[_chapter][depth] if _sky_adventure else SPACING[depth]
 	if _swamp_adventure:
 		step = SWAMP_SPACING[_chapter][depth]
 	var span := 720.0 * _size.x / maxf(_size.y, 1)
@@ -147,17 +154,19 @@ func _compose(depth: int) -> void:
 		var anchor: float = ROOTS[_world][depth]
 		if _world == 6:
 			anchor += (variation - 0.5) * 112.0
-		if _sky_adventure:
-			# Tres identidades: molino al amanecer, arcos y velas en la ruta
-			# intermedia, ciudad recortada en el cielo de tormenta.
-			slot = _chapter if posmod(place, 3) != 1 else posmod(_chapter + 1, 3)
-			# La escalera/decorado colgante del tercer motivo intermedio
-			# imitaba una ruta de aterrizaje. Los arcos sí son hitos lejanos.
-			if depth == 1 and slot == 2:
-				slot = 1
-			extent *= float(SKY_SCALE[depth])
-			anchor += float(SKY_ANCHOR[depth])
 		var source_row := depth
+		if _sky_adventure:
+			var motif := sky_motif(depth, place)
+			slot = motif.x
+			source_row = motif.y
+			extent *= float(SKY_SCALE[_chapter][depth])
+			anchor += float(SKY_ANCHOR[_chapter][depth])
+			# Cotas irregulares: las nubes integran la base de las islas
+			# lejanas. Las ornamentaciones cercanas quedan por debajo
+			# de los pies; no se confunden con apoyos de aterrizaje.
+			anchor += (variation - 0.5) * (92.0 if depth < 2 else 16.0)
+			if _chapter == 2 and depth == 1:
+				extent *= 0.88
 		if _swamp_adventure:
 			var motif := swamp_motif(depth, place)
 			slot = motif.x
@@ -223,3 +232,29 @@ func swamp_motif(depth: int, place: int) -> Vector2i:
 			return Vector2i(1, 0)
 		return Vector2i(0, 1)
 	return Vector2i(1 if _chapter != 0 or posmod(place, 2) else 0, 2)
+
+
+func sky_motif(depth: int, place: int) -> Vector2i:
+	# La fuente de cada ilustración es la hoja original de Cielo, nunca
+	# una copia de la panorámica. Se preserva la escalera de fondo solo
+	# para el atlas histórico de Alisol, no para el recorrido jugable.
+	if depth == 0:
+		match _chapter:
+			0:
+				return Vector2i(1 if posmod(place, 4) == 1 else 0, 0)
+			1:
+				return Vector2i(0 if posmod(place, 3) == 2 else 1, 0)
+			_:
+				return Vector2i(2 if posmod(place, 3) != 1 else 1, 0)
+	if depth == 1:
+		match _chapter:
+			0:
+				return Vector2i(1 if posmod(place, 5) == 2 else 0, 1)
+			1:
+				return Vector2i(0 if posmod(place, 4) == 1 else 1, 1)
+			_:
+				# Ruinas de la ciudad y bancos de nubes a sotavento.
+				# Nunca reproducir aquí el motivo de escalera colgante
+				# que confundía la línea de contacto de una isla.
+				return Vector2i(0, 0) if posmod(place, 3) == 2 else Vector2i(1, 1)
+	return Vector2i(_chapter, 2)

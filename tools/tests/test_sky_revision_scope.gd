@@ -3,6 +3,8 @@ extends SceneTree
 ## los elementos de misión incluso si cambia la geometría del Cielo.
 ## Referencia capturada en deaf71d78e0ef5726d43fc5181e071b7a03fdb7b con Godot 4.7.2.
 const REFERENCE := "res://tools/tests/fixtures/sky_revision_scope.json"
+# Main 6263896c, antes de Cielo V8. Sin alterar referencia histórica.
+const V8_REFERENCE := "res://tools/tests/fixtures/sky_v8_scope_base.json"
 const CLEANUP := preload("res://tools/tests/audio_cleanup.gd")
 var checks := 0
 var failures := 0
@@ -84,11 +86,14 @@ func _run() -> void:
 	ProjectSettings.set_setting("super_diego/preview_routes", false)
 	var reference: Dictionary = {}
 	var export_file := ""
+	var v8 := false
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--capture-reference="):
 			export_file = arg.trim_prefix("--capture-reference=")
+		elif arg == "--v8":
+			v8 = true
 	if export_file.is_empty():
-		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(REFERENCE))
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(V8_REFERENCE if v8 else REFERENCE))
 		if not parsed is Dictionary:
 			push_error("Referencia de alcance inválida")
 			quit(2)
@@ -122,8 +127,12 @@ func _run() -> void:
 						id + " preserva todos los IDs de colección")
 					_check(snap.mission_digest == was.mission_digest,
 						id + " preserva misión, llaves, faroles, claros, tótems y desvíos")
-					_check(snap.unique_slots == was.unique_slots and snap.fauna_count == was.fauna_count,
-						id + " preserva todas las plazas y especies")
+					if v8 and world == 7:
+						_check(snap.fauna_count == int(was.fauna_count) + phase - 1 and (phase > 1 or snap.unique_slots == was.unique_slots),
+							id + " conserva censo, agrega solo plazas Nimbón autorizadas")
+					else:
+						_check(snap.unique_slots == was.unique_slots and snap.fauna_count == was.fauna_count,
+							id + " preserva todas las plazas y especies")
 					if world != 7:
 						_check(snap.optional_digest == was.optional_digest,
 							id + " preserva posición de premios fuera del Cielo")

@@ -8,7 +8,8 @@ uniform float sky_haze = 0.0;
 
 void fragment() {
 	vec4 paint = COLOR;
-	float v = clamp(UV.y * 3.0 - depth, 0.0, 1.0);
+	// El recorte de una ilustración puede proceder de otra fila del atlas.
+	float v = fract(UV.y * 3.0);
 	float veil = (2.0 - depth) * 0.105;
 	float lower = smoothstep(0.65, 1.0, v);
 	paint.rgb = mix(paint.rgb, tint.rgb, veil + lower * 0.075 + sky_haze);

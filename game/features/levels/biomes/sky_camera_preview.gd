@@ -8,10 +8,14 @@ const LANDING_MARGIN := 29.0
 const SEARCH_PADDING := 160.0
 const MIN_ACTOR_MARGIN := 38.0
 const VIEW_AHEAD_LIMIT := 420.0
+const THREAT_FEET_MARGIN := 9.0
+const THREAT_HUD_MARGIN := 5.0
 
 var stage: ForestStage
 var course: Node2D
 var _supports: Array[Node2D] = []
+var _falling_actors: Array[Node2D] = []
+var falling_threat := Rect2()
 var target := Rect2()
 var aim := Vector2.ZERO
 var strength := 0.0
@@ -27,6 +31,9 @@ func setup(level: ForestStage) -> void:
 	# deducen del recurso antiguo. Las velas se consultan en posición actual.
 	for node in stage.get_children():
 		_register(node)
+	for enemy in stage.enemies:
+		if enemy.has_method(&"is_nimbon") and enemy.call(&"is_nimbon") and enemy.has_method(&"sky_falling_threat_rect"):
+			_falling_actors.append(enemy)
 	if is_instance_valid(course):
 		for node in course.get_children():
 			_register(node)
@@ -94,7 +101,9 @@ func update(hero: DiegoPlayer, half: Vector2, reduced_motion: bool, view_scale: 
 	# permanecer dentro del lienzo. La escala fija del lienzo ya se ha aplicado en la escena.
 	var safe_idle_center := maxf(-240.0, MIN_ACTOR_MARGIN - half.y)
 	vertical_shift = safe_idle_center + 240.0
+	falling_threat = Rect2()
 	if strength <= 0.0:
+		vertical_shift = 240.0 + _fit_falling_threat(at, safe_idle_center, half, view_scale, hud_bottom, not hero.is_on_floor())
 		return
 	var max_ahead := maxf(0.0, minf(VIEW_AHEAD_LIMIT, minf(half.x * 0.63, half.x - 112.0)))
 	var reach_x := half.x + max_ahead + SEARCH_PADDING
@@ -163,14 +172,49 @@ func update(hero: DiegoPlayer, half: Vector2, reduced_motion: bool, view_scale: 
 		if dy < -36.0:
 			air_center = minf(air_center, dy + half.y - 72.0)
 	# Reservar la zona del HUD y las dimensiones reales del piloto/ala. El
-	# punto más alto se obtiene de las manos del rig: el arco se dibuja a
-	# 112px de ellas con 16px de ataque y una pequeña inclinación.
+	# punto más alto lo comunica el equipo que dibuja el ala, incluidas
+	# sus bandas y la inclinación física observada.
 	# En un lienzo extremo en que no quepan las dos cosas, la caída plegada
 	# gana espacio de apoyo sin perder nunca de vista el cuerpo de Diego.
 	var head_room := 104.0 + (hud_bottom + 5.0) / view_scale
 	if hero.paraglider_pose_active:
-		var grip_y := stage.to_local(hero.paraglider_grip(0).lerp(hero.paraglider_grip(1), 0.5)).y
-		var canopy_height := maxf(104.0, at.y - grip_y + 132.0)
+		var top_y := stage.to_local(hero.paraglider_visual_top()).y
+		var canopy_height := maxf(104.0, at.y - top_y)
 		head_room = minf(half.y * 2.0 - MIN_ACTOR_MARGIN, canopy_height + maxf(35.0, hud_bottom - 6.0) / view_scale)
 	air_center = clampf(air_center, MIN_ACTOR_MARGIN - half.y, maxf(MIN_ACTOR_MARGIN - half.y, half.y - head_room))
-	vertical_shift = lerpf(safe_idle_center, air_center, strength) + 240.0
+	var base_center := lerpf(safe_idle_center, air_center, strength)
+	vertical_shift = _fit_falling_threat(at, base_center, half, view_scale, hud_bottom, not hero.is_on_floor()) + 240.0
+
+
+func _fit_falling_threat(at: Vector2, center: float, half: Vector2, scale: float, hud_bottom: float, keep_landing: bool = true) -> float:
+	# Solo encuadrar criaturas comprometidas o preparándose en las plazas
+	# de caída cercanas. No mirar por delante al origen de una patrulla, ni
+	# abandonar la cubierta real para mostrar un enemigo demasiado alto.
+	var available_top := (hud_bottom + THREAT_HUD_MARGIN) / scale
+	# Con los pies en el banco, el apoyo actual ya está dentro del cuadro;
+	# no reservar espacio para una isla lejana que aún no se va a alcanzar.
+	# Nueve píxeles lógicos siguen protegiendo el cuerpo entero.
+	var min_center := THREAT_FEET_MARGIN - half.y
+	if keep_landing and target.has_area():
+		min_center = maxf(min_center, aim.y - at.y + LANDING_MARGIN / scale - half.y)
+	var best := INF
+	var result := center
+	for actor in _falling_actors:
+		if not is_instance_valid(actor):
+			continue
+		var global_rect: Rect2 = actor.call(&"sky_falling_threat_rect")
+		if not global_rect.has_area():
+			continue
+		var rect := Rect2(stage.to_local(global_rect.position), global_rect.size)
+		var dx := rect.get_center().x - at.x - horizontal_lead
+		if absf(dx) + rect.size.x * 0.5 > half.x * 0.71:
+			continue
+		var max_center := rect.position.y - at.y + half.y - available_top
+		if max_center < min_center or center - max_center > 112.0:
+			continue # no cabe amenaza y llegada a la vez: no forzar cámara
+		var score := absf(dx) + absf(rect.get_center().y - at.y) * 0.45
+		if score < best:
+			best = score
+			falling_threat = rect
+			result = minf(center, max_center)
+	return result
