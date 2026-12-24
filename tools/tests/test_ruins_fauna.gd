@@ -43,7 +43,8 @@ func _expected_tell_duration(actor:BiomeEnemy, returning:bool=false)->float:
 		floor=maxf(floor,0.58)
 	elif actor.encounter_role==&"cruce":
 		floor=maxf(floor,0.52)
-	return maxf(floor,_old_tell_duration(actor,returning)*(0.72 if large else 0.66))
+	var old:=_old_tell_duration(actor,returning)
+	return minf(old,minf(old,maxf(floor,old*(0.72 if large else 0.66)))*1.20)
 
 
 func _valid_tell_duration(actor:BiomeEnemy, returning:bool=false)->bool:

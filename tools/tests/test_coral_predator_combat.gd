@@ -109,7 +109,9 @@ func _warn(hunter:HUNTER,at:Vector2)->bool:
 	for i in ceili(7.0/dt):
 		_drive(at)
 		await _tick()
-		if hunter.state=="warn":return true
+		if hunter.state=="warn":
+			_check(absf(hunter.duration-float(HUNTER.TELL[hunter.kind])-.10)<.001, hunter.kind+": aviso V8 de 100ms en estado real")
+			return true
 		if hero.dead or hero.health<3:return false
 	return false
 

@@ -28,7 +28,7 @@ func _timing(spec:Array)->void:
 		safe=safe and hero.health==3
 		if hero.dead or not enemy.active:break
 	var elapsed:=float(Engine.get_physics_frames()-started)/rate
-	var bound:=old*.75+.08 if shortened else old+.001
+	var bound:=old*.90+.08 if shortened else old+.001
 	_check(committed and safe and nominal<=bound and elapsed<=nominal+.15+1.0/rate,label+" · suelta física antes del presupuesto, daño no anticipado")
 	print("SWAMP_TIMING ",label," clase=",enemy._height," rol=",enemy.encounter_role," old=",old," nominal=",nominal," real=",elapsed," esperado_acortado=",shortened)
 	await _end()
@@ -68,7 +68,7 @@ func _timing_surface()->void:
 		safe=safe and hero.health==3
 		if hero.dead or not enemy.active:break
 	_release()
-	var bound:=.98 if shortened else 1.26
+	var bound:=1.16 if shortened else 1.26
 	_check(committed and safe and nominal<=bound and elapsed<=nominal+.15+1.0/rate,label+" · salto sale físicamente tras gesto")
 	print("SWAMP_TIMING ",label," old=1.25 nominal=",nominal," real=",elapsed," esperado_acortado=",shortened)
 	await _end()

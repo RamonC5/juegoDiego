@@ -1,5 +1,5 @@
 extends "res://tools/tests/test_forest_fauna_v5_pursuit.gd"
-## V6: reducción real del tiempo de carga. Contrastar el mismo conductor
+## V8: margen de reacción real sobre la reducción V6. Contrastar el mismo conductor
 ## y las mismas plazas en el árbol de referencia y el candidato, sin
 ## invocar métodos privados de comienzo de ataque ni cambiar reloj o IA.
 const TIMING_CASES := [
@@ -22,7 +22,7 @@ func _old_duration() -> float:
 	return maxf(old,float(enemy.design.get("fixed_warning",.42))+.20)
 
 
-func _new_duration(old: float) -> float:
+func _v6_duration(old: float) -> float:
 	var large := enemy._height>=88 or int(enemy.design.get("forest_combat_tier",0))>=2
 	var heavy := enemy._height>=65 or str(enemy.design.attack) in ["slam","stomp","spikes","ink","drop","beam","charge","breach"] or enemy._big_tactic!=&""
 	var floor_time := .60 if large else (.52 if heavy else .42)
@@ -45,7 +45,8 @@ func _timing(spec: Array) -> void:
 	var initial := enemy.global_position
 	var duration_at_start := enemy.duration
 	var old := _old_duration()
-	var expected := _new_duration(old)
+	var v6 := _v6_duration(old)
+	var expected := minf(old,v6*1.20)
 	var peak_pose := 0.0
 	var natural := true
 	var locked_early := false
@@ -60,8 +61,8 @@ func _timing(spec: Array) -> void:
 		await _ticks(1)
 	var measured := float(Engine.get_physics_frames()-begin)/rate
 	var strike := enemy.action==BiomeEnemy.Action.STRIKE
-	_check(absf(duration_at_start-expected)<.025 and duration_at_start<old-.10,label+" · presupuesto acortado sin tocar alcance/daño")
-	_check(strike and measured<=old-.08+1.0/rate and measured>=expected-1.0/rate,label+" · primer ataque realmente más temprano")
+	_check(absf(duration_at_start-expected)<.025 and duration_at_start>v6+.04,label+" · margen V8 sobre V6 sin tocar alcance/daño")
+	_check(strike and measured<=expected+1.0/rate and measured>=expected-1.0/rate,label+" · primer ataque con más margen de reacción")
 	_check(natural and not locked_early and peak_pose>.40 and strike and enemy.forest_plan_locked,label+" · pose anatómica aún visible y compromiso solo al soltar")
 	var plan:=enemy.forest_attack_plan.duplicate(true)
 	var initial_hp:=hero.health
@@ -84,7 +85,7 @@ func _timing(spec: Array) -> void:
 	_release()
 	_check(strike and recovered and stable and enemy.strike_count==strike_before+1,label+" · una sola salida, sin retargetear, recuperación")
 	_check(initial_hp==3 and hero.health==3 and not hero.dead,label+" · esquiva tras compromiso sin daño")
-	print("V6_BOSQUE ",label," role=",enemy.encounter_role," tier=",enemy.design.get("forest_combat_tier"),
+	print( "V8_BOSQUE ",label," role=",enemy.encounter_role," tier=",enemy.design.get("forest_combat_tier"),
 		" base=",old," nominal=",duration_at_start," esperado=",expected," real=",measured,
 		" pose=",peak_pose," movimiento=",initial.distance_to(enemy.global_position)," vidas=",hero.health)
 	await _end()
@@ -102,6 +103,6 @@ func _run() -> void:
 	scratch="user://forest-v6-%d-%d"%[OS.get_process_id(),Time.get_ticks_usec()]
 	for spec in TIMING_CASES:
 		await _timing(spec)
-	print("BOSQUE V6 TIEMPO DE CARGA: ",checks," comprobaciones, ",failures," fallos · ",rate)
+	print("BOSQUE V8 TIEMPO DE CARGA: ",checks," comprobaciones, ",failures," fallos · ",rate)
 	await CLEANUP.flush(self)
 	quit(int(failures>0))

@@ -1,5 +1,5 @@
 extends "res://tools/tests/test_ruins_tactical_routes.gd"
-## V6: mide TELL→STRIKE en plazas reales y comprueba ausencia de daño anticipado.
+## V8: mide TELL→STRIKE en plazas reales y comprueba ausencia de daño anticipado.
 ## COMPACT=1 reduce el lienzo. La prueba nunca fuerza reloj ni el golpe.
 func _run()->void:
 	root.size=Vector2i(640,360) if OS.has_environment("COMPACT") else Vector2i(1280,720)
@@ -38,5 +38,5 @@ func _run()->void:
 			_check(absf(start_du-expected)<0.001 and measured>=expected-0.001 and measured<=expected+dt+0.001 and actor.action==BiomeEnemy.Action.STRIKE and actor.strike_count==1 and safe and hero.health==3,"%d:%d duración física %.3fs; objetivo %.3fs, gesto sin daño"%[phase,actor.spawn_index,measured,expected])
 		await _close_room()
 	await CLEAN.flush(self)
-	print("RUINAS V6 · PREPARACIONES: %d comprobaciones, %d fallos"%[checks,failures])
+	print("RUINAS V8 · PREPARACIONES: %d comprobaciones, %d fallos"%[checks,failures])
 	quit(0 if failures==0 else 1)

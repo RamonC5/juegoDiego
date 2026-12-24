@@ -170,9 +170,9 @@ func _assert_commit_timing(enemy: BiomeEnemy, start: int, planned: float) -> voi
 	var elapsed := float(Engine.get_physics_frames() - start) / tick_rate
 	var old := _historic_windup(enemy)
 	print("TIEMPO ", enemy.kind, " previo=", old, " anunciado=", planned, " hasta STRIKE=", elapsed)
-	_check(start >= 0 and enemy.action == STRIKE and planned >= 0.40 and planned <= old * 0.79
-		and absf(elapsed - planned) <= 2.0 / tick_rate and elapsed < old - 0.08,
-		"%s: preparación acelerada medida en física, no solo el valor configurado" % enemy.kind)
+	_check(start >= 0 and enemy.action == STRIKE and planned >= 0.48 and planned <= old * 0.91
+		and absf(elapsed - planned) <= 2.0 / tick_rate and elapsed <= old + 0.02,
+		"%s: preparación equilibrada medida en física, no solo el valor configurado" % enemy.kind)
 
 
 func _ground_commit_timing(room: Node2D, enemy: BiomeEnemy) -> void:

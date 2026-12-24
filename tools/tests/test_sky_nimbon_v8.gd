@@ -146,8 +146,8 @@ func _contact_run(room: Node2D, enemy: BiomeEnemy, side: float) -> void:
 	if enemy.action != STRIKE:
 		print("SIN SALIDA ", label, " posición ", enemy.position, " visible ", enemy._nimbon_body_visible(), " visto ", enemy.reactive_seen," hero ",hero.position," input ",hero.controls.horizontal()," alive ",hero.dead," rect ",enemy.get_canvas_transform()*enemy._nimbon_body_rect().position," HUD ",room._top_panel.get_global_rect())
 		return
-	_check(chase_peak > float(enemy.design.speed) * 1.5 and planned >= 0.55 and planned <= 0.96,
-		label + ": caza acelera y carga V6 una vez")
+	_check(chase_peak > float(enemy.design.speed) * 1.5 and planned >= 0.66 and planned <= 1.152,
+		label + ": caza acelera y carga equilibrada una vez")
 	_check(is_finite(enemy.reactive_air_ceiling_y) and highest >= enemy.reactive_air_ceiling_y - 0.15,
 		label + ": cota de adquisición intacta")
 	_check(enemy._locked_air_path.is_empty() and enemy._natural_tell(), label + ": sin trayectoria anunciada")

@@ -389,6 +389,12 @@ func _begin_tell() -> void:
 	_breach_shift=0.0
 	_breach_rise=0.0
 	super._begin_tell()
+	# Coral no se aceleró en V6. Un décimo adicional da margen al
+	# nadador sin ralentizar al depredador ni cambiar el impulso.
+	var stage := get_parent() as CoralStage
+	if stage != null and stage._authored_campaign and stage.DEFINITION.level_number in [1,2,3]:
+		duration += 0.10
+		remaining = duration
 	_lane_start=Vector2.ZERO
 	_lane_end=Vector2.ZERO
 	if design.attack=="claw":

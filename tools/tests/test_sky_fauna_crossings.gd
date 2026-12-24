@@ -134,7 +134,7 @@ func _read_path(game: Node2D, enemy: BiomeEnemy) -> void:
 		await physics_frame
 		if enemy.action == BiomeEnemy.Action.TELL:
 			break
-	_check(enemy.action == BiomeEnemy.Action.TELL and enemy.duration >= 0.60 and enemy.duration < 0.85 and hero.health == 3,
+	_check(enemy.action == BiomeEnemy.Action.TELL and enemy.duration >= 0.72 and enemy.duration < 1.02 and hero.health == 3,
 		"%s: gesto abreviado y legible %.3fs antes de infligir daño" % [enemy.kind, enemy.duration])
 	if enemy.action != BiomeEnemy.Action.TELL:
 		return
@@ -244,7 +244,7 @@ func _one_relay(game: Node2D, course: Node, enemy: BiomeEnemy, index: int) -> vo
 		if enemy.action == BiomeEnemy.Action.TELL:
 			break
 	_check(aboard and enemy.action == BiomeEnemy.Action.TELL and enemy._relay_warned_count == 1 \
-		and enemy.remaining >= 0.56 and enemy.duration < 0.85 and sail.get("tension") < 0.22 and hero.health == 3,
+		and enemy.remaining >= 0.56 and enemy.duration < 1.02 and sail.get("tension") < 0.22 and hero.health == 3,
 		"7-2: aterrizaje físico y aviso de cruce ANTES de ráfaga (%.2f s)" % enemy.remaining)
 	if enemy.action == BiomeEnemy.Action.TELL:
 		var announced: PackedVector2Array = enemy.get("_locked_air_path")

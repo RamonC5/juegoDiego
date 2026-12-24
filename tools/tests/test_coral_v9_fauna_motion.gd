@@ -6,6 +6,17 @@ var mode: StringName=&""
 var vertical_axis:=Vector2.ZERO
 var selected_ferry:ForestMovingPlatform
 
+func _await_tell()->bool:
+	var found:=await super._await_tell()
+	if found:
+		var old:=maxf(.58,float(actor.design.windup))
+		if actor.encounter_role==&"practica": old=maxf(.90,old+.16)
+		elif actor.encounter_role==&"cruce": old=maxf(.82,old+.07)
+		_check(absf(actor.duration-old-.10)<.001, "%s: margen V8 acuático de 100ms en TELL real"%actor.kind)
+		print("CORAL CARGA V8 ",actor.kind," V9=",old," V8=",actor.duration)
+	return found
+
+
 func _offset(spec:Array,a:BiomeEnemy)->Vector2:
 	var side:float=Vector2(spec[3]).x
 	var offset:=Vector2(side*maxf(a._half_width+55.0,95.0),0)

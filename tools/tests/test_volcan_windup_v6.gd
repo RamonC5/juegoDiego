@@ -1,5 +1,5 @@
 extends "res://tools/tests/test_volcan_reactive_pursuit.gd"
-## V6: cronometra un gesto real, no llama a _begin_tell ni cambia el
+## V8: cronometra un gesto real, no llama a _begin_tell ni cambia el
 ## reloj del actor. Los bancos son plazas reales y una llegada lícita.
 var legacy := false
 
@@ -21,7 +21,7 @@ func _run() -> void:
 			await _charge_duration(stage.enemies[int(f[0])],float(f[1]))
 		await _close_room()
 	await CLEAN.flush(self)
-	print("VOLCÁN V6 CARGA: ",checks," comprobaciones, ",failures," fallos · ",Engine.physics_ticks_per_second," Hz")
+	print("VOLCÁN V8 CARGA: ",checks," comprobaciones, ",failures," fallos · ",Engine.physics_ticks_per_second," Hz")
 	quit(int(failures>0))
 
 
@@ -35,7 +35,7 @@ func _expected(actor:BiomeEnemy)->float:
 	var lower:=.60 if giant else (.52 if heavy else .42)
 	if actor.encounter_role==&"practica":lower=maxf(lower,.58)
 	elif actor.encounter_role==&"cruce":lower=maxf(lower,.52)
-	return minf(old,maxf(lower,old*(.72 if giant else .66)))
+	return minf(old,minf(old,maxf(lower,old*(.72 if giant else .66)))*1.20)
 
 
 func _charge_duration(actor:BiomeEnemy,offset:float)->void:

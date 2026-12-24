@@ -362,7 +362,9 @@ func _prepare_ready(center: Vector2) -> bool:
 func _warn(center: Vector2) -> void:
 	last_seen=center
 	target=center
-	_enter("warn",TELL[kind])
+	var coast := get_parent() as CoralStage
+	var margin := 0.10 if coast != null and coast._authored_campaign and coast.DEFINITION.level_number in [1,2,3] else 0.0
+	_enter("warn",float(TELL[kind])+margin)
 
 
 func _commit(center: Vector2) -> bool:

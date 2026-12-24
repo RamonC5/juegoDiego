@@ -475,10 +475,9 @@ func _safe_from_passive_hit() -> bool:
 	return action != Action.STRIKE or attack in BODY_STRIKES
 
 
-## V6: un gesto más rápido, no un golpe invisible. Aplicar sobre el
-## tiempo efectivo anterior, incluidos rol y talla; no tocar fichas,
-## movimiento de caza, trayectoria emitida ni recuperación. Coral tiene
-## otro contrato acuático, y las galerías/arenas no son aventuras.
+## V8: recuperar un 20% de margen sobre V6 sin regresar al ritmo anterior.
+## El gesto sigue vivo: no tocar caza, trayectoria emitida ni recuperación.
+## Coral tiene su propio margen acuático; galerías/arenas quedan excluidas.
 func _combat_windup_shortened(old: float) -> float:
 	var stage := get_parent() as ForestStage
 	if stage == null or not stage._authored_campaign or stage.DEFINITION.level_number not in [1,2,3] \
@@ -492,7 +491,8 @@ func _combat_windup_shortened(old: float) -> float:
 		floor = maxf(floor,0.58)
 	elif encounter_role == &"cruce":
 		floor = maxf(floor,0.52)
-	return minf(old,maxf(floor,old*(0.72 if giant else 0.66)))
+	var v6 := minf(old,maxf(floor,old*(0.72 if giant else 0.66)))
+	return minf(old,v6*1.20)
 
 
 func _begin_tell() -> void:

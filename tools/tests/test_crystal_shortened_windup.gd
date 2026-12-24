@@ -1,5 +1,5 @@
 extends "res://tools/tests/test_crystal_fauna_safety.gd"
-## V6. Mide la duración física TELL→STRIKE en plazas auténticas.
+## V8. Mide la duración física TELL→STRIKE en plazas auténticas.
 ## Mismo guion en referencia y candidato, no escribe estados, salud ni IA.
 var dt := 1.0 / 60.0
 var baseline := OS.has_environment("CRYSTAL_WINDUP_BASELINE")
@@ -56,20 +56,29 @@ func _measure(actor: BiomeEnemy) -> void:
 	while actor.action==BiomeEnemy.Action.TELL and ticks<ceili(3.0/dt):
 		await _step(1)
 		ticks+=1
-		no_damage = no_damage and hero.health==3 and not actor._struck
-		if not bool(actor.design.get("echo_crossing",false)):
-			seen = seen and bool(actor.get("reactive_seen"))
+		# El mismo tick que entra en STRIKE puede impactar. Comprobar
+		# daño cero mientras el estado siga siendo TELL, no después.
+		if actor.action==BiomeEnemy.Action.TELL:
+			no_damage = no_damage and hero.health==3 and not actor._struck
+			if not bool(actor.design.get("echo_crossing",false)):
+				seen = seen and bool(actor.get("reactive_seen"))
 	var measured := ticks * dt
 	print("CARGA ",label," diseño=",initial," desde=",remaining_start," ticks=",ticks," real=",measured,
 		" estado=",actor.action," vida=",hero.health," vista=",seen)
 	_check(actor.action==BiomeEnemy.Action.STRIKE and no_damage and seen,label+": suelta real, sin daño anticipado")
 	if not baseline:
-		var old := 1.14 if bool(actor.design.get("echo_crossing",false)) else maxf(0.58,float(actor.design.windup))
+		var old := maxf(0.58,float(actor.design.windup))
 		if actor.encounter_role==&"practica": old=maxf(.90,old+.16)
 		elif actor.encounter_role==&"cruce": old=maxf(.82,old+.07)
-		# La caza puede continuar por alcance/LOS; en estas cinco plazas
-		# estacionarias se exige una salida efectiva y más rápida.
-		_check(measured < old-0.18 and measured >= 0.39,label+": reducción real de la preparación sin salto directo a STRIKE")
+		if bool(actor.design.get("echo_crossing",false)): old=maxf(old,1.14)
+		var large:=actor._height>=88.0 or int(actor.design.get("forest_combat_tier",0))>=2
+		var heavy:=actor._height>=65.0 or str(actor.design.attack) in ["slam","stomp","spikes","ink","drop","beam","charge","breach"] or actor._big_tactic!=&""
+		var floor:=.60 if large else (.52 if heavy else .42)
+		if actor.encounter_role==&"practica": floor=maxf(floor,.58)
+		elif actor.encounter_role==&"cruce": floor=maxf(floor,.52)
+		var v6:=minf(old,maxf(floor,old*(.72 if large else .66)))
+		var expected:=minf(old,v6*1.20)
+		_check(absf(initial-expected)<.025 and measured+initial-remaining_start>=expected-dt and measured+initial-remaining_start<=expected+2.0*dt,label+": preparación ampliada, sin salto directo a STRIKE")
 	await _wait_recover(actor)
 	if bool(actor.design.get("echo_crossing",false)):
 		_check(hero.health==3 and int(actor.get("echo_crossings"))==1,label+": vuelo ligado al pulso, libre recepción")

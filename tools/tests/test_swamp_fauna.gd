@@ -159,7 +159,7 @@ func _test_water(actor: BiomeEnemy, phase: int) -> void:
 		await _step(1)
 		if actor.action == BiomeEnemy.Action.TELL:
 			break
-	if _check(actor.action == BiomeEnemy.Action.TELL and actor.duration >= .72 and actor.duration <= .89 and hero.health == 3
+	if _check(actor.action == BiomeEnemy.Action.TELL and actor.duration >= .864 and actor.duration <= 1.068 and hero.health == 3
 			and bool(actor.get("_water_body_visible")), "6-%d: torpedo muestra burbujas antes de acelerar bajo agua" % phase):
 		if phase == 1:
 			await _capture("turbiona-aviso")
@@ -245,7 +245,7 @@ func _test_surface(actor: BiomeEnemy, channel: RootSwamp) -> void:
 	# en este cauce que no tiene ramas bajas; el jugador gobierna el peso.
 	var raft := channel.raft
 	var approached := await _approach_surface(actor, channel)
-	if not _check(approached and raft.carries(hero) and actor.duration >= .79 and actor.duration <= .95 and hero.health == 3,
+	if not _check(approached and raft.carries(hero) and actor.duration >= .948 and actor.duration <= 1.14 and hero.health == 3,
 			"6-3: la proa en movimiento activa burbujas+aviso de salto, no daño instantáneo"):
 		return
 	_check(actor.get("_surface_peak") == Vector2.ZERO and actor.get("_swim_end") == Vector2.ZERO,
@@ -429,7 +429,7 @@ func _test_mud() -> void:
 		await _step(1)
 		if actor.action == BiomeEnemy.Action.TELL:
 			break
-	if _check(actor.action == BiomeEnemy.Action.TELL and actor.duration >= .63 and actor.duration <= .83 and hero.health == 3,
+	if _check(actor.action == BiomeEnemy.Action.TELL and actor.duration >= .756 and actor.duration <= .996 and hero.health == 3,
 		"6-2: papada y lengua solo avisan después de estar completamente fuera"):
 		await _capture("lodolapo-tras-emergencia")
 		var target := Vector2.ZERO

@@ -158,7 +158,10 @@ func _turn_airborne() -> void:
 		last=enemy.global_position
 		if hero.dead or hero.health<3: break
 	_release()
-	_check(crossed and reaimed and track_moved>=20.0,label+" cruza de lado y el perseguidor cambia dirección")
+	# El desplazamiento integrado a 30 Hz puede perder hasta un
+	# paso de 2px al medir el cambio de fase; la inversión y puntería
+	# siguen siendo obligatorias, no se acepta quedarse quieto.
+	_check(crossed and reaimed and track_moved>=20.0-60.0/rate,label+" cruza de lado y el perseguidor cambia dirección")
 	_check(hero.health==3,label+" avance por abajo sigue siendo contrajuego")
 	print("ICE GIRO ",crossed," delta=",track_moved," hero=",hero.global_position," enemy=",enemy.global_position)
 	await _end()
@@ -358,7 +361,8 @@ func _commit() -> void:
 			minimum=maxf(minimum,.58)
 		elif enemy.encounter_role==&"cruce":
 			minimum=maxf(minimum,.52)
-		var expected:=old_duration if _timing_baseline else minf(old_duration,maxf(minimum,old_duration*(.72 if giant else .66)))
+		var v6:=minf(old_duration,maxf(minimum,old_duration*(.72 if giant else .66)))
+		var expected:=old_duration if _timing_baseline else minf(old_duration,v6*1.20)
 		for i in ceili(rate*4):
 			await _ticks(1)
 			seen=seen or _observes()
