@@ -86,4 +86,3 @@ static func _jump(hero: DiegoPlayer, flight: Node, at: Vector2, deck: Rect2, ste
 			print("Aterrizaje distinto ",hero.position," inicio ",before," esperado ",deck)
 			return false
 	return false
-

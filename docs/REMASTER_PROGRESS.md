@@ -1,5 +1,19 @@
 # Super Diego 0.45.0 · Seguimiento de la remasterización
 
+## Islas del Cielo V9 · maniobras, elección y contacto
+
+24 de diciembre de 2026, encargo de las 14:52 CET sobre main e70dcdf.
+[Spec V9](specs/gameplay/07-cielo-maniobras-rutas-v9.md) ·
+[Resultados, comparativas y pruebas](pruebas/cielo-v9/RESULTADOS.md).
+Nueve bifurcaciones con 32 islotes físicos, premios históricos por ambas
+ramas y 52 campos vectoriales. La cámara lee apoyos y dirección real; el
+contrato de daño de las seis variantes usa collider/cápsula y barrido,
+no radio estimado al centro. 12 recorridos con fauna viva hasta portón,
+42–45% vuelo por la opción aérea y 32–36% por caminos bajos. Las seis
+especies aplican un corazón ante golpe válido; no se retiran protecciones.
+Las pruebas completas siguen manuales. Las ilustraciones finales pendientes
+de V8 y prueba física Android se conservan como tareas separadas.
+
 ## Islas del Cielo V8 · candidato 60/40 y anatomía de vuelo
 
 24 de diciembre de 2026. Main de jugabilidad 6263896c, spec actualizada

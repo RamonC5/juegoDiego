@@ -1,5 +1,6 @@
 extends SceneTree
 const GATE_DRIVER := preload("res://tools/tests/exit_gate_driver.gd")
+const WALK_FORK := preload("res://tools/tests/sky_walk_fork_driver.gd")
 ## Recorrido continuo de las tres aventuras con entrada real simulada:
 ## fauna íntegra, colisiones y salud originales. Ejecución MANUAL a 60 Hz
 ## (V8 admite también física de 30 Hz con umbrales en segundos).
@@ -18,6 +19,8 @@ var peak_speed := 0.0
 var tick_rate := 60
 var compact := false
 var mirrored := false
+var lower_route := false
+var crossing_low := false
 var route_seconds := 0.0
 var flight_seconds := 0.0
 var prior_health := 3
@@ -41,6 +44,8 @@ func _run() -> void:
 			compact = true
 		elif arg == "--mirror":
 			mirrored = true
+		elif arg == "--ramas-bajas":
+			lower_route = true
 		elif arg in ["--ticks=30", "--ticks=60"]:
 			tick_rate = int(arg.trim_prefix("--ticks="))
 		else:
@@ -93,16 +98,31 @@ func _run() -> void:
 			and span_air / (stage.DEFINITION.goal.x - stage.DEFINITION.spawn.x) <= 0.75,
 			id + ": alterna desplazamiento sobre bancos y travesías reales V8")
 		var visits := 0
+		var low_visits := 0
+		var forks := {}
+		for fork: Dictionary in stage.get_meta(&"sky_route_forks_v9", []):
+			forks[int(fork.index)] = fork
 		var stops := 0
 		var solved := true
 		for task in objectives:
 			match task.type:
 				"cruce":
 					var index: int = task.slot
-					if not _check(await _fly(index), "%s: travesía real %d" % [id, index + 1]):
-						solved = false
-						break
-					visits += 1
+					if lower_route and forks.has(index):
+						var fork: Dictionary = forks[index]
+						var ready := await _walk(fork.start.x - 26.0)
+						crossing_low = true
+						var completed := ready and await WALK_FORK.cross(hero, flight, fork, 1, _step, tick_rate)
+						crossing_low = false
+						if not _check(completed, "%s: rama baja real %s" % [id, fork.id]):
+							solved = false
+							break
+						low_visits += 1
+					else:
+						if not _check(await _fly(index), "%s: travesía real %d" % [id, index + 1]):
+							solved = false
+							break
+						visits += 1
 				"llave":
 					if not _check(await _key(task.slot), "%s: llave %d en su isla" % [id, task.slot + 1]):
 						solved = false
@@ -129,12 +149,15 @@ func _run() -> void:
 				id + ": jefe accesible sin simular victoria de jefe")
 		_check(paused_in_flight and stops == 2, id + ": pausa en vuelo y ambos faroles")
 		print("%s · pico %.1f px/s · salud final %d/3 · pausa %s" % [id, peak_speed, hero.health, paused_in_flight])
-		print("%s · %d/%d vuelos · %.1f %% de tramo aéreo · %.1f s simulados" %
-			[id, visits, flight.crossings.size(), 100.0 * span_air / stage.DEFINITION.goal.x, stage.seconds])
+		print("%s · %d vuelos y %d ramas bajas /%d cruces · %.1f %% de tramo aéreo histórico · %.1f s simulados" %
+			[id, visits, low_visits, flight.crossings.size(), 100.0 * span_air / stage.DEFINITION.goal.x, stage.seconds])
 		var flight_ratio := flight_seconds / maxf(0.01, route_seconds)
 		print("%s · %.1f %% de tiempo de navegación aérea (%.2f/%.2fs, sin pausa)" % [id, 100.0 * flight_ratio, flight_seconds, route_seconds])
 		if solved:
-			_check(flight_ratio >= 0.35 and flight_ratio <= 0.45, id + ": objetivo 40% vuelo/60% plataforma (±5 puntos)")
+			if lower_route:
+				_check(low_visits == forks.size() and low_visits >= 2 and flight_ratio < 0.40, id + ": todas las alternativas terrestres y menos tiempo de vuelo")
+			else:
+				_check(flight_ratio >= 0.35 and flight_ratio <= 0.45, id + ": objetivo 40% vuelo/60% plataforma (±5 puntos)")
 		await AUDIO.flush(self)
 		current_scene = null
 		game.queue_free()
@@ -238,10 +261,18 @@ func _fly(index: int) -> bool:
 			if relay.carries(hero) and relay.launch_count == starting_launches:
 				boarded_sail = true
 				carried += 1
-				# No solicitar salto manual, sino caminar al borde de la
-				# cubierta y dejar que suceda su ráfaga anunciada.
+				# El centro es un refugio físico. Si el Cometín de esa vela
+				# muestra su gesto o está llegando, espera bajo el mástil;
+				# solo tras pasar, camina al borde para tomar la ráfaga.
+				# Esto usa la pose/posición visible, no la curva futura.
+				var danger := false
+				for foe in stage.enemies:
+					if is_instance_valid(foe) and foe.active and foe.get("relay") == relay and foe._point_visible(foe._source()):
+						if foe.action in [BiomeEnemy.Action.TELL, BiomeEnemy.Action.STRIKE]:
+							danger = true
+							break
 				_hold(false)
-				_guide(relay.position.x + 72.0)
+				_guide(relay.position.x + (0.0 if danger else 72.0))
 				await _step(1)
 				continue
 			elif relay.launch_count == starting_launches:
@@ -374,7 +405,7 @@ func _step(count: int) -> void:
 		if not paused and is_instance_valid(hero) and is_instance_valid(flight) and not hero.dead and not stage.completed:
 			var dt := 1.0 / float(Engine.physics_ticks_per_second)
 			route_seconds += dt
-			if not hero.is_on_floor():
+			if not crossing_low and not hero.is_on_floor():
 				for pair: Vector2 in flight.crossings:
 					if hero.position.x > pair.x and hero.position.x < pair.y:
 						flight_seconds += dt
