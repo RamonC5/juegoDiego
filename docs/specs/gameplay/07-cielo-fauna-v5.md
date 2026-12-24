@@ -130,3 +130,8 @@ la recuperación y el contacto de pisotón con sensor existente; conservar
 la lectura natural del gesto y la duración abreviada de v6.
 
 Evidencia: [salto, cota y pisotones reales](../../pruebas/cielo-carga-v6/ALTURA.md).
+
+
+## Propuesta V8 de caída desde las nubes
+
+[Islas de nube y Nimbón](07-cielo-islas-nube-v8.md) propone una nueva variante física de la familia Paracaidita; no rompe el censo 3/4/5 ni sustituye sus perfiles existentes. Mantiene V5/V6/V7, con caída comprometida, recuperación, lectura visible y posibilidad de pisotón. Pendiente de aprobación e implementación.

@@ -36,3 +36,8 @@ Entrega una PR hacia main sin fusionar. Incluye cambios por fase, comandos y res
 ### Fauna normal: revisión independiente V5
 
 El contrato vinculante de persecución y de ataque de las cinco especies se detalla en [su especificación propia](07-cielo-fauna-v5.md). Se mantienen recorridos, plazas y guardianes.
+
+
+### Revisión V8: arte aéreo y enemigos de caída
+
+La [spec V8](07-cielo-islas-nube-v8.md) amplía esta dirección con formas orgánicas, plataformas aterrazadas, Nimbón y encuentros de caída. Documento propuesto el 24/12; su implementación se realizará tras aprobación, sin perder las velas, corrientes, cámara y rutas existentes.
