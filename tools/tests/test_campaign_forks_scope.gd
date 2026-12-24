@@ -85,7 +85,7 @@ func _run() -> void:
 	ProjectSettings.set_setting("super_diego/preview_routes", false)
 	var reference: Dictionary = {}
 	var export_file := ""
-	
+
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--capture-reference="):
 			export_file = arg.trim_prefix("--capture-reference=")

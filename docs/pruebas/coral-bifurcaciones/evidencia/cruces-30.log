@@ -1,0 +1,86 @@
+OK world_02_level_01 escena pública
+OK 2-1: censo completo 49 + 8 depredadores; tres corazones normales
+OK world_02_level_01 dos bifurcaciones físicas declaradas
+OK world_02_level_01 misión sin duplicación
+OK bajio_abanicos superficie: contactos reales, salida seca, 0 ticks nado
+CORAL RUTA 1 bajio_abanicos superficie sec=17.3666666666667 llegada=(9404.779, 599.953) salud=3
+OK bajio_abanicos superficie: 521 muestras, sin penetrar sólidos nuevos
+OK bajio_abanicos misión intacta en superficie
+OK Pausa durante ataque de fauna viva
+OK bajio_abanicos buceo real, profundidad 394.8, 492 ticks húmedos, 0 secos inválidos
+CORAL RUTA 1 bajio_abanicos buceo sec=16.4 sec seco=1.6 llegada=(9388.744, 600.0) salud=3
+OK bajio_abanicos buceo: 540 muestras, sin penetrar sólidos nuevos
+OK bajio_abanicos misión intacta tras buceo
+OK escollera_segunda_cala superficie: contactos reales, salida seca, 0 ticks nado
+CORAL RUTA 1 escollera_segunda_cala superficie sec=11.0 llegada=(21209.71, 599.9883) salud=3
+OK escollera_segunda_cala superficie: 330 muestras, sin penetrar sólidos nuevos
+OK escollera_segunda_cala misión intacta en superficie
+OK escollera_segunda_cala buceo real, profundidad 279.9, 294 ticks húmedos, 0 secos inválidos
+CORAL RUTA 1 escollera_segunda_cala buceo sec=9.8 sec seco=1.6 llegada=(21193.52, 600.0) salud=3
+OK escollera_segunda_cala buceo: 342 muestras, sin penetrar sólidos nuevos
+OK escollera_segunda_cala misión intacta tras buceo
+OK 2-1: censo completo 49 + 8 depredadores; tres corazones normales
+OK world_02_level_01: fixture independiente de playa física para tacto
+OK world_02_level_01: dedo continuo cruza playa al nado; profundidad real y mar horizontal
+OK world_02_level_01: dos dedos espejo: brazada diagonal no se confunde con acción
+OK world_02_level_01: pausa física en la brazada táctil
+OK world_02_level_01: reanudar y soltar no repite impulso ni deja dirección
+OK world_02_level_01: remonta playa desde el agua con pulgar y vuelve a suelo real
+OK world_02_level_01: soltar el mando elimina dirección y no produce acción
+OK world_02_level_02 escena pública
+OK 2-2: censo completo 42 + 12 depredadores; tres corazones normales
+OK world_02_level_02 dos bifurcaciones físicas declaradas
+OK world_02_level_02 misión sin duplicación
+OK rada_astillero superficie: contactos reales, salida seca, 0 ticks nado
+CORAL RUTA 2 rada_astillero superficie sec=17.7666666666667 llegada=(11254.78, 599.9532) salud=3
+OK rada_astillero superficie: 533 muestras, sin penetrar sólidos nuevos
+OK rada_astillero misión intacta en superficie
+OK rada_astillero buceo real, profundidad 745.6, 653 ticks húmedos, 0 secos inválidos
+CORAL RUTA 2 rada_astillero buceo sec=21.7666666666667 sec seco=1.56666666666667 llegada=(11239.23, 599.9999) salud=3
+OK rada_astillero buceo: 700 muestras, sin penetrar sólidos nuevos
+OK rada_astillero misión intacta tras buceo
+OK costillas_pecio superficie: contactos reales, salida seca, 0 ticks nado
+CORAL RUTA 2 costillas_pecio superficie sec=19.9666666666667 llegada=(20754.8, 599.8862) salud=3
+OK costillas_pecio superficie: 599 muestras, sin penetrar sólidos nuevos
+OK costillas_pecio misión intacta en superficie
+OK costillas_pecio buceo real, profundidad 663.5, 833 ticks húmedos, 0 secos inválidos
+CORAL RUTA 2 costillas_pecio buceo sec=27.7666666666667 sec seco=1.6 llegada=(20746.71, 599.9962) salud=2
+OK costillas_pecio buceo: 881 muestras, sin penetrar sólidos nuevos
+OK costillas_pecio misión intacta tras buceo
+OK 2-2: censo completo 42 + 12 depredadores; tres corazones normales
+OK world_02_level_02: fixture independiente de playa física para tacto
+OK world_02_level_02: dedo continuo cruza playa al nado; profundidad real y mar horizontal
+OK world_02_level_02: dos dedos espejo: brazada diagonal no se confunde con acción
+OK world_02_level_02: pausa física en la brazada táctil
+OK world_02_level_02: reanudar y soltar no repite impulso ni deja dirección
+OK world_02_level_02: remonta playa desde el agua con pulgar y vuelve a suelo real
+OK world_02_level_02: soltar el mando elimina dirección y no produce acción
+OK world_02_level_03 escena pública
+OK 2-3: censo completo 39 + 9 depredadores; tres corazones normales
+OK world_02_level_03 dos bifurcaciones físicas declaradas
+OK world_02_level_03 misión sin duplicación
+OK escarpa_espuma superficie: contactos reales, salida seca, 0 ticks nado
+CORAL RUTA 3 escarpa_espuma superficie sec=18.0666666666667 llegada=(7594.773, 599.9056) salud=3
+OK escarpa_espuma superficie: 542 muestras, sin penetrar sólidos nuevos
+OK escarpa_espuma misión intacta en superficie
+OK escarpa_espuma buceo real, profundidad 886.7, 1066 ticks húmedos, 0 secos inválidos
+CORAL RUTA 3 escarpa_espuma buceo sec=35.5333333333333 sec seco=1.46666666666667 llegada=(7579.812, 600.0) salud=2
+OK escarpa_espuma buceo: 1110 muestras, sin penetrar sólidos nuevos
+OK escarpa_espuma misión intacta tras buceo
+OK remanso_faro superficie: contactos reales, salida seca, 0 ticks nado
+CORAL RUTA 3 remanso_faro superficie sec=17.3666666666667 llegada=(49099.81, 599.9709) salud=3
+OK remanso_faro superficie: 521 muestras, sin penetrar sólidos nuevos
+OK remanso_faro misión intacta en superficie
+OK remanso_faro buceo real, profundidad 300.6, 517 ticks húmedos, 0 secos inválidos
+CORAL RUTA 3 remanso_faro buceo sec=17.2333333333333 sec seco=1.63333333333333 llegada=(49085.12, 600.0) salud=3
+OK remanso_faro buceo: 566 muestras, sin penetrar sólidos nuevos
+OK remanso_faro misión intacta tras buceo
+OK 2-3: censo completo 39 + 9 depredadores; tres corazones normales
+OK world_02_level_03: fixture independiente de playa física para tacto
+OK world_02_level_03: dedo continuo cruza playa al nado; profundidad real y mar horizontal
+OK world_02_level_03: dos dedos espejo: brazada diagonal no se confunde con acción
+OK world_02_level_03: pausa física en la brazada táctil
+OK world_02_level_03: reanudar y soltar no repite impulso ni deja dirección
+OK world_02_level_03: remonta playa desde el agua con pulgar y vuelve a suelo real
+OK world_02_level_03: soltar el mando elimina dirección y no produce acción
+CORAL BIFURCACIONES 30 Hz compacto=true fauna_viva=true 73 comprobaciones, 0 fallos

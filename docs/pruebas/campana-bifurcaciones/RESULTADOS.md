@@ -24,4 +24,4 @@ Las pruebas focales usan posición inicial diagnóstica, entradas reales del con
 
 Siete fichas v2 válidas con `--actual` y 24/24 unit tests del validador. El paso nuevo en Actions exige `workflow_dispatch` + `full_validation`; la compilación automática sigue generando APK sin ejecutar la suite completa.
 
-Para lanzar desde Linux: `GODOT_BIN=/ruta/a/godot bash tools/ci/run_campaign_forks.sh`. 
+Para lanzar desde Linux: `GODOT_BIN=/ruta/a/godot bash tools/ci/run_campaign_forks.sh`.

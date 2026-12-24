@@ -1,0 +1,133 @@
+OK [1, "brincamar", false] plaza V9 libre para breach
+OK 2-1 · Brincamar sale sobre cubierta real y regresa o es pisado
+OK 2-1 · Diego puede esquivar con salto
+OK [2, "brincamar", false] plaza V9 libre para breach
+OK 2-2 · Brincamar sale sobre cubierta real y regresa o es pisado
+OK 2-2 · Diego puede esquivar con salto
+OK [3, "brincamar", false] plaza V9 libre para breach
+OK 2-3 · Brincamar sale sobre cubierta real y regresa o es pisado
+OK 2-3 · Diego puede esquivar con salto
+OK [1, "pinzamarea", false] plaza V9 libre para land
+OK pinzamarea · ve, persigue y ataca sobre suelo seco
+OK pinzamarea · conserva salida/jump real
+OK [2, "erifaro", false] plaza V9 libre para land
+OK erifaro · ve, persigue y ataca sobre suelo seco
+OK erifaro · conserva salida/jump real
+OK [2, "erifaro", false] plaza V9 libre para roll
+OK Erifaro V9 · rodada comprometida por la pendiente, freno y apoyo reales
+OK espada V9 con corredor libre y escape vertical
+OK espada V9 · caza y estocada real fijada al soltar, sin penetración
+OK espada V9 · esquiva física en otra profundidad
+OK [1, "pinzamarea", false] plaza V9 libre para offensive
+OK pinzamarea h51 · posición libre y línea física despejada, no dentro de arrecife
+OK pinzamarea h51 · entrada física en el mismo medio
+OK pinzamarea h51 · Salto/Brazada direccional causa derrota única real
+OK [1, "pinzamarea", false] plaza V9 libre para pursuit
+OK pinzamarea caza h51 · posición libre y línea física despejada, no dentro de arrecife
+OK pinzamarea caza h51 · entrada física en el mismo medio
+OK pinzamarea caza h51 · comienza TELL con física
+OK pinzamarea caza h51 · persecución efectiva en TELL
+OK pinzamarea caza h51 · nado real de Diego a entrada completa
+OK [1, "brincamar", false] plaza V9 libre para offensive
+OK brincamar h42 · posición libre y línea física despejada, no dentro de arrecife
+OK brincamar h42 · entrada física en el mismo medio
+OK brincamar h42 · Salto/Brazada direccional causa derrota única real
+OK [1, "brincamar", false] plaza V9 libre para pursuit
+OK brincamar caza h42 · posición libre y línea física despejada, no dentro de arrecife
+OK brincamar caza h42 · entrada física en el mismo medio
+OK brincamar caza h42 · comienza TELL con física
+OK brincamar caza h42 · persecución efectiva en TELL
+OK brincamar caza h42 · nado real de Diego a entrada completa
+OK [1, "rayaleta", false] plaza V9 libre para offensive
+OK rayaleta h45 · posición libre y línea física despejada, no dentro de arrecife
+OK rayaleta h45 · entrada física en el mismo medio
+OK rayaleta h45 · Salto/Brazada direccional causa derrota única real
+OK [1, "rayaleta", false] plaza V9 libre para pursuit
+OK rayaleta caza h45 · posición libre y línea física despejada, no dentro de arrecife
+OK rayaleta caza h45 · entrada física en el mismo medio
+OK rayaleta caza h45 · comienza TELL con física
+OK rayaleta caza h45 · persecución efectiva en TELL
+OK rayaleta caza h45 · nado real de Diego a entrada completa
+OK [2, "erifaro", false] plaza V9 libre para offensive
+OK erifaro h49 · posición libre y línea física despejada, no dentro de arrecife
+OK erifaro h49 · entrada física en el mismo medio
+OK erifaro h49 · Salto/Brazada direccional causa derrota única real
+OK [2, "erifaro", false] plaza V9 libre para pursuit
+OK erifaro caza h49 · posición libre y línea física despejada, no dentro de arrecife
+OK erifaro caza h49 · entrada física en el mismo medio
+OK erifaro caza h49 · comienza TELL con física
+OK erifaro caza h49 · persecución efectiva en TELL
+OK erifaro caza h49 · nado real de Diego a entrada completa
+OK [3, "tintapop", false] plaza V9 libre para offensive
+OK tintapop h48 · posición libre y línea física despejada, no dentro de arrecife
+OK tintapop h48 · entrada física en el mismo medio
+OK tintapop h48 · Salto/Brazada direccional causa derrota única real
+OK [3, "tintapop", false] plaza V9 libre para pursuit
+OK tintapop caza h48 · posición libre y línea física despejada, no dentro de arrecife
+OK tintapop caza h48 · entrada física en el mismo medio
+OK tintapop caza h48 · comienza TELL con física
+OK tintapop caza h48 · anclado, gira y orienta sin deslizar
+OK tintapop caza h48 · nado real de Diego a entrada completa
+OK [2, "pinzamarea", true] plaza V9 libre para offensive
+OK pinzamarea h106 · posición libre y línea física despejada, no dentro de arrecife
+OK pinzamarea h106 · entrada física en el mismo medio
+OK pinzamarea h106 · Salto/Brazada direccional causa derrota única real
+OK [2, "pinzamarea", true] plaza V9 libre para pursuit
+OK pinzamarea caza h106 · posición libre y línea física despejada, no dentro de arrecife
+OK pinzamarea caza h106 · entrada física en el mismo medio
+OK pinzamarea caza h106 · comienza TELL con física
+OK pinzamarea caza h106 · persecución efectiva en TELL
+OK pinzamarea caza h106 · nado real de Diego a entrada completa
+OK [1, "brincamar", false] plaza V9 libre para defence
+OK brincamar defensa · posición libre y línea física despejada, no dentro de arrecife
+OK brincamar defensa · entrada física en el mismo medio
+OK brincamar defensa · postura de carga activa
+OK brincamar defensa · defensa en carga o esquiva física sin derrota gratuita
+OK [1, "rayaleta", false] plaza V9 libre para defence
+OK rayaleta defensa · posición libre y línea física despejada, no dentro de arrecife
+OK rayaleta defensa · entrada física en el mismo medio
+OK rayaleta defensa · postura de carga activa
+OK rayaleta defensa · defensa en carga o esquiva física sin derrota gratuita
+OK [2, "erifaro", false] plaza V9 libre para defence
+OK erifaro defensa · posición libre y línea física despejada, no dentro de arrecife
+OK erifaro defensa · entrada física en el mismo medio
+OK erifaro defensa · postura de carga activa
+OK erifaro defensa · defensa en carga o esquiva física sin derrota gratuita
+OK [1, "brincamar", false] plaza V9 libre para vertical
+OK brincamar nado vertical (0.0, -1.0) · posición libre y línea física despejada, no dentro de arrecife
+OK brincamar nado vertical (0.0, -1.0) · entrada física en el mismo medio
+OK brincamar nado vertical (0.0, -1.0) · comienza preparación
+OK brincamar nado vertical (0.0, -1.0) · nado completo sin cuerpo bloqueando y persecución ajusta profundidad
+OK [3, "rayaleta", false] plaza V9 libre para vertical
+OK rayaleta nado vertical (0.0, 1.0) · posición libre y línea física despejada, no dentro de arrecife
+OK rayaleta nado vertical (0.0, 1.0) · entrada física en el mismo medio
+OK rayaleta nado vertical (0.0, 1.0) · comienza preparación
+OK rayaleta nado vertical (0.0, 1.0) · nado completo sin cuerpo bloqueando y persecución ajusta profundidad
+OK [1, "pinzamarea", false] plaza V9 libre para patrol
+OK pinzamarea patrulla · probeta en medio físico lejos de percepción
+OK pinzamarea patrulla · desplazamiento natural de patrulla sin objetivo (centinela anclado)
+OK [1, "brincamar", false] plaza V9 libre para patrol
+OK brincamar patrulla · probeta en medio físico lejos de percepción
+OK brincamar patrulla · desplazamiento natural de patrulla sin objetivo (centinela anclado)
+OK [1, "rayaleta", false] plaza V9 libre para patrol
+OK rayaleta patrulla · probeta en medio físico lejos de percepción
+OK rayaleta patrulla · desplazamiento natural de patrulla sin objetivo (centinela anclado)
+OK [2, "erifaro", false] plaza V9 libre para patrol
+OK erifaro patrulla · probeta en medio físico lejos de percepción
+OK erifaro patrulla · desplazamiento natural de patrulla sin objetivo (centinela anclado)
+OK [3, "tintapop", false] plaza V9 libre para patrol
+OK tintapop patrulla · probeta en medio físico lejos de percepción
+OK tintapop patrulla · desplazamiento natural de patrulla sin objetivo (centinela anclado)
+OK [2, "pinzamarea", true] plaza V9 libre para patrol
+OK pinzamarea patrulla · probeta en medio físico lejos de percepción
+OK pinzamarea patrulla · desplazamiento natural de patrulla sin objetivo (centinela anclado)
+OK [1, "brincamar", false] plaza V9 libre para entry
+OK Brincamar canal abierto 2-1 entrada izquierda · aproximación desde orilla real
+OK Brincamar canal abierto 2-1 entrada izquierda · alcanza calado ofensivo por mandos, pez no cierra la orilla ni daña
+OK [2, "brincamar", false] plaza V9 libre para entry
+OK Brincamar canal abierto 2-2 entrada izquierda · aproximación desde orilla real
+OK Brincamar canal abierto 2-2 entrada izquierda · alcanza calado ofensivo por mandos, pez no cierra la orilla ni daña
+OK [3, "brincamar", false] plaza V9 libre para entry
+OK Brincamar canal abierto 2-3 entrada derecha · aproximación desde orilla real
+OK Brincamar canal abierto 2-3 entrada derecha · alcanza calado ofensivo por mandos, pez no cierra la orilla ni daña
+CORAL V9 FAUNA MOVIMIENTO: 132 comprobaciones, 0 fallos · 60 Hz

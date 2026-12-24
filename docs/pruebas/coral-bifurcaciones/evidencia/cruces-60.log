@@ -1,0 +1,62 @@
+OK world_02_level_01 escena pública
+OK 2-1: censo completo 49 + 8 depredadores; tres corazones normales
+OK world_02_level_01 dos bifurcaciones físicas declaradas
+OK world_02_level_01 misión sin duplicación
+OK bajio_abanicos superficie: contactos reales, salida seca, 0 ticks nado
+CORAL RUTA 1 bajio_abanicos superficie sec=17.6 llegada=(9404.7, 599.9949) salud=3
+OK bajio_abanicos superficie: 1056 muestras, sin penetrar sólidos nuevos
+OK bajio_abanicos misión intacta en superficie
+OK Pausa durante ataque de fauna viva
+OK bajio_abanicos buceo real, profundidad 420.6, 1025 ticks húmedos, 0 secos inválidos
+CORAL RUTA 1 bajio_abanicos buceo sec=17.0833333333333 sec seco=1.6 llegada=(9388.272, 599.9999) salud=3
+OK bajio_abanicos buceo: 1121 muestras, sin penetrar sólidos nuevos
+OK bajio_abanicos misión intacta tras buceo
+OK escollera_segunda_cala superficie: contactos reales, salida seca, 0 ticks nado
+CORAL RUTA 1 escollera_segunda_cala superficie sec=11.0333333333333 llegada=(21209.75, 599.9917) salud=3
+OK escollera_segunda_cala superficie: 662 muestras, sin penetrar sólidos nuevos
+OK escollera_segunda_cala misión intacta en superficie
+OK escollera_segunda_cala buceo real, profundidad 280.5, 596 ticks húmedos, 0 secos inválidos
+CORAL RUTA 1 escollera_segunda_cala buceo sec=9.93333333333333 sec seco=1.58333333333333 llegada=(21192.51, 599.9999) salud=3
+OK escollera_segunda_cala buceo: 691 muestras, sin penetrar sólidos nuevos
+OK escollera_segunda_cala misión intacta tras buceo
+OK world_02_level_02 escena pública
+OK 2-2: censo completo 42 + 12 depredadores; tres corazones normales
+OK world_02_level_02 dos bifurcaciones físicas declaradas
+OK world_02_level_02 misión sin duplicación
+OK rada_astillero superficie: contactos reales, salida seca, 0 ticks nado
+CORAL RUTA 2 rada_astillero superficie sec=17.9 llegada=(11254.74, 599.973) salud=3
+OK rada_astillero superficie: 1074 muestras, sin penetrar sólidos nuevos
+OK rada_astillero misión intacta en superficie
+OK rada_astillero buceo real, profundidad 734.8, 1305 ticks húmedos, 0 secos inválidos
+CORAL RUTA 2 rada_astillero buceo sec=21.75 sec seco=1.66666666666667 llegada=(11238.34, 600.0) salud=2
+OK rada_astillero buceo: 1405 muestras, sin penetrar sólidos nuevos
+OK rada_astillero misión intacta tras buceo
+OK costillas_pecio superficie: contactos reales, salida seca, 0 ticks nado
+CORAL RUTA 2 costillas_pecio superficie sec=20.1166666666667 llegada=(20754.73, 599.9771) salud=3
+OK costillas_pecio superficie: 1207 muestras, sin penetrar sólidos nuevos
+OK costillas_pecio misión intacta en superficie
+OK costillas_pecio buceo real, profundidad 663.5, 1682 ticks húmedos, 0 secos inválidos
+CORAL RUTA 2 costillas_pecio buceo sec=28.0333333333333 sec seco=1.61666666666667 llegada=(20748.45, 599.9337) salud=3
+OK costillas_pecio buceo: 1779 muestras, sin penetrar sólidos nuevos
+OK costillas_pecio misión intacta tras buceo
+OK world_02_level_03 escena pública
+OK 2-3: censo completo 39 + 9 depredadores; tres corazones normales
+OK world_02_level_03 dos bifurcaciones físicas declaradas
+OK world_02_level_03 misión sin duplicación
+OK escarpa_espuma superficie: contactos reales, salida seca, 0 ticks nado
+CORAL RUTA 3 escarpa_espuma superficie sec=18.2 llegada=(7594.744, 599.9748) salud=3
+OK escarpa_espuma superficie: 1092 muestras, sin penetrar sólidos nuevos
+OK escarpa_espuma misión intacta en superficie
+OK escarpa_espuma buceo real, profundidad 877.3, 1600 ticks húmedos, 0 secos inválidos
+CORAL RUTA 3 escarpa_espuma buceo sec=26.6666666666667 sec seco=1.41666666666667 llegada=(7577.325, 599.9999) salud=3
+OK escarpa_espuma buceo: 1685 muestras, sin penetrar sólidos nuevos
+OK escarpa_espuma misión intacta tras buceo
+OK remanso_faro superficie: contactos reales, salida seca, 0 ticks nado
+CORAL RUTA 3 remanso_faro superficie sec=17.35 llegada=(49099.75, 599.9541) salud=3
+OK remanso_faro superficie: 1041 muestras, sin penetrar sólidos nuevos
+OK remanso_faro misión intacta en superficie
+OK remanso_faro buceo real, profundidad 288.8, 1018 ticks húmedos, 0 secos inválidos
+CORAL RUTA 3 remanso_faro buceo sec=16.9666666666667 sec seco=1.41666666666667 llegada=(49082.02, 600.0) salud=3
+OK remanso_faro buceo: 1103 muestras, sin penetrar sólidos nuevos
+OK remanso_faro misión intacta tras buceo
+CORAL BIFURCACIONES 60 Hz compacto=false fauna_viva=true 49 comprobaciones, 0 fallos

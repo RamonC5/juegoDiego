@@ -1,0 +1,25 @@
+OK world_02_level_03: carga selector real
+OK world_02_level_03: carga del ID histórico en el guardado temporal
+OK 2-3: censo completo 39 + 9 depredadores; tres corazones normales
+OK world_02_level_03: misma escena con almacén temporal
+OK world_02_level_03: longitud original y origen/meta intactos
+OK world_02_level_03: 3 llaves ranuradas, 2 faroles y secreto original, puerta cerrada
+OK world_02_level_03: 86 IDs de colección intactos; el guardado anterior no reaparece
+OK world_02_level_03: elenco exclusivo 3/4/5 y combate real V5 activo
+OK world_02_level_03: al menos dos bahías con nivel del mar horizontal
+OK world_02_level_03: marcas de ruta principal de autoría
+OK V9 pausa en corriente/nado con fauna viva
+OK world_02_level_03: aparición → tres llaves → portón físico → guardado real
+OK world_02_level_03: dos faroles jugables alcanzados en orden; secreto opcional
+OK world_02_level_03: 4 inmersiones completas seguidas de salida a apoyo real
+V9 RESULTADO world_02_level_03 {"airborne":63.3666666666951,"checkpoint_hits":[0,1],"collision_route_searches":6,"completed":true,"cycles":4,"deaths":0,"discarded_attempt_seconds":0.0,"dive":77.3333333333433,"dives":5,"elapsed":224.983333333405,"grounded":79.5500000000321,"health":1,"invalid_swim":0,"land":141.466666666727,"lift_rides":3,"marks":67,"marks_total":67,"max_dive_depth":1011.93359375,"max_step":15.9765596389771,"moving_surface":136.433333333389,"moving_surface_share":0.627135524400586,"moving_swim":81.1166666666775,"physical_samples":13499,"physics_hz":60,"progress_backward":94.2919921875,"progress_forward":52717.1982421875,"retries":0,"solid_penetrations":0,"stage_seconds":227.91666666674,"surface_returns":4,"surface_share":0.63523223942521,"swim_shallow":4.73333333333411,"swim_share":0.36476776057479,"underwater_share":0.343729165123278,"valid_deck_entries":0,"valid_one_way":557,"wade":1.45000000000039}
+OK world_02_level_03: 63.52% tiempo de superficie / 36.48% nado (34.37% completamente sumergido)
+OK world_02_level_03: sin nado seco ni discontinuidad física (0 entradas válidas desde balsa)
+OK world_02_level_03: 13499 muestras físicas, cero penetraciones de sólidos (557 ascensos válidos de una cara)
+OK world_02_level_03: campaña con fauna íntegra y daño habilitado
+OK world_02_level_03: progreso persistido
+OK world_02_level_03: colección persistente al recargar
+OK world_02_level_03: pausa durante nado/corriente con fauna viva (motor/duración congelados)
+OK Corazán disponible al recargar
+OK Carga la arena de Corazán
+TRAVESÍA DE CORAL: 23 comprobaciones, 0 fallos
