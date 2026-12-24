@@ -53,10 +53,11 @@ func _run() -> void:
 	root.add_child(entrance)
 	current_scene = entrance
 	await frames()
-	check(entrance.page == &"intro" and entrance.intro.visible, "Introducción visible al iniciar")
+	check(entrance.page == &"intro" and entrance._cover.visible and not entrance.intro.visible, "Introducción visible al iniciar")
 	check(not entrance.world_map.visible, "El mapa espera a Jugar ahora")
 	check(root.find_children("BosqueEsmeralda", "", true, false).is_empty(), "El nivel no se inicia bajo la introducción")
 	check(entrance.play_button.has_focus(), "Foco inicial en Jugar ahora")
+	entrance.intro.show() # Comprobación editorial del avance histórico, oculto en la portada B.
 	entrance.intro.set_reduced_motion(false)
 	for index in WorldCatalog.WORLDS.size():
 		entrance.intro.clock = index * AdventureIntro.BEAT_SECONDS + 0.5
@@ -122,6 +123,7 @@ func _run() -> void:
 	check(entrance.intro.clock == clock and not entrance.intro.actor.is_playing(), "Movimiento reducido congela montaje y sprite")
 	check(not entrance.intro._rope.visible and not entrance.intro._prop.visible, "Movimiento reducido detiene todos los adornos")
 	check(not entrance.intro._ground_root.visible and not entrance.intro._flying_root.visible, "Movimiento reducido detiene los enemigos decorativos")
+	entrance.intro.hide()
 	entrance.settings.menu_reduced_motion = false
 	entrance._toggle_motion()
 	var persisted := ControlSettings.new()

@@ -5,7 +5,9 @@ const FILM := preload("res://game/boot/entrance_film.gd")
 const ENTRANCE := "res://game/boot/entrance.tscn"
 const COVER_TEXTURES: Array[String] = [
 	"res://game/assets/textures/entrance/adventure_scenes_v001.png",
-	"res://game/assets/textures/entrance/diego_title_v001.png",
+	"res://game/assets/textures/entrance/tuti_title_v002.png",
+	"res://game/assets/textures/environments/islas_del_cielo/sea_of_clouds_v001.webp",
+	"res://game/assets/textures/characters/forest_rider/idle_v001.png",
 	"res://game/assets/textures/environments/bosque_esmeralda/forest_backdrop_v001.png",
 	"res://game/assets/textures/environments/bosque_esmeralda/forest_props_v001.png",
 	"res://game/assets/textures/environments/bosque_esmeralda/forest_terrain_v001.png",
