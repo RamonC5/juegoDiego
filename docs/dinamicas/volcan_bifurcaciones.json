@@ -1,0 +1,89 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "id": "volcan_bifurcaciones",
+  "nombre": "Cornisas de fundición y bancos de roca",
+  "estado": "implementada",
+  "fuentes": [
+    {
+      "ruta": "encargo: Ramón, libertad de recorridos",
+      "revision": "2026-12-24",
+      "observacion": "Extender decisiones de recorrido a las tres aventuras sin copiar la dinámica de Cielo."
+    },
+    {
+      "ruta": "docs/specs/gameplay/08-volcan-bifurcaciones.md",
+      "revision": "a888b5c",
+      "observacion": "Elegir desplazamiento inferior por roca o ruta elevada entre cornisas, pistones de vapor y planchas con peso mecánico."
+    },
+    {
+      "ruta": "docs/specs/gameplay/bifurcaciones-campana.md",
+      "revision": "a888b5c",
+      "observacion": "Conservar misión, controles y materiales originales; cada bifurcación tiene dos rutas físicas antes de un reencuentro."
+    }
+  ],
+  "objetivo": "Elegir desplazamiento inferior por roca o ruta elevada entre cornisas, pistones de vapor y planchas con peso mecánico.",
+  "dependencias": [
+    {
+      "id": "volcan_piston",
+      "estado": "implementada",
+      "detalle": "Pistón original de contacto, carga por peso y bandeja animable."
+    },
+    {
+      "id": "volcan_plancha",
+      "estado": "implementada",
+      "detalle": "Plancha física bajo el peso, hundimiento y retorno amortiguados."
+    }
+  ],
+  "controles": {
+    "tactil": "Salto y desplazamiento físicos vigentes, sin botón de ascensor o activación inventada.",
+    "teclado": "Acciones reasignables originales del jugador: movimiento, salto y acción según bioma.",
+    "mando": "Mismas acciones nativas del controlador, sin nuevo menú de elección."
+  },
+  "aprendizaje": {
+    "presentacion": "Cornisas de obsidiana y hierro ancladas sobre roca; camino inferior conserva su fauna.",
+    "practica": "Encadenar repisas y saltar a otra cota, o pasar sobre banco original.",
+    "combinacion": "Subir por pistón y plancha inestable, decidir el momento del salto y regresar antes de la misión."
+  },
+  "reglas": {
+    "activacion": "Saltar al apoyo físico, cargar bandeja con el peso real o seguir el banco seco.",
+    "exito": "Cruzar la fundición alta o baja y volver al banco sin duplicar misión.",
+    "fallo": "En los desvíos de bancos secos el descenso vuelve al suelo; los cauces obligatorios de lava siguen penalizando la caída.",
+    "recuperacion": "Reunirse por apoyo real antes de misión; reintentar sin persistir elección ni alterar guardados o rescates históricos."
+  },
+  "feedback": [
+    "Obsidiana enfriada y juntas de hierro; pilar anclado, apoyo y borde de dibujo coinciden.",
+    "El manómetro y movimiento de pistones/plancha corresponden al estado físico; no salto mágico."
+  ],
+  "recompensa": "Señal opcional con recompensas del inventario histórico, sin agregar IDs ni requisitos: tres llaves, dos faroles jugables, portón y secretos se conservan.",
+  "minutos_estimados": [
+    0.06,
+    0.5
+  ],
+  "dificultad": "Estimación local: salto y sincronía del peso en las alturas; el suelo original conserva sus encuentros.",
+  "persistencia": {
+    "al_morir": "Mantener progreso anterior al farol, colección y llaves del intento; rearmar mecanismos posteriores según reglas vigentes.",
+    "al_cerrar": "Mantener el perfil y recompensas históricos; la elección de ruta no se serializa.",
+    "al_rejugar": "Los caminos vuelven a estar disponibles y los IDs recogidos siguen registrados."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Silueta, relieve, anclajes y movimiento físico de la superficie indican las alternativas.",
+    "equivalencia_visual_sonora": "El recorrido se puede leer por posición, forma y movimiento; no depende de oír una señal.",
+    "legibilidad_movil": "Contrastar apoyos y recepción en normal/compacto; consultar resultados observados y validar en dispositivo real.",
+    "ajustes_control": "Controles clásicos y espejo sin botón nuevo; conservar opciones de accesibilidad."
+  },
+  "validacion": {
+    "funcional": [
+      "408/408 focales (102 por variante geométrica a 30/60 en normal y compacto), incluyendo apoyos, desplazamiento, cámara, pausa y respawn.",
+      "84/84 en dos muestras con fauna activa; 14/14 cruces vivos de puentes antiguos y 110/110 pruebas del recorrido principal."
+    ],
+    "jugando": [
+      "Los pasos físicos fijos no miden FPS ni una partida de una persona. Verificar experiencia completa en Android físico y Windows; no declarar un recorrido completo sin atravesar ambos faroles, tres llaves y portón."
+    ],
+    "evidencias": [
+      "docs/specs/gameplay/08-volcan-bifurcaciones.md",
+      "tools/tests/test_volcan_campaign_forks.gd",
+      "tools/tests/capture_volcan_campaign_forks.gd",
+      "docs/pruebas/volcan-bifurcaciones/RESULTADOS.md"
+    ]
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "id": "ruinas_bifurcaciones",
+  "nombre": "Azoteas del templo, galerías y acueductos",
+  "estado": "implementada",
+  "fuentes": [
+    {
+      "ruta": "encargo: Ramón, libertad de recorridos",
+      "revision": "2026-12-24",
+      "observacion": "Extender decisiones de recorrido a las tres aventuras sin copiar la dinámica de Cielo."
+    },
+    {
+      "ruta": "docs/specs/gameplay/03-ruinas-bifurcaciones.md",
+      "revision": "a888b5c",
+      "observacion": "Elegir recorrido exterior por azoteas escalonadas o galerías a ras de arena, sin anular mecanismos solares ni llaves."
+    },
+    {
+      "ruta": "docs/specs/gameplay/bifurcaciones-campana.md",
+      "revision": "a888b5c",
+      "observacion": "Conservar misión, controles y materiales originales; cada bifurcación tiene dos rutas físicas antes de un reencuentro."
+    }
+  ],
+  "objetivo": "Elegir recorrido exterior por azoteas escalonadas o galerías a ras de arena, sin anular mecanismos solares ni llaves.",
+  "dependencias": [
+    {
+      "id": "ruinas_losa",
+      "estado": "implementada",
+      "detalle": "Piedra de arenisca y apoyo unilateral físico."
+    },
+    {
+      "id": "ruinas_traslacion",
+      "estado": "implementada",
+      "detalle": "Plataformas móviles históricas sobre tajos."
+    }
+  ],
+  "controles": {
+    "tactil": "Movimiento, salto, agacharse y acción históricos; no integrar un botón de elección.",
+    "teclado": "Acciones reasignables originales del jugador: movimiento, salto y acción según bioma.",
+    "mando": "Mismas acciones nativas del controlador, sin nuevo menú de elección."
+  },
+  "aprendizaje": {
+    "presentacion": "Patio de templo con sillares, frisos y azotea reconocible frente al suelo de galería.",
+    "practica": "Ascender por los sillares y volver a la galería o seguir el suelo original.",
+    "combinacion": "Templo de vigías, azoteas de cantera, acueductos y observatorio: saltos exteriores o traslación por los vanos inferiores."
+  },
+  "reglas": {
+    "activacion": "Acceder a los apoyos desde el mismo patio mediante movimiento y salto; alternativa de galería a pie.",
+    "exito": "Contactar con las cornisas o cruzar los dos apoyos móviles y reunirse antes del mecanismo común.",
+    "fallo": "Si hay suelo debajo, descender hacia la otra ruta; en un tajo utilizar las recepciones físicas originales.",
+    "recuperacion": "Reunirse por apoyo real antes de misión; reintentar sin persistir elección ni alterar guardados o rescates históricos."
+  },
+  "feedback": [
+    "Piedra erosionada, estribos, frisos y cornisas con colisión alineada, no un muro aparente que atrape a Diego.",
+    "Las cubiertas y huecos cambian el ritmo y permiten elegir leyendo la forma del terreno."
+  ],
+  "recompensa": "Señal opcional con recompensas del inventario histórico, sin agregar IDs ni requisitos: tres llaves, dos faroles jugables, portón y secretos se conservan.",
+  "minutos_estimados": [
+    0.06,
+    0.5
+  ],
+  "dificultad": "Estimación local por bifurcación, no partida real: la rama superior exige salto medido y la inferior conserva fauna y mecanismos.",
+  "persistencia": {
+    "al_morir": "Mantener progreso anterior al farol, colección y llaves del intento; rearmar mecanismos posteriores según reglas vigentes.",
+    "al_cerrar": "Mantener el perfil y recompensas históricos; la elección de ruta no se serializa.",
+    "al_rejugar": "Los caminos vuelven a estar disponibles y los IDs recogidos siguen registrados."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Silueta, relieve, anclajes y movimiento físico de la superficie indican las alternativas.",
+    "equivalencia_visual_sonora": "El recorrido se puede leer por posición, forma y movimiento; no depende de oír una señal.",
+    "legibilidad_movil": "Contrastar apoyos y recepción en normal/compacto; consultar resultados observados y validar en dispositivo real.",
+    "ajustes_control": "Controles clásicos y espejo sin botón nuevo; conservar opciones de accesibilidad."
+  },
+  "validacion": {
+    "funcional": [
+      "240/240 focales a 30/60 normal/compacto; 60/60 compacta después del ajuste adicional de cámara.",
+      "Recorridos principales con llaves, faroles y portón en las tres fases, fauna aislada. La prueba viva de 3-1 en el acertijo histórico anterior al desvío no certifica una partida completa con fauna viva."
+    ],
+    "jugando": [
+      "Los pasos físicos fijos no miden FPS ni una partida de una persona. Verificar experiencia completa en Android físico y Windows; no declarar un recorrido completo sin atravesar ambos faroles, tres llaves y portón."
+    ],
+    "evidencias": [
+      "docs/specs/gameplay/03-ruinas-bifurcaciones.md",
+      "tools/tests/test_ruins_roof_forks.gd",
+      "docs/pruebas/ruinas-bifurcaciones/RESULTADOS.md"
+    ]
+  }
+}

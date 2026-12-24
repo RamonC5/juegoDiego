@@ -1,0 +1,24 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "id": "bosque_bifurcaciones",
+  "nombre": "Copas, ramas de retorno y sotobosque",
+  "estado": "implementada",
+  "fuentes": [
+    {"ruta":"encargo: Ramón, libertad de recorridos","revision":"2026-12-24","observacion":"Se piden bifurcaciones por fase y rutas por encima de los árboles."},
+    {"ruta":"docs/specs/gameplay/01-bosque-bifurcaciones.md","revision":"a888b5c","observacion":"Nueve decisiones, apoyos anclados, banco compartido, sin duplicar misión ni premios."},
+    {"ruta":"docs/specs/gameplay/01-bosque.md","revision":"a888b5c","observacion":"Se conservan rebotes, lianas, montura, fauna y recuperación."}
+  ],
+  "objetivo":"Elegir seguir entre raíces o encadenar saltos y rebotes por el dosel, reuniéndose antes de la misión común.",
+  "dependencias":[{"id":"rama_elastica","estado":"implementada","detalle":"Contacto unilateral y rebote voluntario original."},{"id":"liana_oscilante","estado":"implementada","detalle":"Agarre deliberado y trepa del controlador existente."}],
+  "controles":{"tactil":"Arrastre horizontal y salto clásico, Arriba para agarrar y trepar las lianas opcionales; no se añade botón.","teclado":"Mover, salto y trepa reasignables del jugador.","mando":"El mismo mapa de acciones del jugador."},
+  "aprendizaje":{"presentacion":"Ramas escalonadas físicamente ancladas en árboles, suelo libre y copa visible.","practica":"Subir por tres apoyos y volver al banco sin soltar llaves ni perder la ruta ordinaria.","combinacion":"Alternar crestas largas y breves, rebote real y trepa voluntaria en las fases posteriores."},
+  "reglas":{"activacion":"Acercarse desde el banco firme y saltar a una rama. Arriba activa el agarre de liana a distancia física.","exito":"Alcanzar apoyos del dosel y bajar al mismo banco del carril inferior.","fallo":"No alcanzar una rama permite caer a suelo firme, retornar e intentarlo de nuevo.","recuperacion":"Recuperar ramas y ciclos de lianas posteriores al farol sin cambiar progreso consolidado; sin persistir elección ni crear sensor de guardado."},
+  "feedback":["La veta y la fronda no se confunden con el apoyo horizontal de la rama.","La rama elástica se arquea al recibir el peso real.","El tirante de liana nace de debajo de una rama visible y oscila con su nudo."],
+  "recompensa":"Nueve sitios de premios que ya pertenecen al roster permanente; ninguno obligatorio, no aumenta la colección.",
+  "minutos_estimados":[0.05,0.2],
+  "dificultad":"Estimación aislada por decisión, no suma tiempo obligatorio: el carril bajo existente permanece, la práctica ofrece saltos a apoyos anchos y mayor altura en las fases posteriores.",
+  "persistencia":{"al_morir":"Se conservan llaves y colección; ciclos físicos se restauran a partir del farol.","al_cerrar":"No serializar elecciones ni nuevos campos del perfil.","al_rejugar":"Las ramas permanecen disponibles y las piezas recogidas siguen registradas por su ID existente."},
+  "accesibilidad":{"senales_no_solo_color":"Altura, ramas, silueta y geometría física de suelo diferencian ambos caminos.","equivalencia_visual_sonora":"Saltar, trepar y regresar no dependen de sonido.","legibilidad_movil":"Revisión real de escenas a 1280×720 y 640×360; cuerpo visible en apoyos.","ajustes_control":"Control clásico normal y espejo; ajustes existentes, sin gesto nuevo."},
+  "validacion":{"funcional":["236/236 verificaciones de geometría y controles focales a 30/60 normal/compacto.","54/54 en las segundas decisiones de las tres fases con fauna viva y tres corazones al retorno.","Presupuesto 74/80/86 e IDs, tres llaves, dos faroles, montura y censo conservados frente al checkout previo."],"jugando":["Pendiente partida humana y móvil físico; no se acredita recorrido completo de campaña."],"evidencias":["docs/pruebas/bosque-bifurcaciones/RESULTADOS.md","tools/tests/test_forest_campaign_forks.gd","tools/tests/capture_forest_campaign_forks.gd"]}
+}

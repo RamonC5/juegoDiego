@@ -10,6 +10,20 @@ aventura cambia la decisión principal, no solo el número de obstáculos.
 [Ficha de carámbanos](dinamicas/carambanos_cumbres.json) ·
 [Ficha de lluvia de arena](dinamicas/lluvia_arena_ruinas.json).
 
+## Campaña · Bifurcaciones por fase (24-12-2026)
+
+[Especificación común](specs/gameplay/bifurcaciones-campana.md). Siete mundos amplían
+las decisiones de recorrido sin duplicar la misión común; Cielo conserva V9.
+Fichas v2 independientes (los resultados completos y límites están en cada prueba):
+
+- [Bosque: copas y sotobosque](dinamicas/bosque_bifurcaciones.json)
+- [Coral: superficie y buceo](dinamicas/coral_bifurcaciones.json)
+- [Ruinas: azoteas y galerías](dinamicas/ruinas_bifurcaciones.json)
+- [Hielo: crestas y pista](dinamicas/hielo_bifurcaciones.json)
+- [Cristal: vetas y geodas](dinamicas/cristal_bifurcaciones.json)
+- [Pantano: raíces y cauces](dinamicas/pantano_bifurcaciones.json)
+- [Volcán: cornisas y bancos](dinamicas/volcan_bifurcaciones.json)
+
 ## Bosque Esmeralda · tamaños y mecanismos (22-12-2026)
 
 La revisión de escala conserva las 177 plazas y la presentación 3/4/5 de

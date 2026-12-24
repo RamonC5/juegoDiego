@@ -1,0 +1,89 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "id": "coral_bifurcaciones",
+  "nombre": "Mareas, acantilados y pasajes de buceo",
+  "estado": "implementada",
+  "fuentes": [
+    {
+      "ruta": "encargo: Ramón, libertad de recorridos",
+      "revision": "2026-12-24",
+      "observacion": "Extender decisiones de recorrido a las tres aventuras sin copiar la dinámica de Cielo."
+    },
+    {
+      "ruta": "docs/specs/gameplay/02-coral-bifurcaciones.md",
+      "revision": "a888b5c",
+      "observacion": "Elegir entre salto por superficie emergida y buceo bajo los apoyos, con corriente y reencuentro en orilla común."
+    },
+    {
+      "ruta": "docs/specs/gameplay/bifurcaciones-campana.md",
+      "revision": "a888b5c",
+      "observacion": "Conservar misión, controles y materiales originales; cada bifurcación tiene dos rutas físicas antes de un reencuentro."
+    }
+  ],
+  "objetivo": "Elegir entre salto por superficie emergida y buceo bajo los apoyos, con corriente y reencuentro en orilla común.",
+  "dependencias": [
+    {
+      "id": "coral_water",
+      "estado": "implementada",
+      "detalle": "Agua y aterrizaje real junto a las repisas emergidas."
+    },
+    {
+      "id": "coral_impulso",
+      "estado": "implementada",
+      "detalle": "Brazada e impulso subacuáticos existentes."
+    }
+  ],
+  "controles": {
+    "tactil": "Movimiento y salto/brazada según agua o tierra, acción independiente; mismos botones.",
+    "teclado": "Acciones reasignables originales del jugador: movimiento, salto y acción según bioma.",
+    "mando": "Mismas acciones nativas del controlador, sin nuevo menú de elección."
+  },
+  "aprendizaje": {
+    "presentacion": "Bajíos, escollera y cubierta de pecio dibujan dos altitudes.",
+    "practica": "Pasar por repisas de coral o descender por el canal libre y emerger físicamente.",
+    "combinacion": "Costillas del pecio, pasarelas discontinuas, escarpa escalonada y corrientes de sentido cambiante."
+  },
+  "reglas": {
+    "activacion": "Saltar a roca/pontón desde la orilla o sumergirse voluntariamente con los controles de nado.",
+    "exito": "Navegar por canal o apoyos, retornar al espacio anterior a la llave sin saltar misión.",
+    "fallo": "El hueco entre apoyos permite entrar al agua y buscar otro acceso; nunca nadar por encima de la superficie.",
+    "recuperacion": "Reunirse por apoyo real antes de misión; reintentar sin persistir elección ni alterar guardados o rescates históricos."
+  },
+  "feedback": [
+    "Relieve natural de roca y coral y cota del mar; apoyos dibujados coinciden con la superficie física.",
+    "Amarres, pontones y burbujas señalan el pasaje sumergido y sentido de la corriente."
+  ],
+  "recompensa": "Señal opcional con recompensas del inventario histórico, sin agregar IDs ni requisitos: tres llaves, dos faroles jugables, portón y secretos se conservan.",
+  "minutos_estimados": [
+    0.06,
+    0.5
+  ],
+  "dificultad": "Tiempo orientativo por tramo, no duración medida: mantener referencia 60% superficie / 40% buceo del camino habitual y medir alternativas por separado.",
+  "persistencia": {
+    "al_morir": "Mantener progreso anterior al farol, colección y llaves del intento; rearmar mecanismos posteriores según reglas vigentes.",
+    "al_cerrar": "Mantener el perfil y recompensas históricos; la elección de ruta no se serializa.",
+    "al_rejugar": "Los caminos vuelven a estar disponibles y los IDs recogidos siguen registrados."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Silueta, relieve, anclajes y movimiento físico de la superficie indican las alternativas.",
+    "equivalencia_visual_sonora": "El recorrido se puede leer por posición, forma y movimiento; no depende de oír una señal.",
+    "legibilidad_movil": "Contrastar apoyos y recepción en normal/compacto; consultar resultados observados y validar en dispositivo real.",
+    "ajustes_control": "Controles clásicos y espejo sin botón nuevo; conservar opciones de accesibilidad."
+  },
+  "validacion": {
+    "funcional": [
+      "122/122 focales finales con fauna activa (49 normal60, 73 compacto30 con entrada táctil), sin penetración de nuevos apoyos ni nado seco.",
+      "23/23, 21/21 y 23/23 travesías completas 2-1, 2-2, 2-3 V9; la corrección local de oposición recíproca sumergida elimina aprisionamientos observados. 132/132 prueba de fauna V9."
+    ],
+    "jugando": [
+      "Los pasos físicos fijos no miden FPS ni una partida de una persona. Verificar experiencia completa en Android físico y Windows; no declarar un recorrido completo sin atravesar ambos faroles, tres llaves y portón."
+    ],
+    "evidencias": [
+      "docs/specs/gameplay/02-coral-bifurcaciones.md",
+      "tools/tests/test_coral_bifurcations.gd",
+      "tools/tests/capture_coral_bifurcations.gd",
+      "docs/pruebas/coral-bifurcaciones/RESULTADOS.md"
+    ]
+  }
+}

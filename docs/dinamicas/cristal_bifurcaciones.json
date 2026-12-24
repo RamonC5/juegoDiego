@@ -1,0 +1,91 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "id": "cristal_bifurcaciones",
+  "nombre": "Vetas transitables, cornisas y geodas",
+  "estado": "implementada",
+  "fuentes": [
+    {
+      "ruta": "encargo: Ramón, libertad de recorridos",
+      "revision": "2026-12-24",
+      "observacion": "Extender decisiones de recorrido a las tres aventuras sin copiar la dinámica de Cielo."
+    },
+    {
+      "ruta": "docs/specs/gameplay/05-cristal-bifurcaciones.md",
+      "revision": "a888b5c",
+      "observacion": "Añadir una tercera decisión físicamente distinta por fase a las seis cámaras precedentes: altura facetada o piso, con geodas de transporte y resonancia preservada."
+    },
+    {
+      "ruta": "docs/specs/gameplay/bifurcaciones-campana.md",
+      "revision": "a888b5c",
+      "observacion": "Conservar misión, controles y materiales originales; cada bifurcación tiene dos rutas físicas antes de un reencuentro."
+    }
+  ],
+  "objetivo": "Añadir una tercera decisión físicamente distinta por fase a las seis cámaras precedentes: altura facetada o piso, con geodas de transporte y resonancia preservada.",
+  "dependencias": [
+    {
+      "id": "cristal_geoda",
+      "estado": "implementada",
+      "detalle": "Geoda diagonal y horizontal, plataformas con contacto y velocidad física."
+    },
+    {
+      "id": "cristal_resonancia",
+      "estado": "implementada",
+      "detalle": "Resonancia y puentes existentes con alternativa visual al sonido."
+    }
+  ],
+  "controles": {
+    "tactil": "Desplazamiento, salto y acción originales; ninguna elección requiere sonido ni botones adicionales.",
+    "teclado": "Acciones reasignables originales del jugador: movimiento, salto y acción según bioma.",
+    "mando": "Mismas acciones nativas del controlador, sin nuevo menú de elección."
+  },
+  "aprendizaje": {
+    "presentacion": "Vetado de amatista y piso firme visible dejan leer ambas alturas.",
+    "practica": "Ascender y descender por bancos facetados o recorrer su cauce inferior.",
+    "combinacion": "Embarcar en la geoda diagonal y enlazar transporte horizontal entre repisas; conservar resonancia obligatoria."
+  },
+  "reglas": {
+    "activacion": "Saltar/embarcar físicamente sobre los apoyos o continuar a ras del suelo.",
+    "exito": "Contacto real con repisa/transporte y salida común sin omitir placas ni llaves.",
+    "fallo": "Si se pierde el transporte se aterriza en el piso de la cámara; repetir desde ambas orillas.",
+    "recuperacion": "Reunirse por apoyo real antes de misión; reintentar sin persistir elección ni alterar guardados o rescates históricos."
+  },
+  "feedback": [
+    "Material original de cuarzo facetado y roca anclada, lectura de cotas.",
+    "Movimiento y pausa de la geoda visibles sin audio."
+  ],
+  "recompensa": "Señal opcional con recompensas del inventario histórico, sin agregar IDs ni requisitos: tres llaves, dos faroles jugables, portón y secretos se conservan.",
+  "minutos_estimados": [
+    0.06,
+    0.5
+  ],
+  "dificultad": "Estimación local: paso alto demanda salto y embarque oportuno, bajo ofrece movimiento continuo.",
+  "persistencia": {
+    "al_morir": "Mantener progreso anterior al farol, colección y llaves del intento; rearmar mecanismos posteriores según reglas vigentes.",
+    "al_cerrar": "Mantener el perfil y recompensas históricos; la elección de ruta no se serializa.",
+    "al_rejugar": "Los caminos vuelven a estar disponibles y los IDs recogidos siguen registrados."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Silueta, relieve, anclajes y movimiento físico de la superficie indican las alternativas.",
+    "equivalencia_visual_sonora": "El recorrido se puede leer por posición, forma y movimiento; no depende de oír una señal.",
+    "legibilidad_movil": "Contrastar apoyos y recepción en normal/compacto; consultar resultados observados y validar en dispositivo real.",
+    "ajustes_control": "Controles clásicos y espejo sin botón nuevo; conservar opciones de accesibilidad."
+  },
+  "validacion": {
+    "funcional": [
+      "296/296 en 30/60 Hz normal/compacto con fauna aislada y 77/77 normal60 con fauna viva.",
+      "Regresión 109/109 cámaras anteriores y 142/142 recorridos completos a 60 Hz con fauna aislada; once/catorce/quince enemigos y misión conservados según manifiesto."
+    ],
+    "jugando": [
+      "Los pasos físicos fijos no miden FPS ni una partida de una persona. Verificar experiencia completa en Android físico y Windows; no declarar un recorrido completo sin atravesar ambos faroles, tres llaves y portón."
+    ],
+    "evidencias": [
+      "docs/specs/gameplay/05-cristal-bifurcaciones.md",
+      "tools/tests/test_crystal_campaign_forks.gd",
+      "tools/tests/test_crystal_route_variation.gd",
+      "tools/tests/test_world_05_routes.gd",
+      "tools/tests/capture_crystal_campaign_forks.gd",
+      "docs/pruebas/cristal-bifurcaciones/RESULTADOS.md"
+    ]
+  }
+}

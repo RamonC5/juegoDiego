@@ -1,0 +1,88 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "id": "hielo_bifurcaciones",
+  "nombre": "Crestas de glaciar y fondo de la garganta",
+  "estado": "implementada",
+  "fuentes": [
+    {
+      "ruta": "encargo: Ramón, libertad de recorridos",
+      "revision": "2026-12-24",
+      "observacion": "Extender decisiones de recorrido a las tres aventuras sin copiar la dinámica de Cielo."
+    },
+    {
+      "ruta": "docs/specs/gameplay/04-hielo-bifurcaciones.md",
+      "revision": "a888b5c",
+      "observacion": "Permitir elegir la cresta de saltos con impulso o pista inferior, conservando el derrape, las fracturas y cuatro zonas de nieve."
+    },
+    {
+      "ruta": "docs/specs/gameplay/bifurcaciones-campana.md",
+      "revision": "a888b5c",
+      "observacion": "Conservar misión, controles y materiales originales; cada bifurcación tiene dos rutas físicas antes de un reencuentro."
+    }
+  ],
+  "objetivo": "Permitir elegir la cresta de saltos con impulso o pista inferior, conservando el derrape, las fracturas y cuatro zonas de nieve.",
+  "dependencias": [
+    {
+      "id": "hielo_inercia",
+      "estado": "implementada",
+      "detalle": "Física de derrape y control conservados."
+    },
+    {
+      "id": "hielo_apoyo",
+      "estado": "implementada",
+      "detalle": "Repisas glaciares de perfil desigual con contacto físico."
+    }
+  ],
+  "controles": {
+    "tactil": "Deslizamiento/inercia, salto y control lateral originales, sin freno automático nuevo.",
+    "teclado": "Acciones reasignables originales del jugador: movimiento, salto y acción según bioma.",
+    "mando": "Mismas acciones nativas del controlador, sin nuevo menú de elección."
+  },
+  "aprendizaje": {
+    "presentacion": "Una cresta visible ofrece salto en altura frente al fondo de la garganta.",
+    "practica": "Enlazar espolones con salto y retorno, o dejarse llevar por el descenso bajo.",
+    "combinacion": "Variar desniveles, carámbanos y cornisas quebradizas; ajustar el momento del salto sin frenar la pista."
+  },
+  "reglas": {
+    "activacion": "Desde el banco común, elegir salto a repisa o mantener la pista original.",
+    "exito": "Conservar el control del impulso y retornar antes de los puntos de misión.",
+    "fallo": "Aterrizar sobre pista inferior donde exista apoyo; la recuperación original sigue disponible.",
+    "recuperacion": "Reunirse por apoyo real antes de misión; reintentar sin persistir elección ni alterar guardados o rescates históricos."
+  },
+  "feedback": [
+    "Estratos, perfil glaciar, surcos y superficie ilustrada coinciden con el contacto.",
+    "En las cornisas quebradizas la geometría comunica el peligro sin depender de un cambio de color."
+  ],
+  "recompensa": "Señal opcional con recompensas del inventario histórico, sin agregar IDs ni requisitos: tres llaves, dos faroles jugables, portón y secretos se conservan.",
+  "minutos_estimados": [
+    0.06,
+    0.5
+  ],
+  "dificultad": "Estimación local: recorrer una cornisa obliga a decidir altura y velocidad; la pista ofrece alternativa accesible.",
+  "persistencia": {
+    "al_morir": "Mantener progreso anterior al farol, colección y llaves del intento; rearmar mecanismos posteriores según reglas vigentes.",
+    "al_cerrar": "Mantener el perfil y recompensas históricos; la elección de ruta no se serializa.",
+    "al_rejugar": "Los caminos vuelven a estar disponibles y los IDs recogidos siguen registrados."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Silueta, relieve, anclajes y movimiento físico de la superficie indican las alternativas.",
+    "equivalencia_visual_sonora": "El recorrido se puede leer por posición, forma y movimiento; no depende de oír una señal.",
+    "legibilidad_movil": "Contrastar apoyos y recepción en normal/compacto; consultar resultados observados y validar en dispositivo real.",
+    "ajustes_control": "Controles clásicos y espejo sin botón nuevo; conservar opciones de accesibilidad."
+  },
+  "validacion": {
+    "funcional": [
+      "184/184 focales, 46 por perfil a 30/60 normal y compacto espejo, recompensa, contacto, arrastre y fractura física con pausa y reaparición.",
+      "Regresiones descensos 19/19, peraltes 37/37, ritmo 38/38; recorrido de campaña 106/106 y recorrido principal con fauna viva 82/82."
+    ],
+    "jugando": [
+      "Los pasos físicos fijos no miden FPS ni una partida de una persona. Verificar experiencia completa en Android físico y Windows; no declarar un recorrido completo sin atravesar ambos faroles, tres llaves y portón."
+    ],
+    "evidencias": [
+      "docs/specs/gameplay/04-hielo-bifurcaciones.md",
+      "tools/tests/test_ice_forks_v7.gd",
+      "docs/pruebas/hielo-bifurcaciones/RESULTADOS.md"
+    ]
+  }
+}

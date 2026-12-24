@@ -1,0 +1,89 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "id": "pantano_bifurcaciones",
+  "nombre": "Raíces y cauces navegables",
+  "estado": "implementada",
+  "fuentes": [
+    {
+      "ruta": "encargo: Ramón, libertad de recorridos",
+      "revision": "2026-12-24",
+      "observacion": "Extender decisiones de recorrido a las tres aventuras sin copiar la dinámica de Cielo."
+    },
+    {
+      "ruta": "docs/specs/gameplay/06-pantano-bifurcaciones.md",
+      "revision": "a888b5c",
+      "observacion": "Ofrecer en las tres fases ruta de raíces altas o navegación de tronco/balsa por cauces, con elección recuperable antes de la misión común."
+    },
+    {
+      "ruta": "docs/specs/gameplay/bifurcaciones-campana.md",
+      "revision": "a888b5c",
+      "observacion": "Conservar misión, controles y materiales originales; cada bifurcación tiene dos rutas físicas antes de un reencuentro."
+    }
+  ],
+  "objetivo": "Ofrecer en las tres fases ruta de raíces altas o navegación de tronco/balsa por cauces, con elección recuperable antes de la misión común.",
+  "dependencias": [
+    {
+      "id": "pantano_raices",
+      "estado": "implementada",
+      "detalle": "Raíces de manglar con soporte unilateral."
+    },
+    {
+      "id": "pantano_navegacion",
+      "estado": "implementada",
+      "detalle": "Troncos/balsas y física dinámica histórica de peso y marea."
+    }
+  ],
+  "controles": {
+    "tactil": "Desplazamiento, salto y acción existentes; conducción del tronco por peso, no nuevo botón.",
+    "teclado": "Acciones reasignables originales del jugador: movimiento, salto y acción según bioma.",
+    "mando": "Mismas acciones nativas del controlador, sin nuevo menú de elección."
+  },
+  "aprendizaje": {
+    "presentacion": "Raíces desde orilla a orilla, tronco físico y ribera muestran dos trayectorias.",
+    "practica": "Cruzar por apoyos de madera natural o embarcar y conducir el tronco.",
+    "combinacion": "Cruzar raíces de alturas variables o cauces con ritmo de marea, conservando el amarre de llave y raudal con contrapeso."
+  },
+  "reglas": {
+    "activacion": "Saltar desde orilla a raíz o embarcar en el tronco existente.",
+    "exito": "Salir del cauce o de la ruta superior sobre la misma ribera.",
+    "fallo": "Descender hacia raíz de rescate y embarcar; no invalidar acceso a la balsa al cambiar de idea.",
+    "recuperacion": "Reunirse por apoyo real antes de misión; reintentar sin persistir elección ni alterar guardados o rescates históricos."
+  },
+  "feedback": [
+    "Musgo, corteza, raíces arraigadas y borde físico superior.",
+    "La cota del agua y movimiento físico de troncos y rampas guían la navegación."
+  ],
+  "recompensa": "Señal opcional con recompensas del inventario histórico, sin agregar IDs ni requisitos: tres llaves, dos faroles jugables, portón y secretos se conservan.",
+  "minutos_estimados": [
+    0.06,
+    0.5
+  ],
+  "dificultad": "Estimación local: altura y saltos frente al tiempo y peso de navegación; preservar dificultad accesible infantil.",
+  "persistencia": {
+    "al_morir": "Mantener progreso anterior al farol, colección y llaves del intento; rearmar mecanismos posteriores según reglas vigentes.",
+    "al_cerrar": "Mantener el perfil y recompensas históricos; la elección de ruta no se serializa.",
+    "al_rejugar": "Los caminos vuelven a estar disponibles y los IDs recogidos siguen registrados."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Silueta, relieve, anclajes y movimiento físico de la superficie indican las alternativas.",
+    "equivalencia_visual_sonora": "El recorrido se puede leer por posición, forma y movimiento; no depende de oír una señal.",
+    "legibilidad_movil": "Contrastar apoyos y recepción en normal/compacto; consultar resultados observados y validar en dispositivo real.",
+    "ajustes_control": "Controles clásicos y espejo sin botón nuevo; conservar opciones de accesibilidad."
+  },
+  "validacion": {
+    "funcional": [
+      "900/900 focales en cuatro perfiles táctiles a 30/60 normal/compacto espejo.",
+      "92/92 recorrido principal previo, 128/128 recorrido continuo por copas, 94/94 alternativo y 29/29 cámara. IDs 240/240 intactos; recorridos geométricos sin fauna viva."
+    ],
+    "jugando": [
+      "Los pasos físicos fijos no miden FPS ni una partida de una persona. Verificar experiencia completa en Android físico y Windows; no declarar un recorrido completo sin atravesar ambos faroles, tres llaves y portón."
+    ],
+    "evidencias": [
+      "docs/specs/gameplay/06-pantano-bifurcaciones.md",
+      "tools/tests/test_swamp_campaign_forks.gd",
+      "tools/tests/capture_swamp_campaign_forks.gd",
+      "docs/pruebas/pantano-bifurcaciones/RESULTADOS.md"
+    ]
+  }
+}
