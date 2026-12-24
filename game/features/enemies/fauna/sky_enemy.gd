@@ -356,8 +356,15 @@ func _lock_path() -> void:
 			if is_instance_valid(relay) and crossing_warned:
 				offset = Vector2(_turn * 214.0 * u, 54.0 * sin(u * PI * 0.5))
 			else:
-				var downward := clampf(target.y + 24.0, 36.0, minf(reach * 0.75, 130.0))
-				offset = Vector2(_turn * reach * u, downward * sin(PI * u * 0.5))
+				# La diagonal se compromete hacia la posición leída en ese
+				# instante. Antes avanzaba siempre todo el alcance, incluso
+				# si Diego estaba más cerca: el ave pasaba sobre su cabeza
+				# antes de adquirir la altura que había anunciado.
+				var forward := maxf(0.0, target.x * _turn)
+				var length := clampf(forward + 26.0, 62.0, reach)
+				var contact_u := clampf(forward / length, 0.18, 1.0)
+				var downward := clampf(target.y / sin(PI * 0.5 * contact_u), 36.0, minf(reach * 0.85, 155.0))
+				offset = Vector2(_turn * length * u, downward * sin(PI * u * 0.5))
 		else:
 			return
 		var at := takeoff + offset
@@ -428,18 +435,21 @@ func _body_strike(attack: String, u: float, delta: float) -> void:
 	if is_nimbon():
 		_nimbon_fall(delta)
 		return
+	var before := global_position
 	if not is_flyer():
-		super._body_strike(attack, u, delta)
-		return
-	# Acelerar en vez de animar una caída de velocidad fija; sin cambiar
-	# el destino ni el momento total anunciado. La barrida usa los puntos
-	# realmente recorridos, aunque cambie una plataforma durante el cruce.
-	var before := _source()
-	_flight_progress = smoothstep(0.0, 1.0, u)
-	var goal := (get_parent() as Node2D).to_local(_path_point(_flight_progress))
-	_travel_air(goal, 860.0, delta)
-	if not _struck and _source_visible():
-		_struck = _hit_point(before, _source(), maxf(25.0, _half_width + 13.0), _source())
+		# Reutilizar la física auténtica del salto/embestida sin recurrir
+		# al antiguo golpe circular calculado contra el centro de Diego.
+		var max_run := minf(float(design.reach), 220.0)
+		if attack == "leap" and u < 0.10 and is_on_floor():
+			velocity.y = -390.0
+		_advance_ground_movement(delta, _turn * minf(max_run / duration, 340.0))
+	else:
+		# La curva fijada en el compromiso no se vuelve teledirigida.
+		# Barrer sólo el desplazamiento físico que ocurrió realmente.
+		_flight_progress = smoothstep(0.0, 1.0, u)
+		var goal := (get_parent() as Node2D).to_local(_path_point(_flight_progress))
+		_travel_air(goal, 860.0, delta)
+	_sky_body_hit(before)
 
 
 func _recover() -> void:
@@ -488,7 +498,114 @@ func _hit_point(from: Vector2, to: Vector2, radius: float, source: Vector2) -> b
 	# sigue físicamente apoyado sobre el centro; los bordes sí tienen cruce.
 	if is_instance_valid(relay) and relay.carries(player) 			and absf(player.global_position.x - relay.global_position.x) < 48.0:
 		return false
+	if kind == "trompaviento":
+		# El proyectil heredado pasa radius+14 para compensar al héroe
+		# puntual. Aquí se usa el radio ilustrado del soplo y la cápsula
+		# REAL de Diego (de pie o agachado), no esa compensación.
+		return _sky_gust_hit(from, to, maxf(0.0, radius - 14.0), source)
 	return super._hit_point(from, to, radius, source)
+
+
+func _sky_capsule_spine() -> PackedVector2Array:
+	var capsule := player.body_collision.shape as CapsuleShape2D
+	if capsule == null:
+		return PackedVector2Array([_player_center(), _player_center()])
+	var spine := maxf(0.0, capsule.height * 0.5 - capsule.radius)
+	var transform := player.body_collision.global_transform
+	return PackedVector2Array([transform * Vector2(0, -spine), transform * Vector2(0, spine)])
+
+
+func _sky_contact_allowed(source: Vector2, at: Vector2) -> bool:
+	if not is_instance_valid(player) or not active or not entrance_ready or player.dead or player.celebrating:
+		return false
+	if not _reactive_target_allowed(player.global_position) or not _point_visible(source) \
+			or not _point_visible(at) or not _point_visible(_player_center()):
+		return false
+	if is_instance_valid(relay) and relay.carries(player) \
+			and absf(player.global_position.x - relay.global_position.x) < 48.0:
+		return false # la cubierta central sigue siendo descanso legítimo.
+	# Una recepción en curso no pierde la gracia de aterrizaje por el
+	# cambio de hitbox. El golpe terrestre que se haya comprometido
+	# antes de saltar sigue siendo esquivable por geometría física.
+	if is_nimbon() and (not _nimbon_point_playable(at) or not _nimbon_point_playable(_player_center())):
+		return false
+	return _clear(source, at)
+
+
+func _sky_body_hit(before: Vector2) -> void:
+	if _struck or not is_instance_valid(player) or not _reactive_target_allowed(player.global_position) \
+			or player.dead or player.celebrating:
+		return
+	# Si Diego llega desde arriba al borde pisable, el sensor de bota
+	# conserva prioridad, como en la fauna normal. No se agranda el
+	# cuerpo para convertir alas, orejas o estelas en zonas dañinas.
+	var top := minf(before.y, global_position.y) - _stomp_height + _stomp.top_tolerance
+	if player.global_position.y <= top:
+		return
+	var body := get_child(0) as CollisionShape2D
+	if body == null:
+		return
+	var end := body.global_transform
+	var start := end
+	start.origin += before - global_position
+	var spine := _sky_capsule_spine()
+	var pair := Geometry2D.get_closest_points_between_segments(start.origin, end.origin, spine[0], spine[1])
+	if not _sky_contact_allowed(_source(), pair[1]):
+		return
+	# Exacta forma física, no distancia al centro ni rectángulo
+	# inflado por la diagonal. Primero contactos presentes, después
+	# barrido entre las dos posiciones para no perder un paso 30Hz.
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = body.shape
+	query.collision_mask = 2
+	query.collide_with_bodies = true
+	query.collide_with_areas = false
+	query.transform = end
+	var space := get_world_2d().direct_space_state
+	var touched := space.intersect_shape(query, 4).any(func(hit: Dictionary): return hit.collider == player)
+	if not touched:
+		query.transform = start
+		touched = space.intersect_shape(query, 4).any(func(hit: Dictionary): return hit.collider == player)
+		if not touched and not start.origin.is_equal_approx(end.origin):
+			query.motion = end.origin - start.origin
+			var fractions := space.cast_motion(query)
+			touched = fractions.size() == 2 and fractions[0] < 1.0
+	if touched:
+		_struck = player.take_damage(_source())
+
+
+func _sky_gust_hit(from: Vector2, to: Vector2, radius: float, source: Vector2) -> bool:
+	if not is_instance_valid(player) or not is_instance_valid(player.body_collision):
+		return false
+	var capsule := player.body_collision.shape as CapsuleShape2D
+	if capsule == null:
+		return false
+	var spine := _sky_capsule_spine()
+	var pair := Geometry2D.get_closest_points_between_segments(from, to, spine[0], spine[1])
+	return pair[0].distance_to(pair[1]) <= radius + capsule.radius \
+		and _sky_contact_allowed(source, pair[1]) and player.take_damage(source)
+
+
+func _advance_projectiles(delta: float) -> void:
+	if kind != "trompaviento":
+		super._advance_projectiles(delta)
+		return
+	# La ráfaga puede rozar a Diego ANTES de chocar con una roca en
+	# ese mismo paso físico. El flujo anterior eliminaba el proyectil
+	# por la pared antes de consultar el tramo válido ya recorrido.
+	# La línea sigue recortada por terreno: jamás llega al otro lado.
+	for i in range(_attacks.size() - 1, -1, -1):
+		var shot: Dictionary = _attacks[i]
+		var start: Vector2 = shot.point
+		shot.velocity.y += float(shot.gravity) * delta
+		var target := start + Vector2(shot.velocity) * delta
+		var end := _clip(start, target)
+		shot.ttl -= delta
+		if shot.ttl <= 0.0 or _sky_gust_hit(start, end, float(shot.radius), start) \
+				or not end.is_equal_approx(target):
+			_attacks.remove_at(i)
+		else:
+			shot.point = end
 
 
 func _check_contact() -> void:
@@ -657,36 +774,11 @@ func _exit_tree() -> void:
 
 
 func _nimbon_body_hit(before: Vector2) -> void:
-	if _struck or not _nimbon_body_visible() or not _nimbon_point_playable(_player_center()) \
-			or not _reactive_target_allowed(player.global_position) or player.dead or player.celebrating:
-		return
-	# La bota en descenso prevalece sobre el golpe lateral, igual que
-	# ForestEnemy; no robar un pisotón válido con una caja de ataque mayor.
-	var top := minf(before.y, global_position.y) - _stomp_height + _stomp.top_tolerance
-	if player.global_position.y <= top:
-		return
-	var body := get_child(0) as CollisionShape2D
-	if body == null:
-		return
-	var query := PhysicsShapeQueryParameters2D.new()
-	query.shape = body.shape
-	query.collision_mask = 2
-	query.collide_with_bodies = true
-	query.collide_with_areas = false
-	query.transform = body.global_transform
-	var space := get_world_2d().direct_space_state
-	var overlap := space.intersect_shape(query, 4).any(func(hit: Dictionary): return hit.collider == player)
-	if not overlap:
-		var from_transform := query.transform
-		from_transform.origin += before - global_position
-		query.transform = from_transform
-		overlap = space.intersect_shape(query, 4).any(func(hit: Dictionary): return hit.collider == player)
-		if not overlap:
-			query.motion = global_position - before
-			var fractions := space.cast_motion(query)
-			overlap = fractions.size() == 2 and fractions[0] < 1.0
-	if overlap and _clear(_source(), _player_center()):
-		_struck = player.take_damage(_source())
+	# La preparación exigió toda la silueta visible. En el contacto
+	# importa lo que Diego tiene físicamente delante, aunque una punta
+	# del cuerpo haya entrado en el HUD; nunca dañamos desde fuera del
+	# cuadro ni si el punto de contacto está tapado por una interfaz.
+	_sky_body_hit(before)
 
 
 func _reactive_recovery_motion(delta: float) -> void:
