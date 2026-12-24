@@ -1,6 +1,6 @@
 # Super Diego · Portada cinematográfica V2
 
-**Estado:** requisitos definidos por Ramón el 24/12/2026, 10:23–10:26 CET. Especificación de rediseño, pendiente de propuestas visuales y su aprobación. No autoriza por sí misma cambios de código ni publicación de una portada no aprobada.
+**Estado:** requisitos definidos el 24/12/2026, 10:23–10:26 CET. A las 10:31 CET Ramón eligió explícitamente B («El farol de los ocho mundos») y pidió ejecutar directamente sin esperar otra propuesta. La elección A/B y aprobación previa de conceptos ya no bloquean la implementación; no se generará A. Se mantiene la exigencia de calidad y verificación visual antes de considerar definitiva la portada. El paisaje específico de B queda pendiente por cuota de ImageGen. [Evidencia de la primera integración](../../pruebas/portada-v2-b/RESULTADOS.md).
 
 **Base de comparación:** APK #443, commit `42983bee10888a3096ce3a2f551da8ab47bc8bd8`. [Portada V1](portada-super-diego-v1.md) y [capturas reales](../../pruebas/portada-v1/RESULTADOS.md). El usuario rechazó su resultado visual. Se conserva la mejora de accesibilidad y tacto; no se reutiliza su composición como diseño final. Referencia obligatoria: [remasterización gráfica definitiva 2.5D](../../PROMPT_REMASTER_DEFINITIVA.md), en particular §§3, 4, 6, 8, 12, 15, 16, 18–20. Alcance: pantalla de título después de la carga y antes del mapa. No cambiar película de carga, historia, mundos, niveles, progresión, guardados ni controles de juego.
 
@@ -45,7 +45,9 @@ Diego y Ramón tienen animación propia y coordinada: preparación, desplazamien
 
 Mantener logo y controles estáticos respecto a pantalla. Al pulsar JUGAR, historia o ajustes, la respuesta es inmediata. Detener o pausar animación cuando el menú no está visible, app en segundo plano, panel modal o reducción de movimiento activada. Reducción de movimiento conserva una composición estática **igualmente completa**, sin cámara, partículas animadas ni bucle; nunca sustituirla por la portada rechazada. Conservar preferencia entre sesiones. No añadir música, diálogos ni audio nuevos; conservar el comportamiento sonoro existente y el vídeo de carga.
 
-## 5. Producción artística y aprobación (antes de código)
+## 5. Producción artística y validación
+
+> Actualización: B elegido directamente; pasos de comparar conceptos y elegir tratamiento se omiten, no se espera otra propuesta. Se permite implementar las partes independientes ahora y generar el arte B cuando haya cuota; no presentar el arte provisional como definitivo.
 
 1. Auditar el estado real de V1 y referencias de los personajes; registrar identidad, recursos, dependencia de la película, botones, zonas seguras y capturas previas.
 2. Generar al menos dos propuestas visuales originales completas utilizando image_gen y referencias aprobadas de Diego, Ramón y Tuti. Mostrar las dos propuestas a Ramón antes de integrar, al menos en formato horizontal y con una prueba de recorte móvil. Ambas cumplirán sus seis elecciones; variar encuadre, puesta en escena, posición del recuerdo de Tuti, distribución de mundos y colores del logo. Mostrar el logo y los controles en contexto. No pedir aprobación de una simple descripción textual como sustituto de la aprobación del diseño visual.
@@ -72,4 +74,7 @@ Medir antes y después en mismo equipo, versión y condiciones: duración de car
 | Evidencia | Capturas reales A/B en igual punto/tamaño/estado, vídeo o fotogramas representativos, datos de rendimiento, prueba de reducción de movimiento y registro de arte. Sin afirmar prueba física no realizada. |
 | Distribución | Revisar cambios, recursos incluidos y firma de APK. Compilación rápida automática; suite completa solo cuando Ramón lo solicite, pruebas focales locales necesarias. |
 
-**Orden de entrega:** especificación (este documento), propuestas visuales, elección y aprobación de arte/movimiento, implementación, pruebas focales, evidencia, publicación y APK verificada. La revisión de arte es parte de la aceptación, no solo el recuento de comprobaciones. No modificar código al publicar esta spec.
+**Orden de entrega actualizado:** especificación, B elegido por Ramón, integración funcional, arte específico B, validación visual y movimiento, pruebas focales, evidencia, publicación y APK verificada. La revisión de arte es parte de la aceptación, no solo el recuento de comprobaciones. No modificar código al publicar esta spec.
+
+## 8. Revisión protagonista de Diego (24/12, 10:57 CET)
+Ramón declara aprobadas las letras y distribución de la APK #447. **Congelar** logotipo multicolor, su posición, los tres controles y la composición general restante. Solo ajustar la presencia de Diego, con inspiración en el dinamismo y encuadre de portadas de plataformas 3D como Mario Odyssey, sin copiar personajes, accesorios, ilustraciones ni composición protegida. Diego debe ser protagonista inequívoco: salto abierto, expresión alegre y decidida, miembros en perspectiva 3/4 hacia el espectador, sin pose de marcha lateral con objeto frente a su cuerpo. Mantener gafas, pelo, ropa y proporciones del original. Reservar espacio bajo el logo en todas las fases de movimiento, sin interferir con Ramón, Tuti, farol ni controles. El farol puede estar anclado en su poste ilustrado durante el salto. La reducción de movimiento debe conservar el fotograma heroico. Revisión inicial usa el salto original, raíz común y escala uniforme; una nueva ilustración original del héroe en perspectiva frontal queda pendiente de la cuota de ImageGen. [Comparativa y pruebas](../../pruebas/portada-v2-b-heroe/RESULTADOS.md).

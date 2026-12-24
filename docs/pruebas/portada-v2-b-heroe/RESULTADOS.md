@@ -1,0 +1,8 @@
+# Portada B · protagonismo de Diego
+Petición del 24/12/2026, 10:57 CET: Ramón aprobó las letras y distribución de la APK #447, pero pidió mejorar cómo aparece Diego tomando la portada de Mario Odyssey como referencia de dinamismo. Base `b5c39bed44f39e5e5d711e17e3ebb7fdcd32b853`.
+
+- Se conservan sin cambios el logotipo, las cajas de interfaz, el archipiélago, Tuti, el panel de ajustes y la película. Diego pasa de la carrera de transporte lateral a una pose abierta de salto con sonrisa expresiva, aumenta el protagonismo (altura nominal 38→45% del área segura; Ramón 41%, apoyo en segundo plano). Arco de salto adaptable, caída, aterrizaje y saludo con las poses de atlas originales, escala uniforme común y sombra sobre el terreno.
+- El farol se apoya en su poste ilustrado original, para no simular un objeto pegado a una mano cerrada. La escena reducida mantiene la pose editorial del salto sin movimiento.
+- [Antes (APK 447)](../portada-v2-b/portada-1280.webp) · [Después 1280×720](portada-1280.webp) · [Después 640×360](portada-640.webp). También se capturaron 1440×648 y 1024×768 y las fases del ciclo.
+- 116/116 a 30 y 116/116 a 60 con cuatro dimensiones y 961 muestras de ciclo por cada dimensión; sin recorte ni solape del logo aprobado. Regresión de entrada 3935/3935 a 60 en esta revisión; película y empaquetado ya comprobados en #447 (no se cambian). No suite completa ni teléfono físico.
+- 141 llamadas de dibujo observadas en render Compatibility (no medición de FPS físico). ImageGen volvió a dar 429. Queda pendiente el nuevo retrato de acción en perspectiva frontal 3/4 de Diego; se reutilizó una pose de salto aprobada del juego, no una imagen generada nueva. No se usa arte de Nintendo.

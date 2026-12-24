@@ -5,9 +5,8 @@ const MARK := preload("res://game/ui/menus/phase_picker_icon.gd")
 const PAPER_ART := preload("res://game/ui/menus/adventure_paper.gd")
 const FILM := preload("res://game/boot/entrance_film.gd")
 const STORY := preload("res://game/features/story/campaign_story.gd")
-const TITLE_COVER := preload("res://game/ui/menus/title_cover.gd")
-const COVER_REST_SECONDS := 12.0
-const SHOWCASE_SECONDS := AdventureIntro.BEAT_SECONDS * 8.0
+const TITLE_COVER := preload("res://game/ui/menus/title_cover_b.gd")
+const SETTINGS_ICON := preload("res://game/assets/textures/entrance/settings_icon.svg")
 const PROLOGUE_SCENE := "res://game/boot/tuti_prologue.tscn"
 const PROLOGUE_LAMP := preload("res://game/assets/textures/environments/campaign/markers/faroles_v002.webp")
 const PROLOGUE_HEIGHT := 62.0
@@ -39,6 +38,10 @@ var _safe := Rect2()
 var _cover: TITLE_COVER
 var _cover_clock := 0.0
 var _showcase := false
+var _settings_button: Button
+var _settings_panel: Panel
+var _settings_done: Button
+var _settings_label: Label
 
 
 func _ready() -> void:
@@ -79,22 +82,22 @@ func _ready() -> void:
 	_status = _label("", 19, Color("e0e6d9"))
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	play_button = _button("Jugar ahora", show_map)
+	play_button = _button("JUGAR", show_map)
 	play_button.name = "PlayNow"
 	MARK.on_button(play_button, MARK.Kind.PLAY, 48)
 	play_button.accessibility_name = "Jugar ahora. Abrir mapa de mundos"
 	play_button.add_theme_font_size_override("font_size", 30)
-	var primary := _style(Color("edbb60"), Color("ffe3a3"))
+	var primary := _style(Color("174b50"), Color("ffe6a3"))
 	play_button.add_theme_stylebox_override("normal", primary)
-	play_button.add_theme_color_override("font_color", Color("173d37"))
-	play_button.add_theme_color_override("font_hover_color", Color("173d37"))
-	play_button.add_theme_color_override("font_focus_color", Color("173d37"))
-	play_button.add_theme_color_override("font_pressed_color", Color("173d37"))
-	play_button.add_theme_stylebox_override("hover", _style(Color("ffdb8c"), Color("fff1c7")))
-	var down := PAPER_ART.enamel(Color("e8a94b"), Color("ffecaf"), true)
+	play_button.add_theme_color_override("font_color", Color("fff6df"))
+	play_button.add_theme_color_override("font_hover_color", Color("fff6df"))
+	play_button.add_theme_color_override("font_focus_color", Color("fff6df"))
+	play_button.add_theme_color_override("font_pressed_color", Color("fff6df"))
+	play_button.add_theme_stylebox_override("hover", _style(Color("286d6b"), Color("fff1c7")))
+	var down := PAPER_ART.enamel(Color("153c4c"), Color("ffecaf"), true)
 	for state in ["pressed", "hover_pressed"]:
 		play_button.add_theme_stylebox_override(state, down)
-	play_button.add_theme_color_override("font_hover_pressed_color", Color("173d37"))
+	play_button.add_theme_color_override("font_hover_pressed_color", Color("fff6df"))
 	var ring := PAPER_ART.enamel(Color.TRANSPARENT, Color("142445"), true)
 	ring.set_border_width_all(4)
 	ring.set_expand_margin_all(2)
@@ -103,13 +106,24 @@ func _ready() -> void:
 	back_button.name = "BackToIntro"
 	motion_button = _button("", _toggle_motion)
 	motion_button.name = "ReducedMotion"
-	_replay_button = _button("Ver historia de Tuti", _play_film)
+	_replay_button = _button("", _play_film)
 	_replay_button.name = "ReplayStory"
-	MARK.on_button(_replay_button, MARK.Kind.FILM, 34)
+	MARK.on_button(_replay_button, MARK.Kind.BOOK, 40)
+	_replay_button.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	_replay_button.accessibility_name = "Ver la película de Diego y Tuti subtitulada"
+	_settings_button = _button("", _open_settings)
+	_settings_button.name = "TitleSettings"
+	_settings_button.icon = SETTINGS_ICON
+	_settings_button.expand_icon = true
+	_settings_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_settings_button.add_theme_constant_override("icon_max_width",40)
+	_settings_button.accessibility_name = "Ajustes de portada"
+	_settings_button.tooltip_text = "Ajustes"
+	_replay_button.tooltip_text = "Ver historia de Tuti"
 	_build_prologue_button()
 	_map_final_button = _button("Rescatar a Tuti", _open_mission_final)
 	_map_final_button.accessibility_name = "Abrir el desenlace sin repetir la victoria sobre Calderón"
+	_build_settings()
 	get_viewport().size_changed.connect(_layout)
 	_apply_motion()
 	if initial_page == &"map":
@@ -197,14 +211,16 @@ func show_intro() -> void:
 	if _loading:
 		return
 	page = &"intro"
-	intro.set_reduced_motion(settings.menu_reduced_motion)
-	motion_button.show()
-	_eyebrow.show()
-	_subtitle.show()
+	_settings_panel.hide()
+	motion_button.hide()
+	_eyebrow.hide()
+	_subtitle.hide()
 	_status.show()
-	# La marca y acciones permanecen estables aun cuando empiece el avance.
-	intro.show()
+	# El montaje anterior se conserva para pruebas históricas, no se presenta.
+	intro.hide()
 	_show_title_cover()
+	_cover.set_suspended(false)
+	_cover.set_reduced(settings.menu_reduced_motion)
 	_title.hide()
 	_hero_title.show()
 	world_map.hide()
@@ -212,11 +228,10 @@ func show_intro() -> void:
 	play_button.show()
 	back_button.hide()
 	_replay_button.show()
+	_settings_button.show()
 	_prologue_button.hide()
 	_map_final_button.hide()
 	_hero_title.restart()
-	_subtitle.text = "El rescate de Tuti"
-	_eyebrow.text = "OCHO MUNDOS · 24 AVENTURAS"
 	_status.text = ""
 	_layout()
 	_link_intro_focus()
@@ -228,6 +243,9 @@ func show_map() -> void:
 	if _loading:
 		return
 	page = &"map"
+	_settings_panel.hide()
+	_settings_button.hide()
+	_cover.set_suspended(true)
 	_cover.hide()
 	intro.set_process(false)
 	motion_button.show()
@@ -311,7 +329,8 @@ func _play_film() -> void:
 	page = &"film"
 	intro.set_reduced_motion(true)
 	intro.set_process(false)
-	for control: Control in [intro, _cover, _hero_title, play_button, _replay_button, motion_button, _subtitle, _eyebrow, _status]:
+	_cover.set_suspended(true)
+	for control: Control in [intro, _cover, _hero_title, play_button, _replay_button, motion_button, _subtitle, _eyebrow, _status, _settings_button, _settings_panel]:
 		control.hide()
 	_film = FILM.new()
 	_film.name = "StoryFilm"
@@ -357,11 +376,11 @@ func _apply_motion() -> void:
 	motion_button.accessibility_name = motion_button.text + ". Cambiar animación del menú"
 	_replay_button.visible = page == &"intro"
 	if page == &"intro" and is_instance_valid(_cover):
-		_show_title_cover()
+		_cover.set_reduced(settings.menu_reduced_motion)
 
 
 func _link_intro_focus() -> void:
-	var ordered: Array[Button] = [play_button, _replay_button, motion_button]
+	var ordered: Array[Button] = [_replay_button, play_button, _settings_button]
 	for i in ordered.size():
 		var button := ordered[i]
 		var before := ordered[posmod(i-1,ordered.size())]
@@ -381,27 +400,53 @@ func _show_title_cover() -> void:
 	intro.set_process(false)
 
 
-func _process(delta: float) -> void:
-	if page != &"intro" or settings.menu_reduced_motion or _loading:
-		return
-	_cover_clock += delta
-	if not _showcase and _cover_clock >= COVER_REST_SECONDS:
-		_showcase = true
-		_cover_clock = 0.0
-		intro.restart()
-		intro.set_process(true)
-		_cover.hide()
-	elif _showcase and _cover_clock >= SHOWCASE_SECONDS:
-		_show_title_cover()
+func _build_settings() -> void:
+	_settings_panel = Panel.new()
+	_settings_panel.name = "TitleSettingsPanel"
+	_settings_panel.add_theme_stylebox_override("panel", PAPER_ART.enamel(Color("142e42f5"),Color("e1c68a")))
+	add_child(_settings_panel)
+	_settings_label = Label.new()
+	_settings_label.text="Ajustes"
+	_settings_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_settings_label.add_theme_font_size_override("font_size",24)
+	_settings_panel.add_child(_settings_label)
+	_settings_done = Button.new()
+	_settings_done.text="Volver"
+	_settings_done.custom_minimum_size = Vector2(90,52)
+	_settings_done.pressed.connect(_close_settings)
+	_settings_panel.add_child(_settings_done)
+	_settings_panel.hide()
 
 
-func _input(event: InputEvent) -> void:
-	if page != &"intro":
+func _open_settings() -> void:
+	if page!=&"intro":
 		return
-	# La primera acción vuelve a la portada sin consumir la pulsación;
-	# los botones mantienen exactamente la misma geometría durante el avance.
-	if (event is InputEventScreenTouch or event is InputEventMouseButton or event is InputEventKey or event is InputEventJoypadButton) and event.is_pressed():
-		_show_title_cover()
+	_cover.set_suspended(true)
+	for b:Button in [play_button,_replay_button,_settings_button]:
+		b.hide()
+	motion_button.reparent(_settings_panel,false)
+	motion_button.show()
+	_settings_panel.show()
+	_layout_title()
+	motion_button.focus_next=motion_button.get_path_to(_settings_done)
+	motion_button.focus_previous=motion_button.get_path_to(_settings_done)
+	_settings_done.focus_next=_settings_done.get_path_to(motion_button)
+	_settings_done.focus_previous=_settings_done.get_path_to(motion_button)
+	motion_button.grab_focus()
+
+
+func _close_settings() -> void:
+	if not _settings_panel.visible:
+		return
+	motion_button.reparent(self,false)
+	motion_button.hide()
+	_settings_panel.hide()
+	_cover.set_suspended(false)
+	for b:Button in [play_button,_replay_button,_settings_button]:
+		b.show()
+	_layout_title()
+	_link_intro_focus()
+	_settings_button.grab_focus()
 
 
 func _layout() -> void:
@@ -449,62 +494,53 @@ func _layout() -> void:
 
 
 func _layout_title() -> void:
-	# La ilustración cubre el lienzo, los blancos táctiles y el personaje
-	# se sitúan dentro del área segura. No usar offsets fijos de escritorio.
-	var screen := get_viewport_rect().size
-	_cover.position = Vector2.ZERO
-	_cover.size = screen
+	var screen:=get_viewport_rect().size
+	_cover.position=Vector2.ZERO
+	_cover.size=screen
 	_cover.reflow(_safe)
-	intro.position = _safe.position
-	intro.size = _safe.size
-	var inset:=Vector2(clampf(_safe.size.x*0.042,14.0,56.0),clampf(_safe.size.y*0.034,9.0,25.0))
+	intro.position=_safe.position
+	intro.size=_safe.size
+	var inset:=Vector2(clampf(_safe.size.x*0.04,14.0,52.0),clampf(_safe.size.y*0.027,8.0,20.0))
 	var area:=Rect2(_safe.position+inset,_safe.size-inset*2.0)
 	var compact:=area.size.y<460.0
-	var width:=minf(468.0,area.size.x*0.50)
-	var gap:=clampf(area.size.y*0.014,5.0,10.0)
-	var eyebrow_height:=clampf(area.size.y*0.037,16.0,27.0)
-	var subtitle_height:=clampf(area.size.y*0.052,25.0,40.0)
-	var play_height:=clampf(area.size.y*0.107,52.0,76.0)
-	var replay_height:=clampf(area.size.y*0.09,52.0,62.0)
-	var motion_height:=52.0
-	var status_height:=0.0 if _status.text.is_empty() else (34.0 if compact else 46.0)
-	var gaps:=5.0*gap + (gap if status_height>0 else 0.0)
-	var reserved:=eyebrow_height+subtitle_height+play_height+replay_height+motion_height+status_height+gaps
-	var title_height:=minf(width*216.0/510.0,minf(area.size.y*0.34,maxf(42.0,area.size.y-reserved)))
-	var block_height:=reserved+title_height
-	var at:=Vector2(area.position.x,area.position.y+maxf(0.0,(area.size.y-block_height)*0.46))
-	_eyebrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_eyebrow.add_theme_font_size_override("font_size",12 if compact else 18)
-	_eyebrow.add_theme_color_override("font_color",Color("f3d28e"))
-	_eyebrow.position=at
-	_eyebrow.size=Vector2(width,eyebrow_height)
-	at.y+=eyebrow_height+gap
-	_hero_title.position=at
-	_hero_title.size=Vector2(width,title_height)
-	at.y+=title_height+gap
-	_subtitle.add_theme_font_size_override("font_size",18 if compact else 27)
-	_subtitle.add_theme_color_override("font_color",Color("ffefca"))
-	_subtitle.position=at
-	_subtitle.size=Vector2(width,subtitle_height)
-	at.y+=subtitle_height+gap
-	play_button.add_theme_font_size_override("font_size",21 if compact else 30)
-	play_button.add_theme_constant_override("icon_max_width",32 if compact else 46)
-	play_button.position=at
+	var logo_h:=area.size.y*0.255
+	var logo_w:=minf(area.size.x*0.74,logo_h*3.15)
+	_hero_title.position=Vector2(area.get_center().x-logo_w*0.5,area.position.y)
+	_hero_title.size=Vector2(logo_w,logo_h)
+	var play_height:=clampf(area.size.y*0.105,52.0,78.0)
+	var width:=minf(area.size.x*0.43,420.0)
+	var icon_side:=clampf(play_height,52.0,64.0)
+	var gap:=clampf(area.size.x*0.016,10.0,22.0)
+	var y:=area.end.y-play_height
+	if not _status.text.is_empty():
+		y-=32.0
+	play_button.position=Vector2(area.get_center().x-width*0.5,y)
 	play_button.size=Vector2(width,play_height)
-	at.y+=play_height+gap
-	_replay_button.add_theme_font_size_override("font_size",16 if compact else 21)
-	_replay_button.add_theme_constant_override("icon_max_width",27 if compact else 34)
-	_replay_button.position=at
-	_replay_button.size=Vector2(width,replay_height)
-	at.y+=replay_height+gap
-	motion_button.add_theme_font_size_override("font_size",14 if compact else 19)
-	motion_button.position=at
-	motion_button.size=Vector2(minf(width,325.0),motion_height)
-	at.y+=motion_height+gap
-	_status.add_theme_font_size_override("font_size",12 if compact else 17)
-	_status.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT
-	_status.position=at
-	_status.size=Vector2(width,status_height)
+	play_button.add_theme_font_size_override("font_size",25 if compact else 36)
+	play_button.add_theme_constant_override("icon_max_width",32 if compact else 44)
+	_replay_button.position=Vector2(play_button.position.x-gap-icon_side,y+(play_height-icon_side)*0.5)
+	_replay_button.custom_minimum_size=Vector2(48,48)
+	_replay_button.size=Vector2.ONE*icon_side
+	_replay_button.add_theme_constant_override("icon_max_width",icon_side*0.68)
+	_settings_button.custom_minimum_size=Vector2(48,48)
+	_settings_button.position=Vector2(play_button.position.x+width+gap,y+(play_height-icon_side)*0.5)
+	_settings_button.size=Vector2.ONE*icon_side
+	_settings_button.add_theme_constant_override("icon_max_width",icon_side*0.68)
+	_status.position=Vector2(area.position.x,area.end.y-30.0)
+	_status.size=Vector2(area.size.x,30.0)
+	_status.add_theme_font_size_override("font_size",13 if compact else 17)
+	if _settings_panel.visible:
+		var pw:=minf(380.0,area.size.x-16.0)
+		var ph:=minf(224.0,area.size.y-16.0)
+		_settings_panel.position=area.get_center()-Vector2(pw,ph)*0.5
+		_settings_panel.size=Vector2(pw,ph)
+		_settings_label.position=Vector2(12,9)
+		_settings_label.size=Vector2(pw-24,36)
+		motion_button.position=Vector2(14,56)
+		motion_button.size=Vector2(pw-28,52)
+		motion_button.add_theme_font_size_override("font_size",16 if compact else 20)
+		_settings_done.position=Vector2(14,ph-66)
+		_settings_done.size=Vector2(pw-28,52)
 
 
 func _request_world(world_id: String) -> void:
@@ -544,7 +580,9 @@ func _open_map_scene(target: String, wait_text: String, error_text: String) -> v
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"pause"):
-		if page == &"map":
+		if page == &"intro" and _settings_panel.visible:
+			_close_settings()
+		elif page == &"map":
 			show_intro()
 		get_viewport().set_input_as_handled()
 
@@ -553,6 +591,8 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_instance_valid(back_button) and not _loading:
 		if page == &"map":
 			show_intro()
+		elif page == &"intro" and _settings_panel.visible:
+			_close_settings()
 		elif page == &"intro" and OS.has_feature("android"):
 			get_tree().quit()
 
