@@ -1349,6 +1349,11 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      - name: Verificar bifurcaciones de campaña (manual)
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        shell: bash
+        run: bash tools/ci/run_campaign_forks.sh
+
       - name: Capturar los ocho mundos desde las aventuras reales
         if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         shell: bash

@@ -1,0 +1,698 @@
+{
+	"world_01_boss": {
+		"boss_script": "res://game/features/bosses/nudor.gd",
+		"ground": [
+			[
+				[
+					0,
+					60000
+				],
+				[
+					128000,
+					52000
+				]
+			]
+		],
+		"hero_tuning": [
+			1700.0
+		],
+		"hp": 6,
+		"no_farols": true,
+		"no_stomp": true,
+		"start": [
+			25000,
+			60000
+		],
+		"supplies": [
+			[
+				"pina_bosque",
+				[
+					31000,
+					57496
+				]
+			],
+			[
+				"pina_bosque",
+				[
+					76000,
+					57496
+				]
+			],
+			[
+				"pina_bosque",
+				[
+					85400,
+					57496
+				]
+			]
+		]
+	},
+	"world_01_level_01": {
+		"bodies_digest": "bec73d4b16255e1596340613613c2ff5c058dc2e2487ade1e7da662f528815af",
+		"fauna_count": 45,
+		"fauna_digest": "65d745ea287da238b81e8b60487b8cca8f80de793688f240e2ea33a7eca09d9a",
+		"mission_digest": "7e04a455d5b0ea0211b50e42d850514ae7222c5260ee84724eb05a3d04bc7783",
+		"optional_count": 74,
+		"optional_digest": "eeea0720045200cc622b5e8f13b01e1fda4c16ace31e8bc4fe12c3616c6aedc4",
+		"optional_distinct": true,
+		"optional_ids": "be159cee9753992c0eaa632697a34bf35a6f6cb440969d2149693621624781f2",
+		"route_digest": "f908d301572f5d7b9a6a71aa505ae116071e4724a588553f2a1c8f992f119191",
+		"species_count": 3,
+		"unique_slots": "5a254073c4614aab679815845012b3c0e425483770ec92a6c8f7577395acd133"
+	},
+	"world_01_level_02": {
+		"bodies_digest": "2961f5c181aea5dbd24d56e25f2dd525ad569bdf4b3d4d0910b510072b20d2cb",
+		"fauna_count": 66,
+		"fauna_digest": "349428fac26be29af0f98aa5adb8bdb3070488b6b0c16dc86bf8b76aabd336be",
+		"mission_digest": "ba557f37b46fafd1b41784e2d21b17185fad1d31a696b0cb0a58c1daf6d0a55e",
+		"optional_count": 80,
+		"optional_digest": "7d14d140fc5ce2e76602bbdbf3ea0bf134e13490973a7a77a6962db0cedeca30",
+		"optional_distinct": true,
+		"optional_ids": "ba5d52fc83abe18b36a283c056982e3012e20915f56e14f7337b828539415593",
+		"route_digest": "808b54fcf225515802aaa10536d0bd6cd53736150601ba772f02951c42285774",
+		"species_count": 4,
+		"unique_slots": "c85553234f9bde295b2905da4ab678f61ef9b2f737d87913181f396085d5cf52"
+	},
+	"world_01_level_03": {
+		"bodies_digest": "787d253978ba88d8668d14216e8ff5dc6604bbc1cd2880bae5c1096f82cf9c43",
+		"fauna_count": 66,
+		"fauna_digest": "7a2d4835d4766236d053012fabbcb40cb865ac8162ec99acfdd51962eccd0bdd",
+		"mission_digest": "4b8d8f8abfbb03446563ebe75d9f04969f3ca132f1882cc5af736c9097fc161b",
+		"optional_count": 86,
+		"optional_digest": "3b303c2004001b69bba55cb13404807d853bf9730e77aceb37b4e7b7fe237cb5",
+		"optional_distinct": true,
+		"optional_ids": "b168f8c161b5b82721beb738d799abc72c54a251ebb9089d6641ac5bd42b555d",
+		"route_digest": "2d771d5b70293e0bdde4057e5f43a2455636d4a9e7f278f3dbdf93a455fab16e",
+		"species_count": 5,
+		"unique_slots": "37d7f24862f4a5c39725375e5c8d2c0766c558ac5e72c68f62a9baaccf0473f7"
+	},
+	"world_02_boss": {
+		"boss_script": "res://game/features/bosses/corazan.gd",
+		"ground": [
+			[
+				[
+					0,
+					63800
+				],
+				[
+					128000,
+					48200
+				]
+			]
+		],
+		"hero_tuning": [
+			1700.0
+		],
+		"hp": 6,
+		"no_farols": true,
+		"no_stomp": true,
+		"start": [
+			18700,
+			39200
+		],
+		"supplies": [
+			[
+				"pina_bosque",
+				[
+					19100,
+					37096
+				]
+			],
+			[
+				"pina_bosque",
+				[
+					76800,
+					37096
+				]
+			],
+			[
+				"pina_bosque",
+				[
+					85400,
+					37096
+				]
+			]
+		]
+	},
+	"world_02_level_01": {
+		"bodies_digest": "6fe1328ac24e0f3a8eccc5369bad889762f0d92e1f5f5c72f2821a1ace04386b",
+		"fauna_count": 49,
+		"fauna_digest": "3f3c5a049df039768cbaeb7b249a8887e407fb29b844b9e3d0a18006d2a56bf6",
+		"mission_digest": "2ae4ea90a22625a7b7fc5d2d280ac4538582fc58b7dadc3b30bd7879d47f4e4f",
+		"optional_count": 74,
+		"optional_digest": "14eef19424ec858d8c215a8385a4e5ff3cb0ba8141e991af1bdac9479a54113a",
+		"optional_distinct": true,
+		"optional_ids": "605164984171c77f33b99f14f66d48f0fbdf59c2494a6260cf3c46b58745329c",
+		"route_digest": "9a296faf5a1e8e14d066d9f6e897d1fd06750a2527d485ab323035c366cdf72e",
+		"species_count": 3,
+		"unique_slots": "0cbe604f1ae02fa1fb4fa932e61442716c6b858dc5323d9f509f48fa4b230db7"
+	},
+	"world_02_level_02": {
+		"bodies_digest": "76d1de84d528ad7e0b84ed264d09127ed04ec95b711e3f528eb2cd4a97746035",
+		"fauna_count": 42,
+		"fauna_digest": "9ab40ece4f13826e35e942fc5992af196d3a2f27553e68647361d1eb7fdcadd8",
+		"mission_digest": "1626419a439b676b93e8d644865176991ab2a2d5d2af9611dece9cd2970d122b",
+		"optional_count": 80,
+		"optional_digest": "390e4a8bc3a431fcdaade87fcaeee4c51d6eca482fea7d6501992b7631669f16",
+		"optional_distinct": true,
+		"optional_ids": "9f5c1479bdce3133b024e5eceb69269047dea11b9c7511e2a58b24c7bb3ab2a2",
+		"route_digest": "69d85e61928ff553fca2c12e6d18ca64ed741bcc7dba26892c12c0e505a7a3bf",
+		"species_count": 4,
+		"unique_slots": "e292ad026600e82b6d71f0181e29a94ceb7659da857cecbf1076dd7870a1a910"
+	},
+	"world_02_level_03": {
+		"bodies_digest": "3402f1949e8e5f7d702baf500bc89d754a768775948b6ff06de0c96a097fc675",
+		"fauna_count": 39,
+		"fauna_digest": "1becc983c12d54cbed5c5b68df9098856be4e4a3cee15003453820740ac985c8",
+		"mission_digest": "fb51cfc7894e739034ebbbd6b31dae0a811499c25db16a9abdc425f58a769b48",
+		"optional_count": 86,
+		"optional_digest": "2ffb79f5bc9ff03439854c990278f0612b50834a60954c29223b831376b903c1",
+		"optional_distinct": true,
+		"optional_ids": "4fe93f5169e75d0fee6997ac64a04f3b4364b735f6f7728db3feb54fc315f9da",
+		"route_digest": "0fe9ac99f7e3f4408d8d19d0263ad0f72e1b189c45b70331618d39c9bf419f5e",
+		"species_count": 5,
+		"unique_slots": "ff6fc76d244ea484cf22c5ad8f006842ce6cb625f3f273fbc2ec506ccfa29d9d"
+	},
+	"world_03_boss": {
+		"boss_script": "res://game/features/bosses/campaign_boss_early.gd",
+		"ground": [
+			[
+				[
+					0,
+					60000
+				],
+				[
+					128000,
+					52000
+				]
+			]
+		],
+		"hero_tuning": [
+			1700.0
+		],
+		"hp": 6,
+		"no_farols": true,
+		"no_stomp": true,
+		"start": [
+			18700,
+			60000
+		],
+		"supplies": [
+			[
+				"pina_bosque",
+				[
+					19000,
+					57396
+				]
+			],
+			[
+				"pina_bosque",
+				[
+					76800,
+					57396
+				]
+			],
+			[
+				"pina_bosque",
+				[
+					85400,
+					57396
+				]
+			]
+		]
+	},
+	"world_03_level_01": {
+		"bodies_digest": "b831f140c6ea87d560eab65ab48dd160d7ac107342075723615851cd0b0447ae",
+		"fauna_count": 25,
+		"fauna_digest": "638708e0085826d55a5bfa0fc1e6c826fb774575ffcafdfbdd2966f8a55cfe07",
+		"mission_digest": "84ddbfe7a514a8b669b6dc5a73c1c99e1747894f8a377ebfb651f207559bbbe3",
+		"optional_count": 74,
+		"optional_digest": "627582a888a4df3e1db415e477320f4aa7f6ba52d702c529df32b97ceb2af169",
+		"optional_distinct": true,
+		"optional_ids": "e9be29e2a0d368722dbb0173a686be4ff97a93570a3b8bd9b746bbc1f32b2e42",
+		"route_digest": "3651ce37d814615e053030598ef56cba2ba83fe6dbda2e542ca131c9756dc428",
+		"species_count": 3,
+		"unique_slots": "75bcbe2443fd2b5bd89730f8fc89a9dd89af6c0ee3abc950be56c0e87ad1b7a1"
+	},
+	"world_03_level_02": {
+		"bodies_digest": "8a6e29b963eb0c066bbf57d91a3649ccc34a4fda7717ec3924e7bb09f2c7b38e",
+		"fauna_count": 19,
+		"fauna_digest": "b1d52631cff8f4690194bfa6c9002ebb804e1bdcdac2978788ac1bf8e17f1327",
+		"mission_digest": "d215276609a6298dc7ef87d8efee1fa588df61f23d7be7bc2413be73f7eafee2",
+		"optional_count": 80,
+		"optional_digest": "8ac4438ed5f2e4e7db5257a7e7a57557d20c10eefbd6a2622423b6ca2739bcb8",
+		"optional_distinct": true,
+		"optional_ids": "4201b3301ae0d2170d47a9506e229d3c99efea0eb2a13d58e16d113d17250deb",
+		"route_digest": "e38567efd0b34d910c9249b747bc57793beaa1fe9fee765213a94cad4f7663f7",
+		"species_count": 4,
+		"unique_slots": "cf30a61add00501d1b15e1183d0f5efb934bb072998602efb265500d4849dc2b"
+	},
+	"world_03_level_03": {
+		"bodies_digest": "5cd237422ba8350282c35581634e5fc7f96a212564fd02c2f927a4b8a3bba3e5",
+		"fauna_count": 20,
+		"fauna_digest": "d8f28fa83e68b6397e6af7a3a533085a5532593d2d0d09b2de3ae79e10259c96",
+		"mission_digest": "09676a38878d705b344f4f9d71c10f8972ee6011ad3589400c8e9f2e12db7841",
+		"optional_count": 86,
+		"optional_digest": "a92e3a1945fd3e1dd78f107ce6c2ba4fd204cc347d0fb250cfcddfaca557a762",
+		"optional_distinct": true,
+		"optional_ids": "1a596e547f45a80e7bed58c5513a72fb2f56fd159b297edfc2e98f316420ef0e",
+		"route_digest": "cbde6f1447ec98cf68a66a47bf80b15fd0c88453bfe4067aca3110728651c7ad",
+		"species_count": 5,
+		"unique_slots": "30d6023e3f3dd5f9a8c4dd2993bbcc8ce45ac8dd99fd0bfb798c9fb9f90875ff"
+	},
+	"world_04_boss": {
+		"boss_script": "res://game/features/bosses/campaign_boss_early.gd",
+		"ground": [
+			[
+				[
+					0,
+					60000
+				],
+				[
+					128000,
+					52000
+				]
+			]
+		],
+		"hero_tuning": [
+			1700.0
+		],
+		"hp": 7,
+		"no_farols": true,
+		"no_stomp": true,
+		"start": [
+			18700,
+			60000
+		],
+		"supplies": [
+			[
+				"pina_bosque",
+				[
+					19000,
+					57396
+				]
+			],
+			[
+				"pina_bosque",
+				[
+					76800,
+					57396
+				]
+			],
+			[
+				"pina_bosque",
+				[
+					85400,
+					57396
+				]
+			]
+		]
+	},
+	"world_04_level_01": {
+		"bodies_digest": "653cf16a9cca30bb56dd710eacd0633e16004b34de0e01329d5dd08ad37c16e5",
+		"fauna_count": 12,
+		"fauna_digest": "dd5fed80e39423513d4485bac1f2fc0fe269dca42383d69bfcc49fb9fb81803f",
+		"mission_digest": "6aca5a4a9be4044bf52e910f3c3c28173633ed4815c9c7cca74ebd974d1dc5f7",
+		"optional_count": 74,
+		"optional_digest": "58c4ce5056d1d72dd83a314356a2095634d43c3c69c47d9ca9c258b262781c9c",
+		"optional_distinct": true,
+		"optional_ids": "24dca26494c0a81fb92575140e3cd60e96b4d0ebf73c80125b01892412c16fea",
+		"route_digest": "2fb05d1ce150766bb49a819588c7fd0560faf056ac7095f86e81e41deaeed166",
+		"species_count": 3,
+		"unique_slots": "2e529166d18039c317e3937f4732edff9109e4868c9a6f1486fdc70a940196f7"
+	},
+	"world_04_level_02": {
+		"bodies_digest": "28048d945ddae6a11aab1cba72d4fa11b305024f4f4c073fa0368c3f6dbece01",
+		"fauna_count": 15,
+		"fauna_digest": "a0902e56b4c76f3a64e35284a7433cfbf7d43b6997c67a3e76e9f2f135318119",
+		"mission_digest": "222c468429bff4cb0fb71d0e215deb8138090d51e07a16cb972cee20df01a4a8",
+		"optional_count": 80,
+		"optional_digest": "97437515b9de4f3dbfa7c37038c5eb21a75c55d2bfba5fee80bb706eb39e1fee",
+		"optional_distinct": true,
+		"optional_ids": "ed525f8753e22ea6e5bdc6aad9a31cb8edbfea70fa0ba2b1c96b7165e1a6bc35",
+		"route_digest": "8847e2c92cf34b2c26a5d2c274dfb2d8b576a9651bf4dfd7093c084e0488fea7",
+		"species_count": 4,
+		"unique_slots": "5667b6fa46822e98475b61eb2b8205e439fb6a96bcf685deccf437eec7fd2a33"
+	},
+	"world_04_level_03": {
+		"bodies_digest": "fbe308dc82ee4dfa45eaeba60217833e549a5f60852fd5de99292979dd083383",
+		"fauna_count": 16,
+		"fauna_digest": "4888cc31fbc818bd7e49c160511914d1095c80535df8ba81b16986313961b319",
+		"mission_digest": "45817964f670210a1d16108fe4fca77a93fc903986016c936419f32e08f30be5",
+		"optional_count": 86,
+		"optional_digest": "9ed5a40004525b0376275977e8625e7bf7fe5fbd580de1834afe986202324381",
+		"optional_distinct": true,
+		"optional_ids": "f4848ba58eea602ed291533a9202e42de982475274164dee13b48e633df6875c",
+		"route_digest": "a7664bbee41631b5aec38ecd7e65821d0a044f43400db80c4ec86bcd0d864133",
+		"species_count": 5,
+		"unique_slots": "f4d1cffc67d5c8f989fea0eef5d8187845524e4bb6b7dca5b0f73c917dcbf57a"
+	},
+	"world_05_boss": {
+		"boss_script": "res://game/features/bosses/campaign_boss_late.gd",
+		"ground": [
+			[
+				[
+					0,
+					60000
+				],
+				[
+					128000,
+					52000
+				]
+			]
+		],
+		"hero_tuning": [
+			1700.0
+		],
+		"hp": 7,
+		"no_farols": true,
+		"no_stomp": true,
+		"start": [
+			18700,
+			60000
+		],
+		"supplies": [
+			[
+				"pina_bosque",
+				[
+					19000,
+					57396
+				]
+			],
+			[
+				"pina_bosque",
+				[
+					76800,
+					57396
+				]
+			],
+			[
+				"pina_bosque",
+				[
+					85400,
+					57396
+				]
+			]
+		]
+	},
+	"world_05_level_01": {
+		"bodies_digest": "f6c7f0cce431ba8c3985b71c8e240911bf901648870c3657b3f2115450ba992e",
+		"fauna_count": 11,
+		"fauna_digest": "cf55f904ecda03530146de64c1f24470d1d7bafa8f355b22901f1cf1fc75a797",
+		"mission_digest": "ed670893ecc0c6a80fd8192fc18486cd22b4f68f34ab6a7b3418afbae1dc6c9b",
+		"optional_count": 74,
+		"optional_digest": "49b1c752fde78faa43c5c37c9f0ade02fe078bcf6fa4392b7ea65056d33e0533",
+		"optional_distinct": true,
+		"optional_ids": "d51404ba4cac3b0dca3bdf020a39a9d500b49ba8ee953ee72200edb26f5c9a6a",
+		"route_digest": "fd6a8ed6d10627a6915a837408d56fa5d3b03048b2a695602f69693599a195a7",
+		"species_count": 3,
+		"unique_slots": "929f6d58bcd913654b85e3601bfa3c30f5a22dd417abeddcb6a84229f32bbb3b"
+	},
+	"world_05_level_02": {
+		"bodies_digest": "04f58f705b1972471504683ddee659f52422258f8869107da9c215ef50fec17d",
+		"fauna_count": 14,
+		"fauna_digest": "b9853d922a59fa35388f82fe22d938291415662accf62984086b73ebe7055456",
+		"mission_digest": "ff131483e7522c3ce7d27c869dc1b0ee9c55bea318fa733eb7754eb1ca3f90c4",
+		"optional_count": 80,
+		"optional_digest": "1682cc35400eb630a1170262fccbb37483f4f72f4c670c16cfb6a9e6cc9a91b7",
+		"optional_distinct": true,
+		"optional_ids": "ebe9eeb324bd0d389cfc4fa6977c008ebef24264d29e685040b7355314e83f25",
+		"route_digest": "adcdaabf5b2468c1b16b2f76e45186400af0acac97b37870d8fb2c5ad95d4198",
+		"species_count": 4,
+		"unique_slots": "1d8ac6609817f3f643911f5b2f5c64aacac5e904dbe8d4b51048825b70724375"
+	},
+	"world_05_level_03": {
+		"bodies_digest": "c7a9b8a362bfd73c02ec0ad41691d8ecbbbf787764d36c67a9e317f633bd867f",
+		"fauna_count": 15,
+		"fauna_digest": "97f4c690105c59a63711aaf54ab1726e79fcc65c023fed67606140d784a06577",
+		"mission_digest": "2dca17b30adff905daedfa924980e2a4cb2aed8d406ce325ca2f618f11f58312",
+		"optional_count": 86,
+		"optional_digest": "7087b41df19f9640b4c6b0051915e09b9bda82604810d4d90ea569d5093e03a4",
+		"optional_distinct": true,
+		"optional_ids": "777860ef4134b06af77a2a731c47f475214328e3b61237460daa0aaf52929013",
+		"route_digest": "08c1a493bd07e681a10aa547bac9aa315829f1f6c07bb0f49fa71bafa82ddc52",
+		"species_count": 5,
+		"unique_slots": "786f48eef8394d926c1f40e45fb7ec55fd09b6f62149c35947a1a28d15130589"
+	},
+	"world_06_boss": {
+		"boss_script": "res://game/features/bosses/campaign_boss_late.gd",
+		"ground": [
+			[
+				[
+					0,
+					60000
+				],
+				[
+					128000,
+					52000
+				]
+			]
+		],
+		"hero_tuning": [
+			1700.0
+		],
+		"hp": 7,
+		"no_farols": true,
+		"no_stomp": true,
+		"start": [
+			18700,
+			60000
+		],
+		"supplies": [
+			[
+				"pina_bosque",
+				[
+					19000,
+					57396
+				]
+			],
+			[
+				"pina_bosque",
+				[
+					76800,
+					57396
+				]
+			],
+			[
+				"pina_bosque",
+				[
+					85400,
+					57396
+				]
+			]
+		]
+	},
+	"world_06_level_01": {
+		"bodies_digest": "f767aee4e3f78c2e7dd0518d44fe5dc45fb0fae74b750f0a71c2466b1684f25b",
+		"fauna_count": 23,
+		"fauna_digest": "87ad0d8d3032564620beb675b89c93cc637c32bbce895341203b843d35050fa9",
+		"mission_digest": "371b2fc39f00abfbf8d88910b0832a5dbec8cd7cbc7b3f1424e292f03cb5add6",
+		"optional_count": 74,
+		"optional_digest": "1fd36d61894af9e1dcd42eb2e39605a401a7e7a2d87a8357966bba927afcb1e2",
+		"optional_distinct": true,
+		"optional_ids": "0607da2f2c1557892ef20e5f837575587909bf44db6301f1f9005738769d612b",
+		"route_digest": "b500a8ce55748299682ab10d1386f8ca7567c42ccafd148f07014a2fc4c8aba8",
+		"species_count": 3,
+		"unique_slots": "f0b465ea281f596590a0ca9b2e4cf61341f43ff0c01ae4c084b02dc24132282b"
+	},
+	"world_06_level_02": {
+		"bodies_digest": "4d1ea61a7ad14077a0be3302a3374d07935b241979f6f7d504cf2bfaeb4b54f1",
+		"fauna_count": 27,
+		"fauna_digest": "9a4d54d2c6c5bf5365f27c3ab046c2c9496eb93e50f08ad1e05609e394ef9641",
+		"mission_digest": "03cfc0ec146fa79f0a12b70cd720fa3eed83967f499229c5ef84e3886052c79f",
+		"optional_count": 80,
+		"optional_digest": "0d09af6d79756066f4fdd1878b8f5ad227531afaf39cc0ad938ecb3021c09902",
+		"optional_distinct": true,
+		"optional_ids": "8bc10fe00b5c81955897ccdf3b9a0896b43c2b6ad84a7451dd001c38825907c6",
+		"route_digest": "89d2b7c5803bab71751a06e97793ee902bc771df8c7974451a251efd628dac6b",
+		"species_count": 4,
+		"unique_slots": "516d2f5384764d08a6bb87f88fa31863f98fdfabcc9ada00567878c5851a4d0c"
+	},
+	"world_06_level_03": {
+		"bodies_digest": "a18b22cc66a4460ecc3357dbfd53b32f189e05548b01702db3b0b26bc8451def",
+		"fauna_count": 25,
+		"fauna_digest": "5ffb3b7b99db533c0822478b908528e4b8ed5136d874fae45e9698db85599f91",
+		"mission_digest": "325f4ee8d1910f835bc895747b0ac0ca92e74aa6834476d810621a46dfd4a884",
+		"optional_count": 86,
+		"optional_digest": "e7f004bb6dad2d8668fd060e4f7c4adeadaa5606898494c696a5df7b706a923e",
+		"optional_distinct": true,
+		"optional_ids": "08a66be407fbd8350da5cface576cccbc6d52c265a6aead7d1f464f7d635b9ba",
+		"route_digest": "95d3bf17ceb825623f7c5558422aad2ead8c9b2944b5b6d385fca7b8f593c81f",
+		"species_count": 5,
+		"unique_slots": "000d661955d588f1ea2a667776b5715ee51c9f62730d797ee111e034a766ddc7"
+	},
+	"world_07_boss": {
+		"boss_script": "res://game/features/bosses/campaign_boss_late.gd",
+		"ground": [
+			[
+				[
+					0,
+					60000
+				],
+				[
+					128000,
+					52000
+				]
+			]
+		],
+		"hero_tuning": [
+			1700.0
+		],
+		"hp": 8,
+		"no_farols": true,
+		"no_stomp": true,
+		"start": [
+			18700,
+			60000
+		],
+		"supplies": [
+			[
+				"pina_bosque",
+				[
+					19000,
+					57396
+				]
+			],
+			[
+				"pina_bosque",
+				[
+					76800,
+					57396
+				]
+			],
+			[
+				"pina_bosque",
+				[
+					85400,
+					57396
+				]
+			]
+		]
+	},
+	"world_07_level_01": {
+		"bodies_digest": "45aa570f84597202f5efab95166ae49b279495a93cdcd44ce3f63262cfc24e1c",
+		"fauna_count": 19,
+		"fauna_digest": "374653516dd22264e0e300d3282875323b90fb93fbb0451d59c12c69a482b76d",
+		"mission_digest": "be2adb4a82005becb18ff58019b2b87b6fb99c794511d9b13d01f24ef9225ca4",
+		"optional_count": 74,
+		"optional_digest": "59c70bf5335e097bbafa2cdddc453395f85aa1385eba788ba273a4f4b9cd368a",
+		"optional_distinct": true,
+		"optional_ids": "17d3fde4acb5076658c13fe48b638175d6b83fe8a831dc9fdb77d7a1cfd64d31",
+		"route_digest": "497ebd79776f3b32211dcfa0080fb4998e7184b54de771155cd09f2d026fef3b",
+		"species_count": 3,
+		"unique_slots": "6f73d25ecb4b3bb26cf915093a95b07383e538052e33c71b346c1df6b9cc72bb"
+	},
+	"world_07_level_02": {
+		"bodies_digest": "9d147ce3477d8049a6a2c88a5e535834824064d74d726ec461bf86e80d9f46ea",
+		"fauna_count": 18,
+		"fauna_digest": "055b0d26d412b80d6240bdc140a81eec8c96faac775376d5b70cf7df7a2f92a0",
+		"mission_digest": "a51a8402c0bd0ae0dc677ff4d3c71b1f38e71db077eb285a60ed226e088c4f87",
+		"optional_count": 80,
+		"optional_digest": "5768fc788187baa8b9cd574ba5008cb2d6e6e38bca02950953ec69743bcc93a0",
+		"optional_distinct": true,
+		"optional_ids": "b5c738ed56d887237c6c5a088dc8ded6daa22199bd81dbb44d53a30b5afdec0c",
+		"route_digest": "35cc74e17d7e8fe93c973e654da11096462155c6e899ba210fe1569e3eafcfb6",
+		"species_count": 4,
+		"unique_slots": "44c6353c98034aa7ded004952be5d3b5f481f6aeed5bdd96c7c9a2a10cd4df77"
+	},
+	"world_07_level_03": {
+		"bodies_digest": "567f7c35e6536d5a8d8e74979e728530f63642cc35bacaebd6ab7f3046bab2b4",
+		"fauna_count": 23,
+		"fauna_digest": "8aee7bf6341544d2fa0ed7978b72bf3880a3b94164ec1d865030b857c155a2b5",
+		"mission_digest": "55ccb19dd34acc9304f1469819c078f8c2bf7d73fa7d2ade974197a9010a4bf0",
+		"optional_count": 86,
+		"optional_digest": "af1bb347c36a3c175678ff9f0738211137d6d45a7824fc9c5f96cf19de1a15cf",
+		"optional_distinct": true,
+		"optional_ids": "03bd82f57eeb7a9d045d654434c72292ae2615066744377811687e182184f8dd",
+		"route_digest": "91efd299cb99cdf53400a972bdcc69deb8703ee72f71601eb4ed9c239e048153",
+		"species_count": 5,
+		"unique_slots": "5bbffa95090d65628f08858c0404e96eb4fa008dae010d889f6d17bcea37d137"
+	},
+	"world_08_boss": {
+		"boss_script": "res://game/features/bosses/calderon_pressure.gd",
+		"ground": [
+			[
+				[
+					0,
+					60000
+				],
+				[
+					128000,
+					52000
+				]
+			]
+		],
+		"hero_tuning": [
+			1700.0
+		],
+		"hp": 9,
+		"no_farols": true,
+		"no_stomp": true,
+		"start": [
+			18700,
+			60000
+		],
+		"supplies": [
+			[
+				"pina_bosque",
+				[
+					19000,
+					57396
+				]
+			],
+			[
+				"pina_bosque",
+				[
+					76800,
+					57396
+				]
+			],
+			[
+				"pina_bosque",
+				[
+					85400,
+					57396
+				]
+			]
+		]
+	},
+	"world_08_level_01": {
+		"bodies_digest": "a9d41b43a3ba4976aaea98ef7511fdcd2f9433293e0da06a404eac12e235acd2",
+		"fauna_count": 13,
+		"fauna_digest": "7bc3af2aca6cc21b5d59e01778651a1918a4203a115fddd833f78e1afd94a81b",
+		"mission_digest": "5f41190c427e3c746fc157ceecbbd9514831f46ff165f83721c85af93c213cdd",
+		"optional_count": 74,
+		"optional_digest": "c61cf1a30a284d8155d8d03a9c691ff4867aee7e20e3b5d5b864e3cce3a13e64",
+		"optional_distinct": true,
+		"optional_ids": "2cb86ef367183ac894b8118316aa8d498dad4e73e455aa5cdc27bbecff6da7ca",
+		"route_digest": "4442d00adc96631e937542c39f178a9c2a7c765c8bf4de7fac4d6047df0efedb",
+		"species_count": 3,
+		"unique_slots": "c0ca93c96337f366aa2bd5e955fbce216a5d838fd8511126aedb7d255034da64"
+	},
+	"world_08_level_02": {
+		"bodies_digest": "3d2af20630c388395f6263b7ac3f26b49fee7d89d7b1c007febffb8cf090c3a4",
+		"fauna_count": 14,
+		"fauna_digest": "744fe621fa48721042ae4dce64fc8c006dc08cb0eb6150a6d83b954b5a3b8a87",
+		"mission_digest": "71ead9f481868edef7d95e178a1a8b73689d778a3fccdfad57393bbf3662ad09",
+		"optional_count": 80,
+		"optional_digest": "3b5dc185233ccf14d485cc2ed94ceb706d6e5dd55e89db585eb36cf565755f7b",
+		"optional_distinct": true,
+		"optional_ids": "4f23332e2ff1df3ab0848342753348fbec9e97c41d45e7a30930ebe746a6b0b5",
+		"route_digest": "329c8828f06752e93bf775b37d5ae50638dd1a40f182f9c8bfe06a79d80d9f19",
+		"species_count": 4,
+		"unique_slots": "5dd024f61be0f12de4c488e84726567bf53f3120d4bcf0690296e524bfe47a0a"
+	},
+	"world_08_level_03": {
+		"bodies_digest": "b4fb2cdd77ba486c4e330fa37e13992a19e25972e1e19230c1f2ac08168556ce",
+		"fauna_count": 12,
+		"fauna_digest": "d5742fc69173cb4fc9cc2b4b89fda9b3ad3ab4239cc1b7234c6bc3eb4d08f75f",
+		"mission_digest": "5c021a39e52c571566d0e04de8cefca98f200bc2efbb0bfc811ce3a07f064ec4",
+		"optional_count": 86,
+		"optional_digest": "a82c8d777ba57b92b6350593af3fda8e422a8c62b76e17c343aae526fc3fab17",
+		"optional_distinct": true,
+		"optional_ids": "6ae99000f482e880d2e56a91b4d2d32b75d0e7a480404ec5c3dff6efa0081fa9",
+		"route_digest": "5649ea6c087fe66fed6268df91691ce510f2621d590d08180416ef2e874bc0cf",
+		"species_count": 5,
+		"unique_slots": "3543c3434205ef314db10205cfc08f24685468ce977779a5d4671a3f9383adb9"
+	}
+}
