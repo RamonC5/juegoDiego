@@ -57,6 +57,21 @@ func _update_camera(delta: float) -> void:
 	_sky_camera_preview.update(player, half, settings.menu_reduced_motion, scale, hud_bottom)
 	super._update_camera(delta)
 	var desired := _sky_camera_preview.vertical_shift
+	# Los transportes cortos V4 están fuera de las gargantas largas del
+	# parapente: anticipar la isla física próxima también en pantalla baja.
+	var expansion:Dictionary=stage.get_meta(&"campaign_expansion_v4",{})
+	var flight:Node=stage.get_node_or_null("SkyFlightCourse")
+	if viewport_size.y<540 and not expansion.is_empty() and player.position.x>=float(expansion.start) \
+			and is_instance_valid(flight) and flight._zone_at(player.position.x,105.0)<0:
+		var landing:=-INF
+		for bank:Rect2 in stage.DEFINITION.ground_sections:
+			var distance:=maxf(maxf(bank.position.x-player.position.x,player.position.x-bank.end.x),0.0)
+			if distance<360.0 and bank.position.y>=player.position.y-80.0 and bank.position.y<=player.position.y+190.0:
+				landing=maxf(landing,bank.position.y)
+		if is_finite(landing):
+			var show_landing:=landing-(viewport_size.y*.5-23.0)/scale
+			var keep_head:=player.position.y-112.0+half.y-(hud_bottom+8.0)/scale
+			desired=maxf(desired,minf(show_landing,keep_head)-(player.position.y-240.0))
 	if reset:
 		_sky_vertical = desired
 	else:

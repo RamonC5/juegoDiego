@@ -3,7 +3,7 @@
   "tipo": "dinamica",
   "id": "volcan_expansion_v4",
   "nombre": "Los hornos y las calderas de obsidiana",
-  "estado": "propuesta",
+  "estado": "implementada",
   "fuentes": [
     {
       "ruta": "encargo: Ramón, 24/12/2026 17:55 CET",
@@ -72,11 +72,14 @@
       "Medir rutas con controles físicos a 30/60, colisión, recuperación, pausa y cámara."
     ],
     "jugando": [
-      "Pendiente de implementar; los valores son estimados y no partida humana."
+      "Tres recorridos completos con fauna aislada y peligros activos 134/134 60 y 134/134 presentación 30; tramo añadido 112 a 116 s.",
+      "No se ha probado en teléfono físico ni por un jugador humano."
     ],
     "evidencias": [
       "docs/specs/gameplay/08-volcan-expansion-v4.md",
-      "docs/specs/gameplay/expansion-campana-v4.md"
+      "docs/specs/gameplay/expansion-campana-v4.md",
+      "tools/tests/test_sky_volcan_expansion_mechanics.gd",
+      "docs/pruebas/campana-expansion-v4/RESULTADOS.md"
     ]
   }
 }

@@ -238,3 +238,7 @@ func _cross_root(crossing: RootSwamp, phase: int) -> bool:
 
 func _gate_input_mode() -> String:
 	return "touch"
+
+
+func _v4_tap() -> void:
+	_jump()

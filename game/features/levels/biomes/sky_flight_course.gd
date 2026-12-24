@@ -462,7 +462,7 @@ func _animate_region(at: Vector2) -> void:
 		_near = upcoming
 	if _near >= 0:
 		bands[_near].queue_redraw()
-	if _near >= 0 and not _encounter_advice.has(_near):
+	if _near >= 0 and _near < int(get_meta(&"expansion_v4_first",99999)) and not _encounter_advice.has(_near):
 		var gap := crossings[_near]
 		if at.x >= gap.x - 280.0 and at.x <= gap.y + 280.0:
 			if relays.has(_near):
@@ -1048,3 +1048,60 @@ func _draw_vector_lane(surface: Node2D, lane: Dictionary) -> void:
 		var t := fposmod(_flight_art_clock * 0.47 + float(j) * 0.25, 1.0)
 		var start := middle + flow * lerpf(-half_span * 0.69, half_span * 0.69, t) + side * (10.0 * sin(float(j) * 2.1))
 		surface.draw_line(start - flow * lerpf(9.0, 23.0, strength), start, Color(light, sin(PI * t) * intensity), 2.8, true)
+
+
+## V4: ampliar el único motor de vuelo. Mantener el índice paralelo
+## de todos los campos; los cruces anteriores no vuelven a instalarse.
+func append_expansion_crossing(pair:Vector2,profile:StringName,ordinal:int)->int:
+	var index:=crossings.size()
+	var span:=pair.y-pair.x
+	var middle:=(pair.x+pair.y)*0.5
+	crossings.append(pair)
+	crossing_ordinals.append(ordinal)
+	crossing_arrivals.append(Vector2(600,600))
+	var winds:Array[Rect2]=[]
+	var blocks:Array[Rect2]=[]
+	var count:=maxi(3,roundi(span/410))
+	for i in count:
+		var x:=lerpf(pair.x,pair.y,(float(i)+0.5)/count)
+		var height:=300.0+float(posmod(i+ordinal,3))*24.0
+		winds.append(Rect2(x-150,height,300,780-height))
+	var rescue_x:=middle+245.0 if profile==&"storm" else (middle-240.0 if profile==&"needle" else middle)
+	var shelf:=Rect2(rescue_x-155,672,310,32)
+	_add_rescue_sail(index,shelf)
+	var rescue:=Rect2(rescue_x-114,309,228,455)
+	rescue_inlets[index]=rescue
+	winds.append(rescue)
+	if profile==&"sail":
+		_add_sail_relay(index,pair)
+	elif profile==&"storm":
+		var rock:=Rect2(middle-72,118,144,211)
+		blocks.append(rock)
+		stage._add_platform(rock,true,false)
+		fronts[index]=Rect2(middle-290,166,580,247)
+		for side in [-1,1]:
+			winds.append(Rect2(middle+float(side)*126-105,268,210,509))
+	elif profile==&"needle":
+		var rock:=Rect2(pair.x+span*0.58-59,440,118,370)
+		blocks.append(rock)
+		stage._add_platform(rock,true,false)
+		for side in [-1,1]:
+			winds.append(Rect2(rock.get_center().x+float(side)*132-105,276,210,500))
+	var fields:Array=[]
+	if profile not in [&"sail",&"storm",&"needle"]:
+		var first:=Vector2(0.7,-1) if ordinal%2==0 else Vector2(-0.7,-1)
+		var other:=Vector2(-0.4,1) if profile==&"descent" else Vector2(1 if ordinal%2==0 else -1,0)
+		var kind:=&"descenso" if profile==&"descent" else (&"rafaga" if profile==&"gust" else &"lateral")
+		fields.append(VECTOR_WIND.make_lane(Rect2(pair.x+span*.23-130,238,260,259),&"diagonal",first,ordinal))
+		fields.append(VECTOR_WIND.make_lane(Rect2(pair.x+span*.72-136,192,272,264),kind,other,ordinal+1))
+	jets.append(winds)
+	obstructions.append(blocks)
+	vector_lanes.append(fields)
+	var painter:=Node2D.new()
+	painter.z_index=-2
+	painter.draw.connect(_paint.bind(painter,index))
+	add_child(painter)
+	bands.append(painter)
+	set_meta(&"expansion_v4_first",index if not has_meta(&"expansion_v4_first") else get_meta(&"expansion_v4_first"))
+	stage.set_meta(&"sky_route_winds_v9",vector_lanes)
+	return index

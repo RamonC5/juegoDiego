@@ -1,0 +1,163 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK 2-1 dos o más sectores profundos de autoría
+OK 2-1 superficie horizontal común
+OK 2-1 relieve y pozas de superficie genuinos
+OK 2-1 jardin_orilla superficie física 72/72 rayos, consulta del lecho error=0.000
+OK 2-1 cascada_de_burbujas superficie física 142/142 rayos, consulta del lecho error=0.000
+OK 2-1 cascada_de_burbujas sólido con triangulación física válida
+OK 2-1 cascada_de_burbujas sólido con triangulación física válida
+OK 2-1 bajio_de_los_abanicos superficie física 126/126 rayos, consulta del lecho error=0.000
+OK 2-1 poza_del_regreso superficie física 48/48 rayos, consulta del lecho error=0.000
+OK 2-1 boyas_rescate superficie física 102/102 rayos, consulta del lecho error=0.012
+OK 2-1 boyas_rescate superficie física 102/102 rayos, consulta del lecho error=0.008
+OK 2-1 jardin_abanicos superficie física 202/202 rayos, consulta del lecho error=0.008
+OK 2-1 jardin_abanicos sólido con triangulación física válida
+OK 2-1 jardin_abanicos sólido con triangulación física válida
+OK 2-1 canal_espuma superficie física 202/202 rayos, consulta del lecho error=0.008
+OK 2-1 canal_espuma sólido con triangulación física válida
+OK 2-1 canal_espuma sólido con triangulación física válida
+OK 2-1 dunas_de_espuma superficie física 74/74 rayos, consulta del lecho error=0.000
+OK 2-1 dunas_de_espuma perfil físicamente emergido
+OK 2-1 espolon_turquesa superficie física 86/86 rayos, consulta del lecho error=0.000
+OK 2-1 espolon_turquesa perfil físicamente emergido
+OK 2-1 costa_de_arcos superficie física 74/74 rayos, consulta del lecho error=0.000
+OK 2-1 costa_de_arcos perfil físicamente emergido
+OK 2-1 escalones_de_conchas superficie física 98/98 rayos, consulta del lecho error=0.000
+OK 2-1 escalones_de_conchas perfil físicamente emergido
+OK 2-1 paseo_de_la_ensenada superficie física 50/50 rayos, consulta del lecho error=0.000
+OK 2-1 paseo_de_la_ensenada perfil físicamente emergido
+OK 2-1 mirador_de_arena superficie física 62/62 rayos, consulta del lecho error=0.000
+OK 2-1 mirador_de_arena perfil físicamente emergido
+OK 2-1 rocas_de_laguna superficie física 98/98 rayos, consulta del lecho error=0.000
+OK 2-1 rocas_de_laguna perfil físicamente emergido
+OK 2-1 cabo_de_regreso superficie física 74/74 rayos, consulta del lecho error=0.000
+OK 2-1 cabo_de_regreso perfil físicamente emergido
+OK 2-1 cornisa_abanicos superficie física 132/132 rayos, consulta del lecho error=0.000
+OK 2-1 cornisa_abanicos perfil físicamente emergido
+OK 2-1 boyas_rescate superficie física 72/72 rayos, consulta del lecho error=0.000
+OK 2-1 boyas_rescate perfil físicamente emergido
+OK 2-1 boyas_rescate superficie física 72/72 rayos, consulta del lecho error=0.000
+OK 2-1 boyas_rescate perfil físicamente emergido
+OK 2-1 caleta_recolectores superficie física 152/152 rayos, consulta del lecho error=0.000
+OK 2-1 caleta_recolectores perfil físicamente emergido
+OK 2-1 penon_horizonte superficie física 132/132 rayos, consulta del lecho error=0.000
+OK 2-1 penon_horizonte perfil físicamente emergido
+OK 2-1 pendientes jugables comprobadas arriba y abajo
+OK 2-1 poza física con agua bajo pasos
+OK 2-1 poza física con agua bajo pasos
+OK 2-1 poza física con agua bajo pasos
+OK 2-1 poza física con agua bajo pasos
+OK 2-1 poza física con agua bajo pasos
+OK 2-1 poza física con agua bajo pasos
+OK 2-1 poza física con agua bajo pasos
+OK 2-1 dos faroles, tres llaves, portón cerrado
+OK 2-1 claro seco y apoyo plano del retorno x16940
+OK 2-1 claro seco y apoyo plano del retorno x30395
+OK 2-1 claro seco y apoyo plano del retorno x47195
+V9 GEOMETRÍA 1 tramos secos=13 pozas=7 pendientes emergidas=13 pendientes sumergidas=8
+OK 2-2 dos o más sectores profundos de autoría
+OK 2-2 superficie horizontal común
+OK 2-2 relieve y pozas de superficie genuinos
+OK 2-2 boca_inclinada_del_astillero superficie física 34/34 rayos, consulta del lecho error=0.000
+OK 2-2 costillas_escalonadas_v9 superficie física 150/150 rayos, consulta del lecho error=0.001
+OK 2-2 salida_del_mirador superficie física 38/38 rayos, consulta del lecho error=0.001
+OK 2-2 rocas_de_la_bocana superficie física 76/76 rayos, consulta del lecho error=0.002
+OK 2-2 remanente_del_oleaje superficie física 76/76 rayos, consulta del lecho error=0.003
+OK 2-2 balanzas_carga superficie física 102/102 rayos, consulta del lecho error=0.004
+OK 2-2 balanzas_carga superficie física 102/102 rayos, consulta del lecho error=0.005
+OK 2-2 bodegas_abiertas superficie física 202/202 rayos, consulta del lecho error=0.008
+OK 2-2 bodegas_abiertas sólido con triangulación física válida
+OK 2-2 puentes_astillero superficie física 102/102 rayos, consulta del lecho error=0.010
+OK 2-2 puentes_astillero superficie física 102/102 rayos, consulta del lecho error=0.011
+OK 2-2 esclusas_corriente superficie física 202/202 rayos, consulta del lecho error=0.008
+OK 2-2 esclusas_corriente sólido con triangulación física válida
+OK 2-2 esclusas_corriente sólido con triangulación física válida
+OK 2-2 costilla_del_muelle superficie física 38/38 rayos, consulta del lecho error=0.000
+OK 2-2 costilla_del_muelle perfil físicamente emergido
+OK 2-2 amarras_del_puerto superficie física 50/50 rayos, consulta del lecho error=0.000
+OK 2-2 amarras_del_puerto perfil físicamente emergido
+OK 2-2 ramal_de_arena superficie física 74/74 rayos, consulta del lecho error=0.000
+OK 2-2 ramal_de_arena perfil físicamente emergido
+OK 2-2 pasarela_de_marea superficie física 62/62 rayos, consulta del lecho error=0.000
+OK 2-2 pasarela_de_marea perfil físicamente emergido
+OK 2-2 malecón_de_salida superficie física 50/50 rayos, consulta del lecho error=0.000
+OK 2-2 malecón_de_salida perfil físicamente emergido
+OK 2-2 taller_alto superficie física 112/112 rayos, consulta del lecho error=0.000
+OK 2-2 taller_alto perfil físicamente emergido
+OK 2-2 balanzas_carga superficie física 72/72 rayos, consulta del lecho error=0.000
+OK 2-2 balanzas_carga perfil físicamente emergido
+OK 2-2 balanzas_carga superficie física 72/72 rayos, consulta del lecho error=0.000
+OK 2-2 balanzas_carga perfil físicamente emergido
+OK 2-2 puentes_astillero superficie física 72/72 rayos, consulta del lecho error=0.000
+OK 2-2 puentes_astillero perfil físicamente emergido
+OK 2-2 puentes_astillero superficie física 72/72 rayos, consulta del lecho error=0.000
+OK 2-2 puentes_astillero perfil físicamente emergido
+OK 2-2 puentes_astillero superficie física 72/72 rayos, consulta del lecho error=0.000
+OK 2-2 puentes_astillero perfil físicamente emergido
+OK 2-2 rompeolas_puerto superficie física 122/122 rayos, consulta del lecho error=0.000
+OK 2-2 rompeolas_puerto perfil físicamente emergido
+OK 2-2 pendientes jugables comprobadas arriba y abajo
+OK 2-2 poza física con agua bajo pasos
+OK 2-2 poza física con agua bajo pasos
+OK 2-2 poza física con agua bajo pasos
+OK 2-2 poza física con agua bajo pasos
+OK 2-2 poza física con agua bajo pasos
+OK 2-2 poza física con agua bajo pasos
+OK 2-2 poza física con agua bajo pasos
+OK 2-2 poza física con agua bajo pasos
+OK 2-2 dos faroles, tres llaves, portón cerrado
+OK 2-2 claro seco y apoyo plano del retorno x14140
+OK 2-2 claro seco y apoyo plano del retorno x28140
+OK 2-2 claro seco y apoyo plano del retorno x39160
+V9 GEOMETRÍA 2 tramos secos=12 pozas=8 pendientes emergidas=12 pendientes sumergidas=11
+OK 2-3 dos o más sectores profundos de autoría
+OK 2-3 superficie horizontal común
+OK 2-3 relieve y pozas de superficie genuinos
+OK 2-3 espolon_del_tiburon superficie física 32/32 rayos, consulta del lecho error=0.000
+OK 2-3 remanso_de_la_cueva superficie física 32/32 rayos, consulta del lecho error=0.000
+OK 2-3 escalones_de_la_escarpa superficie física 138/138 rayos, consulta del lecho error=0.000
+OK 2-3 desfiladero_de_las_corrientes superficie física 52/52 rayos, consulta del lecho error=0.000
+OK 2-3 garganta_mareas superficie física 202/202 rayos, consulta del lecho error=0.005
+OK 2-3 garganta_mareas sólido con triangulación física válida
+OK 2-3 salto_cascada superficie física 102/102 rayos, consulta del lecho error=0.005
+OK 2-3 cresta_tormenta superficie física 102/102 rayos, consulta del lecho error=0.009
+OK 2-3 cresta_tormenta superficie física 102/102 rayos, consulta del lecho error=0.010
+OK 2-3 arco_salobre superficie física 202/202 rayos, consulta del lecho error=0.009
+OK 2-3 arco_salobre sólido con triangulación física válida
+OK 2-3 espolon_del_temporal superficie física 50/50 rayos, consulta del lecho error=0.000
+OK 2-3 espolon_del_temporal perfil físicamente emergido
+OK 2-3 cantil_de_los_abanicos superficie física 86/86 rayos, consulta del lecho error=0.000
+OK 2-3 cantil_de_los_abanicos perfil físicamente emergido
+OK 2-3 duna_inclinada superficie física 38/38 rayos, consulta del lecho error=0.000
+OK 2-3 duna_inclinada perfil físicamente emergido
+OK 2-3 acantilado_de_espuma superficie física 98/98 rayos, consulta del lecho error=0.000
+OK 2-3 acantilado_de_espuma perfil físicamente emergido
+OK 2-3 rampa_de_la_linterna superficie física 62/62 rayos, consulta del lecho error=0.000
+OK 2-3 rampa_de_la_linterna perfil físicamente emergido
+OK 2-3 acantilado_gaviotas superficie física 132/132 rayos, consulta del lecho error=0.000
+OK 2-3 acantilado_gaviotas perfil físicamente emergido
+OK 2-3 salto_cascada superficie física 72/72 rayos, consulta del lecho error=0.000
+OK 2-3 salto_cascada perfil físicamente emergido
+OK 2-3 salto_cascada superficie física 72/72 rayos, consulta del lecho error=0.000
+OK 2-3 salto_cascada perfil físicamente emergido
+OK 2-3 cresta_tormenta superficie física 72/72 rayos, consulta del lecho error=0.000
+OK 2-3 cresta_tormenta perfil físicamente emergido
+OK 2-3 cresta_tormenta superficie física 72/72 rayos, consulta del lecho error=0.000
+OK 2-3 cresta_tormenta perfil físicamente emergido
+OK 2-3 cresta_tormenta superficie física 72/72 rayos, consulta del lecho error=0.000
+OK 2-3 cresta_tormenta perfil físicamente emergido
+OK 2-3 escalones_corazan superficie física 112/112 rayos, consulta del lecho error=0.000
+OK 2-3 escalones_corazan perfil físicamente emergido
+OK 2-3 pendientes jugables comprobadas arriba y abajo
+OK 2-3 poza física con agua bajo pasos
+OK 2-3 poza física con agua bajo pasos
+OK 2-3 poza física con agua bajo pasos
+OK 2-3 poza física con agua bajo pasos
+OK 2-3 poza física con agua bajo pasos
+OK 2-3 dos faroles, tres llaves, portón cerrado
+OK 2-3 claro seco y apoyo plano del retorno x14140
+OK 2-3 claro seco y apoyo plano del retorno x28140
+OK 2-3 claro seco y apoyo plano del retorno x39335
+V9 GEOMETRÍA 3 tramos secos=12 pozas=5 pendientes emergidas=12 pendientes sumergidas=9
+V9 GEOMETRÍA: 157 comprobaciones, 0 fallos

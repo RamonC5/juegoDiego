@@ -485,7 +485,22 @@ func _v9_marks() -> Array:
 						result.append({"at":p,"action":&"swim"})
 				replaced=true
 			break
-		if not replaced:result.append(mark)
+		if not replaced:
+			# En el pecio redondeado antiguo de 2-3, una llegada oblicua
+			# puede rozar el canto inferior si se apunta directamente al
+			# centro del casco. Elegir el carril inferior desde antes del
+			# labio físico (no eliminar colisión ni cambiar el terreno).
+			var approach_water:CoralWater=stage.water_at(at.x)
+			if not mark.has("key") and stage.DEFINITION.level_number==3 and is_instance_valid(approach_water):
+				for wreck:CoralWreck in approach_water.wrecks:
+					if wreck.v9_rounded_boards and at.distance_to(wreck.position+Vector2(0,86))<2.0:
+						var lower:=wreck.position+Vector2(-355,126)
+						if approach_water.floor_y_at(lower.x)>lower.y+24.0:
+							result.append({"at":lower,"action":&"swim"})
+							result.append({"at":wreck.position+Vector2(0,126),"action":&"swim"})
+							replaced=true
+						break
+			if not replaced:result.append(mark)
 	# Los muelles altos ya presentes se vuelven ahora terrestres. Leer
 	# sus elevadores REALES y preparar un itinerario de subida, no saltar
 	# por encima de una pared imposible ni suprimir el collider.
@@ -506,6 +521,23 @@ func _v9_marks() -> Array:
 		if is_instance_valid(water):trigger=maxf(trigger,water.position.x+water.width+70.0)
 		result.append({"at":Vector2(trigger,600.0),"action":&"lift","lift":d.platform_id,
 			"landing":Vector2(selected.position.x+70.0,selected.position.y),"dock":selected})
+	# 2-3 V4: dos carriles alternativos ya libres en la geometría
+	# histórica. El conductor evita el núcleo de la tinta por encima
+	# (cápsula libre y730, x22600..23240) y el casco por debajo (y1280).
+	# No trasladar llaves ni criaturas ni prolongar inmunidades.
+	if stage.DEFINITION.level_number==3 and stage.has_meta(&"campaign_expansion_v4"):
+		result=result.filter(func(mark:Dictionary)->bool:
+			var p:Vector2=mark.at
+			return mark.has("key") or StringName(mark.get("action",&"walk")) not in [&"swim",&"dive"] \
+				or ((p.x<22620 or p.x>23190) and (p.x<24830 or p.x>25670)))
+		for p:Vector2 in [Vector2(22620,730),Vector2(22840,730),Vector2(23090,730),
+			Vector2(24830,1280),Vector2(25200,1280),Vector2(25640,1280)]:
+			result.append({"at":p,"action":&"swim"})
+	# V4 traslada los dos sensores a claros físicos; visitar los activos
+	# además de los antiguos hitos de autoría para medir la ruta completa.
+	for lamp:Vector2 in stage.checkpoint_positions():
+		if not result.any(func(mark:Dictionary)->bool:return Vector2(mark.at).distance_to(lamp)<1.0):
+			result.append({"at":lamp,"action":&"walk"})
 	result.sort_custom(func(a:Dictionary,b:Dictionary):return a.at.x<b.at.x)
 	return result
 
@@ -634,13 +666,24 @@ func _xy(a:Array) -> Vector2:
 
 func _check_scope(id:String, original:Dictionary, old_id:String) -> void:
 	var d:ForestLevelDefinition=stage.DEFINITION
-	_check(d.spawn==_xy(original.spawn) and d.goal==_xy(original.goal) and is_equal_approx(d.width,float(original.world_width)),id+": longitud original y origen/meta intactos")
+	var ext:Dictionary=stage.get_meta(&"campaign_expansion_v4",{})
+	var prefix_ok:=d.spawn==_xy(original.spawn)
+	var meta_ok:=d.goal==_xy(original.goal) and is_equal_approx(d.width,float(original.world_width))
+	if not ext.is_empty():
+		var length:float=[30600.0,29350.0,27100.0][d.level_number-1]
+		meta_ok=ext.old_goal==_xy(original.goal) and is_equal_approx(float(ext.old_width),float(original.world_width)) \
+			and is_equal_approx(d.width,float(original.world_width)+length) and d.goal==Vector2(d.width-200,600) \
+			and stage.exit_door.position==d.goal
+	_check(prefix_ok and meta_ok,id+": origen y longitud V9 conservados, delta V4 declarada y portón real")
 	var key_count:int=stage.level_keys.size()
 	var keys_ok:bool=key_count==3 and stage.collected_keys.is_empty() and not stage.exit_door.is_open
 	for i in key_count:
 		keys_ok=keys_ok and stage.level_keys[i].slot==i
 	var lamps:Array=stage.checkpoint_positions()
-	_check(keys_ok and lamps.size()==2 and lamps[0]==_xy(original.checkpoints[0]) and lamps[1]==_xy(original.checkpoints[1]) \
+	var lamps_ok:bool=lamps.size()==2 and lamps[0]==_xy(original.checkpoints[0]) and lamps[1]==_xy(original.checkpoints[1])
+	if not ext.is_empty():
+		lamps_ok=lamps.size()==2 and lamps==ext.checkpoint_positions and lamps[0].x<lamps[1].x
+	_check(keys_ok and lamps_ok \
 		and d.secret_grove==_xy(original.secret),id+": 3 llaves ranuradas, 2 faroles y secreto original, puerta cerrada")
 	var ids:Dictionary=stage.collection_progress._manifests.get(d.level_id,{})
 	var expected:Dictionary=original.collection_ids
@@ -887,6 +930,13 @@ func _ride_lift(mark:Dictionary) -> bool:
 	var side:float=1.0 if hero.position.x>x+10.0 else -1.0
 	var approach:=x+side*(d.width*0.5+32.0)
 	approach=minf(approach,dock.position.x-33.0)
+	if stage.has_meta(&"campaign_expansion_v4") and d.platform_id==&"coral_03_platform_17":
+		# La pinza persigue desde la orilla izquierda. El suelo derecho
+		# es alcanzable por debajo del carro; esperar fuera de su contacto.
+		var alternate:=dock.position.x-33.0
+		var floor:=hero.get_world_2d().direct_space_state.intersect_ray(
+			PhysicsRayQueryParameters2D.create(Vector2(alternate,580),Vector2(alternate,650),1))
+		if not floor.is_empty() and Vector2(floor.position).y>=580.0: approach=alternate
 	if not await _move_to(Vector2(approach,INF),&"walk"):return false
 	var began:float=stage.seconds
 	var board_y:=INF

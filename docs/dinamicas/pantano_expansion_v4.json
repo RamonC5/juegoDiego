@@ -3,7 +3,7 @@
   "tipo": "dinamica",
   "id": "pantano_expansion_v4",
   "nombre": "Raíces rodantes, mareas y convoy de madera",
-  "estado": "propuesta",
+  "estado": "implementada",
   "fuentes": [
     {
       "ruta": "docs/specs/gameplay/06-pantano-expansion-v4.md",
@@ -67,8 +67,11 @@
     "El reto comienza suave, se combina en altura y tiempo, y termina en un claro de portón seguro."
   ],
   "recompensa": "Traslado de tres a seis piezas ordinarias existentes por fase a sitios alcanzables de la nueva aventura, sin generar identificadores, coleccionables, llaves o secretos nuevos. El presupuesto 74/80/86 y los premios ya aprobados se conservan.",
-  "minutos_estimados": [1.75, 2.25],
-  "dificultad": "Estimación objetivo de tiempo activo añadido, no duración humana ni medida implementada aún. Apropiada para 10 años: movimiento físico legible, salto y corrección a distancia segura, recogida opcional deliberada y combate justo sin daño instantáneo de otro título ni esperas artificiales.",
+  "minutos_estimados": [
+    1.75,
+    2.25
+  ],
+  "dificultad": "Tiempo añadido simulado en conducción nominal de 120,63–128,43s por aventura a 30/60Hz, con inactividad menor a 3,2s, no duración humana ni rendimiento de teléfono. Objetivo de edad 10 años: movimiento físico legible, salto y corrección, rescate, recompensa opcional y combate justo sin daño instantáneo ni esperas de relleno; queda pendiente la validación con juego humano en dispositivo real.",
   "persistencia": {
     "al_morir": "Preservar llaves del intento, colección permanente y farol; rearmar mecanismos posteriores sin curación añadida ni desplazamiento oculto.",
     "al_cerrar": "No se cambia el esquema de guardado: colección y resultados permanecen, el intento y sus ciclos se reinician conforme al juego actual.",
@@ -90,8 +93,12 @@
       "Pendiente de implementar después del periodo de estudio. Pruebas a 30/60 normal/compacto; falta una partida de público objetivo en teléfono físico Android y Windows físico."
     ],
     "evidencias": [
-      "docs/specs/gameplay/06-pantano-expansion-v4.md (estudio y propuesta, no acreditación de ejecución)",
-      "Base: Godot 4.7.2, tools/tests/test_swamp_journey_routes.gd 92/92; 127.72 / 142.82 / 148.83s simulados antes de V4."
+      "docs/pruebas/pantano-expansion-v4/RESULTADOS.md",
+      "tools/tests/test_swamp_expansion_v4.gd: 362/362 en los cuatro perfiles; 6/6 premios sobre apoyos físicos por fase",
+      "tools/tests/test_swamp_v4_mechanics.gd: 17/17 por frecuencia y tamaño, también GL",
+      "tools/tests/test_swamp_v4_live.gd: 16/16 normal 60Hz y 16/16 compacto 30Hz, fauna activa",
+      "tools/tests/test_swamp_journey_routes.gd: 151/151 desde selector, llaves, faroles, portón y Manglón",
+      "tools/tests/test_swamp_v4_touch.gd: 5/5 por orientación del mando táctil a 640×360"
     ]
   }
 }

@@ -11,6 +11,7 @@ var _pause_wave_seen := false
 var _main_wave_count := 0
 var _live := OS.get_environment("CRISTAL_LIVE") == "1"
 var _dodges := 0
+var _expansion_pause_seen:=false
 
 
 func _run() -> void:
@@ -104,6 +105,8 @@ func _test_route(number: int) -> bool:
 		return false
 	for i in definition.region_starts.size():
 		var x: float = definition.region_starts[i].x
+		if stage.has_meta(&"campaign_expansion_v4") and x >= float(stage.get_meta(&"campaign_expansion_v4").start):
+			break
 		var end: float = definition.region_starts[i + 1].x if i + 1 < definition.region_starts.size() else definition.width
 		for farol in stage.checkpoint_positions():
 			if farol.x > x and farol.x < end:
@@ -170,6 +173,8 @@ func _test_route(number: int) -> bool:
 				if not check(await walk_floor(key.x + 16) and stage.collected_keys.size() == definition.key_positions.find(key) + 1,
 						"5-%d recoge llave %d sin equipamiento" % [number, definition.key_positions.find(key) + 1]):
 					return false
+	if not await _pass_expansion():
+		return false
 	if not check(await move_along(GATE_DRIVER.approach_x(stage)) and await GATE_DRIVER.finish(self,stage,hero,_gate_input_mode()) and stage.completed and main.progress.is_completed(id),
 			"5-%d alcanza salida y registra victoria" % number):
 		return false
@@ -813,5 +818,115 @@ func _independent_geode(plan:Dictionary)->bool:
 			break
 		if mover.position.distance_to(plan.moving_end)<9.0:
 			return check(mover.carries(hero),"Galería: recepción elevada mediante geoda")
+		await step(1)
+	return false
+
+
+# V4: el mismo conductor físico sirve a las rutas completas y a la prueba
+# focal (que sólo coloca al héroe en el claro previo a la expansión).
+func _pass_expansion() -> bool:
+	var spec:Dictionary=stage.get_meta(&"campaign_expansion_v4",{})
+	if spec.is_empty():return true
+	var detail:Dictionary=stage.get_meta(&"crystal_expansion_v4",{})
+	if not await move_along(float(spec.start)+40.0):return false
+	var began:=stage.seconds
+	_expansion_pause_seen=false
+	for module in detail.parts:
+		var launch_time:=stage.seconds
+		for action:Dictionary in module.actions:
+			if not await _expansion_action(module,action):
+				return check(false,"Mina %s %s %s"%[module.name,module.kind,str(action)])
+		print("TRAMO V4 ", module.name," ", module.kind," s=", snappedf(stage.seconds-launch_time,.1))
+		check(true,"Mina %s: cruza con entradas físicas"%module.name)
+	print("AMPLIACIÓN CRISTAL fase=",stage.DEFINITION.level_number," segundos=",snappedf(stage.seconds-began,.1))
+	var all_fractured:=true
+	for module in detail.parts:
+		if not module.fractures.is_empty():
+			all_fractured=all_fractured and module.fractured_count>=module.fractures.size() and module.recovered_count>=module.fractures.size()
+	check(all_fractured,"Losas dejan de sostener y se regeneran después del paso")
+	check(_expansion_pause_seen,"Una reacción nueva queda congelada por pausa")
+	if stage.checkpoint_positions()[-1].x>=float(spec.start):
+		check(stage.active_checkpoint_index==1,"El segundo farol real se activa dentro de la ampliación")
+	return not hero.dead and hero.is_on_floor()
+
+
+func _expansion_action(module:Node2D,action:Dictionary)->bool:
+	var at:Vector2=action.get("at",Vector2.ZERO)
+	match action.type:
+		"foot":
+			if not await move_along(at.x):return false
+			if await _floor_at_y(at.y):return true
+			# Una esquiva puede aterrizar sobre la cornisa opcional. Se
+			# baja caminando de ella, sin escribir posición ni salud.
+			if not hero.dead and hero.is_on_floor() and hero.position.y<at.y-6:
+				return await move_along(at.x+115.0) and await _floor_at_y(at.y) and await move_along(at.x)
+			return false
+		"jump":return await jump_to(at.x,at.y)
+		"hit":
+			if not await move_along(at.x) or not await _floor_at_y(at.y):return false
+			var index:int=action.index
+			if module.switches[index].on:return true
+			_input_jump()
+			for tick in 100:
+				await step(1)
+				if module.switches[index].on or hero.dead:break
+			_input_clear()
+			if module.switches[index].on and not _expansion_pause_seen:
+				var age:float=module.wave_age
+				var p:float=module.gate_progress
+				paused=true
+				await step(12)
+				_expansion_pause_seen=is_equal_approx(age,module.wave_age) and is_equal_approx(p,module.gate_progress)
+				paused=false
+			return check(module.switches[index].on,"Racimo: impacto físico desde abajo") and await _floor_at_y(at.y)
+		"wait_gate":
+			for tick in 110:
+				if module.gate_progress>=.999:break
+				await step(1)
+			return check(module.gate_progress>=.999 and module.gate.position.y<module.gate_y-260,"Resonancia: compuerta desplaza el sólido")
+		"bank":
+			var b:Dictionary=module.banks[action.index]
+			for tick in 140:
+				if b.ready:break
+				await step(1)
+			if not b.ready:return false
+			var target:Vector2=module.to_global(b.target)
+			if not await jump_to(target.x,target.y):return false
+			return check(rides_floor(b.body),"Banco de fase: soporte animado recibe al héroe")
+		"fracture":
+			var d:Dictionary=module.fractures[action.index]
+			if not await jump_to(at.x,at.y):return false
+			await step(2)
+			return check(d.state==1 and rides_floor(d.body),"Fractura: nace por la pisada física")
+		"ride":return await _expansion_geode(module.movers[action.index],action.board)
+		"duck":
+			var from:Vector2=action.from
+			var to:Vector2=action.to
+			return await _independent_crouch(Rect2(from.x+60,335,to.x-from.x-122,201))
+	return false
+
+
+func _expansion_geode(mover:ForestMovingPlatform,board:Vector2)->bool:
+	if not await move_along(board.x) or not await _floor_at_y(board.y):return false
+	var boarded:=false
+	var jumping:=false
+	for tick in 750:
+		if mover.carries(hero):
+			boarded=true
+			break
+		if hero.dead:break
+		if hero.is_on_floor() and mover.position.distance_to(mover.definition.start_position)<15.0:
+			_input_jump()
+			jumping=true
+		if jumping:
+			var brake:=hero.velocity.x*absf(hero.velocity.x)/4100.0
+			_input_axis(clampf((mover.position.x-hero.position.x-brake)/24.0,-1.0,1.0))
+		await step(1)
+	_input_clear()
+	if not check(boarded,"Geoda: embarque por contacto físico"):return false
+	for tick in 680:
+		if not mover.carries(hero):break
+		if mover.position.distance_to(mover.definition.end_position)<10.0:
+			return check(mover.carries(hero),"Geoda: transporte continuo hasta extremo")
 		await step(1)
 	return false

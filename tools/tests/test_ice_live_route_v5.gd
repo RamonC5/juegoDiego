@@ -100,11 +100,11 @@ func _ice_run(index: int) -> bool:
 	_last_dead = false
 	_evade_cooldown = 0
 	_evades = 0
-	# V8 añade únicamente las dos plazas reales del paso alto; los
-	# índices y las criaturas históricas del valle siguen intactos.
+	# V8 conserva las dos plazas reales del paso alto. V4 añade 14
+	# criaturas en bancos físicos posteriores sin cambiar los ID históricos.
 	var ridge_count := stage.enemies.filter(func(e): return String(e.fork_route_id).ends_with("/cresta")).size()
-	check(hero.health == 3 and stage.enemies.size() == [14,17,18][index] and ridge_count == 2
-		and stage.enemies.all(func(e): return is_instance_valid(e) and e.active), "Censo del valle y paso alto, salud inicial normal")
+	check(hero.health == 3 and stage.enemies.size() == [28,31,32][index] and ridge_count == 2
+		and stage.enemies.all(func(e): return is_instance_valid(e) and e.active), "Censo del valle, paso alto y ampliación, salud inicial normal")
 	await step(12)
 	check(def.level_id == "world_04_level_%02d" % (index + 1), "Identidad de Hielo 4-%d" % (index + 1))
 	check(stage.level_keys.size() == 3 and not stage.exit_door.is_open and def.crystal_positions.size() == 3 and stage.total_crystals >= 3, "Tres llaves obligatorias y tres cristales opcionales de ruta, más los del secreto")
@@ -118,9 +118,9 @@ func _ice_run(index: int) -> bool:
 			continue
 		var x: float = stage.route_pacing.project(raw_x + 1000.0) - 1000.0
 		if i in [3, 6, 9]:
-			var intended: int = {3: 0, 6: 0, 9: 1}[i]
+			var intended: int = _expected_farol(x + 190)
 			if not check(await _move_to(x + 190) and await _wait_floor() and stage.active_checkpoint_index == intended and hero.health > 0,
-					"Claro de nieve %d con fauna viva; solo los extremos guardan" % i):
+					"Claro original %d con fauna viva y faroles redistribuidos" % i):
 				return false
 		match PATTERNS[index][i]:
 			"ensayo":
@@ -157,7 +157,7 @@ func _ice_run(index: int) -> bool:
 				if not check(await _cross_descent(x + 730.0), "Descenso físico: %s" % def.region_names[i]):
 					return false
 		check(not stage.exit_door.is_open and stage.exit_door.get("inserted_slots").is_empty(), "Recoger llaves no libera ni adelanta las inserciones")
-	if not check(await _move_to(GATE_DRIVER.approach_x(stage)) and await GATE_DRIVER.finish(self,stage,hero) and stage.completed, "Recorrido completo 4-%d" % (index + 1)):
+	if not check(await _cross_extension(true) and await _move_to(GATE_DRIVER.approach_x(stage)) and await GATE_DRIVER.finish(self,stage,hero) and stage.completed, "Recorrido completo 4-%d" % (index + 1)):
 		return false
 	check(LevelProgress.new(path + ".json").is_completed(def.level_id), "Victoria persistente por ID")
 	check(stage.collected_keys.size() == 3 and stage.active_checkpoint_index == 1

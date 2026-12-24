@@ -3,7 +3,7 @@
   "tipo": "dinamica",
   "id": "hielo_expansion_v4",
   "nombre": "El camino al glaciar alto",
-  "estado": "propuesta",
+  "estado": "implementada",
   "fuentes": [
     {
       "ruta": "encargo: Ramón, 24/12/2026 17:55",
@@ -40,7 +40,7 @@
     },
     {
       "id": "campana_extension_v4",
-      "estado": "propuesta",
+      "estado": "implementada",
       "detalle": "Hook de capítulo posterior a antiguo final que traslada la puerta y los dos slots de farol con sus garantías de misión."
     }
   ],
@@ -52,7 +52,7 @@
   "aprendizaje": {
     "presentacion": "El paso tras la antigua meta conserva nieve inicial; se muestra la primera regla con lectura de terreno antes del peligro.",
     "practica": "4-1 combina pendiente y viento con trineos; 4-2 la caída de hielo, tapones y contrapesos; 4-3 fractura, alud breve y recepciones físicas.",
-    "combinacion": "Siete situaciones por aventura: escalonar exposición, práctica y combinaciones cortas hasta llegar al mismo portón trasladado, sin repetir una larga pista llana."
+    "combinacion": "Siete capítulos y 39 células físicas por aventura, tras calibración de las 35 células del estudio; sin pasillo gratuito."
   },
   "reglas": {
     "activacion": "Peso real sobre bandeja/costra, salto en labio con velocidad suficiente, golpe físico de tapón, aproximación visible a caída o viento rasante localizado; ningún efecto por cercanía abstracta.",
@@ -66,7 +66,10 @@
     "Recepción visible en normal/compacto; el tapón y la cubierta asentada no aparecen como plataformas falsas."
   ],
   "recompensa": "Conservar 74/80/86 piezas y los mismos identificadores persistentes; recolocar solo piezas comunes en decisiones opcionales del tramo por el hook raíz, nunca premios de pasos previos, secretos o llaves.",
-  "minutos_estimados": [1.75, 2.25],
+  "minutos_estimados": [
+    1.75,
+    2.25
+  ],
   "dificultad": "Objetivo activo de dos minutos por aventura adicional, no temporizador. Salto normal en huecos cortos, impulso/doble salto con rescate para huecos difíciles, y alternativas de paso sin espera forzada.",
   "persistencia": {
     "al_morir": "Conservar las tres llaves recogidas, colección y estados anteriores al farol. Rearmar mecanismos posteriores, devolver objetos perdidos y reconstruir apoyos de vuelta.",
@@ -86,11 +89,12 @@
       "Ruta real con fauna activa, contraataque, faroles, llaves, IDs y cierre, alcance de 24 aventuras y ocho jefes."
     ],
     "jugando": [
-      "Se documentarán tiempos reales de simulación, corazones, decisiones atravesadas y límites.",
+      "Se documentan tiempos reales de simulación, corazones, decisiones atravesadas y límites.",
       "No se ha realizado una prueba humana en un teléfono físico ni Windows."
     ],
     "evidencias": [
-      "docs/specs/gameplay/04-hielo-expansion-v4.md: base medida, planificación y criterios de aceptación; pendiente evidencia de implementación."
+      "docs/specs/gameplay/04-hielo-expansion-v4.md: estudio previo y ajuste de autoría tras cruce físico.",
+      "docs/pruebas/hielo-expansion-v4/RESULTADOS.md: resultados de física y recorrido real, más capturas."
     ]
   }
 }

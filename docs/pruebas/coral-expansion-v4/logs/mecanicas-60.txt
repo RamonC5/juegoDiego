@@ -1,0 +1,42 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK 2-1 dos cubiertas físicas nuevas
+OK 2-1 contrato de la ampliación
+OK 2-1 el contacto de pie cambia la cubierta 12.00px
+OK 2-1 traslado real de Diego sobre soporte emergido
+OK 2-1 casco no vuela ni se hunde sin transición
+OK 2-1 la pausa congela el apoyo
+OK 2-1 salto real libera carga y recupera apoyo
+OK 2-1 corriente pulsada nueva
+OK 2-1 origen focal de nado libre
+OK 2-1 marea modifica el campo físico -23.0..61.0
+OK 2-1 deriva real bajo agua, no desplazamiento de posición ni nado seco
+OK 2-1 rompiente/surgencia nueva y física
+OK 2-1 la cresta empuja por contacto
+OK 2-2 dos cubiertas físicas nuevas
+OK 2-2 contrato de la ampliación
+OK 2-2 el contacto de pie cambia la cubierta 55.00px
+OK 2-2 traslado real de Diego sobre soporte emergido
+OK 2-2 contrapesos responden en oposición 55.00 / -55.00
+OK 2-2 la pausa congela el apoyo
+OK 2-2 salto real libera carga y recupera apoyo
+OK 2-2 corriente pulsada nueva
+OK 2-2 origen focal de nado libre
+OK 2-2 marea modifica el campo físico -22.0..84.0
+OK 2-2 deriva real bajo agua, no desplazamiento de posición ni nado seco
+OK 2-2 polipasto nuevo presente y físico
+OK 2-2 polipasto transporta al pasajero realmente 95.00px
+OK 2-3 dos cubiertas físicas nuevas
+OK 2-3 contrato de la ampliación
+OK 2-3 el contacto de pie cambia la cubierta 11.96px
+OK 2-3 traslado real de Diego sobre soporte emergido
+OK 2-3 casco no vuela ni se hunde sin transición
+OK 2-3 la pausa congela el apoyo
+OK 2-3 salto real libera carga y recupera apoyo
+OK 2-3 corriente pulsada nueva
+OK 2-3 origen focal de nado libre
+OK 2-3 marea modifica el campo físico -86.0..42.0
+OK 2-3 deriva real bajo agua, no desplazamiento de posición ni nado seco
+OK 2-3 rompiente/surgencia nueva y física
+OK 2-3 surgencia mueve el nadador -86.00px/s
+CORAL V4 MECÁNICAS 39/39, fallos=0 · 60 Hz

@@ -34,7 +34,7 @@ Velocidad efectiva base estimada: 240, 197, 184 px/s. Suelo/cámara original con
 |---|---:|---:|---:|---:|---:|
 | 3-1 | 26000 | 73385 | 105–135 s | 78,2 s | 27–57 s |
 | 3-2 | 24500 | 71625 | 105–135 s | 73,6 s | 31–61 s |
-| 3-3 | 23700 | 70750 | 105–135 s | 71,2 s | 34–64 s |
+| 3-3 | 24500 | 71550 | 105–135 s | 73,6 s | 31–61 s |
 
 Los tiempos incluyen saltos coordinados, aproximarse a un disco, subir por ascensores y esquivar/derrotar fauna. No cuentan derrotas, pausa, teletransporte, cargar partida ni esperar parado artificialmente. Presupuesto local 120 s orientativo, no medición. La aceptación exige recorrido de principio a fin del añadido con controlador, sin usar cambios directos de posición ni suprimir mecanismos; distinguir prueba geométrica/física y fauna viva. Evaluar cuánto tarda además una partida humana posterior; no afirmar que se probó con un niño.
 
@@ -92,9 +92,9 @@ Fauna: las tres familias anteriores más Pilastrón, reservado para tramos con r
 | 9950–13350 | azotea_del_eclipse | Tres S con distinto recorrido, G de salida, premio elevado | 18 s |
 | 13350–16700 | doble_cabrestante | E y T en dos alturas, reintento sin reloj | 17 s |
 | 16700–20100 | vestibulo_del_equinoccio | P y sello T con orden visible por relieve, premio opcional | 18 s |
-| 20100–23700 | umbral_del_observatorio | R + S alternadas y claro final seguro ≥500 px | 14 s |
+| 20100–24500 | umbral_del_observatorio | R + S alternadas, dintel bajo/alto y claro final seguro ≥500 px | 14 s |
 
-Fauna: añade Solrueda sin excluir a Arcilón, Dunizco, Tablizo y Pilastrón. El aumento de dificultad viene de tomar decisiones, no de reducir el tiempo de reacción a un fotograma ni de inflar corazones. 10–14 encuentros añadidos por fase, de las familias ya autorizadas, con activación por proximidad, persecución V8 y techos alcanzables. Evitar fauna simultánea en el mismo ascensor o en claro de farol/portón. Reutilizar rosters y `spawn_index` únicos; metadatos de soporte real y patrulla restringida.
+Fauna: añade Solrueda sin excluir a Arcilón, Dunizco, Tablizo y Pilastrón. El aumento de dificultad viene de tomar decisiones, no de reducir el tiempo de reacción a un fotograma ni de inflar corazones. Hasta 10–14 encuentros como presupuesto inicial, ajustado tras la prueba viva (5–10 definitivos), de las familias ya autorizadas, con activación por proximidad, persecución V8 y techos alcanzables. Evitar fauna simultánea en el mismo ascensor o en claro de farol/portón. Reutilizar rosters y `spawn_index` únicos; metadatos de soporte real y patrulla restringida.
 
 ## 5. Acabado y aceptación
 
@@ -106,7 +106,7 @@ Fauna: añade Solrueda sin excluir a Arcilón, Dunizco, Tablizo y Pilastrón. El
 
 ## 6. Contrato de integración
 
-Módulo exclusivo `game/features/levels/biomes/solar_expansion_v4.gd`: `static func lengths() -> Array` devuelve [26000,24500,23700]; `static func install(stage:ForestStage,start_x:float,goal_x:float)->Dictionary` construye escenarios nuevos tras `stage.start()`, con definición de anchura y meta ya ampliada. Usa `campaign_extension.gd` para suelo, cornisa y fauna (registro exacto de colisión); no duplica instalaciones anteriores. Metadatos de salida: `rest:Array[Vector2]` sobre bancos seguros y `chapters:Array[Dictionary]` con id/start/end/mechanics/tests, y `reward:Vector2` en 3–6 capítulos. El integrador traslada piezas comunes no especiales sin variar ID. No se oculta el antiguo suelo, no se cambian las llaves existentes ni se pisa fauna de la ruta original. El portón/seguro de llegada y la cámara comparten el nuevo goal_x; el último tramo de 500 px no contiene enemigos ni mecanismos de daño. Los auxiliares y pruebas focales serán exclusivos de Ruinas.
+Módulo exclusivo `game/features/levels/biomes/solar_expansion_v4.gd`: `static func lengths() -> Array` devuelve [26000,24500,24500]; `static func install(stage:ForestStage,start_x:float,goal_x:float)->Dictionary` construye escenarios nuevos tras `stage.start()`, con definición de anchura y meta ya ampliada. Usa `campaign_extension.gd` para suelo, cornisa y fauna (registro exacto de colisión); no duplica instalaciones anteriores. Metadatos de salida: `rest:Array[Vector2]` sobre bancos seguros y `chapters:Array[Dictionary]` con id/start/end/mechanics/tests, y `reward:Vector2` en 3–6 capítulos. El integrador traslada piezas comunes no especiales sin variar ID. No se oculta el antiguo suelo, no se cambian las llaves existentes ni se pisa fauna de la ruta original. El portón/seguro de llegada y la cámara comparten el nuevo goal_x; el último tramo de 500 px no contiene enemigos ni mecanismos de daño. Los auxiliares y pruebas focales serán exclusivos de Ruinas.
 
 ## 7. Plano de ingeniería del añadido (antes del código)
 
@@ -124,17 +124,17 @@ Cada capítulo tiene dos secuencias situacionales, un tramo de entrada/salida y 
 | 3-2 · boca_de_la_cantera | S(1080,535,600→500) | A(2390,280,600→600) | ruina quebrada y paso bajo/alto |
 | 3-2 · vasos_del_desierto | G(440,540,600→410) | G(2040,480,570→445) | gran tolva y segunda corta, luz de tiro |
 | 3-2 · friso_movil | T(520,510,600→470) | E(2170,580,545→490) | torno horizontal ascendente, friso colgado |
-| 3-2 · cantera_rodante | R(440,960,545→545) | P(2390,260,600→600) | canal superior y prensa inferior |
+| 3-2 · cantera_rodante | R(440,960,545→545) | A(2050,200,600→600), P(2390,260,600→600) | canal superior, bóveda cortarrayos y prensa inferior |
 | 3-2 · nicho_del_escarabajo | A(570,330,600→600) | E(2010,650,565→465) | cornisa de exploración y galería elevada |
 | 3-2 · contrapesos_del_cauce | E(620,620,600→530) | T(2180,510,570→430) | pozos de contrapesos en sentido opuesto |
 | 3-2 · puerta_de_luz | P(550,250,600→600) | R(1800,900,600→600) | alternar presión y salto, claro final 900 px |
 | 3-3 · escalera_del_calendario | E(960,580,600→525) | T(2120,490,570→430) | ascensión de rueda solar |
-| 3-3 · camara_de_la_pesa | P(630,250,530→530) | P(2040,280,600→600) | dos prensas desfasadas, descansillo inferior |
-| 3-3 · conducto_del_sol | R(430,920,580→580) | T(2090,500,600→455) | refugio bajo y torno |
+| 3-3 · camara_de_la_pesa | P(630,250,530→530) | P(2040,280,600→600), A(2700,235,600→600) | dos prensas desfasadas, descansillo y bóveda de escape |
+| 3-3 · conducto_del_sol | R(430,920,580→580) | A(1640,210,600→600), T(2090,500,600→455) | refugio bajo, corte físico de línea de visión y torno |
 | 3-3 · azotea_del_eclipse | S(440,680,600→530) | G(2010,490,580→425) | tres piedras cedentes y salto a surtidor |
 | 3-3 · doble_cabrestante | E(440,690,600→515) | T(2010,510,550→410) | dos alturas ligadas y torno más exigente |
 | 3-3 · vestibulo_del_equinoccio | P(530,250,540→540) | P(2390,270,600→600) | primera prensa rítmica, última de disco |
-| 3-3 · umbral_del_observatorio | R(420,1050,600→600) | S(2180,520,555→520) | piedra y losa, despeje final 900 px |
+| 3-3 · umbral_del_observatorio | R(420,1050,600→600) | S(2180,520,555→520), A(3300,280,600→600) | piedra, losa y dintel, despeje final ≥600 px |
 
 Estas coordenadas son autoría, no medidas de juego: se ajustan tras pruebas reales de recepción, ritmo y legibilidad. El paso entre cotas presenta escalones de piedra o rampas de apoyo real, no un tramo rectangular de 2.000 px sin acción. Solo en entrada/salida, refugio o canal que requiere correr se supera una superficie horizontal de 500 px. Cada premio nuevo posicionado (misma ID histórica) se coloca sobre una cornisa accesible y fuera de la línea normal de pies; por capítulo no duplicar el número de premios.
 
@@ -158,7 +158,7 @@ Por eso no diseñar un aterrizaje obligatorio en subida de 220 px, aun cuando un
 
 Los encuentros de fauna grande del añadido tendrán una vasija de barro existente (catálogo de proyectiles del juego, índice 3) en un banco firme anterior, con reposición y límite de recuperación normales. También en uno o dos patios con fauna pequeña para permitir resolver por salto o lanzamiento. No añaden moneda ni llave; no se exige recogerlas para activar mecanismos. El disco, el peso, la arena y las prensas sustituyen cualquier tentación de repetir dianas de Bosque; el jugador usa los verbos existentes (saltar, agacharse, transportar/lanzar), sin instrucciones extra en el recorrido.
 
-Segundo contraste de ritmo antes de implementar: sobre la marcha ideal en horizontal, el modelo de esfuerzo añade aproximadamente G +2,8 s, S +1,2, T +1,9, P +1,7, R +1,0, E +2,4, A +1,6; reserva además ~8 s de escalones y ~7 de esquivas/decisiones de combate por aventura. Aplicado al plano anterior da 116,8 / 115,0 / 110,7 s. Es una estimación sensible a los ciclos y habilidad, no tiempo de juego comprobado. No se impone el intervalo con esperas artificiales; podrá modificarse longitud, orden o cantidad de situaciones si una medición de partida razonable queda fuera del margen.
+Segundo contraste de ritmo antes de implementar: sobre la marcha ideal en horizontal, el modelo de esfuerzo añade aproximadamente G +2,8 s, S +1,2, T +1,9, P +1,7, R +1,0, E +2,4, A +1,6; reserva además ~8 s de escalones y ~7 de esquivas/decisiones de combate por aventura. Aplicado al plano previo a los ajustes de prueba (3-3 de 23700 px, sin las tres bóvedas adicionales) daba 116,8 / 115,0 / 110,7 s. Es una estimación sensible a los ciclos y habilidad, no tiempo de juego comprobado. No se impone el intervalo con esperas artificiales; podrá modificarse longitud, orden o cantidad de situaciones si una medición de partida razonable queda fuera del margen.
 
 Sonda previa temporal sobre la escena 3-1 original, contactos táctiles reales, fauna aislada únicamente para medir cinemática, carrera 330 px/s: a 30 Hz/640×360 se observa salto simple de 124,7 px de alto / 264,0 de alcance en firme, doble pulsando cerca del ápice 215,6 / 429,0; a 60 Hz/1280×720 simple 130,3 / 264,0, doble 227,4 / 423,5. Al agacharse la cápsula mide 58 px y marcha 90 px/s. Se observó que el arrastre fijo de 49 px del conductor histórico producía sólo 253 px/s en 1280×720; se calibró la distancia del gesto a las dimensiones reales de los controles (`_travel`, `_dead_zone`), no se modificó física ni entrada virtual. Esta comprobación de base respalda los vanos altos y la abertura de 65–69 px de los dinteles. La prueba de duración V4 reproducirá el gesto correctamente dimensionado y distinguirá si realmente se corre, no confundirá un error de driver con mayor duración del diseño.
 
@@ -169,3 +169,19 @@ Inspección de atlas de arte original: `mural.webp` ya contiene arco abierto con
 Instanciar el catálogo real de la aventura, colocar el punto de inicio focal una sola vez en la antigua orilla firme (antes de x inicial) y después no escribir nunca la posición de Diego. Medir ticks de 30/60 con controles táctiles: desplazamiento escalado según área del HUD, Salto desde botón, agacharse con arrastre abajo, acción de vasija si se usa. Avanzar por orillas auténticas (subida con salto; espera de caída física en bajada); embarcar en losa usando cota/posición observada, no la de destino; comprobar `carries` real, llegar a otra losa/salida y volver a banco. En T mantener agacharse sobre cuerpo real hasta que alcance salida; no invocar el estado de mecanismo. En G/E calcular relación de cota, no saltar a un destino imposible. En P esperar su apertura por ciclo o pisar disco real, y comparar forma física de hoja; no cambiar `open_progress`. En R saltar cuando la roca se aproxima, y en sonda independiente verificar que una colisión visible de su cuerpo causa el daño normal. En A demostrar agachado bajo dintel o subida sobre su apoyo verdadero. Registrar tiempo y salud por capítulo, andadura/reintentos, contacto con apoyos y recepción; parar ante fallo, no recolocar para salir. Llegar desde el añadido hasta el banco del portón; la comprobación de insertar todas las llaves históricas se hace en prueba común de misión (la sonda focal no se fabrica las llaves). La prueba continua histórica tiene expectativas antiguas de faroles/portón: si se usa, adaptar el conductor al mapa V4, no informar como verde si se detiene por el mapa nuevo.
 
 Captura previa de referencia en Godot Compatibility/OpenGL, 1280×720, pie real en (47095,600), 3-1: el portón anterior está en el patio exterior tras la última galería; la cenefa tallada continúa hasta el límite. Por tanto el anexo comienza con patio abierto, no coloca una pared nueva directamente pegada a la antigua falsa entrada ni reproduce el cartel/portón al comienzo. Conservar ese material al comparar el mismo punto anterior después del traslado, y revisar además una vista del pozo y del torno en acción.
+
+## 8. Ajustes de aceptación derivados de los recorridos vivos
+
+La primera pasada con fauna viva mostró que un enemigo aéreo sobre una recepción necesaria podía interrumpir varios embarques y, a 60 Hz en 3-2/3-3, perseguir hasta causar derrota. No se modificó ni la velocidad V8 ni el daño. Se separó el nacimiento de fauna de estribos obligatorios (300 px de margen inicial; 180 px de otras trampas), se ordenaron los encuentros por bancos disponibles y se añadieron dinteles de sillería con altura superior 175 px y abertura inferior 65 px en cantera, cámara y conducto. Su cuerpo bloquea físicamente la línea de visión, no una prohibición artificial de perseguir. Diego elige cruzar agachado o subir con doble salto. La roca conserva daño en todo su trayecto, con retén de la tolva para no emerger dentro de Diego. El observatorio ganó una última maniobra de dintel y 800 px (3-3 pasa de 23700 a 24500), por quedar inicialmente bajo el objetivo técnico de tiempo sin fauna.
+
+Pruebas finales con fauna activa, seis recorridos continuos desde la orilla antigua al banco del portón, sin recolocar a Diego durante ellos:
+
+| Nivel | 30 Hz/640×360 espejo | Salud | 60 Hz/1280×720 | Salud | Contactos de losa | Fuera de encuadre |
+|---|---:|---:|---:|---:|---:|---:|
+| 3-1 | 113,60 s | 1/3 | 113,30 s | 1/3 | 13 por ruta | 0 |
+| 3-2 | 110,77 s | 2/3 | 112,38 s | 1/3 | 12 por ruta | 0 |
+| 3-3 | 114,63 s | 3/3 | 115,72 s | 3/3 | 13 por ruta | 0 |
+
+Son segundos simulados con mandos táctiles, no medición humana; incluyen daños normales y reacciones sin máscaras alteradas. Las colocaciones focales iniciales son anteriores al anexo; el inventario histórico, llave y cruce final se auditan además con la prueba común de campaña. Evidencia: `tools/tests/test_ruins_expansion_v4.gd` y `docs/pruebas/ruinas-expansion-v4/RESULTADOS.md`.
+
+Inventario final de las escenas cargadas: 37/31/27 enemigos normales (10/10/5 encuentros nuevos), soporte móvil total 15/21/23 y 74/80/86 piezas. La menor densidad de fauna añadida en 3-3 responde a la observación: sus 15 maniobras, varias de espera sobre apoyo y prensa, son ya más exigentes; no se coloca otra criatura en la recepción para cumplir una cuota. Conserva las cinco familias históricas y sus ataques en el recorrido completo. Cuatro recompensas comunes reubicadas por aventura con mismo ID, dos faroles en x25360 y x48005/47745/47670 respectivamente.

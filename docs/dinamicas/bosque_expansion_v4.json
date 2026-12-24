@@ -3,7 +3,7 @@
   "tipo": "dinamica",
   "id": "bosque_expansion_v4",
   "nombre": "El bosque vivo: raíces, balanceo y troncos guiados",
-  "estado": "propuesta",
+  "estado": "implementada",
   "fuentes": [
     {
       "ruta": "encargo: Ramón, ampliar cada fase aproximadamente dos minutos",
@@ -55,7 +55,7 @@
     },
     {
       "id": "brotes_y_troncos_v4",
-      "estado": "propuesta",
+      "estado": "implementada",
       "detalle": "Soportes dinámicos de pulso, peso, guía, flexión y contrapeso en la nueva prolongación."
     }
   ],
@@ -99,18 +99,20 @@
   },
   "validacion": {
     "funcional": [
-      "Pendiente implementar y verificar 21 capítulos y duración activa 105–135 s por fase mediante física real.",
-      "Conservar coleccionables, IDs y tres llaves; comprobar dos únicos faroles, puerta desplazada, cámara/progreso y ruta de recuperación por ambos sentidos.",
-      "Probar fauna viva de las familias 3/4/5, montura por Acción real, pausa y retorno, 30/60 normal/compacto."
+      "21 capítulos; 48/48 a 60 normal y 30 compacto en travesía física sin recolocar, fauna aislada para cronometrar. 126,317/130,750/120,817 s y 125,733/130,233/120,033 s; dos troncos guiados transportan realmente a Diego en cada fase.",
+      "111/111 a 60 normal y 30 compacto de mecanismos: pulso, balance, presión, flexión, tracción guiada, pausa, salida, liana desde fondo, rescate a ambas orillas y respawn; Ramón por Acción, cruce y regreso.",
+      "Bosque mantiene tres llaves, dos faroles, 74/80/86 opcionales, 3/4/5 familias. Añade 14/16/17 ejemplares de esas familias. Puerta antigua transitable sin victoria.",
+      "Fauna viva 27/27 a 30 compacto: primer capítulo de cada fase con 3 vidas, persecución y golpe real 3→2, otra plaza permite saltar para cancelar el ataque sin daño."
     ],
     "jugando": [
-      "Estudio V3 de referencia: 45/45, seis recorridos de 12,18–20,32 s; no prueba de las nuevas escenas.",
-      "Diagnóstico de montaje y salto a 30/60 con controles reales; no valida la ampliación. Partida de estreno y Android físico pendientes."
+      "Recorridos físicos cronometrados con fauna aislada; muestra viva del primer capítulo de cada fase. No equivale a partida humana completa ni prueba de un niño de diez años.",
+      "Pendientes rendimiento físico en Android, partida humana, y verificación integral común de todos los biomas; no se afirma una tasa de FPS móvil."
     ],
     "evidencias": [
       "docs/specs/gameplay/01-bosque-expansion-v4.md",
-      "tools/tests/test_forest_long_canopy.gd",
-      "tools/tests/test_forest_mount_integration.gd"
+      "docs/pruebas/campana-expansion-v4/bosque/RESULTADOS.md",
+      "tools/tests/test_forest_expansion_v4.gd",
+      "tools/tests/capture_forest_expansion_v4.gd"
     ]
   }
 }

@@ -73,7 +73,11 @@ func _run()->void:
 		var breaches:=0
 		var breach_volumes: Dictionary = {}
 		var giants:=0
+		var ext:Dictionary=stage.get_meta(&"campaign_expansion_v4",{})
 		var threshold:=stage.DEFINITION.spawn.x+(stage.DEFINITION.goal.x-stage.DEFINITION.spawn.x)*.2
+		var old_threshold:float=threshold
+		if not ext.is_empty():
+			old_threshold=stage.DEFINITION.spawn.x+(Vector2(ext.old_goal).x-stage.DEFINITION.spawn.x)*.2
 		for enemy:ForestEnemy in stage.enemies:
 			var kind:=enemy.kind
 			census[kind]=int(census.get(kind,0))+1
@@ -104,7 +108,10 @@ func _run()->void:
 				if enemy._height>=100.0:
 					giants+=1
 			if (phase==2 and kind=="erifaro") or (phase==3 and kind=="tintapop"):
-				_check(enemy.patrol.x-float(native.design.reach)>=threshold,label+" ni el alcance nuevo empieza antes del 20%")
+				# Las plazas V9/V2 conservan la introducción de su aventura
+				# original; no reproyectar el 20% después de añadir capítulos.
+				var gate:float=old_threshold if not ext.is_empty() and enemy.spawn_index<int(ext.old_enemy_count) else threshold
+				_check(enemy.patrol.x-float(native.design.reach)>=gate,label+" ni el alcance nuevo empieza antes del 20% de su autoría")
 		for hunter in stage.hunters:
 			pred_count[hunter.kind]=int(pred_count.get(hunter.kind,0))+1
 			var label:="%s %s %.0f"%[id,hunter.kind,hunter.position.x]
@@ -121,10 +128,19 @@ func _run()->void:
 			for kind:String in census:
 				if kind!=newcomer:
 					_check(int(census[newcomer])>int(census[kind]),id+" predominio real de "+newcomer+" sobre "+kind)
+		# Delta explícita: cuatro guardias de las dos bifurcaciones V2,
+		# más los índices adicionales declarados por Costa V4.
+		var forks:Array=[4,0,0,0,0] if phase==1 else [3,0,0,1,0] if phase==2 else [2,0,0,2,0]
+		var additions:Array=[[3,3,2,0,0],[2,2,2,4,0],[1,1,2,2,4]][phase-1]
 		for i in 5:
-			_check(int(census.get(SITES.SPECIES[i],0))==int(SITES.CENSUS[phase-1][i]),id+" censo preservado "+str(SITES.SPECIES[i]))
+			var wanted:int=int(SITES.CENSUS[phase-1][i])+int(forks[i])+(int(additions[i]) if not ext.is_empty() else 0)
+			_check(int(census.get(SITES.SPECIES[i],0))==wanted,id+" censo V9 + V2 + V4 "+str(SITES.SPECIES[i]))
+		var added_hunters:Array=stage.get_meta(&"coral_expansion_v4_hunters",[])
+		_check(added_hunters.size()<=1 and added_hunters.all(func(row:Dictionary)->bool:return (phase==2 and row.kind=="jelly") or (phase==3 and row.kind=="shark")),
+			id+" no introduce otro tipo de depredador")
 		for kind:String in SITES.HUNTERS[phase-1]:
-			_check(int(pred_count.get(kind,0))==int(SITES.HUNTERS[phase-1][kind]),id+" predadores "+kind)
+			var amount:=added_hunters.filter(func(row:Dictionary)->bool:return row.kind==kind).size()
+			_check(int(pred_count.get(kind,0))==int(SITES.HUNTERS[phase-1][kind])+amount,id+" predadores "+kind)
 		if phase==2:_check(giants==1,id+" pinza gigante preservada")
 		print("CORAL_V9_FAUNA ",phase," fauna=",census," predadores=",pred_count," superficie=",surfaces," buceo=",dives," rompientes=",breaches," gigantes=",giants," refugios=",stage.shelters.size()," carga_ms=",Time.get_ticks_msec()-before)
 		await CLEANUP.retire_scene(self,game)

@@ -43,6 +43,8 @@ func setup(value: ForestStage) -> bool:
 		push_error("Perfil de orientación ausente: "+id)
 		return false
 	profile=data
+	if value.has_meta(&"campaign_expansion_v4"):
+		profile=_expanded_profile(value,profile)
 	if str(profile.get("level_id",""))!=id:
 		return false
 	var graph=CORRIDOR.new()
@@ -70,6 +72,63 @@ func setup(value: ForestStage) -> bool:
 	_sync_semantics()
 	_publish()
 	return true
+
+
+## Conservar los cortes de autoría anteriores. El nuevo final y los dos
+## faroles dividen esos cortes y los capítulos nuevos en tres secciones.
+## El grafo sigue siendo de orientación: no crea apoyos ni colisiones.
+func _expanded_profile(level:ForestStage, base:Dictionary)->Dictionary:
+	var expansion:Dictionary=level.get_meta(&"campaign_expansion_v4")
+	var checkpoints:=level.checkpoint_positions()
+	var actual: Array[Vector2]=[level.DEFINITION.spawn,checkpoints[0],checkpoints[1],level.DEFINITION.goal]
+	var result:=base.duplicate(true)
+	result["anchors"]=actual.map(func(p:Vector2):return [p.x,p.y])
+	var authored:Array[Dictionary]=[]
+	var cursor:=actual[0].x
+	var region:=0
+	for previous:Dictionary in base.get("segments",[]):
+		var bounds:Array=previous.bounds
+		var ending:=minf(float(bounds[1]),float(expansion.start))
+		if ending>cursor+0.01:
+			authored.append({"left":cursor,"right":ending,"region":int(previous.region),"name":str(previous.name)})
+			cursor=ending
+			region=maxi(region,int(previous.region)+1)
+	for chapter:Dictionary in expansion.get("chapters",[]):
+		var a:Variant=chapter.get("start",cursor)
+		var b:Variant=chapter.get("end",actual[3].x)
+		var left:float=a.x if a is Vector2 else float(a)
+		var right:float=b.x if b is Vector2 else float(b)
+		left=clampf(left,cursor,actual[3].x)
+		right=clampf(right,left,actual[3].x)
+		if left>cursor+0.01:
+			authored.append({"left":cursor,"right":left,"region":region,"name":"Enlace de aventura"})
+			cursor=left
+			region+=1
+		if right>cursor+0.01:
+			authored.append({"left":cursor,"right":right,"region":region,
+				"name":str(chapter.get("name",str(chapter.get("id","Expedición")).replace("_"," ").capitalize()))})
+			cursor=right
+			region+=1
+	if cursor<actual[3].x-0.01:
+		authored.append({"left":cursor,"right":actual[3].x,"region":region,"name":"Portón final"})
+	var segments:Array[Dictionary]=[]
+	for row in authored:
+		var cuts:Array[float]=[row.left,row.right]
+		for checkpoint in checkpoints:
+			if checkpoint.x>row.left+0.001 and checkpoint.x<row.right-0.001:
+				cuts.append(checkpoint.x)
+		cuts.sort()
+		for i in range(cuts.size()-1):
+			var left:=cuts[i]
+			var right:=cuts[i+1]
+			var section:=int(left>=checkpoints[0].x)+int(left>=checkpoints[1].x)
+			segments.append({"id":segments.size(),"region":row.region,"name":row.name,
+				"bounds":[left,right],"section":section,"links":[]})
+	for i in segments.size():
+		if i>0:segments[i].links.append(i-1)
+		if i+1<segments.size():segments[i].links.append(i+1)
+	result["segments"]=segments
+	return result
 
 
 func _checkpoint_reached() -> void:

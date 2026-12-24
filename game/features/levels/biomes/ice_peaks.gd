@@ -31,6 +31,7 @@ var regions: Array[Rect2] = []
 var snow_bays: Array[Rect2] = []
 var forks: Array[GLACIAL_FORK] = []
 var high_pass: HIGH_PASS
+var expansion: Node2D
 var bank: ICE_BANK
 var descents: Array[DESCENT] = []
 var alcoves: Array[ALCOVE] = []
@@ -280,6 +281,10 @@ func _install_choice_crest() -> void:
 
 
 func camera_floor(feet: Vector2, viewport_height := 720.0) -> float:
+	if is_instance_valid(expansion):
+		var floor: float = expansion.camera_floor(feet, viewport_height)
+		if is_finite(floor):
+			return floor
 	# En 4-2 la altura normal ya muestra el nicho. Solo un lienzo
 	# compacto necesita ver su apoyo antes de decidir si bajar.
 	var weight := _shelter_camera_weight(feet)
@@ -321,6 +326,8 @@ func _shelter_camera_weight(feet: Vector2) -> float:
 
 func _boost_descent_jump() -> void:
 	if is_instance_valid(_hero):
+		if is_instance_valid(expansion):
+			expansion.boost_jump(_hero)
 		if choice_crest != null:
 			choice_crest.boost_jump(_hero)
 		for descent in descents:
@@ -374,6 +381,8 @@ func _physics_process(delta: float) -> void:
 	player.ice_rink_active = sliding
 	if sliding and player.controls.enabled:
 		bank.accelerate_descent(player, delta)
+		if is_instance_valid(expansion):
+			expansion.accelerate(player, delta)
 		if high_pass != null:
 			high_pass.accelerate(player, delta)
 		for fork in forks:
@@ -412,6 +421,8 @@ func _region_at(feet: Vector2) -> bool:
 	if snow_at(feet):
 		return false
 	var world_feet := stage.to_global(feet)
+	if is_instance_valid(expansion) and expansion.ice_at(feet):
+		return true
 	if high_pass != null and high_pass.slope_at(world_feet) != Vector2.INF:
 		return true
 	for fork in forks:

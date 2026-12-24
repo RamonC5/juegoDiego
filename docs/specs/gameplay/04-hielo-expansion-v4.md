@@ -239,3 +239,21 @@ Verificación aritmética de la matriz vertical: al interpolar linealmente las c
 ### Coste de recursos y límites de escenario
 
 Los tres finales quedarían en X58790/59310/62630 aproximadamente; la cámara se limitará al ancho nuevo por el instalador común antes de construirla. La precisión espacial 2D restante es sobrada para márgenes habituales de colisión, pero se probarán las últimas celdas, no solo el inicio. La cota máxima de recepción Y845 mantiene margen 135 px frente al límite de caída Y980. El conjunto de sprites nuevos reutiliza texturas cargadas de entorno Cumbres (gruta 1260×465, transbordador 390×212, pilar 376×768, carámbano 170×312) y objeto existente (bloque de hielo 1254×1254); no hay nueva hoja de gran tamaño por célula ni texturas clonadas. Componer dibujo estático por sectores y mecanismos de proximidad evita aumentar trabajo por fotograma proporcionalmente a toda la longitud nueva. Estos datos de dimensiones son de la base; solo medición real posterior podrá acreditar un rendimiento.
+
+## 10. Ajuste de autoría tras cruce real (V4 entregable)
+
+Las tablas de §§3–8 son el plano del estudio previo (no se reescriben como evidencia a posteriori). El primer paso por las 35 células reveló tres diferencias que el cálculo no podía anticipar:
+
+1. Una costura de banco rectangular con perfil unidireccional podía parar a Diego o dejarlo penetrar bajo el suelo tras un golpe. Se unifica el soporte de pendiente en un polígono sólido cerrado que coincide con el perfil superior y la masa de hielo. El material original de estratos se prolonga por toda la curva y el pie sigue la superficie, no una arista geométrica dibujada sin soporte.
+2. Una vez eliminados esos atascos, los tres cruces vivos de 35 células quedaron en **102,80 / 101,07 / 101,93 s**. En lugar de frenar al jugador o alargar un pasillo, se añadieron cuatro situaciones activas por aventura. Son 39 células, siete capítulos y un claro final de 600 px. Las longitudes definitivas de lengths() son **38800, 37200, 39350**. Los comienzos y cotas interpoladas se regeneran desde la matriz completa de ice_expansion_v4.gd.
+3. La primera posición de aviso de placa/alud daba al jugador rápido tiempo de pasar por delante antes del contacto. La masa ahora entra desde la salida del banco, avisa al acercarse y recorre una trayectoria opuesta legible. La prueba física sin esquiva verifica pérdida de un corazón por contacto visible; nunca es daño por volumen invisible ni por fuera de pantalla.
+
+| Fase | Células nuevas (inserción sobre §8) | Longitud definitiva |
+| --- | --- | ---: |
+| 4-1 | A contrapeso 1100 tras brisa; B viento alterno 1050 tras contrapeso; D labio 950 antes del hueco; G trineo 1200 antes de último banco | 38800 |
+| 4-2 | A aguja 950 tras hueco; C tapón 1050 antes del refugio; E trineo 1050 antes de viento; G contrapeso 1150 tras el anterior | 37200 |
+| 4-3 | A costra 1000 al finalizar; B alud 1150 antes del labio; D labio 1050 tras trineo; G contrapeso 1150 antes de la transición | 39350 |
+
+Las cuatro nieves anteriores, los encuentros históricos de las bifurcaciones, los IDs, tres llaves, dos faroles y siete capítulos se mantienen. El nuevo labio conserva el criterio de contacto/velocidad, con tolerancia vertical correspondiente al relieve de su rampa (no al y del último px). Se demuestra la salida a 610 px/s al pulsar salto sobre la rampa y recibir físicamente al otro lado. El impulso no altera el salto ordinario.
+
+Pruebas reproducibles y alcance: [RESULTADOS](../../pruebas/hielo-expansion-v4/RESULTADOS.md). El diagnóstico de tiempos prepara el comienzo del añadido y no recoloca durante el cruce; se distingue del conductor de campaña que empieza en el primer apoyo de la fase, consigue las tres llaves, atraviesa el añadido y acciona el portón con los mandos existentes.

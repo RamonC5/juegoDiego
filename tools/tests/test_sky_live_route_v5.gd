@@ -158,6 +158,11 @@ func _run() -> void:
 				_check(low_visits == forks.size() and low_visits >= 2 and flight_ratio < 0.40, id + ": todas las alternativas terrestres y menos tiempo de vuelo")
 			else:
 				_check(flight_ratio >= 0.35 and flight_ratio <= 0.45, id + ": objetivo 40% vuelo/60% plataforma (±5 puntos)")
+				if stage.has_meta(&"campaign_expansion_v4"):
+					var baseline:float=([143.9,229.5,166.4] if tick_rate==30 else [144.8,228.7,165.5])[n-1]
+					var added:float=stage.seconds-baseline
+					print("CIELO V4 "+id+" ampliación=%.2fs"%added)
+					_check(added>=105.0 and added<=135.0,id+" duración ampliada 105–135s frente a base")
 		await AUDIO.flush(self)
 		current_scene = null
 		game.queue_free()
@@ -179,6 +184,15 @@ func _walk(at: float) -> bool:
 		_guide(at)
 		if hero.is_on_floor():
 			var direction := signf(at - hero.position.x)
+			var expansion:Dictionary=stage.get_meta(&"campaign_expansion_v4",{})
+			if hero.position.x>=float(expansion.get("start",INF))-15 and absf(at-hero.position.x)>90:
+				var ahead:=hero.position+Vector2(direction*83.0,-6.0)
+				var query:=PhysicsRayQueryParameters2D.create(ahead,ahead+Vector2(0,112),1,[hero.get_rid()])
+				var hit:=stage.get_world_2d().direct_space_state.intersect_ray(query)
+				var wall:=PhysicsRayQueryParameters2D.create(hero.position-Vector2(0,52),hero.position+Vector2(direction*49,-52),1,[hero.get_rid()])
+				var ankle:=PhysicsRayQueryParameters2D.create(hero.position-Vector2(0,3),hero.position+Vector2(direction*49,-3),1,[hero.get_rid()])
+				if hit.is_empty() or hit.position.y>hero.position.y+39.0 or not stage.get_world_2d().direct_space_state.intersect_ray(wall).is_empty() or not stage.get_world_2d().direct_space_state.intersect_ray(ankle).is_empty():
+					hero.controls.request_tap_jump()
 			for foe in stage.enemies:
 				if not is_instance_valid(foe) or not foe.active or not foe._point_visible(foe._source()):
 					continue
@@ -186,6 +200,10 @@ func _walk(at: float) -> bool:
 				if direction * gap.x > 0.0 and absf(gap.x) < 154.0 and absf(gap.y) < 88.0 and absf(at - hero.position.x) > 40.0:
 					hero.controls.request_tap_jump()
 					break
+		if not hero.is_on_floor() and hero.is_on_wall() and hero.jumps_used==1 and hero.velocity.y>-100.0 and absf(at-hero.position.x)>90:
+			var expansion:Dictionary=stage.get_meta(&"campaign_expansion_v4",{})
+			if hero.position.x>=float(expansion.get("start",INF)):
+				hero.controls.request_tap_jump()
 		await _step(1)
 		if absf(hero.position.x - at) < 9 and (hero.is_on_floor() or stage.completed):
 			hero.controls.set_virtual_axis(0)

@@ -94,12 +94,19 @@ func _run_route(d: ForestLevelDefinition) -> bool:
 			return false
 	var crossings_seen := 0
 	var keys_seen := 0
+	var extension:Dictionary=stage.get_meta(&"campaign_expansion_v4",{})
+	var old_width:float=float(extension.get("start",d.width))
 	for i in d.region_starts.size():
 		var start: float = d.region_starts[i].x
-		var end: float = d.region_starts[i + 1].x if i + 1 < d.region_starts.size() else d.width
-		if i in [4, 8, 12]:
-			if not check(await _move_to(start + 187) and stage.active_checkpoint_index == {4: 0, 8: 1, 12: 1}[i]
-					and hero.health == 2, "Farol %d sin curación" % (i / 4)):
+		if start>=old_width-0.01:
+			break
+		var end: float = minf(old_width,d.region_starts[i + 1].x if i + 1 < d.region_starts.size() else d.width)
+		if i in [4,8,12]:
+			var expected:=-1
+			for c in stage.checkpoint_positions().size():
+				if stage.checkpoint_positions()[c].x<=start+187:expected=c
+			if not check(await _move_to(start+187) and stage.active_checkpoint_index==expected and hero.health==2,
+					"Claro histórico %d, farol real si corresponde"%(i/4)):
 				return false
 		var crossings: Array = stage.get_meta(&"obsidian_pressure_crossings", []).duplicate()
 		crossings.sort_custom(func(a: ObsidianVolcano, b: ObsidianVolcano): return a.left_bank < b.left_bank)
@@ -149,9 +156,85 @@ func _run_route(d: ForestLevelDefinition) -> bool:
 				return false
 			if not check(not stage.exit_door.is_open and stage.exit_door.get("inserted_slots").is_empty(), "Puerta cerrada hasta tres inserciones"):
 				return false
-	return check(crossings_seen == [4, 6, 7][d.level_number - 1] and hero.health == 2,
-			"Todos los cruces controlados superados sin daño") \
-		and await _move_to(GATE_DRIVER.approach_x(stage)) and await GATE_DRIVER.finish(self,stage,hero) and stage.completed
+	if not check(crossings_seen == [4,6,7][d.level_number-1] and hero.health==2,
+			"Todos los cruces históricos superados sin daño"):
+		return false
+	if not extension.is_empty():
+		if not await _move_to(old_width+50):
+			return false
+		var added_start:=stage.seconds
+		for chapter:Dictionary in extension.chapters:
+			if not check(await _cross_expansion_chapter(chapter),"Capítulo V4 "+str(chapter.name)):
+				return false
+		var added:=stage.seconds-added_start
+		print("VOLCAN V4 ",d.level_number," tiempo activo=%.2f"%added," salud=",hero.health)
+		if not check(added>=105.0 and added<=135.0,"Ampliación +105–135s simulados"):
+			return false
+	return await _move_to(GATE_DRIVER.approach_x(stage)) and await GATE_DRIVER.finish(self,stage,hero) and stage.completed
+
+
+func _cross_expansion_chapter(chapter:Dictionary)->bool:
+	var crossing:Node2D=chapter.crossing
+	var gaps:Array=chapter.small_gaps
+	var first:Vector2=gaps[0]
+	var start_y:float=stage.DEFINITION.ground_sections.filter(func(r:Rect2):return r.position.x==first.y)[0].position.y
+	if not await _move_to(first.x-26) or not await _jump_landing(Vector2(first.y+57,start_y)):
+		return false
+	if start_y>600:
+		if not await _move_to(crossing.left_bank-316) or not await _jump_landing(Vector2(crossing.left_bank-220,600)):
+			return false
+	if not await _move_to(crossing.left_bank-32):
+		return false
+	var profile:StringName=crossing.profile
+	var decks:Array[Rect2]=crossing.decks
+	if profile==&"carrier" and is_instance_valid(crossing.carriage):
+		var body:ForestMovingPlatform=crossing.carriage
+		if not await _jump_landing(body.position,body):
+			return false
+		for i in 300:
+			hero.controls.set_virtual_axis(0)
+			await physics_frame
+			if hero.dead or hero.health<2:return false
+			if body.position.distance_to(body.definition.end_position)<18:break
+		if not await _jump_landing(Vector2(crossing.right_bank+75,600)):
+			return false
+	elif profile in [&"balance",&"break"]:
+		if not await _jump_landing(Vector2(decks[0].get_center().x,decks[0].position.y)):
+			return false
+		var bridge:Node2D=crossing.bridge_route
+		var body:AnimatableBody2D=bridge.deck_body
+		if not await _jump_landing(bridge.surface_point(-76),body):
+			return false
+		if not await _advance_on_bridge(body,bridge.position.x+43):
+			return false
+		if not await _jump_landing(Vector2(decks[-1].get_center().x,decks[-1].position.y)):
+			return false
+		if not await _jump_landing(Vector2(crossing.right_bank+55,600)):
+			return false
+	else:
+		var usable:Array[Rect2]=[]
+		for deck in decks:
+			if profile==&"tide" and deck.position.y>650:continue
+			usable.append(deck)
+		for deck in usable:
+			if not await _jump_landing(Vector2(deck.get_center().x,deck.position.y)):
+				return false
+			if deck==usable[0] and profile in [&"steam",&"linked"] and not crossing.pistons.is_empty():
+				var piston:AnimatableBody2D=crossing.pistons[0]
+				var initial_y:=piston.position.y
+				if not await _jump_landing(piston.position,piston):return false
+				for tick in 80:
+					await physics_frame
+					if hero.dead or hero.health<2:return false
+					if piston.position.y<initial_y-90:break
+				if not check(piston.position.y<initial_y-85 and hero.is_on_floor(),"Prensa V4 por peso transporta en contacto"):return false
+		if not await _jump_landing(Vector2(crossing.right_bank+55,600)):
+			return false
+	for tail:Vector2 in gaps.slice(1):
+		if not await _move_to(tail.x-26) or not await _jump_landing(Vector2(tail.y+60,600)):
+			return false
+	var end:Vector2=chapter.end
+	return await _move_to(minf(end.x-80,stage.DEFINITION.goal.x-235))
 
 
 func _cross_pressure(crossing: ObsidianVolcano, route_mode: int) -> bool:

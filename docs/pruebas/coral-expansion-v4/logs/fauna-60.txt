@@ -1,0 +1,6 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CORAL_V9_FAUNA 1 fauna={ "pinzamarea": 40, "rayaleta": 10, "brincamar": 11 } predadores={ "sword": 8 } superficie=34 buceo=20 rompientes=7 gigantes=0 refugios=7 carga_ms=856
+CORAL_V9_FAUNA 2 fauna={ "pinzamarea": 19, "rayaleta": 6, "erifaro": 25, "brincamar": 6 } predadores={ "sword": 2, "eel": 5, "jelly": 6 } superficie=37 buceo=16 rompientes=3 gigantes=1 refugios=5 carga_ms=435
+CORAL_V9_FAUNA 3 fauna={ "erifaro": 14, "pinzamarea": 11, "rayaleta": 7, "brincamar": 5, "tintapop": 16 } predadores={ "shark": 5, "sword": 1, "eel": 2, "jelly": 2 } superficie=21 buceo=28 rompientes=4 gigantes=0 refugios=6 carga_ms=294
+CORAL V9 FAUNA: 826 comprobaciones, 0 fallos · 60

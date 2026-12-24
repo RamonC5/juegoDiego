@@ -217,3 +217,7 @@ lineal x/meta y se corrigió el recorte histórico de pies y botones en
 lienzo compacto sin cambiar zoom ni física. Arte 0.45 reutilizado con
 formas propias; aprobación explícita de Ramón. Resultados y mediciones
 de host, exportación de datos y limitaciones quedan registrados.
+
+## 24/12 · Ampliación de las 24 aventuras por bioma (V4)
+
+Estudio documentado previo de más de media hora y [ocho specs por bioma](specs/gameplay/expansion-campana-v4.md). Mantener los atlas, materiales y personajes de la remasterización 0.45, añadir mecanismos físicamente anclados y dinámicas propias, no recortes de mapas ni arte de otros juegos. La comparativa real 1280/640, gris, los tiempos y límites se documentan en [resultados V4](pruebas/campana-expansion-v4/RESULTADOS.md); evidencia visual por mundo vinculada. En Cielo y Volcán se detectó y corrigió localmente el encuadre compacto del apoyo de llegada o de Diego en una prensa alta. Pruebas focales 30/60, sin afirmar partida humana ni rendimiento de teléfono físico. Se mantiene la configuración de APK automática y suite completa manual.

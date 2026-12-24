@@ -25,7 +25,7 @@ func setup(level: ForestStage) -> void:
 	stage = level
 	_channels.clear()
 	for node in stage.get_children():
-		if node is RootSwamp or (node is Node2D and node.name == &"MuelleBajamar"):
+		if node is RootSwamp or (node is Node2D and (node.name == &"MuelleBajamar" or node.is_in_group(&"swamp_v4_basin"))):
 			_channels.append(node)
 	vertical_shift = 0.0
 
@@ -94,6 +94,8 @@ func update(hero: DiegoPlayer, viewport: Vector2, camera_x: float, hud_bottom: f
 		if absf(ahead - camera_x) < half.x - 26.0:
 			water = maxf(water, water_y(channel, ahead))
 		var floor := water + WATER_MARGIN
+		if channel.has_method("camera_floor"):
+			floor = maxf(floor, float(channel.call("camera_floor", sample_x)))
 		var raft := _raft(channel)
 		if is_instance_valid(raft):
 			var deck: Vector2 = stage.to_local(raft.global_position)

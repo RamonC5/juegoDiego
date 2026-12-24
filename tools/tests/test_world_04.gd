@@ -63,9 +63,9 @@ func _ice_run(index: int) -> bool:
 			continue
 		var x: float = stage.route_pacing.project(raw_x + 1000.0) - 1000.0
 		if i in [3, 6, 9]:
-			var intended: int = {3: 0, 6: 0, 9: 1}[i]
+			var intended: int = _expected_farol(x + 190)
 			if not check(await _move_to(x + 190) and await _wait_floor() and stage.active_checkpoint_index == intended and hero.health == 2,
-					"Claro de nieve %d sin curación; solo los extremos guardan" % i):
+					"Claro original %d sin curación; los faroles siguen sus nuevos lugares" % i):
 				return false
 		match PATTERNS[index][i]:
 			"ensayo":
@@ -102,7 +102,7 @@ func _ice_run(index: int) -> bool:
 				if not check(await _cross_descent(x + 730.0), "Descenso físico: %s" % def.region_names[i]):
 					return false
 		check(not stage.exit_door.is_open and stage.exit_door.get("inserted_slots").is_empty(), "Recoger llaves no libera ni adelanta las inserciones")
-	if not check(await _move_to(GATE_DRIVER.approach_x(stage)) and await GATE_DRIVER.finish(self,stage,hero) and stage.completed, "Recorrido completo 4-%d" % (index + 1)):
+	if not check(await _cross_extension(false) and await _move_to(GATE_DRIVER.approach_x(stage)) and await GATE_DRIVER.finish(self,stage,hero) and stage.completed, "Recorrido completo 4-%d" % (index + 1)):
 		return false
 	check(LevelProgress.new(path + ".json").is_completed(def.level_id), "Victoria persistente por ID")
 	return true
@@ -193,3 +193,19 @@ func _cross_descent(left: float) -> bool:
 	# El compactador de ritmo recorta un tramo completo que ya no cruza.
 	return stage.DEFINITION.ground_sections.any(func(rect: Rect2):
 		return rect.position.x <= left and rect.end.x >= left)
+
+
+func _expected_farol(x:float)->int:
+	var index:=-1
+	var faroles:=stage.checkpoint_positions()
+	for i in faroles.size():
+		if faroles[i].x<=x+8:index=i
+	return index
+
+
+func _cross_extension(live:bool)->bool:
+	var ext:Dictionary=stage.get_meta("campaign_expansion_v4")
+	if not await _move_to(float(ext.start)-45):return false
+	var driver:=preload("res://tools/tests/ice_expansion_inputs.gd").new()
+	var result:Dictionary=await driver.cross(self,stage,hero,live)
+	return result.complete and result.elapsed>=105 and result.elapsed<=135 and stage.active_checkpoint_index==1

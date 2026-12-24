@@ -3,7 +3,7 @@
   "tipo": "dinamica",
   "id": "coral_expansion_v4",
   "nombre": "Expediciones de marea, boyas y balanzas de carga",
-  "estado": "propuesta",
+  "estado": "implementada",
   "fuentes": [
     {
       "ruta": "encargo: Ramón, 24/12/2026 17:55 CET",
@@ -35,12 +35,12 @@
     },
     {
       "id": "coral_expansion_transportes_v4",
-      "estado": "propuesta",
+      "estado": "implementada",
       "detalle": "Flotador amarrado con desplazamiento corto al cargar y dos cestas de contrapeso vinculadas por cable real; colisión del soporte y recuperación acuática."
     },
     {
       "id": "coral_expansion_corrientes_v4",
-      "estado": "propuesta",
+      "estado": "implementada",
       "detalle": "Galerías con lecho y techo de roca, pecio, oleaje y corriente pulsada con vías de escapatoria."
     }
   ],
@@ -66,8 +66,11 @@
     "Cambio de apoyo, contacto o capa de nado visible también sin distinguir color ni oír."
   ],
   "recompensa": "No se crean IDs ni premios nuevos. Unas pocas piezas comunes originales pueden recolocarse sobre marcas opcionales de exploración, preservando IDs, premios de secreto y expedición y máximo 100.",
-  "minutos_estimados": [1.75, 2.25],
-  "dificultad": "Estimación de incremento de ruta principal por aventura, no tiempo medido ni cronometrado obligatorio; variantes reales y saltos con recepción preparada para 10 años.",
+  "minutos_estimados": [
+    1.75,
+    2.25
+  ],
+  "dificultad": "Incremento activo medido 110,63–119,53 segundos del añadido en seis travesías reales, con objetivo 105–135. No es tiempo universal ni cronometrado obligatorio; variantes reales, fauna habilitada y saltos con recepción preparada para 10 años.",
   "persistencia": {
     "al_morir": "Las llaves y objetos recogidos siguen el contrato vigente; la etapa restaura mecanismos posteriores al farol sin cambiar vidas al tocarlo.",
     "al_cerrar": "Sólo colección, equipo y resultados persistentes ya existentes. No guardar nuevos temporizadores ni posición.",
@@ -85,8 +88,14 @@
       "Medir ruta completa antes/después, estado real del medio, tiempo activo adicional, retornos y posibilidad de esquivar/contraatacar con daño habilitado."
     ],
     "jugando": [
-      "Pendiente de implementar, recorrer y capturar tras concluir la fase de estudio. No se acredita prueba humana en teléfono."
+      "Seis travesías completas por selector público en 60 Hz normal y 30 Hz compacto, 3 llaves, 2 faroles, puerta cruzada y persistida, daño real. 105–135 segundos nuevos por aventura, 57–63% superficie total, cero penetraciones y nado seco.",
+      "79/79 aserciones normales y rutas compactas completas; comprobaciones focales 39/39 en cada ritmo. Capturas GL 24/24 sin acreditar teléfono físico ni una partida humana."
     ],
-    "evidencias": []
+    "evidencias": [
+      "docs/pruebas/coral-expansion-v4/RESULTADOS.md",
+      "tools/tests/test_coral_expansion_v4.gd",
+      "tools/tests/test_coral_expansion_v4_mechanics.gd",
+      "tools/tests/capture_coral_expansion_v4.gd"
+    ]
   }
 }

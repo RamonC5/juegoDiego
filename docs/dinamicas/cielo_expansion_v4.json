@@ -3,7 +3,7 @@
   "tipo": "dinamica",
   "id": "cielo_expansion_v4",
   "nombre": "La travesía de los aerostatos",
-  "estado": "propuesta",
+  "estado": "implementada",
   "fuentes": [
     {
       "ruta": "encargo: Ramón, 24/12/2026 17:55 CET",
@@ -72,11 +72,14 @@
       "Medir rutas con controles físicos a 30/60, colisión, recuperación, pausa y cámara."
     ],
     "jugando": [
-      "Pendiente de implementar; los valores son estimados y no partida humana."
+      "Tres recorridos completos con fauna activa, 100/100 60 normal y 103/103 física 30 compacto espejo; duración +111 a +129 s.",
+      "No se ha probado en teléfono físico ni por un jugador humano."
     ],
     "evidencias": [
       "docs/specs/gameplay/07-cielo-expansion-v4.md",
-      "docs/specs/gameplay/expansion-campana-v4.md"
+      "docs/specs/gameplay/expansion-campana-v4.md",
+      "tools/tests/test_sky_volcan_expansion_mechanics.gd",
+      "docs/pruebas/campana-expansion-v4/RESULTADOS.md"
     ]
   }
 }

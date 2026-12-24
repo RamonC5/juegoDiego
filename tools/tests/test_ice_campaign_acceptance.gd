@@ -40,6 +40,12 @@ func _move_to(x: float, limit: int = 1800) -> bool:
 	var slot := stage.active_checkpoint_index
 	if not reached or slot < 0 or stage.completed or _retried.has(slot):
 		return reached
+	await _extension_checkpoint(slot)
+	return await super._move_to(x, limit)
+
+
+func _extension_checkpoint(slot:int)->void:
+	if slot<0 or _retried.has(slot):return
 	_retried[slot] = true
 	var keys := stage.collected_keys.duplicate()
 	var target := stage.respawn_position
@@ -56,7 +62,6 @@ func _move_to(x: float, limit: int = 1800) -> bool:
 	hero.health = 2
 	hero.invulnerability = 99999
 	await step(1)
-	return await super._move_to(x, limit)
 
 
 func _cross_descent(left: float) -> bool:

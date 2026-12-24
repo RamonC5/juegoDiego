@@ -119,6 +119,19 @@ func setup(level: ForestStage) -> void:
 		_route_sites.append(site)
 		_support_shapes[site.id] = shapes
 
+	# Añadido V4: indexar sólo apoyos verdaderos del recinto próximo.
+	# El cuerpo de la prensa y las rocas no cuentan como destinos.
+	for site:Dictionary in stage.get_meta(&"ruins_expansion_camera_v4", []):
+		var shapes:Array[CollisionShape2D]=[]
+		var bounds:Rect2=site.bounds
+		for child in stage.get_children():
+			if child is ForestPlatform and Rect2(child.position,child.dimensions).intersects(bounds.grow(180.0)):
+				_find_support_shapes(child,shapes,true)
+		for mover:ForestMovingPlatform in site.get("movers", []):
+			_find_support_shapes(mover,shapes,true)
+		_route_sites.append(site)
+		_support_shapes[site.id]=shapes
+
 
 func room_span(node: Node2D) -> Vector2:
 	if node.has_method("landing_target"):
@@ -476,7 +489,7 @@ func _route_recovery(site: Dictionary, at: Vector2, primary: Vector2, max_roof_d
 	# incluso con el pulgar suelto. Así no se exige correr más despacio
 	# con cámara reducida para que alcance una repisa profunda.
 	var perch: bool = site.id == &"losa_ascendente" and at.y < 300.0
-	var observe: bool = site.id in [&"cantera_doble", &"patio_hundido"] or perch
+	var observe: bool = site.id in [&"cantera_doble", &"patio_hundido"] or perch or bool(site.get("expansion_v4",false))
 	if not primary.is_finite() and not observe:
 		return Vector2.INF
 	# Solo superficies declaradas y que tienen colisión real. Desde la

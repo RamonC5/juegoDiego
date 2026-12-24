@@ -1,0 +1,30 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+CAP 1280-2-1-terminal true llamadas=63.0 nodos=1832.0 texturas=272662396.0
+CAP 1280-2-1-final true llamadas=70.0 nodos=1832.0 texturas=272662396.0
+CAP 1280-2-1-carga true llamadas=90.0 nodos=1832.0 texturas=279740260.0
+CAP 1280-2-1-galeria true llamadas=171.0 nodos=1832.0 texturas=279740260.0
+CAP 1280-2-2-terminal true llamadas=56.0 nodos=2018.0 texturas=285290628.0
+CAP 1280-2-2-final true llamadas=70.0 nodos=2018.0 texturas=285290628.0
+CAP 1280-2-2-carga true llamadas=115.0 nodos=2018.0 texturas=292368492.0
+CAP 1280-2-2-galeria true llamadas=385.0 nodos=2018.0 texturas=292368492.0
+CAP 1280-2-3-terminal true llamadas=60.0 nodos=1901.0 texturas=274715846.0
+CAP 1280-2-3-final true llamadas=68.0 nodos=1901.0 texturas=274715846.0
+CAP 1280-2-3-carga true llamadas=88.0 nodos=1901.0 texturas=281793710.0
+CAP 1280-2-3-galeria true llamadas=176.0 nodos=1901.0 texturas=281793710.0
+CAP 640-2-1-terminal true llamadas=63.0 nodos=1832.0 texturas=267788158.0
+CAP 640-2-1-final true llamadas=67.0 nodos=1832.0 texturas=267788158.0
+CAP 640-2-1-carga true llamadas=87.0 nodos=1832.0 texturas=274866022.0
+CAP 640-2-1-galeria true llamadas=167.0 nodos=1832.0 texturas=274866022.0
+CAP 640-2-2-terminal true llamadas=56.0 nodos=2018.0 texturas=280416390.0
+CAP 640-2-2-final true llamadas=65.0 nodos=2018.0 texturas=280416390.0
+CAP 640-2-2-carga true llamadas=107.0 nodos=2018.0 texturas=287494254.0
+CAP 640-2-2-galeria true llamadas=362.0 nodos=2018.0 texturas=287494254.0
+CAP 640-2-3-terminal true llamadas=60.0 nodos=1901.0 texturas=269972678.0
+CAP 640-2-3-final true llamadas=65.0 nodos=1901.0 texturas=269972678.0
+CAP 640-2-3-carga true llamadas=81.0 nodos=1901.0 texturas=277050542.0
+CAP 640-2-3-galeria true llamadas=166.0 nodos=1901.0 texturas=277050542.0
+CORAL V4 CAPTURAS 24/24

@@ -198,6 +198,9 @@ func _make_trial(level_id: String, replay_profile: RefCounted) -> Button:
 	var button := Button.new()
 	var best: int = replay_profile.best_cs(level_id)
 	var mark: String = REPLAY.PROFILE.format_time(best) if best > 0 else "Sin récord"
+	var historical:int=replay_profile.historical_cs(level_id)
+	if historical>0:
+		mark+=" · Ruta anterior: "+REPLAY.PROFILE.format_time(historical)
 	button.name = "Contrarreloj" + level_id.right(1)
 	button.accessibility_name = "Contrarreloj " + _adventure_number(level_id)
 	button.accessibility_description = mark

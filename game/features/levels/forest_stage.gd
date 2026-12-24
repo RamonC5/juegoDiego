@@ -43,6 +43,7 @@ var total_crystals: int = 0
 var defeated_enemies: int = 0
 var checkpoint_active: bool = false
 var checkpoint_beacons: Array[Sprite2D] = []
+var checkpoint_sensors: Array[Area2D] = []
 
 var active_checkpoint_index: int = -1
 var completed: bool = false
@@ -337,8 +338,21 @@ func _spawn_enemy(index: int) -> ForestEnemy:
 	var safe_clearings := authored_rest_positions() if _authored_campaign else checkpoint_positions()
 	enemy.sanctuaries = safe_clearings.duplicate()
 	enemy.sanctuaries.push_front(DEFINITION.spawn)
+	var expansion: Dictionary = get_meta(&"campaign_expansion_v4",{})
+	for at: Vector2 in expansion.get("checkpoint_positions",[]) + expansion.get("rest",[]):
+		if not enemy.sanctuaries.has(at):
+			enemy.sanctuaries.append(at)
 	if not enemy.is_flyer():
 		_set_enemy_support(enemy, spec)
+		var explicit: Rect2 = get_meta(&"campaign_expansion_enemy_supports",{}).get(index,Rect2())
+		if explicit.has_area():
+			var margin:=enemy.ground_edge_margin()
+			var bounds:=Vector2(explicit.position.x+margin,explicit.end.x-margin)
+			if bounds.x<=bounds.y:
+				enemy.movement_bounds=bounds
+				enemy.patrol=Vector2(clampf(spec.z,bounds.x,bounds.y),clampf(spec.w,bounds.x,bounds.y))
+				enemy.platform_guard=true
+				enemy.pursuit_bounds=bounds
 	if _authored_campaign and absf(spec.y - DEFINITION.goal.y) <= 120.0 and spec.x > DEFINITION.goal.x - 1800.0:
 		var concrete_design: Dictionary = (enemy as BiomeEnemy).design if enemy is BiomeEnemy else design
 		_reserve_gate_approach(enemy, spec, concrete_design)
@@ -842,7 +856,7 @@ func _on_key_collected(key: LevelKey) -> void:
 		hint_requested.emit("%s %d recogida · %d / 3. Busca las otras llaves para abrir la puerta." % [DEFINITION.key_definition.display_name, key.slot + 1, collected_keys.size()])
 
 
-func _marker(at: Vector2, size: Vector2, callback: Callable) -> void:
+func _marker(at: Vector2, size: Vector2, callback: Callable) -> Area2D:
 	var area := Area2D.new()
 	area.position = at
 	area.collision_layer = 0
@@ -854,6 +868,7 @@ func _marker(at: Vector2, size: Vector2, callback: Callable) -> void:
 	area.add_child(shape)
 	area.body_entered.connect(callback)
 	add_child(area)
+	return area
 
 
 func _build_markers() -> void:
@@ -867,7 +882,7 @@ func _build_markers() -> void:
 		beacon.position = at
 		add_child(beacon)
 		checkpoint_beacons.append(beacon)
-		_marker(at + Vector2(0, -80), Vector2(115, 190), _on_checkpoint.bind(index))
+		checkpoint_sensors.append(_marker(at + Vector2(0, -80), Vector2(115, 190), _on_checkpoint.bind(index)))
 	exit_door = KeyExitDoor.new()
 	exit_door.key_definition = DEFINITION.key_definition
 	exit_door.set_biome(DEFINITION.world_id, DEFINITION.level_id if _authored_campaign else "")
@@ -949,6 +964,7 @@ func _on_goal(body: Node2D) -> void:
 		"leaves": leaves, "crystals": crystals, "seconds": seconds,
 		"enemies": defeated_enemies, "total_leaves": total_leaves,
 		"keys": collected_keys.size(),
+		"course_revision": 4 if has_meta(&"campaign_expansion_v4") else 0,
 		"secret_life": _secret_life_taken(),
 		"secret_discovered": secret_discovered(),
 	})

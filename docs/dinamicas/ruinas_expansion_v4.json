@@ -3,7 +3,7 @@
   "tipo": "dinamica",
   "id": "ruinas_expansion_v4",
   "nombre": "Cámaras de los relojes de arena y los contrapesos del Sol",
-  "estado": "propuesta",
+  "estado": "implementada",
   "fuentes": [
     {
       "ruta": "encargo: Ramón, 24/12/2026 17:55 CET",
@@ -30,7 +30,7 @@
     },
     {
       "id": "campaign_extension_v4",
-      "estado": "propuesta",
+      "estado": "implementada",
       "detalle": "La integración tras stage.start desplaza el portón y sus límites, redistribuye los mismos faroles y piezas."
     }
   ],
@@ -78,10 +78,15 @@
       "Colisión y recuperación, pausa, disco, prensa, piedra y fauna real; inventario 3 llaves/2 faroles/74-80-86, IDs y V3 conservados."
     ],
     "jugando": [
-      "Pendiente de ejecución: no acreditar prueba con teléfono físico o niño."
+      "Seis recorridos continuos con fauna y daño activos, 30 Hz compacto espejo y 60 Hz normal, 72/72; tiempos 110,77–115,72 s.",
+      "Contraste aislado de física y premio 34/34. No se acredita prueba humana en teléfono físico."
     ],
     "evidencias": [
-      "docs/specs/gameplay/03-ruinas-expansion-v4.md"
+      "docs/specs/gameplay/03-ruinas-expansion-v4.md",
+      "tools/tests/test_ruins_expansion_v4.gd",
+      "tools/tests/test_ruins_expansion_mechanisms_v4.gd",
+      "tools/tests/capture_ruins_expansion_v4.gd",
+      "docs/pruebas/ruinas-expansion-v4/RESULTADOS.md"
     ]
   }
 }

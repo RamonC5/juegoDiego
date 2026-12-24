@@ -297,6 +297,8 @@ func _refresh() -> void:
 		line += "\nMarca anulada por caída. Puedes continuar o volver a empezar." if invalid_trial else "\nContrarreloj local. La pausa detiene el reloj; una caída anula la marca."
 	elif profile.best_cs(id) > 0:
 		line += "\nRécord local: " + PROFILE.format_time(profile.best_cs(id))
+	if not trial and profile.historical_cs(id)>0:
+		line += "\nMarca de la ruta anterior: " + PROFILE.format_time(profile.historical_cs(id))
 	_description.text = line
 
 

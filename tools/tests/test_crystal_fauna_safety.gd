@@ -142,10 +142,14 @@ func _layout(phase: int) -> void:
 	var historical:int=baseline.enemy_kinds.size()
 	var branches:=stage.has_meta(&"campaign_fork_routes_v2")
 	var added:int=3 if branches else 0
-	_check(layout.enemy_kinds.slice(0,historical) == baseline.enemy_kinds and layout.enemy_spawns.size() == historical+added \
-			and roster.size() == phase+2 and stage.enemies.size()==[11,14,15][phase-1]+added \
-			and (not branches or stage.enemies.slice(historical).all(func(e):return not String(e.fork_route_id).is_empty())),
-		"5-%d: índices históricos, 3/4/5 especies y refuerzos sólo en su galería" % phase)
+	var expansion:Dictionary=stage.get_meta(&"campaign_expansion_v4",{})
+	var historical_end:=historical+added
+	var new_nodes:=stage.enemies.slice(historical_end)
+	var extension_valid:=new_nodes.is_empty() if expansion.is_empty() else (int(expansion.old_enemy_count)==historical_end and new_nodes.size()>=4 and new_nodes.all(func(e):return e.has_meta(&"campaign_expansion_v4") and e._home.x>=float(expansion.start)))
+	_check(layout.enemy_kinds.slice(0,historical) == baseline.enemy_kinds and layout.enemy_spawns.size() == historical_end+new_nodes.size() \
+			and roster.size() == phase+2 and stage.enemies.size()==[11,14,15][phase-1]+added+new_nodes.size() \
+			and (not branches or stage.enemies.slice(historical,historical_end).all(func(e):return not String(e.fork_route_id).is_empty())) and extension_valid,
+		"5-%d: índices históricos, 3/4/5 especies y refuerzos sólo en galería o ampliación" % phase)
 	if phase == 2:
 		var idx := int(stage.get_meta(BIRD, -1))
 		_check(idx == 4 and moved.size() == 1 and moved.get(idx) == baseline.enemy_spawns[idx] \

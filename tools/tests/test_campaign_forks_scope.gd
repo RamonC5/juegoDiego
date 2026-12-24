@@ -36,7 +36,11 @@ func _snapshot(stage: ForestStage) -> Dictionary:
 	optional.sort_custom(func(a, b): return a[0] < b[0])
 	optional_ids.sort()
 	var keys := stage.level_keys.map(func(k): return [k.slot, _p(k.position)])
-	var lights := stage.checkpoint_positions().map(func(p): return _p(p))
+	var ext:Dictionary=stage.get_meta(&"campaign_expansion_v4",{})
+	var historical_lights:Array=ext.get("old_checkpoints",stage.checkpoint_positions())
+	var historical_goal:Vector2=ext.get("old_goal",d.goal)
+	var historical_width:float=float(ext.get("old_width",d.width))
+	var lights := historical_lights.map(func(p): return _p(p))
 	var rests := stage.authored_rest_positions().map(func(p): return _p(p))
 	var targets := stage.throw_targets.map(func(t): return [str(t.definition.mechanism_id), _p(t.position), t.active])
 	var bridges := stage.bridges.map(func(b): return [str(b.definition.mechanism_id), _rect(b.definition.bridge_rect), b.state])
@@ -63,7 +67,7 @@ func _snapshot(stage: ForestStage) -> Dictionary:
 	return {
 		"optional_count": optional.size(),
 		"optional_ids": _digest(optional_ids),
-		"mission_digest": _digest([_p(d.spawn), _p(d.goal), d.width, keys, lights, rests, totems, secret_info, _p(d.secret_grove), _p(d.canopy_secret)]),
+		"mission_digest": _digest([_p(d.spawn), _p(historical_goal), historical_width, keys, lights, rests, totems, secret_info, _p(d.secret_grove), _p(d.canopy_secret)]),
 		"unique_slots": _digest(slots),
 		"species_count": species.size(),
 		"optional_distinct": optional_ids.size() == optional_ids.duplicate().filter(func(id): return optional_ids.count(id) == 1).size(),
@@ -132,7 +136,7 @@ func _run() -> void:
 					_check(_digest(historical.map(func(e): return [e.kind,e._height,e._half_width,e._stomp.half_width,e._stomp_height])) == was.bodies_digest,
 						id + " conserva cuerpos históricos")
 					var route_slots: Dictionary = stage.get_meta(&"campaign_fork_fauna_slots_v2",{})
-					_check(stage.enemies.slice(original_count).all(func(e): return route_slots.has(e.spawn_index) and e.fork_route_id!=&""),
+					_check(stage.enemies.slice(original_count,int(stage.get_meta(&"campaign_expansion_v4",{}).get("old_enemy_count",stage.enemies.size()))).all(func(e): return route_slots.has(e.spawn_index) and e.fork_route_id!=&""),
 						id + " sólo añade fauna declarada en rutas nuevas")
 					var forks: Array = stage.get_meta(&"campaign_fork_routes_v2",[])
 					_check(not forks.is_empty(),id+" presenta una expedición principal V2")

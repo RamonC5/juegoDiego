@@ -97,6 +97,9 @@ func _ready() -> void:
 	player = PLAYER_SCENE.instantiate()
 	stage.add_child(player)
 	stage.start(player)
+	load("res://game/features/levels/campaign_extension.gd").install(stage)
+	if level_definition.world_id == "world_04" and level_definition.level_number in [1,2,3]:
+		_ice_course = stage.get_node_or_null("IcePeaksRuns") as Node2D
 	_fork_presentation = FORK_PRESENTATION.install(stage)
 	player.controls.block_current_physical()
 	_music = LevelMusic.new()
@@ -206,7 +209,15 @@ func _apply_settings() -> void:
 
 
 func _update_camera(delta: float) -> void:
-	var half_width: float = get_viewport_rect().size.x / 2.0
+	var view:=get_viewport_rect().size
+	var volcan_scale:=1.0
+	var expanded_volcano:=stage.DEFINITION.world_id=="world_08" and stage.has_meta(&"campaign_expansion_v4")
+	# Zoom fijo por lienzo, no por posición ni por dirección. Mientras
+	# las prensas altas se elevan, en 360px debe caber Diego y el cauce.
+	if expanded_volcano:
+		volcan_scale=clampf(view.y/600.0,.76,1.0)
+		_camera.zoom=Vector2.ONE*volcan_scale
+	var half_width: float = view.x / (2.0*volcan_scale)
 	if not get_tree().paused:
 		var desired_look_ahead := _horizontal_framing(half_width)
 		# Un cambio de lienzo es un nuevo encuadre. No retener un vistazo
@@ -236,7 +247,7 @@ func _update_camera(delta: float) -> void:
 			at_y = player.position.y - minf(240.0, get_viewport_rect().size.y / 3.0)
 		var campaign := stage as CampaignStage
 		if is_instance_valid(campaign) and is_instance_valid(campaign.volcano_lava):
-			var half_height := get_viewport_rect().size.y * 0.5
+			var half_height := view.y * 0.5 / volcan_scale
 			var lower_edge := campaign.lava_camera_floor(player.position)
 			var offset := clampf(lower_edge - half_height - at_y, 0.0, 212.0)
 			_lava_framing = move_toward(_lava_framing, offset, delta * 580.0)
@@ -260,8 +271,14 @@ func _update_camera(delta: float) -> void:
 		# del actor en lienzos lógicos de 360: conservar el ancla normal
 		# y el encuadre de cada mecanismo, pero no dejar el pie bajo el
 		# borde. No afecta zoom, vistazo horizontal ni física.
-		if _journey_mode and get_viewport_rect().size.y < 540.0:
-			at_y = maxf(at_y, player.position.y - get_viewport_rect().size.y / 3.0)
+		if _journey_mode and view.y < 540.0:
+			at_y = maxf(at_y, player.position.y - view.y / 3.0)
+		if expanded_volcano and view.y<600 and is_instance_valid(_top_panel):
+			var half_world:=view.y*.5/volcan_scale
+			var hud_bottom:=_top_panel.get_global_rect().end.y
+			var safe_low:=player.position.y-half_world+12.0/volcan_scale
+			var safe_high:=player.position.y-112.0+half_world-(hud_bottom+8.0)/volcan_scale
+			at_y=clampf(at_y,safe_low,maxf(safe_low,safe_high))
 		_camera.position.y = clampf(at_y, -170.0, 1020.0)
 
 

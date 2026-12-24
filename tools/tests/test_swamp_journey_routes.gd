@@ -270,6 +270,11 @@ func _reach_checkpoint(index: int) -> bool:
 
 
 func _cross_gap(left: float, right: float, phase: int) -> bool:
+	for cell: Dictionary in stage.get_meta(&"swamp_expansion_v4_cells", []):
+		if absf(float(cell.left)-left)<1.0 and absf(float(cell.right)-right)<1.0:
+			if cell.has("crossing"):
+				return await _cross_root(cell.crossing,phase)
+			return await _v4_basin(cell.basin,left,right)
 	for i in stage.bridges.size():
 		var bridge := stage.bridges[i]
 		if absf(bridge.definition.bridge_rect.position.x - left) < 1.0:
@@ -335,7 +340,7 @@ func _cross_root(crossing: RootSwamp, phase: int) -> bool:
 		print("No pudo embarcar ", crossing.name, " pie=", hero.position, " balsa=", crossing.raft.position)
 		return false
 	var moving := false
-	var fast: bool = phase == 3 and crossing.has_sluice and crossing == stage.get_meta(&"swamp_course_gate", null)
+	var fast: bool = phase == 3 and crossing.has_sluice and (crossing == stage.get_meta(&"swamp_course_gate", null) or String(crossing.raft.definition.platform_id).begins_with("pantano_v4_"))
 	var passed_branch := false
 	if fast and _alternate:
 		return await _cross_remanso(crossing)
@@ -535,3 +540,115 @@ func _cross_remanso(crossing: RootSwamp) -> bool:
 
 func _gate_input_mode() -> String:
 	return "virtual"
+
+
+# V4: mismo conductor para la nueva aventura final, sin posicionar al héroe
+# ni a los mecanismos, con contacto físico y saltos reales.
+func _v4_tap() -> void:
+	hero.controls.request_tap_jump()
+
+
+func _v4_target(body:Node2D) -> Vector2:
+	if body is ForestMovingPlatform:
+		return body.position
+	if body.has_method("surface_y"):
+		return Vector2(body.global_position.x,float(body.call("surface_y")))
+	var fixture:=body.get_child(0) as CollisionShape2D
+	return body.global_position-Vector2(0,(fixture.shape as RectangleShape2D).size.y*0.5)
+
+
+func _v4_jump_to(body:Node2D, fallback:=Vector2.ZERO, strict:=true) -> bool:
+	if not await _settle(): return false
+	var rate:=Engine.physics_ticks_per_second
+	for attempt in 4:
+		var target:=_v4_target(body) if is_instance_valid(body) else fallback
+		if is_instance_valid(body) and rides_floor(body):return true
+		if body==null and hero.is_on_floor() and absf(hero.position.y-target.y)<7 and absf(hero.position.x-target.x)<40:return true
+		var origin:=hero.position
+		var air:=false
+		var doubled:=false
+		_v4_tap()
+		for tick in rate*3:
+			target=_v4_target(body) if is_instance_valid(body) else fallback
+			_guide(target.x)
+			await step(1)
+			if hero.dead: return false
+			air=air or not hero.is_on_floor()
+			if air and hero.is_on_floor() and tick>3:break
+			if air and not doubled and hero.velocity.y>-38 and hero.jumps_used<2 \
+					and (absf(target.x-hero.position.x)>82 or hero.position.y>target.y+6.0):
+				_v4_tap();doubled=true
+		_guide(hero.position.x,0.0)
+		if body==null and hero.is_on_floor() and absf(hero.position.y-target.y)<7 and absf(hero.position.x-target.x)<54:return true
+		if is_instance_valid(body) and rides_floor(body): return true
+		# Una repisa opcional entre dos rodillos es otra solución física;
+		# no forzar descenso al objetivo anterior si ya ganó la altura.
+		if not strict and hero.is_on_floor() and absf(hero.position.x-target.x)<105 and hero.position.x>=origin.x+70:
+			return true
+		if hero.dead or not hero.is_on_floor(): break
+	print("V4 salto fallido ",body," pie=",hero.position," destino=",_v4_target(body) if is_instance_valid(body) else fallback)
+	return false
+
+
+func _v4_basin(basin:Node2D,left:float,right:float) -> bool:
+	var rate:=Engine.physics_ticks_per_second
+	if not await _navigate(left-38) or not await _settle():return false
+	var begin:=stage.seconds
+	if not basin.ferries.is_empty():
+		for i in basin.ferries.size():
+			var raft:ForestMovingPlatform=basin.ferries[i]
+			var ready:=false
+			for tick in rate*16:
+				if absf(raft.position.x-raft.definition.start_position.x)<48.0:
+					ready=true;break
+				await step(1)
+			if not ready or not await _v4_jump_to(raft):return false
+			var board:=raft.position.x
+			var lost_ticks:=0
+			for tick in rate*12:
+				_guide(raft.position.x,.42) if lost_ticks>0 else _guide(hero.position.x,0.0)
+				await step(1)
+				if raft.carries(hero):
+					lost_ticks=0
+				else:
+					lost_ticks+=1
+					_guide(raft.position.x,0.42)
+				if hero.dead or lost_ticks>roundi(rate*.25):
+					print("V4 raíz de corriente sin apoyo ",raft.definition.platform_id," pie=",hero.position," balsa=",raft.position," piso=",hero.is_on_floor());return false
+				if absf(raft.position.x-raft.definition.end_position.x)<36.0:break
+			if not check(raft.position.x-board>120.0 and raft.carries(hero),"V4 traslado físico %s"%raft.definition.platform_id):return false
+			if i<basin.relays.size():
+				if not await _v4_jump_to(basin.relays[i]):return false
+			else:
+				if not await _v4_jump_to(null,Vector2(right+44,600)):return false
+	else:
+		var contacts:=0
+		for body:Node2D in basin.sequence:
+			# La raíz especial del premio no debe obligar a retroceder.
+			if _v4_target(body).x<hero.position.x-50:continue
+			if not await _v4_jump_to(body,Vector2.ZERO,false):return false
+			if rides_floor(body):
+				contacts+=1
+				if body.has_method("surface_y") and contacts==1:
+					if not await _pause_while_loading(body):return false
+				# Se queda únicamente lo necesario para leer el apoyo: el
+				# giro o descenso será la propia respuesta de la plataforma.
+				if body.has_method("surface_y"):
+					for tick in maxi(2,roundi(rate*.12)):
+						_guide(body.global_position.x,.45)
+						await step(1)
+						if hero.dead:return false
+		if not check(contacts>=maxi(2,basin.sequence.size()/2),"V4 pies sobre %d apoyos de %s"%[contacts,basin.name]):return false
+		if not await _v4_jump_to(null,Vector2(right+44,600)):return false
+	print("V4 CAUCE %s %.2fs %s"%[basin.name,stage.seconds-begin,hero.position])
+	return hero.is_on_floor() and hero.position.x>=right and absf(hero.position.y-600)<8
+
+
+func _rope_intercept(current: ForestSwingingVine, following: ForestSwingingVine) -> bool:
+	# El farol V4 ya no reinicia la fase de la liana histórica antes
+	# del barranco de 6-2. No solicitar salto mientras el agarre aún
+	# tiene su bloqueo de 0,19 s: el buffer lo retrasaría y la predicción
+	# de ese instante dejaría de corresponder a la suelta real.
+	if hero._vine_jump_lock>0.0 or hero._vine_attach_offset.length()>4.0:
+		return false
+	return super._rope_intercept(current,following)

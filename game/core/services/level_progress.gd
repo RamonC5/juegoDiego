@@ -30,6 +30,19 @@ func record_completion(level_id: String, result: Dictionary) -> Error:
 		"best_keys": maxi(int(previous.get("best_keys", 0)), int(result.get("keys", 0))),
 		"best_seconds": minf(float(previous.get("best_seconds", INF)), float(result.get("seconds", 0.0))),
 	}
+	var revision:=int(result.get("course_revision",0))
+	var prior_revision:=int(previous.get("course_revision",0))
+	if previous.has("historical_best_seconds"):
+		record["historical_best_seconds"]=previous.historical_best_seconds
+	if revision>0 and result.has("seconds"):
+		record["course_revision"]=revision
+		if revision!=prior_revision:
+			if previous.has("best_seconds") and float(previous.best_seconds)>0:
+				record["historical_best_seconds"]=previous.best_seconds
+			record["best_seconds"]=float(result.seconds)
+	elif prior_revision>0:
+		record["course_revision"]=prior_revision
+		record["best_seconds"]=previous.best_seconds
 	# Campo aditivo en v1: no afirmar que un guardado antiguo perdió el secreto.
 	if previous.get("secret_discovered", false) or result.get("secret_discovered", false):
 		record["secret_discovered"] = true

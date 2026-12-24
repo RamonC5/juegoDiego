@@ -3,7 +3,7 @@
   "tipo": "dinamica",
   "id": "cristal_mina_despierta_v4",
   "nombre": "La mina que despierta: impacto, fractura y bancos de resonancia",
-  "estado": "propuesta",
+  "estado": "implementada",
   "fuentes": [
     {
       "ruta": "Encargo de Ramón",
@@ -41,7 +41,7 @@
       "observacion": "Guía oficial Torre Tornillo: transporte reversible accionable y golpe desde abajo; inspirar geoda de contacto e impacto sin copiar objetos o trazados."
     }
   ],
-  "objetivo": "Añadir a cada fase un nuevo capítulo físicamente transitable donde los golpes ascendentes despiertan cristales, elevan o intercambian losas, una veta desprendida crea apoyo, la pisada fractura algunos bancos y se encadenan geodas viajeras. Ampliar la aventura por acción y decisión, no por marcha plana ni temporizador.",
+  "objetivo": "Añadir a cada fase un nuevo capítulo físicamente transitable donde los golpes ascendentes despiertan cristales, elevan losas de tallas sucesivas, una veta desprendida crea apoyo, la pisada fractura algunos bancos y se encadenan geodas viajeras. Ampliar la aventura por acción y decisión, no por marcha plana ni temporizador.",
   "dependencias": [
     {
       "id": "cristal_recorridos_v2",
@@ -55,7 +55,7 @@
     },
     {
       "id": "ampliacion_campana_v4",
-      "estado": "propuesta",
+      "estado": "implementada",
       "detalle": "Hook de extensión, misma puerta trasladada al nuevo final, dos slots de farol y manifiesto histórico."
     }
   ],
@@ -67,7 +67,7 @@
   "aprendizaje": {
     "presentacion": "Primer golpe desde terreno firme y cristal tallado, mostrando cómo se eleva la superficie correspondiente.",
     "practica": "Una fisura baja con apoyo frágil, recuperación visible y vuelta, antes de exigir saltos encadenados.",
-    "combinacion": "Alternar tallas de banco por impacto, soporte que cae a su asiento, desvíos de altura y transportes coordinados; separar combate y recepción."
+    "combinacion": "Accionar sucesivamente tallas de banco por impacto, conservar los apoyos abiertos para la vuelta, liberar un soporte que cae a su asiento, desvíos de altura y transportes coordinados; separar combate y recepción."
   },
   "reglas": {
     "activacion": "Contacto de cabeza con normal Y positiva sobre el racimo físico, o contacto de pie con la losa frágil. La geoda se monta por la física vigente, no por distancia.",
@@ -111,6 +111,9 @@
       "Recorrido de referencia con fauna viva en bancos de combate y otro geométrico explícito: no modificar salud, posiciones ni reloj durante el capítulo.",
       "Capturas base/candidata en los mismos encuadres; evaluar estética, lectura, retorno y duración real en teléfono cuando exista."
     ],
-    "evidencias": []
+    "evidencias": [
+      "docs/pruebas/cristal-expansion-v4/RESULTADOS.md: rutas completas 291/291 principal y 312/312 alta; diferencia +129,8/+133,6/+125,3 s principal; 160/160 en nuevos recorridos vivos de las tres fases y adversarial 21/21 a 30 Hz; límites explícitos.",
+      "docs/pruebas/cristal-expansion-v4/capturas/: render Compatibility de mecanismos en movimiento reducido, 1280×720 y 640×360."
+    ]
   }
 }

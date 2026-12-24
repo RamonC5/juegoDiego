@@ -21,7 +21,7 @@ Las tres aventuras ya tienen resonancias con secuencia de placas y formas, puent
 
 Medición de estudio (Godot 4.7.2, 60 pasos físicos, mando del conductor completo histórico con fauna aislada y físicas auténticas, sin teletransportar el recorrido; no duración humana):
 
-| Fase | Anchura compactada de partida | Principal | Alternativa alta | Objetivo después, principal | Longitud nueva |
+| Fase | Anchura compactada de partida | Principal | Alternativa alta | Objetivo después, principal | Hipótesis inicial de longitud nueva |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 5-1 | 43.595 px | 179,1 s | 184,8 s | 284–314 s | 25.500 px |
 | 5-2 | 48.335 px | 222,8 s | 241,1 s | 328–358 s | 26.700 px |
@@ -34,88 +34,59 @@ El recorrido táctil de referencia compacto (640×360 en espejo, 60 pasos físic
 Sonda de estudio sobre el techo sólido **preexistente** de 5-1, no sobre un racimo nuevo: usando Salto desde el suelo inferior en Godot, el contacto de cabeza devolvió normal Y≈0,997 en el tick 5 a 30 Hz y tick 10 a 60 Hz, con reserva de salto usada, cuerpo físico identificado y velocidad vertical ya frenada por el motor. Por ello el detector de impacto leerá el collider y la normal del contacto, no exigirá una velocidad negativa alta después de chocar. Esta comprobación de la API física no acredita todavía las nuevas cámaras. La sonda histórica de recuperación de puentes pasó 70/70 en compacto espejo: caer deliberadamente en cada lado y regresar a su orilla sin perder vida ni eludir una partitura. Se toma su margen físico como precedente, no como prueba de los fosos nuevos.
 
 - **Cristal de impacto.** Racimo facetado en una garganta, con cara inferior física. Detectar contacto ascendente de la cabeza de Diego mediante su colisión real con normal hacia abajo; no activar por cercanía, proyectil que no toca, posición escrita por el test ni contacto al caminar. Un impacto ilumina la forma correspondiente y hace reaccionar a la formación siguiente: abre una compuerta de roca que se retira, eleva una hilera de sólidos, o libera un racimo. Bloqueo vertical imposible de sobrevolar si es una apertura obligatoria, no un muro invisible. Permitir repetir el gesto sin coste.
-- **Banco de polaridad.** Dos familias de apoyos con tallas diferenciadas (por ejemplo rombo y faceta triangular). Cada impacto selectivo cambia la altura real de esas piezas, con desplazamiento amortiguado y recepción visible; la reacción se propaga sucesivamente por orden espacial con un pulso visual breve, no por una música. Un cristal permanece como apoyo durante su desplazamiento; no se activa una superficie oculta ni se traspasa un cuerpo, no se desactiva bajo un jugador inadvertido. Al repetir un comando, se puede rectificar desde banco firme. No reducirlo a una lámpara que cambia de color.
+- **Banco de polaridad.** Dos familias de apoyos con tallas diferenciadas (por ejemplo rombo y faceta triangular). Cada impacto selectivo cambia la altura real de esas piezas, con desplazamiento amortiguado y recepción visible; la reacción se propaga sucesivamente por orden espacial con un pulso visual breve, no por una música. Un cristal permanece como apoyo durante su desplazamiento; no se activa una superficie oculta ni se traspasa un cuerpo, no se desactiva bajo un jugador inadvertido. Se conservan los bancos consolidados para permitir regreso y rectificación desde una recepción firme; el segundo impacto sólo habilita la siguiente familia. No reducirlo a una lámpara que cambia de color.
 - **Cristal de fractura.** La pisada en el cuerpo sólido comienza una fisura que progresa durante aproximadamente 1,0–1,8 s según la fase y después cede. Cambiar dibujo y colisión en la misma transición. La semilla restante no parece suelo, se regenera tras unos segundos, sin reaparecer dentro del cuerpo. Un fallo tiene shelf/banco de rescate y vuelta posible; el jugador no debe esperar obligatoriamente para cruzar si encadena bien los saltos.
 - **Racimo desprendido.** Un impacto a distancia física cercana en la orilla libera un soporte cristalino que cae a su asiento por desplazamiento físico, con aviso visual local. El racimo llegado es una superficie que Diego puede pisar; si se usa una colisión unidireccional durante la caída, no se presenta como un ataque dañino. No aparece piso antes de observar dónde se asentó. Contrasta con las estalactitas agresivas del hielo, aquí la caída permite construir un camino.
 - **Geoda enlazada.** Dos transportes sobre una veta anclada, con desplazamientos X/Y y descansos en los extremos (aprox. 1–1,5 s, trayectos ~2,5–3,5 s). Arrancan desde el muelle al acercarse a la cámara antes de que la pieza entre en encuadre; después conservan ciclos observables. No sincronizar por teletransporte, posición del jugador ya embarcado ni reloj de música. Diego permanece de pie sobre el cuerpo animable. El contacto centrado puede aprovechar la resonancia del transporte nativo; no se cambia al personaje de posición. Las geodas se encadenan mediante una recepción física compartida y requieren elegir el salto, no agarrar una palanca con un nuevo botón.
 - **Lectura justa.** Máximos de separación habituales de bordes 70–180 px en saltos simples, 200–330 en dobles; las subidas sucesivas ≤100 px salvo transporte. Una integración discreta de estudio con 1700 px/s², aceleración aérea 1100 y carrera 330 da a 30/60 Hz, desde reposo: subida de 85 px, alcance de 165/162 px con salto simple y 341/333 px con doble; subida 100, alcance 143/146 y 330/327 px. Sin jugador real ni colisión, son envolventes conservadoras, no pruebas. Reducir a 70–130 px los vanos de salto simple con subida de 85–100; emplear dobles enseñados de 200–300 y recepción ancha. Conservar márgenes de borde, inercia y descanso. Para los grupos de tres a seis facetas de los módulos 1100–1800 px con bancos extremos de 320 px, el cálculo de autoría da centros separados ~153–220 px, superficies de ~114–150 px y huecos entre cantos de ~40–70 px; las variaciones de altura hasta 85 px son la decisión, no un salto extremo. Los transportes sustituyen largas separaciones en vez de reclamar el alcance máximo teórico. Si falta un apoyo en un foso, usar fondo físico a y 760–850 con repisas de retorno (no caer por debajo de y 980 ni exigir autolesión). Cada cambio tiene acción propia. Bancos firmes entre desafíos, no tres ataques sin recepción.
 - Las formaciones, compuertas y soportes usan roca facetada, raster propio y cantos que coinciden con el collider; glifos y contraste perceptibles en escala de grises. Sin texto repetido, flechas de enemigo, trayectoria futura de proyectil ni nueva música. Anclajes deben llegar a terreno físico. En movimiento reducido el estado sólido, la grieta y la figura permanecen inequívocos. Nada de figura geométrica desnuda como arte final. Los transportes nuevos no agregan avisos de tutorial al HUD: su figura y trayectoria material se explican con el propio mecanismo.
 
-## Capítulos de las tres aventuras: autoría continua
-Cada intervalo es relativo a la anchura anterior (**S**, antiguo fin). Los claros al cambiar de cámara tienen aproximadamente 400 px en conjunto, integrados en el relieve; las demás zonas alternan dos/tres situaciones físicas próximas, no dejan un pasillo sin acción de más de una pantalla útil. En cada capítulo se pueden combinar microdecisiones y rescates, pero las expediciones independientes V3 anteriores conservan sus dos territorios y su composición. No presentar una repisa como bifurcación larga adicional. El último banco es ≥700 px, la única puerta de tres llaves se mueve al final físico.
+## Capítulos de las tres aventuras: autoría calibrada
 
-### 5-1 · La mina de las primeras respuestas (25.500 px)
-Aprender por golpe y recepción, sin añadir especie a las 3 autorizadas.
+Cada intervalo es relativo a la anchura anterior (**S**, antiguo fin). Los claros al cambiar de cámara se integran en el relieve; las demás zonas alternan dos/tres situaciones físicas próximas y no son un pasillo plano largo. Se conserva cada uno de los 6/7/7 capítulos y las bifurcaciones V3 previas. En el primer prototipo, 19/22/22 módulos cargaban demasiado tiempo y repetían acciones; la calibración eliminó sus repeticiones, no sus escenas distintas ni los mecanismos de aprendizaje. La matriz final usa 16 módulos por aventura. I = impacto con apertura, B = apoyo resonante de cota variable, F = fractura por pisada, M = dos geodas coordinadas, m = transporte corto con recepción física, D = racimo desprendido, T = techo de mica (paso agachado), C = duelo en relieve mineral, G = banco final seco.
 
-| Id / intervalo S+ | Situaciones y composición | Objetivo activo |
-| --- | --- | ---: |
-| `mica_despierta` 0–4200 | Dos golpes de racimo de distinta altura enseñados sobre suelo firme; primera compuerta, losas elevadas y pequeña hendidura de prueba; Geodín en recepción alejada. | 18–20 s |
-| `drusas_quebradizas` 4200–8200 | Fractura de grupos de losas de tres alturas, apoyo firme entre ellos, salto hacia cornisa opcional, recuperación inferior por escalones. | 19–21 s |
-| `veta_viajera` 8200–12500 | Dos geodas en distinta dirección y recepción intermedia; un impacto permite habilitar el banco siguiente; encuentro Prismaleta lejos del embarque. | 20–22 s |
-| `bancos_de_fase` 12500–16800 | Elegir cota en dos conjuntos de tallas; una formación superior se convierte en paso y la otra queda accesible como retorno, cambiar de fase desde banco estable. | 19–21 s |
-| `cantera_suspendida` 16800–20950 | Dos racimos desprendidos por impactos sucesivos; cruzar terrazas, alternar escape de Geodín y Pulsarra desde espacio alto y suelo firme; una búsqueda lateral opcional sin rodeo obligatorio. | 18–21 s |
-| `umbral_de_luz` 20950–25500 | Combinar impacto, fractura y transporte corto; compuerta de confirmación con formas ya aprendidas, descenso gradual y banco final para el portón. | 20–24 s |
+### 5-1 · La mina de las primeras respuestas (21.050 px)
 
-### 5-2 · El cauce de las geodas invertidas (26.700 px)
-Decisión de fase, dos alturas y más maniobra sin eludir placas históricas. Mantener 4 especies.
-
-| Id / intervalo S+ | Situaciones y composición | Objetivo activo |
-| --- | --- | ---: |
-| `eco_inverso` 0–3600 | Dos conjuntos alternos y selección de altura desde un golpe inferior; comprobar primera reacción junto a roca firme. | 16–18 s |
-| `carril_de_geodas` 3600–7500 | Tres recepciones coordinadas: primer transporte horizontal, desembarco, segundo diagonal; refugio físico si se pierde el enlace. | 17–20 s |
-| `boveda_de_mica` 7500–11600 | Tramos bajos de agacharse y salto corto, la cornisa frágil cede a una repisa de rescate; no encerrar con enemigos altos. | 18–20 s |
-| `cuenca_de_racimos` 11600–15400 | Golpe libera el racimo que forma el apoyo; otro receptor debe elevarse antes de cruzar; aterrizar en dos niveles. | 16–18 s |
-| `vetas_conjugadas` 15400–19300 | Alternar tallas desde dos alturas; recorrido de plataformas ascendentes y retorno inferior recuperable; Prismaleta en zona de maniobra libre. | 17–19 s |
-| `galeria_esquirlada` 19300–23000 | Enemigos Resonajo/Geodín en bancos de combate separados por fractura e impacto; ninguna arma obliga a perder un corazón para activar. | 15–18 s |
-| `esclusa_del_eco` 23000–26700 | Dos señales enlazadas, geoda y apoyo que se agota, retorno al banco final y cierre histórico de tres llaves. | 16–19 s |
-
-### 5-3 · El corazón de la caverna viva (26.100 px)
-Combinar y anticipar, no acelerar hasta precisión impropia para 10 años. Mantener 5 especies.
-
-| Id / intervalo S+ | Situaciones y composición | Objetivo activo |
-| --- | --- | ---: |
-| `falla_hendida` 0–3400 | Escalonar fracturas con recepción breve y firme; aprendizaje previo permite elegir el ritmo. | 15–17 s |
-| `corona_de_prismas` 3400–7300 | Alternar polaridad en dos cotas mediante impactos desde abajo; un racimo liberado cambia la trayectoria efectiva. | 17–19 s |
-| `caverna_suspendida` 7300–11500 | Enlace de geodas diagonal/horizontal, alternativa de recepción en banco fijo, fauna aérea de la propia sala con altura alcanzable. | 18–21 s |
-| `cuarzo_en_caida` 11500–15200 | Dos desprendimientos crean apoyos a diferentes alturas; saltos precisos pero con estantería inferior recuperable. | 17–19 s |
-| `ronda_de_resonancia` 15200–19100 | Cadena de reacciones desencadenada por impactos y recepción; dos conjuntos de facetas cambian su cota, no esperar una secuencia automática. | 17–20 s |
-| `guardianes_de_veta` 19100–22700 | Combate en bancos amplios con Resonajo/Esquirlín y adversarios voladores alcanzables; fractura de una losa entre encuentros. | 16–18 s |
-| `camara_de_amatista` 22700–26100 | Reto combinado de dos tallas, racimo y geoda, descenso visible; claro final y puerta real compartida. No otro jefe ni nueva llave. | 15–18 s |
-
-### Matriz de construcción y presupuesto por cámara
-
-La lista indica **anchura del módulo completo**, incluidos bancos de llegada, recuperación y acción; no es longitud de un pasillo plano. I = impacto con apertura, B = banco resonante de cota variable, F = racimos frágiles por pisada, M = dos geodas coordinadas, m = transporte corto con recepción física, D = racimo desprendido, T = techo de mica con paso agachado y recuperación, C = duelo en relieve mineral, G = banco final seco. En fase 5-1 introducir un estado y una talla antes de combinarlos; variar alturas/transporte/vida de la fractura en 5-2 y 5-3.
-
-| Fase | Capítulo | Composición en px |
+| Id / intervalo S+ | Composición en px | Situaciones |
 | --- | --- | --- |
-| 5-1 | mica despierta | I 1300 + B 1400 + C 1500 |
-| | drusas quebradizas | F 1400 + F 1400 + I 1200 |
-| | veta viajera | M 1700 + B 1400 + C 1200 |
-| | bancos de fase | B 1400 + T 1300 + B 1600 |
-| | cantera suspendida | D 1450 + D 1450 + C 1250 |
-| | umbral de luz | I 1300 + F 1300 + m 1150 + G 800 |
-| 5-2 | eco inverso | B 1200 + I 1200 + C 1200 |
-| | carril de geodas | M 1700 + m 1100 + F 1100 |
-| | bóveda de mica | T 1300 + F 1400 + I 1400 |
-| | cuenca de racimos | D 1400 + B 1200 + D 1200 |
-| | vetas conjugadas | B 1450 + M 1450 + C 1000 |
-| | galería esquirlada | C 1250 + I 1250 + F 1200 |
-| | esclusa del eco | B 1200 + m 1100 + I 700 + G 700 |
-| 5-3 | falla hendida | F 1200 + F 1200 + C 1000 |
-| | corona de prismas | B 1400 + I 1200 + D 1300 |
-| | caverna suspendida | M 1800 + m 1200 + C 1200 |
-| | cuarzo en caída | D 1300 + D 1300 + F 1100 |
-| | ronda de resonancia | B 1400 + B 1400 + I 1100 |
-| | guardianes de veta | C 1300 + F 1100 + C 1200 |
-| | cámara de Amatista | B 1200 + m 1000 + I 500 + G 700 |
+| `mica_despierta` 0–4200 | I 1300 + B 1400 + C 1500 | Primer golpe y compuerta, bancos ascendentes y combate en dos alturas. |
+| `drusas_quebradizas` 4200–6800 | F 1400 + I 1200 | Fracturas de pisada, regreso inferior y una nueva apertura. |
+| `veta_viajera` 6800–11100 | M 1700 + B 1400 + C 1200 | Dos geodas enlazadas, banco de impacto y enemigo de recepción. |
+| `bancos_de_fase` 11100–13800 | B 1400 + T 1300 | Banco de altura y garganta de mica agachada; salir de nuevo al relieve. |
+| `cantera_suspendida` 13800–16500 | D 1450 + C 1250 | Racimos desprendidos que construyen pasos y duelo en relieve. |
+| `umbral_de_luz` 16500–21050 | I 1300 + F 1300 + m 1150 + G 800 | Compuerta, fractura, enlace corto y claro terminal. |
 
-Los I cortos de 5-2/5-3 son cierres de confirmación, no un túnel largo. La entrada a cada cámara lleva un hito ambiental distinto (drusa de cuarzo, geoda abierta, templo mineral, órgano tallado, campana agrietada o bóveda) a partir de las nueve ilustraciones raster de `world5.webp`, conservando proporciones, alfa y pie en la roca como elemento de fondo. No se repite el atlas como una nueva pasarela de suelo. Los B/D/F/M cortan la continuidad de suelo; una recepción física intermedia impide exigir un salto de más de 330 px. En F y D, el vano de ~500–900 px no se reduce a correr sobre fondo de rescate; construir dos mitades de fondo a y≈820 separadas por un macizo central con talla física desde y≈430–500. Escalones laterales y≈735/655 conducen de vuelta a su banco. En B/D, ajustar centro elevado y apoyos al alcance de salto de modo que el camino de referencia necesite la reacción del cristal. No poner compuertas idénticas tras cada salto; los I concentran las aperturas obligatorias. En M, el ascenso/cambio de dirección cambia la altura de recepción. Cada escena de C alterna al menos dos cotas útiles de combate con descanso seguro. Los premios opcionales se alojan en un banco real elevado (aprox. y 490, 465, 450 según la fase; gema 49 px por encima), con entrada y reencuentro, sin depender de un cuerpo que desaparece. Se propone un premio en 4–6 capítulos no finales de cada fase, trasladado por el coordinador manteniendo los IDs.
+### 5-2 · El cauce de las geodas invertidas (19.100 px)
 
-**Modelo para calibrar (no medido):** sobre el mínimo de carrera continua se suman diferencias estimadas de maniobra frente al llano: I 1,4 s, B 2,8, F 2,5, M 4,8, m 2,7, D 2,4, T 2,1 y C 1,8. Es una cuenta de previsión de paradas para contacto, desviación vertical, recepción y cambio de sentido, no un presupuesto de espera que el código deba cumplir. La matriz arroja 120,0 s (77,3+42,7), 132,5 s (80,9+51,6) y 129,1 s (79,1+50,0). 5-2/5-3 están cerca del límite superior: priorizar enlaces fluidos de geoda, y ajustar si la medición real se aleja. En caso de exceso, acortar la espera no jugable, no eliminar la cámara distinta; si falta tiempo, densificar una acción físicamente necesaria.
+| Id / intervalo S+ | Composición en px | Situaciones |
+| --- | --- | --- |
+| `eco_inverso` 0–3600 | B 1200 + I 1200 + C 1200 | Dos bancos de fase, impacto y combate sobre estratos. |
+| `carril_de_geodas` 3600–6400 | M 1700 + F 1100 | Dos geodas encadenadas, después losas frágiles y recepción estable. |
+| `boveda_de_mica` 6400–9100 | T 1300 + I 1400 | Techo sólido agachado y golpe inferior elevado. |
+| `cuenca_de_racimos` 9100–11700 | D 1400 + B 1200 | Racimos que caen a su asiento y apoyos que emergen desde el fondo. |
+| `vetas_conjugadas` 11700–14150 | B 1450 + C 1000 | Reacción desde dos alturas y combate con relieve. |
+| `galeria_esquirlada` 14150–16600 | C 1250 + F 1200 | Fauna de galería, después fractura y retorno inferior. |
+| `esclusa_del_eco` 16600–19100 | m 1100 + I 700 + G 700 | Geoda corta, compuerta de confirmación y claro final. |
+
+### 5-3 · El corazón de la caverna viva (18.600 px)
+
+| Id / intervalo S+ | Composición en px | Situaciones |
+| --- | --- | --- |
+| `falla_hendida` 0–2200 | F 1200 + C 1000 | Fractura en alturas y duelo en estratos. |
+| `corona_de_prismas` 2200–6100 | B 1400 + I 1200 + D 1300 | Bancos de talla, compuerta, racimos de caída dirigida. |
+| `caverna_suspendida` 6100–9100 | M 1800 + C 1200 | Dos geodas enlazadas y fauna aérea en un banco aparte. |
+| `cuarzo_en_caida` 9100–11500 | D 1300 + F 1100 | Racimos desprendidos y losas frágiles. |
+| `ronda_de_resonancia` 11500–14000 | B 1400 + I 1100 | Reacción de dos alturas y apertura de impacto. |
+| `guardianes_de_veta` 14000–16400 | C 1300 + F 1100 | Combate y fractura en cámaras contiguas. |
+| `camara_de_amatista` 16400–18600 | m 1000 + I 500 + G 700 | Geoda breve, confirmación y claro final de Amatista. |
+
+Los B/D/F/M cortan la continuidad del suelo; hay recepciones físicas intermedias y escalones laterales y≈735/655 desde el fondo real de rescate y≈820. En B/D, el golpe inicial habilita los sólidos y, en los grupos de dos impactos, el receptor central exige la segunda talla para liberar la siguiente mitad. Los apoyos consolidados se conservan para que Diego pueda regresar sin quedar atrapado; no se obliga a repetir el gesto ni a perder una vida. La apertura I muestra una marca por racimo y su estado. Las geodas tienen un ciclo de viaje real, nunca saltos de coordenada. Cada cámara C crea dos cotas útiles de combate. Se recolocan premios opcionales existentes en una cornisa estable cerca de la salida de una cámara, fuera de la recepción obligatoria. Los claros de entrada disponen de hito pintado del atlas propio `world5.webp`, sin afectar a la colisión.
+
+**Calibración:** el modelo inicial daba 120,0/132,5/129,1 s a partir de las anchuras propuestas de 25.500/26.700/26.100 px y presupuestos de acción estimados. No era una medición. El conductor táctil posterior recorre 21.050/19.100/18.600 px con apoyos y contactos reales; primeras mediciones 128,7/124,9/129,8 s respectivamente. Las cifras se refieren al capítulo añadido, hasta la aproximación al portón; la comprobación completa de puerta exige las llaves históricas.
 
 ## Integración y seguridad del progreso
 
-- Módulo propio `game/features/levels/biomes/crystal_expansion_v4.gd`; `static func lengths() -> Array` devuelve [25500,26700,26100]; `static func install(stage:ForestStage,start_x:float,goal_x:float)->Dictionary` usa las cotas ya ampliadas por el helper común. Devuelve `rest:Array[Vector2]` sobre bancos y `chapters:Array[Dictionary]` con `id/start/end/mechanics`, pruebas/hitos reales y `reward:Vector2` deliberado en 3–6 cámaras por fase. Se reservan los claros físicos antiguos y nuevos sin añadir un tercer farol. Proponer segundo farol cerca del hito de entrada a la ampliación o primera cámara cuando el helper calcule el equilibrio de tiempos; ofrecer cada claro en S+inicio de capítulo+100 px sobre banco firme de al menos 300 px, con el desplazamiento de reaparición de +55 todavía sobre roca y margen de ataque. Nunca ofrecer el borde de un foso ni un apoyo móvil. La elección de ruta y los relojes de mecanismos nuevos no se serializan. Mantener slots históricos, reaparición de mundo y sin cura.
+- Módulo propio `game/features/levels/biomes/crystal_expansion_v4.gd`; `static func lengths() -> Array` devuelve [21050,19100,18600]; `static func install(stage:ForestStage,start_x:float,goal_x:float)->Dictionary` usa las cotas ya ampliadas por el helper común. Devuelve `rest:Array[Vector2]` sobre bancos y `chapters:Array[Dictionary]` con `id/start/end/mechanics`, pruebas/hitos reales y `reward:Vector2` deliberado en 3–6 cámaras por fase. Se reservan los claros físicos antiguos y nuevos sin añadir un tercer farol. Proponer segundo farol cerca del hito de entrada a la ampliación o primera cámara cuando el helper calcule el equilibrio de tiempos; ofrecer cada claro en S+inicio de capítulo+100 px sobre banco firme de al menos 300 px, con el desplazamiento de reaparición de +55 todavía sobre roca y margen de ataque. Nunca ofrecer el borde de un foso ni un apoyo móvil. La elección de ruta y los relojes de mecanismos nuevos no se serializan. Mantener slots históricos, reaparición de mundo y sin cura.
 - Usar `campaign_extension.gd` para suelos, apoyos y nuevos ejemplares, conservar posiciones/IDs de llaves, todos los secretos y los IDs de colección. No incrementar el total opcional 74/80/86. El coordinador común reubica comunes seleccionados a los `reward` alcanzables y opcionales; no tocar especiales ni recompensas de bifurcación. La ampliación no puede completarse a través de la antigua puerta: se traslada la misma al `goal_x`, y aún exige insertar las tres llaves y atravesarla.
 - Añadir sólo ejemplares de las especies autorizadas de la fase, en bancos de combate anchos, no en borde de mecanismo ni farol ni boca de aparición: 5-1 Geodín/Pulsarra/Prismaleta; 5-2 también Resonajo; 5-3 también Esquirlín. Preservar índices históricos, perfil de persecución V8, altura alcanzable de voladores, contacto y daño por forma física. No crear un enemigo para convertir un reposo en combate repetitivo; densidad aproximada acorde con las antiguas plazas sobre el nuevo terreno. Los enemigos ordinarios siguen siendo vencibles por pisotón/objetos existentes.
 - Cada mecanismo local es pausable y escucha reaparición: restaura condiciones anteriores si respawn precede a su salida y nunca encierra a quien reaparece detrás. Los gatillos de las nuevas compuertas sólo afectan su cámara, no colisionan con llaves, jefes o antiguos IDs. Los cuerpos dinámicos se mueven en física, los dibujos siguen la posición real. Añadir `camera_preview_points` locales a cada módulo directo de escena cuando se necesite anticipar una recepción, sin nuevo zoom ni bloquear cámara al invertir rumbo; el cristal conserva su foco que prioriza Diego.
@@ -128,4 +99,4 @@ Los I cortos de 5-2/5-3 son cierres de confirmación, no un túnel largo. La ent
 3. Medir duración nueva y total del itinerario simulado con entradas de control. Tabla de configuración, ruta, controles, inicio/fin, tiempos, acciones, salud, recuperaciones, y cualquier mecanismo aislado. Separar trazado geométrico de combate vivo; medir al menos bancos representativos con fauna activa. No modificar tiempo, máscaras ni velocidad para ajustar la cifra. La ruta rápida y la opción de recuperación pueden variar; buscar 105–135 s en el trazado normal dirigido a un niño de 10 años.
 4. Capturas del inicio, primera situación, tercio medio, mecanismos y final, en 1280×720 y 640×360. Revisar apoyo físico, grietas, forma y anclaje; no tomar render a FPS fijo como rendimiento ni declarar teléfono real probado. Pruebas focales en flujo manual, no ejecutar todas automáticamente al generar APK. Registrar comandos, resultados y límites de lo verificado.
 
-**Estado:** especificación del estudio; sin cambios de runtime durante la ventana de media hora solicitada. Validación de implementación y tiempos nuevos pendiente de ejecución posterior.
+**Estado:** estudio completado antes de editar runtime y primera calibración física completada; ver [informe de pruebas de la ampliación](../../pruebas/cristal-expansion-v4/RESULTADOS.md) para las variantes, evidencia y límites.
