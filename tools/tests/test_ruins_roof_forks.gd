@@ -46,7 +46,12 @@ func _run() -> void:
 		check(stage.level_keys.size() == 3 and stage.checkpoint_positions().size() == 2 and stage.campaign_secret != null
 			and stage.total_leaves + stage.total_crystals + stage.fragments.size() == [74,80,86][phase-1],
 			id + ": inventario conservado")
-		for site: Dictionary in (sites.slice(0,1) if live else sites):
+		for site: Dictionary in sites:
+			# La principal se convirtió en expedición V2 y tiene su propio
+			# ensayo con techo sólido, puerta física y territorios de fauna.
+			if site.get("expedition",false):
+				check(stage.has_meta(&"campaign_fork_routes_v2"),str(site.id)+": prueba dedicada test_ruins_expeditions")
+				continue
 			var bodies := stage.get_children().filter(func(node): return node.get_meta(&"ruins_roof_site", &"") == site.id)
 			check(bodies.size() == site.raised.size() and bodies.all(func(node): return node.collision_layer == 1 and node.get_child(0) is CollisionShape2D and node.get_child(0).one_way_collision),
 				str(site.id) + ": cuerpos físicos separados del fresco")

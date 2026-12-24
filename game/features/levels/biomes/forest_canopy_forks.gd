@@ -109,6 +109,7 @@ func _build() -> void:
 		choices.append(choice)
 	stage.set_meta(&"campaign_forks_v1", choices)
 	stage.set_meta(&"route_feature_pickups", prizes)
+	load("res://game/features/levels/biomes/forest_long_canopy.gd").install(stage)
 	stage.biome_respawned.connect(_reset_after)
 	_attach_vines.call_deferred()
 

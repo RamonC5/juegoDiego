@@ -115,6 +115,7 @@ static func install(level: ForestStage) -> void:
 	load("res://game/features/levels/biomes/highland_transport.gd").ensure_practice(level, "world_08")
 	if level._authored_campaign:
 		load("res://game/features/levels/biomes/volcan_bank_forks.gd").install(level)
+		load("res://game/features/levels/biomes/volcan_independent_foundry.gd").install(level)
 
 
 static func _is_forged_span(ground: Array[Rect2], i: int) -> bool:

@@ -549,3 +549,8 @@ func _reseat_fauna(layout: ForestLevelDefinition) -> void:
 		moved.append(Vector4(aim, support.position.y, maxf(aim - 65.0, support.position.x + 33.0),
 			minf(aim + 65.0, support.end.x - 33.0)))
 	layout.enemy_spawns = moved
+
+
+func start(hero: DiegoPlayer) -> void:
+	super.start(hero)
+	load("res://game/features/levels/biomes/sky_independent_course.gd").install(self)

@@ -82,13 +82,37 @@ func _layout(stage: ForestStage, phase: int) -> void:
 			_check(ground.all(func(other: Vector4): return absf(other.x - p.x) >= 210.0),
 				"7-%d #%d: sin solapar patrullas en muelles" % [phase, enemy.spawn_index])
 			ground.append(p)
-			_check(def.ground_sections.any(func(bank: Rect2): return absf(bank.position.y - p.y) < 1.0 and \
-				p.z - enemy._half_width > bank.position.x and p.w + enemy._half_width < bank.end.x),
+			var historical_bank := def.ground_sections.any(func(bank: Rect2): return absf(bank.position.y - p.y) < 1.0 and \
+				p.z - enemy._half_width > bank.position.x and p.w + enemy._half_width < bank.end.x)
+			# Las islas bajas V2 no se inventan en ground_sections: tienen
+			# su propia roca convexa y el apoyo expreso de esa plaza.
+			var slot: Dictionary = stage.get_meta(&"campaign_fork_fauna_slots_v2",{}).get(enemy.spawn_index,{})
+			var support: Rect2 = slot.get("support",Rect2())
+			var independent_bank := support.has_area() and _physical_patrol_support(stage,enemy,p,support)
+			_check(historical_bank or independent_bank,
 				"7-%d #%d: ambos bordes sobre tierra real" % [phase, enemy.spawn_index])
 	# V8 conserva los IDs existentes y el primer Paracaidita, añade sólo
 	# un hueco en 7-2 y dos en 7-3 si la familia no tiene suficientes plazas.
-	_check(def.enemy_spawns.size() == baseline.enemy_spawns.size() + (phase - 1) and roster.size() == phase + 2,
-		"7-%d: censo V8 acotado, progresión 3/4/5 (%s)" % [phase, str(roster)])
+	# V2 añade solo los encuentros nativos expresamente descritos por brazo.
+	var original_count := baseline.enemy_spawns.size() + (phase - 1)
+	var declared: Array[Dictionary] = []
+	for fork: Dictionary in stage.get_meta(&"campaign_fork_routes_v2",[]):
+		for route: Dictionary in fork.routes:
+			for encounter: Dictionary in route.encounters:
+				if int(encounter.get("spawn_index",-1)) < 0:
+					declared.append(encounter)
+	var declared_slots := true
+	for i in declared.size():
+		var slot_index := original_count+i
+		if slot_index>=stage.enemies.size():
+			declared_slots=false
+			break
+		var spawn: Vector4=def.enemy_spawns[slot_index]
+		var at:Vector2=declared[i].position
+		declared_slots = declared_slots and def.enemy_kinds[slot_index]==declared[i].kind and \
+			Vector2(spawn.x,spawn.y).is_equal_approx(at) and not stage.enemies[slot_index].fork_route_id.is_empty()
+	_check(def.enemy_spawns.size() == original_count + declared.size() and declared_slots and roster.size() == phase + 2,
+		"7-%d: censo V8 + %d plazas V2 declaradas, progresión 3/4/5 (%s)" % [phase, declared.size(), str(roster)])
 	_check(stage.enemies.filter(func(e): return e.is_nimbon()).size() == phase + 1 and
 		stage.enemies.any(func(e): return e.kind == "paracaidita" and not e.is_nimbon()),
 		"7-%d: nueva variante sin eliminar el vuelo histórico" % phase)
@@ -105,6 +129,32 @@ func _layout(stage: ForestStage, phase: int) -> void:
 	else:
 		_check(sizes == 1, "7-%d: un ejemplar de tamaño medio y no todos gigantes" % phase)
 	await _step(1)
+
+
+func _physical_patrol_support(stage:ForestStage,enemy:BiomeEnemy,p:Vector4,support:Rect2) -> bool:
+	if absf(support.position.y-p.y)>=1.0 or p.z-enemy._half_width<=support.position.x \
+			or p.w+enemy._half_width>=support.end.x:
+		return false
+	var tile:ForestPlatform
+	for node in stage.get_children():
+		if node is ForestPlatform and node.is_in_group(&"independent_fork_support") and \
+				Rect2(node.position,node.dimensions)==support:
+			tile=node
+			break
+	if not is_instance_valid(tile) or not tile.is_visible_in_tree() or not tile.is_ground:
+		return false
+	var shape := tile.get_child(0) as CollisionShape2D
+	if shape==null or shape.disabled or shape.one_way_collision or not shape.shape is ConvexPolygonShape2D \
+			or shape.shape.points!=tile.rock_face:
+		return false
+	for x:float in [p.z-enemy._half_width,p.w+enemy._half_width]:
+		var start := stage.to_global(Vector2(x,p.y-22))
+		var end := stage.to_global(Vector2(x,p.y+22))
+		var query:=PhysicsRayQueryParameters2D.create(start,end,1,[enemy.get_rid()])
+		var hit:=stage.get_world_2d().direct_space_state.intersect_ray(query)
+		if hit.is_empty() or hit.collider!=tile or absf(stage.to_local(hit.position).y-p.y)>3.0 or hit.normal.y>-.6:
+			return false
+	return true
 
 
 func _isolate(stage: ForestStage, target: BiomeEnemy) -> void:

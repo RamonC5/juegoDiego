@@ -1,0 +1,85 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "id": "cristal_expediciones_independientes_v2",
+  "nombre": "Galerías profundas frente a cornisas de geodas",
+  "estado": "implementada",
+  "fuentes": [
+    {
+      "ruta": "encargo: Ramón, 24/12/2026 16:23",
+      "revision": "2026-12-24",
+      "observacion": "Dos aventuras físicamente diferentes dentro de cada fase, con fauna propia."
+    },
+    {
+      "ruta": "docs/specs/gameplay/bifurcaciones-independientes-v2.md",
+      "revision": "196b989",
+      "observacion": "Regiones y encuentros propios, misión compartida y colisiones reales."
+    },
+    {
+      "ruta": "docs/specs/gameplay/05-cristal-bifurcaciones.md",
+      "revision": "196b989",
+      "observacion": "Resonancia y macizos cristalinos con distintos saltos y enemigos"
+    }
+  ],
+  "objetivo": "Elegir entre galerías profundas frente a cornisas de geodas, atravesar una expedición sustancial y reunirse antes del siguiente hito de misión.",
+  "dependencias": [
+    {
+      "id": "fauna_territorial_v2",
+      "estado": "implementada",
+      "detalle": "Cada carril conserva perfiles del bioma, persecución V8 y daño físico dentro del propio territorio."
+    }
+  ],
+  "controles": {
+    "tactil": "Controles clásicos actuales, dirección, Salto y Acción independientes; no se añade botón.",
+    "teclado": "Acciones de movimiento, salto y mecánica propia del mundo.",
+    "mando": "Mapa de acciones actual, sin nuevo gesto obligatorio."
+  },
+  "aprendizaje": {
+    "presentacion": "Una entrada de terreno visible conduce a dos trayectorias separadas físicamente.",
+    "practica": "Resonancia y macizos cristalinos con distintos saltos y enemigos",
+    "combinacion": "Cada una de las tres fases ajusta relieve, encuentros y ritmo; evitar repetir una única plataforma."
+  },
+  "reglas": {
+    "activacion": "Elegir físicamente el acceso a un brazo de la expedición.",
+    "exito": "Atravesar sus apoyos o agua y alcanzar la ribera, isla o banco común sin duplicar misión.",
+    "fallo": "Fallo físico recuperable mediante pasos y farol existentes; no hay teletransporte a mitad del recorrido.",
+    "recuperacion": "Conservar las reglas de reaparición de la etapa, llaves y colección. No guardar la elección de ruta."
+  },
+  "feedback": [
+    "Relieve natural con colisión real, materiales del mundo y silueta clara.",
+    "Los enemigos de cada recorrido persiguen y atacan sólo dentro de su hábitat, sin revelar trayectoria.",
+    "La entrada y el reencuentro comparten hitos físicos."
+  ],
+  "recompensa": "No se crean premios nuevos ni se cambian IDs; ambos brazos conservan el presupuesto de colección.",
+  "minutos_estimados": [
+    0.1,
+    0.8
+  ],
+  "dificultad": "Tiempo orientativo del tramo de elección, no recorrido completo ni duración medida. Concentrar contrajuego visible y recepción accesible; no exigir derrotar a todos los enemigos.",
+  "persistencia": {
+    "al_morir": "Restauración ordinaria espacial por farol, conservar colección e identidad del intento.",
+    "al_cerrar": "No se añade estado persistente de ruta.",
+    "al_rejugar": "Se puede escoger cualquiera de las dos alternativas."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "El relieve, separación física y forma de acceso informan de la decisión.",
+    "equivalencia_visual_sonora": "Se puede elegir y atravesar sin sonido.",
+    "legibilidad_movil": "Revisar escenas reales normal y compacta, cámara y recepción.",
+    "ajustes_control": "Mandos clásicos y disposición espejada según ajuste existente."
+  },
+  "validacion": {
+    "funcional": [
+      "Ensayo focal en escenas reales de ambas ramas, con fauna activa y verificaciones de territorio.",
+      "Auditoría de 24 aventuras y ocho jefes: preservar llaves, faroles, IDs y familias históricas."
+    ],
+    "jugando": [
+      "No se acredita prueba humana en teléfono físico. Ver evidencia y límites por mundo."
+    ],
+    "evidencias": [
+      "tools/tests/test_crystal_campaign_forks.gd",
+      "tools/tests/test_campaign_forks_scope.gd",
+      "docs/pruebas/campana-rutas-independientes/RESULTADOS.md",
+      "docs/pruebas/cristal-bifurcaciones-v2/RESULTADOS.md"
+    ]
+  }
+}

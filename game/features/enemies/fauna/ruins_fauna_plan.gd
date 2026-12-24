@@ -169,9 +169,19 @@ static func profile(stage: ForestStage, index: int, design: Dictionary) -> Dicti
 	# Los dos Tablizos que miran los cruces alternativos esperan a que
 	# haya un apoyo real de aterrizaje. No herir al pasajero sobre la losa
 	# móvil sin escape, ni castigarlo nada más tocar tierra.
-	if str(result.id) == "tablizo" and ((phase == 2 and index == 4) or (phase == 3 and index == 12)):
-		return result.merged({"ruins_tactic": &"landing_guard", "windup": maxf(1.15, float(result.windup)),
+	var fork_slot: Dictionary = stage.get_meta(&"campaign_fork_fauna_slots_v2",{}).get(index,{})
+	var fork_id := String(fork_slot.get("id",""))
+	var ferry_guard := fork_id in ["acueducto_roto/galerias_expedicion","puerta_rampas/galerias_expedicion"]
+	if str(result.id) == "tablizo" and ((phase == 2 and index == 4) or (phase == 3 and index == 12) or ferry_guard):
+		var guarded := result.merged({"ruins_tactic": &"landing_guard", "windup": maxf(1.15, float(result.windup)),
 			"recovery": maxf(2.40, float(result.recovery))}, true)
+		if fork_id == "puerta_rampas/galerias_expedicion":
+			# Guardia del desembarco final; el primer estrecho y la
+			# pequeña bancada de los dos ferries quedan recuperables.
+			# Persigue en su propio vano, no emigra al estribo anterior.
+			var region: Rect2 = fork_slot.regions[0]
+			guarded["ruins_ferry_landing_domain"] = Vector2(region.end.x-340.0,region.end.x-32.0)
+		return guarded
 	if str(result.id) == "solrueda":
 		var returning := phase == 3 and index == int(stage.get_meta(MEDIUM, -1))
 		return result.merged({"ruins_tactic": &"return_roll" if returning else &"fixed_roll",

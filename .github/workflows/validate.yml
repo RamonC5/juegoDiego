@@ -222,6 +222,42 @@ jobs:
             fi
           done
 
+      - name: Comprobar expediciones independientes V2 en los ocho mundos
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .godot-logs
+          for fps in 60 30; do
+            export SUPER_DIEGO_TEST_HZ="$fps" CRISTAL_FORK_TICKS="$fps" PANTANO_V2_HZ="$fps"
+            compact=0
+            args=("--ticks=$fps")
+            if [[ "$fps" == 30 ]]; then
+              compact=1
+              args+=(--compact)
+            fi
+            export RUINAS_ROOF_COMPACT="$compact" RUINAS_TOUCH_MIRROR="$compact"
+            export CRISTAL_TOUCH_COMPACT="$compact" CRISTAL_TOUCH_MIRROR="$compact"
+            export PANTANO_V2_COMPACT="$compact"
+            for suite in test_forest_long_canopy test_coral_bifurcations test_ruins_expeditions test_ice_high_pass_v8 test_crystal_campaign_forks test_swamp_long_fork_v2 test_sky_independent_courses test_volcan_independent_foundry; do
+              export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/rutas-v2.XXXXXX")"
+              extra=()
+              if [[ "$suite" == test_coral_bifurcations ]]; then
+                extra+=(--live)
+                if [[ "$compact" == 1 ]]; then extra+=(--touch); fi
+              fi
+              if [[ "$suite" == test_ice_high_pass_v8 && "$compact" == 1 ]]; then extra+=(--mirror); fi
+              timeout 240s "$GODOT_BIN" --headless --path . --fixed-fps "$fps" \
+                --script "tools/tests/$suite.gd" -- "${args[@]}" "${extra[@]}" 2>&1 | tee ".godot-logs/$suite-$fps.log"
+              if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' ".godot-logs/$suite-$fps.log"; then
+                exit 1
+              fi
+            done
+          done
+          export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/rutas-v2-scope.XXXXXX")"
+          timeout 240s "$GODOT_BIN" --headless --path . --fixed-fps 60 \
+            --script tools/tests/test_campaign_forks_scope.gd 2>&1 | tee ".godot-logs/rutas-v2-scope.log"
+
       - name: Comprobar la ampliación y la persecución
         if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         shell: bash

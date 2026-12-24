@@ -10,6 +10,7 @@ const ALCOVE := preload("res://game/features/levels/biomes/ice_icicle_alcove.gd"
 const CORNICE := preload("res://game/features/levels/biomes/ice_cracking_cornice.gd")
 const CHOICE_CREST := preload("res://game/features/levels/biomes/ice_choice_crest.gd")
 const SHELTER_CROSSING := preload("res://game/features/levels/biomes/ice_sheltered_crossing.gd")
+const HIGH_PASS := preload("res://game/features/levels/biomes/ice_high_pass.gd")
 const GLACIAL_FORK := preload("res://game/features/levels/biomes/ice_glacial_fork.gd")
 const FORK_SITES := [[Vector2(3380,4250),Vector2(16560,17680)],
 	[Vector2(3900,4510),Vector2(16050,16920)],
@@ -29,6 +30,7 @@ var stage: ForestStage
 var regions: Array[Rect2] = []
 var snow_bays: Array[Rect2] = []
 var forks: Array[GLACIAL_FORK] = []
+var high_pass: HIGH_PASS
 var bank: ICE_BANK
 var descents: Array[DESCENT] = []
 var alcoves: Array[ALCOVE] = []
@@ -90,6 +92,7 @@ static func install(target: ForestStage) -> void:
 	course._build_descents()
 	course._build_phase_features(layout.level_number)
 	course._build_forks(layout.level_number)
+	course._build_high_pass(layout.level_number)
 
 
 func _build_descents() -> void:
@@ -188,6 +191,49 @@ func _build_forks(number: int) -> void:
 		descriptions.append(fork.describe())
 	stage.set_meta(&"campaign_forks_v1", descriptions)
 	_place_fork_prizes.call_deferred()
+
+
+func _build_high_pass(number: int) -> void:
+	high_pass = HIGH_PASS.new()
+	high_pass.name = "PasoAltoDeLaMontana"
+	high_pass.configure(stage, number)
+	add_child(high_pass)
+	stage.set_meta(&"campaign_fork_routes_v2", [high_pass.describe(descents)])
+	_place_high_pass_prize.call_deferred()
+
+
+func _place_high_pass_prize() -> void:
+	var core: PackedVector2Array = high_pass.tracks[high_pass.core_indices[1]]
+	var target: Vector2 = core[1] - Vector2(0,48)
+	var nearest: ForestCollectible
+	var distance := INF
+	for piece in stage.collectibles:
+		if piece.position.x < high_pass.start.x+500 or piece.position.x > high_pass.merge.x-500 \
+				or piece.get_meta(&"route_pickup","") != "derrape":
+			continue
+		var candidate := absf(piece.position.x-target.x)
+		if candidate < distance:
+			distance = candidate
+			nearest = piece
+	if is_instance_valid(nearest):
+		nearest.position = target
+		nearest.set_meta(&"route_pickup","paso alto de montaña")
+	# El acceso se lee por el copo opcional sobre el primer peldaño:
+	# otra pieza local, no una flecha ni una orden escrita.
+	var entry: Vector2 = high_pass.tracks[0][1] - Vector2(0,46)
+	nearest = null
+	distance = INF
+	for piece in stage.collectibles:
+		if piece.position.x < high_pass.start.x or piece.position.x > high_pass.start.x+850 \
+				or piece.get_meta(&"route_pickup","") != "derrape":
+			continue
+		var candidate := absf(piece.position.x-entry.x)
+		if candidate < distance:
+			distance = candidate
+			nearest = piece
+	if is_instance_valid(nearest):
+		nearest.position = entry
+		nearest.set_meta(&"route_pickup","entrada del paso alto")
 
 
 func _place_fork_prizes() -> void:
@@ -328,6 +374,8 @@ func _physics_process(delta: float) -> void:
 	player.ice_rink_active = sliding
 	if sliding and player.controls.enabled:
 		bank.accelerate_descent(player, delta)
+		if high_pass != null:
+			high_pass.accelerate(player, delta)
 		for fork in forks:
 			if fork.contact_index(player) >= 0:
 				var upper_grade := fork.slope_at(player.global_position)
@@ -364,6 +412,8 @@ func _region_at(feet: Vector2) -> bool:
 	if snow_at(feet):
 		return false
 	var world_feet := stage.to_global(feet)
+	if high_pass != null and high_pass.slope_at(world_feet) != Vector2.INF:
+		return true
 	for fork in forks:
 		if is_instance_valid(_hero) and _hero.is_on_floor() and fork.slope_at(world_feet) != Vector2.INF:
 			return true

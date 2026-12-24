@@ -325,6 +325,14 @@ func _fly(index: int) -> bool:
 							last_x = x
 					aim = last_x
 					keep = true
+		# V2: si Diego aterrizó sobre el macizo superior, puede volver a
+		# despegar con un toque, igual que desde cualquier isla real.
+		if keep and hero.is_on_floor() and position.x>gap.x and position.x<gap.y:
+			var independent: Array = stage.get_meta(&"campaign_fork_routes_v2",[])
+			for fork:Dictionary in independent:
+				if fork.start.x<position.x and fork.merge.x>position.x:
+					hero.controls.request_tap_jump()
+					break
 		_hold(keep)
 		_guide(aim)
 		# Si aterrizó sobre el comienzo de la isla y el escalón de la

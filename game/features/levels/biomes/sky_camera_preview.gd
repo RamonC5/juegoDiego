@@ -30,6 +30,14 @@ func setup(level: ForestStage) -> void:
 	stage = level
 	course = level.get_node_or_null("SkyFlightCourse") as Node2D
 	_route_forks.assign(stage.get_meta(&"sky_route_forks_v9", []))
+	# La travesía V2 tiene sus propias islas físicas inferiores, no
+	# anticipar el siguiente macizo de la otra ruta al caminar debajo.
+	for fork:Dictionary in stage.get_meta(&"campaign_fork_routes_v2",[]):
+		for route:Dictionary in fork.routes:
+			if route.id=="archipielago":
+				_route_forks.append({"id":fork.id,"span":Vector2(fork.start.x+34.0,fork.merge.x-34.0),
+					"decks":route.get("supports",[])})
+
 	# _ready del escenario ya ha construido las islas, las repisas añadidas
 	# por la ruta y los relevos. Los huecos en la gruta y los límites no se
 	# deducen del recurso antiguo. Las velas se consultan en posición actual.

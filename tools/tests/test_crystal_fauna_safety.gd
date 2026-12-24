@@ -139,9 +139,13 @@ func _layout(phase: int) -> void:
 				var ray := PhysicsRayQueryParameters2D.create(at - Vector2(0, 7), at + Vector2(0, 9), 1)
 				support = support and not stage.get_world_2d().direct_space_state.intersect_ray(ray).is_empty()
 			_check(support, "5-%d #%d: ambos bordes/centro sobre apoyo real" % [phase, i])
-	_check(layout.enemy_kinds == baseline.enemy_kinds and layout.enemy_spawns.size() == baseline.enemy_spawns.size() \
-			and roster.size() == phase + 2 and stage.enemies.size() == [11,14,15][phase - 1],
-		"5-%d: roster, índice, densidad y progresión 3/4/5 intactos" % phase)
+	var historical:int=baseline.enemy_kinds.size()
+	var branches:=stage.has_meta(&"campaign_fork_routes_v2")
+	var added:int=3 if branches else 0
+	_check(layout.enemy_kinds.slice(0,historical) == baseline.enemy_kinds and layout.enemy_spawns.size() == historical+added \
+			and roster.size() == phase+2 and stage.enemies.size()==[11,14,15][phase-1]+added \
+			and (not branches or stage.enemies.slice(historical).all(func(e):return not String(e.fork_route_id).is_empty())),
+		"5-%d: índices históricos, 3/4/5 especies y refuerzos sólo en su galería" % phase)
 	if phase == 2:
 		var idx := int(stage.get_meta(BIRD, -1))
 		_check(idx == 4 and moved.size() == 1 and moved.get(idx) == baseline.enemy_spawns[idx] \

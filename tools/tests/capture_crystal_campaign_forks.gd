@@ -1,9 +1,9 @@
 extends SceneTree
-## Capturas diagnósticas A/B: el punto alto histórico es común a ambas
-## versiones. El punto bajo mira hasta la decisión desde la galería.
+## Capturas diagnósticas V2: mismos puntos X/Y en comparación del
+## túnel; el punto alto corresponde a la nueva caverna física.
 ## Se coloca a Diego sólo para comparar el encuadre; no acredita tránsito.
-const HIGH := [Vector2(7300,345),Vector2(18290,345),Vector2(25535,345)]
-const LOW := [Vector2(7350,600),Vector2(18380,600),Vector2(25600,600)]
+const HIGH := [Vector2(7580,285),Vector2(29580,270),Vector2(29000,250)]
+const LOW := [Vector2(7580,600),Vector2(29580,600),Vector2(29000,600)]
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -41,6 +41,8 @@ func _run() -> void:
 			m.touch.refresh()
 			await _ticks(35)
 			for kind in ["alto","bajo"]:
+				if not OS.get_environment("CRISTAL_V2_CAPTURE_LANE").is_empty() and OS.get_environment("CRISTAL_V2_CAPTURE_LANE")!=kind:
+					continue
 				var at: Vector2=(HIGH if kind=="alto" else LOW)[n-1]
 				m.player.respawn(at)
 				m._camera_look_reset=true

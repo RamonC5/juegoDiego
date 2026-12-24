@@ -33,7 +33,16 @@ func _update_camera(delta: float) -> void:
 		return
 	var shift := _swamp_camera_preview.update(player, viewport, _camera.position.x,
 		_top_panel.position.y + _top_panel.size.y, delta, settings.menu_reduced_motion, reset)
-	_camera.position.y = clampf(player.position.y + PREVIEW.base_center_offset(viewport.y) + shift, -170.0, 1020.0)
+	# La expedición alta real de 6-3 pasa sobre el antiguo sendero de
+	# V1. Extender solo su encuadre vertical; no limitar el salto alto al
+	# borde de la cámara histórica ni cambiar las demás zonas.
+	var minimum_y := -170.0
+	var long_fork := stage.get_meta(&"swamp_long_fork", null) as Node2D
+	if level_definition.level_number == 3 and is_instance_valid(long_fork) \
+			and player.position.x >= float(long_fork.plan.start.x) and player.position.x <= float(long_fork.plan.merge.x) \
+			and player.position.y < 240.0:
+		minimum_y = -420.0
+	_camera.position.y = clampf(player.position.y + PREVIEW.base_center_offset(viewport.y) + shift, minimum_y, 1020.0)
 	_swamp_last_position = player.position
 	_swamp_last_view = viewport
 

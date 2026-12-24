@@ -28,6 +28,8 @@ static func install_sites(stage: ForestStage, sites: Array, group_name: StringNa
 	# al salir de Cristal hacia el selector u otro bioma.
 	var texture:=load(CRYSTAL_PATH) as Texture2D
 	for site: Dictionary in sites:
+		if site.has("massif"):
+			_install_fractured_underside(stage,site)
 		var backdrop := Node2D.new()
 		backdrop.name = String(site.id)
 		backdrop.position = site.bounds.position
@@ -184,3 +186,44 @@ static func _draw_faces(canvas:Node2D,site:Dictionary)->void:
 			_mineral(canvas,root,tip,minf(22.0,r.size.x*0.12),Color("c0a3de"),Color("6c548d"))
 			if r.size.y>=120.0:
 				_mineral(canvas,root+Vector2(-20,0),tip+Vector2(-18,10),14.0,Color("a6a6d7"),Color("534b8b"))
+
+
+# El canto inferior del macizo V2 no termina en una recta rectangular.
+# Cada fractura usa mineral raster de 0.45 y su propia forma de colisión.
+# La parte superior está empotrada en la roca sólida; las puntas bajas
+# limitadas preservan el espacio de salto del túnel. Sin sombras falsas.
+static func _install_fractured_underside(stage:ForestStage,site:Dictionary)->void:
+	for rect:Rect2 in site.massif:
+		var rock:=StaticBody2D.new()
+		rock.name="CantoFacetado"
+		rock.position=Vector2(rect.position.x,rect.end.y)
+		rock.collision_layer=1
+		rock.collision_mask=0
+		rock.z_index=-2 # La pintura del macizo oculta el empotramiento superior.
+		stage.add_child(rock)
+		var profiles:Array[PackedVector2Array]=[]
+		var n:=ceili(rect.size.x/116.0)
+		var w:=rect.size.x/float(n)
+		for i in n:
+			var x:=float(i)*w
+			# Variar muestras de longitud, relieve y profundidad, manteniendo
+			# empalmes reales. El espesor extra máximo es 13 px.
+			var ridge:=5.0+float(posmod(roundi(rect.position.x)+i*7,8))
+			var profile:=PackedVector2Array([Vector2(x,-20),Vector2(x+w,-20),
+				Vector2(x+w,0),Vector2(x+w*0.78,4),Vector2(x+w*0.52,ridge),
+				Vector2(x+w*0.22,3),Vector2(x,0)])
+			var shape:=CollisionPolygon2D.new()
+			shape.polygon=profile
+			rock.add_child(shape)
+			profiles.append(profile)
+		rock.draw.connect(_draw_fractures.bind(rock,profiles))
+
+
+static func _draw_fractures(rock:Node2D,profiles:Array[PackedVector2Array])->void:
+	for i in profiles.size():
+		var profile:=profiles[i]
+		var area:=Rect2(profile[0],Vector2.ZERO)
+		for point:Vector2 in profile:
+			area=area.expand(point)
+		var hue:=Color("89759a") if i%2==0 else Color("9686a4")
+		ART.facet(rock,profile,area,ART.AMETHYST,hue,Color("524466"))

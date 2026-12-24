@@ -268,6 +268,7 @@ func start(hero: DiegoPlayer) -> void:
 		if DEFINITION.world_id == "world_05" and DEFINITION.level_number in [1, 2, 3]:
 			load("res://game/features/enemies/fauna/crystal_fauna_plan.gd").prepare(self)
 		BIG_FAUNA.prepare(self)
+		load("res://game/features/levels/independent_route_fauna.gd").prepare(self)
 	for crossing in vine_crossings:
 		crossing.attach_player(hero)
 	for index in DEFINITION.enemy_spawns.size():
@@ -341,6 +342,8 @@ func _spawn_enemy(index: int) -> ForestEnemy:
 	if _authored_campaign and absf(spec.y - DEFINITION.goal.y) <= 120.0 and spec.x > DEFINITION.goal.x - 1800.0:
 		var concrete_design: Dictionary = (enemy as BiomeEnemy).design if enemy is BiomeEnemy else design
 		_reserve_gate_approach(enemy, spec, concrete_design)
+	if has_meta(&"campaign_fork_fauna_slots_v2"):
+		load("res://game/features/levels/independent_route_fauna.gd").configure(self, enemy, index)
 	enemy.defeated.connect(_on_enemy_defeated)
 	add_child(enemy)
 	return enemy

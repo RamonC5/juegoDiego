@@ -27,3 +27,7 @@ Cada mundo implementa sus propias piezas aisladas en aventura (excluir jefe, pr�
 - [05 Cuevas de Cristal](05-cristal-bifurcaciones.md)
 - [06 Pantano de Raíces](06-pantano-bifurcaciones.md)
 - [08 Volcán de Obsidiana](08-volcan-bifurcaciones.md)
+
+## Revisión 24/12 a las 16:23 · V2
+
+Las decisiones cortas de V1 son variaciones locales, no equivalen a dos aventuras. La [especificación de bifurcaciones independientes V2](bifurcaciones-independientes-v2.md) sustituye ese criterio y añade territorio propio, separación física, encuentros distintos y duración sustancial en los ocho mundos.

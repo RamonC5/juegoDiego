@@ -283,6 +283,13 @@ func _resolve_physical_domain() -> Vector2:
 		elif _home.x > right:
 			bounds.x = maxf(bounds.x, right)
 			_protected_optical_spans.append(Vector2(room.global_position.x, room.global_position.x + float(constants.get("WIDTH",870.0))))
+	# El guardia aéreo del último vano de la expedición inferior
+	# tiene un estribo real de desembarco, no un supuesto camino
+	# hacia el vano anterior. Sigue persiguiendo dentro del vano.
+	if design.has("ruins_ferry_landing_domain"):
+		var landing: Vector2 = design.ruins_ferry_landing_domain
+		bounds.x = maxf(bounds.x,landing.x)
+		bounds.y = minf(bounds.y,landing.y)
 	# Separación de la práctica inicial respecto de la vasija anclada.
 	if kind == "arcilon" and stage.DEFINITION.level_number == 1 and spawn_index == 2:
 		bounds.x = maxf(bounds.x, _home.x - 18.0)

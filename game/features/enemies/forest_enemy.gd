@@ -44,6 +44,17 @@ var _half_width: float = 52.0
 var pursuit_bounds: Vector2 = Vector2(-1000000, 1000000)
 ## Zonas neutras de inicio/faroles, en coordenadas mundiales del nivel.
 var sanctuaries: Array[Vector2] = []
+## V2: territorio de los pies del héroe y del cuerpo de la criatura.
+## Las regiones no alteran las colisiones ni el movimiento de Diego.
+var fork_route_id: StringName = &""
+var fork_regions: Array[Rect2] = []
+var fork_excluded_regions: Array[Rect2] = []
+
+func fork_target_allowed(at: Vector2) -> bool:
+	if not fork_regions.is_empty():
+		return fork_regions.any(func(rect: Rect2): return rect.has_point(at))
+	return not fork_excluded_regions.any(func(rect: Rect2): return rect.has_point(at))
+
 const SANCTUARY_RADIUS: float = 112.0
 const SANCTUARY_HEIGHT: float = 118.0
 const SIMULATION_RANGE: float = 2200.0
@@ -279,6 +290,8 @@ func can_see_player() -> bool:
 
 
 func _inside_sanctuary(at: Vector2) -> bool:
+	if not fork_target_allowed(at):
+		return true
 	for safe: Vector2 in sanctuaries:
 		if absf(at.x - safe.x) <= SANCTUARY_RADIUS and absf(at.y - safe.y) <= SANCTUARY_HEIGHT:
 			return true
@@ -286,6 +299,10 @@ func _inside_sanctuary(at: Vector2) -> bool:
 
 
 func _can_approach_sanctuary(at: Vector2) -> bool:
+	# La criatura no cruza el separador. Si la geometría móvil la sacó de
+	# su región, puede regresar por sus propios medios, sin teletransporte.
+	if not fork_target_allowed(at) and fork_target_allowed(global_position):
+		return false
 	for safe: Vector2 in sanctuaries:
 		if absf(at.y - safe.y) > SANCTUARY_HEIGHT:
 			continue

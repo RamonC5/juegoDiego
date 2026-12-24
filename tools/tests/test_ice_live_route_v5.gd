@@ -100,8 +100,11 @@ func _ice_run(index: int) -> bool:
 	_last_dead = false
 	_evade_cooldown = 0
 	_evades = 0
-	check(hero.health == 3 and stage.enemies.size() == [12,15,16][index]
-		and stage.enemies.all(func(e): return is_instance_valid(e) and e.active), "Censo completo y salud inicial normal")
+	# V8 añade únicamente las dos plazas reales del paso alto; los
+	# índices y las criaturas históricas del valle siguen intactos.
+	var ridge_count := stage.enemies.filter(func(e): return String(e.fork_route_id).ends_with("/cresta")).size()
+	check(hero.health == 3 and stage.enemies.size() == [14,17,18][index] and ridge_count == 2
+		and stage.enemies.all(func(e): return is_instance_valid(e) and e.active), "Censo del valle y paso alto, salud inicial normal")
 	await step(12)
 	check(def.level_id == "world_04_level_%02d" % (index + 1), "Identidad de Hielo 4-%d" % (index + 1))
 	check(stage.level_keys.size() == 3 and not stage.exit_door.is_open and def.crystal_positions.size() == 3 and stage.total_crystals >= 3, "Tres llaves obligatorias y tres cristales opcionales de ruta, más los del secreto")

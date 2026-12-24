@@ -26,12 +26,24 @@ func _run() -> void:
 
 func _encounter(actor: BiomeEnemy, phase: int) -> void:
 	var label := "Cenizal 8-%d" % phase
-	await _isolated_start(actor,135.0)
-	# Colocación inicial en suelo de autoría; a partir de aquí solo mandos.
-	var floor_x := actor._home.x+135.0
-	var probe := PhysicsRayQueryParameters2D.create(stage.to_global(Vector2(floor_x,actor._home.y-10.0)),stage.to_global(Vector2(floor_x,actor._home.y+310.0)),actor.TERRAIN_MASK)
-	var hit := stage.get_world_2d().direct_space_state.intersect_ray(probe)
-	if not _check(not hit.is_empty(),label+" · apoyo auténtico bajo Diego"):return
+	# V2: el mismo Cenizal y la misma distancia de 135 px. Si el lado
+	# histórico queda fuera de su galería, usar el lado opuesto; la
+	# prueba no debe colocar a Diego en otro territorio ni en la
+	# escalera superior y exigir que el animal ignore el muro.
+	var hit: Dictionary={}
+	var offset:=135.0
+	for side:float in [1.0,-1.0]:
+		var floor_x:=actor._home.x+side*135.0
+		var probe:=PhysicsRayQueryParameters2D.create(stage.to_global(Vector2(floor_x,actor._home.y-10.0)),stage.to_global(Vector2(floor_x,actor._home.y+310.0)),actor.TERRAIN_MASK)
+		var candidate:=stage.get_world_2d().direct_space_state.intersect_ray(probe)
+		if not candidate.is_empty() and (not actor.has_method("fork_target_allowed") or bool(actor.call("fork_target_allowed",candidate.position))) \
+				and candidate.position.y-stage.to_global(actor._home).y>=90.0:
+			hit=candidate
+			offset=side*135.0
+			break
+	if not _check(not hit.is_empty(),label+" · apoyo auténtico bajo Diego en su territorio"):return
+	await _isolated_start(actor,offset)
+	# Colocación inicial sobre el apoyo; a partir de aquí solo mandos.
 	hero.respawn(stage.to_local(Vector2(hit.position)),3)
 	hero.invulnerability=0.0
 	await _step(8)
@@ -42,6 +54,22 @@ func _encounter(actor: BiomeEnemy, phase: int) -> void:
 			acquired=true
 			break
 	if not _check(acquired,label+" · adquiere visión real y techo"):return
+	# A la salida baja de V2, el mismo animal se puede acercar por
+	# debajo de una escalera unidireccional (y=413). No se mata
+	# atravesando ese apoyo: llevarlo físicamente a techo libre.
+	if offset<0.0:
+		hero.controls.automatic_run=false
+		hero.controls.set_virtual_axis(-1.0)
+		var clear:=false
+		for i in ceili(3.0/dt):
+			await _step(1)
+			if hero.dead or hero.health<3 or not actor.active:
+				break
+			if _open_stomp_lane(actor) and actor._home.x-actor.position.x>90.0 and absf(hero.position.x-actor.position.x)<210.0:
+				clear=true
+				break
+		hero.controls.clear_virtual()
+		if not _check(clear,label+" · atrae a Cenizal con mando hasta un hueco libre de repisas"):return
 	var ceiling := float(actor.get("reactive_air_ceiling_y"))
 	var original := actor.position
 	var top := actor.position.y
@@ -52,13 +80,19 @@ func _encounter(actor: BiomeEnemy, phase: int) -> void:
 	var second := false
 	var min_hero := hero.global_position.y
 	var start_hero := hero.global_position.y
-	hero.controls.automatic_run = false
+	hero.controls.automatic_run = offset<0.0
 	hero.controls.set_virtual_action(&"jump", true)
 	for i in ceili(2.4/dt):
 		var prev := actor.position
 		var old_action := actor.action
 		var dx := actor.global_position.x-hero.global_position.x
-		hero.controls.set_virtual_axis(signf(dx) if absf(dx)>23.0 else 0.0)
+		if offset<0.0:
+			# Seguir al animal móvil sin sobrepasarlo por inercia en la
+			# recepción: es el mismo eje analógico del mando.
+			var brake:=hero.velocity.x*absf(hero.velocity.x)/4100.0
+			hero.controls.set_virtual_axis(clampf((dx-brake)/26.0,-1.0,1.0))
+		else:
+			hero.controls.set_virtual_axis(signf(dx) if absf(dx)>23.0 else 0.0)
 		if i==ceili(.12/dt):hero.controls.set_virtual_action(&"jump",false)
 		if not second and not hero.is_on_floor() and hero.jumps_used==1 and hero.velocity.y>10:
 			hero.controls.set_virtual_action(&"jump",true)
@@ -80,3 +114,12 @@ func _encounter(actor: BiomeEnemy, phase: int) -> void:
 	_check((second and start_hero-min_hero>145.0) or not actor.active,label+" · saltos de física real")
 	_check(not actor.active and hero.health == 3 and not hero.dead,label+" · pisotón real, derrota sin perder un corazón")
 	print("V7_VOLCAN ",label," techo=",ceiling," menor_y=",top," ascenso=",rise," avance=",travel," salto=",start_hero-min_hero," sensor=",reachable," eliminado=",not actor.active," vida=",hero.health)
+
+
+func _open_stomp_lane(actor:BiomeEnemy)->bool:
+	for x in [-35.0,0.0,35.0]:
+		var origin:=actor.global_position+Vector2(x,-4.0)
+		var ray:=PhysicsRayQueryParameters2D.create(origin,origin-Vector2(0,155.0),actor.TERRAIN_MASK)
+		if not stage.get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
+			return false
+	return true

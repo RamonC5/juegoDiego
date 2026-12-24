@@ -151,6 +151,25 @@ func update(hero: DiegoPlayer, viewport: Vector2, camera_x: float, hud_bottom: f
 				var reserve := lerpf(112.0, 55.0, smoothstep(360.0, 540.0, viewport.y))
 				var landing_need := clampf(next.y+reserve-base_bottom, 0.0, safe_shift)
 				shift = maxf(shift, landing_need * (1.0-smoothstep(252.0,315.0,dx)))
+	# V2: el interior del dosel tiene valles mucho más profundos. Mirar
+	# el borde próximo de la propia masa de raíces, nunca la balsa de
+	# la rama contraria. La transición de regreso al canal no cambia zoom.
+	# También en 1280×720: las hondonadas más profundas rozan el borde.
+	if stage.has_meta(&"swamp_long_fork"):
+		var expedition := stage.get_meta(&"swamp_long_fork",null) as Node2D
+		if is_instance_valid(expedition) and at.x >= expedition.plan.start.x and at.x <= expedition.plan.merge.x \
+				and at.y < (175.0 if expedition.phase == 3 else 304.0):
+			var supports: Array = expedition.core_rects.duplicate()
+			supports.append_array(expedition.stair_rects)
+			for local: Rect2 in supports:
+				var rect := Rect2(expedition.position+local.position,local.size)
+				var next := Vector2(clampf(at.x, rect.position.x+22.0,rect.end.x-22.0),rect.position.y)
+				var dx := absf(next.x-at.x)
+				if dx > 275.0 or next.y <= at.y+14.0 or absf(next.x-camera_x)>half.x-12.0:
+					continue
+				var reserve := lerpf(118.0,58.0,smoothstep(360.0,540.0,viewport.y))
+				var slope_need := clampf(next.y+reserve-base_bottom,0.0,safe_shift)
+				shift=maxf(shift,slope_need*(1.0-smoothstep(218.0,275.0,dx)))
 	requested_shift = shift
 	if reset:
 		vertical_shift = requested_shift

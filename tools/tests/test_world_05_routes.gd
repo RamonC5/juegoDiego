@@ -148,6 +148,10 @@ func _test_route(number: int) -> bool:
 					and await jump_to(rock_start + 755, 600),
 					"5-%d cruza los dos apoyos sobre el hueco" % number):
 				return false
+		var independent: Dictionary=stage.get_meta(&"crystal_campaign_forks",{})
+		if independent.has("massif") and independent.entry.x>=x and independent.entry.x<end:
+			if not check(await _pass_independent(independent,_alternate),"5-%d galería independiente %s"%[number,"alta" if _alternate else "baja"]):
+				return false
 		for gate in stage.root_gates:
 			if gate.position.x < x or gate.position.x >= end:
 				continue
@@ -714,3 +718,100 @@ func play_station(station: RootBridgeDefinition) -> bool:
 
 func _gate_input_mode() -> String:
 	return "virtual"
+
+
+# V2: el mismo conductor se usa en recorrido completo y prueba focal.
+func _floor_at_y(y:float)->bool:
+	for i in 100:
+		if hero.is_on_floor() and absf(hero.position.y-y)<4.0:
+			return true
+		if hero.dead:
+			break
+		await step(1)
+	return false
+
+
+func _branch_waypoint(at:Vector2)->bool:
+	if hero.is_on_floor() and at.y<hero.position.y-4.0:
+		return await jump_to(at.x,at.y)
+	return await move_along(at.x) and await _floor_at_y(at.y)
+
+
+func _pass_independent(plan:Dictionary, high:bool)->bool:
+	if not await move_along(plan.entry.x) or not await _floor_at_y(plan.entry.y):
+		return false
+	if high:
+		if plan.has("moving_id") and not await _independent_geode(plan):
+			return false
+		var rim:Rect2=plan.massif.back()
+		for at:Vector2 in plan.upper_steps:
+			if not await _branch_waypoint(at):
+				# Al superar el último macizo, caer directamente a tierra
+				# es otra recepción válida. No obliga a pisar cada peldaño
+				# de descenso si un ataque te empuja fuera de la cornisa.
+				if at.x>=rim.end.x-100.0 and hero.position.x>=rim.end.x and hero.is_on_floor() and absf(hero.position.y-600.0)<4.0:
+					print("Galería: recepción directa después del último canto")
+					break
+				return false
+	else:
+		for at:Vector2 in plan.lower_steps:
+			for obstacle:Rect2 in plan.lower_obstacles:
+				if at.y==obstacle.position.y and obstacle.has_point(at+Vector2(0,1.0)):
+					if not await move_along(obstacle.position.x-66.0) or not await _floor_at_y(600.0):
+						return false
+			if plan.has("crouch") and at.x>plan.crouch.end.x and hero.position.x<plan.crouch.position.x:
+				if not await _independent_crouch(plan.crouch):
+					return false
+			if not await _branch_waypoint(at):
+				return false
+	return await move_along(plan.exit.x) and await _floor_at_y(plan.exit.y)
+
+
+func _independent_crouch(choke:Rect2)->bool:
+	if not await move_along(choke.position.x-58.0):
+		return false
+	_input_down(true)
+	_input_axis(1.0)
+	var contact:=false
+	for tick in 600:
+		await step(1)
+		contact=contact or (hero.crouching and hero.is_on_floor() and hero.position.x>choke.position.x+20 and hero.position.x<choke.end.x-20)
+		if hero.dead or hero.position.x>choke.end.x+58:
+			break
+	_input_clear()
+	return check(contact and not hero.dead and hero.position.x>choke.end.x+58,"Túnel: cruza agachado el techo sólido")
+
+
+func _independent_geode(plan:Dictionary)->bool:
+	var mover:ForestMovingPlatform
+	for item in stage.moving_platforms:
+		if item.definition.platform_id==plan.moving_id:
+			mover=item
+			break
+	if not is_instance_valid(mover) or not await move_along(plan.moving_start.x):
+		return false
+	var boarded:=false
+	var jumping:=false
+	for tick in 1100:
+		if mover.carries(hero):
+			boarded=true
+			break
+		if hero.dead:
+			break
+		if hero.is_on_floor() and mover.position.distance_to(plan.moving_start)<18.0:
+			_input_jump()
+			jumping=true
+		if jumping:
+			var brake:=hero.velocity.x*absf(hero.velocity.x)/4100.0
+			_input_axis(clampf((mover.position.x-hero.position.x-brake)/24.0,-1.0,1.0))
+		await step(1)
+	_input_clear()
+	if not check(boarded,"Galería: embarque físico en geoda"):
+		return false
+	for tick in 1000:
+		if not mover.carries(hero):
+			break
+		if mover.position.distance_to(plan.moving_end)<9.0:
+			return check(mover.carries(hero),"Galería: recepción elevada mediante geoda")
+		await step(1)
+	return false

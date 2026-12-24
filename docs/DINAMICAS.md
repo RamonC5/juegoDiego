@@ -10,7 +10,13 @@ aventura cambia la decisión principal, no solo el número de obstáculos.
 [Ficha de carámbanos](dinamicas/carambanos_cumbres.json) ·
 [Ficha de lluvia de arena](dinamicas/lluvia_arena_ruinas.json).
 
-## Campaña · Bifurcaciones por fase (24-12-2026)
+## Campaña · Expediciones independientes V2 (24-12-2026, 16:23)
+
+[Especificación común V2](specs/gameplay/bifurcaciones-independientes-v2.md) · dos vías sustanciales por fase con soporte real, separación de terreno y fauna propia; hitos de misión comunes. Los ocho mundos tienen diseño independiente: [Bosque](specs/gameplay/01-bosque-bifurcaciones.md), [Coral](specs/gameplay/02-coral-bifurcaciones.md), [Ruinas](specs/gameplay/03-ruinas-bifurcaciones.md), [Hielo](specs/gameplay/04-hielo-bifurcaciones.md), [Cristal](specs/gameplay/05-cristal-bifurcaciones.md), [Pantano](specs/gameplay/06-pantano-bifurcaciones.md), [Cielo](specs/gameplay/07-cielo-bifurcaciones.md), [Volcán](specs/gameplay/08-volcan-bifurcaciones.md). Las decisiones locales V1 conservadas no cuentan como expediciones.
+
+Fichas v2 del nuevo diseño: [Bosque](dinamicas/bosque_expediciones_independientes_v2.json), [Coral](dinamicas/coral_expediciones_independientes_v2.json), [Ruinas](dinamicas/ruinas_expediciones_independientes_v2.json), [Hielo](dinamicas/hielo_expediciones_independientes_v2.json), [Cristal](dinamicas/cristal_expediciones_independientes_v2.json), [Pantano](dinamicas/pantano_expediciones_independientes_v2.json), [Cielo](dinamicas/cielo_expediciones_independientes_v2.json), [Volcan](dinamicas/volcan_expediciones_independientes_v2.json). [Evidencias de integración](pruebas/campana-rutas-independientes/RESULTADOS.md).
+
+## Campaña · Bifurcaciones cortas V1 (histórico, 24-12-2026)
 
 [Especificación común](specs/gameplay/bifurcaciones-campana.md). Siete mundos amplían
 las decisiones de recorrido sin duplicar la misión común; Cielo conserva V9.

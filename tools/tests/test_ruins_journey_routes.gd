@@ -398,6 +398,15 @@ func _travel_to(x: float, limit: int = 1800) -> bool:
 			corner_ticks=0
 			print("APOYO DE ESQUINA: salto real de recuperación · pie=",hero.position," destino=",x)
 		_guide(x)
+		# La galería V2 de 3-1 conserva la ruta de misión pero contiene
+		# dos sillares caídos reales. El recorrido continuo los salta
+		# mediante el mismo control, sin mover al personaje de sitio.
+		if hero.is_on_floor():
+			for fork: Dictionary in stage.get_meta(&"campaign_forks_v1",[]):
+				for rock: Rect2 in fork.get("rubble",[]):
+					var near_edge := rock.position.x-hero.position.x
+					if distance>110.0 and x>rock.end.x and near_edge>24.0 and near_edge<100.0 and hero.position.y>=580.0:
+						_input_jump()
 		if live and absf(distance) > 160.0:
 			for enemy in stage.enemies:
 				if not is_instance_valid(enemy):

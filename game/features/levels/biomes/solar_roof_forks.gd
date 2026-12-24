@@ -4,6 +4,7 @@ extends RefCounted
 ## las losas se crea antes de preparar la cámara y después del inventario.
 const SURFACE := preload("res://game/features/levels/biomes/solar_route_surface.gd")
 const VIS := preload("res://game/features/levels/biomes/solar_ruins_v2_art.gd")
+const EXPEDITIONS := preload("res://game/features/levels/biomes/solar_expeditions.gd")
 const META := &"campaign_forks_v1"
 const PANEL_WIDTH := 960
 const ENTRY := 2140
@@ -70,6 +71,7 @@ static func plan(stage: ForestStage) -> void:
 			"raised": plates, "moving_ids": transports,
 			"paths": {"azoteas": upper_path, "galeria": low_way}})
 	stage.set_meta(META, sites)
+	EXPEDITIONS.plan(stage)
 
 
 static func _safe_bounds(stage: ForestStage, begin: float, end: float) -> bool:
@@ -113,6 +115,16 @@ static func install(stage: ForestStage) -> void:
 	architecture.z_index = -3 # fondo de pilastras, no falsa superficie
 	stage.add_child(architecture)
 	for site: Dictionary in sites:
+		if site.get("expedition",false):
+			EXPEDITIONS.install(stage,site)
+			var approaches := Node2D.new()
+			approaches.name = "SolarExpeditionApproaches"
+			architecture.add_child(approaches)
+			var approach_site := site.duplicate()
+			approach_site["raised"] = site.entry_exit
+			approaches.draw.connect(_back_arches.bind(approaches,approach_site,stage))
+			_move_optional_fragment(stage,site)
+			continue
 		var support_group := Node2D.new()
 		support_group.name = String(site.id)
 		architecture.add_child(support_group)

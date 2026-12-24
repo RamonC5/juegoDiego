@@ -1,6 +1,7 @@
 extends SceneTree
 ## Auditoría de las nuevas bifurcaciones. Base a888b5c, Godot 4.7.2.
-## La misión, colección, fauna y arenas deben ser idénticas; Cielo entero intacto.
+## V2: misión, colección y arenas idénticas; plazas históricas preservadas,
+## nuevos ejemplares declarados por territorio (incluido Cielo).
 const REFERENCE := "res://tools/tests/fixtures/campaign_forks_base.json"
 # Main 6263896c, antes de Cielo V8. Sin alterar referencia histórica.
 const V8_REFERENCE := "res://tools/tests/fixtures/sky_v8_scope_base.json"
@@ -124,20 +125,35 @@ func _run() -> void:
 						id + " preserva todos los IDs de colección")
 					_check(snap.mission_digest == was.mission_digest,
 						id + " preserva misión, llaves, faroles, claros, tótems y desvíos")
-					_check(snap.unique_slots == was.unique_slots and snap.fauna_count == was.fauna_count,
-						id + " preserva todas las plazas y especies")
-					_check(snap.bodies_digest == was.bodies_digest, id + " preserva cuerpos de fauna")
-					if world == 7:
-						_check(JSON.parse_string(JSON.stringify(snap)) == was, id + " Cielo idéntico")
-					else:
-						var forks: Array = stage.get_meta(&"campaign_forks_v1", [])
-						_check(forks.size() >= 2, id + " al menos dos decisiones nuevas o certificadas")
-						var ids: Array = []
-						for fork in forks:
-							ids.append(str(fork.id))
-							_check(fork.start is Vector2 and fork.merge is Vector2 and fork.start.is_finite() and fork.merge.is_finite() and fork.start.distance_to(fork.merge)>80 and fork.paths.size()>=2,
-								id + " decisión física con entrada, salida y dos itinerarios: " + str(fork.id))
-						_check(ids.size() == ids.duplicate().filter(func(k): return ids.count(k)==1).size(), id + " decisiones con IDs únicos")
+					var original_count := int(was.fauna_count)
+					var historical := stage.enemies.slice(0, original_count)
+					_check(stage.enemies.size() >= original_count and _digest(historical.map(func(e): return [e.spawn_index,e.kind])) == was.unique_slots,
+						id + " conserva índices y familias históricas")
+					_check(_digest(historical.map(func(e): return [e.kind,e._height,e._half_width,e._stomp.half_width,e._stomp_height])) == was.bodies_digest,
+						id + " conserva cuerpos históricos")
+					var route_slots: Dictionary = stage.get_meta(&"campaign_fork_fauna_slots_v2",{})
+					_check(stage.enemies.slice(original_count).all(func(e): return route_slots.has(e.spawn_index) and e.fork_route_id!=&""),
+						id + " sólo añade fauna declarada en rutas nuevas")
+					var forks: Array = stage.get_meta(&"campaign_fork_routes_v2",[])
+					_check(not forks.is_empty(),id+" presenta una expedición principal V2")
+					for fork:Dictionary in forks:
+						var label := id + " " + str(fork.id)
+						_check(fork.start is Vector2 and fork.merge is Vector2 and fork.merge.x-fork.start.x>=1800.0 and fork.routes.size()==2,
+							label+" entrada y convergencia sustanciales")
+						var regions: Array[Array] = []
+						for route:Dictionary in fork.routes:
+							var domain:Array=route.get("regions",[route.get("territory",Rect2())])
+							regions.append(domain)
+							var key:=StringName("%s/%s"%[fork.id,route.id])
+							var enemies:=stage.enemies.filter(func(e):return e.fork_route_id==key)
+							_check(route.waypoints.size()>=2 and not domain.is_empty() and enemies.size()>=1,label+" "+str(route.id)+" recorrido y fauna local")
+							_check(enemies.all(func(e):return e.fork_target_allowed(stage.to_global(e._home))),label+" "+str(route.id)+" origen de encuentros dentro de su hábitat")
+						if regions.size()==2:
+							var clear:=true
+							for a:Rect2 in regions[0]:
+								for b:Rect2 in regions[1]:
+									clear=clear and not a.intersects(b)
+							_check(clear,label+" hábitats centrales independientes")
 
 			await CLEANUP.flush(self)
 			current_scene = null

@@ -13,6 +13,13 @@ var support_penetrations:=0
 var samples:=0
 var deepest := 0.0
 var observe := false
+var observed_route:Dictionary={}
+var own_id:StringName=&""
+var opposite_id:StringName=&""
+var enemy_seen:Dictionary={}
+var opposite_samples:=0
+var opposite_allowed:=0
+var territory_steps:=0
 var surface_navigation := false
 var last_evade := -99.0
 
@@ -49,6 +56,25 @@ func _run() -> void:
 		_check(forks.size()==2,id+" dos bifurcaciones físicas declaradas")
 		_check(stage.level_keys.size()==3 and stage.checkpoint_positions().size()==2,id+" misión sin duplicación")
 		for fork: Dictionary in forks:
+			var routes:Array=fork.routes
+			_check(not Rect2(routes[0].territory).intersects(routes[1].territory),"%s territorios disjuntos"%fork.id)
+			var sep:Node2D=fork.supports[0]
+			var box:=_bounds(sep)
+			var barrier_hits:=0
+			for k in range(1,16):
+				var x:=lerpf(box.x,box.y,float(k)/16.0)
+				var ignored:Array[RID]=[hero.get_rid()]
+				for attempt in 8:
+					var ray:=PhysicsRayQueryParameters2D.create(Vector2(x,665),Vector2(x,120),1,ignored)
+					var hit:=stage.get_world_2d().direct_space_state.intersect_ray(ray)
+					if hit.is_empty():break
+					if hit.collider==sep:barrier_hits+=1;break
+					ignored.append(hit.rid)
+			_check(barrier_hits==15,"%s separación sólida continua (%d/15 rayos desde el mar)"%[fork.id,barrier_hits])
+			var enclosed:=0
+			for item in stage.collectibles+stage.fragments+stage.object_stations:
+				enclosed+=int(Geometry2D.is_point_in_polygon(item.position,fork.separator))
+			_check(enclosed==0,"%s ninguna llave de recompensa u objeto dentro del separador"%fork.id)
 			var before: Vector2=fork.start
 			hero.respawn(before-Vector2(0,4))
 			await _ticks(8)
@@ -57,6 +83,7 @@ func _run() -> void:
 			var lamps: int=stage.active_checkpoint_index
 			observe=true
 			_reset_cross()
+			_select_route(fork,0)
 			surface_navigation=true
 			last_evade=-99.0
 			var high:=await _high(fork)
@@ -66,16 +93,21 @@ func _run() -> void:
 			print("CORAL RUTA ",number," ",fork.id," superficie sec=",dry_ticks/float(rate)," llegada=",hero.global_position," salud=",hero.health)
 			_check(support_penetrations==0,"%s superficie: %d muestras, sin penetrar sólidos nuevos"%[fork.id,samples])
 			_check(stage.collected_keys==keys and stage.active_checkpoint_index==lamps,"%s misión intacta en superficie"%fork.id)
+			_check(opposite_allowed==0 and opposite_samples>0 and territory_steps>=rate,"%s superficie: exclusión de fauna submarina %d muestras, %d ticks de hábitat"%[fork.id,opposite_samples,territory_steps])
+			if live:_check(not enemy_seen.is_empty(),"%s superficie: encuentro propio observado %s"%[fork.id,enemy_seen])
 			hero.respawn(before-Vector2(0,4))
 			await _ticks(8)
 			observe=true
 			_reset_cross()
+			_select_route(fork,1)
 			var low:=await _low(fork)
 			observe=false
 			_check(low and wet_ticks>=rate and deepest>=140.0 and bad_water==0 and not hero.dead,"%s buceo real, profundidad %0.1f, %d ticks húmedos, %d secos inválidos"%[fork.id,deepest,wet_ticks,bad_water])
 			print("CORAL RUTA ",number," ",fork.id," buceo sec=",wet_ticks/float(rate)," sec seco=",dry_ticks/float(rate)," llegada=",hero.global_position," salud=",hero.health)
 			_check(support_penetrations==0,"%s buceo: %d muestras, sin penetrar sólidos nuevos"%[fork.id,samples])
 			_check(stage.collected_keys==keys and stage.active_checkpoint_index==lamps,"%s misión intacta tras buceo"%fork.id)
+			_check(opposite_allowed==0 and opposite_samples>0 and territory_steps>=rate,"%s buceo: exclusión de guardias secos %d muestras, %d ticks de hábitat"%[fork.id,opposite_samples,territory_steps])
+			if live:_check(not enemy_seen.is_empty(),"%s buceo: encuentro propio observado %s"%[fork.id,enemy_seen])
 		await _close()
 		if compact and touch:
 			# Comprobación táctil de interfaz/física en instancia nueva y
@@ -102,6 +134,12 @@ func _isolate_fauna()->void:
 		predator.defeated=true
 
 
+func _select_route(fork:Dictionary,index:int)->void:
+	observed_route=fork.routes[index]
+	own_id=StringName("%s/%s"%[fork.id,observed_route.id])
+	opposite_id=StringName("%s/%s"%[fork.id,fork.routes[1-index].id])
+
+
 func _reset_cross() -> void:
 	dry_ticks=0
 	wet_ticks=0
@@ -109,11 +147,29 @@ func _reset_cross() -> void:
 	deepest=0.0
 	support_penetrations=0
 	samples=0
+	enemy_seen.clear()
+	opposite_samples=0
+	opposite_allowed=0
+	territory_steps=0
 
 
 func _step(frames:int)->void:
 	for i in frames:
 		if observe and is_instance_valid(hero):
+			if not observed_route.is_empty() and Rect2(observed_route.territory).has_point(stage.to_local(hero.global_position)):
+				territory_steps+=1
+				for foe in stage.enemies:
+					if not is_instance_valid(foe):continue
+					if foe.fork_route_id==opposite_id:
+						opposite_samples+=1
+						opposite_allowed+=int(foe.fork_target_allowed(hero.global_position))
+					elif foe.fork_route_id==own_id and foe.active and foe.entrance_ready and foe.global_position.distance_to(hero.global_position)<310:
+						if foe.reactive_seen or foe.action in [BiomeEnemy.Action.TELL,BiomeEnemy.Action.STRIKE]:
+							enemy_seen[foe.spawn_index]=str(foe.kind)
+				if hero.controls.swimming:
+					for hunter in stage.hunters:
+						if not hunter.defeated and hunter.water==hero.swim_water and hunter.global_position.distance_to(hero.global_position)<350 and hunter.state in ["warn","attack"]:
+							enemy_seen[str(hunter.kind)+"-encuentro"]=str(hunter.kind)
 			if hero.controls.swimming and is_instance_valid(hero.swim_water):
 				wet_ticks+=1
 				var depth:float=hero.global_position.y-hero.swim_water.surface_y()
@@ -212,21 +268,58 @@ func _jump_support(node:Node2D, next:Vector2)->bool:
 
 
 func _high(fork:Dictionary)->bool:
-	var points: Array=fork.paths.superficie
-	var supports:Array=fork.supports
-	var water: CoralWater=fork.water
-	for i in supports.size()+1:
-		var edge:=water.position.x+24.0 if i==0 else _bounds(supports[i-1]).y-36.0
-		if not await _walk_x(edge):
-			print("ALTO bloqueado antes salto ",fork.id," ",i," foot=",hero.global_position," edge=",edge)
-			return false
-		var node:Node2D=supports[i] if i<supports.size() else null
-		var target: Vector2=points[i+1]
-		if not await _jump_support(node,target):
-			print("ALTO salto fallido ",fork.id," ",i," foot=",hero.global_position," target=",target," wet=",hero.controls.swimming)
-			return false
-	hero.controls.clear_virtual()
-	return hero.global_position.distance_to(fork.merge)<115 and not hero.controls.swimming and hero.is_on_floor()
+	var ridge:Node2D=fork.supports[0]
+	var water:CoralWater=fork.water
+	var bounds:=_bounds(ridge)
+	var first:=Vector2(bounds.x+64,520)
+	if not await _walk_x(water.position.x+24) or not await _jump_support(ridge,first):
+		print("ALTO primera recepción fallida ",fork.id," pie=",hero.global_position)
+		return false
+	# V2: avance continuo por el perfil y sus cambios bruscos de altura.
+	# No conducir a los vértices verticales a ciegas: mirar el apoyo que
+	# viene, saltar obstáculos reales y recorrer los rellanos con fauna.
+	var goal:=bounds.y-48.0
+	var last_jump:=-99.0
+	var last_progress:float=stage.seconds
+	var progress:=hero.global_position.x
+	var contact_steps:=0
+	var contact_sectors:Dictionary={}
+	var jumps:=0
+	for tick in rate*45:
+		if hero.dead or hero.controls.swimming:break
+		var p:Vector2=hero.global_position
+		var dx:=goal-p.x
+		if dx<10.0 and absf(dx)<20.0 and hero.is_on_floor():
+			if not await _jump_support(null,fork.merge):
+				print("ALTO salida fallida ",fork.id," pie=",hero.global_position);return false
+			_check(contact_sectors.size()>=2 and jumps>=1,"%s salto de entrada + %d saltos internos + salto salida, %d contactos de cresta en %d sectores"%[fork.id,jumps,contact_steps,contact_sectors.size()])
+			return not hero.controls.swimming and hero.is_on_floor() and hero.global_position.distance_to(fork.merge)<115
+		if p.x>progress+4:
+			progress=p.x;last_progress=stage.seconds
+		var direction:=signf(dx)
+		hero.controls.set_virtual_axis(clampf((dx-hero.velocity.x*absf(hero.velocity.x)/3600.0)/28.0,-1,1))
+		if hero.is_on_floor():
+			if _standing_on(ridge):
+				contact_steps+=1
+				contact_sectors[clampi(floori(inverse_lerp(bounds.x,bounds.y,p.x)*3.0),0,2)]=true
+			# Terreno futuro y enemigos visibles; un salto basta para el
+			# escalón bajo, doble salto disponible para los dos más altos.
+			var ahead:=p+Vector2(direction*105,0)
+			var hit:=hero.get_world_2d().direct_space_state.intersect_ray(PhysicsRayQueryParameters2D.create(ahead-Vector2(0,200),ahead+Vector2(0,95),1,[hero.get_rid()]))
+			var need:bool=hero.is_on_wall() or (not hit.is_empty() and hit.position.y<p.y-48.0) or stage.seconds-last_progress>0.42
+			if live:
+				for foe in stage.enemies:
+					if is_instance_valid(foe) and foe.active and foe.entrance_ready:
+						var d:Vector2=foe.global_position-p
+						if d.x*direction>0 and absf(d.x)<145 and absf(d.y)<100 and _visible_foe(foe.global_position):need=true;break
+			if need and stage.seconds-last_jump>0.23 and absf(dx)>42:
+				hero.controls.request_tap_jump();last_jump=stage.seconds;jumps+=1
+		elif hero.jumps_used<2 and hero.velocity.y>35 and hero.is_on_wall() and stage.seconds-last_jump>.18:
+			hero.controls.request_tap_jump();last_jump=stage.seconds;jumps+=1
+		await _ticks(1)
+		if stage.seconds-last_progress>5 and hero.is_on_floor():break
+	print("ALTO atasco V2 ",fork.id," pie=",hero.global_position," goal=",goal," jumps=",jumps)
+	return false
 
 
 func _low(fork:Dictionary)->bool:

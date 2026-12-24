@@ -111,7 +111,10 @@ func contact_index(hero: DiegoPlayer) -> int:
 		return -1
 	for i in hero.get_slide_collision_count():
 		var hit := hero.get_slide_collision(i)
-		var k := bodies.find(hit.get_collider())
+		var body := hit.get_collider() as StaticBody2D
+		if body == null:
+			continue
+		var k := bodies.find(body)
 		if k >= 0 and hit.get_normal().dot(Vector2.UP) > 0.65 and slope_at(hero.global_position) != Vector2.INF:
 			return k
 	return -1
