@@ -83,14 +83,25 @@ func _run() -> void:
 					continue
 				real_platforms += 1
 				var collider := tile.get_child(0) as CollisionShape2D
-				if collider == null or not (collider.shape is RectangleShape2D):
+				if collider == null:
 					aligned = false
 					continue
-				aligned = aligned and (collider.shape as RectangleShape2D).size == tile.dimensions
-				aligned = aligned and collider.position == tile.dimensions / 2.0
-				aligned = aligned and collider.one_way_collision == not tile.is_ground
+				if collider.shape is ConvexPolygonShape2D:
+					# V8: la caliza erosionada usa ahora el mismo perfil
+					# físico y visual. El apoyo superior sigue horizontal.
+					var hull: PackedVector2Array = collider.shape.points
+					aligned = aligned and tile.is_ground and not collider.one_way_collision
+					aligned = aligned and collider.position == Vector2.ZERO and hull == tile.get("rock_face")
+					aligned = aligned and Vector2.ZERO in hull and Vector2(tile.dimensions.x, 0) in hull
+				elif collider.shape is RectangleShape2D:
+					aligned = aligned and (collider.shape as RectangleShape2D).size == tile.dimensions
+					aligned = aligned and collider.position == tile.dimensions / 2.0
+					aligned = aligned and collider.one_way_collision == not tile.is_ground
+				else:
+					aligned = false
 				aligned = aligned and tile.collision_layer == 1 and tile._sky_finish
-			_check(real_platforms > 10 and aligned, suffix + ": superficies reales mantienen el mismo rectángulo y sentido")
+			_check(real_platforms > 10 and aligned, suffix + ": superficies reales conservan cota y sentido")
+
 		else:
 			_check(bg.background.resource_path != STORM and not bg.scenery._sky_adventure,
 				suffix + ": Alisol conserva el cielo y sus ornamentos anteriores")

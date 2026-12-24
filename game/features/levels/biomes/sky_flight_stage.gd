@@ -114,6 +114,10 @@ func apply_route_pacing() -> void:
 					ground[k] = dock
 					crossings[1].x += 120.0
 				break
+	# V8: alternar recorrido de tierra y vuelo sin cambiar la misión. Cada
+	# banco conserva su cota y los tramos reducidos conservan hueco físico
+	# suficiente para requerir parapente; nunca ocultar suelo bajo el aire.
+	_author_cloud_banks(layout, ground, ledges, hints)
 	# Cada cruce consulta la altura de los dos apoyos auténticos.
 	# El mismo dato gobierna señales y ensayos, no la altura histórica.
 	for gap in crossings:
@@ -141,6 +145,99 @@ func apply_route_pacing() -> void:
 	DEFINITION = layout
 
 
+func _author_cloud_banks(layout: ForestLevelDefinition, ground: Array[Rect2],
+		ledges: Array[Rect2], hints: Dictionary) -> void:
+	var phase := layout.level_number
+	# No se mueve ningún punto de misión ni cambia el ordinal de un cruce.
+	# El curso recalcula corrientes y apoyos desde estos nuevos bordes. Los
+	# tres relevos y cinco frentes conservan la longitud mínima de autoría.
+	for i in range(1, crossings.size()):
+		var gap := crossings[i]
+		var ordinal := crossing_ordinals[i]
+		# 24/12: aproximadamente 40% vuelo en tiempo real para TODAS las
+		# aventuras. La primera práctica se mantiene extensa. Las rutas
+		# rápidas, relevos, frentes y agujas principales tienen prioridad;
+		# las separaciones ordinarias se convierten en tramos breves.
+		var targets: Array = [
+			[1120.0, 980.0, 1260.0, 1060.0, 1160.0, 990.0],
+			[1920.0, 1350.0, 1380.0, 810.0, 3450.0, 990.0, 1380.0, 1400.0,
+				1340.0, 830.0, 910.0, 1380.0, 820.0, 810.0, 1340.0, 900.0],
+			[2080.0, 1350.0, 1450.0, 3450.0, 990.0, 1810.0, 850.0, 870.0,
+				1450.0, 900.0, 1350.0, 850.0, 1810.0, 840.0, 1810.0, 940.0, 900.0],
+		][phase - 1]
+		var bridge := float(targets[posmod(ordinal, targets.size())])
+		if soaring_lanes.has(i):
+			if phase == 1:
+				continue
+			bridge = 3450.0 # conservar pivot, cubierta, térmicas y aceleración
+		var cut := maxf(0.0, gap.y - gap.x - bridge)
+		if cut < 1.0:
+			continue
+		var from := -1
+		var to := -1
+		for k in ground.size():
+			if absf(ground[k].end.x - gap.x) < 0.02:
+				from = k
+			if absf(ground[k].position.x - gap.y) < 0.02:
+				to = k
+		if from < 0 or to < 0:
+			continue
+		# La proporción alterna bancos asimétricos, sin crear un rosario
+		# de piezas idénticas. Cada extremo sigue en su altura anterior.
+		var left_cut := cut * (0.50 if soaring_lanes.has(i) else (0.63 if posmod(ordinal + phase, 3) == 1 else 0.43))
+		ground[from].size.x += left_cut
+		ground[to].position.x -= cut - left_cut
+		ground[to].size.x += cut - left_cut
+		crossings[i] = Vector2(ground[from].end.x, ground[to].position.x)
+	# Sitios expresamente libres por delante y detrás de la criatura: bancos
+	# de tránsito, nunca los que contienen el secreto, farol, llave o portón.
+	var reserve_indices: Array = [[5, 8, 9, 13], [5, 8, 13], [5, 8, 10, 11, 15]][phase - 1]
+	var reserves: Array[Rect2] = []
+	for index: int in reserve_indices:
+		if index < ground.size():
+			var bank := ground[index]
+			# Solo un claro ancho separado de los carriles de vuelo; el
+			# plan de fauna puede exigir márgenes adicionales.
+			if bank.size.x >= 500.0:
+				reserves.append(bank)
+	set_meta(&"sky_nimbon_banks", reserves)
+	# Alternativas a pie/por arriba sobre bancos sin objetivo de misión.
+	# Dos o tres alturas físicas, escalonadas con espacio de paso por
+	# debajo. No ocupan plazas de caída ni entradas de velas o tormenta.
+	var terraces: Array[Rect2] = []
+	var terrace_banks: Array = [[2, 6, 11, 14], [6, 11, 14], [5, 9, 11, 13]][phase - 1]
+	for index: int in terrace_banks:
+		if index >= ground.size():
+			continue
+		var bank := ground[index]
+		if bank.size.x < 670.0 or bank in reserves:
+			continue
+		var x := bank.get_center().x
+		var y := bank.position.y
+		var span := minf(440.0, bank.size.x - 280.0)
+		var start := x - span * 0.5
+		match phase:
+			1:
+				terraces.append(Rect2(start - 22.0, y - 118.0, 134.0, 31.0))
+				terraces.append(Rect2(x - 86.0, y - 187.0, 172.0, 35.0))
+				terraces.append(Rect2(start + span - 112.0, y - 132.0, 134.0, 30.0))
+			2:
+				terraces.append(Rect2(start, y - 122.0, 155.0, 30.0))
+				terraces.append(Rect2(start + span - 166.0, y - 190.0, 166.0, 33.0))
+			3:
+				terraces.append(Rect2(start - 25.0, y - 190.0, 143.0, 31.0))
+				terraces.append(Rect2(x - 82.0, y - 153.0, 164.0, 33.0))
+				terraces.append(Rect2(start + span - 118.0, y - 112.0, 143.0, 29.0))
+	ledges.append_array(terraces)
+	set_meta(&"sky_terraces_v8", terraces)
+	# Recolocar únicamente los avisos que ya estaban en puertos de salida.
+	hints.clear()
+	for i in crossings.size():
+		var ordinal := crossing_ordinals[i]
+		if ordinal in [0, 2, 6]:
+			hints[snappedf(crossings[i].x - 128, 1)] = SIGNS[phase - 1] if ordinal > 0 else STAGE_TIP
+
+
 func _transit_height(phase: int, ordinal: int) -> float:
 	# La primera llegada continúa ancha y al mismo nivel que el despegue.
 	# Solo cambian puertos intermedios sin llave, farol, tótem ni secreto.
@@ -154,11 +251,44 @@ func _transit_height(phase: int, ordinal: int) -> float:
 	return float(contour[posmod(ordinal, contour.size())])
 
 
+func _add_platform(rect: Rect2, ground: bool, visible_art: bool = true) -> void:
+	# Las paredes de límite, plataformas de llaves, obstáculos de curso y
+	# cortes de gruta permanecen exactamente como antes. Solo bancos íntegros
+	# y las nuevas terrazas usan esta geometría y material de soporte.
+	var terraces: Array = get_meta(&"sky_terraces_v8", [])
+	var bank := ground and rect in DEFINITION.ground_sections and rect.size.x >= 240.0
+	if not visible_art or (not bank and rect not in terraces) or _biome_terrain == null:
+		super._add_platform(rect, ground, visible_art)
+		return
+	var tile := preload("res://game/features/levels/biomes/sky_cloud_bank.gd").new()
+	tile.name = "IslaDeNube" if bank else "TerrazaDeNube"
+	tile.position = rect.position
+	tile.dimensions = rect.size
+	tile.is_ground = ground
+	tile.z_index = -1
+	tile.biome_terrain = _biome_terrain
+	tile.biome_cell = _biome_cell
+	tile.biome_underlayer = _biome_underlayer
+	tile.chapter = DEFINITION.level_number
+	if not bank:
+		for support in DEFINITION.ground_sections:
+			if rect.position.x >= support.position.x and rect.end.x <= support.end.x:
+				tile.tether_floor = support.position.y - rect.position.y
+				break
+	add_child(tile)
+
+
 func _install_route_dynamics() -> void:
 	set_meta(&"campaign_biome", DEFINITION.world_id)
 	set_meta(&"biome_help", STAGE_TIP)
 	set_meta(&"biome_view", Vector2(crossings[0].x + 270.0, 460.0))
 	set_meta(&"route_feature_preview", Vector2(crossings[0].x + 470.0, 432.0))
+	# Los premios mantienen el roster histórico; estos sitios favorecen
+	# el ramal de salto y no una hilera que se recoge caminando.
+	var rewards: Dictionary = get_meta(&"route_feature_pickups", {})
+	for terrace: Rect2 in get_meta(&"sky_terraces_v8", []):
+		rewards[Vector2(terrace.get_center().x, terrace.position.y - 58.0)] = "terraza de nube"
+	set_meta(&"route_feature_pickups", rewards)
 	flight = load(FLIGHT_PATH).new()
 	flight.name = "SkyFlightCourse"
 	flight.stage = self
