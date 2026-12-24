@@ -149,6 +149,15 @@ const SWIM_COMBAT_DEAD_ZONE := 0.24
 var paraglider_pose_active := false
 var _paraglider_pitch := 0.0
 var _paraglider_cycle := 0.0
+const FLIGHT_RIG := preload("res://game/features/player/paraglider_rig.gd")
+const FLIGHT_ART := preload("res://game/features/levels/biomes/paraglider_art.gd")
+var flight_rig: FLIGHT_RIG
+var paraglider_realistic := false
+var paraglider_deploy := 0.0
+var paraglider_bank := 0.0
+var _paraglider_direction := 1.0
+var _paraglider_brake := 0.0
+var _paraglider_lift := 0.0
 const SWIM_HORIZONTAL := 232.0
 const SWIM_DESCEND := 218.0
 const SWIM_RISE := 272.0
@@ -914,7 +923,7 @@ func _swim_float_line(water: CoralWater, world_x: float) -> float:
 
 ## Solo usa la malla de Diego y su material. La cápsula y los sensores
 ## conservan su orientación y los estados de salto normales.
-func set_paraglider_pose(enabled: bool, delta: float = 0.0) -> void:
+func set_paraglider_pose(enabled: bool, delta: float = 0.0, adventure: bool = false, actual_lift: float = 0.0) -> void:
 	if enabled and (dead or celebrating or controls.swimming or is_instance_valid(attached_vine) or not _action.is_empty()):
 		enabled = false
 	if not enabled:
@@ -923,10 +932,20 @@ func set_paraglider_pose(enabled: bool, delta: float = 0.0) -> void:
 		paraglider_pose_active = false
 		_paraglider_pitch = 0.0
 		_paraglider_cycle = 0.0
+		paraglider_realistic = false
+		paraglider_deploy = 0.0
+		paraglider_bank = 0.0
+		_paraglider_brake = 0.0
+		_paraglider_lift = 0.0
+		if is_instance_valid(flight_rig):
+			flight_rig.hide()
 		swim_rig.transform = Transform2D.IDENTITY
 		if not controls.swimming:
 			swim_rig.hide()
 			sprite.show()
+		return
+	if adventure:
+		_set_adventure_flight_pose(delta, actual_lift)
 		return
 	if not paraglider_pose_active:
 		_paraglider_pitch = 0.84
@@ -939,7 +958,50 @@ func set_paraglider_pose(enabled: bool, delta: float = 0.0) -> void:
 	sprite.hide()
 
 
+func _set_adventure_flight_pose(delta: float, actual_lift: float) -> void:
+	if not is_instance_valid(flight_rig):
+		flight_rig = FLIGHT_RIG.new()
+		flight_rig.name = "FlightRig"
+		flight_rig.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		add_child(flight_rig)
+	if not paraglider_pose_active:
+		paraglider_pose_active = true
+		paraglider_realistic = true
+		_paraglider_direction = signf(velocity.x) if absf(velocity.x) > 40.0 else facing
+		_paraglider_pitch = -0.08
+		paraglider_deploy = 0.0
+	var pace := clampf(velocity.x / maxf(tuning.run_speed, 1.0), -1.25, 1.25)
+	# Visual turn response follows velocity; steer independently by asymmetric
+	# brake hands. This never contributes to any player/course physics.
+	var target_brake := clampf(controls.horizontal() - pace, -1.0, 1.0)
+	_paraglider_brake = move_toward(_paraglider_brake, target_brake, delta * 3.2)
+	paraglider_bank = move_toward(paraglider_bank, clampf(pace * 0.66 + _paraglider_brake * 0.34, -1.0, 1.0), delta * 3.0)
+	_paraglider_lift = move_toward(_paraglider_lift, actual_lift, delta * 3.0)
+	paraglider_deploy = move_toward(paraglider_deploy, 1.0, delta / 0.22)
+	var extension := smoothstep(0.0, 1.0, paraglider_deploy)
+	var target := lerpf(-0.08, -0.43, extension) + clampf(velocity.y / 1250.0, -0.11, 0.13)
+	_paraglider_pitch = move_toward(_paraglider_pitch, target, delta * 2.2)
+	_paraglider_cycle = fposmod(_paraglider_cycle + delta * 2.9, TAU)
+	_paraglider_orientation()
+	flight_rig.show_flight_pose(_paraglider_cycle, _paraglider_brake * _paraglider_direction,
+		extension, _paraglider_lift, sprite.material, reduced_actor_motion)
+	swim_rig.hide()
+	sprite.hide()
+
+
 func _paraglider_orientation() -> void:
+	if paraglider_realistic and is_instance_valid(flight_rig):
+		# Retain the previous sign through a brake or neutral deadzone. The
+		# mirror changes only after displacement has actually reversed.
+		if absf(velocity.x) > 55.0:
+			_paraglider_direction = signf(velocity.x)
+		var pivot := Vector2(0, -41.0)
+		var leaned := _paraglider_pitch + paraglider_bank * _paraglider_direction * 0.075
+		var flight_pose := Transform2D(leaned * _paraglider_direction,
+			Vector2(_paraglider_direction, 1.0), 0.0, Vector2.ZERO)
+		flight_pose.origin = pivot - flight_pose.basis_xform(pivot)
+		flight_rig.transform = flight_pose
+		return
 	# La mirada sigue el desplazamiento real durante el breve frenazo de
 	# un giro, incluso aunque la entrada ya haya espejado el dibujo base.
 	var direction := signf(velocity.x) if absf(velocity.x) > 40.0 else facing
@@ -950,7 +1012,24 @@ func _paraglider_orientation() -> void:
 
 
 func paraglider_grip(index: int) -> Vector2:
+	if paraglider_realistic and is_instance_valid(flight_rig):
+		return flight_rig.to_global(flight_rig.palm_positions[clampi(index, 0, 1)])
 	return swim_rig.to_global(swim_rig.palm_positions[clampi(index, 0, 1)])
+
+
+func paraglider_load_anchor(index: int) -> Vector2:
+	if paraglider_realistic and is_instance_valid(flight_rig):
+		return flight_rig.to_global(flight_rig.load_socket(index))
+	return paraglider_grip(index)
+
+
+## Global bounds of the currently drawn foil; read-only camera input.
+func paraglider_visual_top() -> Vector2:
+	if paraglider_realistic and is_instance_valid(flight_rig):
+		var foil := FLIGHT_ART.supported_foil(paraglider_bank, _paraglider_cycle if not reduced_actor_motion else 0.0,
+			paraglider_deploy, paraglider_load_anchor(0), paraglider_load_anchor(1))
+		return foil.top
+	return paraglider_grip(0).lerp(paraglider_grip(1), 0.5) - Vector2(0, 132.0)
 
 
 func _update_swim_pose(heading: Vector2, delta: float) -> void:

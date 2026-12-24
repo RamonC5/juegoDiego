@@ -53,3 +53,96 @@ static func draw(canvas: Node2D, bank: float, age: float, grip_a: Vector2, grip_
 	canvas.draw_polyline(trailing, INK, 2.35, true)
 	canvas.draw_line(leading[0], trailing[0], INK, 2.25, true)
 	canvas.draw_line(leading[-1], trailing[-1], INK, 2.25, true)
+
+
+## V8 technical rig; keep the existing ORIGINAL cloth and outline until the new
+## raster wing is delivered. The foil geometry is shared by drawing and camera.
+## Load sockets are on the harness, not the brake hands. Legacy draw() above is
+## kept intact for Alisol and the old sky-kite composition.
+static func supported_foil(bank: float, age: float, deploy: float,
+		load_a: Vector2, load_b: Vector2) -> Dictionary:
+	var opening := smoothstep(0.0, 1.0, deploy)
+	var center := (load_a + load_b) * 0.5 + Vector2(18.0 * bank, -lerpf(101.0, 125.0, opening))
+	var leading := PackedVector2Array()
+	var trailing := PackedVector2Array()
+	var top := center
+	for i in RIBS + 1:
+		var u := 2.0 * float(i) / RIBS - 1.0
+		var flex := u * u
+		var tip := flex * sin(age * 3.2 + u * 2.1) * 2.25 if not is_zero_approx(age) else 0.0
+		var x := u * 103.0 * lerpf(0.52, 1.0, opening)
+		var front := -16.0 + 34.0 * flex + x * 0.125 * bank + tip
+		var chord := 5.0 + 29.0 * (1.0 - pow(absf(u), 1.75))
+		var point := center + Vector2(x, front)
+		leading.append(point)
+		trailing.append(center + Vector2(x * 0.985, front + chord))
+		if point.y < top.y:
+			top = point
+	return {"leading": leading, "trailing": trailing, "top": top}
+
+
+## Actual two-riser and brake attachment path. Sorting by projected side keeps
+## each pair of hand/socket indices together through mirrored poses.
+static func rigged_paths(foil: Dictionary, load_a: Vector2, load_b: Vector2,
+		grip_a: Vector2, grip_b: Vector2) -> Array[Dictionary]:
+	var load := [load_a, load_b]
+	var grips := [grip_a, grip_b]
+	var order := [0, 1] if load_a.x <= load_b.x else [1, 0]
+	var front: PackedVector2Array = foil.leading
+	var back: PackedVector2Array = foil.trailing
+	var paths: Array[Dictionary] = []
+	for side in 2:
+		var id: int = order[side]
+		var socket: Vector2 = load[id]
+		var grip: Vector2 = grips[id]
+		var riser := socket + Vector2(-24.0 if side == 0 else 24.0, -57.0)
+		var suspension := PackedVector2Array()
+		for idx: int in ([0, 2, 4] if side == 0 else [6, 8, 10]):
+			suspension.append(front[idx].lerp(back[idx], 0.33))
+			suspension.append(front[idx].lerp(back[idx], 0.72))
+		var brake := 1 if side == 0 else 9
+		paths.append({"riser": riser, "load": socket, "grip": grip,
+			"suspension": suspension, "brake_origin": back[brake]})
+	return paths
+
+
+static func draw_supported(canvas: Node2D, bank: float, age: float, deploy: float,
+		load_a: Vector2, load_b: Vector2, grip_a: Vector2, grip_b: Vector2) -> void:
+	var foil := supported_foil(bank, age, deploy, load_a, load_b)
+	var leading: PackedVector2Array = foil.leading
+	var trailing: PackedVector2Array = foil.trailing
+	# The load is borne by two riser webbing groups. Separate brake cords
+	# terminate at the fists. Cords render behind the pilot's opaque mesh.
+	for path in rigged_paths(foil, load_a, load_b, grip_a, grip_b):
+		var riser: Vector2 = path.riser
+		var socket: Vector2 = path.load
+		var grip: Vector2 = path.grip
+		var threads := PackedVector2Array()
+		for anchor: Vector2 in path.suspension:
+			threads.append(anchor)
+			threads.append(riser)
+		canvas.draw_multiline(threads, Color("f6ddbc"), 1.25, true)
+		canvas.draw_multiline(threads, CORD, 0.72, true)
+		canvas.draw_line(riser, socket, INK, 2.9, true)
+		canvas.draw_line(riser, socket, Color("dac29f"), 1.35, true)
+		canvas.draw_line(path.brake_origin, grip, Color("c4a26e"), 1.25, true)
+		# Small handle, fixed at the actual palm position.
+		canvas.draw_arc(grip, 2.6, 0.3, TAU + 0.3, 10, INK, 1.3, true)
+	# Reuse the original fabric panels while ImageGen's new inflated raster is
+	# unavailable. No claim is made that this fallback satisfies the art spec.
+	for i in RIBS:
+		var front_a := leading[i]
+		var front_b := leading[i + 1]
+		var back_a := trailing[i]
+		var back_b := trailing[i + 1]
+		var band := PackedVector2Array([front_a, front_b, back_b, back_a])
+		var box := Rect2(front_a.min(front_b), front_a.max(front_b).max(back_a).max(back_b) - front_a.min(front_b))
+		var colored := i in [0, 1, 4, 5, 8, 9]
+		ART.facet(canvas, band, box, ART.SAILCLOTH,
+			CORAL if colored else IVORY, ROSE if colored else Color("d0a785"))
+		canvas.draw_line(front_a, back_a, Color("825a5078"), 1.05, true)
+		canvas.draw_line(front_a.lerp(back_a, 0.15), front_b.lerp(back_b, 0.17), Color("fff0d7b4"), 1.55, true)
+	canvas.draw_polyline(leading, INK, 2.25, true)
+	canvas.draw_polyline(trailing, INK, 2.35, true)
+	canvas.draw_line(leading[0], trailing[0], INK, 2.25, true)
+	canvas.draw_line(leading[-1], trailing[-1], INK, 2.25, true)
