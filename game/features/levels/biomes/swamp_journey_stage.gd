@@ -8,6 +8,7 @@ const PHASE_HELP: Array[String] = [
 	"El muelle sumergido · Observa el nivel del agua y sus burbujas. Agáchate en el amarre de la orilla para anticipar la marea. Con bajamar, salta a las raíces que quedan al descubierto. Puedes volver a embarcar; al subir el agua, el tronco vuelve al muelle. Las raíces altas nunca dejan de ser una salida.",
 	"El corazón del pantano · Quédate quieto y agáchate en el centro del tronco para cambiar la compuerta. El raudal es más rápido bajo la rama: mantente agachado. Por el remanso puedes descansar en raíces: agáchate allí para llamar al tronco. Los dos cauces vuelven a unirse antes de la llave.",
 ]
+const CANOPY := preload("res://game/features/levels/biomes/swamp_canopy_fork.gd")
 const DOCK_ID := &"pantano_1_key_dock"
 const DOCK_PULL := 156.0
 
@@ -108,3 +109,9 @@ func _install_route_dynamics() -> void:
 					prizes[root_at] = "raíz del remanso junto al raudal"
 				prizes[gate.far_bank + Vector2(106.0, -162.0)] = "reunión de los cauces"
 	set_meta(&"route_feature_pickups", prizes)
+	CANOPY.install(self)
+
+
+func _build_campaign_collectibles() -> void:
+	super._build_campaign_collectibles()
+	CANOPY.reward_routes(self)

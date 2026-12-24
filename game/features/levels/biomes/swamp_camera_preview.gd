@@ -124,6 +124,33 @@ func update(hero: DiegoPlayer, viewport: Vector2, camera_x: float, hud_bottom: f
 			shift = need
 			active_channel = channel
 			visible_floor = Vector2(sample_x, floor)
+	# Los nuevos senderos de copa alternan escalones altos y descensos.
+	# En móvil compacto no basta seguir el agua (lejana bajo la copa):
+	# anticipar el siguiente borde físico en ambos sentidos, incluido el
+	# regreso a la ribera. Así el pie y el apoyo no quedan ocultos abajo.
+	# No usar el eje del dedo ni modificar horizontal/zoom/física.
+	if viewport.y < 540.0:
+		for fork: Dictionary in stage.get_meta(&"campaign_forks_v1", []):
+			if at.x < fork.start.x or at.x > fork.merge.x or at.y > 533.0:
+				continue
+			var decks: Array = fork.decks
+			var close_to_canopy := at.y < 440.0
+			for deck: Rect2 in decks:
+				if at.x >= deck.position.x - 24.0 and at.x <= deck.end.x + 24.0 \
+						and absf(at.y - deck.position.y) <= 42.0:
+					close_to_canopy = true
+			if not close_to_canopy:
+				continue
+			for deck: Rect2 in decks:
+				var next := Vector2(deck.get_center().x, deck.position.y)
+				var dx := absf(next.x-at.x)
+				if dx < 55.0 or dx > 315.0 or absf(next.x-camera_x) > half.x-12.0:
+					continue
+				# Reservar la zona inferior de los mandos junto a la bajada;
+				# safe_shift sigue garantizando cabeza y HUD visibles.
+				var reserve := lerpf(112.0, 55.0, smoothstep(360.0, 540.0, viewport.y))
+				var landing_need := clampf(next.y+reserve-base_bottom, 0.0, safe_shift)
+				shift = maxf(shift, landing_need * (1.0-smoothstep(252.0,315.0,dx)))
 	requested_shift = shift
 	if reset:
 		vertical_shift = requested_shift
