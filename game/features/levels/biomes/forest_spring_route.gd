@@ -33,6 +33,7 @@ static func install(target: ForestStage) -> bool:
 	# ni sus retos de llaves. Los ascensos solo se instalan en campaña.
 	if target.original_definition != null and EnemyEncounters.is_authored_adventure(target.original_definition):
 		load("res://game/features/levels/biomes/forest_canopy_keys.gd").install(target)
+		load("res://game/features/levels/biomes/forest_canopy_forks.gd").install(target)
 		route._add_phase_signature.call_deferred()
 	return true
 
