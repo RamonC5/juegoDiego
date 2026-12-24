@@ -16,6 +16,7 @@ static func prepare(stage: ForestStage) -> void:
 		return
 	var route := stage.DEFINITION
 	var placed: Array[Vector4] = route.enemy_spawns.duplicate()
+	var types: Array[String] = route.enemy_kinds.duplicate()
 	var occupied: Array[Vector4] = []
 	var solids := _solid_rects(stage)
 	var air_indices: Array[int] = []
@@ -61,6 +62,11 @@ static func prepare(stage: ForestStage) -> void:
 	# Si falta una de ellas el test de composición lo detectará.
 	stage.set_meta(&"sky_relay_birds", relay_birds)
 
+	# V8: las caídas de Nimbón pertenecen a los bancos de recepción, no a
+	# los carriles de vuelo. Conservar el primer Paracaidita auténtico y
+	# reutilizar el resto de sus índices antes de agregar huecos estables.
+	var nimbon := _nimbon_places(stage, placed, types, air_indices, occupied, solids)
+	stage.set_meta(&"sky_nimbon_sites", nimbon)
 	var options := _air_options(stage, flight, solids)
 	# Introducir un primer vuelo después de ensayar la sustentación. No
 	# esperar al extremo de la aventura para mostrar Cometín y Paracaidita.
@@ -107,7 +113,7 @@ static func prepare(stage: ForestStage) -> void:
 		var min_x := route.spawn.x + 215.0
 		if entry.id == newcomer.get("id", ""):
 			min_x = BiomeFauna.newcomer_gate(route, newcomer)
-		var pick := _pick_ground(ground_sites, occupied_ground, placed[i].x, min_x, float(entry.half_width))
+		var pick := _pick_ground(ground_sites, occupied_ground, placed[i].x, min_x, float(entry.half_width), nimbon)
 		if pick == Vector4.ZERO:
 			push_error("Cielo: sin plaza terrestre segura para %s #%d" % [route.level_id, i])
 			pick = placed[i]
@@ -115,15 +121,23 @@ static func prepare(stage: ForestStage) -> void:
 		occupied_ground.append(pick)
 	var updated := route.duplicate() as ForestLevelDefinition
 	updated.enemy_spawns = placed
+	updated.enemy_kinds = types
 	stage.DEFINITION = updated
 
 
 static func decorate(stage: ForestStage) -> void:
 	var birds: Dictionary = stage.get_meta(&"sky_relay_birds", {})
-	if birds.is_empty():
-		return
 	var journeys: Dictionary = stage.get_meta(&"journey_encounters", {})
 	var entrances: Dictionary = stage.get_meta(&"fauna_entrances", {})
+	var nimbon: Dictionary = stage.get_meta(&"sky_nimbon_sites", {})
+	# La criatura queda suspendida, visible desde fuera del banco. Su
+	# entrada de nube usa una gracia de solapamiento real, y jamás se
+	# compromete si la postura de preparación no entró en el encuadre.
+	for index: int in nimbon:
+		entrances[index] = {"cue": &"nube", "first": false}
+	if birds.is_empty():
+		stage.set_meta(&"fauna_entrances", entrances)
+		return
 	# El contrato de campaña conserva una práctica y un desafío principal.
 	# Las otras aves comparten la señal de vela sin añadir roles narrativos.
 	for i: int in journeys.keys():
@@ -140,6 +154,20 @@ static func decorate(stage: ForestStage) -> void:
 
 
 static func profile(stage: ForestStage, index: int, design: Dictionary) -> Dictionary:
+	var nimbon: Dictionary = stage.get_meta(&"sky_nimbon_sites", {})
+	if nimbon.has(index):
+		var slot: Dictionary = nimbon[index]
+		# No declarar el recurso provisional una nueva criatura acabada:
+		# mantiene el raster articulado original de la familia hasta que
+		# se pueda importar Nimbón con su anatomía y láminas propias.
+		return design.merged({"sky_nimbon": true, "sky_nimbon_rank": slot.rank,
+			"sky_nimbon_span": slot.span, "sky_nimbon_floor": slot.floor,
+			"sky_nimbon_pair": slot.get("pair", -1),
+			"name": "Nimbón", "height": slot.height, "half_width": slot.half_width,
+			"windup": slot.windup, "reach": 260.0, "speed": 92.0,
+			"recovery": slot.vulnerable, "tactical_size": &"",
+			"warning": "Recoge sus membranas mientras se aproxima, después cae por su propio peso.",
+			"counter": "Sal de debajo, aprovecha el rebote y el descanso para pisarlo."}, true)
 	if not stage.get_meta(&"sky_fauna_sizes", {}).has(index):
 		return design
 	var entrances: Dictionary = stage.get_meta(&"fauna_entrances", {})
@@ -147,6 +175,150 @@ static func profile(stage: ForestStage, index: int, design: Dictionary) -> Dicti
 		return design
 	return design.merged({"sky_size_rank": &"mediano", "height": 56.0, "half_width": 33.0,
 		"windup": maxf(1.02, float(design.windup)), "recovery": maxf(2.45, float(design.recovery))}, true)
+
+
+## Los nuevos bancos son optativos para el resto del curso. Seleccionar una
+## plaza de contacto real por banco, con corredor vacío y un refugio a ambos
+## lados. Las llaves/faroles/portón no se convierten en arenas de combate.
+static func _nimbon_places(stage: ForestStage, placed: Array[Vector4], types: Array[String],
+		air_indices: Array[int], occupied: Array[Vector4], solids: Array[Rect2]) -> Dictionary:
+	var route := stage.DEFINITION
+	var phase := route.level_number
+	var result := {}
+	var banks: Array[Rect2] = []
+	banks.assign(stage.get_meta(&"sky_nimbon_banks", []))
+	banks.sort_custom(func(a: Rect2, b: Rect2) -> bool: return a.position.x < b.position.x)
+	var old: Array[int] = []
+	for i in air_indices:
+		if types[i] == "paracaidita":
+			old.append(i)
+	old.sort_custom(func(a: int, b: int) -> bool: return placed[a].x < placed[b].x)
+	if old.size() < 2:
+		return result
+	old.pop_front() # conservar una aparición de Paracaidita en su vuelo
+	var count: int = [2, 3, 4][phase - 1]
+	var limit := lerpf(route.spawn.x, route.goal.x, 0.15)
+	for bank in banks:
+		if result.size() >= count:
+			break
+		var x := bank.get_center().x
+		if x < limit or x > route.goal.x - 840.0 or bank.size.x < 440.0:
+			continue
+		# Siempre un grande en la primera plaza que permita escape real
+		# de 7-3, luego alternan ejemplares medianos/pequeños.
+		var has_giant := result.values().any(func(slot: Dictionary): return slot.rank == &"grande")
+		var giant := phase == 3 and not has_giant and bank.size.x >= 720.0
+		var rank := &"grande" if giant else (&"pequeno" if phase == 1 and result.is_empty() else &"mediano")
+		var h := 112.0 if giant else (58.0 if rank == &"pequeno" else 84.0)
+		var w := 47.0 if giant else (27.0 if rank == &"pequeno" else 36.0)
+		# La altura lógica tiene que caber con la SILUETA y los pies del
+		# banco bajo HUD compacto de 640×360. La caída sigue siendo
+		# >120 px físicos incluso con el suave movimiento de patrulla.
+		var y := bank.position.y - (160.0 if giant else (162.0 if rank == &"pequeno" else 155.0))
+		var chase_half := minf(136.0 if giant else 91.0, bank.size.x * 0.5 - w - 84.0)
+		if chase_half < 45.0:
+			continue
+		var span := Vector2.ZERO
+		var site := Vector4.ZERO
+		# Una repisa secundaria puede ocupar el centro. Desplazar toda la
+		# plaza, incluidos sus dos refugios, nunca recortar sólo el collider.
+		for offset in [0.0, -320.0, 320.0, -490.0, 490.0]:
+			var at := x + float(offset)
+			var room := Vector2(at - chase_half, at + chase_half)
+			var point := Vector4(at, y, at - 36.0, at + 36.0)
+			if room.x - w - 84.0 < bank.position.x or room.y + w + 84.0 > bank.end.x:
+				continue
+			var lane := Rect2(room.x - w - 18.0, y - h - 24.0, room.y - room.x + 2.0 * (w + 18.0), bank.position.y - y + h + 24.0)
+			if not _air_room(stage, point, solids, w, h) or solids.any(func(rect: Rect2): return rect != bank and rect.intersects(lane)):
+				continue
+			if occupied.any(func(other: Vector4): return absf(other.x - at) < MIN_AIR_GAP):
+				continue
+			if route.key_positions.any(func(key: Vector2): return key.x > room.x - 225.0 and key.x < room.y + 225.0):
+				continue
+			if stage.authored_rest_positions().any(func(rest: Vector2): return rest.x > room.x - 300.0 and rest.x < room.y + 300.0):
+				continue
+			x = at
+			span = room
+			site = point
+			break
+		if site == Vector4.ZERO:
+			continue
+		var index := -1
+		var nearest := INF
+		for i in old:
+			var distance := absf(placed[i].x - x)
+			if distance < nearest:
+				nearest = distance
+				index = i
+		if index < 0:
+			index = placed.size()
+			placed.append(site)
+			types.append("paracaidita")
+		else:
+			placed[index] = site
+			old.erase(index)
+			air_indices.erase(index)
+		occupied.append(site)
+		result[index] = {"rank": rank, "height": h, "half_width": w,
+			"span": span, "floor": bank.position.y, "bank": bank,
+			"windup": 1.18 if giant else 1.04,
+			"vulnerable": 1.58 if giant else (1.05 if rank == &"pequeno" else 1.25)}
+	if result.size() != count:
+		push_warning("Cielo V8 %s: solo %d/%d plazas con corredor de Nimbón válido" % [route.level_id, result.size(), count])
+	if phase >= 2 and result.size() == count:
+		_nimbon_pair(stage, placed, occupied, solids, result)
+	return result
+
+
+## Una pareja de dos medianos en un claro de la misma isla, sin
+## incrementar el número de criaturas ni cambiar la recepción física.
+## Antes de sustituir las plazas separadas se certifican AMBAS columnas.
+static func _nimbon_pair(stage: ForestStage, placed: Array[Vector4], occupied: Array[Vector4],
+		solids: Array[Rect2], result: Dictionary) -> void:
+	var phase := stage.DEFINITION.level_number
+	var indices: Array[int] = []
+	indices.assign(result.keys())
+	indices.sort_custom(func(a: int, b: int): return placed[a].x < placed[b].x)
+	var left_index := indices[indices.size() - 2]
+	var right_index: int = indices.back()
+	var bank: Rect2 = result[left_index].bank if phase == 2 else result[right_index].bank
+	if bank.size.x < 1080.0:
+		return
+	var center := bank.get_center().x
+	var proposals := {}
+	for i in [left_index, right_index]:
+		var slot: Dictionary = result[i].duplicate()
+		var w := float(slot.half_width)
+		var h := float(slot.height)
+		var x := center + (-320.0 if i == left_index else 320.0)
+		# Dos celdas físicamente separadas y una diferencia vertical
+		# auténtica en 7-3 (no cambiar tamaño para forzar contraste).
+		var y := bank.position.y - (155.0 if phase == 2 or i == left_index else 166.0)
+		var span := Vector2(x - 91.0, x + 91.0)
+		var site := Vector4(x, y, x - 36.0, x + 36.0)
+		var lane := Rect2(span.x - w - 18.0, y - h - 24.0, span.y - span.x + 2.0 * (w + 18.0), bank.position.y - y + h + 24.0)
+		if span.x - w - 84.0 < bank.position.x or span.y + w + 84.0 > bank.end.x \
+				or not _air_room(stage, site, solids, w, h) \
+				or solids.any(func(rect: Rect2): return rect != bank and rect.intersects(lane)):
+			return
+		for other in occupied:
+			if other != placed[left_index] and other != placed[right_index] and absf(other.x - x) < MIN_AIR_GAP:
+				return
+		if stage.DEFINITION.key_positions.any(func(key: Vector2): return key.x > span.x - 225.0 and key.x < span.y + 225.0) \
+				or stage.authored_rest_positions().any(func(rest: Vector2): return rest.x > span.x - 300.0 and rest.x < span.y + 300.0):
+			return
+		slot.span = span
+		slot.floor = bank.position.y
+		slot.bank = bank
+		slot.pair = phase
+		proposals[i] = {"site": site, "slot": slot}
+	if proposals.size() != 2:
+		return
+	for i in [left_index, right_index]:
+		occupied.erase(placed[i])
+		placed[i] = proposals[i].site
+		occupied.append(placed[i])
+		result[i] = proposals[i].slot
 
 
 static func _solid_rects(stage: ForestStage) -> Array[Rect2]:
@@ -272,7 +444,7 @@ static func _ground_options(stage: ForestStage) -> Array[Dictionary]:
 
 
 static func _pick_ground(options: Array[Dictionary], occupied: Array[Vector4], target: float, min_x: float,
-		width: float) -> Vector4:
+		width: float, nimbon: Dictionary = {}) -> Vector4:
 	var best := INF
 	var selected := Vector4.ZERO
 	for item in options:
@@ -283,6 +455,14 @@ static func _pick_ground(options: Array[Dictionary], occupied: Array[Vector4], t
 		if p.z - width < bank.position.x + 8.0 or p.w + width > bank.end.x - 8.0:
 			continue
 		if occupied.any(func(other: Vector4): return absf(other.x - p.x) < 210.0):
+			continue
+		var safe := true
+		for slot: Dictionary in nimbon.values():
+			var span: Vector2 = slot.span
+			if p.z < span.y + 150.0 and p.w > span.x - 150.0:
+				safe = false
+				break
+		if not safe:
 			continue
 		var score := absf(p.x - target) + (0.0 if item.wide else 760.0)
 		if score < best:

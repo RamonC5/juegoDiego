@@ -7,6 +7,13 @@ const PATH_STEPS := 12
 const MIN_LANDING_GRACE := 0.38
 const DIVE_SECONDS := 0.76
 const DROP_SECONDS := 0.72
+# V8 no anima una curva de duración fija. El peso de la nueva variante
+# sólo entra una vez comprometida; la persecución sigue siendo V5/V7.
+const NIMBON_GRAVITY := 1020.0
+const NIMBON_TERMINAL := 610.0
+const NIMBON_MAX_DRIFT := 70.0
+const NIMBON_REARM_TIME := 1.6
+static var _nimbon_shadow_texture: GradientTexture2D
 
 var relay: ForestMovingPlatform
 var crossing_warned := false
@@ -18,6 +25,22 @@ var _visibility_cancels := 0
 var _sky_span := Vector2(-INF, INF)
 var _sky_altitude := Vector2(158.0, 575.0)
 var _sky_flight_course: Node
+var _nimbon_landing_y := INF
+var _nimbon_impacts := 0
+var _nimbon_bounces := 0
+var _nimbon_impact_speed := 0.0
+var _nimbon_committed_velocity := Vector2.ZERO
+var _nimbon_visible_tell := 0.0
+var _nimbon_vulnerable_age := 0.0
+var _nimbon_sprung := false
+var _nimbon_bouncing := false
+var _nimbon_fell := false
+var _nimbon_shadow: Sprite2D
+var _nimbon_hero_exception := false
+
+
+func is_nimbon() -> bool:
+	return bool(design.get("sky_nimbon", false))
 
 
 func _ready() -> void:
@@ -26,9 +49,21 @@ func _ready() -> void:
 	if stage == null:
 		return
 	_sky_flight_course = stage.get_node_or_null("SkyFlightCourse")
+	if is_nimbon():
+		_sky_span = design.sky_nimbon_span
+		_nimbon_landing_y = float(design.sky_nimbon_floor)
+		# En el banco los pies son la cara de apoyo. La antigua holgura
+		# de 4 px de los voladores no debe hundir este raster en roca.
+		var physical_body := get_child(0) as CollisionShape2D
+		var damage_body := _contact.get_child(0) as CollisionShape2D
+		physical_body.position.y += 4.0
+		damage_body.position.y += 4.0
+		_attach_nimbon_shadow()
 	# El límite real no es la pequeña patrulla A/B. Dejar las últimas
 	# franjas del banco/travesía libres para preparar el próximo salto.
-	if is_flyer() and is_instance_valid(_sky_flight_course):
+	if is_nimbon():
+		pass # el banco de autoría certificado sustituye el carril de vuelo
+	elif is_flyer() and is_instance_valid(_sky_flight_course):
 		for index in _sky_flight_course.crossings.size():
 			var gap: Vector2 = _sky_flight_course.crossings[index]
 			if _home.x < gap.x or _home.x > gap.y:
@@ -88,6 +123,8 @@ func _reactive_scripted() -> bool:
 
 
 func _reactive_speed() -> float:
+	if is_nimbon():
+		return 330.0 if design.sky_nimbon_rank == &"grande" else 350.0
 	match kind:
 		"cometin": return 370.0
 		"nubalto": return 350.0
@@ -103,6 +140,10 @@ func _reactive_body_span() -> Vector2:
 
 
 func _reactive_air_goal(target: Vector2) -> Vector2:
+	if is_nimbon():
+		# Conserva la cota auténtica de origen: su cuerpo se desplaza
+		# lateralmente sobre el apoyo y no a la altura de un salto de Diego.
+		return _reactive_cap_air_goal(Vector2(position.x + target.x - global_position.x, _home.y))
 	# En vuelo mantener una separación lateral/vertical real para dejar
 	# dos vías de paso. Paracaidita ajusta su columna al héroe observado,
 	# Cometín busca una diagonal. El origen se adapta hasta la suelta.
@@ -141,6 +182,8 @@ func _reactive_move(delta: float) -> void:
 
 
 func _reactive_can_prepare() -> bool:
+	if is_nimbon():
+		return _nimbon_body_visible() and _nimbon_point_playable(_player_center())
 	# El gesto continúa cuando Diego salta y cambia el rumbo. Si está
 	# en aire el compromiso espera a la recepción + gracia; no cancela
 	# la caza ni congela al actor durante ese salto.
@@ -148,6 +191,12 @@ func _reactive_can_prepare() -> bool:
 
 
 func _sky_attack_lane() -> bool:
+	if is_nimbon():
+		var gap := _player_center() - _source()
+		# El blanco debe estar en el banco/corredor de escape y más bajo.
+		# Adelantar el gesto durante la caza, pero no lanzar sin acercarse.
+		return gap.y > 20.0 and gap.y < 295.0 and absf(gap.x) <= _half_width + 45.0 \
+			and _nimbon_has_landing()
 	# Esta geometría se exige al iniciar y al comprometer, no durante
 	# cada paso de preparación: Diego puede subir/bajar y el cuerpo
 	# sigue recolocándose hasta tener un carril físicamente viable.
@@ -176,6 +225,13 @@ func _follow_between_attacks() -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	if is_nimbon() and _nimbon_fell:
+		# La retirada por vacío no concede derrota ni reaparece junto a
+		# Diego. Sólo un reintento o el regreso lejano a la plaza la rearma.
+		if is_instance_valid(player) and absf(player.global_position.x - _home_global.x) > SIMULATION_RANGE \
+				and not _point_visible(_home_global):
+			reset_awareness()
+		return
 	if is_instance_valid(player) and player.is_on_floor():
 		_landing_age += delta
 	else:
@@ -184,6 +240,9 @@ func _physics_process(delta: float) -> void:
 		_visibility_cancels += 1
 		_recover()
 	super._physics_process(delta)
+	if is_nimbon() and active:
+		_update_nimbon_shadow()
+		_nimbon_release_hero_exception_when_clear()
 
 
 func _tick_entrance(delta: float) -> void:
@@ -212,6 +271,12 @@ func _on_relay_warning() -> void:
 
 func _begin_tell() -> void:
 	super._begin_tell()
+	if is_nimbon():
+		# La duración de ficha se acorta exactamente una vez por V6.
+		_nimbon_visible_tell = 0.0
+		_nimbon_sprung = false
+		_nimbon_bouncing = false
+		return
 	if is_flyer():
 		# La cota histórica del vuelo (0,94 s) también se acorta por la
 		# escala del bioma, incluida la silueta mediana. En una vela
@@ -226,9 +291,49 @@ func _begin_tell() -> void:
 	_locked_air_path.clear()
 
 
+## Las dos columnas de una plaza comparten turno incluso si la cámara
+## tiene ambas siluetas en cuadro. Sólo se bloquea el compromiso, no la
+## persecución; al perder un turno el cuerpo continúa hacia Diego.
+func _nimbon_pair_competitor() -> BiomeEnemy:
+	var pair := int(design.get("sky_nimbon_pair", -1))
+	if pair < 0:
+		return null
+	var stage := get_parent() as ForestStage
+	if stage == null:
+		return null
+	for node in stage.enemies:
+		if not is_instance_valid(node) or node == self or not node is BiomeEnemy:
+			continue
+		var other := node as BiomeEnemy
+		if other.active and int(other.design.get("sky_nimbon_pair", -2)) == pair:
+			return other
+	return null
+
+
+func _local_turn_available() -> bool:
+	var peer := _nimbon_pair_competitor()
+	if peer != null and peer.action in [Action.TELL, Action.STRIKE]:
+		return false
+	return super._local_turn_available()
+
+
+func _reactive_conflict() -> bool:
+	var peer := _nimbon_pair_competitor()
+	if peer != null:
+		if peer.action == Action.STRIKE:
+			return true
+		if peer.action == Action.TELL:
+			var time := int(peer.get("_reactive_tell_frame"))
+			if time < _reactive_tell_frame or (time == _reactive_tell_frame and peer.spawn_index < spawn_index):
+				return true
+	return super._reactive_conflict()
+
+
 func _reactive_commit_plan() -> bool:
 	if not super._reactive_commit_plan() or not _reactive_can_prepare():
 		return false
+	if is_nimbon():
+		return _nimbon_visible_tell >= duration - 0.035 and _nimbon_has_landing()
 	if not is_flyer():
 		return true
 	takeoff = global_position
@@ -271,6 +376,26 @@ func _lock_path() -> void:
 
 
 func _begin_strike() -> void:
+	if is_nimbon():
+		# Alinearse sólo en el instante de compromiso; ninguna futura
+		# posición del héroe modifica este vector inicial.
+		if not _nimbon_has_landing() or not _reactive_can_prepare():
+			_recover()
+			return
+		super._begin_strike()
+		var aim := aimed_at.x - global_position.x
+		_nimbon_committed_velocity = Vector2(clampf(aim * 0.60, -NIMBON_MAX_DRIFT, NIMBON_MAX_DRIFT), 40.0)
+		velocity = _nimbon_committed_velocity
+		# Dos cuerpos cinemáticos sin masa mutua no pueden resolver un
+		# aplastamiento entre sí y el suelo: eso empotraba a Diego bajo
+		# la isla. El descenso conserva colisión completa contra terreno,
+		# sensor de pisotón y objetos; contra Diego usa el barrido exacto
+		# del collider real y su impulso normal de daño, no el empuje del motor.
+		player.add_collision_exception_with(self)
+		_nimbon_hero_exception = true
+		duration = 1.35 # techo de seguridad; el contacto físico acaba antes
+		remaining = duration
+		return
 	if is_flyer():
 		# Guardia de vela: su objetivo es el cruce local de barlovento,
 		# no la posición del jugador; fijarlo sólo al salir.
@@ -300,6 +425,9 @@ func _path_point(u: float) -> Vector2:
 
 
 func _body_strike(attack: String, u: float, delta: float) -> void:
+	if is_nimbon():
+		_nimbon_fall(delta)
+		return
 	if not is_flyer():
 		super._body_strike(attack, u, delta)
 		return
@@ -318,11 +446,18 @@ func _recover() -> void:
 	super._recover()
 	_locked_air_path.clear()
 	crossing_warned = false
+	if is_nimbon():
+		remaining = float(design.recovery) + NIMBON_REARM_TIME
+		_nimbon_vulnerable_age = 0.0
+		_nimbon_visible_tell = 0.0
+		return
 	if is_flyer():
 		remaining = maxf(remaining, 2.10)
 
 
 func reset_awareness() -> void:
+	if is_nimbon():
+		_nimbon_release_hero_exception()
 	super.reset_awareness()
 	_locked_air_path.clear()
 	_flight_progress = 0.0
@@ -330,6 +465,19 @@ func reset_awareness() -> void:
 	crossing_warned = false
 	_relay_warned_count = 0
 	_visibility_cancels = 0
+	if is_nimbon():
+		_nimbon_impacts = 0
+		_nimbon_bounces = 0
+		_nimbon_impact_speed = 0.0
+		_nimbon_visible_tell = 0.0
+		_nimbon_vulnerable_age = 0.0
+		_nimbon_sprung = false
+		_nimbon_bouncing = false
+		_nimbon_committed_velocity = Vector2.ZERO
+		if _nimbon_fell:
+			_nimbon_fell = false
+			show()
+			_rearm_entrance()
 
 
 func _hit_point(from: Vector2, to: Vector2, radius: float, source: Vector2) -> bool:
@@ -344,6 +492,10 @@ func _hit_point(from: Vector2, to: Vector2, radius: float, source: Vector2) -> b
 
 
 func _check_contact() -> void:
+	if is_nimbon():
+		# Su único daño es un contacto barrido de caída comprometida;
+		# ni el rebote, ni la sombra, ni la recuperación son otro golpe.
+		return
 	if is_instance_valid(relay) and relay.carries(player) \
 			and absf(player.global_position.x - relay.global_position.x) < 48.0:
 		return
@@ -353,3 +505,269 @@ func _check_contact() -> void:
 
 func _natural_tell() -> bool:
 	return true
+
+
+func _nimbon_body_rect() -> Rect2:
+	var visible_half := _half_width + 10.0
+	if is_instance_valid(_visual):
+		var atlas := _visual.texture as AtlasTexture
+		if atlas != null:
+			visible_half = maxf(visible_half, atlas.region.size.x * _scale * 0.5 + 6.0)
+	return Rect2(global_position - Vector2(visible_half, _height + 12.0),
+		Vector2(2.0 * visible_half, _height + 12.0))
+
+
+## Sólo la criatura cercana y ya en pantalla; el encuadre jamás persigue
+## el origen de una caída futura ni muestra un detector visual.
+func sky_falling_threat_rect() -> Rect2:
+	if not is_nimbon() or not active or not entrance_ready or _nimbon_fell or not is_instance_valid(player):
+		return Rect2()
+	if absf(player.global_position.x - global_position.x) > 425.0 \
+			or absf(player.global_position.y - global_position.y) > 315.0 or not _point_visible(_source(), 18.0):
+		return Rect2()
+	return _nimbon_body_rect() if action != Action.RECOVER else Rect2()
+
+
+func _nimbon_hud_intersects(screen: Rect2) -> bool:
+	var level := get_parent().get_parent()
+	if level == null:
+		return false
+	if "_top_panel" in level:
+		var panel: Control = level.get("_top_panel") as Control
+		if is_instance_valid(panel) and panel.is_visible_in_tree() and panel.get_global_rect().grow(4.0).intersects(screen, true):
+			return true
+	# El aviso de recompensa también ocupa espacio real; no iniciar una
+	# caída detrás de un panel temporal de vestuario/colección.
+	if "touch" in level and is_instance_valid(level.get("touch")):
+		for control: Control in level.touch.excluded_controls:
+			if is_instance_valid(control) and control.is_visible_in_tree() and control.get_global_rect().grow(4.0).intersects(screen, true):
+				return true
+	return false
+
+
+func _nimbon_point_playable(at: Vector2) -> bool:
+	return _point_visible(at) and not _nimbon_hud_intersects(Rect2(get_canvas_transform() * at, Vector2.ONE))
+
+
+func _nimbon_body_visible() -> bool:
+	var box := _nimbon_body_rect()
+	var screen := get_canvas_transform() * box
+	return get_viewport().get_visible_rect().encloses(screen) and not _nimbon_hud_intersects(screen)
+
+
+func _reactive_prepare_motion(delta: float) -> void:
+	super._reactive_prepare_motion(delta)
+	if is_nimbon():
+		# Exigir que *todo* el gesto haya sido legible. Si la cámara se
+		# desplaza de golpe, el motor normal cancela; no sumar tiempo oculto.
+		_nimbon_visible_tell += delta if _nimbon_body_visible() and _nimbon_point_playable(_player_center()) else 0.0
+
+
+func _nimbon_has_landing() -> bool:
+	var span := _reactive_body_span()
+	if position.x < span.x - 0.1 or position.x > span.y + 0.1:
+		return false
+	var down := _nimbon_landing_y - position.y
+	if down < 112.0 or down > 244.0:
+		return false
+	# Cuerpo real, no un rayito central; zonas de llegada certificadas.
+	# El desplazamiento lateral queda encerrado en el corredor físico.
+	var hit := KinematicCollision2D.new()
+	if not test_move(global_transform, Vector2(0, down + 16.0), hit):
+		return false
+	return hit.get_normal().y < -0.55 and absf(position.y + hit.get_travel().y - _nimbon_landing_y) < 14.0
+
+
+func _nimbon_local_wind(delta: float) -> float:
+	if not is_instance_valid(_sky_flight_course):
+		return 0.0
+	# En las plazas se han excluido los frentes y las velas. Si un
+	# borde de tormenta cambia por autoría, no sumar viento ilimitado.
+	for index: int in _sky_flight_course.fronts:
+		var front: Rect2 = _sky_flight_course.fronts[index]
+		if front.has_point(position) and not _sky_flight_course.wind_sheltered(index, position):
+			return _sky_flight_course.front_direction(index) * _sky_flight_course.storm_strength(index) * 90.0 * delta
+	return 0.0
+
+
+func _nimbon_fall(delta: float) -> void:
+	if player.dead or player.celebrating:
+		velocity.x = 0.0
+	var mass_factor := 1.05 if design.sky_nimbon_rank == &"grande" else 1.0
+	velocity.y = minf(NIMBON_TERMINAL, velocity.y + NIMBON_GRAVITY * mass_factor * delta)
+	velocity.x = clampf(velocity.x + _nimbon_local_wind(delta), -NIMBON_MAX_DRIFT, NIMBON_MAX_DRIFT)
+	var span := _reactive_body_span()
+	var dx := clampf(position.x + velocity.x * delta, span.x, span.y) - position.x
+	if not is_equal_approx(dx, velocity.x * delta):
+		velocity.x = 0.0
+	var before := global_position
+	var motion := Vector2(dx, velocity.y * delta)
+	var impact := move_and_collide(motion)
+	# Colisión de daño con la misma caja física que barre el terreno,
+	# exclusivamente durante la caída y sin atravesar el apoyo.
+	_nimbon_body_hit(before)
+	if impact != null:
+		if impact.get_normal().y < -0.55:
+			_nimbon_impacts += 1
+			_nimbon_impact_speed = velocity.y
+			_nimbon_sprung = true
+			_nimbon_bouncing = true
+			velocity = Vector2(velocity.x * 0.23, -clampf(velocity.y * 0.27, 105.0, 170.0))
+			_nimbon_bounces += 1
+			_recover()
+		else:
+			velocity.x = 0.0
+	if position.y > _nimbon_landing_y + 260.0:
+		# Apoyo retirado por edición de escenario: caer fuera de la zona
+		# jugable en vez de atrapar al jugador o volver por teletransporte.
+		_nimbon_fell = true
+		set_collision_layer_value(3, false)
+		_stomp.enabled = false
+		hide()
+	elif action == Action.STRIKE and remaining <= 0.00001:
+		# No fingir un impacto si faltó el apoyo. Continuar física hasta
+		# colisionar o abandonar el límite del escenario.
+		remaining = 0.12
+
+
+func _nimbon_release_hero_exception() -> void:
+	if _nimbon_hero_exception and is_instance_valid(player):
+		player.remove_collision_exception_with(self)
+	_nimbon_hero_exception = false
+
+
+func _nimbon_release_hero_exception_when_clear() -> void:
+	if not _nimbon_hero_exception or not is_instance_valid(player) or action == Action.STRIKE or _nimbon_bouncing:
+		return
+	var footprint := Rect2(player.global_position - Vector2(23.0, 98.0), Vector2(46.0, 98.0))
+	if not _nimbon_body_rect().grow(8.0).intersects(footprint):
+		_nimbon_release_hero_exception()
+
+
+func defeat(by_throw: bool) -> void:
+	if is_nimbon():
+		# La derrota apaga capa 4 de forma diferida; conservar excepción
+		# ese último paso evita empotrarse al pisar durante el rebote.
+		_nimbon_shadow.hide()
+	super.defeat(by_throw)
+
+
+func _exit_tree() -> void:
+	_nimbon_release_hero_exception()
+
+
+func _nimbon_body_hit(before: Vector2) -> void:
+	if _struck or not _nimbon_body_visible() or not _nimbon_point_playable(_player_center()) \
+			or not _reactive_target_allowed(player.global_position) or player.dead or player.celebrating:
+		return
+	# La bota en descenso prevalece sobre el golpe lateral, igual que
+	# ForestEnemy; no robar un pisotón válido con una caja de ataque mayor.
+	var top := minf(before.y, global_position.y) - _stomp_height + _stomp.top_tolerance
+	if player.global_position.y <= top:
+		return
+	var body := get_child(0) as CollisionShape2D
+	if body == null:
+		return
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = body.shape
+	query.collision_mask = 2
+	query.collide_with_bodies = true
+	query.collide_with_areas = false
+	query.transform = body.global_transform
+	var space := get_world_2d().direct_space_state
+	var overlap := space.intersect_shape(query, 4).any(func(hit: Dictionary): return hit.collider == player)
+	if not overlap:
+		var from_transform := query.transform
+		from_transform.origin += before - global_position
+		query.transform = from_transform
+		overlap = space.intersect_shape(query, 4).any(func(hit: Dictionary): return hit.collider == player)
+		if not overlap:
+			query.motion = global_position - before
+			var fractions := space.cast_motion(query)
+			overlap = fractions.size() == 2 and fractions[0] < 1.0
+	if overlap and _clear(_source(), _player_center()):
+		_struck = player.take_damage(_source())
+
+
+func _reactive_recovery_motion(delta: float) -> void:
+	if not is_nimbon():
+		super._reactive_recovery_motion(delta)
+		return
+	if not _nimbon_sprung:
+		# Cancelación de un gesto no equivale a aterrizaje. Reposiciona
+		# físicamente y nunca falsea el contador de rebotes.
+		super._reactive_recovery_motion(delta)
+		return
+	if _nimbon_bouncing:
+		velocity.y = minf(NIMBON_TERMINAL, velocity.y + NIMBON_GRAVITY * delta)
+		velocity.x = move_toward(velocity.x, 0.0, 420.0 * delta)
+		var motion := _reactive_cap_air_motion(velocity * delta)
+		var collision := move_and_collide(motion)
+		# Un solo rebote, amortiguado al contactar por segunda vez.
+		if collision != null and velocity.y > 0.0 and collision.get_normal().y < -0.55:
+			_nimbon_bouncing = false
+			velocity = Vector2.ZERO
+		return
+	_nimbon_vulnerable_age += delta
+	if _nimbon_vulnerable_age < float(design.recovery):
+		# No cuerpo flotante ni daño duplicado: abierta a pisotón u objeto.
+		velocity = Vector2.ZERO
+		remaining = maxf(remaining, NIMBON_REARM_TIME)
+		return
+	var goal := _home if reactive_memory <= 0.0 else _reactive_air_goal(reactive_last_feet)
+	# Recupera únicamente hacia la anterior cota de adquisición / salida.
+	# No evadir al héroe ascendiendo sobre su salto.
+	goal.y = maxf(_home.y, position.y + takeoff.y - global_position.y)
+	_reactive_air_steer(goal, 225.0, delta, 900.0)
+	if absf(position.y - goal.y) > 6.0 and remaining < 0.12:
+		remaining = 0.12
+	if absf(position.y - goal.y) <= 6.0:
+		_nimbon_sprung = false
+
+
+func _animate(delta: float) -> void:
+	if is_nimbon() and action == Action.RECOVER and _nimbon_sprung \
+			and _nimbon_vulnerable_age < float(design.recovery):
+		# Mantener la lámina original de membranas/tirantes recogidos,
+		# articulada por el rig (no deformar uniformemente la ilustración).
+		_visual.action_strike = 1.0
+	super._animate(delta)
+
+
+func _attach_nimbon_shadow() -> void:
+	if _nimbon_shadow_texture == null:
+		var fade := Gradient.new()
+		fade.offsets = PackedFloat32Array([0.0, 0.35, 0.72, 1.0])
+		fade.colors = PackedColorArray([Color(0.10, 0.14, 0.22, 0.55), Color(0.10, 0.14, 0.22, 0.38), Color(0.10, 0.14, 0.22, 0.12), Color.TRANSPARENT])
+		_nimbon_shadow_texture = GradientTexture2D.new()
+		_nimbon_shadow_texture.gradient = fade
+		_nimbon_shadow_texture.width = 96
+		_nimbon_shadow_texture.height = 24
+		_nimbon_shadow_texture.fill = GradientTexture2D.FILL_RADIAL
+		_nimbon_shadow_texture.fill_from = Vector2(0.5, 0.5)
+		_nimbon_shadow_texture.fill_to = Vector2(1.0, 0.5)
+	_nimbon_shadow = Sprite2D.new()
+	_nimbon_shadow.texture = _nimbon_shadow_texture
+	_nimbon_shadow.z_index = -1
+	_nimbon_shadow.hide()
+	add_child(_nimbon_shadow)
+
+
+func _update_nimbon_shadow() -> void:
+	if not is_instance_valid(_nimbon_shadow):
+		return
+	if not active or not entrance_ready or _nimbon_fell or not _source_visible() \
+			or absf(player.global_position.x - global_position.x) > 850.0:
+		_nimbon_shadow.hide()
+		return
+	var query := PhysicsRayQueryParameters2D.create(global_position - Vector2(0.0, 1.0), global_position + Vector2(0.0, 260.0), TERRAIN_MASK)
+	query.exclude = [get_rid()]
+	var hit := get_world_2d().direct_space_state.intersect_ray(query)
+	if hit.is_empty() or Vector2(hit.normal).y > -0.55:
+		_nimbon_shadow.hide()
+		return
+	var gap := maxf(0.0, Vector2(hit.position).y - global_position.y)
+	_nimbon_shadow.position = to_local(Vector2(hit.position) + Vector2(0.0, 1.0))
+	_nimbon_shadow.modulate.a = lerpf(0.84, 0.18, clampf(gap / 220.0, 0.0, 1.0))
+	_nimbon_shadow.scale = Vector2(_half_width * 1.9 / 96.0, (11.0 + gap * 0.024) / 24.0)
+	_nimbon_shadow.show()
