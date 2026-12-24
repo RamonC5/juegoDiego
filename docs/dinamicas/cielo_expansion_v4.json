@@ -1,0 +1,82 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "id": "cielo_expansion_v4",
+  "nombre": "La travesía de los aerostatos",
+  "estado": "propuesta",
+  "fuentes": [
+    {
+      "ruta": "encargo: Ramón, 24/12/2026 17:55 CET",
+      "revision": "2026-12-24",
+      "observacion": "Ampliar dos minutos las tres fases tras el estudio de dinámicas de plataformas Nintendo."
+    },
+    {
+      "ruta": "docs/specs/gameplay/07-cielo-expansion-v4.md",
+      "revision": "afe39f6",
+      "observacion": "Autoría por fase, tiempos base, límites y pruebas."
+    },
+    {
+      "ruta": "docs/specs/gameplay/expansion-campana-v4.md",
+      "revision": "afe39f6",
+      "observacion": "Contrato común de misión, colección, arte, controles y duración."
+    }
+  ],
+  "objetivo": "Cruzar islas escalonadas, apoyos de contacto, velas y corrientes de distinta dirección con alternancia de carrera y vuelo.",
+  "dependencias": [
+    {
+      "id": "cielo_expediciones_independientes_v2",
+      "estado": "implementada",
+      "detalle": "Conservar caminos V2 y accesos V3, sin cambiar el inventario previo."
+    }
+  ],
+  "controles": {
+    "tactil": "Dirección y salto/parapente actuales; acción independiente, sin nuevo botón.",
+    "teclado": "Mapa de acciones actual.",
+    "mando": "Mapa de acciones actual, disposición espejo en móvil."
+  },
+  "aprendizaje": {
+    "presentacion": "Una entrada de terreno visible conduce a dos trayectorias separadas físicamente.",
+    "practica": "Maniobras con parapente y térmicas frente a saltos entre islas de nube",
+    "combinacion": "Cada una de las tres fases ajusta relieve, encuentros y ritmo; evitar repetir una única plataforma."
+  },
+  "reglas": {
+    "activacion": "Entrar físicamente en el tramo nuevo y usar los apoyos visibles.",
+    "exito": "Cruzar los seis capítulos y llegar al portón final con sus tres llaves.",
+    "fallo": "Contacto con amenaza o pérdida de apoyo según reglas existentes; no hay penalización por reloj.",
+    "recuperacion": "Aterrizaje en repisa, vuelta física o reaparición ordinaria en uno de los dos faroles temáticos."
+  },
+  "feedback": [
+    "Lonas y cuerdas tensas ancladas a cubiertas reales.",
+    "Mangas visibles muestran dirección con forma y movimiento; no anuncian trayectorias enemigas.",
+    "Roca e islas de caliza con apoyo real, aterrizajes previstos por cámara."
+  ],
+  "recompensa": "Mismo roster 74/80/86. Trasladar piezas ordinarias con ID idéntico a maniobras opcionales; no nuevos premios obligatorios.",
+  "minutos_estimados": [
+    1.75,
+    2.25
+  ],
+  "dificultad": "Objetivo de duración adicional activa, 105–135 segundos; no tiempo humano medido. Aprendizaje, decisión, combinación, descanso.",
+  "persistencia": {
+    "al_morir": "Farol real y restauración propia del mecanismo; colección, llaves y medallas conforme al contrato histórico.",
+    "al_cerrar": "No añadir nuevo campo de guardado de posición ni perder progreso histórico.",
+    "al_rejugar": "Mismos controles y rutas, ninguna elección persistente."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Apoyos, tela o magma de cota real; silueta y postura.",
+    "equivalencia_visual_sonora": "Recorrido posible con audio apagado.",
+    "legibilidad_movil": "Verificar normal y compacto, destinos en cámara.",
+    "ajustes_control": "Controles espejo y clásicos."
+  },
+  "validacion": {
+    "funcional": [
+      "Medir rutas con controles físicos a 30/60, colisión, recuperación, pausa y cámara."
+    ],
+    "jugando": [
+      "Pendiente de implementar; los valores son estimados y no partida humana."
+    ],
+    "evidencias": [
+      "docs/specs/gameplay/07-cielo-expansion-v4.md",
+      "docs/specs/gameplay/expansion-campana-v4.md"
+    ]
+  }
+}

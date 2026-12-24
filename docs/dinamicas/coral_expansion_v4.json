@@ -1,0 +1,92 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "id": "coral_expansion_v4",
+  "nombre": "Expediciones de marea, boyas y balanzas de carga",
+  "estado": "propuesta",
+  "fuentes": [
+    {
+      "ruta": "encargo: Ramón, 24/12/2026 17:55 CET",
+      "revision": "2026-12-24",
+      "observacion": "Ampliar dos minutos cada fase con dinámicas variadas adaptadas a su mundo, estudio previo de al menos media hora."
+    },
+    {
+      "ruta": "docs/specs/gameplay/02-coral-expansion-v4.md",
+      "revision": "eab2f94 (base auditada)",
+      "observacion": "Seis capítulos nuevos por fase, contrato V9 60/40 flexible, expediciones y señales V3 conservadas y prueba física obligatoria."
+    },
+    {
+      "ruta": "https://www.nintendo.com/au/news-and-articles/experience-the-unexpected-in-super-mario-bros-wonder-gameplay-presentation/",
+      "revision": "2023-09-08",
+      "observacion": "Islas, mar y cavernas con transiciones y propulsión submarina; inspiración de diseño, sin recursos Nintendo."
+    }
+  ],
+  "objetivo": "Añadir seis situaciones activas a cada aventura de Coral, alternando saltos de cornisa, apoyos que responden a carga, nado por arcos y corriente, pecios y remontadas, hasta la puerta histórica trasladada al nuevo final.",
+  "dependencias": [
+    {
+      "id": "coral_expediciones_independientes_v2",
+      "estado": "implementada",
+      "detalle": "Dos expediciones originales físicamente separadas por aventura con entradas legibles y composición V3."
+    },
+    {
+      "id": "coral_combate_v5",
+      "estado": "implementada",
+      "detalle": "Brazada de impulso direccional, colisiones y fauna reactiva conservadas."
+    },
+    {
+      "id": "coral_expansion_transportes_v4",
+      "estado": "propuesta",
+      "detalle": "Flotador amarrado con desplazamiento corto al cargar y dos cestas de contrapeso vinculadas por cable real; colisión del soporte y recuperación acuática."
+    },
+    {
+      "id": "coral_expansion_corrientes_v4",
+      "estado": "propuesta",
+      "detalle": "Galerías con lecho y techo de roca, pecio, oleaje y corriente pulsada con vías de escapatoria."
+    }
+  ],
+  "controles": {
+    "tactil": "Mandos actuales clásicos o espejo, movimiento de ambos ejes, Salto/Brazada e interacción Acción separadas. Sin nueva tecla.",
+    "teclado": "Acciones existentes de movimiento, salto/doble salto e interacción. El peso actúa al apoyar los pies.",
+    "mando": "Mapa de acciones actual; sin gesto o botón obligatorio nuevo."
+  },
+  "aprendizaje": {
+    "presentacion": "Se extiende el antiguo banco terminal por una cornisa accesible y una cala que deja anticipar apoyos físicos.",
+    "practica": "La primera balsa cede al pisarla y se puede saltar hacia el apoyo de salida; el primer paso profundo permite ensayar cambio de cota sin ataque doble.",
+    "combinacion": "Las fases 2 y 3 combinan carga/contrapeso o cresta de ola y corriente pulsada con relieve, fauna y retorno físico."
+  },
+  "reglas": {
+    "activacion": "El personaje atraviesa la prolongación mediante movimiento real. Los apoyos actúan con contacto del pie, las corrientes por volumen y reloj autónomo, sin disparador invisible de avance.",
+    "exito": "Llegar al nuevo portón, insertar las tres llaves históricas y cruzarlo físicamente.",
+    "fallo": "Las caídas admiten rescate acuático o un apoyo inferior; nunca forzar daño por caer de una balsa. Los ataques conservan reglas de vulnerabilidad y tres corazones.",
+    "recuperacion": "Dos faroles físicos sin curar. Retorno/maniobra libres, reset espacial ordinario y colección persistente."
+  },
+  "feedback": [
+    "Bordes físicos coherentes con el raster, ancla/cable visible, tabla y cesta movidas por la propia transformación del collider.",
+    "Burbujas y espuma del flujo real, no trayectoria anticipada de ataque ni texto tutorial.",
+    "Cambio de apoyo, contacto o capa de nado visible también sin distinguir color ni oír."
+  ],
+  "recompensa": "No se crean IDs ni premios nuevos. Unas pocas piezas comunes originales pueden recolocarse sobre marcas opcionales de exploración, preservando IDs, premios de secreto y expedición y máximo 100.",
+  "minutos_estimados": [1.75, 2.25],
+  "dificultad": "Estimación de incremento de ruta principal por aventura, no tiempo medido ni cronometrado obligatorio; variantes reales y saltos con recepción preparada para 10 años.",
+  "persistencia": {
+    "al_morir": "Las llaves y objetos recogidos siguen el contrato vigente; la etapa restaura mecanismos posteriores al farol sin cambiar vidas al tocarlo.",
+    "al_cerrar": "Sólo colección, equipo y resultados persistentes ya existentes. No guardar nuevos temporizadores ni posición.",
+    "al_rejugar": "Todos los mundos y fases siguen seleccionables y se puede escoger otra expedición o microdesvío."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Forma, posición, contacto, espuma y cuerda/apoyo real legibles en escala de grises.",
+    "equivalencia_visual_sonora": "Se juega sin sonido, sin nueva música necesaria ni señal dependiente del audio.",
+    "legibilidad_movil": "Cámara existente anticipa borde de agua y recepción; revisar 1280×720 y 640×360 con modos reducido y espejo.",
+    "ajustes_control": "Mantener disposición táctil y física base del jugador."
+  },
+  "validacion": {
+    "funcional": [
+      "Auditar contornos físicos, censo e IDs, dos faroles, puerta, llaves, agua, contacto y traslado del contrapeso en 30/60 Hz.",
+      "Medir ruta completa antes/después, estado real del medio, tiempo activo adicional, retornos y posibilidad de esquivar/contraatacar con daño habilitado."
+    ],
+    "jugando": [
+      "Pendiente de implementar, recorrer y capturar tras concluir la fase de estudio. No se acredita prueba humana en teléfono."
+    ],
+    "evidencias": []
+  }
+}

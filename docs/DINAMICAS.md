@@ -416,3 +416,20 @@ el daño, la trayectoria comprometida, los refugios ni el rearme.
 ## Fauna normal V8 · margen de reacción (24-12-2026)
 
 [Especificación](specs/gameplay/fauna-carga-equilibrada-v8.md) · [Mediciones y límites](pruebas/fauna-carga-equilibrada-v8/RESULTADOS.md). La preparación aumenta 20% sobre la acelerada V6 (con tope anterior) y 100 ms en Coral. El avance y persecución, compromiso, defensa, cota de vuelo, daño, recuperaciones, 24 aventuras y jefes mantienen su contrato. Se conserva el gesto corporal sin indicadores de objetivo o de trayectorias futuras.
+
+## Ampliación V4 de las 24 aventuras (24/12/2026)
+
+[Contrato común y ocho especificaciones](specs/gameplay/expansion-campana-v4.md) · [Estudio previo y referencia visual](pruebas/campana-expansion-v4/ESTUDIO.md). Añadir en torno a dos minutos activos por aventura, con propuestas basadas en referencias de plataformas de cada bioma, sin copiar niveles ni añadir recorridos planos de relleno.
+
+| Mundo | Ficha de dinámica V2 | Especificación de la ampliación |
+|---|---|---|
+| Bosque Esmeralda | [El bosque vivo](dinamicas/bosque_expansion_v4.json) | [Tres expediciones](specs/gameplay/01-bosque-expansion-v4.md) |
+| Costa de Coral | [Costa dinámica](dinamicas/coral_expansion_v4.json) | [Olas y pecios](specs/gameplay/02-coral-expansion-v4.md) |
+| Ruinas del Sol | [Cámaras y arena](dinamicas/ruinas_expansion_v4.json) | [Pirámide viva](specs/gameplay/03-ruinas-expansion-v4.md) |
+| Cumbres de Hielo | [Descensos y fracturas](dinamicas/hielo_expansion_v4.json) | [Pista y grutas](specs/gameplay/04-hielo-expansion-v4.md) |
+| Cuevas de Cristal | [Mina que despierta](dinamicas/cristal_mina_despierta_v4.json) | [Geodas y pulsos](specs/gameplay/05-cristal-expansion-v4.md) |
+| Pantano de Raíces | [Cauces vivos](dinamicas/pantano_expansion_v4.json) | [Raíces y convoyes](specs/gameplay/06-pantano-expansion-v4.md) |
+| Islas del Cielo | [Travesía de aerostatos](dinamicas/cielo_expansion_v4.json) | [Velas y maniobras](specs/gameplay/07-cielo-expansion-v4.md) |
+| Volcán de Obsidiana | [Calderas y hornos](dinamicas/volcan_expansion_v4.json) | [Fundición y lava](specs/gameplay/08-volcan-expansion-v4.md) |
+
+Las fichas distinguen estado y evidencia. El objetivo temporal es de referencia y requiere medida con controles reales; los ocho jefes y los secretos aprobados no se modifican.

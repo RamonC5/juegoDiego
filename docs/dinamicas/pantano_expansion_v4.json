@@ -1,0 +1,97 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "id": "pantano_expansion_v4",
+  "nombre": "Raíces rodantes, mareas y convoy de madera",
+  "estado": "propuesta",
+  "fuentes": [
+    {
+      "ruta": "docs/specs/gameplay/06-pantano-expansion-v4.md",
+      "revision": "eab2f94-estudio-2026-12-24",
+      "observacion": "Inventario de escena real, siete capítulos diseñados por aventura e investigación de guías oficiales Nintendo. Ampliación solicitada de aproximadamente dos minutos por fase."
+    },
+    {
+      "ruta": "https://www.guiasnintendo.com/2b_WIIU/new_super_mario_bros_u/new_super_mario_bros_u_sp/fase_5_2.html",
+      "revision": "Nintendo 2012, consulta 2026-12-24",
+      "observacion": "Jungla Sirope: raíces que pueden rodar bajo los pies y pasos temporales sobre la agua cenagosa, como inspiración mecánica, sin copiar diseño ni arte."
+    },
+    {
+      "ruta": "https://www.guiasnintendo.com/2b_WIIU/new_super_mario_bros_u/new_super_mario_bros_u_sp/fase_5_7.html",
+      "revision": "Nintendo 2012, consulta 2026-12-24",
+      "observacion": "Relevo entre transporte y apoyos superiores al variar su cota; se adapta a troncos y raíces, no a animales ajenos."
+    },
+    {
+      "ruta": "https://supermariomaker.nintendo.com/make/",
+      "revision": "consulta 2026-12-24",
+      "observacion": "Tema de bosque con agua variable, recorridos para apoyos, equilibrio y agarre oscilante."
+    }
+  ],
+  "objetivo": "Atravesar siete situaciones de mangle por aventura adicionales al tramo histórico: gobernar rodillos bajo carga, combinar mareas, raíces flotantes que ceden, trasbordos entre troncos de corriente y combates con fauna propia; alcanzar físicamente la nueva posición del portón original.",
+  "dependencias": [
+    {
+      "id": "controles_existentes",
+      "estado": "implementada",
+      "detalle": "Dirección, doble salto, Acción separada, agachado, agarre de liana, espejo y pausa."
+    },
+    {
+      "id": "marea_viva_del_muelle",
+      "estado": "implementada",
+      "detalle": "Agua y vado físicos, embarques, rescates y aviso visual por movimiento."
+    },
+    {
+      "id": "pantano_expediciones_independientes_v2",
+      "estado": "implementada",
+      "detalle": "Las expediciones, fauna territorial y misiones históricas se conservan; V4 no rediseña sus entradas V3."
+    }
+  ],
+  "controles": {
+    "tactil": "Dirección y Salto en los mandos existentes; Acción separada, agachado en rama baja y arriba para la liana deliberada. Ningún gesto nuevo obligatorio.",
+    "teclado": "Movimiento, Salto, agachado y agarre arriba según el mapa existente.",
+    "mando": "Equivalentes existentes de dirección, salto, Acción, abajo y arriba."
+  },
+  "aprendizaje": {
+    "presentacion": "Primera sucesión aislada de raíces rodantes ancladas: dirección de rodadura, cota física y apoyos próximos visibles desde la ribera firme.",
+    "practica": "Pequeños saltos sobre madera que gira, escoger una ventana de marea, distribuir el peso en mantel flotante, subir a una raíz fija y cambiar de tronco en el muelle visible.",
+    "combinacion": "Aumentar complejidad por fase: 6-1 aprende rodadura y relevo; 6-2 combina presión, mareas y convoy; 6-3 combina cauce de peso/compuerta, ramas reales, escalones y ataques de fauna propia."
+  },
+  "reglas": {
+    "activacion": "Contacto físico de Diego sobre rodillo, raíz móvil o balsa; ciclo de agua local y trayectoria de la corriente. No hay temporizador artificial ni nuevo selector.",
+    "exito": "Cada capítulo termina en una ribera real. La salida requiere las tres llaves históricas y atravesar el portón trasladado, no la antigua posición de meta.",
+    "fallo": "Caer mantiene las reglas ordinarias de salud y farol. Los apoyos se mueven o ceden gradualmente, jamás desaparecen de forma inesperada bajo un ocupante; queda rescate alcanzable.",
+    "recuperacion": "Refugios con colisión, vuelta desde la orilla, balsa recuperable y reinicio espacial solo de mecanismos posteriores al farol. La reaparición no agrega vida ni premio."
+  },
+  "feedback": [
+    "La veta y tapa circular giran con el cuerpo físico del rodillo, musgo y madera de los raster originales.",
+    "Marea, raíz emergente, estela de corriente, nivel de apoyo y forma tridimensional comparten la misma cota jugable.",
+    "Los apoyos de rescate y el próximo trasbordo son legibles por forma y movimiento sin texto nuevo ni aviso de trayectoria enemiga.",
+    "El reto comienza suave, se combina en altura y tiempo, y termina en un claro de portón seguro."
+  ],
+  "recompensa": "Traslado de tres a seis piezas ordinarias existentes por fase a sitios alcanzables de la nueva aventura, sin generar identificadores, coleccionables, llaves o secretos nuevos. El presupuesto 74/80/86 y los premios ya aprobados se conservan.",
+  "minutos_estimados": [1.75, 2.25],
+  "dificultad": "Estimación objetivo de tiempo activo añadido, no duración humana ni medida implementada aún. Apropiada para 10 años: movimiento físico legible, salto y corrección a distancia segura, recogida opcional deliberada y combate justo sin daño instantáneo de otro título ni esperas artificiales.",
+  "persistencia": {
+    "al_morir": "Preservar llaves del intento, colección permanente y farol; rearmar mecanismos posteriores sin curación añadida ni desplazamiento oculto.",
+    "al_cerrar": "No se cambia el esquema de guardado: colección y resultados permanecen, el intento y sus ciclos se reinician conforme al juego actual.",
+    "al_rejugar": "Mismos IDs y objetivos, ciclos de marea/rodadura reiniciados y rutas históricas disponibles."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Forma del círculo físico, borde de raíz, cota de agua, estela y movimiento del tronco, aviso gradual de hundimiento y amarre visible; no depender solo de color.",
+    "equivalencia_visual_sonora": "Todas las señales y decisiones pueden percibirse sin sonido; no cambiar música ni codificar mecanismo por ritmo musical.",
+    "legibilidad_movil": "Cámara de Pantano anticipa el próximo apoyo real y mantiene cuerpo/HUD en 1280x720 y 640x360 sin modificar zoom. Arte original 0.45 y occlusión ambiental V3 histórica intactos.",
+    "ajustes_control": "Mandos clásicos y disposición espejada, teclado y mando, pausa y movimiento reducido."
+  },
+  "validacion": {
+    "funcional": [
+      "Comprobar deformación/rodadura física por apoyo, velocidad acotada, contacto y desembarque; hundimiento gradual y recuperación de raíz, cambio de marea y trasbordo de convoy mediante controles reales.",
+      "Recorrer los siete capítulos de cada fase, medir tiempo activo desde el antiguo límite hasta la nueva meta, separar esperas y no fingir duración medida.",
+      "Confirmar tres llaves originales, dos faroles jugables, claros históricos, 74/80/86 IDs exactos, especies 3/4/5, enemigos activos independientes de V2/V3, portón real desplazado y Manglón intacto."
+    ],
+    "jugando": [
+      "Pendiente de implementar después del periodo de estudio. Pruebas a 30/60 normal/compacto; falta una partida de público objetivo en teléfono físico Android y Windows físico."
+    ],
+    "evidencias": [
+      "docs/specs/gameplay/06-pantano-expansion-v4.md (estudio y propuesta, no acreditación de ejecución)",
+      "Base: Godot 4.7.2, tools/tests/test_swamp_journey_routes.gd 92/92; 127.72 / 142.82 / 148.83s simulados antes de V4."
+    ]
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "id": "ruinas_expansion_v4",
+  "nombre": "Cámaras de los relojes de arena y los contrapesos del Sol",
+  "estado": "propuesta",
+  "fuentes": [
+    {
+      "ruta": "encargo: Ramón, 24/12/2026 17:55 CET",
+      "revision": "2026-12-24",
+      "observacion": "Aumentar dos minutos cada fase con dinámicas inspiradas en su entorno de Mario Bros, estudio mínimo de media hora."
+    },
+    {
+      "ruta": "docs/specs/gameplay/03-ruinas-expansion-v4.md",
+      "revision": "afe39f6",
+      "observacion": "Estudio con referentes Nintendo, inventario, siete capítulos por fase y plano de catorce retos por aventura."
+    },
+    {
+      "ruta": "docs/PROMPT_REMASTER_DEFINITIVA.md",
+      "revision": "afe39f6",
+      "observacion": "Arte pintado 2.5D, materiales originales, lectura, detención por pausa y accesibilidad."
+    }
+  ],
+  "objetivo": "Descubrir siete estancias más por aventura, subiendo desde pozos de arena, accionando tornos, pasando prensas, esquivando piedras y atravesando losas de peso hasta el único portón; 105–135 s de juego activo objetivo por aventura.",
+  "dependencias": [
+    {
+      "id": "ruinas_expediciones_independientes_v2",
+      "estado": "implementada",
+      "detalle": "No borrar territorios, misión, puertas ni premios existentes."
+    },
+    {
+      "id": "campaign_extension_v4",
+      "estado": "propuesta",
+      "detalle": "La integración tras stage.start desplaza el portón y sus límites, redistribuye los mismos faroles y piezas."
+    }
+  ],
+  "controles": {
+    "tactil": "Controles clásicos, Salto, agacharse y Acción independientes; agacharse sobre disco de torno, salto entre losas, Acción opcional para vasijas.",
+    "teclado": "Acciones ya disponibles.",
+    "mando": "Mapa actual, sin nuevos botones ni secuencias."
+  },
+  "aprendizaje": {
+    "presentacion": "Entrada firme con losa lastrada o subida asistida, sin fauna sobre el primer despegue.",
+    "practica": "Variar pozo, losa, disco, arco y canal con refugios; probar otro ciclo tras perder apoyo.",
+    "combinacion": "Alternar patios y galerías con dos mecanismos diferenciados por capítulo, fauna propia y salida despejada."
+  },
+  "reglas": {
+    "activacion": "Contacto físico, ciclo visible, presión agachado en disco y proximidad visible para los peligros de piedra.",
+    "exito": "Atravesar los 7 capítulos hacia el único portón, insertar las 3 llaves históricas y cruzarlo.",
+    "fallo": "Piedra causa daño normal; otras mecánicas permiten recuperación por orilla, peldaño o reintento sin aplastar a Diego.",
+    "recuperacion": "Reintentar desde suelo real o farol ordinario, sin añadir estado persistente ni curación."
+  },
+  "feedback": [
+    "La superficie visible de arenisca coincide con colisión; discos, cadenas, tolvas, grietas y contrapesos indican estado sin HUD adicional.",
+    "Avisos de peligro forman parte de la roca, sin trayectoria flotante; el origen del peligro se muestra antes del daño.",
+    "Patios, frisos y galerías elaborados con recursos originales de 0.45, contraste de forma en gris."
+  ],
+  "recompensa": "Reubicar 3–6 piezas ordinarias con la misma ID/identidad; 74/80/86 opcionales, nunca tocar secretos o premios V3. Conservar portón, llaves y faroles históricos.",
+  "minutos_estimados": [
+    1.75,
+    2.25
+  ],
+  "dificultad": "Objetivo de duración no medido; 3-1 aprende, 3-2 coordina, 3-3 combina y mantiene apoyo de rescate y pausa. Enemigos de 3/4/5 familias V8, dificultad para 10 años sin prueba humana implícita.",
+  "persistencia": {
+    "al_morir": "Restauración ordinaria espacial por farol, mecanismos locales se rearman.",
+    "al_cerrar": "No introducir datos persistentes de mecanismos nuevos.",
+    "al_rejugar": "Recorrido físico completo, marcas antiguas preservadas."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Formas talladas, apoyos y estado físico.",
+    "equivalencia_visual_sonora": "No exige sonido ni añade música; señales visuales bastan.",
+    "legibilidad_movil": "Probar 640×360 y 1280×720, HUD, recepciones y cámara.",
+    "ajustes_control": "Mandos habituales y disposición espejo, pausa y efectos reducidos conservados."
+  },
+  "validacion": {
+    "funcional": [
+      "Recorrer toda la extensión en escenas reales a 30/60 con mandos, registrar tiempos por capítulo, apoyos y salud.",
+      "Colisión y recuperación, pausa, disco, prensa, piedra y fauna real; inventario 3 llaves/2 faroles/74-80-86, IDs y V3 conservados."
+    ],
+    "jugando": [
+      "Pendiente de ejecución: no acreditar prueba con teléfono físico o niño."
+    ],
+    "evidencias": [
+      "docs/specs/gameplay/03-ruinas-expansion-v4.md"
+    ]
+  }
+}

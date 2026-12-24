@@ -1,0 +1,82 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "id": "volcan_expansion_v4",
+  "nombre": "Los hornos y las calderas de obsidiana",
+  "estado": "propuesta",
+  "fuentes": [
+    {
+      "ruta": "encargo: Ramón, 24/12/2026 17:55 CET",
+      "revision": "2026-12-24",
+      "observacion": "Ampliar dos minutos las tres fases tras el estudio de dinámicas de plataformas Nintendo."
+    },
+    {
+      "ruta": "docs/specs/gameplay/08-volcan-expansion-v4.md",
+      "revision": "afe39f6",
+      "observacion": "Autoría por fase, tiempos base, límites y pruebas."
+    },
+    {
+      "ruta": "docs/specs/gameplay/expansion-campana-v4.md",
+      "revision": "afe39f6",
+      "observacion": "Contrato común de misión, colección, arte, controles y duración."
+    }
+  ],
+  "objetivo": "Atravesar nuevos cauces de lava, carritos, prensas, balancines y una cuenca con cota cambiante; aprender a caer sobre repisas seguras.",
+  "dependencias": [
+    {
+      "id": "volcan_expediciones_independientes_v2",
+      "estado": "implementada",
+      "detalle": "Conservar caminos V2 y accesos V3, sin cambiar el inventario previo."
+    }
+  ],
+  "controles": {
+    "tactil": "Dirección, salto y agachado actuales, acción para objetos; sin botón nuevo.",
+    "teclado": "Mapa de acciones actual.",
+    "mando": "Mapa de acciones actual, disposición espejo en móvil."
+  },
+  "aprendizaje": {
+    "presentacion": "Una entrada de terreno visible conduce a dos trayectorias separadas físicamente.",
+    "practica": "Escaleras y macizos de obsidiana frente a terreno bajo y mecanismos de fundición",
+    "combinacion": "Cada una de las tres fases ajusta relieve, encuentros y ritmo; evitar repetir una única plataforma."
+  },
+  "reglas": {
+    "activacion": "Entrar físicamente en el tramo nuevo y usar los apoyos visibles.",
+    "exito": "Cruzar los seis capítulos y llegar al portón final con sus tres llaves.",
+    "fallo": "Contacto con amenaza o pérdida de apoyo según reglas existentes; no hay penalización por reloj.",
+    "recuperacion": "Aterrizaje en repisa, vuelta física o reaparición ordinaria en uno de los dos faroles temáticos."
+  },
+  "feedback": [
+    "Magma dibujado en la misma cota que daña, surtidores en huecos.",
+    "Tablero, pistón, carril y anclaje visibles según su colisión y movimiento.",
+    "La repisa de rescate y el banco de llegada conservan forma y contraste."
+  ],
+  "recompensa": "Mismo roster 74/80/86. Trasladar piezas ordinarias con ID idéntico a maniobras opcionales; no nuevos premios obligatorios.",
+  "minutos_estimados": [
+    1.75,
+    2.25
+  ],
+  "dificultad": "Objetivo de duración adicional activa, 105–135 segundos; no tiempo humano medido. Aprendizaje, decisión, combinación, descanso.",
+  "persistencia": {
+    "al_morir": "Farol real y restauración propia del mecanismo; colección, llaves y medallas conforme al contrato histórico.",
+    "al_cerrar": "No añadir nuevo campo de guardado de posición ni perder progreso histórico.",
+    "al_rejugar": "Mismos controles y rutas, ninguna elección persistente."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Apoyos, tela o magma de cota real; silueta y postura.",
+    "equivalencia_visual_sonora": "Recorrido posible con audio apagado.",
+    "legibilidad_movil": "Verificar normal y compacto, destinos en cámara.",
+    "ajustes_control": "Controles espejo y clásicos."
+  },
+  "validacion": {
+    "funcional": [
+      "Medir rutas con controles físicos a 30/60, colisión, recuperación, pausa y cámara."
+    ],
+    "jugando": [
+      "Pendiente de implementar; los valores son estimados y no partida humana."
+    ],
+    "evidencias": [
+      "docs/specs/gameplay/08-volcan-expansion-v4.md",
+      "docs/specs/gameplay/expansion-campana-v4.md"
+    ]
+  }
+}

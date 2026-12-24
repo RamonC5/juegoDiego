@@ -1,0 +1,116 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "id": "cristal_mina_despierta_v4",
+  "nombre": "La mina que despierta: impacto, fractura y bancos de resonancia",
+  "estado": "propuesta",
+  "fuentes": [
+    {
+      "ruta": "Encargo de Ramón",
+      "revision": "2026-12-24 17:55 CET",
+      "observacion": "Ampliar dos minutos cada fase con nuevas dinámicas adaptadas al bioma, tomando ejemplos de Super Mario; estudiar al menos media hora antes de implementar."
+    },
+    {
+      "ruta": "docs/specs/gameplay/05-cristal-expansion-v4.md",
+      "revision": "estudio desde eab2f94, 2026-12-24",
+      "observacion": "Seis, siete y siete cámaras nuevas, presupuesto añadido de 105–135 s; detalle de mecanismos, fuentes, matriz de autoría y pruebas."
+    },
+    {
+      "ruta": "docs/specs/gameplay/05-cristal.md",
+      "revision": "eab2f94",
+      "observacion": "No repetir sólo las pisadas de eco existentes. Conservar su alcance físico, tres llaves, dos faroles, secretos y resolución sin sonido."
+    },
+    {
+      "ruta": "https://supermariomaker.nintendo.com/make/",
+      "revision": "consulta 2026-12-24",
+      "observacion": "Tema subterráneo y principios de apoyo alternante, extensión por impacto, plataformas móviles y temporales; adaptación mineral original, no copia de niveles o arte."
+    },
+    {
+      "ruta": "https://www.nintendo.com/au/news-and-articles/get-a-jump-on-super-mario-bros-wonder-with-these-powerful-power-ups/",
+      "revision": "consulta 2026-12-24",
+      "observacion": "Explorar suelo y techo y usar apoyo efímero inspira el cabezazo a racimos y losas frágiles de cuarzo."
+    },
+    {
+      "ruta": "https://www.guiasnintendo.com/2c-switch/new-super-mario-bros-u-deluxe/guia-new-super-mario-bros-u-deluxe/fase-6-4.html",
+      "revision": "consulta 2026-12-24",
+      "observacion": "Guía oficial de Minas Almendradas, cueva con bloques iluminados secuencialmente y activación mediante interruptores; adaptación en cristal a relevos visuales con apoyo físico legible."
+    },
+    {
+      "ruta": "https://www.guiasnintendo.com/2c-switch/new-super-mario-bros-u-deluxe/guia-new-super-mario-bros-u-deluxe/fase-6-torre2.html",
+      "revision": "consulta 2026-12-24",
+      "observacion": "Guía oficial Torre Tornillo: transporte reversible accionable y golpe desde abajo; inspirar geoda de contacto e impacto sin copiar objetos o trazados."
+    }
+  ],
+  "objetivo": "Añadir a cada fase un nuevo capítulo físicamente transitable donde los golpes ascendentes despiertan cristales, elevan o intercambian losas, una veta desprendida crea apoyo, la pisada fractura algunos bancos y se encadenan geodas viajeras. Ampliar la aventura por acción y decisión, no por marcha plana ni temporizador.",
+  "dependencias": [
+    {
+      "id": "cristal_recorridos_v2",
+      "estado": "implementada",
+      "detalle": "Puentes y recepciones físicos, figuras legibles, rescates inferiores."
+    },
+    {
+      "id": "cristal_expediciones_independientes_v2",
+      "estado": "implementada",
+      "detalle": "Las subaventuras anteriores y su fauna propia permanecen intactas con composición V3."
+    },
+    {
+      "id": "ampliacion_campana_v4",
+      "estado": "propuesta",
+      "detalle": "Hook de extensión, misma puerta trasladada al nuevo final, dos slots de farol y manifiesto histórico."
+    }
+  ],
+  "controles": {
+    "tactil": "Dirección y Salto existentes, segundo impulso y agachado; mantener o soltar Salto para ajustar, no se añade botón.",
+    "teclado": "Acciones actuales de movimiento, salto/doble salto y agachado; los racimos reaccionan al contacto real en ascenso.",
+    "mando": "Eje de movimiento y botón de salto actuales; mantener el eje para alcanzar la siguiente repisa, frenar centrado para viajar en geoda."
+  },
+  "aprendizaje": {
+    "presentacion": "Primer golpe desde terreno firme y cristal tallado, mostrando cómo se eleva la superficie correspondiente.",
+    "practica": "Una fisura baja con apoyo frágil, recuperación visible y vuelta, antes de exigir saltos encadenados.",
+    "combinacion": "Alternar tallas de banco por impacto, soporte que cae a su asiento, desvíos de altura y transportes coordinados; separar combate y recepción."
+  },
+  "reglas": {
+    "activacion": "Contacto de cabeza con normal Y positiva sobre el racimo físico, o contacto de pie con la losa frágil. La geoda se monta por la física vigente, no por distancia.",
+    "exito": "Cambiar la geometría, atravesar las seis/siete cámaras y reunir y utilizar las tres llaves históricas en el portón trasladado, cruzándolo.",
+    "fallo": "Si se salta mal la losa puede ceder tras fracturarse; no disparar daño invisible ni bloquear toda la ruta desde el foso.",
+    "recuperacion": "Bancos inferiores físicos con escalones y vuelta; regeneración sin ocupar el cuerpo del jugador. Desde farol se recompone el tramo posterior, preservando la geometría consolidada anterior."
+  },
+  "feedback": [
+    "Cristal tallado de impacto que responde por forma y pequeño pulso local; la colisión y la pintura de la compuerta se desplazan juntas.",
+    "Tallas alternas geométricas legibles en gris, alturas físicas y recepciones reales; no depender del oído.",
+    "Fracturas progresivas antes de retirar una losa; semilla ausente inequívocamente no transitable.",
+    "Veta y raíces minerales ancladas guían transportes; lucidez del siguiente apoyo visible desde el actual."
+  ],
+  "recompensa": "El camino se abre y las gemas comunes históricas pueden recolocarse a repisas opcionales deliberadas. Conservar todos los identificadores y exactamente 74/80/86 piezas. No hay llave, farol, moneda especial o secreto nuevo.",
+  "minutos_estimados": [
+    1.75,
+    2.25
+  ],
+  "dificultad": "Objetivo aproximado de dos minutos adicionales activos en cada aventura, no temporizador. Salto simple de subida moderada y márgenes de recepción, doble salto enseñado, geodas con pausa corta, rescate físico; dificultad progresiva 3/4/5 especies y bancos de combate separados.",
+  "persistencia": {
+    "al_morir": "Mantener llaves, colección y dos slots. Los mecanismos posteriores a reaparición se rearman y los consolidados conservan estado; no se cura por activar farol. No guardar un selector de ruta.",
+    "al_cerrar": "Conservar la colección y progreso histórico; cerrar no serializa los relojes de fractura, posición móvil o elección de activación del intento.",
+    "al_rejugar": "Repetir libremente toda la aventura, incluidos sus nuevos mecanismos, sin duplicar IDs ni ocultar la opción antigua."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Tallado con formas distintas, desplazamiento y fracturas geométricas, borde físico y apoyo real legible en escala de grises.",
+    "equivalencia_visual_sonora": "Todas las pistas y secuencias se comprenden con audio silenciado; no se introduce música ni sonido obligatorio nuevo.",
+    "legibilidad_movil": "Normal y compacto/espejo, cámara de cristal que anticipa recepciones sin fijarse a una pieza ni quitar visibilidad del jugador.",
+    "ajustes_control": "Mantener tacto, espejo, teclado, mando y movimiento reducido, sin agregar tutorial repetido."
+  },
+  "validacion": {
+    "funcional": [
+      "Mismo actor y colisión ascendente real activa racimo; acercarse sin tocar no acciona el mecanismo. Golpe físico abre compuerta/eleva losa.",
+      "Pisada causa fisura visible y pérdida de apoyo coherentes; regenera cuando no hay cuerpo. Restaurar estado tras pausa y reaparición.",
+      "Cambiar altura física de banco de dos tallas y transportar por contacto; caer tiene rescate con retorno.",
+      "Tres llaves, dos faroles, coleccionables y secretos preservados, la puerta antigua no completa y la trasladada se atraviesa realmente.",
+      "Fauna de la especie permitida, derrota física y persecución/altura V8 intactas; no nuevos daños ocultos."
+    ],
+    "jugando": [
+      "Completar los seis/siete capítulos nuevos en 30/60 normal y compacto/espejo, medir el recorrido añadido sin pausa, audio silenciado.",
+      "Recorrido de referencia con fauna viva en bancos de combate y otro geométrico explícito: no modificar salud, posiciones ni reloj durante el capítulo.",
+      "Capturas base/candidata en los mismos encuadres; evaluar estética, lectura, retorno y duración real en teléfono cuando exista."
+    ],
+    "evidencias": []
+  }
+}

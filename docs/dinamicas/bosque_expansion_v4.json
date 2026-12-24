@@ -1,0 +1,116 @@
+{
+  "schema_version": 2,
+  "tipo": "dinamica",
+  "id": "bosque_expansion_v4",
+  "nombre": "El bosque vivo: raíces, balanceo y troncos guiados",
+  "estado": "propuesta",
+  "fuentes": [
+    {
+      "ruta": "encargo: Ramón, ampliar cada fase aproximadamente dos minutos",
+      "revision": "2026-12-24",
+      "observacion": "Estudio previo de 30 minutos, ampliar mediante situaciones del mismo tipo de mundo de Mario adaptadas al Bosque original, sin relleno."
+    },
+    {
+      "ruta": "docs/specs/gameplay/01-bosque-expansion-v4.md",
+      "revision": "eab2f94",
+      "observacion": "21 capítulos; mediciones de salto, montura, recorridos V3 y presupuesto activo, anclajes, duración y recuperación."
+    },
+    {
+      "ruta": "https://supermariomaker.nintendo.com/es/make/",
+      "revision": "consultada 2026-12-24",
+      "observacion": "Nintendo presenta tema bosque, soportes inclinables, trayectorias guiadas, garra oscilante y alternancia de elementos. Inspiración mecánica, no copia gráfica."
+    },
+    {
+      "ruta": "https://www.nintendo.com/us/whatsnew/ask-the-developer-vol-11-super-mario-bros-wonder-part-3/",
+      "revision": "consultada 2026-12-24",
+      "observacion": "Situaciones configuradas por ritmo y accesibilidad; probar apoyos y recepción sin exigir sonido."
+    },
+    {
+      "ruta": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/New-Super-Mario-Bros-U-Deluxe-1438640.html",
+      "revision": "consultada 2026-12-24",
+      "observacion": "La montura y el alcance de salto aportan opciones. Ramón conserva sus reglas propias del juego."
+    },
+    {
+      "ruta": "https://www.guiasnintendo.com/2c-switch/new-super-mario-bros-u-deluxe/guia-new-super-mario-bros-u-deluxe/l-fase-5-1.html",
+      "revision": "consultada en estudio conjunto 2026-12-24",
+      "observacion": "Guías Nintendo: Jungla Sirope, lianas entre gigantes; variación de escala y rutas altas con interacción de objetos. Adaptación original por peso, no copia."
+    }
+  ],
+  "objetivo": "Prolongar las tres aventuras con aproximadamente 120 segundos activos de raíces, lianas, ramas de carga, troncos guiados y fauna propia; trasladar la puerta de tres llaves al nuevo final, sin ocupar el tiempo con esperas ni pasillos planos.",
+  "dependencias": [
+    {
+      "id": "bosque_bifurcaciones",
+      "estado": "implementada",
+      "detalle": "Conservar las alternativas independientes y misión de las tres aventuras anteriores."
+    },
+    {
+      "id": "rama_elastica",
+      "estado": "implementada",
+      "detalle": "Contacto real y rebote voluntario original; no sumar otro salto artificial."
+    },
+    {
+      "id": "liana_oscilante",
+      "estado": "implementada",
+      "detalle": "Agarre y suelta por controles actuales."
+    },
+    {
+      "id": "brotes_y_troncos_v4",
+      "estado": "propuesta",
+      "detalle": "Soportes dinámicos de pulso, peso, guía, flexión y contrapeso en la nueva prolongación."
+    }
+  ],
+  "controles": {
+    "tactil": "Arrastre horizontal, Salto, Arriba para liana deliberada y Acción original. No añadir botones ni cambiar salto del jugador o Ramón.",
+    "teclado": "Acciones reasignables originales del jugador, incluidos desplazamiento, salto, trepa y grab_throw.",
+    "mando": "Mismas acciones que el teclado; elección libre de superficie mediante desplazamiento y salto."
+  },
+  "aprendizaje": {
+    "presentacion": "Primer claro en suelo real, raíz baja, hueco corto y apoyo de brote visible antes de su movimiento.",
+    "practica": "Aprender cuándo saltar de una rama que cambia altura y cuándo soltar liana; descansar sobre orilla física, sin un nuevo tutorial repetido.",
+    "combinacion": "Ramón puede galopar y usar la lengua en el recorrido ancho de 1-2, o avanzar a pie. 1-3 combina ramas que ceden, contrapesos, ráfagas de liana y troncos guiados con recepción segura."
+  },
+  "reglas": {
+    "activacion": "Un soporte animable carga por contacto superior y posición del pasajero; otro sigue una guía real, otros oscilan o se flexionan por peso. El jugador usa sus acciones vigentes.",
+    "exito": "Cruzar las siete situaciones de la fase nueva, recuperar suelo y alcanzar la única puerta temática nueva situada tras la extensión, cuya apertura física exige las tres llaves del intento.",
+    "fallo": "Se puede descender hacia apoyos visibles de rescate y volver a tomar la ruta, no hay una superficie invisible ni espera obligatoria. Los ataques conservan daño y contrajuego nativo de cada familia.",
+    "recuperacion": "Pausa congela soportes y estado temporal. Al reaparecer se restablecen los mecanismos posteriores al farol sin cambiar llaves, activaciones consolidadas ni IDs históricos; los dos faroles siguen siendo exactamente dos."
+  },
+  "feedback": [
+    "El musgo, la corteza, los tallos y amarres transmiten inclinación y estado de los apoyos, que tienen colisión real.",
+    "La trayectoria visible del tronco une árboles anclados y recepciones físicas; no dibuja pistas de ataque ni necesita sonido.",
+    "La diferencia de altura, un extremo que cede y una rama de retorno permiten elegir el momento del salto. Los enemigos propios mantienen sus gestos y persecuciones vigentes."
+  ],
+  "recompensa": "Redistribuir de cuatro a cinco sitios por fase con piezas comunes existentes e IDs permanentes; nunca aumentar 74/80/86 opcionales ni mover llaves, secretos, tótems o premios de bifurcación V3.",
+  "minutos_estimados": [
+    1.75,
+    2.25
+  ],
+  "dificultad": "Objetivo orientativo de 105–135 segundos nuevos de actividad normal, no tiempo humano ya medido: enseñanza en 1-1, opciones pie/montura en 1-2 y recuperación con contrajuego en 1-3. La ampliación no exige una nueva especie por fase.",
+  "persistencia": {
+    "al_morir": "Conservar llaves, colección y mecanismos consolidados según el juego; rearmar las ramas posteriores al farol sin grabar opciones nuevas.",
+    "al_cerrar": "No modificar esquema de guardado ni inventar un nuevo estado de contrapeso persistente.",
+    "al_rejugar": "Escenario disponible en la misma aventura desde selector, IDs antiguos siguen registrados; no completar por cruzar la meta anterior."
+  },
+  "accesibilidad": {
+    "senales_no_solo_color": "Silueta, anclaje, relieve y desplazamiento físico de cada apoyo comunican su estado.",
+    "equivalencia_visual_sonora": "Los movimientos, pulso, balanceo y retorno se entienden por el escenario visible, sin sonido o música nueva.",
+    "legibilidad_movil": "Pruebas propuestas en 1280×720 y 640×360 en espejo, recepción visible, resolución y ritmo de apoyos sin saltos ciegos.",
+    "ajustes_control": "Mantener salto doble, controles clásicos, movimiento reducido, soporte de Ramón y opciones de teclado/mando."
+  },
+  "validacion": {
+    "funcional": [
+      "Pendiente implementar y verificar 21 capítulos y duración activa 105–135 s por fase mediante física real.",
+      "Conservar coleccionables, IDs y tres llaves; comprobar dos únicos faroles, puerta desplazada, cámara/progreso y ruta de recuperación por ambos sentidos.",
+      "Probar fauna viva de las familias 3/4/5, montura por Acción real, pausa y retorno, 30/60 normal/compacto."
+    ],
+    "jugando": [
+      "Estudio V3 de referencia: 45/45, seis recorridos de 12,18–20,32 s; no prueba de las nuevas escenas.",
+      "Diagnóstico de montaje y salto a 30/60 con controles reales; no valida la ampliación. Partida de estreno y Android físico pendientes."
+    ],
+    "evidencias": [
+      "docs/specs/gameplay/01-bosque-expansion-v4.md",
+      "tools/tests/test_forest_long_canopy.gd",
+      "tools/tests/test_forest_mount_integration.gd"
+    ]
+  }
+}
