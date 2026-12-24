@@ -10,6 +10,10 @@ aventura cambia la decisión principal, no solo el número de obstáculos.
 [Ficha de carámbanos](dinamicas/carambanos_cumbres.json) ·
 [Ficha de lluvia de arena](dinamicas/lluvia_arena_ruinas.json).
 
+## Campaña · Entradas y composición independiente V3 (24-12-2026, 17:26)
+
+[Especificación V3](specs/gameplay/entradas-rutas-independientes-v3.md): 54 hitos de decisión físicos en los ocho mundos, señales moldeadas con materiales de cada bioma y presentación visual aislada del otro brazo dentro de la expedición. Se conservan colisiones, mandos, fauna y misión.
+
 ## Campaña · Expediciones independientes V2 (24-12-2026, 16:23)
 
 [Especificación común V2](specs/gameplay/bifurcaciones-independientes-v2.md) · dos vías sustanciales por fase con soporte real, separación de terreno y fauna propia; hitos de misión comunes. Los ocho mundos tienen diseño independiente: [Bosque](specs/gameplay/01-bosque-bifurcaciones.md), [Coral](specs/gameplay/02-coral-bifurcaciones.md), [Ruinas](specs/gameplay/03-ruinas-bifurcaciones.md), [Hielo](specs/gameplay/04-hielo-bifurcaciones.md), [Cristal](specs/gameplay/05-cristal-bifurcaciones.md), [Pantano](specs/gameplay/06-pantano-bifurcaciones.md), [Cielo](specs/gameplay/07-cielo-bifurcaciones.md), [Volcán](specs/gameplay/08-volcan-bifurcaciones.md). Las decisiones locales V1 conservadas no cuentan como expediciones.

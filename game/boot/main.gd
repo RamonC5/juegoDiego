@@ -9,6 +9,7 @@ const EXIT_GATE_CAMERA := preload("res://game/features/levels/keys/exit_gate_cam
 const JOURNEY_MODEL := preload("res://game/features/levels/journey_progress_model.gd")
 const JOURNEY_HUD := preload("res://game/ui/hud/journey_progress_hud.gd")
 const PHASE_PLATE := preload("res://game/ui/hud/journey_phase_plate.gd")
+const FORK_PRESENTATION := preload("res://game/features/levels/biomes/fork_route_presentation.gd")
 const REVIEW_HUD_WORLDS := ["world_01", "world_04", "world_07", "world_08"]
 
 @export var level_definition: ForestLevelDefinition = preload("res://game/data/worlds/world_01/level_01.tres")
@@ -65,6 +66,7 @@ var _audit_map_button: Button
 var _arsenal_result: HBoxContainer
 var _arsenal_result_text: Label
 var _replay: REPLAY
+var _fork_presentation: Node2D
 
 
 func _ready() -> void:
@@ -95,6 +97,7 @@ func _ready() -> void:
 	player = PLAYER_SCENE.instantiate()
 	stage.add_child(player)
 	stage.start(player)
+	_fork_presentation = FORK_PRESENTATION.install(stage)
 	player.controls.block_current_physical()
 	_music = LevelMusic.new()
 	add_child(_music)
@@ -164,6 +167,8 @@ func _process(delta: float) -> void:
 	_update_camera(delta)
 	if not get_tree().paused:
 		_exit_gate_camera.after_update(self, delta, _camera)
+		if is_instance_valid(_fork_presentation):
+			_fork_presentation.present(_camera,delta)
 	# El mismo centro efectivo mueve paisaje y lienzo, también cuando los
 	# límites de Camera2D o el encuadre del bioma alteran el destino.
 	_camera.force_update_scroll()

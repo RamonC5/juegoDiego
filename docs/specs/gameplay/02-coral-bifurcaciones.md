@@ -53,3 +53,5 @@ Desde una orilla auténtica, **subir al itinerario terrestre elevado** o **desce
 - Prueba de juego: recorrer cada zona físicamente con los controles reales, medir el tiempo y contactos, confirmar que durante el tramo central no se toca ni recibe daño de la población de la otra rama. Comprobar separación física del techo por rayos/cápsula y que se puede recorrer por arriba y nadar por debajo, con entrada y reencuentro reales. Probar amenaza positiva en cada rama, ida y vuelta donde la geometría lo permita, ausencia de nado seco y conservar progresión. Comprobar 30/60 normal/compacto con cámara y arte reales; declarar por separado prueba focal, referencia completa y teléfono físico. Capturas comparativas deben enseñar escenarios superior e inferior, no sólo la entrada común.
 
 [Informe V2 y capturas comparadas de las dos zonas](../../pruebas/coral-rutas-independientes/RESULTADOS.md).
+
+**24/12 17:26:** aplicar [entradas y composición independiente V3](entradas-rutas-independientes-v3.md) a cada boca de las expediciones de este mundo.

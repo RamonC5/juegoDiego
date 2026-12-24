@@ -21,3 +21,5 @@ Cada macizo debe leerse como roca mineral anclada, con caras facetadas, cantos p
 ## Aceptación
 
 Contrastar datos de misión y manifiestos base/candidata. Cada sección por ambos carriles con controles táctiles: contactos reales, encuentro de fauna propia y ausencia de ataques cruzados a través del macizo, salida al mismo suelo, reentrada sin bloqueo; 30/60, normal y espejo compacto. Ensayar sin audio; conservar pruebas de resonancia obligatoria y puertas. Comparar GL en mismos puntos, documentar cantidad de fauna propia y por qué cambia la experiencia, no confundir una colocación focal con una partida completa, ni simulación con FPS o dispositivo real. Metadata `campaign_fork_routes_v2` con las dos envolventes disjuntas, waypoints, encuentros, origen y reunión. Las decisiones no se serializan. CI APK rápido sin suite completa automática.
+
+**24/12 17:26:** aplicar [entradas y composición independiente V3](entradas-rutas-independientes-v3.md) a cada boca de las expediciones de este mundo.

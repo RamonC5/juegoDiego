@@ -55,3 +55,5 @@ La cubierta central no es una colección de repisas por las que se cae en el cam
 ### Aceptación específica V2
 
 Cargar cada aventura por catálogo y conducir ambas expediciones con fauna activa, comprobar interacción real con enemigos de su propio territorio, posición y daño/contrajuego, y ausencia de ataques entre expediciones. Registrar contactos reales y reencuentro, la apertura del mecanismo a través del disco, la imposibilidad de saltar de techo a pasillo en el tramo central, y la pausa/reaparición. El tramo debe durar más que un breve desvío de salto; medir por tiempo/distancia física, no por el número de apoyos. Probar 30/60 normal y compacto, documentar límites si alguna prueba no completa. Mantener todos los mecanismos obligatorios compartidos, IDs y presupuestos.
+
+**24/12 17:26:** aplicar [entradas y composición independiente V3](entradas-rutas-independientes-v3.md) a cada boca de las expediciones de este mundo.

@@ -19,3 +19,5 @@ El nodo de aventura registra `campaign_fork_routes_v2` con `id`, `start`, `merge
 ## Aceptación
 
 Verificar las tres fases de cada mundo por separado: ambas alternativas tienen apoyos o agua reales, separación física y encuentros propios comprobados con fauna activa; documentar distancia y problemas de movilidad, no solo metadatos. Probar persecución dentro del corredor, pérdida de objetivo al pasar al opuesto y ataque con daño real dentro del propio, sin atravesar el separador. Mantener todos los hitos y mecanismos exigidos, coleccionables, arenas y prologue ajenos. Probar 30/60 Hz y muestras táctiles 640x360; capturas comparables. Si una ruta todavía no pasa o es corta, señalarlo y no presentarla como dos aventuras certificadas. No ejecutar automáticamente toda la suite en GitHub: APK en push, pruebas completas solo por solicitud del usuario.
+
+**24/12 17:26:** [V3 entradas legibles y composición independiente](entradas-rutas-independientes-v3.md) añade señalización ambiental en las bocas y oculta visualmente el otro itinerario durante el núcleo de la expedición, sin alterar sus encuentros ni la física.

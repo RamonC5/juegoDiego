@@ -43,3 +43,5 @@ Estas ventanas se auditaron con las escenas instanciadas y los recursos tras com
 ## Aceptación V2
 
 Cruzar los dos itinerarios largos de cada aventura desde el mismo banco, con entradas reales y encuentros vivos sin cambiar inmunidad/colliders. Acreditar distancias por carril, contactos, ataques/contrajuego y reencuentro; verificar por separado que un enemigo de otra altura no detecta, no lanza ni daña, mientras uno del carril sí inicia una persecución o ataque efectivo. Ensayar a 30/60 normal/compacto; auditar preservación de misión/premios y especies, y capturar lectura de dos caminos. No contar la prueba V1 o un reposicionamiento entre contactos como circuito V2. Separar resultado local, partida completa, Android físico y rendimiento real.
+
+**24/12 17:26:** aplicar [entradas y composición independiente V3](entradas-rutas-independientes-v3.md) a cada boca de las expediciones de este mundo.

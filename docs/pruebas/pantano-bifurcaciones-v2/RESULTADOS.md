@@ -29,12 +29,13 @@ Se reasignan tres piezas ordinarias existentes a cada recorrido alto, sin invent
 | `test_swamp_journey_routes.gd`, las tres aventuras desde catálogo hasta portón por cauces/balsas, con todas las misiones físicas | 92/92 |
 | Regresión de rutas cortas previas `test_swamp_campaign_forks.gd`, 60Hz normal | 225/225 |
 | Id., 30Hz compacto espejado | 225/225 |
+| `test_swamp_camera_preview.gd`, regresión original de agua/muelle | 29/29 |
 
 Cada prueba focal arranca en la ribera común de ensayo y recorre el resto mediante las entradas habituales de Diego (eje y pulsaciones de salto/climb; sin recolocar personaje, fauna o mecanismos). No se desactivan colisiones de enemigos, proyectiles, ataques o daño. Registra 16 contactos sucesivos en la cubierta, encuentro propio, ausencia de visión/preparación/ejecución de fauna ajena mientras Diego está en el territorio de la ruta, visibilidad de los cinco rellanos siguientes, viaje real y retorno común, vida y misiones intactas. En 6-3 se lee la señal natural de la Turbiona saltadora para frenar y cruzar el cauce. Los recorridos continuos aíslan fauna solo para geometría/progresión y usan catálogo real, insertan llaves y atraviesan la puerta, accionan faroles sin curación y comprueban guardado recargado/Manglón accesible. Las cifras de fauna no se atribuyen al conductor continuo.
 
 En las 24 travesías focales de los seis caminos (4 variantes), los enemigos de otra rama no se observaron persiguiendo/preparando golpe dentro del territorio seleccionado. Salud final entre 1 y 3 corazones, incluida pérdida real en 6-2 dosel y 6-3 cauce 30Hz normal (3→1). Es posible esquivar con entradas normales; no se afirma que cualquier maniobra consiga salir sin daño. Se ajustó la prueba de 6-3 vista amplia para preparar el embarque con margen de ribera tras una primera maniobra apresurada que acabó en caída. Se revisó el perfil de la cubierta de fase 3 después de detectar que la primera altura bloqueaba el paso inverso de V1; se elevó la masa de raíces para mantener espacio al atajo histórico y se repitió la regresión. Las cámaras se revisaron al comprobar que algunos descensos rozaban el borde inferior en 1280 y la cima de fase 3 ocultaba el siguiente apoyo en compacto; las muestras finales no tienen esos fallos.
 
-Los tiempos simulados por conductor de recorrido continuo alto fueron aproximadamente 136.83s, 151.73s y 158.32s (6-1/2/3). Por las balsas se midieron 127.72s, 142.82s y 148.83s, respectivamente. No son una medición en partida humana.
+Los tiempos simulados por conductor de recorrido continuo alto fueron aproximadamente 136.83s, 151.73s y 157.87s (6-1/2/3). Por las balsas se midieron 127.72s, 142.82s y 148.83s, respectivamente. No son una medición en partida humana.
 
 ```bash
 # Pruebas a petición, independientes de la compilación del APK.
@@ -47,6 +48,7 @@ PANTANO_V2_HZ=60 PANTANO_V2_PHASE=1 PANTANO_V2_ROUTE=0 PANTANO_V2_VINES=1 godot 
 godot --headless --path . --fixed-fps 60 --script tools/tests/test_swamp_long_journey.gd
 godot --headless --path . --fixed-fps 60 --script tools/tests/test_swamp_journey_routes.gd
 godot --headless --path . --fixed-fps 60 --script tools/tests/test_swamp_campaign_forks.gd
+godot --headless --path . --fixed-fps 60 --script tools/tests/test_swamp_camera_preview.gd
 ```
 
 ## Evidencia visual en partida, no mockup

@@ -239,7 +239,7 @@ jobs:
             export RUINAS_ROOF_COMPACT="$compact" RUINAS_TOUCH_MIRROR="$compact"
             export CRISTAL_TOUCH_COMPACT="$compact" CRISTAL_TOUCH_MIRROR="$compact"
             export PANTANO_V2_COMPACT="$compact"
-            for suite in test_forest_long_canopy test_coral_bifurcations test_ruins_expeditions test_ice_high_pass_v8 test_crystal_campaign_forks test_swamp_long_fork_v2 test_sky_independent_courses test_volcan_independent_foundry; do
+            for suite in test_forest_long_canopy test_coral_bifurcations test_ruins_expeditions test_ice_high_pass_v8 test_crystal_campaign_forks test_swamp_long_fork_v2 test_sky_independent_courses test_volcan_independent_foundry test_fork_route_presentation_v3; do
               export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/rutas-v2.XXXXXX")"
               extra=()
               if [[ "$suite" == test_coral_bifurcations ]]; then
