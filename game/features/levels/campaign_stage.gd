@@ -52,6 +52,8 @@ func _ready() -> void:
 				_secret_data.x = route_pacing.project(float(info.x))
 	super._ready()
 	if DEFINITION.world_id == "world_08" and DEFINITION.level_number in [1, 2, 3]:
+		if _authored_campaign:
+			load("res://game/features/levels/biomes/volcan_bank_forks.gd").place_rewards(self)
 		volcano_lava = load("res://game/features/levels/biomes/obsidian_lava_field.gd").new()
 		volcano_lava.name = "CauceDeLava"
 		volcano_lava.stage = self
@@ -157,4 +159,16 @@ func remaining_health_on_respawn() -> int:
 
 
 func lava_camera_floor(at: Vector2) -> float:
-	return volcano_lava.lava_camera_floor(at) if is_instance_valid(volcano_lava) else 0.0
+	var floor_y: float = volcano_lava.lava_camera_floor(at) if is_instance_valid(volcano_lava) else 0.0
+	# Anticipar el reencuentro físico en las cornisas de fundición; no
+	# tocar el zoom ni el encuadre de los puentes de lava originales.
+	if _authored_campaign and DEFINITION.world_id == "world_08":
+		var half_height := get_viewport_rect().size.y * 0.5
+		for fork in get_meta(&"campaign_forks_v1", []):
+			var distance := maxf(maxf(fork.start.x-at.x,at.x-fork.merge.x),0.0)
+			if distance > 180.0:
+				continue
+			var desired := minf(628.0,at.y+maxf(96.0,half_height-60.0))
+			var anchor := at.y-240.0+half_height
+			floor_y = maxf(floor_y,lerpf(desired,anchor,smoothstep(0.0,180.0,distance)))
+	return floor_y
