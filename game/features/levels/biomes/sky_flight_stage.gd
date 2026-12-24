@@ -283,12 +283,6 @@ func _install_route_dynamics() -> void:
 	set_meta(&"biome_help", STAGE_TIP)
 	set_meta(&"biome_view", Vector2(crossings[0].x + 270.0, 460.0))
 	set_meta(&"route_feature_preview", Vector2(crossings[0].x + 470.0, 432.0))
-	# Los premios mantienen el roster histórico; estos sitios favorecen
-	# el ramal de salto y no una hilera que se recoge caminando.
-	var rewards: Dictionary = get_meta(&"route_feature_pickups", {})
-	for terrace: Rect2 in get_meta(&"sky_terraces_v8", []):
-		rewards[Vector2(terrace.get_center().x, terrace.position.y - 58.0)] = "terraza de nube"
-	set_meta(&"route_feature_pickups", rewards)
 	flight = load(FLIGHT_PATH).new()
 	flight.name = "SkyFlightCourse"
 	flight.stage = self
@@ -297,6 +291,25 @@ func _install_route_dynamics() -> void:
 	flight.crossing_arrivals.assign(crossing_arrivals)
 	flight.soaring_lanes = soaring_lanes
 	add_child(flight)
+	# La selección de seis premios de mecanismos respeta la prioridad de
+	# los balcones y rescates históricos. Antes de V8 no existía una lista
+	# de terrazas que pudiera consumir ese cupo antes del primer balcón.
+	var rewards: Dictionary = get_meta(&"route_feature_pickups", {})
+	var ordered := {}
+	var other: Array[Vector2] = []
+	for at: Vector2 in rewards:
+		if rewards[at] in ["balcón de precisión", "vela de rescate"]:
+			ordered[at] = rewards[at]
+		else:
+			other.append(at)
+	var terraces: Array = get_meta(&"sky_terraces_v8", [])
+	for i in maxi(terraces.size(), other.size()):
+		if i < terraces.size():
+			var terrace: Rect2 = terraces[i]
+			ordered[Vector2(terrace.get_center().x, terrace.position.y - 58.0)] = "terraza de nube"
+		if i < other.size():
+			ordered[other[i]] = rewards[other[i]]
+	set_meta(&"route_feature_pickups", ordered)
 	set_meta(&"main_rhythm_sites", [flight])
 	PRACTICE.ensure_practice(self, "world_07")
 
