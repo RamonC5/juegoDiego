@@ -5,6 +5,7 @@ extends Node2D
 const SAIL := preload("res://game/features/levels/biomes/sky_sail_relay.gd")
 const PARAGLIDER := preload("res://game/features/levels/biomes/paraglider_art.gd")
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
+const VECTOR_WIND := preload("res://game/features/levels/biomes/sky_vector_wind.gd")
 const SINK_SPEED := 69.0
 const LIFT_ACCEL := 3800.0
 const LIFT_SPEED := 236.0
@@ -33,6 +34,10 @@ var _dive_heading := 0.0
 var _surge_seconds := 0.0
 var _energy_region := -1
 var jets: Array[Array] = []
+## Campos V9 en las tres aventuras normales, separados de las térmicas.
+var vector_lanes: Array[Array] = []
+var wind_force := Vector2.ZERO
+var vector_wind_kind: StringName = &""
 var obstructions: Array[Array] = []
 var relays := {}
 var fronts := {}
@@ -165,6 +170,7 @@ func _ready() -> void:
 					winds.append(Rect2(vent_x - 104.0, 272.0, 208.0, 765.0 - 272.0))
 		jets.append(winds)
 		obstructions.append(blocks)
+		vector_lanes.append(_author_vector_lanes(i, pair, phase, ordinal, lesson, needs_sail, is_front, long_crossing, blocks))
 		var painter := Node2D.new()
 		painter.z_index = -2
 		painter.draw.connect(_paint.bind(painter, i))
@@ -175,7 +181,75 @@ func _ready() -> void:
 		if i >= 1:
 			rewards[stable_reward(pair.x + span * 0.24)] = REWARD_KIND
 	stage.set_meta(&"route_feature_pickups", rewards)
+	# Compartir el inventario real de mangas con la cámara y las pruebas.
+	stage.set_meta(&"sky_route_winds_v9", vector_lanes)
 	stage.biome_respawned.connect(_reset_after_respawn)
+
+
+## Los cruces sencillos tienen dos carriles de viento superiores. Bajo
+## ellos permanecen las toberas de entrada y recuperación originales. Las
+## zonas de velas, piedra, rescate, lección y tormenta no se solapan con
+## otro empuje nuevo. Tampoco se cambia el largo impulso térmico de V8.
+func _author_vector_lanes(index: int, pair: Vector2, phase: int, ordinal: int, lesson: bool, needs_sail: bool,
+		is_front: bool, long_crossing: bool, blocks: Array[Rect2]) -> Array:
+	var result: Array = []
+	var span := pair.y - pair.x
+	if not _adventure_flight_art or lesson or needs_sail or is_front or long_crossing or not blocks.is_empty() or span < 660.0:
+		return result
+	# Cuando hay doble camino, el inferior puede recorrerse a pie: las
+	# corrientes no le arrebatan el control al corredor. Todas terminan
+	# por encima de y=514 (pies); queda margen para reabrir el ala.
+	var fork := false
+	for route: Dictionary in stage.get_meta(&"sky_route_forks_v9", []):
+		if int(route.get("index", -1)) == index:
+			fork = true
+			break
+	var width := minf(318.0, span * 0.27)
+	var heading := 1.0 if posmod(ordinal, 2) == 1 else -1.0
+	var modes: Array[StringName] = []
+	var flows: Array[Vector2] = []
+	match phase:
+		1:
+			modes.assign([&"diagonal", &"lateral"])
+			flows.assign([Vector2(heading, -0.85), Vector2(-heading, 0.0)])
+		2:
+			if posmod(ordinal, 3) == 1 or fork:
+				modes.assign([&"diagonal", &"descenso"])
+				flows.assign([Vector2(heading, -1.1), Vector2(-heading * 0.4, 1.0)])
+			else:
+				modes.assign([&"lateral", &"diagonal"])
+				flows.assign([Vector2(heading, 0.0), Vector2(-heading, -0.85)])
+		_:
+			modes.assign([&"rafaga", &"descenso" if posmod(ordinal, 3) != 0 else &"diagonal"])
+			flows.assign([Vector2(heading, -0.20), Vector2(-heading * 0.55, 1.0 if modes[1] == &"descenso" else -1.0)])
+	for slot in 2:
+		var x := lerpf(pair.x, pair.y, [0.31, 0.69][slot])
+		var top := 178.0 if slot == 1 and modes[slot] == &"descenso" else 214.0 + 26.0 * posmod(ordinal + slot, 2)
+		var bottom := 454.0 if modes[slot] == &"descenso" else 514.0
+		result.append(VECTOR_WIND.make_lane(Rect2(x - width * 0.5, top, width, bottom - top), modes[slot], flows[slot], float(ordinal) * 0.83 + slot))
+	return result
+
+
+func sample_vector_current(index: int, at: Vector2) -> Dictionary:
+	if index < 0 or index >= vector_lanes.size():
+		return {}
+	return VECTOR_WIND.sample(vector_lanes[index], at, storm_clock)
+
+
+## Lectura del campo efectivo para cámara/capturas. No simula ni altera
+## velocidad. Magnitud normalizada, no una velocidad de Diego.
+func wind_vector_at(at: Vector2) -> Vector2:
+	var index := _zone_at(at.x, 0.0)
+	if index < 0:
+		return Vector2.ZERO
+	if fronts.has(index) and fronts[index].has_point(at) and not wind_sheltered(index, at):
+		var storm := storm_strength(index)
+		if storm > 0.0:
+			return Vector2(front_direction(index), -0.15) * storm
+	var field := sample_vector_current(index, at)
+	if not field.is_empty():
+		return (field.force as Vector2) * float(field.strength)
+	return Vector2.UP * sample_column(index, at).x
 
 
 func _add_special_shelf(box: Rect2) -> void:
@@ -330,6 +404,8 @@ func _zone_at(x: float, padding: float) -> int:
 
 func _physics_process(delta: float) -> void:
 	storm_force = 0.0
+	wind_force = Vector2.ZERO
+	vector_wind_kind = &""
 	if not is_instance_valid(hero):
 		if not is_instance_valid(stage.player):
 			return
@@ -488,6 +564,31 @@ func _glide(at: Vector2, delta: float) -> void:
 	if lift > 0.0:
 		var rise := clampf((sample.y - at.y) * 4.7, -LIFT_SPEED, SINK_SPEED)
 		limit = lerpf(limit, rise, lift)
+	var field := sample_vector_current(active, at)
+	var downward := 0.0
+	if not field.is_empty():
+		var vector: Vector2 = field.force
+		var power: float = field.strength
+		vector_wind_kind = field.kind
+		_apply_vector_lateral(vector.x, power, delta)
+		if vector.y < -0.30:
+			var up := power * absf(vector.y)
+			var equilibrium := VECTOR_WIND.equilibrium(field, at)
+			limit = lerpf(limit, clampf((equilibrium - at.y) * 4.7, -LIFT_SPEED, SINK_SPEED), up)
+			lift = maxf(lift, up)
+		elif vector.y > 0.30:
+			# Una manga descendente transporta hacia abajo incluso con la
+			# vela abierta. El campo solamente existe arriba; saliendo de
+			# él reaparece la sustentación original. Nunca es gravedad
+			# acumulativa ni añade empuje mientras Diego camina.
+			downward = power * absf(vector.y)
+			limit = lerpf(limit, VECTOR_WIND.MAX_SINK, downward)
+			lift *= 1.0 - downward
+		else:
+			# En la corriente horizontal se pierde parte de la térmica:
+			# el rumbo no se limita a mirar y subir recto.
+			limit = lerpf(limit, SINK_SPEED, power * 0.68)
+			lift *= 1.0 - power * 0.68
 	# Las toberas normales sostienen verticalmente. En el frente el lado
 	# del viento y la tensión de la vela importan; la roca permite resguardo.
 	if fronts.has(active) and fronts[active].has_point(at) and not wind_sheltered(active, at):
@@ -503,12 +604,48 @@ func _glide(at: Vector2, delta: float) -> void:
 		hero.velocity.x += storm_force
 		limit = lerpf(limit, minf(limit, -46.0), intensity)
 	var pre_gravity := limit - hero.tuning.gravity * delta
+	var old_vy := hero.velocity.y
 	if hero.velocity.y > pre_gravity:
 		hero.velocity.y = move_toward(hero.velocity.y, pre_gravity, LIFT_ACCEL * delta)
+	elif downward > 0.0 and pre_gravity > 0.0:
+		hero.velocity.y = move_toward(hero.velocity.y, pre_gravity, VECTOR_WIND.DOWN_ACCELERATION * downward * delta)
+	if not field.is_empty():
+		wind_force.y = hero.velocity.y - old_vy
 	bank = move_toward(bank, hero.controls.horizontal(), delta * 6.0)
 	hero.set_paraglider_pose(true, delta, _adventure_flight_art, lift)
 	canopy.position = at
 	canopy.queue_redraw()
+
+
+## La física de Diego integra la entrada DESPUÉS del curso. Acotar la
+## deriva a la velocidad deseada por mando + viento evita que sumar una
+## aceleración cada frame derrote al mando. La pequeña compensación es
+## exactamente la aceleración horizontal que el controlador aplicará en
+## ese paso (no se cambian tuning, posición ni máscara de colisión).
+func _apply_vector_lateral(component: float, power: float, delta: float) -> void:
+	if is_zero_approx(component) or power <= 0.0:
+		return
+	var axis := hero.controls.horizontal()
+	var speed: float = hero.tuning.run_speed if hero.controls.automatic_run or hero.controls.held(&"run") else hero.tuning.walk_speed
+	if hero._direct_motion and hero.controls.automatic_run and not hero.controls.held(&"run"):
+		speed = lerpf(hero.tuning.walk_speed, hero.tuning.run_speed, smoothstep(0.06, 0.32, hero._stride_seconds))
+	if is_instance_valid(hero.held_object):
+		speed *= 0.82
+	var control: float = hero.tuning.air_acceleration
+	if hero._direct_motion:
+		control *= 0.50 if is_zero_approx(axis) else 1.25
+	var drift := component * VECTOR_WIND.LATERAL_DRIFT * power
+	if axis * component < -0.03:
+		# Un niño puede mantener el stick contrario a fondo: conserva
+		# al menos 54% de su velocidad nominal incluso contra el campo.
+		drift = clampf(drift, -speed * absf(axis) * 0.46, speed * absf(axis) * 0.46)
+	var direction := signf(drift)
+	var desired := clampf(axis * speed + drift, -hero.tuning.run_speed - VECTOR_WIND.LATERAL_DRIFT, hero.tuning.run_speed + VECTOR_WIND.LATERAL_DRIFT)
+	var pre_target := desired + direction * control * delta
+	var room := maxf(0.0, direction * (pre_target - hero.velocity.x))
+	var impulse := direction * minf(room, (control + absf(drift) * 4.5) * delta)
+	hero.velocity.x += impulse
+	wind_force.x = impulse
 
 
 func front_direction(index: int) -> float:
@@ -564,6 +701,8 @@ func _fold() -> void:
 	opened = false
 	lift = 0.0
 	bank = 0.0
+	wind_force = Vector2.ZERO
+	vector_wind_kind = &""
 	canopy.queue_redraw()
 
 
@@ -576,6 +715,8 @@ func _reset_after_respawn(at: Vector2) -> void:
 	_reset_controls()
 	storm_clock = 0.0
 	storm_force = 0.0
+	wind_force = Vector2.ZERO
+	vector_wind_kind = &""
 	airborne_age = 0.0
 	active = -1
 	for index: int in relays:
@@ -600,8 +741,13 @@ func _draw_canopy() -> void:
 func _paint(surface: Node2D, index: int) -> void:
 	var pair := crossings[index]
 	var landing: Vector2 = crossing_arrivals[index] if index < crossing_arrivals.size() else Vector2(600, 600)
-	_windsock(surface, Vector2(pair.x - 47.0, landing.x), -1.0)
-	_windsock(surface, Vector2(pair.y + 42.0, landing.y), 1.0)
+	var first_heading := -1.0
+	var last_heading := 1.0
+	if index < vector_lanes.size() and not vector_lanes[index].is_empty():
+		first_heading = signf((vector_lanes[index][0].force as Vector2).x)
+		last_heading = signf((vector_lanes[index][-1].force as Vector2).x)
+	_windsock(surface, Vector2(pair.x - 47.0, landing.x), first_heading)
+	_windsock(surface, Vector2(pair.y + 42.0, landing.y), last_heading)
 	if precision_shelves.has(index):
 		var shelf: Rect2 = precision_shelves[index]
 		_draw_precision_shelf(surface, shelf)
@@ -625,6 +771,9 @@ func _paint(surface: Node2D, index: int) -> void:
 		_draw_cable_float(surface, right)
 	for vent: Rect2 in jets[index]:
 		_ribbons(surface, vent, index)
+	if index < vector_lanes.size():
+		for lane: Dictionary in vector_lanes[index]:
+			_draw_vector_lane(surface, lane)
 	if fronts.has(index):
 		_draw_front(surface, fronts[index], index)
 	for rock: Rect2 in obstructions[index]:
@@ -823,19 +972,79 @@ func _ribbons(surface: Node2D, vent: Rect2, region: int) -> void:
 			var p := float(j) / 14.0
 			var wave := sin(7.5 * p + _flight_art_clock * 2.2 + strand * 2.11)
 			var spread := lerpf(0.13, 0.30, p) * vent.size.x
-			points.append(Vector2(x + (strand - 1.0) * spread * 0.79 + wave * 9.0, lerpf(start, end_y, p)))
-		surface.draw_polyline(points, Color(0.11, 0.31, 0.43, heat * 0.63), 4.4, true)
-		surface.draw_polyline(points, Color(TRACE, heat * (0.68 + strand * 0.06)), 2.3, true)
+			var at := Vector2(x + (strand - 1.0) * spread * 0.79 + wave * 9.0, lerpf(start, end_y, p))
+			if _vector_art_owns(region, at):
+				_draw_thermal_strand(surface, points, heat, strand)
+				points = PackedVector2Array()
+			else:
+				points.append(at)
+		_draw_thermal_strand(surface, points, heat, strand)
 	if not channel_open:
 		return
 	# Subida: trazos verticales y parejas abiertas en la parte baja. Frente:
 	# trazos laterales y puntas horizontalmente orientadas. No depende del color.
 	for level in [0.26, 0.58, 0.81]:
 		var at := Vector2(x + sin(level * TAU) * vent.size.x * 0.10, lerpf(start, end_y, level))
+		if _vector_art_owns(region, at):
+			continue
 		var arrow := PackedVector2Array([at + Vector2(-8.0, 6.0), at - Vector2(0, 5.0), at + Vector2(8.0, 6.0)])
 		surface.draw_polyline(arrow, Color(0.09, 0.34, 0.47, 0.78 * heat), 5.1, true)
 		surface.draw_polyline(arrow, Color(TRACE, 0.95 * heat), 2.6, true)
 	for i in 5:
 		var p := fposmod(_flight_art_clock * 0.58 + i * 0.257 + x * 0.005, 1.0)
 		var at := Vector2(x + sin(i * 5.7 + p * 6.7) * vent.size.x * 0.26, lerpf(start, end_y, p))
-		surface.draw_line(at + Vector2(-1, 13), at, Color(TRACE, sin(PI * p) * heat), 2.7, true)
+		if not _vector_art_owns(region, at):
+			surface.draw_line(at + Vector2(-1, 13), at, Color(TRACE, sin(PI * p) * heat), 2.7, true)
+
+
+func _vector_art_owns(region: int, at: Vector2) -> bool:
+	if region < 0 or region >= vector_lanes.size():
+		return false
+	return vector_lanes[region].any(func(lane: Dictionary) -> bool: return (lane.rect as Rect2).grow(6.0).has_point(at))
+
+
+func _draw_thermal_strand(surface: Node2D, points: PackedVector2Array, heat: float, strand: int) -> void:
+	if points.size() < 2:
+		return
+	surface.draw_polyline(points, Color(0.11, 0.31, 0.43, heat * 0.63), 4.4, true)
+	surface.draw_polyline(points, Color(TRACE, heat * (0.68 + strand * 0.06)), 2.3, true)
+
+
+## Estelas de aire en el mismo vector físico del campo, no cajas de color
+## ni predicciones de ataque. Tres cintas curvadas quedan dentro de la
+## manga, puntas abiertas muestran la dirección aun en escala de grises.
+## El indicador conserva la silueta y emplea la paleta/materiales
+## originales de las toberas y las velas.
+func _draw_vector_lane(surface: Node2D, lane: Dictionary) -> void:
+	var box: Rect2 = lane.rect
+	var flow: Vector2 = lane.force
+	var side := flow.orthogonal()
+	var half_span := minf((box.size.x * 0.5 - 17.0) / maxf(0.10, absf(flow.x)), (box.size.y * 0.5 - 17.0) / maxf(0.10, absf(flow.y)))
+	var middle := box.get_center()
+	var strength := VECTOR_WIND.strength(lane, middle, storm_clock)
+	var intensity := 0.48 + 0.42 * strength
+	var light := LINEN if lane.kind == &"descenso" or lane.kind == &"rafaga" else TRACE
+	if opened and is_instance_valid(hero) and box.has_point(stage.to_local(hero.global_position)):
+		intensity = 0.98
+	for strand in [-1, 0, 1]:
+		var points := PackedVector2Array()
+		for j in 17:
+			var p := float(j) / 16.0
+			var shake := sin(p * TAU + float(strand) * 1.9 - _flight_art_clock * 2.0) * 7.0
+			var at := middle + flow * lerpf(-half_span * 0.82, half_span * 0.82, p) + side * (float(strand) * 19.0 + shake)
+			# No dibujar estelas fuera de la zona que aplica el viento.
+			at = at.clamp(box.position + Vector2(6, 6), box.end - Vector2(6, 6))
+			points.append(at)
+		surface.draw_polyline(points, Color(DARK, intensity * 0.92), 4.8, true)
+		surface.draw_polyline(points, Color(light, intensity * 0.94), 2.7, true)
+	# Flechas no son cajas de colisión; las dos puntas de cada marca
+	# siguen explícitamente el vector de viento (también hacia abajo).
+	for f in [-0.46, 0.22, 0.68]:
+		var arrow_tip := middle + flow * (half_span * float(f))
+		var arrow := PackedVector2Array([arrow_tip - flow * 12.0 + side * 8.0, arrow_tip, arrow_tip - flow * 12.0 - side * 8.0])
+		surface.draw_polyline(arrow, Color(DARK, intensity), 5.2, true)
+		surface.draw_polyline(arrow, Color(light, intensity), 2.7, true)
+	for j in 4:
+		var t := fposmod(_flight_art_clock * 0.47 + float(j) * 0.25, 1.0)
+		var start := middle + flow * lerpf(-half_span * 0.69, half_span * 0.69, t) + side * (10.0 * sin(float(j) * 2.1))
+		surface.draw_line(start - flow * lerpf(9.0, 23.0, strength), start, Color(light, sin(PI * t) * intensity), 2.8, true)
