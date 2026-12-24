@@ -1,5 +1,23 @@
 # Super Diego 0.45.0 · Seguimiento de la remasterización
 
+## Islas del Cielo V8 · candidato 60/40 y anatomía de vuelo
+
+24 de diciembre de 2026. Main de jugabilidad 6263896c, spec actualizada
+por Ramón en a6879492. La rama `codex/gameplay-cielo-v8` separa terreno,
+fauna, parapente, cámara y ensayos. [Spec V8](specs/gameplay/07-cielo-islas-nube-v8.md) ·
+[Resultados y pendientes](pruebas/cielo-v8/RESULTADOS.md).
+
+| Elemento | Defecto base | Cambio y evidencia | Estado |
+|---|---|---|---|
+| 7-1/2/3 suelo y paisajes | Bancos rectangulares, ritmo repetido | 47 islas con soporte convexo, 24 terrazas alcanzables, composición por capítulo. [Antes/después](pruebas/cielo-v8-terreno/RESULTADOS.md). | Física y composición validadas; raster nuevo pendiente (ImageGen 429). |
+| Fauna de caída | Solo curva de caída histórica | 9 plazas de Nimbón con gravedad, barrido, recuperación y cota, tres escalas. [Pruebas](pruebas/cielo-v8/RESULTADOS.md). | Comportamiento validado; ilustración propia y poses pendientes. |
+| Diego y vela | Rig de nado; suspentes terminaban en manos | Rig semi-reclinado de vuelo, carga a arnés, manetas separadas y apertura. [Paridad física y capturas](pruebas/cielo-v8/parapente/RESULTADOS.md). | Física intacta; vela ram-air raster definitiva pendiente. |
+| Cámara / recorrido | Riesgo de ocultar una caída compacta | Encuadre como combinación de límites reales, 40% vuelo/60% plataformas objetivo por tiempo. | Pruebas focales y de ruta documentadas; teléfono físico pendiente. |
+
+No se copió arte ajeno. Las pruebas completas se mantienen manuales y
+la APK rápida separada; no declarar finalizado el arte ni fusionar un
+candidato provisional por el mero éxito de compilación.
+
 ## Bosque · coherencia de tamaño, impacto y apoyo físico
 
 Sobre main 888e87b se conserva el raster 0.45 y se diferencia tamaño de
