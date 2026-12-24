@@ -1,0 +1,23 @@
+# 5 · Cuevas de Cristal — Vetas transitables y rutas que se reúnen
+
+**Encargo de Ramón, 24/12/2026. Base a888b5c.** Extensión de [05-cristal](05-cristal.md), conservando el diseño de [Remaster 0.45](../../PROMPT_REMASTER_DEFINITIVA.md), fauna y cámara del mundo; adopta el contrato de decisiones físicas de [Cielo V9](07-cielo-maniobras-rutas-v9.md), no su mecánica de vuelo.
+
+## Diagnóstico y decisiones
+
+Las seis cámaras variadas existentes (mica, arco, estratos, geoda diagonal, tridente y coda) ya ofrecen dos alturas y regreso. Sin embargo, fuera de ellas vuelven las escaleras idénticas y una ruta horizontal dominante. Preservarlas y prolongar un tramo genérico por fase hasta una salida alternativa con una tercera bifurcación, físicamente distinta de las otras dos. En cada caso las dos ramas nacen del mismo terreno y se reúnen en suelo seguro; el jugador no confirma un selector, puede cambiar de opinión en movimiento. No es una zona secreta nueva ni se mueve ninguna validada.
+
+| Fase | Galería nueva | Rama alta | Rama baja | Reunión |
+| --- | --- | --- | --- | --- |
+| 5-1 La galería de los ecos | Estrato de amatista, x 6270–7870 | Dos accesos cortos a una cornisa longitudinal facetada, saltos a bancos posteriores de descenso | El cauce firme bajo las vetas, evasión y exploración a ras de suelo | Antes de la primera llave; la lección de resonancia obligatoria queda intacta |
+| 5-2 Decisión | Embarcadero de geoda, x 17190–19370 | Saltar a un banco de carga, montarse en la geoda que se desliza sobre una veta diagonal, esperar y saltar a la galería; repetir también al volver | Rodear la base de las formaciones por tierra, con ritmo independiente del transporte | Antes de la segunda llave; placas y puentes normales siguen siendo necesarios |
+| 5-3 Desafío | Cornisa de resonancia suspendida, x 24430–26390 | Escalonar dos alturas y enlazar un transporte horizontal de cristal entre dos repisas separadas; salta a tiempo tras ver el desplazamiento | Piso de la cámara bajo el transporte, con acceso a ambas orillas y libertad para cambiar de ruta | Antes de la segunda llave y distante de la geoda secreta y su tótem |
+
+## Contrato de jugabilidad y arte
+
+- Las ramas altas tienen cuerpos físicos, apoyos anchos y colisión alineada con la pintura; separación suficiente para que caminar por debajo no introduzca techos invisibles. Sólo las superficies unidireccionales se atraviesan al subir. Todos los transportes son animables con contacto y velocidad física, no cambios de posición de Diego. Las rutas pueden volver por ambas orillas sin caída fatal. Si se pierde el transporte se aterriza en la rama baja, no en un vacío que castigue por descubrir un camino. El transporte tiene pausa de llegada y movimiento regular observable: ningún sonido es necesario para distinguir el siguiente apoyo.
+- Mantener la resonancia ya enseñada, sus puentes/límites y el requisito de las tres llaves; sus placas no se anulan ni se añaden rampas que las eviten. Conservar todos los IDs de colección, posición de llaves, faroles, portón y secreto; no crear coleccionables, enemigos o tutoriales de texto en estas cámaras. Se mantiene la progresión 3/4/5 especies, pausa y cámara que consulta los apoyos actuales; los nuevos mecanismos no fijan el encuadre. Mantener el dibujo de cuarzo facetado y material original 0.45, roca de las cámaras y anclaje en piso real; nada de plataformas lineales decorativas que parezcan colisión, figuras básicas ni arte de otro juego. No se altera el audio.
+- Sirven como alternativas los doce itinerarios existentes en las seis cámaras más seis itinerarios nuevos; no exigirlas a todos. Medir que el jugador puede llegar a la misma reunión andando por abajo o usando realmente las nuevas repisas/geodas por arriba. Distinguir las muestras de geometría aislada de las de combate o partida continua. El secreto permanece opcional. No tocar jefe Amatista, otras escenas ni guardados.
+
+## Aceptación y evidencia
+
+Prueba focal desde selector real de las tres aventuras, con mando virtual del jugador a 30 y 60 pasos físicos por segundo, y controles táctiles normales/compactos cuando el entorno lo permita. Acreditar contacto de pie con cada apoyo alto y transporte real, recorrido bajo, salida común, reversibilidad, puerta todavía cerrada sin tres llaves, dos faroles, tres claros y mismo presupuesto 74/80/86. Mantener la suite anterior de variaciones y los recorridos completos del mundo. Pruebas sin audio; visualización GL y comparación entrada/reunión en 1280×720 y 640×360 si disponibles. Anotar explícitamente validaciones no hechas, incluida partida humana/terminal Android. No activar suite completa en cada APK.

@@ -36,3 +36,7 @@ Entrega una PR hacia main sin fusionar. Incluye cambios por fase, comandos y res
 ### Fauna normal: revisión independiente V5
 
 El contrato vinculante de persecución y de ataque de las cinco especies se detalla en [su especificación propia](06-pantano-fauna-v5.md). Se mantienen recorridos, plazas y guardianes.
+
+## Ampliación: decisiones de recorrido (24/12/2026)
+
+Ver [bifurcaciones por fase y pruebas propias](06-pantano-bifurcaciones.md) y el [contrato común de campaña](bifurcaciones-campana.md). Se mantienen las mecánicas obligatorias de esta especificación.

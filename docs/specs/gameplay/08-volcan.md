@@ -36,3 +36,5 @@ Entrega una PR hacia main sin fusionar. Incluye cambios por fase, comandos y res
 ### Fauna normal: revisión independiente V5
 
 El contrato vinculante de persecución y de ataque de las cinco especies se detalla en [su especificación propia](08-volcan-fauna-v5.md). Se mantienen recorridos, plazas y guardianes.
+
+- [Bifurcaciones de fundición](08-volcan-bifurcaciones.md), aprobadas 24/12 15:09 CET: cornisas de obsidiana, recorrido inferior y equipo físico de fundición sobre bancos secos, sin saltarse las salas obligatorias.
