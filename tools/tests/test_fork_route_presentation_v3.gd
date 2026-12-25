@@ -85,7 +85,7 @@ func run()->void:
 						midpoint.y=native[0].position.y
 					hero.position=midpoint
 					await tick(4)
-					check(presenter.active_route==route and presenter.opposite_route==contrary and presenter.active_strength>=.99 and presenter._screen.visible,id+" "+str(route)+" aislamiento núcleo")
+					check(presenter.active_route==route and presenter.opposite_route==contrary and presenter.active_strength>=.99 and presenter._screen.visible==(w!=1),id+" "+str(route)+" aislamiento núcleo (Bosque sin telón)")
 					check(not native.is_empty() and not peers.is_empty(),id+" fauna propia y contraria existente")
 					check(native.all(func(e):return e.visibility_layer!=0 and e.active) and peers.all(func(e):return e.visibility_layer==0 and e.active),id+" sólo otra fauna invisible, colisión/IA conserva")
 					check((presenter.active_direction>0 and presenter.active_lip>=hero.position.y+50.0) if high else (presenter.active_direction<0 and presenter.active_lip<=hero.position.y-120.0),id+" máscara no cubre cuerpo propio")

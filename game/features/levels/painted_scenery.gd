@@ -126,6 +126,10 @@ func follow(view: Vector2, camera: Vector2, still: bool, clock: float) -> void:
 		if view != _size:
 			band.scale = Vector2.ONE * unit
 		var vertical_rate: float = [0.045, 0.16, 0.54][depth]
+		if _world == 0 and not _arena:
+			# La textura y su desplazamiento usan la misma unidad de arte.
+			# En móvil no debe desplazarse el doble de lo que mide el plano.
+			vertical_rate *= unit
 		if _sky_adventure:
 			vertical_rate = [0.07, 0.18, 0.36][depth] * unit
 		if _swamp_adventure:

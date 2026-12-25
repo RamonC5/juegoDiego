@@ -114,7 +114,11 @@ func _process(delta: float) -> void:
 	if not reduced_motion and not get_tree().paused:
 		# Evitar que una carga aislada rebaje la calidad. Tras varios fotogramas
 		# lentos se conserva la tinta del horizonte sin calcular rayos por píxel.
-		if _depth_material != null:
+		# En las aventuras de Bosque no cambiar de técnica a mitad del
+		# ascenso: en móviles a 30 Hz el antiguo umbral retiraba el
+		# material tras 18 cuadros y cambiaba todo el color de repente.
+		# La pasada original es una sola superficie; se mantiene estable.
+		if _depth_material != null and not (campaign_world == 1 and not arena):
 			_slow_frames = clampi(_slow_frames + (1 if delta > 0.0185 else -2), 0, 18)
 			if _slow_frames == 18:
 				_tiles.material = null
@@ -156,6 +160,11 @@ func _sync_tiles() -> void:
 			progress = (view_x - [10700.0, 17200.0, 5900.0][adventure - 1]) * 0.045 / margin
 		travel = margin * (0.5 + atan(progress) / PI)
 		_tiles.position.y = (size.y - height) * 0.44
+		if campaign_world == 1 and not arena and not reduced_motion:
+			# La pintura del horizonte ya está cargada; movimiento vertical
+			# suave con la cámara real, sin otra panorámica ni costuras.
+			var vertical := (camera_y - 360.0) * 0.075 * size.y / 720.0
+			_tiles.position.y = clampf(_tiles.position.y - vertical, size.y - height, 0.0)
 		if _sky_adventure and not reduced_motion:
 			# La altura cambia también el horizonte lejano. Derivado del
 			# centro efectivo que usa la cámara; nunca del gesto ni del rumbo.

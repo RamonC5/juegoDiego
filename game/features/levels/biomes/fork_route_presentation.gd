@@ -30,6 +30,10 @@ var _layer_cache: Dictionary = {}
 var _hidden_key: StringName = &""
 var _last_actor := Vector2.INF
 var _preview_bias := 0.0
+# En Bosque las ilustraciones de troncos y copas ya existen desde la
+# carga. No tapar ese paisaje con un telón dependiente de los pies. Sólo
+# se aparta la lectura jugable del carril lejano, con recuperación gradual.
+var _forest_route_art: Array[Dictionary] = []
 
 static func install(target:ForestStage)->Node2D:
 	if not target._authored_campaign or target.DEFINITION.level_number not in [1,2,3]:
@@ -76,7 +80,12 @@ func _build(forks:Array)->void:
 	_material.shader=VEIL
 	_screen.material=_material
 	add_child(_screen)
-	_load_material()
+	if world == 1:
+		# Después de recolocar los premios de V2; el resto de la escena,
+		# incluidas todas las ilustraciones, permanece intacto.
+		_cache_forest_route_art.call_deferred()
+	else:
+		_load_material()
 	stage.biome_respawned.connect(func(_at:Vector2):clear())
 	stage.set_meta(&"campaign_fork_entrances_v3",signs)
 	stage.set_meta(&"campaign_fork_presentation_v3",self)
@@ -132,6 +141,7 @@ func clear()->void:
 	active_strength=0.0
 	_screen.hide()
 	_restore_layers()
+	_restore_forest_route_art()
 	_preview_bias=0.0
 	_last_actor=Vector2.INF
 
@@ -188,12 +198,61 @@ func present(camera:Camera2D,delta:float)->void:
 		active_lip=lip
 		active_direction=heading
 		active_strength=weight
-		_set_veil(chosen,lip,heading,weight)
+		if world != 1:
+			_set_veil(chosen,lip,heading,weight)
 		if weight>=.985:
 			_hide_opposite(other)
 		else:
 			_restore_layers()
+	if world == 1:
+		_present_forest_route_art(p)
 	_preview_entrance(camera,p,delta)
+
+func _cache_forest_route_art()->void:
+	for record in records:
+		var overlap: Vector2 = record.overlap
+		# Sólo superficies pequeñas o premios en el núcleo; no ocultar
+		# el suelo continuo, troncos ilustrados, mecanismos, ni las bocas.
+		for node in stage.get_children():
+			if not node is CanvasItem or not node.visible: continue
+			var rect := Rect2()
+			if node is ForestPlatform:
+				if node.is_ground and not node is ForestCanopyBranch: continue
+				rect = Rect2(node.position,node.dimensions)
+			elif node is ForestCollectible and not node.taken:
+				rect = Rect2(node.position-Vector2(20,0),Vector2(40,1))
+			else: continue
+			if rect.position.x < overlap.x or rect.end.x > overlap.y: continue
+			var at := rect.get_center()
+			at.y = rect.position.y
+			var upper: Rect2 = record.upper
+			var lower: Rect2 = record.lower
+			if upper.has_point(at):
+				_forest_route_art.append({"node":node,"alpha":node.self_modulate.a,"overlap":overlap,"high":true,"at":at})
+			elif lower.has_point(at):
+				_forest_route_art.append({"node":node,"alpha":node.self_modulate.a,"overlap":overlap,"high":false,"at":at})
+
+func _present_forest_route_art(p:Vector2)->void:
+	# No alterar la visibilidad de los fondos ni crear/quitar geometría.
+	# La composición es espacial y continua incluso al pasar por el
+	# intervalo neutro. Una superficie real reaparece con distancia de
+	# sobra para leerla antes del salto o de una caída recuperable.
+	for item in _forest_route_art:
+		var node: CanvasItem = item.node
+		if not is_instance_valid(node):continue
+		var overlap: Vector2 = item.overlap
+		var at: Vector2 = item.at
+		var weight := smoothstep(overlap.x,overlap.x+EDGE_FADE,p.x)*(1.0-smoothstep(overlap.y-EDGE_FADE,overlap.y,p.x))
+		var distance := p.y-at.y if item.high else at.y-p.y
+		var hide := weight*smoothstep(220.0,335.0,distance)
+		var alpha: float = item.alpha * (1.0-hide)
+		if not is_equal_approx(node.self_modulate.a,alpha):
+			node.self_modulate.a=alpha
+
+func _restore_forest_route_art()->void:
+	for item in _forest_route_art:
+		var node: CanvasItem = item.node
+		if is_instance_valid(node):node.self_modulate.a=item.alpha
 
 func _set_veil(record:Dictionary,lip:float,heading:float,weight:float)->void:
 	var start:Vector2=record.start
