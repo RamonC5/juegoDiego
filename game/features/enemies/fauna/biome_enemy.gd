@@ -102,6 +102,13 @@ func _ready() -> void:
 	_rest = _initial_rest()
 	var stage := get_parent() as ForestStage
 	if stage != null:
+		if stage._authored_campaign and stage.DEFINITION.level_number in [1, 2, 3]:
+			var chromatic_id := kind
+			if design.get("ruins_variant", &"") == &"scarab":
+				chromatic_id = "ruins_scarab"
+			elif bool(design.get("sky_nimbon", false)):
+				chromatic_id = "nimbon"
+			_visual.set_campaign_palette(chromatic_id)
 		forest_ai = stage._authored_campaign and stage.DEFINITION.world_id == "world_01" \
 			and stage.DEFINITION.level_number in [1, 2, 3] \
 			and kind in ["lenguin", "bananeco", "velaluz", "avellanin", "trompiz"]

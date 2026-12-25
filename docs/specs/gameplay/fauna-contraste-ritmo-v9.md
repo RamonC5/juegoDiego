@@ -1,6 +1,6 @@
 # Super Diego · Fauna V9: contraste de color y persecución más asequible
 
-**Estado:** propuesta de especificación del 24/12/2026, 19:33 CET, pendiente de aprobación de Ramón. **Solo documento:** no cambia sprites, físicas, dificultades ni APK todavía. Base de auditoría `b3ef3a8534285079e975455c715a5f4d456bf430` (APK #462 reparada; ampliación de las 24 aventuras). El jugador debe poder identificar a cada enemigo antes de alcanzarlo, reaccionar con comodidad y escapar corriendo cuando ha elegido bien su ruta. La dificultad se mantiene interesante por sus ataques y situaciones, no por camuflaje ni por una carrera imposible.
+**Estado:** propuesta original del 24/12/2026, 19:33 CET. El contraste visual (§3) se implementa el 25/12 tras la petición explícita de Ramón de distinguir a la fauna frente a los fondos. La revisión de ritmo (§4 y V9-P) sigue pendiente y no se cambia ninguna velocidad, ataque ni física. [Informe de contraste en las 24 aventuras](../../pruebas/fauna-contraste-v9/RESULTADOS.md). Base de auditoría `b3ef3a8534285079e975455c715a5f4d456bf430` (APK #462 reparada; ampliación de las 24 aventuras). El jugador debe poder identificar a cada enemigo antes de alcanzarlo, reaccionar con comodidad y escapar corriendo cuando ha elegido bien su ruta. La dificultad se mantiene interesante por sus ataques y situaciones, no por camuflaje ni por una carrera imposible.
 
 ## 1. Referencias y alcance
 
@@ -40,6 +40,14 @@ Los hex siguientes son **dirección de color propuesta**, no valores medidos ni 
 3. Medir legibilidad en composición, no únicamente en una lámina sobre fondo neutro. Capturar la escena con/sin sprite en estado fijo y máscara alfa proyectada; muestrear píxeles opacos del cuerpo (evitar ojos diminutos, partículas y extremos transparentes) y vecindad local exterior. Calcular luminancia relativa sRGB linealizada y ratio `(L_claro + .05)/(L_oscuro + .05)`. Objetivo interno de diseño, no certificación: al menos **80% de muestras del contorno efectivo ≥3:1** o una pareja local inequívoca de borde claro/oscuro con esa separación, en cada situación jugable de auditoría. Registrar mediana, percentil 10 y proporción; si una zona no alcanza el umbral, corregir material/iluminación y repetir. No contabilizar ojos o una aureola difusa como sustituto del cuerpo.
 4. Inspección humana de las capturas en color, escala de grises y simulación protanopia/deuteranopia, incluyendo movimiento reducido, pose de preparación, ataque visible y recuperación. Debe distinguirse la silueta, cara, partes de ataque y área pisable sin depender de un único color. Comprobar legibilidad junto a Diego, otros enemigos, llaves, faroles y obstáculos. No se afirma prueba humana con niños hasta realizarla.
 5. Mantener resolución/compresión razonables y atlas cargados por bioma. No aplicar shader de alto coste por cada criatura ni animar contraste según distancia a Diego. Medir tamaño APK, draw calls, tiempos de fotograma y memoria en mismos puntos. Si no se genera arte de calidad, comunicar el bloqueo y no declarar el recolor definitivo.
+
+### 3.2 Implementación de contraste del 25/12
+
+La corrección se aplica por especie desde el actor de aventura, no a la pantalla ni al escenario.
+En lugar de sustituir ilustraciones de calidad ya aprobadas, usa dos máscaras cromáticas suaves sobre materiales del raster (gamas de tono/saturación y valores claros/oscuros), elegidas individualmente. Se preservan alfa, textura, atlas de poses, geometría, articulaciones y el detalle de luz original. Una oclusión corta y rebote de luz interior ajustados por especie modulan la arista sin ampliar la silueta. No dependen de si el enemigo ha visto a Diego.
+Nimbón tiene su propia dirección; Dunizco y el escarabajo de Ruinas conservan el material original de las galerías tras demostrar mejor contraste con él; la morena conserva su cuerpo amarillo verdoso de buena lectura con acentos ciruela tras la comparación real. El resto de los depredadores de Coral utiliza el mismo contrato sobre su malla, sin alterar roca, electricidad ni física. La galería, entrenamiento y ocho guardianes conservan el material anterior.
+
+El objetivo interno V9-C2 se registra por composición (no como certificado): consultar contrastes directos, pareja local claro/oscuro y casos por debajo del umbral en el informe. No sacrificar textura y acabado con un contorno agresivo para alcanzar un número. Se conservan las ilustraciones originales; no se han generado sprites nuevos ni se ha probado aún el APK físicamente.
 
 ## 4. Persecución más lenta, no pasiva
 

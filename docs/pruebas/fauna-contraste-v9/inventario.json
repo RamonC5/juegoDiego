@@ -1,0 +1,3296 @@
+{
+  "normal": {
+    "counts": {
+      "world_01_level_01": 63,
+      "world_01_level_02": 87,
+      "world_01_level_03": 88,
+      "world_02_level_01": 69,
+      "world_02_level_02": 69,
+      "world_02_level_03": 63,
+      "world_03_level_01": 37,
+      "world_03_level_02": 31,
+      "world_03_level_03": 27,
+      "world_04_level_01": 28,
+      "world_04_level_02": 31,
+      "world_04_level_03": 32,
+      "world_05_level_01": 21,
+      "world_05_level_02": 22,
+      "world_05_level_03": 23,
+      "world_06_level_01": 36,
+      "world_06_level_02": 41,
+      "world_06_level_03": 39,
+      "world_07_level_01": 29,
+      "world_07_level_02": 24,
+      "world_07_level_03": 32,
+      "world_08_level_01": 22,
+      "world_08_level_02": 23,
+      "world_08_level_03": 21
+    },
+    "profiles": [
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 120.0,
+        "id": "lenguin",
+        "level": "world_01_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          1386.96691894531,
+          599.925231933594
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 120.0,
+        "id": "lenguin",
+        "level": "world_01_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          1386.96691894531,
+          599.925231933594
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 109.0,
+        "id": "velaluz",
+        "level": "world_01_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          7686.47216796875,
+          470.575134277344
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 109.0,
+        "id": "velaluz",
+        "level": "world_01_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          7686.47216796875,
+          470.575134277344
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 124.0,
+        "id": "bananeco",
+        "level": "world_01_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          1217.88330078125,
+          459.253662109375
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 124.0,
+        "id": "bananeco",
+        "level": "world_01_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          1217.88330078125,
+          459.253662109375
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 105.0,
+        "id": "avellanin",
+        "level": "world_01_level_02",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          18398.55078125,
+          599.925231933594
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 105.0,
+        "id": "avellanin",
+        "level": "world_01_level_02",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          18398.55078125,
+          599.925231933594
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 107.0,
+        "id": "trompiz",
+        "level": "world_01_level_03",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          18400.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 107.0,
+        "id": "trompiz",
+        "level": "world_01_level_03",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          18400.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 76.0,
+        "id": "pinzamarea",
+        "level": "world_02_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          1298.5556640625,
+          599.925231933594
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 76.0,
+        "id": "pinzamarea",
+        "level": "world_02_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          1298.5556640625,
+          599.925231933594
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 280.0,
+        "id": "rayaleta",
+        "level": "world_02_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          7353.49169921875,
+          1033.84802246094
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 280.0,
+        "id": "rayaleta",
+        "level": "world_02_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          7353.49169921875,
+          1033.84802246094
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 426.0,
+        "id": "brincamar",
+        "level": "world_02_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          19553.81640625,
+          1030.29626464844
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 426.0,
+        "id": "brincamar",
+        "level": "world_02_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          19553.81640625,
+          1030.29626464844
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 343.0,
+        "id": "coral_sword",
+        "level": "world_02_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          6862.73681640625,
+          812.402954101562
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 343.0,
+        "id": "coral_sword",
+        "level": "world_02_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          6862.73681640625,
+          812.402954101562
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 96.0,
+        "id": "erifaro",
+        "level": "world_02_level_02",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          12415.0,
+          605.5302734375
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 96.0,
+        "id": "erifaro",
+        "level": "world_02_level_02",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          12415.0,
+          605.5302734375
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 472.0,
+        "id": "coral_eel",
+        "level": "world_02_level_02",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          10470.0,
+          882.040405273438
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 472.0,
+        "id": "coral_eel",
+        "level": "world_02_level_02",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          10470.0,
+          882.040405273438
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 306.0,
+        "id": "coral_jelly",
+        "level": "world_02_level_02",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          10614.13671875,
+          1275.19067382812
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 306.0,
+        "id": "coral_jelly",
+        "level": "world_02_level_02",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          10614.13671875,
+          1275.19067382812
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 206.0,
+        "id": "tintapop",
+        "level": "world_02_level_03",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          20972.0,
+          1428.0
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 206.0,
+        "id": "tintapop",
+        "level": "world_02_level_03",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          20972.0,
+          1428.0
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 299.0,
+        "id": "coral_shark",
+        "level": "world_02_level_03",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          5180.97998046875,
+          1285.74194335938
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 299.0,
+        "id": "coral_shark",
+        "level": "world_02_level_03",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          5180.97998046875,
+          1285.74194335938
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 237.0,
+        "id": "arcilon",
+        "level": "world_03_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          2106.96655273438,
+          464.925262451172
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 237.0,
+        "id": "arcilon",
+        "level": "world_03_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          2106.96655273438,
+          464.925262451172
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 199.0,
+        "id": "tablizo",
+        "level": "world_03_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          6913.6875,
+          511.797973632812
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 199.0,
+        "id": "tablizo",
+        "level": "world_03_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          6913.6875,
+          511.797973632812
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 278.0,
+        "id": "pilastron",
+        "level": "world_03_level_02",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          13520.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 278.0,
+        "id": "pilastron",
+        "level": "world_03_level_02",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          13520.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 281.0,
+        "id": "solrueda",
+        "level": "world_03_level_03",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          13520.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 281.0,
+        "id": "solrueda",
+        "level": "world_03_level_03",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          13520.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          218,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 184.0,
+        "id": "patifilo",
+        "level": "world_04_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          438.677825927734,
+          599.925231933594
+        ]
+      },
+      {
+        "crop": [
+          218,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 184.0,
+        "id": "patifilo",
+        "level": "world_04_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          438.677825927734,
+          599.925231933594
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 353.0,
+        "id": "estalino",
+        "level": "world_04_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          4224.60107421875,
+          494.484466552734
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 353.0,
+        "id": "estalino",
+        "level": "world_04_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          4224.60107421875,
+          494.484466552734
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 381.0,
+        "id": "copalud",
+        "level": "world_04_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          6454.1328125,
+          599.925231933594
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 381.0,
+        "id": "copalud",
+        "level": "world_04_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          6454.1328125,
+          599.925231933594
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 422.0,
+        "id": "balumba",
+        "level": "world_04_level_02",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          6745.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 422.0,
+        "id": "balumba",
+        "level": "world_04_level_02",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          6745.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 432.0,
+        "id": "venton",
+        "level": "world_04_level_03",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          7425.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 432.0,
+        "id": "venton",
+        "level": "world_04_level_03",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          7425.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 240.0,
+        "id": "geodin",
+        "level": "world_05_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          5768.5546875,
+          599.925231933594
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 240.0,
+        "id": "geodin",
+        "level": "world_05_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          5768.5546875,
+          599.925231933594
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 176.0,
+        "id": "prismaleta",
+        "level": "world_05_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          8772.787109375,
+          162.484466552734
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 176.0,
+        "id": "prismaleta",
+        "level": "world_05_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          8772.787109375,
+          162.484466552734
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 141.0,
+        "id": "pulsarra",
+        "level": "world_05_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          23819.169921875,
+          478.248474121094
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 141.0,
+        "id": "pulsarra",
+        "level": "world_05_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          23819.169921875,
+          478.248474121094
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 170.0,
+        "id": "resonajo",
+        "level": "world_05_level_02",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          16755.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 170.0,
+        "id": "resonajo",
+        "level": "world_05_level_02",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          16755.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 155.0,
+        "id": "esquirlin",
+        "level": "world_05_level_03",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          16990.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 155.0,
+        "id": "esquirlin",
+        "level": "world_05_level_03",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          16990.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 118.0,
+        "id": "lodolapo",
+        "level": "world_06_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          731.482543945312,
+          599.925231933594
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 118.0,
+        "id": "lodolapo",
+        "level": "world_06_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          731.482543945312,
+          599.925231933594
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 170.0,
+        "id": "nenuflig",
+        "level": "world_06_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          6913.35009765625,
+          489.477661132812
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 170.0,
+        "id": "nenuflig",
+        "level": "world_06_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          6913.35009765625,
+          489.477661132812
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 182.0,
+        "id": "turbiona",
+        "level": "world_06_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          10975.08203125,
+          727.526062011719
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 182.0,
+        "id": "turbiona",
+        "level": "world_06_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          10975.08203125,
+          727.526062011719
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 172.0,
+        "id": "raizanco",
+        "level": "world_06_level_02",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          8815.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 172.0,
+        "id": "raizanco",
+        "level": "world_06_level_02",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          8815.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 178.0,
+        "id": "cascarisco",
+        "level": "world_06_level_03",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          9635.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 178.0,
+        "id": "cascarisco",
+        "level": "world_06_level_03",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          9635.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 482.0,
+        "id": "nubalto",
+        "level": "world_07_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          4850.40478515625,
+          537.925231933594
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 482.0,
+        "id": "nubalto",
+        "level": "world_07_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          4850.40478515625,
+          537.925231933594
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 269.0,
+        "id": "cometin",
+        "level": "world_07_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          4117.1005859375,
+          429.953704833984
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 269.0,
+        "id": "cometin",
+        "level": "world_07_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          4117.1005859375,
+          429.953704833984
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 314.0,
+        "id": "nimbon",
+        "level": "world_07_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          14810.8857421875,
+          383.157348632812
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 314.0,
+        "id": "nimbon",
+        "level": "world_07_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          14810.8857421875,
+          383.157348632812
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 738.0,
+        "id": "paracaidita",
+        "level": "world_07_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          8180.3408203125,
+          361.145874023438
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 738.0,
+        "id": "paracaidita",
+        "level": "world_07_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          8180.3408203125,
+          361.145874023438
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 902.0,
+        "id": "giravela",
+        "level": "world_07_level_02",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          11923.21875,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 902.0,
+        "id": "giravela",
+        "level": "world_07_level_02",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          11923.21875,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 834.0,
+        "id": "trompaviento",
+        "level": "world_07_level_03",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          10482.12890625,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 834.0,
+        "id": "trompaviento",
+        "level": "world_07_level_03",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          10482.12890625,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 345.0,
+        "id": "forjillo",
+        "level": "world_08_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          2683.6650390625,
+          599.925231933594
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 345.0,
+        "id": "forjillo",
+        "level": "world_08_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          2683.6650390625,
+          599.925231933594
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 204.0,
+        "id": "carbonujo",
+        "level": "world_08_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          6044.1328125,
+          599.925231933594
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 204.0,
+        "id": "carbonujo",
+        "level": "world_08_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          6044.1328125,
+          599.925231933594
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 133.0,
+        "id": "cenizal",
+        "level": "world_08_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          16571.310546875,
+          468.771331787109
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 133.0,
+        "id": "cenizal",
+        "level": "world_08_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          16571.310546875,
+          468.771331787109
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 263.0,
+        "id": "magmalandra",
+        "level": "world_08_level_02",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          8385.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 263.0,
+        "id": "magmalandra",
+        "level": "world_08_level_02",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          8385.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 195.0,
+        "id": "obsidionte",
+        "level": "world_08_level_03",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          8585.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 195.0,
+        "id": "obsidionte",
+        "level": "world_08_level_03",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          8585.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 268.0,
+        "id": "dunizco",
+        "level": "world_03_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          3789.13305664062,
+          599.925231933594
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 268.0,
+        "id": "dunizco",
+        "level": "world_03_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          3789.13305664062,
+          599.925231933594
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 307.0,
+        "id": "ruins_scarab",
+        "level": "world_03_level_02",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          27714.533203125,
+          554.034484863281
+        ]
+      },
+      {
+        "crop": [
+          420,
+          198,
+          440,
+          332
+        ],
+        "draw_calls": 307.0,
+        "id": "ruins_scarab",
+        "level": "world_03_level_02",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          27714.533203125,
+          554.034484863281
+        ]
+      }
+    ],
+    "seen": {
+      "arcilon": "world_03_level_01",
+      "avellanin": "world_01_level_02",
+      "balumba": "world_04_level_02",
+      "bananeco": "world_01_level_01",
+      "brincamar": "world_02_level_01",
+      "carbonujo": "world_08_level_01",
+      "cascarisco": "world_06_level_03",
+      "cenizal": "world_08_level_01",
+      "cometin": "world_07_level_01",
+      "copalud": "world_04_level_01",
+      "coral_eel": "world_02_level_02",
+      "coral_jelly": "world_02_level_02",
+      "coral_shark": "world_02_level_03",
+      "coral_sword": "world_02_level_01",
+      "dunizco": "world_03_level_01",
+      "erifaro": "world_02_level_02",
+      "esquirlin": "world_05_level_03",
+      "estalino": "world_04_level_01",
+      "forjillo": "world_08_level_01",
+      "geodin": "world_05_level_01",
+      "giravela": "world_07_level_02",
+      "lenguin": "world_01_level_01",
+      "lodolapo": "world_06_level_01",
+      "magmalandra": "world_08_level_02",
+      "nenuflig": "world_06_level_01",
+      "nimbon": "world_07_level_01",
+      "nubalto": "world_07_level_01",
+      "obsidionte": "world_08_level_03",
+      "paracaidita": "world_07_level_01",
+      "patifilo": "world_04_level_01",
+      "pilastron": "world_03_level_02",
+      "pinzamarea": "world_02_level_01",
+      "prismaleta": "world_05_level_01",
+      "pulsarra": "world_05_level_01",
+      "raizanco": "world_06_level_02",
+      "rayaleta": "world_02_level_01",
+      "resonajo": "world_05_level_02",
+      "ruins_scarab": "world_03_level_02",
+      "solrueda": "world_03_level_03",
+      "tablizo": "world_03_level_01",
+      "tintapop": "world_02_level_03",
+      "trompaviento": "world_07_level_03",
+      "trompiz": "world_01_level_03",
+      "turbiona": "world_06_level_01",
+      "velaluz": "world_01_level_01",
+      "venton": "world_04_level_03"
+    },
+    "recoloured_profiles": 44,
+    "preserved_profiles": [
+      "dunizco",
+      "ruins_scarab"
+    ]
+  },
+  "compact": {
+    "counts": {
+      "world_01_level_01": 63,
+      "world_01_level_02": 87,
+      "world_01_level_03": 88,
+      "world_02_level_01": 69,
+      "world_02_level_02": 69,
+      "world_02_level_03": 63,
+      "world_03_level_01": 37,
+      "world_03_level_02": 31,
+      "world_03_level_03": 27,
+      "world_04_level_01": 28,
+      "world_04_level_02": 31,
+      "world_04_level_03": 32,
+      "world_05_level_01": 21,
+      "world_05_level_02": 22,
+      "world_05_level_03": 23,
+      "world_06_level_01": 36,
+      "world_06_level_02": 41,
+      "world_06_level_03": 39,
+      "world_07_level_01": 29,
+      "world_07_level_02": 24,
+      "world_07_level_03": 32,
+      "world_08_level_01": 22,
+      "world_08_level_02": 23,
+      "world_08_level_03": 21
+    },
+    "profiles": [
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 116.0,
+        "id": "lenguin",
+        "level": "world_01_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          1386.96691894531,
+          599.925231933594
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 116.0,
+        "id": "lenguin",
+        "level": "world_01_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          1386.96691894531,
+          599.925231933594
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 106.0,
+        "id": "velaluz",
+        "level": "world_01_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          7686.47216796875,
+          470.575134277344
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 106.0,
+        "id": "velaluz",
+        "level": "world_01_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          7686.47216796875,
+          470.575134277344
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 120.0,
+        "id": "bananeco",
+        "level": "world_01_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          1217.88330078125,
+          459.253662109375
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 120.0,
+        "id": "bananeco",
+        "level": "world_01_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          1217.88330078125,
+          459.253662109375
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 101.0,
+        "id": "avellanin",
+        "level": "world_01_level_02",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          18398.55078125,
+          599.925231933594
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 101.0,
+        "id": "avellanin",
+        "level": "world_01_level_02",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          18398.55078125,
+          599.925231933594
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 103.0,
+        "id": "trompiz",
+        "level": "world_01_level_03",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          18400.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 103.0,
+        "id": "trompiz",
+        "level": "world_01_level_03",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          18400.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 72.0,
+        "id": "pinzamarea",
+        "level": "world_02_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          1298.5556640625,
+          599.925231933594
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 72.0,
+        "id": "pinzamarea",
+        "level": "world_02_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          1298.5556640625,
+          599.925231933594
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 322.0,
+        "id": "rayaleta",
+        "level": "world_02_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          7353.49169921875,
+          1033.84802246094
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 322.0,
+        "id": "rayaleta",
+        "level": "world_02_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          7353.49169921875,
+          1033.84802246094
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 527.0,
+        "id": "brincamar",
+        "level": "world_02_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          19553.81640625,
+          1030.29626464844
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 527.0,
+        "id": "brincamar",
+        "level": "world_02_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          19553.81640625,
+          1030.29626464844
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 379.0,
+        "id": "coral_sword",
+        "level": "world_02_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          6862.73681640625,
+          812.402954101562
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 379.0,
+        "id": "coral_sword",
+        "level": "world_02_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          6862.73681640625,
+          812.402954101562
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 92.0,
+        "id": "erifaro",
+        "level": "world_02_level_02",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          12415.0,
+          605.5302734375
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 92.0,
+        "id": "erifaro",
+        "level": "world_02_level_02",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          12415.0,
+          605.5302734375
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 468.0,
+        "id": "coral_eel",
+        "level": "world_02_level_02",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          10470.0,
+          882.040405273438
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 468.0,
+        "id": "coral_eel",
+        "level": "world_02_level_02",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          10470.0,
+          882.040405273438
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 302.0,
+        "id": "coral_jelly",
+        "level": "world_02_level_02",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          10614.13671875,
+          1275.19067382812
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 302.0,
+        "id": "coral_jelly",
+        "level": "world_02_level_02",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          10614.13671875,
+          1275.19067382812
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 202.0,
+        "id": "tintapop",
+        "level": "world_02_level_03",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          20972.0,
+          1428.0
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 202.0,
+        "id": "tintapop",
+        "level": "world_02_level_03",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          20972.0,
+          1428.0
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 346.0,
+        "id": "coral_shark",
+        "level": "world_02_level_03",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          5180.97998046875,
+          1285.74194335938
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 346.0,
+        "id": "coral_shark",
+        "level": "world_02_level_03",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          5180.97998046875,
+          1285.74194335938
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 233.0,
+        "id": "arcilon",
+        "level": "world_03_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          2106.96655273438,
+          464.925262451172
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 233.0,
+        "id": "arcilon",
+        "level": "world_03_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          2106.96655273438,
+          464.925262451172
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 195.0,
+        "id": "tablizo",
+        "level": "world_03_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          6913.6875,
+          511.797973632812
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 195.0,
+        "id": "tablizo",
+        "level": "world_03_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          6913.6875,
+          511.797973632812
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 274.0,
+        "id": "pilastron",
+        "level": "world_03_level_02",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          13520.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 274.0,
+        "id": "pilastron",
+        "level": "world_03_level_02",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          13520.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 277.0,
+        "id": "solrueda",
+        "level": "world_03_level_03",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          13520.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 277.0,
+        "id": "solrueda",
+        "level": "world_03_level_03",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          13520.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          109,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 180.0,
+        "id": "patifilo",
+        "level": "world_04_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          438.677825927734,
+          599.925231933594
+        ]
+      },
+      {
+        "crop": [
+          109,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 180.0,
+        "id": "patifilo",
+        "level": "world_04_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          438.677825927734,
+          599.925231933594
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 349.0,
+        "id": "estalino",
+        "level": "world_04_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          4224.60107421875,
+          494.484466552734
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 349.0,
+        "id": "estalino",
+        "level": "world_04_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          4224.60107421875,
+          494.484466552734
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 377.0,
+        "id": "copalud",
+        "level": "world_04_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          6454.1328125,
+          599.925231933594
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 377.0,
+        "id": "copalud",
+        "level": "world_04_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          6454.1328125,
+          599.925231933594
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 418.0,
+        "id": "balumba",
+        "level": "world_04_level_02",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          6745.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 418.0,
+        "id": "balumba",
+        "level": "world_04_level_02",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          6745.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 428.0,
+        "id": "venton",
+        "level": "world_04_level_03",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          7425.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 428.0,
+        "id": "venton",
+        "level": "world_04_level_03",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          7425.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 236.0,
+        "id": "geodin",
+        "level": "world_05_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          5768.5546875,
+          599.925231933594
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 236.0,
+        "id": "geodin",
+        "level": "world_05_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          5768.5546875,
+          599.925231933594
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 172.0,
+        "id": "prismaleta",
+        "level": "world_05_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          8772.787109375,
+          162.484466552734
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 172.0,
+        "id": "prismaleta",
+        "level": "world_05_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          8772.787109375,
+          162.484466552734
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 137.0,
+        "id": "pulsarra",
+        "level": "world_05_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          23819.169921875,
+          478.248474121094
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 137.0,
+        "id": "pulsarra",
+        "level": "world_05_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          23819.169921875,
+          478.248474121094
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 166.0,
+        "id": "resonajo",
+        "level": "world_05_level_02",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          16755.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 166.0,
+        "id": "resonajo",
+        "level": "world_05_level_02",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          16755.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 151.0,
+        "id": "esquirlin",
+        "level": "world_05_level_03",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          16990.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 151.0,
+        "id": "esquirlin",
+        "level": "world_05_level_03",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          16990.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 114.0,
+        "id": "lodolapo",
+        "level": "world_06_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          731.482543945312,
+          599.925231933594
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 114.0,
+        "id": "lodolapo",
+        "level": "world_06_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          731.482543945312,
+          599.925231933594
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 166.0,
+        "id": "nenuflig",
+        "level": "world_06_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          6913.35009765625,
+          489.477661132812
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 166.0,
+        "id": "nenuflig",
+        "level": "world_06_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          6913.35009765625,
+          489.477661132812
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 178.0,
+        "id": "turbiona",
+        "level": "world_06_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          10975.08203125,
+          727.526062011719
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 178.0,
+        "id": "turbiona",
+        "level": "world_06_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          10975.08203125,
+          727.526062011719
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 168.0,
+        "id": "raizanco",
+        "level": "world_06_level_02",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          8815.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 168.0,
+        "id": "raizanco",
+        "level": "world_06_level_02",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          8815.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 174.0,
+        "id": "cascarisco",
+        "level": "world_06_level_03",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          9635.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 174.0,
+        "id": "cascarisco",
+        "level": "world_06_level_03",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          9635.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 478.0,
+        "id": "nubalto",
+        "level": "world_07_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          4850.40478515625,
+          537.925231933594
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 478.0,
+        "id": "nubalto",
+        "level": "world_07_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          4850.40478515625,
+          537.925231933594
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 265.0,
+        "id": "cometin",
+        "level": "world_07_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          4117.1005859375,
+          429.953704833984
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 265.0,
+        "id": "cometin",
+        "level": "world_07_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          4117.1005859375,
+          429.953704833984
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 310.0,
+        "id": "nimbon",
+        "level": "world_07_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          14810.8857421875,
+          383.157348632812
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 310.0,
+        "id": "nimbon",
+        "level": "world_07_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          14810.8857421875,
+          383.157348632812
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 734.0,
+        "id": "paracaidita",
+        "level": "world_07_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          8180.3408203125,
+          361.145874023438
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 734.0,
+        "id": "paracaidita",
+        "level": "world_07_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          8180.3408203125,
+          361.145874023438
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 898.0,
+        "id": "giravela",
+        "level": "world_07_level_02",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          11923.21875,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 898.0,
+        "id": "giravela",
+        "level": "world_07_level_02",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          11923.21875,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 830.0,
+        "id": "trompaviento",
+        "level": "world_07_level_03",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          10482.12890625,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 830.0,
+        "id": "trompaviento",
+        "level": "world_07_level_03",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          10482.12890625,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 341.0,
+        "id": "forjillo",
+        "level": "world_08_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          2683.6650390625,
+          599.925231933594
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 341.0,
+        "id": "forjillo",
+        "level": "world_08_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          2683.6650390625,
+          599.925231933594
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 200.0,
+        "id": "carbonujo",
+        "level": "world_08_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          6044.1328125,
+          599.925231933594
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 200.0,
+        "id": "carbonujo",
+        "level": "world_08_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          6044.1328125,
+          599.925231933594
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 129.0,
+        "id": "cenizal",
+        "level": "world_08_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          16571.310546875,
+          468.771331787109
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 129.0,
+        "id": "cenizal",
+        "level": "world_08_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          16571.310546875,
+          468.771331787109
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 259.0,
+        "id": "magmalandra",
+        "level": "world_08_level_02",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          8385.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 259.0,
+        "id": "magmalandra",
+        "level": "world_08_level_02",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          8385.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 191.0,
+        "id": "obsidionte",
+        "level": "world_08_level_03",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          8585.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 191.0,
+        "id": "obsidionte",
+        "level": "world_08_level_03",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          8585.0,
+          600.0
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 264.0,
+        "id": "dunizco",
+        "level": "world_03_level_01",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          3789.13305664062,
+          599.925231933594
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 264.0,
+        "id": "dunizco",
+        "level": "world_03_level_01",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          3789.13305664062,
+          599.925231933594
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 305.0,
+        "id": "ruins_scarab",
+        "level": "world_03_level_02",
+        "state": "reposo",
+        "visible": true,
+        "world_position": [
+          27714.533203125,
+          554.034484863281
+        ]
+      },
+      {
+        "crop": [
+          210,
+          99,
+          220,
+          166
+        ],
+        "draw_calls": 305.0,
+        "id": "ruins_scarab",
+        "level": "world_03_level_02",
+        "state": "preparacion",
+        "visible": true,
+        "world_position": [
+          27714.533203125,
+          554.034484863281
+        ]
+      }
+    ],
+    "seen": {
+      "arcilon": "world_03_level_01",
+      "avellanin": "world_01_level_02",
+      "balumba": "world_04_level_02",
+      "bananeco": "world_01_level_01",
+      "brincamar": "world_02_level_01",
+      "carbonujo": "world_08_level_01",
+      "cascarisco": "world_06_level_03",
+      "cenizal": "world_08_level_01",
+      "cometin": "world_07_level_01",
+      "copalud": "world_04_level_01",
+      "coral_eel": "world_02_level_02",
+      "coral_jelly": "world_02_level_02",
+      "coral_shark": "world_02_level_03",
+      "coral_sword": "world_02_level_01",
+      "dunizco": "world_03_level_01",
+      "erifaro": "world_02_level_02",
+      "esquirlin": "world_05_level_03",
+      "estalino": "world_04_level_01",
+      "forjillo": "world_08_level_01",
+      "geodin": "world_05_level_01",
+      "giravela": "world_07_level_02",
+      "lenguin": "world_01_level_01",
+      "lodolapo": "world_06_level_01",
+      "magmalandra": "world_08_level_02",
+      "nenuflig": "world_06_level_01",
+      "nimbon": "world_07_level_01",
+      "nubalto": "world_07_level_01",
+      "obsidionte": "world_08_level_03",
+      "paracaidita": "world_07_level_01",
+      "patifilo": "world_04_level_01",
+      "pilastron": "world_03_level_02",
+      "pinzamarea": "world_02_level_01",
+      "prismaleta": "world_05_level_01",
+      "pulsarra": "world_05_level_01",
+      "raizanco": "world_06_level_02",
+      "rayaleta": "world_02_level_01",
+      "resonajo": "world_05_level_02",
+      "ruins_scarab": "world_03_level_02",
+      "solrueda": "world_03_level_03",
+      "tablizo": "world_03_level_01",
+      "tintapop": "world_02_level_03",
+      "trompaviento": "world_07_level_03",
+      "trompiz": "world_01_level_03",
+      "turbiona": "world_06_level_01",
+      "velaluz": "world_01_level_01",
+      "venton": "world_04_level_03"
+    },
+    "recoloured_profiles": 44,
+    "preserved_profiles": [
+      "dunizco",
+      "ruins_scarab"
+    ]
+  }
+}

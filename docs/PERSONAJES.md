@@ -10,6 +10,8 @@ Forma parte del inicio jugable y abre el último paso junto a Diego.
 
 Catálogo del **protagonista Diego y los malvados** de Juego Diego.
 
+**Contraste cromático V9 (25/12):** la fauna de las ocho mundos usa paletas de material por criatura sobre sus raster originales. Las fichas y referencias de autoría conservan identidad, forma y colores originales; [dirección de color, variantes y pruebas en escena](specs/gameplay/fauna-contraste-ritmo-v9.md). No se modifica la galería histórica ni la apariencia de los guardianes.
+
 **Campaña 0.24.0:** [40 malvados exclusivos, cinco por mundo](FAUNA_DE_LOS_OCHO_MUNDOS.md).
 Los diez antiguos se conservan como material histórico, en el visor y en sus pistas de prueba;
 las aventuras publicadas usan solo la fauna exclusiva de su mundo.

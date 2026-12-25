@@ -4,6 +4,7 @@ extends Sprite2D
 ## derrota y suspensión lejana. Cada instancia tiene material propio y comparte malla.
 
 const MOTION_SHADER: Shader = preload("res://game/features/enemies/enemy_limb_motion.gdshader")
+const PALETTES := preload("res://game/features/enemies/fauna/enemy_palette.gd")
 const ACTING := preload("res://game/features/enemies/enemy_acting.gd")
 const GRID: int = 40
 static var _meshes: Dictionary = {}
@@ -35,6 +36,7 @@ var action_tell := 0.0
 var action_strike := 0.0
 var _mesh: MeshInstance2D
 var _motion_material: ShaderMaterial
+var palette_id := ""
 var _gait: float = 0.0
 var _breath_phase: float = 0.0
 var _air_blend: float = 0.0
@@ -111,6 +113,13 @@ func configure(id: String, source: Texture2D, custom: Dictionary = {}) -> void:
 				_motion_material.set_shader_parameter("far_eye", _role[6])
 	_bind_raster(source, rect, 1.0)
 	_apply_pose()
+
+
+## Solo se activa desde el actor de aventura. La misma corrección de
+## materiales se aplica al idle, anticipación, recuperación y derrota.
+func set_campaign_palette(id: String) -> void:
+	palette_id = id
+	PALETTES.apply(_motion_material, id)
 
 
 func _bind_raster(sheet: Texture2D, area: Rect2, zoom: float) -> void:

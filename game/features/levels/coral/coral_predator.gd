@@ -1,6 +1,8 @@
 extends Node2D
 ## Encuentros originales de Costa; nodo local al corredor de agua.
 ## V5: persecución física, compromiso al emitir y combate anatómico.
+const PALETTES := preload("res://game/features/enemies/fauna/enemy_palette.gd")
+const SKIN_SHADER := preload("res://game/features/levels/coral/coral_predator_palette.gdshader")
 const ART := preload("res://game/features/levels/coral/coral_predator_art.gd")
 const ROCK := preload("res://game/assets/textures/environments/costa_de_coral/penasco_v002.webp")
 const RANGE := {"sword": 440.0, "eel": 295.0, "jelly": 265.0, "shark": 480.0}
@@ -43,6 +45,7 @@ var _strike_direction := Vector2.LEFT
 var _previous_center := Vector2.INF
 var _returning := false
 var _body_shape := CapsuleShape2D.new()
+var _skin_layer: Node2D
 
 
 func setup(spec: Dictionary) -> void:
@@ -57,6 +60,14 @@ func setup(spec: Dictionary) -> void:
 	_body_shape.radius = body.z
 	_body_shape.height = (body.y - body.x) + 2.0 * body.z
 	target = home
+	_skin_layer = Node2D.new()
+	_skin_layer.name = "PredatorRaster"
+	var skin_material := ShaderMaterial.new()
+	skin_material.shader = SKIN_SHADER
+	PALETTES.apply(skin_material, "coral_" + kind)
+	_skin_layer.material = skin_material
+	_skin_layer.draw.connect(_draw_skin)
+	add_child(_skin_layer)
 
 
 func reset_route(at: Vector2) -> void:
@@ -607,7 +618,20 @@ func receive_swim_attack(hero:DiegoPlayer,aim:Vector2,contact:Vector2)->StringNa
 	return &"defeated"
 
 
+func _draw_skin() -> void:
+	if defeated or broken:
+		return
+	var progress := minf(1.0, elapsed / duration)
+	var face := -1.0 if direction.x < 0.0 else 1.0
+	var pitch := atan2(direction.y, absf(direction.x)) * face if kind != "jelly" else 0.0
+	_skin_layer.draw_set_transform(Vector2.ZERO, pitch, Vector2(face, 1.0))
+	ART.paint(_skin_layer, kind, state, clock, progress)
+	_skin_layer.draw_set_transform(Vector2.ZERO)
+
+
 func _draw() -> void:
+	if is_instance_valid(_skin_layer):
+		_skin_layer.queue_redraw()
 	if reef.is_finite() and not broken:
 		var rock:=to_local(reef)
 		draw_texture_rect(ROCK,Rect2(rock-Vector2(45,54),Vector2(90,108)),false)
@@ -629,11 +653,6 @@ func _draw() -> void:
 			var ray:=Vector2.from_angle(i*TAU/9+clock)
 			draw_polyline(PackedVector2Array([ray*24,ray*67+ray.orthogonal()*11,ray*72,ray*DISCHARGE]),
 				Color("deffff"),2,true)
-	var face:=-1.0 if direction.x<0.0 else 1.0
-	var pitch:=atan2(direction.y,absf(direction.x))*face if kind!="jelly" else 0.0
-	draw_set_transform(Vector2.ZERO,pitch,Vector2(face,1.0))
-	ART.paint(self,kind,state,clock,progress)
-	draw_set_transform(Vector2.ZERO)
 	if _flash_time>0.0:
 		# Burbujas cortas de golpe/defensa; ningún icono de detección.
 		for i in 5:

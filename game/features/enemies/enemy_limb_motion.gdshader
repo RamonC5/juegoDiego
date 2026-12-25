@@ -1,6 +1,8 @@
 shader_type canvas_item;
 render_mode unshaded;
 
+#include "res://game/features/enemies/fauna/enemy_palette.gdshaderinc"
+
 // Articulaciones en UV del PERSONAJE recortado; el raster sigue en UV del atlas.
 uniform int joint_count = 0;
 uniform vec2 pivots[8];
@@ -54,6 +56,7 @@ void vertex() {
 
 void fragment() {
 	vec4 pixel = texture(TEXTURE, UV);
+	pixel.rgb = palette_body(pixel.rgb);
 	pixel.a = smoothstep(0.13, 0.40, pixel.a);
 	// Dos lecturas acotadas al recorte. El borde interior no amplía la silueta.
 	vec2 lo = region_origin + TEXTURE_PIXEL_SIZE * 0.5;
@@ -70,5 +73,26 @@ void fragment() {
 	lit = mix(lit, key, crest * (0.32 + 0.40 * focus));
 	lit += (1.0 - lit) * bounce.rgb * (0.26 * underside + 0.30 * combat_light.y * height);
 	lit += (1.0 - lit) * key * (shine * focus * 0.47 + combat_light.z * 0.26);
+	if (palette_enabled) {
+		// Oclusión de arista corta y rebote inmediatamente interior.
+		// Todos los muestreos quedan dentro de la celda original: cuatro
+		// lecturas adicionales sobre el área del enemigo, no en pantalla.
+		vec2 layer_side = region_extent * rim_width * vec2(-.021, .034);
+		float side_a = 1.0-smoothstep(.12,.58,texture(TEXTURE,clamp(UV-layer_side,lo,hi)).a);
+		float side_b = 1.0-smoothstep(.12,.58,texture(TEXTURE,clamp(UV+layer_side,lo,hi)).a);
+		float near_edge = max(max(crest, underside), max(side_a, side_b));
+		float far_a = 1.0-smoothstep(.12,.58,texture(TEXTURE,clamp(UV-incident*2.15,lo,hi)).a);
+		float far_b = 1.0-smoothstep(.12,.58,texture(TEXTURE,clamp(UV-layer_side*2.15,lo,hi)).a);
+		float inner_bounce = max(far_a, far_b) * (1.0-near_edge);
+		// No es un contorno añadido: matiza el pigmento que ya existe.
+		// La luz se apoya en el lado de llegada, la sombra en la
+		// oclusión inferior; ambas conservan el color de la criatura.
+		vec3 occlusion = lit*.28 + vec3(.035,.025,.060);
+		vec3 reflected = mix(lit,vec3(.98,.95,.85),.71);
+		lit = mix(lit, occlusion, near_edge * palette_edge.y);
+		lit = mix(lit, reflected, inner_bounce * palette_edge.x);
+		float dorsal = max(crest, side_a) * (1.0-.65*max(underside,side_b));
+		lit = mix(lit, reflected, dorsal * (1.0-smoothstep(.30,.48,palette_edge.y)) * .74);
+	}
 	COLOR = vec4(lit, pixel.a) * tint;
 }
