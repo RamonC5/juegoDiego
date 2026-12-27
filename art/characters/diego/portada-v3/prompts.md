@@ -1,0 +1,19 @@
+# Diego · arte B definitivo de portada (27/12/2026)
+
+Herramienta: ImageGen integrado, modo alfa verdadero, sin API externa. Referencias de autoría propias, no fotos ni recursos de terceros. Los PNG originales se conservan aquí; atlas de producción exclusivo de portada, sin modificar el raster jugable.
+
+## Salto frontal
+
+Referencias: `art/characters/diego/concept_v001.png` (identidad) y `game/assets/textures/characters/diego/jump_v001.png` (ropa y proporciones).
+
+> Use case: stylized-concept. Produce a single isolated original raster key-art character for the cover of the family adventure game Super Diego. Image 1 is the definitive identity reference; image 2 shows the existing jump poses for clothing and proportions only. The new pose: Diego, full body in an expressive athletic leap toward the camera, front three-quarter perspective, smiling joyfully and determined at the player, with one bent knee and hiking boot projecting forward, opposite leg trailing behind, one hand reaching out in a friendly adventurous gesture and the other holding a tiny golden-green glowing adventure lantern by a natural handle IF it reads anatomically; if not, use a natural balancing hand with no object. Preserve the exact boy’s brown tousled hair, black rectangle-rounded glasses, warm brown eyes, mustard-yellow neck scarf, teal stitched vest with brass buttons, ivory short-sleeve shirt, blue denim cargo shorts, brown leather lace-up hiking boots. Match the reference’s detailed stylized animated-film tactile material, quality and expressive face. Warm upper-left directional light and subtle golden rim, readable shape even as a small mobile cover asset. Full body and all extremities entirely in frame with generous transparent margins; centered composition, no extra figure, no hat, no text, no logo, no scenery, no floor, no cast shadow, no watermark. Original pose, identity and art, not a copied franchise pose or costume. Genuine transparent alpha surrounding character, no drawn checkerboard.
+
+[Original salto frontal RGBA](salto-original.png), 1199×1312.
+
+## Actuación compatible
+
+Referencias: `salto-original.png` y `art/characters/diego/concept_v001.png`.
+
+> Single production character sprite sheet for the same original Super Diego cover key art. Reference 1 is exact protagonist, lens, frontal three-quarter viewpoint, clothing and golden-green adventure lantern held by the boy's right hand on viewer-right. Reference 2 locks canonical identity. Create THREE distinct full-body poses of the SAME boy and SAME lantern, in a single horizontal row of three independent cells, equally spaced, generous transparent separation, no overlap, no other figures, no text or guides. All three are frontal three-quarter toward camera, warm upper-left light and golden rim, exact existing character identity and detailed tactile animated feature aesthetic. Frame/pose left: descending from the leap, knee lowering, both boots still off ground, open friendly expression and free hand balancing outward. Middle: gentle landing, both knees bent, torso slightly inclined naturally, boots near same level, same lantern safely upright, left hand balancing, eyes visible. Right: upright enthusiastic greeting, both boots on ground, friendly wave with free hand, same lantern held at shoulder or waist, smile. All anatomically plausible with natural hands, no duplicate lantern, no cropped hair, shoes, fingers or lantern. Match size and viewing perspective of existing key art across all poses, comfortable negative space, genuine transparent alpha, no scenery, no cast shadows, no watermark. Original game art not derived from any franchise.
+
+[Original tres poses RGBA](poses-original.png), 2172×724. Empaquetado reproducible con `tools/authoring/pack_title_diego_v3.py`: recorte alfa, remuestreo uniforme, raíz común y margen, sin pintar ni alterar materiales.

@@ -497,10 +497,21 @@
       "game/assets/textures/characters/diego/jump_v001.png"
     ],
     "rig": "game/features/player/swim_rig.gd",
-    "chest_pivot_px": [0, -60],
-    "seconds_per_arm_cycle_range": [0.86, 2.99],
+    "chest_pivot_px": [
+      0,
+      -60
+    ],
+    "seconds_per_arm_cycle_range": [
+      0.86,
+      2.99
+    ],
     "arm_phase_offset_cycle": 0.5,
-    "actions": ["stroke", "glide", "scull", "carry_swim"],
+    "actions": [
+      "stroke",
+      "glide",
+      "scull",
+      "carry_swim"
+    ],
     "integration": "player in Costa de Coral adventures and Corazán arena",
     "validation": "docs/BRAZADAS_DE_DIEGO.md",
     "physical_devices": "pending"
@@ -579,6 +590,42 @@
       "automated": "tools/tests/test_actor_gestures.gd",
       "report": "docs/remaster/actores.md",
       "devices": "pending"
+    }
+  },
+  "title_cover_v3": {
+    "scope": "B candidate, title only; no gameplay changes",
+    "status": "godot_checked; phone and user acceptance pending",
+    "source_files": [
+      "art/characters/diego/portada-v3/salto-original.png",
+      "art/characters/diego/portada-v3/poses-original.png"
+    ],
+    "atlas": "game/assets/textures/entrance/diego_title_action_v003.png",
+    "dimensions": [
+      1280,
+      1664
+    ],
+    "frame_size": [
+      640,
+      832
+    ],
+    "pivot_px": [
+      320,
+      810
+    ],
+    "animations": [
+      "jump_up",
+      "fall",
+      "land",
+      "victory"
+    ],
+    "generation": {
+      "tool": "ImageGen built-in",
+      "prompts": "art/characters/diego/portada-v3/prompts.md"
+    },
+    "validation": {
+      "report": "docs/pruebas/portada-v3-arte/RESULTADOS.md",
+      "alpha": "4 RGBA cells, minimum padding 13 px",
+      "device": "pending"
     }
   }
 }

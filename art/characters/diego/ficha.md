@@ -70,3 +70,6 @@ El gesto de enfocar las gafas entra después de dos respiraciones. Al celebrar, 
 ![Diego levanta la mano, se arregla las gafas y saluda.](../../../game/assets/textures/remaster/diego.webp)
 
 [Encargo de ilustración](../../levels/remaster/diego.txt) · [Pivotes y pruebas](character.json) · [Revisión de los actores](../../../docs/remaster/actores.md)
+
+## Arte de portada B · 27 de diciembre de 2026
+Diego mira al jugador y salta en perspectiva frontal 3/4, sostiene su farol y enlaza cuatro poses de actuación con raíz común. [Arte original y prompts](portada-v3/prompts.md) · [Evidencia en la escena real](../../../docs/pruebas/portada-v3-arte/RESULTADOS.md). El nuevo atlas no sustituye las poses de juego.

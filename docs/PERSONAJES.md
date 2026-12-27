@@ -41,6 +41,8 @@ Se despierta con tres fragmentos, acompaña a Diego, señala la entrada secreta 
 
 ## Protagonista Diego
 
+**Portada B, arte V3 (27/12):** [Diego en salto frontal y actuación con farol](../art/characters/diego/portada-v3/prompts.md), cuatro poses de portada sin modificar sus sprites jugables. [Comparativas en Godot](pruebas/portada-v3-arte/RESULTADOS.md).
+
 [Animación de nado de Costa de Coral](BRAZADAS_DE_DIEGO.md): brazadas alternas, patada corta, planeo y manos abiertas sin cambiar el vestuario.
 
 La entrada 0.11.0 añade [ocho poses de carrera](../game/assets/textures/characters/diego/intro_run_v001.png) para Diego y reutiliza a Moflete y Nóctilo como actores articulados de la presentación. Esta aparición decorativa de Nóctilo no añade combate en el nivel. [Ficha de Diego](../art/characters/diego/ficha.md) · [Procedencia](../art/entrance/prompts-0.11.0.md) · [Validación](pruebas/entrada-0.11.0.md).
