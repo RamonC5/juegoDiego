@@ -3,6 +3,7 @@ extends "res://game/features/enemies/fauna/reactive_biome_enemy.gd"
 ## real, sin invadir el aterrizaje ni fijar la maniobra antes de la salida.
 ## Los guardianes de vela conservan el evento ambiental de la estación.
 
+const NIMBON_ART := preload("res://game/features/enemies/fauna/nimbon_art.gd")
 const PATH_STEPS := 12
 const MIN_LANDING_GRACE := 0.38
 const DIVE_SECONDS := 0.76
@@ -37,10 +38,23 @@ var _nimbon_bouncing := false
 var _nimbon_fell := false
 var _nimbon_shadow: Sprite2D
 var _nimbon_hero_exception := false
+var _nimbon_art_pose := 0
 
 
 func is_nimbon() -> bool:
 	return bool(design.get("sky_nimbon", false))
+
+
+func _visual_id() -> String:
+	return "nimbon" if is_nimbon() else super._visual_id()
+
+
+func _sprite_texture() -> Texture2D:
+	return NIMBON_ART.POSES[0] if is_nimbon() else super._sprite_texture()
+
+
+func _visual_spec() -> Dictionary:
+	return NIMBON_ART.profile() if is_nimbon() else super._visual_spec()
 
 
 func _ready() -> void:
@@ -818,12 +832,25 @@ func _reactive_recovery_motion(delta: float) -> void:
 
 
 func _animate(delta: float) -> void:
-	if is_nimbon() and action == Action.RECOVER and _nimbon_sprung \
-			and _nimbon_vulnerable_age < float(design.recovery):
-		# Mantener la lámina original de membranas/tirantes recogidos,
-		# articulada por el rig (no deformar uniformemente la ilustración).
-		_visual.action_strike = 1.0
+	if is_nimbon():
+		var pose := 0
+		if action == Action.TELL:
+			pose = 1 if duration - remaining >= 0.10 else 0
+		elif action == Action.STRIKE:
+			pose = 2
+		elif action == Action.RECOVER and _nimbon_sprung:
+			pose = 3 if _nimbon_bouncing or _nimbon_vulnerable_age < 0.18 else 4
+			if _nimbon_vulnerable_age >= float(design.recovery):
+				pose = 0
+		if pose != _nimbon_art_pose:
+			_nimbon_art_pose = pose
+			_visual.set_authored_pose(NIMBON_ART.POSES[pose], NIMBON_ART.joints(pose))
 	super._animate(delta)
+	if is_nimbon() and action == Action.RECOVER and _nimbon_sprung and not _nimbon_bouncing \
+			and _nimbon_vulnerable_age < float(design.recovery):
+		# Feet remain on the physical bank instead of floating with the idle cycle.
+		_visual.position.y = _visual_home.y
+		_visual.rotation = 0.0
 
 
 func _attach_nimbon_shadow() -> void:

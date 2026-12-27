@@ -246,7 +246,7 @@ func _bank(phase: int, direction: float) -> void:
 	_check(visible_early >= 0.20 and best_lead >= 560.0,
 		label+": superficie visible ANTES de llegar, aún >120 px por debajo (%.2f s, %.0f px de antelación)" % [visible_early,best_lead])
 	_check(body_margin >= 18.0, label+": cuerpo dentro del cuadro durante la aproximación (%.1f px)" % body_margin)
-	_check(stable_scale and initial_zoom >= 0.819 and initial_zoom <= 1.0, label+": campo visual fijo (%.3f), sin zoom al volar" % initial_zoom)
+	_check(stable_scale and initial_zoom >= (0.769 if root.size.y <= 400 else 0.819) and initial_zoom <= 1.0, label+": campo visual fijo (%.3f), sin zoom al volar" % initial_zoom)
 	_check(wing_margin >= 5.0, label+": ala no recortada por borde superior (%.1f px)" % wing_margin)
 	_check(drift < 0.75, label+": cámara, lienzo y paisaje sincronizados (%.3f px)" % drift)
 	_check(largest_y < 680.0 and backwards < 3.0, label+": ajuste vertical limitado (%.0f px/s), sin contramovimiento horizontal (%.2f px)" % [largest_y,backwards])

@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "character_id": "nimbon",
+  "display_name": "Nimbón",
+  "world_ids": ["world_07"],
+  "family_id": "paracaidita",
+  "role": "enemy_variant",
+  "design_status": "proposed",
+  "integration_status": "godot_checked",
+  "visual_reference": "art/characters/nimbon/concept_v001.png",
+  "frame_size": [256, 256],
+  "pivot_px": [128, 256],
+  "animations": {
+    "idle": {"path": "game/assets/textures/characters/nimbon/nimbon_pose_0_v001.webp", "grid": [1,1], "frames": 1, "fps": 0, "loop": false},
+    "tell": {"path": "game/assets/textures/characters/nimbon/nimbon_pose_1_v001.webp", "grid": [1,1], "frames": 1, "fps": 0, "loop": false},
+    "drop": {"path": "game/assets/textures/characters/nimbon/nimbon_pose_2_v001.webp", "grid": [1,1], "frames": 1, "fps": 0, "loop": false},
+    "impact": {"path": "game/assets/textures/characters/nimbon/nimbon_pose_3_v001.webp", "grid": [1,1], "frames": 1, "fps": 0, "loop": false},
+    "recover": {"path": "game/assets/textures/characters/nimbon/nimbon_pose_4_v001.webp", "grid": [1,1], "frames": 1, "fps": 0, "loop": false}
+  },
+  "generation": {"tool": "ImageGen integrada", "prompt": "art/levels/islas_del_cielo/v8-final/prompts.md"},
+  "motion": {"technique": "cinco láminas originales + malla 2D por pose", "profile": "game/features/enemies/fauna/nimbon_art.gd", "actions": ["idle", "pursuit", "tell", "strike", "impact", "recover", "defeat"]},
+  "validation": {"pending": ["aprobación visual de Ramón", "teléfono físico", "lectura humana del jugador objetivo"], "verified": ["cinco recursos RGBA y raíz común", "Godot en las tres aventuras: estados, caída, rebote y arrojo desde Acción", "conservación de los colliders físicos"]}
+}

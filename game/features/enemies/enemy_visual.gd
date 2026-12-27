@@ -149,6 +149,16 @@ func _bind_raster(sheet: Texture2D, area: Rect2, zoom: float) -> void:
 		_socket_zones = zones
 
 
+## An authored variant may switch between same-sized independently painted
+## poses without changing the original AtlasTexture size used by physics.
+## Only Nimbón uses this: the other actors keep their existing cue sheets.
+func set_authored_pose(sheet: Texture2D, joints: Array) -> void:
+	var atlas := texture as AtlasTexture
+	assert(sheet.get_size() == atlas.region.size and _role.is_empty())
+	profile.joints = joints
+	_bind_raster(sheet, Rect2(Vector2.ZERO, sheet.get_size()), 1.0)
+
+
 func _act() -> void:
 	var gallery: bool = _role[0] >= 40
 	# Al soltar el ataque decae la carga mientras sube el impulso.

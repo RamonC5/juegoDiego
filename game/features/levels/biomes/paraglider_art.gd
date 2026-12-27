@@ -55,10 +55,21 @@ static func draw(canvas: Node2D, bank: float, age: float, grip_a: Vector2, grip_
 	canvas.draw_line(leading[-1], trailing[-1], INK, 2.25, true)
 
 
-## V8 technical rig; keep the existing ORIGINAL cloth and outline until the new
-## raster wing is delivered. The foil geometry is shared by drawing and camera.
-## Load sockets are on the harness, not the brake hands. Legacy draw() above is
-## kept intact for Alisol and the old sky-kite composition.
+## V8: original inflated ram-air canopy, texture with ten measured cloth
+## anchoring columns. Deformation is only flexible bank/inflation of the
+## physical sail: no character resize and no changes to the pilot physics.
+const RAM_AIR := preload("res://game/assets/textures/environments/islas_del_cielo/paraglider_ram_air_v001.webp")
+const CLOTH_TOP := [0.21875, 0.11068, 0.04948, 0.02474, 0.00911, 0.00391, 0.00911, 0.02734, 0.05729, 0.10938, 0.21615]
+const CLOTH_BOTTOM := [0.25260, 0.20964, 0.18620, 0.17318, 0.16667, 0.16536, 0.16667, 0.17448, 0.18750, 0.21224, 0.25391]
+const CLOTH_U := [0.00521, 0.10417, 0.20313, 0.30208, 0.40104, 0.5, 0.59766, 0.69661, 0.79557, 0.89453, 0.99349]
+
+static func _cloth_point(u: float, v: float, bank: float, age: float, opening: float, center: Vector2) -> Vector2:
+	var side := u * 2.0 - 1.0
+	var x := side * 103.0 * lerpf(0.52, 1.0, opening)
+	var flex := side * side * sin(age * 3.2 + side * 2.1) * 2.25 if not is_zero_approx(age) else 0.0
+	return center + Vector2(x, -16.8 + v * 206.0 + x * 0.125 * bank + flex)
+
+
 static func supported_foil(bank: float, age: float, deploy: float,
 		load_a: Vector2, load_b: Vector2) -> Dictionary:
 	var opening := smoothstep(0.0, 1.0, deploy)
@@ -67,18 +78,12 @@ static func supported_foil(bank: float, age: float, deploy: float,
 	var trailing := PackedVector2Array()
 	var top := center
 	for i in RIBS + 1:
-		var u := 2.0 * float(i) / RIBS - 1.0
-		var flex := u * u
-		var tip := flex * sin(age * 3.2 + u * 2.1) * 2.25 if not is_zero_approx(age) else 0.0
-		var x := u * 103.0 * lerpf(0.52, 1.0, opening)
-		var front := -16.0 + 34.0 * flex + x * 0.125 * bank + tip
-		var chord := 5.0 + 29.0 * (1.0 - pow(absf(u), 1.75))
-		var point := center + Vector2(x, front)
+		var point := _cloth_point(CLOTH_U[i], CLOTH_TOP[i], bank, age, opening, center)
 		leading.append(point)
-		trailing.append(center + Vector2(x * 0.985, front + chord))
+		trailing.append(_cloth_point(CLOTH_U[i], CLOTH_BOTTOM[i], bank, age, opening, center))
 		if point.y < top.y:
 			top = point
-	return {"leading": leading, "trailing": trailing, "top": top}
+	return {"leading": leading, "trailing": trailing, "top": top, "center": center, "opening": opening}
 
 
 ## Actual two-riser and brake attachment path. Sorting by projected side keeps
@@ -109,8 +114,6 @@ static func rigged_paths(foil: Dictionary, load_a: Vector2, load_b: Vector2,
 static func draw_supported(canvas: Node2D, bank: float, age: float, deploy: float,
 		load_a: Vector2, load_b: Vector2, grip_a: Vector2, grip_b: Vector2) -> void:
 	var foil := supported_foil(bank, age, deploy, load_a, load_b)
-	var leading: PackedVector2Array = foil.leading
-	var trailing: PackedVector2Array = foil.trailing
 	# The load is borne by two riser webbing groups. Separate brake cords
 	# terminate at the fists. Cords render behind the pilot's opaque mesh.
 	for path in rigged_paths(foil, load_a, load_b, grip_a, grip_b):
@@ -128,21 +131,20 @@ static func draw_supported(canvas: Node2D, bank: float, age: float, deploy: floa
 		canvas.draw_line(path.brake_origin, grip, Color("c4a26e"), 1.25, true)
 		# Small handle, fixed at the actual palm position.
 		canvas.draw_arc(grip, 2.6, 0.3, TAU + 0.3, 10, INK, 1.3, true)
-	# Reuse the original fabric panels while ImageGen's new inflated raster is
-	# unavailable. No claim is made that this fallback satisfies the art spec.
+	# One shared original raster. Piecewise affine strips retain the whole
+	# translucent outline, printed seams and intake mouths; the same bank
+	# and tip flex transform the measured load and brake attachment points.
+	var center: Vector2 = foil.center
+	var opening: float = foil.opening
+	var height: float = RAM_AIR.get_height() / float(RAM_AIR.get_width())
 	for i in RIBS:
-		var front_a := leading[i]
-		var front_b := leading[i + 1]
-		var back_a := trailing[i]
-		var back_b := trailing[i + 1]
-		var band := PackedVector2Array([front_a, front_b, back_b, back_a])
-		var box := Rect2(front_a.min(front_b), front_a.max(front_b).max(back_a).max(back_b) - front_a.min(front_b))
-		var colored := i in [0, 1, 4, 5, 8, 9]
-		ART.facet(canvas, band, box, ART.SAILCLOTH,
-			CORAL if colored else IVORY, ROSE if colored else Color("d0a785"))
-		canvas.draw_line(front_a, back_a, Color("825a5078"), 1.05, true)
-		canvas.draw_line(front_a.lerp(back_a, 0.15), front_b.lerp(back_b, 0.17), Color("fff0d7b4"), 1.55, true)
-	canvas.draw_polyline(leading, INK, 2.25, true)
-	canvas.draw_polyline(trailing, INK, 2.35, true)
-	canvas.draw_line(leading[0], trailing[0], INK, 2.25, true)
-	canvas.draw_line(leading[-1], trailing[-1], INK, 2.25, true)
+		var u0 := float(i) / RIBS
+		var u1 := float(i + 1) / RIBS
+		var box := PackedVector2Array([
+			_cloth_point(u0, 0.0, bank, age, opening, center),
+			_cloth_point(u1, 0.0, bank, age, opening, center),
+			_cloth_point(u1, height, bank, age, opening, center),
+			_cloth_point(u0, height, bank, age, opening, center),
+		])
+		canvas.draw_polygon(box, PackedColorArray([Color.WHITE]),
+			PackedVector2Array([Vector2(u0,0), Vector2(u1,0), Vector2(u1,1), Vector2(u0,1)]), RAM_AIR)

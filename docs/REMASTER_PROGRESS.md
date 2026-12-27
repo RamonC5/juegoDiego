@@ -221,3 +221,8 @@ de host, exportación de datos y limitaciones quedan registrados.
 ## 24/12 · Ampliación de las 24 aventuras por bioma (V4)
 
 Estudio documentado previo de más de media hora y [ocho specs por bioma](specs/gameplay/expansion-campana-v4.md). Mantener los atlas, materiales y personajes de la remasterización 0.45, añadir mecanismos físicamente anclados y dinámicas propias, no recortes de mapas ni arte de otros juegos. La comparativa real 1280/640, gris, los tiempos y límites se documentan en [resultados V4](pruebas/campana-expansion-v4/RESULTADOS.md); evidencia visual por mundo vinculada. En Cielo y Volcán se detectó y corrigió localmente el encuadre compacto del apoyo de llegada o de Diego en una prensa alta. Pruebas focales 30/60, sin afirmar partida humana ni rendimiento de teléfono físico. Se mantiene la configuración de APK automática y suite completa manual.
+
+## 27/12 · Cielo V8 arte original
+
+- Tres materiales/terrazas y tres nubes de capítulo, Nimbón original de cinco poses y articulaciones, vela inflada, asiento y amarres reales. Rama candidata desde main actualizado. Se conserva la física y el arte anterior de los fondos. Compacto arregla lectura del gigante bajo HUD sin zoom dinámico.
+- [Inventario, comparativas de antes/después, verificación y costes de GPU](pruebas/cielo-v8-final/RESULTADOS.md). Pendientes evaluación física Android y aprobación de la rama; no se marca toda la remasterización como completada.

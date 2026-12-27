@@ -157,9 +157,8 @@ static func profile(stage: ForestStage, index: int, design: Dictionary) -> Dicti
 	var nimbon: Dictionary = stage.get_meta(&"sky_nimbon_sites", {})
 	if nimbon.has(index):
 		var slot: Dictionary = nimbon[index]
-		# No declarar el recurso provisional una nueva criatura acabada:
-		# mantiene el raster articulado original de la familia hasta que
-		# se pueda importar Nimbón con su anatomía y láminas propias.
+		# La variante conserva los datos físicos e ID de familia. SkyEnemy
+		# selecciona las cinco poses originales y el rig propio.
 		return design.merged({"sky_nimbon": true, "sky_nimbon_rank": slot.rank,
 			"sky_nimbon_span": slot.span, "sky_nimbon_floor": slot.floor,
 			"sky_nimbon_pair": slot.get("pair", -1),
