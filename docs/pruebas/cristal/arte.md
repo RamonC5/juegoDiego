@@ -1,5 +1,7 @@
 # Cuevas de Cristal · acabado de resonancia, lectura y alcance visual
 
+**Actualización del atlas:** [Taller de resonancia V3: cuatro piezas originales, comparación en las tres geodas y verificación](arte-v3.md). El bloqueo de cuota que se describe más abajo pertenece a la revisión histórica.
+
 Base `3a6d527d8252974ddca93929a2e1a76c778f3629` (`origin/main`, después de la PR 18). Revisión examinada `2f54e83e48a8b265e2cbdb10c930fd0e8ff4b449`, árbol de producción `game/ = 2c602a19ef9a27b8e4b52137771d6c5ed3eec015`. Las imágenes muestran **escenas reales**, con entradas de prueba, sin cambiar colisiones, inmunidad, fauna ni estado de mecanismos. No son una partida humana completa. Para comparar arte se coloca a Diego al inicio de cada muestra sobre terreno físico y se fija únicamente la cámara; la serie adicional compacta conserva la cámara real.
 
 ## Decisiones de diseño y producción

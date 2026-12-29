@@ -8,8 +8,8 @@ extends RefCounted
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const STONE_EDGES := preload("res://game/features/levels/biomes/campaign_stone_edges.gd")
 const MIRROR_PATH := "res://game/assets/textures/mechanisms/solar_lens.png"
-const SAND_PATH := "res://game/assets/textures/environments/ruinas_del_sol/arena_grano_v001.webp"
-# Recorte seco granular del material original, sin agua ni conchas.
+const SAND_PATH := "res://game/assets/textures/environments/ruinas_del_sol/arena_grano_v002.webp"
+# Sedimento propio de Ruinas: cuarzo, arenisca y mica, sin agua ni conchas.
 # La tesela de 720x256 evita ampliar la muestra antigua de 33x23.
 # Carga perezosa en esta escena; nunca precargar otro mundo.
 const SAND_SOURCE := Rect2(2, 2, 716, 252)

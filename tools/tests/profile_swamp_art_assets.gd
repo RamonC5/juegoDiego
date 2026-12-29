@@ -5,7 +5,7 @@ extends SceneTree
 const AUDIO := preload("res://tools/tests/audio_cleanup.gd")
 const PROBE := [
 	"res://game/assets/textures/remaster/world6.webp",
-	"res://game/assets/textures/environments/bosque_esmeralda/mechanisms/canopy_limb_v003.webp",
+	"res://game/assets/textures/environments/pantano_de_raices/mechanisms/mangrove_floatwood_v003.webp",
 	"res://game/assets/textures/environments/campaign/biome_terrain_v001.webp",
 ]
 var failures := 0

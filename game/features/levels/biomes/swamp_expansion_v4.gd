@@ -175,7 +175,6 @@ static func _channel(stage: ForestStage, lo: float, hi: float, key: String, slui
 class FloatBody:
 	extends AnimatableBody2D
 	const WATER_ART := preload("res://game/features/levels/biomes/swamp_water_art.gd")
-	const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 	var kind := "tide"
 	var home := Vector2.ZERO
 	var serial := 0
@@ -257,46 +256,16 @@ class FloatBody:
 		reset_physics_interpolation()
 
 	func _draw() -> void:
-		if kind!="roll":
-			var deck:=Rect2(-span*.5,0,span,27)
-			if kind=="tide":
-				# El brote sale del agua sobre un entramado de raíces,
-				# no flota suspendido de la nada en pleamar.
-				WATER_ART.root_arch(self,deck,wet_level-position.y,serial%3)
+		# La veta asimétrica gira con el círculo real. El trinquete, la
+		# marea y el hundimiento no se simulan moviendo la ilustración.
+		if kind == "roll":
+			WATER_ART.log_face(self, radius, serial)
+		else:
+			var deck := Rect2(-span * .5, 0, span, 27)
+			if kind == "tide":
+				WATER_ART.root_arch(self, deck, wet_level - position.y, serial % 3)
 			else:
-				WATER_ART.root(self,deck,serial%3,false)
-				# Manto tejido de fibra y ramitas: diferente del brote
-				# vertical, con nudos desiguales sobre la cubierta física.
-				for i in 3:
-					var x:=span*(float(i)/3.0-.33)+float((i+serial)%3-1)*7
-					ART.prop(self,ART.ROPE_KNOT,Vector2(x,14+float(i%2)*3),[27.0,23.0,32.0][(i+serial)%3],Color("b6a780"))
-			return
-		# Tapa de tronco veteada y corteza en anillos irregulares; el dibujo
-		# gira con el círculo real y no finge una cubierta plana solidaria.
-		var rim:=PackedVector2Array()
-		for i in 48:
-			rim.append(Vector2.from_angle(float(i)*TAU/48.0)*radius)
-		ART.facet(self,rim,Rect2(-radius,-radius,2*radius,2*radius),ART.MANGROVE,
-			Color("c7bd92"),Color("5b5e3e"))
-		var outline:=rim.duplicate();outline.append(rim[0])
-		draw_polyline(outline,Color("4e4b30"),5.0,true)
-		for j in 5:
-			var grain:=PackedVector2Array()
-			var ring:=radius*(0.22+float(j)*0.14)
-			for i in 37:
-				var a:=TAU*float(i)/36.0
-				grain.append(Vector2.from_angle(a)*(ring+3.0*sin(a*3+float(j)*1.6)+2.4*sin(a*5))+Vector2(-7,4)*(1.0-float(j)*.15))
-			draw_polyline(grain,Color("5d593eaa"),2.6 if j==4 else 1.7,true)
-			if j in [1,3]:
-				var gleam:=PackedVector2Array()
-				for i in range(14,32): gleam.append(grain[i]-Vector2(1.3,1.3))
-				draw_polyline(gleam,Color("d4c897a6"),1.2,true)
-		for i in 10:
-			var a:=float(i)*TAU/10.0+0.12*float(serial)
-			var edge:=Vector2.from_angle(a)*radius
-			var crease:=Vector2.from_angle(a+0.03)*radius*.84
-			draw_line(edge,crease,Color("494a32"),3.0,true)
-		draw_arc(Vector2.ZERO,radius-3,3.55,5.25,28,Color("dad3a4"),3,true)
+				WATER_ART.reed_mat(self, deck)
 
 
 class Basin:

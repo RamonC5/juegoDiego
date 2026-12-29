@@ -2,6 +2,7 @@ extends Node2D
 ## Vuelo reversible; el cuerpo de Diego sigue moviéndose con colisiones reales.
 ## El rumbo procede de los controles existentes. Nunca se traslada a Diego.
 
+const WOVEN_SOCK := preload("res://game/features/levels/biomes/sky_woven_windsock.gd")
 const SAIL := preload("res://game/features/levels/biomes/sky_sail_relay.gd")
 const PARAGLIDER := preload("res://game/features/levels/biomes/paraglider_art.gd")
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
@@ -824,42 +825,22 @@ func _draw_precision_shelf(surface: Node2D, box: Rect2) -> void:
 
 
 func _precision_manga(surface: Node2D, foot: Vector2) -> void:
-	# La manga real forma un embudo de tejido con boca abierta y bandas.
-	# La punta ondea hacia la derecha y el mástil nace del balcón alto.
 	var tip := foot + Vector2(0, -89)
-	var flow := 3.8 * sin(_flight_art_clock * 3.8)
-	var mouth_a := tip + Vector2(7, -8)
-	var mouth_b := tip + Vector2(7, 23)
-	var tail_a := tip + Vector2(81, 3 + flow)
-	var tail_b := tip + Vector2(80, 14 + flow)
-	ART.slab(surface, Rect2(foot.x - 12, foot.y - 7, 24, 7), ART.IRON, DARK)
-	surface.draw_line(foot, tip + Vector2(0, -12), DARK, 6.5, true)
-	surface.draw_line(foot + Vector2(-1, 0), tip + Vector2(-1, -12), Color("bdd5db"), 1.8, true)
-	surface.draw_line(tip + Vector2(0, -12), mouth_a, DARK, 2.5, true)
-	surface.draw_line(tip, mouth_b, DARK, 2.5, true)
-	var fabric := PackedVector2Array([mouth_a, tail_a, tail_b, mouth_b])
-	ART.facet(surface, fabric, Rect2(tip.x + 7, tip.y - 8, 75, 35), ART.SAILCLOTH,
-		Color("e4ae82"), Color("854f55"))
-	# Franjas claras transversales; la manga conserva forma aún inmóvil.
-	for f in [0.24, 0.68]:
-		var color_band := PackedVector2Array([mouth_a.lerp(tail_a, f), mouth_a.lerp(tail_a, f + 0.14),
-			mouth_b.lerp(tail_b, f + 0.14), mouth_b.lerp(tail_b, f)])
-		ART.facet(surface, color_band, Rect2(tip.x + 7, tip.y - 8, 75, 35), ART.SAILCLOTH,
-			LINEN, Color("b89576"))
-	surface.draw_polyline(PackedVector2Array([mouth_a, tail_a, tail_b, mouth_b, mouth_a]), DARK, 2.7, true)
-	surface.draw_line(mouth_a, mouth_b, LINEN, 4.0, true)
+	_draw_sock_post(surface, foot, tip)
+	WOVEN_SOCK.draw_on(surface, tip, 95.0, 1.0, _flight_art_clock)
 
 
 func _windsock(surface: Node2D, foot: Vector2, direction: float) -> void:
-	var tip := foot + Vector2(0, -87.0)
-	ART.slab(surface, Rect2(foot.x - 15, foot.y - 8, 30, 8), ART.IRON, DARK)
-	surface.draw_line(foot, tip, DARK, 6.0, true)
-	surface.draw_line(foot + Vector2(-2, 0), tip + Vector2(-2, 0), Color("bdd5db"), 2.0, true)
-	var pennon := tip + Vector2(66.0 * direction, 16.0 + 5.0 * sin(_flight_art_clock * 4.0 + foot.x))
-	var pts := PackedVector2Array([tip, pennon, pennon + Vector2(-6.0 * direction, 20.0), tip + Vector2(0, 26)])
-	ART.facet(surface, pts, Rect2(minf(tip.x, pennon.x), tip.y, 67, 45), ART.SAILCLOTH, ROSE, Color("963e36"))
-	surface.draw_line(tip.lerp(pennon, 0.50), tip.lerp(pennon, 0.50) + Vector2(0, 23), LINEN, 4.0, true)
-	ART.rivet(surface, tip, 4, LINEN)
+	var tip := foot + Vector2(0, -80.0)
+	_draw_sock_post(surface, foot, tip)
+	WOVEN_SOCK.draw_on(surface, tip, 78.0, direction, _flight_art_clock, fposmod(foot.x, TAU))
+
+
+func _draw_sock_post(surface: Node2D, foot: Vector2, hinge: Vector2) -> void:
+	ART.slab(surface, Rect2(foot.x - 12, foot.y - 7, 24, 7), ART.IRON, DARK)
+	surface.draw_line(foot, hinge, DARK, 6.0, true)
+	surface.draw_line(foot + Vector2(-1.3, -1), hinge - Vector2(1.3, 0), Color("a2b9bc"), 1.8, true)
+	ART.rivet(surface, hinge, 3.7, LINEN)
 
 
 func _rock(surface: Node2D, box: Rect2) -> void:

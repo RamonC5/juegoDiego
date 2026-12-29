@@ -1,5 +1,5 @@
 name: Validar y generar APK Android
-run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.full_validation && 'Validación completa' || 'APK rápido' }} · ${{ github.ref_name }}
+run-name: ${{ ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]'))) && 'Validación completa' || 'APK rápido' }} · ${{ github.ref_name }}
 
 on:
   push:
@@ -19,18 +19,20 @@ permissions:
   actions: read
 
 concurrency:
-  group: android-apk-${{ github.ref }}${{ github.event_name == 'workflow_dispatch' && inputs.full_validation && '-validation' || '' }}
+  group: android-apk-${{ github.ref }}${{ ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]'))) && '-validation' || '' }}
   cancel-in-progress: true
 
 jobs:
   validate:
     name: Compilar APK Android (pruebas completas opcionales)
     runs-on: ubuntu-22.04
+    # La revisión gráfica usa un push explícito [full-ci] sólo en su rama.
     # Ruinas v2 añade recorridos y capturas reales; reservar tiempo para el emulador.
     timeout-minutes: 90
     env:
       ANDROID_BUILD_TOOLS_VERSION: "35.0.1"
-      SUPER_DIEGO_FULL_VALIDATION: ${{ github.event_name == 'workflow_dispatch' && inputs.full_validation }}
+      SUPER_DIEGO_FULL_VALIDATION: ${{ ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]'))) }}
+      SUPER_DIEGO_ART_FULL: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
       GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
       GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
     steps:
@@ -135,7 +137,9 @@ jobs:
           fi
 
       - name: Validar configuración y arranque (manual)
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_01
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         shell: bash
         run: |
           set -euo pipefail
@@ -146,7 +150,9 @@ jobs:
           if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' .godot-logs/startup.log; then exit 1; fi
 
       - name: Comprobar el protagonista y los controles
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_02
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         shell: bash
         run: |
           set -euo pipefail
@@ -162,7 +168,9 @@ jobs:
           fi
 
       - name: Comprobar los seis objetos arrojadizos
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_03
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         shell: bash
         run: |
           set -euo pipefail
@@ -173,7 +181,9 @@ jobs:
           fi
 
       - name: Comprobar animaciones articuladas de los enemigos
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_04
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         shell: bash
         run: |
           set -euo pipefail
@@ -184,7 +194,9 @@ jobs:
           fi
 
       - name: Comprobar el Bosque Esmeralda
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_05
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         shell: bash
         run: |
           set -euo pipefail
@@ -195,7 +207,9 @@ jobs:
           fi
 
       - name: Comprobar la montura exclusiva de Bosque 1-2
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_06
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         shell: bash
         run: |
           set -euo pipefail
@@ -209,7 +223,9 @@ jobs:
           done
 
       - name: Comprobar el Mundo 0 y su entrada sin partidas previas
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_07
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         shell: bash
         run: |
           set -euo pipefail
@@ -223,7 +239,9 @@ jobs:
           done
 
       - name: Comprobar expediciones independientes V2 en los ocho mundos
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_08
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         shell: bash
         run: |
           set -euo pipefail
@@ -259,26 +277,34 @@ jobs:
             --script tools/tests/test_campaign_forks_scope.gd 2>&1 | tee ".godot-logs/rutas-v2-scope.log"
 
       - name: Comprobar la ampliación y la persecución
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_09
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         shell: bash
         run: |
           set -euo pipefail
-          for suite in test_graphics_preview test_actor_gestures test_fauna_acting test_render_retention test_boss_framing test_fauna_visual_budget test_collection_rewards test_biome_pickup_identity test_reward_presentation test_forest_expansion test_gameplay_polish test_audio_respawn test_checkpoint_recovery test_real_recovery test_breakable_targets test_lianas_dianas test_bat_flights test_secret_grove test_forest_route test_forest_level_02 test_canopy_secret test_forest_level_03 test_nudor test_coral_level_01 test_coral_level_02 test_coral_level_03 test_coral_natural_shore test_corazan test_campaign_routes test_route_pacing test_biome_route_markers test_route_choices test_campaign_dynamics_contract test_campaign_phase_switches test_tuti_objectives test_tuti_story test_campaign_replay test_adventure_paper_layout test_guardian_tactics test_act_finales_swamp_volcano test_sky_soaring_lanes test_visible_campaign_controls test_journey_encounters test_fauna_entrances test_tactical_fauna test_campaign_main_rhythm test_forest_spring_route test_forest_canopy_keys test_ice_banked_routes test_ice_descents test_ice_phase_variation test_crystal_echo_waves test_crystal_fauna_safety test_crystal_route_variation test_crystal_visual_contract test_swamp_navigation test_sky_kite test_sky_front_steering test_paraglider_visual test_solar_crystal_forks test_swamp_volcanic_machines test_coral_wrecks test_campaign_secrets test_campaign_guardians test_early_guardian_roles test_late_guardian_arenas test_boss_pose test_guardian_touch_readability test_guardian_collection_ids test_early_guardian_revision test_corazan_wave_counter test_guardians_swamp_sky_v2 test_calderon_forge_v2 test_boss_arsenal test_campaign_pickup_routes test_enemy_encounters test_biome_fauna test_fauna_raster_finish test_fauna_combat test_enemy_pursuit test_campaign_biome_identity test_world_transport_identity test_highland_transport test_swamp_counterweights test_world_03_routes test_solar_pyramid_routes test_world_05_routes test_world_06_routes test_world_07_routes test_volcano_lava test_coral_swim test_coral_swim_guidance test_coral_aquatic_items test_swim_orientation test_touch_swim_controls test_swim_touch_route test_touch_coral_shore test_biome_solhielo test_world_04 test_biomes_crystal_swamp test_biome_wind_heat; do
-            export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/campana-tests.XXXXXX")"
-            timeout 180s "$GODOT_BIN" --headless --fixed-fps 60 --path . \
-              --script "tools/tests/$suite.gd" 2>&1 | tee ".godot-logs/$suite.log"
-            if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' ".godot-logs/$suite.log"; then
-              exit 1
+          suite_failures=0
+          run_checked_suite() {
+            local log="$1"
+            shift
+            local rc=0
+            "$@" 2>&1 | tee "$log" || rc=$?
+            if [[ "$rc" -ne 0 ]] || grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then
+              echo "FALLO SUITE $log (exit=$rc)"
+              if [[ "$SUPER_DIEGO_ART_FULL" != true ]]; then return 1; fi
+              suite_failures=$((suite_failures+1))
             fi
+          }
+          for suite in test_graphics_preview test_actor_gestures test_fauna_acting test_render_retention test_boss_framing test_fauna_visual_budget test_collection_rewards test_biome_pickup_identity test_reward_presentation test_forest_expansion test_gameplay_polish test_audio_respawn test_checkpoint_recovery test_real_recovery test_breakable_targets test_lianas_dianas test_bat_flights test_secret_grove test_forest_route test_forest_level_02 test_canopy_secret test_forest_level_03 test_nudor test_coral_level_01 test_coral_level_02 test_coral_level_03 test_coral_natural_shore test_corazan test_campaign_routes test_route_pacing test_biome_route_markers test_route_choices test_campaign_dynamics_contract test_campaign_phase_switches test_tuti_objectives test_tuti_story test_campaign_replay test_adventure_paper_layout test_guardian_tactics test_act_finales_swamp_volcano test_sky_soaring_lanes test_visible_campaign_controls test_journey_encounters test_fauna_entrances test_tactical_fauna test_campaign_main_rhythm test_forest_spring_route test_forest_canopy_keys test_ice_banked_routes test_ice_descents test_ice_phase_variation test_crystal_echo_waves test_crystal_fauna_safety test_crystal_route_variation test_crystal_visual_contract test_swamp_navigation test_sky_kite test_sky_front_steering test_paraglider_visual test_solar_crystal_forks test_swamp_volcanic_machines test_coral_wrecks test_campaign_secrets test_campaign_guardians test_early_guardian_roles test_late_guardian_arenas test_boss_pose test_guardian_touch_readability test_guardian_collection_ids test_arte_v3_physical_contract test_canopy_floatwood_art_v3 test_crystal_craft_v3 test_ice_strata_v3 test_coral_refugios_v3 test_ruins_illustrations_v3 test_arte_cielo_volcan_v3 test_early_guardian_revision test_corazan_wave_counter test_guardians_swamp_sky_v2 test_calderon_forge_v2 test_boss_arsenal test_campaign_pickup_routes test_enemy_encounters test_biome_fauna test_fauna_raster_finish test_fauna_combat test_enemy_pursuit test_campaign_biome_identity test_world_transport_identity test_highland_transport test_swamp_counterweights test_world_03_routes test_solar_pyramid_routes test_world_05_routes test_world_06_routes test_world_07_routes test_volcano_lava test_coral_swim test_coral_swim_guidance test_coral_aquatic_items test_swim_orientation test_touch_swim_controls test_swim_touch_route test_touch_coral_shore test_biome_solhielo test_world_04 test_biomes_crystal_swamp test_biome_wind_heat; do
+            export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/campana-tests.XXXXXX")"
+            run_checked_suite ".godot-logs/$suite.log" timeout 180s "$GODOT_BIN" --headless --fixed-fps 60 --path . \
+              --script "tools/tests/$suite.gd"
           done
           for phase in 1 2 3; do
             export RUINAS_SUITE="$phase"
             export XDG_DATA_HOME="$(mktemp -d "$RUNNER_TEMP/piramide-tests.XXXXXX")"
-            timeout 180s "$GODOT_BIN" --headless --fixed-fps 60 --path . \
-              --script tools/tests/test_world_03_traverse.gd 2>&1 | tee ".godot-logs/ruinas-ruta-$phase.log"
-            if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' ".godot-logs/ruinas-ruta-$phase.log"; then
-              exit 1
-            fi
+            run_checked_suite ".godot-logs/ruinas-ruta-$phase.log" timeout 180s "$GODOT_BIN" --headless --fixed-fps 60 --path . \
+              --script tools/tests/test_world_03_traverse.gd
           done
           unset RUINAS_SUITE XDG_DATA_HOME
           python3 .agents/skills/crear-dinamicas-salto-heroes/scripts/validar_dinamicas.py \
@@ -291,9 +317,12 @@ jobs:
             docs/niveles/world_01_level_02.json docs/dinamicas/setas_elasticas.json docs/dinamicas/vuelos_entre_lianas.json
           python3 .agents/skills/crear-dinamicas-salto-heroes/scripts/validar_dinamicas.py --actual \
             docs/niveles/world_01_level_03.json docs/niveles/world_02_level_01.json docs/niveles/world_02_level_02.json
+          test "$suite_failures" -eq 0
 
       - name: Comprobar inmersión y contornos físicos de Coral a 30 y 60 FPS
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_10
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         shell: bash
         run: |
           set -euo pipefail
@@ -308,7 +337,9 @@ jobs:
           done
 
       - name: Comprobar la cámara y la sombra en terreno real a 30 y 60 FPS
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_11
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         shell: bash
         run: |
           set -euo pipefail
@@ -325,7 +356,9 @@ jobs:
           done
 
       - name: Validar la ruta ilustrada y los faroles de las 24 aventuras
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_12
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         shell: bash
         run: |
           set -euo pipefail
@@ -341,7 +374,9 @@ jobs:
           done
 
       - name: Validar el Bosque Esmeralda a 30 y 60 FPS
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_13
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         shell: bash
         run: |
           set -euo pipefail
@@ -370,7 +405,9 @@ jobs:
           done
 
       - name: Contrastar el alcance de esta revisión del Bosque
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation && (github.ref_name == 'codex/bosque-fauna-mecanismos' || github.head_ref == 'codex/bosque-fauna-mecanismos')
+        id: art_check_14
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]'))) && (github.ref_name == 'codex/bosque-fauna-mecanismos' || github.head_ref == 'codex/bosque-fauna-mecanismos')
         shell: bash
         run: |
           set -euo pipefail
@@ -385,7 +422,9 @@ jobs:
           done
 
       - name: Validar decisiones, alcance y lengua del Bosque a 30 y 60 FPS
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation && (github.ref_name == 'main' || github.ref_name == 'codex/gameplay-portones-final-fase' || github.head_ref == 'codex/gameplay-portones-final-fase' || github.ref_name == 'codex/bosque-fauna-inteligente' || github.head_ref == 'codex/bosque-fauna-inteligente')
+        id: art_check_15
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]'))) && (github.ref_name == 'main' || github.ref_name == 'codex/gameplay-portones-final-fase' || github.head_ref == 'codex/gameplay-portones-final-fase' || github.ref_name == 'codex/bosque-fauna-inteligente' || github.head_ref == 'codex/bosque-fauna-inteligente')
         shell: bash
         run: |
           set -euo pipefail
@@ -435,7 +474,9 @@ jobs:
           done
 
       - name: Validar Cumbres de Hielo a 30 y 60 FPS
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_16
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         shell: bash
         run: |
           set -euo pipefail
@@ -456,7 +497,9 @@ jobs:
           done
 
       - name: Validar las tres aventuras de Ruinas a 30 y 60 FPS
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_17
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         shell: bash
         run: |
           set -euo pipefail
@@ -547,7 +590,9 @@ jobs:
           done
 
       - name: Revisar lectura, descenso y aterrizajes de Ruinas a tres tamaños
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation && (github.ref_name == 'codex/gameplay-ruinas' || github.head_ref == 'codex/gameplay-ruinas')
+        id: art_check_18
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]'))) && (github.ref_name == 'codex/gameplay-ruinas' || github.head_ref == 'codex/gameplay-ruinas')
         shell: bash
         run: |
           set -euo pipefail
@@ -562,7 +607,9 @@ jobs:
           done
 
       - name: Recorrer Ruinas con pulsaciones y arrastres reales de pantalla
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_19
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         shell: bash
         run: |
           set -euo pipefail
@@ -578,7 +625,9 @@ jobs:
           done
 
       - name: Recorrer Ruinas con pulgar mantenido y saltos descentrados
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation && (github.ref_name == 'codex/gameplay-ruinas' || github.head_ref == 'codex/gameplay-ruinas')
+        id: art_check_20
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]'))) && (github.ref_name == 'codex/gameplay-ruinas' || github.head_ref == 'codex/gameplay-ruinas')
         shell: bash
         run: |
           set -euo pipefail
@@ -600,7 +649,9 @@ jobs:
           done
 
       - name: Contrastar los 32 escenarios de referencia de Ruinas
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation && (github.ref_name == 'codex/gameplay-ruinas' || github.head_ref == 'codex/gameplay-ruinas')
+        id: art_check_21
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]'))) && (github.ref_name == 'codex/gameplay-ruinas' || github.head_ref == 'codex/gameplay-ruinas')
         shell: bash
         run: |
           set -euo pipefail
@@ -613,7 +664,9 @@ jobs:
           done
 
       - name: Validar las tres aventuras de Cristal a 30 y 60 FPS
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation && (github.ref_name == 'codex/gameplay-cristal' || github.head_ref == 'codex/gameplay-cristal')
+        id: art_check_22
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]'))) && (github.ref_name == 'codex/gameplay-cristal' || github.head_ref == 'codex/gameplay-cristal')
         shell: bash
         run: |
           set -euo pipefail
@@ -674,7 +727,9 @@ jobs:
           done
 
       - name: Validar las tres aventuras de Pantano a 30 y 60 FPS
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_23
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         shell: bash
         run: |
           set -euo pipefail
@@ -722,7 +777,9 @@ jobs:
           done
 
       - name: Contrastar los 32 escenarios de referencia de Pantano
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation && (github.ref_name == 'codex/gameplay-pantano' || github.head_ref == 'codex/gameplay-pantano')
+        id: art_check_24
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]'))) && (github.ref_name == 'codex/gameplay-pantano' || github.head_ref == 'codex/gameplay-pantano')
         shell: bash
         run: |
           set -euo pipefail
@@ -737,7 +794,9 @@ jobs:
           done
 
       - name: Validar las tres Islas del Cielo a 30 y 60 FPS
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_25
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         shell: bash
         run: |
           set -euo pipefail
@@ -757,7 +816,9 @@ jobs:
           done
 
       - name: Validar Cielo V8/V9, rutas, corrientes, fauna y rig
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_26
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         shell: bash
         run: |
           set -euo pipefail
@@ -796,7 +857,9 @@ jobs:
           run_sky test_sky_revision_scope 60 alcance --v8
 
       - name: Contrastar las 32 escenas de referencia de esta revisión
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation && (github.ref_name == 'codex/gameplay-cielo' || github.head_ref == 'codex/gameplay-cielo')
+        id: art_check_27
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]'))) && (github.ref_name == 'codex/gameplay-cielo' || github.head_ref == 'codex/gameplay-cielo')
         shell: bash
         run: |
           set -euo pipefail
@@ -809,7 +872,9 @@ jobs:
           done
 
       - name: Validar puentes volcánicos a 30 y 60 FPS
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_28
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         shell: bash
         run: |
           set -euo pipefail
@@ -829,7 +894,9 @@ jobs:
           done
 
       - name: Verificar las ocho melodías y su reproducción
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_29
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         shell: bash
         run: |
           set -euo pipefail
@@ -845,7 +912,9 @@ jobs:
           fi
 
       - name: Comprobar dianas y puentes de raíces
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_30
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         shell: bash
         run: |
           set -euo pipefail
@@ -856,7 +925,9 @@ jobs:
           fi
 
       - name: Comprobar troncos viajeros y recuperación
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_31
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         shell: bash
         run: |
           set -euo pipefail
@@ -869,7 +940,9 @@ jobs:
             docs/dinamicas/puente_diana.json docs/dinamicas/troncos_viajeros.json
 
       - name: Capturar el nivel en móvil y tablet
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_32
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         shell: bash
         run: |
           set -euo pipefail
@@ -891,7 +964,9 @@ jobs:
           fi
 
       - name: Comprobar entrada y mapa de mundos
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_33
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         shell: bash
         run: |
           set -euo pipefail
@@ -909,7 +984,9 @@ jobs:
           done
 
       - name: Capturar entrada y ocho mundos con Compatibility
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_34
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         shell: bash
         run: |
           set -euo pipefail
@@ -921,7 +998,9 @@ jobs:
           fi
 
       - name: Guardar capturas de entrada y mundos
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_35
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: entrada-mundos-${{ github.run_number }}
@@ -930,7 +1009,9 @@ jobs:
           retention-days: 30
 
       - name: Capturar colección y vestuario con Compatibility
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_36
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         shell: bash
         run: |
           set -euo pipefail
@@ -942,7 +1023,9 @@ jobs:
           fi
 
       - name: Guardar vistas de colección y vestuario
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_37
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: coleccion-vestuario-${{ github.run_number }}
@@ -951,7 +1034,9 @@ jobs:
           retention-days: 30
 
       - name: Capturar miembros y alas con Compatibility
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_38
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         shell: bash
         run: |
           set -euo pipefail
@@ -963,7 +1048,9 @@ jobs:
           fi
 
       - name: Guardar las animaciones de los enemigos
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_39
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: enemigos-animaciones-${{ github.run_number }}
@@ -972,7 +1059,9 @@ jobs:
           retention-days: 30
 
       - name: Capturar el agarre y el doble salto de Diego
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_40
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         shell: bash
         run: |
           set -euo pipefail
@@ -984,7 +1073,9 @@ jobs:
           fi
 
       - name: Guardar el agarre y el doble salto
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_41
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: diego-movimientos-${{ github.run_number }}
@@ -993,7 +1084,9 @@ jobs:
           retention-days: 30
 
       - name: Guardar las capturas del Bosque Esmeralda
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_42
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: bosque-esmeralda-capturas-${{ github.run_number }}
@@ -1002,7 +1095,9 @@ jobs:
           retention-days: 30
 
       - name: Capturar escala de fauna, dianas y puentes del Bosque
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation && (github.ref_name == 'codex/bosque-fauna-mecanismos' || github.head_ref == 'codex/bosque-fauna-mecanismos')
+        id: art_check_43
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]'))) && (github.ref_name == 'codex/bosque-fauna-mecanismos' || github.head_ref == 'codex/bosque-fauna-mecanismos')
         shell: bash
         run: |
           set -euo pipefail
@@ -1019,7 +1114,9 @@ jobs:
           fi
 
       - name: Guardar la evidencia visual de la revisión del Bosque
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation && (github.ref_name == 'codex/bosque-fauna-mecanismos' || github.head_ref == 'codex/bosque-fauna-mecanismos')
+        id: art_check_44
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]'))) && (github.ref_name == 'codex/bosque-fauna-mecanismos' || github.head_ref == 'codex/bosque-fauna-mecanismos')
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: bosque-fauna-mecanismos-${{ github.run_number }}
@@ -1028,7 +1125,9 @@ jobs:
           retention-days: 30
 
       - name: Capturar luz, arena y contrapesos en Ruinas con Compatibility
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation && (github.ref_name == 'codex/gameplay-ruinas' || github.head_ref == 'codex/gameplay-ruinas')
+        id: art_check_45
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]'))) && (github.ref_name == 'codex/gameplay-ruinas' || github.head_ref == 'codex/gameplay-ruinas')
         shell: bash
         run: |
           set -euo pipefail
@@ -1044,7 +1143,9 @@ jobs:
           fi
 
       - name: Capturar los capítulos, relés y recorridos de Ruinas v2
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation && (github.ref_name == 'codex/gameplay-ruinas' || github.head_ref == 'codex/gameplay-ruinas')
+        id: art_check_46
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]'))) && (github.ref_name == 'codex/gameplay-ruinas' || github.head_ref == 'codex/gameplay-ruinas')
         shell: bash
         run: |
           set -euo pipefail
@@ -1089,7 +1190,9 @@ jobs:
           fi
 
       - name: Guardar capturas de la óptica y sala antigua
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation && (github.ref_name == 'codex/gameplay-ruinas' || github.head_ref == 'codex/gameplay-ruinas')
+        id: art_check_47
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]'))) && (github.ref_name == 'codex/gameplay-ruinas' || github.head_ref == 'codex/gameplay-ruinas')
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ruinas-optica-${{ github.run_number }}
@@ -1098,7 +1201,9 @@ jobs:
           retention-days: 30
 
       - name: Capturar ecos, apoyos y recepción de Cristal con Compatibility
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation && (github.ref_name == 'codex/gameplay-cristal' || github.head_ref == 'codex/gameplay-cristal')
+        id: art_check_48
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]'))) && (github.ref_name == 'codex/gameplay-cristal' || github.head_ref == 'codex/gameplay-cristal')
         shell: bash
         run: |
           set -euo pipefail
@@ -1123,7 +1228,9 @@ jobs:
           if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' .godot-logs/crystal-render-*.log; then exit 1; fi
 
       - name: Guardar capturas de Cristal
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation && (github.ref_name == 'codex/gameplay-cristal' || github.head_ref == 'codex/gameplay-cristal')
+        id: art_check_49
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]'))) && (github.ref_name == 'codex/gameplay-cristal' || github.head_ref == 'codex/gameplay-cristal')
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: cristal-resonancia-${{ github.run_number }}
@@ -1132,7 +1239,9 @@ jobs:
           retention-days: 30
 
       - name: Validar las 24 salidas físicas, identidades, manos y cámara
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation && (github.ref_name == 'main' || github.ref_name == 'codex/gameplay-portones-final-fase' || github.head_ref == 'codex/gameplay-portones-final-fase')
+        id: art_check_50
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]'))) && (github.ref_name == 'main' || github.ref_name == 'codex/gameplay-portones-final-fase' || github.head_ref == 'codex/gameplay-portones-final-fase')
         shell: bash
         run: |
           set -euo pipefail
@@ -1154,7 +1263,9 @@ jobs:
           if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' .godot-logs/test_exit_gate_map_release-60.log; then exit 1; fi
 
       - name: Validar persecución V5 independiente de los cinco biomas
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_51
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         shell: bash
         run: |
           set -euo pipefail
@@ -1209,7 +1320,9 @@ jobs:
           if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
 
       - name: Validar combate de nado reactivo de Costa de Coral
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_52
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         shell: bash
         run: |
           set -euo pipefail
@@ -1250,7 +1363,9 @@ jobs:
           done
 
       - name: Validar margen de preparación de fauna V8
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_53
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         shell: bash
         run: |
           set -euo pipefail
@@ -1265,7 +1380,9 @@ jobs:
           done
 
       - name: Validar altura de combate aérea V7
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_54
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         shell: bash
         run: |
           set -euo pipefail
@@ -1293,7 +1410,9 @@ jobs:
           done
 
       - name: Validar relieve y plataformas de Costa de Coral V8
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_55
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         shell: bash
         run: |
           set -euo pipefail
@@ -1320,7 +1439,9 @@ jobs:
           if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' .godot-logs/coral-relief-art.log; then exit 1; fi
 
       - name: Validar aventuras mixtas y cámara de Costa de Coral V9
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_56
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         shell: bash
         run: |
           set -euo pipefail
@@ -1356,7 +1477,9 @@ jobs:
           done
 
       - name: Comprobar gestos simultáneos de la arena mixta de Corazán
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_57
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         shell: bash
         run: |
           set -euo pipefail
@@ -1367,7 +1490,9 @@ jobs:
           if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
 
       - name: Capturar avisos encadenados y apertura de los ocho jefes
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_58
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         shell: bash
         run: |
           set -euo pipefail
@@ -1379,7 +1504,9 @@ jobs:
           fi
 
       - name: Guardar capturas de los ocho jefes
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_59
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: combates-finales-${{ github.run_number }}
@@ -1388,12 +1515,16 @@ jobs:
           retention-days: 30
 
       - name: Verificar bifurcaciones de campaña (manual)
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_60
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         shell: bash
         run: bash tools/ci/run_campaign_forks.sh
 
       - name: Capturar los ocho mundos desde las aventuras reales
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_61
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         shell: bash
         run: |
           set -euo pipefail
@@ -1419,7 +1550,9 @@ jobs:
           fi
 
       - name: Guardar capturas de aventuras por mundo
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_62
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: mundos-con-dinamicas-${{ github.run_number }}
@@ -1510,7 +1643,9 @@ jobs:
           fi
 
       - name: Validar ajustes compartidos a pantalla completa (manual)
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_63
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         shell: bash
         run: |
           set -euo pipefail
@@ -1521,7 +1656,9 @@ jobs:
           done
 
       - name: Probar el nivel exportado (manual)
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_64
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         shell: bash
         run: |
           set -euo pipefail
@@ -1564,7 +1701,7 @@ jobs:
           compression-level: 0
 
       - name: Recuperar el APK anterior para comparar en Android
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation && inputs.compare_previous
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]'))) && inputs.compare_previous
         continue-on-error: true # La referencia es temporal; el APK actual siempre se prueba.
         env:
           GH_TOKEN: ${{ github.token }}
@@ -1574,7 +1711,9 @@ jobs:
             --name salto-heroes-android-29 --dir "$RUNNER_TEMP/salto-baseline"
 
       - name: Habilitar aceleración para el emulador Android
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_65
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         shell: bash
         run: |
           # Ya están verificados e instalados; liberar solo las descargas de esta compilación.
@@ -1584,7 +1723,9 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: Instalar y jugar el APK ARM64 en Android
-        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_66
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         uses: ReactiveCircus/android-emulator-runner@b530d96654c385303d652368551fb075bc2f0b6b # v2.35.0
         with:
           api-level: 35
@@ -1602,7 +1743,9 @@ jobs:
           script: python3 tools/ci/test_android_apk.py --apk builds/android/super-diego.apk --baseline "$RUNNER_TEMP/salto-baseline/salto-heroes.apk"
 
       - name: Guardar pruebas del APK instalado en Android
-        if: always() && github.event_name == 'workflow_dispatch' && inputs.full_validation
+        id: art_check_67
+        continue-on-error: ${{ github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]') }}
+        if: always() && ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')))
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: android-apk-pruebas-${{ github.run_number }}
@@ -1639,11 +1782,32 @@ jobs:
           retention-days: 7
 
 
+      - name: Resultado íntegro de la revisión de arte
+        if: always() && (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]'))
+        shell: bash
+        env:
+          ART_CHECK_STEPS: ${{ toJSON(steps) }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY_RESULT'
+          import json, os, sys
+          steps = json.loads(os.environ["ART_CHECK_STEPS"])
+          outcomes = {k: v.get("outcome") for k, v in steps.items() if k.startswith("art_check_")}
+          required = set(['art_check_01', 'art_check_02', 'art_check_03', 'art_check_04', 'art_check_05', 'art_check_06', 'art_check_07', 'art_check_08', 'art_check_09', 'art_check_10', 'art_check_11', 'art_check_12', 'art_check_13', 'art_check_16', 'art_check_17', 'art_check_19', 'art_check_23', 'art_check_25', 'art_check_26', 'art_check_28', 'art_check_29', 'art_check_30', 'art_check_31', 'art_check_32', 'art_check_33', 'art_check_34', 'art_check_35', 'art_check_36', 'art_check_37', 'art_check_38', 'art_check_39', 'art_check_40', 'art_check_41', 'art_check_42', 'art_check_51', 'art_check_52', 'art_check_53', 'art_check_54', 'art_check_55', 'art_check_56', 'art_check_57', 'art_check_58', 'art_check_59', 'art_check_60', 'art_check_61', 'art_check_62', 'art_check_63', 'art_check_64', 'art_check_65', 'art_check_66', 'art_check_67'])
+          absent = sorted(key for key in required if outcomes.get(key) not in ("success", "failure", "cancelled"))
+          for key, value in outcomes.items():
+              print(key, value)
+          failed = [key for key, value in outcomes.items() if value == "failure"]
+          cancelled = [key for key, value in outcomes.items() if value == "cancelled"]
+          print("VALIDACIÓN ARTE:", len(outcomes), "secciones; fallos:", failed, "canceladas:", cancelled, "aplicables no ejecutadas:", absent)
+          sys.exit(int(bool(failed or cancelled or absent)))
+          PY_RESULT
+
   windows-biomas:
     name: Comprobar física del bioma en Windows x64
     if: >-
-      github.event_name == 'workflow_dispatch' && inputs.full_validation && (github.ref_name == 'main' || contains(fromJSON('["codex/gameplay-volcan","codex/gameplay-hielo","codex/gameplay-bosque","codex/ritmo-aventuras","codex/bosque-fauna-mecanismos","codex/gameplay-cielo","codex/gameplay-pantano","codex/gameplay-ruinas","codex/gameplay-cristal","codex/bosque-fauna-inteligente","codex/fix-ruinas-audio-teardown","codex/gameplay-portones-final-fase"]'), github.ref_name)
-      || contains(fromJSON('["codex/gameplay-volcan","codex/gameplay-hielo","codex/gameplay-bosque","codex/ritmo-aventuras","codex/bosque-fauna-mecanismos","codex/gameplay-cielo","codex/gameplay-pantano","codex/gameplay-ruinas","codex/gameplay-cristal","codex/bosque-fauna-inteligente","codex/fix-ruinas-audio-teardown","codex/gameplay-portones-final-fase"]'), github.head_ref))
+      ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]'))) && (github.ref_name == 'main' || contains(fromJSON('["codex/remaster-arte-ocho-mundos","codex/gameplay-volcan","codex/gameplay-hielo","codex/gameplay-bosque","codex/ritmo-aventuras","codex/bosque-fauna-mecanismos","codex/gameplay-cielo","codex/gameplay-pantano","codex/gameplay-ruinas","codex/gameplay-cristal","codex/bosque-fauna-inteligente","codex/fix-ruinas-audio-teardown","codex/gameplay-portones-final-fase"]'), github.ref_name)
+      || contains(fromJSON('["codex/remaster-arte-ocho-mundos","codex/gameplay-volcan","codex/gameplay-hielo","codex/gameplay-bosque","codex/ritmo-aventuras","codex/bosque-fauna-mecanismos","codex/gameplay-cielo","codex/gameplay-pantano","codex/gameplay-ruinas","codex/gameplay-cristal","codex/bosque-fauna-inteligente","codex/fix-ruinas-audio-teardown","codex/gameplay-portones-final-fase"]'), github.head_ref))
     runs-on: windows-2022
     timeout-minutes: 60
     steps:

@@ -4,6 +4,7 @@ extends RefCounted
 ## apoyos vienen del collider; las señales leen el mismo estado que la física.
 ## Los perfiles pintados proceden del atlas existente, no de siluetas planas.
 
+const CRAFT := preload("res://game/features/levels/biomes/crystal_craft_art_v3.gd")
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const LEDGE := preload("res://game/features/levels/painted_ledge.gd")
 const FX := preload("res://game/core/components/painted_fx.gd")
@@ -183,17 +184,14 @@ static func plate(canvas: Node2D, center: Vector2, half: float, symbol: int,
 		held: float = 0.0, lit: bool = false, confirmed: bool = false, wrong: bool = false) -> void:
 	half=maxf(half,16.0)
 	var is_lit:=lit or confirmed
-	var metal:=Color("d8c8ed") if is_lit else Color("9a85ba")
-	var outer:=Rect2(center+Vector2(-half,0),Vector2(half*2.0,12.0))
-	var inset:=Rect2(center+Vector2(-half+6,1),Vector2(half*2.0-12,6))
 	var mount:=center-Vector2(half*.68,0)
 	var sign_top:=plate_mark_position(center,half)
-	var stem:=PackedVector2Array([mount+Vector2(-9,0),mount+Vector2(-4,-26),mount+Vector2(5,-26),mount+Vector2(8,0)])
-	var facets:Array=[[_bevel_shape(outer),metal,Color("473250")],
-		[_bevel_shape(inset,2),Color("b9b2da") if is_lit else Color("665075"),Color("554368")]]
 	if symbol>=0:
-		facets.append([stem,Color("85779f"),Color("4d3e61")])
-	facet_batch(canvas,facets)
+		CRAFT.profile(canvas,Rect2(mount+Vector2(-7,-28),Vector2(14,32)),CRAFT.POST,true)
+	CRAFT.profile(canvas,Rect2(center+Vector2(-half,0),Vector2(half*2.0,12.0)),CRAFT.PLATE,false,
+		Color.WHITE if is_lit else Color("dbd0e0"))
+	if symbol>=0:
+		CRAFT.cradle(canvas,sign_top,47.0,is_lit)
 	var strokes:Array=[[PackedVector2Array([center+Vector2(-half+3,0),center+Vector2(half-3,0)]),2.3,GLOW if is_lit else SILVER]]
 	if held>0.0 and not confirmed:
 		var a:=center+Vector2(-half+6,5)
@@ -250,16 +248,11 @@ static func anchor(canvas:Node2D,at:Vector2,floor_y:float,symbol:int,lit:bool=fa
 	var foot:=Vector2(at.x,maxf(at.y+20.0,floor_y))
 	var stem_top:=at+Vector2(0,11)
 	var height:=foot.y-stem_top.y
-	var facets:Array=[[_bevel_shape(Rect2(at+Vector2(-14,1),Vector2(28,17))),Color("d2c0e8") if lit else ROCK,Color("41334f")]]
-	var strokes:Array=[]
-	if height>9.0:
-		facets.push_front([PackedVector2Array([stem_top+Vector2(-7,0),stem_top+Vector2(6,0),foot+Vector2(11,-1),foot+Vector2(-13,-1)]),
-			Color("a692c2"),Color("403451")])
-		strokes.append([PackedVector2Array([stem_top+Vector2(-3,3),foot+Vector2(-6,-6)]),1.8,Color("c0a9ef72")])
-	facet_batch(canvas,facets)
-	if height>9.0:
-		ART.prop(canvas,ART.QUARTZ,foot-Vector2(0,13),28.0,Color("8f80af"))
-	marks(canvas,[[at+Vector2(0,12),symbol,9.0,lit,false,false]],strokes)
+	if height>0.0:
+		# Una columna despuntada, no una plataforma: el pie se apoya en floor_y.
+		CRAFT.profile(canvas,Rect2(stem_top-Vector2(8,0),Vector2(16,height)),CRAFT.POST,true,Color("c3b4d2"))
+	CRAFT.cradle(canvas,at+Vector2(0,12),32.0,lit)
+	marks(canvas,[[at+Vector2(0,12),symbol,9.0,lit,false,false]])
 
 
 # Única cresta por onda lógica. Un trayecto corto de luz se dibuja sólo

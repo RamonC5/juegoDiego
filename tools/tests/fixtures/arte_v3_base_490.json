@@ -1,0 +1,258 @@
+{
+  "world_01_boss": {
+    "checkpoints": 0,
+    "collectibles": 0,
+    "collision_shapes": 11,
+    "digest": "9a6fd84dbebe9b8ed8b2eea8547386bf5bbb31a01533efc883992923a080d161",
+    "fragments": 0,
+    "keys": 0
+  },
+  "world_01_level_01": {
+    "checkpoints": 2,
+    "collectibles": 71,
+    "collision_shapes": 637,
+    "digest": "04a3941a2f91e26ba531a23e2c8371af089795b8337da20791fa662cf502531e",
+    "fragments": 3,
+    "keys": 3
+  },
+  "world_01_level_02": {
+    "checkpoints": 2,
+    "collectibles": 80,
+    "collision_shapes": 755,
+    "digest": "8ee50fc70198e44751eac4595dfa7eaec10496d2e5053a50a0c8ac7cdbdc00b1",
+    "fragments": 0,
+    "keys": 3
+  },
+  "world_01_level_03": {
+    "checkpoints": 2,
+    "collectibles": 86,
+    "collision_shapes": 777,
+    "digest": "4894d051b4b476efbad177d16253bf5508c374ee5bccd43a1b5477ab7d735474",
+    "fragments": 0,
+    "keys": 3
+  },
+  "world_02_boss": {
+    "checkpoints": 0,
+    "collectibles": 0,
+    "collision_shapes": 16,
+    "digest": "4fb3953dd01ee2d9720b96049ae1de4e4f176437f484dbb6b9ac803005e3ef01",
+    "fragments": 0,
+    "keys": 0
+  },
+  "world_02_level_01": {
+    "checkpoints": 2,
+    "collectibles": 74,
+    "collision_shapes": 479,
+    "digest": "a47687c50789a5a08c05ba9ac55e77e55e098912171823f47a0a6746bc4c91ae",
+    "fragments": 0,
+    "keys": 3
+  },
+  "world_02_level_02": {
+    "checkpoints": 2,
+    "collectibles": 80,
+    "collision_shapes": 491,
+    "digest": "fcab7b5f3aab3736a96a6f28320fc6e53825a3803990833b59c29818cc4936ae",
+    "fragments": 0,
+    "keys": 3
+  },
+  "world_02_level_03": {
+    "checkpoints": 2,
+    "collectibles": 86,
+    "collision_shapes": 472,
+    "digest": "eda3c06b246e60e720bdf7723b7a5f4aef1724b4ad6b5742cef36a88002aae65",
+    "fragments": 0,
+    "keys": 3
+  },
+  "world_03_boss": {
+    "checkpoints": 0,
+    "collectibles": 5,
+    "collision_shapes": 18,
+    "digest": "5ae8333a06579d1acfdc4df9822649f605a42c110be08603b97020951a670ea5",
+    "fragments": 0,
+    "keys": 0
+  },
+  "world_03_level_01": {
+    "checkpoints": 2,
+    "collectibles": 74,
+    "collision_shapes": 448,
+    "digest": "47f2a824857a2d785f7c41c0d8a60735ace7821cb0ce5a1507ed8da4e05290b2",
+    "fragments": 0,
+    "keys": 3
+  },
+  "world_03_level_02": {
+    "checkpoints": 2,
+    "collectibles": 80,
+    "collision_shapes": 442,
+    "digest": "ec495ecf1f98bb18fdd53f459683c1d425b74165b3d7fa034be73a3f14050d13",
+    "fragments": 0,
+    "keys": 3
+  },
+  "world_03_level_03": {
+    "checkpoints": 2,
+    "collectibles": 86,
+    "collision_shapes": 446,
+    "digest": "7ffc79d4a296de6557047f29bd2c00fae7a0d9165056edeff7245e588e0fe9cc",
+    "fragments": 0,
+    "keys": 3
+  },
+  "world_04_boss": {
+    "checkpoints": 0,
+    "collectibles": 5,
+    "collision_shapes": 18,
+    "digest": "c8083511f04a13f365cfebae983e315bc6f99f9134a178510169367918a833ee",
+    "fragments": 0,
+    "keys": 0
+  },
+  "world_04_level_01": {
+    "checkpoints": 2,
+    "collectibles": 74,
+    "collision_shapes": 503,
+    "digest": "5c14dd48981e70eb6c4805e97cabaa9b0ba697145426fb5c22ad5901c87f9276",
+    "fragments": 0,
+    "keys": 3
+  },
+  "world_04_level_02": {
+    "checkpoints": 2,
+    "collectibles": 80,
+    "collision_shapes": 565,
+    "digest": "6bb3e6ba2cd0d24cd59c9cac2892681552b9c7e367195a16b650fed25861aa26",
+    "fragments": 0,
+    "keys": 3
+  },
+  "world_04_level_03": {
+    "checkpoints": 2,
+    "collectibles": 86,
+    "collision_shapes": 581,
+    "digest": "1c244b05d54a87e5ec033fb61f6d73c160c3bb3a7f2fe93288dc4ff4bd88035d",
+    "fragments": 0,
+    "keys": 3
+  },
+  "world_05_boss": {
+    "checkpoints": 0,
+    "collectibles": 5,
+    "collision_shapes": 19,
+    "digest": "9b145726c8e14ddeb6eb229209c4f363a850dfe3760a07974074955aeabeec9c",
+    "fragments": 0,
+    "keys": 0
+  },
+  "world_05_level_01": {
+    "checkpoints": 2,
+    "collectibles": 74,
+    "collision_shapes": 395,
+    "digest": "24073c3876b49b93aa843856d973161b286c0f193b232423011402fcb8a8ebd0",
+    "fragments": 0,
+    "keys": 3
+  },
+  "world_05_level_02": {
+    "checkpoints": 2,
+    "collectibles": 80,
+    "collision_shapes": 426,
+    "digest": "67e3feb6f123638a723d42575a48bb0cefe599492dbe33b58687e46c2647a94e",
+    "fragments": 0,
+    "keys": 3
+  },
+  "world_05_level_03": {
+    "checkpoints": 2,
+    "collectibles": 86,
+    "collision_shapes": 488,
+    "digest": "9b347364ed5f21afa911cd8e3489898a8ac410ef50953c7117a93a8af75f9f54",
+    "fragments": 0,
+    "keys": 3
+  },
+  "world_06_boss": {
+    "checkpoints": 0,
+    "collectibles": 5,
+    "collision_shapes": 22,
+    "digest": "0e0750a9954075ee5d80300413f2b8d9ef664d868ee963297c89bb9a3ecf44fc",
+    "fragments": 0,
+    "keys": 0
+  },
+  "world_06_level_01": {
+    "checkpoints": 2,
+    "collectibles": 74,
+    "collision_shapes": 389,
+    "digest": "e7a5911b16d1a61ea0bc6925f632cafe1da6588f50a0e348473af86f2fb17536",
+    "fragments": 0,
+    "keys": 3
+  },
+  "world_06_level_02": {
+    "checkpoints": 2,
+    "collectibles": 80,
+    "collision_shapes": 426,
+    "digest": "2d15cbce7aa729144b24b0a4246b3217a885d92183fa9a391a2de52767fa2f36",
+    "fragments": 0,
+    "keys": 3
+  },
+  "world_06_level_03": {
+    "checkpoints": 2,
+    "collectibles": 86,
+    "collision_shapes": 420,
+    "digest": "a6202c7b3f40a5f05397f44f6c787ac6601c2dd3c340b0b36d4fb6f2994a056d",
+    "fragments": 0,
+    "keys": 3
+  },
+  "world_07_boss": {
+    "checkpoints": 0,
+    "collectibles": 5,
+    "collision_shapes": 19,
+    "digest": "95eab7474d239b04321514a1d07be0800eeb17d22bf4b9899e4572786d8c346c",
+    "fragments": 0,
+    "keys": 0
+  },
+  "world_07_level_01": {
+    "checkpoints": 2,
+    "collectibles": 74,
+    "collision_shapes": 338,
+    "digest": "a2dc8301b5bb23b30a84085eb2e86e2b09c9fa23ac07d2e0b9700ff7b5b9c454",
+    "fragments": 0,
+    "keys": 3
+  },
+  "world_07_level_02": {
+    "checkpoints": 2,
+    "collectibles": 80,
+    "collision_shapes": 321,
+    "digest": "93c1f67cf732d40ba7fe2116446cccd26c67bd336e596d44dd3f78e26bcfc540",
+    "fragments": 0,
+    "keys": 3
+  },
+  "world_07_level_03": {
+    "checkpoints": 2,
+    "collectibles": 86,
+    "collision_shapes": 371,
+    "digest": "3842886d12e16660d306bd7394526fa61e0f55be6244e747dfeff0ad754a555e",
+    "fragments": 0,
+    "keys": 3
+  },
+  "world_08_boss": {
+    "checkpoints": 0,
+    "collectibles": 5,
+    "collision_shapes": 22,
+    "digest": "b03cb32e90c645a4ae8b418be0c78c307a1bc8cfa43ff04780bf08432b6b4de1",
+    "fragments": 0,
+    "keys": 0
+  },
+  "world_08_level_01": {
+    "checkpoints": 2,
+    "collectibles": 74,
+    "collision_shapes": 311,
+    "digest": "828712f04f9ac250579a1319ce2290745cabdf279efec2957c88b763a2b84d6d",
+    "fragments": 0,
+    "keys": 3
+  },
+  "world_08_level_02": {
+    "checkpoints": 2,
+    "collectibles": 80,
+    "collision_shapes": 364,
+    "digest": "a899d580d705b7cdd57ef866c75b6d8f8f880cec5a464c2f483461f813f9849f",
+    "fragments": 0,
+    "keys": 3
+  },
+  "world_08_level_03": {
+    "checkpoints": 2,
+    "collectibles": 86,
+    "collision_shapes": 372,
+    "digest": "13fe25fe586530510a1fbbaf263321ea7b9146fc02a881ae1c35e13b9355fe80",
+    "fragments": 0,
+    "keys": 3
+  }
+}

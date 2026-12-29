@@ -337,9 +337,7 @@ func _nook(water:CoralWater,at:Vector2)->void:
 	var room:Dictionary=water.get_meta(&"coral_expansion_relief")
 	if not coast._relief_item_clear(room,at,85):return
 	coast.shelters.append(at)
-	var nook:=Node2D.new();nook.position=at;nook.z_index=-1
-	nook.draw.connect(coast._draw_shelter.bind(nook))
-	coast.add_child(nook)
+	coast._add_shelter_art(at)
 	water.wake_shelters.append(Vector4(at.x-water.position.x,at.y,165,83))
 
 func _pulse(water:CoralWater,style:String)->void:

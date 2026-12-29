@@ -1,6 +1,7 @@
 extends Node2D
 ## Planeo opcional de Islas del Cielo. Solo se abre al saltar de una aerolita;
 ## las cintas nunca alteran el camino de tierra, las llaves o los ascensores.
+const WOVEN_SOCK := preload("res://game/features/levels/biomes/sky_woven_windsock.gd")
 const PARAGLIDER := preload("res://game/features/levels/biomes/paraglider_art.gd")
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const SINK_SPEED := 92.0
@@ -200,7 +201,6 @@ func _windsock(base: Vector2, height: float, phase: float) -> void:
 	draw_line(base, top, CORD, 4.3, true)
 	draw_line(base - Vector2(1.7, 0), top - Vector2(1.7, 0), Color("c0a08a"), 1.2, true)
 	ART.rivet(self, top, 3.4, LINEN)
-	var end := top + Vector2(45, 10.0 + sin(_clock * 3.0 + phase) * 6)
-	var textile := PackedVector2Array([top + Vector2(2, 1), end,
-		end + Vector2(-2, 10), top + Vector2(2, 15)])
-	ART.facet(self, textile, Rect2(top.x, top.y, 47, 28), ART.SAILCLOTH, ROSE, Color("b26453"))
+	var host := stage.get_parent()
+	var visual_clock := 0.0 if ("settings" in host and is_instance_valid(host.settings) and host.settings.menu_reduced_motion) else _clock
+	WOVEN_SOCK.draw_on(self, top, 53.0, 1.0, visual_clock, phase)

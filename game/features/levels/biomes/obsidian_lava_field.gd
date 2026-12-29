@@ -2,8 +2,9 @@ extends Node2D
 ## Cauce físico de las tres aventuras. Una misma cota define dibujo, caída
 ## y nacimiento de los proyectiles; el aliviadero puede bajar esa cota.
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
-const VIEW := preload("res://game/assets/textures/entrance/adventure_scenes_v001.png")
-const MAGMA_CROP := Rect2(529, 1458, 478, 76)
+const FLOW: Texture2D = preload("res://game/assets/textures/environments/volcan_de_obsidiana/colada_v003.webp")
+const SCORIA: Texture2D = preload("res://game/assets/textures/environments/volcan_de_obsidiana/escoria_v003.webp")
+const FX := preload("res://game/core/components/painted_fx.gd")
 const NORMAL_Y := 714.0
 const BASE_LIFT := [244.0, 276.0, 312.0]
 const CLEARANCE := [110.0, 121.0, 137.0]
@@ -19,6 +20,7 @@ var stage: CampaignStage
 var pools: Array[Dictionary] = []
 var visible_slots: Array[int] = []
 var _draw_time := 0.0
+var _reduced_art := false
 var _art_tick := -1
 var _last_view_x := INF
 
@@ -27,6 +29,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	process_physics_priority = 14
 	z_index = -6
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR
 	stage.biome_respawned.connect(_reset)
 	var ground := stage.DEFINITION.ground_sections.duplicate()
 	ground.sort_custom(func(a: Rect2, b: Rect2): return a.position.x < b.position.x)
@@ -162,6 +165,8 @@ func _physics_process(delta: float) -> void:
 		return
 	var at := hero.position
 	_update_art(at.x)
+	var host := stage.get_parent()
+	_reduced_art = "settings" in host and is_instance_valid(host.settings) and host.settings.menu_reduced_motion
 	_draw_time += delta
 	var draw_tick := floori(_draw_time * 24.0)
 	if draw_tick != _art_tick and not visible_slots.is_empty():
@@ -235,20 +240,12 @@ func _draw() -> void:
 		var y := surface(p)
 		var left: float = p.left
 		var right: float = p.right
-		var width := right - left
 		var bank := PackedVector2Array([Vector2(left, y), Vector2(right, y), Vector2(right, y + 330.0), Vector2(left, y + 330.0)])
 		draw_polygon(bank, PackedColorArray([Color("eb702c"), Color("d65326"), Color("492237"), Color("5a2534")]))
-		var cursor := left
-		while cursor < right:
-			var span := minf(338.0, right - cursor)
-			var art := Rect2(MAGMA_CROP.position, Vector2(MAGMA_CROP.size.x * span / 338.0, MAGMA_CROP.size.y))
-			draw_texture_rect_region(VIEW, Rect2(cursor, y + 5.0, span, 96.0), art, Color(1.0, 0.67, 0.40, 0.41), false, true)
-			cursor += span
-		var deep := PackedVector2Array([Vector2(left, y + 62.0), Vector2(right, y + 62.0), Vector2(right, y + 102.0), Vector2(left, y + 102.0)])
-		draw_polygon(deep, PackedColorArray([Color(1.0, 0.31, 0.1, 0.0), Color(1.0, 0.31, 0.1, 0.0),
-			Color("bc4833"), Color("c55135")]))
+		_draw_liquid(left, right, y, i)
 		_draw_molten_skin(left, right, y)
-		_draw_ambient_bubbles(left, right, y, i)
+		if not _reduced_art:
+			_draw_ambient_bubbles(left, right, y, i)
 		if vents_open(p):
 			var pair: bool = p.schedule.size() == 2
 			for nozzle: Vector2 in p.schedule:
@@ -257,31 +254,37 @@ func _draw() -> void:
 				_draw_vent(p, y, nozzle)
 
 
+func _draw_liquid(left: float, right: float, y: float, slot: int) -> void:
+	# Una sola ilustración continua de magma, no un recorte del selector. El
+	# muestreo en espejo evita costuras, y las vetas se mueven por debajo de
+	# la misma cota que usan caída, advertencia y boquillas. Sin apoyos falsos.
+	var tile := FLOW.get_size() * 0.74
+	var drift := 0.0 if _reduced_art else sin(_draw_time * 0.23 + slot * 1.17) * 3.3
+	var offset := posmod(slot * 127, 391) + drift
+	var u0 := (left + offset) / tile.x
+	var u1 := (right + offset) / tile.x
+	for row in 2:
+		var v0 := 0.0 if row == 0 else 0.58
+		var v1 := 0.58 if row == 0 else 1.0
+		var y0 := y + tile.y * v0
+		var y1 := y + tile.y * v1
+		var top := Color(0.94, 0.90, 0.89, 0.95 if row == 0 else 0.87)
+		var bottom := Color(0.92, 0.88, 0.90, 0.87 if row == 0 else 0.0)
+		draw_polygon(PackedVector2Array([Vector2(left,y0),Vector2(right,y0),Vector2(right,y1),Vector2(left,y1)]),
+			PackedColorArray([top, top, bottom, bottom]),
+			PackedVector2Array([Vector2(u0,v0),Vector2(u1,v0),Vector2(u1,v1),Vector2(u0,v1)]), FLOW)
+
+
 func _draw_molten_skin(left: float, right: float, y: float) -> void:
 	var lip := PackedVector2Array()
-	var lower := PackedVector2Array()
-	var hues := PackedColorArray()
-	# Pequeña ondulación superficial, pero la cresta no se aleja de la
-	# cota que usa la caída. No se dibuja oscuro por encima del peligro.
-	var count := maxi(2, ceili((right - left) / 29.0))
+	var count := maxi(2, ceili((right-left) / 32.0))
+	var clock := 0.0 if _reduced_art else _draw_time
 	for i in range(count + 1):
 		var x := lerpf(left, right, float(i) / count)
-		var pulse := sin((x - left) * 0.036 - _draw_time * 2.0)
-		var veins := sin((x - left) * 0.019 + _draw_time * 1.32)
-		lip.append(Vector2(x, y + pulse * 1.6))
-		lower.append(Vector2(x, y + 33.0 + 8.0 * veins + 3.0 * pulse))
-		hues.append(Color("ff9f3c").lerp(Color("ffd27a"), 0.52 + 0.45 * veins))
-	var strip := lip.duplicate()
-	lower.reverse()
-	strip.append_array(lower)
-	for x in lower:
-		hues.append(Color(0.98, 0.35, 0.09, 0.14))
-	draw_polygon(strip, hues)
-	draw_polyline(lip, Color("ffdd91"), 3.7, true)
-	for i in range(1, count, 3):
-		var first := lip[i] + Vector2(0, 10.0 + sin(_draw_time * 1.45 + float(i)) * 3.2)
-		var last := lip[mini(count, i + 1)] + Vector2(9.0, 11.0)
-		draw_line(first, last, Color("ffdd87b8"), 2.2, true)
+		lip.append(Vector2(x, y + sin((x-left) * 0.037 - clock * 1.9) * 1.5))
+	# Filete cálido y sobrio: máximo 1.5 px entre cresta y contacto físico.
+	draw_polyline(lip, Color("ad532e"), 3.1, true)
+	draw_polyline(lip, Color("ffe396"), 1.4, true)
 
 
 func _draw_ambient_bubbles(left: float, right: float, y: float, slot: int) -> void:
@@ -336,19 +339,16 @@ func _draw_vent(p: Dictionary, y: float, nozzle: Vector2) -> void:
 	var ball := _nozzle_ball(nozzle, p.velocity, p.clock, y)
 	if not ball.is_finite():
 		return
-	var age := elapsed
-	var direction := -1.0 if age * GRAVITY > p.velocity else 1.0
-	for i in [3, 2, 1]:
-		var trail := ball + Vector2(sin(float(i) * 2.6) * 7.0, direction * float(i) * 8.0)
-		draw_circle(trail, 9.0 - float(i) * 1.55, Color(1.0, 0.52, 0.18, 0.66 - 0.12 * i), true, -1.0, true)
-	var rock := PackedVector2Array()
-	var glow := PackedColorArray()
-	for i in 12:
-		var ray := Vector2.from_angle(float(i) * TAU / 12.0 + age * 0.9)
-		var deform := sin(float(i) * 3.5 + age * 6.0) * 2.2
-		rock.append(ball + ray * (BALL_RADIUS + deform))
-		glow.append(Color("873d27").lerp(Color("ef7d29"), clampf(0.5 - ray.y * 0.4, 0.0, 1.0)))
-	draw_polygon(rock, glow)
-	draw_polyline(rock + PackedVector2Array([rock[0]]), Color("572d27"), 2.2, true)
-	draw_circle(ball - Vector2(1.0, 3.5), 7.5, Color("ffac4c"), true, -1.0, true)
-	draw_line(ball + Vector2(-4.0, 3.0), ball + Vector2(3.0, -6.0), Color("ffe199"), 2.8, true)
+	var speed_ratio := clampf((p.velocity - elapsed * GRAVITY) / p.velocity, -1.0, 1.0)
+	if not _reduced_art and absf(speed_ratio) > 0.08:
+		# El rescoldo sigue la velocidad verdadera; en el ápice se extingue en
+		# lugar de saltar de un lado al otro. No crea una segunda bola aparente.
+		FX.stamp(self, FX.CINDER, ball + Vector2(0, speed_ratio * 17.0), 19.0,
+			Color(1.0, 0.79, 0.60, absf(speed_ratio) * 0.62))
+	# La costra pintada conserva diámetro de contacto y centro exactos. El
+	# giro parcial es un detalle óptico; nunca alarga la trayectoria ni pulsa.
+	var size := SCORIA.get_size() * (2.0 * BALL_RADIUS / maxf(SCORIA.get_width(),SCORIA.get_height()))
+	var spin := 0.0 if _reduced_art else sin(elapsed * 2.7 + 0.4) * 0.38
+	draw_set_transform(ball, spin)
+	draw_texture_rect(SCORIA, Rect2(-size * 0.5, size), false)
+	draw_set_transform(Vector2.ZERO)

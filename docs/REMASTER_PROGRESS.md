@@ -1,5 +1,18 @@
 # Super Diego 0.45.0 · Seguimiento de la remasterización
 
+## Remaster artístico V3 · ocho mundos
+
+29 de diciembre de 2026, rama candidata desde main 6e47095 (APK 490).
+[Especificación](specs/arte/remaster-ocho-mundos-v3.md) ·
+[Resultados por mundo y montaje](pruebas/arte-v3/RESULTADOS.md).
+Se revisaron las 24 aventuras y se integraron recursos originales en ocho
+biomas, incluidos apoyos, refugios, galerías, estratos, mecanismos de cristal,
+raíces, elementos de viento y lava. Se conservan las mejoras de Cielo ya
+integradas (PR 24), y la portada alternativa sigue fuera de este alcance.
+32/32 contratos físicos idénticos a base, 304 pares de capturas reales y
+249/249 arranques desde paquete limpio. La rama debe pasar revisión, CI y
+prueba física Android antes de considerarla una remasterización validada.
+
 ## Islas del Cielo V9 · maniobras, elección y contacto
 
 24 de diciembre de 2026, encargo de las 14:52 CET sobre main e70dcdf.

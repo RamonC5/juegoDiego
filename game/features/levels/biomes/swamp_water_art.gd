@@ -7,16 +7,20 @@ extends RefCounted
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const WATER_RASTER := "res://game/assets/textures/entrance/adventure_scenes_v001.png"
 const REFLECTION_RECT := Rect2(695, 988, 180, 16)
-# Recortes de los raster originales del remaster, no nuevos placeholders:
-# raíz esculpida del mangle y corteza húmeda del atlas de mecanismos.
+# El mangle pintado de 0.45 conserva los pies del arco; la madera
+# jugable dispone de un atlas propio, con carga local a este bioma.
 const MANGROVE_SCENERY := "res://game/assets/textures/remaster/world6.webp"
 const ROOT_CLUSTER_RECT := Rect2(10, 560, 266, 158)
-const ROOT_LIMB := "res://game/assets/textures/environments/bosque_esmeralda/mechanisms/canopy_limb_v003.webp"
-const ROOT_LIMB_RECT := Rect2(96, 62, 430, 107)
+const FLOATWOOD := "res://game/assets/textures/environments/pantano_de_raices/mechanisms/mangrove_floatwood_v003.webp"
+const LOGS := [Rect2(4,4,297,300), Rect2(310,4,300,295)]
+# Centros y radio mediano del borde de corteza, medidos en los dos recortes.
+const WOOD_PITH := [Vector2(148,151.5), Vector2(150.7,147.4)]
+const WOOD_RADIUS := [146.0,146.25]
+const WET_ROOT := Rect2(4,308,384,126)
+const WOVEN_MAT := Rect2(4,442,384,121)
 const MUD_RASTER := "res://game/assets/textures/environments/campaign/biome_terrain_v001.webp"
 const MUD_RECT := Rect2(518, 136, 500, 48)
 const WET_DEEP := Color("244441")
-const MOSS_EDGE := Color("c2ba82")
 
 
 static func channel_surface(x: float, length: float, dock_pull: float, lane_depth: float) -> float:
@@ -267,58 +271,53 @@ static func bank_growth(canvas: Node2D, edge: Vector2, side: float, phase: int =
 		Color("c1cba5b5"), false, true)
 
 
-static func root(canvas: Node2D, rect: Rect2, variant: int = 0, supported: bool = true) -> void:
+static func log_face(canvas: Node2D, radius: float, serial: int) -> void:
+	var index := posmod(serial, 2)
+	var cell: Rect2 = LOGS[index]
+	var factor: float = radius / WOOD_RADIUS[index]
+	var center: Vector2 = WOOD_PITH[index]
+	var at := Rect2(-center * factor, cell.size * factor)
+	canvas.draw_texture_rect_region(_texture(canvas, FLOATWOOD, &"_wet_floatwood_v3"), at, cell)
+
+
+static func reed_mat(canvas: Node2D, rect: Rect2) -> void:
+	# Los flecos cuelgan por debajo de un apoyo unidireccional; el borde
+	# que encuentra Diego es la cresta de la trenza, no su centro.
+	var factor := (rect.size.x + 2.0) / WOVEN_MAT.size.x
+	var at := Rect2(rect.position - Vector2(1.0, 8.0 * factor), WOVEN_MAT.size * factor)
+	canvas.draw_texture_rect_region(_texture(canvas, FLOATWOOD, &"_wet_floatwood_v3"), at, WOVEN_MAT)
+
+
+static func root(canvas: Node2D, rect: Rect2, variant: int = 0, supported: bool = true,
+	clip_under: bool = false) -> void:
 	if rect.size.x < 4.0 or rect.size.y < 4.0:
 		return
-	var deep := minf(rect.size.y, 52.0)
-	var span := rect.size.x
-	var light: Color = [Color("c0be93"), Color("d0c59d"), Color("979c74")][clampi(variant, 0, 2)]
+	var texture := _texture(canvas, FLOATWOOD, &"_wet_floatwood_v3")
+	var light: Color = [Color("f8f6df"), Color("f6ead7"), Color("e1eede")][clampi(variant, 0, 2)]
 	if not supported:
-		light = light.lerp(Color("718973"), 0.7)
-	var texture := _texture(canvas, ROOT_LIMB, &"_wet_root_limb")
-	var pieces := maxi(1, ceili(span / 215.0))
-	# Una raíz de verdad pintada con corteza tridimensional y musgo; se
-	# recorta de la rama del juego para no dibujar la cornisa como una
-	# tabla. El dibujo ocupa solo la extensión física del apoyo.
-	for i in pieces:
-		var x := rect.position.x + span * float(i) / float(pieces)
-		var width := span / float(pieces)
-		var source := ROOT_LIMB_RECT
-		# La altura del recorte no añade hojas colgantes fuera del límite
-		# sólido de la rama baja. Una raíz corta conserva más grano.
-		source.size.y = minf(source.size.y, maxf(31.0, 82.0 * deep / 30.0))
-		var crop_width := minf(source.size.x, width * source.size.y / deep)
-		source.position.x += (source.size.x - crop_width) * 0.43
-		source.size.x = crop_width
-		var at := Rect2(x, rect.position.y, width, deep)
-		# La raíz se estrecha hacia las puntas y no termina en una
-		# esquina de tablón. La arista de contacto es toda y=rect.y;
-		# en la rama baja conservamos el grueso de su cuerpo sólido.
-		var e := minf(6.0, width * 0.075)
-		var dip := minf(5.5, deep * 0.19)
-		var face := PackedVector2Array([Vector2(x, at.position.y), Vector2(at.end.x, at.position.y),
-			Vector2(at.end.x - e * 0.35, at.end.y - dip * 1.7),
-			Vector2(at.end.x - e * 1.4, at.end.y - dip * 0.38),
-			Vector2(x + width * 0.72, at.end.y),
-			Vector2(x + width * 0.51, at.end.y - dip * 0.35),
-			Vector2(x + width * 0.24, at.end.y),
-			Vector2(x + e * 1.25, at.end.y - dip * 0.44),
-			Vector2(x + e * 0.22, at.end.y - dip * 1.4)])
-		var uv := PackedVector2Array()
-		var tint := PackedColorArray()
-		for p in face:
-			var frac := ((p - at.position) / at.size).clamp(Vector2.ZERO, Vector2.ONE)
-			uv.append((source.position + frac * source.size) / texture.get_size())
-			tint.append(light.lerp(light.darkened(0.23), frac.y))
-		canvas.draw_polygon(face, tint, uv, texture)
-	# Filete fino al ras del apoyo real; no repetir una viga blanca.
-	var a := rect.position
-	var b := Vector2(rect.end.x, a.y)
-	if supported:
-		canvas.draw_line(a + Vector2(0, 1.3), b + Vector2(0, 1.3), Color("4c502dbd"), 2.4, true)
-		canvas.draw_line(a, b, Color(light.lerp(MOSS_EDGE, 0.19), 0.82), 1.8, true)
-	else:
-		canvas.draw_line(a, b, Color("597b70a0"), 1.6, true)
+		light = light.lerp(Color("839b90"), 0.35)
+	# Escala uniforme: los extremos pintados conservan su forma; los mástiles
+	# muy largos se revisten con muestras de la zona interior, nunca se estiran.
+	var factor := minf(rect.size.x / WET_ROOT.size.x, minf(rect.size.y, 52.0) / 78.0)
+	var pos := rect.position - Vector2(0, 4.0 * factor)
+	var max_y := minf(WET_ROOT.size.y, 4.0 + rect.size.y / factor) if clip_under else WET_ROOT.size.y
+	var side := 60.0
+	for end in 2:
+		var from := 0.0 if end == 0 else WET_ROOT.size.x - side
+		var dest := pos if end == 0 else pos + Vector2(rect.size.x - side * factor, 0)
+		var src := Rect2(WET_ROOT.position + Vector2(from,0), Vector2(side,max_y))
+		canvas.draw_texture_rect_region(texture, Rect2(dest, src.size * factor), src, light, false, true)
+	var middle := WET_ROOT.size.x - side * 2.0
+	var left := side * factor
+	var limit := rect.size.x - left
+	var n := 0
+	while left < limit - 0.01:
+		var width := minf(limit - left, middle * factor)
+		var src_x := side if n == 0 else side + (middle - width / factor) * .52
+		var src := Rect2(WET_ROOT.position + Vector2(src_x,0), Vector2(width / factor, max_y))
+		canvas.draw_texture_rect_region(texture, Rect2(pos + Vector2(left,0), Vector2(width, max_y * factor)), src, light, false, true)
+		left += width
+		n += 1
 
 
 static func root_arch(canvas: Node2D, rect: Rect2, surface_y: float, variant: int = 0) -> void:
@@ -463,7 +462,7 @@ static func low_branch(canvas: Node2D, rect: Rect2) -> void:
 	# de su perfil real. No descolgar hojas falsas que sugieran daño.
 	anchor_vine(canvas, rect.position + Vector2(10, 4), -1.0, false, 0.46)
 	anchor_vine(canvas, Vector2(rect.end.x - 11.0, rect.position.y + 3.0), 1.0, false, 0.46)
-	root(canvas, rect, 1)
+	root(canvas, rect, 1, true, true)
 	if rect.size.y < 7:
 		return
 	var left := rect.position + Vector2(0, rect.size.y - 2)

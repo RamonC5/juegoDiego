@@ -4,6 +4,9 @@ uniform sampler2D sediment : source_color, filter_linear;
 uniform int span_count = 0;
 uniform vec2 sea_spans[12];
 uniform bool slope_mesh = false;
+// Sólo la junta entre dos bancos realmente contiguos reutiliza este material.
+// x = abscisa mundial de contacto; y = lado interior (+1 o −1); 0 lo apaga.
+uniform vec2 limestone_contact = vec2(0.0);
 varying vec2 world_point;
 varying float local_depth;
 
@@ -35,5 +38,13 @@ void fragment() {
 	float caustic = smoothstep(0.56, 1.0, reflected_light)
 		* (1.0 - smoothstep(800.0, 1370.0, world_point.y)) * wet;
 	vec3 surface = mix(sand, cool, wet) + caustic * vec3(0.025, 0.051, 0.052);
-	COLOR = vec4(surface, COLOR.a);
+	float opacity = COLOR.a;
+	if (abs(limestone_contact.y) > 0.5) {
+		float d = (world_point.x - limestone_contact.x) * limestone_contact.y;
+		// Una lengua irregular de sedimento, dependiente del estrato y no
+		// del tiempo. A pie de junta las muestras de ambos bancos coinciden.
+		float width = 112.0 + 26.0 * sin(depth * 0.041 + sin(depth * 0.015)) + 15.0 * cos(depth * 0.077);
+		opacity *= 1.0 - smoothstep(5.0, width, max(0.0, d));
+	}
+	COLOR = vec4(surface, opacity);
 }

@@ -2,6 +2,7 @@ extends RefCounted
 ## Arquitectura lejana del recorrido (no terreno ni indicador de colisión).
 ## Se abre el fresco pintado sobre el parallax real; no repetir una pared
 ## opaca de 960 px entre todas las cámaras. Coordenadas de atlas 1.25:1.
+const ILLUSTRATION := preload("res://game/features/levels/biomes/solar_gallery_illustration.gd")
 const CLOSED := 0
 const WINDOW := 1
 const COURTYARD := 2
@@ -184,40 +185,15 @@ static func _fracture_edge(points:PackedVector2Array,uv:PackedVector2Array,color
 	indices.append_array(PackedInt32Array([n,n+1,n+2,n,n+2,n+3]))
 
 
-static func chamber_recess(panel:Node2D,mural:Texture2D,relief:Texture2D,width:float,ink:Color,phase:int,panel_id:int,
-		joined_left:bool=false,joined_right:bool=false)->void:
-	# Cámara REAL de arena/torno: solo sillería retranqueada y
-	# friso tallado. Los chorros, las cuerdas y las ruedas que se
-	# mueven son exclusivamente los cuerpos del mecanismo.
-	# El reloj de arena y los engranajes narrativos quedan en las
-	# galerías de transición, donde no señalan peligros falsos.
-	var stone:=GalleryBatch.new()
-	var y:float=ORIGIN_Y
-	var row:=0
-	var span:=300.0
-	while y<600.0-0.1:
-		var h:=minf(span,600.0-y)
-		# Dos hiladas ÍNTEGRAS del relieve bajo (junta real en 720
-		# y 835). No cortar por mitad salas de distinto color ni
-		# repetir el brillante bloque de arriba de la cara solar.
-		# El paño entero mide como máximo 960px; no crear una junta
-		# vertical artificial por una última tira de 40px.
-		var sample_w:=width/SCALE
-		var offset:=fposmod(float(panel_id)*71.0+float(row)*117.0,maxf(1.0,949.0-sample_w))
-		var sample:=Rect2(5.0+offset,718.0,sample_w,h/SCALE)
-		var upper:=ink.darkened(0.06+0.15*clampf((y-ORIGIN_Y)/640.0,0,1))
-		var lower:=ink.darkened(0.06+0.15*clampf((y+h-ORIGIN_Y)/640.0,0,1))
-		stone.tile(Rect2(0,y,width,h),sample,upper,relief.get_size())
-		# Continuidad de luz entre bandas (mismos vértices/batch).
-		stone.colors[-2]=lower
-		stone.colors[-1]=lower
-		y+=h
-		row+=1
-	stone.submit(panel,relief)
+static func chamber_recess(panel: Node2D, mural: Texture2D, plate: Texture2D, width: float, ink: Color,
+		phase: int, bay: float, spread: Vector2i, joined_left := false, joined_right := false) -> void:
+	# Arquitectura retranqueada; sólo los mecanismos físicos proyectan haces,
+	# arena o cuerdas. Friso y jambas mantienen la escala de la mampostería.
+	ILLUSTRATION.paint(panel, plate, width, phase, bay, spread)
 	# Jambas del fresco y friso superior: misma textura/escala
 	# original, un lote. No cerrar la pantalla con formas planas.
 	var batch:=GalleryBatch.new()
-	var cell:=Vector2(0,512) if phase==2 else Vector2(768,512)
+	var cell: Vector2 = [Vector2(768, 0), Vector2(0, 512), Vector2(768, 512)][phase - 1]
 	var pillar:=minf(98.75,width*0.22)
 	var left:=pillar*0.5 if joined_left else pillar
 	var right:=pillar*0.5 if joined_right else pillar

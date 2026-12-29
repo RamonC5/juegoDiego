@@ -2,6 +2,7 @@ extends AnimatableBody2D
 ## W1 V4: madera viva. El pasajero se detecta por la colisión del pie, no por
 ## proximidad; Godot transporta al CharacterBody2D con el apoyo unilateral.
 const FINISH := preload("res://game/features/levels/biomes/forest_mechanism_finish.gd")
+const PAINT := preload("res://game/features/levels/biomes/forest_canopy_paint_v3.gd")
 var stage: ForestStage
 var mode: String = "pulso"
 var width := 190.0
@@ -143,7 +144,7 @@ func _draw() -> void:
 			var x:=clampf(position.x+side*30,left.x,right.x)
 			var f:float=(x-left.x)/(right.x-left.x)
 			var top:=to_local(Vector2(x,anchor.y+104*f*(1-f)))
-			var end:=Vector2(side*width*.31,5)
+			var end:=Vector2(side*width*.445,-width*.017)
 			FINISH.woven_tether(self,top,top.lerp(end,.55),end,16.0,Color("e3dcb3"),true)
 			FINISH.stamp(self,FINISH.KNOT,top-Vector2(12,9),24,Color("e6d9af"))
 	elif mode!="balance":
@@ -152,21 +153,10 @@ func _draw() -> void:
 		if mode=="presion" and is_instance_valid(partner) and rest_position.x<partner.rest_position.x:
 			var other:=to_local(partner.position)+Vector2(-partner.width*.34,9)
 			FINISH.woven_tether(self,Vector2(width*.37,12),Vector2((other.x+width*.37)*.5,130),other,18.0,Color("e3cd92"),true)
-	var art_width:=width/.73
-	var art_height:=art_width*FINISH.LIMB.get_height()/FINISH.LIMB.get_width()
-	if mode=="balance":
-		# Dos mitades con base hacia la horquilla; el contacto gira el mismo
-		# cuerpo que la ilustración, no una sombra o pivote imaginario.
-		var arm_width:=art_width*.59
-		var arm_height:=arm_width*FINISH.LIMB.get_height()/FINISH.LIMB.get_width()
-		for sign_x in [-1.0,1.0]:
-			draw_set_transform(Vector2.ZERO,0,Vector2(sign_x,1))
-			draw_texture_rect(FINISH.LIMB,Rect2(-arm_width*.17,-arm_height*FINISH.RIM,arm_width,arm_height),false)
-		draw_set_transform(Vector2.ZERO)
-		FINISH.stamp(self,FINISH.KNOT,Vector2(-17,-8),35,Color("e9e3be"))
-	else:
-		draw_texture_rect(FINISH.LIMB,Rect2(-width*.5-art_width*.22,-art_height*FINISH.RIM,art_width,art_height),false,
-			Color("f2e5b7") if mode=="pulso" else Color.WHITE)
-	if mode=="pulso" or mode=="presion":
-		var bud:Texture2D=preload("res://game/assets/textures/environments/bosque_esmeralda/mechanisms/canopy_bud_v003.webp")
-		FINISH.stamp(self,bud,Vector2(width*.18,-39),52,Color("e5efb9"))
+	# La silueta permite reconocer el mecanismo incluso en gris: arco vivo,
+	# barquilla con ojales, bellota de contrapeso o viga con muñón central.
+	match mode:
+		"pulso", "flexion": PAINT.deck(self, 0, width)
+		"guia": PAINT.deck(self, 1, width)
+		"presion": PAINT.deck(self, 2, width)
+		"balance": PAINT.deck(self, 3, width)

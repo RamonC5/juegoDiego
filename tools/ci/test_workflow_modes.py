@@ -1,9 +1,11 @@
-"""Static guarantee: automatic builds never run the gameplay test battery."""
+"""Static guarantee: only manual dispatch or an explicit art-branch marker runs the gameplay battery."""
 from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[2]
 MANUAL = "github.event_name == 'workflow_dispatch' && inputs.full_validation"
+ART_OPT_IN = "github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]')"
+FULL = f"(({MANUAL}) || ({ART_OPT_IN}))"
 FAST = {
     "Obtener el repositorio", "Preparar los directorios temporales", "Preparar Java 17",
     "Preparar las herramientas Android", "Descargar y comprobar Godot",
@@ -21,7 +23,7 @@ def main():
     assert re.search(r"full_validation:\n\s+description: .+\n\s+type: boolean\n\s+default: true",top)
     assert "&& '-validation' || ''" in top
     build, windows = jobs.split("\n  windows-biomas:", 1)
-    assert MANUAL in windows.split("runs-on:",1)[0], "Windows no puede arrancar con push"
+    assert FULL in windows.split("runs-on:",1)[0], "Windows no puede arrancar con push"
     steps = re.split(r"(?m)^      - name: ", build)[1:]
     names=set()
     manual=0
@@ -31,18 +33,23 @@ def main():
         condition=re.search(r"(?m)^        if: (.+)$",step)
         expression=condition.group(1) if condition else ""
         if name in FAST:
-            assert MANUAL not in expression, f"APK rápido pierde {name}"
+            assert MANUAL not in expression and ART_OPT_IN not in expression, f"APK rápido pierde {name}"
             assert "--script tools/tests/" not in step and "test_android_apk.py" not in step, f"Prueba de juego en {name}"
             if name == "Comprobar el arranque básico del juego empaquetado":
                 # Solo el smoke de carga del paquete ya exportado. No incluye partidas
                 # completas, suites de gameplay ni el emulador.
                 assert "--main-pack" in step and "test_packaged_level_boot.gd" in step
                 assert step.count("--script") == 1
+        elif name == "Resultado íntegro de la revisión de arte":
+            assert "always()" in expression and ART_OPT_IN in expression
+            assert 'v.get("outcome")' in step and "sys.exit(int(bool(failed or cancelled or absent)))" in step
         else:
-            assert MANUAL in expression, f"Prueba no manual: {name}"
+            assert FULL in expression, f"Prueba no solicitada explícitamente: {name}"
+            if "continue-on-error: true" not in step:
+                assert "continue-on-error:" in step and ART_OPT_IN in step and "id: art_check_" in step, name
             manual+=1
     assert FAST <= names and manual>=50
     assert "Instalar y jugar el APK ARM64 en Android" in names
-    print(f"MODOS CI: {len(FAST)} pasos de construcción/integridad, {manual} pasos de validación solo manual, Windows manual.")
+    print(f"MODOS CI: {len(FAST)} pasos de construcción/integridad, {manual} pasos de validación explícita, Windows explícito.")
 if __name__=="__main__":
     main()

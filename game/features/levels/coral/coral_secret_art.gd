@@ -95,7 +95,7 @@ func _draw() -> void:
 ## Todos los topes de colisión, excepto el bisel local del canto expuesto,
 ## siguen en las cotas históricas. Nunca se amplía un sólido ni se cierra
 ## un hueco. Los pisos abiertos pegados a otro suelo no se biselan allí.
-static func dress_platform(bank: ForestPlatform, entrance: Vector2, number: int) -> bool:
+static func dress_platform(bank: ForestPlatform, entrance: Vector2, number: int, sediment_light: ShaderMaterial = null) -> bool:
 	if not bank.visible or bank.dimensions.x < 40.0:
 		return false
 	var w: float = WIDTH[number - 1]
@@ -139,7 +139,44 @@ static func dress_platform(bank: ForestPlatform, entrance: Vector2, number: int)
 	front.material = _rock_material(size.y)
 	front.color = Color("e2d6c3") if bank.is_ground else Color("e4dcc7")
 	bank.add_child(front)
+	if sediment_light != null and bank.is_ground and (left_bank or right_bank):
+		_join_real_bank(bank,poly,left_bank,sediment_light)
 	return true
+
+
+## La caliza acababa a escuadra contra la arena aunque el suelo real no
+## cambia de cota (p. ej. 2-2, x28000). No tocar un talud/pared aislados.
+static func _join_real_bank(bank: ForestPlatform, outline: PackedVector2Array, exterior_left: bool, light: ShaderMaterial) -> void:
+	var seam := bank.position.x if exterior_left else bank.position.x + bank.dimensions.x
+	var neighbor := false
+	for node in bank.get_parent().get_children():
+		var other := node as ForestPlatform
+		if other == null or other == bank or not other.visible or not other.is_ground or other.sand_texture == null:
+			continue
+		if not is_equal_approx(other.position.y,bank.position.y):
+			continue
+		var edge := other.position.x + other.dimensions.x if exterior_left else other.position.x
+		if absf(edge - seam) < 0.01 and not other.has_meta(&"coral_secret_rock"):
+			neighbor = true
+			break
+	if not neighbor:
+		return
+	var width := minf(160.0,bank.dimensions.x)
+	var left := 0.0 if exterior_left else bank.dimensions.x - width
+	var right := left + width
+	var clip := PackedVector2Array([Vector2(left,-1.0),Vector2(right,-1.0),
+		Vector2(right,bank.dimensions.y+1.0),Vector2(left,bank.dimensions.y+1.0)])
+	for interior: PackedVector2Array in Geometry2D.intersect_polygons(outline,clip):
+		if interior.size() < 3:
+			continue
+		var veneer := Polygon2D.new()
+		veneer.name = "SedimentoDeContacto"
+		veneer.polygon = interior
+		var mat := light.duplicate() as ShaderMaterial
+		mat.set_shader_parameter("limestone_contact",Vector2(bank.to_global(Vector2(0 if exterior_left else bank.dimensions.x,0)).x,1.0 if exterior_left else -1.0))
+		veneer.material = mat
+		bank.add_child(veneer)
+		veneer.add_to_group(&"coral_v3_limestone_contact")
 
 
 static func _profile(size: Vector2, solid: bool, left_bank: bool, right_bank: bool,

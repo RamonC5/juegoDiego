@@ -55,6 +55,7 @@ static func install(stage:ForestStage,start_x:float,goal_x:float)->Dictionary:
 	var cursor:=start_x
 	var mural:=load("res://game/assets/textures/remaster/mural.webp") as Texture2D
 	var relief:=load(VIS.RELIEF_PATH) as Texture2D
+	var plate := GALLERY.ILLUSTRATION.load_phase(phase)
 	for c in definitions.size():
 		var plan:Array=definitions[c]
 		var span:=float(plan[1])
@@ -91,7 +92,7 @@ static func install(stage:ForestStage,start_x:float,goal_x:float)->Dictionary:
 			_bank(h,stage,Rect2(clear_x,600,end-clear_x,520),banks)
 		else:
 			_terraces(h,stage,x,end,y,600.0,_crest(phase,c,2),banks)
-		_gallery(stage,cursor,span,phase,c,plan[3],mural,relief)
+		_gallery(stage,cursor,span,phase,c,plan[3],mural,relief,plate)
 		if c in [1,3,4,5]:
 			var reward:=_reward(h,stage,banks,cursor,goal_x)
 			if reward.is_finite():
@@ -247,7 +248,7 @@ static func _paint_pier(art:Node2D,size:Vector2,depth:float)->void:
 		V2._pier(entries,x,size.y-5,depth,27.0,0.78)
 	V2._backstone_batch(art,entries)
 
-static func _gallery(stage:ForestStage,x:float,width:float,phase:int,c:int,styles:Array,mural:Texture2D,relief:Texture2D)->void:
+static func _gallery(stage:ForestStage,x:float,width:float,phase:int,c:int,styles:Array,mural:Texture2D,relief:Texture2D,plate:Texture2D)->void:
 	var n:=styles.size()
 	var w:=width/float(n)
 	for i in n:
@@ -256,9 +257,9 @@ static func _gallery(stage:ForestStage,x:float,width:float,phase:int,c:int,style
 		panel.position=Vector2(x+w*float(i),0)
 		panel.z_index=-6
 		stage.add_child(panel)
-		panel.draw.connect(_paint_gallery.bind(panel,w,phase,c*4+i,int(styles[i]),int(styles[i+1]) if i+1<n else GALLERY.COURTYARD,mural,relief,i==n-1 and c==6))
+		panel.draw.connect(_paint_gallery.bind(panel,w,phase,c*4+i,int(styles[i]),int(styles[i+1]) if i+1<n else GALLERY.COURTYARD,mural,relief,plate,i==n-1 and c==6))
 
-static func _paint_gallery(panel:Node2D,width:float,phase:int,index:int,style:int,next:int,mural:Texture2D,relief:Texture2D,last:bool)->void:
+static func _paint_gallery(panel:Node2D,width:float,phase:int,index:int,style:int,next:int,mural:Texture2D,relief:Texture2D,plate:Texture2D,last:bool)->void:
 	var ink:Color=[Color("c4ac9f"),Color("c29b82"),Color("9695ab")][phase-1]
 	# La pared del recinto continúa detrás de los fosos. Usar recortes
 	# del mismo relieve en escala fija, sin la ventana brillante bajo
@@ -278,7 +279,7 @@ static func _paint_gallery(panel:Node2D,width:float,phase:int,index:int,style:in
 	elif style in [GALLERY.WINDOW,GALLERY.BREACH]:
 		GALLERY.masked_window(panel,mural,width,ink.darkened(0.13),style==GALLERY.BREACH,index)
 	else:
-		GALLERY.chamber_recess(panel,mural,relief,width,ink,phase,index,false,next==GALLERY.CLOSED)
+		GALLERY.chamber_recess(panel, mural, plate, width, ink, phase, width, Vector2i(0, 1))
 
 static func _reward(h:GDScript,stage:ForestStage,banks:Array[Rect2],start:float,goal:float)->Vector2:
 	var candidates:Array[Rect2]=[]

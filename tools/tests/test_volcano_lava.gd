@@ -148,7 +148,7 @@ func _check_eruption_reach(field: Node2D, phase: int) -> void:
 		if not field.vents_open(pool):
 			continue
 		if pool.schedule.size() > 1:
-			_check_alternating_reach(field, pool)
+			_check_alternating_reach(field, pool, phase)
 			continue
 		var launch: float = pool.period - pool.offset
 		var apex: float = pool.velocity / field.GRAVITY
@@ -170,17 +170,21 @@ func _check_eruption_reach(field: Node2D, phase: int) -> void:
 			"8-%d: aviso y más de dos segundos de paso libre en x=%.0f" % [phase, pool.vent])
 
 
-func _check_alternating_reach(field: Node2D, pool: Dictionary) -> void:
+func _check_alternating_reach(field: Node2D, pool: Dictionary, phase: int) -> void:
 	var schedule: Array[Vector2] = pool.schedule
 	var y: float = field.surface(pool)
 	var apex: float = pool.velocity / field.GRAVITY
 	var reset_ok := true
 	for nozzle: Vector2 in schedule:
 		var top: Vector2 = field.ball_at(pool, nozzle.y + apex)
-		_check(top.is_finite() and is_equal_approx(top.x, nozzle.x) and top.y < y - 305.0,
-			"8-3: la boca alterna en x=%.0f mantiene el alcance y nace en su propia garganta" % nozzle.x)
+		# La altura mínima corresponde a la fase real, como en la boca simple.
+		# Además comprobar exactamente la subida configurada: no aceptar una trayectoria rebajada.
+		var minimum: float = [240.0, 270.0, 305.0][phase - 1]
+		_check(top.is_finite() and is_equal_approx(top.x, nozzle.x)
+			and y - top.y >= minimum and absf(y - top.y - float(pool.lift)) < 0.1,
+			"8-%d: la boca alterna en x=%.0f mantiene el alcance y nace en su propia garganta" % [phase, nozzle.x])
 		reset_ok = reset_ok and not field.ball_at(pool, nozzle.y - 0.02).is_finite()
 	_check(schedule.size() == 2 and reset_ok
 		and schedule[0].y + 2.0 * apex < schedule[1].y - field.WARNING
 		and schedule[1].y + 2.0 * apex < float(pool.cycle) + schedule[0].y - field.WARNING,
-		"8-3: las dos exhalaciones nunca solapan aviso, vuelo ni retorno")
+		"8-%d: las dos exhalaciones nunca solapan aviso, vuelo ni retorno" % phase)

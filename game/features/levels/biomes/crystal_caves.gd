@@ -219,9 +219,8 @@ func _draw_practice() -> void:
 	# Repetición gráfica, distinguible de triángulo/rombo/hexágono.
 	# Se trata de un grabado físico del atril, no un botón de pantalla.
 	var point := VIS.plate_mark_position(Vector2.ZERO, 34.0)
-	var post := PackedVector2Array([point + Vector2(-5, 6), point + Vector2(5, 6),
-		Vector2(point.x + 8, 0), Vector2(point.x - 8, 0)])
-	ART.facet(_practice_art, post, Rect2(point.x - 8, point.y + 6, 16, -point.y - 6), ART.AMETHYST, Color("8e79af"), Color("4d3e61"))
+	VIS.CRAFT.profile(_practice_art,Rect2(point+Vector2(-7,6),Vector2(14,-point.y-6)),VIS.CRAFT.POST,true)
+	VIS.CRAFT.cradle(_practice_art,point,40.0,hint_index>=0)
 	_practice_art.draw_arc(point, 11.0, -0.5, TAU - 0.75, 20, Color("261b36"), 4.8, true)
 	_practice_art.draw_arc(point, 11.0, -0.5, TAU - 0.75, 20, Color("f6e8d5"), 2.4, true)
 	var arrow := PackedVector2Array([point + Vector2(5,-12), point + Vector2(13,-6), point + Vector2(2,-4)])
@@ -233,19 +232,13 @@ func _draw_foundations() -> void:
 	# una pared/decorado opaco que simule bloquear el camino real.
 	for center in [LEARNING_SCORE + Vector2(0, 25), GEODE_SCORE + Vector2(0, 16)]:
 		var top: Vector2 = center
-		var pedestal := PackedVector2Array([top + Vector2(-9, 0), top + Vector2(10, 0),
-			Vector2(top.x + 14, 0), Vector2(top.x - 16, 0)])
-		ART.facet(_base_art, pedestal, Rect2(top.x - 16, top.y, 30, -top.y),
-			ART.AMETHYST, Color("706080"), Color("3b304a"))
-		ART.prop(_base_art, ART.QUARTZ, Vector2(top.x, -9), 28.0, Color("a598c4"))
+		# La veta tallada llega a la roca sin hacer de esas estelas una escalera.
+		VIS.CRAFT.profile(_base_art,Rect2(top-Vector2(12,0),Vector2(24,-top.y)),VIS.CRAFT.POST,true,Color("ab9abe"))
 	for note in _note_art.size():
 		var point := pad_point(note)
 		if point.y >= -1.0:
 			continue
-		var leg := PackedVector2Array([point + Vector2(-10, 17), point + Vector2(11, 17),
-			Vector2(point.x + 17, 0), Vector2(point.x - 18, 0)])
-		ART.facet(_base_art, leg, Rect2(point.x - 18, point.y + 17, 35, -point.y - 17),
-			ART.AMETHYST, Color("817197"), Color("43364f"))
+		VIS.CRAFT.profile(_base_art,Rect2(point+Vector2(-13,15),Vector2(26,-point.y-15)),VIS.CRAFT.POST,true,Color("bfafc9"))
 		# Solo una marca: la placa dibujada encima da la figura. No
 		# repetir el mismo glifo en el cuerpo y su vástago.
 		VIS.support(_base_art, Rect2(point - Vector2(PAD_HALF + 7, 0), Vector2(PAD_HALF * 2 + 14, 24)), -1)
@@ -453,6 +446,7 @@ func _draw() -> void:
 	# grande en el recorrido. Las figuras de repaso se iluminan en las
 	# propias placas, nunca un rayo ficticio atravesando un premio.
 	var symbol := sequence[mini(maxi(0, progress - 1), sequence.size() - 1)]
+	VIS.CRAFT.cradle(self,GEODE_SCORE,47.0,progress>0 or open)
 	VIS.mark(self, GEODE_SCORE, symbol, 15.0, progress > 0 or open, open, _wrong and _flash_seconds > 0.0)
 	if pulse_count > 0 and wave_age >= 0.0 and wave_age <= WAVE_SECONDS:
 		var origin := VIS.plate_mark_position(pad_point(wave_note), PAD_HALF)
@@ -465,14 +459,11 @@ func _draw() -> void:
 			var x := -CHAMBER_HALF if side < 0 else CHAMBER_HALF - 22.0
 			var top := 22.0 - height
 			var rect := Rect2(x, top, 22.0, height)
-			var face := PackedVector2Array([rect.position + Vector2(3, 0), Vector2(rect.end.x - 4, top),
-				Vector2(rect.end.x, top + minf(12.0, height)), rect.end, Vector2(x, rect.end.y)])
-			ART.facet(self, face, rect, ART.AMETHYST, Color("b8a2d9"), Color("493956"))
-			ART.prop(self, ART.QUARTZ, Vector2(x + 11, clampf(top + 14, top, 17)), 26.0, Color("d0c3e3"))
+			VIS.CRAFT.profile(self,rect,VIS.CRAFT.POST,true)
 		var width := (CHAMBER_HALF * 2.0 - 16.0) * factor
 		if width >= 1.0:
 			var roof := Rect2(-width * 0.5, -ROOF_HEIGHT, width, 24.0)
-			ART.slab(self, roof, ART.AMETHYST, Color("d4b8ef"))
+			VIS.CRAFT.profile(self,roof,VIS.CRAFT.LINTEL,false)
 		# Velo transparente no transitable dentro de la cámara; no se
 		# pinta una arista artificial al desaparecer el cuerpo.
 		var inside := Rect2(-CHAMBER_HALF + 22.0, -ROOF_HEIGHT + 24.0, (CHAMBER_HALF - 22.0) * 2.0, ROOF_HEIGHT - 24.0)

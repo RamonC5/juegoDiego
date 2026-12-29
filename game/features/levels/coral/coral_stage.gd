@@ -38,6 +38,7 @@ const CHANNELS := {
 		[46380.0, 47070.0, 53.0, 27.0], [47400.0, 48100.0, -62.0, -19.0]],
 }
 
+const SHELTER_ART := preload("res://game/features/levels/coral/coral_shelter_art.gd")
 const ENCOUNTERS := preload("res://game/features/levels/coral/coral_encounters.gd")
 const PREDATOR := preload("res://game/features/levels/coral/coral_predator.gd")
 const SHELL := preload("res://game/assets/textures/environments/costa_de_coral/concha_v002.webp")
@@ -109,11 +110,7 @@ func _ready() -> void:
 		var layout := ENCOUNTERS.build(self)
 		shelters.assign(layout.shelters)
 		for point in shelters:
-			var nook := Node2D.new()
-			nook.position = point
-			nook.z_index = -1
-			nook.draw.connect(_draw_shelter.bind(nook))
-			add_child(nook)
+			_add_shelter_art(point)
 		for spec in layout.hunters:
 			var hunter := PREDATOR.new()
 			add_child(hunter)
@@ -130,18 +127,11 @@ func sheltered(center: Vector2) -> bool:
 	return false
 
 
-func _draw_shelter(nook: Node2D) -> void:
-	# Dos conchas y un arco de burbujas, visible también sin distinguir el color.
-	for i in 25:
-		var theta := lerpf(0.82 * PI, 2.18 * PI, i / 24.0)
-		var bubble := Vector2(90.0 * cos(theta), 82.0 * sin(theta))
-		var radius := 3.2 + 1.8 * cos(i * 2.3)
-		nook.draw_circle(bubble, radius + 1.6, Color("315b7370"))
-		nook.draw_arc(bubble, radius, 0, TAU, 12, Color("beffef"), 1.7, true)
-		nook.draw_circle(bubble - Vector2.ONE * radius * 0.4, 1.2, Color.WHITE)
-	for side in [-1, 1]:
-		nook.draw_texture_rect(SHELL, Rect2(side * 67 - 18, 38, 36, 36), false)
-
+func _add_shelter_art(point: Vector2) -> void:
+	var nook := SHELTER_ART.new()
+	nook.position = point
+	nook.z_index = -1
+	add_child(nook)
 
 
 func _install_route_dynamics() -> void:
