@@ -78,9 +78,9 @@ static func _wave(boss: CampaignBoss, r: Rect2) -> void:
 	match id:
 		"calderon":
 			if r.size.y < 25.0:
-				for i in 6:
-					var p := float(i) / 5.0
-					var at := r.position + Vector2(10 + p * 87.0, 9 + sin(p * 8.0 + age * 10) * 3.0)
+				for i in 42:
+					var p := float(i) / 41.0
+					var at := r.position + Vector2(10 + p * (r.size.x - 20), 9 + sin(p * 8.0 + age * 10) * 3.0)
 					PAINT.stamp(boss, PAINT.STEAM, at, 29, Color("fff0dc"))
 			else:
 				var at := Vector2(r.get_center().x, r.end.y - 22.0)

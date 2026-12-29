@@ -141,6 +141,8 @@ func drive(world: int) -> void:
 			"corridor":
 				jump = true
 				goal = 666
+			"return":
+				goal = 508
 			"pillars":
 				goal = [827, 384, 546][boss.closed]
 			"cool":

@@ -84,7 +84,7 @@ func tick(delta: float) -> void:
 			loaded_charge = minf(0.7, loaded_charge + delta) if on_left else 0.0
 	elif boss.phase == 1 and (boss.shielded or on_left):
 		angle = -0.16
-	elif boss.phase == 2 and boss.task == "corridor":
+	elif boss.phase == 2 and boss.task in ["corridor","return"]:
 		angle = -0.12
 	elif boss.phase == 3:
 		angle = -0.04 * (3 - boss.closed)
@@ -181,6 +181,11 @@ func _lava() -> void:
 			var t := absf(boss.elapsed / 0.45 - 1.0)
 			PAINT.stamp(self, PAINT.FIRE, shield.lerp(Vector2(962, 535), t), 62)
 	elif boss.phase == 2:
+		if boss.task == "return":
+			ART.slab(self, Rect2(440, 592, 208, 8), ART.GLACIER)
+			for i in 4:
+				var p := fmod(i / 4.0 + clock, 1.0)
+				PAINT.stamp(self, PAINT.DASH, Vector2(647 - p * 145, 569), 34)
 		_stamp("valve", Vector2(boss.VALVE_X, 581), Vector2(45, 45))
 	elif boss.phase == 3:
 		for i in 3:

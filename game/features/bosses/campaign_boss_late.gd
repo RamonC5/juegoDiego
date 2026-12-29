@@ -91,8 +91,17 @@ func _retry_shot() -> void:
 	_notice("retry", "Esquiva la marca para volver a lanzar")
 
 
+func actor_cue() -> String:
+	if state == State.ATTACK and (task in ["bait", "weight", "shield", "corridor", "return", "cool", "lever", "latch"]
+			or (task == "wave" and _art_id == "alisol" and (phase == 2 or traveling_x <= 405))):
+		return "idle"
+	return super.actor_cue()
+
+
 func _step(delta: float) -> void:
 	elements.tick(delta)
+	if state == State.DEFEATED and _art_id == "manglon":
+		actor.position = Vector2(594, 600) - position
 	if state not in [State.WARNING, State.ATTACK]:
 		return
 	if state == State.WARNING:
@@ -124,6 +133,10 @@ func _strike() -> void:
 	actor.position = Vector2((focal_x - position.x) * t, -sin(PI * t) * 145)
 	if elapsed >= 0.3 and elapsed < 0.58:
 		_damage()
+	if elapsed >= 0.58 and elapsed < 0.87 and task != "tail":
+		var retreat := smoothstep(0.58, 0.87, elapsed)
+		actor.position = Vector2((focal_x - position.x) * (1.0 - retreat), -sin(retreat * PI) * 90)
+		return
 	if elapsed < 0.58:
 		return
 	if task == "tail" and _baited and not struck:
@@ -193,6 +206,7 @@ func _trap() -> void:
 		"latch":
 			if not hero.is_on_floor():
 				_airborne = true
+			actor.position = Vector2(594, 604 + 12 * sin(elapsed * 12) * float(not reduced_motion and elapsed >= 3.3 * assistance())) - position
 			if _airborne and trapping and hero.is_on_floor() and absf(hero.position.y - 404) < 8 and absf(hero.position.x - 236) < 74:
 				_solve()
 			elif elapsed >= 4.5 * assistance():
@@ -232,7 +246,7 @@ func _flight(delta: float) -> void:
 	if lift_started and absf(p.x - 320) < 79:
 		_lift(332, delta)
 		hint = "Sal a la derecha por el aro"
-	if lift_started and not passed and absf(p.x - CROSSING.x) < 53 and absf(p.y - 47 - CROSSING.y) < 89:
+	if lift_started and not passed and hero.velocity.x > 0 and absf(p.x - CROSSING.x) < 53 and absf(p.y - 47 - CROSSING.y) < 89:
 		passed = true
 		_success()
 		if phase == 1:

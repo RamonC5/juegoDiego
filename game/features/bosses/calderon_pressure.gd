@@ -81,12 +81,16 @@ func _forge(_delta: float) -> void:
 			if jumped and p.x <= 700 and p.y < 574 and hero.velocity.y > 0:
 				entered = true
 			if entered and hero.is_on_floor() and p.y > 593 and absf(p.x - VALVE_X) < 38:
-				_solve()
+				_success()
+				_work("return", "Cruza por debajo del puente hacia la izquierda")
 			elif jumped and hero.is_on_floor():
 				jumped = false
 				entered = false
 				_miss()
 				hint = "Desde la derecha, aterriza junto al borde del puente"
+		"return":
+			if p.x < 538 and p.y > 588 and hero.is_on_floor():
+				_solve()
 		"pillars":
 			_damage()
 			if elapsed > 0.95:
