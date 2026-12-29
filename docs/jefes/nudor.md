@@ -6,33 +6,16 @@ Jefe del Bosque Esmeralda, ID `nudor`. Integrado en 0.15.0 como encuentro poster
 
 Roble corpulento de corteza, raíces y musgo, rostro ceñudo, manos grandes y bellota dorada protegida por placas del pecho. [Ficha e imágenes](../../art/characters/nudor/ficha.md). Claro de 1280 px con suelo continuo y extremos cerrados, sin barrancos ni esbirros. Diego entra en (250,600); Nudor espera en (1010,600). Piñas renovables en (310,574) y (760,574). El zoom adapta el claro completo al ancho de pantalla.
 
-## Ciclo de combate
+## El nudo del bosque
 
-| Acción | Aviso | Ataque y evasión | Recuperación |
-| --- | --- | --- | --- |
-| Manotazo de raíces | Brazo elevado y raíces en el suelo durante 1,6 s. Posición fijada al empezar el aviso. | Zona de 170 × 120 px durante 0,48 s. Apartarse de la marca. | Pecho abierto durante 3,5 s. |
-| Barrido | Retira el brazo durante 1,6 s, sin daño. | Raíz de 160 × 55 px por el suelo a 440 px/s. Saltar sobre ella. | Pecho abierto durante 3,5 s. |
+La entrada dura 3 s y se puede omitir. Diego debe saltar el barrido anunciado durante 1,6 s. La raíz avanza a 440 px/s a ras de suelo con 55 px de altura. Al pasar por encima, la horquilla derecha (x756) permite atraer la raíz de Nudor. Al pisarla se fija la grieta. El jugador tiene 1,6 s para alejarse lateralmente al menos 105 px. La raíz alcanza 120 px en 0,19 s, deja de atacar al cabo de 0,6 s y se queda atrapada solo si Diego esquivó el golpe.
 
-Presentación de 1,8 s sin daño. Primero manotazo y después barrido; los ciclos alternan con los mismos avisos, sin acelerar ni solaparse. Forma, postura y movimiento comunican el peligro sin rótulos ni sonido obligatorio. Ayuda completa en pausa. Son parámetros iniciales implementados, con dificultad humana pendiente de medición.
+La bellota admite un único lanzamiento válido iniciado durante la apertura de 5,6 s. Una piña desde el puesto derecho basta. No hay daño por contacto, pisotón u objeto sostenido. Al fallar el tiro se conserva el anclaje y basta repetir el barrido. Dos fallos del mismo tramo amplían el plazo un 30 %. Las tres piñas básicas reaparecen en 1,6 s al perderlas y los premios por hojas siguen siendo opcionales.
 
-## Daño y munición
+Al soltar el cierre queda pendiente la horquilla de x372. Atraer la raíz y apartarse libera la liana de x586. Si lleva un objeto, Diego lo suelta al acercarse. El contacto de las manos activa el péndulo de campaña al saltar. El impulso hacia la derecha debe llevar a Diego a cruzar x686 con la liana agarrada. Un salto suelto o colgarse sin impulsar no activa el nudo. La lluvia de bellotas y el desenlace duran 1,9 s. Saltarlos o esperar emite una sola victoria.
 
-Cinco impactos, uno por apertura. **Solo recibe daño de objetos lanzados válidos en la bellota durante la apertura**. Rechaza pisotones, contacto, objetos libres/sostenidos, tiros lentos o caducados y golpes a raíces. No tiene sensor `StompTarget`. Cada objeto lleva `launch_serial`: un lanzamiento ya aceptado no vuelve a dañar en otra ventana, pero recoger y lanzar el mismo objeto permite otro impacto.
+## Recuperación y comprobación
 
-Saltar y lanzar permite alcanzar el pecho. La ventana da tiempo para preparar el tiro. El barrido de `ThrowableObject` entrega el impacto antes de asentar/romper el objeto; la protección consume el tiro sin quitar salud. Ambas piñas se reponen a los tres segundos o al salir del claro; perderlas no agota el combate.
+La pausa congela el péndulo y los peligros. El reintento reinicia las dos raíces, el péndulo, la munición y la fase dentro de la arena. El progreso de campaña y el equipo se conservan.
 
-El quinto impacto detiene todo daño y emite victoria una sola vez; Diego celebra. No hay premio nuevo ni requisito de cristales, hojas, secreto o ropa. El resultado separado del jefe no sustituye el de 1-3.
-
-## Composición y recuperación
-
-- `game/boot/forest_boss.tscn` y `forest_boss.gd` reutilizan UI, controles, música, colección y guardado de `main.gd` mediante `_create_stage()`.
-- `ForestBossStage` compone suelo, piñas y Nudor, sin llaves ni faroles adicionales. Los tres faroles pertenecen a 1-3. La entrada sirve de reintento local del encuentro.
-- `game/features/bosses/nudor.gd` define espera, entrada, avisos, manotazo, barrido, apertura, daño y derrota. Morir congela el combate; reintentar limpia salud, relojes, pose, avisos y piñas. Salir o reiniciar libera la escena; no guarda fase.
-- `NudorVisual` articula dos poses de `game/assets/textures/characters/nudor/poses_v001.png`: hombros, muñecas y raíces, fundido de apertura, reacción y descenso de derrota. No son hojas completas de fotogramas por acción.
-- `progress.json` conserva esquema 1. El selector verifica las tres aventuras incluso ante un registro aislado de 1-3. Colección/equipo persistentes, sin autoloads ni cambios en IDs previos.
-
-## Evidencia y límites
-
-`test_nudor.gd` comprueba contratos, contacto desde arriba, evasión/daño, pausa, muerte durante ambos ataques, munición y cinco impactos aéreos físicos desde la mano. [Informe](../pruebas/bosque-1-3-nudor.md).
-
-Pendientes: Compatibility y revisión del ciclo, dispositivos físicos y dificultad infantil. El PNG conserva alfa residual tenue en márgenes y no pasa el comprobador estricto; el shader lo descarta y se midieron los márgenes visibles. No se declara arte listo para producción sin revisión gráfica.
+La prueba `tools/tests/test_nudor.gd` verifica el selector, el perfil, la pausa, un reintento y el recorrido sin recolocaciones, inmunidad artificial ni activación directa de mecanismos. La ruta ganadora utiliza controles de movimiento, salto y recogida. No acredita mediciones de dificultad infantil ni rendimiento en dispositivo.
