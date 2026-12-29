@@ -23,6 +23,15 @@ func setup(boss: Node, world: int, track: LevelMusic) -> void:
 	music = track
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	max_lines_visible = 2
+	horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var plate := StyleBoxFlat.new()
+	plate.bg_color = Color("102538ec")
+	plate.set_corner_radius_all(18)
+	plate.content_margin_left = 12
+	plate.content_margin_right = 12
+	add_theme_stylebox_override("normal",plate)
 	add_theme_font_size_override("font_size", 20)
 	add_theme_color_override("font_color", Color("fff5d5"))
 	voice.process_mode = Node.PROCESS_MODE_PAUSABLE

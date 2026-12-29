@@ -19,7 +19,7 @@ func _ready() -> void:
 	var world := int(level_definition.world_id.get_slice("_",1))
 	_hud_title.text = level_definition.subtitle.get_slice(",",0)
 	_boss_label = PHASE_HUD.new()
-	_hud_title.get_parent().add_child(_boss_label)
+	_ui.add_child(_boss_label)
 	_boss_label.setup((stage as CampaignBossStage).boss,world,_music)
 	var guide := Label.new()
 	guide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -28,6 +28,15 @@ func _ready() -> void:
 	box.add_child(guide)
 	box.move_child(guide,0)
 	_layout_hud()
+
+
+func _layout_hud() -> void:
+	super._layout_hud()
+	if is_instance_valid(_objective):
+		_objective.hide()
+	if is_instance_valid(_boss_label):
+		_boss_label.size = Vector2(minf(820.0, _top_panel.size.x), 48.0)
+		_boss_label.position = Vector2(_top_panel.position.x + (_top_panel.size.x - _boss_label.size.x) / 2.0, _top_panel.position.y + 76.0)
 
 
 func _process(delta: float) -> void:

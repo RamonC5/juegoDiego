@@ -433,3 +433,7 @@ el daño, la trayectoria comprometida, los refugios ni el rearme.
 | Volcán de Obsidiana | [Calderas y hornos](dinamicas/volcan_expansion_v4.json) | [Fundición y lava](specs/gameplay/08-volcan-expansion-v4.md) |
 
 Las fichas distinguen estado y evidencia. El objetivo temporal es de referencia y requiere medida con controles reales; los ocho jefes y los secretos aprobados no se modifican.
+
+## Guardianes por objetivos · diciembre de 2026
+
+Esta revisión reemplaza las aperturas automáticas y la victoria por agotamiento de salud descritas en el historial. La arena decide el objetivo. BossRhythm rechaza lanzamientos anteriores a la apertura y cierra el paso a impactos duplicados. Un tiro válido libera el cierre intermedio. El desenlace se activa con el escenario y conserva la señal de victoria, los identificadores y el progreso. Coral V9 alterna plataformas y agua. GuardianActor presenta las poses y GuardianHUD muestra una instrucción y la fase accesible. Ver [pruebas y estado](REMASTER_JEFES_PROGRESS.md).

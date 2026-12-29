@@ -34,7 +34,7 @@ var _press_time := 0.0
 var _props: Dictionary[String,Texture2D] = {}
 
 
-func prepare_arena(arena: CampaignBossStage) -> void:
+func prepare_arena(arena: CampaignStage) -> void:
 	var names: Array
 	match _art_id:
 		"escaral":

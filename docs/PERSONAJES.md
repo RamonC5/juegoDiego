@@ -203,3 +203,15 @@ y puede comerse a malvados normales sin alterar colisiones al crecer.
 | [Morena](../art/characters/coral_eel/ficha.md) | `coral_eel` | Asoma la cabeza y abre las fauces | [Morena verde moteada con cresta violeta](../game/assets/textures/characters/coral_eel/idle_v001.png) |
 | [Medusa](../art/characters/coral_jelly/ficha.md) | `coral_jelly` | Ensancha la campana | [Medusa rosa con manchas turquesa y tentáculos ondulados](../game/assets/textures/characters/coral_jelly/idle_v001.png) |
 | [Tiburón](../art/characters/coral_shark/ficha.md) | `coral_shark` | Baja el morro y amplía el coletazo | [Tiburón índigo con rayas coral y cola turquesa](../game/assets/textures/characters/coral_shark/idle_v001.png) |
+
+## Guardianes · poses de fase
+
+Las cuatro celdas de cada fila corresponden a reposo, apertura, cambio físico y desenlace. La animación de ataque emplea además las articulaciones de GuardianAction.
+![Poses de nudor](../game/assets/textures/characters/nudor/acting_v002.png)
+![Poses de corazan](../game/assets/textures/characters/corazan/acting_v002.png)
+![Poses de escaral](../game/assets/textures/characters/escaral/acting_v002.png)
+![Poses de ventisquin](../game/assets/textures/characters/ventisquin/acting_v002.png)
+![Poses de amatista](../game/assets/textures/characters/amatista/acting_v002.png)
+![Poses de manglon](../game/assets/textures/characters/manglon/acting_v002.png)
+![Poses de alisol](../game/assets/textures/characters/alisol/acting_v002.png)
+![Poses de calderon](../game/assets/textures/characters/calderon/acting_v002.png)

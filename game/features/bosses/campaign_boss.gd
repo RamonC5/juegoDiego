@@ -194,7 +194,7 @@ func objective_hint() -> String:
 	return hint
 
 
-func prepare_arena(_stage: CampaignBossStage) -> void:
+func prepare_arena(_stage: CampaignStage) -> void:
 	pass
 
 

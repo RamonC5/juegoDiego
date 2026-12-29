@@ -19,7 +19,7 @@ var _charged := false
 var _baited := false
 
 
-func prepare_arena(arena: CampaignBossStage) -> void:
+func prepare_arena(arena: CampaignStage) -> void:
 	process_physics_priority = -5
 	elements = ELEMENTS.new()
 	elements.boss = self

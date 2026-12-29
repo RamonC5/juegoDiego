@@ -13,7 +13,7 @@ var entered := false
 var _previous_x := 0.0
 
 
-func prepare_arena(arena: CampaignBossStage) -> void:
+func prepare_arena(arena: CampaignStage) -> void:
 	super.prepare_arena(arena)
 	tuti = TUTI.new()
 	tuti.position = Vector2(1140, 326)
