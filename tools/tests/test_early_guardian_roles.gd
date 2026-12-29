@@ -80,78 +80,37 @@ func _coral() -> void:
 
 
 func _ruins() -> void:
-	var arena := stage as CampaignBossStage
-	var boss: RULES = arena.boss
-	hero.respawn(Vector2(465.0, 600.0))
-	hero.invulnerability = 99
-	for t in 250:
-		if boss.state == CampaignBoss.State.WARNING:
-			break
-		await step(1)
-	check(boss.attack == "strike" and boss.state == CampaignBoss.State.WARNING, "Escaral: primer haz avisa en la ruta real")
-	await step(8)
-	var before := boss.focal_x
-	hero.controls.full_jump = false
-	hero.controls.set_virtual_action(&"jump", true)
-	await step(5)
-	hero.controls.set_virtual_action(&"jump", false)
-	for t in 43:
-		if boss.reflection_active:
-			break
-		await step(1)
-	check(boss.reflection_active and boss.reflection_plate == 0 and not is_equal_approx(before, boss.focal_x), "Un salto real desvía el haz al aterrizar sobre el pedal")
-	var redirect := boss.focal_x
-	await step(28)
-	check(is_equal_approx(redirect, boss.focal_x) and boss._opening_time() > 5.4, "El haz desviado no sigue a Diego y la abertura mejora")
-	arena.respawn_player()
-	check(not boss.reflection_active and boss.reflection_plate == -1, "Reintento rearma el espejo")
-
-	hero.respawn(Vector2(702.0, 600.0))
-	hero.invulnerability = 99
-	main.settings.classic_touch = true
-	main.settings.legacy_touch_zones = true
-	main.settings.left_handed = true
-	main.settings.show_touch = true
-	main.touch.refresh()
-	for t in 250:
-		if boss.state == CampaignBoss.State.WARNING:
-			break
-		await step(1)
-	var down := InputEventScreenTouch.new()
-	down.index = 3
-	down.position = Vector2(335, 420)
-	down.pressed = true
-	root.push_input(down, true)
-	var drag := InputEventScreenDrag.new()
-	drag.index = down.index
-	drag.position = down.position + Vector2(0, 70)
-	root.push_input(drag, true)
-	await step(6)
-	check(hero.crouching and not boss.reflection_active, "Agacharse distingue un roce breve de una alineación")
-	await step(12)
-	check(boss.reflection_active and boss.reflection_plate == 1 and boss.focal_x == 192.0,
-		"Escaral: el gesto clásico invertido de la pirámide desvía el otro espejo")
-	var up := InputEventScreenTouch.new()
-	up.index = down.index
-	up.position = drag.position
-	root.push_input(up, true)
+	var boss: RULES = (stage as CampaignBossStage).boss
+	await walk_to(350)
+	await step(175)
+	check(boss.attack == "strike" and boss.orientation == [0,0], "Cruzar un pedal a pie no lo activa")
+	hero.controls.request_tap_jump(false)
+	await step(66)
+	check(boss.orientation == [1,0] and boss.ray[-1] == RULES.SEAL, "Un solo giro por aterrizaje. El rayo converge en el cerrojo")
+	await step(15)
+	check(boss.orientation[0] == 1, "El peso sostenido no repite el giro")
+	hero.controls.request_tap_jump(false)
+	await step(57)
+	check(boss.orientation[0] == 0 and boss.ray[-1] != RULES.SEAL, "Un aterrizaje nuevo permite corregir el espejo")
+	stage.respawn_player()
+	check(boss.orientation == [0,0] and boss.ray.is_empty(), "El reintento restaura los dos pedales")
 
 
 func _ice() -> void:
-	var arena := stage as CampaignBossStage
-	var boss: RULES = arena.boss
-	hero.respawn(Vector2(385, 600))
-	hero.invulnerability = 99.0
+	var boss: RULES = (stage as CampaignBossStage).boss
+	await step(185)
 	hero.controls.automatic_run = true
-	await step(6)
 	hero.controls.set_virtual_axis(1)
-	await step(22)
+	for i in 130:
+		if hero.position.x > 412:
+			break
+		await step(1)
 	hero.controls.set_virtual_axis(0)
 	var release := hero.position.x
 	await step(20)
 	check(hero.ice_rink_active and hero.position.x > release + 35.0 and not hero.crouching,
-		"Ventisquín: suelta la dirección y el hielo conserva el impulso sin agachar a Diego")
-	await step(145)
-	check(not hero.ice_rink_active and hero.position.x >= 725.0 and absf(hero.velocity.x) < 10.0,
-		"Ventisquín: fuera del hielo, la nieve recupera el frenado")
-	check(boss != null and arena.checkpoint_positions().is_empty(), "La arena no añade otro guardado")
+		"Ventisquín: soltar la dirección conserva el impulso sin agachar a Diego")
+	await step(140)
+	check(not hero.ice_rink_active and hero.position.x >= 689.0 and absf(hero.velocity.x) < 10.0,
+		"Ventisquín: la nieve recupera el frenado")
+	check(boss != null and stage.checkpoint_positions().is_empty(), "La arena no añade otro guardado")
