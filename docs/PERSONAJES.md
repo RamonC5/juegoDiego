@@ -12,6 +12,8 @@ Catálogo del **protagonista Diego y los malvados** de Juego Diego.
 
 **Contraste cromático V9 (25/12):** la fauna de las ocho mundos usa paletas de material por criatura sobre sus raster originales. Las fichas y referencias de autoría conservan identidad, forma y colores originales; [dirección de color, variantes y pruebas en escena](specs/gameplay/fauna-contraste-ritmo-v9.md). No se modifica la galería histórica ni la apariencia de los guardianes.
 
+**Nimbón** (`nimbon`, variante jugable de `paracaidita` en Islas del Cielo): semilla de nube con cinco láminas propias y articulaciones, tres tallas, preparación, caída con peso y recuperación. [Ficha y concepto](../art/characters/nimbon/ficha.md) · [poses](../art/characters/nimbon/poses_v001.png). Mantiene las 3/4/5 familias de Cielo y la Paracaidita original.
+
 **Campaña 0.24.0:** [40 malvados exclusivos, cinco por mundo](FAUNA_DE_LOS_OCHO_MUNDOS.md).
 Los diez antiguos se conservan como material histórico, en el visor y en sus pistas de prueba;
 las aventuras publicadas usan solo la fauna exclusiva de su mundo.

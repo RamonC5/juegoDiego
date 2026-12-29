@@ -2,7 +2,7 @@ extends "res://game/features/player/swim_rig.gd"
 ## W7: visual articulation of the *same painted Diego*. The existing SwimRig
 ## remains unchanged in Coral, legacy gliding and Alisol. The load sockets
 ## and brakes are derived from the exact mesh vertices, not world physics.
-const FABRIC := preload("res://game/features/levels/biomes/mechanism_material.gd")
+const SEAT_ART := preload("res://game/assets/textures/environments/islas_del_cielo/paraglider_seat_v001.webp")
 const SEAT_SHADE := Color("51463d")
 const WEBBING := Color("866444")
 const WEBBING_LIGHT := Color("d5b889")
@@ -52,20 +52,14 @@ func load_socket(index: int) -> Vector2:
 
 
 func _draw() -> void:
-	# Rear textile seat under the hips; existing illustrated canvas material
-	# is mapped across the sling. It does not replace the required new wing.
+	# Original padded textile sling, behind the actual hip mesh. Uniform
+	# scale and a stable root; drawn straps continue to the load sockets.
 	var left := load_positions[0]
 	var right := load_positions[1]
-	var back := _local(Vector2(284.0, 369.0))
-	var base := _local(Vector2(299.0, 440.0))
-	var under := _local(Vector2(389.0, 453.0))
-	var fore := _local(Vector2(416.0, 416.0))
-	var seat := PackedVector2Array([back, left, right, fore, under, base])
-	var area := Rect2(back, Vector2.ZERO)
-	for point in seat:
-		area = area.expand(point)
-	FABRIC.facet(self, seat, area, FABRIC.SAILCLOTH, Color("ab8c6e"), SEAT_SHADE)
-	draw_polyline(PackedVector2Array([back, base, under, fore]), SEAT_SHADE, 2.5, true)
+	var start := _local(Vector2(257.0, 340.0))
+	var width := _local(Vector2(417.0, 340.0)).distance_to(start)
+	var size := SEAT_ART.get_size() * width / SEAT_ART.get_width()
+	draw_texture_rect(SEAT_ART, Rect2(start, size), false)
 	_draw_arm(_arms[1], true, true)
 	_strip(FAR_LEG, FAR_HIP, FAR_KNEE, FAR_ANKLE, _legs[1], false, true)
 	_strip(NEAR_LEG, NEAR_HIP, NEAR_KNEE, NEAR_ANKLE, _legs[0])

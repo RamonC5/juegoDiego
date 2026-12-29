@@ -9,6 +9,10 @@ const VERTICAL_PREVIEW_SPEED := 640.0
 # acelerar, saltar ni cambiar de mecanismo.
 const FLIGHT_FIELD_HEIGHT := 660.0
 const MIN_FLIGHT_ZOOM := 0.82
+# The current 640×360 HUD is 112 logical pixels high (V4). A Nimbón
+# grande on its actual 160 px descent bank cannot fit with .82 and the
+# same top/feet margins. Only the compact field gets a fixed 6% expansion.
+const MIN_FLIGHT_COMPACT_ZOOM := 0.77
 
 var _sky_camera_preview: PREVIEW
 var _sky_vertical := 0.0
@@ -46,7 +50,8 @@ func _update_camera(delta: float) -> void:
 		super._update_camera(delta)
 		return
 	var viewport_size := get_viewport_rect().size
-	var scale := clampf(viewport_size.y / FLIGHT_FIELD_HEIGHT, MIN_FLIGHT_ZOOM, 1.0)
+	var floor_zoom := MIN_FLIGHT_COMPACT_ZOOM if viewport_size.y <= 400.0 else MIN_FLIGHT_ZOOM
+	var scale := clampf(viewport_size.y / FLIGHT_FIELD_HEIGHT, floor_zoom, 1.0)
 	var half := viewport_size * 0.5 / scale
 	if half != _sky_last_half:
 		_camera.zoom = Vector2.ONE * scale

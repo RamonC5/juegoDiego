@@ -1,0 +1,7 @@
+id: nimbon
+nombre: Nimbón
+mundo: world_07
+familia_logica: paracaidita
+rol: variante de caída de las tres aventuras del cielo
+objetivo: semilla de nube diferenciada; tres tallas, membranas articuladas, cinco poses originales; colisiones y estados existentes
+referencia: docs/specs/gameplay/07-cielo-islas-nube-v8.md

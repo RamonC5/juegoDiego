@@ -149,3 +149,7 @@ Crear un conjunto original y versionado exclusivo de Cielo: vela inflada con alf
 ## 9. Revisión V9 aprobada (24/12/2026, 14:52 CET)
 
 [Maniobras, corrientes multidireccionales, rutas alternativas y daño efectivo](07-cielo-maniobras-rutas-v9.md). Sustituye el contrato de navegación exclusivamente vertical u horizontal recta y amplía la aceptación de combate y rutas. Se mantienen los objetivos, IDs, arte y física de soporte existentes; el 60/40 es referencia flexible según elección del jugador. Ramón autoriza su implementación directa en main.
+
+## 27/12 · Candidato de arte original
+
+Se produjeron y se integraron tres materiales de roca/vegetación con tres bancos de niebla diferenciados, Nimbón con cinco poses originales y articulación, vela ram-air y asiento de arnés ilustrados. Se conservan las mecánicas V9 y V2/V4. La revisión de pantalla compacta recupera el encuadre del Nimbón grande tras el HUD de progreso V4 mediante escala fija 0,77 (solo hasta 400 px lógicos). Se compila como candidata independiente, pendiente de evaluación visual de Ramón y móvil físico; no implica merge ni altera los recursos aprobados de portada B. [Comparativas, procedencia y ensayos](../../pruebas/cielo-v8-final/RESULTADOS.md).

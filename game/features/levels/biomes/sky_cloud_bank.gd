@@ -5,7 +5,16 @@ extends ForestPlatform
 ## Solo las tres aventuras de Cielo instancian este componente.
 
 const GEAR_ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
-const LIGHT := [Color("e5faf3"), Color("f5f4e4"), Color("d9e8f4")]
+const CELESTE_ART := [
+	preload("res://game/assets/textures/environments/islas_del_cielo/celeste_chapter_1_v001.webp"),
+	preload("res://game/assets/textures/environments/islas_del_cielo/celeste_chapter_2_v001.webp"),
+	preload("res://game/assets/textures/environments/islas_del_cielo/celeste_chapter_3_v001.webp"),
+]
+const CLOUDS := [
+	preload("res://game/assets/textures/environments/islas_del_cielo/cloud_bank_1_v001.webp"),
+	preload("res://game/assets/textures/environments/islas_del_cielo/cloud_bank_2_v001.webp"),
+	preload("res://game/assets/textures/environments/islas_del_cielo/cloud_bank_3_v001.webp"),
+]
 const DEEP := [Color("578598"), Color("678393"), Color("566b91")]
 
 var chapter := 1
@@ -16,6 +25,10 @@ var rock_face := PackedVector2Array()
 
 
 func _ready() -> void:
+	# Both the main banks and the long, independently authored forks
+	# instantiate this component. Material selection belongs here.
+	biome_terrain = CELESTE_ART[chapter - 1]
+	biome_cell = Rect2(Vector2.ZERO, biome_terrain.get_size())
 	super._ready()
 	if not is_ground:
 		# La cota de apoyo real permanece horizontal. El collider
@@ -57,6 +70,15 @@ func _draw() -> void:
 	if rock_face.is_empty() or biome_terrain == null:
 		super._draw()
 		return
+	# Haze at the *lower* rock edge only, behind terrain and actors. Soft
+	# translucent outline, much lower than the collision crown; never a
+	# fake landing platform. Not attached to the camera or toggled on entry.
+	if is_ground and dimensions.x >= 420.0 and dimensions.y >= 120.0:
+		var mist: Texture2D = CLOUDS[chapter - 1]
+		var width := minf(dimensions.x * 1.19, 860.0)
+		var size := mist.get_size() * width / mist.get_width()
+		draw_texture_rect(mist, Rect2(Vector2((dimensions.x - width) * 0.5,
+			dimensions.y - size.y * 0.56), size), false, Color(1, 1, 1, 0.43))
 	if tether_floor > dimensions.y + 14.0:
 		_paint_tethers()
 	_paint_raster()
@@ -72,12 +94,12 @@ func _draw() -> void:
 
 
 func _paint_raster() -> void:
-	# La imagen usada es el atlas ilustrado de caliza/vegetación 0.45.
+	# Tres ilustraciones originales de caliza celeste con raíces y filones.
 	# Cada segmento toma la sección original a escala uniforme. Recortar
 	# contra rock_face evita estiramientos en extremos/bisel y conserva
 	# textura real tanto sobre suelo ancho como sobre un banco pequeño.
 	var source := biome_cell.grow(-1.5)
-	var scale := 1.05 if is_ground else 0.70
+	var scale := 0.67 if is_ground else 0.40
 	var tile_width := source.size.x * scale
 	var cap_height := source.size.y * scale
 	var row_depth := source.size.y * 0.68 * scale
@@ -87,8 +109,8 @@ func _paint_raster() -> void:
 	while y < dimensions.y - 0.001:
 		var step := cap_height if row == 0 else row_depth
 		var second := minf(dimensions.y, y + step)
-		var upper_v := 0.0 if row == 0 else (1.0 if row % 2 == 1 else 0.32)
-		var goal_v := 1.0 if row == 0 or row % 2 == 0 else 0.32
+		var upper_v := 0.0 if row == 0 else 0.32
+		var goal_v := 1.0
 		var x := 0.0
 		while x < dimensions.x - 0.001:
 			var first := (position.x + x) / tile_width
@@ -112,7 +134,7 @@ func _paint_raster() -> void:
 					uv.append((source.position + Vector2(uu, vv) * source.size) / pixel_size)
 					# Modelar el canto sin interferir con otras siluetas.
 					var level := smoothstep(25.0, maxf(44.0, dimensions.y), vertex.y)
-					var tint: Color = LIGHT[chapter - 1].lerp(DEEP[chapter - 1], level * 0.75)
+					var tint: Color = Color.WHITE.lerp(DEEP[chapter - 1], level * 0.38)
 					var side := 0.95 + 0.05 * cos((position.x + vertex.x) * 0.012)
 					colors.append(tint.darkened(1.0 - side))
 				draw_polygon(face, colors, uv, biome_terrain)
