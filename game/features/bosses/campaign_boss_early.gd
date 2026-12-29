@@ -2,6 +2,8 @@ extends CampaignBoss
 ## Las tres pruebas usan apoyos físicos. Los dibujos solo leen el estado.
 const PAINT := preload("res://game/core/components/painted_fx.gd")
 const STONE := preload("res://game/features/levels/biomes/mechanism_material.gd")
+const GROUND := preload("res://game/features/bosses/early_guardian_ground.gd")
+const ICE_ART := preload("res://game/features/levels/biomes/ice_surface_art.gd")
 const LIGHT := Color("ffe6a4")
 const INK := Color("292035df")
 const FROST := Color("bde6f3")
@@ -9,7 +11,8 @@ const MIRRORS := [Vector2(350,338),Vector2(651,300)]
 const SEAL := Vector2(518,192)
 const SUN_LEDGE := Rect2(456,518,121,34)
 const ICE_LEDGE := Rect2(403,509,164,40)
-const ICE_REGION := Rect2(361,582,328,26)
+const ICE_REGION := Rect2(361,582,328,72)
+const ECHO_REFUGES := [Rect2(390,494,61,24), Rect2(599,478,61,24)]
 const RIGHT_BANK := Rect2(689,582,184,26)
 const LEFT_BANK := Rect2(194,582,167,26)
 const ECHO_BEAT := 60.0 / 156.0
@@ -32,9 +35,16 @@ var _last_note := -1
 var _last_press := -1
 var _press_time := 0.0
 var _props: Dictionary[String,Texture2D] = {}
+var terrain: GROUND
+var _mirror_angles: Array[float] = [0.0,0.0]
+var _echo_variant := 0
+var _pillar_origin := 0
 
 
 func prepare_arena(arena: CampaignStage) -> void:
+	terrain = GROUND.new()
+	terrain.configure(_art_id)
+	arena.add_child(terrain)
 	var names: Array
 	match _art_id:
 		"escaral":
@@ -44,6 +54,8 @@ func prepare_arena(arena: CampaignStage) -> void:
 			arena._add_platform(ICE_LEDGE,false)
 			names = ["snow","flag"]
 		"amatista":
+			for refuge: Rect2 in ECHO_REFUGES:
+				arena._add_platform(refuge,false)
 			names = FIGURES
 	for key in names:
 		var path := "res://game/assets/textures/guardians/%s.png" % key
@@ -59,6 +71,9 @@ func _reset_arena() -> void:
 	if is_instance_valid(hero):
 		hero.ice_rink_active = false
 	orientation.fill(0)
+	_mirror_angles.fill(0.0)
+	_echo_variant = 0
+	_pillar_origin = 0
 	ray.clear()
 	sequence.clear()
 	answered = 0
@@ -89,6 +104,7 @@ func _phase_start() -> void:
 			answered = 0
 			sequence.clear()
 			if phase == 1:
+				_pillar_origin = posmod(attempt-1,ECHO_PADS.size())
 				_warn_move("pillars","Busca un hueco fuera de las tres columnas")
 			else:
 				focal_x = hero.position.x
@@ -107,15 +123,45 @@ func _retry_shot() -> void:
 	_warn_move("retry","Esquiva la marca y vuelve a lanzar")
 
 
+func actor_cue() -> String:
+	# La cueva escucha y responde sin amagar un ataque inexistente.
+	if _art_id == "amatista" and state == State.WARNING:
+		if attack == "answer":
+			return "idle"
+		if attack == "listen":
+			return "idle"
+	return super.actor_cue()
+
+
+func _ground_height(x: float) -> float:
+	return terrain.surface(x).x if is_instance_valid(terrain) else 600.0
+
+
+func _ice_actor_follow(x: float) -> void:
+	actor.position = Vector2(x-global_position.x,_ground_height(x)-global_position.y)
+
+
 func _step(delta: float) -> void:
 	var ground := hero.is_on_floor()
 	_landed = ground and not _last_ground
 	_last_ground = ground
 	_press_time = maxf(0,_press_time-delta)
-	if _art_id == "ventisquin":
-		hero.ice_rink_active = ground and ICE_REGION.has_point(hero.position) and not hero.celebrating
+	if _art_id == "escaral":
+		for i in 2:
+			var target := 1.0 if orientation[i] > 0 else 0.0
+			_mirror_angles[i] = target if reduced_motion else move_toward(_mirror_angles[i],target,delta*3.25)
+	elif _art_id == "ventisquin":
+		var slope := terrain.surface(hero.position.x) if is_instance_valid(terrain) else Vector2(600,0)
+		hero.ice_rink_active = ground and ICE_REGION.has_point(hero.position) \
+			and absf(hero.position.y-slope.x) <= 8.0 and not hero.celebrating
+		if hero.ice_rink_active and slope.y*hero.velocity.x > 0.0:
+			# La gravedad sobre la pendiente añade impulso; no empuja al
+			# jugador en el aire ni le roba el control en la nieve.
+			var impulse := absf(slope.y)*hero.tuning.gravity*delta*0.68
+			var speed := absf(hero.velocity.x)
+			hero.velocity.x = signf(hero.velocity.x)*maxf(speed,minf(550.0,speed+impulse))
 		if state == State.INTRO:
-			actor.position.x = -740*smoothstep(0.0,2.8,elapsed)
+			_ice_actor_follow(global_position.x-740*smoothstep(0.0,2.8,elapsed))
 	if state not in [State.WARNING,State.ATTACK]:
 		return
 	if attack == "retry":
@@ -225,7 +271,7 @@ func _start_slide() -> void:
 	_jumped = false
 	_perched = false
 	traveling_x = 246 if phase == 1 else 986
-	actor.position.x = traveling_x-global_position.x
+	_ice_actor_follow(traveling_x)
 	actor.scale.x = -1 if phase == 1 else 1
 	secondary = false
 	_warn_move("slide","Cruza el hielo hacia la nieve derecha" if phase == 1 else "Toma impulso hacia la nieve izquierda")
@@ -277,7 +323,7 @@ func _ice_step(delta: float) -> void:
 					_enter(State.ATTACK)
 				return
 			traveling_x = move_toward(traveling_x,travel_end_x(),550*delta)
-			actor.position.x = traveling_x-global_position.x
+			_ice_actor_follow(traveling_x)
 			_damage()
 			if traveling_x == travel_end_x():
 				if _jumped and not _hit and (phase == 1 or _perched):
@@ -290,13 +336,13 @@ func _ice_step(delta: float) -> void:
 					_warn_move("return","Repite la carrera desde la nieve opuesta")
 		"return":
 			traveling_x = move_toward(traveling_x,246 if phase == 1 else 986,delta*486)
-			actor.position.x = traveling_x-global_position.x
+			_ice_actor_follow(traveling_x)
 			if elapsed > 1.6:
 				_start_slide()
 
 
 func travel_end_x() -> float:
-	return 986 if phase == 1 else 246
+	return 986 if phase == 1 else 315
 
 
 func _echo_step() -> void:
@@ -343,7 +389,12 @@ func _echo_step() -> void:
 			return
 		_success()
 		_last_note = -1
-		sequence.assign([0,1] if phase == 1 else [2,0,1])
+		# Cambiar la frase al reintentar, sin azar por fotograma. El
+		# primer intento enseña dos notas y la fase final añade una.
+		var variants: Array = [[0,1],[1,2],[2,0],[1,0],[2,1],[0,2]] if phase == 1 else \
+			[[2,0,1],[1,2,0],[0,2,1],[1,0,2],[2,1,0],[0,1,2]]
+		_echo_variant = posmod(attempt-1 + (0 if phase == 1 or focal_x < 600.0 else 1),variants.size())
+		sequence.assign(variants[_echo_variant])
 		_warn_move("listen","Recuerda las figuras de la bóveda")
 
 
@@ -360,11 +411,22 @@ func _take_hit() -> void:
 func _damage() -> void:
 	if _hit:
 		return
-	var body := Rect2(hero.position-Vector2(16,83),Vector2(32,83))
+	var shape := hero.body_collision.shape as CapsuleShape2D
+	var middle := hero.body_collision.global_position
+	var radius := shape.radius
+	var extent := maxf(0.0,shape.height*0.5-radius)
 	for area in attack_boxes():
-		if area.intersects(body):
+		# Distancia mínima entre el segmento central de la cápsula
+		# (agachada/erguida real) y el rectángulo del golpe.
+		if _capsule_intersects_rect(middle,radius,extent,area):
 			_take_hit()
 			return
+
+
+static func _capsule_intersects_rect(middle: Vector2, radius: float, extent: float, area: Rect2) -> bool:
+	var dx := maxf(maxf(area.position.x-middle.x,middle.x-area.end.x),0.0)
+	var dy := maxf(maxf(area.position.y-(middle.y+extent),(middle.y-extent)-area.end.y),0.0)
+	return Vector2(dx,dy).length_squared() <= radius*radius
 
 
 func attack_boxes() -> Array[Rect2]:
@@ -372,8 +434,8 @@ func attack_boxes() -> Array[Rect2]:
 	if state not in [State.WARNING,State.ATTACK]:
 		return result
 	match attack:
-		"wave": result.append(Rect2(traveling_x-34,558,68,42))
-		"charge": result.append(Rect2(traveling_x-40,530,80,68))
+		"wave": result.append(Rect2(traveling_x-34,_ground_height(traveling_x)-42,68,42))
+		"charge": result.append(Rect2(traveling_x-40,_ground_height(traveling_x)-70,80,68))
 		"gust": result.append(Rect2(54,474,618,126))
 		"retry": result.append(Rect2(focal_x-64,489,128,111))
 		"dive":
@@ -381,7 +443,8 @@ func attack_boxes() -> Array[Rect2]:
 				result.append(Rect2(focal_x-65,495,130,105))
 		"pillars":
 			for i in 3:
-				if state == State.WARNING or floori(elapsed/ECHO_BEAT) == i:
+				var pulse := floori(elapsed/ECHO_BEAT)
+				if state == State.WARNING or (pulse < ECHO_PADS.size() and posmod(pulse+_pillar_origin,ECHO_PADS.size()) == i):
 					result.append(Rect2(ECHO_PADS[i]-56,455,112,145))
 	return result
 
@@ -389,8 +452,10 @@ func attack_boxes() -> Array[Rect2]:
 func _prop(key: String, at: Vector2, dimensions: Vector2, angle := 0.0, tint := Color.WHITE) -> void:
 	if not _props.has(key):
 		return
+	var source_size := _props[key].get_size()
+	var fitted := source_size*minf(dimensions.x/source_size.x,dimensions.y/source_size.y)
 	draw_set_transform(to_local(at),angle)
-	draw_texture_rect(_props[key],Rect2(-dimensions*0.5,dimensions),false,tint)
+	draw_texture_rect(_props[key],Rect2(-fitted*0.5,fitted),false,tint)
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -425,7 +490,8 @@ func _draw() -> void:
 		var b := bounds.end
 		if attack == "charge" or attack == "wave":
 			if state == State.WARNING:
-				_guide(Vector2(traveling_x,561),Vector2(travel_end_x() if attack == "charge" else 115.0,561),LIGHT)
+				var exit_x := travel_end_x() if attack == "charge" else 115.0
+				_guide_surface(traveling_x,exit_x,LIGHT)
 			else:
 				PAINT.stamp(self,PAINT.SHARDS if attack == "charge" else PAINT.FIRE,to_local(bounds.get_center()),74.0)
 			continue
@@ -447,12 +513,14 @@ func _draw_sun() -> void:
 		var mirror: Vector2 = MIRRORS[i]
 		var turned := orientation[i] > 0 or demo
 		var press := (i == _last_press and _press_time > 0) or (demo and elapsed < 1.5)
-		_prop("pedal",Vector2(mirror.x,593 if press else 585),Vector2(108,20 if press else 35))
-		_prop("mirror",mirror+Vector2(0,18),Vector2(105,115),0.36 if turned else -0.36)
-		var shift := 0.0 if reduced_motion else sin(elapsed*3)*16
-		PAINT.stamp(self,PAINT.STAR,to_local(mirror+Vector2(shift,-4)),23)
+		_draw_mirror_assembly(i,1.0 if demo else _mirror_angles[i],press)
+		_draw_pedal(mirror.x,press)
+		# La incidencia es el punto exacto en que los segmentos del haz
+		# encuentran la superficie: nunca una chispa que flote junto a ella.
+		PAINT.stamp(self,PAINT.STAR,to_local(mirror),15.0 if reduced_motion else 15.0+2.0*sin(elapsed*3))
 		if misses >= 2 and not turned:
 			PAINT.stamp(self,PAINT.RING,to_local(Vector2(mirror.x,577)),110)
+	_draw_solar_seal()
 	for i in 2:
 		var lit := demo or (i < phase and orientation[i] == 1) or (phase == 1 and i == 1)
 		STONE.prop(self,STONE.SCARAB,to_local(SEAL+Vector2((i*2-1)*(14 if lit else 42),0)),42,LIGHT if lit else Color("9396a4"))
@@ -467,13 +535,11 @@ func _draw_sun() -> void:
 func _draw_track() -> void:
 	for bank in [LEFT_BANK,RIGHT_BANK]:
 		var center: float = bank.get_center().x
-		_prop("snow",Vector2(center,597),Vector2(195,44))
-		_prop("flag",Vector2(center-64,554),Vector2(47,83))
-	var rink := Rect2(to_local(Vector2(361,597)),Vector2(328,17))
-	STONE.slab(self,rink,STONE.GLACIER,FROST)
-	for i in 12:
-		var pos := to_local(Vector2(385+i*25,598))
-		draw_line(pos,pos+Vector2(-13,10),Color("589acb"),2,true)
+		_prop("flag",Vector2(center-64,568),Vector2(66,64))
+	# El cuerpo físico de hielo pinta el valle; las orillas de nieve
+	# tienen borde firme y las marcas de frenado siguen el apoyo real.
+	for bank in [LEFT_BANK,RIGHT_BANK]:
+		ICE_ART.powder(self,Rect2(to_local(Vector2(bank.position.x,600)),Vector2(bank.size.x,23)))
 	if state == State.INTRO or attack == "slide":
 		var left := Vector2(258,558)
 		var right := Vector2(771,558)
@@ -493,7 +559,10 @@ func _draw_echo() -> void:
 		var active := (intro and i == floori(elapsed)%3) or (current >= 0 and current < sequence.size() and sequence[current] == i)
 		var pulse := 1.0 if active else sin(PI*_press_time/0.36) if pressed else 0.0
 		var strength := pulse if not reduced_motion else 0.0
-		STONE.slab(self,Rect2(to_local(pos+Vector2(-60,11+(6 if pressed else 0))),Vector2(120,18)),STONE.AMETHYST,Color("cc98e6"))
+		# El resonador se empotra en su losa enrasada. La proyección
+		# superior de cada figura indica el eco, no una plataforma.
+		STONE.slab(self,Rect2(to_local(pos+Vector2(-60,27+(3 if pressed else 0))),Vector2(120,18)),STONE.AMETHYST,Color("cc98e6"))
+		STONE.slab(self,Rect2(to_local(pos+Vector2(-13,15)),Vector2(26,12)),STONE.IRON,Color("b89bcd"))
 		if active or (misses >= 2 and attack == "answer" and answered < sequence.size() and sequence[answered] == i):
 			PAINT.stamp(self,PAINT.RING,to_local(pos),96)
 		_prop(FIGURES[i],pos-Vector2(0,16*strength if i == 0 else 0),
@@ -505,3 +574,95 @@ func _draw_echo() -> void:
 		_prop(FIGURES[sequence[i]],point,Vector2.ONE*53,0.0,Color.WHITE if i >= answered else Color("a3d8b8"))
 		if i < answered:
 			PAINT.stamp(self,PAINT.STAR,to_local(point+Vector2(18,18)),28)
+
+
+func _mirror_rotation(index: int, turned: bool) -> float:
+	var middle: Vector2 = MIRRORS[index]
+	var origin: Vector2 = global_position+Vector2(-30,-74) if index == 0 else MIRRORS[0]
+	var destination: Vector2
+	if index == 0:
+		destination = (SEAL if phase == 1 else MIRRORS[1]) if turned else Vector2(190,596)
+	else:
+		destination = SEAL if turned else Vector2(818,596)
+	# El eje del disco biseca físicamente los rayos incidente/reflejado.
+	# La elipse pintada se inclinaba 0,59 radianes en su origen.
+	var normal := ((middle-origin).normalized()-(destination-middle).normalized()).normalized()
+	return fposmod(normal.orthogonal().angle()-0.59+PI*0.5,PI)-PI*0.5
+
+
+func _guide_surface(x0: float, x1: float, color: Color) -> void:
+	var segments := maxi(1,ceili(absf(x1-x0)/58.0))
+	for i in segments:
+		var a := lerpf(x0,x1,float(i)/segments)
+		var b := lerpf(x0,x1,float(i+1)/segments)
+		_guide(Vector2(a,_ground_height(a)-39.0),Vector2(b,_ground_height(b)-39.0),color)
+
+
+func _draw_mirror_assembly(index: int, turn: float, pressed: bool) -> void:
+	var mirror: Vector2 = MIRRORS[index]
+	# El pilar detrás del recorrido une el espejo con el pedal. El eje
+	# jamás gira con la peana; un contrapeso sube al abatir el pedal.
+	var x := mirror.x
+	var trunnion := mirror + Vector2(0,39)
+	var foot := Vector2(x,595)
+	var stone_top := trunnion.y+11.0
+	# Sillares pequeños mantienen la escala de la piedra del templo.
+	# Cada junta está pintada en el pilar, no es un travesaño pisable.
+	var rows := maxi(1,ceili((foot.y-stone_top)/32.0))
+	for row in rows:
+		var t0 := float(row)/rows
+		var t1 := float(row+1)/rows
+		var ya := lerpf(stone_top,foot.y,t0)
+		var yb := lerpf(stone_top,foot.y,t1)
+		var wa := lerpf(18.0,28.0,t0)
+		var wb := lerpf(18.0,28.0,t1)
+		var bounds := Rect2(to_local(Vector2(x-wb,ya)),Vector2(2*wb,yb-ya))
+		var block := PackedVector2Array([to_local(Vector2(x-wa,ya)),to_local(Vector2(x+wa,ya)),
+			to_local(Vector2(x+wb,yb)),to_local(Vector2(x-wb,yb))])
+		STONE.sandstone(self,block,bounds,0.13+float(row%3)*0.14,Color("e1c4a2"),Color("9c7d57"))
+		draw_line(to_local(Vector2(x-wb+1,yb-1)),to_local(Vector2(x+wb-1,yb-1)),Color("6d4b37"),1.7,true)
+	STONE.slab(self,Rect2(to_local(Vector2(x-24,stone_top)),Vector2(48,17)),STONE.BRONZE,Color("cdb19b"))
+	STONE.slab(self,Rect2(to_local(foot-Vector2(34,12)),Vector2(68,12)),STONE.BRONZE,Color("a68d76"))
+	var weight := Vector2(x+34,foot.y-65-43*turn-8*float(pressed))
+	var pulley := trunnion+Vector2(29,13)
+	# Cable en tensión y peso con materiales ya pintados por bioma.
+	draw_line(to_local(pulley),to_local(weight),Color("3c2829"),5.5,true)
+	draw_line(to_local(pulley),to_local(weight),Color("dfbc87"),2.1,true)
+	STONE.prop(self,STONE.PULLEY,to_local(pulley),28,Color("c4ae8c"))
+	STONE.prop(self,STONE.WEIGHT,to_local(weight+Vector2(0,12)),36,Color("cabb9d"))
+	STONE.slab(self,Rect2(to_local(mirror+Vector2(-10,6)),Vector2(20,37)),STONE.BRONZE,Color("e1c18b"))
+	if _props.has("mirror"):
+		# Solo la cara pintada rota sobre su fulcro, con el centro
+		# óptico exactamente en el punto de incidencia de _trace.
+		draw_set_transform(to_local(mirror),lerp_angle(_mirror_rotation(index,false),_mirror_rotation(index,true),turn))
+		draw_texture_rect_region(_props["mirror"],Rect2(-53,-47,106,108),Rect2(0,0,215,217))
+		draw_set_transform(Vector2.ZERO)
+	STONE.rivet(self,to_local(trunnion),7,Color("ad824d"))
+
+
+func _draw_pedal(x: float, pressed: bool) -> void:
+	# La placa está enrasada con el suelo y baja dentro de su bastidor.
+	# El emblema pintado conserva la perspectiva original; no se aplasta
+	# la ilustración del mecanismo para fingir una superficie.
+	var tread := to_local(Vector2(x-53.0,600.0+3.0*float(pressed)))
+	STONE.slab(self,Rect2(tread,Vector2(106.0,12.0)),STONE.BRONZE,Color("d4bb93"))
+	draw_line(tread,tread+Vector2(106,0),Color("ffefbf"),2.4,true)
+	_prop("pedal",Vector2(x,570),Vector2(56,48),0.0,Color("f1d7b6"))
+	for corner in [-45.0,45.0]:
+		STONE.rivet(self,to_local(Vector2(x+corner,609)),3.0,Color("b19a79"))
+
+
+func _draw_solar_seal() -> void:
+	# El sello es una placa ritual fijada al dintel del patio por tirantes.
+	# Sus dos mitades comparten el eje al que llega el haz físico.
+	var at := to_local(SEAL)
+	for side in [-1.0,1.0]:
+		var pin := at+Vector2(side*53,-24)
+		draw_line(pin,pin-Vector2(0,60),Color("5c4436"),8.0,true)
+		draw_line(pin+Vector2(-1,0),pin+Vector2(-1,-60),Color("d3bd8f"),2.2,true)
+	var panel := Rect2(at-Vector2(72,28),Vector2(144,56))
+	STONE.slab(self,panel,STONE.BRONZE,Color("876e50"))
+	STONE.slab(self,panel.grow(-6),STONE.IRON,Color("b49a7e"))
+	for x in [-62.0,62.0]:
+		for y in [-18.0,18.0]:
+			STONE.rivet(self,at+Vector2(x,y),3.0,Color("c49f63"))

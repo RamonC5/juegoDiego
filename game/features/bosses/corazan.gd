@@ -17,6 +17,9 @@ const LANE_RIGHT := 1222.0
 const CHARGE_END_X := 183.0
 const CHARGE_HALF_HEIGHT := 52.0
 const WAVE_HALF_HEIGHT := 38.0
+const WAVE_HALF_WIDTH := 32.0
+# Un movimiento real de al menos media zancada: no basta cambiar la pose.
+const EVADE_DISPLACEMENT := 24.0
 const BODY_CENTER_OFFSET := Vector2(0.0, -76.0)
 const HERO_CENTER_OFFSET := Vector2(0.0, -60.0)
 const SWIM_HALF_LENGTH := 36.0
@@ -47,6 +50,7 @@ var wave_x: float
 var bell_beats: int
 var breakwaters: Array[Rect2] = []
 var actor := preload("res://game/features/bosses/guardian_actor.gd").new()
+var _weak := CollisionShape2D.new()
 var reduced_motion := false
 var phase := 1
 var misses := 0
@@ -63,6 +67,13 @@ var _bell_audio: AudioStreamPlayer
 var flanked := false
 var _wake_distance := 0.0
 var _previous_swim_center := Vector2.ZERO
+var _wave_origin := Vector2.ZERO
+var _wave_contact := false
+var _wave_intent := false
+var _wave_countered := false
+var _wave_crossed := false
+var _wave_failed := false
+var _wave_failures := 0
 
 
 func _ready() -> void:
@@ -71,14 +82,15 @@ func _ready() -> void:
 	_dock = global_position
 	collision_layer = 64
 	collision_mask = 0
-	var collider := CollisionShape2D.new()
 	var shape := RectangleShape2D.new()
 	shape.size = Vector2(68, 68)
-	collider.shape = shape
-	collider.position = BODY_CENTER_OFFSET
-	add_child(collider)
+	_weak.shape = shape
+	add_child(_weak)
 	add_child(actor)
 	actor.setup("corazan")
+	# El cierre físico sigue la joya visible del atlas, independiente de
+	# la franja de presión (BODY_CENTER_OFFSET sigue siendo la pinza).
+	_weak.position = actor.position + actor.weak_point_local()
 	_intake = load("res://game/assets/textures/guardians/intake.png")
 	_rotor = load("res://game/assets/textures/guardians/rotor.png")
 	_bell_audio = AudioStreamPlayer.new()
@@ -100,6 +112,12 @@ func reset_encounter() -> void:
 	lane_y = _dock.y + BODY_CENTER_OFFSET.y
 	global_position = _dock
 	_attack_hit = false
+	_wave_contact = false
+	_wave_intent = false
+	_wave_countered = false
+	_wave_crossed = false
+	_wave_failed = false
+	_wave_failures = 0
 	rhythm.reset()
 	_wave_from_right = true
 	_bell_audio.stop()
@@ -137,7 +155,17 @@ func _enter(next: State) -> void:
 		_attack_hit = false
 	if state == State.BELL_WARNING:
 		bell_beats = 0
-		_wave_from_right = combat_phase() == 1 or cycle % 2 == 0
+		_wave_origin = hero.global_position if is_instance_valid(hero) else Vector2.ZERO
+		_wave_contact = false
+		_wave_intent = false
+		_wave_countered = false
+		_wave_crossed = false
+		# En la segunda fase puede venir de ambos lados: nace en el
+		# extremo más lejano para dar margen de reacción. Un reintento
+		# conserva el sentido anunciado, sin sorprender al jugador.
+		if not _wave_failed:
+			_wave_from_right = combat_phase() == 1 or not is_instance_valid(hero) \
+				or hero.global_position.x < (LANE_LEFT + LANE_RIGHT) * 0.5
 		wave_x = LANE_RIGHT if _wave_from_right else LANE_LEFT
 	if state == State.CLAW:
 		_wake_distance = 0.0
@@ -157,11 +185,11 @@ func opening_hit_limit() -> int:
 
 
 func pearl_position() -> Vector2:
-	return global_position + BODY_CENTER_OFFSET
+	return _weak.global_position
 
 
 func _warning_time() -> float:
-	return warning_seconds * (1.3 if misses >= 2 else 1.0)
+	return warning_seconds * (1.3 if maxi(misses, _wave_failures) >= 2 else 1.0)
 
 
 func _charge_time() -> float:
@@ -176,8 +204,19 @@ func _next_attack() -> void:
 func _finish_attack() -> void:
 	if state == State.CLAW:
 		_enter(State.BELL_WARNING)
-	else:
+	elif _wave_crossed and _wave_countered and not _wave_contact:
+		_wave_failed = false
+		_wave_failures = 0
+		cue_played.emit("success")
 		_enter(State.RETURN if valve_latched else State.VALVE)
+	else:
+		# La rueda sigue bloqueada: si el frente tocó la cápsula, la
+		# invulnerabilidad de un golpe anterior no sustituye la maniobra.
+		# Se repite sólo la ola (no la pinza, ni la rueda ya accionada).
+		_wave_failures += 1
+		_wave_failed = true
+		cue_played.emit("error")
+		_enter(State.BELL_WARNING)
 
 
 func skip_sequence() -> void:
@@ -192,7 +231,10 @@ func objective_hint() -> String:
 	match state:
 		State.INTRO: return "Bucea hasta la bomba y vuelve a la roca de tiro"
 		State.CLAW_WARNING, State.CLAW: return "¡Salta la pinza!" if _surface_attack else "Cambia de profundidad"
-		State.BELL_WARNING, State.WAVE: return "¡Salta la ola!" if _surface_attack else "Busca el remanso tras la roca"
+		State.BELL_WARNING, State.WAVE:
+			if _wave_failed:
+				return "Otra ola · salta o bucea" if _surface_attack else "Otra ola · cambia de profundidad o usa la roca"
+			return "¡Salta la ola o bucea!" if _surface_attack else "Cambia de profundidad o usa el remanso"
 		State.VALVE: return "Bucea y usa Acción en la bomba %d" % phase
 		State.RETURN: return "Emerge con un salto en la roca de la derecha"
 		State.OPEN: return "Lanza a la perla desde la roca"
@@ -261,7 +303,14 @@ func receive_thrown_hit(object: ThrowableObject) -> void:
 	if state != State.OPEN or not valve_latched or not is_instance_valid(object) \
 			or not object.can_cause_thrown_damage() or object._thrown_wet:
 		return
-	if not is_instance_valid(hero) or hero.dead or phase != 1 or object.global_position.distance_to(pearl_position()) > 44.0 + object.definition.collision_radius:
+	if not is_instance_valid(hero) or hero.dead or phase != 1:
+		return
+	# El contacto válido es el volumen físico de la perla. Medir a la
+	# esquina real de su rectángulo, no a otro círculo más pequeño que
+	# rechazaba piñas que ya habían contactado con el cierre visible.
+	var half := (_weak.shape as RectangleShape2D).size * 0.5
+	var separation := ((object.global_position-pearl_position()).abs()-half).max(Vector2.ZERO)
+	if separation.length() > object.definition.collision_radius + 1.5:
 		return
 	if not rhythm.accept_throw(object, 1):
 		return
@@ -288,7 +337,8 @@ func attack_bounds() -> Rect2:
 	if state == State.CLAW and elapsed < _charge_time():
 		return Rect2(global_position.x - 66.0, lane_y - CHARGE_HALF_HEIGHT, 122.0, 2.0 * CHARGE_HALF_HEIGHT)
 	if state == State.WAVE:
-		return Rect2(wave_x - 32.0, lane_y - WAVE_HALF_HEIGHT, 64.0, 2.0 * WAVE_HALF_HEIGHT)
+		return Rect2(wave_x - WAVE_HALF_WIDTH, lane_y - WAVE_HALF_HEIGHT,
+			2.0 * WAVE_HALF_WIDTH, 2.0 * WAVE_HALF_HEIGHT)
 	return Rect2()
 
 
@@ -318,6 +368,7 @@ func _physics_process(delta: float) -> void:
 				if elapsed >= active + CHARGE_RETURN:
 					_finish_attack()
 		State.BELL_WARNING:
+			_observe_wave_intent()
 			var count: int = 0 if elapsed < 0.24 else (1 if elapsed < 0.90 else 2)
 			if count > bell_beats:
 				bell_beats = count
@@ -325,8 +376,13 @@ func _physics_process(delta: float) -> void:
 			if elapsed >= _warning_time() + 0.42:
 				_enter(State.WAVE)
 		State.WAVE:
+			_observe_wave_intent()
 			var end := LANE_LEFT if _wave_from_right else LANE_RIGHT
-			wave_x = move_toward(wave_x, end, delta * (478.0 if combat_phase() == 2 else 422.0))
+			var previous := wave_x
+			wave_x = move_toward(wave_x, end, delta * wave_speed())
+			# El último paso de la cresta también es físico; evaluar el
+			# barrido antes de cambiar de estado.
+			_observe_wave(previous)
 			if is_equal_approx(wave_x, end):
 				_finish_attack()
 		State.VALVE:
@@ -353,24 +409,109 @@ func _physics_process(delta: float) -> void:
 			if elapsed >= 2.0:
 				skip_sequence()
 	var threat := attack_bounds()
-	if threat.has_area() and not _attack_hit:
-		var center := hero.body_collision.global_position
-		var capsule := hero.body_collision.shape as CapsuleShape2D
-		# La cápsula se comprueba tanto en aire como en agua: saltar salva
-		# si los pies rebasan la cresta, no por una inmunidad de estado.
-		var half := Vector2(capsule.radius, capsule.height * 0.5)
-		if is_instance_valid(hero.swim_water) and hero.swim_rig.visible:
-			# Hereda la orientación dibujada del nadador. No castigar unas
-			# piernas que ya están horizontales como si siguiera de pie.
-			center = hero.global_position + HERO_CENTER_OFFSET
-			var axis := hero.facing_node.transform.basis_xform(Vector2.UP).normalized().abs()
-			half = axis * SWIM_HALF_LENGTH + Vector2(axis.y, axis.x) * SWIM_HALF_WIDTH
-		var hurtbox := Rect2(center - half, 2.0 * half)
-		var covered := not _surface_attack and state == State.WAVE and is_in_breakwater_lee(center)
-		if not covered and threat.intersects(hurtbox):
+	if state == State.CLAW and threat.has_area() and not _attack_hit:
+		if _touches_hero(threat):
 			_attack_hit = hero.take_damage(threat.get_center())
-	actor.perform(CUES[state], phase, elapsed, reduced_motion, state in [State.BELL_WARNING, State.WAVE, State.SUCTION])
+	var pattern := ""
+	match state:
+		State.CLAW_WARNING, State.CLAW: pattern = "claw"
+		State.BELL_WARNING, State.WAVE: pattern = "wave"
+		State.SUCTION: pattern = "suction"
+	actor.perform(CUES[state], phase, elapsed, reduced_motion,
+		state in [State.BELL_WARNING, State.WAVE, State.SUCTION], pattern, _warning_time())
 	queue_redraw()
+
+
+func wave_speed() -> float:
+	return 478.0 if combat_phase() == 2 else 422.0
+
+
+# La misma cápsula orientada gobierna ambos ataques. Una caja envolvente
+# acelera el descarte lateral; sólo la distancia al segmento con su radio
+# puede causar daño (esquinas transparentes de la caja no impactan).
+func _hero_hurt_center() -> Vector2:
+	if hero.swim_water == pool and hero.swim_rig.visible:
+		return hero.global_position + HERO_CENTER_OFFSET
+	return hero.body_collision.global_position
+
+
+func _hero_hurt_axis() -> Vector2:
+	var capsule := hero.body_collision.shape as CapsuleShape2D
+	if hero.swim_water == pool and hero.swim_rig.visible:
+		return hero.facing_node.transform.basis_xform(Vector2.UP).normalized() * (SWIM_HALF_LENGTH-SWIM_HALF_WIDTH)
+	return Vector2.UP * (capsule.height*0.5-capsule.radius)
+
+
+func _hero_hurt_radius() -> float:
+	var capsule := hero.body_collision.shape as CapsuleShape2D
+	return SWIM_HALF_WIDTH if hero.swim_water == pool and hero.swim_rig.visible else capsule.radius
+
+
+func _hero_hurtbox() -> Rect2:
+	var half := _hero_hurt_axis().abs() + Vector2.ONE*_hero_hurt_radius()
+	return Rect2(_hero_hurt_center()-half, 2.0*half)
+
+
+func _touches_hero(threat: Rect2) -> bool:
+	if not threat.intersects(_hero_hurtbox()):
+		return false
+	var center := _hero_hurt_center()
+	var arm := _hero_hurt_axis()
+	var a := center-arm
+	var b := center+arm
+	if threat.has_point(a) or threat.has_point(b):
+		return true
+	var radius := _hero_hurt_radius()
+	var corners: Array[Vector2] = [threat.position, Vector2(threat.end.x,threat.position.y),
+		threat.end, Vector2(threat.position.x,threat.end.y)]
+	for i in corners.size():
+		var pair := Geometry2D.get_closest_points_between_segments(a,b,corners[i],corners[(i+1)%4])
+		if pair[0].distance_squared_to(pair[1]) <= radius*radius:
+			return true
+	return false
+
+
+func _observe_wave_intent() -> void:
+	# La flotabilidad, la caída desde una cornisa o el retroceso de un
+	# golpe previo no sustituyen por sí solos un movimiento voluntario.
+	# No consumir entradas: también cuentan el toque corto ya ejecutado,
+	# el impulso de brazada y la inercia después de soltar el mando.
+	if _wave_intent:
+		return
+	if hero.swim_water == pool:
+		_wave_intent = hero.controls.swim_direction().length() > 0.14 \
+			or hero.controls.jump_hold() or hero._swim_kick_seconds > 0.0
+	else:
+		_wave_intent = absf(hero.controls.horizontal()) > 0.2 or hero.controls.jump_hold() \
+			or (hero.jumps_used > 0 and hero.velocity.y < -35.0 and hero._action != &"hurt")
+
+
+func _observe_wave(previous_x: float) -> void:
+	var box := _hero_hurtbox()
+	var center := box.get_center()
+	var edge := minf(previous_x, wave_x) - WAVE_HALF_WIDTH
+	var end := maxf(previous_x, wave_x) + WAVE_HALF_WIDTH
+	if box.end.x <= edge or box.position.x >= end:
+		return
+	var crosses_lane := center.x >= LANE_LEFT and center.x <= LANE_RIGHT
+	_wave_crossed = _wave_crossed or crosses_lane
+	var front := Rect2(edge, lane_y-WAVE_HALF_HEIGHT,
+		end-edge, 2.0*WAVE_HALF_HEIGHT)
+	var covered := not _surface_attack and hero.swim_water == pool and is_in_breakwater_lee(center)
+	if not covered and _touches_hero(front):
+		# Una evasión se juzga por colisión real, aunque el daño esté
+		# temporalmente bloqueado por los fotogramas de invulnerabilidad.
+		_wave_contact = true
+		if not _attack_hit:
+			_attack_hit = hero.take_damage(front.get_center())
+		return
+	var displaced := absf(hero.global_position.y-_wave_origin.y) >= EVADE_DISPLACEMENT
+	# La protección del sotavento es una alternativa física completa, no
+	# requiere saltar en agua ni sea necesario abandonar un refugio seguro.
+	# Ni salir por un extremo ni esperar fuera de la franja horizontal
+	# demuestra la maniobra, aunque todavía pueda rozarla el frente.
+	if crosses_lane and (covered or (displaced and _wave_intent)):
+		_wave_countered = true
 
 
 func opening_time() -> float:
@@ -449,6 +590,7 @@ func _draw() -> void:
 	if active.has_area():
 		var at := to_local(active.get_center())
 		if state == State.WAVE:
+			_draw_shelter_marks()
 			_draw_pressure(at, -1.0 if _wave_from_right else 1.0)
 		elif state == State.CLAW and not reduced_motion:
 			_draw_swim_trail(at)
@@ -493,17 +635,37 @@ func _draw_warning_lane(bounds: Rect2, heading: float) -> void:
 
 
 func _draw_pressure(at: Vector2, heading: float) -> void:
-	# Cruza el mismo carril; las venas de espuma deforman solo el dibujo.
+	# Cruza el mismo carril. Si encuentra la rompiente, el tramo bajo
+	# de la espuma se corta en su corona, mientras arriba sigue visible.
+	# La estela coincide con el sotavento físico, no un muro invisible.
+	var bottom := 37.0
+	if not _surface_attack:
+		for rock in breakwaters:
+			var upstream := rock.end.x if _wave_from_right else rock.position.x
+			var downstream := rock.position.x if _wave_from_right else rock.end.x
+			var wake_distance := (wave_x-downstream)*heading
+			if absf(wave_x-upstream) < 36.0 and lane_y+WAVE_HALF_HEIGHT >= rock.position.y+12.0:
+				PAINT.stamp(self, PAINT.SPLASH, to_local(Vector2(upstream, rock.position.y)), 43.0, Color("c6eee2"))
+			var above_rock := (wave_x-upstream)*heading >= 0.0 and wake_distance <= 0.0
+			var in_lee := wake_distance >= 20.0 and wake_distance <= 105.0
+			if above_rock or in_lee:
+				# Mantener visible y peligrosa la parte por encima del
+				# remanso; la tolerancia de siete píxeles es la misma que
+				# is_in_breakwater_lee, no ocultar una franja dañina.
+				bottom = minf(bottom, rock.position.y-lane_y-(7.0 if in_lee else 0.0))
+	var fraction := clampf((bottom+37.0)/74.0, 0.0, 1.0)
+	if fraction <= 0.01:
+		return
 	var front := PackedVector2Array()
 	for i in 15:
-		var ratio := float(i) / 14.0
+		var ratio := float(i) / 14.0 * fraction
 		var bulge := sin(ratio * PI)
-		var turbulence := sin(ratio * 11.8 + elapsed * 8.0) * bulge * 2.4
+		var turbulence := 0.0 if reduced_motion else sin(ratio * 11.8 + elapsed * 8.0) * bulge * 2.4
 		front.append(at + Vector2(heading * (-23.0 + bulge * 49.0 + turbulence), lerpf(-37.0, 37.0, ratio)))
 	var polygon := front.duplicate()
-	polygon.append(at + Vector2(-heading * 26.0, 31.0))
-	polygon.append(at + Vector2(-heading * 31.0, 0.0))
-	polygon.append(at + Vector2(-heading * 26.0, -31.0))
+	polygon.append(at + Vector2(-heading * 26.0, bottom))
+	polygon.append(at + Vector2(-heading * 31.0, (bottom-37.0)*0.5))
+	polygon.append(at + Vector2(-heading * 26.0, -37.0))
 	var tints := PackedColorArray()
 	for i in front.size():
 		var crest := sin(float(i) / 14.0 * PI)

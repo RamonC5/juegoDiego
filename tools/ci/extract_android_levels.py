@@ -15,6 +15,8 @@ IMPORTED_ASSETS = (
 IMPORTED_ASSETS += tuple(f"game/assets/audio/music/world_{w:02}.ogg" for w in range(1, 9))
 GUARDIANS = ("escaral", "ventisquin", "amatista", "manglon", "alisol", "calderon")
 IMPORTED_ASSETS += tuple(f"game/assets/textures/characters/{name}/parts_v001.png" for name in GUARDIANS)
+# La revisión de guardianes usa sus cuatro poses aprobadas durante todo el combate.
+IMPORTED_ASSETS += tuple(f"game/assets/textures/characters/{name}/acting_v002.png" for name in ("nudor", "corazan", *GUARDIANS))
 NORMAL_ENEMIES = ("terron", "moflete", "goteron", "noctilo", "vainete", "plumin", "remiendo")
 IMPORTED_ASSETS += tuple(f"game/assets/textures/characters/{name}/idle_v001.png" for name in NORMAL_ENEMIES)
 
@@ -85,6 +87,13 @@ BIOME_SCRIPTS = tuple(
     "game/features/bosses/corazan_pool.gd",
     "game/features/bosses/corazan_pump_art.gd",
     "game/features/bosses/corazan_ammo.gd",
+    "game/features/bosses/guardian_actor.gd",
+    "game/features/bosses/guardian_atlas_rig.gd",
+    "game/features/bosses/guardian_touch_readability.gd",
+    "game/features/bosses/early_guardian_ground.gd",
+    "game/features/bosses/late_boss_terrain.gd",
+    "game/features/bosses/calderon_arena.gd",
+    "game/features/bosses/calderon_tuti_hoist.gd",
     "game/features/levels/biomes/sky_atmosphere.gdshader",
     "game/features/levels/biomes/sky_camera_preview.gd",
     "game/features/levels/biomes/sky_flight_course.gd",

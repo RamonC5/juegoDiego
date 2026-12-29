@@ -10,6 +10,7 @@ var shots := 0
 var wins := 0
 var previous := ""
 var last_tap := 0
+var _volcan_landing_goal := NAN
 
 
 func _run() -> void:
@@ -56,6 +57,7 @@ func load_arena(w: int) -> void:
 	wins = 0
 	shots = 0
 	last_tap = 0
+	_volcan_landing_goal = NAN
 	previous = ""
 	boss.defeated.connect(func(): wins += 1)
 	for item in stage.pine_stations + stage.object_stations:
@@ -110,6 +112,10 @@ func drive(world: int) -> void:
 		match boss.task:
 			"strike", "dive", "retry":
 				goal = 308 if boss.focal_x < 212 else 132
+				if world == 7 and boss.task == "retry" and boss.focal_x > 500:
+					# La recepción ya es una isla real. Basta apartarse de
+					# la marca hacia suelo seguro, no volver al primer borde.
+					goal = clampf(boss.focal_x + 155.0, 758.0, 1170.0) if boss.focal_x < 990.0 else boss.focal_x - 153.0
 			"wave":
 				if world == 7:
 					if boss.caught:
@@ -152,9 +158,54 @@ func drive(world: int) -> void:
 			"lever":
 				goal = 878
 				act = p.x > 850
+	if world == 8:
+		# Los cauces de Calderón son huecos físicos. Saltos cortos desde
+		# cada banco, también al regresar por debajo de la pasarela.
+		# Antes de encadenar un segundo barranco, frenar sobre su isla.
+		# El mismo punto de aterrizaje sirve a 30 y 60 imágenes/s.
+		if not is_nan(_volcan_landing_goal):
+			if hero.is_on_floor() and p.y>590.0:
+				_volcan_landing_goal=NAN
+			else:
+				goal = _volcan_landing_goal
+		if is_nan(_volcan_landing_goal) and not down and not jump and absf(goal-p.x)>20.0 and hero.is_on_floor() and p.y>590.0:
+			var travel := signf(goal-p.x)
+			for shore: Rect2 in stage.DEFINITION.ground_sections + stage.DEFINITION.raised_platforms:
+				if absf(p.y-shore.position.y) > 4.0 or p.x < shore.position.x-8.0 or p.x > shore.end.x+8.0:
+					continue
+				var edge := shore.end.x if travel > 0.0 else shore.position.x
+				if (goal-edge)*travel <= 10.0 or (edge-p.x)*travel >= 42.0:
+					continue
+				jump = true
+				var distance := INF
+				for bank: Rect2 in stage.DEFINITION.ground_sections:
+					var entry := bank.position.x if travel>0.0 else bank.end.x
+					var span := (entry-edge)*travel
+					if span>0.0 and span<distance:
+						distance=span
+						_volcan_landing_goal=clampf(goal,bank.position.x+28.0,bank.end.x-28.0)
+				if not is_nan(_volcan_landing_goal):
+					goal=_volcan_landing_goal
+				break
+	# El piloto usa la misma pulsación de salto al acercarse a un
+	# precipicio real; no intenta atravesarlo caminando en suelo inexistente.
+	if world == 7 and hero.is_on_floor() and absf(goal - p.x) > 24.0:
+		var direction := signf(goal - p.x)
+		for ground: Rect2 in stage.DEFINITION.ground_sections:
+			if p.x >= ground.position.x - 4.0 and p.x <= ground.end.x + 4.0 and absf(p.y - ground.position.y) < 5.0:
+				var edge := ground.end.x if direction > 0 else ground.position.x
+				if (edge - p.x) * direction < 58.0 and (goal - edge) * direction > 26.0:
+					jump = true
 	var diff := goal - p.x
 	var brake := minf(21.0, absf(hero.velocity.x) * 0.065)
 	var axis := signf(diff) if absf(diff) > brake + 4 else 0.0
+	if world == 8 and not is_nan(_volcan_landing_goal) and not hero.is_on_floor():
+		# La frenada aérea exige anticipación respecto a la de suelo.
+		# Contramarcha física (no corrección de posiciones) para aterrizar
+		# en el centro del apoyo antes de decidir el salto siguiente.
+		var stopping := hero.velocity.x * absf(hero.velocity.x) / (2.0 * hero.tuning.air_acceleration * 1.15)
+		var residual := diff - stopping
+		axis = signf(residual) if absf(residual)>7.0 else 0.0
 	for key in ["down", "left", "right"]:
 		if held.get(key, false) and not (key == "down" and down or key == "left" and axis < 0 or key == "right" and axis > 0):
 			press(key, false)

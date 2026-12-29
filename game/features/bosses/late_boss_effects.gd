@@ -106,3 +106,16 @@ static func _wave(boss: CampaignBoss, r: Rect2) -> void:
 			ART.facet(boss, band, r, ART.MANGROVE, Color("deb08b"), Color("805244"))
 			boss.draw_polyline(band, Color("ffdab4"), 2.8, true)
 			PAINT.stamp(boss, PAINT.LEAF, r.get_center(), 41.0)
+
+
+
+static func tail_contact(boss: CampaignBoss, points: PackedVector2Array, time: float) -> void:
+	# La cola ya pertenece al raster articulado. Solo el choque real
+	# proyecta gotas o polvo junto a su extremo, nunca otra extremidad.
+	if points.is_empty() or time < 0.28 or time >= 0.62:
+		return
+	var point := boss.to_local(points[-1])
+	var strength := 1.0 if boss.reduced_motion else 1.0 - smoothstep(0.28, 0.62, time)
+	PAINT.stamp(boss, PAINT.SPLASH, point + Vector2(0, 8), 38 + 18 * strength, Color("d2c7a6df"))
+	if not boss.reduced_motion:
+		PAINT.stamp(boss, PAINT.LEAF, point + Vector2(-8, -14), 26, Color("ded6acc0"))

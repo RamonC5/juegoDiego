@@ -1,5 +1,7 @@
 # Dinámicas y progresión de Super Diego
 
+[Guardianes V2](specs/gameplay/jefes-finales-revision-v2.md): resolver una maniobra propia de cada bioma, acertar al cierre y vencer mediante el escenario. Conserva los objetos renovables, las fases y la selección libre.
+
 Campaña vigente: [Rescatar a la abuela Tuti · 0.36](worlds/rescate-de-tuti-036.md).
 
 [Recorridos principales 80/20 · 0.39](worlds/recorridos-campana-8020.md):

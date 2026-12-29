@@ -2,6 +2,7 @@ extends Node2D
 ## Coordenadas del escenario. Las texturas nunca determinan un contacto.
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const PAINT := preload("res://game/core/components/painted_fx.gd")
+const ROOT_ART := preload("res://game/features/levels/biomes/swamp_water_art.gd")
 const PIVOT := Vector2(480, 491)
 const HALF := 152.0
 const PROPS := {
@@ -25,7 +26,11 @@ func _ready() -> void:
 		if ResourceLoader.exists(path):
 			_art[key] = load(path)
 	if kind == "alisol":
+		# La presentación de la anilla se sincroniza después del movimiento
+		# real de Diego (no mueve su cuerpo ni concede el agarre).
+		process_physics_priority = 6
 		return
+	set_physics_process(false)
 	lever = AnimatableBody2D.new()
 	lever.position = PIVOT
 	lever.collision_layer = 1
@@ -40,6 +45,14 @@ func _ready() -> void:
 	contact.one_way_collision_margin = 8.0
 	lever.add_child(contact)
 	add_child(lever)
+
+
+func _physics_process(_delta: float) -> void:
+	if kind != "alisol" or not boss.caught or not is_instance_valid(boss.hero):
+		return
+	boss.ring_contact = boss.hero.hand.global_position
+	boss.grab_y = boss.ring_contact.y
+	queue_redraw()
 
 
 func reset_elements() -> void:
@@ -111,7 +124,18 @@ func _draw() -> void:
 
 
 func _swamp() -> void:
-	ART.slab(self, Rect2(457, 490, 46, 111), ART.MANGROVE)
+	# El pivote se asienta sobre dos raíces divergentes de corteza real.
+	# La misma luz que en el suelo define el nacimiento y los dos pies.
+	var fork_left := PackedVector2Array([Vector2(451, 506), Vector2(474, 501), Vector2(493, 520),
+		Vector2(479, 563), Vector2(471, 602), Vector2(452, 644), Vector2(414, 644),
+		Vector2(444, 591), Vector2(448, 553)])
+	var fork_right := PackedVector2Array([Vector2(478, 506), Vector2(504, 510), Vector2(507, 548),
+		Vector2(520, 576), Vector2(550, 645), Vector2(510, 645), Vector2(491, 610), Vector2(475, 568)])
+	var bounds := Rect2(413, 501, 137, 144)
+	ART.facet(self, fork_left, bounds, ART.MANGROVE, Color("b9ba8b"), Color("756c51"))
+	ART.facet(self, fork_right, bounds, ART.MANGROVE, Color("b7b28a"), Color("6c644a"))
+	ROOT_ART.root_arch(self, Rect2(440, 491, 80, 31), 640.0, 2)
+	ART.prop(self, ART.WEIGHT, Vector2(PIVOT.x, 628), 54)
 	ART.prop(self, ART.WEIGHT, PIVOT + Vector2(0, 20), 68)
 	draw_set_transform(PIVOT, tilt)
 	_stamp("log", Vector2(0, 16), Vector2(305, 53))
@@ -124,7 +148,7 @@ func _swamp() -> void:
 	var loaded := Color("fff1ca") if boss.trapping else Color("958786")
 	_stamp("latch", latch, Vector2(68, 50), loaded)
 	if boss.trapping:
-		draw_line(latch, PIVOT + Vector2(118, 0).rotated(tilt), Color("fed17e"), 4, true)
+		_rope(latch, PIVOT + Vector2(118, 0).rotated(tilt), 3.0, 4.0)
 	if boss.task == "weight":
 		draw_arc(PIVOT + Vector2(0, 13), 21, -PI / 2, -PI / 2 + TAU * loaded_charge / 0.7, 28, Color("ffee96"), 5, true)
 	if boss.state == CampaignBoss.State.INTRO:
@@ -135,27 +159,89 @@ func _swamp() -> void:
 func _sky() -> void:
 	var win: bool = boss.state == CampaignBoss.State.DEFEATED
 	var phase2: bool = boss.phase == 2
+	var left_post := Vector2(365, 270)
+	var mast := Vector2(796, 183)
+	# Dos postes de aparejo nacen en piedras reales. El travesaño alto
+	# sostiene el aro y la polea de descenso; sus cables no son plataformas.
+	_mast(Vector2(368, 530), left_post, 9.0)
+	_mast(Vector2(796, 600), mast, 12.0)
+	_rope(left_post, boss.CROSSING - Vector2(41, 66), 9.0, 3.8)
+	_rope(mast, boss.CROSSING - Vector2(-43, 66), 16.0, 3.4)
+	# Tensores de la terraza suspendida: los extremos están unidos al
+	# arco de soporte y a las anillas de su borde físico.
+	_rope(Vector2(left_post.x, 422), Vector2(570, 489), 7.0, 3.2)
+	_rope(mast, Vector2(669, 489), 7.0, 3.2)
+	for socket in [left_post, mast, Vector2(570,489), Vector2(669,489)]:
+		ART.prop(self, ART.ROPE_KNOT, socket, 20.0)
 	for x in [320, 653]:
 		var top := 251 if x == 320 else 166
+		var base := 530.0 if x == 320 else 478.0
 		var active: bool = boss.task == "wave" and not boss.caught and (x == 320 or phase2)
 		var tint := Color("ffffffa0") if active else Color("ffffff36")
-		_stamp("wind", Vector2(x, (600 + top) * 0.5), Vector2(158, 600 - top), tint)
+		# La boca gira sobre su plataforma, no en la mitad de un vacío.
+		ART.prop(self, ART.WING, Vector2(x, base - 10.0), 50)
+		_stamp("wind", Vector2(x, (base + top) * 0.5), Vector2(125, base - top), tint)
 		if active:
-			for i in 6:
-				var p := fmod(i / 6.0 + clock * 0.63, 1.0)
-				var at := Vector2(x + 54 * sin(p * TAU), lerpf(567, top, p))
-				ART.prop(self, ART.WING, at, 29)
-	if phase2 and boss.passed and not boss.caught:
-		for i in 4:
-			var x := 400 + fmod(clock * 150 + 44 * i, 166)
-			PAINT.stamp(self, PAINT.DASH, Vector2(x, 385), 54)
-	_stamp("ring", boss.CROSSING + Vector2(48, 0), Vector2(212, 125), Color("97f0b5") if boss.passed else Color.WHITE)
-	var mast := Vector2(765, 183)
-	var size := Vector2(193, 139) if win else Vector2(115, 91) if phase2 else Vector2(42, 64)
-	_stamp("sail", mast + Vector2(size.x * 0.45, 0), size)
-	var ring := Vector2(boss.RING.x, boss.grab_y)
-	draw_line(mast, ring, Color("ffe6a9"), 4.0, true)
-	_stamp("ring", ring + Vector2(25, 0), Vector2(109, 67))
+			for i in 5:
+				var p := fmod(i / 5.0 + clock * 0.63, 1.0)
+				var at := Vector2(x + 35 * sin(p * TAU), lerpf(base - 18.0, top, p))
+				ART.prop(self, ART.WING, at, 25.0)
+	if boss.task == "wave" and not boss.caught:
+		# Los dos sentidos de las mangas coinciden con campos de aire
+		# físicos, visibles sin audio y sin destellos rápidos.
+		_wind_ribbon(Vector2(388, 371), Vector2(545, 315), Color("e2f5fff0"))
+		if phase2:
+			_wind_ribbon(Vector2(695, 286), Vector2(602, 272), Color("cddffff0"))
+	var cross: Vector2 = boss.CROSSING
+	_stamp("ring", cross, Vector2.ONE * 150, Color("97f0b5") if boss.passed else Color.WHITE)
+	var size := Vector2(176, 128) if win else Vector2(104, 86) if phase2 else Vector2(42, 64)
+	_stamp("sail", mast + Vector2(size.x * 0.37, 5), size)
+	var ring: Vector2 = boss.ring_contact
+	_rope(mast, ring, 4.0 if boss.caught else 12.0, 4.2)
+	_stamp("ring", ring, Vector2.ONE * 56)
+	if boss.caught and is_instance_valid(boss.hero):
+		ART.prop(self, ART.ROPE_KNOT, ring, 17.0)
+
+
+func _mast(foot: Vector2, head: Vector2, width: float) -> void:
+	# Cuerpo de bronce con vetas a escala uniforme, pies visibles
+	# y cojinetes del propio material; no genera un falso peldaño.
+	var direction := (head - foot).normalized()
+	var normal := direction.orthogonal()
+	var length := foot.distance_to(head)
+	var face := PackedVector2Array([foot + normal * width, foot - normal * width,
+		head - normal * width * 0.42, head + normal * width * 0.42])
+	ART.facet(self, face, Rect2(Vector2(minf(foot.x,head.x)-width, head.y), Vector2(width * 2.0 + absf(head.x-foot.x), length)),
+		ART.BRONZE, Color("e9cf9d"), Color("926a57"))
+	draw_line(foot + normal * 3.0, head + normal * 1.4, Color("f6dfac"), 2.0, true)
+	ART.prop(self, ART.WEIGHT, foot - Vector2(0,7), width * 4.2)
+	for fraction in [0.19, 0.44, 0.71]:
+		var at := foot.lerp(head, fraction)
+		ART.prop(self, ART.ROPE_KNOT, at, width * 2.4)
+
+
+func _rope(from: Vector2, to: Vector2, sag: float, width: float) -> void:
+	var path := PackedVector2Array()
+	for i in 13:
+		var ratio := float(i) / 12.0
+		path.append(from.lerp(to, ratio) + Vector2(0, sin(PI * ratio) * sag))
+	draw_polyline(path, Color("644b47"), width + 1.3, true)
+	draw_polyline(path, Color("eacc93"), width * 0.56, true)
+
+
+func _wind_ribbon(from: Vector2, to: Vector2, tint: Color) -> void:
+	for strand in 2:
+		var trace := PackedVector2Array()
+		for i in 11:
+			var p := float(i) / 10.0
+			trace.append(from.lerp(to, p) + Vector2(0, (strand * 10.0 - 5.0) + sin(p * TAU + clock * 3.0) * 4))
+		draw_polyline(trace, Color("4a60886a"), 4.4, true)
+		draw_polyline(trace, tint, 1.6, true)
+	var direction := from.direction_to(to)
+	for p in [0.35,0.70]:
+		var tip := from.lerp(to, p)
+		var back := tip - direction * 11.0
+		draw_polyline(PackedVector2Array([back + direction.orthogonal()*6.0,tip,back-direction.orthogonal()*6.0]),tint,2.4,true)
 
 
 func _lava() -> void:

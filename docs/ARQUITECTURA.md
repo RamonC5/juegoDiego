@@ -1,5 +1,13 @@
 # Arquitectura de Super Diego
 
+## Guardianes · revisión V2
+
+La aprobación del 29/12 concreta [la revisión de los ocho guardianes](specs/gameplay/jefes-finales-revision-v2.md).
+`GuardianActor` conserva la identidad de cada atlas `acting_v002` a través de un rig articulado común con perfiles por criatura y patrón. El punto débil del atlas se utiliza en la apertura, sin ampliar su asistencia de impacto.
+`GuardianTouchReadability` proyecta actor y cápsula de Diego al lienzo de mandos; solo atenúa relleno y símbolos superpuestos, sin mover regiones táctiles ni afectar a las aventuras.
+Cada controlador conserva sus cierres, estado de intento, rutas de retorno y señal de victoria. Las nuevas geometrías pertenecen a la arena, no a las 24 aventuras.
+El APK rápido comprueba importación de los atlas, scripts y arranque del paquete; las suites completas se mantienen manuales. [Seguimiento y pruebas](REMASTER_JEFES_PROGRESS.md).
+
 ## Alcance y estado
 
 La campaña 0.21 conserva los ocho mundos y separa su jugabilidad a través de

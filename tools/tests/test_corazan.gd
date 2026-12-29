@@ -127,8 +127,9 @@ func _run() -> void:
 	if not check(await _evade_chain(), "Esquiva la segunda cadena en seco"):
 		await _finish_v9()
 		return
-	check(boss.combat_phase() == 2 and not boss.valve_latched and arena.pool.flow_bands.is_empty(),
-		"La segunda fase exige una válvula distinta")
+	check(boss.combat_phase() == 2 and not boss.valve_latched and arena.pool.flow_bands.is_empty()
+		and not boss._wave_from_right and boss._wave_countered and not boss._wave_contact,
+		"La segunda fase invierte el frente y exige una válvula distinta")
 	if not await _solve_valve():
 		await _finish_v9()
 		return

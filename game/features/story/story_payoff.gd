@@ -36,12 +36,17 @@ func _draw() -> void:
 		return
 	var t := smoothstep(0.04, 1.2, _elapsed)
 	match world_number:
-		1, 6:
-			# Puente y embarcadero: tablones articulados y raíces que se apartan.
+		1:
+			# El nuevo nudo de Nudor ya es el desenlace integrado en la arena.
+			# No duplicarlo con una pasarela simbólica sobre la criatura vencida:
+			# se conserva la señal de Tuti al límite derecho, fuera del roble.
+			pass
+		6:
+			# Embarcadero: tablones articulados y raíces que se apartan.
 			var anchor := Vector2(-204, -20)
 			draw_set_transform(anchor, -1.26 * (1.0 - t))
 			LEDGE.paint(self, world_number, Vector2(0, -10), 335, 36)
-			MATERIAL.prop(self, MATERIAL.GEAR if world_number == 1 else MATERIAL.ROPE_KNOT, Vector2.ZERO, 36)
+			MATERIAL.prop(self, MATERIAL.ROPE_KNOT, Vector2.ZERO, 36)
 			draw_set_transform(Vector2.ZERO)
 			for side: int in [-1, 1]:
 				var root_x: float = -42.0 + side * lerpf(14.0, 143.0, t)

@@ -5,6 +5,7 @@ const OBJECTIVES := preload("res://game/features/story/campaign_objectives.gd")
 const STORY := preload("res://game/features/story/campaign_story.gd")
 const REPLAY := preload("res://game/features/replay/replay_challenge.gd")
 const GATE_GUIDE := preload("res://game/features/levels/keys/exit_gate_guide.gd")
+const GUARDIAN_TOUCH := preload("res://game/features/bosses/guardian_touch_readability.gd")
 const EXIT_GATE_CAMERA := preload("res://game/features/levels/keys/exit_gate_camera.gd")
 const JOURNEY_MODEL := preload("res://game/features/levels/journey_progress_model.gd")
 const JOURNEY_HUD := preload("res://game/ui/hud/journey_progress_hud.gd")
@@ -179,6 +180,8 @@ func _process(delta: float) -> void:
 	var center := _camera.get_screen_center_position()
 	backdrop.camera_x = center.x
 	backdrop.camera_y = center.y
+	if not get_tree().paused and level_definition.level_id.ends_with("_boss"):
+		GUARDIAN_TOUCH.present(touch, stage.get("boss"), player, delta, settings.menu_reduced_motion)
 	if not _journey_mode:
 		_distance.value = clampf(player.position.x / stage.DEFINITION.goal.x * 100.0, 0.0, 100.0)
 	if is_instance_valid(_gate_guide):

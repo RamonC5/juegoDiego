@@ -101,6 +101,14 @@ func _run() -> void:
 					else:
 						check(scene.player.position.x < right-5,"desplazamiento táctil hacia atrás")
 					touch_event(1,from-Vector2(130,0),false)
+			else:
+				var guardian = scene.stage.get("boss")
+				check(is_instance_valid(guardian) and is_instance_valid(guardian.actor)
+					and is_instance_valid(guardian.actor.rig) and guardian.actor.sprite.texture != null,
+					"actor del guardián y atlas aprobado inicializados desde el paquete")
+				if is_instance_valid(guardian) and is_instance_valid(guardian.actor):
+					check(guardian.actor.has_method("visual_bounds_local") and guardian.actor.has_method("weak_point_local"),
+						"actuación y foco visual disponibles desde el paquete")
 			print("BOOT ",label," checks=",checks," failures=",failures)
 			await retire(scene)
 	print("PACKAGED BOOT: ",checks," checks, ",failures," failures")

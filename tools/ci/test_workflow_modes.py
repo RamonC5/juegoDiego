@@ -11,6 +11,7 @@ FAST = {
     "Preparar la firma de pruebas y la exportación", "Importar recursos necesarios para compilar",
     "Exportar el APK instalable", "Verificar que los recursos obligatorios están empaquetados",
     "Comprobar la firma y el paquete Android", "Guardar el APK para descargar",
+    "Comprobar el arranque básico del juego empaquetado",
     "Mostrar la descarga y las instrucciones", "Conservar los registros si falla la compilación",
 }
 def main():
@@ -32,6 +33,11 @@ def main():
         if name in FAST:
             assert MANUAL not in expression, f"APK rápido pierde {name}"
             assert "--script tools/tests/" not in step and "test_android_apk.py" not in step, f"Prueba de juego en {name}"
+            if name == "Comprobar el arranque básico del juego empaquetado":
+                # Solo el smoke de carga del paquete ya exportado. No incluye partidas
+                # completas, suites de gameplay ni el emulador.
+                assert "--main-pack" in step and "test_packaged_level_boot.gd" in step
+                assert step.count("--script") == 1
         else:
             assert MANUAL in expression, f"Prueba no manual: {name}"
             manual+=1

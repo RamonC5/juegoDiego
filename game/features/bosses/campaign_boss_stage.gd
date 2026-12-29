@@ -31,6 +31,26 @@ func _make_guardian() -> CampaignBoss:
 	return CampaignBoss.new()
 
 
+func _build_collectibles() -> void:
+	# La geometría de arena deja de ser un rectángulo. No recalcular
+	# recompensas por cada borde de suelo: eso inventaría IDs y bultos
+	# flotantes en los cauces. Los cinco IDs de #489 siguen siendo válidos.
+	const LEGACY_X := [310.0, 500.0, 690.0, 880.0, 1070.0]
+	const SAFE := {
+		"world_03": [Vector2(310,551), Vector2(500,575), Vector2(690,551), Vector2(880,551), Vector2(1070,551)],
+		"world_04": [Vector2(310,551), Vector2(500,591), Vector2(715,551), Vector2(880,551), Vector2(1070,551)],
+		"world_05": [Vector2(310,551), Vector2(500,551), Vector2(690,551), Vector2(880,551), Vector2(1070,551)],
+		"world_06": [Vector2(290,551), Vector2(500,596), Vector2(690,551), Vector2(880,551), Vector2(1070,551)],
+		"world_07": [Vector2(320,481), Vector2(500,551), Vector2(620,429), Vector2(880,551), Vector2(1070,551)],
+		"world_08": [Vector2(245,551), Vector2(395,551), Vector2(535,551), Vector2(840,551), Vector2(1070,551)],
+	}
+	if not SAFE.has(DEFINITION.world_id):
+		super._build_collectibles()
+		return
+	for i in LEGACY_X.size():
+		_add_collectible(SAFE[DEFINITION.world_id][i], false, Vector2(LEGACY_X[i],551))
+
+
 func _build_keys() -> void:
 	pass
 

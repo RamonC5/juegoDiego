@@ -39,6 +39,51 @@ var _trace_layout := ""
 var _pad_direct := Vector2.ZERO
 var _pad_style: StyleBoxFlat
 var _pad_active_style: StyleBoxFlat
+# Per-control presentation only. The original control_rect map is immutable.
+var _guardian_fill: Dictionary = {}
+var _guardian_styles: Dictionary = {}
+const GUARDIAN_MIN_FILL := 0.17
+const GUARDIAN_FADE_SPEED := 7.0
+
+
+func set_guardian_focus(areas: Array[Rect2], delta: float, reduced: bool = false) -> void:
+	var changed := false
+	for key: StringName in [&"left", &"right", &"up", &"down", &"jump", &"action", &"pad"]:
+		var rect := control_rect(key)
+		var overlap := 0.0
+		if rect.has_area():
+			for area in areas:
+				var intersect := rect.intersection(area)
+				if intersect.has_area():
+					overlap = maxf(overlap, intersect.get_area() / rect.get_area())
+		var target := lerpf(1.0, GUARDIAN_MIN_FILL, smoothstep(0.01, 0.24, overlap))
+		var prior: float = _guardian_fill.get(key, 1.0)
+		var next := target if reduced else move_toward(prior, target, delta * GUARDIAN_FADE_SPEED)
+		if not is_equal_approx(prior, next):
+			_guardian_fill[key] = next
+			changed = true
+	if changed:
+		queue_redraw()
+
+
+func guardian_fill(key: StringName) -> float:
+	return _guardian_fill.get(key, 1.0)
+
+
+func _guardian_key_style(key: StringName, pressed: bool) -> StyleBoxFlat:
+	var base := _pad_active_style if pressed else _pad_style
+	var fill := guardian_fill(key)
+	if fill >= 0.999:
+		return base
+	# Reuse one style resource per key and held state, no per-frame allocation.
+	var style_key := "%s:%s" % [key, pressed]
+	if not _guardian_styles.has(style_key):
+		_guardian_styles[style_key] = base.duplicate()
+	var style: StyleBoxFlat = _guardian_styles[style_key]
+	var tint := base.bg_color
+	tint.a *= fill
+	style.bg_color = tint
+	return style
 
 
 func _ready() -> void:
@@ -662,7 +707,9 @@ func _draw_direct() -> void:
 	var in_water := input_source.swimming
 	if in_water:
 		var radius := _pad_unit * 1.12
-		draw_circle(_pad_center, radius, Color("12232fbc"), true, -1.0, true)
+		var water_back := Color("12232fbc")
+		water_back.a *= guardian_fill(&"pad")
+		draw_circle(_pad_center, radius, water_back, true, -1.0, true)
 		draw_arc(_pad_center, radius, 0, TAU, 48, Color("c2e6e9a1"), 2, true)
 		for direction: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
 			var end := _pad_center + radius * direction
@@ -690,17 +737,19 @@ func _draw_key(key: StringName, label: String, pressed: bool, relative_type: flo
 	var rect := control_rect(key)
 	if not rect.has_area():
 		return
-	draw_style_box(_pad_active_style if pressed else _pad_style, rect)
+	draw_style_box(_guardian_key_style(key, pressed), rect)
 	var center := rect.get_center()
 	if pressed:
 		center.y += 2.0
 	if DIRECTIONS.has(key):
 		draw_set_transform(center, DIRECTIONS[key])
-		MARK.paint(self, MARK.Kind.ARROW, Vector2.ZERO, rect.size.x * (0.56 if pressed else 0.64))
+		MARK.paint(self, MARK.Kind.ARROW, Vector2.ZERO, rect.size.x * (0.56 if pressed else 0.64),
+			Color(1.0, 1.0, 1.0, lerpf(0.62, 1.0, guardian_fill(key))))
 		draw_set_transform(Vector2.ZERO)
 		return
 	var symbol := MARK.Kind.ACTION if key == &"action" else (MARK.Kind.WAVE if input_source.swimming else MARK.Kind.BOOT)
-	MARK.paint(self, symbol, center - Vector2(0, rect.size.y * 0.159), rect.size.x * (0.46 if pressed else 0.52))
+	MARK.paint(self, symbol, center - Vector2(0, rect.size.y * 0.159), rect.size.x * (0.46 if pressed else 0.52),
+		Color(1.0, 1.0, 1.0, lerpf(0.62, 1.0, guardian_fill(key))))
 	var font := ThemeDB.fallback_font
 	var font_size := maxi(13, roundi(rect.size.x * relative_type))
 	while font_size > 11 and font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > rect.size.x - 6:

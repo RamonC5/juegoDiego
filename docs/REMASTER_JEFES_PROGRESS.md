@@ -30,3 +30,41 @@ El panel corregido deja visibles las ocho arenas en las capturas de apertura y d
 - [APK de pruebas 0.45.0-ci.486](https://github.com/RamonC5/juegoDiego/actions/runs/52462741742). Compilación correcta, ARM64, código 1486. Verificados SHA-256 y firmas v2 y v3. Exportación de Windows x64 verificada como archivo, sin partida física.
 - 817 comprobaciones, 15 suites, cero fallos. Poses 80, encuadre 6, Nudor 36, Corazán 49, Coral táctil 10 y arsenal mixto 16, rutas 3–5 y 6–8 con 25 y 15, tácticas 31, guardianes 123, roles 12, arenas finales 45, arsenal 286, cometa 27 y parapente 56.
 - El acabado artístico y las comprobaciones físicas de los apartados 4.1–4.4 siguen abiertos. Revisar la lectura de la fase, especialmente durante los ataques que comparten rig, y contrastar los tiempos de rutas conocidas con primeras partidas observadas.
+
+## Revisión V2 tras la auditoría #489 · 29 de diciembre
+
+Ajustes aprobados por Ramón sobre main. [Especificación V2](specs/gameplay/jefes-finales-revision-v2.md). Se mantienen los ocho guardianes, dos fases (tres en Calderón), cierres, objetos renovables, victoria ambiental, equipo, guardados y selección libre.
+
+- La actuación usa los ocho atlas `acting_v002` durante todos los estados: perfiles de articulaciones y ataques explícitos por criatura, cierre en coordenadas del arte y silueta estable (sin alternar el horno de Calderón con el rig antiguo). La cola de Manglón se mide en vértices de su propia malla. No se han generado nuevos modelos raster: se reutiliza el arte aprobado.
+- Nudor: segunda horquilla, contrabarrido y tensión izquierda/derecha de la liana. Corazán: una onda requiere una evasión real, con salto seco, cambio voluntario de profundidad o protección física; conserva el combate mixto. Fallar repite solo esa maniobra.
+- Escaral: reflejos coherentes, pedales y ejes anclados; Ventisquín: pista cóncava física y apoyos de nieve, suelo y carga a cota real; Amatista: secuencias variables reconocibles sin sonido, perchas y respuesta sin postura de ataque falsa.
+- Manglón: lecho de fango, apoyos y tronco, cola con masa y contacto; Alisol: islas convexas separadas, corrientes vectoriales, anilla agarrada y rescate aéreo recuperable. Tras un tiro fallido, la apertura concede el cruce físico adicional entre islas.
+- Calderón: tres cauces reales de magma, dos repisas inferiores, tablero basculante y válvulas. Caer al magma resta un corazón y retorna a la última isla tocada sin regalar avances. La jaula de Tuti baja mediante plataforma, guías y anclaje visible y se abre en el suelo.
+- Los cinco coleccionables históricos de cada arena 3–8 conservan sus IDs y el progreso anterior; se recolocan sobre apoyos alcanzables en vez de generar premios al dividir el suelo.
+- El mando conserva sus regiones, esquema clásico, cruceta y espejo. Solo reduce el relleno visual de los botones superpuestos a Diego o al guardián; la lectura vuelve gradualmente, sin desplazar cámara ni zonas táctiles.
+
+### Evidencia visual
+
+[Ocho arenas desde el código final, capturas de entrada](pruebas/guardianes-v2/arenas.webp) (Compatibility 1280×720, montaje reducido sin modificar el contenido). Las partidas reales de 3–5 y 6–8 también se completaron en GL, 25/25 y 15/15, respectivamente; las capturas de Nudor muestran el desenlace sin la pasarela narrativa duplicada.
+
+### Comprobaciones dirigidas
+
+Motor Godot 4.7.2 exacto del repositorio. Las rutas reproducibles exitosas usan escenas reales y controles; las sondas aisladas de geometría, vulnerabilidad o fallos no se cuentan como victorias humanas.
+
+| Suite | Resultado |
+| --- | --- |
+| Actuación, perfiles y puntos de cierre | 150/150 |
+| Lectura táctil, dimensiones 1280×720, 640×360 lógico, 20:9 y 4:3, normal/espejo | 120/120 headless, 120/120 Compatibility |
+| Encuadre histórico, roles iniciales, tácticas y progresión | 6/6, 12/12, 31/31, 123/123 |
+| Arsenal: recolección real y los 24 premios lanzables contra los guardianes | 286/286 |
+| Ruinas, Hielo y Cristal, geometría/óptica/cápsula y tres victorias | 41/41 a 60 Hz; 41/41 a 30 Hz físicos compactos/espejo |
+| Pantano y Cielo, terrenos, rescate, cola y dos victorias | 36/36 a 60 Hz; 36/36 a 30 Hz físicos compactos/espejo |
+| Arenas finales y rutas reales 3–8, repetidas tras remapear los premios | 45/45 adversas, 25/25 y 15/15 rutas |
+| Manifiesto de colección de las seis arenas: cinco IDs anteriores por arena y apoyos accesibles | 54/54 |
+| Nudor, victoria normal y adversarial (incluido soltar y volver a tomar la liana) | 40/40 a 60 y 30 Hz compactos; 44/44 adversariales a ambos ritmos |
+| Corazán, victoria completa / contraola / entradas táctiles / arsenal mixto | 49/49, 22/22, 10/10 a 60 y 30 Hz; 16/16 arsenal |
+| Forja V2, repisas, magma, puente, tres tapas y rescate de Tuti | 17/17 a 60 Hz normal y 17/17 a 30 Hz físicos compactos |
+| Historia de Tuti, victoria única y guardados | 56/56 |
+| Arranque de las 32 escenas, música, HUD, controles y atlas de los ocho jefes | 249/249 desde proyecto y 249/249 desde ZIP de exportación Android preflight en directorio vacío |
+
+La duración de las rutas automatizadas conocidas **no equivale a una primera partida**. No se ha aumentado salud artificialmente; el objetivo de 60–100 s de descubrimiento (hasta 150 s en Volcán) requiere observación con público de la edad objetivo. No se han certificado FPS ni jugabilidad en un teléfono físico ni Windows. La validación completa de CI queda manual; el APK rápido conserva las verificaciones de exportación, contenido y arranque.

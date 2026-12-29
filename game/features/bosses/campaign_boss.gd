@@ -112,6 +112,10 @@ func _enter(next: State) -> void:
 	if state == State.WARNING:
 		cue_played.emit("warn")
 	if state == State.OPEN:
+		actor.position = Vector2.ZERO
+		# La diana de la colisión sigue al cierre real del atlas abierto,
+		# incluido el espejo horizontal del patinador. La tolerancia no crece.
+		_weak.position = actor.transform * actor.weak_point_local()
 		rhythm.begin_opening()
 	collision_layer = 64 if state == State.OPEN else 0
 	queue_redraw()
@@ -181,7 +185,7 @@ func _physics_process(delta: float) -> void:
 		State.DEFEATED:
 			if elapsed >= 2.0:
 				skip_sequence()
-	actor.perform(actor_cue(), phase, elapsed, reduced_motion, secondary)
+	actor.perform(actor_cue(), phase, elapsed, reduced_motion, secondary, attack, warning_seconds())
 	queue_redraw()
 
 
