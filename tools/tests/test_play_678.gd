@@ -13,6 +13,8 @@ var last_tap := 0
 
 
 func _run() -> void:
+	if "--capture-play" in OS.get_cmdline_user_args():
+		root.add_child(preload("res://tools/tests/record_guardians.gd").new())
 	root.size = Vector2i(1280, 720)
 	root.content_scale_size = root.size
 	keyboard = "--keys" in OS.get_cmdline_user_args()

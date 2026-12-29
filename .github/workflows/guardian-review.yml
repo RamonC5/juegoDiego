@@ -1,0 +1,41 @@
+name: Revisión visual de los ocho combates
+on:
+  push:
+    branches: [codex/remaster-jefes-finales-3a664365]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  capturas:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Preparar Godot
+        run: |
+          set -euo pipefail
+          v=$(cat .godot-version)
+          archive="Godot_v${v}-stable_linux.x86_64.zip"
+          curl -fsSL --retry 3 "https://github.com/godotengine/godot/releases/download/${v}-stable/$archive" -o "$archive"
+          sha512sum -c tools/godot-linux-x86_64.sha512
+          unzip -q "$archive" -d "$RUNNER_TEMP"
+          echo "GODOT=$RUNNER_TEMP/${archive%.zip}" >> "$GITHUB_ENV"
+          if ! command -v xvfb-run; then sudo apt-get update -qq && sudo apt-get install -y xvfb; fi
+          "$RUNNER_TEMP/${archive%.zip}" --headless --import
+      - name: Registrar las rutas completas
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          set -euo pipefail
+          for suite in test_nudor test_corazan test_play_345 test_play_678; do
+            xvfb-run -a "$GODOT" --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 60 --disable-vsync --script "tools/tests/$suite.gd" -- --capture-play
+          done
+          test "$(find art/boss-chains -name '*-defeated.png' | wc -l)" -eq 8
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: guardianes
+          path: art/boss-chains/*.png
+          if-no-files-found: error

@@ -22,6 +22,8 @@ func wait_state(target: NudorBoss.State, maximum: int = 1100, after_cycle: int =
 
 
 func _run() -> void:
+	if "--capture-play" in OS.get_cmdline_user_args():
+		root.add_child(preload("res://tools/tests/record_guardians.gd").new())
 	var storage: String = "user://nudor-%d-%d" % [OS.get_process_id(), Time.get_ticks_usec()]
 	var progress := LevelProgress.new(storage + ".json")
 	check(not ForestAdventureCatalog.scene_for("world_01_boss", progress).is_empty(), "Nudor disponible con perfil nuevo")

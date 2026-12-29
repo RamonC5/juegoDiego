@@ -20,6 +20,8 @@ func ticks(seconds: float) -> int:
 
 
 func _run() -> void:
+	if "--capture-play" in OS.get_cmdline_user_args():
+		root.add_child(preload("res://tools/tests/record_guardians.gd").new())
 	var requested := OS.get_environment("CORAZAN_RATE")
 	if not requested.is_empty():
 		Engine.physics_ticks_per_second = int(requested)

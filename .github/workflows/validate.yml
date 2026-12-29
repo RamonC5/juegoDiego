@@ -1364,12 +1364,11 @@ jobs:
             --script tools/tests/test_corazan_touch_mixed.gd 2>&1 | tee "$log"
           if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' "$log"; then exit 1; fi
 
-      - name: Capturar entradas y avisos de los ocho jefes
-        if: (github.event_name == 'workflow_dispatch' && inputs.full_validation) || github.ref == 'refs/heads/codex/remaster-jefes-finales-3a664365'
+      - name: Capturar avisos encadenados y apertura de los ocho jefes
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         shell: bash
         run: |
           set -euo pipefail
-          if ! command -v xvfb-run >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y xvfb; fi
           LIBGL_ALWAYS_SOFTWARE=1 timeout 240s xvfb-run -a "$GODOT_BIN" \
             --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 30 --path . \
             --script tools/tests/capture_boss_chains.gd 2>&1 | tee .godot-logs/boss-chains-render.log
@@ -1378,7 +1377,7 @@ jobs:
           fi
 
       - name: Guardar capturas de los ocho jefes
-        if: (github.event_name == 'workflow_dispatch' && inputs.full_validation) || github.ref == 'refs/heads/codex/remaster-jefes-finales-3a664365'
+        if: github.event_name == 'workflow_dispatch' && inputs.full_validation
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: combates-finales-${{ github.run_number }}
