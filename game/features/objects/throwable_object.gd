@@ -23,6 +23,7 @@ const ART_SHADER: Shader = preload("res://game/features/player/sprite_alpha.gdsh
 
 var state: State = State.FREE
 ## Identidad de cada lanzamiento: un objeto reutilizado puede volver a causar daño.
+var launch_frame := -1
 var launch_serial: int = 0
 var _world: Node
 var _spawn_position: Vector2
@@ -142,6 +143,7 @@ func _release_with(impulse: Vector2, launch: bool, wet: bool) -> void:
 	_return_time = respawn_delay if not launch and respawn_delay > 0.0 else -1.0
 	if launch:
 		launch_serial += 1
+		launch_frame = Engine.get_physics_frames()
 		thrown.emit()
 
 
