@@ -2,11 +2,16 @@
 
 Amatista es una murciélaga de alas de geoda en Cuevas de Cristal. Ramón aprobó el encuentro el 12 de diciembre de 2026: «Apruebo los seis jefes». Cierra el quinto mundo después de las tres aventuras. Arena plana, sin coleccionables ni atajos obligatorios, con los controles y el guardado de campaña.
 
-| Patrón | Aviso | Evasión | Respuesta |
-| --- | --- | --- | --- |
-| Picado | Amatista pliega las alas y delimita dónde pasará. | Salir de la zona marcada antes del picado. | Esperar a que se pose y abrir el turno de lanzamiento cuando se vea el cristal del pecho. |
-| Resonancia | Se marca en el suelo dónde vibrarán los cristales. | Moverse a uno de los huecos sin marca antes de la vibración. | Cuando Amatista se pose, lanzar un objeto al cristal expuesto. |
+## La respuesta de la cueva
 
-La silueta recogida, las zonas marcadas y las placas abiertas informan también sin sonido. Los objetos son renovables; fallar un lanzamiento no acaba el encuentro. Ni el contacto ni el pisotón sustituyen un lanzamiento. El encuentro no exige una habilidad de vestuario ni visitar un secreto. Se conserva el acceso a las aventuras anteriores sin añadir un farol al jefe.
+Los tres cristales emiten un pulso sucesivo a 156 pulsos por minuto. Espera en un hueco. Tras el aviso, cada columna daña solamente durante su pulso. Responde a la secuencia arco, rombo y lanza al engaste.
 
-**Datos:** `game/data/worlds/world_05/boss.tres` y `boss.json`. **Autoría visual:** `art/characters/amatista/`. No se ha medido dificultad ni duración en una primera partida en dispositivo.
+El picado fija el objetivo al anunciarse. Sal de la sombra. El contacto está activo entre 0,57 y 0,96 s desde el inicio del picado. Contesta con estrella, arco, rombo. La bóveda conserva toda la secuencia y destaca la siguiente nota. El ritmo marca la demostración, sin limitar el tiempo de respuesta. Una nota errónea indica cuál falta y mantiene el prefijo correcto. Hay que volver a saltar para tocar otra nota.
+
+El lanzamiento solo quita el cierre intermedio. El desenlace depende del escenario. Si se agota la oportunidad de tiro, esquiva la marca para volver a abrir el cierre sin repetir el mecanismo. Perder reinicia la arena.
+
+## Comprobación
+
+En Godot 4.7.2 sobre Linux sin pantalla, [test_play_345.gd](../../tools/tests/test_play_345.gd) terminó la ruta conocida en 25,42 s con entradas táctiles a 60 fps y 27,90 s con teclado y movimiento reducido a 30 fps. Conservó los tres corazones. Solo se lanzó una piña básica. La prueba comprobó la victoria con las manos libres, el guardado y el siguiente destino. Quedan pendientes las pruebas físicas con jugadores en Android y Windows.
+
+[Arte y referencias](../../art/characters/amatista/) · [Controlador de los tres encuentros](../../game/features/bosses/campaign_boss_early.gd)
