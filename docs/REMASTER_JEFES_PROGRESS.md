@@ -22,3 +22,11 @@ Base verificada en GitHub y Git, 3a664365b8d544268f609254222f110437b9caf8 (0.45.
 - APK local ARM64 firmado y exportación Windows completados. La ejecución 52420116535 marcó recursos retenidos al salir de la exportación. Se ha eliminado la dependencia circular entre el controlador y el tipo de la arena. Verificar de nuevo en CI.
 
 Pendiente de aceptación completa de 4.1–4.4, hojas de modelo y expresiones, comparación en dispositivos, vídeo continuo de victorias y fallos, rendimiento, accesibilidad y pruebas observadas con público infantil. Al reanudar, ejecutar git fetch origin --prune e integrar los avances de main. Mantener la PR abierta.
+## Resultado de la repetición · 791990e
+
+El panel corregido deja visibles las ocho arenas en las capturas de apertura y desenlace. La cruceta se superpone parcialmente a Ventisquín en la derrota. Falta validar en distintas áreas seguras de móvil.
+
+- [81 capturas de las rutas reales](https://github.com/RamonC5/juegoDiego/actions/runs/52462741767). Se revisaron avisos, ataques, aperturas y finales en Linux con Compatibility. No equivalen a vídeo continuo ni a ejecución nativa de Windows o Android.
+- [APK de pruebas 0.45.0-ci.486](https://github.com/RamonC5/juegoDiego/actions/runs/52462741742). Compilación correcta, ARM64, código 1486. Verificados SHA-256 y firmas v2 y v3. Exportación de Windows x64 verificada como archivo, sin partida física.
+- 817 comprobaciones, 15 suites, cero fallos. Poses 80, encuadre 6, Nudor 36, Corazán 49, Coral táctil 10 y arsenal mixto 16, rutas 3–5 y 6–8 con 25 y 15, tácticas 31, guardianes 123, roles 12, arenas finales 45, arsenal 286, cometa 27 y parapente 56.
+- El acabado artístico y las comprobaciones físicas de los apartados 4.1–4.4 siguen abiertos. Revisar la lectura de la fase, especialmente durante los ataques que comparten rig, y contrastar los tiempos de rutas conocidas con primeras partidas observadas.
