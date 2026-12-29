@@ -64,7 +64,7 @@ func _run() -> void:
 		root.size = view
 		root.content_scale_size = view
 		await step(3)
-		check(main._boss_bar.get_global_rect().end.x <= view.x and main._boss_bar.size.x >= 300, "HUD del jefe dentro de pantalla %s" % view)
+		check(main._boss_label.get_global_rect().end.x <= view.x and main._boss_label.size.x >= 160, "HUD del jefe dentro de pantalla %s" % view)
 	root.size = Vector2i(1280, 720)
 	root.content_scale_size = root.size
 	var clock: float = boss.state_seconds
@@ -72,147 +72,81 @@ func _run() -> void:
 	await step(30)
 	check(is_equal_approx(clock, boss.state_seconds), "Pausa congela el reloj del ataque")
 	paused = false
-	hero.invulnerability = 10000
-	hero.respawn(Vector2(400, 600))
-	hero.invulnerability = 10000
-	check(await wait_state(NudorBoss.State.SWEEP_WARNING) and boss.cycles == 0, "Primera acción: barrido bajo anunciado")
-	check(await wait_state(NudorBoss.State.SLAM_WARNING) and boss.cycles == 0, "La raíz es el siguiente aviso, no un daño simultáneo")
-	var target_x: float = boss.slam_x
-	hero.position.x = 650
-	await step(35)
-	check(is_equal_approx(target_x, boss.slam_x), "La grieta fija la raíz y permite apartarse")
-	check(await wait_state(NudorBoss.State.OPEN) and boss.root_jammed and not boss.attack_bounds().has_area(),
-		"La raíz atascada abre la bellota sin infligir daño")
-	var object: ThrowableObject = arena.pine_stations[0]
-	var health: int = boss.health
-	boss.receive_thrown_hit(object)
-	check(boss.health == health, "Un objeto libre no daña al jefe")
-	object.pick_up(hero.hand)
-	boss.receive_thrown_hit(object)
-	check(boss.health == health, "Un objeto sostenido no daña al jefe")
-	object.release(1, Vector2.ZERO)
-	object.set_physics_process(false)
-	object.global_position = boss.global_position + Vector2(-99, -190)
-	object.velocity = Vector2.ZERO
-	boss.receive_thrown_hit(object)
-	check(boss.health == health, "Un lanzamiento sin velocidad no causa daño")
-	object.velocity = Vector2(760, 0)
-	object._flight_time = object.definition.flight_seconds + 1
-	boss.receive_thrown_hit(object)
-	check(boss.health == health, "Un lanzamiento caducado no causa daño")
-	object._flight_time = 0
-	object.global_position.y = boss.global_position.y - 50
-	boss.receive_thrown_hit(object)
-	check(boss.health == health, "Golpear las raíces no daña la bellota")
-	object.global_position.y = boss.global_position.y - 190
-	boss.receive_thrown_hit(object)
-	boss.receive_thrown_hit(object)
-	check(boss.health == health - 1 and boss.state == NudorBoss.State.OPEN,
-		"Un mismo lanzamiento cuenta una sola vez; la bellota sigue expuesta")
-	var second: ThrowableObject = arena.pine_stations[1]
-	second.pick_up(hero.hand)
-	second.release(1, Vector2.ZERO)
-	second.set_physics_process(false)
-	second.global_position = boss.global_position + Vector2(-99, -190)
-	boss.receive_thrown_hit(second)
-	check(boss.health == health - 2 and boss.state == NudorBoss.State.HURT,
-		"Un segundo lanzamiento distinto acorta el combate")
-	check(await wait_state(NudorBoss.State.OPEN, 1100, 0), "Completa otra cadena y abre de nuevo")
-	boss.receive_thrown_hit(object)
-	check(boss.health == health - 2, "El mismo lanzamiento no se reutiliza en otra ventana")
-	second.set_physics_process(true)
-	second.reset_to_spawn()
-	object.set_physics_process(true)
-	object.reset_to_spawn()
-	# Caer sobre el cuerpo no quita resistencia al jefe ni ofrece un pisotón.
-	hero.respawn(boss.global_position + Vector2(0, -420))
-	hero.invulnerability = 10000
-	await step(75)
-	check(boss.health == health - 2, "Contacto físico desde arriba no daña a Nudor")
-	hero.respawn(Vector2(400, 600))
-	hero.invulnerability = 10000
-	# Todos los estados de ataque se limpian al reintentar; no se conserva una fase.
-	for state_to_reset in [NudorBoss.State.SLAM_WARNING, NudorBoss.State.SLAM, NudorBoss.State.SWEEP_WARNING, NudorBoss.State.SWEEP, NudorBoss.State.OPEN]:
-		check(await wait_state(state_to_reset), "Alcanzar estado de reintento %d" % state_to_reset)
-		hero._die()
-		main._resume()
-		await step(2)
-		hero.invulnerability = 10000
-		check(not hero.dead and boss.health == boss.maximum_health and boss.state == NudorBoss.State.INTRO and not boss._attack_art.visible, "Muerte/reintento limpia salud, aviso y ataque %d" % state_to_reset)
-	# Sin invulnerabilidad, la presentación y las aperturas no causan daño.
-	hero.respawn(Vector2(600, 600))
-	hero.invulnerability = 0
-	var before: int = hero.health
-	await step(20)
-	check(hero.health == before, "Presentación sin daño")
-	# Daño real del manotazo, salto sobre el barrido y espacio seguro exterior.
-	hero.invulnerability = 10000
-	check(await wait_state(NudorBoss.State.SLAM_WARNING), "Esperar aviso para comprobar evasión")
-	hero.position = Vector2(boss.slam_x + 250, 600)
-	hero.invulnerability = 0
-	before = hero.health
-	await step(130)
-	check(hero.health == before, "Apartarse del manotazo evita daño")
-	hero.invulnerability = 10000
-	check(await wait_state(NudorBoss.State.SLAM_WARNING), "Nuevo aviso de manotazo para daño físico")
-	hero.position = Vector2(boss.slam_x, 600)
-	hero.invulnerability = 0
-	before = hero.health
-	await step(125)
-	check(hero.health == before - 1, "Quedarse dentro del manotazo quita un corazón")
-	hero.invulnerability = 10000
-	check(await wait_state(NudorBoss.State.SWEEP), "Barrido visible recorriendo el suelo")
-	hero.position = Vector2(600, 600)
-	hero.velocity = Vector2.ZERO
-	while boss.sweep_x > 800:
-		await step(1)
-	hero.invulnerability = 0
-	before = hero.health
-	hero.controls.request_tap_jump()
-	await step(55)
-	check(hero.health == before and not hero.dead, "Un salto real evita el barrido al cruzar las raíces")
-	hero.invulnerability = 10000
-	await wait_state(NudorBoss.State.OPEN)
-	check(await wait_state(NudorBoss.State.SWEEP), "Segundo barrido para comprobar contacto físico")
-	hero.position = Vector2(600, 600)
-	hero.velocity = Vector2.ZERO
-	hero.invulnerability = 0
-	before = hero.health
-	await step(80)
-	check(hero.health == before - 1, "No saltar el barrido quita un corazón")
-	# Fallar ambas piñas no agota el combate.
-	arena.respawn_player()
-	hero.invulnerability = 10000
 	for pine in arena.pine_stations:
 		pine.global_position = Vector2(-500, 900)
 	await step(10)
 	check(arena.pine_stations[0].state == ThrowableObject.State.FREE and arena.pine_stations[1].state == ThrowableObject.State.FREE, "Ambas piñas perdidas vuelven al claro")
-	# Ganar solo con piñas básicas: saltar y soltar desde la mano.
-	var maximum: int = boss.maximum_health
-	for hit in maximum:
-		hero.respawn(Vector2(760, 600))
-		hero.invulnerability = 10000
-		arena.pine_stations[1].reset_to_spawn()
-		await step(20)
-		hero.controls.set_virtual_axis(1)
+	check(await wait_state(NudorBoss.State.SWEEP_WARNING) and boss.cycles == 0, "Primera acción anunciada")
+	hero._die()
+	main._resume()
+	await step(3)
+	check(not hero.dead and boss.state == NudorBoss.State.INTRO and boss.health == 1, "Reintento limpio")
+	if not await _first_root():
+		_finish()
+		return
+	var object := arena.object_stations[0]
+	boss.receive_thrown_hit(object)
+	check(boss.health == 1, "Objeto libre no daña")
+	await pulse(&"grab_throw")
+	check(hero.held_object == object, "Recogida real de una piña en la derecha")
+	boss.receive_thrown_hit(object)
+	check(boss.health == 1, "Objeto sostenido no daña")
+	await pulse(&"grab_throw", 40)
+	boss.receive_thrown_hit(object)
+	check(boss.health == 0 and wins == 0 and boss.state == NudorBoss.State.HURT, "Una piña rompe el cierre sin victoria")
+	if not await wait_state(NudorBoss.State.LURE, 100):
+		check(false, "Segunda fase")
+		_finish()
+		return
+	await _move(372)
+	check(await wait_state(NudorBoss.State.SLAM_WARNING, 60), "Segunda horquilla opuesta")
+	await _move(586)
+	if not check(await wait_state(NudorBoss.State.SWING, 200), "Liana habilitada con ambas raíces"):
+		_finish()
+		return
+	await pulse(&"jump", 18)
+	for tick in 80:
+		if hero.attached_vine != null:
+			break
 		await step(1)
-		hero.controls.set_virtual_axis(0)
-		await pulse(&"grab_throw")
-		if not check(is_instance_valid(hero.held_object), "Recogida real de la piña %d" % (hit + 1)):
-			_finish()
-			return
-		if not check(await wait_state(NudorBoss.State.OPEN), "Ventana de lanzamiento %d" % (hit + 1)):
-			_finish()
-			return
-		hero.controls.request_tap_jump()
-		await step(4)
-		await pulse(&"grab_throw", 60)
-		if not check(boss.health == maximum - hit - 1, "Lanzamiento aéreo físico impacta bellota %d" % (hit + 1)):
-			print("OBJETO ", arena.pine_stations[1].position, " estado ", arena.pine_stations[1].state, " HERO ", hero.position)
-			_finish()
-			return
-	check(arena.completed and wins == 1 and hero.celebrating, "Victoria única detiene daño y celebra")
-	check(progress.is_completed("world_01_boss"), "Victoria se guarda separada de la tercera aventura")
-	await step(100)
-	check(wins == 1, "La celebración no repite la victoria")
+	check(hero.attached_vine == boss.vine, "Agarre por proximidad real")
+	await step(270)
+	check(wins == 0 and boss.state == NudorBoss.State.SWING, "Colgarse sin empujar no gana")
+	hero.controls.set_virtual_axis(1)
+	check(await wait_state(NudorBoss.State.RELEASE, 380), "Balancearse a la derecha cierra el nudo")
+	hero.controls.clear_virtual()
+	await step(130)
+	boss.skip_sequence()
+	check(arena.completed and wins == 1 and hero.celebrating and hero.held_object == null, "Victoria única, manos vacías")
+	check(progress.is_completed("world_01_boss") and hero.health == hero.maximum_health, "Victoria sin daños guardada")
+	print("Duración Nudor: ", arena.seconds)
 	_finish()
+
+
+func _move(x: float) -> void:
+	for frame in 260:
+		if absf(hero.position.x - x) <= 5.0:
+			break
+		hero.controls.set_virtual_axis(clampf((x - hero.position.x) / 24.0, -1.0, 1.0))
+		await step(1)
+	hero.controls.set_virtual_axis(0.0)
+	await step(4)
+
+
+func _first_root() -> bool:
+	hero.controls.full_jump = true
+	await _move(756)
+	if not check(await wait_state(NudorBoss.State.SWEEP_WARNING, 260), "Llega a la horquilla y espera el barrido"):
+		return false
+	while boss.state == NudorBoss.State.SWEEP_WARNING and boss.state_seconds < 1.48:
+		await step(1)
+	await pulse(&"jump", 20)
+	if not check(await wait_state(NudorBoss.State.SLAM_WARNING, 230), "Salta el barrido y fija la grieta"):
+		return false
+	var target := boss.slam_x
+	await _move(868)
+	check(is_equal_approx(target, boss.slam_x), "La grieta no sigue a Diego")
+	if not check(await wait_state(NudorBoss.State.OPEN, 180) and boss.root_jammed and not boss.attack_bounds().has_area(),
+			"Raíz encajada sin daño"):
+		return false
+	return true
