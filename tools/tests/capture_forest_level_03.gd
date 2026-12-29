@@ -25,18 +25,37 @@ func _capture() -> void:
 	await _frames(25)
 	_save("preview_nudor_intro")
 	var boss: NudorBoss = main.stage.boss
-	while boss.state != NudorBoss.State.SLAM_WARNING:
+	main.player.respawn(Vector2(756, 600))
+	main.player.controls.full_jump = true
+	for frame in 390:
+		if boss.state == NudorBoss.State.SWEEP_WARNING and boss.state_seconds >= 1.48:
+			main.player.controls.request_tap_jump()
+			break
 		await _frames(1)
-	await _frames(55)
-	_save("preview_nudor_slam_warning")
-	while boss.state != NudorBoss.State.OPEN:
-		await _frames(1)
-	await _frames(22)
-	_save("preview_nudor_open")
-	while boss.state != NudorBoss.State.SWEEP:
+	for frame in 180:
+		if boss.state == NudorBoss.State.SWEEP:
+			break
 		await _frames(1)
 	await _frames(25)
 	_save("preview_nudor_sweep")
+	for frame in 220:
+		if boss.state == NudorBoss.State.SLAM_WARNING:
+			break
+		await _frames(1)
+	main.player.controls.set_virtual_axis(1)
+	await _frames(34)
+	main.player.controls.set_virtual_axis(0)
+	_save("preview_nudor_slam_warning")
+	for frame in 210:
+		if boss.state == NudorBoss.State.OPEN:
+			break
+		await _frames(1)
+	if boss.state != NudorBoss.State.OPEN:
+		push_error("La horquilla no retuvo la raíz de Nudor")
+		quit(1)
+		return
+	await _frames(22)
+	_save("preview_nudor_open")
 	main._toggle_pause()
 	await _frames(3)
 	_save("preview_nudor_pause")

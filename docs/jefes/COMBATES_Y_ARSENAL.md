@@ -2,24 +2,9 @@
 
 Ramón pidió que los ocho jefes exigieran más que esquivar y lanzar una sola vez, y eligió el 18-12-2026 la opción **«Más difícil desde Nudor»**. Se conservan las identidades, el arte y las arenas de campaña. Cada jefe sigue disponible después de sus tres aventuras y, al vencer, se mantiene la progresión vigente. Los 24 recorridos, sus llaves, faroles, secretos y recompensas cosméticas no cambian.
 
-## Combates
+## Combates por objetivos
 
-Desde el primer mundo, Diego debe leer más de un aviso antes de la apertura. Las combinaciones no acumulan daño simultáneo ni cambian de destino una vez anunciado. Cada jefe deja un espacio al que se puede llegar usando los saltos y el movimiento que Diego ya conoce. Los avisos se deben poder distinguir sin sonido y con movimiento reducido.
-
-| Jefe | Qué debe leer Diego | Qué atacar |
-| --- | --- | --- |
-| Nudor | El manotazo marca suelo; las raíces barrerán bajo los pies. Moverse y luego saltar. | Bellota expuesta tras el último golpe. |
-| Corazán | La pinza marca el área; la onda de la campana pasa por abajo. Salir de la marca y saltar. | Perla bajo el caparazón abierto. |
-| Escaral | Salir de la marca de las patas y saltar la ráfaga. | Sello visible. |
-| Ventisquín | Ganar altura en la repisa frente a la carga y leer cuándo llega la ola. | Medallón visible cuando se detiene. |
-| Amatista | Salir del picado anunciado y elegir un hueco entre marcas de resonancia. | Cristal del pecho cuando se posa. |
-| Manglón | Esquivar el golpe de cola y usar el suelo seco o el salto frente a la ola. | Nudo del cuello expuesto. |
-| Alisol | Salir de la picada y buscar la roca de resguardo antes de la ráfaga. | Broche expuesto al volver al posadero. |
-| Calderón | Tres fases con pisotones y brasas encadenados; cada acción mantiene su propio aviso. | Corazón visible entre las placas de basalto. |
-
-La salud de combate parte de 6 en Nudor, Corazán y Escaral; 7 en Ventisquín, Amatista y Manglón; 8 en Alisol y 9 en Calderón. Las aperturas largas permiten hasta dos impactos; la última fase de Calderón vuelve a una apertura más corta de un impacto. Estos valores se comprueban automáticamente, pero aún no se han calibrado con una partida observada en móvil.
-
-Solo cuentan objetos realmente lanzados en la apertura: ni pisotón, ni contacto, ni objeto sostenido. Una apertura larga permite preparar un segundo tiro sin botón nuevo. Una misma salida del objeto no daña dos veces y un cambio de fase no se salta por lanzar deprisa. La munición básica se repone; perder todos los tiros nunca bloquea el combate. Morir reconstruye la arena y su munición sin repetir aventuras y no borra lo ganado. Vencer detiene el daño y registra la victoria una vez.
+Consulta [las ocho maniobras](../REMASTER_JEFES_PROGRESS.md). Cada cierre requiere resolver la mecánica y lanzar después de abrirlo. Solo admite un acierto. Los siete primeros encuentros tienen un cierre y Calderón dos. El final es ambiental y se puede completar sin munición. Morir reconstruye la arena y conserva la colección.
 
 ## Una recompensa en cada aventura
 

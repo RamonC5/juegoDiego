@@ -1,13 +1,17 @@
-# Calderón · Corazón del volcán
+# Calderón · El último puente de Tuti
 
-**Diseño aprobado el 12-12-2026:** «Apruebo los seis jefes». Calderón es una salamandra de basalto que guarda el cráter al final del Volcán de Obsidiana. El encuentro se abre al completar sus tres aventuras y no exige equipo, llaves ni secretos. La arena aparte tiene suelo firme, un punto de reentrada y no añade un farol.
+La salamandra de basalto guarda la forja. El encuentro conserva las tres aventuras previas y el cierre narrativo de la campaña. Tuti observa desde el balcón hasta que Diego enfría el paso.
 
-| Aviso | Ataque | Qué hace Diego |
-| --- | --- | --- |
-| Calderón marca el suelo antes de pisar. | Pisotón sobre la zona marcada. | Sale de la marca. |
-| Calderón levanta la cola antes de atacar. | Una brasa baja rueda desde el jefe. | Salta por encima de la brasa. |
-| Las placas de basalto se abren y se ve un corazón facetado. | Ventana de vulnerabilidad. | Lanza al corazón de obsidiana. |
+1. Salta la brasa baja. Carga el extremo izquierdo del puente hasta levantar la pantalla opuesta. La descarga rebota. Lanza al primer cierre desde la orilla.
+2. Espera agachado en la orilla derecha durante los 0,85 s de vapor elevado. Entra por el lateral con un salto hacia la válvula roja. Cruza bajo la pasarela hacia la izquierda y regresa al puesto de tiro. Lanza al segundo cierre.
+3. Observa los tres respiraderos en orden. Tras el aviso, cada columna expulsa vapor durante 0,95 s. Espera fuera de la zona y cruza a pie la tapa fría. Una tapa cerrada permanece cerrada. Con el puente nivelado pulsa Acción junto a la palanca para solidificar la forja.
 
-La segunda fase alterna los dos ataques sin superponerlos. No hay daño con los avisos. Pisotón del jugador, contacto y objeto sostenido no restan salud a Calderón. Las oportunidades de reponer un arrojadizo y de reintentar se resuelven en la arena; las aventuras no se repiten ni se pierde la colección. La victoria usa `world_08_boss` y da paso al cierre de campaña.
+La fase final ignora los lanzamientos. Si se agota el tiempo de una tapa se repite solo esa descarga. El puente usa una superficie de paso unidireccional con inclinación limitada. Su cara inferior permite salir por ambos lados.
 
-[Arte y movimiento](../../art/characters/calderon/ficha.md) · [Datos del encuentro](../../game/data/worlds/world_08/boss.json). Tiempo de primera victoria y lectura en Android/Windows físicos pendientes de observación.
+[Datos](../../game/data/worlds/world_08/boss.json) · [Controlador](../../game/features/bosses/calderon_pressure.gd) · [Puente físico](../../game/features/bosses/late_boss_elements.gd)
+
+## Verificación de la ruta conocida
+
+[Prueba de partida](../../tools/tests/test_play_678.gd) con Godot 4.7.2 en Linux sin pantalla. Entradas táctiles simuladas a 60 y 30 fps de renderizado, con 29,72 s y 30,38 s respectivamente. También superada con teclado simulado y movimiento reducido a 60 fps. Tres vidas al terminar, victoria única y perfil temporal actualizado. [Pruebas de recuperación](../../tools/tests/test_late_guardian_arenas.gd) para pausa, reintento, munición y cierre tras fallar.
+
+Quedan por medir la comprensión en una primera partida y el rendimiento en Android y Windows físicos.

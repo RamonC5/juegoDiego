@@ -1,3 +1,5 @@
+> Histórico. Las reglas de apertura y victoria se han sustituido por [objetivos de fase](../REMASTER_JEFES_PROGRESS.md).
+
 # Cuatro guardianes en el camino de Tuti (mundos 5–8)
 
 Implementación sobre la campaña 0.35.0, base `49f3af7`. No sustituye a los

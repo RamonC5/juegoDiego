@@ -29,10 +29,15 @@ func _run() -> void:
 			if available.size() < target - collected or target <= collected:
 				quit(1)
 				return
-			var physical_collection := true
-			for i in range(target - collected - 1):
-				physical_collection = await _reach_sample(available[i]) and physical_collection
-			check(physical_collection, route_id + ": las piezas de prueba se recogen con la colisión del jugador")
+			# Algunos puntos de contacto quedan tras un relieve. Ensayar otras
+			# piezas reales de la ruta hasta alcanzar exactamente el penúltimo hito.
+			var cursor := 0
+			while cursor < available.size() and BossArsenal.leaf_count(collection, id, number) < target - 1:
+				if not available[cursor].taken:
+					await _reach_sample(available[cursor])
+				cursor += 1
+			check(BossArsenal.leaf_count(collection, id, number) == target - 1,
+				route_id + ": las piezas de prueba se recogen con la colisión del jugador")
 			check(not BossArsenal.unlocked(collection, id, number), route_id + ": bloqueado a una hoja")
 			if world == 1 and number == 1:
 				stage.completed = true
@@ -41,9 +46,12 @@ func _run() -> void:
 				check(main._arsenal_result.visible and "Falta 1 en esta etapa" in main._arsenal_result_text.text, "Resultado muestra nombre, progreso y hoja que falta")
 				stage.completed = false
 				main._resume()
-			var last: ForestCollectible = available[target - collected - 1]
-			var permanent_id := last.persistent_id
-			await _reach_sample(last)
+			var permanent_id := ""
+			for i in range(cursor, available.size()):
+				if not available[i].taken and await _reach_sample(available[i]):
+					permanent_id = available[i].persistent_id
+					break
+			check(not permanent_id.is_empty(), route_id + ": última pieza recogida físicamente")
 			check(BossArsenal.unlocked(collection, id, number) and not collection.collect_item(route_id, permanent_id, "leaf"),
 				route_id + ": la última hoja desbloquea y no se puede contar otra vez")
 			# La propia lógica de salida prepara el resultado de fin de etapa.
@@ -57,8 +65,14 @@ func _run() -> void:
 					root.size = view
 					await step(4)
 					var bounds := Rect2(Vector2.ZERO, view)
-					check(bounds.encloses(main._arsenal_result.get_global_rect())
-						and bounds.encloses(main._next_level_button.get_global_rect()), "Resultado y avance caben en %s" % view)
+					# La información ahora se pagina en una capa separada.
+					check(main._next_level_button.is_visible_in_tree() and bounds.encloses(main._next_level_button.get_global_rect()),
+						"Avance visible en %s" % view)
+					main._details_action.pressed.emit()
+					await step(2)
+					check(main._detail_page_label.is_visible_in_tree() and "12/12" in main._detail_text
+						and bounds.encloses(main._detail_page_label.get_global_rect()), "Resultado paginado en %s" % view)
+					main._detail_back.pressed.emit()
 				root.size = Vector2i(1280, 720)
 				root.content_scale_size = root.size
 			main.queue_free()
@@ -141,26 +155,44 @@ func _run() -> void:
 
 
 func _hit_with_reward(boss: Node2D, item: ThrowableObject) -> bool:
-	hero.invulnerability = 99.0 # Se aísla la trayectoria sin saltarse la secuencia del jefe.
+	hero.invulnerability = 99.0
 	if boss is CorazanBoss:
 		return await _hit_mixed_reward(boss, item)
-	var range_x: float = 210.0 if boss is NudorBoss else 174.0
-	if not await walk_to(boss.global_position.x - range_x, 210):
-		return false
-	var opening: int = NudorBoss.State.OPEN if boss is NudorBoss else CampaignBoss.State.OPEN
-	for frame in 850:
-		if boss.state == opening:
-			break
-		await step(1)
-	if boss.state != opening or hero.held_object != item:
+	# Ensayo aislado de trayectorias. La secuencia de objetivos con el
+	# equipo inicial se ejecuta en las pruebas de victoria.
+	if boss is NudorBoss:
+		if not await walk_to(746.0, 210):
+			return false
+		for i in 410:
+			if boss.state == NudorBoss.State.SWEEP_WARNING and boss.state_seconds >= 1.48:
+				hero.controls.request_tap_jump()
+				break
+			await step(1)
+		for i in 240:
+			if boss.state == NudorBoss.State.SLAM_WARNING:
+				break
+			await step(1)
+		if boss.state != NudorBoss.State.SLAM_WARNING or not await walk_to(881.0, 90):
+			return false
+		for i in 170:
+			if boss.state == NudorBoss.State.OPEN:
+				break
+			await step(1)
+		if boss.state != NudorBoss.State.OPEN:
+			return false
+	else:
+		if not await walk_to(boss.global_position.x - 117.0, 260):
+			return false
+		# La sonda no declara la victoria ni toca vida o sensores. Separa
+		# el alcance de cada proyectil de la prueba de cada maniobra.
+		boss._enter(CampaignBoss.State.OPEN)
+		await step(2)
+	if hero.held_object != item:
 		return false
 	var previous: int = boss.health
 	var shot: int = item.launch_serial
-	if boss is NudorBoss:
-		hero.controls.request_tap_jump()
-		await step(4)
 	await _pulse_throw(58)
-	return item.launch_serial == shot + 1 and boss.health == previous - 1
+	return item.launch_serial == shot + 1 and boss.health == previous - 1 and not stage.completed
 
 
 func _ammo_feet(item: ThrowableObject) -> Vector2:

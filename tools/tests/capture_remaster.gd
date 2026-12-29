@@ -125,6 +125,11 @@ func _arena(scene: Node2D, id: String) -> void:
 		await _tick(1)
 	await _tick(4)
 	await _shot(id + "-03-ataque")
+	if boss is CorazanBoss:
+		# La pose de tiro se ve en la cornisa, nunca en mitad de la pinza.
+		boss.global_position = boss._dock
+	if boss is CampaignBoss:
+		boss.actor.position = Vector2.ZERO
 	boss._enter(6 if early else 4)
 	await _tick(12)
 	await _shot(id + "-04-apertura")
@@ -132,12 +137,13 @@ func _arena(scene: Node2D, id: String) -> void:
 	boss._enter(7 if early else 5)
 	await _tick(4)
 	await _shot(id + "-05-impacto")
-	_show_health(boss, 5 if id == "world_08_boss" else 1)
+	boss.phase = 2
 	_attack(boss)
 	await _tick(27)
 	await _shot(id + "-06-fase2")
 	if id == "world_08_boss":
-		_show_health(boss, 1)
+		boss.phase = 3
+		_show_health(boss, 0)
 		_attack(boss)
 		await _tick(27)
 		await _shot(id + "-07-fase3")
@@ -155,6 +161,10 @@ func _show_health(boss: Node2D, remaining: int) -> void:
 
 func _attack(boss: Node2D) -> void:
 	if boss is NudorBoss:
-		boss._begin_attack()
-	else:
+		boss._enter(NudorBoss.State.SWEEP_WARNING if boss.phase == 1 else NudorBoss.State.SLAM_WARNING)
+	elif boss is CorazanBoss:
+		boss.global_position = boss._dock
 		boss._next_attack()
+	else:
+		boss.actor.position = Vector2.ZERO
+		boss._phase_start()

@@ -1,3 +1,5 @@
+> Histórico. Las reglas de apertura y victoria se han sustituido por [objetivos de fase](../REMASTER_JEFES_PROGRESS.md).
+
 # Guardianes del rescate de Tuti · mundos 1–4
 
 El objetivo narrativo es abrir el camino hacia Tuti. Estas arenas conservan

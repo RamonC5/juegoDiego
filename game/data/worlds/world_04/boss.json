@@ -1,9 +1,12 @@
 {
   "art": "res://game/assets/textures/characters/ventisquin/parts_v001.png",
-  "attacks": ["charge", "wave"],
+  "attacks": [
+    "charge",
+    "wave"
+  ],
   "color": "a5d7ee",
   "warning": [
-    "Ventisquín baja la cabeza: elige el salto desde la nieve, antes de entrar al hielo.",
-    "Abre las aletas: salta por encima de la ola o mantente sobre la repisa nevada."
+    "Cruza la pista de izquierda a derecha, frena en nieve y salta la carga.",
+    "Resguárdate en la nieve derecha. Vuelve por el hielo, cambia de sentido sobre la nieve izquierda y salta a la repisa."
   ]
 }

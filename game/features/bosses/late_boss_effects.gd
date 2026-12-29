@@ -11,7 +11,7 @@ static func warnings(boss: CampaignBoss, areas: Array[Rect2], charge: float) -> 
 	for area in areas:
 		var p := boss.to_local(area.position)
 		var shape := Rect2(p, area.size)
-		if boss.attack == "wave":
+		if boss.attack in ["wave", "steam"]:
 			var step := 81 if area.size.y > 25.0 else 55
 			for i in range(19, int(area.size.x), step):
 				var start := p + Vector2(i, area.size.y * (0.50 if area.size.y < 25.0 else 0.82))
@@ -35,7 +35,7 @@ static func warnings(boss: CampaignBoss, areas: Array[Rect2], charge: float) -> 
 static func active(boss: CampaignBoss, areas: Array[Rect2]) -> void:
 	for area in areas:
 		var p := boss.to_local(area.position)
-		if boss.attack == "wave":
+		if boss.attack in ["wave", "steam"]:
 			_wave(boss, Rect2(p, area.size))
 		elif boss.attack == "pillars" and boss.config.art.contains("/amatista/"):
 			_echo(boss, Rect2(p, area.size))
@@ -78,9 +78,9 @@ static func _wave(boss: CampaignBoss, r: Rect2) -> void:
 	match id:
 		"calderon":
 			if r.size.y < 25.0:
-				for i in 6:
-					var p := float(i) / 5.0
-					var at := r.position + Vector2(10 + p * 87.0, 9 + sin(p * 8.0 + age * 10) * 3.0)
+				for i in 42:
+					var p := float(i) / 41.0
+					var at := r.position + Vector2(10 + p * (r.size.x - 20), 9 + sin(p * 8.0 + age * 10) * 3.0)
 					PAINT.stamp(boss, PAINT.STEAM, at, 29, Color("fff0dc"))
 			else:
 				var at := Vector2(r.get_center().x, r.end.y - 22.0)

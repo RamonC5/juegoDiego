@@ -38,3 +38,7 @@ Para diseñar o integrar recompensas, ropa, accesorios y su presentación, utili
 - Código de combate: `game/features/bosses/`. Texturas finales futuras: `game/assets/textures/characters/<boss_id>/`. Mantener autoría fuera de las exportaciones mediante `art/.gdignore`.
 - Jefes dañados exclusivamente mediante objetos lanzados durante la vulnerabilidad; nunca por pisotón, contacto u objeto sostenido.
 - Desde 0.15.0, Nudor tiene combate integrado en `game/features/bosses/` y escena `game/boot/forest_boss.tscn`, accesible tras Bosque 1-1, 1-2 y 1-3. Dos poses raster finales en `game/assets/textures/characters/nudor/poses_v001.png`, con malla de brazos y manos, avisos, apertura y derrota. Véanse `docs/jefes/nudor.md` y `docs/pruebas/bosque-1-3-nudor.md` para pruebas y límites (revisión gráfica/dispositivos pendientes).
+
+## Guardianes por objetivos
+
+Conservar la revisión de Coral V9. Resolver el mecanismo antes de cada cierre. Solo cuenta un tiro nuevo por apertura. La última fase termina por interacción ambiental, sin daño adicional. Ver docs/REMASTER_JEFES_PROGRESS.md.

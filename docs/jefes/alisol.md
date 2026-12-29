@@ -1,17 +1,17 @@
-# Alisol, el búho de nube
+# Alisol · La vela del cielo
 
-**Islas del Cielo (mundo 7).** Ramón aprobó el encuentro el 12-12-2026: «Apruebo los seis jefes». Se abre al superar las tres aventuras. La arena es una isla ancha y firme con punto de inicio en x=187 y, según el diseño aprobado, una roca de refugio separada del posadero. Reintentar devuelve a la entrada de la isla sin repetir las aventuras.
+El búho de nube mantiene su arnés y las dos islas del mundo 7. El encuentro se juega tras las tres aventuras y conserva la cometa de vuelo.
 
-| Aviso | Ataque | Respuesta |
-|---|---|---|
-| Alisol baja el cuerpo y recoge las plumas. | Picada hacia la zona anunciada. | Apartarse del recorrido antes del vuelo. |
-| Alisol abre las alas. | Ráfaga junto al suelo. | Buscar el resguardo de la roca o esquivar el paso de la ráfaga. |
-| Regresa al posadero y aparta las plumas del pecho. | Se abre la oportunidad de contraataque. | Lanzar un objeto al broche completamente visible. |
+1. Aparta a Diego del picado. La sombra queda fija y el contacto dura desde 0,30 hasta 0,58 s del ataque. La ráfaga viaja hacia la izquierda hasta el refugio.
+2. Salta desde la roca a la primera columna. Cruza el aro hacia la derecha y aterriza para lanzar al arnés.
+3. Con media vela abierta, vuelve a iniciar el vuelo por abajo. Cruza el aro. La media vela frena la caída hasta la segunda columna. La corriente eleva a Diego hasta la anilla. Pulsa Acción, suelta Salto y desciende con ella. Tocar suelo antes del agarre conserva la vela y reinicia el recorrido aéreo.
 
-El daño no depende del píxel dibujado: solo cuentan objetos efectivamente lanzados durante la apertura, nunca el contacto, el pisotón ni un objeto sostenido. Recoger otro objeto si falla el tiro no debe costar progreso de las aventuras. No se asigna un atuendo nuevo. La victoria usa el ID estable `world_07_boss`.
+El doble salto aislado no registra el enlace de las dos columnas. La anilla consume Acción antes de recoger o lanzar y permite terminar con las manos vacías.
 
-## Recursos y comprobación
+[Datos](../../game/data/worlds/world_07/boss.json) · [Controlador](../../game/features/bosses/campaign_boss_late.gd) · [Escenario](../../game/features/bosses/late_boss_elements.gd)
 
-- `game/data/worlds/world_07/boss.tres`: base de isla a y=600, ancho 1280, música del mundo.
-- `game/data/worlds/world_07/boss.json`: picada y ráfaga, avisos localizados, atlas raster.
-- [Ficha visual de Alisol](../../art/characters/alisol/ficha.md). PNG RGBA y tres celdas validadas; la colisión, el refugio, la reposición de munición, la transición visual y la victoria deben comprobarse en el encuentro compartido. No se han medido tiempos ni probado en dispositivos físicos.
+## Verificación de la ruta conocida
+
+[Prueba de partida](../../tools/tests/test_play_678.gd) con Godot 4.7.2 en Linux sin pantalla. Entradas táctiles simuladas a 60 y 30 fps de renderizado, con 17,42 s y 17,78 s respectivamente. También superada con teclado simulado y movimiento reducido a 60 fps. Tres vidas al terminar, victoria única y perfil temporal actualizado. [Pruebas de recuperación](../../tools/tests/test_late_guardian_arenas.gd) para pausa, reintento, munición y cierre tras fallar.
+
+Quedan por medir la comprensión en una primera partida y el rendimiento en Android y Windows físicos.

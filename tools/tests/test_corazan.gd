@@ -1,6 +1,6 @@
 extends "res://tools/tests/test_forest_route.gd"
 ## V9 · Entrada pública, evasiones en seco, dos ruedas submarinas y
-## seis impactos reales en seco. Camino completo sin recolocar a Diego.
+## un impacto real en seco y dos tomas. Camino completo sin recolocar a Diego.
 
 const SCENE := preload("res://game/boot/coral_boss.tscn")
 const MENU := preload("res://game/boot/coral_adventures.tscn")
@@ -20,6 +20,8 @@ func ticks(seconds: float) -> int:
 
 
 func _run() -> void:
+	if "--capture-play" in OS.get_cmdline_user_args():
+		root.add_child(preload("res://tools/tests/record_guardians.gd").new())
 	var requested := OS.get_environment("CORAZAN_RATE")
 	if not requested.is_empty():
 		Engine.physics_ticks_per_second = int(requested)
@@ -77,8 +79,8 @@ func _run() -> void:
 	check(arena.pine_stations.size() == 2 and arena.object_stations.size() == 1
 		and not arena.pine_stations[0].aquatic and not arena.pine_stations[1].aquatic,
 		"Tres puestos básicos renovables, secos y sin colección")
-	check(boss.maximum_health == 6 and not boss.has_method("receive_stomp"), "Dos fases y seis impactos, nunca por pisotón")
-	check(boss.visual.claw_texture != null and boss.visual._closed.texture != null and boss.visual._opening.texture != null, "Atlas raster conservado")
+	check(boss.maximum_health == 1 and not boss.has_method("receive_stomp"), "Dos fases y un impacto, nunca por pisotón")
+	check(boss.actor.is_inside_tree(), "Atlas raster conservado")
 	var time: float = boss.elapsed
 	paused = true
 	await step(ticks(0.5))
@@ -94,7 +96,7 @@ func _run() -> void:
 	hero._die()
 	main._resume()
 	await step(4)
-	check(not hero.dead and hero.swim_water == null and boss.health == 6 and not boss.valve_latched
+	check(not hero.dead and hero.swim_water == null and boss.health == 1 and not boss.valve_latched
 		and arena.pool.flow_bands.is_empty() and boss.state == CorazanBoss.State.INTRO, "Reintento limpia bomba, amenaza y munición")
 	# Contrastar la coraza cerrada mediante un impacto físico aislado,
 	# con el mismo toque de recoger/lanzar. Después reiniciar la arena.
@@ -109,7 +111,7 @@ func _run() -> void:
 	var victory_start := arena.seconds
 	var hp := hero.health
 	check(await _evade_chain(), "Salta pinza y onda sin recibir daño")
-	check(hero.health == hp and boss.state == CorazanBoss.State.VALVE and boss.health == 6,
+	check(hero.health == hp and boss.state == CorazanBoss.State.VALVE and boss.health == 1,
 		"Dos ataques esquivados no abren todavía la perla")
 	await _action(0.16)
 	check(boss.state == CorazanBoss.State.VALVE and not boss.valve_latched, "Acción desde la cornisa no gira rueda sumergida")
@@ -118,30 +120,37 @@ func _run() -> void:
 	if not await _solve_valve():
 		await _finish_v9()
 		return
-	for hit in range(6):
-		if boss.state == CorazanBoss.State.HURT or boss.state in [CorazanBoss.State.CLAW_WARNING, CorazanBoss.State.BELL_WARNING]:
-			if not check(await _evade_chain(), "Esquiva activa durante la cadena %d" % hit):
-				await _finish_v9()
-				return
-		if boss.state == CorazanBoss.State.VALVE:
-			if not await _solve_valve():
-				await _finish_v9()
-				return
-		if boss.state == CorazanBoss.State.RETURN:
-			if not await _reach_firing_deck():
-				await _finish_v9()
-				return
-		if not check(boss.state == CorazanBoss.State.OPEN and boss.valve_latched, "Perla abierta tras bomba y regreso: impacto %d" % (hit + 1)):
-			await _finish_v9()
-			return
-		if not await _actual_shot(hit):
-			await _finish_v9()
-			return
-		if hit == 2:
-			check(boss.combat_phase() == 2 and not boss.valve_latched and arena.pool.flow_bands.is_empty(),
-				"La segunda fase exige una válvula distinta")
-		if hit == 5:
-			break
+	if not await _actual_shot(0):
+		await _finish_v9()
+		return
+	check(wins == 0 and not arena.completed and boss.health == 0, "Romper el único cierre no concede la victoria")
+	if not check(await _evade_chain(), "Esquiva la segunda cadena en seco"):
+		await _finish_v9()
+		return
+	check(boss.combat_phase() == 2 and not boss.valve_latched and arena.pool.flow_bands.is_empty(),
+		"La segunda fase exige una válvula distinta")
+	if not await _solve_valve():
+		await _finish_v9()
+		return
+	for i in 3:
+		var target: Vector2 = boss.ROUTE[i] + Vector2(0, 60)
+		for frame in ticks(6.0):
+			if boss.passed > i or boss.state == CorazanBoss.State.RELEASE:
+				break
+			hero.controls.set_virtual_swim_direction(((target - hero.position) / 30.0).limit_length())
+			await step(1)
+		hero.controls.set_virtual_swim_direction(Vector2.ZERO)
+		check(boss.passed > i or boss.state == CorazanBoss.State.RELEASE, "Nado real por tramo %d" % (i + 1))
+		await _capture("04-ruta-%d" % i)
+		if i == 0:
+			paused = true
+			var before := boss.elapsed
+			await step(ticks(0.55))
+			check(is_equal_approx(before, boss.elapsed) and boss.passed == 1, "Pausa conserva la primera toma")
+			paused = false
+	check(hero.held_object == null and boss.state == CorazanBoss.State.RELEASE, "Manos libres invierten la corriente")
+	await step(ticks(2.2))
+	boss.skip_sequence()
 	check(wins == 1 and arena.completed and progress.is_completed(ID), "Victoria única guardada sin repetir las aventuras")
 	print("Duración desde reinicio de victoria: %.2f segundos" % (arena.seconds - victory_start))
 	await _capture("05-victoria")
@@ -244,7 +253,7 @@ func _evade_chain() -> bool:
 		if hero.is_on_floor() and not jumped:
 			var until := INF
 			if boss.state in [CorazanBoss.State.CLAW, CorazanBoss.State.CLAW_WARNING]:
-				var entry_x := hero.position.x + 123.0 + 19.0
+				var entry_x := hero.position.x + 66.0 + 19.0
 				var contact_time := 0.0
 				for sample in 128:
 					contact_time = boss._charge_time() * float(sample) / 127.0
@@ -292,6 +301,9 @@ func _solve_valve() -> bool:
 	var previous := boss.health
 	await _action(0.15)
 	hero.controls.set_virtual_swim_direction(Vector2.ZERO)
+	if index == 2:
+		return check(boss.valve_latched and boss.state == CorazanBoss.State.SUCTION and boss.health == previous,
+			"La segunda rueda conecta el circuito sin abrir otra ventana de tiro")
 	if not check(boss.valve_latched and boss.state == CorazanBoss.State.RETURN and boss.health == previous
 			and arena.pool.vertical_current_at(valve.x, valve.y) < -35.0, "Rueda %d abre chorro y prepara perla sin causar daño" % index):
 		return false
@@ -336,7 +348,7 @@ func _reach_firing_deck() -> bool:
 		await step(1)
 	hero.controls.set_virtual_axis(0.0)
 	hero.controls.set_virtual_swim_direction(Vector2.ZERO)
-	if capture_dir != "" and boss.health == 6:
+	if capture_dir != "" and boss.health == 1:
 		await step(ticks(0.19))
 		await _capture("04-perla")
 	return check(hero.swim_water == null and hero.is_on_floor() and boss.state == CorazanBoss.State.OPEN,

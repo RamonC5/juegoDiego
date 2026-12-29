@@ -44,8 +44,11 @@ func _root_seam() -> void:
 	var arena := stage as ForestBossStage
 	var boss := arena.boss
 	hero.respawn(Vector2(756, 600))
-	hero.invulnerability = 99
+	var jumped := false
 	for tick in 550:
+		if not jumped and boss.state == NudorBoss.State.SWEEP_WARNING and boss.state_seconds >= 1.53:
+			hero.controls.request_tap_jump()
+			jumped = true
 		if boss.state == NudorBoss.State.SLAM_WARNING:
 			break
 		await step(1)
@@ -113,118 +116,100 @@ func _wake() -> void:
 
 func _both_reflectors() -> void:
 	var boss: EARLY = (stage as CampaignBossStage).boss
-	# Segunda mitad, ciclo que anuncia dos rayos. Se conserva la física de ambos pedales.
-	boss.health = 3
-	hero.respawn(Vector2(465, 600))
-	hero.invulnerability = 99
-	for tick in 230:
-		if boss.state == CampaignBoss.State.WARNING:
-			break
-		await step(1)
-	hero.controls.set_virtual_action(&"crouch", true)
-	await step(19)
-	hero.controls.set_virtual_action(&"crouch", false)
-	check(boss.reflection_plate == 0 and not boss.double_reflection, "Un pedal desvía sin activar el doble reflejo")
-	hero.respawn(Vector2(702, 600))
-	hero.invulnerability = 99
-	for tick in 500:
-		if boss.state == CampaignBoss.State.WARNING and boss.attack == "strike" and boss.rhythm.warning_index() == 2:
-			break
-		await step(1)
-	hero.controls.set_virtual_action(&"crouch", true)
-	await step(20)
-	hero.controls.set_virtual_action(&"crouch", false)
-	check(boss.double_reflection and boss.reflection_plate == 1 and boss.health == 3 and boss._opening_time() > 6.0,
-		"Dos pedales distintos en la misma cadena dan más margen sin dañar")
+	await walk_to(650)
+	await step(140)
+	hero.controls.request_tap_jump(false)
+	await step(64)
+	check(boss.orientation == [0,0] and boss.phase == 1, "El segundo espejo aún está bajo el ala")
+	await walk_to(350)
+	await step(45)
+	if boss.state == CampaignBoss.State.ATTACK:
+		await step(29)
+	hero.controls.request_tap_jump(false)
+	await step(64)
+	check(boss.orientation == [1,0] and boss.health == 1, "Un pedal mueve el haz sin dañar")
+	await step(380)
+	check(boss.orientation == [1,0] and boss.attack == "wave" and boss.health == 1,
+		"Fallar la ráfaga conserva el primer giro y no abre el cierre")
 	stage.respawn_player()
-	check(not boss.double_reflection, "Los dos espejos se rearman al reintentar")
+	check(boss.orientation == [0,0], "Los dos espejos se rearman al reintentar")
 
 
 func _ice_bend() -> void:
 	var arena := stage as CampaignBossStage
 	var boss: EARLY = arena.boss
-	hero.respawn(Vector2(415, 600))
-	hero.invulnerability = 0
-	await step(7)
-	for tick in 280:
-		if boss.state == CampaignBoss.State.WARNING:
+	await step(190)
+	hero.controls.set_virtual_axis(1)
+	for i in 200:
+		if hero.position.x > 725:
 			break
 		await step(1)
-	check(boss.attack == "charge" and boss.bent_charge and boss.travel_end_x() == EARLY.ICE_BEND_END,
-		"Ventisquín fija la carga al talud si Diego le atrae a la curva")
-	hero.controls.set_virtual_axis(-1)
-	await step(40)
 	hero.controls.set_virtual_axis(0)
-	for tick in 380:
-		if boss.state == CampaignBoss.State.OPEN:
-			break
-		await step(1)
-	check(boss.state == CampaignBoss.State.OPEN and boss.bend_opening and boss._opening_time() > 5.3
-		and boss.health == boss.maximum_health, "La carga acaba antes y la apertura mejora sin daño automático")
+	await step(22)
+	check(boss.attack == "charge" and boss.braked and boss.slide > 118, "El talud exige velocidad y frenada")
+	await step(180)
+	check(boss.health == 1 and boss.state != CampaignBoss.State.OPEN,
+		"Quedarse quieto en la nieve no resuelve la carga")
 	arena.respawn_player()
-	check(not boss.bent_charge and not boss.bend_opening, "La curva se rearma al reintentar")
+	check(not boss.braked and boss.slide == 0, "La pendiente se rearma al reintentar")
 
 
 func _echo() -> void:
 	var arena := stage as CampaignBossStage
-	var boss: LATE = arena.boss
-	hero.respawn(Vector2(470, 600))
-	hero.invulnerability = 99
-	for tick in 600:
-		if boss.state == CampaignBoss.State.WARNING and boss.attack == "pillars":
+	var boss: EARLY = arena.boss
+	await step(490)
+	check(boss.attack == "answer" and boss.sequence == [0,1], "Dos figuras visibles sin sonido")
+	await walk_to(305)
+	hero.controls.request_tap_jump(false)
+	await step(80)
+	check(boss.answered == 1, "El arco exige aterrizar")
+	hero.controls.request_tap_jump(false)
+	await step(80)
+	check(boss.answered == 1 and boss.misses == 1, "Una nota incorrecta no borra el prefijo")
+	await step(210)
+	check(boss.answered == 1 and boss.health == 1 and boss.misses == 1, "Sin caducidad ni repetición por peso")
+	arena.respawn_player()
+	check(boss.sequence.is_empty() and not boss.answered, "La geoda se rearma al reintentar")
+
+
+func _dodge_opening(boss: LATE) -> void:
+	await step(193)
+	var target := boss.focal_x
+	await walk_to(327)
+	check(target == boss.focal_x and target < hero.position.x-70, "La marca avisa sin perseguir a Diego")
+	for i in 230:
+		if boss.task == "wave":
 			break
 		await step(1)
-	check(boss.state == CampaignBoss.State.WARNING and boss.attack == "pillars", "Amatista anuncia el pulso")
-	hero.controls.set_virtual_action(&"crouch", true)
-	await step(27)
-	hero.controls.set_virtual_action(&"crouch", false)
-	check(boss.echo_discharged and boss.health == boss.maximum_health and boss._opening_time() > 5.3,
-		"La geoda absorbe eco al agacharse, no inflige daño")
-	arena.respawn_player()
-	check(not boss.echo_discharged, "La geoda se rearma al reintentar")
+	check(boss.task == "wave" and not boss.struck and hero.health == hero.maximum_health, "Evasión antes de la segunda amenaza")
 
 
 func _trunk_weight() -> void:
 	var boss: LATE = (stage as CampaignBossStage).boss
-	hero.respawn(Vector2(520, 600))
-	hero.invulnerability = 0.0
-	await step(8)
-	var hp := hero.health
-	boss._warn("wave")
-	hero.controls.request_tap_jump()
-	await step(256)
-	check(boss._wave_balanced and hero.health == hp and boss.health == boss.maximum_health,
-		"Manglón: inclinar el tronco cuando pasa la cresta aumenta el margen sin dañar")
+	await _dodge_opening(boss)
+	check(not boss.trapping and boss.health == 1, "La cesta no se cierra sin capturar la cola")
 	stage.respawn_player()
-	check(not boss._wave_balanced, "La carga de la cresta se rearma al reintentar")
+	check(not boss.trapping and boss.elements.loaded_charge == 0.0, "El tronco se nivela al reintentar")
 
 
 func _top_of_lift() -> void:
 	var boss: LATE = (stage as CampaignBossStage).boss
-	hero.respawn(Vector2(344, 530))
-	hero.invulnerability = 0.0
-	await step(8)
-	boss._warn("wave")
+	await _dodge_opening(boss)
+	await step(94)
 	hero.controls.request_tap_jump()
-	await step(36)
-	check(boss.wind_flank and boss.health == boss.maximum_health, "Alisol: un salto en corriente alcanza el flanco alto")
+	await step(16)
+	check(boss.lift_started and not boss.passed and boss.health == 1, "Subir sin pasar el aro no abre el cierre")
 	stage.respawn_player()
-	check(not boss.wind_flank, "El flanco aéreo se rearma al reintentar")
+	check(not boss.lift_started and not boss.caught, "Se rearma la térmica")
 
 
 func _steam_choice() -> void:
 	var boss := (stage as CampaignBossStage).boss
-	hero.respawn(Vector2(465, 600))
-	hero.invulnerability = 0.0
-	await step(7)
-	boss.health = 6
-	boss.cycle = 1
-	boss._warn("wave")
-	var hp := hero.health
-	hero.controls.set_virtual_action(&"crouch", true)
-	await step(176)
-	hero.controls.set_virtual_action(&"crouch", false)
-	check(boss.get("_slipped_under") == true and hero.health == hp and boss.health == 6,
-		"Calderón: agacharse bajo el vapor añade una táctica al cierre de válvula")
+	await step(190)
+	check(boss.attack == "wave" and boss.health == 2, "La brasa baja precede al vapor")
+	hero.controls.set_virtual_action(&"crouch",true)
+	await step(249)
+	check(boss.health == 2 and not boss.get("shielded") and boss.phase == 1,
+		"Agacharse sin inclinar el puente no devuelve la descarga")
 	stage.respawn_player()
-	check(boss.get("_slipped_under") == false, "La táctica de vapor se rearma al reintentar")
+	check(boss.get("closed") == 0 and not boss.get("ducked"), "Sin presión heredada al volver")
