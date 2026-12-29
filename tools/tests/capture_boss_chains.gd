@@ -1,5 +1,5 @@
 extends SceneTree
-## Captura cada arena al tamaño de móvil: dos avisos encadenados y apertura.
+## Captura cada arena al tamaño de móvil: entrada, inicio del aviso y anticipación.
 ## Los objetos se desbloquean con una colección sintética, nunca con el perfil local.
 
 var _path := ""
@@ -34,20 +34,30 @@ func _run() -> void:
 		game.collection_progress = collection
 		root.add_child(game)
 		current_scene = game
-		game.player.invulnerability = 9999
+		game.settings.show_touch = true
+		game.settings.classic_touch = false
+		game.touch.refresh()
 		var boss: Node2D = game.stage.boss
-		if not await _frame_at(boss, true, id + "-aviso-1"):
+		for i in 32:
+			await physics_frame
+		if not await _frame_at(id + "-entrada"):
 			await _finish(game, false)
 			return
-		if not await _wait_until(boss, true, false) or not await _wait_linked_warning(boss) \
-			or not await _frame_at(boss, true, id + "-aviso-2"):
+		var reached := false
+		for i in 300:
+			if _is_warning(boss):
+				reached = true
+				break
+			await physics_frame
+		if not reached or not await _frame_at(id + "-aviso"):
+			push_error("No hay aviso en " + id)
 			await _finish(game, false)
 			return
-		if boss is CorazanBoss:
-			if not await preload("res://tools/tests/corazan_fixture_driver.gd").open_from_fixture(self, game.stage, game.player):
-				await _finish(game, false)
-				return
-		if not await _frame_at(boss, false, id + "-apertura"):
+		var duration: float = boss.warning_seconds() if boss is CampaignBoss else boss._warning_time()
+		for i in roundi((duration - 0.12) * Engine.physics_ticks_per_second):
+			await physics_frame
+		if not _is_warning(boss) or not await _frame_at(id + "-anticipacion"):
+			push_error("El aviso terminó antes del margen en " + id)
 			await _finish(game, false)
 			return
 		game.queue_free()
@@ -60,40 +70,15 @@ func _run() -> void:
 	quit()
 
 
-func _is_frame_state(boss: Node2D, warning: bool) -> bool:
-	var state: int = boss.state
+func _is_warning(boss: Node2D) -> bool:
 	if boss is NudorBoss:
-		return state in [NudorBoss.State.SLAM_WARNING, NudorBoss.State.SWEEP_WARNING] if warning else state == NudorBoss.State.OPEN
+		return boss.state in [NudorBoss.State.SLAM_WARNING, NudorBoss.State.SWEEP_WARNING]
 	if boss is CorazanBoss:
-		return state in [CorazanBoss.State.CLAW_WARNING, CorazanBoss.State.BELL_WARNING] if warning else state == CorazanBoss.State.OPEN
-	return state == CampaignBoss.State.WARNING if warning else state == CampaignBoss.State.OPEN
+		return boss.state in [CorazanBoss.State.CLAW_WARNING, CorazanBoss.State.BELL_WARNING]
+	return boss.state == CampaignBoss.State.WARNING
 
 
-func _wait_linked_warning(boss: Node2D) -> bool:
-	for frame in 720:
-		if _is_frame_state(boss, true):
-			return true
-		if _is_frame_state(boss, false):
-			break
-		await physics_frame
-	push_error("La primera apertura ocurrió sin un segundo aviso en la secuencia")
-	return false
-
-
-func _wait_until(boss: Node2D, warning: bool, wanted: bool) -> bool:
-	for frame in 720:
-		if _is_frame_state(boss, warning) == wanted:
-			return true
-		await physics_frame
-	push_error("El jefe no alcanzó el estado esperado para la captura")
-	return false
-
-
-func _frame_at(boss: Node2D, warning: bool, name_: String) -> bool:
-	if not await _wait_until(boss, warning, true):
-		return false
-	for frame in 14:
-		await physics_frame
+func _frame_at(name_: String) -> bool:
 	await RenderingServer.frame_post_draw
 	var frame := root.get_texture().get_image()
 	if frame == null or frame.save_png(_path.path_join(name_ + ".png")) != OK:
