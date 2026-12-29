@@ -1,115 +1,122 @@
 extends "res://game/features/bosses/campaign_boss_late.gd"
-## Las mismas válvulas de Volcán se usan en la arena. Cada una despresuriza
-## un único respiradero; ni inflige golpes ni vuelve innecesarios los tiros.
-
-const CONTROL_X := [376.0, 686.0]
-const OUTLETS := [511.0, 875.0]
-const PRESS_SECONDS := 0.25
-const PIPE_ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
-
-var redirected_outlet := -1
-var _regulator := -1
-var _press := 0.0
-var _opening_bonus := false
-var _slipped_under := false
-
-
-func reset_encounter() -> void:
-	_reset_regulators()
-	_opening_bonus = false
-	_slipped_under = false
-	super.reset_encounter()
+## Las tapas permanecen frías hasta que se reinicia el intento.
+const TUTI := preload("res://game/features/story/tuti_actor.gd")
+const VENTS := [382.0, 546.0, 710.0]
+const VALVE_X := 665.0
+const LEVER_X := 877.0
+var closed := 0
+var tuti: TUTI
+var shielded := false
+var ducked := false
+var jumped := false
+var entered := false
+var _previous_x := 0.0
 
 
-func _next_attack() -> void:
-	_opening_bonus = false
-	_slipped_under = false
-	super._next_attack()
+func prepare_arena(arena: CampaignBossStage) -> void:
+	super.prepare_arena(arena)
+	tuti = TUTI.new()
+	tuti.position = Vector2(1140, 326)
+	tuti.scale = Vector2.ONE * 0.84
+	arena.add_child(tuti)
+	tuti.show_pose(TUTI.Pose.WORRIED, false)
 
 
-func _warn(pattern: String) -> void:
-	_reset_regulators()
-	super._warn(pattern)
-	if pattern == "pillars":
-		warning_started.emit("Los respiraderos cargan. Agáchate en una rueda de cobre para cerrar el chorro conectado.")
+func _reset_arena() -> void:
+	super._reset_arena()
+	closed = 0
+	shielded = false
+	ducked = false
+	jumped = false
+	entered = false
+	if is_instance_valid(tuti):
+		tuti.position = Vector2(1140, 326)
+		tuti.show_pose(TUTI.Pose.WORRIED, false)
 
 
-func _reset_regulators() -> void:
-	redirected_outlet = -1
-	_regulator = -1
-	_press = 0.0
+func _phase_start() -> void:
+	match phase:
+		1: _notice("wave", "Salta la brasa baja al pasar bajo tus pies")
+		2: _notice("steam", "Agáchate en la orilla derecha durante el vapor")
+		3: _notice("pillars", "Espera junto a la primera tapa hasta que cese el vapor")
 
 
-func _opening_time() -> float:
-	return super._opening_time() + (0.65 if _opening_bonus or _slipped_under else 0.0)
-
-
-func _physics_process(delta: float) -> void:
-	if state == State.WARNING and attack == "pillars" and redirected_outlet < 0 and is_instance_valid(hero):
-		var handle := _handle_at_hero()
-		if handle != _regulator:
-			_regulator = handle
-			_press = 0.0
-		if handle >= 0:
-			_press += delta
-			if _press >= PRESS_SECONDS:
-				redirected_outlet = handle
-				_opening_bonus = true
-				warning_started.emit("Desviado: el respiradero unido a esa tubería no soltará vapor. Prepara el lanzamiento.")
-	if state == State.ATTACK and attack == "wave" and overhead_steam and not _slipped_under and is_instance_valid(hero):
-		if not hero.dead and hero.is_on_floor() and hero.crouching and absf(hero.position.x - traveling_x) < 28.0:
-			_slipped_under = true
-	super._physics_process(delta)
-
-
-func _finish_attack() -> void:
-	super._finish_attack()
-	if state == State.OPEN and _slipped_under and not _opening_bonus:
-		warning_started.emit("Has pasado bajo el vapor. El corazón de basalto tarda más en quedar cubierto.")
-
-
-func _handle_at_hero() -> int:
-	if hero.dead or not hero.is_on_floor() or not hero.crouching:
-		return -1
-	var at := (get_parent() as Node2D).to_local(hero.global_position)
-	if absf(at.y - 600.0) > 5.0:
-		return -1
-	for i in CONTROL_X.size():
-		if absf(at.x - CONTROL_X[i]) <= 32.0:
-			return i
-	return -1
-
-
-func warning_boxes() -> Array[Rect2]:
-	var regions := super.warning_boxes()
-	if attack == "pillars" and redirected_outlet >= 0:
-		var x: float = OUTLETS[redirected_outlet]
-		for i in range(regions.size() - 1, -1, -1):
-			if is_equal_approx(regions[i].get_center().x, x):
-				regions.remove_at(i)
-	return regions
-
-
-func _draw() -> void:
-	super._draw()
+func _step(delta: float) -> void:
+	super._step(delta)
 	if state == State.DEFEATED:
-		return
-	for i in CONTROL_X.size():
-		var wheel := Vector2(CONTROL_X[i], 569.0) - position
-		var vent := Vector2(OUTLETS[i], 594.0) - position
-		var active := i == redirected_outlet
-		var fill := 1.0 if active else (clampf(_press / PRESS_SECONDS, 0.0, 1.0) if _regulator == i else 0.0)
-		var copper := Color("dba475")
-		var metal := Color("bce3d6") if active else copper
-		var line := PackedVector2Array([wheel, Vector2(wheel.x, 612.0 - position.y),
-			Vector2(vent.x, 612.0 - position.y), vent])
-		draw_polyline(line, Color("432e37"), 8.0, true)
-		draw_polyline(line, metal.darkened(0.26), 3.2, true)
-		PIPE_ART.slab(self, Rect2(wheel.x - 26, 592.0 - position.y, 52.0, 8.0), PIPE_ART.BRONZE, copper)
-		draw_set_transform(wheel, fill * 0.88)
-		PIPE_ART.prop(self, PIPE_ART.VALVE, Vector2.ZERO, 45, Color("bbebec") if active else Color.WHITE)
-		draw_set_transform(Vector2.ZERO)
-		if active:
-			PIPE_ART.prop(self, PIPE_ART.LOCK, vent - Vector2(0, 22), 39.0)
-		if fill > 0.0:
-			draw_arc(wheel, 23.0, -PI / 2.0, -PI / 2.0 + TAU * fill, 25, metal, 2.1, true)
+		var t := smoothstep(0.25, 1.7, elapsed)
+		if not reduced_motion:
+			tuti.position = Vector2(1140, 326).lerp(Vector2(1115, 600), t)
+		else:
+			tuti.position = Vector2(1115, 600)
+		tuti.show_pose(TUTI.Pose.CHEER, false)
+
+
+func _forge(_delta: float) -> void:
+	var p := hero.position
+	match task:
+		"shield":
+			if elements.is_on_trunk() and p.x < 407 and elements.tilt < -0.115:
+				shielded = true
+				_success()
+				_work("reflect", "¡El escudo devuelve la descarga!")
+		"reflect":
+			if elapsed > 0.9:
+				_solve()
+		"steam":
+			_damage()
+			if p.x > 704 and hero.is_on_floor() and hero.crouching and not struck:
+				ducked = true
+			if elapsed >= 0.85:
+				if not ducked or struck:
+					ducked = false
+					_miss()
+					_notice("steam", "Espera agachado en la orilla derecha")
+				else:
+					_success()
+					_work("corridor", "Salta desde la orilla derecha a la válvula roja")
+		"corridor":
+			if p.x > 707 and hero.velocity.y < -100:
+				jumped = true
+			if jumped and p.x <= 700 and p.y < 574 and hero.velocity.y > 0:
+				entered = true
+			if entered and hero.is_on_floor() and p.y > 593 and absf(p.x - VALVE_X) < 38:
+				_solve()
+			elif jumped and hero.is_on_floor():
+				jumped = false
+				entered = false
+				_miss()
+				hint = "Desde la derecha, aterriza junto al borde del puente"
+		"pillars":
+			_damage()
+			if elapsed > 0.95:
+				_previous_x = hero.position.x
+				_work("cool", "Cruza la tapa fría · faltan %d" % (3 - closed))
+		"cool":
+			var x: float = VENTS[closed]
+			if hero.is_on_floor() and p.y > 589 and absf(p.x - x) < 37 and absf(_previous_x - x) >= 37:
+				closed += 1
+				_success()
+				if closed == 3:
+					_work("lever", "Ve a la palanca azul y pulsa Acción")
+				else:
+					_notice("pillars", "Aléjate del vapor · faltan %d tapas" % (3 - closed))
+			elif elapsed > 7.0 * assistance():
+				_miss()
+				_notice("pillars", "Cruza la tapa tras el vapor")
+			_previous_x = p.x
+		"lever":
+			if hero.is_on_floor() and absf(p.x - LEVER_X) < 65 and hero.controls.consume(&"grab_throw"):
+				hero._drop_object()
+				_solve()
+
+
+func attack_boxes() -> Array[Rect2]:
+	var regions := super.attack_boxes()
+	if state not in [State.WARNING, State.ATTACK]:
+		return regions
+	if task == "steam":
+		regions.append(Rect2(69, 511, 1018, 24))
+	elif task == "pillars" and closed < 3:
+		regions.append(Rect2(float(VENTS[closed]) - 47, 433, 94, 167))
+	return regions

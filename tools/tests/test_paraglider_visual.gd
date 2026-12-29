@@ -51,7 +51,7 @@ func _run() -> void:
 		var foot := hero.foot_sensor.transform
 		await _step(7)
 		if phase == 4:
-			stage.boss._warn("wave")
+			stage.boss._notice("wave", "Corriente")
 		hero.controls.set_virtual_axis(direction)
 		hero.controls.touch_jump_held = true
 		hero.controls.request_tap_jump()

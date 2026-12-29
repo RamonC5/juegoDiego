@@ -140,7 +140,7 @@ func _verify_alisol(progress: LevelProgress, scratch: String) -> void:
 	hero.controls.full_jump = true
 	hero.controls.automatic_run = true
 	await _step(10)
-	arena.boss._warn("wave")
+	arena.boss._notice("wave", "Corriente")
 	hero.controls.request_tap_jump()
 	hero.controls.touch_jump_held = true
 	hero.controls.set_virtual_axis(1.0)
