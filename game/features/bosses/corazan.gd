@@ -6,16 +6,18 @@ extends StaticBody2D
 signal health_changed(remaining: int, maximum: int)
 signal state_changed(next: State)
 signal defeated
+signal cue_played(kind: String)
 
 const PAINT := preload("res://game/core/components/painted_fx.gd")
-enum State { WAITING, INTRO, CLAW_WARNING, CLAW, BELL_WARNING, WAVE, OPEN, HURT, DEFEATED, VALVE, RETURN }
+enum State { WAITING, INTRO, CLAW_WARNING, CLAW, BELL_WARNING, WAVE, OPEN, HURT, DEFEATED, VALVE, RETURN, SUCTION, RELEASE }
+const CUES := ["idle","intro","warn","attack","warn","attack","open","hurt","defeated","idle","idle","attack","defeated"]
 
 const LANE_LEFT := 58.0
 const LANE_RIGHT := 1222.0
 const CHARGE_END_X := 183.0
 const CHARGE_HALF_HEIGHT := 52.0
 const WAVE_HALF_HEIGHT := 38.0
-const BODY_CENTER_OFFSET := Vector2(0.0, -117.0)
+const BODY_CENTER_OFFSET := Vector2(0.0, -76.0)
 const HERO_CENTER_OFFSET := Vector2(0.0, -60.0)
 const SWIM_HALF_LENGTH := 36.0
 const SWIM_HALF_WIDTH := 18.0
@@ -24,7 +26,7 @@ const WAKE_BONUS := 1.0
 const WAKE_LEFT := 564.0
 const WAKE_RIGHT := 936.0
 
-@export var maximum_health: int = BossRhythm.HEALTH["corazan"]
+var maximum_health := 1
 @export var warning_seconds: float = 1.65
 @export var opening_seconds: float = 7.5
 var surface_y := 410.0
@@ -44,12 +46,18 @@ var lane_y: float
 var wave_x: float
 var bell_beats: int
 var breakwaters: Array[Rect2] = []
-var visual: CorazanVisual
+var actor := preload("res://game/features/bosses/guardian_actor.gd").new()
+var reduced_motion := false
+var phase := 1
+var misses := 0
+var passed := 0
+var _intake: Texture2D
+var _rotor: Texture2D
+const ROUTE := [Vector2(440, 562), Vector2(586, 530), Vector2(823, 455)]
 var rhythm := BossRhythm.new()
 var _dock: Vector2
 var _alarm_start: Vector2
 var _wave_from_right: bool
-var _open_recoil: float
 var _attack_hit: bool
 var _bell_audio: AudioStreamPlayer
 var flanked := false
@@ -65,12 +73,14 @@ func _ready() -> void:
 	collision_mask = 0
 	var collider := CollisionShape2D.new()
 	var shape := RectangleShape2D.new()
-	shape.size = Vector2(157, 170)
+	shape.size = Vector2(68, 68)
 	collider.shape = shape
-	collider.position = Vector2(4, -105)
+	collider.position = BODY_CENTER_OFFSET
 	add_child(collider)
-	visual = CorazanVisual.new()
-	add_child(visual)
+	add_child(actor)
+	actor.setup("corazan")
+	_intake = load("res://game/assets/textures/guardians/intake.png")
+	_rotor = load("res://game/assets/textures/guardians/rotor.png")
 	_bell_audio = AudioStreamPlayer.new()
 	_bell_audio.stream = preload("res://game/assets/audio/sfx/corazan_bell_v001.wav")
 	_bell_audio.volume_db = -12.0
@@ -92,9 +102,11 @@ func reset_encounter() -> void:
 	_attack_hit = false
 	rhythm.reset()
 	_wave_from_right = true
-	_open_recoil = 0.0
 	_bell_audio.stop()
-	visual.reset_pose()
+	phase = 1
+	misses = 0
+	passed = 0
+	actor.perform("idle", phase, 0.0, reduced_motion)
 	_enter(State.WAITING)
 	health_changed.emit(health, maximum_health)
 
@@ -108,6 +120,7 @@ func _enter(next: State) -> void:
 	state = next
 	elapsed = 0.0
 	if state in [State.CLAW_WARNING, State.BELL_WARNING]:
+		cue_played.emit("warn")
 		# Señal fija: si Diego está sobre las plataformas o vadeando, se
 		# anuncia un golpe bajo que puede saltar. Si bucea, la pinza
 		# o presión recorre el carril del agua, no una altura imposible.
@@ -124,24 +137,23 @@ func _enter(next: State) -> void:
 		_attack_hit = false
 	if state == State.BELL_WARNING:
 		bell_beats = 0
-		_wave_from_right = combat_phase() == 1 or (cycle + int(rhythm.warning_index() == 2)) % 2 == 0
+		_wave_from_right = combat_phase() == 1 or cycle % 2 == 0
 		wave_x = LANE_RIGHT if _wave_from_right else LANE_LEFT
 	if state == State.CLAW:
 		_wake_distance = 0.0
 		_previous_swim_center = hero.global_position + HERO_CENTER_OFFSET
 	if state == State.OPEN:
 		rhythm.begin_opening()
-		_open_recoil = 0.0
 	state_changed.emit(next)
 	queue_redraw()
 
 
 func combat_phase() -> int:
-	return BossRhythm.phase_for("corazan", health, maximum_health)
+	return phase
 
 
 func opening_hit_limit() -> int:
-	return 2
+	return 1
 
 
 func pearl_position() -> Vector2:
@@ -149,7 +161,7 @@ func pearl_position() -> Vector2:
 
 
 func _warning_time() -> float:
-	return maxf(1.43, warning_seconds - 0.10 * rhythm.warning_index())
+	return warning_seconds * (1.3 if misses >= 2 else 1.0)
 
 
 func _charge_time() -> float:
@@ -158,19 +170,52 @@ func _charge_time() -> float:
 
 func _next_attack() -> void:
 	flanked = false
-	_warn(rhythm.start("corazan", ["claw", "wave"], cycle, combat_phase()))
-
-
-func _warn(pattern: String) -> void:
-	_enter(State.CLAW_WARNING if pattern == "claw" else State.BELL_WARNING)
+	_enter(State.BELL_WARNING if valve_latched else State.CLAW_WARNING)
 
 
 func _finish_attack() -> void:
-	var pattern := rhythm.following()
-	if pattern.is_empty():
-		_enter(State.RETURN if valve_latched else State.VALVE)
+	if state == State.CLAW:
+		_enter(State.BELL_WARNING)
 	else:
-		_warn(pattern)
+		_enter(State.RETURN if valve_latched else State.VALVE)
+
+
+func skip_sequence() -> void:
+	if state == State.INTRO:
+		_next_attack()
+	elif state == State.RELEASE:
+		_enter(State.DEFEATED)
+		defeated.emit()
+
+
+func objective_hint() -> String:
+	match state:
+		State.INTRO: return "Bucea hasta la bomba y vuelve a la roca de tiro"
+		State.CLAW_WARNING, State.CLAW: return "¡Salta la pinza!" if _surface_attack else "Cambia de profundidad"
+		State.BELL_WARNING, State.WAVE: return "¡Salta la ola!" if _surface_attack else "Busca el remanso tras la roca"
+		State.VALVE: return "Bucea y usa Acción en la bomba %d" % phase
+		State.RETURN: return "Emerge con un salto en la roca de la derecha"
+		State.OPEN: return "Lanza a la perla desde la roca"
+		State.HURT: return "¡Bomba liberada!"
+		State.SUCTION: return ["Nada a la izquierda por la toma baja", "Cruza el remanso central", "Sube por las burbujas hasta la toma derecha"][passed]
+	return "¡El faro vuelve a brillar!"
+
+
+func _swim_route() -> void:
+	if hero.swim_water != pool:
+		return
+	var center := hero.global_position + HERO_CENTER_OFFSET
+	var dist := center.distance_to(ROUTE[passed])
+	if passed == 0 and dist < 38.0 and hero.velocity.x < -5.0:
+		passed += 1
+		cue_played.emit("success")
+	elif passed == 1 and dist < 41.0 and hero.velocity.x > 5.0:
+		passed += 1
+		cue_played.emit("success")
+	elif passed == 2 and dist < 40.0 and hero.velocity.y < -3.0 and hero.velocity.x > 5.0:
+		_enter(State.RELEASE)
+		hero.celebrate()
+		cue_played.emit("victory")
 
 
 func valve_position() -> Vector2:
@@ -197,7 +242,8 @@ func try_activate_valve(at: Vector2) -> bool:
 		if not get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
 			return false
 	valve_latched = true
-	_enter(State.RETURN)
+	cue_played.emit("success")
+	_enter(State.RETURN if phase == 1 else State.SUCTION)
 	return true
 
 
@@ -215,29 +261,24 @@ func receive_thrown_hit(object: ThrowableObject) -> void:
 	if state != State.OPEN or not valve_latched or not is_instance_valid(object) \
 			or not object.can_cause_thrown_damage() or object._thrown_wet:
 		return
-	var point := to_local(object.global_position)
-	if absf(point.x) > 110.0 or point.y < -163.0 or point.y > -66.0:
+	if not is_instance_valid(hero) or hero.dead or phase != 1 or object.global_position.distance_to(pearl_position()) > 44.0 + object.definition.collision_radius:
 		return
-	if not rhythm.accept_throw(object, opening_hit_limit()):
+	if not rhythm.accept_throw(object, 1):
 		return
-	var before := combat_phase()
-	health = maxi(0, health - 1)
-	if health > 0 and combat_phase() != before:
-		valve_latched = false
+	health = 0
+	valve_latched = false
+	_enter(State.HURT)
+	cue_played.emit("success")
 	health_changed.emit(health, maximum_health)
-	if health == 0:
-		_enter(State.DEFEATED)
-		defeated.emit()
-	elif rhythm.opening_full(opening_hit_limit()) or combat_phase() != before:
-		_enter(State.HURT)
-	else:
-		_open_recoil = 0.32
+	for other in get_parent().get_children():
+		if other != object and other is ThrowableObject and other.state == ThrowableObject.State.THROWN:
+			other.reset_to_spawn()
 
 
 func warning_bounds() -> Rect2:
 	if state == State.CLAW_WARNING:
-		return Rect2(CHARGE_END_X - 123.0, lane_y - CHARGE_HALF_HEIGHT,
-			_dock.x + 89.0 - (CHARGE_END_X - 123.0), 2.0 * CHARGE_HALF_HEIGHT)
+		return Rect2(CHARGE_END_X - 66.0, lane_y - CHARGE_HALF_HEIGHT,
+			_dock.x + 56.0 - (CHARGE_END_X - 66.0), 2.0 * CHARGE_HALF_HEIGHT)
 	if state == State.BELL_WARNING:
 		return Rect2(LANE_LEFT, lane_y - WAVE_HALF_HEIGHT, LANE_RIGHT - LANE_LEFT, 2.0 * WAVE_HALF_HEIGHT)
 	return Rect2()
@@ -245,7 +286,7 @@ func warning_bounds() -> Rect2:
 
 func attack_bounds() -> Rect2:
 	if state == State.CLAW and elapsed < _charge_time():
-		return Rect2(global_position.x - 123.0, lane_y - CHARGE_HALF_HEIGHT, 212.0, 2.0 * CHARGE_HALF_HEIGHT)
+		return Rect2(global_position.x - 66.0, lane_y - CHARGE_HALF_HEIGHT, 122.0, 2.0 * CHARGE_HALF_HEIGHT)
 	if state == State.WAVE:
 		return Rect2(wave_x - 32.0, lane_y - WAVE_HALF_HEIGHT, 64.0, 2.0 * WAVE_HALF_HEIGHT)
 	return Rect2()
@@ -257,7 +298,7 @@ func _physics_process(delta: float) -> void:
 	elapsed += delta
 	match state:
 		State.INTRO:
-			if elapsed >= 1.85:
+			if elapsed >= 2.6:
 				_next_attack()
 		State.CLAW_WARNING:
 			var lane_start := Vector2(_dock.x, lane_y - BODY_CENTER_OFFSET.y)
@@ -295,10 +336,22 @@ func _physics_process(delta: float) -> void:
 		State.RETURN:
 			if ready_to_fire():
 				_enter(State.OPEN)
-		State.OPEN, State.HURT:
-			if elapsed >= (opening_time() if state == State.OPEN else 0.9):
+		State.HURT:
+			if elapsed >= 0.95:
+				phase = 2
+				misses = 0
 				cycle += 1
 				_next_attack()
+		State.OPEN:
+			if elapsed >= opening_time():
+				misses += 1
+				cue_played.emit("error")
+				_next_attack()
+		State.SUCTION:
+			_swim_route()
+		State.RELEASE:
+			if elapsed >= 2.0:
+				skip_sequence()
 	var threat := attack_bounds()
 	if threat.has_area() and not _attack_hit:
 		var center := hero.body_collision.global_position
@@ -316,16 +369,12 @@ func _physics_process(delta: float) -> void:
 		var covered := not _surface_attack and state == State.WAVE and is_in_breakwater_lee(center)
 		if not covered and threat.intersects(hurtbox):
 			_attack_hit = hero.take_damage(threat.get_center())
-	_open_recoil = maxf(0.0, _open_recoil - delta)
-	var showing_hit := state == State.OPEN and _open_recoil > 0.0
-	var pose_state := State.HURT if showing_hit else (State.WAITING if state in [State.VALVE, State.RETURN] else state)
-	visual.advance_pose(delta, pose_state,
-		0.32 - _open_recoil if showing_hit else elapsed, _warning_time(), bell_beats, combat_phase())
+	actor.perform(CUES[state], phase, elapsed, reduced_motion, state in [State.BELL_WARNING, State.WAVE, State.SUCTION])
 	queue_redraw()
 
 
 func opening_time() -> float:
-	return opening_seconds + (WAKE_BONUS if flanked else 0.0)
+	return (opening_seconds + (WAKE_BONUS if flanked else 0.0)) * (1.3 if misses >= 2 else 1.0)
 
 
 func flank_route() -> Rect2:
@@ -345,7 +394,7 @@ func _tick_wake() -> void:
 	var wake := flank_route()
 	# La punta junto a la pinza no cuenta. Hay que nadar a la derecha
 	# por el agua ya cruzada por Corazán, en sentido opuesto a la pinza.
-	if not _surface_attack and is_instance_valid(hero.swim_water) and wake.has_point(center) and center.x >= global_position.x + 123.0:
+	if not _surface_attack and is_instance_valid(hero.swim_water) and wake.has_point(center) and center.x >= global_position.x + 66.0:
 		_wake_distance = maxf(0.0, _wake_distance + advanced)
 		if _wake_distance >= 64.0:
 			flanked = true
@@ -369,6 +418,26 @@ func is_in_breakwater_lee(center: Vector2) -> bool:
 
 
 func _draw() -> void:
+	if state in [State.SUCTION, State.RELEASE, State.DEFEATED, State.INTRO] and valve_positions.size() == 2:
+		var progress := passed if state == State.SUCTION else (0 if state == State.INTRO else 3)
+		for index in [0, 2]:
+			var center := to_local(ROUTE[index])
+			if _intake != null:
+				draw_texture_rect(_intake, Rect2(center - Vector2(55, 43), Vector2(110, 86)), false)
+			if _rotor != null and progress <= index:
+				draw_set_transform(center, 0.0 if reduced_motion else elapsed * (2 if index == progress else 0.3))
+				draw_texture_rect(_rotor, Rect2(-20, -20, 40, 40), false)
+				draw_set_transform(Vector2.ZERO)
+		if progress < 3:
+			var start := to_local(valve_positions[1] if progress == 0 else ROUTE[progress - 1])
+			var end := to_local(ROUTE[progress])
+			for i in 9:
+				var u := fposmod((i + (0.0 if reduced_motion else elapsed * 3.0)) / 9.0, 1.0)
+				var at := start.lerp(end, u)
+				PAINT.stamp(self, PAINT.BUBBLE, at, 9.0 + 19.0 * u, Color("cefbff"))
+				if i % 3 == 0:
+					var v := (end - start).normalized()
+					draw_polyline(PackedVector2Array([at - v.rotated(0.65) * 10, at, at - v.rotated(-0.65) * 10]), Color("ffffff"), 2.5, true)
 	var guide := warning_bounds()
 	if guide.has_area():
 		_draw_warning_lane(guide, -1.0 if state == State.CLAW_WARNING or _wave_from_right else 1.0)
@@ -381,7 +450,7 @@ func _draw() -> void:
 		var at := to_local(active.get_center())
 		if state == State.WAVE:
 			_draw_pressure(at, -1.0 if _wave_from_right else 1.0)
-		elif state == State.CLAW and (visual == null or not visual.reduced_motion):
+		elif state == State.CLAW and not reduced_motion:
 			_draw_swim_trail(at)
 
 
@@ -454,7 +523,7 @@ func _draw_pressure(at: Vector2, heading: float) -> void:
 
 func _draw_flank_route() -> void:
 	var wake := flank_route()
-	var start := wake.position.x if state == State.CLAW_WARNING else maxf(wake.position.x, global_position.x + 123.0)
+	var start := wake.position.x if state == State.CLAW_WARNING else maxf(wake.position.x, global_position.x + 66.0)
 	var tint := Color("e6ffec") if flanked else Color("aad7ddd0")
 	for x in range(int(start + 10), int(wake.end.x - 12), 32):
 		var at := to_local(Vector2(x, wake.get_center().y))

@@ -42,7 +42,7 @@ func _ready() -> void:
 	_build_submerged_scenery()
 	_build_emerged_decks()
 	_build_boss_supplies(Vector2(191, SHOT_LANE_Y - 22.0), Vector2(768, SHOT_LANE_Y - 22.0),
-		2.8, Rect2(30, 94, 1220, FLOOR_Y - 94.0))
+		1.65, Rect2(30, 94, 1220, FLOOR_Y - 94.0))
 	# Los objetos de premio conservan x e ID. Los dos de la meseta central
 	# tienen su anclaje real 19 px más alto que el puesto básico derecho.
 	for object in object_stations:
@@ -134,7 +134,12 @@ func _refresh_hydraulics(_state: CorazanBoss.State) -> void:
 	for i in pump_art.size():
 		var engaged := i == index and boss.state != CorazanBoss.State.DEFEATED
 		pump_art[i].configure(engaged and boss.state == CorazanBoss.State.VALVE, engaged and boss.valve_latched)
-	if boss.valve_latched and boss.state != CorazanBoss.State.DEFEATED:
+	if boss.state == CorazanBoss.State.SUCTION:
+		# El remanso no empuja; desde la pared siempre se puede ascender.
+		pool.flow_bands.assign([Vector4(120, 546, 44, 0), Vector4(649, 1105, -42, 18)])
+	elif boss.state == CorazanBoss.State.RELEASE:
+		pool.flow_bands.append(Vector4(120, 1105, 65, -38))
+	elif boss.valve_latched and boss.state != CorazanBoss.State.DEFEATED:
 		var vent_x := VALVES[index].x
 		pool.flow_bands.append(Vector4(vent_x - 98.0, vent_x + 98.0, 0.0, -58.0))
 
