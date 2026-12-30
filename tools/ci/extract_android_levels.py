@@ -61,6 +61,29 @@ IMPORTED_ASSETS += (
     "game/assets/textures/environments/islas_del_cielo/sea_of_clouds_v001.webp",
 )
 
+# Producción original V3: verificar el arte efectivo, no solo sus recursos históricos.
+IMPORTED_ASSETS += (
+    "game/assets/textures/entrance/farol_v3/valle.webp",
+    "game/assets/textures/entrance/farol_v3/colina.webp",
+    "game/assets/textures/entrance/farol_v3/recuerdo_tuti.webp",
+    "game/assets/textures/entrance/farol_v3/diego.webp",
+    "game/assets/textures/entrance/farol_v3/ramon.webp",
+    "game/assets/textures/entrance/farol_v3/bruma.webp",
+    "game/assets/textures/environments/bosque_esmeralda/mechanisms/canopy_motion_v003.webp",
+    "game/assets/textures/environments/costa_de_coral/refugios_v003.webp",
+    "game/assets/textures/environments/cumbres_de_hielo/estratos_glaciares_v003.webp",
+    "game/assets/textures/environments/islas_del_cielo/manga_textil_v003.webp",
+    "game/assets/textures/environments/islas_del_cielo/pasarela_observatorio_v003.webp",
+    "game/assets/textures/environments/pantano_de_raices/mechanisms/mangrove_floatwood_v003.webp",
+    "game/assets/textures/environments/ruinas_del_sol/arena_grano_v002.webp",
+    "game/assets/textures/environments/ruinas_del_sol/boveda_del_observatorio_v001.webp",
+    "game/assets/textures/environments/ruinas_del_sol/cisterna_erosionada_v001.webp",
+    "game/assets/textures/environments/ruinas_del_sol/claustro_heliaco_v001.webp",
+    "game/assets/textures/environments/volcan_de_obsidiana/colada_v003.webp",
+    "game/assets/textures/environments/volcan_de_obsidiana/escoria_v003.webp",
+    "game/assets/textures/remaster/cristal_v3/taller_resonancia.webp",
+)
+
 # Cargados por ruta en ejecución, no solo por dependencia directa de una escena.
 BIOME_SCRIPTS = tuple(
     f"game/features/levels/biomes/{name}.gd"
@@ -74,6 +97,7 @@ BIOME_SCRIPTS = tuple(
     )),
     "game/ui/menus/settings_screen.gd",
     "game/ui/menus/title_cover_b.gd",
+    "game/ui/menus/title_cover_farol.gd",
     "game/ui/menus/title_layer_fade.gdshader",
     "game/ui/menus/superhero_title.gd",
     "game/features/levels/coral/coral_water.gd",
@@ -94,6 +118,12 @@ BIOME_SCRIPTS = tuple(
     "game/features/bosses/late_boss_terrain.gd",
     "game/features/bosses/calderon_arena.gd",
     "game/features/bosses/calderon_tuti_hoist.gd",
+    "game/features/levels/biomes/crystal_craft_art_v3.gd",
+    "game/features/levels/biomes/forest_canopy_paint_v3.gd",
+    "game/features/levels/biomes/sky_observatory_ramp.gd",
+    "game/features/levels/biomes/sky_woven_windsock.gd",
+    "game/features/levels/biomes/solar_gallery_illustration.gd",
+    "game/features/levels/coral/coral_shelter_art.gd",
     "game/features/levels/biomes/sky_atmosphere.gdshader",
     "game/features/levels/biomes/sky_camera_preview.gd",
     "game/features/levels/biomes/sky_flight_course.gd",

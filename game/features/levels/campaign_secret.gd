@@ -220,6 +220,14 @@ func _ramp(from: Vector2, to: Vector2, thickness: float, overpass := false) -> v
 		slope.set_meta(&"ruins_ramp_finish",profile)
 		var painter:=load("res://game/features/levels/biomes/solar_route_surface.gd") as GDScript
 		slope.draw.connect(painter.ramp.bind(slope,from,to,profile))
+	elif stage._authored_campaign and stage.DEFINITION.world_id == "world_07" and stage.DEFINITION.level_number in [1,2,3]:
+		# 7-3 tiene solo 12 px de colisión de una dirección; el antiguo
+		# relleno sólido tapaba cielo y simulaba una pared que no existe.
+		var hull := slope.get_child(0) as CollisionPolygon2D
+		var painter := load("res://game/features/levels/biomes/sky_observatory_ramp.gd") as GDScript
+		slope.set_meta(&"sky_art_ramp_v3", true)
+		slope.texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR
+		slope.draw.connect(painter.paint.bind(slope, hull.polygon, overpass))
 	else:
 		var fill := Polygon2D.new()
 		fill.polygon = vertices

@@ -6,7 +6,7 @@ const AUDIO := preload("res://tools/tests/audio_cleanup.gd")
 const PROBE := ["res://game/assets/textures/remaster/mural.webp",
 	"res://game/assets/textures/mechanisms/solar_lens.png",
 	"res://game/assets/textures/mechanisms/sun_relief.webp",
-	"res://game/assets/textures/environments/ruinas_del_sol/arena_grano_v001.webp"]
+	preload("res://game/features/levels/biomes/solar_ruins_art.gd").SAND_PATH]
 var failures := 0
 var strict_relief := false
 var strict_sand := false

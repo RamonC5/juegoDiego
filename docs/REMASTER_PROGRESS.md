@@ -1,5 +1,35 @@
 # Super Diego 0.45.0 · Seguimiento de la remasterización
 
+## Entrada V3 · El farol de Tuti
+
+30 de diciembre de 2026, elección de Ramón del concepto 3. Continúa la rama
+`codex/remaster-arte-ocho-mundos` (base 2eae727 / APK 493), sin fusionar.
+[Spec](specs/ui/portada-super-diego-v3-farol-tuti.md) ·
+[Portada y comparativas reales](pruebas/portada-farol-v3/RESULTADOS.md) ·
+[Mapa y selector responsivos](pruebas/entrada-v3-mapa/RESULTADOS.md).
+Seis recursos originales específicos, el farol unido a la mano, ocho
+biomas en perspectiva continua, Ramón en segundo plano y Tuti como
+recuerdo luminoso. Bucle continuo de 16 s, reducción de movimiento, logo
+y navegación conservados. Ocho mundos y cuatro destinos por mundo
+totalmente visibles a 640×360. 103/103 nueva portada, 116/116 legado,
+910/910 reflujo a 30 y 60 Hz; 260/260 arranques desde paquete limpio.
+No se cambian niveles, guardados, progresión, música ni película de carga.
+Revisar en Android físico; validación integral anterior sigue en rojo
+por los defectos heredados documentados en PR 26.
+
+## Remaster artístico V3 · ocho mundos
+
+29 de diciembre de 2026, rama candidata desde main 6e47095 (APK 490).
+[Especificación](specs/arte/remaster-ocho-mundos-v3.md) ·
+[Resultados por mundo y montaje](pruebas/arte-v3/RESULTADOS.md).
+Se revisaron las 24 aventuras y se integraron recursos originales en ocho
+biomas, incluidos apoyos, refugios, galerías, estratos, mecanismos de cristal,
+raíces, elementos de viento y lava. Se conservan las mejoras de Cielo ya
+integradas (PR 24), y la portada alternativa sigue fuera de este alcance.
+32/32 contratos físicos idénticos a base, 304 pares de capturas reales y
+249/249 arranques desde paquete limpio. La rama debe pasar revisión, CI y
+prueba física Android antes de considerarla una remasterización validada.
+
 ## Islas del Cielo V9 · maniobras, elección y contacto
 
 24 de diciembre de 2026, encargo de las 14:52 CET sobre main e70dcdf.

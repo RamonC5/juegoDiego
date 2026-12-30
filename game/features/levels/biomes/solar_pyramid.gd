@@ -33,6 +33,7 @@ const HELP := [
 
 # Las ilustraciones exclusivas de Ruinas viven en las instancias de
 # pirámide. Carga perezosa y liberación al salir, nunca preload global.
+var _chapter_plate: Texture2D
 var _mural: Texture2D
 var _relief: Texture2D
 
@@ -42,6 +43,7 @@ static func install(target: ForestStage) -> void:
 	if phase < 1 or phase > 3 or target.original_definition == null:
 		return
 	var pyramid := new()
+	pyramid._chapter_plate = GALLERY_V2.ILLUSTRATION.load_phase(phase)
 	pyramid._mural = load("res://game/assets/textures/remaster/mural.webp")
 	pyramid._relief = load(RELIEF_PATH)
 	pyramid.name = "SolarPyramid"
@@ -141,6 +143,23 @@ static func gallery_style(phase: int, panel_id: int) -> int:
 	return GALLERY_V2.style(phase,panel_id)
 
 
+func _illustrated(phase: int, panel_id: int) -> bool:
+	if panel_id < 1 or ROOFS.roof_panel(get_parent(), panel_id) or gallery_style(phase, panel_id) != GALLERY_V2.CLOSED:
+		return false
+	# Pausa visual entre salas; los antiguos frescos siguen relatando símbolos,
+	# arena y engranajes en las galerías de transición, no en los mecanismos.
+	return protected_gallery(phase, panel_id) or posmod(panel_id + phase, 5) == 1
+
+
+func _spread(phase: int, panel_id: int) -> Vector2i:
+	var first := panel_id
+	while first > 1 and _illustrated(phase, first - 1):
+		first -= 1
+	var side := (panel_id - first) % 2
+	var width := 2 if side == 1 or _illustrated(phase, panel_id + 1) else 1
+	return Vector2i(side, width)
+
+
 func _draw_gallery(panel: Node2D, width: float, is_entrance: bool, phase: int, last: bool) -> void:
 	var chapter := clampi(phase - 1, 0, 2)
 	var h: Color = GALLERY_SHADE[chapter]
@@ -183,11 +202,9 @@ func _draw_gallery(panel: Node2D, width: float, is_entrance: bool, phase: int, l
 			_wall_course(panel, Rect2(0, -690, width, 650), h.lightened(0.19), cell, true)
 			if style_id==GALLERY_V2.WINDOW or style_id==GALLERY_V2.BREACH:
 				GALLERY_V2.masked_window(panel,_mural,width,ink,style_id==GALLERY_V2.BREACH,GALLERY_V2.fracture_variant(panel_id))
-			elif phase in [2,3] and protected_gallery(phase,panel_id):
-				# No proyectar chorros de arena ni cuerdas horneadas
-				# detrás de los mecanismos que sí cambian y avisan.
-				GALLERY_V2.chamber_recess(panel,_mural,_relief,width,GALLERY_INKS[chapter],phase,panel_id,
-					protected_gallery(phase,panel_id-1),protected_gallery(phase,panel_id+1))
+			elif _illustrated(phase, panel_id):
+				GALLERY_V2.chamber_recess(panel, _mural, _chapter_plate, width, GALLERY_INKS[chapter], phase,
+					SPAN, _spread(phase, panel_id), _illustrated(phase, panel_id - 1), _illustrated(phase, panel_id + 1))
 			else:
 				sampled.size.x *= width / SPAN
 				panel.draw_texture_rect_region(_mural, Rect2(0, -40, width, 640), sampled, ink)

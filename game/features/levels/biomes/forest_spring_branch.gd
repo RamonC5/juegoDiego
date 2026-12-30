@@ -10,6 +10,7 @@ const BEST_END := 0.53
 const SUPPORT_WIDTH := 154.0
 
 const FINISH := preload("res://game/features/levels/biomes/forest_mechanism_finish.gd")
+const CANOPY_PAINT := preload("res://game/features/levels/biomes/forest_canopy_paint_v3.gd")
 const _SOURCE := Rect2(0.007, 0.26, 0.987, 0.52)
 var stage: ForestStage
 var teaches_recovery := false
@@ -144,12 +145,14 @@ func _draw_illustrated_limb(tint: Color) -> void:
 	# rígido anula el desplazamiento del cuerpo; el extremo sí cede con él.
 	var height := 94.0
 	var art := Rect2(-159.0, -height * FINISH.RIM, 246.0, height)
-	for i in STRIPS:
+	# Sólo queda el hombro estático del tronco anterior, hasta el injerto.
+	for i in 4:
 		var a := float(i) / STRIPS
 		var b := float(i + 1) / STRIPS
 		FINISH.branch_ribbon(self, art, a, b,
 			-_dip * (1.0 - smoothstep(0.0, 0.43, a)),
 			-_dip * (1.0 - smoothstep(0.0, 0.43, b)), tint)
+	CANOPY_PAINT.spring(self, _dip, tint)
 	if teaches_recovery:
 		_draw_recovery_shoots()
 

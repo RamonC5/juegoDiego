@@ -5,7 +5,7 @@ const MARK := preload("res://game/ui/menus/phase_picker_icon.gd")
 const PAPER_ART := preload("res://game/ui/menus/adventure_paper.gd")
 const FILM := preload("res://game/boot/entrance_film.gd")
 const STORY := preload("res://game/features/story/campaign_story.gd")
-const TITLE_COVER := preload("res://game/ui/menus/title_cover_b.gd")
+const TITLE_COVER := preload("res://game/ui/menus/title_cover_farol.gd")
 const SETTINGS_SCREEN := preload("res://game/ui/menus/settings_screen.gd")
 const SETTINGS_ICON := preload("res://game/assets/textures/entrance/settings_icon.svg")
 const PROLOGUE_SCENE := "res://game/boot/tuti_prologue.tscn"
@@ -372,8 +372,8 @@ func _apply_motion() -> void:
 	_hero_title.reduced_motion = settings.menu_reduced_motion
 	_hero_title.queue_redraw()
 	world_map.reduced_motion = settings.menu_reduced_motion
-	motion_button.text = "Movimiento reducido: sí" if settings.menu_reduced_motion else "Movimiento reducido: no"
-	motion_button.accessibility_name = motion_button.text + ". Cambiar animación del menú"
+	motion_button.text = "Animación: no" if settings.menu_reduced_motion else "Animación: sí"
+	motion_button.accessibility_name = ("Movimiento reducido: sí" if settings.menu_reduced_motion else "Movimiento reducido: no") + ". Cambiar animación del menú"
 	_replay_button.visible = page == &"intro" and not (is_instance_valid(_settings_panel) and _settings_panel.visible)
 	if page == &"intro" and is_instance_valid(_cover):
 		_cover.set_reduced(settings.menu_reduced_motion)
@@ -437,42 +437,59 @@ func _layout() -> void:
 		if is_instance_valid(_film):
 			_film.reflow(_safe)
 		return
-	var margin := Vector2(32, 20)
-	var area := Rect2(_safe.position + margin, _safe.size - margin * 2)
-	motion_button.position = Vector2(area.end.x - 268, area.position.y)
-	motion_button.size = Vector2(268, 52)
-	back_button.position = area.position
-	back_button.size = Vector2(122, 52)
-	_status.position = Vector2(area.position.x, area.end.y - 44)
-	_status.size = Vector2(area.size.x, 44)
-	if page == &"map":
-		motion_button.add_theme_font_size_override("font_size", 19)
-		_eyebrow.add_theme_font_size_override("font_size", 19)
-		_status.add_theme_font_size_override("font_size", 19)
-		_title.add_theme_font_size_override("font_size", 36)
-		_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		var header_inset := motion_button.size.x + 16.0
-		_title.position = Vector2(area.position.x + header_inset, area.position.y + 19)
-		_title.size = Vector2(area.size.x - 2.0 * header_inset, 52)
-		_eyebrow.position = Vector2(area.position.x + header_inset, area.position.y - 2)
-		_eyebrow.size = Vector2(area.size.x - 2.0 * header_inset, 28)
-		_eyebrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		var prologue_width := minf(area.size.x, 550.0)
-		_prologue_button.position = area.position + Vector2((area.size.x - prologue_width) * 0.5, MAP_HEADER_HEIGHT)
-		_prologue_button.size = Vector2(prologue_width, PROLOGUE_HEIGHT)
-		_prologue_action.position = Vector2(0, 0)
-		_prologue_action.size = Vector2(prologue_width - 18.0, PROLOGUE_HEIGHT)
-		_prologue_action.queue_redraw()
-		# La tarjeta usa su propia fila, nunca tapa las ilustraciones ni los blancos de toque.
-		var islands_top := MAP_HEADER_HEIGHT + PROLOGUE_HEIGHT + MAP_SECTION_GAP
-		world_map.position = area.position + Vector2(0, islands_top)
-		world_map.size = Vector2(area.size.x, area.size.y - islands_top - (56 if _map_final_button.visible else 44))
-		if _map_final_button.visible:
-			_map_final_button.position = Vector2(area.end.x - 200, area.end.y - 54)
-			_map_final_button.size = Vector2(200, 54)
-			_status.size.x -= 219.0
-	else:
+	if page != &"map":
 		_layout_title()
+		return
+	# El selector ocupa el espacio útil real: no reducir una maqueta de
+	# escritorio hasta dejar nombres y blancos táctiles uno sobre otro.
+	var compact := _safe.size.x < 900.0 or _safe.size.y < 500.0
+	var margin := Vector2(14, 10) if compact else Vector2(30, 18)
+	var area := Rect2(_safe.position + margin, _safe.size - margin * 2.0)
+	var header := 56.0 if compact else 76.0
+	var prologue_height := 52.0 if compact else PROLOGUE_HEIGHT
+	var gap := 7.0 if compact else MAP_SECTION_GAP
+	var footer := 52.0 if _map_final_button.visible else (27.0 if compact else 34.0)
+	var right_width := 142.0 if compact else 204.0
+	back_button.position = area.position
+	back_button.size = Vector2(104 if compact else 122, 48 if compact else 52)
+	back_button.add_theme_font_size_override("font_size", 16 if compact else 19)
+	motion_button.position = Vector2(area.end.x - right_width, area.position.y)
+	motion_button.size = Vector2(right_width, 48 if compact else 52)
+	motion_button.add_theme_font_size_override("font_size", 15 if compact else 19)
+	var title_x := area.position.x + right_width + 8.0
+	var title_w := maxf(1.0, area.size.x - (right_width + 8.0) * 2.0)
+	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_title.add_theme_font_size_override("font_size", 22 if compact else 36)
+	_title.position = Vector2(title_x, area.position.y + (0.0 if compact else 26.0))
+	_title.size = Vector2(title_w, 48 if compact else 45)
+	_eyebrow.visible = not compact
+	_eyebrow.add_theme_font_size_override("font_size", 17)
+	_eyebrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_eyebrow.position = Vector2(title_x, area.position.y)
+	_eyebrow.size = Vector2(title_w, 0 if compact else 22)
+	var prologue_width := minf(area.size.x, 550.0)
+	_prologue_button.position = area.position + Vector2((area.size.x - prologue_width) * 0.5, header)
+	_prologue_button.size = Vector2(prologue_width, prologue_height)
+	_prologue_button.add_theme_font_size_override("font_size", 18 if compact else 25)
+	_prologue_button.add_theme_constant_override("icon_max_width", 32 if compact else 42)
+	_prologue_action.visible = not compact
+	_prologue_action.position = Vector2(0, 0)
+	_prologue_action.size = Vector2(prologue_width - 18.0, prologue_height)
+	_prologue_action.queue_redraw()
+	var islands_top := header + prologue_height + gap
+	world_map.position = area.position + Vector2(0, islands_top)
+	world_map.size = Vector2(area.size.x, maxf(1.0, area.size.y - islands_top - footer - gap))
+	_status.add_theme_font_size_override("font_size", 13 if compact else 19)
+	_status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_status.position = Vector2(area.position.x, area.end.y - footer)
+	_status.size = Vector2(area.size.x, footer)
+	if _map_final_button.visible:
+		var final_width := 170.0 if compact else 215.0
+		_map_final_button.add_theme_font_size_override("font_size", 15 if compact else 19)
+		_map_final_button.position = Vector2(area.end.x - final_width, area.end.y - 48)
+		_map_final_button.size = Vector2(final_width, 48)
+		_status.size.x -= final_width + 12.0
 
 
 func _layout_title() -> void:

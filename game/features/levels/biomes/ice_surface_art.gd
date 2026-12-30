@@ -5,43 +5,87 @@ const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const ICE_CHIP := preload("res://game/assets/textures/environments/cumbres_de_hielo/carambano_v002.webp")
 
 
-static func glacier(canvas: Node2D, edge: PackedVector2Array, depths: PackedFloat32Array, variation: float,
+const STRATA_PATH := "res://game/assets/textures/environments/cumbres_de_hielo/estratos_glaciares_v003.tres"
+const PLATE_INK := &"w4_pintura_estratos_v3"
+# El original tiene relación 3:2: un centímetro pintado cuesta lo mismo en ambos ejes.
+# Las pendientes recortan la ilustración, no la estiran. El propio material refleja las
+# teselas en sus extremos; no altera el filtrado/repetición de los otros dibujos del nodo.
+const STRATA_SIZE := Vector2(246.0, 164.0)
+const PLATE_ORIGIN := &"w4_origen_pintura_v3"
+static var _live_ink: WeakRef
+
+
+static func _ink(canvas: Node2D) -> CanvasTexture:
+	if canvas.has_meta(PLATE_INK):
+		return canvas.get_meta(PLATE_INK) as CanvasTexture
+	var ink: CanvasTexture
+	if _live_ink != null:
+		ink = _live_ink.get_ref() as CanvasTexture
+	if ink == null:
+		ink = load(STRATA_PATH) as CanvasTexture
+		if ink != null:
+			_live_ink = weakref(ink)
+	if ink != null:
+		# Solo los soportes del mundo activo retienen el bitmap. Los scripts
+		# comunes de otros biomas no lo cargan ni lo mantienen en memoria.
+		canvas.set_meta(PLATE_INK, ink)
+	return ink
+
+
+static func _paint_origin(canvas: Node2D) -> Vector2:
+	if canvas.has_meta(PLATE_ORIGIN):
+		return canvas.get_meta(PLATE_ORIGIN)
+	var host: Node = canvas
+	var chapter := 4  # Cubeta propia de Ventisquín.
+	while host != null:
+		if host is ForestStage:
+			chapter = clampi((host as ForestStage).DEFINITION.level_number, 1, 3)
+			break
+		host = host.get_parent()
+	# Una vez sobre el soporte. Las bandejas móviles transportan sus vetas; las
+	# contiguas del mismo bioma comparten el origen aun si son nodos distintos.
+	var origin := canvas.global_position - Vector2(0, 600) + Vector2(73, 34) * float(chapter - 1)
+	canvas.set_meta(PLATE_ORIGIN, origin)
+	return origin
+
+
+static func glacier(canvas: Node2D, edge: PackedVector2Array, depths: PackedFloat32Array, _variation: float,
 		appearance: float = 1.0) -> void:
-	if edge.size() < 2:
+	if edge.size() < 2 or depths.is_empty():
 		return
-	var source := ART.cell(ART.GLACIER)
-	var bitmap_size := ART.ATLAS.get_size()
-	var first := edge[0].x
-	var span := edge[-1].x - first
-	var v := fposmod(variation, 8.0) / 8.0
-	# Un recorte se extiende por toda la curva; en las uniones no reinicia
-	# la textura. El dibujo del borde sigue el mismo perfil que los pies.
-	var d := PackedFloat32Array()
-	for i in edge.size():
-		d.append(depths[mini(i, depths.size() - 1)])
-	for i in range(edge.size() - 1):
-		var a := edge[i]
-		var b := edge[i + 1]
-		var alpha := (a.x - first) / span
-		var beta := (b.x - first) / span
-		var h1 := minf(96.0, d[i])
-		var h2 := minf(96.0, d[i + 1])
-		var u1 := lerpf(0.05 + v * 0.20, 0.86 + v * 0.10, alpha)
-		var u2 := lerpf(0.05 + v * 0.20, 0.86 + v * 0.10, beta)
-		var light := Color("cebff5").lerp(Color("d0ecfa"), appearance)
-		var dark := Color("333649").lerp(Color("4a6b8b"), appearance)
-		var face := PackedVector2Array([a, b, b + Vector2(0, h2), a + Vector2(0, h1)])
-		var uv := PackedVector2Array()
-		for q: Vector2 in [Vector2(u1, 0.16), Vector2(u2, 0.16), Vector2(u2, 0.87), Vector2(u1, 0.87)]:
-			uv.append((source.position + q * source.size) / bitmap_size)
-		canvas.draw_polygon(face, PackedColorArray([light, light, dark, dark]), uv, ART.ATLAS)
+	var ink := _ink(canvas)
+	if ink == null:
+		return
+	var points := PackedVector2Array()
+	var uv := PackedVector2Array()
+	var colors := PackedColorArray()
+	var indices := PackedInt32Array()
+	var origin := _paint_origin(canvas)
+	var lit := Color("b8c5e1").lerp(Color("f2f6ff"), appearance)
+	var shade := Color("555778").lerp(Color("8397b3"), appearance)
 	var lower := PackedVector2Array()
-	var glint := PackedVector2Array()
-	for pt in edge:
-		lower.append(pt + Vector2(0, 3.5))
-		glint.append(pt + Vector2(0, 0.45))
-	canvas.draw_polyline(lower, Color("29334f").lerp(Color("2e4861"), appearance), 5.0, true)
-	canvas.draw_polyline(glint, Color("a3becc").lerp(Color("d0edf4"), appearance), 2.8, true)
+	var rim := PackedVector2Array()
+	for i in edge.size():
+		var top := edge[i]
+		var thickness := clampf(depths[mini(i, depths.size() - 1)], 0.0, 96.0)
+		var foot := top + Vector2(0, thickness)
+		points.append(top)
+		points.append(foot)
+		uv.append((origin + top) / STRATA_SIZE)
+		uv.append((origin + foot) / STRATA_SIZE)
+		colors.append(lit)
+		colors.append(shade)
+		if i > 0:
+			var a := (i - 1) * 2
+			indices.append_array(PackedInt32Array([a, a + 2, a + 3, a, a + 3, a + 1]))
+		rim.append(top + Vector2(0, 1.35))
+		lower.append(top + Vector2(0, 3.25))
+	RenderingServer.canvas_item_add_triangle_array(canvas.get_canvas_item(), indices, points, colors, uv,
+		PackedInt32Array(), PackedFloat32Array(), ink.get_rid())
+	# Bisel contenido en la superficie. La nieve mate y la grieta de aviso se
+	# pintan aparte; la ilustración nunca invade el aire ni tapa el aviso.
+	canvas.draw_polyline(lower, Color("405676").lerp(Color("507f99"), appearance), 3.8, true)
+	canvas.draw_polyline(rim, Color("adc8d5").lerp(Color("d4eff5"), appearance), 2.45, true)
 
 
 static func ledge(canvas: Node2D, at: Rect2, variation: float, appearance := 1.0) -> void:

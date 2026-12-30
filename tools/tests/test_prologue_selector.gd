@@ -121,9 +121,13 @@ func _run() -> void:
 		_check(scene.page == &"intro", "Inicio vuelve a la portada")
 		scene.settings.menu_reduced_motion = false
 		scene._apply_motion()
-		scene.motion_button.grab_focus()
+		# La portada V2/V3 concentra los ajustes en un icono visible. El
+		# antiguo botón de movimiento pertenece al mapa, no al ciclo de portada.
+		_check(scene.play_button.has_focus() and not scene.motion_button.visible, "Al volver de mapa, foco visible en JUGAR")
+		await _key(KEY_TAB, true)
+		_check(scene._replay_button.has_focus(), "Mayús+Tab desde JUGAR llega a Historia tras cerrar mapa")
 		await _key(KEY_TAB)
-		_check(scene._replay_button.has_focus(), "La portada conserva su orden de teclado tras cerrar el mapa")
+		_check(scene.play_button.has_focus(), "Tab desde Historia vuelve a JUGAR")
 		await _tap(scene.play_button)
 		_check(scene.world_map._unlocked.count(true) == 8, "El mapa abre ocho mundos sin jugar el prólogo")
 		await _tap(scene.world_map.world_buttons[2])

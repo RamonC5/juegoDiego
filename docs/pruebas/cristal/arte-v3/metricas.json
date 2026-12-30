@@ -1,0 +1,99 @@
+{
+  "Tamaño del visor": {
+    "1280x720": {
+      "base": 27,
+      "candidata": 27,
+      "pares_mismo_pie_salud_camara_zoom": 27,
+      "dibujo_delta_mediano": 0.0,
+      "dibujo_delta_rango": [
+        -5.0,
+        8.0
+      ]
+    },
+    "640x360": {
+      "base": 21,
+      "candidata": 21,
+      "pares_mismo_pie_salud_camara_zoom": 21,
+      "dibujo_delta_mediano": 2.0,
+      "dibujo_delta_rango": [
+        -2.0,
+        8.0
+      ]
+    }
+  },
+  "Placas": {
+    "1280x720-5-1-geoda-placa": {
+      "mismo_estado_fisico": true,
+      "pixel_dif_abs_mayor5": 25447,
+      "llamadas_antes_despues": [
+        213.0,
+        215.0
+      ],
+      "textura_total_MiB_antes_despues": [
+        263.718,
+        266.384
+      ]
+    },
+    "1280x720-5-2-geoda-placa": {
+      "mismo_estado_fisico": true,
+      "pixel_dif_abs_mayor5": 49257,
+      "llamadas_antes_despues": [
+        283.0,
+        285.0
+      ],
+      "textura_total_MiB_antes_despues": [
+        265.718,
+        268.384
+      ]
+    },
+    "1280x720-5-3-geoda-placa": {
+      "mismo_estado_fisico": true,
+      "pixel_dif_abs_mayor5": 51295,
+      "llamadas_antes_despues": [
+        229.0,
+        231.0
+      ],
+      "textura_total_MiB_antes_despues": [
+        264.968,
+        267.634
+      ]
+    },
+    "640x360-5-1-geoda-placa": {
+      "mismo_estado_fisico": true,
+      "pixel_dif_abs_mayor5": 7918,
+      "llamadas_antes_despues": [
+        212.0,
+        214.0
+      ],
+      "textura_total_MiB_antes_despues": [
+        258.986,
+        261.652
+      ]
+    },
+    "640x360-5-2-geoda-placa": {
+      "mismo_estado_fisico": true,
+      "pixel_dif_abs_mayor5": 22848,
+      "llamadas_antes_despues": [
+        230.0,
+        232.0
+      ],
+      "textura_total_MiB_antes_despues": [
+        261.069,
+        263.736
+      ]
+    },
+    "640x360-5-3-geoda-placa": {
+      "mismo_estado_fisico": true,
+      "pixel_dif_abs_mayor5": 23586,
+      "llamadas_antes_despues": [
+        228.0,
+        230.0
+      ],
+      "textura_total_MiB_antes_despues": [
+        260.319,
+        262.986
+      ]
+    }
+  },
+  "metodo": "Godot 4.7.2, GL Compatibility llvmpipe, reloj fijado. Mediana de cinco cuadros, no cronómetro ni FPS. Capturas de punto con misma semilla/cámara, no un recorrido completo. La memoria del renderer incluye toda la escena y cambios de otros agentes."
+}
