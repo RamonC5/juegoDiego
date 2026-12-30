@@ -51,7 +51,33 @@ func retire(scene: Node) -> void:
 	OS.delay_msec(100)
 	await process_frame
 
+func _check_entrance() -> void:
+	label = "entrada V3"
+	for name in ["valle","colina","recuerdo_tuti","diego","ramon","bruma"]:
+		check(ResourceLoader.exists("res://game/assets/textures/entrance/farol_v3/"+name+".webp","Texture2D"),"arte empaquetado "+name)
+	var scene=load("res://game/boot/entrance.tscn")
+	check(scene is PackedScene,"portada empaquetada")
+	if not scene is PackedScene:
+		return
+	var title=scene.instantiate()
+	root.add_child(title)
+	current_scene=title
+	await frames(5)
+	check(is_instance_valid(title._cover) and title._cover.visible and title._cover.get_script().resource_path=="res://game/ui/menus/title_cover_farol.gd","portada V3 efectiva")
+	check(title.play_button.visible and title.play_button.text=="JUGAR" and title._replay_button.visible and title._settings_button.visible,"tres controles disponibles")
+	title.show_map()
+	await frames(5)
+	check(not title._cover.visible and not title._cover.is_processing() and title.world_map.world_buttons.size()==8 and title.world_map._unlocked.count(true)==8,"mapa accesible desde paquete")
+	await retire(title)
+	var selector=load("res://game/boot/forest_adventures.tscn").instantiate()
+	root.add_child(selector)
+	current_scene=selector
+	await frames(5)
+	check(selector.level_buttons.size()==4 and not selector.level_buttons[3].disabled,"fases y guardián accesibles desde paquete")
+	await retire(selector)
+
 func _run() -> void:
+	await _check_entrance()
 	# Cargar desde el paquete; si falta el controlador común el test debe fallar,
 	# incluso aunque la exportación y la firma de Android hayan terminado.
 	check(ResourceLoader.exists("res://game/features/levels/campaign_extension.gd"), "controlador V4 empaquetado")

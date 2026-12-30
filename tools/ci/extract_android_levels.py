@@ -63,6 +63,12 @@ IMPORTED_ASSETS += (
 
 # Producción original V3: verificar el arte efectivo, no solo sus recursos históricos.
 IMPORTED_ASSETS += (
+    "game/assets/textures/entrance/farol_v3/valle.webp",
+    "game/assets/textures/entrance/farol_v3/colina.webp",
+    "game/assets/textures/entrance/farol_v3/recuerdo_tuti.webp",
+    "game/assets/textures/entrance/farol_v3/diego.webp",
+    "game/assets/textures/entrance/farol_v3/ramon.webp",
+    "game/assets/textures/entrance/farol_v3/bruma.webp",
     "game/assets/textures/environments/bosque_esmeralda/mechanisms/canopy_motion_v003.webp",
     "game/assets/textures/environments/costa_de_coral/refugios_v003.webp",
     "game/assets/textures/environments/cumbres_de_hielo/estratos_glaciares_v003.webp",
@@ -91,6 +97,7 @@ BIOME_SCRIPTS = tuple(
     )),
     "game/ui/menus/settings_screen.gd",
     "game/ui/menus/title_cover_b.gd",
+    "game/ui/menus/title_cover_farol.gd",
     "game/ui/menus/title_layer_fade.gdshader",
     "game/ui/menus/superhero_title.gd",
     "game/features/levels/coral/coral_water.gd",

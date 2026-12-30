@@ -9,7 +9,7 @@ const PAINTING: Texture2D = preload("res://game/assets/textures/world_map/advent
 const PAPER_ART := preload("res://game/ui/menus/adventure_paper.gd")
 const STORY := preload("res://game/features/story/campaign_story.gd")
 const LABEL_SIZE := 19
-const LABEL_MIN_SIZE := 15
+const LABEL_MIN_SIZE := 12
 var map_rect := Rect2()
 var world_buttons: Array[Button] = []
 var _world_labels: Array[Label] = []
@@ -24,12 +24,16 @@ var _earned: Array[bool] = []
 var _wins: Array[int] = []
 var _secrets: Array[int] = []
 var _trim: StyleBoxFlat
+var _tile: StyleBoxFlat
+var _label_height := 44.0
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_trim = PAPER_ART.ink_plate(Color("173431"), Color("a67d4e"), 0, 0)
 	_trim.set_border_width_all(2)
+	_tile = PAPER_ART.enamel(Color("142e39"), Color("826647"))
+	_tile.set_border_width_all(2)
 	if progress == null:
 		progress = LevelProgress.new()
 	for index in WorldCatalog.WORLDS.size():
@@ -75,14 +79,19 @@ func _ready() -> void:
 		add_child(button)
 		world_buttons.append(button)
 		var label := Label.new()
-		label.text = "%d · %s\n%s" % [index + 1, world.name, ("PISTA ENCONTRADA" if earned else "ENTRAR · %d/3" % done) if unlocked else "BLOQUEADO"]
+		label.text = "%d · %s" % [index + 1, world.name]
+		label.autowrap_mode = TextServer.AUTOWRAP_OFF
+		label.clip_text = true
+		label.max_lines_visible = 1
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		label.add_theme_font_size_override("font_size", LABEL_SIZE)
-		label.add_theme_color_override("font_color", PAPER_ART.INK if unlocked else Color("fff1cb"))
+		label.add_theme_color_override("font_color", Color("fff2d6") if unlocked else Color("d3c7b1"))
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var card := PAPER_ART.ink_plate(Color("f0daaa") if unlocked else Color(0.075, 0.13, 0.13, 0.96),
-			Color("9b6433") if unlocked else Color("967b56"), 0, 9)
+		var card := PAPER_ART.enamel(Color("1d3d44") if unlocked else Color("27343b"), Color("b18c57"), true)
+		card.set_corner_radius_all(7)
+		card.set_content_margin_all(2)
+		card.set_border_width_all(1)
 		label.add_theme_stylebox_override("normal", card)
 		button.add_child(label)
 		_world_labels.append(label)
@@ -93,28 +102,29 @@ func _ready() -> void:
 func _layout() -> void:
 	if world_buttons.is_empty():
 		return
-	var available := Vector2(maxf(1, size.x - 24), maxf(1, size.y - 8))
-	var factor: float = minf(available.x / PAINTING.get_width(), available.y / PAINTING.get_height())
-	var painted_size := Vector2(PAINTING.get_size()) * factor
+	var available := Vector2(maxf(1, size.x - 12), maxf(1, size.y - 4))
+	# Los ocho blancos siguen el mismo recorrido serpenteante, pero sus
+	# ilustraciones se recortan individualmente (sin estirar ni invadir).
+	var painted_size := Vector2(minf(available.x, available.y * (3.4 if available.y < 282.0 else 2.45)), available.y)
 	map_rect = Rect2((size - painted_size) * 0.5, painted_size)
 	var cell_size := painted_size / Vector2(4, 2)
-	# Dejar sitio dentro de las ocho tarjetas tras reservar la fila del prólogo.
-	# Medir los nombres en vez de dejar que un rótulo ensanche y pise otra isla.
+	var compact := cell_size.y < 145.0
+	_label_height = 34.0 if compact else 42.0
+	var inset := Vector2(4, 3) if compact else Vector2(7, 5)
 	var longest := 1.0
-	var font: Font = _world_labels[0].get_theme_default_font()
+	var font := _world_labels[0].get_theme_default_font()
 	for label in _world_labels:
-		longest = maxf(longest, font.get_string_size(label.text.get_slice("\n", 0), HORIZONTAL_ALIGNMENT_LEFT, -1.0, LABEL_SIZE).x)
-	var font_size := clampi(floori(LABEL_SIZE * (cell_size.x - 24.0) / longest), LABEL_MIN_SIZE, LABEL_SIZE)
+		longest = maxf(longest, font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, LABEL_SIZE).x)
+	var font_size := clampi(floori(LABEL_SIZE * (cell_size.x - inset.x * 2.0 - 12) / longest), 10, LABEL_SIZE)
 	for index in world_buttons.size():
 		var cell: Vector2i = WorldCatalog.WORLDS[index].cell
 		var button: Button = world_buttons[index]
-		button.size = cell_size - Vector2(12, 8)
-		button.position = map_rect.position + Vector2(cell) * cell_size + Vector2(6, 4)
+		button.size = cell_size - inset * 2.0
+		button.position = map_rect.position + Vector2(cell) * cell_size + inset
 		var label: Label = _world_labels[index]
-		if label.get_theme_font_size("font_size") != font_size:
-			label.add_theme_font_size_override("font_size", font_size)
-		label.position = Vector2(0, button.size.y - 62)
-		label.size = Vector2(button.size.x, 62)
+		label.add_theme_font_size_override("font_size", font_size)
+		label.position = Vector2(3.0, button.size.y - _label_height - 3.0)
+		label.size = Vector2(button.size.x - 6, _label_height)
 	queue_redraw()
 
 
@@ -131,56 +141,40 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if not map_rect.has_area():
 		return
-	draw_style_box(_trim, map_rect.grow(5.0))
-	draw_texture_rect(PAINTING, map_rect, false)
-	var cell_size := map_rect.size / Vector2(4, 2)
-	_draw_route(cell_size)
+	draw_style_box(_trim, map_rect.grow(3.0))
+	var src_cell := Vector2(PAINTING.get_size()) / Vector2(4.0, 2.0)
 	for i in world_buttons.size():
 		var button := world_buttons[i]
 		var tracked := button.has_focus() or button.is_hovered()
-		var lift := sin(_clock * 2.4) * 3.0 if tracked and not reduced_motion else 0.0
-		var center := button.position + Vector2(button.size.x * 0.5, (button.size.y - 62) * 0.47)
-		var side := clampf(cell_size.x * 0.23, 36, 57)
-		var icon := MARK.Kind.LOCK
-		if _unlocked[i]:
-			icon = MARK.Kind.COMPLETE if _earned[i] else MARK.Kind.PLAY
-		if button.button_pressed:
-			side *= 0.87
-		elif tracked:
-			side *= 1.12
-		MARK.paint(self, icon, center + Vector2(0, lift), side)
-		if _unlocked[i]:
-			var rail := Vector2(center.x, button.position.y + button.size.y - 80)
-			_draw_progress(i, rail)
+		var rect := Rect2(button.position, button.size)
+		draw_style_box(_tile, rect)
+		var art := Rect2(rect.position + Vector2(4, 4), Vector2(rect.size.x - 8, rect.size.y - _label_height - 7))
+		if art.has_area():
+			var source := Rect2(Vector2(WorldCatalog.WORLDS[i].cell) * src_cell, src_cell)
+			# Recorte proporcional centrado en el relieve, no deformación.
+			var ratio := art.size.x / art.size.y
+			var cropped := Vector2(minf(source.size.x, source.size.y * ratio), minf(source.size.y, source.size.x / ratio))
+			source = Rect2(source.get_center() - cropped * 0.5, cropped)
+			draw_texture_rect_region(PAINTING, art, source, Color.WHITE if _unlocked[i] else Color("a39c97"))
+			var icon := MARK.Kind.LOCK if not _unlocked[i] else (MARK.Kind.COMPLETE if _earned[i] else MARK.Kind.PLAY)
+			var side := clampf(art.size.y * 0.25, 16, 36)
+			var icon_pos := art.end - Vector2(side * 0.64, side * 0.6)
+			MARK.paint(self, icon, icon_pos, side * (0.88 if button.button_pressed else 1.0))
+			if _unlocked[i]:
+				_draw_progress(i, art.position + Vector2(9, art.size.y - 10), clampf(art.size.y * 0.13, 8, 18))
 		if tracked:
-			MARK.corners(self, Rect2(button.position, button.size - Vector2(0, 62)), 34)
-	MARK.corners(self, map_rect.grow(10), 30)
+			draw_rect(rect.grow(1.0), Color("ffe6a3"), false, 3.0, true)
 
 
-func _draw_progress(index: int, at: Vector2) -> void:
-	# La posición de cada engaste identifica la aventura, incluso en perfiles discontinuos.
-	var start := at - Vector2(37, 0)
-	draw_line(start - Vector2(5, 0), at + Vector2(42, 0), Color("102235d9"), 18, true)
+func _draw_progress(index: int, at: Vector2, side: float) -> void:
+	# La corona disponible no se presenta como un candado falso.
+	var stride := side * 1.06
+	var count := 4 + int(_secrets[index] > 0)
+	draw_rect(Rect2(at - Vector2(side * 0.5, side * 0.65),
+		Vector2(stride * count + side * 0.3, side * 1.30)), Color("142432dd"))
 	for number in 3:
 		var won := (_wins[index] & (1 << number)) != 0
-		MARK.paint(self, MARK.Kind.SET if won else MARK.Kind.EMPTY, start + Vector2(23 * number, 0), 22)
-	var badge := MARK.Kind.CROWN if _earned[index] or _wins[index] == 7 else MARK.Kind.LOCK
-	MARK.paint(self, badge, at + Vector2(36, -1), 28)
+		MARK.paint(self, MARK.Kind.SET if won else MARK.Kind.EMPTY, at + Vector2(number * stride, 0), side)
+	MARK.paint(self, MARK.Kind.COMPLETE if _earned[index] else MARK.Kind.CROWN, at + Vector2(3.0 * stride, 0), side)
 	if _secrets[index]:
-		MARK.paint(self, MARK.Kind.CHEST, at + Vector2(67, -1), 29)
-
-
-func _draw_route(cell: Vector2) -> void:
-	# Pasos en el agua entre islas contiguas. Un nudo conserva el giro del 4 al 5.
-	for i in range(1, world_buttons.size()):
-		var previous := Vector2(WorldCatalog.WORLDS[i - 1].cell)
-		var next := Vector2(WorldCatalog.WORLDS[i].cell)
-		var gap := map_rect.position + (previous + next + Vector2(1, 0.67)) * cell * 0.5
-		if previous.y != next.y:
-			var shore := Vector2(map_rect.end.x, map_rect.get_center().y)
-			MARK.paint(self, MARK.Kind.KNOT, shore, 34)
-			continue
-		var active := _unlocked[i]
-		for step in [-2, -1, 0, 1, 2]:
-			var at := gap + Vector2(step * 14, step * step * 2 - 4)
-			MARK.paint(self, MARK.Kind.SET if active else MARK.Kind.EMPTY, at, 11)
+		MARK.paint(self, MARK.Kind.CHEST, at + Vector2(4.0 * stride, 0), side)

@@ -17,6 +17,13 @@ var progress: LevelProgress
 var level_buttons: Array[Button] = []
 var status: Label
 var _panel: PanelContainer
+var _panel_skin: StyleBoxFlat
+var _column: VBoxContainer
+var _heading: Label
+var _scroll: ScrollContainer
+var _entries: GridContainer
+var _back: Button
+var _image_height := IMAGE_HEIGHT
 var _loading: bool = false
 
 
@@ -25,7 +32,7 @@ func _ready() -> void:
 		progress = LevelProgress.new()
 	var palette := Theme.new()
 	palette.default_font_size = 23
-	PAPER_ART.style_buttons(palette, 2)
+	PAPER_ART.style_enamel(palette)
 	theme = palette
 	var background := ColorRect.new()
 	background.color = PAPER_ART.SHELL
@@ -34,36 +41,34 @@ func _ready() -> void:
 	add_child(background)
 	_add_island_scene()
 	_panel = PanelContainer.new()
-	var style: StyleBoxFlat = PAPER_ART.ink_plate(PAPER_ART.PAPER_SOFT, PAPER_ART.EDGE, 0, 15)
-	style.content_margin_left = 24
-	style.content_margin_right = 24
-	style.content_margin_top = 18
-	style.content_margin_bottom = 18
-	_panel.add_theme_stylebox_override("panel", style)
+	_panel_skin = PAPER_ART.enamel(Color("142e39f6"), Color("c49b58"))
+	_panel_skin.set_corner_radius_all(16)
+	_panel_skin.set_content_margin_all(18)
+	_panel.add_theme_stylebox_override("panel", _panel_skin)
 	add_child(_panel)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 14)
-	_panel.add_child(column)
-	var title := Label.new()
-	title.text = WorldCatalog.name_for(world_id)
-	title.add_theme_font_override("font", PAPER_ART.title_font())
-	title.add_theme_color_override("font_color", PAPER_ART.INK)
-	title.add_theme_font_size_override("font_size", 32)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(title)
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.follow_focus = true
-	scroll.custom_minimum_size.y = 100
-	column.add_child(scroll)
+	_column = VBoxContainer.new()
+	_column.add_theme_constant_override("separation", 12)
+	_panel.add_child(_column)
+	_heading = Label.new()
+	_heading.text = WorldCatalog.name_for(world_id)
+	_heading.add_theme_font_override("font", PAPER_ART.title_font())
+	_heading.add_theme_color_override("font_color", Color("ffe6a3"))
+	_heading.add_theme_font_size_override("font_size", 32)
+	_heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_column.add_child(_heading)
+	_scroll = ScrollContainer.new()
+	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.follow_focus = true
+	_scroll.custom_minimum_size.y = 80
+	_column.add_child(_scroll)
 	var replay_profile := REPLAY.PROFILE.new()
-	var entries := GridContainer.new()
-	entries.columns = 2
-	entries.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	entries.add_theme_constant_override("h_separation", 14)
-	entries.add_theme_constant_override("v_separation", 12)
-	scroll.add_child(entries)
+	_entries = GridContainer.new()
+	_entries.columns = 2
+	_entries.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_entries.add_theme_constant_override("h_separation", 14)
+	_entries.add_theme_constant_override("v_separation", 12)
+	_scroll.add_child(_entries)
 	var catalog := ForestAdventureCatalog.levels_for(world_id)
 	for index in catalog.size():
 		var level: Dictionary = catalog[index]
@@ -74,7 +79,7 @@ func _ready() -> void:
 		var options := HBoxContainer.new()
 		options.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		options.add_theme_constant_override("separation", 6)
-		entries.add_child(options)
+		_entries.add_child(options)
 		var button := _make_card(level, index, available)
 		button.accessibility_name = "%s. %s" % [level.name, state]
 		if available and REPLAY.PROFILE.is_adventure(level.id) and replay_profile.medal(level.id):
@@ -85,18 +90,18 @@ func _ready() -> void:
 		if available and REPLAY.PROFILE.is_adventure(level.id) and progress.is_completed(level.id):
 			options.add_child(_make_trial(level.id, replay_profile))
 	status = Label.new()
-	status.add_theme_color_override("font_color", PAPER_ART.MUTED_INK)
+	status.add_theme_color_override("font_color", Color("ffedc8"))
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	status.hide()
-	column.add_child(status)
-	var back := Button.new()
-	back.text = "Volver al mapa"
-	PICKER_ICON.on_button(back, PICKER_ICON.Kind.COMPASS, 35)
-	back.custom_minimum_size.y = 54
-	back.add_theme_stylebox_override("normal", PAPER_ART.ink_plate(Color("d9b477"), PAPER_ART.EDGE, 5))
-	back.pressed.connect(_return_to_map)
-	column.add_child(back)
+	_column.add_child(status)
+	_back = Button.new()
+	_back.text = "Volver al mapa"
+	PICKER_ICON.on_button(_back, PICKER_ICON.Kind.COMPASS, 35)
+	_back.custom_minimum_size.y = 54
+	_back.add_theme_stylebox_override("normal", PAPER_ART.enamel(Color("29504d"), Color("d4ad6d")))
+	_back.pressed.connect(_return_to_map)
+	_column.add_child(_back)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 	_layout.call_deferred()
@@ -140,6 +145,7 @@ func _make_card(level: Dictionary, index: int, available: bool) -> Button:
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.disabled = not available
 	button.add_theme_font_size_override("font_size", 22)
+	button.clip_text = true
 	for skin: StringName in [&"normal", &"hover", &"pressed", &"disabled"]:
 		var style := get_theme_stylebox(skin, &"Button").duplicate() as StyleBoxFlat
 		style.content_margin_top = IMAGE_HEIGHT + 9.0
@@ -147,7 +153,8 @@ func _make_card(level: Dictionary, index: int, available: bool) -> Button:
 		style.content_margin_left = 12.0
 		style.content_margin_right = 12.0
 		if level.id.ends_with("_boss") and available and skin == &"normal":
-			style.bg_color = Color("e5bd78")
+			style.bg_color = Color("624425")
+			style.border_color = Color("e3b867")
 		button.add_theme_stylebox_override(skin, style)
 	var crop := AtlasTexture.new()
 	crop.atlas = PHASE_ATLAS
@@ -176,8 +183,8 @@ func _make_card(level: Dictionary, index: int, available: bool) -> Button:
 		symbol = PICKER_ICON.Kind.CROWN
 	_badge(button, symbol)
 	# Solo se desplaza la impresión. El rectángulo de toque conserva su sitio.
-	button.button_down.connect(func(): art.position.y = 10)
-	button.button_up.connect(func(): art.position.y = 7)
+	button.button_down.connect(func(): art.position.y = float(art.get_meta("base_y", 7.0)) + 2.0)
+	button.button_up.connect(func(): art.position.y = float(art.get_meta("base_y", 7.0)))
 	button.pressed.connect(_request_level.bind(level.id))
 	return button
 
@@ -185,6 +192,7 @@ func _make_card(level: Dictionary, index: int, available: bool) -> Button:
 func _badge(button: Button, slot: int, column: int = 0) -> void:
 	var stamp := PICKER_ICON.new()
 	stamp.kind = slot
+	stamp.set_meta("badge_column", column)
 	stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stamp.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	stamp.offset_left = -57 - column * 44
@@ -207,7 +215,7 @@ func _make_trial(level_id: String, replay_profile: RefCounted) -> Button:
 	button.tooltip_text = "Contrarreloj · " + mark
 	button.custom_minimum_size = Vector2(50.0, 53.0)
 	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	button.add_theme_stylebox_override("normal", PAPER_ART.ink_plate(Color("efcf94"), Color("a37443"), 0))
+	button.add_theme_stylebox_override("normal", PAPER_ART.enamel(Color("364c48"), Color("d4ad6d")))
 	var clock := PICKER_ICON.new()
 	clock.kind = PICKER_ICON.Kind.CLOCK
 	clock.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -222,10 +230,64 @@ func _layout() -> void:
 	var physical: Rect2i = DisplayServer.get_display_safe_area()
 	if OS.has_feature("android") and physical.has_area():
 		safe = get_viewport().get_screen_transform().affine_inverse() * Rect2(physical)
-	var width: float = minf(984, safe.size.x - 34)
-	var height: float = minf(598, safe.size.y - 34)
-	_panel.position = safe.position + Vector2((safe.size.x - width) / 2.0, (safe.size.y - height) / 2.0)
+	var compact := safe.size.x < 900.0 or safe.size.y < 500.0
+	var inset := 10.0 if compact else 22.0
+	var width: float = minf(1100, safe.size.x - 2.0 * inset)
+	var height: float = minf(640, safe.size.y - 2.0 * inset)
+	var side := 10.0 if compact else 22.0
+	var vertical := 8.0 if compact else 16.0
+	var gap := 6.0 if compact else 10.0
+	var title_size := 21 if compact else 32
+	var back_h := 48.0 if compact else 54.0
+	_panel_skin.content_margin_left = side
+	_panel_skin.content_margin_right = side
+	_panel_skin.content_margin_top = vertical
+	_panel_skin.content_margin_bottom = vertical
+	_heading.add_theme_font_size_override("font_size", title_size)
+	_column.add_theme_constant_override("separation", int(gap))
+	_entries.add_theme_constant_override("h_separation", int(gap))
+	_entries.add_theme_constant_override("v_separation", int(gap))
+	_back.custom_minimum_size.y = back_h
+	_back.add_theme_font_size_override("font_size", 17 if compact else 23)
+	_back.add_theme_constant_override("icon_max_width", 26 if compact else 35)
+	# Dejar sitio para cuatro tarjetas y sus nombres; el scroll queda
+	# reservado a ventanas excepcionalmente pequeñas (<320 de alto).
+	var title_h := _heading.get_minimum_size().y
+	var grid_h := height - 2.0 * vertical - title_h - back_h - gap * 2.0 - 4.0
+	var card_h := maxf(78.0, floorf((grid_h - gap) * 0.5))
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED if grid_h >= 162 else ScrollContainer.SCROLL_MODE_AUTO
+	_image_height = maxf(36.0, card_h - (41.0 if compact else 54.0))
+	for button in level_buttons:
+		_layout_card(button, card_h, compact)
 	_panel.size = Vector2(width, height)
+	_panel.position = safe.position + Vector2((safe.size.x - width) / 2.0, (safe.size.y - height) / 2.0)
+
+
+func _layout_card(button: Button, card_h: float, compact: bool) -> void:
+	var edge := 4.0 if compact else 7.0
+	button.custom_minimum_size = Vector2(0, card_h)
+	button.add_theme_font_size_override("font_size", 14 if compact else 22)
+	for skin: StringName in [&"normal", &"hover", &"pressed", &"disabled"]:
+		var style := button.get_theme_stylebox(skin) as StyleBoxFlat
+		style.content_margin_top = _image_height + edge + 2.0
+		style.content_margin_bottom = 3.0
+		style.content_margin_left = 6.0 if compact else 12.0
+		style.content_margin_right = 6.0 if compact else 12.0
+	var art := button.get_node("ImagenFase") as TextureRect
+	art.offset_left = edge
+	art.offset_right = -edge
+	art.offset_top = edge
+	art.offset_bottom = edge + _image_height
+	art.set_meta("base_y", edge)
+	var badge_size := 27.0 if compact else 42.0
+	for child in button.get_children():
+		if not child.has_meta("badge_column"):
+			continue
+		var column: int = child.get_meta("badge_column")
+		child.offset_right = -edge - 3.0 - column * (badge_size + 3.0)
+		child.offset_left = child.offset_right - badge_size
+		child.offset_top = edge + 3.0
+		child.offset_bottom = child.offset_top + badge_size
 
 
 func _log_ready() -> void:

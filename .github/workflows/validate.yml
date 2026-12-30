@@ -975,12 +975,19 @@ jobs:
           if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' .godot-logs/entrance-tests.log; then
             exit 1
           fi
+          "$GODOT_BIN" --headless --fixed-fps 60 --path . \
+            --script tools/tests/test_entry_responsive_v3.gd 2>&1 | tee .godot-logs/entry-responsive-v3.log
+          if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' .godot-logs/entry-responsive-v3.log; then
+            exit 1
+          fi
           for fps in 30 60; do
-            "$GODOT_BIN" --headless --fixed-fps "$fps" --path . \
-              --script tools/tests/test_title_v2.gd 2>&1 | tee ".godot-logs/title-v2-$fps.log"
-            if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' ".godot-logs/title-v2-$fps.log"; then
-              exit 1
-            fi
+            for suite in test_title_v2 test_title_v3; do
+              "$GODOT_BIN" --headless --fixed-fps "$fps" --path . \
+                --script "tools/tests/$suite.gd" 2>&1 | tee ".godot-logs/$suite-$fps.log"
+              if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' ".godot-logs/$suite-$fps.log"; then
+                exit 1
+              fi
+            done
           done
 
       - name: Capturar entrada y ocho mundos con Compatibility
@@ -1637,7 +1644,7 @@ jobs:
             --headless --audio-driver Dummy --fixed-fps 60 --main-pack "$smoke/game.zip" \
             --script "$GITHUB_WORKSPACE/tools/tests/test_packaged_level_boot.gd") \
             2>&1 | tee .godot-logs/packaged-level-boot.log
-          grep -Fq 'PACKAGED BOOT: 249 checks, 0 failures' .godot-logs/packaged-level-boot.log
+          grep -Fq 'PACKAGED BOOT: 260 checks, 0 failures' .godot-logs/packaged-level-boot.log
           if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' .godot-logs/packaged-level-boot.log; then
             exit 1
           fi
