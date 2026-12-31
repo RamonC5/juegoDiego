@@ -7,10 +7,34 @@ import test_android_apk as device
 
 XY = r'([0-9.]+),([0-9.]+)'
 TITLE = re.compile('SUPER_DIEGO_ENTRANCE_READY play='+XY)
-SECOND = re.compile('SUPER_DIEGO_RHYTHM_CARD level=world_01_level_02 center='+XY)
-THIRD = re.compile('SUPER_DIEGO_RHYTHM_CARD level=world_01_level_03 center='+XY)
+GUARDIAN = re.compile('SUPER_DIEGO_GUARDIAN_CARD world=world_01 center='+XY)
+TIER = re.compile('SUPER_DIEGO_GUARDIAN_TIER world=world_01 tier=1 center='+XY)
+ARENA = re.compile('SUPER_DIEGO_GUARDIAN_READY level=world_01_boss tier=1 max=3(?=\\s|$)')
 TOUCH = re.compile('SUPER_DIEGO_(?:PAD left=|TOUCH mode=)')
 JUMP = re.compile('SUPER_DIEGO_JUMP in_air=')
+
+
+def wait(marker, label):
+    return device.await_screen(marker,label,timeout=90)[0]
+
+
+def tap_transition(source, target, label, name):
+    """Use live normalized coordinates. Retry after removing Android OS overlays, not game state."""
+    for attempt in range(1,4):
+        if target.search(device.logs()): return
+        device.dismiss_fullscreen_hint()
+        time.sleep(.65)
+        coord=wait(source,label)
+        if target.search(device.logs()): return
+        w,h=device.screenshot(f'{name}-{attempt}.png')
+        device.tap_coordinates(coord,w,h)
+        try:
+            device.await_screen(target,label,timeout=28)
+            return
+        except RuntimeError:
+            # Very slow translated GLES can delay loading. Capture rather than invent a hit.
+            print(f'No apareció {label} tras intento {attempt}; revisando ventana actual.',flush=True)
+    wait(target,label)
 
 
 def main():
@@ -19,31 +43,25 @@ def main():
     if b'1' not in qemu: raise RuntimeError('QA only on the disposable emulator')
     device.OUTPUT=a.output.resolve(); device.OUTPUT.mkdir(parents=True,exist_ok=True)
     package=device.PACKAGE
+    # The AOSP first-use immersive overlay covered the real map in run #498.
+    # Pre-acknowledge only inside the disposable CI emulator. Some versions
+    # render a transient dialog anyway: dismiss again after each real screen.
+    confirmation=device.adb('shell','settings','put','secure','immersive_mode_confirmations','confirmed',check=False)
+    after=device.adb('shell','settings','get','secure','immersive_mode_confirmations',check=False).stdout.strip()
+    print('Confirmación de modo inmersivo del emulador:',confirmation.returncode,after.decode('utf-8','replace'),flush=True)
     result=device.adb('install','-r',str(a.apk))
     if b'Success' not in result.stdout: raise RuntimeError('APK installation not confirmed')
     device.adb('logcat','-c')
     device.adb('shell','monkey','-p',package,'-c','android.intent.category.LAUNCHER','1')
     try:
-        # The loading movie can finish on a slow emulator before the first ADB poll.
-        def wait(marker,title): return device.await_screen(marker,title,timeout=90)[0]
-        device.dismiss_fullscreen_hint()
         wait(re.compile(device.FILM_READY.pattern+'|'+TITLE.pattern),'la película o portada')
-        if not TITLE.search(device.logs()):
-            w,h=device.screenshot('carga.png'); device.tap_coordinates(wait(device.FILM_READY,'la película'),w,h)
-        title=wait(TITLE,'la portada V3'); w,h=device.screenshot('portada.png'); device.tap_coordinates(title,w,h)
-        island=wait(device.MAP_READY,'el mapa real'); device.tap_coordinates(island,w,h)
-        col=wait(SECOND,'la segunda columna del selector'); row=wait(THIRD,'la segunda fila del selector')
-        # Position of the fourth card in the live 2×2 grid, not a fixed ADB coordinate.
-        x=float(col[1]); y=float(row[2])
-        if not .01<x<.99 or not .01<y<.99: raise RuntimeError('Fourth card off-screen')
-        device.adb('shell','input','tap',str(round(w*x)),str(round(h*y)))
-        time.sleep(1.0); device.screenshot('grados.png')
-        # The picker explicitly focuses GuardianTier1; the actual Android enter key accepts it.
-        old=len(TOUCH.findall(device.logs())); device.adb('shell','input','keyevent','66')
-        device.await_screen(TOUCH,'los mandos de la arena después de elegir Aprender',old,timeout=90)
-        device.screenshot('nudor.png')
-        # Wait for the hero to reach the ground. Prefer the actual touch control
-        # printed by the game and retry across a possible initial cutscene.
+        if not TITLE.search(device.logs()): tap_transition(device.FILM_READY,TITLE,'portada después de película','carga')
+        tap_transition(TITLE,device.MAP_READY,'el mapa real','portada')
+        tap_transition(device.MAP_READY,GUARDIAN,'el selector de Bosque','mapa')
+        tap_transition(GUARDIAN,TIER,'los tres grados reales','bosque')
+        tap_transition(TIER,ARENA,'Nudor, grado 1, tres segmentos','grados')
+        device.await_screen(TOUCH,'los mandos reales de la arena',timeout=90,after_latest=ARENA)
+        device.dismiss_fullscreen_hint(); w,h=device.screenshot('nudor.png')
         old=len(JUMP.findall(device.logs()))
         for _ in range(5):
             time.sleep(.7); current=device.logs()
@@ -54,12 +72,15 @@ def main():
             else: device.adb('shell','input','keyevent','62')
             time.sleep(.6)
             if len(JUMP.findall(device.logs()))>old: break
-        device.await_screen(JUMP,'un salto físico de Diego',old,timeout=30)
+        device.await_screen(JUMP,'un salto físico de Diego',old,timeout=30,after_latest=ARENA)
         device.screenshot('nudor-salto.png')
         if not device.adb('shell','pidof',package).stdout.strip(): raise RuntimeError('Application closed')
-        print('ANDROID NATIVO: APK instalado, portada → Bosque → guardián → primera aventura, mandos y salto.')
+        print('ANDROID NATIVO: APK instalado, portada → Bosque → Nudor grado 1 / 3 segmentos; mandos y salto.')
     finally:
         record=device.logs(); (device.OUTPUT/'logcat.txt').write_text(record,encoding='utf-8')
+        # Conservar también el estado exacto que dejó una interacción fallida.
+        try: device.screenshot('pantalla-final.png')
+        except RuntimeError as err: print(f'No se obtuvo pantalla final: {err}',flush=True)
         if re.search(r'(?:FATAL EXCEPTION|SCRIPT ERROR):',record): raise RuntimeError('Android/GDScript reported an error')
 
 if __name__=='__main__': main()

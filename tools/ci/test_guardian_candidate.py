@@ -35,7 +35,7 @@ def run(engine,rate,output,pack,suites):
             if name=='test_corazan_infantil_v2': cmd+=[f'--hz={rate}']+(['--dos-pulgares'] if rate==30 else [])
             if name=='test_infantil_345' and rate==30: cmd+=['--physics30','--compact','--mirror']
             if name=='test_jefes_infantiles_678' and rate==30: cmd+=['--compact']
-            if name in ('test_jefes_infantiles_678','test_jefes_infantiles_integracion'): cmd+=[f'--ticks={rate}']
+            if name in ('test_jefes_infantiles_678','test_jefes_infantiles_integracion','test_tuti_story'): cmd+=[f'--ticks={rate}']
             print(' '.join(cmd),flush=True)
             log=output/f'{name}-{rate}Hz.log'
             with log.open('wb') as f: result=subprocess.run(cmd,cwd=cwd,env=env,stdout=f,stderr=subprocess.STDOUT,timeout=420)
@@ -43,6 +43,10 @@ def run(engine,rate,output,pack,suites):
             print('\n'.join(message.splitlines()[-8:]),flush=True)
             if result.returncode or summary not in message or re.search(r'(?m)^\s*(SCRIPT ERROR|ERROR):',message):
                 errors.append(f'{name} {rate} Hz => {result.returncode}; see {log}')
+                # Give the CI footer actionable assertion errors from earlier frames.
+                # Do not dump the environment or the unfiltered whole log.
+                diagnostics=[line for line in message.splitlines() if re.match(r'^\s*(FALLO|SCRIPT ERROR|ERROR:)',line)]
+                for line in diagnostics[:25]: print(f'[{name}] {line}',flush=True)
     if errors: raise RuntimeError('\n'.join(errors))
 
 

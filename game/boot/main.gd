@@ -112,6 +112,10 @@ func _ready() -> void:
 	else:
 		GUARDIAN_ADVENTURE.clear(get_tree())
 	stage.start(player)
+	if OS.has_feature("android") and OS.is_debug_build() and level_definition.level_id.ends_with("_boss"):
+		var guardian: Node = stage.get("boss")
+		if is_instance_valid(guardian):
+			print("SUPER_DIEGO_GUARDIAN_READY level=%s tier=%d max=%d" % [level_definition.level_id, guardian.adventure_tier, guardian.maximum_health])
 	CAMPAIGN_EXTENSION.install(stage)
 	if level_definition.world_id == "world_04" and level_definition.level_number in [1,2,3]:
 		_ice_course = stage.get_node_or_null("IcePeaksRuns") as Node2D

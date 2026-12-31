@@ -12,6 +12,13 @@ var captured := ""
 
 
 func _initialize() -> void:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--ticks="):
+			var rate := arg.trim_prefix("--ticks=").to_int()
+			if rate not in [30,60]:
+				quit(2)
+				return
+			Engine.physics_ticks_per_second = rate
 	_run.call_deferred()
 
 
@@ -61,11 +68,20 @@ func _opening() -> void:
 			count += 1
 		hero.controls.clear_virtual()
 		_check(trail.lit and hero.position.x > stage.DEFINITION.spawn.x + 98.0, "Caminar con el mismo control enciende la luz")
-		await _step(79)
+		# El prólogo muestra a Calderón y su aviso durante un intervalo físico
+		# (1,24–2,5 s). Una espera fija de 79 frames sólo funciona a 60 FPS;
+		# a 30 FPS puede haber terminado la escena antes de comprobarla.
+		for i in Engine.physics_ticks_per_second * 2:
+			if trail.finished or (trail._calderon.visible and "Calderón" in trail._banner.title_label.text):
+				break
+			await _step(1)
 		_check(trail._calderon.visible and "Calderón" in trail._banner.title_label.text,
 			"Calderón aparece de verdad y la misión se enuncia en la escena")
 		await _capture("02-calderon")
-		await _step(100)
+		for i in Engine.physics_ticks_per_second * 3:
+			if trail.finished:
+				break
+			await _step(1)
 		_check(trail.finished and STORY.introduction_seen and stage.active_checkpoint_index < 0 and not stage.completed,
 			"El prólogo termina sin tocar progreso, victoria ni guardado")
 	await CLEAN.flush(self)

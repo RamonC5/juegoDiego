@@ -315,6 +315,9 @@ func _log_ready() -> void:
 	print("SUPER_DIEGO_LEVELS_READY first=%.4f,%.4f world=%s" % [point.x, point.y, world_id])
 	var audit_indices: Array = {"world_01": [1, 2], "world_03": [0, 1, 2], "world_04": [1], "world_05": [0, 1, 2], "world_06": [0, 1, 2], "world_07": [0, 1, 2], "world_08": [2]}.get(world_id, [])
 	if OS.has_feature("android") and OS.is_debug_build():
+		if level_buttons.size() == 4 and not level_buttons[3].disabled:
+			var guardian_point := level_buttons[3].get_global_rect().get_center() / get_viewport_rect().size
+			print("SUPER_DIEGO_GUARDIAN_CARD world=%s center=%.4f,%.4f" % [world_id, guardian_point.x, guardian_point.y])
 		for audit_index: int in audit_indices:
 			if audit_index >= level_buttons.size() or level_buttons[audit_index].disabled:
 				continue
@@ -414,6 +417,22 @@ func _choose_guardian_tier(id: String) -> void:
 		item.focus_neighbor_bottom = item.focus_neighbor_top
 	_layout()
 	_guardian_tier_buttons[0].grab_focus()
+	if OS.has_feature("android") and OS.is_debug_build():
+		_log_guardian_choice.call_deferred()
+
+
+func _log_guardian_choice() -> void:
+	# Audit only: wait for the real container layout, never move its buttons.
+	var tree := get_tree()
+	if tree == null:
+		return
+	await tree.process_frame
+	await tree.process_frame
+	if not is_inside_tree() or _guardian_tier_buttons.is_empty() or not is_instance_valid(_guardian_choice):
+		return
+	for index in _guardian_tier_buttons.size():
+		var at := _guardian_tier_buttons[index].get_global_rect().get_center() / get_viewport_rect().size
+		print("SUPER_DIEGO_GUARDIAN_TIER world=%s tier=%d center=%.4f,%.4f" % [world_id, index + 1, at.x, at.y])
 
 
 func _layout_guardian_picker(safe: Rect2) -> void:

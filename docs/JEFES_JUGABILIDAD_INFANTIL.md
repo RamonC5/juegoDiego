@@ -84,4 +84,11 @@ Las rutas rápidas conocidas de W6–8 son más cortas que los tiempos orientati
 | 18 | Rama 0.46.0; los artefactos Android/Windows y registro de Actions se enlazan en PR tras aprobar las verificaciones. Vídeo de juego real entregado por separado: MP4 silencioso 44,0 s, 640×360, 30 fps, 1.320 fotogramas, SHA-256 `629ffde81a11ae84b5d32c0baf5a627e738aad69cd2dffe4c4d95fe70782194c`; reproducción con `tools/ci/record_guardian_demo.py`. |
 | 19 | Aceptación técnica local: impactos, lectura, derrota y reintentos verificados; experiencia infantil y de dispositivos requieren prueba de Ramón. |
 
+### Actions #498 · evidencia y corrección
+
+- APK firmado [0.46.0-ci.498](https://github.com/RamonC5/juegoDiego/actions/runs/52930816341/artifacts/18316315651): versionCode 1498, mismo paquete y firma de #495, 260/260 desde el APK real. [Windows x64](https://github.com/RamonC5/juegoDiego/actions/runs/52930816341/artifacts/18315861077): arranque nativo verificado en Windows 2022 más arranque del paquete. Ambos entregados. No confundir con una primera partida en dispositivo físico.
+- Matriz 60 Hz en Actions completa y correcta; 30 Hz las 24 arenas, victorias, HUD y guardados pasan. Una aserción narrativa de Tuti falla por esperar fotogramas en vez de segundos (reproducida también en main). El emulador Android abre portada y mapa, pero la captura auténtica muestra el aviso superpuesto del sistema «Viewing full screen / Got it», de modo que no se confirma la pulsación sobre Bosque. Se corrigen la medición temporal y el arnés de prueba (no el combate).
+- [Comparativa A/B](pruebas/jefes-infantiles-v2/rendimiento-comparado.md) y [datos completos](pruebas/jefes-infantiles-v2/rendimiento-comparado.json): 7.680 frames reales en 64 procesos alternados, mismo renderer. Mediana de FPS por mundo −4,5% a 640×360 y +0,7% a 1280×720. Corazán y Alisol requieren atención en móvil real; no reducir la calidad para conseguir una cifra sintética.
+- Los resultados posteriores de las comprobaciones y los enlaces actualizados se añaden a la PR #27.
+
 **No fusionar a main ni develop antes de que Ramón juegue la versión y lo autorice.**
