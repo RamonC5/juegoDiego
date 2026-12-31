@@ -57,6 +57,13 @@ func _run() -> void:
 				var chosen := 2 if dimensions.x == 640 else 3
 				await _tap(menu.level_buttons[chosen].get_node("ImagenFase"))
 				await _frames(10)
+				if chosen == 3:
+					# La nueva especificación añade la elección pictórica de la dificultad.
+					var tier := menu.find_child("GuardianTier1", true, false) as Button
+					_check(is_instance_valid(tier) and tier.visible, "Elegir intensidad antes del guardián")
+					if is_instance_valid(tier):
+						await _tap(tier)
+						await _frames(10)
 				_check(current_scene != menu and current_scene != null
 					and current_scene.scene_file_path == catalog[chosen].scene, "La imagen abre la tercera fase o el jefe sin prerrequisitos.")
 			if is_instance_valid(current_scene):

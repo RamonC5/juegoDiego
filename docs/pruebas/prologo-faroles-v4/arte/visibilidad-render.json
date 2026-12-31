@@ -1,0 +1,362 @@
+[
+  {
+    "moment": "02b-mojon-despues--cinta",
+    "screen": [
+      1280,
+      720
+    ],
+    "pixels": 324,
+    "rect": [
+      321,
+      520,
+      353,
+      556
+    ],
+    "drift_gt8": 0
+  },
+  {
+    "moment": "04-la-pista-de-tuti--cinta",
+    "screen": [
+      640,
+      360
+    ],
+    "pixels": 102,
+    "rect": [
+      294,
+      232,
+      312,
+      252
+    ],
+    "drift_gt8": 0
+  },
+  {
+    "moment": "04a-cinta-en-la-mano--cinta",
+    "screen": [
+      640,
+      360
+    ],
+    "pixels": 104,
+    "rect": [
+      366,
+      221,
+      384,
+      241
+    ],
+    "drift_gt8": 0
+  },
+  {
+    "moment": "04b-cinta-en-el-aire--cinta",
+    "screen": [
+      640,
+      360
+    ],
+    "pixels": 104,
+    "rect": [
+      330,
+      223,
+      348,
+      242
+    ],
+    "drift_gt8": 0
+  },
+  {
+    "moment": "04c-cinta-encuentra-rama--cinta",
+    "screen": [
+      640,
+      360
+    ],
+    "pixels": 102,
+    "rect": [
+      294,
+      232,
+      312,
+      252
+    ],
+    "drift_gt8": 0
+  },
+  {
+    "moment": "05b-cinta-reducida--cinta",
+    "screen": [
+      640,
+      360
+    ],
+    "pixels": 102,
+    "rect": [
+      294,
+      232,
+      312,
+      252
+    ],
+    "drift_gt8": 0
+  },
+  {
+    "moment": "accion-portilla-antes--portilla_cerrada",
+    "screen": [
+      640,
+      360
+    ],
+    "pixels": 1253,
+    "rect": [
+      348,
+      221,
+      384,
+      290
+    ],
+    "drift_gt8": 0
+  },
+  {
+    "moment": "accion-portilla-gesto--portilla_abierta",
+    "screen": [
+      640,
+      360
+    ],
+    "pixels": 1258,
+    "rect": [
+      331,
+      221,
+      366,
+      290
+    ],
+    "drift_gt8": 0
+  },
+  {
+    "moment": "farol-1-consecuencia--llama",
+    "screen": [
+      640,
+      360
+    ],
+    "pixels": 46,
+    "rect": [
+      205,
+      236,
+      316,
+      276
+    ],
+    "drift_gt8": 0
+  },
+  {
+    "moment": "farol-1-consecuencia--portilla_abierta",
+    "screen": [
+      640,
+      360
+    ],
+    "pixels": 1559,
+    "rect": [
+      187,
+      221,
+      232,
+      290
+    ],
+    "drift_gt8": 0
+  },
+  {
+    "moment": "farol-2-gesto--disco_reflector",
+    "screen": [
+      640,
+      360
+    ],
+    "pixels": 712,
+    "rect": [
+      194,
+      229,
+      220,
+      265
+    ],
+    "drift_gt8": 0
+  },
+  {
+    "moment": "farol-3-consecuencia--cinta",
+    "screen": [
+      640,
+      360
+    ],
+    "pixels": 95,
+    "rect": [
+      205,
+      213,
+      223,
+      232
+    ],
+    "drift_gt8": 0
+  },
+  {
+    "moment": "pedal-antes--disco_reflector",
+    "screen": [
+      640,
+      360
+    ],
+    "pixels": 713,
+    "rect": [
+      262,
+      229,
+      286,
+      267
+    ],
+    "drift_gt8": 0
+  },
+  {
+    "moment": "pedal-antes--pedal",
+    "screen": [
+      640,
+      360
+    ],
+    "pixels": 281,
+    "rect": [
+      286,
+      291,
+      323,
+      306
+    ],
+    "drift_gt8": 0
+  },
+  {
+    "moment": "pedal-antes--soporte_reflector",
+    "screen": [
+      640,
+      360
+    ],
+    "pixels": 1416,
+    "rect": [
+      243,
+      234,
+      299,
+      301
+    ],
+    "drift_gt8": 0
+  },
+  {
+    "moment": "pedal-asistido--disco_reflector",
+    "screen": [
+      640,
+      360
+    ],
+    "pixels": 711,
+    "rect": [
+      164,
+      230,
+      196,
+      262
+    ],
+    "drift_gt8": 0
+  },
+  {
+    "moment": "pedal-asistido--pedal",
+    "screen": [
+      640,
+      360
+    ],
+    "pixels": 337,
+    "rect": [
+      192,
+      292,
+      229,
+      306
+    ],
+    "drift_gt8": 0
+  },
+  {
+    "moment": "pedal-asistido--soporte_reflector",
+    "screen": [
+      640,
+      360
+    ],
+    "pixels": 1527,
+    "rect": [
+      149,
+      233,
+      205,
+      301
+    ],
+    "drift_gt8": 0
+  },
+  {
+    "moment": "viento-antes--pantalla",
+    "screen": [
+      640,
+      360
+    ],
+    "pixels": 450,
+    "rect": [
+      320,
+      227,
+      346,
+      255
+    ],
+    "drift_gt8": 0
+  },
+  {
+    "moment": "viento-antes--resguardo",
+    "screen": [
+      640,
+      360
+    ],
+    "pixels": 1700,
+    "rect": [
+      311,
+      202,
+      380,
+      273
+    ],
+    "drift_gt8": 0
+  },
+  {
+    "moment": "viento-cinta--cinta",
+    "screen": [
+      640,
+      360
+    ],
+    "pixels": 100,
+    "rect": [
+      285,
+      213,
+      302,
+      232
+    ],
+    "drift_gt8": 0
+  },
+  {
+    "moment": "viento-cinta--llama",
+    "screen": [
+      640,
+      360
+    ],
+    "pixels": 47,
+    "rect": [
+      280,
+      234,
+      312,
+      260
+    ],
+    "drift_gt8": 0
+  },
+  {
+    "moment": "viento-cinta--pantalla",
+    "screen": [
+      640,
+      360
+    ],
+    "pixels": 452,
+    "rect": [
+      253,
+      230,
+      280,
+      255
+    ],
+    "drift_gt8": 0
+  },
+  {
+    "moment": "viento-cinta--resguardo",
+    "screen": [
+      640,
+      360
+    ],
+    "pixels": 2020,
+    "rect": [
+      258,
+      202,
+      316,
+      273
+    ],
+    "drift_gt8": 0
+  }
+]

@@ -1,0 +1,41 @@
+extends SceneTree
+# Ejecución externa al juego, sin --fixed-fps, sin vsync, un único proceso GLSW por vez.
+func _initialize() -> void: _run.call_deferred()
+
+func _run() -> void:
+	if DisplayServer.get_name()=="headless" or "--fixed-fps" in OS.get_cmdline_args():
+		quit(2)
+		return
+	var output := OS.get_environment("SUPER_DIEGO_QA_V4_EVIDENCIA")
+	if not output.is_absolute_path(): quit(2); return
+	root.size = Vector2i(640,360) if "--compact" in OS.get_cmdline_user_args() else Vector2i(1280,720)
+	root.content_scale_size = root.size
+	AudioServer.set_bus_mute(0,true)
+	for section: String in ["portada","prologo"]:
+		var path := "res://game/boot/entrance.tscn" if section=="portada" else "res://game/boot/tuti_prologue.tscn"
+		var t0 := Time.get_ticks_usec()
+		var scene: Node = load(path).instantiate()
+		root.add_child(scene)
+		current_scene = scene
+		await RenderingServer.frame_post_draw
+		var first := (Time.get_ticks_usec()-t0)/1000.0
+		for i in 16: await RenderingServer.frame_post_draw
+		var samples: Array[float] = []
+		var cost := 0.0
+		var prior := Time.get_ticks_usec()
+		var start := prior
+		for i in 96:
+			await RenderingServer.frame_post_draw
+			var stamp := Time.get_ticks_usec()
+			samples.append((stamp-prior)/1000.0)
+			prior=stamp
+			cost+=Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
+		samples.sort()
+		print("V4 PERF ",JSON.stringify({"escena":section,"viewport":str(root.size),"renderer":RenderingServer.get_video_adapter_name(),"carga_hasta_dibujo_ms":first,"fotogramas":samples.size(),"fps_medio":96000000.0/(prior-start),"p50_ms":samples[47],"p95_ms":samples[91],"draw_calls_media":cost/samples.size(),"mem_textura_bytes":Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED),"mem_estatica_bytes":OS.get_static_memory_usage()}))
+		var img := root.get_texture().get_image()
+		if img==null or img.is_empty() or img.save_webp(output.path_join(section+"-"+str(root.size.x)+".webp"),false,0.93)!=OK:
+			quit(1)
+			return
+		scene.queue_free()
+		for i in 8: await process_frame
+	quit(0)

@@ -19,6 +19,7 @@ const RAMON_BOUNDS := [Rect2(-139, -621, 279, 621), Rect2(-227, -578, 455, 578),
 var clock := 0.0
 var reduced_motion := false
 var suspended := false
+var _application_focused := true
 var _safe := Rect2()
 var hero_rect := Rect2()
 var ramon_rect := Rect2()
@@ -119,17 +120,29 @@ func set_reduced(value: bool) -> void:
 	if value:
 		clock = 0.0
 	_arrange()
-	set_process(is_visible_in_tree() and not reduced_motion and not suspended)
+	_update_processing()
 
 
 func set_suspended(value: bool) -> void:
 	suspended = value
-	set_process(is_visible_in_tree() and not reduced_motion and not suspended)
+	_update_processing()
 
+
+func _update_processing() -> void:
+	set_process(is_visible_in_tree() and not reduced_motion and not suspended and _application_focused)
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_VISIBILITY_CHANGED and is_node_ready():
-		set_process(is_visible_in_tree() and not reduced_motion and not suspended)
+	match what:
+		NOTIFICATION_APPLICATION_FOCUS_OUT:
+			_application_focused = false
+		NOTIFICATION_APPLICATION_FOCUS_IN:
+			_application_focused = true
+		NOTIFICATION_VISIBILITY_CHANGED:
+			pass
+		_:
+			return
+	if is_node_ready():
+		_update_processing()
 
 
 func _process(delta: float) -> void:

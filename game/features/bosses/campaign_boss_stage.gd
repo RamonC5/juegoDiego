@@ -3,10 +3,20 @@ extends CampaignStage
 ## Arena autónoma: sin tres llaves artificiales ni un cuarto farol.
 
 var boss: CampaignBoss
+var v3_lips := Vector2(24,1256)
+var v3_rescue_position := Vector2(640,598)
+const OUTER_LEDGE := preload("res://game/features/bosses/guardian_outer_ledge.gd")
+const OUTER_ISLAND := preload("res://game/features/levels/biomes/sky_cloud_bank.gd")
+const V3_RESCUES := {
+	"world_03": Vector2(735,598), "world_04": Vector2(750,598),
+	"world_05": Vector2(520,598), "world_06": Vector2(775,598),
+	"world_07": Vector2(775,598), "world_08": Vector2(715,598)
+}
 
 
 func _ready() -> void:
 	super._ready()
+	v3_rescue_position = V3_RESCUES.get(DEFINITION.world_id, Vector2(640,598))
 	_build_boss_supplies(Vector2(190, 573), Vector2(768, 573), 2.8, Rect2(40, -200, 1200, 1050))
 	boss = _make_guardian()
 	boss.config.assign(JSON.parse_string(FileAccess.get_file_as_string("res://game/data/worlds/%s/boss.json" % DEFINITION.world_id)))
@@ -14,11 +24,48 @@ func _ready() -> void:
 	add_child(boss)
 	if boss.has_method("prepare_arena"):
 		boss.prepare_arena(self)
+	# La roca inferior es un soporte real, no un muro invisible.
+	_add_outer_ledge(-104,-1.0)
+	_add_outer_ledge(1280,1.0)
 	boss.defeated.connect(_on_guardian_defeated)
 	boss.warning_started.connect(func(text: String): hint_requested.emit(text))
 	if is_instance_valid(exit_door):
 		exit_door.queue_free()
 
+
+
+func _add_outer_ledge(x: float, side: float) -> void:
+	var world := int(DEFINITION.world_id.right(2))
+	var shelf: ForestPlatform
+	if world == 7:
+		var island := OUTER_ISLAND.new()
+		island.chapter = 1 if side < 0 else 2
+		island.dimensions = Vector2(104,68)
+		shelf = island
+	else:
+		var ledge := OUTER_LEDGE.new()
+		ledge.biome = world
+		ledge.side = side
+		ledge.dimensions = Vector2(104,34)
+		shelf = ledge
+	shelf.name = "RepisaExteriorIzquierda" if side < 0 else "RepisaExteriorDerecha"
+	shelf.position = Vector2(x,684)
+	shelf.is_ground = false
+	shelf.z_index = -1
+	add_child(shelf)
+
+
+func _add_platform(rect: Rect2, ground: bool, visible_art: bool = true) -> void:
+	# Los muros genéricos de campaña no pertenecen a los ocho jefes.
+	if ground and rect.size.y >= 1200 and not visible_art:
+		return
+	if ground and is_equal_approx(rect.position.y,600.0):
+		var left := maxf(v3_lips.x, rect.position.x)
+		var right := minf(v3_lips.y, rect.end.x)
+		if right <= left:
+			return
+		rect = Rect2(left,rect.position.y,right-left,rect.size.y)
+	super._add_platform(rect,ground,visible_art)
 
 
 func _make_guardian() -> CampaignBoss:
@@ -94,3 +141,14 @@ func _on_guardian_defeated() -> void:
 	completed = true
 	player.celebrate()
 	level_completed.emit(DEFINITION.level_id, {"seconds": seconds, "boss": DEFINITION.level_id})
+
+
+func v3_summon_hazard_active() -> bool:
+	if not is_instance_valid(player) or not is_instance_valid(boss):
+		return true
+	# El director no convoca durante un rescate interior de Cielo/Volcán.
+	if DEFINITION.world_id == "world_07":
+		return bool(boss.get("_sky_rescue")) or player.position.y > 613.0
+	if DEFINITION.world_id == "world_08":
+		return bool(boss.get("_lava_recovering")) or player.position.y > 613.0
+	return false

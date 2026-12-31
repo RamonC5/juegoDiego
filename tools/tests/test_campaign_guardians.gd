@@ -36,6 +36,8 @@ func _run() -> void:
 		if not check(not path.is_empty(), "%s desbloqueado" % boss_id):
 			quit(1)
 			return
+		var tier: int = 1 + ((w - 3) % 3)
+		preload("res://game/features/bosses/guardian_adventure.gd").request(self,id,tier)
 		main = (load(path) as PackedScene).instantiate()
 		main.collection_progress = CollectionProgress.new(scratch + ".collection")
 		root.add_child(main)
@@ -49,7 +51,7 @@ func _run() -> void:
 		boss.defeated.connect(func(): wins += 1)
 		await step(10)
 		check(is_instance_valid(boss.actor) and boss.actor.guardian_id == str(boss.config.art).get_base_dir().get_file() and arena.pine_stations.size() == 2, "%s tiene atlas y objetos renovables" % boss_id)
-		check(arena.checkpoint_positions().is_empty() and not boss.has_method("receive_stomp"), "%s sin farol artificial ni pisotón" % boss_id)
+		check(arena.checkpoint_positions().is_empty() and boss._stomp is StompTarget and boss._stomp.get_parent()==boss and not boss._stomp.enabled, "%s aparece antes del jefe; sensor de pies físico, aún protegido" % boss_id)
 		var hp: int = hero.health
 		var attempt := boss.attempt
 		check(await wait_state(CampaignBoss.State.WARNING), "%s avisa antes del primer ataque" % boss_id)
@@ -61,43 +63,38 @@ func _run() -> void:
 		hero._die()
 		main._resume()
 		await step(4)
-		check(not hero.dead and boss.health == boss.maximum_health and boss.state == CampaignBoss.State.INTRO, "%s reintenta solo el combate" % boss_id)
-		check(boss.attempt == attempt + 1 and boss.combat_phase() == 1 and boss.misses == 0,
-			"%s reinicia la fase y las ayudas" % id)
-		check(boss.maximum_health == (2 if w == 8 else 1) and boss.opening_hit_limit() == 1,
-			"%s un cierre por fase intermedia" % id)
+		check(not hero.dead and boss.health == boss.maximum_health and boss.state in [CampaignBoss.State.INTRO,CampaignBoss.State.WARNING], "%s reintenta solo el combate" % boss_id)
+		check(boss.attempt == attempt + 1 and boss.combat_phase() == 1 and boss.misses == 0 and boss.assistance()>1.0,
+			"%s reinicia la fase; mantiene ayuda invisible por intento" % id)
+		check(boss.adventure_tier==tier and boss.maximum_health==tier+2 and boss.opening_hit_limit() == 1,
+			"%s tres, cuatro o cinco segmentos según aventura, sin multigolpe" % id)
 		check(not progress.is_completed(boss_id) and wins == 0 and not arena.completed,
 			"%s el acceso de prueba o reintento no concede victoria" % id)
 		var item := arena.pine_stations[0] as ThrowableObject
 		var shots := item.launch_serial
-		hero.controls.set_virtual_axis(-1)
-		await step(2)
-		hero.controls.set_virtual_axis(0)
-		await step(4)
-		# Desde la salida recoge y lanza antes de resolver el objetivo. Dos
-		# tiros al borde para probar la reposición y el tercero hacia el jefe.
+		# El nuevo ataque también desplaza al jugador. Seguir la piña que
+		# retorna y esperar el solapamiento real del sensor, no una x antigua.
 		for shot in 3:
-			if shot == 2:
-				hero.controls.set_virtual_axis(1)
-				await step(2)
-				hero.controls.set_virtual_axis(0)
-			await step(5)
-			await pulse(&"grab_throw", 28)
-			check(hero.held_object == item, "%s repone la piña básica %d" % [id, shot + 1])
-			await pulse(&"grab_throw", 24)
-			check(item.launch_serial == shots + shot + 1 and boss.combat_phase() == 1
-				and boss.health == boss.maximum_health and not arena.completed, "%s tiro sin mecanismo" % id)
-			if shot == 2:
-				await step(85)
-				break
-			for tick in 230:
-				if item.state == ThrowableObject.State.FREE and item.position.distance_to(hero.position) < 56:
-					break
+			for tick in 500:
+				if hero.dead:
+					main._resume()
+					await step(4)
+				var aim: float = item.global_position.x if item.can_be_picked_up() else arena.respawn_position.x
+				var dx: float = aim-hero.global_position.x
+				hero.controls.set_virtual_axis(clampf(dx/32.0,-1.0,1.0))
 				await step(1)
-			if hero.dead:
-				main._resume()
-				await step(6)
-		check(wins == 0 and not progress.is_completed(boss_id) and boss.health == boss.maximum_health, "%s tres tiros no generan victoria" % id)
+				if item.can_be_picked_up() and item in hero.pickup_sensor.get_overlapping_bodies():
+					hero.controls.set_virtual_axis(0)
+					await pulse(&"grab_throw",28)
+					if hero.held_object==item: break
+			check(hero.held_object==item,"%s repone y permite recuperar la piña básica %d"%[id,shot+1])
+			if hero.held_object!=item: break
+			hero.controls.set_virtual_axis(1 if shot==2 else -1)
+			await step(2)
+			hero.controls.set_virtual_axis(0)
+			await pulse(&"grab_throw",24)
+			check(item.launch_serial==shots+shot+1 and not arena.completed,"%s lanzamiento auténtico, no abre la ruta por sí solo"%id)
+		check(wins==0 and not progress.is_completed(boss_id) and boss.health>0,"%s tres tiros sin resolver el encuentro no conceden victoria"%id)
 		# Las victorias completas se ejecutan en test_play_345 y test_play_678.
 		# Aquí aislamos el destino al volver a cargar una partida previa.
 		progress.record_completion(boss_id, {})

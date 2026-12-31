@@ -65,7 +65,7 @@ func _run() -> void:
 		check(entrance.intro.current_beat == index, "Montaje de cada aventura")
 		check(entrance.intro.actor.animation == entrance.intro.sample_action(index, 0.5).pose, "Pose real de la secuencia")
 		check(entrance.intro.actor.position.is_finite(), "Actor con posición válida")
-	check(entrance._hero_title.visible and entrance._hero_title.accessibility_name == "Super Diego", "Título de superhéroe con nombre accesible")
+	check(entrance._hero_title.visible and entrance._hero_title.accessibility_name == "Super Diego y los faroles de Tuti", "Título de superhéroe con nombre accesible")
 	# Dos vueltas completas: cambios reales de miembros y acciones, sin saltos de raíz.
 	entrance.intro.set_process(false)
 	check(entrance.intro._frames.get_frame_count(&"run") == 8, "La entrada utiliza ocho poses de carrera propias")

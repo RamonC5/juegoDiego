@@ -1,0 +1,48 @@
+# Cuerpo del método de prueba. Sustituir literalmente @BASE@ por el test del recorrido.
+# La escena del juego no usa esta ocultación: solo es el control A/B del render.
+extends "@BASE@"
+
+const ART_V4 := "res://game/assets/textures/story/faroles_v4/"
+const SEEN_AT := {
+ "accion-portilla-gesto": ["portilla_cerrada","portilla_abierta"],
+ "farol-2-gesto": ["disco_reflector"],
+ "farol-3-consecuencia": ["cinta"],
+ "04c-cinta-encuentra-rama": ["cinta"],
+ "accion-portilla-antes": ["portilla_cerrada"],
+ "farol-1-consecuencia": ["portilla_abierta","llama"],
+ "pedal-antes": ["soporte_reflector","disco_reflector","pedal"],
+ "pedal-asistido": ["soporte_reflector","disco_reflector","pedal"],
+ "viento-antes": ["resguardo","pantalla"],
+ "viento-cinta": ["resguardo","pantalla","cinta","llama"],
+ "04a-cinta-en-la-mano": ["cinta"],
+ "04b-cinta-en-el-aire": ["cinta"],
+ "04-la-pista-de-tuti": ["cinta"],
+ "05b-cinta-reducida": ["cinta"],
+ "02b-mojon-despues": ["cinta"],
+}
+
+func _capture(name: String) -> void:
+ if not SEEN_AT.has(name):
+  return
+ await process_frame
+ var out := OS.get_environment("SUPER_DIEGO_ART_AB")
+ for leaf: String in SEEN_AT[name]:
+  var sprites: Array[Node] = []
+  for n in root.find_children("*","Sprite2D",true,false):
+   var sp := n as Sprite2D
+   if sp.is_visible_in_tree() and sp.texture and sp.texture.resource_path == ART_V4+leaf+".webp":
+    sprites.append(n)
+  if sprites.is_empty():
+   print("ART_AB_MISSING ",name," ",leaf)
+   continue
+  RenderingServer.force_draw()
+  var frame := root.get_texture().get_image()
+  frame.save_png(out.path_join(name+"--"+leaf+"--A.png"))
+  RenderingServer.force_draw()
+  root.get_texture().get_image().save_png(out.path_join(name+"--"+leaf+"--control.png"))
+  for s in sprites: s.hide()
+  RenderingServer.force_draw()
+  root.get_texture().get_image().save_png(out.path_join(name+"--"+leaf+"--B.png"))
+  for s in sprites: s.show()
+  RenderingServer.force_draw()
+  print("ART_AB ",name," ",leaf," ",sprites.size()," ",frame.get_size())

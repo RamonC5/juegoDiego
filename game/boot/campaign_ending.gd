@@ -1,4 +1,5 @@
 extends Control
+const COPY := preload("res://game/features/story/tuti_copy.json").data
 ## Cierre rejugable; exige la victoria real del último jefe. Abrir la
 ## puerta, cruzar y abrazar a Tuti no escriben otra victoria. El único
 ## hito narrativo usa los mismos registros de resultados del perfil.
@@ -152,7 +153,7 @@ func _physics_process(delta: float) -> void:
 			if hero.position.x >= 396.0:
 				_scene_time = 0.0
 				phase = Beat.OPEN
-				_banner.display("Abuela Tuti", "¡Diego! Yo tiro de la cuerda. Tú cruza conmigo.", -1.0)
+				_banner.display(COPY.name, "¡Diego! Yo tiro de la cuerda. Tú cruza conmigo.", -1.0)
 		Beat.OPEN:
 			_scene_time += delta
 			var span := 0.76 if not _settings.menu_reduced_motion else 0.30
@@ -171,7 +172,7 @@ func _physics_process(delta: float) -> void:
 				_cross_instruction = opened
 				match opened:
 					0: _banner.display("La fuga del volcán", "Acércate a la primera válvula. Acción desvía el vapor.", -1.0)
-					1: _banner.display("Abuela Tuti", "¡Bien! Queda otra válvula. Yo voy detrás de ti.", -1.0)
+					1: _banner.display(COPY.name, "¡Bien! Queda otra válvula. Yo voy detrás de ti.", -1.0)
 					2: _banner.display("Cruza con Tuti", "Ya no sale vapor. Alcanzad juntos la orilla.", -1.0)
 			if hero.position.x > 685.0 and hero.position.x < BRIDGE_END and hero.is_on_floor():
 				crossing_ticks += 1

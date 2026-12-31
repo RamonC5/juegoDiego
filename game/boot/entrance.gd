@@ -413,6 +413,7 @@ func _open_settings() -> void:
 	if page != &"intro" or _loading or _settings_panel.visible:
 		return
 	_cover.set_suspended(true)
+	_hero_title.hide()
 	for b: Button in [play_button, _replay_button, _settings_button]:
 		b.hide()
 	_settings_panel.open()
@@ -424,6 +425,7 @@ func _close_settings() -> void:
 		_settings_panel.close()
 		return
 	_cover.set_suspended(false)
+	_hero_title.show()
 	for b: Button in [play_button, _replay_button, _settings_button]:
 		b.show()
 	_layout_title()
@@ -502,10 +504,7 @@ func _layout_title() -> void:
 	var inset:=Vector2(clampf(_safe.size.x*0.04,14.0,52.0),clampf(_safe.size.y*0.027,8.0,20.0))
 	var area:=Rect2(_safe.position+inset,_safe.size-inset*2.0)
 	var compact:=area.size.y<460.0
-	var logo_h:=area.size.y*0.255
-	var logo_w:=minf(area.size.x*0.74,logo_h*3.15)
-	_hero_title.position=Vector2(area.get_center().x-logo_w*0.5,area.position.y)
-	_hero_title.size=Vector2(logo_w,logo_h)
+	_hero_title.reflow_brand(_safe, area)
 	var play_height:=clampf(area.size.y*0.105,52.0,78.0)
 	var width:=minf(area.size.x*0.43,420.0)
 	var icon_side:=clampf(play_height,52.0,64.0)

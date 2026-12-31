@@ -322,14 +322,13 @@ func _run() -> void:
 		root.add_child(arena)
 		current_scene = arena
 		await physics_frame
-		_check(not bool(arena.player.get("coral_combat_enabled")) and not arena.player.get("swim_combat_resolver").is_valid(),
-			"Corazán conserva objetos, sin impulso ofensivo")
+		_check(not bool(arena.player.get("coral_combat_enabled")) and not arena.player.swim_combat_resolver.is_valid(),
+			"Corazán V3: controles terrestres; sin receptor de brazada")
 		var boss_waters: Array = arena.player.swim_waters
-		_check(boss_waters.size()==1 and boss_waters.all(func(w: CoralWater):
-			return not w.sealed and w.allow_items and w.relief_profiles.is_empty() \
-				and w.surface_landings.size()==4 and w.surface_y()>arena.player.global_position.y \
-				and is_equal_approx(w.floor_y(),w.floor_y_at(w.global_position.x+50.0))),
-			"Corazán V9 poza abierta y cuatro salidas emergidas; aparición seca")
+		_check(boss_waters.is_empty() and arena.stage.pool==null and arena.stage.boss.breakwaters.size()==2
+			and arena.stage.get_node_or_null("NorayPoniente")!=null and arena.stage.get_node_or_null("NorayLevante")!=null
+			and arena.stage.TERRACES.size()==2 and arena.stage.LANDINGS.size()==2,
+			"Corazán V3: explanada sin piscina, dos macizos, dos terrazas y dos rescates")
 		await CLEANUP.retire_scene(self,arena)
 		await _check_old_collection(pre_relief,scratch)
 	await CLEANUP.flush(self)

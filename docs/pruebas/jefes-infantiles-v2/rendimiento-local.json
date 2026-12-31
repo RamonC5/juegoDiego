@@ -1,0 +1,186 @@
+{
+  "snapshot": "260b028 + V2 worktree at 09:16 CET, PE sha256 7ba4cf344a20d6f518a84be401973899efb9f8c80586daa40124d2d1ecb77e82",
+  "method": "isolated process, uncapped software renderer; not physical Android or Windows fps",
+  "data": [
+    {
+      "driver": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "engine": "4.7.2-stable (official)",
+      "physics_hz": 60,
+      "rendering_method": "gl_compatibility",
+      "resolution": "(640, 360)",
+      "results": [
+        {
+          "height": 360,
+          "id": "world_01_boss",
+          "mean_fps": 65.29,
+          "n": 120,
+          "p50_ms": 13.09,
+          "p95_ms": 18.47,
+          "width": 640,
+          "worst_ms": 156.49
+        },
+        {
+          "height": 360,
+          "id": "world_02_boss",
+          "mean_fps": 42.25,
+          "n": 120,
+          "p50_ms": 18.08,
+          "p95_ms": 42.04,
+          "width": 640,
+          "worst_ms": 271.07
+        },
+        {
+          "height": 360,
+          "id": "world_03_boss",
+          "mean_fps": 71.53,
+          "n": 120,
+          "p50_ms": 12.68,
+          "p95_ms": 20.15,
+          "width": 640,
+          "worst_ms": 62.56
+        },
+        {
+          "height": 360,
+          "id": "world_04_boss",
+          "mean_fps": 94.85,
+          "n": 120,
+          "p50_ms": 8.93,
+          "p95_ms": 15.13,
+          "width": 640,
+          "worst_ms": 113.12
+        },
+        {
+          "height": 360,
+          "id": "world_05_boss",
+          "mean_fps": 88.43,
+          "n": 120,
+          "p50_ms": 9.62,
+          "p95_ms": 13.92,
+          "width": 640,
+          "worst_ms": 155.23
+        },
+        {
+          "height": 360,
+          "id": "world_06_boss",
+          "mean_fps": 91.17,
+          "n": 120,
+          "p50_ms": 10.93,
+          "p95_ms": 14.4,
+          "width": 640,
+          "worst_ms": 17.49
+        },
+        {
+          "height": 360,
+          "id": "world_07_boss",
+          "mean_fps": 74.89,
+          "n": 120,
+          "p50_ms": 12.63,
+          "p95_ms": 18.56,
+          "width": 640,
+          "worst_ms": 62.17
+        },
+        {
+          "height": 360,
+          "id": "world_08_boss",
+          "mean_fps": 50.47,
+          "n": 120,
+          "p50_ms": 18.67,
+          "p95_ms": 24.94,
+          "width": 640,
+          "worst_ms": 77.4
+        }
+      ],
+      "simulated_frames": false
+    },
+    {
+      "driver": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "engine": "4.7.2-stable (official)",
+      "physics_hz": 60,
+      "rendering_method": "gl_compatibility",
+      "resolution": "(1280, 720)",
+      "results": [
+        {
+          "height": 720,
+          "id": "world_01_boss",
+          "mean_fps": 26.62,
+          "n": 120,
+          "p50_ms": 37.04,
+          "p95_ms": 45.73,
+          "width": 1280,
+          "worst_ms": 63.26
+        },
+        {
+          "height": 720,
+          "id": "world_02_boss",
+          "mean_fps": 26.27,
+          "n": 120,
+          "p50_ms": 35.84,
+          "p95_ms": 54.93,
+          "width": 1280,
+          "worst_ms": 114.36
+        },
+        {
+          "height": 720,
+          "id": "world_03_boss",
+          "mean_fps": 36.36,
+          "n": 120,
+          "p50_ms": 26.1,
+          "p95_ms": 34.98,
+          "width": 1280,
+          "worst_ms": 53.47
+        },
+        {
+          "height": 720,
+          "id": "world_04_boss",
+          "mean_fps": 35.35,
+          "n": 120,
+          "p50_ms": 26.43,
+          "p95_ms": 34.63,
+          "width": 1280,
+          "worst_ms": 149.64
+        },
+        {
+          "height": 720,
+          "id": "world_05_boss",
+          "mean_fps": 39.18,
+          "n": 120,
+          "p50_ms": 24.53,
+          "p95_ms": 31.91,
+          "width": 1280,
+          "worst_ms": 41.81
+        },
+        {
+          "height": 720,
+          "id": "world_06_boss",
+          "mean_fps": 34.12,
+          "n": 120,
+          "p50_ms": 27.8,
+          "p95_ms": 38.03,
+          "width": 1280,
+          "worst_ms": 56.04
+        },
+        {
+          "height": 720,
+          "id": "world_07_boss",
+          "mean_fps": 35.93,
+          "n": 120,
+          "p50_ms": 26.29,
+          "p95_ms": 36.13,
+          "width": 1280,
+          "worst_ms": 45.89
+        },
+        {
+          "height": 720,
+          "id": "world_08_boss",
+          "mean_fps": 29.77,
+          "n": 120,
+          "p50_ms": 32.01,
+          "p95_ms": 41.34,
+          "width": 1280,
+          "worst_ms": 49.8
+        }
+      ],
+      "simulated_frames": false
+    }
+  ]
+}

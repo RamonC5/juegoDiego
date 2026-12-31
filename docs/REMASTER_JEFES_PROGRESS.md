@@ -68,3 +68,16 @@ Motor Godot 4.7.2 exacto del repositorio. Las rutas reproducibles exitosas usan 
 | Arranque de las 32 escenas, música, HUD, controles y atlas de los ocho jefes | 249/249 desde proyecto y 249/249 desde ZIP de exportación Android preflight en directorio vacío |
 
 La duración de las rutas automatizadas conocidas **no equivale a una primera partida**. No se ha aumentado salud artificialmente; el objetivo de 60–100 s de descubrimiento (hasta 150 s en Volcán) requiere observación con público de la edad objetivo. No se han certificado FPS ni jugabilidad en un teléfono físico ni Windows. La validación completa de CI queda manual; el APK rápido conserva las verificaciones de exportación, contenido y arranque.
+
+
+## Guardianes infantiles V2 · 31/12/2026
+
+Rama candidata `codex/jefes-infantiles-v2` desde main `260b028a5e0498e49d005e308623c0bd73dab310`, 0.46.0. No fusionada. [Auditoría, 19 apartados, comparativa, continuidad y pruebas](JEFES_JUGABILIDAD_INFANTIL.md). Ocho ciclos distintos con 3/4/5 impactos reales, barra gráfica de vida y retrato por guardián. 48 victorias automatizadas de las 24 variantes a 30/60 Hz con entradas reales. Arte original, física y progresión preservadas. Actions de esta rama genera APK y Windows x64; los informes y enlaces de ambos artefactos se registran en la PR. Validación con niños y dispositivos físicos pendiente.
+
+## 0.46.1 · Actuación anatómica y arsenal por bioma
+
+Revisión de los ocho guardianes solicitada por Ramón tras probar 0.46.0. [Spec](specs/gameplay/jefes-infantiles-v2-actuacion-arsenal.md). La marcha animada depende del desplazamiento real, articula entre 9 y 13 puntos según anatomía y respeta las poses especiales, las colisiones y los cierres de vulnerabilidad. Se incorporan 32 objetos originales por bioma (uno básico y tres premios), con miniaturas coherentes con el objeto recogido, tiro y ventana de daño, manteniendo roles e IDs de guardado y umbrales 12/24/36. [Actuación y capturas GL](pruebas/jefes-infantiles-v2/actuacion/RESULTADOS.md) y [arsenal y capturas](pruebas/jefes-infantiles-v2/arsenal-tematico/RESULTADOS.md); [ayuda ilustrada](pruebas/jefes-infantiles-v2/arsenal-tematico/INFORMACION-UI.md). Matrices locales completas a 30 y 60 Hz concluidas sin fallos; zancada 312/312, enemigos normales 334/334, arsenal temático 210/210 y UI 778/778 en cada matriz. Preflight Android 260/260 desde paquete exportado. Pendiente Action de versión 0.46.1 y prueba personal de Ramón; sin fusionar.
+
+## 0.46.2 · Reto de arenas y refuerzos (V3)
+
+Sobre la candidata #500, se aplicó la [spec de reto V3](specs/gameplay/jefes-infantiles-v3-reto-arenas.md), aprobada por Ramón. Las ocho arenas tienen ambos bordes sin muros y rescate físico; Corazán combate en suelo seco, conserva objetos de Coral y su apertura permite salto y lanzamiento. Cada jefe llama a un refuerzo de su propio entorno, con arte/poses originales y pisotón real. Se conservan 3/4/5 impactos, ayudas, marcha de guardianes 0.46.1, 32 suministros y premios, y las 24 aventuras. [Resultados y rutas de prueba](pruebas/jefes-infantiles-v3/RESULTADOS.md). Las dos matrices locales terminaron sin fallos; los fallos de alcance históricos de Coral están diferenciados por contraste con #500. APK y Windows del nuevo commit se verificarán a través del Action de la rama, sin fusionar.

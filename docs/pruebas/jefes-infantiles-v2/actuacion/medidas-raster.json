@@ -1,0 +1,34 @@
+{
+  "alisol": {
+    "pixeles_diferentes_en_reposo": 0,
+    "pixeles_en_movimiento": 1038
+  },
+  "amatista": {
+    "pixeles_diferentes_en_reposo": 0,
+    "pixeles_en_movimiento": 951
+  },
+  "calderon": {
+    "pixeles_diferentes_en_reposo": 0,
+    "pixeles_en_movimiento": 1264
+  },
+  "corazan": {
+    "pixeles_diferentes_en_reposo": 0,
+    "pixeles_en_movimiento": 1085
+  },
+  "escaral": {
+    "pixeles_diferentes_en_reposo": 0,
+    "pixeles_en_movimiento": 1155
+  },
+  "manglon": {
+    "pixeles_diferentes_en_reposo": 0,
+    "pixeles_en_movimiento": 1026
+  },
+  "nudor": {
+    "pixeles_diferentes_en_reposo": 0,
+    "pixeles_en_movimiento": 1723
+  },
+  "ventisquin": {
+    "pixeles_diferentes_en_reposo": 0,
+    "pixeles_en_movimiento": 670
+  }
+}

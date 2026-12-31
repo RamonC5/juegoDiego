@@ -3,6 +3,7 @@
 Usage: python3 render_intro.py /path/to/juegoDiego OUTPUT; needs Pillow, NumPy, FFmpeg.
 """
 import math
+import json
 import io
 import re
 import sys
@@ -18,6 +19,7 @@ ROOT = Path(sys.argv[1])
 OUT = Path(sys.argv[2])
 OUT.mkdir(parents=True,exist_ok=True)
 A=ROOT/'game/assets'
+COPY=json.loads((ROOT/'game/features/story/tuti_copy.json').read_text(encoding='utf-8'))
 W,H,FPS=640,360,24
 TOTAL=34.0
 RS=Image.Resampling.LANCZOS
@@ -44,8 +46,8 @@ VOL_LAMP=alpha(crop(FAROL_SHEET,(576,220,192,220)))
 GRIPS={int(z[0]):list(map(float,z[1:])) for z in re.findall(r'GRIP (\d+) ([0-9.]+) ([0-9.]+) ([0-9.]+) ([0-9.]+)',(OUT/'poses.log').read_text())}
 TUTI_SHEET=im('characters/tuti/poses_v002.png')
 TUTI=[alpha(crop(TUTI_SHEET,(i%2*256,i//2*256,256,256))) for i in range(4)]
-NUDOR=alpha(crop(im('characters/nudor/poses_v001.png'),(0,0,887,887)))
-CALD=alpha(crop(im('characters/calderon/parts_v001.png'),(0,0,680,680)))
+HANDS={(id,int(i)):(float(x),float(y)) for id,i,x,y in re.findall(
+ r'GUARD_GRIP (nudor|calderon) (\d+) ([0-9.]+) ([0-9.]+)',(OUT/'poses.log').read_text())}
 FISH_RAW=im('characters/brincamar/idle_v002.webp')
 FISH=alpha(crop(FISH_RAW,(0,0,FISH_RAW.width//2,FISH_RAW.height//2))) if FISH_RAW.width>256 else alpha(FISH_RAW)
 FONT='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
@@ -63,7 +65,7 @@ SPR['vine']=[alpha(im('characters/diego/vine_hang_v001.png'))]
 @lru_cache(maxsize=256)
 def flip_or_fit(source_key,height,flip):
  k,i=source_key
- src=(SPR[k][i] if k in SPR else (TUTI[i] if k=='tuti' else {'farol':FAROL,'vol_lamp':VOL_LAMP,'nudor':NUDOR,'cald':CALD,'ancla':WATER_ANCHOR,'fish':FISH}[k]))
+ src=(SPR[k][i] if k in SPR else (TUTI[i] if k=='tuti' else {'farol':FAROL,'vol_lamp':VOL_LAMP,'ancla':WATER_ANCHOR,'fish':FISH}[k]))
  pic=src.resize((max(1,round(src.width*height/src.height)),height),RS)
  return ImageOps.mirror(pic) if flip else pic
 
@@ -76,6 +78,24 @@ def sprite(c,k,i,x,y,height,flip=False,tilt=0,shade=None,anchor='foot'):
  px=round(x-pic.width/2);py=round(y-(pic.height if anchor=='foot' else pic.height/2))
  c.alpha_composite(pic,(px,py))
  return pic.size
+
+@lru_cache(maxsize=64)
+def guard_frame(id,i,size,mirror):
+ pic=Image.open(OUT/'poses'/f'{id}-{i:02d}.png').convert('RGBA').resize((size,size),RS)
+ return ImageOps.mirror(pic) if mirror else pic
+
+def guard(c,id,i,x,foot,size,mirror=False):
+ pic=guard_frame(id,i,size,mirror)
+ u,v=HANDS[id,i]
+ x0=round(x-size/2); y0=round(foot-244*size/256)
+ c.alpha_composite(pic,(x0,y0))
+ return (x0+(256-u if mirror else u)*size/256,y0+v*size/256)
+
+def towline(d,p,q,sag):
+ x,y=p; a,b=q
+ points=[(x+(a-x)*i/8,y+(b-y)*i/8+sag*math.sin(math.pi*i/8)) for i in range(9)]
+ d.line(points,fill='#49372b',width=4)
+ d.line(points,fill='#cfaa74',width=2)
 
 def drew(c):return ImageDraw.Draw(c,'RGBA')
 def overlay(c):return Image.new('RGBA',c.size)
@@ -207,7 +227,7 @@ def make(t):
   sprite(c,'tuti',3 if 2.8<q<5.55 else 0,xp,275,117,True)
   air(c,t,0,18)
   sticker(c,'EL COMIENZO','El farol de Tuti')
-  if .38<q<2.66:subtitle(c,'Abuela, ¿por qué encendemos los faroles?')
+  if .38<q<2.66:subtitle(c,'Tuti, ¿por qué encendemos los faroles?')
   if 2.75<q<5.82:subtitle(c,'Para que nadie se pierda de vuelta a casa. ¿Me ayudas?')
  elif t<11.1:
   q=t-6.0
@@ -215,16 +235,19 @@ def make(t):
   air(c,t,3,16)
   travel=115*ease((q-2.0)/3.08)
   nx=263+travel;gx=491+travel*.76;cx=412+travel
-  dy=-12*ease(q-1.6)+math.sin(q*10)*1.5
-  plt=round(max(0,math.sin(q*7)*4))
-  shadow(c,nx,272,102);shadow(c,gx,276,150);shadow(c,cx,278,114)
-  sprite(c,'nudor',0,nx,276-plt,159,False,tilt=2*math.cos(7*q),shade=((33,47,83),.17))
-  sprite(c,'cald',0,gx,279-plt,132,True,tilt=math.sin(5*q)*2,shade=((34,20,45),.12))
+  dy=-12*ease(q-1.6)+math.sin(q*10)*1.5*(1 if 2.0<q<5.04 else 0)
+  # El paso sigue la distancia de cada escolta: se detiene cuando la carga
+  # se detiene. La articulación, escala y anclaje son los del juego actual.
+  run=2.0<q<5.04
+  ni=1+int(travel/65*12)%12 if run else 0
+  ci=1+int(travel*.76/76*12)%12 if run else (13+min(11,int((q-.20)/.12)) if .20<=q<1.64 else 0)
+  shadow(c,nx,274,102);shadow(c,gx,275,126);shadow(c,cx,278,114)
+  hand0=guard(c,'nudor',ni,nx,275,162,True)
+  hand1=guard(c,'calderon',ci,gx,277,176)
   d=drew(c)
-  d.line((nx+32,176+dy,cx+83,163+dy),fill='#5c4030',width=9)
-  d.line((nx+32,175+dy,cx+83,162+dy),fill='#b08b60',width=2)
-  d.line((cx-38,168+dy,cx-38,194+dy),fill='#d4a875',width=2)
-  d.line((cx+42,166+dy,cx+42,194+dy),fill='#d4a875',width=2)
+  sag=10-7*ease(q-1.6)
+  towline(d,hand0,(cx-51,260+dy),sag)
+  towline(d,hand1,(cx+51,260+dy),sag)
   cage(c,cx,268+dy,109,144,3 if q>3.2 else 0)
   x=98+65*ease(q-2.9)
   shadow(c,x,274,53);sprite(c,'run' if 3.08<q<4.2 else 'idle',int(q*12)%6 if 3.08<q<4.2 else 0,x,274,95)
@@ -291,13 +314,13 @@ def make(t):
   shadow(c,246,279,72);sprite(c,'idle',int(q*4)%4,245,282,118,shade=((255,156,85),.12))
   shadow(c,423,280,140);cage(c,423,279,145,163,3 if q<2.75 else 0)
   air(c,t,3,33)
-  if .32<q<2.16:subtitle(c,'¡Abuela! ¡Voy a sacarte de ahí!')
+  if .32<q<2.16:subtitle(c,'¡Tuti! ¡Voy a sacarte de ahí!')
   if q>2.23:
    p=overlay(c);d=drew(p)
    aa=round(248*ease((q-2.23)/.33))
    d.rounded_rectangle((117,31,523,118),radius=11,fill=(17,25,33,aa),outline=(190,145,85,aa),width=1)
-   d.text((W/2,59),'SUPER DIEGO',font=f(34,2),fill=(255,227,170,aa),anchor='mm',stroke_width=1,stroke_fill=(25,14,16,aa))
-   d.text((W/2,92),'EN BUSCA DE LA ABUELA TUTI',font=f(13),fill=(255,242,219,aa),anchor='mm')
+   d.text((W/2,59),COPY['title'],font=f(34,2),fill=(255,227,170,aa),anchor='mm',stroke_width=1,stroke_fill=(25,14,16,aa))
+   d.text((W/2,92),COPY['subtitle'],font=f(20),fill=(255,242,219,aa),anchor='mm')
    c.alpha_composite(p)
  c.alpha_composite(VG)
  level=min(ease(t/.45),ease((TOTAL-t)/.55))

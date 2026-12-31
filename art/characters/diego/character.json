@@ -501,7 +501,7 @@
     "seconds_per_arm_cycle_range": [0.86, 2.99],
     "arm_phase_offset_cycle": 0.5,
     "actions": ["stroke", "glide", "scull", "carry_swim"],
-    "integration": "player in Costa de Coral adventures and Corazán arena",
+    "integration": "Costa de Coral adventures 2-1, 2-2 and 2-3 only; Corazán fights on dry land",
     "validation": "docs/BRAZADAS_DE_DIEGO.md",
     "physical_devices": "pending"
   },

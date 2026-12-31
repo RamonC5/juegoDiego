@@ -1,0 +1,530 @@
+[
+  {
+    "name": "1024x768-inset-0.10",
+    "changed_pixels": 33099,
+    "bbox": [
+      357,
+      35,
+      701,
+      252
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "1024x768-inset-0.48",
+    "changed_pixels": 33107,
+    "bbox": [
+      357,
+      35,
+      701,
+      252
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "1024x768-inset-1.10",
+    "changed_pixels": 33103,
+    "bbox": [
+      357,
+      35,
+      701,
+      252
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "1024x768-inset-3.00",
+    "changed_pixels": 33104,
+    "bbox": [
+      357,
+      35,
+      701,
+      252
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "1024x768-normal-0.10",
+    "changed_pixels": 34765,
+    "bbox": [
+      348,
+      27,
+      699,
+      250
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "1024x768-normal-0.48",
+    "changed_pixels": 34765,
+    "bbox": [
+      348,
+      27,
+      699,
+      250
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "1024x768-normal-1.10",
+    "changed_pixels": 34767,
+    "bbox": [
+      348,
+      27,
+      699,
+      250
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "1024x768-normal-3.00",
+    "changed_pixels": 34768,
+    "bbox": [
+      348,
+      27,
+      699,
+      250
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "1280x720-inset-0.10",
+    "changed_pixels": 29028,
+    "bbox": [
+      496,
+      33,
+      817,
+      235
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "1280x720-inset-0.48",
+    "changed_pixels": 29029,
+    "bbox": [
+      496,
+      33,
+      817,
+      235
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "1280x720-inset-1.10",
+    "changed_pixels": 29033,
+    "bbox": [
+      496,
+      33,
+      817,
+      235
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "1280x720-inset-3.00",
+    "changed_pixels": 29028,
+    "bbox": [
+      496,
+      33,
+      817,
+      235
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "1280x720-normal-0.10",
+    "changed_pixels": 30810,
+    "bbox": [
+      485,
+      25,
+      814,
+      233
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "1280x720-normal-0.48",
+    "changed_pixels": 30811,
+    "bbox": [
+      485,
+      25,
+      814,
+      233
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "1280x720-normal-1.10",
+    "changed_pixels": 30809,
+    "bbox": [
+      485,
+      25,
+      814,
+      233
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "1280x720-normal-3.00",
+    "changed_pixels": 30809,
+    "bbox": [
+      485,
+      25,
+      814,
+      233
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "1440x648-inset-0.10",
+    "changed_pixels": 31755,
+    "bbox": [
+      591,
+      28,
+      879,
+      190
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "1440x648-inset-0.48",
+    "changed_pixels": 31756,
+    "bbox": [
+      591,
+      28,
+      879,
+      190
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "1440x648-inset-1.10",
+    "changed_pixels": 31754,
+    "bbox": [
+      591,
+      28,
+      879,
+      190
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "1440x648-inset-3.00",
+    "changed_pixels": 31754,
+    "bbox": [
+      591,
+      28,
+      879,
+      190
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "1440x648-normal-0.10",
+    "changed_pixels": 32923,
+    "bbox": [
+      581,
+      21,
+      877,
+      187
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "1440x648-normal-0.48",
+    "changed_pixels": 32924,
+    "bbox": [
+      581,
+      21,
+      877,
+      187
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "1440x648-normal-1.10",
+    "changed_pixels": 32925,
+    "bbox": [
+      581,
+      21,
+      877,
+      187
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "1440x648-normal-3.00",
+    "changed_pixels": 32924,
+    "bbox": [
+      581,
+      21,
+      877,
+      187
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "640x360-inset-0.10",
+    "changed_pixels": 10148,
+    "bbox": [
+      243,
+      19,
+      409,
+      122
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "640x360-inset-0.48",
+    "changed_pixels": 10145,
+    "bbox": [
+      243,
+      19,
+      409,
+      122
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "640x360-inset-1.10",
+    "changed_pixels": 10144,
+    "bbox": [
+      243,
+      19,
+      409,
+      122
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "640x360-inset-3.00",
+    "changed_pixels": 10146,
+    "bbox": [
+      243,
+      19,
+      409,
+      122
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "640x360-normal-0.10",
+    "changed_pixels": 10692,
+    "bbox": [
+      237,
+      12,
+      407,
+      119
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "640x360-normal-0.48",
+    "changed_pixels": 10695,
+    "bbox": [
+      237,
+      12,
+      407,
+      119
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "640x360-normal-1.10",
+    "changed_pixels": 10693,
+    "bbox": [
+      237,
+      12,
+      407,
+      119
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "640x360-normal-3.00",
+    "changed_pixels": 10689,
+    "bbox": [
+      237,
+      12,
+      407,
+      119
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "640x480-inset-0.10",
+    "changed_pixels": 14031,
+    "bbox": [
+      227,
+      24,
+      439,
+      160
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "640x480-inset-0.48",
+    "changed_pixels": 14029,
+    "bbox": [
+      227,
+      24,
+      439,
+      160
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "640x480-inset-1.10",
+    "changed_pixels": 14031,
+    "bbox": [
+      227,
+      24,
+      439,
+      160
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "640x480-inset-3.00",
+    "changed_pixels": 14033,
+    "bbox": [
+      227,
+      24,
+      439,
+      160
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "640x480-normal-0.10",
+    "changed_pixels": 14404,
+    "bbox": [
+      218,
+      17,
+      437,
+      158
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "640x480-normal-0.48",
+    "changed_pixels": 14404,
+    "bbox": [
+      218,
+      17,
+      437,
+      158
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "640x480-normal-1.10",
+    "changed_pixels": 14404,
+    "bbox": [
+      218,
+      17,
+      437,
+      158
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "640x480-normal-3.00",
+    "changed_pixels": 14405,
+    "bbox": [
+      218,
+      17,
+      437,
+      158
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "800x360-inset-0.10",
+    "changed_pixels": 10415,
+    "bbox": [
+      323,
+      18,
+      489,
+      107
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "800x360-inset-0.48",
+    "changed_pixels": 10415,
+    "bbox": [
+      323,
+      18,
+      489,
+      107
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "800x360-inset-1.10",
+    "changed_pixels": 10415,
+    "bbox": [
+      323,
+      18,
+      489,
+      107
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "800x360-inset-3.00",
+    "changed_pixels": 10415,
+    "bbox": [
+      323,
+      18,
+      489,
+      107
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "800x360-normal-0.10",
+    "changed_pixels": 11028,
+    "bbox": [
+      317,
+      11,
+      487,
+      103
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "800x360-normal-0.48",
+    "changed_pixels": 11028,
+    "bbox": [
+      317,
+      11,
+      487,
+      103
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "800x360-normal-1.10",
+    "changed_pixels": 11028,
+    "bbox": [
+      317,
+      11,
+      487,
+      103
+    ],
+    "changes_below_header": 0
+  },
+  {
+    "name": "800x360-normal-3.00",
+    "changed_pixels": 11028,
+    "bbox": [
+      317,
+      11,
+      487,
+      103
+    ],
+    "changes_below_header": 0
+  }
+]

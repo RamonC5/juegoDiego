@@ -256,3 +256,24 @@ Estudio documentado previo de más de media hora y [ocho specs por bioma](specs/
 
 - Tres materiales/terrazas y tres nubes de capítulo, Nimbón original de cinco poses y articulaciones, vela inflada, asiento y amarres reales. Rama candidata desde main actualizado. Se conserva la física y el arte anterior de los fondos. Compacto arregla lectura del gigante bajo HUD sin zoom dinámico.
 - [Inventario, comparativas de antes/después, verificación y costes de GPU](pruebas/cielo-v8-final/RESULTADOS.md). Pendientes evaluación física Android y aprobación de la rama; no se marca toda la remasterización como completada.
+
+
+## Guardianes infantiles V2 · 31/12/2026
+
+Rama candidata `codex/jefes-infantiles-v2` desde main `260b028a5e0498e49d005e308623c0bd73dab310`, 0.46.0. No fusionada. [Auditoría, 19 apartados, comparativa, continuidad y pruebas](JEFES_JUGABILIDAD_INFANTIL.md). Ocho ciclos distintos con 3/4/5 impactos reales, barra gráfica de vida y retrato por guardián. 48 victorias automatizadas de las 24 variantes a 30/60 Hz con entradas reales. Arte original, física y progresión preservadas. Actions de esta rama genera APK y Windows x64; los informes y enlaces de ambos artefactos se registran en la PR. Validación con niños y dispositivos físicos pendiente.
+
+## 31/12 · Guardianes 0.46.1: locomoción anatómica y objetos propios
+
+Ocho guardianes articulados por anatomía, respetando su actuación especial previa. 32 objetos originales distribuidos por bioma con arte, miniatura y física coherentes; [continuidad y verificación](REMASTER_JEFES_PROGRESS.md#0461--actuación-anatómica-y-arsenal-por-bioma), [spec](specs/gameplay/jefes-infantiles-v2-actuacion-arsenal.md). Candidata sin fusionar; la valoración personal y el rendimiento en teléfono físico siguen pendientes.
+
+## 31/12 · Guardianes 0.46.2: reto de arenas V3
+
+Continuidad sobre la candidata #500, con [spec V3](specs/gameplay/jefes-infantiles-v3-reto-arenas.md) publicada en main por separado. Arena seca para Corazán, ambos labios de las ocho arenas abiertos físicamente, repisas de salvamento propias, refuerzos originales pisables y combinaciones espaciales de los tres grados. El mapa, las 24 aventuras, colección, controles y narrativa conservan sus contratos. [Pruebas y estado verificable](pruebas/jefes-infantiles-v3/RESULTADOS.md). Pendiente la decisión de Ramón sobre la fusión de la rama candidata.
+
+## 31/12 · Prólogo y película 0.46.3
+
+Sobre la candidata #501 se corrigen las tres intervenciones de Diego («Tuti» en voz y subtítulo), se conserva su registro original y se actualizan las ocho actuaciones narrativas a los guardianes de 0.46.2, incluido el Calderón de la presentación abreviada del Bosque. Se recompone la película con los dos guardianes y las voces nuevas; [informe](pruebas/prologo-v3/RESULTADOS.md), [capturas de la escolta](pruebas/prologo-guardianes-v3/RESULTADOS.md) y [procedencia del doblaje](../tools/authoring/intro_tuti/VOZ.md). Sin alterar campañas, combates, guardados ni fusión a main.
+
+## 31/12 · Prólogo y portada 0.46.4 · faroles de Tuti
+
+[Spec V4](specs/gameplay/prologo-y-portada-faroles-tuti-v4.md) aprobada a las 16:39 CET, sobre la base documental `f70bd61358164bc3cb25a8ac48bc4db23378cc62` y código #502. Interacciones distintas para los tres faroles, pista visible dejada por Tuti, continuidad del nombre en todo el producto y título editorial adicional. Estado y validación en [informe de ejecución](pruebas/prologo-faroles-v4/RESULTADOS.md). PR #27 no fusionada, a la espera de evaluación personal.

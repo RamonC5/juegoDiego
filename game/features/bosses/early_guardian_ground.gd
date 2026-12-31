@@ -3,6 +3,8 @@ extends Node2D
 ## su canto y sus materiales; las juntas no tienen paredes invisibles.
 const ICE := preload("res://game/features/levels/biomes/ice_surface_art.gd")
 const STONE := preload("res://game/features/levels/biomes/mechanism_material.gd")
+const ICE_LEFT := 195.0
+const ICE_RIGHT := 1005.0
 const ICE_PROFILE := [Vector2(359,600), Vector2(388,603), Vector2(423,614),
 	Vector2(468,635), Vector2(519,643), Vector2(570,635), Vector2(615,614),
 	Vector2(662,602), Vector2(691,600)]
@@ -30,7 +32,7 @@ func _ready() -> void:
 		# Nieve de decoración a espaldas del recorrido. La franja del
 		# anclaje queda en y=600 y el perfil pisable se pinta aparte.
 		var snow: Texture2D = load("res://game/assets/textures/guardians/snow.png")
-		for x in [277.0,781.0]:
+		for x in [ICE_LEFT,ICE_RIGHT]:
 			var pile := Sprite2D.new()
 			pile.texture = snow
 			pile.scale = Vector2.ONE*0.49

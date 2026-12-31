@@ -65,6 +65,8 @@ func _check_entrance() -> void:
 	await frames(5)
 	check(is_instance_valid(title._cover) and title._cover.visible and title._cover.get_script().resource_path=="res://game/ui/menus/title_cover_farol.gd","portada V3 efectiva")
 	check(title.play_button.visible and title.play_button.text=="JUGAR" and title._replay_button.visible and title._settings_button.visible,"tres controles disponibles")
+	check(ResourceLoader.exists("res://game/features/story/tuti_copy.json"),"manifiesto editorial empaquetado")
+	check(title._hero_title.visible and title._hero_title.title_text == "SUPER DIEGO" and title._hero_title.subtitle_text == "y los faroles de Tuti" and title._hero_title.accessibility_name == "Super Diego y los faroles de Tuti" and title._hero_title.visible_subtitle_rect().has_area(),"doble título accesible empaquetado")
 	title.show_map()
 	await frames(5)
 	check(not title._cover.visible and not title._cover.is_processing() and title.world_map.world_buttons.size()==8 and title.world_map._unlocked.count(true)==8,"mapa accesible desde paquete")
@@ -133,8 +135,13 @@ func _run() -> void:
 					and is_instance_valid(guardian.actor.rig) and guardian.actor.sprite.texture != null,
 					"actor del guardián y atlas aprobado inicializados desde el paquete")
 				if is_instance_valid(guardian) and is_instance_valid(guardian.actor):
-					check(guardian.actor.has_method("visual_bounds_local") and guardian.actor.has_method("weak_point_local"),
-						"actuación y foco visual disponibles desde el paquete")
+					check(guardian.actor.has_method("visual_bounds_local") and guardian.actor.has_method("weak_point_local")
+						and is_instance_valid(scene._guardian_edges_v3) and is_instance_valid(scene._guardian_reforcements_v3)
+						and ResourceLoader.exists("res://game/assets/textures/characters/guardian_reinforcements_v3/world_%02d.webp" % world,"Texture2D")
+						and ResourceLoader.exists("res://game/assets/textures/characters/guardian_reinforcements_v3/boca_%02d.webp" % world,"Texture2D")
+						and ResourceLoader.exists("res://game/assets/textures/characters/guardian_reinforcements_v3/salida_%02d.webp" % world,"Texture2D")
+						and FileAccess.file_exists("res://game/assets/textures/characters/guardian_reinforcements_v3/minion_geometry.json"),
+						"actuación, bordes y recursos de refuerzo disponibles desde el paquete")
 			print("BOOT ",label," checks=",checks," failures=",failures)
 			await retire(scene)
 	print("PACKAGED BOOT: ",checks," checks, ",failures," failures")

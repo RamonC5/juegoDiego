@@ -1,5 +1,5 @@
 name: Validar y generar APK Android
-run-name: ${{ ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]'))) && 'Validación completa' || 'APK rápido' }} · ${{ github.ref_name }}
+run-name: ${{ github.ref_name == 'codex/jefes-infantiles-v2' && 'Jefes infantiles · Android y Windows' || ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]'))) && 'Validación completa' || 'APK rápido' }} · ${{ github.ref_name }}
 
 on:
   push:
@@ -1624,6 +1624,12 @@ jobs:
               assets.extend((volcano / f"{part}.webp").as_posix()
                             for part in ("chain", "deck", "piston", "pivot", "shelf"))
               assets.extend((volcano / f"fundicion_bake_{phase}.webp").as_posix() for phase in range(1, 4))
+              minions = Path("game/assets/textures/characters/guardian_reinforcements_v3")
+              assets.extend((minions / f"world_{world:02d}.webp").as_posix() for world in range(1, 9))
+              assets.extend((minions / f"boca_{world:02d}.webp").as_posix() for world in range(1, 9))
+              assets.extend((minions / f"salida_{world:02d}.webp").as_posix() for world in range(1, 9))
+              geometry = minions / "minion_geometry.json"
+              assert apk.read(f"assets/{geometry.as_posix()}") == geometry.read_bytes()
               for source in assets:
                   metadata = f"assets/{source}.import"
                   assert metadata in names, f"Falta la importación de {source}"
@@ -1644,7 +1650,7 @@ jobs:
             --headless --audio-driver Dummy --fixed-fps 60 --main-pack "$smoke/game.zip" \
             --script "$GITHUB_WORKSPACE/tools/tests/test_packaged_level_boot.gd") \
             2>&1 | tee .godot-logs/packaged-level-boot.log
-          grep -Fq 'PACKAGED BOOT: 260 checks, 0 failures' .godot-logs/packaged-level-boot.log
+          grep -Fq 'PACKAGED BOOT: 262 checks, 0 failures' .godot-logs/packaged-level-boot.log
           if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' .godot-logs/packaged-level-boot.log; then
             exit 1
           fi
@@ -1769,6 +1775,8 @@ jobs:
             printf '## APK Android generado\n\n'
             if [[ "$SUPER_DIEGO_FULL_VALIDATION" == "true" ]]; then
               printf 'Modo solicitado: validación completa manual. Consulta el resultado de los jobs de pruebas y emulador.\n\n'
+            elif [[ "$GITHUB_REF_NAME" == "codex/jefes-infantiles-v2" ]]; then
+              printf 'APK comprobado. Consulta los trabajos de esta misma ejecución para los ocho jefes, las pruebas Android y el ejecutable Windows.\n\n'
             else
               printf 'Modo APK rápido: compilación, integridad de recursos, firma y paquete verificados. No se ejecutaron las pruebas de juego, capturas, Windows ni emulador.\n\n'
             fi
@@ -2109,3 +2117,193 @@ jobs:
               }
             }
           }
+
+  guardian-kids-qa:
+    name: Jefes infantiles · 24 combates reales y APK · ${{ matrix.hz }} Hz
+    if: github.ref_name == 'codex/jefes-infantiles-v2'
+    needs: validate
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        hz: [30, 60]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: super-diego-android-${{ github.run_number }}
+          path: ${{ runner.temp }}/guardian-apk
+      - name: Preparar Godot exacto y los recursos extraídos del APK firmado
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/ci/guardian_toolchain.py "$RUNNER_TEMP/guardian-tools"
+          (cd "$RUNNER_TEMP/guardian-apk" && sha256sum --check super-diego.apk.sha256)
+          python3 tools/ci/pack_android_assets.py "$RUNNER_TEMP/guardian-apk/super-diego.apk" "$RUNNER_TEMP/guardian.apk.zip"
+      - name: Probar ataques, victorias, selección, HUD, guardados y reintentos
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --path . --import > "$RUNNER_TEMP/guardian-import.log" 2>&1
+          python3 tools/ci/test_guardian_candidate.py --godot "$GODOT_BIN" --hz '${{ matrix.hz }}' --evidence "$RUNNER_TEMP/guardian-evidence" --pack "$RUNNER_TEMP/guardian.apk.zip"
+          profile=$(mktemp -d "$RUNNER_TEMP/faroles-v4-legacy.XXXXXX")
+          mkdir -p "$profile/empty"
+          (cd "$profile/empty" && SUPER_DIEGO_QA_V4_PROFILE="$profile" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" "$GODOT_BIN" --headless --audio-driver Dummy --fixed-fps '${{ matrix.hz }}' --main-pack "$RUNNER_TEMP/guardian.apk.zip" --script "$GITHUB_WORKSPACE/tools/tests/test_prologo_faroles_v4_integracion.gd" -- --hz='${{ matrix.hz }}' --legacy --directa) 2>&1 | tee "$RUNNER_TEMP/guardian-evidence/faroles-legacy-${{ matrix.hz }}Hz.log"
+          grep -Eq 'V4 INTEGRACION: [0-9]+/[0-9]+ OK' "$RUNNER_TEMP/guardian-evidence/faroles-legacy-${{ matrix.hz }}Hz.log"
+      - name: Capturar y medir los ocho encuentros renderizados desde el APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v xvfb-run > /dev/null; then sudo apt-get update -qq && sudo apt-get install -y xvfb; fi
+          out="$RUNNER_TEMP/guardian-evidence/grafica"; mkdir -p "$out/profile"; cd "$out"
+          if [ '${{ matrix.hz }}' = 30 ]; then size=640x360; else size=1280x720; fi
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a python3 "$GITHUB_WORKSPACE/tools/ci/profile_guardian_renderer.py" --godot "$GODOT_BIN" --size "$size" --pack "$RUNNER_TEMP/guardian.apk.zip" --out "$out" 2>&1 | tee "$out/renderer.log"
+          grep -q 'RENDER GUARDIAN: 8 escenas' "$out/renderer.log"
+          if [ '${{ matrix.hz }}' = 60 ]; then
+            mkdir -p "$out/film-profile"
+            XDG_DATA_HOME="$out/film-profile" LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 xvfb-run -a "$GODOT_BIN" --path "$GITHUB_WORKSPACE" --rendering-method gl_compatibility --audio-driver Dummy --script "$GITHUB_WORKSPACE/tools/tests/test_entrance_film.gd" 2>&1 | tee "$out/pelicula-prologo-v3.log"
+          fi
+          mkdir -p "$out/edges-profile"
+          XDG_DATA_HOME="$out/edges-profile" LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 xvfb-run -a "$GODOT_BIN" --path "$GITHUB_WORKSPACE" --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps '${{ matrix.hz }}' --disable-render-loop --script "$GITHUB_WORKSPACE/tools/tests/test_guardian_outer_edges_v3.gd" -- --ticks='${{ matrix.hz }}' --visual-only --capture-dir="$out" 2>&1 | tee "$out/bordes-v3-render.log"
+          grep -q 'BORDES V3: 128 comprobaciones, 0 fallos' "$out/bordes-v3-render.log"
+          test "$(find "$out" -maxdepth 1 -name '*-ledger.webp' | wc -l)" -eq 16
+          mkdir -p "$out/helper-profile"
+          XDG_DATA_HOME="$out/helper-profile" LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 xvfb-run -a "$GODOT_BIN" --path "$GITHUB_WORKSPACE" --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps '${{ matrix.hz }}' --disable-render-loop --script "$GITHUB_WORKSPACE/tools/tests/test_guardian_refuerzos_v3.gd" -- --ticks='${{ matrix.hz }}' --produccion --capture-dir="$out" 2>&1 | tee "$out/refuerzos-v3-render.log"
+          grep -q 'errores=0' "$out/refuerzos-v3-render.log"
+          mkdir -p "$out/prologue-profile"
+          aspect=desktop; if [ '${{ matrix.hz }}' = 30 ]; then aspect=mobile; fi
+          XDG_DATA_HOME="$out/prologue-profile" SUPER_DIEGO_CAPTURE_VISUAL="$out" SUPER_DIEGO_CAPTURE_ASPECT="$aspect" LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 xvfb-run -a "$GODOT_BIN" --path "$GITHUB_WORKSPACE" --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps '${{ matrix.hz }}' --disable-render-loop --script "$GITHUB_WORKSPACE/tools/tests/test_prologue_capture.gd" -- --hz='${{ matrix.hz }}' 2>&1 | tee "$out/prologo-captura-v3.log"
+          grep -Eq 'CAPTURA DE TUTI: [0-9]+ comprobaciones, 0 fallos' "$out/prologo-captura-v3.log"
+          mkdir -p "$out/mundo0-profile" "$out/faroles-v4"
+          compact=(); if [ '${{ matrix.hz }}' = 30 ]; then compact+=(--compact); fi
+          XDG_DATA_HOME="$out/mundo0-profile" SUPER_DIEGO_PROLOGUE_CAPTURE="$out/faroles-v4" LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 xvfb-run -a "$GODOT_BIN" --path "$GITHUB_WORKSPACE" --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps '${{ matrix.hz }}' --disable-render-loop --script "$GITHUB_WORKSPACE/tools/tests/test_tuti_prologue.gd" -- --hz='${{ matrix.hz }}' "${compact[@]}" 2>&1 | tee "$out/faroles-v4-render.log"
+          grep -Eq 'MUNDO 0: [0-9]+ comprobaciones, 0 fallos' "$out/faroles-v4-render.log"
+          test "$(find "$out/faroles-v4" -name '*.png' | wc -l)" -ge 6
+          if [ '${{ matrix.hz }}' = 60 ]; then
+            LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a "$GODOT_BIN" --path "$GITHUB_WORKSPACE" --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 60 --disable-render-loop --script "$GITHUB_WORKSPACE/tools/tests/test_guardian_stride_render.gd" 2>&1 | tee "$out/zancada.log"
+            grep -q 'RASTER ZANCADA: 32 comprobaciones, 0 fallos' "$out/zancada.log"
+            cp "$GITHUB_WORKSPACE"/docs/pruebas/jefes-infantiles-v2/actuacion/*-compacto.webp "$out/"
+            cp "$GITHUB_WORKSPACE"/docs/pruebas/jefes-infantiles-v2/actuacion/medidas-raster.json "$out/"
+          fi
+      - name: Conservar trazas, mediciones y capturas reales
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: jefes-infantiles-${{ matrix.hz }}Hz-${{ github.run_number }}
+          path: |
+            ${{ runner.temp }}/guardian-evidence/*.log
+            ${{ runner.temp }}/guardian-evidence/grafica/*.log
+            ${{ runner.temp }}/guardian-evidence/grafica/*.png
+            ${{ runner.temp }}/guardian-evidence/grafica/faroles-v4/*.png
+            ${{ runner.temp }}/guardian-evidence/grafica/*.webp
+            ${{ runner.temp }}/guardian-evidence/grafica/*.json
+            ${{ runner.temp }}/guardian-import.log
+          retention-days: 30
+
+  guardian-kids-windows:
+    name: Windows x64 · exportar y arrancar la edición de escritorio
+    if: github.ref_name == 'codex/jefes-infantiles-v2'
+    runs-on: windows-2022
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Descargar editor y plantillas Windows con sus sumas fijadas
+        shell: pwsh
+        run: python tools/ci/guardian_toolchain.py "$env:RUNNER_TEMP/guardian-tools"
+      - name: Exportar la aplicación, probar el EXE nativo y sus escenas empaquetadas
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $out = "$env:RUNNER_TEMP/guardian-win"
+          $log = "$env:RUNNER_TEMP/guardian-win-log"
+          New-Item -ItemType Directory -Force $out,$log | Out-Null
+          & $env:GODOT_BIN --headless --path . --import *> "$log/import.log"
+          if ($LASTEXITCODE) { throw 'Fallo importando el juego' }
+          & $env:GODOT_BIN --headless --path . --export-release Windows "$out/SuperDiego.exe" *> "$log/export.log"
+          if ($LASTEXITCODE) { throw 'Fallo al crear el ejecutable Windows' }
+          python tools/ci/check_windows_guardian.py "$out/SuperDiego.exe" --manifest "$out/build-info.json" --commit "$env:GITHUB_SHA" --run "$env:GITHUB_RUN_NUMBER"
+          if ($LASTEXITCODE) { throw 'PE/PCK incorrectos' }
+          $sha=(Get-FileHash "$out/SuperDiego.exe" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$sha  SuperDiego.exe" | Out-File -Encoding ascii "$out/SuperDiego.exe.sha256"
+          $probe = (Resolve-Path tools/tests/test_packaged_level_boot.gd).Path
+          $dialogue = (Resolve-Path tools/tests/test_prologue_tuti_dialogue_v3.gd).Path
+          Push-Location $out
+          try {
+            # Artefacto sin editor ni proyecto fuente, lanzado por Windows.
+            $p = Start-Process -FilePath "$out/SuperDiego.exe" -WorkingDirectory $out -ArgumentList @('--headless','--log-file',"`"$log/native.log`"",'--quit-after','240') -PassThru
+            if (-not $p.WaitForExit(120000)) { $p.Kill(); throw 'El ejecutable no terminó' }
+            if ($p.ExitCode -ne 0 -or !(Test-Path "$log/native.log") -or !(Select-String -Quiet 'Godot Engine' "$log/native.log")) { throw 'No arrancó la aplicación Windows' }
+            if (Select-String -Quiet '^\s*(SCRIPT ERROR|ERROR):' "$log/native.log") { throw 'Error de ejecución nativa' }
+            # El editor de la MISMA versión monta el PE Windows, no el checkout.
+            & $env:GODOT_BIN --headless --main-pack "$out/SuperDiego.exe" --fixed-fps 60 --script $probe *> "$log/packaged-scenes.log"
+            if ($LASTEXITCODE -or !(Select-String -Quiet 'PACKAGED BOOT: [0-9]+ checks, 0 failures' "$log/packaged-scenes.log") -or (Select-String -Quiet '^\s*(SCRIPT ERROR|ERROR):' "$log/packaged-scenes.log")) { throw 'Fallo en las escenas exportadas para Windows' }
+            & $env:GODOT_BIN --headless --audio-driver Dummy --main-pack "$out/SuperDiego.exe" --fixed-fps 60 --script $dialogue *> "$log/packaged-dialogue.log"
+            if ($LASTEXITCODE -or !(Select-String -Quiet 'DIÁLOGO TUTI V3: [0-9]+ comprobaciones, 0 fallos' "$log/packaged-dialogue.log")) { throw 'Fallo en el doblaje del prólogo empaquetado para Windows' }
+          } finally { Pop-Location }
+      - name: Publicar EXE x64 autocontenido, sólo si arranca
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: super-diego-windows-x64-${{ github.run_number }}
+          path: |
+            ${{ runner.temp }}/guardian-win/SuperDiego.exe
+            ${{ runner.temp }}/guardian-win/SuperDiego.exe.sha256
+            ${{ runner.temp }}/guardian-win/build-info.json
+          if-no-files-found: error
+          compression-level: 1
+          retention-days: 30
+      - name: Conservar los registros de Windows
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: evidencia-windows-jefes-${{ github.run_number }}
+          path: ${{ runner.temp }}/guardian-win-log
+          retention-days: 30
+
+  guardian-kids-android:
+    name: Android 35 · probar prólogo y entrar a Nudor
+    if: github.ref_name == 'codex/jefes-infantiles-v2'
+    needs: validate
+    runs-on: ubuntu-22.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: super-diego-android-${{ github.run_number }}
+          path: ${{ runner.temp }}/guardian-apk
+      - name: Habilitar KVM y comprobar la suma del instalador
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd "$RUNNER_TEMP/guardian-apk" && sha256sum --check super-diego.apk.sha256)
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Abrir el guardián desde la portada en el APK ya firmado
+        uses: ReactiveCircus/android-emulator-runner@b530d96654c385303d652368551fb075bc2f0b6b # v2.35.0
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          cores: 2
+          disk-size: 2048M
+          ram-size: 4096M
+          emulator-boot-timeout: 360
+          emulator-options: -no-snapshot-load -no-snapshot-save -no-window -gpu lavapipe -noaudio -no-boot-anim -camera-back none -camera-front none
+          disable-animations: true
+          script: python3 tools/ci/android_guardian_smoke.py "$RUNNER_TEMP/guardian-apk/super-diego.apk" "$RUNNER_TEMP/android-nudor"
+      - name: Conservar las capturas y logcat de Android
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: android-nudor-nativo-${{ github.run_number }}
+          path: ${{ runner.temp }}/android-nudor
+          retention-days: 30

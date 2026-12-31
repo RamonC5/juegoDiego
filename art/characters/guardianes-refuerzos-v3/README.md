@@ -45,3 +45,5 @@ Los maestros [01–04](maestro-01-04.png) y [05–08](maestro-05-08.png) se cons
 | `disenos-05-08.webp` | `fd177c40d9802e01a4192adac0f2c3aa14130e537a110871e3946b4844bb4782` |
 | `maestro-01-04.png` | `48b79e1d6eb29bef281d2200bf051549a97e07043b885e322a2aebe77abce582` |
 | `maestro-05-08.png` | `fc8e702b1199a156b50ca7e60efba06ee9fe161b544aea209ba9829030a6b5b6` |
+
+**Producción posterior, rama V3:** los [atlas animados, bocas y cierres con alfa](runtime-v001/README.md) materializan estos conceptos. Las láminas de arriba se conservan como referencia de aprobación; el juego usa las texturas nuevas, no su fondo de estudio.

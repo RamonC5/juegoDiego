@@ -10,7 +10,7 @@ const LAVA_Y := 680.0
 const STOP := 0.39
 const SLIP := 0.25
 const PITS := [Vector2(300,360), Vector2(440,496), Vector2(576,636)]
-const BANKS := [Vector2(0,300), Vector2(360,440), Vector2(496,576), Vector2(636,1280)]
+const BANKS := [Vector2(24,300), Vector2(360,440), Vector2(496,576), Vector2(636,1256)]
 const RESCUES := [Rect2(310,648,32,24), Rect2(598,648,30,24)]
 var _omega := 0.0
 var _stress := 0.0
@@ -102,8 +102,16 @@ func tick(delta: float) -> void:
 		target = -0.17
 	elif boss.phase == 2 and boss.task in ["corridor","return"]:
 		target = -0.12 + load_fraction * 0.10
-	elif boss.phase == 3:
+	elif boss.phase >= 3:
 		target = load_fraction * lerpf(0.37,0.10,float(boss.closed)/3.0)
+	if boss.adventure_tier == 3 and boss._bank_transfer and boss.state == CampaignBoss.State.ATTACK and boss.task == "wave":
+		# El frente físico llega al eje, no agita el puente al empezar el
+		# salto. La desviación se extingue antes de la apertura; los dos
+		# pequeños estribos bajo él siguen fijos y pisables.
+		var distance := absf(PIVOT.x - boss._landing.x)
+		var propagation: float = (boss.elapsed - 0.25) * 236.0 / boss.assistance()
+		var impulse := 1.0 - smoothstep(0.0, 70.0, absf(distance - propagation))
+		target += 0.16 * signf(PIVOT.x - boss._landing.x) * impulse
 	# Resortes y amortiguación compartidos por el contacto y el tablón.
 	_omega += ((target - tilt) * 43.0 - _omega * 10.2) * delta
 	var proposed := tilt + _omega * delta
@@ -227,7 +235,7 @@ func _lava() -> void:
 		if boss.task == "return":
 			for at in [Vector2(544,592),Vector2(665,592)]:
 				ART.prop(self,ART.FROST,at,36)
-	elif boss.phase == 3:
+	elif boss.phase >= 3:
 		for i in 3:
 			var at := Vector2(boss.VENTS[i],583)
 			if i < boss.closed:

@@ -13,9 +13,9 @@ const SWAMP_WATER_Y := 614.0
 const SWAMP_APPROACH := Rect2(630, 525, 104, 35)
 const SWAMP_LATCH := Rect2(167, 404, 135, 32)
 const SKY_DECKS := [
-	Rect2(0, 600, 390, 180),
+	Rect2(24, 600, 366, 180),
 	Rect2(430, 600, 131, 118),
-	Rect2(708, 600, 572, 199),
+	Rect2(708, 600, 548, 199),
 	Rect2(254, 530, 135, 52),
 	Rect2(556, 478, 128, 58),
 ]

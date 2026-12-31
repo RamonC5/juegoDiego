@@ -1,0 +1,2 @@
+{"carga_hasta_dibujo_ms":2712.5,"draw_calls_media":140.604166666667,"escena":"portada","fotogramas":96,"fps_medio":63.5190759033107,"mem_estatica_bytes":95083442,"mem_textura_bytes":288299191.0,"p50_ms":12.45,"p95_ms":28.087,"renderer":"llvmpipe (LLVM 19.1.7, 256 bits)","viewport":"(640, 360)"}
+{"carga_hasta_dibujo_ms":950.85,"draw_calls_media":48.0,"escena":"prologo","fotogramas":96,"fps_medio":69.2582727563927,"mem_estatica_bytes":104172301,"mem_textura_bytes":303173588.0,"p50_ms":12.625,"p95_ms":24.547,"renderer":"llvmpipe (LLVM 19.1.7, 256 bits)","viewport":"(640, 360)"}

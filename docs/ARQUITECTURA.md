@@ -1,5 +1,13 @@
 # Arquitectura de Super Diego
 
+## Guardianes infantiles V2 · 0.46.0 (candidato)
+
+La [spec de 19 apartados](specs/gameplay/jefes-infantiles-v2.md) conserva una arena por cada mundo y tres variantes, accesibles desde las tres estrellas de la tarjeta del guardián.
+`guardian_adventure.gd` lleva la selección transitoria por SceneTree y la consume antes de iniciar la escena. No añade autoload ni IDs de guardado y no cambia la ruta de aventuras. Cada rival tiene vida real 3/4/5, aviso, ataque, apertura, daño y derrota. El control de impactos impide doble daño por apertura y acepta únicamente lanzamientos originales, pisotones descendentes con sensor o impulso subacuático en vulnerabilidad. Los reintentos vuelven al inicio de su arena, mantienen dificultad y dan asistencia, incluido un corazón opcional si se agotan oportunidades.
+`GuardianActor` conserva el atlas de actuación; la HUD gráfica independiente usa retratos animados y segmentos ligados a la salud. El punto débil y la zona de pisotón acompañan el actor en mundo; no dependen de la resolución. Ver [auditoría, decisiones y pruebas](JEFES_JUGABILIDAD_INFANTIL.md). Esta sección sustituye el contrato anterior de resolver mecanismos y dañar solo por lanzamiento en las arenas.
+
+**0.46.1 candidata:** [Actuación natural y arsenal temático](specs/gameplay/jefes-infantiles-v2-actuacion-arsenal.md). El rig de guardián compone la zancada o batida por desplazamiento real con sus poses y gestos de aviso/ataque; los apoyos y extremos anatómicos conservan perfiles propios. El material admite más articulaciones solo en los guardianes y conserva la malla original. La fauna común mantiene su contrato de 8 articulaciones. `BossArsenal.basic_for` y `definition_for` conservan la física de los seis recursos originales e identidad de premios, duplicando únicamente nombres y recursos visuales del bioma; las estaciones de jefe reciben esas definiciones, sin cambiar las aventuras/entrenamiento. La página ilustrada de Información de guardián/resultado usa la definición del mismo suministro. Respeta las tres estaciones renovables y los umbrales de colección. No fusionar.
+
 ## Guardianes · revisión V2
 
 La aprobación del 29/12 concreta [la revisión de los ocho guardianes](specs/gameplay/jefes-finales-revision-v2.md).
@@ -577,3 +585,21 @@ lectura de cámara; Escaral conserva arena y repertorio. [Registro y pruebas](pr
 ## Guardianes por objetivos · diciembre de 2026
 
 Esta revisión reemplaza las aperturas automáticas y la victoria por agotamiento de salud descritas en el historial. La arena decide el objetivo. BossRhythm rechaza lanzamientos anteriores a la apertura y cierra el paso a impactos duplicados. Un tiro válido libera el cierre intermedio. El desenlace se activa con el escenario y conserva la señal de victoria, los identificadores y el progreso. Coral V9 alterna plataformas y agua. GuardianActor presenta las poses y GuardianHUD muestra una instrucción y la fase accesible. Ver [pruebas y estado](REMASTER_JEFES_PROGRESS.md).
+
+## Guardianes V3 · arena exterior, ayuda y refuerzos
+
+En las escenas de jefe, `guardian_arena_v3.gd` coordina la caída **después** de la física del jugador, sin limitar su X. El labio y la repisa se materializan en cuerpos de terreno, con arte por bioma; por debajo del volumen de pérdida se resuelve un único corazón, incluyendo el mismo incidente de retroceso y magma de Calderón. Una reaparición parcial conserva los segmentos del rival, repone los arrojadizos en sus puestos y reinicia el aviso; una derrota completa conserva el grado y reintenta localmente. La cámara encuadra los dos bordes y los apoyos inferiores con escala fija por resolución. Las escenas de campaña no instalan este controlador.
+
+`guardian_reforcements.gd` arbitra por señal de impacto válido los refuerzos de cada mundo; reserva munición, suelo, columna de salto, aterrizaje y ancla de rescate. La transición de recuperación del guardián se aplaza, no se suspende la física del escenario. `guardian_minion.gd` y `guardian_minion_stomp.gd` usan un cuerpo con apoyo terrestre y un dorso medido por fotograma del raster; el contacto descendente real desencadena un solo rebote. Cada criatura tiene seis poses, llamada y retirada específicas, y no altera vida del guardián, colección ni premios. Sólo se carga el atlas del mundo activo al convocarlo.
+
+Corazán V3 deja de construir agua jugable en la arena; las patas recorren tierra firme y la pinza choca con norayes sólidos. La onda es de arena/conchillas, y tanto pisotón como lanzamiento son válidos en la apertura. La costa mixta V9, el impulso de nado y sus tres aventuras mantienen sus propios contratos. [Spec V3](specs/gameplay/jefes-infantiles-v3-reto-arenas.md) · [Pruebas](pruebas/jefes-infantiles-v3/RESULTADOS.md).
+
+## Prólogo actualizado · continuidad 0.46.3
+
+La captura narrativa de Mundo 0 reutiliza `GuardianActor` y los atlas `acting_v002` de los ocho encuentros, no las ilustraciones de piezas antiguas. Los seis guardianes terrestres se apoyan sobre el perfil de la ruta y los dos alados están en vuelo; las cuerdas acaban en puntos deformados de la malla de cada pose. La escena no instala controladores de combate y se instancia al empezar la captura. La presentación abreviada del Bosque también usa a Calderón actual. Se mantiene la cámara del recorrido y se anticipa la escolta en 4:3.
+
+Diego llama a Tuti por su nombre en las tres intervenciones, con las voces locales de siempre (mismos IDs y duraciones). El OGV de carga se regenera desde las poses del motor y el doblaje corregido. El nombre narrativo «abuela Tuti» se conserva. Ver [spec](specs/gameplay/prologo-tuti-guardianes-v3.md) y [resultado](pruebas/prologo-v3/RESULTADOS.md).
+
+## Prólogo y portada · continuidad 0.46.4
+
+La [spec V4](specs/gameplay/prologo-y-portada-faroles-tuti-v4.md) aprobada sustituye la excepción de nombres de 0.46.3. El manifiesto de copia `game/features/story/tuti_copy.json` se incluye en ambos exportadores y es consumido por presentación y autoría; la voz conserva sus IDs y el marcador narrativo sigue separado del perfil. El doble título se restaura con la portada y no crea otra acción ni cambia paquetes. Las interacciones con faroles producen estados visuales y eventos únicos, con ayuda local y continuidad de la cinta de Tuti entre captura y Bosque; las 24 aventuras y ocho guardianes conservan su física y sus reglas. [Verificación](pruebas/prologo-faroles-v4/RESULTADOS.md).

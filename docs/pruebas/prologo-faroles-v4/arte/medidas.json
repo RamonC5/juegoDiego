@@ -1,0 +1,146 @@
+{
+  "textures": {
+    "cinta": {
+      "bytes": 8962,
+      "size": [
+        96,
+        128
+      ],
+      "bbox": [
+        1,
+        17,
+        91,
+        119
+      ],
+      "transparent_pct": 76.43,
+      "alpha_border_max": 4
+    },
+    "llama": {
+      "bytes": 2804,
+      "size": [
+        44,
+        64
+      ],
+      "bbox": [
+        9,
+        4,
+        35,
+        62
+      ],
+      "transparent_pct": 63.57,
+      "alpha_border_max": 3
+    },
+    "portilla_cerrada": {
+      "bytes": 30520,
+      "size": [
+        256,
+        256
+      ],
+      "bbox": [
+        70,
+        49,
+        182,
+        244
+      ],
+      "transparent_pct": 81.16,
+      "alpha_border_max": 0
+    },
+    "portilla_abierta": {
+      "bytes": 33282,
+      "size": [
+        256,
+        256
+      ],
+      "bbox": [
+        70,
+        49,
+        198,
+        244
+      ],
+      "transparent_pct": 78.83,
+      "alpha_border_max": 0
+    },
+    "soporte_reflector": {
+      "bytes": 31362,
+      "size": [
+        256,
+        256
+      ],
+      "bbox": [
+        45,
+        75,
+        187,
+        244
+      ],
+      "transparent_pct": 77.85,
+      "alpha_border_max": 0
+    },
+    "disco_reflector": {
+      "bytes": 18148,
+      "size": [
+        128,
+        128
+      ],
+      "bbox": [
+        5,
+        4,
+        106,
+        113
+      ],
+      "transparent_pct": 49.4,
+      "alpha_border_max": 0
+    },
+    "pedal": {
+      "bytes": 5974,
+      "size": [
+        128,
+        48
+      ],
+      "bbox": [
+        10,
+        11,
+        105,
+        46
+      ],
+      "transparent_pct": 59.2,
+      "alpha_border_max": 4
+    },
+    "resguardo": {
+      "bytes": 49218,
+      "size": [
+        256,
+        256
+      ],
+      "bbox": [
+        47,
+        12,
+        212,
+        245
+      ],
+      "transparent_pct": 61.34,
+      "alpha_border_max": 0
+    },
+    "pantalla": {
+      "bytes": 11952,
+      "size": [
+        96,
+        128
+      ],
+      "bbox": [
+        5,
+        36,
+        92,
+        121
+      ],
+      "transparent_pct": 57.09,
+      "alpha_border_max": 0
+    }
+  },
+  "total_bytes": 192222,
+  "portilla_root_iou": 0.99112,
+  "ribbon_lumas": [
+    166.0,
+    85.0
+  ],
+  "passed": 87
+}

@@ -2,6 +2,7 @@ extends Node2D
 ## Coordenadas del escenario. Las texturas nunca determinan un contacto.
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const PAINT := preload("res://game/core/components/painted_fx.gd")
+const WOVEN_SOCK := preload("res://game/features/levels/biomes/sky_woven_windsock.gd")
 const ROOT_ART := preload("res://game/features/levels/biomes/swamp_water_art.gd")
 const PIVOT := Vector2(480, 491)
 const HALF := 152.0
@@ -15,6 +16,9 @@ var kind: String
 var lever: AnimatableBody2D
 var tilt := 0.0
 var loaded_charge := 0.0
+# La raíz tira de un extremo del tronco después de que Manglón haya
+# enseñado una vuelta completa. Gira el cuerpo pisable, no solo el dibujo.
+var root_tug := 0.0
 var _art := {}
 var clock := 0.0
 
@@ -57,6 +61,7 @@ func _physics_process(_delta: float) -> void:
 
 func reset_elements() -> void:
 	loaded_charge = 0.0
+	root_tug = 0.0
 	tilt = 0.0
 	clock = 0.0
 	if is_instance_valid(lever):
@@ -93,6 +98,17 @@ func tick(delta: float) -> void:
 			angle = -0.15
 		elif is_on_trunk():
 			angle = clampf((boss.hero.position.x - PIVOT.x) / 110.0, -1, 1) * 0.17
+		var tug := 0.0
+		if boss.adventure_tier == 3 and boss.phase > 1 and boss.assistance() < 1.30 and not boss._basket_catch:
+			# Dos opciones: carrera corta sobre el eje, raíz firme en x630.
+			# No invertir el lomo de la cesta que ya ha atrapado la cola.
+			var side := 1.0 if boss.phase % 2 == 0 else -1.0
+			if boss.state == CampaignBoss.State.ATTACK and boss.task in ["tail", "strike"]:
+				tug = side * smoothstep(0.52, 1.10, boss.elapsed)
+			elif boss.state == CampaignBoss.State.OPEN:
+				tug = side * (1.0 - smoothstep(0.74, 2.45, boss.elapsed))
+		root_tug = move_toward(root_tug, tug, 1.65 * delta)
+		angle = clampf(angle + root_tug * 0.235, -0.31, 0.31)
 		if boss.task == "weight":
 			loaded_charge = minf(0.7, loaded_charge + delta) if on_left else 0.0
 	elif boss.phase == 1 and (boss.shielded or on_left):
@@ -137,6 +153,14 @@ func _swamp() -> void:
 	ROOT_ART.root_arch(self, Rect2(440, 491, 80, 31), 640.0, 2)
 	ART.prop(self, ART.WEIGHT, Vector2(PIVOT.x, 628), 54)
 	ART.prop(self, ART.WEIGHT, PIVOT + Vector2(0, 20), 68)
+	if boss.adventure_tier == 3 and boss.phase > 1:
+		# La misma cuerda en la cesta y la raíz anclada explica físicamente
+		# qué extremo va a ceder. La comba cambia aun con movimiento reducido.
+		var side := 1.0 if boss.phase % 2 == 0 else -1.0
+		var stump := Vector2(584.0 if side > 0 else 373.0, 634.0)
+		var loop := PIVOT + Vector2(118.0 * side, 5).rotated(tilt)
+		_rope(stump, loop, lerpf(23.0, 1.5, absf(root_tug)), 4.0)
+		ART.prop(self, ART.ROPE_KNOT, stump, 18)
 	draw_set_transform(PIVOT, tilt)
 	_stamp("log", Vector2(0, 16), Vector2(305, 53))
 	for side in [-1, 1]:
@@ -158,13 +182,20 @@ func _swamp() -> void:
 
 func _sky() -> void:
 	var win: bool = boss.state == CampaignBoss.State.DEFEATED
-	var phase2: bool = boss.phase == 2
+	var phase2: bool = boss.phase >= 2
 	var left_post := Vector2(365, 270)
 	var mast := Vector2(796, 183)
 	# Dos postes de aparejo nacen en piedras reales. El travesaño alto
 	# sostiene el aro y la polea de descenso; sus cables no son plataformas.
 	_mast(Vector2(368, 530), left_post, 9.0)
 	_mast(Vector2(796, 600), mast, 12.0)
+	var announcing: bool = boss.task == "gust" and boss.state in [CampaignBoss.State.WARNING, CampaignBoss.State.ATTACK]
+	# Estos dos casquillos existen desde la entrada. La tela ligada gira
+	# hacia el sentido comprometido ANTES del frente y no señala un salto.
+	for hinge in [left_post, mast + Vector2(0, 33)]:
+		var heading: float = boss._wave_dir if announcing else 1.0
+		WOVEN_SOCK.draw_on(self, hinge, 74.0 if announcing else 55.0, heading,
+			0.2 if boss.reduced_motion else clock, hinge.x * 0.015)
 	_rope(left_post, boss.CROSSING - Vector2(41, 66), 9.0, 3.8)
 	_rope(mast, boss.CROSSING - Vector2(-43, 66), 16.0, 3.4)
 	# Tensores de la terraza suspendida: los extremos están unidos al
@@ -176,7 +207,7 @@ func _sky() -> void:
 	for x in [320, 653]:
 		var top := 251 if x == 320 else 166
 		var base := 530.0 if x == 320 else 478.0
-		var active: bool = boss.task == "wave" and not boss.caught and (x == 320 or phase2)
+		var active: bool = boss.can_ride_wind() and (x == 320 or phase2)
 		var tint := Color("ffffffa0") if active else Color("ffffff36")
 		# La boca gira sobre su plataforma, no en la mitad de un vacío.
 		ART.prop(self, ART.WING, Vector2(x, base - 10.0), 50)
@@ -186,7 +217,11 @@ func _sky() -> void:
 				var p := fmod(i / 5.0 + clock * 0.63, 1.0)
 				var at := Vector2(x + 35 * sin(p * TAU), lerpf(base - 18.0, top, p))
 				ART.prop(self, ART.WING, at, 25.0)
-	if boss.task == "wave" and not boss.caught:
+	if boss.can_ride_wind():
+		# Sotavento: cintas muy cortas, ancladas en las islas de rescate.
+		# No ocupan el abismo ni prometen una corriente ascendente.
+		_wind_ribbon(Vector2(-59, 666), Vector2(-6, 641), Color("deeff9c0"))
+		_wind_ribbon(Vector2(1339, 666), Vector2(1286, 641), Color("deeff9c0"))
 		# Los dos sentidos de las mangas coinciden con campos de aire
 		# físicos, visibles sin audio y sin destellos rápidos.
 		_wind_ribbon(Vector2(388, 371), Vector2(545, 315), Color("e2f5fff0"))

@@ -3,16 +3,17 @@ extends AudioStreamPlayer
 ## Los subtítulos siguen siendo legibles aunque no se escuche el móvil.
 signal spoken(speaker: String, line: String)
 const DIEGO := "Diego"
-const TUTI := "Abuela Tuti"
+const COPY := preload("res://game/features/story/tuti_copy.json").data
+const TUTI := COPY.name
 const CALDERON := "Calderón"
 const LINES := {
-	&"question": [DIEGO, "Abuela, ¿por qué encendemos los faroles?", preload("res://game/assets/audio/story/diego_inicio.ogg")],
+	&"question": [DIEGO, "Tuti, ¿por qué encendemos los faroles?", preload("res://game/assets/audio/story/diego_inicio.ogg")],
 	&"answer": [TUTI, "Para que nadie se pierda de vuelta a casa. ¿Me ayudas?", preload("res://game/assets/audio/story/tuti_inicio.ogg")],
 	&"offer": [DIEGO, "¡Sí! Yo enciendo el primero.", preload("res://game/assets/audio/story/diego_ayuda.ogg")],
-	&"bridge": [DIEGO, "¡Abuela, desde aquí se ve el último!", preload("res://game/assets/audio/story/diego_puente.ogg")],
+	&"bridge": [DIEGO, "¡Tuti, desde aquí se ve el último!", preload("res://game/assets/audio/story/diego_puente.ogg")],
 	&"home": [TUTI, "Cuando brille, nos volvemos a casa.", preload("res://game/assets/audio/story/tuti_puente.ogg")],
 	&"order": [CALDERON, "¡Llevad a Tuti al volcán! Voy a apagar los faroles.", preload("res://game/assets/audio/story/calderon_orden.ogg")],
-	&"promise": [DIEGO, "¡Abuela! ¡Voy a sacarte de ahí!", preload("res://game/assets/audio/story/diego_rescate.ogg")],
+	&"promise": [DIEGO, "¡Tuti! ¡Voy a sacarte de ahí!", preload("res://game/assets/audio/story/diego_rescate.ogg")],
 	&"trail": [TUTI, "¡Diego! Sigue las señales. Empieza en el Bosque.", preload("res://game/assets/audio/story/tuti_senales.ogg")],
 }
 var _pending: Array[StringName] = []
@@ -26,13 +27,10 @@ func enqueue(turns: Array[StringName]) -> void:
 		_advance()
 
 
-func capture_cue(speaker: String, line: String) -> void:
-	for id: StringName in [&"order", &"promise", &"trail"]:
-		var turn: Array = LINES[id]
-		if turn[0] == speaker and turn[1] == line:
-			enqueue([id])
-			return
-	spoken.emit(speaker, line)
+func capture_cue(turn: StringName) -> void:
+	# Los eventos de una escena son datos estables; no dependen de copy visible.
+	if turn in [&"order", &"promise", &"trail"]:
+		enqueue([turn])
 
 
 func tick(delta: float) -> void:

@@ -1,11 +1,29 @@
 extends "res://game/boot/practice.gd"
 ## Composición de aventuras del bosque; cada escena inyecta su recurso de nivel.
 
+const COPY := preload("res://game/features/story/tuti_copy.json").data
 const OBJECTIVES := preload("res://game/features/story/campaign_objectives.gd")
 const STORY := preload("res://game/features/story/campaign_story.gd")
 const REPLAY := preload("res://game/features/replay/replay_challenge.gd")
 const GATE_GUIDE := preload("res://game/features/levels/keys/exit_gate_guide.gd")
+const GUARDIAN_ADVENTURE := preload("res://game/features/bosses/guardian_adventure.gd")
+const GUARDIAN_RETRY_HEART := preload("res://game/features/bosses/guardian_retry_heart.gd")
 const GUARDIAN_TOUCH := preload("res://game/features/bosses/guardian_touch_readability.gd")
+const GUARDIAN_REINFORCEMENTS_V3 := preload("res://game/features/bosses/guardian_reforcements.gd")
+const GUARDIAN_ARENA_V3 := preload("res://game/features/bosses/guardian_arena_v3.gd")
+const V3_SPAWNS := {
+	"world_01": [Vector2(206,600),Vector2(580,600),Vector2(960,600),Vector2(1060,600)],
+	"world_02": [Vector2(218,554),Vector2(1178,554),Vector2(588,600),Vector2(952,600)],
+	"world_03": [Vector2(258,600),Vector2(398,600),Vector2(610,600),Vector2(897,600)],
+	"world_04": [Vector2(258,600),Vector2(360,600),Vector2(580,630),Vector2(897,600)],
+	"world_05": [Vector2(258,600),Vector2(360,600),Vector2(687,600),Vector2(897,600)],
+	"world_06": [Vector2(115,600),Vector2(270,600),Vector2(855,600),Vector2(915,600),Vector2(1010,600)],
+	"world_07": [Vector2(180,600),Vector2(500,600),Vector2(900,600),Vector2(1020,600),Vector2(1130,600)],
+	"world_08": [Vector2(120,600),Vector2(398,600),Vector2(905,600),Vector2(1020,600),Vector2(1130,600)]
+}
+var _guardian_edges_v3: Node
+var _guardian_reforcements_v3: Node
+
 const EXIT_GATE_CAMERA := preload("res://game/features/levels/keys/exit_gate_camera.gd")
 const JOURNEY_MODEL := preload("res://game/features/levels/journey_progress_model.gd")
 const JOURNEY_HUD := preload("res://game/ui/hud/journey_progress_hud.gd")
@@ -67,6 +85,9 @@ var _next_level_button: Button
 var _audit_map_button: Button
 var _arsenal_result: HBoxContainer
 var _arsenal_result_text: Label
+const ARSENAL_INFO := preload("res://game/ui/menus/guardian_arsenal_panel.gd")
+var _arsenal_info: ARSENAL_INFO
+var _arsenal_page_enabled := false
 var _replay: REPLAY
 var _fork_presentation: Node2D
 
@@ -98,7 +119,24 @@ func _ready() -> void:
 		_ice_course = stage.get_node_or_null("IcePeaksRuns") as Node2D
 	player = PLAYER_SCENE.instantiate()
 	stage.add_child(player)
+	if level_definition.level_id.ends_with("_boss"):
+		var guard: Node = stage.get("boss")
+		var tier := GUARDIAN_ADVENTURE.consume(get_tree(), level_definition.world_id)
+		if is_instance_valid(guard) and guard.has_method("configure_tier"):
+			guard.configure_tier(tier)
+			var heart := GUARDIAN_RETRY_HEART.new()
+			heart.name = "GuardianRetryHeart"
+			stage.add_child(heart)
+			heart.setup(guard, player)
+	else:
+		GUARDIAN_ADVENTURE.clear(get_tree())
 	stage.start(player)
+	if level_definition.level_id.ends_with("_boss"):
+		_install_guardian_v3()
+	if OS.has_feature("android") and OS.is_debug_build() and level_definition.level_id.ends_with("_boss"):
+		var guardian: Node = stage.get("boss")
+		if is_instance_valid(guardian):
+			print("SUPER_DIEGO_GUARDIAN_READY level=%s tier=%d max=%d" % [level_definition.level_id, guardian.adventure_tier, guardian.maximum_health])
 	CAMPAIGN_EXTENSION.install(stage)
 	if level_definition.world_id == "world_04" and level_definition.level_number in [1,2,3]:
 		_ice_course = stage.get_node_or_null("IcePeaksRuns") as Node2D
@@ -151,7 +189,7 @@ func _ready() -> void:
 	_update_counts(stage.leaves, stage.crystals)
 	_update_keys(0, KeyExitDoor.REQUIRED_KEYS)
 	if _journey_mode:
-		_show_hint("%s · %s. Rescata a la abuela Tuti." % [_level_label(), level_definition.subtitle])
+		_show_hint("%s · %s. %s." % [_level_label(), level_definition.subtitle, COPY.objective])
 	else:
 		_show_hint("%s · %s. %s. Las llaves abren el paso, pero lo que buscas es el rastro de Tuti. Puedes invertir los lados en pausa." % [_level_label(), level_definition.subtitle, OBJECTIVES.headline(level_definition.level_id)])
 	STORY.install(self)
@@ -210,6 +248,28 @@ func _process(delta: float) -> void:
 func _apply_settings() -> void:
 	super._apply_settings()
 	backdrop.reduced_motion = settings.menu_reduced_motion
+
+
+
+func _install_guardian_v3() -> void:
+	var rival: Node = stage.get("boss")
+	_guardian_reforcements_v3 = GUARDIAN_REINFORCEMENTS_V3.new()
+	_guardian_reforcements_v3.name = "GuardianReinforcements"
+	stage.add_child(_guardian_reforcements_v3)
+	_guardian_reforcements_v3.setup(stage,rival,player,level_definition.world_id,V3_SPAWNS[level_definition.world_id])
+	_guardian_edges_v3 = GUARDIAN_ARENA_V3.new()
+	_guardian_edges_v3.name = "GuardianEdgesV3"
+	stage.add_child(_guardian_edges_v3)
+	_guardian_edges_v3.setup(stage,rival,player,_guardian_reforcements_v3)
+
+
+func _frame_guardian_v3() -> void:
+	if not is_instance_valid(_camera):
+		return
+	var edge_lips: Variant = stage.get("v3_lips")
+	if not edge_lips is Vector2:
+		edge_lips = Vector2(24,1256)
+	GUARDIAN_ARENA_V3.frame(_camera,get_viewport_rect().size,edge_lips)
 
 
 func _update_camera(delta: float) -> void:
@@ -424,7 +484,7 @@ func _update_objective(ready_for_exit: bool) -> void:
 			if is_instance_valid(stage.exit_door) and stage.exit_door.campaign_rules:
 				keys = "%d de 3 llaves insertadas; %d de 3 recogidas." % [
 					stage.exit_door.inserted_slots.size(), stage.collected_keys.size()]
-			_pause_objective.text = "Rescata a la abuela Tuti\n%s%s · %s" % [tramo,farol,keys]
+			_pause_objective.text = COPY.objective + "\n%s%s · %s" % [tramo,farol,keys]
 		return
 	var headline := OBJECTIVES.step(stage.DEFINITION.level_id, stage.collected_keys.size())
 	var campaign_gate := is_instance_valid(stage.exit_door) and stage.exit_door.campaign_rules
@@ -435,18 +495,18 @@ func _update_objective(ready_for_exit: bool) -> void:
 		_objective.hide()
 		_objective.accessibility_name = ""
 		if is_instance_valid(_pause_objective):
-			_pause_objective.text = "Rescata a la abuela Tuti\nSalida: %d de 3 llaves insertadas; %d de 3 recogidas." % [
+			_pause_objective.text = COPY.objective + "\nSalida: %d de 3 llaves insertadas; %d de 3 recogidas." % [
 				stage.exit_door.inserted_slots.size(), stage.collected_keys.size()]
 		return
 	_objective.text = headline
 	_objective.visible = not _compact_review_hud and not headline.is_empty()
-	_objective.accessibility_name = "Rescatar a la abuela Tuti. " + headline
+	_objective.accessibility_name = COPY.objective + ". " + headline
 	if is_instance_valid(_pause_objective):
 		var gate := "Ya tienes las tres llaves: puedes abrir el paso." if ready_for_exit \
 			else "Las tres llaves abren el paso. La colección es opcional."
 		if stage.DEFINITION.level_id.ends_with("_boss"):
 			gate = "Lee el aviso, esquiva y lanza un objeto al punto débil. Puedes reintentar aquí."
-		_pause_objective.text = "Rescata a la abuela Tuti\n%s\n%s" % [headline, gate]
+		_pause_objective.text = COPY.objective + "\n%s\n%s" % [headline, gate]
 
 
 func _build_ui() -> void:
@@ -693,11 +753,13 @@ func _refresh_arsenal_result() -> void:
 
 
 func _boss_arsenal_help() -> String:
+	var world_id := level_definition.world_id
+	var basic := BossArsenal.basic_for(world_id)
+	var name_ := basic.display_name if basic != null else "Objeto básico"
 	var info := PackedStringArray([
 		"MUNICIÓN DE LA ARENA",
-		"Las piñas básicas se reponen siempre. Los coleccionables añaden estos puestos sin gastarse:",
+		"%s: se repone siempre. Los coleccionables añaden estos puestos sin gastarse." % name_,
 	])
-	var world_id := level_definition.world_id
 	for number in range(1, BossArsenal.THRESHOLDS.size() + 1):
 		var definition := BossArsenal.definition_for(world_id, number)
 		if definition == null:
@@ -707,6 +769,70 @@ func _boss_arsenal_help() -> String:
 		var status := "disponible" if count >= goal else "bloqueado"
 		info.append("%s · etapa %d · %d/%d %s · %s" % [definition.display_name, number, mini(count, goal), goal, BiomeCollectionArt.name_for(world_id), status])
 	return "\n".join(info)
+
+
+## Una página visual antes del texto existente de información. En aventura
+## normal solo se añade al consultar el resultado; entrenamiento intacto.
+func _open_details() -> void:
+	var items: Array[Dictionary] = []
+	var world_id := level_definition.world_id
+	if level_definition.level_id.ends_with("_boss"):
+		var basic := BossArsenal.basic_for(world_id)
+		if basic != null:
+			items.append({"name":basic.display_name,"texture":basic.make_sprite_texture(),"status":"Siempre disponible · renovable","ready":true})
+		for number in range(1,4):
+			_append_arsenal_card(items,world_id,number)
+	elif stage.completed and level_definition.level_number in [1,2,3]:
+		_append_arsenal_card(items,world_id,level_definition.level_number)
+	_arsenal_page_enabled = not items.is_empty()
+	if _arsenal_page_enabled:
+		if not is_instance_valid(_arsenal_info):
+			_arsenal_info = ARSENAL_INFO.new()
+			_arsenal_info.name = "ArsenalIllustratedPage"
+			_details_layer.add_child(_arsenal_info)
+		_arsenal_info.setup(items)
+	super._open_details()
+
+
+func _append_arsenal_card(items: Array[Dictionary], world_id: String, number: int) -> void:
+	var definition := BossArsenal.definition_for(world_id,number)
+	if definition == null:
+		return
+	var goal := BossArsenal.THRESHOLDS[number-1]
+	var count := BossArsenal.leaf_count(collection_progress,world_id,number)
+	var ready := count >= goal
+	var state := "Disponible contra el jefe" if ready else "%d/%d %s · etapa %d" % [mini(count,goal),goal,BiomeCollectionArt.name_for(world_id),number]
+	items.append({"name":definition.display_name,"texture":definition.make_sprite_texture(),"status":state,"ready":ready})
+
+
+func _layout_details() -> void:
+	var previous_page := _detail_page
+	super._layout_details()
+	if _arsenal_page_enabled and is_instance_valid(_arsenal_info):
+		_detail_pages.push_front("")
+		_detail_page = clampi(previous_page,0,_detail_pages.size()-1)
+		_arsenal_info.position = _detail_page_label.position
+		_arsenal_info.size = _detail_page_label.size
+		_arsenal_info.layout()
+		_refresh_detail_page()
+
+
+func _refresh_detail_page() -> void:
+	super._refresh_detail_page()
+	var show_arsenal := _arsenal_page_enabled and _detail_page == 0 and is_instance_valid(_arsenal_info)
+	if is_instance_valid(_arsenal_info):
+		_arsenal_info.visible = show_arsenal
+	_detail_page_label.visible = not show_arsenal
+	if show_arsenal:
+		_detail_heading.text = "MUNICIÓN  ·  1 / %d" % _detail_pages.size() if level_definition.level_id.ends_with("_boss") else "RECOMPENSA  ·  1 / %d" % _detail_pages.size()
+
+
+func _close_details() -> void:
+	_arsenal_page_enabled = false
+	if is_instance_valid(_arsenal_info):
+		_arsenal_info.hide()
+	_detail_page_label.show()
+	super._close_details()
 
 
 func _return_to_map() -> void:
@@ -729,6 +855,8 @@ func _play_next_level() -> void:
 	touch.release_all()
 	player.controls.block_current_physical()
 	get_tree().paused = false
+	if level_definition.level_number == 3 and not level_definition.level_id.ends_with("_boss"):
+		GUARDIAN_ADVENTURE.request(get_tree(), level_definition.world_id, 3)
 	var error: Error = get_tree().change_scene_to_file(target)
 	if error != OK:
 		_open_menu("No se pudo abrir la siguiente aventura. Vuelve a intentarlo.", false)
@@ -883,7 +1011,7 @@ func _open_menu(title: String, allow_resume: bool = true) -> void:
 	if is_instance_valid(stage):
 		_update_objective(stage.collected_keys.size() == KeyExitDoor.REQUIRED_KEYS)
 	if is_instance_valid(_pause_objective):
-		_pause_summary.text = "Rescata a la abuela Tuti · %d / 3 llaves" % stage.collected_keys.size() if not stage.DEFINITION.level_id.ends_with("_boss") else "Rescata a la abuela Tuti · Guardián"
+		_pause_summary.text = COPY.objective + " · %d / 3 llaves" % stage.collected_keys.size() if not stage.DEFINITION.level_id.ends_with("_boss") else COPY.objective + " · Guardián"
 		if stage.completed: _pause_summary.text = "Aventura completada · Ver detalles del resultado"
 	if is_instance_valid(_next_level_button) and _next_level_button.visible and stage.completed:
 		_actions.move_child(_next_level_button,0)
@@ -928,7 +1056,7 @@ func _apply_collection() -> void:
 		_applied_outfit = collection_progress.equipped
 		player.sprite.material = PlayerWardrobe.material_for(_applied_outfit)
 	var next: Dictionary = collection_progress.next_reward()
-	_wardrobe_button.text = "%d/%d" % [collection_progress.unlocked_outfits().size(), CollectionRewards.OUTFITS.size()]
+	_wardrobe_button.text = "" if level_definition.level_id.ends_with("_boss") else "%d/%d" % [collection_progress.unlocked_outfits().size(), CollectionRewards.OUTFITS.size()]
 	var equipped: Dictionary = CollectionRewards.outfit(collection_progress.equipped)
 	_wardrobe_button.add_theme_color_override("icon_normal_color", Color.WHITE.lerp(Color(equipped.accent), 0.24))
 	_wardrobe_button.tooltip_text = "Equipado: %s · Próximo: %s" % [equipped.name, next.name]
