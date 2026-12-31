@@ -119,3 +119,51 @@ static func tail_contact(boss: CampaignBoss, points: PackedVector2Array, time: f
 	PAINT.stamp(boss, PAINT.SPLASH, point + Vector2(0, 8), 38 + 18 * strength, Color("d2c7a6df"))
 	if not boss.reduced_motion:
 		PAINT.stamp(boss, PAINT.LEAF, point + Vector2(-8, -14), 26, Color("ded6acc0"))
+
+## Huella en la superficie física: penumbra, motas del bioma y compresión.
+## La distancia entre las dos hileras disminuye hasta que conecta con el suelo.
+static func child_footprints(boss: CampaignBoss, areas: Array[Rect2], charge: float) -> void:
+	var kind: String = boss.config.art.get_base_dir().get_file()
+	var chip := PAINT.LEAF if kind == "manglon" else PAINT.DUST if kind == "alisol" else PAINT.CINDER
+	for area in areas:
+		var foot := boss.to_local(Vector2(area.get_center().x, area.end.y))
+		var width := minf(105.0,area.size.x)
+		boss.draw_set_transform(foot,0,Vector2(1.0,0.22))
+		PAINT.stamp(boss,PAINT.RING,Vector2.ZERO,width+16,Color("28213cef"))
+		PAINT.stamp(boss,PAINT.RING,Vector2.ZERO,width,Color("fff3d4"))
+		boss.draw_set_transform(Vector2.ZERO)
+		var sides := width*(0.48-0.18*charge)
+		var rise := 31.0*(1.0-charge)+7.0
+		for side in [-1,1]:
+			PAINT.stamp(boss,chip,foot+Vector2(side*sides,-rise),29.0,Color("fff5d5"))
+
+static func child_landing(boss: CampaignBoss, foot: Vector2, kind: String, age: float) -> void:
+	var at := boss.to_local(foot)
+	var drift := 0.26 if boss.reduced_motion else clampf(age,0.0,0.52)
+	for side in [-1,1]:
+		var p := at+Vector2(side*(40.0+42.0*drift),-12.0-drift*19.0)
+		PAINT.stamp(boss,PAINT.STEAM if kind=="calderon" else PAINT.DUST,p,47,Color("fff3d5cb"))
+
+static func child_open(boss: CampaignBoss, guardian: Node2D, kind: String, age: float, guide: bool) -> void:
+	var painted: Rect2 = guardian.visual_bounds_local()
+	var head := boss.to_local(guardian.to_global(Vector2(painted.get_center().x,painted.position.y)))
+	var t := 0.0 if boss.reduced_motion else age
+	for i in 3:
+		var turn := t*1.7 + TAU*i/3.0
+		var point := head + Vector2(cos(turn)*43.0,-11.0+sin(turn)*8.0)
+		PAINT.stamp(boss,PAINT.STAR,point,28.0+sin(turn)*3.0,Color("fff9d8"))
+	if kind=="calderon":
+		PAINT.stamp(boss,PAINT.STEAM,head+Vector2(50,-18),54,Color("c9f5ffb3"))
+	if guide:
+		var clasp := boss.to_local(guardian.to_global(guardian.weak_point_local()))
+		PAINT.stamp(boss,PAINT.SPARKS,clasp+Vector2(28,-4),28.0,Color("fff5cf"))
+
+
+## La propia escoria arde mientras cae y se deshace al quedar inofensiva.
+static func child_ember(boss: CampaignBoss, world: Vector2, live: bool) -> void:
+	var p:=boss.to_local(world)
+	if live:
+		PAINT.stamp(boss,PAINT.FIRE,p+Vector2(0,-12),49,Color("ffd39c"))
+		PAINT.stamp(boss,PAINT.CINDER,p,43)
+	else:
+		PAINT.stamp(boss,PAINT.STEAM,p+Vector2(0,-4),51,Color("efdbc1bf"))

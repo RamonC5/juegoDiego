@@ -422,7 +422,7 @@ func _physics_process(delta: float) -> void:
 	if not ("settings" in host and is_instance_valid(host.settings) and host.settings.menu_reduced_motion):
 		_flight_art_clock = fmod(_flight_art_clock + delta, TAU * 8.0)
 	if is_instance_valid(arena_boss):
-		if arena_boss.attack != "wave" or arena_boss.state not in [CampaignBoss.State.WARNING, CampaignBoss.State.ATTACK]:
+		if not (arena_boss.has_method("can_ride_wind") and arena_boss.call("can_ride_wind")):
 			_fold()
 			return
 	else:

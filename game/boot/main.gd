@@ -5,6 +5,8 @@ const OBJECTIVES := preload("res://game/features/story/campaign_objectives.gd")
 const STORY := preload("res://game/features/story/campaign_story.gd")
 const REPLAY := preload("res://game/features/replay/replay_challenge.gd")
 const GATE_GUIDE := preload("res://game/features/levels/keys/exit_gate_guide.gd")
+const GUARDIAN_ADVENTURE := preload("res://game/features/bosses/guardian_adventure.gd")
+const GUARDIAN_RETRY_HEART := preload("res://game/features/bosses/guardian_retry_heart.gd")
 const GUARDIAN_TOUCH := preload("res://game/features/bosses/guardian_touch_readability.gd")
 const EXIT_GATE_CAMERA := preload("res://game/features/levels/keys/exit_gate_camera.gd")
 const JOURNEY_MODEL := preload("res://game/features/levels/journey_progress_model.gd")
@@ -98,6 +100,17 @@ func _ready() -> void:
 		_ice_course = stage.get_node_or_null("IcePeaksRuns") as Node2D
 	player = PLAYER_SCENE.instantiate()
 	stage.add_child(player)
+	if level_definition.level_id.ends_with("_boss"):
+		var guard: Node = stage.get("boss")
+		var tier := GUARDIAN_ADVENTURE.consume(get_tree(), level_definition.world_id)
+		if is_instance_valid(guard) and guard.has_method("configure_tier"):
+			guard.configure_tier(tier)
+			var heart := GUARDIAN_RETRY_HEART.new()
+			heart.name = "GuardianRetryHeart"
+			stage.add_child(heart)
+			heart.setup(guard, player)
+	else:
+		GUARDIAN_ADVENTURE.clear(get_tree())
 	stage.start(player)
 	CAMPAIGN_EXTENSION.install(stage)
 	if level_definition.world_id == "world_04" and level_definition.level_number in [1,2,3]:
@@ -729,6 +742,8 @@ func _play_next_level() -> void:
 	touch.release_all()
 	player.controls.block_current_physical()
 	get_tree().paused = false
+	if level_definition.level_number == 3 and not level_definition.level_id.ends_with("_boss"):
+		GUARDIAN_ADVENTURE.request(get_tree(), level_definition.world_id, 3)
 	var error: Error = get_tree().change_scene_to_file(target)
 	if error != OK:
 		_open_menu("No se pudo abrir la siguiente aventura. Vuelve a intentarlo.", false)
@@ -928,7 +943,7 @@ func _apply_collection() -> void:
 		_applied_outfit = collection_progress.equipped
 		player.sprite.material = PlayerWardrobe.material_for(_applied_outfit)
 	var next: Dictionary = collection_progress.next_reward()
-	_wardrobe_button.text = "%d/%d" % [collection_progress.unlocked_outfits().size(), CollectionRewards.OUTFITS.size()]
+	_wardrobe_button.text = "" if level_definition.level_id.ends_with("_boss") else "%d/%d" % [collection_progress.unlocked_outfits().size(), CollectionRewards.OUTFITS.size()]
 	var equipped: Dictionary = CollectionRewards.outfit(collection_progress.equipped)
 	_wardrobe_button.add_theme_color_override("icon_normal_color", Color.WHITE.lerp(Color(equipped.accent), 0.24))
 	_wardrobe_button.tooltip_text = "Equipado: %s · Próximo: %s" % [equipped.name, next.name]

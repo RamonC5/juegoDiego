@@ -158,7 +158,7 @@ func _swamp() -> void:
 
 func _sky() -> void:
 	var win: bool = boss.state == CampaignBoss.State.DEFEATED
-	var phase2: bool = boss.phase == 2
+	var phase2: bool = boss.phase >= 2
 	var left_post := Vector2(365, 270)
 	var mast := Vector2(796, 183)
 	# Dos postes de aparejo nacen en piedras reales. El travesaño alto
@@ -176,7 +176,7 @@ func _sky() -> void:
 	for x in [320, 653]:
 		var top := 251 if x == 320 else 166
 		var base := 530.0 if x == 320 else 478.0
-		var active: bool = boss.task == "wave" and not boss.caught and (x == 320 or phase2)
+		var active: bool = boss.can_ride_wind() and (x == 320 or phase2)
 		var tint := Color("ffffffa0") if active else Color("ffffff36")
 		# La boca gira sobre su plataforma, no en la mitad de un vacío.
 		ART.prop(self, ART.WING, Vector2(x, base - 10.0), 50)
@@ -186,7 +186,7 @@ func _sky() -> void:
 				var p := fmod(i / 5.0 + clock * 0.63, 1.0)
 				var at := Vector2(x + 35 * sin(p * TAU), lerpf(base - 18.0, top, p))
 				ART.prop(self, ART.WING, at, 25.0)
-	if boss.task == "wave" and not boss.caught:
+	if boss.can_ride_wind():
 		# Los dos sentidos de las mangas coinciden con campos de aire
 		# físicos, visibles sin audio y sin destellos rápidos.
 		_wind_ribbon(Vector2(388, 371), Vector2(545, 315), Color("e2f5fff0"))

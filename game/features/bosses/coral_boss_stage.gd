@@ -1,6 +1,7 @@
 class_name CoralBossStage
 extends CoralStage
-## La cámara bajo el faro alterna plataformas emergidas, buceo y tiro seco.
+## El arrecife frena las cargas: permite esquivar desde la superficie,
+## bajar a por la perla o usar objetos renovables de los muelles.
 
 const SURFACE_Y := 410.0
 const FLOOR_Y := 638.0
@@ -10,13 +11,14 @@ const DECKS: Array[Rect2] = [Rect2(34, 392, 305, 42), Rect2(418, 365, 199, 46),
 	Rect2(716, 392, 198, 42), Rect2(1096, 340, 153, 41)]
 const BREAKWATERS: Array[Rect2] = [Rect2(306, 529, 55, 109), Rect2(1106, 529, 57, 109)]
 const VALVES: Array[Vector2] = [Vector2(379, 554), Vector2(665, 554)]
+const CHILD_CRAB := preload("res://game/features/bosses/corazan_infantil.gd")
 const POOL := preload("res://game/features/bosses/corazan_pool.gd")
 const AMMO := preload("res://game/features/bosses/corazan_ammo.gd")
 const PUMP := preload("res://game/features/bosses/corazan_pump_art.gd")
 const ROCK := preload("res://game/assets/textures/environments/costa_de_coral/penasco_v002.webp")
 const PILLAR := preload("res://game/assets/textures/environments/costa_de_coral/columna_v002.webp")
 
-var boss: CorazanBoss
+var boss: CHILD_CRAB
 var pool: POOL
 var pump_art: Array[PUMP] = []
 
@@ -49,7 +51,7 @@ func _ready() -> void:
 		if object.position.x >= 418.0 and object.position.x <= 617.0:
 			object.position.y = DECKS[1].position.y - 22.0
 			object._spawn_position = object.global_position
-	boss = CorazanBoss.new()
+	boss = CHILD_CRAB.new()
 	boss.position = BOSS_DOCK
 	boss.surface_y = SURFACE_Y
 	boss.minimum_lane_y = SURFACE_Y + 65.0
@@ -58,7 +60,6 @@ func _ready() -> void:
 	boss.valve_positions.assign(VALVES)
 	boss.firing_deck = DECKS[2]
 	add_child(boss)
-	pool.operate_wheel = boss.try_activate_valve
 	boss.state_changed.connect(_refresh_hydraulics)
 	boss.health_changed.connect(func(_remaining: int, _maximum: int): _refresh_hydraulics(boss.state))
 	boss.defeated.connect(_on_boss_defeated)
@@ -130,18 +131,18 @@ func _build_submerged_scenery() -> void:
 
 func _refresh_hydraulics(_state: CorazanBoss.State) -> void:
 	pool.flow_bands.clear()
-	var index := boss.combat_phase() - 1
+	# Las bombas siguen conectadas al faro, pero son una consecuencia
+	# física de la victoria, nunca un interruptor oculto obligatorio.
+	var freed := boss.maximum_health - boss.health
 	for i in pump_art.size():
-		var engaged := i == index and boss.state != CorazanBoss.State.DEFEATED
-		pump_art[i].configure(engaged and boss.state == CorazanBoss.State.VALVE, engaged and boss.valve_latched)
+		var loose := freed >= ceili(float(boss.maximum_health) * float(i+1) / pump_art.size())
+		pump_art[i].configure(false, loose)
 	if boss.state == CorazanBoss.State.SUCTION:
-		# El remanso no empuja; desde la pared siempre se puede ascender.
-		pool.flow_bands.assign([Vector4(120, 546, 44, 0), Vector4(649, 1105, -42, 18)])
+		# El tren nace en la campana y acaba antes de la roca: no clava
+		# a Diego contra el relieve ni le quita control vertical.
+		pool.flow_bands.append(Vector4(440, 1040, boss._heading*66.0, -7.0))
 	elif boss.state == CorazanBoss.State.RELEASE:
 		pool.flow_bands.append(Vector4(120, 1105, 65, -38))
-	elif boss.valve_latched and boss.state != CorazanBoss.State.DEFEATED:
-		var vent_x := VALVES[index].x
-		pool.flow_bands.append(Vector4(vent_x - 98.0, vent_x + 98.0, 0.0, -58.0))
 
 
 func _add_boss_ammo(definition: ThrowableDefinition, at: Vector2, delay: float, bounds: Rect2) -> ThrowableObject:
@@ -150,7 +151,7 @@ func _add_boss_ammo(definition: ThrowableDefinition, at: Vector2, delay: float, 
 	object.position = at
 	object.respawn_delay = delay
 	object.recovery_bounds = bounds
-	# El tiro se hace en seco; las piezas apoyan en colisiones reales.
+	# El pedestal es seco; se puede transportar el premio para lanzarlo nadando.
 	object.aquatic = false
 	add_child(object)
 	return object
@@ -162,6 +163,8 @@ func start(hero: DiegoPlayer) -> void:
 	player.fall_limit_y = 980.0
 	player.swim_waters.assign(dive_waters)
 	pool.watcher = player
+	hero.coral_combat_enabled = true
+	hero.swim_combat_resolver = boss.receive_swim_stroke
 	boss.hero = hero
 	boss.pool = pool
 	boss.begin_encounter()

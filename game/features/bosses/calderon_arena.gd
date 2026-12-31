@@ -102,7 +102,7 @@ func tick(delta: float) -> void:
 		target = -0.17
 	elif boss.phase == 2 and boss.task in ["corridor","return"]:
 		target = -0.12 + load_fraction * 0.10
-	elif boss.phase == 3:
+	elif boss.phase >= 3:
 		target = load_fraction * lerpf(0.37,0.10,float(boss.closed)/3.0)
 	# Resortes y amortiguación compartidos por el contacto y el tablón.
 	_omega += ((target - tilt) * 43.0 - _omega * 10.2) * delta
@@ -227,7 +227,7 @@ func _lava() -> void:
 		if boss.task == "return":
 			for at in [Vector2(544,592),Vector2(665,592)]:
 				ART.prop(self,ART.FROST,at,36)
-	elif boss.phase == 3:
+	elif boss.phase >= 3:
 		for i in 3:
 			var at := Vector2(boss.VENTS[i],583)
 			if i < boss.closed:

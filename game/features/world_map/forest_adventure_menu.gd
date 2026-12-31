@@ -10,6 +10,8 @@ const THUMBNAIL_SIZE := Vector2(384, 172)
 const CARD_HEIGHT := 200.0
 const IMAGE_HEIGHT := 139.0
 const REPLAY := preload("res://game/features/replay/replay_challenge.gd")
+const GUARDIAN_ADVENTURE := preload("res://game/features/bosses/guardian_adventure.gd")
+const GUARDIAN_STAR: Texture2D = preload("res://game/assets/textures/guardians/star.png")
 
 @export var world_id: String = "world_01"
 
@@ -25,6 +27,10 @@ var _entries: GridContainer
 var _back: Button
 var _image_height := IMAGE_HEIGHT
 var _loading: bool = false
+var _guardian_overlay: Control
+var _guardian_choice: PanelContainer
+var _guardian_tier_buttons: Array[Button] = []
+var _guardian_cancel: Button
 
 
 func _ready() -> void:
@@ -185,7 +191,10 @@ func _make_card(level: Dictionary, index: int, available: bool) -> Button:
 	# Solo se desplaza la impresión. El rectángulo de toque conserva su sitio.
 	button.button_down.connect(func(): art.position.y = float(art.get_meta("base_y", 7.0)) + 2.0)
 	button.button_up.connect(func(): art.position.y = float(art.get_meta("base_y", 7.0)))
-	button.pressed.connect(_request_level.bind(level.id))
+	if level.id.ends_with("_boss"):
+		button.pressed.connect(_choose_guardian_tier.bind(level.id))
+	else:
+		button.pressed.connect(_request_level.bind(level.id))
 	return button
 
 
@@ -261,6 +270,8 @@ func _layout() -> void:
 		_layout_card(button, card_h, compact)
 	_panel.size = Vector2(width, height)
 	_panel.position = safe.position + Vector2((safe.size.x - width) / 2.0, (safe.size.y - height) / 2.0)
+	if is_instance_valid(_guardian_choice):
+		_layout_guardian_picker(safe)
 
 
 func _layout_card(button: Button, card_h: float, compact: bool) -> void:
@@ -316,6 +327,121 @@ func _adventure_number(id: String) -> String:
 	return "%d–%d" % [int(id.get_slice("_", 1)), int(id.get_slice("_", 3))]
 
 
+## Una arena y un ID por mundo, con tres retos accesibles desde el mapa.
+## La opción más sencilla se enfoca primero; las estrellas dan una lectura
+## intuitiva de la intensidad con o sin lectura, no son la vida del jefe.
+func _choose_guardian_tier(id: String) -> void:
+	if _loading or is_instance_valid(_guardian_overlay):
+		return
+	_guardian_overlay = Control.new()
+	_guardian_overlay.name = "GuardianAdventurePicker"
+	_guardian_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_guardian_overlay)
+	var dim := ColorRect.new()
+	dim.color = Color("101f2bdd")
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_guardian_overlay.add_child(dim)
+	_guardian_choice = PanelContainer.new()
+	_guardian_choice.add_theme_stylebox_override("panel", PAPER_ART.enamel(Color("142e39"), Color("d4ad6d")))
+	_guardian_overlay.add_child(_guardian_choice)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 10)
+	_guardian_choice.add_child(column)
+	var title := Label.new()
+	title.text = "Elige tu reto"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_override("font", PAPER_ART.title_font())
+	title.add_theme_color_override("font_color", Color("ffe6a3"))
+	title.custom_minimum_size.y = 32
+	column.add_child(title)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	column.add_child(row)
+	_guardian_tier_buttons.clear()
+	for index in range(1, 4):
+		var button := Button.new()
+		button.name = "GuardianTier%d" % index
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.custom_minimum_size.y = 92
+		button.accessibility_name = ["Aventura fácil", "Aventura media", "Aventura desafiante"][index - 1]
+		button.text = ["Explorar", "Aventura", "Desafío"][index - 1]
+		button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		var style := PAPER_ART.enamel([Color("27554f"), Color("5e5b29"), Color("6c3e3a")][index - 1], Color("e7b66b"))
+		style.content_margin_top = 49
+		style.content_margin_bottom = 8
+		button.add_theme_stylebox_override("normal", style)
+		for skin: StringName in [&"hover", &"pressed"]:
+			var bright := style.duplicate() as StyleBoxFlat
+			bright.bg_color = bright.bg_color.lightened(0.1)
+			button.add_theme_stylebox_override(skin, bright)
+		var stars := HBoxContainer.new()
+		stars.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		stars.alignment = BoxContainer.ALIGNMENT_CENTER
+		button.add_child(stars)
+		stars.set_anchors_preset(Control.PRESET_TOP_WIDE)
+		stars.offset_top = 8
+		stars.offset_bottom = 44
+		for slot in 3:
+			var medal := TextureRect.new()
+			medal.texture = GUARDIAN_STAR
+			medal.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			medal.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			medal.custom_minimum_size = Vector2(32, 32)
+			medal.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			medal.modulate = Color.WHITE if slot < index else Color(0.35,0.41,0.43,0.65)
+			stars.add_child(medal)
+		button.pressed.connect(_select_guardian_tier.bind(id, index))
+		row.add_child(button)
+		_guardian_tier_buttons.append(button)
+	_guardian_cancel = Button.new()
+	_guardian_cancel.text = "Volver"
+	_guardian_cancel.custom_minimum_size.y = 48
+	_guardian_cancel.pressed.connect(_close_guardian_picker)
+	column.add_child(_guardian_cancel)
+	# Teclado, mando y Tab quedan en el diálogo; no se puede activar una
+	# aventura de debajo del modal por navegación de foco.
+	var focus_ring: Array[Button] = _guardian_tier_buttons.duplicate()
+	focus_ring.append(_guardian_cancel)
+	for index in focus_ring.size():
+		var item := focus_ring[index]
+		var before := focus_ring[posmod(index - 1, focus_ring.size())]
+		var after := focus_ring[posmod(index + 1, focus_ring.size())]
+		item.focus_previous = item.get_path_to(before)
+		item.focus_next = item.get_path_to(after)
+		item.focus_neighbor_left = item.get_path_to(before)
+		item.focus_neighbor_right = item.get_path_to(after)
+		item.focus_neighbor_top = item.get_path_to(_guardian_cancel if item != _guardian_cancel else _guardian_tier_buttons[0])
+		item.focus_neighbor_bottom = item.focus_neighbor_top
+	_layout()
+	_guardian_tier_buttons[0].grab_focus()
+
+
+func _layout_guardian_picker(safe: Rect2) -> void:
+	var compact := safe.size.x < 900.0 or safe.size.y < 500.0
+	for button in _guardian_tier_buttons:
+		button.add_theme_font_size_override("font_size", 17 if compact else 24)
+	_guardian_choice.size = Vector2(minf(670.0, safe.size.x - 32.0), 210.0)
+	_guardian_choice.position = safe.get_center() - _guardian_choice.size * 0.5
+
+
+func _close_guardian_picker() -> void:
+	if not is_instance_valid(_guardian_overlay):
+		return
+	_guardian_overlay.hide()
+	_guardian_overlay.queue_free()
+	_guardian_overlay = null
+	_guardian_choice = null
+	_guardian_tier_buttons.clear()
+	if not level_buttons.is_empty():
+		level_buttons[-1].grab_focus()
+
+
+func _select_guardian_tier(id: String, tier: int) -> void:
+	_close_guardian_picker()
+	GUARDIAN_ADVENTURE.request(get_tree(), world_id, tier)
+	_request_level(id)
+
+
 func _request_trial(id: String) -> void:
 	if not REPLAY.PROFILE.is_adventure(id) or not progress.is_completed(id):
 		return
@@ -340,12 +466,16 @@ func _request_level(id: String, trial := false) -> void:
 		REPLAY.clear_request(get_tree())
 	var error: Error = get_tree().change_scene_to_file(target)
 	if error != OK:
+		GUARDIAN_ADVENTURE.clear(get_tree())
 		REPLAY.clear_request(get_tree())
 		_loading = false
 		status.text = "No se pudo abrir el nivel. Vuelve a intentarlo."
 
 
 func _return_to_map() -> void:
+	if is_instance_valid(_guardian_overlay):
+		_close_guardian_picker()
+		return
 	if _loading:
 		return
 	_loading = true

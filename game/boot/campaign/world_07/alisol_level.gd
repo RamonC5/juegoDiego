@@ -17,7 +17,6 @@ func _ready() -> void:
 	stage.add_child(course)
 	# El controlador libera la segunda manga únicamente tras el cierre.
 	course.arena_boss.configure_sky_winds(1)
-	_show_hint("Alisol · Cuando sople, mantén Salto para enlazar sus dos corrientes. Suelta y aterriza para lanzar al abrirse sus alas, o usa las rocas y la corriente de rescate bajo las islas.")
 
 
 

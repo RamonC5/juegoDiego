@@ -1,5 +1,5 @@
 extends "res://game/features/bosses/campaign_boss_late.gd"
-## Las tapas permanecen frías hasta que se reinicia el intento.
+## Salto, ondas saltables y enfriamiento; la jaula de Tuti tiene su propio descenso.
 const TUTI := preload("res://game/features/story/tuti_actor.gd")
 const FORGE_ARENA := preload("res://game/features/bosses/calderon_arena.gd")
 const HOIST := preload("res://game/features/bosses/calderon_tuti_hoist.gd")
@@ -51,6 +51,7 @@ func prepare_arena(arena: CampaignStage) -> void:
 func _reset_arena() -> void:
 	super._reset_arena()
 	closed = 0
+	actor.modulate = Color.WHITE
 	shielded = false
 	ducked = false
 	jumped = false
@@ -67,19 +68,93 @@ func _reset_arena() -> void:
 		tuti.show_pose(TUTI.Pose.WORRIED, false)
 
 
-func _phase_start() -> void:
-	match phase:
-		1: _notice("wave", "Salta la brasa baja al pasar bajo tus pies")
-		2: _notice("steam", "Agáchate en la orilla derecha durante el vapor")
-		3: _notice("pillars", "Espera junto a la primera tapa hasta que cese el vapor")
+# La brasa recorre el suelo y es siempre saltable; enfriarse no depende
+# de accionar una sucesión de válvulas. El puente es una alternativa física.
+var _ember_y := 325.0
+var _launch_tilt := 0.0
+var _heat_pair := false
+var _repeated := false
+var _wave_age := 0.0
 
+func _phase_start() -> void:
+	_repeated = false
+	_heat_pair = adventure_tier >= 2 and phase > 1 and phase % 2 == 0 and assistance() < 1.30
+	_bank_warning()
+	# En la tercera aventura reconoce también la sombra de caída de las
+	# ruinas. La roca se apaga antes del SIGUIENTE aviso: no se solapan.
+	if adventure_tier==3 and phase>=3 and phase%2==1 and assistance()<1.30:
+		task="ember"
+		attack="pillars"
+		focal_x=clampf(hero.position.x,45.0,1235.0)
+		_ember_y=325.0
+
+func _retry_shot() -> void:
+	_repeated = false
+	_heat_pair = false
+	_bank_warning()
+
+func _bank_warning() -> void:
+	task = "wave"
+	attack = "wave"
+	secondary = _repeated
+	struck = false
+	closed = clampi(phase-1,0,3)
+	_launch = actor.global_position
+	# Solo las dos grandes orillas tienen espacio para el cuerpo entero;
+	# nunca apuntar dentro de una grieta ni superponerlo con la jaula.
+	var x := hero.position.x
+	_landing = Vector2(clampf(x+64.0,105.0,237.0) if x < 495.0 else clampf(x+64.0,737.0,1010.0),600.0)
+	focal_x = _landing.x
+	_wave_age = 0.0
+	traveling_x = focal_x
+	_launch_tilt = actor.rotation
+	hint = "Salta la brasa baja. Cuando se enfríe, salta sobre su corona."
+	_enter(State.WARNING)
 
 func _step(delta: float) -> void:
+	if not is_instance_valid(elements) or not is_instance_valid(tuti):
+		return
+	elements.tick(delta)
 	if state != State.DEFEATED and not _lava_recovering and elements.lava_contact(hero.position):
 		_lava_recovering = true
 		_recover_lava.call_deferred()
 		return
-	super._step(delta)
+	if state==State.WARNING and task=="ember":
+		if elapsed>=warning_seconds(): _enter(State.ATTACK)
+		return
+	if state==State.ATTACK and task=="ember":
+		var duration:=0.88*assistance()
+		_ember_y=lerpf(325.0,580.0,pow(clampf(elapsed/duration,0,1),2))
+		if elapsed<duration+0.12: _damage()
+		if elapsed>=duration+0.48: _bank_warning()
+		return
+	if state == State.WARNING:
+		var t := smoothstep(0.0,warning_seconds(),elapsed)
+		actor.rotation = lerpf(_launch_tilt,0.0,smoothstep(0.0,0.6,t))
+		actor.modulate = Color("c2dfe8").lerp(Color.WHITE,smoothstep(0.0,0.6,t)) if absf(_launch_tilt)>0.5 else Color.WHITE
+		actor.global_position = _launch.lerp(_landing,t) + Vector2.UP*sin(PI*t)*(110.0 if _repeated else 159.0)
+		if elapsed >= warning_seconds():
+			actor.global_position = _landing
+			_enter(State.ATTACK)
+	elif state == State.ATTACK:
+		_wave_age = maxf(0.0,elapsed-0.25)
+		var radius := _wave_age*236.0/assistance()
+		traveling_x = _landing.x - radius
+		_damage()
+		# La corona erguida queda a 145 px, más alta que el salto simple.
+		# Al agotarse el caldero se vuelca sobre una pata, dentro de la
+		# orilla. La corona y su sensor giran juntos hasta altura infantil.
+		if not _heat_pair or _repeated:
+			var cooling := smoothstep(1.62*assistance(),2.34*assistance(),_wave_age)
+			actor.rotation = (-0.85 if _landing.x<500.0 else 0.85)*cooling
+			actor.modulate = Color.WHITE.lerp(Color("c2dfe8"),cooling)
+		if _wave_age > 2.45*assistance():
+			if _heat_pair and not _repeated:
+				_repeated = true
+				_bank_warning()
+			else:
+				task = "cool"
+				_open_at(_landing)
 	if state == State.DEFEATED:
 		var t := smoothstep(0.12,1.30,elapsed)
 		var deck_y := lerpf(HOIST.START_Y,HOIST.FLOOR_Y,t)
@@ -119,119 +194,38 @@ func _recover_lava() -> void:
 	hero.controls.block_current_physical()
 	hero.invulnerability = 1.5
 	_arena.biome_respawned.emit(recovery)
-	# El objetivo parcial permanece resuelto. Si estaba cargando una
-	# maniobra, retoma solamente esa maniobra pendiente.
 	_miss()
-	match task:
-		"wave": _notice("wave","Salta la brasa desde el banco de roca")
-		"shield": _shield_load = 0.0
-		"steam":
-			ducked = false
-			_notice("steam","Vuelve a la orilla derecha y espera agachado")
-		"corridor":
-			jumped = false
-			entered = false
-			_corridor_previous = Vector2.INF
-		"pillars", "cool":
-			_notice("pillars","Espera a que cese el vapor; las tapas cerradas se conservan")
-		_: pass
-	if task in ["pillars","cool"]:
-		_last_grounded_x = recovery.x
-		_plate_was_grounded = false
-
-
-
-func _forge(delta: float) -> void:
-	var p := hero.position
-	match task:
-		"shield":
-			var loaded: bool = elements.is_on_trunk() and p.x < 407 and elements.tilt < -0.115
-			_shield_load = move_toward(_shield_load,0.36 if loaded else 0.0,delta if loaded else delta*2.0)
-			if _shield_load >= 0.36:
-				shielded = true
-				_success()
-				_work("reflect", "¡El escudo devuelve la descarga!")
-		"reflect":
-			if elapsed > 0.9:
-				_solve()
-		"steam":
-			_damage()
-			if p.x > 704 and hero.is_on_floor() and hero.crouching and not struck:
-				ducked = true
-			if elapsed >= 0.85:
-				if not ducked or struck:
-					ducked = false
-					_miss()
-					_notice("steam", "Espera agachado en la orilla derecha")
-				else:
-					_success()
-					_corridor_previous=hero.position
-					_work("corridor", "Salta desde la orilla derecha a la válvula roja")
-		"corridor":
-			if p.x > 707 and hero.velocity.y < -100:
-				jumped = true
-			if jumped and p.x <= 700.0 and hero.velocity.y > 0.0:
-				# Comprobar el cruce barrido de la boca, no un único
-				# fotograma. A 30 Hz el pie puede pasar de x701/y560
-				# a x694/y579 aunque haya cruzado a la altura correcta.
-				var at_y := p.y
-				if _corridor_previous.is_finite() and _corridor_previous.x>700.0 and p.x<_corridor_previous.x:
-					at_y=lerpf(_corridor_previous.y,p.y,inverse_lerp(_corridor_previous.x,p.x,700.0))
-				if at_y<574.0:
-					entered=true
-			_corridor_previous=p
-			if entered and hero.is_on_floor() and p.y > 593 and absf(p.x - VALVE_X) < 38:
-				_success()
-				_work("return", "Cruza por debajo del puente hacia la izquierda")
-			elif jumped and hero.is_on_floor():
-				jumped = false
-				entered = false
-				_miss()
-				hint = "Desde la derecha, aterriza junto al borde del puente"
-		"return":
-			if p.x < 538 and absf(p.y-600.0)<4.0 and hero.is_on_floor():
-				_solve()
-		"pillars":
-			_damage()
-			if elapsed > 0.95:
-				if struck:
-					_miss()
-					_notice("pillars","Sal del respiradero antes de cruzar la tapa")
-				else:
-					_last_grounded_x = hero.position.x
-					_plate_was_grounded = hero.is_on_floor()
-					_previous_x = hero.position.x
-					_work("cool", "Cruza la tapa fría · faltan %d" % (3 - closed))
-		"cool":
-			var x: float = VENTS[closed]
-			var foot_on_rock := hero.is_on_floor() and absf(p.y-600.0) < 4.0
-			var crossed := absf(_last_grounded_x-x)>=34.0 or (not _plate_was_grounded and absf(p.x-_last_grounded_x)>25.0)
-			if foot_on_rock and absf(p.x-x)<34.0 and crossed:
-				closed += 1
-				_success()
-				if closed == 3:
-					_work("lever", "Ve a la palanca azul y pulsa Acción")
-				else:
-					_notice("pillars", "Aléjate del vapor · faltan %d tapas" % (3 - closed))
-			elif elapsed > 7.0 * assistance():
-				_miss()
-				_notice("pillars", "Cruza la tapa tras el vapor")
-			if foot_on_rock:
-				_last_grounded_x = p.x
-			_plate_was_grounded = foot_on_rock
-			_previous_x = p.x
-		"lever":
-			if hero.is_on_floor() and absf(p.x - LEVER_X) < 65 and hero.controls.consume(&"grab_throw"):
-				hero._drop_object()
-				_solve()
-
+	if state in [State.ATTACK,State.WARNING]:
+		_retry_shot()
 
 func attack_boxes() -> Array[Rect2]:
-	var regions := super.attack_boxes()
-	if state not in [State.WARNING, State.ATTACK]:
+	var regions: Array[Rect2] = []
+	if task=="ember" and state in [State.WARNING,State.ATTACK]:
+		if state==State.WARNING:
+			regions.append(Rect2(focal_x-28,554.0,56.0,46.0))
+		elif elapsed<=0.88*assistance()+0.12:
+			regions.append(Rect2(focal_x-17,_ember_y-17.0,34.0,34.0))
 		return regions
-	if task == "steam":
-		regions.append(Rect2(69, 511, 1018, 24))
-	elif task == "pillars" and closed < 3:
-		regions.append(Rect2(float(VENTS[closed]) - 47, 433, 94, 167))
+	if state == State.WARNING:
+		regions.append(Rect2(_landing-Vector2(52.0,92.0),Vector2(104.0,92.0)))
+	elif state == State.ATTACK and elapsed >= 0.25:
+		var radius := (elapsed-0.25)*236.0/assistance()
+		for side in [-1.0,1.0]:
+			var x: float = _landing.x+side*radius
+			if x >= 18.0 and x <= 1262.0:
+				regions.append(Rect2(x-23.0,563.0,46.0,37.0))
 	return regions
+
+func _draw() -> void:
+	if state == State.WARNING:
+		FX.child_footprints(self,attack_boxes(),clampf(elapsed/warning_seconds(),0.0,1.0))
+		if task=="ember":
+			FX.child_ember(self,Vector2(focal_x,_ember_y),true)
+	elif state==State.ATTACK and task=="ember":
+		FX.child_ember(self,Vector2(focal_x,_ember_y),elapsed<0.88*assistance()+0.12)
+	elif state == State.ATTACK:
+		FX.active(self,attack_boxes())
+		if elapsed <= 0.50:
+			FX.child_landing(self,_landing,"calderon",elapsed)
+	elif state == State.OPEN:
+		FX.child_open(self,actor,_art_id,elapsed,phase == 1 or assistance()>1.0)

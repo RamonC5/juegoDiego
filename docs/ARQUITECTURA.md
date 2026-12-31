@@ -1,5 +1,11 @@
 # Arquitectura de Super Diego
 
+## Guardianes infantiles V2 · 0.46.0 (candidato)
+
+La [spec de 19 apartados](specs/gameplay/jefes-infantiles-v2.md) conserva una arena por cada mundo y tres variantes, accesibles desde las tres estrellas de la tarjeta del guardián.
+`guardian_adventure.gd` lleva la selección transitoria por SceneTree y la consume antes de iniciar la escena. No añade autoload ni IDs de guardado y no cambia la ruta de aventuras. Cada rival tiene vida real 3/4/5, aviso, ataque, apertura, daño y derrota. El control de impactos impide doble daño por apertura y acepta únicamente lanzamientos originales, pisotones descendentes con sensor o impulso subacuático en vulnerabilidad. Los reintentos vuelven al inicio de su arena, mantienen dificultad y dan asistencia, incluido un corazón opcional si se agotan oportunidades.
+`GuardianActor` conserva el atlas de actuación; la HUD gráfica independiente usa retratos animados y segmentos ligados a la salud. El punto débil y la zona de pisotón acompañan el actor en mundo; no dependen de la resolución. Ver [auditoría, decisiones y pruebas](JEFES_JUGABILIDAD_INFANTIL.md). Esta sección sustituye el contrato anterior de resolver mecanismos y dañar solo por lanzamiento en las arenas.
+
 ## Guardianes · revisión V2
 
 La aprobación del 29/12 concreta [la revisión de los ocho guardianes](specs/gameplay/jefes-finales-revision-v2.md).

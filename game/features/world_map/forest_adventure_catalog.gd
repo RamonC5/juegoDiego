@@ -8,14 +8,14 @@ const LEVELS: Array[Dictionary] = [
 	{"id": "world_01_level_01", "name": "1–1 · El despertar del bosque", "scene": "res://game/boot/main.tscn", "detail": "Rebota entre ramas y sigue los faroles"},
 	{"id": "world_01_level_02", "name": "1–2 · Las copas del bosque", "scene": "res://game/boot/forest_level_02.tscn", "detail": "Atraviesa las copas con Ramón y su lengua"},
 	{"id": "world_01_level_03", "name": "1–3 · Las raíces de Nudor", "scene": "res://game/boot/forest_level_03.tscn", "detail": "El último sendero hasta el claro del gran roble"},
-	{"id": "world_01_boss", "name": "Nudor · El Roble Furioso", "scene": "res://game/boot/forest_boss.tscn", "detail": "Esquiva sus ataques y lanza al pecho abierto"},
+	{"id": "world_01_boss", "name": "Nudor · El Roble Furioso", "scene": "res://game/boot/forest_boss.tscn", "detail": "Esquiva y aprovecha cuando esté mareado"},
 ]
 
 const CORAL_LEVELS: Array[Dictionary] = [
 	{"id": "world_02_level_01", "name": "2–1 · La ruta de la marea", "scene": "res://game/boot/coral_level_01.tscn", "detail": "Bucea entre refugios y busca la boya de Tuti"},
 	{"id": "world_02_level_02", "name": "2–2 · Los muelles de la marea", "scene": "res://game/boot/coral_level_02.tscn", "detail": "Atraviesa el pecio: compuerta, red y ancla"},
 	{"id": "world_02_level_03", "name": "2–3 · El faro de las mareas", "scene": "res://game/boot/coral_level_03.tscn", "detail": "Cruza los pulsos del faro bajo el agua"},
-	{"id": "world_02_boss", "name": "Corazán · Guardián del faro", "scene": "res://game/boot/coral_boss.tscn", "detail": "Salta las olas, acciona la bomba y lanza a la perla"},
+	{"id": "world_02_boss", "name": "Corazán · Guardián del faro", "scene": "res://game/boot/coral_boss.tscn", "detail": "Esquiva la pinza y golpea la perla abierta"},
 ]
 
 

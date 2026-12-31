@@ -20,7 +20,7 @@ func _ready() -> void:
 	var world := int(level_definition.world_id.get_slice("_",1))
 	_hud_title.text = level_definition.subtitle.get_slice(",",0)
 	_boss_label = PHASE_HUD.new()
-	_ui.add_child(_boss_label)
+	_hud_title.get_parent().add_child(_boss_label)
 	_boss_label.setup((stage as ForestBossStage).boss,world,_music)
 	var guide := Label.new()
 	guide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -36,8 +36,9 @@ func _layout_hud() -> void:
 	if is_instance_valid(_objective):
 		_objective.hide()
 	if is_instance_valid(_boss_label):
-		_boss_label.size = Vector2(minf(820.0, _top_panel.size.x), 48.0)
-		_boss_label.position = Vector2(_top_panel.position.x + (_top_panel.size.x - _boss_label.size.x) / 2.0, _top_panel.position.y + 76.0)
+		# La columna del título reserva espacio real entre el margen seguro y la vida de Diego.
+		_hud_title.hide()
+		_boss_label.arrange_header(_top_panel,_health_counter,_wardrobe_button,touch.excluded_controls[0])
 
 
 func _process(delta: float) -> void:
