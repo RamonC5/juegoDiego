@@ -261,3 +261,7 @@ Estudio documentado previo de más de media hora y [ocho specs por bioma](specs/
 ## Guardianes infantiles V2 · 31/12/2026
 
 Rama candidata `codex/jefes-infantiles-v2` desde main `260b028a5e0498e49d005e308623c0bd73dab310`, 0.46.0. No fusionada. [Auditoría, 19 apartados, comparativa, continuidad y pruebas](JEFES_JUGABILIDAD_INFANTIL.md). Ocho ciclos distintos con 3/4/5 impactos reales, barra gráfica de vida y retrato por guardián. 48 victorias automatizadas de las 24 variantes a 30/60 Hz con entradas reales. Arte original, física y progresión preservadas. Actions de esta rama genera APK y Windows x64; los informes y enlaces de ambos artefactos se registran en la PR. Validación con niños y dispositivos físicos pendiente.
+
+## 31/12 · Guardianes 0.46.1: locomoción anatómica y objetos propios
+
+Ocho guardianes articulados por anatomía, respetando su actuación especial previa. 32 objetos originales distribuidos por bioma con arte, miniatura y física coherentes; [continuidad y verificación](REMASTER_JEFES_PROGRESS.md#0461--actuación-anatómica-y-arsenal-por-bioma), [spec](specs/gameplay/jefes-infantiles-v2-actuacion-arsenal.md). Candidata sin fusionar; la valoración personal y el rendimiento en teléfono físico siguen pendientes.

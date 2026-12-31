@@ -2152,6 +2152,12 @@ jobs:
           if [ '${{ matrix.hz }}' = 30 ]; then size=640x360; else size=1280x720; fi
           LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a python3 "$GITHUB_WORKSPACE/tools/ci/profile_guardian_renderer.py" --godot "$GODOT_BIN" --size "$size" --pack "$RUNNER_TEMP/guardian.apk.zip" --out "$out" 2>&1 | tee "$out/renderer.log"
           grep -q 'RENDER GUARDIAN: 8 escenas' "$out/renderer.log"
+          if [ '${{ matrix.hz }}' = 60 ]; then
+            LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a "$GODOT_BIN" --path "$GITHUB_WORKSPACE" --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 60 --disable-render-loop --script "$GITHUB_WORKSPACE/tools/tests/test_guardian_stride_render.gd" 2>&1 | tee "$out/zancada.log"
+            grep -q 'RASTER ZANCADA: 32 comprobaciones, 0 fallos' "$out/zancada.log"
+            cp "$GITHUB_WORKSPACE"/docs/pruebas/jefes-infantiles-v2/actuacion/*-compacto.webp "$out/"
+            cp "$GITHUB_WORKSPACE"/docs/pruebas/jefes-infantiles-v2/actuacion/medidas-raster.json "$out/"
+          fi
       - name: Conservar trazas, mediciones y capturas reales
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -2161,6 +2167,7 @@ jobs:
             ${{ runner.temp }}/guardian-evidence/*.log
             ${{ runner.temp }}/guardian-evidence/grafica/*.log
             ${{ runner.temp }}/guardian-evidence/grafica/*.png
+            ${{ runner.temp }}/guardian-evidence/grafica/*.webp
             ${{ runner.temp }}/guardian-evidence/grafica/*.json
             ${{ runner.temp }}/guardian-import.log
           retention-days: 30

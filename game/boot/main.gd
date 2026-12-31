@@ -69,6 +69,9 @@ var _next_level_button: Button
 var _audit_map_button: Button
 var _arsenal_result: HBoxContainer
 var _arsenal_result_text: Label
+const ARSENAL_INFO := preload("res://game/ui/menus/guardian_arsenal_panel.gd")
+var _arsenal_info: ARSENAL_INFO
+var _arsenal_page_enabled := false
 var _replay: REPLAY
 var _fork_presentation: Node2D
 
@@ -710,11 +713,13 @@ func _refresh_arsenal_result() -> void:
 
 
 func _boss_arsenal_help() -> String:
+	var world_id := level_definition.world_id
+	var basic := BossArsenal.basic_for(world_id)
+	var name_ := basic.display_name if basic != null else "Objeto básico"
 	var info := PackedStringArray([
 		"MUNICIÓN DE LA ARENA",
-		"Las piñas básicas se reponen siempre. Los coleccionables añaden estos puestos sin gastarse:",
+		"%s: se repone siempre. Los coleccionables añaden estos puestos sin gastarse." % name_,
 	])
-	var world_id := level_definition.world_id
 	for number in range(1, BossArsenal.THRESHOLDS.size() + 1):
 		var definition := BossArsenal.definition_for(world_id, number)
 		if definition == null:
@@ -724,6 +729,70 @@ func _boss_arsenal_help() -> String:
 		var status := "disponible" if count >= goal else "bloqueado"
 		info.append("%s · etapa %d · %d/%d %s · %s" % [definition.display_name, number, mini(count, goal), goal, BiomeCollectionArt.name_for(world_id), status])
 	return "\n".join(info)
+
+
+## Una página visual antes del texto existente de información. En aventura
+## normal solo se añade al consultar el resultado; entrenamiento intacto.
+func _open_details() -> void:
+	var items: Array[Dictionary] = []
+	var world_id := level_definition.world_id
+	if level_definition.level_id.ends_with("_boss"):
+		var basic := BossArsenal.basic_for(world_id)
+		if basic != null:
+			items.append({"name":basic.display_name,"texture":basic.make_sprite_texture(),"status":"Siempre disponible · renovable","ready":true})
+		for number in range(1,4):
+			_append_arsenal_card(items,world_id,number)
+	elif stage.completed and level_definition.level_number in [1,2,3]:
+		_append_arsenal_card(items,world_id,level_definition.level_number)
+	_arsenal_page_enabled = not items.is_empty()
+	if _arsenal_page_enabled:
+		if not is_instance_valid(_arsenal_info):
+			_arsenal_info = ARSENAL_INFO.new()
+			_arsenal_info.name = "ArsenalIllustratedPage"
+			_details_layer.add_child(_arsenal_info)
+		_arsenal_info.setup(items)
+	super._open_details()
+
+
+func _append_arsenal_card(items: Array[Dictionary], world_id: String, number: int) -> void:
+	var definition := BossArsenal.definition_for(world_id,number)
+	if definition == null:
+		return
+	var goal := BossArsenal.THRESHOLDS[number-1]
+	var count := BossArsenal.leaf_count(collection_progress,world_id,number)
+	var ready := count >= goal
+	var state := "Disponible contra el jefe" if ready else "%d/%d %s · etapa %d" % [mini(count,goal),goal,BiomeCollectionArt.name_for(world_id),number]
+	items.append({"name":definition.display_name,"texture":definition.make_sprite_texture(),"status":state,"ready":ready})
+
+
+func _layout_details() -> void:
+	var previous_page := _detail_page
+	super._layout_details()
+	if _arsenal_page_enabled and is_instance_valid(_arsenal_info):
+		_detail_pages.push_front("")
+		_detail_page = clampi(previous_page,0,_detail_pages.size()-1)
+		_arsenal_info.position = _detail_page_label.position
+		_arsenal_info.size = _detail_page_label.size
+		_arsenal_info.layout()
+		_refresh_detail_page()
+
+
+func _refresh_detail_page() -> void:
+	super._refresh_detail_page()
+	var show_arsenal := _arsenal_page_enabled and _detail_page == 0 and is_instance_valid(_arsenal_info)
+	if is_instance_valid(_arsenal_info):
+		_arsenal_info.visible = show_arsenal
+	_detail_page_label.visible = not show_arsenal
+	if show_arsenal:
+		_detail_heading.text = "MUNICIÓN  ·  1 / %d" % _detail_pages.size() if level_definition.level_id.ends_with("_boss") else "RECOMPENSA  ·  1 / %d" % _detail_pages.size()
+
+
+func _close_details() -> void:
+	_arsenal_page_enabled = false
+	if is_instance_valid(_arsenal_info):
+		_arsenal_info.hide()
+	_detail_page_label.show()
+	super._close_details()
 
 
 func _return_to_map() -> void:

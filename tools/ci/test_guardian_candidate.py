@@ -13,7 +13,9 @@ REGRESSIONS=[
     ('test_phase_cards','TARJETAS DE FASE'),('test_entry_responsive_v3','ENTRADA RESPONSIVA V3'),
     ('test_guardian_collection_ids','COLECCIÓN GUARDIANES V2'),('test_boss_pose','POSES DE GUARDIANES'),('test_campaign_guardians','GUARDIANES:'),
     ('test_tuti_story','RESCATE DE TUTI'),('test_guardian_touch_readability','LECTURA TÁCTIL GUARDIANES'),
-    ('test_hud_guardian_infantil','HUD INFANTIL'),('test_guardian_retry_heart','AYUDA INFANTIL')]
+    ('test_hud_guardian_infantil','HUD INFANTIL'),('test_guardian_retry_heart','AYUDA INFANTIL'),
+    ('test_guardian_arsenal_ui','ARSENAL UI'),('test_guardian_stride','ZANCADA'),
+    ('test_enemy_motion','RESULTADO ANIMACIÓN'),('test_arsenal_tematico','ARSENAL TEMÁTICO')]
 
 
 
@@ -35,7 +37,7 @@ def run(engine,rate,output,pack,suites):
             if name=='test_corazan_infantil_v2': cmd+=[f'--hz={rate}']+(['--dos-pulgares'] if rate==30 else [])
             if name=='test_infantil_345' and rate==30: cmd+=['--physics30','--compact','--mirror']
             if name=='test_jefes_infantiles_678' and rate==30: cmd+=['--compact']
-            if name in ('test_jefes_infantiles_678','test_jefes_infantiles_integracion','test_tuti_story'): cmd+=[f'--ticks={rate}']
+            if name in ('test_jefes_infantiles_678','test_jefes_infantiles_integracion','test_tuti_story','test_arsenal_tematico'): cmd+=[f'--ticks={rate}']
             print(' '.join(cmd),flush=True)
             log=output/f'{name}-{rate}Hz.log'
             with log.open('wb') as f: result=subprocess.run(cmd,cwd=cwd,env=env,stdout=f,stderr=subprocess.STDOUT,timeout=420)

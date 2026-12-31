@@ -2,6 +2,12 @@ extends Node2D
 ## Actuación sobre el atlas remasterizado: cada celda tiene sus propios pivotes
 ## anatómicos. Una sola malla/material por guardián; la física no lee el raster.
 
+const STRIDE := preload("res://game/features/bosses/guardian_stride.gd")
+const GUARDIAN_SHADER := preload("res://game/features/bosses/guardian_limb_motion.gdshader")
+const SLOTS := 16
+const FIRST_FOOT := {"nudor":4,"corazan":4,"escaral":3,"ventisquin":4,
+	"amatista":6,"manglon":7,"alisol":4,"calderon":8}
+
 const HEIGHT := {
 	"nudor": 1.30, "corazan": 1.10, "escaral": 1.20, "ventisquin": 1.05,
 	"amatista": 1.20, "manglon": 1.15, "alisol": 1.15, "calderon": 1.40,
@@ -111,6 +117,7 @@ const GESTURES := {
 	},
 }
 
+var stride := STRIDE.new()
 var actor: EnemyVisual
 var _source: Texture2D
 var guardian_id: String
@@ -130,8 +137,15 @@ func setup(id: String, source: Texture2D, display_scale: float) -> void:
 	actor = EnemyVisual.new()
 	add_child(actor)
 	_joints = _profile(0)
-	actor.configure(id, source, {"region": Rect2(0,0,0.25,1), "joints":_joints,
+	actor.configure(id, source, {"region": Rect2(0,0,0.25,1), "joints":_joints.slice(0,8),
 		"frequency":1.0, "natural":false, "flying":false, "gait": Vector4(60,0.60,0.04,0.05)})
+	# La fauna normal conserva su material de 8 articulaciones y su coste.
+	# Solo el guardián activo usa la variante de 16 sobre la misma malla.
+	actor._motion_material.shader = GUARDIAN_SHADER
+	actor._motion_material.set_shader_parameter("bounce",actor._reflected_light(id))
+	actor.pose_angles.resize(SLOTS)
+	actor.pose_offsets.resize(SLOTS)
+	_bind_guardian_pose()
 	actor.scale = Vector2.ONE * display_scale
 	# El área útil acaba en y=249/250. La planta conserva la misma raíz
 	# en las cuatro celdas, también cuando se altera una extremidad.
@@ -149,10 +163,40 @@ func _profile(index: int, trapped := false) -> Array:
 		if index == 3 else ANATOMY[guardian_id][index]
 	for j in data.size():
 		var p: Array = data[j]
+		if index<3 and STRIDE.CORRECTED.get(guardian_id,{}).has(j):
+			p = STRIDE.CORRECTED[guardian_id][j][index]
 		var name_: String = ["cabeza","mano izquierda","mano derecha"][j] if index == 3 else LIMBS[guardian_id][j]
 		result.append(EnemyMotionProfiles.joint(name_,
 			Vector2(p[0],p[1])/256.0,Vector4(p[2],p[3],p[4],p[5])/256.0,0.0))
+	if index<3:
+		for extra: Array in STRIDE.EXTRA[guardian_id]:
+			var p: Array = extra[index+1]
+			result.append(EnemyMotionProfiles.joint(extra[0],Vector2(p[0],p[1])/256.0,
+				Vector4(p[2],p[3],p[4],p[5])/256.0,0.0))
+		var m: Array = STRIDE.MASS[guardian_id][index]
+		result.append(EnemyMotionProfiles.joint("tórax",Vector2(m[0],m[1])/256.0,
+			Vector4(m[2],m[3],m[4],m[5])/256.0,0.0))
 	return result
+
+
+func _bind_guardian_pose() -> void:
+	var pivots := PackedVector2Array()
+	var zones := PackedVector4Array()
+	pivots.resize(SLOTS)
+	zones.resize(SLOTS)
+	for j in _joints.size():
+		pivots[j] = _joints[j].pivot
+		zones[j] = _joints[j].zone
+	actor.profile.joints = _joints
+	var mat := actor._motion_material
+	mat.set_shader_parameter("source_size",_source.get_size())
+	mat.set_shader_parameter("region_origin",Vector2(float(frame)/4.0,0))
+	mat.set_shader_parameter("region_extent",Vector2(.25,1.0))
+	mat.set_shader_parameter("joint_count",_joints.size())
+	mat.set_shader_parameter("pivots",pivots)
+	mat.set_shader_parameter("zones",zones)
+	mat.set_shader_parameter("angles",actor.pose_angles)
+	mat.set_shader_parameter("translations",actor.pose_offsets)
 
 
 func _set_frame(index: int, trapped := false) -> void:
@@ -161,9 +205,7 @@ func _set_frame(index: int, trapped := false) -> void:
 	frame = index
 	_trapped = trapped
 	_joints = _profile(index,trapped)
-	actor.profile.joints = _joints
-	# Conserva exactamente la geometría, los materiales y escala de la celda.
-	actor._bind_raster(_source, Rect2(index*256.0,0,256,256), 1.0)
+	_bind_guardian_pose()
 
 
 func _mode(pattern: String, phase: int, secondary: bool) -> String:
@@ -213,7 +255,15 @@ func perform(key: String, pattern: String, phase: int, elapsed: float, warning: 
 		"warn": next = 2 if active and charge >= 0.88 else 0
 	_set_frame(next,key=="trapped")
 	active_mode = _mode(pattern,phase,secondary) if active else pattern
-	var delta := elapsed-_last_elapsed if key == _last_key and pattern == _last_mode else elapsed
+	var delta := elapsed-_last_elapsed if key == _last_key and pattern == _last_mode else minf(elapsed,1.0/Engine.physics_ticks_per_second)
+	# El origen incluye tanto el movimiento local de la ilustración como el
+	# desplazamiento del controlador físico padre; la cámara no forma parte.
+	var owner_actor := get_parent() as Node2D
+	if key=="idle" and elapsed==0.0:
+		stride.reset_at(owner_actor.global_position)
+	else:
+		stride.advance(guardian_id,owner_actor.global_position,signf(owner_actor.global_transform.x.x),
+			delta,key,pattern)
 	_clock = fposmod(_clock + clampf(delta,0.0,0.12),120.0)
 	_last_elapsed = elapsed
 	_last_key = key
@@ -228,6 +278,7 @@ func perform(key: String, pattern: String, phase: int, elapsed: float, warning: 
 	# En reposo cada apoyo/mano/ala tiene desfase propio. No se modifica la
 	# raíz ni se escala el dibujo entero. Avisos y ataques sobreviven a
 	# movimiento reducido, pero oscilaciones/partículas no.
+	var first_feet: int = FIRST_FOOT[guardian_id]
 	for j in _joints.size():
 		var drift := sin(beats - float(j%2)*0.57 - float(j/2)*0.38)
 		var gesture: Array = params[j] if j < params.size() else [0.0,0.0]
@@ -249,6 +300,8 @@ func perform(key: String, pattern: String, phase: int, elapsed: float, warning: 
 			motion += ring*(0.12 if still else 0.27)
 		var idle_strength := 0.023 if guardian_id not in ["amatista","alisol"] else (0.055 if j < 4 else 0.018)
 		if _trapped: idle_strength = 0.045
+		# Un pie en reposo no patina; su movimiento viene solamente de su apoyo.
+		if j >= first_feet and not _trapped: idle_strength=0.0
 		var idle := drift * idle_strength * accent * (1.0 - 0.60*maxf(charge,strike))
 		var hurt := BossBodyMotion.recoil(elapsed,0.65)*accent*float(key == "hurt")
 		a[j] = motion + idle + hurt * (0.10 if j%2 == 0 else -0.07)
@@ -259,6 +312,9 @@ func perform(key: String, pattern: String, phase: int, elapsed: float, warning: 
 		if guardian_id in ["amatista","alisol"] and j < 4:
 			# Las puntas llegan con retraso al extremo de la batida.
 			d[j].y += drift * 0.010 * accent
+		var gait := stride.limb(guardian_id,j,key,pattern,elapsed,still,not _trapped and j==_joints.size()-1)
+		a[j] += gait.x
+		d[j] += Vector2(gait.y,gait.z)/256.0
 	actor._motion_material.set_shader_parameter("angles",a)
 	actor._motion_material.set_shader_parameter("translations",d)
 	actor.set_combat_light(Vector3(charge*0.25,0.12,0.22*strike+0.12*float(key=="hurt")))

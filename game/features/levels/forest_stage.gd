@@ -200,7 +200,7 @@ func _load_ride_mount_appearance() -> void:
 ## Llamado solo desde arenas. Los dos puestos históricos mantienen su posición.
 func _build_boss_supplies(left: Vector2, right: Vector2, delay: float, bounds: Rect2) -> void:
 	delay = minf(delay, 1.7)
-	var basic: ThrowableDefinition = ThrowableCatalog.DEFINITIONS[2]
+	var basic := BossArsenal.basic_for(DEFINITION.world_id)
 	for at in [left, right]:
 		pine_stations.append(_add_boss_ammo(basic, at, delay, bounds))
 	# Dos opciones seguidas de tiro cerca del punto débil, incluso sin hojas.

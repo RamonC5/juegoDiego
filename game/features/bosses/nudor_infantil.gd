@@ -245,7 +245,7 @@ func _score() -> void:
 
 func objective_hint() -> String:
 	match state:
-		State.OPEN: return "Salta sobre la copa mareada o lanza una piña a la bellota."
+		State.OPEN: return "Salta sobre la copa mareada o lanza una manzana a la bellota."
 		State.HURT: return "¡A Nudor se le han revuelto las hojas!"
 		State.SLAM_WARNING, State.SLAM: return "Una bellota se suelta de la rama."
 		State.RELEASE, State.DEFEATED: return "El roble abre el camino."

@@ -70,6 +70,12 @@ func _run() -> void:
 						"Avance visible en %s" % view)
 					main._details_action.pressed.emit()
 					await step(2)
+					var card: Panel = main._arsenal_info.cards[0]
+					check(main._arsenal_info.is_visible_in_tree() and card.get_node("Objeto").is_visible_in_tree()
+						and card.get_node("Nombre").text == BossArsenal.definition_for(id, number).display_name
+						and bounds.encloses(card.get_global_rect()), "Resultado ilustrado en %s" % view)
+					main._detail_next.pressed.emit()
+					await step(2)
 					check(main._detail_page_label.is_visible_in_tree() and "12/12" in main._detail_text
 						and bounds.encloses(main._detail_page_label.get_global_rect()), "Resultado paginado en %s" % view)
 					main._detail_back.pressed.emit()
@@ -172,11 +178,20 @@ func _hit_with_reward(boss: Node2D, item: ThrowableObject) -> bool:
 			await step(1)
 		if boss.state != NudorBoss.State.OPEN or hero.facing < 0:
 			return false
+	elif boss.has_method("_grounded_open"):
+		# La sonda de tiro original caminaba hacia la coordenada *anterior*
+		# de un jefe que después se enterraba, patinaba o volaba al otro lado.
+		# Fijar la estación de ensayo, no la trayectoria: se usa el propio
+		# aterrizaje sobre su terreno, hitbox real, control y gravedad normal.
+		if not await walk_to(805.0, Engine.physics_ticks_per_second * 6):
+			return false
+		boss._enter(CampaignBoss.State.WARNING)
+		boss._grounded_open(912.0)
+		await step(2)
 	else:
 		if not await walk_to(boss.global_position.x - 117.0, 260):
 			return false
-		# La sonda no declara la victoria ni toca vida o sensores. Separa
-		# el alcance de cada proyectil de la prueba de cada maniobra.
+		# Aísla el alcance de cada proyectil de la prueba de cada maniobra.
 		boss._enter(CampaignBoss.State.OPEN)
 		await step(2)
 	if hero.held_object != item:
