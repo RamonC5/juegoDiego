@@ -1624,6 +1624,12 @@ jobs:
               assets.extend((volcano / f"{part}.webp").as_posix()
                             for part in ("chain", "deck", "piston", "pivot", "shelf"))
               assets.extend((volcano / f"fundicion_bake_{phase}.webp").as_posix() for phase in range(1, 4))
+              minions = Path("game/assets/textures/characters/guardian_reinforcements_v3")
+              assets.extend((minions / f"world_{world:02d}.webp").as_posix() for world in range(1, 9))
+              assets.extend((minions / f"boca_{world:02d}.webp").as_posix() for world in range(1, 9))
+              assets.extend((minions / f"salida_{world:02d}.webp").as_posix() for world in range(1, 9))
+              geometry = minions / "minion_geometry.json"
+              assert apk.read(f"assets/{geometry.as_posix()}") == geometry.read_bytes()
               for source in assets:
                   metadata = f"assets/{source}.import"
                   assert metadata in names, f"Falta la importación de {source}"
@@ -2152,6 +2158,13 @@ jobs:
           if [ '${{ matrix.hz }}' = 30 ]; then size=640x360; else size=1280x720; fi
           LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a python3 "$GITHUB_WORKSPACE/tools/ci/profile_guardian_renderer.py" --godot "$GODOT_BIN" --size "$size" --pack "$RUNNER_TEMP/guardian.apk.zip" --out "$out" 2>&1 | tee "$out/renderer.log"
           grep -q 'RENDER GUARDIAN: 8 escenas' "$out/renderer.log"
+          mkdir -p "$out/edges-profile"
+          XDG_DATA_HOME="$out/edges-profile" LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 xvfb-run -a "$GODOT_BIN" --path "$GITHUB_WORKSPACE" --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps '${{ matrix.hz }}' --disable-render-loop --script "$GITHUB_WORKSPACE/tools/tests/test_guardian_outer_edges_v3.gd" -- --ticks='${{ matrix.hz }}' --visual-only --capture-dir="$out" 2>&1 | tee "$out/bordes-v3-render.log"
+          grep -q 'BORDES V3: 128 comprobaciones, 0 fallos' "$out/bordes-v3-render.log"
+          test "$(find "$out" -maxdepth 1 -name '*-ledger.webp' | wc -l)" -eq 16
+          mkdir -p "$out/helper-profile"
+          XDG_DATA_HOME="$out/helper-profile" LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 xvfb-run -a "$GODOT_BIN" --path "$GITHUB_WORKSPACE" --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps '${{ matrix.hz }}' --disable-render-loop --script "$GITHUB_WORKSPACE/tools/tests/test_guardian_refuerzos_v3.gd" -- --ticks='${{ matrix.hz }}' --produccion --capture-dir="$out" 2>&1 | tee "$out/refuerzos-v3-render.log"
+          grep -q 'errores=0' "$out/refuerzos-v3-render.log"
           if [ '${{ matrix.hz }}' = 60 ]; then
             LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a "$GODOT_BIN" --path "$GITHUB_WORKSPACE" --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 60 --disable-render-loop --script "$GITHUB_WORKSPACE/tools/tests/test_guardian_stride_render.gd" 2>&1 | tee "$out/zancada.log"
             grep -q 'RASTER ZANCADA: 32 comprobaciones, 0 fallos' "$out/zancada.log"

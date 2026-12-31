@@ -125,8 +125,7 @@ func advance(id: String, origin: Vector2, facing: float, dt: float, key: String,
 	dt = minf(dt,0.12)
 	var info: Vector3 = PACES[id]
 	var flying := id in ["amatista","alisol"]
-	var swimmer := id == "corazan"
-	var distance := diff.length() if flying or swimmer else absf(diff.x)
+	var distance := diff.length() if flying else absf(diff.x)
 	var velocity := diff / dt
 	if id=="escaral" and key=="attack":
 		# La escarbadura principal es vertical: no esperar avance horizontal
@@ -211,9 +210,9 @@ func limb(id: String, j: int, key: String, pattern: String, elapsed: float, redu
 		"corazan":
 			if j in [4,5,7,8]:
 				var offs: float = PADDLE_OFFSET[j]
-				# Remada: empuje largo hacia atrás, recogida hacia el caparazón.
-				var stroke := _foot(t+offs,.56)
-				w = Vector3(-stroke.x*.39*heading,stroke.x*14*heading,-13.5*stroke.y+1.7*sin(a))
+				# Cuatro apoyos alternos. En apoyo la planta no oscila en Y;
+				# solo levanta la rodilla durante el corto retorno lateral.
+				w = _leg(t+offs,12.5,10.5,.67)
 			elif j < 4: w = _arm(t+(.45 if j<2 else 0.0),.23 if j%2==0 else .15,j%2!=0)
 			else: w = Vector3(sin(a-.7)*.09,1.4*sin(a-.5),0)
 		"escaral":

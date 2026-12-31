@@ -75,8 +75,13 @@ var _launch_tilt := 0.0
 var _heat_pair := false
 var _repeated := false
 var _wave_age := 0.0
+# Solo la segunda onda del grado tres cambia de orilla. Un fallo reinicia
+# una vuelta sencilla; el puente es un atajo, nunca un peaje para atacar.
+var _bank_transfer := false
+var _departure_bank := Vector2.ZERO
 
 func _phase_start() -> void:
+	_bank_transfer = false
 	_repeated = false
 	_heat_pair = adventure_tier >= 2 and phase > 1 and phase % 2 == 0 and assistance() < 1.30
 	_bank_warning()
@@ -89,6 +94,7 @@ func _phase_start() -> void:
 		_ember_y=325.0
 
 func _retry_shot() -> void:
+	_bank_transfer = false
 	_repeated = false
 	_heat_pair = false
 	_bank_warning()
@@ -103,13 +109,29 @@ func _bank_warning() -> void:
 	# Solo las dos grandes orillas tienen espacio para el cuerpo entero;
 	# nunca apuntar dentro de una grieta ni superponerlo con la jaula.
 	var x := hero.position.x
-	_landing = Vector2(clampf(x+64.0,105.0,237.0) if x < 495.0 else clampf(x+64.0,737.0,1010.0),600.0)
+	_bank_transfer = _repeated and adventure_tier >= 3 and assistance() < 1.30
+	if _bank_transfer:
+		_departure_bank = _landing
+		# Aterriza hacia el estribo INTERIOR de la otra ribera: nunca en
+		# la cornisa de rescate, la estación de munición ni el torno de Tuti.
+		_landing = Vector2(704.0 if _departure_bank.x < 495.0 else 240.0, 600.0)
+	else:
+		_landing = Vector2(clampf(x+64.0,105.0,237.0) if x < 495.0 else clampf(x+64.0,737.0,1010.0),600.0)
 	focal_x = _landing.x
 	_wave_age = 0.0
 	traveling_x = focal_x
 	_launch_tilt = actor.rotation
 	hint = "Salta la brasa baja. Cuando se enfríe, salta sobre su corona."
 	_enter(State.WARNING)
+
+func warning_seconds() -> float:
+	var normal := super.warning_seconds()
+	if _bank_transfer and task == "wave":
+		# El viaje sigue visible, no salta ni emite ondas en el aire. Hay
+		# tiempo para decidir en qué orilla esperar o cruzar los estribos.
+		return maxf(normal, _departure_bank.distance_to(_landing) / 310.0 + 0.44)
+	return normal
+
 
 func _step(delta: float) -> void:
 	if not is_instance_valid(elements) or not is_instance_valid(tuti):
@@ -132,7 +154,7 @@ func _step(delta: float) -> void:
 		var t := smoothstep(0.0,warning_seconds(),elapsed)
 		actor.rotation = lerpf(_launch_tilt,0.0,smoothstep(0.0,0.6,t))
 		actor.modulate = Color("c2dfe8").lerp(Color.WHITE,smoothstep(0.0,0.6,t)) if absf(_launch_tilt)>0.5 else Color.WHITE
-		actor.global_position = _launch.lerp(_landing,t) + Vector2.UP*sin(PI*t)*(110.0 if _repeated else 159.0)
+		actor.global_position = _launch.lerp(_landing,t) + Vector2.UP*sin(PI*t)*(206.0 if _bank_transfer else 110.0 if _repeated else 159.0)
 		if elapsed >= warning_seconds():
 			actor.global_position = _landing
 			_enter(State.ATTACK)
@@ -182,9 +204,15 @@ func _recover_lava() -> void:
 	_lava_recovering = false
 	if not is_instance_valid(hero) or hero.dead or hero.celebrating or state == State.DEFEATED:
 		return
-	# A diferencia de un roce, sumergirse en lava siempre cuesta el
-	# corazón, incluso durante invulnerabilidad de un golpe anterior.
-	# Sin embargo, no reinicia el mecanismo hasta perder la última vida.
+	# Los tres cauces y los dos taludes exteriores comparten cobro de salud,
+	# limpieza de invocaciones y del objeto huérfano. El punto de retorno
+	# del cauce interior sigue siendo la última isla FÍSICAMENTE pisada.
+	var resolver := _arena.get_node_or_null("GuardianEdgesV3")
+	if is_instance_valid(resolver) and resolver.has_method("resolve_terrain_loss"):
+		resolver.call("resolve_terrain_loss", elements.safe_bank())
+		return
+	# Escena de ensayo heredada sin coordinador. La arena distribuida
+	# nunca carga las dos variantes de resolución a la vez.
 	var remaining := hero.health - 1
 	if remaining <= 0:
 		hero._die()
@@ -197,6 +225,19 @@ func _recover_lava() -> void:
 	_miss()
 	if state in [State.ATTACK,State.WARNING]:
 		_retry_shot()
+
+func v3_near_inner_drop(at: Vector2) -> bool:
+	# La presión lateral de una onda no cobra dos corazones al entrar en
+	# el mismo canal. No considerar como borde todo el suelo del volcán.
+	# Incluye el salto sobre el tablero y la escoria que puede alcanzarlo;
+	# un golpe en el aire también puede terminar en ese mismo cauce.
+	if at.y < 245.0 or at.y > FORGE_ARENA.LAVA_Y + 20.0:
+		return false
+	for pit: Vector2 in FORGE_ARENA.PITS:
+		if at.x >= pit.x - 78.0 and at.x <= pit.y + 78.0:
+			return true
+	return false
+
 
 func attack_boxes() -> Array[Rect2]:
 	var regions: Array[Rect2] = []
@@ -212,7 +253,7 @@ func attack_boxes() -> Array[Rect2]:
 		var radius := (elapsed-0.25)*236.0/assistance()
 		for side in [-1.0,1.0]:
 			var x: float = _landing.x+side*radius
-			if x >= 18.0 and x <= 1262.0:
+			if x >= 86.0 and x <= 1194.0:
 				regions.append(Rect2(x-23.0,563.0,46.0,37.0))
 	return regions
 

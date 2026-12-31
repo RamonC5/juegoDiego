@@ -6,6 +6,13 @@ extends NudorBoss
 const ACORN: Texture2D = preload("res://game/assets/textures/guardians/acorn.png")
 const BODY_CLEARANCE := 57.0
 const DROP_HEIGHT := 196.0
+const FORK_BRACE: Texture2D = preload("res://game/assets/textures/environments/bosque_esmeralda/mechanisms/canopy_brace_v003.webp")
+const RETURN_DURATION := 1.72
+# Una raíz que regresa no es otra embestida: el cuerpo queda en el árbol;
+# sólo su nudo elevado que vemos sobre la tierra es peligroso.
+var returning_root := false
+var _root_start_x := 0.0
+var _root_end_x := 0.0
 var adventure_tier := 3
 var attempts := 0
 var missed_windows := 0
@@ -92,6 +99,7 @@ func reset_encounter() -> void:
 	_settle = 0
 	_shake = 0
 	_has_drop = false
+	returning_root = false
 	_remaining_fruit = 0
 	_rolling = false
 	_victory_sent = false
@@ -176,7 +184,19 @@ func opening_time() -> float:
 	return opening_seconds + [0.0, 0.8, 1.5, 3.0][assistance()]
 
 
+func v3_resume_after_fall() -> void:
+	# La altura del labio y la política de corazones viven en la arena común.
+	# Nunca reiniciar vida, apertura de victoria, premio o asistencia aquí.
+	if state in [State.WAITING, State.INTRO, State.RELEASE, State.DEFEATED] or health <= 0:
+		return
+	_has_drop = false
+	_rolling = false
+	_remaining_fruit = 0
+	_start_charge()
+
+
 func _start_charge() -> void:
+	returning_root = false
 	root_jammed = false
 	_direction = -1.0 if global_position.x > 755.0 else 1.0
 	var tree := _trees[0 if _direction < 0 else 1]
@@ -184,6 +204,25 @@ func _start_charge() -> void:
 	_facing = -_direction
 	_run_speed = 0.0
 	_enter(State.SWEEP_WARNING)
+
+
+func _start_return_sweep() -> void:
+	# Sigue la raíz del último árbol golpeado. Enseña primero cómo se estira
+	# a ras del suelo; después el nudo vuelve desde la punta al pie del árbol.
+	# La horquilla central y el extremo opuesto quedan siempre libres.
+	returning_root = true
+	_root_start_x = _trees[0 if _direction < 0 else 1].global_position.x - 19.0 * _direction
+	_root_end_x = _root_start_x - _direction * 390.0
+	_enter(State.SWEEP_WARNING)
+
+
+func _root_tip() -> Vector2:
+	var t := clampf(state_seconds / _warning_time(), 0.0, 1.0)
+	var x := lerpf(_root_start_x, _root_end_x, smoothstep(0.0, 0.77, t))
+	if state == State.SWEEP:
+		t = clampf(state_seconds / RETURN_DURATION, 0.0, 1.0)
+		x = lerpf(_root_end_x, _root_start_x, smoothstep(0.0, 1.0, t))
+	return Vector2(x, _dock.y)
 
 
 func _after_round() -> void:
@@ -244,6 +283,8 @@ func _score() -> void:
 
 
 func objective_hint() -> String:
+	if returning_root and state in [State.SWEEP_WARNING, State.SWEEP]:
+		return "La raíz regresa al árbol: salta o toma la horquilla."
 	match state:
 		State.OPEN: return "Salta sobre la copa mareada o lanza una manzana a la bellota."
 		State.HURT: return "¡A Nudor se le han revuelto las hojas!"
@@ -254,6 +295,8 @@ func objective_hint() -> String:
 
 func attack_bounds() -> Rect2:
 	if state == State.SWEEP:
+		if returning_root:
+			return Rect2(_root_tip() + Vector2(-12, -32), Vector2(24, 31))
 		# Corresponde a los puños y raíces del atlas cargando, no al follaje suave.
 		return Rect2(global_position + Vector2(-43, -68), Vector2(86, 64))
 	if state == State.SLAM and _has_drop and adventure_tier > 1:
@@ -286,6 +329,14 @@ func _physics_process(delta: float) -> void:
 		State.SWEEP_WARNING:
 			if state_seconds >= _warning_time(): _enter(State.SWEEP)
 		State.SWEEP:
+			if returning_root:
+				if not _attack_hit and _capsule_intersects(attack_bounds()):
+					_attack_hit = true
+					hero.take_damage(_root_tip())
+				if state_seconds >= RETURN_DURATION:
+					_start_charge()
+				_act()
+				return
 			var pace := (179.0 + adventure_tier * 19.0 + mini(phase-1,2) * 9.0) / (1.0 + assistance() * 0.14)
 			_run_speed = move_toward(_run_speed, pace, 264.0 * delta)
 			global_position.x = move_toward(global_position.x, _target, _run_speed * delta)
@@ -311,9 +362,10 @@ func _physics_process(delta: float) -> void:
 			if _fall_progress >= end: _has_drop = false
 			if _fall_progress >= end + 0.28:
 				if _remaining_fruit > 0 and assistance() < 2: _begin_fruit()
+				elif adventure_tier == 3 and assistance() < 2: _start_return_sweep()
 				else: _start_charge()
 		State.HURT:
-			if state_seconds >= 1.05:
+			if state_seconds >= 1.05 and not has_meta(&"guardian_summoning_v3"):
 				if health <= 0: _enter(State.RELEASE)
 				else: _after_round()
 		State.RELEASE:
@@ -330,6 +382,10 @@ func _act() -> void:
 		State.SWEEP:
 			tilt = _direction * (0.27 + 0.03 * sin(state_seconds * 12.0) * float(not reduced_motion))
 			lift = -absf(sin(state_seconds * 8.0)) * 5.2 * float(not reduced_motion)
+			if returning_root:
+				# Apoya el talón al recoger la raíz; no corre sobre el sitio.
+				tilt = -_direction * lerpf(0.19, 0.04, smoothstep(0, RETURN_DURATION, state_seconds))
+				lift = 0.0
 		State.OPEN:
 			tilt = -_direction * 0.66 * _settle
 			lift = -9.0 * _settle
@@ -340,7 +396,7 @@ func _act() -> void:
 			tilt = _direction * 0.15 * sin(PI * clampf(state_seconds / 0.68,0,1)) * float(not reduced_motion)
 			lift = -9.0 * sin(PI * clampf(state_seconds/0.68,0,1)) * float(not reduced_motion)
 	actor.transform = Transform2D(tilt, Vector2(_facing,1), 0.0, Vector2(0,lift))
-	var pattern := "slam" if state in [State.SLAM_WARNING, State.SLAM] else "sweep"
+	var pattern := "slam" if returning_root or state in [State.SLAM_WARNING, State.SLAM] else "sweep"
 	actor.perform(actor_cue(), phase, state_seconds, reduced_motion, false, pattern, _warning_time())
 	throat.position = actor.transform * actor.weak_point_local()
 	crown.position = actor.transform * (Vector2(-1, -205) * actor.sprite.scale.x)
@@ -355,7 +411,17 @@ func _draw() -> void:
 func _draw_cues() -> void:
 	if not is_instance_valid(hero): return
 	var face := crown.position
-	if state == State.SWEEP_WARNING:
+	if state in [State.SWEEP_WARNING, State.SWEEP] and returning_root:
+		_draw_return_root()
+	elif state == State.SWEEP_WARNING:
+		# En ★ ya levanta dos raíces desde los pies antes de lanzarse. Se
+		# reconoce la silueta incluso en gris, sin línea de trayectoria nueva.
+		var raise_roots := smoothstep(0.0, 0.7, state_seconds / _warning_time())
+		for side in [-1, 1]:
+			foreground.draw_set_transform(Vector2(float(side) * 28, -1), side * raise_roots * 0.17, Vector2(side, 1))
+			var h := 13.0 + 13.0 * raise_roots
+			foreground.draw_texture_rect(FORK_BRACE, Rect2(0, -h, h * 1.44, h), false)
+		foreground.draw_set_transform(Vector2.ZERO)
 		# Hojas comprimidas antes del despegue, con puntos de origen en suelo.
 		for i in 5:
 			var u := float(i+1) / 6.0
@@ -403,3 +469,37 @@ func _draw_acorn(at: Vector2, height: float, spin: float = 0.0) -> void:
 	foreground.draw_set_transform(at,spin,Vector2.ONE)
 	foreground.draw_texture_rect(ACORN, Rect2(-size*0.5,size), false)
 	foreground.draw_set_transform(Vector2.ZERO,0,Vector2.ONE)
+
+
+func _draw_return_root() -> void:
+	var tip := to_local(_root_tip())
+	var anchor := to_local(Vector2(_root_start_x,_dock.y))
+	var span := absf(tip.x-anchor.x)
+	# Fibras continuas bajo la capa de tierra: el nudo nunca parece un
+	# proyectil suelto. El lomo plano no inflige daño; sólo su cabeza alzada.
+	var ribbon_sign := signf(tip.x-anchor.x)
+	var passed := 0.0
+	while passed < span-0.01:
+		var step := minf(53.0,span-passed)
+		var a := anchor + Vector2(passed*ribbon_sign,3.8+1.6*sin(passed/46.0))
+		var b := anchor + Vector2((passed+step)*ribbon_sign,3.8+1.6*sin((passed+step)/46.0))
+		var first_u := 0.34 if floori(passed/53.0)%2==0 else 0.72
+		var second_u := first_u + (0.38 if first_u<0.5 else -0.38)*step/53.0
+		foreground.draw_polygon(PackedVector2Array([a-Vector2(0,4.0),b-Vector2(0,4.0),b+Vector2(0,4.0),a+Vector2(0,4.0)]),
+			PackedColorArray([Color("b79b74")]),PackedVector2Array([
+				Vector2(first_u,0.40),Vector2(second_u,0.40),Vector2(second_u,0.52),Vector2(first_u,0.52)]),ROOT_SWEEP)
+		passed += step
+	var advance := 1.0
+	if state == State.SWEEP_WARNING:
+		advance = smoothstep(0.65, 1.0, state_seconds / _warning_time())
+	# Lo que se ve levantarse es la misma cabeza de 24×31 que hace contacto
+	# al volver. El resto de la raíz sólo recorre la superficie bajo la tierra.
+	var h := lerpf(7.0, 37.0, advance)
+	var towards := _direction
+	foreground.draw_set_transform(tip, 0, Vector2(towards, 1))
+	var scale_by := 0.162
+	foreground.draw_texture_rect(FORK_BRACE,
+			Rect2(-60, -h, FORK_BRACE.get_width()*scale_by, FORK_BRACE.get_height()*scale_by), false)
+	foreground.draw_set_transform(Vector2.ZERO)
+	if not reduced_motion:
+		PAINT.stamp(foreground, PAINT.DUST, tip + Vector2(-towards * 16, -3), 29, Color(0.9,0.84,0.69,0.76))

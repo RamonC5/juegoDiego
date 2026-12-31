@@ -70,8 +70,18 @@ func _physics_process(delta: float) -> void:
 		return
 	# Cerca de Diego y en una ventana segura, sin seguirlo ni desaparecer
 	# frente a él; no hace falta saltar desde el borde de un abismo.
-	var offset := 58.0 if hero.global_position.x < 640.0 else -58.0
-	global_position = hero.global_position + Vector2(offset, -62)
+	var anchor: Variant = get_parent().get("v3_rescue_position")
+	if anchor is Vector2:
+		# La ayuda aparece sobre el apoyo estable declarado por esta
+		# arena, no sobre un foso, una plataforma móvil o el labio.
+		var at: Vector2 = anchor + Vector2(0,-62)
+		var actor: Node2D = boss.get("actor")
+		if is_instance_valid(actor) and actor.global_position.distance_to(at) < 105.0:
+			return
+		global_position = at
+	else:
+		var offset := 58.0 if hero.global_position.x < 640.0 else -58.0
+		global_position = hero.global_position + Vector2(offset,-62)
 	_age = 0.0
 	_present = true
 	show()

@@ -50,8 +50,8 @@ func _unload() -> void:
 
 func _coral() -> void:
 	var arena := stage as CoralBossStage
-	check(hero.swim_water == null and arena.boss.breakwaters.size()==2 and arena.pool.surface_landings.size()==4,
-		"Corazán conserva sus cuatro cornisas y dos rompientes físicas")
+	check(hero.swim_water == null and arena.boss.breakwaters.size()==2 and arena.pool==null and arena.dive_waters.is_empty() and arena.LANDINGS.size()==2,
+		"Corazán tiene dos norayes físicos, rescate a ambos lados y ninguna piscina")
 	check(await preload("res://tools/tests/corazan_reef_probes_v2.gd").refuge(self,arena,hero),
 		"La pinza avisada encalla en la roca; la perla queda al alcance sin girar bombas")
 

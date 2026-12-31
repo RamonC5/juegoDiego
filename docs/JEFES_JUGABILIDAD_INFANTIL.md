@@ -93,3 +93,7 @@ Las rutas rápidas conocidas de W6–8 son más cortas que los tiempos orientati
 - Nueva revisión aprobada por la petición de Ramón a las 09:40 CET del 31/12: [Actuación natural y arsenal temático](specs/gameplay/jefes-infantiles-v2-actuacion-arsenal.md), desde el candidato `dc6171a`, versión 0.46.1. No fusionar.
 
 **No fusionar a main ni develop antes de que Ramón juegue la versión y lo autorice.**
+
+### Revisión V3 (0.46.2) · después de la prueba de Ramón
+
+Se mantiene lo aceptado en V2 y se añade dificultad espacial: caídas recuperables por ambos laterales, refuerzos que se pueden pisar o eludir y ataques encadenados con salidas justas. El único cambio de modalidad obligatoria es el combate **terrestre** de Corazán; la campaña submarina queda intacta. [Especificación V3](specs/gameplay/jefes-infantiles-v3-reto-arenas.md) · [comprobaciones, 24 variantes y capturas](pruebas/jefes-infantiles-v3/RESULTADOS.md). El proyecto sigue en PR candidata sin fusionar; la valoración personal y los dispositivos físicos continúan pendientes.

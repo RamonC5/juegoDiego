@@ -52,7 +52,7 @@ func _bench() -> void:
 		if image==null or image.is_empty() or image.save_png(output.path_join(stage_name+".png"))!=OK:
 			problems+=1
 			push_error("No se pudo guardar "+world)
-		results.append({"id":stage_name,"n":frames.size(),"mean_fps":snappedf(1000000.0*frames.size()/(previous-start),.01),"p50_ms":snappedf(frames[roundi((frames.size()-1)*.5)],.01),"p95_ms":snappedf(frames[ceili((frames.size()-1)*.95)],.01),"worst_ms":snappedf(frames.back(),.01),"width":root.size.x,"height":root.size.y})
+		results.append({"id":stage_name,"n":frames.size(),"mean_fps":snappedf(1000000.0*frames.size()/(previous-start),.01),"p50_ms":snappedf(frames[roundi((frames.size()-1)*.5)],.01),"p95_ms":snappedf(frames[ceili((frames.size()-1)*.95)],.01),"worst_ms":snappedf(frames.back(),.01),"width":root.size.x,"height":root.size.y,"static_memory_bytes":int(Performance.get_monitor(Performance.MEMORY_STATIC)),"static_peak_bytes":int(Performance.get_monitor(Performance.MEMORY_STATIC_MAX)),"video_memory_bytes":int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED))})
 		print("RENDER SAMPLE ",JSON.stringify(results.back()))
 		stage.process_mode=Node.PROCESS_MODE_DISABLED
 		paused=false

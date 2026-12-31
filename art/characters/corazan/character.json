@@ -61,8 +61,8 @@
   },
   "integration_status": "godot_checked",
   "motion": {
-    "technique": "Sprite2D con recortes y pivotes, mezcla de poses, campana sincronizada con los dos golpes.",
-    "rig": "game/features/bosses/corazan_visual.gd",
-    "recipe": "Onda de reposo de 3,2 rad/s y apoyos con 1,35 rad de desfase; muñeca gira en contrafase de hombro. Movimiento reducido conserva los avisos."
+    "technique": "Atlas RGBA de cuatro poses, malla articulada y cuatro grupos de patas laterales alternas, con empuje y recogida según desplazamiento sobre tierra.",
+    "rig": "game/features/bosses/guardian_atlas_rig.gd",
+    "recipe": "El pie permanece apoyado el 67 % del ciclo de su grupo. La pinza compromete el sentido tras el aviso; la joya sigue la pose al atascarse en una cara sólida. Movimiento reducido no elimina señales ni contraataques."
   }
 }

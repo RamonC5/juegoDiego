@@ -60,9 +60,9 @@ func _root_seam() -> void:
 
 
 func _wake() -> void:
-	# El tren de burbujas sustituye la contracorriente invisible de V9.
+	# Contrato actual: la pinza anuncia dirección y un salto real deja atrás el carril.
 	check(await preload("res://tools/tests/corazan_reef_probes_v2.gd").surf(self,stage as CoralBossStage,hero),
-		"Corriente navegable real; salir de la franja permite alcanzar la perla sin daño")
+		"Sobre arena firme el aviso precede la carrera; un salto permite esquivar la pinza")
 
 
 func _both_reflectors() -> void:

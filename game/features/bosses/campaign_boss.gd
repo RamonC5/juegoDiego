@@ -236,7 +236,7 @@ func _physics_process(delta: float) -> void:
 				_shot_retry = true
 				_retry_shot()
 		State.HURT:
-			if elapsed >= 0.85:
+			if elapsed >= 0.85 and not has_meta(&"guardian_summoning_v3"):
 				if health <= 0:
 					_begin_defeat()
 				else:
@@ -291,3 +291,15 @@ func attack_boxes() -> Array[Rect2]:
 
 func travel_end_x() -> float:
 	return 154.0
+
+
+
+## Una caída lateral no borra los segmentos ya ganados; la próxima
+## amenaza empieza con un aviso completo desde una posición estable.
+func v3_resume_after_fall() -> void:
+	if health <= 0 or state in [State.WAITING,State.INTRO,State.DEFEATED]:
+		return
+	if state == State.HURT:
+		phase = maximum_health - health + 1
+	_miss()
+	_retry_shot()

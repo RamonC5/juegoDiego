@@ -15,7 +15,11 @@ REGRESSIONS=[
     ('test_tuti_story','RESCATE DE TUTI'),('test_guardian_touch_readability','LECTURA TÁCTIL GUARDIANES'),
     ('test_hud_guardian_infantil','HUD INFANTIL'),('test_guardian_retry_heart','AYUDA INFANTIL'),
     ('test_guardian_arsenal_ui','ARSENAL UI'),('test_guardian_stride','ZANCADA'),
-    ('test_enemy_motion','RESULTADO ANIMACIÓN'),('test_arsenal_tematico','ARSENAL TEMÁTICO')]
+    ('test_enemy_motion','RESULTADO ANIMACIÓN'),('test_arsenal_tematico','ARSENAL TEMÁTICO'),
+    ('test_guardian_outer_edges_v3','BORDES V3'),('test_guardian_refuerzos_v3','REFUERZOS V3'),
+    ('test_nudor_reto_v3','NUDOR BORDES V3'),('test_corazan_conchas_v3','CORAZÁN CONCHAS V3'),
+    ('test_early_guardian_routes_v3','RUTAS V3 W3-W5'),('test_reto_tardios_v3','RETO TARDÍO V3'),
+    ('test_reto_tardios_lanzamiento_v3','LANZAMIENTO TARDÍO V3')]
 
 
 
@@ -35,9 +39,10 @@ def run(engine,rate,output,pack,suites):
             else: cmd+=['--path',str(ROOT)]
             cmd+=['--script',str(ROOT/'tools/tests'/f'{name}.gd'),'--']
             if name=='test_corazan_infantil_v2': cmd+=[f'--hz={rate}']+(['--dos-pulgares'] if rate==30 else [])
-            if name=='test_infantil_345' and rate==30: cmd+=['--physics30','--compact','--mirror']
+            if name=='test_corazan_conchas_v3': cmd+=[f'--hz={rate}']
+            if name in ('test_infantil_345','test_early_guardian_routes_v3') and rate==30: cmd+=['--physics30','--compact','--mirror']
             if name=='test_jefes_infantiles_678' and rate==30: cmd+=['--compact']
-            if name in ('test_jefes_infantiles_678','test_jefes_infantiles_integracion','test_tuti_story','test_arsenal_tematico'): cmd+=[f'--ticks={rate}']
+            if name in ('test_jefes_infantiles_678','test_jefes_infantiles_integracion','test_tuti_story','test_arsenal_tematico','test_guardian_outer_edges_v3','test_guardian_refuerzos_v3','test_reto_tardios_v3','test_reto_tardios_lanzamiento_v3'): cmd+=[f'--ticks={rate}']
             print(' '.join(cmd),flush=True)
             log=output/f'{name}-{rate}Hz.log'
             with log.open('wb') as f: result=subprocess.run(cmd,cwd=cwd,env=env,stdout=f,stderr=subprocess.STDOUT,timeout=420)

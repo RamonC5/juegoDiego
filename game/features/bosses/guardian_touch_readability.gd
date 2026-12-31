@@ -12,6 +12,14 @@ static func present(touch: HeroTouchControls, guardian: Node2D, hero: DiegoPlaye
 		# La cota del pigmento real excluye el margen transparente del atlas.
 		var bounds: Rect2 = actor.call("visual_bounds_local")
 		areas.append((canvas_to_touch * actor.get_global_transform_with_canvas() * bounds).grow(6.0))
+	# Los refuerzos comparten la lectura táctil del guardián: el relleno
+	# del botón se atenúa si se superpone, pero sus gestos no cambian.
+	var director := hero.get_parent().get_node_or_null("GuardianReinforcements")
+	if is_instance_valid(director):
+		var helper: Node2D = director.get("active")
+		if is_instance_valid(helper) and helper.is_visible_in_tree():
+			var rect := Rect2(-38,-73,76,80)
+			areas.append((canvas_to_touch * helper.get_global_transform_with_canvas() * rect).grow(4.0))
 	if is_instance_valid(hero.body_collision):
 		var shape := hero.body_collision.shape as CapsuleShape2D
 		if shape:

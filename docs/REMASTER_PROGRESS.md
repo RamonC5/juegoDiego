@@ -265,3 +265,7 @@ Rama candidata `codex/jefes-infantiles-v2` desde main `260b028a5e0498e49d005e308
 ## 31/12 · Guardianes 0.46.1: locomoción anatómica y objetos propios
 
 Ocho guardianes articulados por anatomía, respetando su actuación especial previa. 32 objetos originales distribuidos por bioma con arte, miniatura y física coherentes; [continuidad y verificación](REMASTER_JEFES_PROGRESS.md#0461--actuación-anatómica-y-arsenal-por-bioma), [spec](specs/gameplay/jefes-infantiles-v2-actuacion-arsenal.md). Candidata sin fusionar; la valoración personal y el rendimiento en teléfono físico siguen pendientes.
+
+## 31/12 · Guardianes 0.46.2: reto de arenas V3
+
+Continuidad sobre la candidata #500, con [spec V3](specs/gameplay/jefes-infantiles-v3-reto-arenas.md) publicada en main por separado. Arena seca para Corazán, ambos labios de las ocho arenas abiertos físicamente, repisas de salvamento propias, refuerzos originales pisables y combinaciones espaciales de los tres grados. El mapa, las 24 aventuras, colección, controles y narrativa conservan sus contratos. [Pruebas y estado verificable](pruebas/jefes-infantiles-v3/RESULTADOS.md). Pendiente la decisión de Ramón sobre la fusión de la rama candidata.

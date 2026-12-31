@@ -27,6 +27,11 @@ var _sky_rescue := false
 var _sky_rescue_goal := 0.0
 var _sky_rescue_risen := false
 var ring_contact := RING
+# Transporte horizontal real: desplazamiento por contacto con aire, no un
+# empujón de daño. El retorno exterior solo nace al saltar de UNA repisa.
+var _return_side := 0.0
+var _return_time := 0.0
+var _gust_crossed := 0.0
 
 
 func prepare_arena(arena: CampaignStage) -> void:
@@ -42,7 +47,7 @@ func prepare_arena(arena: CampaignStage) -> void:
 			# roca convexa pintada de las aventuras del séptimo mundo.
 			for node in arena.get_children():
 				var tile := node as ForestPlatform
-				if tile != null and tile.visible and tile.is_ground and Rect2(tile.position, tile.dimensions) in arena.DEFINITION.ground_sections:
+				if tile != null and tile.visible and tile.is_ground and (Rect2(tile.position, tile.dimensions) in arena.DEFINITION.ground_sections or Rect2(tile.position, tile.dimensions) in TERRAIN.SKY_DECKS):
 					arena.remove_child(tile)
 					tile.queue_free()
 		terrain = TERRAIN.new()
@@ -87,6 +92,9 @@ func _reset_lift() -> void:
 	caught = false
 	grab_y = RING.y
 	ring_contact = RING
+	_return_side = 0.0
+	_return_time = 0.0
+	_gust_crossed = 0.0
 	_sky_rescue = false
 	_sky_rescue_risen = false
 
@@ -107,6 +115,7 @@ func _start_child_round(retry: bool) -> void:
 	trapping = false
 	struck = false
 	avoided = false
+	_gust_crossed = 0.0
 	_basket_catch = false
 	_tail_in_basket = false
 	_charged = false
@@ -152,7 +161,7 @@ func _start_child_round(retry: bool) -> void:
 		task = "gust"
 		attack = "wave"
 		_wave_dir = -1.0 if _landing.x < 665.0 else 1.0
-		_wave_origin_x = clampf(_landing.x-_wave_dir*310.0,66.0,1214.0)
+		_wave_origin_x = clampf(_landing.x-_wave_dir*310.0,96.0,1184.0)
 		traveling_x = _wave_origin_x
 	secondary = attack == "wave"
 	_enter(State.WARNING)
@@ -218,8 +227,10 @@ func _step(delta: float) -> void:
 	elements.tick(delta)
 	if is_instance_valid(terrain):
 		terrain.advance(delta)
-	if _art_id == "alisol" and _recover_sky_fall(delta):
-		return
+	if _art_id == "alisol":
+		if _recover_sky_fall(delta):
+			return
+		_edge_return_wind(delta)
 	if _art_id=="alisol" and can_ride_wind():
 		var hand:Vector2 = hero.hand.global_position
 		if not passed and hand.distance_to(CROSSING)<67.0:
@@ -268,7 +279,10 @@ func _step(delta: float) -> void:
 		return
 	if task == "gust":
 		traveling_x = _wave_origin_x + elapsed*_wave_dir*245.0/assistance()
-		_damage()
+		if adventure_tier >= 3:
+			_crosswind(delta)
+		else:
+			_damage()
 		if elapsed >= 2.45*assistance():
 			_start_child_round(true)
 	elif task == "mud_wave":
@@ -277,6 +291,48 @@ func _step(delta: float) -> void:
 		_swamp_strike()
 	elif _art_id == "alisol":
 		_dive()
+
+
+func _crosswind(delta: float) -> void:
+	# La ráfaga no roba salud: el desafío es conservar la trayectoria.
+	# move_and_collide respeta roca, techo y cuerpo de verdad en ambos Hz.
+	if hero.is_on_floor() or hero.dead or hero.celebrating or _sky_rescue:
+		return
+	if hero.position.x < 104.0 or hero.position.x > 1176.0:
+		return # tramo de frenado y aterrizaje exterior siempre libres
+	var regions := attack_boxes()
+	if regions.is_empty() or not _capsule_hits_box(regions[0]):
+		return
+	var before := hero.position.x
+	var opposed := maxf(0.0, -hero.controls.horizontal() * _wave_dir)
+	var drift := _wave_dir * lerpf(124.0, 40.0, opposed) / assistance()
+	hero.move_and_collide(Vector2(drift * delta, 0.0))
+	_gust_crossed += absf(hero.position.x - before)
+
+
+func _edge_return_wind(delta: float) -> void:
+	# Se activa únicamente tras apoyar los pies en una isla inferior Y
+	# saltar hacia dentro. Soltar/invertir el mando corta la corriente.
+	if state in [State.INTRO, State.WAITING, State.DEFEATED] or hero.dead or hero.celebrating:
+		_return_side = 0.0
+		_return_time = 0.0
+		return
+	var p := hero.position
+	if hero.is_on_floor():
+		_return_side = 0.0
+		if absf(p.y - 684.0) < 4.0:
+			if p.x >= -108 and p.x <= 4: _return_side = 1.0
+			elif p.x >= 1276 and p.x <= 1388: _return_side = -1.0
+		_return_time = 0.34 if _return_side != 0.0 else 0.0
+		return
+	if is_zero_approx(_return_side) or _return_time <= 0.0:
+		return
+	if hero.velocity.y > -20.0 or hero.controls.horizontal() * _return_side < 0.18 or p.y > 684.0:
+		_return_time = 0.0
+		return
+	var exposure := _return_time / 0.34
+	hero.move_and_collide(Vector2(_return_side * 95.0 * exposure * delta, 0.0))
+	_return_time = maxf(0.0, _return_time - delta)
 
 
 func _swamp_wave() -> void:
@@ -466,7 +522,10 @@ func attack_boxes() -> Array[Rect2]:
 
 func _draw() -> void:
 	if state == State.WARNING:
-		FX.child_footprints(self,attack_boxes(),clampf(elapsed/warning_seconds(),0.0,1.0))
+		# La señal de ráfaga es la manga de tela que cambia de sentido
+		# sobre los mástiles reales; no una marca flotante de aterrizaje.
+		if task != "gust":
+			FX.child_footprints(self,attack_boxes(),clampf(elapsed/warning_seconds(),0.0,1.0))
 	elif state == State.ATTACK:
 		if _art_id == "manglon" and task != "mud_wave":
 			FX.tail_contact(self,_tail_current,elapsed)

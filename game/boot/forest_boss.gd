@@ -55,9 +55,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _update_camera(_delta: float) -> void:
-	_camera.position = Vector2(640, 360)
-	var size := get_viewport_rect().size
-	_camera.zoom = Vector2.ONE * minf(size.x / 1280.0, minf(size.y / 720.0, 1.0))
+	_frame_guardian_v3()
 
 
 func _open_menu(title: String, allow_resume: bool = true) -> void:

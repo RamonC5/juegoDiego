@@ -1,66 +1,59 @@
 extends RefCounted
-## Escenarios independientes; solo la colocación inicial se aísla. Nada
-## adelanta la máquina de estados ni modifica vida/invulnerabilidad.
-const S := CorazanBoss.State
-
-static func swim_to(hero: DiegoPlayer, goal: Vector2) -> void:
-	hero.controls.set_virtual_swim_direction(((goal-hero.position)/22.0).limit_length())
-
-static func approach(test: SceneTree, arena: CoralBossStage, hero: DiegoPlayer) -> void:
-	for tick in Engine.physics_ticks_per_second*4:
-		if hero.swim_water == arena.pool: return
-		hero.controls.set_virtual_axis(clampf((393.0-hero.position.x)/17.0,-1.0,1.0))
-		await test.step(1)
-	hero.controls.set_virtual_axis(0)
+## Nombre histórico compartido por los ensayos de guardianes. Aíslan el
+## punto de partida, nunca fuerzan el estado ni invocan receptores de daño.
+const S:=CorazanBoss.State
 
 static func surf(test: SceneTree, arena: CoralBossStage, hero: DiegoPlayer) -> bool:
-	var boss := arena.boss
-	await approach(test,arena,hero)
-	hero.controls.set_virtual_axis(0)
-	var got_current := false
-	var warned := false
-	var lane := Rect2()
-	var safe_depth := false
-	var drift := 0.0
-	for tick in Engine.physics_ticks_per_second*16:
-		if boss.state == S.SUCTION:
-			got_current = got_current or absf(arena.pool.current_at(508.0,720.0)) >= 40.0
-			drift += 1.0/Engine.physics_ticks_per_second
-		if boss.state == S.CLAW_WARNING:
-			warned = true
-			lane = boss.warning_bounds()
-		swim_to(hero,Vector2(641,492))
-		if boss.state == S.CLAW:
-			safe_depth = safe_depth or (not lane.has_point(hero._swim_combat_shoulder()) and hero.swim_water == arena.pool)
-		if boss.state == S.OPEN: break
+	var b:=arena.boss
+	var hp:=hero.health
+	var warning:=false
+	var jumped:=false
+	var air:=false
+	for tick in Engine.physics_ticks_per_second*19:
+		if b.state==S.CLAW_WARNING: warning=true
+		if b.state==S.CLAW and (hero.position.x-b.claw_tip().x)*b._heading<124 and not jumped:
+			hero.controls.request_tap_jump()
+			jumped=true
+		if jumped and hero.position.y<arena.FLOOR_Y-45: air=true
+		if b.state==S.OPEN:
+			return b.caught_on_bollard and air and warning and hero.health==hp and hero.swim_water==null
 		await test.step(1)
-	return got_current and drift >= 2.0 and warned and safe_depth and hero.health==hero.maximum_health and boss.state==S.OPEN
+	return false
 
 static func refuge(test: SceneTree, arena: CoralBossStage, hero: DiegoPlayer) -> bool:
-	var boss := arena.boss
-	# Posición tras la roca izquierda para aislar cobertura. En batallas
-	# V2 el primer aviso es siempre pinza, la ola aparece después de acertar.
-	hero.respawn(Vector2(268,593))
-	var hp := hero.health
-	var observed := false
-	for tick in Engine.physics_ticks_per_second*18:
-		swim_to(hero,Vector2(268,593))
-		if boss.state == S.CLAW_WARNING: observed = true
-		if boss.state == S.OPEN: break
+	var b:=arena.boss
+	hero.respawn(Vector2(205,arena.TERRACES[0].position.y-1))
+	var hp:=hero.health
+	var observed:=false
+	for tick in Engine.physics_ticks_per_second*19:
+		if b.state==S.CLAW_WARNING: observed=true
+		if b.state==S.OPEN: break
 		await test.step(1)
-	return boss.state==S.OPEN and observed and not boss._surface_attack and not boss.valve_latched and hero.health==hp and hero.swim_water==arena.pool and boss.pearl_position().x>=arena.BREAKWATERS[0].end.x
+	return b.state==S.OPEN and observed and b.caught_on_bollard and b.last_bollard==0 and not b.valve_latched and b.health==b.maximum_health and hero.health==hp and hero.swim_water==null and b.pearl_position().x>arena.BREAKWATERS[0].end.x
 
 static func harm(test: SceneTree, arena: CoralBossStage, hero: DiegoPlayer) -> bool:
-	var boss := arena.boss
-	hero.respawn(Vector2(653,591))
-	var old := hero.health
-	var real := false
-	var safety := false
+	var b:=arena.boss
+	hero.respawn(Vector2(652,arena.FLOOR_Y-2))
+	var hp:=hero.health
+	var on_claw:=false
+	var safety:=false
 	for tick in Engine.physics_ticks_per_second*17:
-		swim_to(hero,Vector2(653,591))
-		if hero.health<old and boss.state==S.CLAW:
-			real=true
+		if hero.health<hp and b.state==S.CLAW:
+			on_claw=true
 			safety=safety or hero.invulnerability>=1.45
-		if boss.state == S.OPEN: break
+		if b.state==S.OPEN: break
 		await test.step(1)
-	return real and safety and hero.health==old-1 and boss.health==boss.maximum_health
+	return on_claw and safety and hero.health==hp-1 and b.health==b.maximum_health and hero.swim_water==null
+
+static func without_bollards(test: SceneTree, arena: CoralBossStage, hero: DiegoPlayer) -> bool:
+	for body in arena.get_children():
+		if body is ForestPlatform and body.has_meta(&"coral_bollard"): body.collision_layer=0
+	hero.respawn(Vector2(122,arena.FLOOR_Y-2))
+	var attacks:=0
+	var last:=arena.boss.state
+	for tick in Engine.physics_ticks_per_second*22:
+		if arena.boss.state==S.OPEN or arena.boss.caught_on_bollard: return false
+		if arena.boss.state==S.CLAW and last!=S.CLAW: attacks+=1
+		last=arena.boss.state
+		await test.step(1)
+	return attacks>=2 and arena.boss.health==arena.boss.maximum_health and hero.swim_water==null

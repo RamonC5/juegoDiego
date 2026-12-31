@@ -6,7 +6,7 @@ const CELL := 144
 const NAMES := ["Nudor", "Corazán", "Escaral", "Ventisquín", "Amatista", "Manglón", "Alisol", "Calderón"]
 const HELP := [
 	"Apártate de la embestida. Cuando Nudor se quede atascado, alcanza la bellota expuesta.",
-	"Esquiva la pinza. Cuando se enganche al arrecife, nada hacia la perla y pulsa Salto, o lánzale un objeto.",
+	"Lleva la pinza hacia un noray. Cuando se atasque, salta sobre la perla o lánzale una concha.",
 	"Mira dónde tiembla la arena. Esquiva a Escaral y alcanza su cierre cuando asome.",
 	"Deja pasar a Ventisquín en el hielo. Cuando choque, aprovecha la hebilla descubierta.",
 	"Esquiva el pulso del cristal. Cuando Amatista pierda el equilibrio, alcanza su gema.",

@@ -101,6 +101,23 @@ func _include(key: String, value: int) -> bool:
 
 
 func _drive(world: int) -> void:
+	# Con V3 el patinador puede llamar a Bolín mientras se recupera.
+	# Atravesar a ciegas el carril del ayudante era un guion de V2, no una
+	# prueba de esquiva. Esperar la pasada o saltar si ya viene hacia Diego.
+	var director = main.get("_guardian_reforcements_v3")
+	if is_instance_valid(director) and rival.state==S.HURT and director.phase in [1,2,3]:
+		_direction(0)
+		var helper=director.active
+		if held:
+			hold_frames-=1
+			if hold_frames<=0:
+				_button(&"jump",false)
+				held=false
+		elif is_instance_valid(helper) and helper.can_hurt and hero.is_on_floor() and absf(hero.position.x-helper.position.x)<116.0:
+			_button(&"jump",true)
+			held=true
+			hold_frames=ceili(.30*hz)
+		return
 	var target := hero.position.x
 	var want_jump := false
 	match rival.state:

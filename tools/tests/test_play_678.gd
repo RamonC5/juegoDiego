@@ -108,6 +108,25 @@ func drive(w: int,wait_opening: bool = false) -> void:
 		jump=absf(p.x-goal)<82.0
 	elif s==CampaignBoss.State.OPEN:
 		goal=65.0
+	# El piloto antiguo permanecía para siempre en x65. La última fragua
+	# ahora cambia de ribera: elegir la que se acaba de ver y saltar los
+	# cauces reales, usando los mismos mandos que el jugador.
+	if w == 8 and (boss.adventure_tier == 3 or p.x >= 299.0 or boss._landing.x > 636.0):
+		if s in [CampaignBoss.State.WARNING, CampaignBoss.State.ATTACK]:
+			goal = (92.0 if boss._landing.x >= 156.0 else 249.0) if boss._landing.x < 495.0 else (743.0 if boss._landing.x > 866.0 else 973.0)
+			jump = false
+			# Subir al estribo (o usar el tablero) antes de cruzar el hueco.
+			if s == CampaignBoss.State.ATTACK and boss.task == "wave":
+				var distance: float = absf(p.x - boss._landing.x) - maxf(0.0, boss.elapsed - 0.25) * 236.0 / boss.assistance()
+				jump = distance > -25.0 and distance < 112.0
+		elif s == CampaignBoss.State.HURT or s == CampaignBoss.State.DEFEATED:
+			goal = 134.0 if p.x < 495.0 else 920.0
+		if absf(p.x - goal) > 40.0:
+			var moving_right := goal > p.x
+			var far_bank := goal >= 640.0 if moving_right else goal <= 300.0
+			var at_pits := p.x > (235.0 if moving_right else 300.0) and p.x < (638.0 if moving_right else 711.0)
+			if far_bank and at_pits:
+				jump = hero.is_on_floor() or hero.velocity.y < -15.0
 	var dx:=goal-p.x
 	if dx>=-6.0: press("left",false)
 	if dx<=6.0: press("right",false)

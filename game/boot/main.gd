@@ -8,6 +8,21 @@ const GATE_GUIDE := preload("res://game/features/levels/keys/exit_gate_guide.gd"
 const GUARDIAN_ADVENTURE := preload("res://game/features/bosses/guardian_adventure.gd")
 const GUARDIAN_RETRY_HEART := preload("res://game/features/bosses/guardian_retry_heart.gd")
 const GUARDIAN_TOUCH := preload("res://game/features/bosses/guardian_touch_readability.gd")
+const GUARDIAN_REINFORCEMENTS_V3 := preload("res://game/features/bosses/guardian_reforcements.gd")
+const GUARDIAN_ARENA_V3 := preload("res://game/features/bosses/guardian_arena_v3.gd")
+const V3_SPAWNS := {
+	"world_01": [Vector2(206,600),Vector2(580,600),Vector2(960,600),Vector2(1060,600)],
+	"world_02": [Vector2(218,554),Vector2(1178,554),Vector2(588,600),Vector2(952,600)],
+	"world_03": [Vector2(258,600),Vector2(398,600),Vector2(610,600),Vector2(897,600)],
+	"world_04": [Vector2(258,600),Vector2(360,600),Vector2(580,630),Vector2(897,600)],
+	"world_05": [Vector2(258,600),Vector2(360,600),Vector2(687,600),Vector2(897,600)],
+	"world_06": [Vector2(115,600),Vector2(270,600),Vector2(855,600),Vector2(915,600),Vector2(1010,600)],
+	"world_07": [Vector2(180,600),Vector2(500,600),Vector2(900,600),Vector2(1020,600),Vector2(1130,600)],
+	"world_08": [Vector2(120,600),Vector2(398,600),Vector2(905,600),Vector2(1020,600),Vector2(1130,600)]
+}
+var _guardian_edges_v3: Node
+var _guardian_reforcements_v3: Node
+
 const EXIT_GATE_CAMERA := preload("res://game/features/levels/keys/exit_gate_camera.gd")
 const JOURNEY_MODEL := preload("res://game/features/levels/journey_progress_model.gd")
 const JOURNEY_HUD := preload("res://game/ui/hud/journey_progress_hud.gd")
@@ -115,6 +130,8 @@ func _ready() -> void:
 	else:
 		GUARDIAN_ADVENTURE.clear(get_tree())
 	stage.start(player)
+	if level_definition.level_id.ends_with("_boss"):
+		_install_guardian_v3()
 	if OS.has_feature("android") and OS.is_debug_build() and level_definition.level_id.ends_with("_boss"):
 		var guardian: Node = stage.get("boss")
 		if is_instance_valid(guardian):
@@ -230,6 +247,28 @@ func _process(delta: float) -> void:
 func _apply_settings() -> void:
 	super._apply_settings()
 	backdrop.reduced_motion = settings.menu_reduced_motion
+
+
+
+func _install_guardian_v3() -> void:
+	var rival: Node = stage.get("boss")
+	_guardian_reforcements_v3 = GUARDIAN_REINFORCEMENTS_V3.new()
+	_guardian_reforcements_v3.name = "GuardianReinforcements"
+	stage.add_child(_guardian_reforcements_v3)
+	_guardian_reforcements_v3.setup(stage,rival,player,level_definition.world_id,V3_SPAWNS[level_definition.world_id])
+	_guardian_edges_v3 = GUARDIAN_ARENA_V3.new()
+	_guardian_edges_v3.name = "GuardianEdgesV3"
+	stage.add_child(_guardian_edges_v3)
+	_guardian_edges_v3.setup(stage,rival,player,_guardian_reforcements_v3)
+
+
+func _frame_guardian_v3() -> void:
+	if not is_instance_valid(_camera):
+		return
+	var edge_lips: Variant = stage.get("v3_lips")
+	if not edge_lips is Vector2:
+		edge_lips = Vector2(24,1256)
+	GUARDIAN_ARENA_V3.frame(_camera,get_viewport_rect().size,edge_lips)
 
 
 func _update_camera(delta: float) -> void:

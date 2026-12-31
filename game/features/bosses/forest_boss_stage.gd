@@ -5,6 +5,16 @@ extends ForestStage
 const FAMILY_NUDOR := preload("res://game/features/bosses/nudor_infantil.gd")
 var boss: FAMILY_NUDOR
 var spring_branch: ForestSpringBranch
+var middle_branch: ForestSpringBranch
+var rescue_vines: Array[ForestSwingingVine] = []
+# Mundo, no coordenadas de pantalla. El controlador compartido sólo cobra
+# debajo de las horquetas; nunca limita el movimiento horizontal.
+var v3_lips := Vector2(24, 1312)
+var v3_rescue_position := Vector2(655, 598)
+const LEDGE_DEPTH := 684.0
+const LEDGE_WIDTH := 96.0
+const BLUFF := preload("res://game/features/bosses/nudor_bluff.gd")
+const FORK := preload("res://game/features/bosses/nudor_fork.gd")
 var exit_bough := Sprite2D.new()
 const BOUGH_CLOSED := 1.07
 const BOUGH_OPEN := -0.22
@@ -14,10 +24,22 @@ const LIFT_BRANCH := preload("res://game/assets/textures/environments/bosque_esm
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	respawn_position = DEFINITION.spawn
-	for section in DEFINITION.ground_sections:
-		_add_platform(section, true)
-	for x in [-40.0, DEFINITION.width + 40.0]:
-		_add_platform(Rect2(x - 40, -600, 80, 2000), true, false)
+	# Macizo finito: la cara lateral termina en el labio, no en una pared
+	# transparente de dos kilómetros. El relieve anterior de las aventuras
+	# sigue intacto: estos tres sólidos son exclusivos del claro del guardián.
+	var bluff := BLUFF.new()
+	bluff.name = "CorteDeRocaYRaices"
+	bluff.position = Vector2(v3_lips.x, 600)
+	bluff.width = v3_lips.y - v3_lips.x
+	add_child(bluff)
+	for side: int in [-1, 1]:
+		var fork := FORK.new()
+		fork.name = "HorquetaIzquierda" if side < 0 else "HorquetaDerecha"
+		fork.side = side
+		fork.width = LEDGE_WIDTH
+		fork.position = Vector2(v3_lips.x - 80 if side < 0 else v3_lips.y + 80, LEDGE_DEPTH)
+		add_child(fork)
+		rescue_vines.append(fork.vine)
 	# El mismo raster ambiental del recorrido, sin portones ni llaves de otro intento.
 	for x in [90.0, 310.0, 790.0, 1200.0]:
 		_prop(1, Vector2(x, 610), 120, -4)
@@ -51,9 +73,28 @@ func _ready() -> void:
 	var branch := ForestSpringBranch.new()
 	branch.name = "NudorSweepBranch"
 	branch.stage = self
+	branch.illustrated_limb = true
 	branch.position = Vector2(193.0, 504.0)
 	add_child(branch)
 	spring_branch = branch
+	# La segunda horquilla da la vuelta al atajo por encima y permite que
+	# la raíz vuelva por debajo. Existe antes de la invocación, nunca aparece
+	# ya debajo de Diego. El contrafuerte sigue enterrado al flexionar.
+	var support := Sprite2D.new()
+	support.texture = FORK.BRACE
+	support.name = "ContrafuerteDelDosel"
+	support.centered = false
+	support.position = Vector2(733, 489)
+	support.scale = Vector2.ONE * 0.365
+	support.z_index = -2
+	add_child(support)
+	middle_branch = ForestSpringBranch.new()
+	middle_branch.name = "DesvioSobreLaRaiz"
+	middle_branch.stage = self
+	middle_branch.position = Vector2(795, 506)
+	middle_branch.anchor_side = 1.0
+	middle_branch.illustrated_limb = true
+	add_child(middle_branch)
 	_build_boss_supplies(Vector2(310, 574), Vector2(760, 574), 1.6, Rect2(70, -200, 1130, 1050))
 	boss = FAMILY_NUDOR.new()
 	boss.position = Vector2(1010, 600)
@@ -69,6 +110,8 @@ func start(hero: DiegoPlayer) -> void:
 	player = hero
 	player.position = respawn_position
 	player.fall_limit_y = 980.0
+	for rope in rescue_vines:
+		if not player.swinging_vines.has(rope): player.swinging_vines.append(rope)
 	boss.hero = hero
 	boss.begin_encounter()
 	if is_instance_valid(firefly):
@@ -93,8 +136,11 @@ func respawn_player() -> void:
 	player.controls.block_current_physical()
 	player.invulnerability = 1.5
 	_reset_boss_supplies()
+	for rope in rescue_vines: rope.reset_cycle()
 	if is_instance_valid(spring_branch):
 		spring_branch.reset_motion()
+	if is_instance_valid(middle_branch):
+		middle_branch.reset_motion()
 	exit_bough.rotation = BOUGH_CLOSED
 	boss.reset_encounter()
 	boss.begin_encounter()

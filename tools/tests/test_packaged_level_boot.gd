@@ -133,8 +133,13 @@ func _run() -> void:
 					and is_instance_valid(guardian.actor.rig) and guardian.actor.sprite.texture != null,
 					"actor del guardián y atlas aprobado inicializados desde el paquete")
 				if is_instance_valid(guardian) and is_instance_valid(guardian.actor):
-					check(guardian.actor.has_method("visual_bounds_local") and guardian.actor.has_method("weak_point_local"),
-						"actuación y foco visual disponibles desde el paquete")
+					check(guardian.actor.has_method("visual_bounds_local") and guardian.actor.has_method("weak_point_local")
+						and is_instance_valid(scene._guardian_edges_v3) and is_instance_valid(scene._guardian_reforcements_v3)
+						and ResourceLoader.exists("res://game/assets/textures/characters/guardian_reinforcements_v3/world_%02d.webp" % world,"Texture2D")
+						and ResourceLoader.exists("res://game/assets/textures/characters/guardian_reinforcements_v3/boca_%02d.webp" % world,"Texture2D")
+						and ResourceLoader.exists("res://game/assets/textures/characters/guardian_reinforcements_v3/salida_%02d.webp" % world,"Texture2D")
+						and FileAccess.file_exists("res://game/assets/textures/characters/guardian_reinforcements_v3/minion_geometry.json"),
+						"actuación, bordes y recursos de refuerzo disponibles desde el paquete")
 			print("BOOT ",label," checks=",checks," failures=",failures)
 			await retire(scene)
 	print("PACKAGED BOOT: ",checks," checks, ",failures," failures")

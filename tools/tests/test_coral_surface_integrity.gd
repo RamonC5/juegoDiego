@@ -48,8 +48,18 @@ func _run() -> void:
 		for hunter in stage.hunters:
 			hunter.set_physics_process(false)
 		if stage is CoralBossStage:
-			stage.boss.set_physics_process(false)
-			await _surface(stage.pool, hero, 640.0, "Corazán")
+			# No trasladar la antigua sonda de nado al combate seco. Las seis
+			# sondas de superficie de las aventuras siguen ejecutándose abajo.
+			_check(stage.pool==null and stage.dive_waters.is_empty() and not hero.coral_combat_enabled and not hero.swim_combat_resolver.is_valid(),
+				"Corazán: sin corriente, agua activa ni receptor de brazada")
+			hero.controls.request_tap_jump()
+			var jumped:=false
+			var dry:=true
+			for i in roundi(rate*1.6):
+				await _step(1./rate)
+				jumped=jumped or hero.position.y<stage.FLOOR_Y-60
+				dry=dry and not hero.controls.swimming and hero.swim_water==null
+			_check(jumped and dry and hero.is_on_floor(),"Corazán: salto terrestre completo y vuelta a apoyo")
 		else:
 			var ocean := stage.ocean_paths[0]
 			await _surface(ocean, hero, ocean.position.x + 660.0, "2-%d mar" % n)

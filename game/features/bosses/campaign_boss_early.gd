@@ -4,20 +4,19 @@ extends CampaignBoss
 const PAINT := preload("res://game/core/components/painted_fx.gd")
 const STONE := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const GROUND := preload("res://game/features/bosses/early_guardian_ground.gd")
-const ICE_ART := preload("res://game/features/levels/biomes/ice_surface_art.gd")
+const ROUTES := preload("res://game/features/bosses/early_guardian_routes.gd")
 const MIRRORS := [Vector2(350,338),Vector2(651,300)]
 const SEAL := Vector2(518,192)
 const SUN_LEDGE := Rect2(456,518,121,34)
 const ICE_LEDGE := Rect2(403,509,164,40)
 const ICE_REGION := Rect2(361,582,328,72)
 const ECHO_REFUGES := [Rect2(390,494,61,24), Rect2(599,478,61,24)]
-const RIGHT_BANK := Rect2(689,582,184,26)
-const LEFT_BANK := Rect2(194,582,167,26)
 const ECHO_PADS := [310.0,522.0,723.0]
 
 var _hit := false
 var _props: Dictionary[String,Texture2D] = {}
 var terrain: GROUND
+var routes: ROUTES
 var _mirror_angles: Array[float] = [0.0,0.0]
 
 
@@ -25,6 +24,10 @@ func prepare_arena(arena: CampaignStage) -> void:
 	terrain = GROUND.new()
 	terrain.configure(_art_id)
 	arena.add_child(terrain)
+	routes = ROUTES.new()
+	routes.configure(_art_id,terrain)
+	arena.add_child(routes)
+	routes.select_grade(adventure_tier)
 	var names: Array
 	match _art_id:
 		"escaral":
@@ -68,6 +71,9 @@ var _echo_stop := ECHO_STOP
 
 
 func _reset_arena() -> void:
+	if is_instance_valid(routes):
+		routes.reset()
+		routes.select_grade(adventure_tier)
 	global_position = Vector2(986,600)
 	actor.position = Vector2.ZERO
 	actor.rotation = 0.0
@@ -97,6 +103,7 @@ func _phase_start() -> void:
 
 
 func _begin_pass() -> void:
+	routes.begin(_turn,_pass_index,adventure_tier,attempt>1 or misses>=2)
 	_variant = mini(adventure_tier-1, posmod(_turn-1, adventure_tier))
 	_age = 0.0
 	_crash_time = 0.0
@@ -116,6 +123,7 @@ func _begin_pass() -> void:
 			# No sepultar al jefe bajo la repisa, que es refugio de verdad.
 			if focal_x >= SUN_LEDGE.position.x-66.0 and focal_x <= SUN_LEDGE.end.x+66.0:
 				focal_x = SUN_LEDGE.position.x-76.0 if focal_x<SUN_LEDGE.get_center().x else SUN_LEDGE.end.x+76.0
+			focal_x = routes.sand_emergence(focal_x)
 			_goal_x = focal_x
 			actor.scale.x = 1.0 if focal_x <= global_position.x else -1.0
 			hint = "Apártate de la duna que se mueve. Cuando asome, salta sobre el caparazón o lanza."
@@ -129,6 +137,7 @@ func _begin_pass() -> void:
 			attack = "pillars"
 			_echo_stop = ECHO_STOP if _pass_index%2==0 else 1090.0
 			_goal_x = clampf(hero.global_position.x+245.0,702.0,964.0) if _pass_index%2==0 else clampf(hero.global_position.x-130.0,575.0,795.0)
+			if routes.crystal_landing()>0.0: _goal_x = routes.crystal_landing()
 			actor.scale.x = 1.0 if _echo_stop < _goal_x else -1.0
 			_landing_age = -1.0
 			_gem = global_position + Vector2(-18.0,-78.0)
@@ -158,6 +167,8 @@ func travel_end_x() -> float:
 
 
 func _step(delta: float) -> void:
+	if is_instance_valid(routes):
+		routes.update_surface(delta,state,elapsed/warning_seconds(),hero,_gem,not _returning,reduced_motion)
 	_crash_time = maxf(0.0,_crash_time-delta)
 	if _art_id == "ventisquin":
 		_ice_floor(delta)
@@ -243,7 +254,7 @@ func _sand_step() -> void:
 func _ice_floor(delta: float) -> void:
 	var slope := terrain.surface(hero.position.x) if is_instance_valid(terrain) else Vector2(600,0)
 	hero.ice_rink_active = hero.is_on_floor() and ICE_REGION.has_point(hero.position) \
-		and absf(hero.position.y-slope.x) <= 8.0 and not hero.celebrating
+		and absf(hero.position.y-slope.x) <= 8.0 and not routes.snow_grip(hero.position.x) and not hero.celebrating
 	if hero.ice_rink_active and slope.y*hero.velocity.x > 0.0:
 		var impulse := absf(slope.y)*hero.tuning.gravity*delta*0.68
 		var speed := absf(hero.velocity.x)
@@ -394,8 +405,6 @@ func _draw() -> void:
 				draw_line(to_local(mirror),to_local(spot),Color(1.0,0.83,0.47,0.32),3.0,true)
 				PAINT.stamp(self,PAINT.DUST,to_local(spot),88.0+12.0*sin(minf(_age,1.0)*PI))
 		"ventisquin":
-			for bank in [LEFT_BANK,RIGHT_BANK]:
-				ICE_ART.powder(self,Rect2(to_local(Vector2(bank.position.x,600)),Vector2(bank.size.x,23)))
 			for x in [ICE_LEFT-36,ICE_RIGHT+36]:
 				_prop("flag",Vector2(x,542),Vector2(55,74))
 			if state == State.WARNING:

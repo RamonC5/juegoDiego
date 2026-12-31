@@ -2,6 +2,7 @@ extends SceneTree
 ## Recorrido desde la entrada, con movimiento/saltos reales y sensor de pies.
 ## No escribe vida, estado del jefe ni posición de Diego durante una victoria.
 const SCENE := preload("res://game/boot/forest_boss.tscn")
+const BROTECAZ := preload("res://game/features/bosses/guardian_minion.gd")
 const FAMILY := preload("res://game/features/bosses/nudor_infantil.gd")
 var rate := 60
 var checks := 0
@@ -17,6 +18,9 @@ var step_n := 0
 var assert_sizes: Array[int] = []
 var emitted := 0
 var rebounds := 0
+var minion_calls := 0
+var minion_landed := 0
+var minion_avoided := 0
 var evidence := {}
 var last_jump := -999
 var storage := "user://nudor-infantil-%d-%d" % [OS.get_process_id(),Time.get_ticks_usec()]
@@ -91,6 +95,16 @@ func load_tier(tier: int) -> void:
 	assert_sizes.clear()
 	rebounds = 0
 	emitted = 0
+	minion_calls = 0
+	minion_landed = 0
+	minion_avoided = 0
+	var director: Node = main._guardian_reforcements_v3
+	if is_instance_valid(director):
+		director.call_started.connect(func(_name: String): minion_calls += 1)
+		director.call_finished.connect(func(killed: bool):
+			if killed: minion_landed+=1
+			else: minion_avoided+=1
+		)
 	boss.health_changed.connect(func(h: int,_m: int): assert_sizes.append(h))
 	boss.defeated.connect(func(): emitted += 1)
 	hero.bounced.connect(func(): rebounds += 1)
@@ -131,6 +145,21 @@ func pine_throw() -> void:
 	expect(contacted.has(boss) and pine.launch_serial == 1 and boss.health == 2, "impacto físico del arrojadizo; no se invoca daño artificial")
 	if boss.health != 2:
 		print("THROW DEBUG hero=", hero.position, " facing=", hero.facing, " object=",pine.global_position," state=",pine.state," target=",boss.throat.global_position," contacts=",contacted)
+	# Conserva un segmento GANADO (no sólo la vida inicial) tras una caída.
+	# Se juega hasta el vacío desde donde se lanzó el objeto, sin escribir x/y.
+	var rescues: int = main._guardian_edges_v3.rescue_count
+	var hp_before := hero.health
+	for i in rate*7:
+		hero.controls.set_virtual_axis(-1)
+		await ticks()
+		if hero.dead or main._guardian_edges_v3.rescue_count>rescues: break
+	hero.controls.set_virtual_axis(0)
+	expect(not hero.dead and main._guardian_edges_v3.rescue_count==rescues+1 and hero.health==hp_before-1,
+		"caída lateral real después del golpe: sólo un corazón")
+	expect(boss.health==2 and boss.state==NudorBoss.State.SWEEP_WARNING and boss.state_seconds<0.12,
+		"retorno sin borrar el segmento ganado por objeto ni saltar el aviso")
+	expect(not is_instance_valid(hero.held_object) and pine.state==ThrowableObject.State.FREE and
+		not is_instance_valid(main._guardian_reforcements_v3.active),"rescate retira el refuerzo y devuelve el objeto renovable")
 	await dispose()
 
 
@@ -156,15 +185,46 @@ func win(tier: int) -> void:
 	var observed_acorn := false
 	var seen_weak := false
 	var actual_roll := false
+	var actual_return := false
+	var impacted_trees: Array[int] = []
 	for i in rate*145:
 		if hero.dead or arena.completed: break
+		var calls: Node = main._guardian_reforcements_v3
+		if is_instance_valid(calls):
+			if calls.phase==2 and calls.clock>0.20:
+				await capture("nudor-v3-llamada")
+			var seen: BROTECAZ = calls.active as BROTECAZ
+			if is_instance_valid(seen):
+				match seen.step:
+					BROTECAZ.Step.MOUTH:
+						if seen.elapsed>0.09: await capture("nudor-v3-brote")
+					BROTECAZ.Step.EMERGE:
+						if seen.elapsed>0.31: await capture("nudor-v3-asoma")
+					BROTECAZ.Step.NOTICE:
+						if seen.elapsed>0.14: await capture("nudor-v3-aviso")
+					BROTECAZ.Step.FOLLOW:
+						if seen.elapsed>0.12: await capture("nudor-v3-sigue")
+					BROTECAZ.Step.PASSING:
+						if seen.elapsed>0.12: await capture("nudor-v3-pasada")
+					BROTECAZ.Step.STOMPED:
+						if seen.stomp_won: await capture("nudor-v3-pisoton")
+					BROTECAZ.Step.RETIRE:
+						if seen.elapsed>0.12: await capture("nudor-v3-retirada")
 		if boss.state != last:
 			changes.append("%d:%.1f"%[boss.state,arena.seconds])
 			last = boss.state
-			if last == NudorBoss.State.SWEEP: charges += 1
+			if last == NudorBoss.State.SWEEP and not boss.returning_root: charges += 1
+			if last == NudorBoss.State.OPEN: impacted_trees.append(roundi(boss.position.x))
 		match boss.state:
 			NudorBoss.State.SWEEP_WARNING, NudorBoss.State.SWEEP:
-				if charges <= 1 and boss.health == boss.maximum_health and boss._direction < 0:
+				if boss.returning_root:
+					# Leer la vuelta, no atravesarla como si Nudor estuviera cargando.
+					# El bolsillo exterior junto al roble queda dentro del labio.
+					walk(boss.global_position.x + boss._direction * 118.0)
+					if boss.state == NudorBoss.State.SWEEP and boss.state_seconds > 0.3:
+						actual_return = true
+						if tier == 3: await capture("nudor-v3-raiz-de-retorno")
+				elif charges <= 1 and boss.health == boss.maximum_health and boss._direction < 0:
 					walk(boss._target - 95)
 				else: walk(boss.global_position.x - 117 * boss._direction)
 				if tier == 1 and boss.state==NudorBoss.State.SWEEP_WARNING and boss.state_seconds > 0.6: await capture("nudor-aviso")
@@ -182,7 +242,27 @@ func win(tier: int) -> void:
 					await capture("nudor-bellota")
 				actual_roll = actual_roll or boss._rolling and boss._fall_progress > 1.15
 			NudorBoss.State.HURT:
-				walk(boss.global_position.x + boss._direction * 110.0)
+				var director: Node = main._guardian_reforcements_v3
+				if is_instance_valid(director) and is_instance_valid(director.active):
+					var helper: Node = director.active
+					var mx: float = helper.global_position.x
+					var md := 1.0 if hero.position.x > mx else -1.0
+					if tier == 2 and helper.origin.x < 650 and hero.position.x > helper.origin.x+85:
+						# Pasar por las ramas elevadas en lugar de disputar el atajo.
+						walk(arena.middle_branch.position.x)
+						if hero.is_on_floor() and hero.position.y>560 and absf(hero.position.x-arena.middle_branch.position.x)<103:
+							tap_jump()
+					elif tier <= 2 or minion_landed>0:
+						walk(clampf(mx+md*292.0,126.0,1192.0))
+					elif helper.step in [BROTECAZ.Step.MOUTH, BROTECAZ.Step.EMERGE]:
+						walk(mx+md*72.0)
+					else:
+						var aim_x := mx + float(helper.velocity.x)*0.27
+						if absf(hero.position.x - mx)<134.0 and helper.step in [BROTECAZ.Step.NOTICE, BROTECAZ.Step.FOLLOW, BROTECAZ.Step.PASSING]:
+							tap_jump()
+						walk(aim_x)
+				else:
+					walk(boss.global_position.x + boss._direction * 110.0)
 			NudorBoss.State.RELEASE:
 				if tier == 1 and boss.state_seconds > 0.6: await capture("nudor-victoria")
 			_: hero.controls.set_virtual_axis(0)
@@ -197,6 +277,12 @@ func win(tier: int) -> void:
 	expect(hero.health==hero.maximum_health, "hay ruta sin recibir daño, incluso junto al árbol derecho")
 	expect(boss.health == 0 and assert_sizes.size()==tier+2 and rebounds>=tier+2, "todos los impactos desde pie real")
 	expect(seen_weak and observed_acorn and (tier != 3 or actual_roll), "oportunidad y variación física visibles")
+	expect(minion_calls>0, "llama a Brotecaz después de un impacto real")
+	expect((minion_avoided>0 if tier<3 else minion_landed>0), "Brotecaz se esquiva o se pisa físicamente en la victoria")
+	print("BROTECAZ A",tier," llamadas=",minion_calls," pisados=",minion_landed," esquivados=",minion_avoided)
+	expect(actual_return == (tier == 3), "la raíz de regreso es una maniobra propia de tres estrellas")
+	for i in range(1, impacted_trees.size()):
+		expect(absi(impacted_trees[i]-impacted_trees[i-1]) > 500, "choca físicamente en el otro árbol")
 	expect(is_equal_approx(arena.exit_bough.rotation,arena.BOUGH_OPEN), "se levanta la rama del sendero")
 	expect(hero.celebrating and hero.held_object==null,"Diego celebra, manos libres")
 	expect(hud.filled_segments()==0 and hud.portrait_expression()==&"defeated", "último segmento y retrato de derrota")

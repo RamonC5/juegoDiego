@@ -203,38 +203,54 @@ func _hit_with_reward(boss: Node2D, item: ThrowableObject) -> bool:
 
 
 func _ammo_feet(item: ThrowableObject) -> Vector2:
-	if stage is CoralBossStage:
-		for deck in CoralBossStage.DECKS:
-			if item.position.x >= deck.position.x and item.position.x <= deck.end.x:
-				return Vector2(item.position.x, deck.position.y)
+	# Los seis objetos de Corazán tienen ahora apoyo a la misma cota seca.
 	return Vector2(item.position.x, 600)
 
 
 func _hit_mixed_reward(boss: CorazanBoss, item: ThrowableObject) -> bool:
-	# La recompensa ya se recogió de su pedestal. Entrar por el hueco
-	# más cercano sin teletransportar el objeto ni forzar una apertura.
+	# Aísla únicamente el transporte del objeto ya recogido. No mueve a Diego
+	# ni fuerza una apertura: el tiro cuenta solo tras choque físico y en seco.
 	var arena := stage as CoralBossStage
 	var initial := item.launch_serial
 	var hp := boss.health
-	var water_entry := 385.0 if hero.position.x < 520.0 else 666.0
-	for tick in Engine.physics_ticks_per_second*26:
-		if boss.health != hp:
-			return boss.health == hp-1 and item.launch_serial == initial+1 and item._thrown_wet
-		if hero.swim_water != arena.pool:
-			hero.controls.set_virtual_axis(clampf((water_entry-hero.position.x)/17.0,-1.0,1.0))
-		else:
-			hero.controls.set_virtual_axis(0.0)
-			var target_x := 520.0 if arena.boss._reef_left else 949.0
-			var stance := Vector2(target_x,590.0)
-			var axis := ((stance-hero.position)/30.0).limit_length()
-			if boss.state == CorazanBoss.State.OPEN and stance.distance_to(hero.position)<36.0 and hero.held_object==item:
-				axis = (boss.pearl_position()-hero._swim_combat_shoulder()).normalized()
-				hero.controls.set_virtual_swim_direction(axis)
-				await _pulse_throw(maxi(1,Engine.physics_ticks_per_second/2))
+	var rate := Engine.physics_ticks_per_second
+	var last_jump:=-1000
+	hero.controls.full_jump=true
+	hero.controls.automatic_run=true
+	for tick in rate*38:
+		if boss.health!=hp:
+			hero.controls.set_virtual_axis(0)
+			return boss.health==hp-1 and item.launch_serial==initial+1 and not item._thrown_wet and arena.boss.last_open_source==&"lanzamiento"
+		if hero.swim_water!=null or hero.dead or arena.completed: return false
+		var dir:=arena.boss._heading
+		var likely_left:=dir<0.0 if boss.state in [CorazanBoss.State.CLAW_WARNING,CorazanBoss.State.CLAW] else arena.boss._start_bank>0
+		if boss.state==CorazanBoss.State.OPEN: likely_left=arena.boss.last_bollard==0
+		var goal:=454.0 if likely_left else 921.0
+		var dx:=goal-hero.global_position.x
+		var axis:=clampf((dx-hero.velocity.x*.065)/17.,-1.,1.)
+		var need_jump:=false
+		for rect in arena.BREAKWATERS+arena.TERRACES:
+			var ahead:float=(rect.position.x-hero.position.x) if axis>0 else (hero.position.x-rect.end.x)
+			if absf(axis)>.24 and ahead>=-12. and ahead<56. and hero.position.y>rect.position.y+7.: need_jump=true
+		if boss.state==CorazanBoss.State.CLAW:
+			var before_hit:float=(hero.position.x-arena.boss.claw_tip().x)*arena.boss._heading
+			if before_hit>=-22 and before_hit<124: need_jump=true
+		elif boss.state==CorazanBoss.State.WAVE:
+			var ahead:float=(hero.position.x-boss.wave_x)*arena.boss._heading
+			if ahead>=-8 and ahead<120: need_jump=true
+		if need_jump and hero.is_on_floor() and tick-last_jump>roundi(rate*.25):
+			hero.controls.request_tap_jump()
+			last_jump=tick
+		var toward:=signf(boss.pearl_position().x-hero.position.x)
+		if boss.state==CorazanBoss.State.OPEN and absf(dx)<16. and hero.is_on_floor() and hero.held_object==item:
+			if hero.facing==toward:
+				hero.controls.set_virtual_axis(0)
+				await _pulse_throw(maxi(1,rate/2))
 			else:
-				hero.controls.set_virtual_swim_direction(axis)
+				hero.controls.set_virtual_axis(toward)
+		else: hero.controls.set_virtual_axis(axis)
 		await step(1)
-	print("Tiro de premio sin impacto: ", item.name, " ", item.position," hp=",boss.health," lanzamientos=",item.launch_serial-initial," arena=",boss.state, " héroe=",hero.position)
+	print("Tiro de costa sin impacto: ",item.name," ",item.position," hp=",boss.health," lanzamientos=",item.launch_serial-initial," arena=",boss.state," héroe=",hero.position)
 	return false
 
 

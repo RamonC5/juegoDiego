@@ -1,7 +1,20 @@
-extends "res://game/boot/coral_level.gd"
+extends "res://game/boot/main.gd"
+## Esta arena seca no hereda los controles, cartelas ni cámara de buceo.
+const SHORE_SKIES := preload("res://game/assets/textures/entrance/adventure_scenes_v001.png")
 
 const PHASE_HUD := preload("res://game/features/bosses/guardian_hud.gd")
 var _boss_label: PHASE_HUD
+
+
+func _create_backdrop() -> ForestBackdrop:
+	var cell := SHORE_SKIES.get_size() / Vector2(2,4)
+	var coast := AtlasTexture.new()
+	coast.atlas = SHORE_SKIES
+	coast.region = Rect2(Vector2(cell.x,0)+Vector2(2,2),cell-Vector2(4,4))
+	coast.filter_clip = true
+	var result := ForestBackdrop.new()
+	result.background = coast
+	return result
 
 
 func _create_stage() -> ForestStage:
@@ -54,9 +67,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _update_camera(_delta: float) -> void:
-	_camera.position = Vector2(640, 360)
-	var size := get_viewport_rect().size
-	_camera.zoom = Vector2.ONE * minf(size.x / 1280.0, minf(size.y / 720.0, 1.0))
+	_frame_guardian_v3()
 
 
 func _open_menu(title: String, allow_resume: bool = true) -> void:

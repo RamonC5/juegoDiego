@@ -1,5 +1,5 @@
 extends "res://tools/tests/test_boss_arsenal.gd"
-## Los tres premios históricos son alternativas reales a golpear la perla con la brazada.
+## Los tres premios históricos son alternativas reales al pisotón sobre la perla.
 
 func _run() -> void:
 	root.size = Vector2i(1280,720)
@@ -29,7 +29,7 @@ func _run() -> void:
 		await step(6)
 		await _pulse_throw(26)
 		check(hero.held_object == item, "Se recoge premio %d sobre tierra firme" % index)
-		check(await _hit_mixed_reward(stage.boss, item), "Transporte desde la cornisa y tiro submarino efectivo con premio %d" % index)
+		check(await _hit_mixed_reward(stage.boss, item), "Transporte desde la cornisa y tiro terrestre efectivo con premio %d" % index)
 		stage.respawn_player()
 		await step(4)
 	for item in stage.pine_stations + stage.object_stations:

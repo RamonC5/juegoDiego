@@ -1,0 +1,282 @@
+{
+  "base": "b4af4a605",
+  "motor": "Godot 4.7.2.stable.official.ed1daf0bf",
+  "GL": "Mesa 25.0.7 llvmpipe LLVM 19.1.7 · GL Compatibility",
+  "pisoton": {
+    "30": {
+      "checks": 110,
+      "fallos": 0,
+      "rutas": [
+        {
+          "aventura": 1,
+          "avisos": 3,
+          "ayuda_inicial": 0,
+          "conchas_de_retorno": 0,
+          "corazones": 3,
+          "costados": [
+            0
+          ],
+          "estado": "DEFEATED",
+          "golpes": 3,
+          "llamadas": [
+            "Cáscaro"
+          ],
+          "nado": 0,
+          "ondas": 0,
+          "pasos": 879,
+          "retirados": [
+            true
+          ],
+          "saltos": 9,
+          "segundos": 29.63,
+          "sin_apoyo": 0
+        },
+        {
+          "aventura": 2,
+          "avisos": 6,
+          "ayuda_inicial": 0,
+          "conchas_de_retorno": 0,
+          "corazones": 3,
+          "costados": [
+            0
+          ],
+          "estado": "DEFEATED",
+          "golpes": 4,
+          "llamadas": [
+            "Cáscaro",
+            "Cáscaro"
+          ],
+          "nado": 0,
+          "ondas": 2,
+          "pasos": 1300,
+          "retirados": [
+            true,
+            false
+          ],
+          "saltos": 12,
+          "segundos": 43.83,
+          "sin_apoyo": 0
+        },
+        {
+          "aventura": 3,
+          "avisos": 13,
+          "ayuda_inicial": 0,
+          "conchas_de_retorno": 4,
+          "corazones": 3,
+          "costados": [
+            0,
+            1
+          ],
+          "estado": "DEFEATED",
+          "golpes": 5,
+          "llamadas": [
+            "Cáscaro",
+            "Cáscaro",
+            "Cáscaro"
+          ],
+          "nado": 0,
+          "ondas": 8,
+          "pasos": 1819,
+          "retirados": [
+            true,
+            false,
+            false
+          ],
+          "saltos": 19,
+          "segundos": 61.17,
+          "sin_apoyo": 0
+        }
+      ]
+    },
+    "60": {
+      "checks": 107,
+      "fallos": 0,
+      "rutas": [
+        {
+          "aventura": 1,
+          "avisos": 3,
+          "ayuda_inicial": 0,
+          "conchas_de_retorno": 0,
+          "corazones": 3,
+          "costados": [
+            0
+          ],
+          "estado": "DEFEATED",
+          "golpes": 3,
+          "llamadas": [
+            "Cáscaro"
+          ],
+          "nado": 0,
+          "ondas": 0,
+          "pasos": 1883,
+          "retirados": [
+            false
+          ],
+          "saltos": 6,
+          "segundos": 31.58,
+          "sin_apoyo": 0
+        },
+        {
+          "aventura": 2,
+          "avisos": 6,
+          "ayuda_inicial": 0,
+          "conchas_de_retorno": 0,
+          "corazones": 3,
+          "costados": [
+            0
+          ],
+          "estado": "DEFEATED",
+          "golpes": 4,
+          "llamadas": [
+            "Cáscaro",
+            "Cáscaro"
+          ],
+          "nado": 0,
+          "ondas": 2,
+          "pasos": 2710,
+          "retirados": [
+            false,
+            false
+          ],
+          "saltos": 10,
+          "segundos": 45.4,
+          "sin_apoyo": 0
+        },
+        {
+          "aventura": 3,
+          "avisos": 13,
+          "ayuda_inicial": 0,
+          "conchas_de_retorno": 4,
+          "corazones": 3,
+          "costados": [
+            0,
+            1
+          ],
+          "estado": "DEFEATED",
+          "golpes": 5,
+          "llamadas": [
+            "Cáscaro",
+            "Cáscaro",
+            "Cáscaro"
+          ],
+          "nado": 0,
+          "ondas": 8,
+          "pasos": 3737,
+          "retirados": [
+            false,
+            false,
+            false
+          ],
+          "saltos": 18,
+          "segundos": 62.53,
+          "sin_apoyo": 0
+        }
+      ]
+    }
+  },
+  "conchas": {
+    "30": {
+      "checks": 27,
+      "fallos": 0,
+      "columnas": [
+        "grado",
+        "tiros",
+        "corazones_de_Diego",
+        "segundos_simulados"
+      ],
+      "rutas": [
+        [
+          1,
+          3,
+          3,
+          30.3
+        ],
+        [
+          2,
+          4,
+          3,
+          43.7
+        ],
+        [
+          3,
+          5,
+          3,
+          60.63
+        ]
+      ]
+    },
+    "60": {
+      "checks": 27,
+      "fallos": 0,
+      "columnas": [
+        "grado",
+        "tiros",
+        "corazones_de_Diego",
+        "segundos_simulados"
+      ],
+      "rutas": [
+        [
+          1,
+          3,
+          3,
+          30.25
+        ],
+        [
+          2,
+          4,
+          3,
+          43.53
+        ],
+        [
+          3,
+          5,
+          3,
+          60.08
+        ]
+      ]
+    }
+  },
+  "spec_heredada": {
+    "suite": "test_coral_combat_scope",
+    "comparacion_de_errores": "idénticos, en el mismo orden; solo instantáneas de las tres aventuras",
+    "checks_base": 167,
+    "fallos_base": 33,
+    "checks_candidata": 167,
+    "fallos_candidata": 33,
+    "etiquetas": [
+      "world_02_level_01 V9 valor exacto de enemy_slots",
+      "world_02_level_01 V9 valor exacto de faroles",
+      "world_02_level_01 V9 valor exacto de relief_spans",
+      "world_02_level_01 V9 valor exacto de shelters",
+      "world_02_level_01 V9 valor exacto de water",
+      "world_02_level_01 conserva 3/4/5 especies y censo de fauna normal",
+      "world_02_level_01 conserva tallas físicas por especie",
+      "world_02_level_01 conserva cantidad de refugios",
+      "world_02_level_01 conserva inicio/meta/ancho, secreto/tótem, IDs de llaves y suministros",
+      "world_02_level_02 V9 valor exacto de enemy_slots",
+      "world_02_level_02 V9 valor exacto de faroles",
+      "world_02_level_02 V9 valor exacto de hunters",
+      "world_02_level_02 V9 valor exacto de relief_spans",
+      "world_02_level_02 V9 valor exacto de shelters",
+      "world_02_level_02 V9 valor exacto de water",
+      "world_02_level_02 conserva 3/4/5 especies y censo de fauna normal",
+      "world_02_level_02 conserva tallas físicas por especie",
+      "world_02_level_02 cuota expresa de depredadores V9 (8/12/9) sin perder especie",
+      "world_02_level_02 conserva cantidad de refugios",
+      "world_02_level_02 conserva inicio/meta/ancho, secreto/tótem, IDs de llaves y suministros",
+      "world_02_level_02 mantiene la bodega de carga reversible",
+      "world_02_level_02 censo de pecios explícito",
+      "world_02_level_03 V9 valor exacto de enemy_slots",
+      "world_02_level_03 V9 valor exacto de faroles",
+      "world_02_level_03 V9 valor exacto de hunters",
+      "world_02_level_03 V9 valor exacto de relief_spans",
+      "world_02_level_03 V9 valor exacto de shelters",
+      "world_02_level_03 V9 valor exacto de water",
+      "world_02_level_03 conserva 3/4/5 especies y censo de fauna normal",
+      "world_02_level_03 conserva tallas físicas por especie",
+      "world_02_level_03 cuota expresa de depredadores V9 (8/12/9) sin perder especie",
+      "world_02_level_03 conserva cantidad de refugios",
+      "world_02_level_03 conserva inicio/meta/ancho, secreto/tótem, IDs de llaves y suministros"
+    ]
+  }
+}

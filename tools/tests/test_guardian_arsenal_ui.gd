@@ -57,6 +57,10 @@ func verify_cards(scene: Node, count:int, tag:String) -> void:
 	scene._detail_next.pressed.emit()
 	await frames()
 	check(not panel.visible and scene._detail_page_label.visible and not scene._detail_page_label.text.is_empty(),tag+" guía textual sigue accesible")
+	if scene.level_definition.level_id=="world_02_boss":
+		var pages:=" ".join(scene._detail_pages).to_lower()
+		check(pages.contains("noray") and pages.contains("perla") and not pages.contains("buce") and not pages.contains("brazada"),
+			tag+" pausa del faro: pista terrestre y ningún objetivo de nado")
 	scene._detail_prev.pressed.emit()
 	await frames()
 	check(panel.visible,tag+" vuelve a fichas")
