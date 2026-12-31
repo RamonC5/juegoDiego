@@ -496,7 +496,8 @@ func _run() -> void:
 		snapshots[id] = snap
 		_check(snap.no_farols and snap.no_stomp and supplies.size() == 3, id + " contrato arena y objetos lanzables")
 		if export_file.is_empty():
-			_check(not stage.player.coral_combat_enabled and not stage.player.swim_combat_resolver.is_valid(),id+" guardián sin impulso ofensivo")
+			var coral_opt_in: bool = id == "world_02_boss"
+			_check(stage.player.coral_combat_enabled == coral_opt_in and stage.player.swim_combat_resolver.is_valid() == coral_opt_in,id+" solo el guardián marino cuenta con brazada ofensiva")
 			var expected: Dictionary = reference.get(id,{}).duplicate(true)
 			if id == "world_02_boss":
 				for field in _coral_v9_boss:

@@ -121,7 +121,9 @@ func _run() -> void:
 		current_scene=scope_game
 		await _step(3)
 		var no_relief: bool=not scope_game.stage.has_meta("coral_relief_chapters")
-		_check(no_relief and not scope_game.player.coral_combat_enabled and get_nodes_in_group("coral_relief_solid").is_empty(),scene_path+": relieve acotado a aventuras de Coral")
+		var sea_boss := scene_path.ends_with("/coral_boss.tscn")
+		var boss_opt_in: bool = scope_game.player.coral_combat_enabled == sea_boss and (not sea_boss or scope_game.player.swim_combat_resolver == Callable(scope_game.stage.boss,"receive_swim_stroke"))
+		_check(no_relief and boss_opt_in and get_nodes_in_group("coral_relief_solid").is_empty(),scene_path+": relieve solo en aventuras y brazada propia de la arena marina")
 		await CLEANUP.retire_scene(self,scope_game)
 	for basename in [scratch+".progress",scratch+".collection"]:
 		for suffix in ["",".tmp",".bak"]:

@@ -91,7 +91,7 @@ func _idle_tail() -> void:
 		maximum_step = maxf(maximum_step, previous_position.distance_to(boss.actor.position))
 		previous_position = boss.actor.position
 		if boss.task == "strike" and boss.state == CampaignBoss.State.ATTACK and boss.elapsed >= 0.28 and boss.elapsed < 0.62:
-			anchored = anchored and boss.actor.position.distance_to(boss._tail_stance) < 1.0
+			anchored = anchored and boss.actor.global_position.distance_to(boss._landing) < 1.0
 			samples += 1
 			if boss._tail_current.size() >= 3:
 				tip_near = tip_near or absf(boss._tail_current[-1].x - mark) < 27.0
@@ -154,53 +154,38 @@ func _fall_rescue() -> void:
 
 func _play(world: int) -> void:
 	var hp := hero.health
-	var passed_before_open := false
-	var landing := false
-	var attached := false
-	var max_hand_error := 0.0
-	var trapped := false
-	var tail_anchored := false
-	var hanging_error := 0.0
+	var anchored := false
+	var grounded := false
 	var second_wind := false
-	var captured := {}
-	for i in rate * 100:
-		if stage.completed or hero.dead:
-			break
+	var hit_count := 0
+	var last_health: int = boss.health
+	var observed_landing := false
+	for i in rate*112:
+		if stage.completed or hero.dead: break
 		await drive(world)
-		if world == 6:
-			trapped = trapped or boss.trapping
-			if boss.trapping:
-				var basket: Vector2 = boss.elements.lever.to_global(Vector2(119, -12))
-				var anchor: Vector2 = boss.actor.to_global(boss._hanging_anchor_local())
-				hanging_error = maxf(hanging_error, anchor.distance_to(basket))
-			if boss.task == "tail" and boss.state == CampaignBoss.State.ATTACK and boss.elapsed >= 0.28 and boss.elapsed < 0.62:
-				tail_anchored = tail_anchored or boss.actor.position.distance_to(boss._tail_stance) < 1.0
-		else:
-			if boss.phase == 2:
-				var course: Node = stage.get_node("AlisolFlightCourse")
-				var sampled: Dictionary = course.sample_vector_current(0,Vector2(653,285))
-				second_wind = second_wind or (not sampled.is_empty() and sampled.force.x < 0.0)
-			if boss.phase == 1 and boss.passed and boss.state != CampaignBoss.State.OPEN:
-				passed_before_open = true
-			if boss.phase == 1 and boss.state == CampaignBoss.State.OPEN:
-				landing = landing or hero.is_on_floor()
-			if boss.caught and not hero.is_on_floor():
-				attached = true
-				max_hand_error = maxf(max_hand_error, boss.ring_contact.distance_to(hero.hand.global_position))
-		var event := "%d-fase%d-%s-%d" % [world,boss.phase,boss.task,boss.state]
-		if not captured.has(event):
-			captured[event] = true
-			await _capture(event)
-	if world == 6:
-		check(trapped and tail_anchored, "La cesta recibe la cola en el arco físico; no por esperar")
-		check(hanging_error < 2.0, "La pose suspendida termina en la cesta incluso al vencer (error %.2f px)" % hanging_error)
+		if boss.health != last_health:
+			hit_count += 1
+			last_health = boss.health
+		if world==6 and boss.task in ["tail","strike"] and boss.state==CampaignBoss.State.ATTACK and boss.elapsed>0.28 and boss.elapsed<0.62:
+			anchored = anchored or boss.actor.global_position.distance_to(boss._landing)<1.0 and boss._tail_current.size()>=3
+		if world==7:
+			if boss.phase>=2:
+				var lane: Dictionary = stage.get_node("AlisolFlightCourse").sample_vector_current(0,Vector2(653,285))
+				second_wind = second_wind or not lane.is_empty() and lane.force.x<0.0
+			if boss.state == CampaignBoss.State.OPEN:
+				var foot:Vector2=boss.actor.global_position
+				var actual:=_terrain_hit(foot.x,foot.y-12.0,foot.y+15.0)
+				grounded = grounded or not actual.is_empty() and absf(actual.position.y-foot.y)<2.0
+				observed_landing = true
+	if world==6:
+		check(anchored,"Manglón articula la cola con los pies fijos en el terreno")
 	else:
-		check(second_wind, "El cierre libera la segunda corriente lateral opuesta")
-		check(passed_before_open and landing, "Cruzar el aro sin aterrizar no abre el cierre")
-		check(attached and max_hand_error < 25.0, "Anilla unida a la mano durante descenso (error máx %.1f px)" % max_hand_error)
+		check(second_wind,"La segunda corriente conserva su fuerza lateral")
+		check(grounded and observed_landing,"El ave queda sobre una roca real; no hace falta seguir un itinerario de anillas")
+	check(hit_count == boss.maximum_health,"Una colisión física por segmento")
 	check(stage.completed and wins == 1, "%d · victoria mediante controles reales · %.2f s" % [world,stage.seconds])
-	check(hero.health == hp and hero.held_object == null, "Conserva las vidas y manos vacías")
-	check(shots == 1, "Un lanzamiento válido y final ambiental")
+	check(hero.health > 0 and hero.health<=hp and hero.held_object == null, "Manos vacías y al menos un corazón")
+	check(shots == 0, "Los tiros son opcionales")
 	check(progress.is_completed("world_%02d_boss" % world), "Perfil actualizado")
 
 

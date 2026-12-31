@@ -1,5 +1,5 @@
 extends "res://tools/tests/test_boss_arsenal.gd"
-## Sonda acotada al cambio V9; conserva prueba completa del arsenal en 8 mundos.
+## Los tres premios históricos son alternativas reales a golpear la perla con la brazada.
 
 func _run() -> void:
 	root.size = Vector2i(1280,720)
@@ -29,7 +29,7 @@ func _run() -> void:
 		await step(6)
 		await _pulse_throw(26)
 		check(hero.held_object == item, "Se recoge premio %d sobre tierra firme" % index)
-		check(await _hit_mixed_reward(stage.boss, item), "Ruta real entre cornisas y tiro efectivo con premio %d" % index)
+		check(await _hit_mixed_reward(stage.boss, item), "Transporte desde la cornisa y tiro submarino efectivo con premio %d" % index)
 		stage.respawn_player()
 		await step(4)
 	for item in stage.pine_stations + stage.object_stations:
@@ -55,5 +55,5 @@ func _run() -> void:
 	for kind in [".progress", ".collection"]:
 		for suffix in ["", ".bak", ".tmp"]:
 			DirAccess.remove_absolute(scratch + kind + suffix)
-	print("ARSENAL CORAZÁN V9: %d comprobaciones, %d fallos" % [checks,failures])
+	print("ARSENAL CORAZÁN INFANTIL V2: %d comprobaciones, %d fallos" % [checks,failures])
 	quit(0 if failures == 0 else 1)

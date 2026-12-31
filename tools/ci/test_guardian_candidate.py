@@ -1,0 +1,54 @@
+"""Exercise the candidate only: actual packaged selector/retry and eight authored fights."""
+from pathlib import Path
+import argparse
+import os
+import re
+import subprocess
+import sys
+import tempfile
+
+ROOT=Path(__file__).resolve().parents[2]
+SUITES=[('test_nudor_infantil','NUDOR INFANTIL'),('test_corazan_infantil_v2','CORAZÁN INFANTIL V2'),('test_infantil_345','INFANTIL W3-W5'),('test_jefes_infantiles_678','INFANTIL 678'),('test_jefes_infantiles_integracion','V2 INTEGRACIÓN: 24 arenas')]
+REGRESSIONS=[
+    ('test_phase_cards','TARJETAS DE FASE'),('test_entry_responsive_v3','ENTRADA RESPONSIVA V3'),
+    ('test_guardian_collection_ids','COLECCIÓN GUARDIANES V2'),('test_boss_pose','POSES DE GUARDIANES'),('test_campaign_guardians','GUARDIANES:'),
+    ('test_tuti_story','RESCATE DE TUTI'),('test_guardian_touch_readability','LECTURA TÁCTIL GUARDIANES'),
+    ('test_hud_guardian_infantil','HUD INFANTIL'),('test_guardian_retry_heart','AYUDA INFANTIL')]
+
+
+
+def run(engine,rate,output,pack,suites):
+    output.mkdir(parents=True,exist_ok=True)
+    errors=[]
+    for name, summary in suites:
+        packed = pack and name==SUITES[-1][0]
+        with tempfile.TemporaryDirectory(prefix='guardian-profile-') as tmp:
+            profile=Path(tmp).resolve(); cwd=profile if packed else ROOT
+            env=dict(os.environ,XDG_DATA_HOME=str(profile),JEFES_QA_PROFILE=str(profile),LC_ALL='C.UTF-8',NUDOR_RATE=str(rate))
+            if rate==30: env.update(NUDOR_COMPACT='1',CORAZAN_COMPACT='1')
+            else: env.pop("NUDOR_COMPACT",None)
+            if os.name=='nt': env.update(APPDATA=str(profile),LOCALAPPDATA=str(profile))
+            cmd=[str(engine),'--headless','--fixed-fps',str(rate),'--resolution','640x360' if rate==30 else '1280x720']
+            if packed: cmd+=['--main-pack',str(pack)]
+            else: cmd+=['--path',str(ROOT)]
+            cmd+=['--script',str(ROOT/'tools/tests'/f'{name}.gd'),'--']
+            if name=='test_corazan_infantil_v2': cmd+=[f'--hz={rate}']+(['--dos-pulgares'] if rate==30 else [])
+            if name=='test_infantil_345' and rate==30: cmd+=['--physics30','--compact','--mirror']
+            if name=='test_jefes_infantiles_678' and rate==30: cmd+=['--compact']
+            if name in ('test_jefes_infantiles_678','test_jefes_infantiles_integracion'): cmd+=[f'--ticks={rate}']
+            print(' '.join(cmd),flush=True)
+            log=output/f'{name}-{rate}Hz.log'
+            with log.open('wb') as f: result=subprocess.run(cmd,cwd=cwd,env=env,stdout=f,stderr=subprocess.STDOUT,timeout=420)
+            message=log.read_text(encoding='utf-8',errors='replace')
+            print('\n'.join(message.splitlines()[-8:]),flush=True)
+            if result.returncode or summary not in message or re.search(r'(?m)^\s*(SCRIPT ERROR|ERROR):',message):
+                errors.append(f'{name} {rate} Hz => {result.returncode}; see {log}')
+    if errors: raise RuntimeError('\n'.join(errors))
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__); p.add_argument('--godot',required=True,type=Path); p.add_argument('--hz',required=True,choices=[30,60],type=int); p.add_argument('--evidence',required=True,type=Path); p.add_argument('--pack',type=Path); p.add_argument('--only-package',action='store_true'); p.add_argument('--regressions-only',action='store_true'); a=p.parse_args()
+    if a.only_package and not a.pack: p.error('--only-package requires --pack')
+    run(a.godot.resolve(),a.hz,a.evidence.resolve(),a.pack.resolve() if a.pack else None,SUITES[-1:] if a.only_package else REGRESSIONS if a.regressions_only else SUITES+REGRESSIONS)
+
+if __name__=='__main__': main()

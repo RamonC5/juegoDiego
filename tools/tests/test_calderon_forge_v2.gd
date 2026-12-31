@@ -43,22 +43,22 @@ func _run() -> void:
 	# tardíos. Medir carga, física del tablero y descenso del prisionero.
 	await load_arena(8)
 	hp=hero.health
-	var observed_tilt := false
+	var sensor_cooled := false
 	var saw_hoist := false
 	var hoist_contact := true
 	var hoist_min := HOIST.FLOOR_Y
 	var hoist_max := HOIST.START_Y
 	var last_closed := 0
 	var closures_monotonic := true
-	var saw_lower := false
+	var wave_fronts := false
 	for i in 4700:
 		if hero.dead or stage.completed:
 			break
 		await drive(8)
-		if boss.elements.is_on_trunk() and absf(boss.elements.tilt)>0.115:
-			observed_tilt = true
-		if boss.task=="return" and hero.position.y>589.0 and hero.position.x<636.0:
-			saw_lower=true
+		if boss.state==CampaignBoss.State.OPEN:
+			sensor_cooled = sensor_cooled or boss.actor.rotation!=0.0 and boss._stomp.global_position.y>484.0
+		if boss.state==CampaignBoss.State.ATTACK and boss.attack_boxes().size()==2:
+			wave_fronts=true
 		closures_monotonic=closures_monotonic and boss.closed>=last_closed
 		last_closed=boss.closed
 		if boss.state == CampaignBoss.State.DEFEATED:
@@ -67,10 +67,10 @@ func _run() -> void:
 			hoist_max=maxf(hoist_max,boss.hoist.height_y)
 			hoist_contact=hoist_contact and absf(boss.tuti.position.y-boss.hoist.height_y)<0.2
 			hoist_contact=hoist_contact and absf(boss.hoist.deck.position.y-boss.hoist.height_y)<0.2
-	check(stage.completed and wins==1 and shots==2 and hero.health==hp,"Victoria real: dos cierres y un desenlace, sin daño")
-	check(observed_tilt,"El peso real bascula el tablero antes del reflejo")
-	check(saw_lower,"El retorno cruza por debajo del puente entre bancos")
-	check(closures_monotonic and boss.closed==3,"Las tres tapas se enfrían en orden y conservan el estado")
+	check(stage.completed and wins==1 and shots==0 and hero.health>0,"Victoria real mediante saltos sin exigir lanzamientos")
+	check(sensor_cooled,"La corona volcada está al alcance físico de un salto sencillo")
+	check(wave_fronts,"Dos brasas se separan físicamente desde el impacto")
+	check(closures_monotonic and boss.closed==mini(3,boss.maximum_health-1),"Las tres tapas se enfrían en orden y conservan el estado")
 	check(saw_hoist and hoist_contact and hoist_min<HOIST.START_Y+0.1 and hoist_max>HOIST.FLOOR_Y-0.1,
 		"Tuti desciende apoyada sobre la plataforma física durante todo el movimiento")
 	check(boss.hoist.opening==1.0 and boss.tuti.position.y==600.0 and progress.is_completed("world_08_boss"),

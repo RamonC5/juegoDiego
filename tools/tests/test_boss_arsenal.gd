@@ -161,24 +161,16 @@ func _hit_with_reward(boss: Node2D, item: ThrowableObject) -> bool:
 	# Ensayo aislado de trayectorias. La secuencia de objetivos con el
 	# equipo inicial se ejecuta en las pruebas de victoria.
 	if boss is NudorBoss:
-		if not await walk_to(746.0, 210):
+		# La estación derecha o izquierda debe permitir presentar cualquiera
+		# de los tres premios al cierre después del choque físico, sin fijar
+		# la vida ni forzar OPEN. Terminar de cara al tronco.
+		if not await walk_to(323.0,240) or not await walk_to(364.0,90):
 			return false
-		for i in 410:
-			if boss.state == NudorBoss.State.SWEEP_WARNING and boss.state_seconds >= 1.48:
-				hero.controls.request_tap_jump()
-				break
-			await step(1)
-		for i in 240:
-			if boss.state == NudorBoss.State.SLAM_WARNING:
-				break
-			await step(1)
-		if boss.state != NudorBoss.State.SLAM_WARNING or not await walk_to(881.0, 90):
-			return false
-		for i in 170:
+		for i in Engine.physics_ticks_per_second*13:
 			if boss.state == NudorBoss.State.OPEN:
 				break
 			await step(1)
-		if boss.state != NudorBoss.State.OPEN:
+		if boss.state != NudorBoss.State.OPEN or hero.facing < 0:
 			return false
 	else:
 		if not await walk_to(boss.global_position.x - 117.0, 260):
@@ -204,73 +196,30 @@ func _ammo_feet(item: ThrowableObject) -> Vector2:
 
 
 func _hit_mixed_reward(boss: CorazanBoss, item: ThrowableObject) -> bool:
+	# La recompensa ya se recogió de su pedestal. Entrar por el hueco
+	# más cercano sin teletransportar el objeto ni forzar una apertura.
 	var arena := stage as CoralBossStage
-	# La rueda necesita manos libres. Esta sonda ya ha verificado la
-	# recogida original: lanzar y dejar que vuelva, nunca inventar otro objeto.
-	await _pulse_throw(42)
-	if not await preload("res://tools/tests/corazan_fixture_driver.gd").open_from_fixture(self, arena, hero, false):
-		print("Arsenal coral no abrió: ", boss.state, " salud ", hero.health, " invuln ", hero.invulnerability)
-		return false
-	for i in 600:
-		if item.state == ThrowableObject.State.FREE and absf(item.global_position.x - item._spawn_position.x) < 5.0 and item._return_time < 0.0:
-			break
-		await step(1)
-	if item.state != ThrowableObject.State.FREE or absf(item.global_position.x - item._spawn_position.x) >= 5.0:
-		print("Arsenal coral objeto no repuesto ", item.state, " ", item.position, " tiempo ", item._return_time, " anclaje ", item._spawn_position)
-		return false
-	hero.respawn(_ammo_feet(item))
-	hero.invulnerability = 99
-	hero.controls.full_jump = true
-	await step(6)
-	await _pulse_throw(26)
-	if hero.held_object != item:
-		print("Arsenal coral recogida equivocada ", hero.held_object, " objeto ", item.position, " héroe ", hero.position)
-		return false
-	# La abertura comenzará al pisar la cornisa de tiro, por lo que todas
-	# las recompensas pueden transportarse por las plataformas reales.
-	var first := 0 if hero.position.x < 340.0 else 1
-	for slot in range(first, 2):
-		if not await _cross_coral_deck(slot):
-			print("Arsenal coral: cruce ", slot, " no llegó a la cornisa: ", hero.position)
-			return false
-	for i in 180:
-		var difference := 872.0 - hero.position.x
-		hero.controls.set_virtual_axis(clampf(difference / 22.0, -1.0, 1.0))
-		if absf(difference) < 10.0 and hero.is_on_floor():
-			break
-		await step(1)
-	hero.controls.set_virtual_axis(0.0)
-	if boss.state != CorazanBoss.State.OPEN or hero.swim_water != null or hero.held_object != item:
-		return false
-	var health := boss.health
-	var shot := item.launch_serial
-	await _pulse_throw(64)
-	return item.launch_serial == shot + 1 and not item._thrown_wet and boss.health == health - 1
-
-
-func _cross_coral_deck(slot: int) -> bool:
-	var origin: Rect2 = CoralBossStage.DECKS[slot]
-	var destination: Rect2 = CoralBossStage.DECKS[slot + 1]
-	hero.controls.automatic_run = true
-	for i in 170:
-		hero.controls.set_virtual_axis(1.0)
-		if hero.position.x >= origin.end.x - 24.0:
-			break
-		await step(1)
-	hero.controls.request_tap_jump()
-	var target_x := destination.position.x + 68.0
-	for i in 170:
-		var stopping := hero.velocity.x * absf(hero.velocity.x) / 2200.0
-		hero.controls.set_virtual_axis(clampf((target_x - hero.position.x - stopping) / 26.0, -1.0, 1.0))
-		if i > 5 and hero.is_on_floor() and absf(hero.position.y - destination.position.y) < 3.0:
+	var initial := item.launch_serial
+	var hp := boss.health
+	var water_entry := 385.0 if hero.position.x < 520.0 else 666.0
+	for tick in Engine.physics_ticks_per_second*26:
+		if boss.health != hp:
+			return boss.health == hp-1 and item.launch_serial == initial+1 and item._thrown_wet
+		if hero.swim_water != arena.pool:
+			hero.controls.set_virtual_axis(clampf((water_entry-hero.position.x)/17.0,-1.0,1.0))
+		else:
 			hero.controls.set_virtual_axis(0.0)
-			return true
-		if hero.swim_water != null:
-			break
-		if hero.velocity.y > 10.0 and hero.jumps_used < 2 and hero.position.x < destination.position.x + 15.0:
-			hero.controls.request_tap_jump()
+			var target_x := 520.0 if arena.boss._reef_left else 949.0
+			var stance := Vector2(target_x,590.0)
+			var axis := ((stance-hero.position)/30.0).limit_length()
+			if boss.state == CorazanBoss.State.OPEN and stance.distance_to(hero.position)<36.0 and hero.held_object==item:
+				axis = (boss.pearl_position()-hero._swim_combat_shoulder()).normalized()
+				hero.controls.set_virtual_swim_direction(axis)
+				await _pulse_throw(maxi(1,Engine.physics_ticks_per_second/2))
+			else:
+				hero.controls.set_virtual_swim_direction(axis)
 		await step(1)
-	hero.controls.set_virtual_axis(0.0)
+	print("Tiro de premio sin impacto: ", item.name, " ", item.position," hp=",boss.health," lanzamientos=",item.launch_serial-initial," arena=",boss.state, " héroe=",hero.position)
 	return false
 
 

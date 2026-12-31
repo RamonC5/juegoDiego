@@ -1,5 +1,5 @@
 name: Validar y generar APK Android
-run-name: ${{ ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]'))) && 'Validación completa' || 'APK rápido' }} · ${{ github.ref_name }}
+run-name: ${{ github.ref_name == 'codex/jefes-infantiles-v2' && 'Jefes infantiles · Android y Windows' || ((github.event_name == 'workflow_dispatch' && inputs.full_validation) || (github.event_name == 'push' && github.ref_name == 'codex/remaster-arte-ocho-mundos' && contains(github.event.head_commit.message, '[full-ci]'))) && 'Validación completa' || 'APK rápido' }} · ${{ github.ref_name }}
 
 on:
   push:
@@ -1769,6 +1769,8 @@ jobs:
             printf '## APK Android generado\n\n'
             if [[ "$SUPER_DIEGO_FULL_VALIDATION" == "true" ]]; then
               printf 'Modo solicitado: validación completa manual. Consulta el resultado de los jobs de pruebas y emulador.\n\n'
+            elif [[ "$GITHUB_REF_NAME" == "codex/jefes-infantiles-v2" ]]; then
+              printf 'APK comprobado. Consulta los trabajos de esta misma ejecución para los ocho jefes, las pruebas Android y el ejecutable Windows.\n\n'
             else
               printf 'Modo APK rápido: compilación, integridad de recursos, firma y paquete verificados. No se ejecutaron las pruebas de juego, capturas, Windows ni emulador.\n\n'
             fi
@@ -2109,3 +2111,158 @@ jobs:
               }
             }
           }
+
+  guardian-kids-qa:
+    name: Jefes infantiles · 24 combates reales y APK · ${{ matrix.hz }} Hz
+    if: github.ref_name == 'codex/jefes-infantiles-v2'
+    needs: validate
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        hz: [30, 60]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: super-diego-android-${{ github.run_number }}
+          path: ${{ runner.temp }}/guardian-apk
+      - name: Preparar Godot exacto y los recursos extraídos del APK firmado
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/ci/guardian_toolchain.py "$RUNNER_TEMP/guardian-tools"
+          (cd "$RUNNER_TEMP/guardian-apk" && sha256sum --check super-diego.apk.sha256)
+          python3 tools/ci/pack_android_assets.py "$RUNNER_TEMP/guardian-apk/super-diego.apk" "$RUNNER_TEMP/guardian.apk.zip"
+      - name: Probar ataques, victorias, selección, HUD, guardados y reintentos
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --path . --import > "$RUNNER_TEMP/guardian-import.log" 2>&1
+          python3 tools/ci/test_guardian_candidate.py --godot "$GODOT_BIN" --hz '${{ matrix.hz }}' --evidence "$RUNNER_TEMP/guardian-evidence" --pack "$RUNNER_TEMP/guardian.apk.zip"
+      - name: Capturar y medir los ocho encuentros renderizados desde el APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v xvfb-run > /dev/null; then sudo apt-get update -qq && sudo apt-get install -y xvfb; fi
+          out="$RUNNER_TEMP/guardian-evidence/grafica"; mkdir -p "$out/profile"; cd "$out"
+          if [ '${{ matrix.hz }}' = 30 ]; then size=640x360; else size=1280x720; fi
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a python3 "$GITHUB_WORKSPACE/tools/ci/profile_guardian_renderer.py" --godot "$GODOT_BIN" --size "$size" --pack "$RUNNER_TEMP/guardian.apk.zip" --out "$out" 2>&1 | tee "$out/renderer.log"
+          grep -q 'RENDER GUARDIAN: 8 escenas' "$out/renderer.log"
+      - name: Conservar trazas, mediciones y capturas reales
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: jefes-infantiles-${{ matrix.hz }}Hz-${{ github.run_number }}
+          path: |
+            ${{ runner.temp }}/guardian-evidence/*.log
+            ${{ runner.temp }}/guardian-evidence/grafica/*.log
+            ${{ runner.temp }}/guardian-evidence/grafica/*.png
+            ${{ runner.temp }}/guardian-evidence/grafica/*.json
+            ${{ runner.temp }}/guardian-import.log
+          retention-days: 30
+
+  guardian-kids-windows:
+    name: Windows x64 · exportar y arrancar la edición de escritorio
+    if: github.ref_name == 'codex/jefes-infantiles-v2'
+    runs-on: windows-2022
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Descargar editor y plantillas Windows con sus sumas fijadas
+        shell: pwsh
+        run: python tools/ci/guardian_toolchain.py "$env:RUNNER_TEMP/guardian-tools"
+      - name: Exportar la aplicación, probar el EXE nativo y sus escenas empaquetadas
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $out = "$env:RUNNER_TEMP/guardian-win"
+          $log = "$env:RUNNER_TEMP/guardian-win-log"
+          New-Item -ItemType Directory -Force $out,$log | Out-Null
+          & $env:GODOT_BIN --headless --path . --import *> "$log/import.log"
+          if ($LASTEXITCODE) { throw 'Fallo importando el juego' }
+          & $env:GODOT_BIN --headless --path . --export-release Windows "$out/SuperDiego.exe" *> "$log/export.log"
+          if ($LASTEXITCODE) { throw 'Fallo al crear el ejecutable Windows' }
+          python tools/ci/check_windows_guardian.py "$out/SuperDiego.exe" --manifest "$out/build-info.json" --commit "$env:GITHUB_SHA" --run "$env:GITHUB_RUN_NUMBER"
+          if ($LASTEXITCODE) { throw 'PE/PCK incorrectos' }
+          $sha=(Get-FileHash "$out/SuperDiego.exe" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$sha  SuperDiego.exe" | Out-File -Encoding ascii "$out/SuperDiego.exe.sha256"
+          $probe = (Resolve-Path tools/tests/test_packaged_level_boot.gd).Path
+          Push-Location $out
+          try {
+            # Artefacto sin editor ni proyecto fuente, lanzado por Windows.
+            $p = Start-Process -FilePath "$out/SuperDiego.exe" -WorkingDirectory $out -ArgumentList @('--headless','--log-file',"`"$log/native.log`"",'--quit-after','240') -PassThru
+            if (-not $p.WaitForExit(120000)) { $p.Kill(); throw 'El ejecutable no terminó' }
+            if ($p.ExitCode -ne 0 -or !(Test-Path "$log/native.log") -or !(Select-String -Quiet 'Godot Engine' "$log/native.log")) { throw 'No arrancó la aplicación Windows' }
+            if (Select-String -Quiet '^\s*(SCRIPT ERROR|ERROR):' "$log/native.log") { throw 'Error de ejecución nativa' }
+            # El editor de la MISMA versión monta el PE Windows, no el checkout.
+            & $env:GODOT_BIN --headless --main-pack "$out/SuperDiego.exe" --fixed-fps 60 --script $probe *> "$log/packaged-scenes.log"
+            if ($LASTEXITCODE -or !(Select-String -Quiet 'PACKAGED BOOT: [0-9]+ checks, 0 failures' "$log/packaged-scenes.log") -or (Select-String -Quiet '^\s*(SCRIPT ERROR|ERROR):' "$log/packaged-scenes.log")) { throw 'Fallo en las escenas exportadas para Windows' }
+          } finally { Pop-Location }
+      - name: Publicar EXE x64 autocontenido, sólo si arranca
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: super-diego-windows-x64-${{ github.run_number }}
+          path: |
+            ${{ runner.temp }}/guardian-win/SuperDiego.exe
+            ${{ runner.temp }}/guardian-win/SuperDiego.exe.sha256
+            ${{ runner.temp }}/guardian-win/build-info.json
+          if-no-files-found: error
+          compression-level: 1
+          retention-days: 30
+      - name: Conservar los registros de Windows
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: evidencia-windows-jefes-${{ github.run_number }}
+          path: ${{ runner.temp }}/guardian-win-log
+          retention-days: 30
+
+  guardian-kids-android:
+    name: Android 35 · instalar el APK y entrar a Nudor
+    if: github.ref_name == 'codex/jefes-infantiles-v2'
+    needs: validate
+    runs-on: ubuntu-22.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: super-diego-android-${{ github.run_number }}
+          path: ${{ runner.temp }}/guardian-apk
+      - name: Habilitar KVM y comprobar la suma del instalador
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd "$RUNNER_TEMP/guardian-apk" && sha256sum --check super-diego.apk.sha256)
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Abrir el guardián desde la portada en el APK ya firmado
+        uses: ReactiveCircus/android-emulator-runner@b530d96654c385303d652368551fb075bc2f0b6b # v2.35.0
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          cores: 2
+          disk-size: 2048M
+          ram-size: 4096M
+          emulator-boot-timeout: 360
+          emulator-options: -no-snapshot-load -no-snapshot-save -no-window -gpu lavapipe -noaudio -no-boot-anim -camera-back none -camera-front none
+          disable-animations: true
+          script: python3 tools/ci/android_guardian_smoke.py "$RUNNER_TEMP/guardian-apk/super-diego.apk" "$RUNNER_TEMP/android-nudor"
+      - name: Conservar las capturas y logcat de Android
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: android-nudor-nativo-${{ github.run_number }}
+          path: ${{ runner.temp }}/android-nudor
+          retention-days: 30

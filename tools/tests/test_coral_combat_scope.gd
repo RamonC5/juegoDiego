@@ -322,8 +322,8 @@ func _run() -> void:
 		root.add_child(arena)
 		current_scene = arena
 		await physics_frame
-		_check(not bool(arena.player.get("coral_combat_enabled")) and not arena.player.get("swim_combat_resolver").is_valid(),
-			"Corazán conserva objetos, sin impulso ofensivo")
+		_check(bool(arena.player.get("coral_combat_enabled")) and arena.player.get("swim_combat_resolver") == Callable(arena.stage.boss,"receive_swim_stroke"),
+			"Corazán conserva objetos y resuelve su propia brazada contra la perla")
 		var boss_waters: Array = arena.player.swim_waters
 		_check(boss_waters.size()==1 and boss_waters.all(func(w: CoralWater):
 			return not w.sealed and w.allow_items and w.relief_profiles.is_empty() \

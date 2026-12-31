@@ -68,3 +68,8 @@ Motor Godot 4.7.2 exacto del repositorio. Las rutas reproducibles exitosas usan 
 | Arranque de las 32 escenas, música, HUD, controles y atlas de los ocho jefes | 249/249 desde proyecto y 249/249 desde ZIP de exportación Android preflight en directorio vacío |
 
 La duración de las rutas automatizadas conocidas **no equivale a una primera partida**. No se ha aumentado salud artificialmente; el objetivo de 60–100 s de descubrimiento (hasta 150 s en Volcán) requiere observación con público de la edad objetivo. No se han certificado FPS ni jugabilidad en un teléfono físico ni Windows. La validación completa de CI queda manual; el APK rápido conserva las verificaciones de exportación, contenido y arranque.
+
+
+## Guardianes infantiles V2 · 31/12/2026
+
+Rama candidata `codex/jefes-infantiles-v2` desde main `260b028a5e0498e49d005e308623c0bd73dab310`, 0.46.0. No fusionada. [Auditoría, 19 apartados, comparativa, continuidad y pruebas](JEFES_JUGABILIDAD_INFANTIL.md). Ocho ciclos distintos con 3/4/5 impactos reales, barra gráfica de vida y retrato por guardián. 48 victorias automatizadas de las 24 variantes a 30/60 Hz con entradas reales. Arte original, física y progresión preservadas. Actions de esta rama genera APK y Windows x64; los informes y enlaces de ambos artefactos se registran en la PR. Validación con niños y dispositivos físicos pendiente.

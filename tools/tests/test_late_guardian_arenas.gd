@@ -40,34 +40,28 @@ func _run() -> void:
 		check(boss.state == CampaignBoss.State.OPEN, "Objetivo intermedio resuelto")
 		for key in held.keys():
 			press(key, false)
-		await step(378)
-		check(boss.task == "retry" and boss.health == boss.maximum_health, "Un fallo conserva la solución")
-		for i in 300:
-			if boss.state == CampaignBoss.State.OPEN:
+		var missed := false
+		for i in 550:
+			if boss.misses>0:
+				missed=true
 				break
+			await drive(w,true)
+		check(missed and boss.health==boss.maximum_health,"La primera oportunidad puede perderse sin cambiar la vida")
+		for i in 520:
+			if boss.state == CampaignBoss.State.OPEN: break
+			await drive(w,true)
+		check(boss.state == CampaignBoss.State.OPEN, "La siguiente esquiva devuelve la oportunidad")
+		for i in 1100:
+			if boss.phase>=2: break
 			await drive(w)
-		check(boss.state == CampaignBoss.State.OPEN, "Esquiva sencilla devuelve el cierre")
-		for i in 1200:
-			if boss.phase == 2:
-				break
-			await drive(w)
-		check(boss.phase == 2 and shots == 2 and wins == 0, "Cierre roto sin conceder una victoria")
-		for key in held.keys():
-			press(key, false)
-		if w == 6:
-			await step(98)
-			check(not boss.trapping and not stage.completed, "Quedarse lejos no atrapa la cola")
-		elif w == 7:
-			press("jump", true)
-			await step(19)
-			press("jump", false)
-			await step(3)
-			press("jump", true)
-			await step(62)
-			check(not boss.caught and not boss.second, "Doble salto sin corrientes no agarra la anilla")
+		check(boss.phase==2 and boss.health==boss.maximum_health-1 and wins==0,"Primer impacto real, sin conceder una victoria")
+		for key in held.keys(): press(key,false)
+		if w==6:
+			check(not boss.trapping,"No se atribuye contacto de cesta a un acierto fuera del tronco")
+		elif w==7:
+			check(not boss.passed,"Una esquiva en la orilla no marca el aro aéreo")
 		else:
-			await step(149)
-			check(hero.health < hp and not boss.ducked and boss.phase == 2, "El vapor castiga quedarse de pie")
+			check(boss.closed==1,"Una tapa de la forja se enfría tras perder un segmento")
 		stage.respawn_player()
 		await step(5)
 		check(boss.phase == 1 and not boss.passed and not boss.trapping and (w != 8 or boss.closed == 0), "Se reinician todos los mecanismos")
