@@ -1,5 +1,7 @@
 # Super Diego · El farol de Tuti (portada V3)
 
+> La [V4 aprobada](../gameplay/prologo-y-portada-faroles-tuti-v4.md) añade el subtítulo editorial «y los faroles de Tuti» a la marca aprobada. El resto de la composición y contratos continúa vigente.
+
 **Elección confirmada:** concepto 3 «El farol de Tuti». Base `2eae7271f544824d3a19d71b897fbda2a21fccfd`, PR 26. Continúa [V2](portada-super-diego-v2.md) y [remasterización](../../PROMPT_REMASTER_DEFINITIVA.md). La V2 utiliza una vista recortada del mapa y terreno/actores de juego; esta revisión requiere arte específico de portada. La marca 3D multicolor y distribución ya aprobadas se conservan. Se publica exclusivamente en la rama de revisión gráfica.
 
 ## Composición

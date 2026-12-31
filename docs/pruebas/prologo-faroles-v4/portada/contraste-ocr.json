@@ -1,0 +1,902 @@
+[
+  {
+    "name": "1280x720-normal-0.10",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 140.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "1280x720-normal-0.48",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 141.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "1280x720-normal-1.10",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 141.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "1280x720-normal-3.00",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 140.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "1280x720-inset-0.10",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 140.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "1280x720-inset-0.48",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 141.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "1280x720-inset-1.10",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 141.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "1280x720-inset-3.00",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 140.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "640x360-normal-0.10",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 140.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "640x360-normal-0.48",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 141.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "640x360-normal-1.10",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 141.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "640x360-normal-3.00",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 140.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "640x360-inset-0.10",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 140.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "640x360-inset-0.48",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 141.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "640x360-inset-1.10",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 141.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "640x360-inset-3.00",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 140.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "reducido-640",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 140.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "retorno-640",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 140.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "1440x648-normal-0.10",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 140.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "1440x648-normal-0.48",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 141.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "1440x648-normal-1.10",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 141.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "1440x648-normal-3.00",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 140.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "1440x648-inset-0.10",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 140.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "1440x648-inset-0.48",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 141.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "1440x648-inset-1.10",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 141.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "1440x648-inset-3.00",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 140.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "1024x768-normal-0.10",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 140.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "1024x768-normal-0.48",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 141.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "1024x768-normal-1.10",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 141.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "1024x768-normal-3.00",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 140.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "1024x768-inset-0.10",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 140.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "1024x768-inset-0.48",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 141.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "1024x768-inset-1.10",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 141.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "1024x768-inset-3.00",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 140.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "800x360-normal-0.10",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 140.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "800x360-normal-0.48",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 141.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "800x360-normal-1.10",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 141.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "800x360-normal-3.00",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 140.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "800x360-inset-0.10",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 140.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "800x360-inset-0.48",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 141.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "800x360-inset-1.10",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 141.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "800x360-inset-3.00",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 140.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "640x480-normal-0.10",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 140.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "640x480-normal-0.48",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 141.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "640x480-normal-1.10",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 141.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "640x480-normal-3.00",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 140.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "640x480-inset-0.10",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 140.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "640x480-inset-0.48",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 141.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "640x480-inset-1.10",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 141.0,
+    "contrast_gray": 11.555
+  },
+  {
+    "name": "640x480-inset-3.00",
+    "ink": [
+      255,
+      243,
+      212
+    ],
+    "background": [
+      32,
+      55,
+      68
+    ],
+    "contrast": 11.247,
+    "ocr": "y los faroles de Tuti",
+    "exact": true,
+    "calls": 140.0,
+    "contrast_gray": 11.555
+  }
+]

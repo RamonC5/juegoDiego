@@ -1,6 +1,6 @@
 # Super Diego y los faroles de Tuti · Prólogo y portada V4
 
-**Estado:** estudio y especificación de implementación, 31/12/2026. **Pendiente de aprobación para modificar el juego.** La revisión se realizó sobre la candidata `codex/jefes-infantiles-v2`, commit exacto `ebd92624a1a832280e82ddbefe2580f8c6ae7179` (0.46.3, APK #502 y PR #27). Main permanece en `c94485e39ce6f9510e05902c23ef4fc76cbd9e64`. Dos revisiones especializadas en paralelo con GPT‑6.2 Astra y razonamiento máximo: narrativa/jugabilidad y portada/UX. Esta publicación es documental.
+**Estado:** estudio y especificación de implementación, 31/12/2026. **Aprobada para implementar por Ramón (31/12/2026, 16:39 CET).** La revisión se realizó sobre la candidata `codex/jefes-infantiles-v2`, commit exacto `ebd92624a1a832280e82ddbefe2580f8c6ae7179` (0.46.3, APK #502 y PR #27). Main permanece en `c94485e39ce6f9510e05902c23ef4fc76cbd9e64`. Dos revisiones especializadas en paralelo con GPT‑6.2 Astra y razonamiento máximo: narrativa/jugabilidad y portada/UX. La publicación inicial fue documental; la implementación autorizada parte del commit `f70bd61358164bc3cb25a8ac48bc4db23378cc62`.
 
 ## Decisión de producto
 
@@ -118,8 +118,10 @@ Cero intersecciones en **12 configuraciones × 961 muestras**: las seis anterior
 
 ### Puerta de finalización
 
-- [ ] Portada con ambos títulos exactos y encaje en todas las geometrías; mismo JUGAR/Historia/Ajustes y retorno.
-- [ ] Cero referencias antiguas en presentación (incluidos lector, OGV final, mapa, campaña, Pantano y cierre); IDs y voz correctos conservados.
-- [ ] Tres faroles con consecuencias físicas distinguibles y asistencia visible; pista del nudo coherente en secuestro, Bosque y omisión.
-- [ ] Recorrido fluido, divertido y comprensible, sin bloquear primeros controles; accesibilidad sin sonido ni movimiento. Capturas y ruta física real a 30/60 Hz verificadas.
+- [x] Portada con ambos títulos exactos y encaje en todas las geometrías; mismo JUGAR/Historia/Ajustes y retorno.
+- [x] Cero referencias antiguas en presentación (incluidos lector, OGV final, mapa, campaña, Pantano y cierre); IDs y voz correctos conservados.
+- [x] Tres faroles con consecuencias físicas distinguibles y asistencia visible; pista del nudo coherente en secuestro, Bosque y omisión.
+- [x] Recorrido sin bloquear primeros controles, accesibilidad sin sonido ni movimiento; capturas y ruta física real a 30/60 Hz verificadas. Comprensión y diversión infantiles: pendientes de prueba humana.
 - [ ] Regresiones de campaña, guardados, nueve accesos y 24 fases; paquetes Android/Windows verificados. Informe honesto sobre prueba humana pendiente.
+
+Implementación local 0.46.4: [estado, evidencias y límites](../../pruebas/prologo-faroles-v4/RESULTADOS.md). Paquetes GitHub y aprobación personal de fusión permanecen como puertas independientes.

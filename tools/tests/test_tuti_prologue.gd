@@ -5,11 +5,14 @@ const PROLOGUE := preload("res://game/boot/tuti_prologue.tscn")
 const ROUTE := preload("res://game/features/story/prologue_route.gd")
 const STORY := preload("res://game/features/story/campaign_story.gd")
 const CLEAN := preload("res://tools/tests/audio_cleanup.gd")
+const STATION := preload("res://game/features/story/prologue_lantern_station.gd")
+const COPY := preload("res://game/features/story/tuti_copy.json").data
 const ID := 37
 var story_file := "user://tuti-prologue-test-%d.cfg" % OS.get_process_id()
 var captured := ""
 var hz := 60
 var checks := 0
+var _frames_total := 0
 var failures := 0
 
 
@@ -25,6 +28,12 @@ func _check(ok: bool, words: String) -> void:
 
 func _step(count: int) -> void:
 	for i in maxi(1,roundi(count*hz/60.0)):
+		_frames_total+=1
+		if _frames_total>hz*280:
+			push_error("Prólogo bloqueado: se agotó el presupuesto de 280 s de simulación")
+			quit(1)
+			await process_frame
+			return
 		await physics_frame
 		await process_frame
 
@@ -45,8 +54,10 @@ func _run() -> void:
 	hz = 30 if "--hz=30" in OS.get_cmdline_user_args() else 60
 	Engine.physics_ticks_per_second = hz
 	print("MUNDO 0: ",hz," Hz de física real")
-	root.size = Vector2i(1280,720)
-	root.content_scale_size = Vector2i(1280,720)
+	var args := OS.get_cmdline_user_args()
+	var view := Vector2i(640,360) if "--compact" in args else (Vector2i(960,720) if "--4x3" in args else Vector2i(1280,720))
+	root.size = view
+	root.content_scale_size = view
 	captured = OS.get_environment("SUPER_DIEGO_PROLOGUE_CAPTURE")
 	STORY.introduction_seen = false
 	if FileAccess.file_exists(story_file):
@@ -54,6 +65,7 @@ func _run() -> void:
 	var levels := _snapshot(LevelProgress.new().path)
 	var collection := _snapshot(CollectionProgress.new().path)
 	await _walk_whole_prologue()
+	await _exercise_lanterns()
 	await _skip_replay_and_enter_forest()
 	await _return_wo_mark()
 	_check(_snapshot(LevelProgress.new().path) == levels, "El recorrido no reescribe los récords de la campaña")
@@ -100,6 +112,14 @@ func _walk_whole_prologue() -> void:
 	await _step(3)
 	_check(current_scene == scene and scene.phase == 0, "Carrera con B no abandona el prólogo")
 	await _capture("01-el-farol-de-tuti")
+	var before_turn: float = scene._dialogue._remaining
+	var before_actor: Vector2 = hero.position
+	scene.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	await _step(12)
+	_check(paused and not hero.controls.enabled and hero.position==before_actor and is_equal_approx(scene._dialogue._remaining,before_turn),"Un aviso del sistema pausa cuerpo y diálogo en el mismo instante")
+	scene.notification(NOTIFICATION_APPLICATION_FOCUS_IN)
+	await _step(1)
+	_check(not paused and hero.controls.enabled and scene._dialogue._remaining<=before_turn,"El audio y el control se reanudan sin volver a iniciar el turno")
 	var origin := hero.position
 	var right := touch.control_rect(&"right").get_center()
 	_touch(right, true)
@@ -134,6 +154,8 @@ func _walk_whole_prologue() -> void:
 	var max_contact_error := 0.0
 	var saw_alternation: Dictionary = {}
 	var attach_error := 0.0
+	var observed_stages := [false,false,false]
+	var images: Array[bool] = [false,false,false]
 	_touch(right, true)
 	while scene.phase != 2 and cutoff < 95*hz:
 		await _step(1)
@@ -144,12 +166,21 @@ func _walk_whole_prologue() -> void:
 			saw_alternation[scene.tuti.planted_foot] = true
 			max_contact_error = maxf(max_contact_error, absf(scene.tuti.position.y - ROUTE.height_at(scene.tuti.position.x)))
 			crossed_bridge = crossed_bridge or (hero.position.x > ROUTE.BRIDGE.x and hero.position.x < ROUTE.BRIDGE.y and hero.is_on_floor())
+		if scene.phase == 0 and last<3:
+			var station: STATION = scene._route.stations[last]
+			if station.active and station.progress>=0.42:
+				observed_stages[last]=true
+				if not images[last]:
+					images[last]=true
+					await _capture("farol-%d-gesto" % (last+1))
 		if scene.lit_count != last:
 			last = scene.lit_count
-			_check(scene._route._glows[last - 1].visible and absf(hero.position.x - float(ROUTE.FAROLES[last - 1])) <= 64.0,
-				"Farol %d responde al paso y se ilumina cerca de Diego" % last)
-			if last == 2:
-				await _capture("02-despues-del-puente")
+			var station: STATION = scene._route.stations[last-1]
+			var contact := station.contact_foot
+			var touch_center := station.goal_for_tuti() if station.helper else (station.focus_x()+72.0 if station.index==2 else station.focus_x())
+			_check(station.lit and station._flame.visible and station.event_count==1 and station.entered and absf(contact.x-touch_center)<=114 and absf(ROUTE.height_at(contact.x)-contact.y)<=25,
+				"Farol %d responde al gesto y a un apoyo real de %s (%s)" % [last,"Tuti" if station.helper else "Diego",station.cause])
+			await _capture("farol-%d-consecuencia"%last)
 		if scene.phase == 1 and is_instance_valid(scene._capture.calderon) and scene._capture.calderon.visible:
 			seen_calderon = true
 			boss_visible_for += 1
@@ -163,24 +194,184 @@ func _walk_whole_prologue() -> void:
 			if capture.elapsed > 4.65 and not attempted_capture:
 				attempted_capture = true
 				await _capture("03-calderon")
+				var time: float=capture.elapsed
+				scene.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+				await _step(7)
+				_check(paused and is_equal_approx(capture.elapsed,time),"La captura y la jaula no siguen al perder foco")
+				scene.notification(NOTIFICATION_APPLICATION_FOCUS_IN)
+				_check(not hero.controls.enabled,"Reanudar durante el secuestro no habilita mover a Diego antes de su salida")
 	_touch(right, false)
 	await _step(3)
 	_check(max_contact_error <= 0.05 and saw_alternation.size() == 2, "Tuti alterna los dos apoyos sobre las cuestas reales")
 	_check(saw_open_cage and saw_closed_cage and saw_tow and attach_error < 0.12,
 		"Se ve cerrar la puerta y la jaula transporta a Tuti sin que sus pies resbalen dentro")
 	_check(scene._capture.guardians.size() == 8, "Calderón y los otros siete guardianes participan en el secuestro")
-	_check(actor_turns == ["Diego", "Abuela Tuti", "Diego", "Diego", "Abuela Tuti", "Calderón", "Diego", "Abuela Tuti"],
+	_check(actor_turns == ["Diego", str(COPY.name), "Diego", "Diego", str(COPY.name), "Calderón", "Diego", str(COPY.name)],
 		"Diego y Tuti conversan en el camino y se responden durante el secuestro")
 	_check(not scene._dialogue.playing, "Fin sin voces residuales")
+	_check(observed_stages.all(func(v):return v) and scene.lamp_events == STATION.EVENTS,
+		"Los tres gestos producen tres eventos diferentes y nunca por segunda vez")
+	_check(scene._route.stations[0].helper and scene._route.stations[1].cause==&"peso_pedal" and scene._route.stations[2].cause in [&"sotavento",&"ayuda_tuti"],
+		"La ruta accesible encadena ayuda, peso físico y resguardo sin pulsar Acción")
+	_check(scene._route.stations[1]._disk.rotation>=0.10 and scene._route.stations[2]._ribbon.visible and scene._capture.ribbon_deposited,
+		"El espejo queda orientado, el nudo atado y Tuti deja otra señal")
+	_check(scene._ribbon_preview.texture!=null and scene._capture.ribbon.visible,"La misma cinta permanece tras la escolta y aparece en la tarjeta")
+	_check(scene._route.stations.all(func(st):return st._base.texture!=null and st._flame.texture!=null),"El arte final está importado en las tres estaciones")
 	_check(last == 3 and crossed_bridge, "Diego recorre a pie el puente y enciende las tres luces sin teletransporte")
 	_check(alive and hero.position.x >= ROUTE.CLEARING_X and seen_calderon and scene.phase == 2,
 		"Sin vidas perdidas; Calderón aparece y el prólogo termina")
 	_check(scene.continue_button.is_visible_in_tree() and scene.continue_button.has_focus(), "La misión de rescate da paso real a Bosque 1-1")
 	_check(not scene.skip_button.visible and scene.map_button.visible, "Al terminar se mantienen Jugar y Volver al mapa")
+	await _step(3)
+	_check(not scene._result_stack.get_parent().get_global_rect().intersects(scene.map_button.get_global_rect()) and root.get_visible_rect().encloses(scene.map_button.get_global_rect()),"La tarjeta no cubre Volver al mapa; incluso pantalla compacta")
 	_check(FileAccess.file_exists(story_file) and STORY.has_seen_prologue(story_file), "Se escribe solo el marcador narrativo al completar")
 	print("RECORRIDO: %.2f segundos simulados en marcha normal con toque mantenido, sin contar pausas" % (float(motion_ticks)/hz + 98.0/60.0))
 	_check(float(motion_ticks)/hz >= 3220.0/60.0 and float(motion_ticks)/hz <= 5200.0/60.0, "El tramo jugable a velocidad de marcha cae en torno a un minuto")
 	await _capture("04-rescata-a-tuti")
+
+
+func _exercise_lanterns() -> void:
+	var scene: Node2D = await _mount()
+	var start_frames:=_frames_total
+	var previously_muted:=AudioServer.is_bus_mute(0)
+	AudioServer.set_bus_mute(0,true)
+	var hero: DiegoPlayer = scene.hero
+	var touch: HeroTouchControls = scene.touch
+	scene._settings.classic_touch = false
+	scene._settings.automatic_run = false
+	scene._settings.music_volume = 0.0
+	scene._settings.menu_reduced_motion = "--reduced" in OS.get_cmdline_user_args()
+	scene._settings.left_handed = "--mirrored" in OS.get_cmdline_user_args()
+	scene._apply_settings()
+	touch.refresh()
+	await _step(3)
+	var right := touch.control_rect(&"right").get_center()
+	var action := touch.control_rect(&"action").get_center()
+	var jump := touch.control_rect(&"jump").get_center()
+	var left := touch.control_rect(&"left").get_center()
+	# Tocar desde fuera de alcance y mantener mientras se aproxima no debe
+	# convertirse en un flanco al llegar. Nuevo toque local sí funciona.
+	_touch(action,true,ID+1)
+	_touch(right,true)
+	while hero.position.x < ROUTE.FAROLES[0]-100:
+		await _step(1)
+	_touch(action,false,ID+1)
+	var one: STATION = scene._route.stations[0]
+	_check(not one.active and not one.lit,"Acción mantenida fuera de alcance no dispara la portilla")
+	await _capture("accion-portilla-antes")
+	_touch(action,true,ID+1)
+	await _step(2)
+	_touch(action,false,ID+1)
+	await _step(5)
+	_check(one.active and not one.helper and one.cause==&"portilla" and hero.velocity.x>0,"El flanco táctil de Acción abre la portilla sin congelar el movimiento")
+	await _capture("accion-portilla-gesto")
+	while scene.lit_count<1:
+		await _step(1)
+	_touch(right,false)
+	await _step(12)
+	_check(one._base.texture==one._open and one.event_count==1,"La hoja cambia de silueta y queda abierta")
+	_touch(left,true)
+	await _step(62)
+	_touch(left,false)
+	await _step(8)
+	_check(one.lit and one.event_count==1 and scene.lit_count==1,"Volver atrás no repite ni borra la portilla")
+	_touch(right,true)
+	# Subir físicamente por cuatro repisas escalonadas con el mismo salto
+	# que Diego usa en campaña. Cada destino se alcanza antes de aterrizar.
+	var visited := await _reach_lookout(scene,[2765.0,2960.0,3148.0,3335.0],right,jump)
+	_check(visited and scene._route.vistas[0],"Ruta alta: cuatro apoyos reales permiten descubrir el primer mirador")
+	await _capture("ruta-alta-puente")
+	_touch(right,true)
+	while hero.position.x<ROUTE.PEDAL_X-110.0:
+		await _step(1)
+	await _capture("pedal-antes")
+	_touch(jump,true,ID+1)
+	# Saltar sobre el pedal para obligar a que Tuti lo pise de verdad.
+	while hero.position.x<ROUTE.PEDAL_X+114.0:
+		await _step(1)
+	_touch(jump,false,ID+1)
+	var two: STATION=scene._route.stations[1]
+	var camera_x: float=scene._camera.position.x
+	var monotonic:=true
+	while not two.lit:
+		await _step(1)
+		monotonic=monotonic and scene._camera.position.x>=camera_x-0.1
+		camera_x=scene._camera.position.x
+	_check(monotonic,"El puente asistido no provoca retroceso de cámara al mantener avance")
+	_check(two.helper and two.cause==&"ayuda_tuti" and absf(two.helper_foot.x-ROUTE.PEDAL_X)<20.0,
+		"Saltar sobre el pedal activa el apoyo de Tuti, nunca un sensor remoto")
+	# Medir los centros pintados de plato y mecha (el arte, no el collider).
+	var to_screen: Transform2D=root.get_canvas_transform()
+	var disc_screen: Vector2=to_screen*two._disk.global_position
+	var flame_screen: Vector2=to_screen*two._flame.global_position
+	print("MUNDO 0 PUENTE: plato %s / mecha %s / controles %s"%[disc_screen,flame_screen,[&"left",&"right",&"up",&"down",&"action",&"jump"].map(func(k):return touch.control_rect(k))])
+	_check([disc_screen,flame_screen].all(func(p):
+		return root.get_visible_rect().has_point(p) and [&"left",&"right",&"up",&"down",&"action",&"jump"].all(func(k):return not touch.control_rect(k).grow(6).has_point(p))),"Plato y mecha visibles fuera de los controles durante ayuda")
+	await _capture("pedal-asistido")
+	var upper_two := await _reach_lookout(scene,[8740.0,8930.0,9135.0],right,jump)
+	_check(upper_two and scene._route.vistas[1],"La segunda rama ofrece otra visita alta accesible")
+	await _capture("ruta-alta-viento")
+	_touch(right,true)
+	while hero.position.x<ROUTE.FAROLES[2]-70.0:
+		await _step(1)
+	var three: STATION=scene._route.stations[2]
+	_check(three.exposed_attempt and not three.lit,"La cara expuesta responde antes de encender")
+	await _capture("viento-antes")
+	while hero.position.x<ROUTE.FAROLES[2]+65.0:
+		await _step(1)
+	_touch(right,false)
+	while not three.lit:
+		await _step(1)
+	_check(three._ribbon.visible and three._ribbon.position.distance_to(three._hook)<0.1 and three.exposed_attempt,
+		"El nudo viaja desde la mano hasta el asa; queda anclado, con luz")
+	await _step(34)
+	await _capture("viento-cinta")
+	_check(scene.lit_count==3 and scene.lamp_events==STATION.EVENTS and hero.controls.enabled and not hero.dead,
+		"Ruta de decisiones: tres consecuencias con bus de sonido silenciado, sin lectura ni bloqueo")
+	_check(AudioServer.is_bus_mute(0),"Se alcanzan los tres resultados sin ningún sonido")
+	print("MUNDO 0 EXPLORACION: %.2f segundos simulados en dos miradores y retorno al primer farol, antes del claro"%(float(_frames_total-start_frames)/hz))
+	AudioServer.set_bus_mute(0,previously_muted)
+	_press_button(scene.map_button)
+	await _step(12)
+
+
+func _reach_lookout(scene: Node2D, targets: Array, right: Vector2, jump: Vector2) -> bool:
+	var hero: DiegoPlayer=scene.hero
+	var grounded := true
+	for i in targets.size():
+		var x: float = targets[i]
+		if i==0:
+			_touch(right,true)
+			var bound := 30*hz
+			while hero.position.x < x-4.0 and bound>0:
+				await _step(1)
+				bound-=1
+			_touch(right,false)
+			await _step(9)
+			_touch(jump,true,ID+1)
+			await _step(51)
+			_touch(jump,false,ID+1)
+			await _step(5)
+		else:
+			_touch(right,true)
+			var bound := 3*hz
+			while hero.position.x < x-125.0 and bound>0:
+				await _step(1)
+				bound-=1
+			_touch(jump,true,ID+1)
+			bound=3*hz
+			while hero.position.x < x-4.0 and bound>0:
+				await _step(1)
+				bound-=1
+			_touch(right,false)
+			await _step(46)
+			_touch(jump,false,ID+1)
+			await _step(5)
+		var height := ROUTE.height_at(hero.position.x)-hero.position.y
+		grounded=grounded and hero.is_on_floor() and height>75.0
+		print("MUNDO 0 MIRADOR apoyo %.1f, altura %.1f, contacto %s"%[hero.position.x,height,hero.is_on_floor()])
+	_touch(right,false)
+	return grounded
 
 
 func _skip_replay_and_enter_forest() -> void:
@@ -217,11 +408,13 @@ func _return_wo_mark() -> void:
 	scene.touch.refresh()
 	await _step(3)
 	var before: float = scene.hero.position.x
-	var pad := Vector2(260, 500)
+	var parea: Rect2=scene.touch._play_area
+	var pad := parea.position+parea.size*Vector2(260.0/1280.0,500.0/720.0)
+	var slide := Vector2(parea.size.x*111.0/1280.0,1.0)
 	_touch(pad, true)
-	_drag(pad, pad + Vector2(111, 1))
+	_drag(pad, pad + slide)
 	await _step(31)
-	_touch(pad + Vector2(111, 1), false)
+	_touch(pad + slide, false)
 	_check(scene.hero.position.x > before + 85.0, "Los gestos también funcionan con modo zurdo y movimiento reducido")
 	_press_button(scene.map_button)
 	await _step(9)

@@ -2,6 +2,8 @@ extends RefCounted
 ## Relato de campaña derivado del nivel y de las victorias existentes.
 ## El prólogo guarda aparte su propio indicador; la campaña no cambia.
 
+const COPY := preload("res://game/features/story/tuti_copy.json").data
+
 const TRAIL := "res://game/features/story/story_trail.gd"
 const PAYOFF := "res://game/features/story/story_payoff.gd"
 const RESCUE_ID := "campaign_tuti_rescue"
@@ -19,7 +21,7 @@ const MILESTONES := {
 }
 
 const TRAIL_LINES := {
-	"world_01": "Los faroles guardan el camino de Tuti. Si caes, volverás al último que enciendas.",
+	"world_01": "La cinta de Tuti señala el camino. Sigue los faroles que dejó encendidos.",
 	"world_02": "Tuti dejó una cinta en la boya. El faro está al otro lado.",
 	"world_03": "En la piedra solar está grabada la marca de Tuti.",
 	"world_04": "La última señal de Tuti apunta cuesta abajo, hacia las cuevas.",
@@ -68,9 +70,9 @@ static func objective_for_map(progress: LevelProgress) -> String:
 		if not progress.is_completed(id + "_boss"):
 			continue
 		if n == 8:
-			return "Tuti está a salvo · Puedes rejugar las aventuras" if progress.is_completed(RESCUE_ID) else "Rescata a Tuti · Final disponible"
-		return "Rescata a Tuti · %s" % MILESTONES[id].title
-	return "Rescata a la abuela Tuti · Sigue los faroles"
+			return "Tuti está a salvo · Puedes rejugar las aventuras" if progress.is_completed(RESCUE_ID) else (COPY.objective + " · Final disponible")
+		return "%s · %s" % [COPY.objective, MILESTONES[id].title]
+	return COPY.objective + " · Sigue los faroles"
 
 
 static func install(main: Node2D, prologue_path: String = PROLOGUE_STATUS_PATH) -> void:

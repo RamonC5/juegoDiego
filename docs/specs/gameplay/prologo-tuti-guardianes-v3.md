@@ -1,5 +1,7 @@
 # Mundo 0 · Tuti y los guardianes actuales
 
+> Especificación histórica de 0.46.3. La [V4 aprobada](prologo-y-portada-faroles-tuti-v4.md) reemplaza la excepción de los nombres de presentación en tercera persona. Los demás contratos se conservan.
+
 **Alcance aprobado por Ramón (31/12/2026).** Base exacta de prueba: #501, commit `34e7fae171e526eed596beae4e50fe2631b0e521`, en la rama candidata `codex/jefes-infantiles-v2`. No se fusiona a main.
 
 1. Cuando Diego se dirige a su abuela, dice **Tuti**, nunca «Abuela». Cambiar los tres turnos (pregunta de faroles, puente, rescate) tanto en castellano hablado como en subtítulos. Mantener el sentido, los demás turnos, la identidad de la abuela Tuti, los ocho recursos OGG e IDs existentes, volumen y accesibilidad. La escena no depende de red y no corta turnos por reproducir a la vez dos voces.

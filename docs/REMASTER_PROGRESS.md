@@ -273,3 +273,7 @@ Continuidad sobre la candidata #500, con [spec V3](specs/gameplay/jefes-infantil
 ## 31/12 · Prólogo y película 0.46.3
 
 Sobre la candidata #501 se corrigen las tres intervenciones de Diego («Tuti» en voz y subtítulo), se conserva su registro original y se actualizan las ocho actuaciones narrativas a los guardianes de 0.46.2, incluido el Calderón de la presentación abreviada del Bosque. Se recompone la película con los dos guardianes y las voces nuevas; [informe](pruebas/prologo-v3/RESULTADOS.md), [capturas de la escolta](pruebas/prologo-guardianes-v3/RESULTADOS.md) y [procedencia del doblaje](../tools/authoring/intro_tuti/VOZ.md). Sin alterar campañas, combates, guardados ni fusión a main.
+
+## 31/12 · Prólogo y portada 0.46.4 · faroles de Tuti
+
+[Spec V4](specs/gameplay/prologo-y-portada-faroles-tuti-v4.md) aprobada a las 16:39 CET, sobre la base documental `f70bd61358164bc3cb25a8ac48bc4db23378cc62` y código #502. Interacciones distintas para los tres faroles, pista visible dejada por Tuti, continuidad del nombre en todo el producto y título editorial adicional. Estado y validación en [informe de ejecución](pruebas/prologo-faroles-v4/RESULTADOS.md). PR #27 no fusionada, a la espera de evaluación personal.

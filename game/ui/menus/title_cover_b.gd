@@ -40,7 +40,7 @@ var _base_ramon := Vector2.ZERO
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = true
-	accessibility_name = "Diego salta alegremente junto a Ramón y al farol. Sobre los ocho mundos recuerda a su abuela Tuti."
+	accessibility_name = "Diego salta alegremente junto a Ramón y al farol. Sobre los ocho mundos recuerda a Tuti."
 	ocean = _layer(OCEAN, "Archipielago")
 	var mat := ShaderMaterial.new()
 	mat.shader = EDGE_SHADER

@@ -10,6 +10,8 @@ const ACTOR := preload("res://game/features/story/tuti_actor.gd")
 const GUARDIAN := preload("res://game/features/bosses/guardian_actor.gd")
 const BANNER := preload("res://game/features/story/story_banner.gd")
 const MARKER := preload("res://game/features/levels/mechanisms/biome_marker_art.gd")
+const COPY := preload("res://game/features/story/tuti_copy.json").data
+const RIBBON := preload("res://game/features/story/story_ribbon.gd")
 const PAINT := preload("res://game/features/player/painted_light.gd")
 
 var stage: ForestStage
@@ -21,6 +23,7 @@ var line: String
 var lit := false
 var finished := false
 var _lamp: Sprite2D
+var ribbon: Sprite2D
 var _tuti: Node2D
 var _calderon: GUARDIAN
 var _banner: CanvasLayer
@@ -64,7 +67,7 @@ func _install_opening() -> void:
 	_tuti.position = Vector2(_lamp_x + 84.0, _ground)
 	add_child(_tuti)
 	_tuti.show_pose(ACTOR.Pose.WAVE, false)
-	_banner.display("Abuela Tuti", "Acércate al farol, Diego. Su luz enseña el camino a casa.", -1.0)
+	_banner.display(COPY.name, "Acércate al farol, Diego. Mira la cinta. La luz enseña el camino a casa.", -1.0)
 	_banner.enable_skip("Omitir historia", skip_opening)
 	# Entrada abreviada al Bosque si nunca se abrió el Mundo 0:
 	# usa la misma identidad actual que el secuestro, sin colisión de jefe.
@@ -89,6 +92,11 @@ func _add_waymark(prologue: bool) -> void:
 	_lamp.modulate = Color("8c8577") if prologue else Color("b0a49d")
 	_lamp.z_index = -2
 	add_child(_lamp)
+	if stage.DEFINITION.world_id == "world_01":
+		# Mismo motivo de la rama del claro. Anudar en la veta de madera
+		# (x=78,y=70 del atlas), no en la llama ni flotando sobre el mojón.
+		var at := _lamp.to_global(Vector2(78,70)-Vector2(96,220))
+		ribbon = RIBBON.attach(self,to_local(at),46.0,_lamp.z_index)
 
 
 func _physics_process(delta: float) -> void:
@@ -113,7 +121,7 @@ func _play_opening(delta: float) -> void:
 		_elapsed = 0.0
 		_lamp.modulate = Color(1.18, 1.05, 0.80)
 		_tuti.show_pose(ACTOR.Pose.CHEER, false)
-		_banner.display("Abuela Tuti", "¡Muy bien! Aunque se apague uno, sigue siempre la próxima luz.", -1.0)
+		_banner.display(COPY.name, "¡Muy bien! Si se apaga uno, busca la cinta y la próxima luz.", -1.0)
 		queue_redraw()
 	_elapsed += delta
 	if _elapsed >= 0.72:
@@ -132,7 +140,7 @@ func _play_opening(delta: float) -> void:
 		_calderon.perform("warn" if _elapsed < 1.30 else "idle",1,_elapsed,settings.menu_reduced_motion,false,"strike",0.58)
 	if _elapsed >= 1.24 and not _notice:
 		_notice = true
-		_banner.display("¡Calderón se lleva a Tuti!", "Quiere apagar los faroles. Sigue las señales de Tuti y tráela de vuelta.", 6.0)
+		_banner.display("¡Calderón se lleva a Tuti!", "Quiere apagar los faroles. Sigue esta cinta y las luces para encontrarla.", 6.0)
 	if _elapsed >= 2.5:
 		_finish()
 
@@ -142,7 +150,7 @@ func skip_opening() -> void:
 		return
 	lit = true
 	_lamp.modulate = Color(1.18, 1.05, 0.80)
-	_banner.display("Rescata a la abuela Tuti", "Calderón se la llevó. Sigue los faroles que dejó encendidos.", 4.6)
+	_banner.display(COPY.objective, "Calderón se la llevó. La cinta señala el camino de los faroles.", 4.6)
 	_finish()
 
 

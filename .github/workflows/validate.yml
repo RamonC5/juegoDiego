@@ -1650,7 +1650,7 @@ jobs:
             --headless --audio-driver Dummy --fixed-fps 60 --main-pack "$smoke/game.zip" \
             --script "$GITHUB_WORKSPACE/tools/tests/test_packaged_level_boot.gd") \
             2>&1 | tee .godot-logs/packaged-level-boot.log
-          grep -Fq 'PACKAGED BOOT: 260 checks, 0 failures' .godot-logs/packaged-level-boot.log
+          grep -Fq 'PACKAGED BOOT: 262 checks, 0 failures' .godot-logs/packaged-level-boot.log
           if grep -Eq '(^|[[:space:]])(SCRIPT ERROR|ERROR|Parse Error):' .godot-logs/packaged-level-boot.log; then
             exit 1
           fi
@@ -2149,6 +2149,10 @@ jobs:
           set -euo pipefail
           "$GODOT_BIN" --headless --path . --import > "$RUNNER_TEMP/guardian-import.log" 2>&1
           python3 tools/ci/test_guardian_candidate.py --godot "$GODOT_BIN" --hz '${{ matrix.hz }}' --evidence "$RUNNER_TEMP/guardian-evidence" --pack "$RUNNER_TEMP/guardian.apk.zip"
+          profile=$(mktemp -d "$RUNNER_TEMP/faroles-v4-legacy.XXXXXX")
+          mkdir -p "$profile/empty"
+          (cd "$profile/empty" && SUPER_DIEGO_QA_V4_PROFILE="$profile" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" "$GODOT_BIN" --headless --audio-driver Dummy --fixed-fps '${{ matrix.hz }}' --main-pack "$RUNNER_TEMP/guardian.apk.zip" --script "$GITHUB_WORKSPACE/tools/tests/test_prologo_faroles_v4_integracion.gd" -- --hz='${{ matrix.hz }}' --legacy --directa) 2>&1 | tee "$RUNNER_TEMP/guardian-evidence/faroles-legacy-${{ matrix.hz }}Hz.log"
+          grep -Eq 'V4 INTEGRACION: [0-9]+/[0-9]+ OK' "$RUNNER_TEMP/guardian-evidence/faroles-legacy-${{ matrix.hz }}Hz.log"
       - name: Capturar y medir los ocho encuentros renderizados desde el APK
         shell: bash
         run: |
@@ -2173,6 +2177,11 @@ jobs:
           aspect=desktop; if [ '${{ matrix.hz }}' = 30 ]; then aspect=mobile; fi
           XDG_DATA_HOME="$out/prologue-profile" SUPER_DIEGO_CAPTURE_VISUAL="$out" SUPER_DIEGO_CAPTURE_ASPECT="$aspect" LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 xvfb-run -a "$GODOT_BIN" --path "$GITHUB_WORKSPACE" --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps '${{ matrix.hz }}' --disable-render-loop --script "$GITHUB_WORKSPACE/tools/tests/test_prologue_capture.gd" -- --hz='${{ matrix.hz }}' 2>&1 | tee "$out/prologo-captura-v3.log"
           grep -Eq 'CAPTURA DE TUTI: [0-9]+ comprobaciones, 0 fallos' "$out/prologo-captura-v3.log"
+          mkdir -p "$out/mundo0-profile" "$out/faroles-v4"
+          compact=(); if [ '${{ matrix.hz }}' = 30 ]; then compact+=(--compact); fi
+          XDG_DATA_HOME="$out/mundo0-profile" SUPER_DIEGO_PROLOGUE_CAPTURE="$out/faroles-v4" LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 xvfb-run -a "$GODOT_BIN" --path "$GITHUB_WORKSPACE" --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps '${{ matrix.hz }}' --disable-render-loop --script "$GITHUB_WORKSPACE/tools/tests/test_tuti_prologue.gd" -- --hz='${{ matrix.hz }}' "${compact[@]}" 2>&1 | tee "$out/faroles-v4-render.log"
+          grep -Eq 'MUNDO 0: [0-9]+ comprobaciones, 0 fallos' "$out/faroles-v4-render.log"
+          test "$(find "$out/faroles-v4" -name '*.png' | wc -l)" -ge 6
           if [ '${{ matrix.hz }}' = 60 ]; then
             LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a "$GODOT_BIN" --path "$GITHUB_WORKSPACE" --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 60 --disable-render-loop --script "$GITHUB_WORKSPACE/tools/tests/test_guardian_stride_render.gd" 2>&1 | tee "$out/zancada.log"
             grep -q 'RASTER ZANCADA: 32 comprobaciones, 0 fallos' "$out/zancada.log"
@@ -2188,6 +2197,7 @@ jobs:
             ${{ runner.temp }}/guardian-evidence/*.log
             ${{ runner.temp }}/guardian-evidence/grafica/*.log
             ${{ runner.temp }}/guardian-evidence/grafica/*.png
+            ${{ runner.temp }}/guardian-evidence/grafica/faroles-v4/*.png
             ${{ runner.temp }}/guardian-evidence/grafica/*.webp
             ${{ runner.temp }}/guardian-evidence/grafica/*.json
             ${{ runner.temp }}/guardian-import.log

@@ -33,3 +33,7 @@ Se comprueban lectura, dimensiones, opacidad, tamaños ICO, configuración y sin
 La CI importa y arranca el juego, ejecuta las regresiones existentes y comprueba `application-label:'Super Diego'` en el APK. El emulador abre los detalles de la aplicación instalada, verifica el nombre en la interfaz Android y guarda `actual_identidad.png`, además de las capturas de juego. La revisión en móviles físicos y la exportación de Windows quedan separadas de esta comprobación Android.
 
 Referencias técnicas: [iconos de Android en Godot](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_android.html#providing-launcher-icons) e [iconos de Windows en Godot](https://docs.godotengine.org/en/stable/tutorials/export/changing_application_icon_for_windows.html).
+
+## Doble título editorial · 0.46.4
+
+La marca visible de portada y película combina **SUPER DIEGO** y **y los faroles de Tuti**; el nombre de aplicación, paquete, icono y directorio de datos siguen intactos. Véase [spec V4](specs/gameplay/prologo-y-portada-faroles-tuti-v4.md).

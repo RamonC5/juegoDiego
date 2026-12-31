@@ -35,7 +35,7 @@ func _run()->void:
 		var label:="%s: "%dim
 		check(title.page==&"intro" and title._cover.visible and not title.intro.is_processing() and not title.world_map.visible,
 			label+"portada estática desde entrada; no ejecuta avance oculto")
-		check(title._hero_title.visible and title._hero_title.accessibility_name=="Super Diego" and title.play_button.has_focus(),label+"marca accesible y foco en Jugar")
+		check(title._hero_title.visible and title._hero_title.accessibility_name=="Super Diego y los faroles de Tuti" and title.play_button.has_focus(),label+"marca accesible y foco en Jugar")
 		var items:Array[Control]=[title._eyebrow,title._hero_title,title._subtitle,title.play_button,title._replay_button,title.motion_button]
 		for item in items:
 			check(title._safe.encloses(item.get_global_rect()),label+str(item.name)+" dentro del área segura")

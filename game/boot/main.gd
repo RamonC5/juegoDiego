@@ -1,6 +1,7 @@
 extends "res://game/boot/practice.gd"
 ## Composición de aventuras del bosque; cada escena inyecta su recurso de nivel.
 
+const COPY := preload("res://game/features/story/tuti_copy.json").data
 const OBJECTIVES := preload("res://game/features/story/campaign_objectives.gd")
 const STORY := preload("res://game/features/story/campaign_story.gd")
 const REPLAY := preload("res://game/features/replay/replay_challenge.gd")
@@ -188,7 +189,7 @@ func _ready() -> void:
 	_update_counts(stage.leaves, stage.crystals)
 	_update_keys(0, KeyExitDoor.REQUIRED_KEYS)
 	if _journey_mode:
-		_show_hint("%s · %s. Rescata a la abuela Tuti." % [_level_label(), level_definition.subtitle])
+		_show_hint("%s · %s. %s." % [_level_label(), level_definition.subtitle, COPY.objective])
 	else:
 		_show_hint("%s · %s. %s. Las llaves abren el paso, pero lo que buscas es el rastro de Tuti. Puedes invertir los lados en pausa." % [_level_label(), level_definition.subtitle, OBJECTIVES.headline(level_definition.level_id)])
 	STORY.install(self)
@@ -483,7 +484,7 @@ func _update_objective(ready_for_exit: bool) -> void:
 			if is_instance_valid(stage.exit_door) and stage.exit_door.campaign_rules:
 				keys = "%d de 3 llaves insertadas; %d de 3 recogidas." % [
 					stage.exit_door.inserted_slots.size(), stage.collected_keys.size()]
-			_pause_objective.text = "Rescata a la abuela Tuti\n%s%s · %s" % [tramo,farol,keys]
+			_pause_objective.text = COPY.objective + "\n%s%s · %s" % [tramo,farol,keys]
 		return
 	var headline := OBJECTIVES.step(stage.DEFINITION.level_id, stage.collected_keys.size())
 	var campaign_gate := is_instance_valid(stage.exit_door) and stage.exit_door.campaign_rules
@@ -494,18 +495,18 @@ func _update_objective(ready_for_exit: bool) -> void:
 		_objective.hide()
 		_objective.accessibility_name = ""
 		if is_instance_valid(_pause_objective):
-			_pause_objective.text = "Rescata a la abuela Tuti\nSalida: %d de 3 llaves insertadas; %d de 3 recogidas." % [
+			_pause_objective.text = COPY.objective + "\nSalida: %d de 3 llaves insertadas; %d de 3 recogidas." % [
 				stage.exit_door.inserted_slots.size(), stage.collected_keys.size()]
 		return
 	_objective.text = headline
 	_objective.visible = not _compact_review_hud and not headline.is_empty()
-	_objective.accessibility_name = "Rescatar a la abuela Tuti. " + headline
+	_objective.accessibility_name = COPY.objective + ". " + headline
 	if is_instance_valid(_pause_objective):
 		var gate := "Ya tienes las tres llaves: puedes abrir el paso." if ready_for_exit \
 			else "Las tres llaves abren el paso. La colección es opcional."
 		if stage.DEFINITION.level_id.ends_with("_boss"):
 			gate = "Lee el aviso, esquiva y lanza un objeto al punto débil. Puedes reintentar aquí."
-		_pause_objective.text = "Rescata a la abuela Tuti\n%s\n%s" % [headline, gate]
+		_pause_objective.text = COPY.objective + "\n%s\n%s" % [headline, gate]
 
 
 func _build_ui() -> void:
@@ -1010,7 +1011,7 @@ func _open_menu(title: String, allow_resume: bool = true) -> void:
 	if is_instance_valid(stage):
 		_update_objective(stage.collected_keys.size() == KeyExitDoor.REQUIRED_KEYS)
 	if is_instance_valid(_pause_objective):
-		_pause_summary.text = "Rescata a la abuela Tuti · %d / 3 llaves" % stage.collected_keys.size() if not stage.DEFINITION.level_id.ends_with("_boss") else "Rescata a la abuela Tuti · Guardián"
+		_pause_summary.text = COPY.objective + " · %d / 3 llaves" % stage.collected_keys.size() if not stage.DEFINITION.level_id.ends_with("_boss") else COPY.objective + " · Guardián"
 		if stage.completed: _pause_summary.text = "Aventura completada · Ver detalles del resultado"
 	if is_instance_valid(_next_level_button) and _next_level_button.visible and stage.completed:
 		_actions.move_child(_next_level_button,0)

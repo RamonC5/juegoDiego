@@ -1,6 +1,6 @@
 # El nombre de Tuti · voz y continuidad del prólogo
 
-Diego llama a su abuela **Tuti** al preguntar por los faroles, al llegar al puente y al verla en la jaula. «Abuela Tuti» se conserva como identificación de ella y en la narración en tercera persona. Las otras cinco interpretaciones (incluido «¡Sí! Yo enciendo el primero.») son los OGG originales, sin recodificar. No hay un sintetizador en ejecución ni se necesita conexión para oír el cambio.
+Diego llama a su abuela **Tuti** al preguntar por los faroles, al llegar al puente y al verla en la jaula. Desde 0.46.4 la identificación y la narración muestran exclusivamente «Tuti»; V3 todavía permitía la identificación anterior. Las ocho pistas de 0.46.3 permanecen sin cambios al aplicar V4. Las otras cinco interpretaciones (incluido «¡Sí! Yo enciendo el primero.») son los OGG originales, sin recodificar. No hay un sintetizador en ejecución ni se necesita conexión para oír el cambio.
 
 ## Autoría
 

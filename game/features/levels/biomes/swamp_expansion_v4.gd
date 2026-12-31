@@ -6,6 +6,7 @@ const WATER := preload("res://game/features/levels/biomes/swamp_water_art.gd")
 const MATERIAL := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const TRANSPORT := preload("res://game/features/levels/biomes/working_transport.gd")
 const EXT_PATH := "res://game/features/levels/campaign_extension.gd"
+const COPY := preload("res://game/features/story/tuti_copy.json").data
 const LENGTHS := [24800.0, 25600.0, 26200.0]
 const REST := [6000.0, 6800.0, 6600.0]
 # Cada capítulo: nombre, inicio, fin, intervalos de agua [izq,der,tipo],
@@ -99,8 +100,10 @@ static func install(stage: ForestStage, start_x: float, _goal_x: float) -> Dicti
 				cell.basin = basin
 			cursor = hi
 			cells.append(cell)
+		# El ID histórico de vivero conserva las claves de región y celdas.
+		var display_name := "Vivero de " + String(COPY.name) if entry[0] == "vivero-abuela" else String(entry[0]).replace("-"," ").capitalize()
 		var chapter := {"id":label,"start":Vector2(start_x+float(entry[1]),600),
-			"end":Vector2(start_x+float(entry[2]),600),"name":String(entry[0]).replace("-"," ").capitalize(),"mechanics":entry[5],
+			"end":Vector2(start_x+float(entry[2]),600),"name":display_name,"mechanics":entry[5],
 			"tests":["contacto y regreso por colisión real","30/60Hz","recuperación y soporte visible"]}
 		if reward != Vector2.ZERO:
 			chapter.reward=reward

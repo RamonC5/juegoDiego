@@ -1,0 +1,79 @@
+{
+  "formato": 1,
+  "tipo": "ZIP export-pack Windows Desktop, ejecutado con Linux Godot 4.7.2",
+  "sha256": "feb8873d5b32c1d4b42cdff49223b22e03702bd1f2cbedae819138197dcd4669",
+  "bytes": 128924210,
+  "entradas": 1868,
+  "integridad_zip": "sin errores",
+  "ejecutado_fuera_del_checkout": true,
+  "diferencia_con_previo": "game/boot/tuti_prologue.gdc",
+  "ejecuciones": {
+    "directa_nueva_30": {
+      "perfil": "Perfil: nuevo · 30 Hz · (640, 360)",
+      "resultado": "V4 INTEGRACION: 34/34 OK",
+      "comprobaciones": 34,
+      "fallos": 0,
+      "ritmo": {
+        "causas": "ayuda_tuti;peso_pedal;sotavento;",
+        "escolta_s": 10.6666666666667,
+        "escucha_voluntaria_s": 0.0,
+        "hz": 30,
+        "inversiones_y_salida": 1,
+        "mando": "gesto/carrera por defecto",
+        "marcha_casi_inmovil_s": 0.0333333333333333,
+        "marcha_s": 40.6,
+        "ramales_altos": [
+          false,
+          false
+        ],
+        "reacciones_s": [
+          3.4,
+          19.1,
+          37.9333333333333
+        ],
+        "ruta": "directa",
+        "tiempo_s": 51.2666666666667
+      }
+    },
+    "directa_historica_60": {
+      "perfil": "Perfil: histórico · 60 Hz · (1280, 720)",
+      "resultado": "V4 INTEGRACION: 39/39 OK",
+      "comprobaciones": 39,
+      "fallos": 0,
+      "ritmo": {
+        "causas": "ayuda_tuti;peso_pedal;sotavento;",
+        "escolta_s": 10.65,
+        "escucha_voluntaria_s": 0.0,
+        "hz": 60,
+        "inversiones_y_salida": 1,
+        "mando": "gesto/carrera por defecto",
+        "marcha_casi_inmovil_s": 0.0166666666666667,
+        "marcha_s": 40.5666666666667,
+        "ramales_altos": [
+          false,
+          false
+        ],
+        "reacciones_s": [
+          3.36666666666667,
+          19.1,
+          37.9
+        ],
+        "ruta": "directa",
+        "tiempo_s": 51.2166666666667
+      }
+    },
+    "atajo_nueva_30": {
+      "perfil": "Perfil: nuevo · 30 Hz · (640, 360)",
+      "resultado": "V4 INTEGRACION: 25/25 OK",
+      "comprobaciones": 25,
+      "fallos": 0
+    },
+    "omitir_historica_60": {
+      "perfil": "Perfil: histórico · 60 Hz · (1280, 720)",
+      "resultado": "V4 INTEGRACION: 36/36 OK",
+      "comprobaciones": 36,
+      "fallos": 0
+    }
+  },
+  "total_comprobaciones": 134
+}

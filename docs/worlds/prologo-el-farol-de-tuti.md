@@ -31,8 +31,7 @@ el sintetizador ni grabaciones del usuario.
 
 En la revisión de los guardianes, Diego la llama **Tuti** en las tres
 interpelaciones (inicio, puente y captura), también en las dos que aparecen en la
-película de carga. «Abuela Tuti» sigue siendo su identificación, no el vocativo de
-Diego. [Retomas, atribución, sincronía y verificación](../../tools/authoring/intro_tuti/VOZ.md).
+película de carga. La revisión V4 elimina también esa identificación histórica de toda presentación: el nombre de hablante y objetivo usan Tuti. [Retomas, atribución, sincronía y verificación](../../tools/authoring/intro_tuti/VOZ.md).
 
 ## Verificación
 
@@ -42,3 +41,7 @@ repetición, omisión y guardados intactos. La comprobación Android pasa por
 la entrada desde el mapa, verifica la pista inicial empaquetada y
 enciende el primer farol antes de volver a Bosque 1-1. No sustituye una
 prueba en móvil físico.
+
+## Revisión 0.46.4 · Faroles de Tuti
+
+[Spec V4](../specs/gameplay/prologo-y-portada-faroles-tuti-v4.md) aprobada. Tres gestos físicos distintos enseñan el papel de la luz; asistencia visible para mandos y movimiento reducido, pista de Tuti durante el secuestro y continuidad visual con Bosque 1-1. Marca editorial en portada y película. Datos persistentes y campaña intactos. Las pruebas y limitaciones quedan en [informe V4](../pruebas/prologo-faroles-v4/RESULTADOS.md).

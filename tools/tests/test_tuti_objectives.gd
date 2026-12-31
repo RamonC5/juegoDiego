@@ -3,6 +3,7 @@ const GATE_DRIVER := preload("res://tools/tests/exit_gate_driver.gd")
 ## Las tres llaves siguen siendo el contrato de salida. Se recoge cada llave
 ## desde el objeto real para comprobar también que el HUD reacciona al juego.
 
+const COPY := preload("res://game/features/story/tuti_copy.json").data
 const OBJECTIVES := preload("res://game/features/story/campaign_objectives.gd")
 const STORY := preload("res://game/features/story/campaign_story.gd")
 var checks := 0
@@ -39,7 +40,7 @@ func _run() -> void:
 			var initial := OBJECTIVES.headline(entry.id)
 			_check(not initial.is_empty() and main._objective.text.is_empty() and not main._objective.visible and not arrived.has(initial), entry.id + ": objetivo de diseño conservado, sin instrucciones en HUD")
 			arrived[initial] = true
-			_check(main._pause_objective.text.contains("Rescata a la abuela Tuti") and main._pause_objective.text.contains("0 de 3 llaves insertadas; 0 de 3 recogidas") and not main._pause_objective.text.contains(initial), entry.id + ": la misión también se lee en pausa")
+			_check(main._pause_objective.text.contains(COPY.objective) and not main._pause_objective.text.to_lower().contains("abuela") and main._pause_objective.text.contains("0 de 3 llaves insertadas; 0 de 3 recogidas") and not main._pause_objective.text.contains(initial), entry.id + ": la misión también se lee en pausa")
 			_check(main._objective.mouse_filter == Control.MOUSE_FILTER_IGNORE and not stage.exit_door.is_open,
 				entry.id + ": anuncio compatible con el tacto y puerta cerrada")
 			for index in stage.level_keys.size():

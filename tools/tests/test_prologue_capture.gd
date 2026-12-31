@@ -14,7 +14,8 @@ var observe_tow := false
 var movement: Dictionary = {}
 var checks := 0
 var failures := 0
-var heard: Array[String] = []
+var heard: Array[StringName] = []
+var knots := 0
 var ended := 0
 var directory: String
 
@@ -49,17 +50,25 @@ func _run() -> void:
 	var origin := Vector2(ROUTE.CLEARING_X, ROUTE.height_at(ROUTE.CLEARING_X))
 	game.hero.global_position = origin
 	game.tuti.global_position = origin + Vector2(92,0)
-	for i: int in 3: game._route.light(i)
-	game.lit_count = 3
+	for station in game._route.stations:
+		# Sólo esta prueba focal empieza al final del paseo: completa las
+		# máquinas de las luces para conservar los efectos de la escena.
+		station.begin(false,&"fixture",station.position)
+		station.advance(1.0,game.hero,origin,game.tuti.position,false,false)
+	_check(game.lit_count==3,"Las tres estaciones se hallan encendidas al ensayar el secuestro")
 	game._update_counter()
 	game.phase = game.Beat.CALDERON
 	game._dialogue.reset()
 	game._banner.panel.hide()
 	game._tuti_contact.hide()
 	var director: CAPTURE = game._capture
-	director.cue.connect(func(title: String, _line: String): heard.append(title))
+	director.cue.connect(func(turn: StringName): heard.append(turn))
+	director.cinta_depositada.connect(func(): knots += 1)
 	director.finished.connect(func(): ended += 1)
 	_check(director.guardians.is_empty() and not director._built,"Sin elenco ni atlas instanciados antes del secuestro")
+	_check(is_instance_valid(director.branch) and director.branch.visible and
+		not director.ribbon.visible and knots == 0 and director.ribbon.texture!=null,
+		"La rama ya existe en el claro, antes de llegar el secuestro, sin cinta ni guardianes prematuros")
 	director.start(origin, game.tuti)
 	_check(director.active and director.guardians.size() == 8 and director.calderon == director.guardians[7],
 		"El director crea los ocho guardianes originales")
@@ -84,7 +93,7 @@ func _run() -> void:
 	_check(game.tuti.global_position.x > director.guardians[0].global_position.x and
 		game.tuti.global_position.x > director.guardians[5].global_position.x,
 		"Nudor y Manglón quedan entre Tuti y Diego cuando ella retrocede")
-	_check(director.door_gap == 1.0 and heard == ["Calderón"], "La jaula llega abierta con el primer aviso")
+	_check(director.door_gap == 1.0 and heard == [&"order"], "La jaula llega abierta con el primer aviso")
 	var visible_at_stop := true
 	for a: GUARD in director.guardians:
 		var r := a.get_global_transform_with_canvas()*a.visual_bounds_local()
@@ -101,7 +110,7 @@ func _run() -> void:
 		"Tuti cruza el umbral antes de que la puerta termine de cerrar")
 	await _capture("02-se-cierra")
 	await _advance(director, 38)
-	_check(director.door_gap == 0.0 and heard == ["Calderón","Diego"] and director.tow_progress == 0.0,
+	_check(director.door_gap == 0.0 and heard == [&"order",&"promise"] and director.tow_progress == 0.0,
 		"La puerta se cierra antes de la súplica y el transporte")
 	await _advance(director, 86)
 	_check(director.tow_progress > 0.0 and director.cage.position.y < -27.0,
@@ -114,7 +123,19 @@ func _run() -> void:
 		"Tuti y la jaula forman una carga que se mueve junta")
 	await _capture("03-se-la-llevan")
 	observe_tow = true
-	await _advance(director, 75)
+	await _advance(director, 44)
+	var hand := director.to_local(game.tuti.to_global(CAPTURE.HAND))
+	_check(director.ribbon.visible and director.ribbon.position.distance_to(hand)<1.0 and
+		not director.ribbon_deposited and knots==0,
+		"Tuti lleva la cinta en la palma de su pose real antes de soltarla")
+	await _capture("04a-cinta-en-la-mano")
+	await _advance(director, 31)
+	_check(not director.ribbon_deposited and knots==0 and director._release_sampled and
+		director.ribbon.position.distance_to(director.ribbon_release_position)>3.0 and
+		director.ribbon.position.y>director.ribbon_release_position.y and
+		director.ribbon.position.y<director.ribbon_contact_position.y,
+		"La cinta se separa de la jaula y cae con trayectoria continua hacia la madera")
+	await _capture("04b-cinta-en-el-aire")
 	observe_tow = false
 	for i: int in director.guardians.size():
 		var a: GUARD = director.guardians[i]
@@ -131,12 +152,38 @@ func _run() -> void:
 		var actor: Node2D = director.guardians[i]
 		var same_tow := absf(actor.global_position.x - formation[i] - (director.cage.global_position.x - carried_x)) < 0.5
 		_check(same_tow, "%s avanza con la carga, no queda de espectador" % actor.name)
-	_check(heard == ["Calderón","Diego","Abuela Tuti"] and ended == 0,
+	_check(heard == [&"order",&"promise",&"trail"] and ended == 0,
 		"Los tres diálogos llegan en orden y dejan tiempo de lectura")
+	await _advance(director, 53)
+	var deposited := director.ribbon.global_position
+	var branch_point := director.branch.to_local(deposited)-director.branch.offset
+	var branch_image := director.branch.texture.get_image()
+	if branch_image.is_compressed(): branch_image.decompress()
+	_check(director.ribbon_deposited and knots==1 and
+		branch_point.distance_to(CAPTURE.CONTACT_PX)<0.2 and
+		branch_image.get_pixelv(Vector2i(branch_point)).a>.65,
+		"El nudo toca madera opaca exactamente en el anclaje y emite una sola señal")
+	var clear := true
+	for actor in director.guardians:
+		var frame: Rect2 = actor.global_transform * actor.visual_bounds_local()
+		if frame.has_point(deposited+Vector2(0,16)): clear = false
+	_check(clear and root.get_visible_rect().has_point(director.ribbon.get_global_transform_with_canvas().origin),
+		"La marca queda visible al tocar madera, fuera de la silueta de los porteadores")
+	await _capture("04c-cinta-encuentra-rama")
+	var branch_y: float = director.branch.global_position.y
+	_check(absf(branch_y-ROUTE.height_at(director.branch.global_position.x)-2.0)<0.1,
+		"La raíz de la rama está anclada en suelo existente")
+	await _advance(director, 18)
+	_check(director.ribbon.global_position.distance_to(deposited)<0.05 and
+		director.cage.position.x>director.ribbon.position.x+210.0 and knots==1,
+		"La jaula sigue avanzando, la cinta permanece en la rama")
 	await _capture("04-la-pista-de-tuti")
-	await _advance(director, 270)
+	await _advance(director, 199)
 	_check(ended == 1 and not director.active and director.tow_progress == 1.0 and director.door_gap == 0.0,
 		"Desenlace único tras salir con la jaula cerrada")
+	_check(director.ribbon.visible and director.branch.visible and knots==1 and
+		not director.cage.visible and not director.guardians[0].visible,
+		"La salida preserva la pista en el escenario sin dejar la escolta visible")
 	director.tick(20.0)
 	_check(ended == 1 and heard.size() == 3, "No se repiten ni las voces ni el desenlace")
 	game.tuti.global_position = origin + Vector2(92,0.0)
@@ -156,7 +203,12 @@ func _run() -> void:
 	_check(director.elapsed==paused_time,"Oculto y en pausa, sin avanzar discurso, piernas ni cabos")
 	await _advance(director, 130)
 	await _capture("05-movimiento-reducido")
-	await _advance(director, 290)
+	await _advance(director, 81)
+	_check(director.ribbon_deposited and knots==2 and director.ribbon.visible and
+		director.ribbon.rotation==0 and director.ribbon.position.distance_to(director.ribbon_contact_position)<0.05,
+		"En movimiento reducido, la pista sigue apareciendo, toca su rama y conserva el nudo")
+	await _capture("05b-cinta-reducida")
+	await _advance(director, 209)
 	_check(ended == 2 and director.cage.rotation == 0.0 and heard.size() == 6 and
 		director.guardians.size() == 8, "Movimiento reducido y rejugar conservan el cierre legible sin duplicar actores")
 	await CLEAN.flush(self)

@@ -65,6 +65,8 @@ func _check_entrance() -> void:
 	await frames(5)
 	check(is_instance_valid(title._cover) and title._cover.visible and title._cover.get_script().resource_path=="res://game/ui/menus/title_cover_farol.gd","portada V3 efectiva")
 	check(title.play_button.visible and title.play_button.text=="JUGAR" and title._replay_button.visible and title._settings_button.visible,"tres controles disponibles")
+	check(ResourceLoader.exists("res://game/features/story/tuti_copy.json"),"manifiesto editorial empaquetado")
+	check(title._hero_title.visible and title._hero_title.title_text == "SUPER DIEGO" and title._hero_title.subtitle_text == "y los faroles de Tuti" and title._hero_title.accessibility_name == "Super Diego y los faroles de Tuti" and title._hero_title.visible_subtitle_rect().has_area(),"doble título accesible empaquetado")
 	title.show_map()
 	await frames(5)
 	check(not title._cover.visible and not title._cover.is_processing() and title.world_map.world_buttons.size()==8 and title.world_map._unlocked.count(true)==8,"mapa accesible desde paquete")

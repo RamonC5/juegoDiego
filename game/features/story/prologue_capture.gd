@@ -1,13 +1,26 @@
 extends Node2D
 ## Secuencia de historia sin colisiones ni combate. Los ocho protagonistas
 ## del final apoyan una sola carga: puerta, vigas y cabos comparten sus anclajes.
-signal cue(title: String, line: String)
+signal cue(turn: StringName)
+signal cinta_depositada
 signal finished
 
 const GUARDIAN := preload("res://game/features/bosses/guardian_actor.gd")
 const ROUTE := preload("res://game/features/story/prologue_route.gd")
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const TUTI := preload("res://game/features/story/tuti_actor.gd")
+const RIBBON := preload("res://game/features/story/story_ribbon.gd")
+# Madera ilustrada ya publicada, con raíces y ramificación baja.
+const BRANCH := preload("res://game/assets/textures/environments/bosque_esmeralda/mechanisms/canopy_brace_v003.webp")
+const BRANCH_ROOT := Vector2(80,0)
+const ROOT_PX := Vector2(0,320)
+const CONTACT_PX := Vector2(431,30)
+const BRANCH_SCALE := 0.39
+const RIBBON_PREPARE := 5.82
+const RIBBON_RELEASE := 6.40
+const RIBBON_CONTACT := 7.60
+# Mano próxima de Tuti en el cuarto cuadro de su hoja (pose HUG mirando a Diego).
+const HAND := Vector2(-1,1)*((Vector2(224,98)-Vector2(128,241))*TUTI.HEIGHT_FACTOR)
 
 # Marcas de escena, no ocho fichas de combate nuevas. Las articulaciones, el
 # tamaño relativo de las especies y la ilustración son los de la arena actual.
@@ -24,11 +37,7 @@ const ROSTER := [
 	{"id":"calderon", "name":"Calderón", "at":Vector2(777,0), "size":1.02, "face":1, "z":8, "delay":0.0, "grip":1, "tie":Vector2(137,-18)},
 ]
 const APERTURE := Vector2(366, 0)
-const TALK := [
-	[0.20, "Calderón", "¡Llevad a Tuti al volcán! Voy a apagar los faroles."],
-	[3.82, "Diego", "¡Tuti! ¡Voy a sacarte de ahí!"],
-	[6.24, "Abuela Tuti", "¡Diego! Sigue las señales. Empieza en el Bosque."],
-]
+const TALK := [[0.20,&"order"], [3.82,&"promise"], [6.24,&"trail"]]
 const DURATION := 10.65
 const DOOR_FROM := 3.27
 const DOOR_TO := 3.76
@@ -44,6 +53,12 @@ var calderon: Node2D
 var door_gap := 1.0
 var tow_progress := 0.0
 var elapsed := 0.0
+var ribbon_deposited := false
+var ribbon: Sprite2D
+var branch: Sprite2D
+var ribbon_release_position := Vector2.ZERO
+var ribbon_contact_position := Vector2.ZERO
+var _release_sampled := false
 
 var _reduced := false
 var _tuti: Node2D
@@ -62,8 +77,9 @@ var _latch: AudioStreamPlayer
 
 func start(foot_position: Vector2, elder: Node2D, reduced_motion := false) -> void:
 	assert(is_inside_tree() and is_instance_valid(elder))
-	global_position = foot_position
+	prepare_clue(foot_position)
 	_tuti = elder
+	_tuti.show()
 	_tuti_home = to_local(elder.global_position)
 	_tuti.z_index = 14
 	_reduced = reduced_motion
@@ -72,16 +88,51 @@ func start(foot_position: Vector2, elder: Node2D, reduced_motion := false) -> vo
 	_apply(0.0)
 
 
-func dismiss() -> void:
+## El árbol y su apoyo existen antes de comenzar la narración. Su textura
+## pesa poco; los ocho atlas siguen siendo de carga perezosa en _build.
+func prepare_clue(foot_position: Vector2) -> void:
+	global_position = foot_position
+	if not is_instance_valid(branch):
+		branch = Sprite2D.new()
+		branch.name = "RamaDeLaPista"
+		branch.texture = BRANCH
+		branch.centered = false
+		branch.offset = -ROOT_PX
+		branch.scale = Vector2.ONE * BRANCH_SCALE
+		branch.z_index = 2
+		add_child(branch)
+		ribbon = RIBBON.attach(self,Vector2.ZERO,52.0,17)
+		ribbon.hide()
+	branch.position = BRANCH_ROOT
+	branch.position.y = ROUTE.height_at(foot_position.x+BRANCH_ROOT.x)-foot_position.y+2.0
+	ribbon_contact_position = branch.position+(CONTACT_PX-ROOT_PX)*BRANCH_SCALE
+	branch.show()
+	# El padre sigue visible aunque no se hayan creado los actores.
+	show()
+
+
+func dismiss(keep_ribbon: bool = false) -> void:
 	active = false
-	hide()
-	if is_instance_valid(_latch):
-		_latch.stop()
+	for actor in guardians: actor.hide()
+	if is_instance_valid(cage): cage.hide()
+	if is_instance_valid(_cords): _cords.hide()
+	if is_instance_valid(ribbon): ribbon.visible = keep_ribbon and ribbon_deposited
+	if not keep_ribbon: hide()
+	if is_instance_valid(_latch): _latch.stop()
 
 
 func _reset_pose() -> void:
 	if not _built:
 		_build()
+	for actor in guardians: actor.show()
+	cage.show()
+	_cords.show()
+	ribbon.hide()
+	ribbon.z_index = 17
+	ribbon_deposited = false
+	_release_sampled = false
+	ribbon_release_position = Vector2.ZERO
+	branch.show()
 	active = true
 	elapsed = 0.0
 	tow_progress = 0.0
@@ -106,7 +157,7 @@ func tick(delta: float) -> void:
 	while _next_cue < TALK.size() and elapsed >= float(TALK[_next_cue][0]):
 		var line: Array = TALK[_next_cue]
 		_next_cue += 1
-		cue.emit(line[1], line[2])
+		cue.emit(line[1])
 	if elapsed >= DURATION:
 		active = false
 		finished.emit()
@@ -172,11 +223,44 @@ func _apply(delta: float) -> void:
 		_tuti.global_position = Vector2(_tuti.global_position.x, goal.y)
 	else:
 		_tuti.global_position = cage.to_global(Vector2(-6, -21))
-		_tuti.show_pose(TUTI.Pose.HUG if elapsed >= float(TALK[2][0]) else TUTI.Pose.WORRIED, false)
+		_tuti.show_pose(TUTI.Pose.HUG if elapsed >= RIBBON_PREPARE else TUTI.Pose.WORRIED, false)
+	_update_ribbon()
 	for i in guardians.size():
 		_guardian_motion(i, delta)
 	_cage_front.queue_redraw()
 	_cords.queue_redraw()
+
+
+func _update_ribbon() -> void:
+	if elapsed < RIBBON_PREPARE:
+		return
+	ribbon.show()
+	# Sale de la mano pintada. No de un punto en pantalla, ni se genera
+	# al aterrizar. El cabo cae a la madera y queda fijo al nudo.
+	var source := to_local(_tuti.to_global(HAND))
+	if elapsed < RIBBON_RELEASE:
+		ribbon.position = source
+		ribbon.rotation = 0.0 if _reduced else -0.10
+		return
+	if not _release_sampled:
+		_release_sampled = true
+		ribbon_release_position = source
+	if elapsed < RIBBON_CONTACT:
+		var t := clampf(inverse_lerp(RIBBON_RELEASE,RIBBON_CONTACT,elapsed),0.0,1.0)
+		# Tuti la arroja suavemente hacia atrás; el viento y el peso de
+		# la tela frenan su avance y la hacen caer. Se elige una rama
+		# fuera de la trayectoria de los porteadores cuando aterriza.
+		ribbon.position = Vector2(lerpf(ribbon_release_position.x,ribbon_contact_position.x,t*(2.0-t)),
+			lerpf(ribbon_release_position.y,ribbon_contact_position.y,t*t))
+		ribbon.rotation = 0.0 if _reduced else -0.10*(1.0-t)+sin(PI*t)*0.13
+		return
+	ribbon.position = ribbon_contact_position
+	ribbon.z_index = 7 # queda detrás de quienes pasan delante de la rama
+	ribbon.rotation = 0.0
+	# Una vez atascado el nudo en la rama, la escolta ya no lo arrastra.
+	if not ribbon_deposited:
+		ribbon_deposited = true
+		cinta_depositada.emit()
 
 
 func _guardian_motion(i: int, delta: float) -> void:

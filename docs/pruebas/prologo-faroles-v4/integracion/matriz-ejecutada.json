@@ -1,0 +1,290 @@
+{
+  "formato": 1,
+  "ejecuciones": {
+    "gestos_60_directa_historica": {
+      "perfil": "Perfil: histórico · 60 Hz · (1280, 720)",
+      "resultado": "V4 INTEGRACION: 39/39 OK",
+      "comprobaciones": 39,
+      "fallos": 0,
+      "ritmo": {
+        "causas": "ayuda_tuti;peso_pedal;sotavento;",
+        "escolta_s": 10.65,
+        "hz": 60,
+        "inversiones_y_salida": 1,
+        "mando": "gesto/carrera por defecto",
+        "marcha_casi_inmovil_s": 0.0166666666666667,
+        "marcha_s": 40.5666666666667,
+        "ramales_altos": [
+          false,
+          false
+        ],
+        "reacciones_s": [
+          3.36666666666667,
+          19.1,
+          37.9
+        ],
+        "ruta": "directa",
+        "tiempo_s": 51.2166666666667
+      }
+    },
+    "gestos_30_directa_nueva": {
+      "perfil": "Perfil: nuevo · 30 Hz · (640, 360)",
+      "resultado": "V4 INTEGRACION: 34/34 OK",
+      "comprobaciones": 34,
+      "fallos": 0,
+      "ritmo": {
+        "causas": "ayuda_tuti;peso_pedal;sotavento;",
+        "escolta_s": 10.6666666666667,
+        "hz": 30,
+        "inversiones_y_salida": 1,
+        "marcha_casi_inmovil_s": 0.0333333333333333,
+        "marcha_s": 40.6,
+        "ramales_altos": [
+          false,
+          false
+        ],
+        "reacciones_s": [
+          3.4,
+          19.1,
+          37.9333333333333
+        ],
+        "ruta": "directa",
+        "tiempo_s": 51.2666666666667
+      }
+    },
+    "gestos_60_explorar_nueva": {
+      "perfil": "Perfil: nuevo · 60 Hz · (1280, 720)",
+      "resultado": "V4 INTEGRACION: 34/34 OK",
+      "comprobaciones": 34,
+      "fallos": 0,
+      "ritmo": {
+        "causas": "ayuda_tuti;peso_pedal;sotavento;",
+        "escolta_s": 10.65,
+        "hz": 60,
+        "inversiones_y_salida": 11,
+        "marcha_casi_inmovil_s": 0.05,
+        "marcha_s": 69.35,
+        "ramales_altos": [
+          true,
+          true
+        ],
+        "reacciones_s": [
+          3.36666666666667,
+          29.4333333333333,
+          63.2666666666667
+        ],
+        "ruta": "exploracion",
+        "tiempo_s": 80.0
+      }
+    },
+    "gestos_30_explorar_nueva": {
+      "perfil": "Perfil: nuevo · 30 Hz · (640, 360)",
+      "resultado": "V4 INTEGRACION: 34/34 OK",
+      "comprobaciones": 34,
+      "fallos": 0,
+      "ritmo": {
+        "causas": "ayuda_tuti;peso_pedal;sotavento;",
+        "escolta_s": 10.6666666666667,
+        "hz": 30,
+        "inversiones_y_salida": 11,
+        "mando": "gesto/carrera por defecto",
+        "marcha_casi_inmovil_s": 0.0666666666666667,
+        "marcha_s": 69.4,
+        "ramales_altos": [
+          true,
+          true
+        ],
+        "reacciones_s": [
+          3.4,
+          29.4,
+          63.3333333333333
+        ],
+        "ruta": "exploracion",
+        "tiempo_s": 80.0666666666667
+      }
+    },
+    "cruceta_60_directa_nueva": {
+      "perfil": "Perfil: nuevo · 60 Hz · (1280, 720)",
+      "resultado": "V4 INTEGRACION: 35/35 OK",
+      "comprobaciones": 35,
+      "fallos": 0,
+      "ritmo": {
+        "causas": "ayuda_tuti;peso_pedal;sotavento;",
+        "escolta_s": 10.65,
+        "hz": 60,
+        "inversiones_y_salida": 1,
+        "mando": "cruceta zurda a pie",
+        "marcha_casi_inmovil_s": 0.0166666666666667,
+        "marcha_s": 63.6666666666667,
+        "ramales_altos": [
+          false,
+          false
+        ],
+        "reacciones_s": [
+          4.3,
+          29.5333333333333,
+          58.9666666666667
+        ],
+        "ruta": "directa",
+        "tiempo_s": 74.3166666666667
+      }
+    },
+    "cruceta_30_directa_nueva": {
+      "perfil": "Perfil: nuevo · 30 Hz · (640, 360)",
+      "resultado": "V4 INTEGRACION: 35/35 OK",
+      "comprobaciones": 35,
+      "fallos": 0,
+      "ritmo": {
+        "causas": "ayuda_tuti;peso_pedal;sotavento;",
+        "escolta_s": 10.6666666666667,
+        "hz": 30,
+        "inversiones_y_salida": 1,
+        "mando": "cruceta zurda a pie",
+        "marcha_casi_inmovil_s": 0.0333333333333333,
+        "marcha_s": 63.7,
+        "ramales_altos": [
+          false,
+          false
+        ],
+        "reacciones_s": [
+          4.33333333333333,
+          29.5333333333333,
+          59.0333333333333
+        ],
+        "ruta": "directa",
+        "tiempo_s": 74.3666666666667
+      }
+    },
+    "cruceta_60_explorar_nueva": {
+      "perfil": "Perfil: nuevo · 60 Hz · (1280, 720)",
+      "resultado": "V4 INTEGRACION: 35/35 OK",
+      "comprobaciones": 35,
+      "fallos": 0,
+      "ritmo": {
+        "causas": "ayuda_tuti;peso_pedal;sotavento;",
+        "escolta_s": 10.65,
+        "hz": 60,
+        "inversiones_y_salida": 11,
+        "mando": "cruceta zurda a pie",
+        "marcha_casi_inmovil_s": 0.2,
+        "marcha_s": 104.466666666667,
+        "ramales_altos": [
+          true,
+          true
+        ],
+        "reacciones_s": [
+          4.3,
+          43.75,
+          95.2333333333333
+        ],
+        "ruta": "exploracion",
+        "tiempo_s": 115.116666666667
+      }
+    },
+    "cruceta_30_explorar_nueva": {
+      "perfil": "Perfil: nuevo · 30 Hz · (640, 360)",
+      "resultado": "V4 INTEGRACION: 35/35 OK",
+      "comprobaciones": 35,
+      "fallos": 0,
+      "ritmo": {
+        "causas": "ayuda_tuti;peso_pedal;sotavento;",
+        "escolta_s": 10.6666666666667,
+        "hz": 30,
+        "inversiones_y_salida": 11,
+        "mando": "cruceta zurda a pie",
+        "marcha_casi_inmovil_s": 0.333333333333333,
+        "marcha_s": 104.266666666667,
+        "ramales_altos": [
+          true,
+          true
+        ],
+        "reacciones_s": [
+          4.33333333333333,
+          43.5,
+          95.0666666666667
+        ],
+        "ruta": "exploracion",
+        "tiempo_s": 114.933333333333
+      }
+    },
+    "cruceta_60_explorar_escuchando": {
+      "perfil": "Perfil: nuevo · 60 Hz · (1280, 720)",
+      "resultado": "V4 INTEGRACION: 35/35 OK",
+      "comprobaciones": 35,
+      "fallos": 0,
+      "ritmo": {
+        "causas": "ayuda_tuti;peso_pedal;sotavento;",
+        "escolta_s": 10.65,
+        "escucha_voluntaria_s": 11.4166666666667,
+        "hz": 60,
+        "inversiones_y_salida": 12,
+        "mando": "cruceta zurda a pie",
+        "marcha_casi_inmovil_s": 0.216666666666667,
+        "marcha_s": 104.5,
+        "ramales_altos": [
+          true,
+          true
+        ],
+        "reacciones_s": [
+          11.3666666666667,
+          50.8166666666667,
+          106.65
+        ],
+        "ruta": "exploracion",
+        "tiempo_s": 126.566666666667
+      }
+    },
+    "cruceta_30_explorar_escuchando": {
+      "perfil": "Perfil: nuevo · 30 Hz · (640, 360)",
+      "resultado": "V4 INTEGRACION: 35/35 OK",
+      "comprobaciones": 35,
+      "fallos": 0,
+      "ritmo": {
+        "causas": "ayuda_tuti;peso_pedal;sotavento;",
+        "escolta_s": 10.6666666666667,
+        "escucha_voluntaria_s": 11.4,
+        "hz": 30,
+        "inversiones_y_salida": 12,
+        "mando": "cruceta zurda a pie",
+        "marcha_casi_inmovil_s": 0.366666666666667,
+        "marcha_s": 104.3,
+        "ramales_altos": [
+          true,
+          true
+        ],
+        "reacciones_s": [
+          11.3666666666667,
+          50.5333333333333,
+          106.466666666667
+        ],
+        "ruta": "exploracion",
+        "tiempo_s": 126.366666666667
+      }
+    },
+    "omitir_nueva_30": {
+      "perfil": "Perfil: nuevo · 30 Hz · (640, 360)",
+      "resultado": "V4 INTEGRACION: 31/31 OK",
+      "comprobaciones": 31,
+      "fallos": 0
+    },
+    "omitir_historica_60": {
+      "perfil": "Perfil: histórico · 60 Hz · (1280, 720)",
+      "resultado": "V4 INTEGRACION: 36/36 OK",
+      "comprobaciones": 36,
+      "fallos": 0
+    },
+    "atajo_nueva_60": {
+      "perfil": "Perfil: nuevo · 60 Hz · (1280, 720)",
+      "resultado": "V4 INTEGRACION: 25/25 OK",
+      "comprobaciones": 25,
+      "fallos": 0
+    },
+    "atajo_historica_30": {
+      "perfil": "Perfil: histórico · 30 Hz · (640, 360)",
+      "resultado": "V4 INTEGRACION: 26/26 OK",
+      "comprobaciones": 26,
+      "fallos": 0
+    }
+  },
+  "total_comprobaciones_en_14_ejecuciones": 469
+}

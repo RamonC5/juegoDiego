@@ -1,0 +1,80 @@
+[
+  {
+    "avg_fps": 26.3957219133709,
+    "draw_calls": 138.197916666667,
+    "load_ms": 3167.133,
+    "max_ms": 84.417,
+    "p50_ms": 35.696,
+    "p95_ms": 50.851,
+    "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+    "resolution": "(1280, 720)",
+    "static_mem": 95423023,
+    "texture_mem": 294222007.0,
+    "run": "bench-1-jefes-prologo-v3"
+  },
+  {
+    "avg_fps": 25.8280374646445,
+    "draw_calls": 140.15625,
+    "load_ms": 2166.534,
+    "max_ms": 123.035,
+    "p50_ms": 36.023,
+    "p95_ms": 47.156,
+    "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+    "resolution": "(1280, 720)",
+    "static_mem": 95599305,
+    "texture_mem": 294396769.0,
+    "run": "bench-1-prologo-faroles-v4"
+  },
+  {
+    "avg_fps": 24.5211166405662,
+    "draw_calls": 138.145833333333,
+    "load_ms": 2526.709,
+    "max_ms": 145.438,
+    "p50_ms": 36.644,
+    "p95_ms": 50.501,
+    "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+    "resolution": "(1280, 720)",
+    "static_mem": 95423023,
+    "texture_mem": 294222007.0,
+    "run": "bench-2-jefes-prologo-v3"
+  },
+  {
+    "avg_fps": 24.7897903248547,
+    "draw_calls": 140.197916666667,
+    "load_ms": 2137.993,
+    "max_ms": 133.279,
+    "p50_ms": 37.333,
+    "p95_ms": 51.42,
+    "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+    "resolution": "(1280, 720)",
+    "static_mem": 95599305,
+    "texture_mem": 294396769.0,
+    "run": "bench-2-prologo-faroles-v4"
+  },
+  {
+    "avg_fps": 26.6168930766134,
+    "draw_calls": 138.197916666667,
+    "load_ms": 2224.493,
+    "max_ms": 48.275,
+    "p50_ms": 36.439,
+    "p95_ms": 46.331,
+    "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+    "resolution": "(1280, 720)",
+    "static_mem": 95423023,
+    "texture_mem": 294222007.0,
+    "run": "bench-3-jefes-prologo-v3"
+  },
+  {
+    "avg_fps": 22.3176871622852,
+    "draw_calls": 140.1875,
+    "load_ms": 2188.276,
+    "max_ms": 176.091,
+    "p50_ms": 39.006,
+    "p95_ms": 58.8,
+    "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+    "resolution": "(1280, 720)",
+    "static_mem": 95599305,
+    "texture_mem": 294396769.0,
+    "run": "bench-3-prologo-faroles-v4"
+  }
+]

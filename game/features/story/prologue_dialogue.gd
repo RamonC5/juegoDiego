@@ -3,7 +3,8 @@ extends AudioStreamPlayer
 ## Los subtítulos siguen siendo legibles aunque no se escuche el móvil.
 signal spoken(speaker: String, line: String)
 const DIEGO := "Diego"
-const TUTI := "Abuela Tuti"
+const COPY := preload("res://game/features/story/tuti_copy.json").data
+const TUTI := COPY.name
 const CALDERON := "Calderón"
 const LINES := {
 	&"question": [DIEGO, "Tuti, ¿por qué encendemos los faroles?", preload("res://game/assets/audio/story/diego_inicio.ogg")],
@@ -26,13 +27,10 @@ func enqueue(turns: Array[StringName]) -> void:
 		_advance()
 
 
-func capture_cue(speaker: String, line: String) -> void:
-	for id: StringName in [&"order", &"promise", &"trail"]:
-		var turn: Array = LINES[id]
-		if turn[0] == speaker and turn[1] == line:
-			enqueue([id])
-			return
-	spoken.emit(speaker, line)
+func capture_cue(turn: StringName) -> void:
+	# Los eventos de una escena son datos estables; no dependen de copy visible.
+	if turn in [&"order", &"promise", &"trail"]:
+		enqueue([turn])
 
 
 func tick(delta: float) -> void:

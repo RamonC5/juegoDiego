@@ -53,6 +53,14 @@ func _wait_title(timeout_ms: int = 6500) -> Control:
 	return null
 
 
+func _complete_brand(scene: Control) -> bool:
+	return (is_instance_valid(scene) and scene._hero_title.visible
+		and scene._hero_title.title_text == "SUPER DIEGO"
+		and scene._hero_title.subtitle_text == "y los faroles de Tuti"
+		and scene._hero_title.accessibility_name == "Super Diego y los faroles de Tuti"
+		and scene._hero_title.visible_subtitle_rect().has_area())
+
+
 func _dispose_current() -> void:
 	if is_instance_valid(current_scene):
 		current_scene.queue_free()
@@ -102,27 +110,27 @@ func _run() -> void:
 	await _tap(modal._skip)
 	var scene := await _wait_title()
 	_check(is_instance_valid(scene) and not is_instance_valid(boot)
-		and scene.page == &"intro" and scene.play_button.has_focus(), "Saltar entra a la portada y libera la escena de carga.")
+		and scene.page == &"intro" and scene.play_button.has_focus() and _complete_brand(scene), "Saltar entra a la portada y libera la escena de carga.")
 	if not is_instance_valid(scene):
 		quit(1)
 		return
 	await _tap(scene.play_button)
-	_check(scene.page == &"map" and scene._film == null and scene.world_map.visible
+	_check(scene.page == &"map" and scene._film == null and scene.world_map.visible and not scene._hero_title.visible
 		and scene._prologue_button.has_focus(), "Jugar ahora lleva al mapa sin reproducir la película otra vez.")
 	await _tap(scene.back_button)
 	await _tap(scene._replay_button)
 	modal = scene._film
-	_check(scene.page == &"film" and is_instance_valid(modal), "Ver historia reproduce la película bajo demanda.")
+	_check(scene.page == &"film" and is_instance_valid(modal) and not scene._hero_title.visible, "Ver historia reproduce la película bajo demanda.")
 	if is_instance_valid(modal):
 		await _tap(modal._skip)
-	_check(scene.page == &"intro" and scene._replay_button.has_focus(), "La repetición devuelve a la portada.")
+	_check(scene.page == &"intro" and scene._replay_button.has_focus() and _complete_brand(scene), "La repetición devuelve a la portada.")
 	await _dispose_current()
 	boot = _new_boot(path)
 	modal = boot._film
 	_check(is_instance_valid(modal), "Un nuevo arranque vuelve a reproducir la película, aunque antes se haya saltado.")
 	if "--watch-end" in OS.get_cmdline_user_args():
 		scene = await _wait_title(45000)
-		_check(is_instance_valid(scene) and not is_instance_valid(boot), "Fin natural de la intro: se abre la portada y se libera el vídeo.")
+		_check(is_instance_valid(scene) and not is_instance_valid(boot) and _complete_brand(scene), "Fin natural de la intro: se abre la portada y se libera el vídeo.")
 	else:
 		await _tap(modal._skip)
 		scene = await _wait_title()
@@ -137,11 +145,11 @@ func _run() -> void:
 		and boot._caption.text.begins_with("Cargando") and current_scene == boot,
 		"Saltar antes de terminar deja la carga real en marcha, sin abrir una escena incompleta.")
 	scene = await _wait_title()
-	_check(is_instance_valid(scene), "Al acabar la carga tras un salto temprano aparece la portada.")
+	_check(_complete_brand(scene), "Al acabar la carga tras un salto temprano aparece la portada.")
 	await _dispose_current()
 	_new_boot(path, "res://video-inexistente.ogv")
 	scene = await _wait_title()
-	_check(is_instance_valid(scene) and scene.page == &"intro", "Un vídeo ausente no interrumpe la carga.")
+	_check(_complete_brand(scene) and scene.page == &"intro", "Un vídeo ausente no interrumpe la carga.")
 	await _dispose_current()
 	var reduced := ConfigFile.new()
 	reduced.set_value("accessibility", "menu_reduced_motion", true)
@@ -149,14 +157,18 @@ func _run() -> void:
 	boot = _new_boot(path)
 	_check(boot._film == null, "Movimiento reducido inicia la carga sin película.")
 	scene = await _wait_title()
-	_check(is_instance_valid(scene), "Movimiento reducido entra en la portada sin vídeo.")
+	# El arranque de este fixture usa controls_path inyectado; la escena
+	# del título crea ControlSettings con la ruta real. No confundir la
+	# preferencia de arranque del fixture con la del título, comprobada
+	# desde Ajustes y persistencia real por test_title_v3.gd.
+	_check(_complete_brand(scene), "Movimiento reducido entra en la portada sin vídeo y muestra los dos títulos.")
 	await _dispose_current()
 	boot = _new_boot(path, FILM.ASSET, "res://menu-inexistente.tscn")
 	_check(boot._retry.visible and boot._retry.has_focus(), "Fallo de carga: Reintentar es visible y enfocable.")
 	boot.entrance_path = ENTRANCE
 	await _tap(boot._retry)
 	scene = await _wait_title()
-	_check(is_instance_valid(scene), "Reintentar usa la misma carga y vuelve a la portada.")
+	_check(_complete_brand(scene), "Reintentar usa la misma carga y vuelve a la portada.")
 	await _dispose_current()
 	DirAccess.remove_absolute(path)
 	print("PELÍCULA DE CARGA: %d comprobaciones, %d fallos" % [checks, failures])

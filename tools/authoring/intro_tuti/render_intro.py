@@ -3,6 +3,7 @@
 Usage: python3 render_intro.py /path/to/juegoDiego OUTPUT; needs Pillow, NumPy, FFmpeg.
 """
 import math
+import json
 import io
 import re
 import sys
@@ -18,6 +19,7 @@ ROOT = Path(sys.argv[1])
 OUT = Path(sys.argv[2])
 OUT.mkdir(parents=True,exist_ok=True)
 A=ROOT/'game/assets'
+COPY=json.loads((ROOT/'game/features/story/tuti_copy.json').read_text(encoding='utf-8'))
 W,H,FPS=640,360,24
 TOTAL=34.0
 RS=Image.Resampling.LANCZOS
@@ -317,8 +319,8 @@ def make(t):
    p=overlay(c);d=drew(p)
    aa=round(248*ease((q-2.23)/.33))
    d.rounded_rectangle((117,31,523,118),radius=11,fill=(17,25,33,aa),outline=(190,145,85,aa),width=1)
-   d.text((W/2,59),'SUPER DIEGO',font=f(34,2),fill=(255,227,170,aa),anchor='mm',stroke_width=1,stroke_fill=(25,14,16,aa))
-   d.text((W/2,92),'EN BUSCA DE LA ABUELA TUTI',font=f(13),fill=(255,242,219,aa),anchor='mm')
+   d.text((W/2,59),COPY['title'],font=f(34,2),fill=(255,227,170,aa),anchor='mm',stroke_width=1,stroke_fill=(25,14,16,aa))
+   d.text((W/2,92),COPY['subtitle'],font=f(20),fill=(255,242,219,aa),anchor='mm')
    c.alpha_composite(p)
  c.alpha_composite(VG)
  level=min(ease(t/.45),ease((TOTAL-t)/.55))

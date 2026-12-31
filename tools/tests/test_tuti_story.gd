@@ -4,6 +4,7 @@ extends SceneTree
 
 const STORY := preload("res://game/features/story/campaign_story.gd")
 const ENDING := preload("res://game/boot/campaign_ending.tscn")
+const RIBBON := preload("res://game/features/story/story_ribbon.gd")
 const CLEAN := preload("res://tools/tests/audio_cleanup.gd")
 var checks := 0
 var failures := 0
@@ -59,6 +60,8 @@ func _opening() -> void:
 	_check(trail != null and trail.opening and not trail.lit, "El farol de Tuti está apagado al comenzar")
 	_check(stage.checkpoint_positions().size() == 2 and stage.level_keys.size() == 3, "Farol narrativo no cuenta como tercer guardado")
 	if trail != null:
+		_check(_same_knot(trail),"Bosque directo presenta la misma cinta, anclada a la madera y sin área de colisión")
+		_check(trail._banner.title_label.text=="Tuti","El hablante de la escena abreviada se identifica únicamente como Tuti")
 		_check(trail._banner.panel.size.y < 130.0, "El subtítulo no tapa la zona de juego")
 		await _capture("01-prologo")
 		hero.controls.set_virtual_axis(1.0)
@@ -89,6 +92,22 @@ func _opening() -> void:
 	game.queue_free()
 	await _step(4)
 
+	# Entrada real después de terminar u omitir Mundo 0: el indicador
+	# narrativo se lee antes de que _ready instale el primer mojón.
+	var marker_path := "user://tuti-test-marker-%d.cfg"%OS.get_process_id()
+	STORY.mark_prologue_seen(marker_path)
+	var seen: Node2D = load("res://game/boot/main.tscn").instantiate()
+	root.add_child(seen)
+	await _step(6)
+	var next: Node = seen.stage.get_node_or_null("TutiStoryTrail")
+	_check(next!=null and not next.opening and not is_instance_valid(next._calderon) and _same_knot(next),
+		"Entrar en 1-1 tras el prólogo no vuelve a secuestrar a Tuti: deja el mojón con la misma cinta")
+	await _capture("02b-mojon-despues")
+	await CLEAN.flush(self)
+	seen.queue_free()
+	await _step(4)
+	if FileAccess.file_exists(marker_path): DirAccess.remove_absolute(marker_path)
+
 	var old: Node2D = load("res://game/boot/main.tscn").instantiate()
 	root.add_child(old)
 	await _step(3)
@@ -101,6 +120,10 @@ func _opening() -> void:
 	STORY.install(old)
 	var archived: Node = old.stage.get_node_or_null("TutiStoryTrail")
 	_check(archived != null and not archived.opening, "La partida antigua entra directamente en Bosque")
+	_check(_same_knot(archived) and not is_instance_valid(archived._calderon),
+		"La señal permanece sin reproducir el secuestro para una partida ya iniciada")
+	await _step(3)
+	await _capture("02c-perfil-antiguo")
 	await CLEAN.flush(self)
 	old.queue_free()
 	await _step(4)
@@ -115,9 +138,21 @@ func _opening() -> void:
 		skip._banner.skip_button.pressed.emit()
 		_check(skip.finished and not skip._banner.skip_button.visible and replay.player.controls.enabled,
 			"Omitir conserva el control y la misión")
+		_check(_same_knot(skip) and skip._banner.title_label.text=="Rescata a Tuti",
+			"Al omitir se mantiene la pista y el objetivo canónico")
 	await CLEAN.flush(self)
 	replay.queue_free()
 	await _step(4)
+
+
+func _same_knot(trail: Node2D) -> bool:
+	if not is_instance_valid(trail) or not is_instance_valid(trail.ribbon) or not trail.ribbon.is_visible_in_tree():
+		return false
+	var knot: Sprite2D = trail.ribbon
+	return (knot.texture!=null and knot.texture.resource_path==RIBBON.PATH and
+		knot.offset == -RIBBON.KNOT and
+		knot.global_position.distance_to(trail._lamp.to_global(Vector2(78,70)-Vector2(96,220)))<0.05 and
+		knot.get_child_count()==0)
 
 
 func _guardians() -> void:
@@ -193,9 +228,16 @@ func _ending() -> void:
 	root.push_input(drag, true)
 	var ticks := 0
 	var action_count := 0
+	var saw_tuti_first := false
 	while ending.phase < 3 and ticks < 900:
 		await _step(1)
 		ticks += 1
+		if ending.phase == 1 and ending._banner.panel.visible:
+			var name_text: String = ending._banner.panel.accessibility_name
+			saw_tuti_first = (
+				ending._banner.title_label.text == "Tuti" and name_text.begins_with("Tuti. ")
+				and not name_text.to_lower().contains("abuela")
+			)
 		if ticks == 150:
 			await _capture("03-puente")
 		if action_count == 0 and ending.hero.position.x >= 817.0:
@@ -205,6 +247,10 @@ func _ending() -> void:
 				and not profile.is_completed(STORY.RESCUE_ID), "Llegar al vapor no completa la fuga ni acciona la válvula")
 			await _valve_tap()
 			_check(ending.escape.opened == 1, "Acción clásica acciona de verdad la primera válvula del puente")
+			_check(ending._banner.title_label.text == "Tuti" and ending._banner.panel.accessibility_name.begins_with("Tuti. ")
+				and not ending._banner.panel.accessibility_name.to_lower().contains("abuela"),
+				"El segundo parlamento del desenlace identifica a Tuti también para lector de pantalla")
+			await _capture("03b-tuti-valvula")
 			_touch(finger, true)
 			root.push_input(drag, true)
 			action_count += 1
@@ -219,6 +265,7 @@ func _ending() -> void:
 			root.push_input(drag, true)
 			action_count += 1
 	_touch(moved_finger, false)
+	_check(saw_tuti_first,"Tuti se presenta al abrir el portón y el nombre accesible coincide")
 	_check(ending.phase == 3 and ending.crossing_ticks > 20 and ending.gate.collision_layer == 0,
 		"Tuti abre el portón y Diego pisa el puente de vuelta")
 	_check(ending.tuti.position.x >= ending.OUTSIDE - 90.0 and ending.hero.position.x >= ending.OUTSIDE,
@@ -254,7 +301,8 @@ func _ending() -> void:
 func _capture(name: String) -> void:
 	if captured.is_empty() or DisplayServer.get_name() == "headless":
 		return
-	await RenderingServer.frame_post_draw
+	await process_frame
+	RenderingServer.force_draw()
 	var image := root.get_texture().get_image()
 	image.save_png(captured.path_join(name + ".png"))
 
