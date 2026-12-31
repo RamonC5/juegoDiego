@@ -269,3 +269,7 @@ Ocho guardianes articulados por anatomía, respetando su actuación especial pre
 ## 31/12 · Guardianes 0.46.2: reto de arenas V3
 
 Continuidad sobre la candidata #500, con [spec V3](specs/gameplay/jefes-infantiles-v3-reto-arenas.md) publicada en main por separado. Arena seca para Corazán, ambos labios de las ocho arenas abiertos físicamente, repisas de salvamento propias, refuerzos originales pisables y combinaciones espaciales de los tres grados. El mapa, las 24 aventuras, colección, controles y narrativa conservan sus contratos. [Pruebas y estado verificable](pruebas/jefes-infantiles-v3/RESULTADOS.md). Pendiente la decisión de Ramón sobre la fusión de la rama candidata.
+
+## 31/12 · Prólogo y película 0.46.3
+
+Sobre la candidata #501 se corrigen las tres intervenciones de Diego («Tuti» en voz y subtítulo), se conserva su registro original y se actualizan las ocho actuaciones narrativas a los guardianes de 0.46.2, incluido el Calderón de la presentación abreviada del Bosque. Se recompone la película con los dos guardianes y las voces nuevas; [informe](pruebas/prologo-v3/RESULTADOS.md), [capturas de la escolta](pruebas/prologo-guardianes-v3/RESULTADOS.md) y [procedencia del doblaje](../tools/authoring/intro_tuti/VOZ.md). Sin alterar campañas, combates, guardados ni fusión a main.

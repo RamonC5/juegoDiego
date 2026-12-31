@@ -57,6 +57,12 @@ def main():
         wait(re.compile(device.FILM_READY.pattern+'|'+TITLE.pattern),'la película o portada')
         if not TITLE.search(device.logs()): tap_transition(device.FILM_READY,TITLE,'portada después de película','carga')
         tap_transition(TITLE,device.MAP_READY,'el mapa real','portada')
+        # La voz nueva y el Mundo 0 se comprueban en el mismo APK instalado,
+        # sin perfiles precargados ni navegar por estados de prueba falsos.
+        device.dismiss_fullscreen_hint()
+        w,h=device.screenshot('mapa-prologo.png')
+        device.play_prologue_from_map('prologo-v3',w,h)
+        device.dismiss_fullscreen_hint()
         tap_transition(device.MAP_READY,GUARDIAN,'el selector de Bosque','mapa')
         tap_transition(GUARDIAN,TIER,'los tres grados reales','bosque')
         tap_transition(TIER,ARENA,'Nudor, grado 1, tres segmentos','grados')
@@ -75,7 +81,7 @@ def main():
         device.await_screen(JUMP,'un salto físico de Diego',old,timeout=30,after_latest=ARENA)
         device.screenshot('nudor-salto.png')
         if not device.adb('shell','pidof',package).stdout.strip(): raise RuntimeError('Application closed')
-        print('ANDROID NATIVO: APK instalado, portada → Bosque → Nudor grado 1 / 3 segmentos; mandos y salto.')
+        print('ANDROID NATIVO: APK instalado, portada → prólogo (voz y primer farol) → mapa → Bosque → Nudor grado 1 / 3 segmentos; mandos y salto.')
     finally:
         record=device.logs(); (device.OUTPUT/'logcat.txt').write_text(record,encoding='utf-8')
         # Conservar también el estado exacto que dejó una interacción fallida.

@@ -4,32 +4,29 @@ extends Node2D
 signal cue(title: String, line: String)
 signal finished
 
-const ALPHA := preload("res://game/features/bosses/corazan_alpha.gdshader")
+const GUARDIAN := preload("res://game/features/bosses/guardian_actor.gd")
+const ROUTE := preload("res://game/features/story/prologue_route.gd")
 const ART := preload("res://game/features/levels/biomes/mechanism_material.gd")
 const TUTI := preload("res://game/features/story/tuti_actor.gd")
-const PIECES := {
-	"Escaral": preload("res://game/assets/textures/characters/escaral/parts_v001.png"),
-	"Ventisquín": preload("res://game/assets/textures/characters/ventisquin/parts_v001.png"),
-	"Amatista": preload("res://game/assets/textures/characters/amatista/parts_v001.png"),
-	"Manglón": preload("res://game/assets/textures/characters/manglon/parts_v001.png"),
-	"Alisol": preload("res://game/assets/textures/characters/alisol/parts_v001.png"),
-	"Calderón": preload("res://game/assets/textures/characters/calderon/parts_v001.png"),
-}
-# x/y nominales, ancho, lectura de pie y rig del dibujo original.
+
+# Marcas de escena, no ocho fichas de combate nuevas. Las articulaciones, el
+# tamaño relativo de las especies y la ilustración son los de la arena actual.
+# grip = centro del miembro pintado de la pose activa (slot de GuardianAtlasRig).
+# Ningún cambio de escala, espejo o pivote ocurre durante un levantamiento.
 const ROSTER := [
-	["Nudor", Vector2(192, 2), 0.80, -0.07, 6, 0.37],
-	["Corazán", Vector2(524, 12), 0.74, 0.0, 9, 0.13],
-	["Escaral", Vector2(681, 14), 0.17, 591.0, 9, 0.27],
-	["Ventisquín", Vector2(626, -1), 0.205, 711.0, 10, 0.20],
-	["Amatista", Vector2(473, -199), 0.162, 697.0, 6, 0.42],
-	["Manglón", Vector2(94, 5), 0.182, 604.0, 8, 0.31],
-	["Alisol", Vector2(277, -192), 0.223, 489.0, 6, 0.49],
-	["Calderón", Vector2(731, -5), 0.37, 563.0, 7, 0.0],
+	{"id":"nudor", "name":"Nudor", "at":Vector2(210,0), "size":0.93, "face":-1, "z":9, "delay":0.37, "grip":3, "tie":Vector2(-144,-18)},
+	{"id":"corazan", "name":"Corazán", "at":Vector2(489,0), "size":0.83, "face":1, "z":9, "delay":0.13, "grip":1, "tie":Vector2(112,-18)},
+	{"id":"escaral", "name":"Escaral", "at":Vector2(581,0), "size":0.72, "face":-1, "z":8, "delay":0.27, "grip":1, "tie":Vector2(142,-18)},
+	{"id":"ventisquin", "name":"Ventisquín", "at":Vector2(665,0), "size":0.76, "face":-1, "z":9, "delay":0.20, "grip":0, "tie":Vector2(84,-27)},
+	{"id":"amatista", "name":"Amatista", "at":Vector2(469,-178), "size":0.86, "face":1, "z":6, "delay":0.42, "grip":4, "tie":Vector2(61,-174)},
+	{"id":"manglon", "name":"Manglón", "at":Vector2(88,0), "size":0.89, "face":1, "z":8, "delay":0.31, "grip":5, "tie":Vector2(-79,-18)},
+	{"id":"alisol", "name":"Alisol", "at":Vector2(251,-166), "size":0.91, "face":-1, "z":6, "delay":0.49, "grip":4, "tie":Vector2(-57,-174)},
+	{"id":"calderon", "name":"Calderón", "at":Vector2(777,0), "size":1.02, "face":1, "z":8, "delay":0.0, "grip":1, "tie":Vector2(137,-18)},
 ]
 const APERTURE := Vector2(366, 0)
 const TALK := [
 	[0.20, "Calderón", "¡Llevad a Tuti al volcán! Voy a apagar los faroles."],
-	[3.82, "Diego", "¡Abuela! ¡Voy a sacarte de ahí!"],
+	[3.82, "Diego", "¡Tuti! ¡Voy a sacarte de ahí!"],
 	[6.24, "Abuela Tuti", "¡Diego! Sigue las señales. Empieza en el Bosque."],
 ]
 const DURATION := 10.65
@@ -42,7 +39,7 @@ const TOW_TO := 10.00
 
 var active := false
 var cage: Node2D
-var guardians: Array[Node2D] = []
+var guardians: Array[GUARDIAN] = []
 var calderon: Node2D
 var door_gap := 1.0
 var tow_progress := 0.0
@@ -102,7 +99,7 @@ func _door_gap_reset() -> void:
 
 
 func tick(delta: float) -> void:
-	if not active:
+	if not active or not is_visible_in_tree() or not can_process():
 		return
 	elapsed = minf(elapsed + maxf(delta, 0.0), DURATION)
 	_apply(delta)
@@ -118,26 +115,15 @@ func tick(delta: float) -> void:
 func _build() -> void:
 	_built = true
 	name = "CapturaDeTuti"
-	var alpha := ShaderMaterial.new()
-	alpha.shader = ALPHA
-	for entry: Array in ROSTER:
-		var actor := Node2D.new()
-		actor.name = str(entry[0])
-		actor.z_index = int(entry[4])
+	for entry: Dictionary in ROSTER:
+		var actor := GUARDIAN.new()
+		actor.name = entry.name
 		add_child(actor)
+		actor.setup(entry.id)
+		actor.scale = Vector2(entry.face,1) * float(entry["size"])
+		actor.z_index = entry.z
 		guardians.append(actor)
-		var art: Node2D
-		match str(entry[0]):
-			"Nudor":
-				art = NudorVisual.new()
-			"Corazán":
-				art = CorazanVisual.new()
-			_:
-				art = _raster_guardian(entry, alpha)
-		actor.add_child(art)
-		if actor.name == "Nudor" or actor.name == "Corazán":
-			art.scale = Vector2.ONE * float(entry[2])
-		if actor.name == "Calderón":
+		if entry.id == "calderon":
 			calderon = actor
 	cage = Node2D.new()
 	cage.name = "Jaula"
@@ -159,47 +145,6 @@ func _build() -> void:
 	_latch.volume_db = -20.0
 	add_child(_latch)
 
-
-func _raster_guardian(entry: Array, mat: ShaderMaterial) -> Node2D:
-	var root := Node2D.new()
-	var id: String = entry[0]
-	var atlas: Texture2D = PIECES[id]
-	var fit: float = entry[2]
-	var cell := Vector2(atlas.get_width() / 3.0, atlas.get_height())
-	var pose := _pose_piece(atlas, cell, 0, mat)
-	pose.name = "Body"
-	pose.offset = Vector2(-cell.x * 0.5, -float(entry[3]))
-	pose.centered = false
-	root.scale = Vector2.ONE * fit
-	var limb := _pose_piece(atlas, cell, 2, mat)
-	limb.name = "Limb"
-	limb.centered = false
-	var rig := Vector4(0.55, 0.43, -30.0, -72.0)
-	match id:
-		"Escaral": rig = Vector4(0.75, 0.53, -61.0, -66.0)
-		"Ventisquín": rig = Vector4(0.34, 0.22, 38.0, -95.0)
-		"Amatista": rig = Vector4(0.77, 0.50, -37.0, -87.0)
-		"Manglón": rig = Vector4(0.20, 0.54, 51.0, -56.0)
-		"Alisol": rig = Vector4(0.16, 0.39, 39.0, -80.0)
-		"Calderón": rig = Vector4(0.11, 0.56, 76.0, -56.0)
-	limb.offset = -cell * Vector2(rig.x, rig.y)
-	limb.position = Vector2(rig.z, rig.w) / fit
-	limb.scale = Vector2.ONE * 0.54
-	root.add_child(limb)
-	root.add_child(pose)
-	return root
-
-
-func _pose_piece(atlas: Texture2D, cell: Vector2, index: int, mat: ShaderMaterial) -> Sprite2D:
-	var view := AtlasTexture.new()
-	view.atlas = atlas
-	view.region = Rect2(Vector2(float(index) * cell.x, 0.0), cell)
-	view.filter_clip = true
-	var piece := Sprite2D.new()
-	piece.texture = view
-	piece.material = mat
-	piece.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	return piece
 
 
 func _apply(delta: float) -> void:
@@ -235,49 +180,45 @@ func _apply(delta: float) -> void:
 
 
 func _guardian_motion(i: int, delta: float) -> void:
-	var actor: Node2D = guardians[i]
-	var entry: Array = ROSTER[i]
-	var home: Vector2 = entry[1]
-	var id: String = entry[0]
-	var bird := id in ["Alisol", "Amatista"]
-	var delay: float = entry[5]
+	var actor := guardians[i]
+	var entry: Dictionary = ROSTER[i]
+	var home: Vector2 = entry.at
+	var id: String = entry.id
+	var flying := id in ["alisol","amatista"]
+	var delay: float = entry.delay
 	var approach := smoothstep(delay, 1.78 + delay * 0.40, elapsed)
 	var enter_x := 166.0 + 34.0 * float(i % 4)
-	var airborne_in := -44.0 * (1.0 - approach) if bird else 0.0
-	var travel_wave := absf(cos(elapsed * 8.8 + float(i) * 0.79))
-	var move := 1.0 - approach + _lift * 0.7
-	var flex := 0.0 if _reduced else travel_wave * move
-	# La escolta forma un semicírculo visible: Nudor cierra el claro por
-	# detrás y Manglón vuelve por delante del tronco, ambos sin golpear.
-	var flank := Vector2.ZERO
-	if id == "Nudor":
-		var block := smoothstep(0.56, 1.67, elapsed) * (1.0 - smoothstep(3.90, 4.65, elapsed))
-		flank = Vector2(-51.0, 0.0) * block
-	elif id == "Manglón":
-		var sweep := smoothstep(0.58, 1.74, elapsed) * (1.0 - smoothstep(3.75, 4.73, elapsed))
-		var round_back := sin(PI * smoothstep(0.39, 2.45, elapsed))
-		flank = Vector2(-39.0 * sweep + 18.0 * round_back, -3.0 * round_back)
-	actor.position = home + Vector2(enter_x * (1.0 - approach) + _tow, airborne_in) + flank
-	var art := actor.get_child(0) as Node2D
-	var face := 1.0
-	if _lift > 0.44:
-		face = -1.0 if id in ["Calderón", "Ventisquín", "Escaral", "Manglón"] else 1.0
-	actor.scale.x = face
-	actor.modulate.a = smoothstep(0.05, 0.51, elapsed - delay * 0.45)
-	if art is NudorVisual:
-		art.reduced_motion = _reduced
-		art.advance_pose(delta, NudorBoss.State.SLAM_WARNING if _grip > 0.15 else NudorBoss.State.WAITING,
-			minf(elapsed, 1.0), 1.0)
-	elif art is CorazanVisual:
-		art.reduced_motion = _reduced
-		art.advance_pose(delta, CorazanBoss.State.CLAW_WARNING if _grip > 0.15 else CorazanBoss.State.WAITING,
-			minf(elapsed, 1.0), 1.0, 0)
+	var flank := 0.0
+	if id == "nudor":
+		flank = -51.0 * smoothstep(0.56,1.67,elapsed) * (1.0-smoothstep(3.90,4.65,elapsed))
+	elif id == "manglon":
+		var sweep := smoothstep(0.58,1.74,elapsed) * (1.0-smoothstep(3.75,4.73,elapsed))
+		flank = -39.0*sweep + 18.0*sin(PI*smoothstep(0.39,2.45,elapsed))
+	var x := home.x + enter_x * (1.0-approach) + _tow + flank
+	var ground := ROUTE.height_at(global_position.x+x) - global_position.y
+	var y := ground
+	if flying:
+		# Sólo vuelan las dos especies aladas. No se balancea el sprite entero
+		# por cada paso de los seis terrestres: cada apoyo viene de su propia malla.
+		var settle := -44.0 * (1.0-approach)
+		var altitude := 0.0 if _reduced else sin(elapsed*2.7 + i)*2.5
+		y += home.y + settle + altitude - _lift*7.0
+	actor.position = Vector2(x,y)
+	actor.modulate.a = smoothstep(0.05,0.51,elapsed-delay*0.45)
+	if delta <= 0.0:
+		# Repetir desde el mapa no conserva una zancada del final anterior.
+		actor.perform("idle",1,0.0,_reduced)
+	elif flying:
+		# Pose alar desplegada del mismo atlas. Se usa después del gesto de
+		# impacto: no se dispara ninguna lógica de daño/contacto del combate.
+		actor.perform("attack",1,2.0+elapsed,_reduced,false,"wave" if id=="alisol" else "pillars")
+	elif id=="calderon" and elapsed>=0.20 and elapsed<1.53:
+		actor.perform("warn",1,elapsed-0.20,_reduced,false,"strike",0.9)
+	elif id=="calderon" and elapsed>=1.53 and elapsed<2.10:
+		actor.perform("attack",1,elapsed-1.53,_reduced,false,"strike")
 	else:
-		var limb := art.get_node("Limb") as Sprite2D
-		var sway := sin(elapsed * (12.0 if bird else 8.8) + float(i) * 0.79)
-		limb.rotation = 0.0 if _reduced else sway * (0.32 if bird else 0.11) + _grip * (0.12 if bird else -0.11)
-	art.position.y = (-0.9 if not bird else -5.0) * flex
-	art.rotation = 0.0 if _reduced or not bird else sin(elapsed * 8.8 + float(i)) * 0.017 * move
+		actor.perform("idle",1,elapsed,_reduced)
+
 
 
 static func _bar(layer: Node2D, a: Vector2, b: Vector2, thick: float, base := Color("755841")) -> void:
@@ -336,26 +277,28 @@ func _draw_cords() -> void:
 		return
 	# Los cabos se atan a argollas de la carga y al punto visible de apoyo
 	# de cada guardián. No quedan flotando ni usan el encuadre del jugador.
-	var ties := [
-		[Vector2(-145,-18), Vector2(44,-39)],
-		[Vector2(112,-18), Vector2(-47,-54)],
-		[Vector2(142,-18), Vector2(-37,-31)],
-		[Vector2(84,-27), Vector2(-54,-61)],
-		[Vector2(61,-174), Vector2(-24,-15)],
-		[Vector2(-79,-18), Vector2(40,-44)],
-		[Vector2(-57,-174), Vector2(25,-15)],
-		[Vector2(137,-18), Vector2(-63,-34)],
-	]
-	for i in ties.size():
-		var pair: Array = ties[i]
-		var first: Vector2 = to_local(cage.to_global(pair[0]))
-		var end: Vector2 = guardians[i].position + Vector2(pair[1])
+	for i in guardians.size():
+		var first := to_local(cage.to_global(ROSTER[i].tie))
+		var end := rope_grip(i)
 		var target := first.lerp(end, _grip)
 		var middle := (first + target) * 0.5 + Vector2(0, lerpf(19, 3.5, _lift))
 		var cord := PackedVector2Array([first, middle, target])
 		_cords.draw_polyline(cord, Color("3b2a1e"), 4.4, true)
 		_cords.draw_polyline(cord, Color("b18c57"), 2.4, true)
 	_cords.draw_circle(cage.position + Vector2(133,-20), 4.5, Color("c9a367"), true, -1.0, true)
+
+
+## Centro de la palma, pinza, mandíbula, aleta o garra dibujada que ata
+## el cabo. Se deforma con los mismos triángulos del shader de cada jefe.
+func rope_grip(i: int) -> Vector2:
+	return to_local(grip_global(guardians[i],ROSTER[i].grip))
+
+
+static func grip_global(actor: GUARDIAN, slot: int) -> Vector2:
+	var zone: Vector4 = actor.rig.actor.profile.joints[slot].zone
+	var mesh_point := actor.rig.painted_point(Vector2(zone.x,zone.y)*256.0)
+	return actor.rig.to_global(mesh_point)
+
 
 
 static func _latch_sound() -> AudioStreamWAV:

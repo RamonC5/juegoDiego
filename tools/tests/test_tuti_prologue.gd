@@ -8,6 +8,7 @@ const CLEAN := preload("res://tools/tests/audio_cleanup.gd")
 const ID := 37
 var story_file := "user://tuti-prologue-test-%d.cfg" % OS.get_process_id()
 var captured := ""
+var hz := 60
 var checks := 0
 var failures := 0
 
@@ -23,7 +24,7 @@ func _check(ok: bool, words: String) -> void:
 
 
 func _step(count: int) -> void:
-	for i in count:
+	for i in maxi(1,roundi(count*hz/60.0)):
 		await physics_frame
 		await process_frame
 
@@ -41,6 +42,9 @@ func _mount() -> Node2D:
 
 
 func _run() -> void:
+	hz = 30 if "--hz=30" in OS.get_cmdline_user_args() else 60
+	Engine.physics_ticks_per_second = hz
+	print("MUNDO 0: ",hz," Hz de física real")
 	root.size = Vector2i(1280,720)
 	root.content_scale_size = Vector2i(1280,720)
 	captured = OS.get_environment("SUPER_DIEGO_PROLOGUE_CAPTURE")
@@ -131,7 +135,7 @@ func _walk_whole_prologue() -> void:
 	var saw_alternation: Dictionary = {}
 	var attach_error := 0.0
 	_touch(right, true)
-	while scene.phase != 2 and cutoff < 5700:
+	while scene.phase != 2 and cutoff < 95*hz:
 		await _step(1)
 		cutoff += 1
 		alive = alive and not hero.dead
@@ -174,8 +178,8 @@ func _walk_whole_prologue() -> void:
 	_check(scene.continue_button.is_visible_in_tree() and scene.continue_button.has_focus(), "La misión de rescate da paso real a Bosque 1-1")
 	_check(not scene.skip_button.visible and scene.map_button.visible, "Al terminar se mantienen Jugar y Volver al mapa")
 	_check(FileAccess.file_exists(story_file) and STORY.has_seen_prologue(story_file), "Se escribe solo el marcador narrativo al completar")
-	print("RECORRIDO: %.2f segundos simulados en marcha normal con toque mantenido, sin contar pausas" % (float(motion_ticks + 98) / 60.0))
-	_check(motion_ticks >= 3220 and motion_ticks <= 5200, "El tramo jugable a velocidad de marcha cae en torno a un minuto")
+	print("RECORRIDO: %.2f segundos simulados en marcha normal con toque mantenido, sin contar pausas" % (float(motion_ticks)/hz + 98.0/60.0))
+	_check(float(motion_ticks)/hz >= 3220.0/60.0 and float(motion_ticks)/hz <= 5200.0/60.0, "El tramo jugable a velocidad de marcha cae en torno a un minuto")
 	await _capture("04-rescata-a-tuti")
 
 
@@ -264,5 +268,5 @@ func _snapshot(path: String) -> PackedByteArray:
 func _capture(name: String) -> void:
 	if captured.is_empty() or DisplayServer.get_name() == "headless":
 		return
-	await RenderingServer.frame_post_draw
+	RenderingServer.force_draw()
 	root.get_texture().get_image().save_png(captured.path_join(name + ".png"))

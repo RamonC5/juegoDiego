@@ -285,7 +285,11 @@ func _update_camera() -> void:
 	var half := get_viewport_rect().size.x * 0.5
 	var ahead := 209.0
 	if phase != Beat.WALK:
-		ahead = 340.0 if _settings.menu_reduced_motion else lerpf(209.0, 340.0, smoothstep(0.0, 0.72, _capture.elapsed))
+		# La escolta ocupa hasta x≈854 respecto a Diego en el claro. En 4:3
+		# adelantar sólo el encuadre del secuestro deja ver entero a Calderón,
+		# manteniendo un margen a la izquierda de Diego. En 16:9 no cambia.
+		var frame_lead := minf(maxf(340.0,874.0-half),maxf(0.0,half-72.0))
+		ahead = frame_lead if _settings.menu_reduced_motion else lerpf(209.0, frame_lead, smoothstep(0.0, 0.72, _capture.elapsed))
 	_camera.position = Vector2(clampf(hero.position.x + ahead, half, maxf(half, ROUTE.WIDTH - half)), 356.0)
 	_background.camera_x = _camera.position.x
 

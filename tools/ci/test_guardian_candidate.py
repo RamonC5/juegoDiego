@@ -19,7 +19,10 @@ REGRESSIONS=[
     ('test_guardian_outer_edges_v3','BORDES V3'),('test_guardian_refuerzos_v3','REFUERZOS V3'),
     ('test_nudor_reto_v3','NUDOR BORDES V3'),('test_corazan_conchas_v3','CORAZÁN CONCHAS V3'),
     ('test_early_guardian_routes_v3','RUTAS V3 W3-W5'),('test_reto_tardios_v3','RETO TARDÍO V3'),
-    ('test_reto_tardios_lanzamiento_v3','LANZAMIENTO TARDÍO V3')]
+    ('test_reto_tardios_lanzamiento_v3','LANZAMIENTO TARDÍO V3'),
+    ('test_prologue_tuti_dialogue_v3','DIÁLOGO TUTI V3'),('test_prologue_capture','CAPTURA DE TUTI'),
+    ('test_prologue_tuti_walk','MARCHA TUTI'),('test_prologue_marker','INDICADOR DEL PRÓLOGO'),
+    ('test_prologue_selector','SELECTOR MUNDO 0'),('test_tuti_prologue','MUNDO 0:')]
 
 
 
@@ -27,7 +30,7 @@ def run(engine,rate,output,pack,suites):
     output.mkdir(parents=True,exist_ok=True)
     errors=[]
     for name, summary in suites:
-        packed = pack and name==SUITES[-1][0]
+        packed = pack and name in (SUITES[-1][0], 'test_prologue_tuti_dialogue_v3')
         with tempfile.TemporaryDirectory(prefix='guardian-profile-') as tmp:
             profile=Path(tmp).resolve(); cwd=profile if packed else ROOT
             env=dict(os.environ,XDG_DATA_HOME=str(profile),JEFES_QA_PROFILE=str(profile),LC_ALL='C.UTF-8',NUDOR_RATE=str(rate))
@@ -40,6 +43,8 @@ def run(engine,rate,output,pack,suites):
             cmd+=['--script',str(ROOT/'tools/tests'/f'{name}.gd'),'--']
             if name=='test_corazan_infantil_v2': cmd+=[f'--hz={rate}']+(['--dos-pulgares'] if rate==30 else [])
             if name=='test_corazan_conchas_v3': cmd+=[f'--hz={rate}']
+            if name in ('test_prologue_capture','test_tuti_prologue'): cmd+=[f'--hz={rate}']
+            if name=='test_prologue_capture' and rate==30: env['SUPER_DIEGO_CAPTURE_ASPECT']='mobile'
             if name in ('test_infantil_345','test_early_guardian_routes_v3') and rate==30: cmd+=['--physics30','--compact','--mirror']
             if name=='test_jefes_infantiles_678' and rate==30: cmd+=['--compact']
             if name in ('test_jefes_infantiles_678','test_jefes_infantiles_integracion','test_tuti_story','test_arsenal_tematico','test_guardian_outer_edges_v3','test_guardian_refuerzos_v3','test_reto_tardios_v3','test_reto_tardios_lanzamiento_v3'): cmd+=[f'--ticks={rate}']

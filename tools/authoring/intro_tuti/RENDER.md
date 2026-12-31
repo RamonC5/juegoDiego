@@ -24,3 +24,7 @@ El MP4 (H.264 + AAC) es la copia de revisión, y el OGV (Theora + Vorbis)
 la versión que se reproduce en el juego. La cadena genera también una hoja
 de comprobación de encuadres con los gestos y puntos narrativos principales.
 El montaje llega a donde Diego ve a Tuti, pero no muestra cómo la libera.
+
+## Revisión 0.46.3
+
+Diego dice «Tuti» en las dos intervenciones de la película; el puente es exclusivo de Mundo 0. El exportador captura 72 poses de Diego y 38 poses/gestos de Nudor y Calderón, con las mallas del juego actual y puntos de agarre por cuadro. Los guardianes de los planos de secuestro ya no usan ilustraciones antiguas. El título narrativo y la duración de 34 s se conservan; el mismo proceso exporta OGV y MP4 de revisión. [Regeneración y comprobación de la voz](VOZ.md).

@@ -7,6 +7,7 @@ signal notice_visibility_changed(visible: bool)
 signal notice_layout_changed
 
 const ACTOR := preload("res://game/features/story/tuti_actor.gd")
+const GUARDIAN := preload("res://game/features/bosses/guardian_actor.gd")
 const BANNER := preload("res://game/features/story/story_banner.gd")
 const MARKER := preload("res://game/features/levels/mechanisms/biome_marker_art.gd")
 const PAINT := preload("res://game/features/player/painted_light.gd")
@@ -21,7 +22,7 @@ var lit := false
 var finished := false
 var _lamp: Sprite2D
 var _tuti: Node2D
-var _calderon: Sprite2D
+var _calderon: GUARDIAN
 var _banner: CanvasLayer
 var _lamp_x: float
 var _ground: float
@@ -65,18 +66,18 @@ func _install_opening() -> void:
 	_tuti.show_pose(ACTOR.Pose.WAVE, false)
 	_banner.display("Abuela Tuti", "Acércate al farol, Diego. Su luz enseña el camino a casa.", -1.0)
 	_banner.enable_skip("Omitir historia", skip_opening)
-	_calderon = Sprite2D.new()
-	_calderon.texture = load("res://game/assets/textures/remaster/bosses.webp")
-	_calderon.region_enabled = true
-	_calderon.region_filter_clip_enabled = true
-	_calderon.region_rect = Rect2(1152, 384, 384, 384)
-	_calderon.offset = Vector2(0.0, -184.0)
-	_calderon.scale = Vector2.ONE * 0.79
+	# Entrada abreviada al Bosque si nunca se abrió el Mundo 0:
+	# usa la misma identidad actual que el secuestro, sin colisión de jefe.
+	_calderon = GUARDIAN.new()
+	_calderon.name = "CalderonNarrativo"
+	add_child(_calderon)
+	_calderon.setup("calderon")
+	_calderon.scale = Vector2.ONE * 1.7
 	_calderon.position = Vector2(_lamp_x + 720.0, _ground)
 	_calderon.modulate = Color("cbb9aa")
+	_calderon.perform("idle",1,0.0,settings.menu_reduced_motion)
 	_calderon.hide()
 	_calderon.z_index = -1
-	add_child(_calderon)
 
 
 func _add_waymark(prologue: bool) -> void:
@@ -123,11 +124,12 @@ func _play_opening(delta: float) -> void:
 			var arrive := smoothstep(0.72, 1.24, _elapsed)
 			var leave := smoothstep(1.28, 2.5, _elapsed)
 			_calderon.position.x = _lamp_x + lerpf(720.0, 186.0, arrive) + leave * 510.0
-			_calderon.flip_h = _elapsed >= 1.30
+			_calderon.scale.x = -1.7 if _elapsed >= 1.30 else 1.7
 			if _elapsed >= 1.29:
 				_tuti.walk_to(_lamp_x + 800.0, 535.0, delta)
 		else:
 			_calderon.position.x = _lamp_x + 204.0
+		_calderon.perform("warn" if _elapsed < 1.30 else "idle",1,_elapsed,settings.menu_reduced_motion,false,"strike",0.58)
 	if _elapsed >= 1.24 and not _notice:
 		_notice = true
 		_banner.display("¡Calderón se lleva a Tuti!", "Quiere apagar los faroles. Sigue las señales de Tuti y tráela de vuelta.", 6.0)

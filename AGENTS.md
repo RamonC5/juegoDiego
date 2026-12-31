@@ -48,3 +48,7 @@ En las revisiones posteriores de los guardianes, aplicar también `docs/specs/ga
 ## Guardianes V3 · reto de arenas (0.46.2)
 
 Aplicar `docs/specs/gameplay/jefes-infantiles-v3-reto-arenas.md` sobre la candidata infantil 0.46.1. Ambos labios exteriores tienen caída real, con una única repisa recuperable por cada extremo y un corazón por caída no recuperada, sin reiniciar la vida de un jefe salvo derrota/reintento. Corazán combate exclusivamente en tierra; reemplazar el impulso submarino de su arena por el pisotón físico desde arriba, manteniendo el lanzamiento en apertura. No cambiar el buceo ni los enemigos de las tres aventuras de Costa de Coral. Los ocho refuerzos son específicos del guardián, derrotables por pisotón y nunca dañan al guardián al ser derrotados. Conservar movimiento anatómico, arsenal por bioma, guardados, accesibilidad y 3/4/5 impactos reales. La rama candidata sigue sin fusionarse hasta autorización tras prueba personal.
+
+## Continuidad de la historia de Tuti
+
+En el diálogo del Mundo 0 y la película de carga, Diego se dirige a su abuela llamándola **Tuti**. Mantener concordantes voz y subtítulo, IDs de audio, tiempos y registro del doblaje. Las referencias en tercera persona e identificación «Abuela Tuti» pueden mantenerse. El secuestro muestra las ocho identidades y mallas vigentes de los guardianes, con pies/agarres reales, sin reutilizar sprites obsoletos ni iniciar combates. Véase `docs/specs/gameplay/prologo-tuti-guardianes-v3.md`.

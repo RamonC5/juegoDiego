@@ -75,8 +75,9 @@ func _opening() -> void:
 			if trail.finished or (trail._calderon.visible and "Calderón" in trail._banner.title_label.text):
 				break
 			await _step(1)
-		_check(trail._calderon.visible and "Calderón" in trail._banner.title_label.text,
-			"Calderón aparece de verdad y la misión se enuncia en la escena")
+		_check(trail._calderon.visible and "Calderón" in trail._banner.title_label.text
+			and trail._calderon.guardian_id == "calderon" and is_instance_valid(trail._calderon.rig),
+			"Calderón aparece con el rig vigente y la misión se enuncia en la escena")
 		await _capture("02-calderon")
 		for i in Engine.physics_ticks_per_second * 3:
 			if trail.finished:

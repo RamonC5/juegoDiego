@@ -29,6 +29,11 @@ diferenció el registro de los personajes y se normalizaron las ocho
 pistas mono Ogg. Se publican solo las pistas renderizadas, no el modelo,
 el sintetizador ni grabaciones del usuario.
 
+En la revisión de los guardianes, Diego la llama **Tuti** en las tres
+interpelaciones (inicio, puente y captura), también en las dos que aparecen en la
+película de carga. «Abuela Tuti» sigue siendo su identificación, no el vocativo de
+Diego. [Retomas, atribución, sincronía y verificación](../../tools/authoring/intro_tuti/VOZ.md).
+
 ## Verificación
 
 Las pruebas de Mundo 0 comprueban marcha, cierre, traslado con ocho

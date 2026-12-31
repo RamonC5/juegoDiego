@@ -6,13 +6,13 @@ const DIEGO := "Diego"
 const TUTI := "Abuela Tuti"
 const CALDERON := "Calderón"
 const LINES := {
-	&"question": [DIEGO, "Abuela, ¿por qué encendemos los faroles?", preload("res://game/assets/audio/story/diego_inicio.ogg")],
+	&"question": [DIEGO, "Tuti, ¿por qué encendemos los faroles?", preload("res://game/assets/audio/story/diego_inicio.ogg")],
 	&"answer": [TUTI, "Para que nadie se pierda de vuelta a casa. ¿Me ayudas?", preload("res://game/assets/audio/story/tuti_inicio.ogg")],
 	&"offer": [DIEGO, "¡Sí! Yo enciendo el primero.", preload("res://game/assets/audio/story/diego_ayuda.ogg")],
-	&"bridge": [DIEGO, "¡Abuela, desde aquí se ve el último!", preload("res://game/assets/audio/story/diego_puente.ogg")],
+	&"bridge": [DIEGO, "¡Tuti, desde aquí se ve el último!", preload("res://game/assets/audio/story/diego_puente.ogg")],
 	&"home": [TUTI, "Cuando brille, nos volvemos a casa.", preload("res://game/assets/audio/story/tuti_puente.ogg")],
 	&"order": [CALDERON, "¡Llevad a Tuti al volcán! Voy a apagar los faroles.", preload("res://game/assets/audio/story/calderon_orden.ogg")],
-	&"promise": [DIEGO, "¡Abuela! ¡Voy a sacarte de ahí!", preload("res://game/assets/audio/story/diego_rescate.ogg")],
+	&"promise": [DIEGO, "¡Tuti! ¡Voy a sacarte de ahí!", preload("res://game/assets/audio/story/diego_rescate.ogg")],
 	&"trail": [TUTI, "¡Diego! Sigue las señales. Empieza en el Bosque.", preload("res://game/assets/audio/story/tuti_senales.ogg")],
 }
 var _pending: Array[StringName] = []

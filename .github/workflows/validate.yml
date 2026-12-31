@@ -2158,6 +2158,10 @@ jobs:
           if [ '${{ matrix.hz }}' = 30 ]; then size=640x360; else size=1280x720; fi
           LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a python3 "$GITHUB_WORKSPACE/tools/ci/profile_guardian_renderer.py" --godot "$GODOT_BIN" --size "$size" --pack "$RUNNER_TEMP/guardian.apk.zip" --out "$out" 2>&1 | tee "$out/renderer.log"
           grep -q 'RENDER GUARDIAN: 8 escenas' "$out/renderer.log"
+          if [ '${{ matrix.hz }}' = 60 ]; then
+            mkdir -p "$out/film-profile"
+            XDG_DATA_HOME="$out/film-profile" LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 xvfb-run -a "$GODOT_BIN" --path "$GITHUB_WORKSPACE" --rendering-method gl_compatibility --audio-driver Dummy --script "$GITHUB_WORKSPACE/tools/tests/test_entrance_film.gd" 2>&1 | tee "$out/pelicula-prologo-v3.log"
+          fi
           mkdir -p "$out/edges-profile"
           XDG_DATA_HOME="$out/edges-profile" LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 xvfb-run -a "$GODOT_BIN" --path "$GITHUB_WORKSPACE" --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps '${{ matrix.hz }}' --disable-render-loop --script "$GITHUB_WORKSPACE/tools/tests/test_guardian_outer_edges_v3.gd" -- --ticks='${{ matrix.hz }}' --visual-only --capture-dir="$out" 2>&1 | tee "$out/bordes-v3-render.log"
           grep -q 'BORDES V3: 128 comprobaciones, 0 fallos' "$out/bordes-v3-render.log"
@@ -2165,6 +2169,10 @@ jobs:
           mkdir -p "$out/helper-profile"
           XDG_DATA_HOME="$out/helper-profile" LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 xvfb-run -a "$GODOT_BIN" --path "$GITHUB_WORKSPACE" --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps '${{ matrix.hz }}' --disable-render-loop --script "$GITHUB_WORKSPACE/tools/tests/test_guardian_refuerzos_v3.gd" -- --ticks='${{ matrix.hz }}' --produccion --capture-dir="$out" 2>&1 | tee "$out/refuerzos-v3-render.log"
           grep -q 'errores=0' "$out/refuerzos-v3-render.log"
+          mkdir -p "$out/prologue-profile"
+          aspect=desktop; if [ '${{ matrix.hz }}' = 30 ]; then aspect=mobile; fi
+          XDG_DATA_HOME="$out/prologue-profile" SUPER_DIEGO_CAPTURE_VISUAL="$out" SUPER_DIEGO_CAPTURE_ASPECT="$aspect" LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 xvfb-run -a "$GODOT_BIN" --path "$GITHUB_WORKSPACE" --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps '${{ matrix.hz }}' --disable-render-loop --script "$GITHUB_WORKSPACE/tools/tests/test_prologue_capture.gd" -- --hz='${{ matrix.hz }}' 2>&1 | tee "$out/prologo-captura-v3.log"
+          grep -Eq 'CAPTURA DE TUTI: [0-9]+ comprobaciones, 0 fallos' "$out/prologo-captura-v3.log"
           if [ '${{ matrix.hz }}' = 60 ]; then
             LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a "$GODOT_BIN" --path "$GITHUB_WORKSPACE" --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 60 --disable-render-loop --script "$GITHUB_WORKSPACE/tools/tests/test_guardian_stride_render.gd" 2>&1 | tee "$out/zancada.log"
             grep -q 'RASTER ZANCADA: 32 comprobaciones, 0 fallos' "$out/zancada.log"
@@ -2213,6 +2221,7 @@ jobs:
           $sha=(Get-FileHash "$out/SuperDiego.exe" -Algorithm SHA256).Hash.ToLowerInvariant()
           "$sha  SuperDiego.exe" | Out-File -Encoding ascii "$out/SuperDiego.exe.sha256"
           $probe = (Resolve-Path tools/tests/test_packaged_level_boot.gd).Path
+          $dialogue = (Resolve-Path tools/tests/test_prologue_tuti_dialogue_v3.gd).Path
           Push-Location $out
           try {
             # Artefacto sin editor ni proyecto fuente, lanzado por Windows.
@@ -2223,6 +2232,8 @@ jobs:
             # El editor de la MISMA versión monta el PE Windows, no el checkout.
             & $env:GODOT_BIN --headless --main-pack "$out/SuperDiego.exe" --fixed-fps 60 --script $probe *> "$log/packaged-scenes.log"
             if ($LASTEXITCODE -or !(Select-String -Quiet 'PACKAGED BOOT: [0-9]+ checks, 0 failures' "$log/packaged-scenes.log") -or (Select-String -Quiet '^\s*(SCRIPT ERROR|ERROR):' "$log/packaged-scenes.log")) { throw 'Fallo en las escenas exportadas para Windows' }
+            & $env:GODOT_BIN --headless --audio-driver Dummy --main-pack "$out/SuperDiego.exe" --fixed-fps 60 --script $dialogue *> "$log/packaged-dialogue.log"
+            if ($LASTEXITCODE -or !(Select-String -Quiet 'DIÁLOGO TUTI V3: [0-9]+ comprobaciones, 0 fallos' "$log/packaged-dialogue.log")) { throw 'Fallo en el doblaje del prólogo empaquetado para Windows' }
           } finally { Pop-Location }
       - name: Publicar EXE x64 autocontenido, sólo si arranca
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -2244,7 +2255,7 @@ jobs:
           retention-days: 30
 
   guardian-kids-android:
-    name: Android 35 · instalar el APK y entrar a Nudor
+    name: Android 35 · probar prólogo y entrar a Nudor
     if: github.ref_name == 'codex/jefes-infantiles-v2'
     needs: validate
     runs-on: ubuntu-22.04
